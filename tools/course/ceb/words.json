@@ -13976,6 +13976,456 @@
       "meaning": "to reject; to cast aside",
       "sentence": "⟦Gisalikway⟧ niya ang akong tanyag.",
       "translation": "He ⟦rejected⟧ my offer."
+    },
+    {
+      "n": 1551,
+      "rank": 2275,
+      "word": "kalendaryo",
+      "pos": "noun",
+      "meaning": "calendar",
+      "sentence": "Gimarkahan nako ang adlaw sa ⟦kalendaryo⟧.",
+      "translation": "I marked the day on the ⟦calendar⟧."
+    },
+    {
+      "n": 1552,
+      "rank": 2278,
+      "word": "karakter",
+      "pos": "noun",
+      "meaning": "character (in a story)",
+      "sentence": "Kinsa ang imong paborito nga ⟦karakter⟧?",
+      "translation": "Who's your favourite ⟦character⟧?"
+    },
+    {
+      "n": 1553,
+      "rank": 2285,
+      "word": "tagana",
+      "pos": "verb",
+      "meaning": "to set aside; to provide",
+      "sentence": "⟦Gitagana⟧ na nako ang imong pagkaon.",
+      "translation": "I've already ⟦set aside⟧ your food."
+    },
+    {
+      "n": 1554,
+      "rank": 2287,
+      "word": "hasol",
+      "pos": "verb",
+      "meaning": "to bother; to disturb",
+      "sentence": "Ayaw ko ⟦hasola⟧.",
+      "translation": "Don't ⟦bother⟧ me."
+    },
+    {
+      "n": 1555,
+      "rank": 2288,
+      "word": "kiliran",
+      "pos": "noun",
+      "meaning": "side",
+      "sentence": "Naa sa ⟦kiliran⟧ sa balay ang garahe.",
+      "translation": "The garage is at the ⟦side⟧ of the house."
+    },
+    {
+      "n": 1556,
+      "rank": 2289,
+      "word": "tabo",
+      "pos": "verb",
+      "meaning": "to happen (natabo)",
+      "sentence": "Kanus-a kini ⟦natabo⟧?",
+      "translation": "When did this ⟦happen⟧?"
+    },
+    {
+      "n": 1557,
+      "rank": 2291,
+      "word": "tug-an",
+      "pos": "verb",
+      "meaning": "to confess; to own up",
+      "sentence": "⟦Mitug-an⟧ na siya sa pulis.",
+      "translation": "He ⟦confessed⟧ to the police."
+    },
+    {
+      "n": 1558,
+      "rank": 2294,
+      "word": "ordinaryo",
+      "pos": "adj",
+      "meaning": "ordinary",
+      "sentence": "⟦Ordinaryo⟧ ra ko nga tawo.",
+      "translation": "I'm just an ⟦ordinary⟧ person."
+    },
+    {
+      "n": 1559,
+      "rank": 2295,
+      "word": "paa",
+      "pos": "noun",
+      "meaning": "thigh; leg",
+      "sentence": "Nasamad ang iyang ⟦paa⟧.",
+      "translation": "He hurt his ⟦thigh⟧."
+    },
+    {
+      "n": 1560,
+      "rank": 2296,
+      "word": "gana",
+      "pos": "noun",
+      "meaning": "appetite; to work, of a machine (mogana)",
+      "sentence": "Walay ⟦gana⟧ ang bata mokaon.",
+      "translation": "The child has no ⟦appetite⟧."
+    },
+    {
+      "n": 1561,
+      "rank": 2298,
+      "word": "ibog",
+      "pos": "verb",
+      "meaning": "to be attracted to; to desire",
+      "sentence": "⟦Naibog⟧ siya sa babaye.",
+      "translation": "He was ⟦attracted⟧ to the woman."
+    },
+    {
+      "n": 1562,
+      "rank": 2299,
+      "word": "kamatis",
+      "pos": "noun",
+      "meaning": "tomato",
+      "sentence": "Butangi og ⟦kamatis⟧ ang sabaw.",
+      "translation": "Put some ⟦tomatoes⟧ in the soup."
+    },
+    {
+      "n": 1563,
+      "rank": 2301,
+      "word": "pinansyal",
+      "pos": "adj",
+      "meaning": "financial",
+      "sentence": "⟦Pinansyal⟧ ang among problema.",
+      "translation": "Our problem is ⟦financial⟧."
+    },
+    {
+      "n": 1564,
+      "rank": 2302,
+      "word": "agup-op",
+      "pos": "noun",
+      "meaning": "mould; mildew",
+      "sentence": "Naay ⟦agup-op⟧ ang tinapay.",
+      "translation": "The bread has ⟦mould⟧ on it."
+    },
+    {
+      "n": 1565,
+      "rank": 2303,
+      "word": "maski",
+      "pos": "conj",
+      "meaning": "even; even if",
+      "sentence": "⟦Maski⟧ gamay, salamat gihapon.",
+      "translation": "⟦Even⟧ if it's small, thanks all the same."
+    },
+    {
+      "n": 1566,
+      "rank": 2308,
+      "word": "reaksyon",
+      "pos": "noun",
+      "meaning": "reaction",
+      "sentence": "Unsa ang iyang ⟦reaksyon⟧?",
+      "translation": "What was his ⟦reaction⟧?"
+    },
+    {
+      "n": 1567,
+      "rank": 2309,
+      "word": "sibil",
+      "pos": "adj",
+      "meaning": "civil; civilian (sibilyan)",
+      "sentence": "Kasal ⟦sibil⟧ ra ang amoa.",
+      "translation": "Ours was just a ⟦civil⟧ wedding."
+    },
+    {
+      "n": 1568,
+      "rank": 2312,
+      "word": "organisar",
+      "pos": "verb",
+      "meaning": "to organise",
+      "sentence": "Siya ang ⟦nag-organisar⟧ sa party.",
+      "translation": "She ⟦organised⟧ the party."
+    },
+    {
+      "n": 1569,
+      "rank": 2315,
+      "word": "dagaya",
+      "pos": "adj",
+      "meaning": "plentiful (madagayaon)",
+      "sentence": "⟦Madagayaon⟧ ang ani karong tuiga.",
+      "translation": "The harvest is ⟦plentiful⟧ this year."
+    },
+    {
+      "n": 1570,
+      "rank": 2318,
+      "word": "motorsiklo",
+      "pos": "noun",
+      "meaning": "motorcycle",
+      "sentence": "Nagsakay mi og ⟦motorsiklo⟧.",
+      "translation": "We rode a ⟦motorcycle⟧."
+    },
+    {
+      "n": 1571,
+      "rank": 2323,
+      "word": "tin-edyer",
+      "pos": "noun",
+      "meaning": "teenager",
+      "sentence": "⟦Tin-edyer⟧ na ang akong anak.",
+      "translation": "My child is a ⟦teenager⟧ now."
+    },
+    {
+      "n": 1572,
+      "rank": 2325,
+      "word": "kritikal",
+      "pos": "adj",
+      "meaning": "critical",
+      "sentence": "⟦Kritikal⟧ ang iyang kahimtang.",
+      "translation": "His condition is ⟦critical⟧."
+    },
+    {
+      "n": 1573,
+      "rank": 2328,
+      "word": "pabor",
+      "pos": "noun",
+      "meaning": "favour; in favour of",
+      "sentence": "⟦Pabor⟧ ko ana.",
+      "translation": "I'm ⟦in favour of⟧ that."
+    },
+    {
+      "n": 1574,
+      "rank": 2329,
+      "word": "dalaga",
+      "pos": "noun",
+      "meaning": "young woman; unmarried woman",
+      "sentence": "⟦Dalaga⟧ na ang imong anak.",
+      "translation": "Your daughter is a ⟦young lady⟧ now."
+    },
+    {
+      "n": 1575,
+      "rank": 2332,
+      "word": "transaksyon",
+      "pos": "noun",
+      "meaning": "transaction",
+      "sentence": "Pila ang bayad sa matag ⟦transaksyon⟧?",
+      "translation": "How much is the fee for each ⟦transaction⟧?"
+    },
+    {
+      "n": 1576,
+      "rank": 2333,
+      "word": "gawi",
+      "pos": "noun",
+      "meaning": "behaviour; conduct (panggawi)",
+      "sentence": "Maayo ang iyang ⟦panggawi⟧.",
+      "translation": "His ⟦behaviour⟧ is good."
+    },
+    {
+      "n": 1577,
+      "rank": 2334,
+      "word": "sibya",
+      "pos": "verb",
+      "meaning": "to broadcast",
+      "sentence": "⟦Gisibya⟧ sa radyo ang balita.",
+      "translation": "The news was ⟦broadcast⟧ on the radio."
+    },
+    {
+      "n": 1578,
+      "rank": 2335,
+      "word": "sesyon",
+      "pos": "noun",
+      "meaning": "session",
+      "sentence": "Ugma ang sunod nga ⟦sesyon⟧.",
+      "translation": "The next ⟦session⟧ is tomorrow."
+    },
+    {
+      "n": 1579,
+      "rank": 2339,
+      "word": "pwersa",
+      "pos": "noun",
+      "meaning": "force; strength",
+      "sentence": "Gigamit nila ang ⟦pwersa⟧.",
+      "translation": "They used ⟦force⟧."
+    },
+    {
+      "n": 1580,
+      "rank": 2340,
+      "word": "lingin",
+      "pos": "adj",
+      "meaning": "round; circle",
+      "sentence": "⟦Lingin⟧ ang among lamesa.",
+      "translation": "Our table is ⟦round⟧."
+    },
+    {
+      "n": 1581,
+      "rank": 2344,
+      "word": "abtik",
+      "pos": "adj",
+      "meaning": "quick; nimble (maabtik)",
+      "sentence": "⟦Maabtik⟧ kaayo siya modagan.",
+      "translation": "He's very ⟦quick⟧ on his feet."
+    },
+    {
+      "n": 1582,
+      "rank": 2345,
+      "word": "buton",
+      "pos": "noun",
+      "meaning": "button",
+      "sentence": "Pislita ang ⟦buton⟧.",
+      "translation": "Press the ⟦button⟧."
+    },
+    {
+      "n": 1583,
+      "rank": 2346,
+      "word": "lungsuranon",
+      "pos": "noun",
+      "meaning": "citizen; townsperson",
+      "sentence": "Katungod sa matag ⟦lungsuranon⟧ ang pagboto.",
+      "translation": "Voting is the right of every ⟦citizen⟧."
+    },
+    {
+      "n": 1584,
+      "rank": 2347,
+      "word": "nagkadaiya",
+      "pos": "adj",
+      "meaning": "various; all kinds of",
+      "sentence": "Daghang ⟦nagkadaiyang⟧ pagkaon sa pista.",
+      "translation": "There's ⟦all kinds of⟧ food at the fiesta."
+    },
+    {
+      "n": 1585,
+      "rank": 2348,
+      "word": "bulad",
+      "pos": "noun",
+      "meaning": "dried fish",
+      "sentence": "⟦Bulad⟧ ug kan-on ang among pamahaw.",
+      "translation": "We had ⟦dried fish⟧ and rice for breakfast."
+    },
+    {
+      "n": 1586,
+      "rank": 2349,
+      "word": "lugos",
+      "pos": "verb",
+      "meaning": "to force",
+      "sentence": "Ayaw ⟦lugosa⟧ ang bata nga mokaon.",
+      "translation": "Don't ⟦force⟧ the child to eat."
+    },
+    {
+      "n": 1587,
+      "rank": 2350,
+      "word": "gasolina",
+      "pos": "noun",
+      "meaning": "petrol; gasoline",
+      "sentence": "Pila na ang ⟦gasolina⟧ karon?",
+      "translation": "How much is ⟦petrol⟧ now?"
+    },
+    {
+      "n": 1588,
+      "rank": 2351,
+      "word": "kulit",
+      "pos": "verb",
+      "meaning": "to carve; to engrave",
+      "sentence": "⟦Gikulit⟧ niya ang iyang ngalan sa kahoy.",
+      "translation": "He ⟦carved⟧ his name into the tree."
+    },
+    {
+      "n": 1589,
+      "rank": 2352,
+      "word": "sundang",
+      "pos": "noun",
+      "meaning": "bolo; machete",
+      "sentence": "Gigamit niya ang ⟦sundang⟧ sa pagputol sa sanga.",
+      "translation": "He used a ⟦machete⟧ to cut the branch."
+    },
+    {
+      "n": 1590,
+      "rank": 2353,
+      "word": "bayot",
+      "pos": "noun",
+      "meaning": "gay man; gay",
+      "sentence": "Giingnan niya ko nga ⟦bayot⟧ siya.",
+      "translation": "He told me he's ⟦gay⟧."
+    },
+    {
+      "n": 1591,
+      "rank": 2354,
+      "word": "trono",
+      "pos": "noun",
+      "meaning": "throne",
+      "sentence": "Milingkod ang hari sa ⟦trono⟧.",
+      "translation": "The king sat on the ⟦throne⟧."
+    },
+    {
+      "n": 1592,
+      "rank": 2359,
+      "word": "temporaryo",
+      "pos": "adj",
+      "meaning": "temporary",
+      "sentence": "⟦Temporaryo⟧ ra ni nga trabaho.",
+      "translation": "This is just a ⟦temporary⟧ job."
+    },
+    {
+      "n": 1593,
+      "rank": 2360,
+      "word": "payag",
+      "pos": "noun",
+      "meaning": "hut",
+      "sentence": "Nagpuyo sila sa gamay nga ⟦payag⟧.",
+      "translation": "They live in a small ⟦hut⟧."
+    },
+    {
+      "n": 1594,
+      "rank": 2363,
+      "word": "isport",
+      "pos": "noun",
+      "meaning": "sport",
+      "sentence": "Unsa nga ⟦isport⟧ ang imong gusto?",
+      "translation": "What ⟦sport⟧ do you like?"
+    },
+    {
+      "n": 1595,
+      "rank": 2364,
+      "word": "kanser",
+      "pos": "noun",
+      "meaning": "cancer",
+      "sentence": "Namatay siya sa ⟦kanser⟧.",
+      "translation": "He died of ⟦cancer⟧."
+    },
+    {
+      "n": 1596,
+      "rank": 2366,
+      "word": "plato",
+      "pos": "noun",
+      "meaning": "plate",
+      "sentence": "Ibutang ang ⟦plato⟧ sa lamesa.",
+      "translation": "Put the ⟦plate⟧ on the table."
+    },
+    {
+      "n": 1597,
+      "rank": 2368,
+      "word": "impeksyon",
+      "pos": "noun",
+      "meaning": "infection",
+      "sentence": "Naay ⟦impeksyon⟧ ang samad.",
+      "translation": "The wound has an ⟦infection⟧."
+    },
+    {
+      "n": 1598,
+      "rank": 2369,
+      "word": "garbo",
+      "pos": "noun",
+      "meaning": "pride; elegance",
+      "sentence": "Ang Sinulog ⟦garbo⟧ sa Sugbo.",
+      "translation": "Sinulog is the ⟦pride⟧ of Cebu."
+    },
+    {
+      "n": 1599,
+      "rank": 2370,
+      "word": "tugon",
+      "pos": "noun",
+      "meaning": "instruction; order",
+      "sentence": "Sunda ang ⟦tugon⟧ sa doktor.",
+      "translation": "Follow the doctor's ⟦orders⟧."
+    },
+    {
+      "n": 1600,
+      "rank": 2371,
+      "word": "sundog",
+      "pos": "verb",
+      "meaning": "to imitate; to copy",
+      "sentence": "Ayaw ko ⟦sundoga⟧.",
+      "translation": "Stop ⟦copying⟧ me."
     }
   ]
 }
