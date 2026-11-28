@@ -69,8 +69,10 @@ test("Tatoeba and Wiktionary come first; the course's own sentence is the fallba
   const [s] = ask("ar", "خُصُوصًا", "especially");
   assert.equal(s.source, "b");
   assert.deepEqual(sourceOf("b"), { name: "Tamkeen's Basics course", url: "" });
-  const top = course("ar").map((w) => ask("ar", w.word, w.meaning)[0].source);
-  assert.ok(top.filter((x) => x === "b").length < 200, "most words get a Tatoeba or Wiktionary sentence first");
+  // (words 1-1000 only: the commonest words should nearly all have a real sentence first, while many of words
+  // 1001-3000, written 2026-11-28, are rarer than any Tatoeba or Wiktionary sentence, so the course's own is right there)
+  const top = course("ar").filter((w) => w.n <= 1000).map((w) => ask("ar", w.word, w.meaning)[0].source);
+  assert.ok(top.filter((x) => x === "b").length < 200, "most of words 1-1000 get a Tatoeba or Wiktionary sentence first");
 });
 
 test("invisible characters and Arabic's joined letter shapes are made plain", () => {
