@@ -199,9 +199,9 @@
    "variety": "Brazilian Portuguese",
    "words": 3000,
    "planned": 3000,
-   "bytes": 828954,
+   "bytes": 828955,
    "audio_bytes": 12372076,
-   "sha256": "9aba3b11ab3611a88634473fb4c2da4fceef05f06198d3574a5538c72893515e",
+   "sha256": "5051bb0fe2bbbad2e49e2f0b203d01a70fd9cec015e89bf60d5e28dfa7fb8864",
    "voice": {
     "engine": "azure",
     "name": "Francisca (Azure, Brazil)",

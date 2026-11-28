@@ -11239,7 +11239,7 @@
       "rank": 1253,
       "word": "apaixonar",
       "pos": "verb",
-      "meaning": "apaixonar-se: to fall in love",
+      "meaning": "to fall in love (apaixonar-se)",
       "sentence": "Eu me ⟦apaixonei⟧ por ela.",
       "translation": "I ⟦fell in love⟧ with her.",
       "form": "apaixonei"
@@ -23299,7 +23299,8 @@
       "pos": "noun",
       "meaning": "ton",
       "sentence": "Esse caminhão carrega dez ⟦toneladas⟧.",
-      "translation": "This truck carries ten ⟦tons⟧."
+      "translation": "This truck carries ten ⟦tons⟧.",
+      "form": "toneladas"
     },
     {
       "n": 2530,
@@ -23346,7 +23347,8 @@
       "pos": "noun",
       "meaning": "herb; grass; weed",
       "sentence": "Tomo chá de ⟦ervas⟧ antes de dormir.",
-      "translation": "I drink ⟦herbal⟧ tea before bed."
+      "translation": "I drink ⟦herbal⟧ tea before bed.",
+      "form": "ervas"
     },
     {
       "n": 2535,
@@ -23401,7 +23403,8 @@
       "pos": "noun",
       "meaning": "muscle",
       "sentence": "Estou com dor nos ⟦músculos⟧.",
-      "translation": "My ⟦muscles⟧ are sore."
+      "translation": "My ⟦muscles⟧ are sore.",
+      "form": "músculos"
     },
     {
       "n": 2541,
@@ -23410,7 +23413,8 @@
       "pos": "verb",
       "meaning": "to kidnap; to hijack",
       "sentence": "Os bandidos ⟦sequestraram⟧ o empresário.",
-      "translation": "The criminals ⟦kidnapped⟧ the businessman."
+      "translation": "The criminals ⟦kidnapped⟧ the businessman.",
+      "form": "sequestraram"
     },
     {
       "n": 2542,
@@ -23676,7 +23680,8 @@
       "pos": "noun",
       "meaning": "puppy, kitten; young (of an animal)",
       "sentence": "Nossa cachorra teve cinco ⟦filhotes⟧.",
-      "translation": "Our dog had five ⟦puppies⟧."
+      "translation": "Our dog had five ⟦puppies⟧.",
+      "form": "filhotes"
     },
     {
       "n": 2571,
@@ -23966,7 +23971,8 @@
       "pos": "noun",
       "meaning": "statistics; statistic",
       "sentence": "As ⟦estatísticas⟧ mostram uma melhora.",
-      "translation": "The ⟦statistics⟧ show an improvement."
+      "translation": "The ⟦statistics⟧ show an improvement.",
+      "form": "estatísticas"
     },
     {
       "n": 2603,
@@ -24093,7 +24099,8 @@
       "pos": "noun",
       "meaning": "jewel, piece of jewelry; (slang) great",
       "sentence": "Ela guarda as ⟦joias⟧ numa caixinha.",
-      "translation": "She keeps her ⟦jewelry⟧ in a little box."
+      "translation": "She keeps her ⟦jewelry⟧ in a little box.",
+      "form": "joias"
     },
     {
       "n": 2617,
@@ -24418,7 +24425,8 @@
       "pos": "adj",
       "meaning": "indigenous; indigenous person",
       "sentence": "Muitos povos ⟦indígenas⟧ vivem na Amazônia.",
-      "translation": "Many ⟦indigenous⟧ peoples live in the Amazon."
+      "translation": "Many ⟦indigenous⟧ peoples live in the Amazon.",
+      "form": "indígenas"
     },
     {
       "n": 2653,
@@ -24481,7 +24489,8 @@
       "pos": "noun",
       "meaning": "banana",
       "sentence": "Comprei um cacho de ⟦bananas⟧.",
-      "translation": "I bought a bunch of ⟦bananas⟧."
+      "translation": "I bought a bunch of ⟦bananas⟧.",
+      "form": "bananas"
     },
     {
       "n": 2660,
@@ -24635,7 +24644,8 @@
       "pos": "noun",
       "meaning": "tourist",
       "sentence": "A praia está cheia de ⟦turistas⟧.",
-      "translation": "The beach is full of ⟦tourists⟧."
+      "translation": "The beach is full of ⟦tourists⟧.",
+      "form": "turistas"
     },
     {
       "n": 2677,
@@ -24744,7 +24754,8 @@
       "pos": "verb",
       "meaning": "to sign, to seal (an agreement); to steady",
       "sentence": "As duas empresas ⟦firmaram⟧ um acordo.",
-      "translation": "The two companies ⟦signed⟧ an agreement."
+      "translation": "The two companies ⟦signed⟧ an agreement.",
+      "form": "firmaram"
     },
     {
       "n": 2689,
@@ -24946,7 +24957,8 @@
       "pos": "noun",
       "meaning": "flaw, defect",
       "sentence": "Todo mundo tem ⟦defeitos⟧.",
-      "translation": "Everyone has ⟦flaws⟧."
+      "translation": "Everyone has ⟦flaws⟧.",
+      "form": "defeitos"
     },
     {
       "n": 2711,
@@ -25028,7 +25040,8 @@
       "pos": "noun",
       "meaning": "block (of a street); court (for sports)",
       "sentence": "A padaria fica a duas ⟦quadras⟧ daqui.",
-      "translation": "The bakery is two ⟦blocks⟧ from here."
+      "translation": "The bakery is two ⟦blocks⟧ from here.",
+      "form": "quadras"
     },
     {
       "n": 2720,
@@ -25094,7 +25107,8 @@
       "pos": "noun",
       "meaning": "elderly person (os idosos: the elderly); elderly (adjective)",
       "sentence": "A fila é preferencial para ⟦idosos⟧.",
-      "translation": "This line is priority for the ⟦elderly⟧."
+      "translation": "This line is priority for the ⟦elderly⟧.",
+      "form": "idosos"
     },
     {
       "n": 2727,
@@ -25185,7 +25199,8 @@
       "pos": "adj",
       "meaning": "chemical; chemist (noun)",
       "sentence": "Evite produtos ⟦químicos⟧ fortes na pele.",
-      "translation": "Avoid harsh ⟦chemical⟧ products on your skin."
+      "translation": "Avoid harsh ⟦chemical⟧ products on your skin.",
+      "form": "químicos"
     },
     {
       "n": 2737,
@@ -25204,7 +25219,8 @@
       "pos": "adj",
       "meaning": "Olympic",
       "sentence": "O Brasil ganhou ouro nos Jogos ⟦Olímpicos⟧.",
-      "translation": "Brazil won gold at the ⟦Olympic⟧ Games."
+      "translation": "Brazil won gold at the ⟦Olympic⟧ Games.",
+      "form": "olímpicos"
     },
     {
       "n": 2739,
@@ -25544,7 +25560,7 @@
       "rank": 3169,
       "word": "ferrar",
       "pos": "verb",
-      "meaning": "(slang) to screw over; estar ferrado: to be screwed",
+      "meaning": "to screw over (slang); estar ferrado: to be screwed",
       "sentence": "Se o chefe descobrir, estou ⟦ferrado⟧.",
       "translation": "If the boss finds out, I'm ⟦screwed⟧.",
       "form": "ferrado"
@@ -25556,7 +25572,8 @@
       "pos": "noun",
       "meaning": "resident",
       "sentence": "Os ⟦residentes⟧ do prédio reclamaram do barulho.",
-      "translation": "The building's ⟦residents⟧ complained about the noise."
+      "translation": "The building's ⟦residents⟧ complained about the noise.",
+      "form": "residentes"
     },
     {
       "n": 2777,
@@ -25638,7 +25655,8 @@
       "pos": "adj",
       "meaning": "distinct, different; distinguished",
       "sentence": "São dois problemas ⟦distintos⟧.",
-      "translation": "They're two ⟦separate⟧ problems."
+      "translation": "They're two ⟦separate⟧ problems.",
+      "form": "distintos"
     },
     {
       "n": 2786,
@@ -25861,7 +25879,8 @@
       "pos": "noun",
       "meaning": "researcher",
       "sentence": "Os ⟦pesquisadores⟧ descobriram uma nova espécie.",
-      "translation": "The ⟦researchers⟧ discovered a new species."
+      "translation": "The ⟦researchers⟧ discovered a new species.",
+      "form": "pesquisadores"
     },
     {
       "n": 2810,
@@ -25908,7 +25927,8 @@
       "pos": "noun",
       "meaning": "language",
       "sentence": "Quantos ⟦idiomas⟧ você fala?",
-      "translation": "How many ⟦languages⟧ do you speak?"
+      "translation": "How many ⟦languages⟧ do you speak?",
+      "form": "idiomas"
     },
     {
       "n": 2815,
@@ -26017,7 +26037,8 @@
       "pos": "adj",
       "meaning": "bank, banking; bank employee (noun)",
       "sentence": "Preciso dos seus dados ⟦bancários⟧.",
-      "translation": "I need your ⟦bank⟧ details."
+      "translation": "I need your ⟦bank⟧ details.",
+      "form": "bancários"
     },
     {
       "n": 2827,
@@ -26189,7 +26210,8 @@
       "pos": "noun",
       "meaning": "expense",
       "sentence": "As ⟦despesas⟧ da casa estão altas.",
-      "translation": "The household ⟦expenses⟧ are high."
+      "translation": "The household ⟦expenses⟧ are high.",
+      "form": "despesas"
     },
     {
       "n": 2846,
@@ -26444,7 +26466,8 @@
       "pos": "noun",
       "meaning": "nerve",
       "sentence": "Esse barulho me dá nos ⟦nervos⟧.",
-      "translation": "That noise gets on my ⟦nerves⟧."
+      "translation": "That noise gets on my ⟦nerves⟧.",
+      "form": "nervos"
     },
     {
       "n": 2874,
@@ -26543,7 +26566,8 @@
       "pos": "noun",
       "meaning": "operator (operadora: phone carrier)",
       "sentence": "Qual é a sua ⟦operadora⟧ de celular?",
-      "translation": "What's your cell phone ⟦carrier⟧?"
+      "translation": "What's your cell phone ⟦carrier⟧?",
+      "form": "operadora"
     },
     {
       "n": 2885,
@@ -26588,7 +26612,8 @@
       "pos": "noun",
       "meaning": "supply",
       "sentence": "Temos ⟦suprimentos⟧ para uma semana.",
-      "translation": "We have ⟦supplies⟧ for a week."
+      "translation": "We have ⟦supplies⟧ for a week.",
+      "form": "suprimentos"
     },
     {
       "n": 2890,
@@ -26906,7 +26931,8 @@
       "pos": "noun",
       "meaning": "calculation, math; calculus; (kidney) stone",
       "sentence": "Fiz os ⟦cálculos⟧ e não dá.",
-      "translation": "I did the ⟦math⟧ and it doesn't work."
+      "translation": "I did the ⟦math⟧ and it doesn't work.",
+      "form": "cálculos"
     },
     {
       "n": 2925,
@@ -27226,7 +27252,8 @@
       "pos": "verb",
       "meaning": "to encourage",
       "sentence": "Meus pais sempre me ⟦incentivaram⟧ a estudar.",
-      "translation": "My parents always ⟦encouraged⟧ me to study."
+      "translation": "My parents always ⟦encouraged⟧ me to study.",
+      "form": "incentivaram"
     },
     {
       "n": 2960,
@@ -27290,7 +27317,8 @@
       "pos": "noun",
       "meaning": "judge (of a contest); juror",
       "sentence": "Os ⟦jurados⟧ deram nota dez.",
-      "translation": "The ⟦judges⟧ gave it a perfect ten."
+      "translation": "The ⟦judges⟧ gave it a perfect ten.",
+      "form": "jurados"
     },
     {
       "n": 2967,
@@ -27482,7 +27510,8 @@
       "pos": "noun",
       "meaning": "insect, bug",
       "sentence": "Esse spray mata ⟦insetos⟧.",
-      "translation": "This spray kills ⟦bugs⟧."
+      "translation": "This spray kills ⟦bugs⟧.",
+      "form": "insetos"
     },
     {
       "n": 2988,
@@ -27545,7 +27574,8 @@
       "pos": "noun",
       "meaning": "worm (parasite); (insult) scumbag",
       "sentence": "Esse remédio é para ⟦vermes⟧.",
-      "translation": "This medicine is for ⟦worms⟧."
+      "translation": "This medicine is for ⟦worms⟧.",
+      "form": "vermes"
     },
     {
       "n": 2995,

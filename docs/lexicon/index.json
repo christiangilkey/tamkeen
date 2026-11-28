@@ -219,8 +219,8 @@
   },
   "ex-pt": {
    "file": "pt-examples.json.gz",
-   "bytes": 3149043,
-   "sha256": "6b69cefb5288c8bc075db1c5c4069d5cfd3af2f84fada8027e61a8a23caa0db6",
+   "bytes": 3149034,
+   "sha256": "98bbd91a1041b63fae44e7d0745eaf9c5c4eee1a9094b04726450d26cc4f3657",
    "title": "Portuguese example sentences",
    "db": "Tatoeba + English Wiktionary (Wiktextract) + Tamkeen's Basics course",
    "license": "CC-BY-2.0-FR + CC-BY-SA-4.0",
