@@ -31,7 +31,6 @@ export function boatScene(out, { ctx, img, now }) {
 }
 
 /** Its lights after dark in the village: [x, y, radius, strength] in world px, for the night's glow. */
-export const boatGlows = (now) => {
-  const top = BOAT_YARD.water - BOAT_LINE + boatBob(now);
-  return BOAT_LIGHTS.map(([x, y, r, a]) => [BOAT_YARD.x + x, top + y, r, a]);
-};
+export const boatGlows = (now) => boatLightsAt(BOAT_YARD.x, BOAT_YARD.water - BOAT_LINE + boatBob(now));
+/** Its lights after dark ([x, y, radius, strength]) with its picture's top-left at `x`, `top` (the pond's boat too). */
+export const boatLightsAt = (x, top) => BOAT_LIGHTS.map(([lx, ly, r, a]) => [x + lx, top + ly, r, a]);

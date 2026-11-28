@@ -10472,3 +10472,32 @@ away as suggested, one dock only. Approved as drawn.
   data.js `artFiles` lists the harbour layers (not a habitat theme to live in). Released with the boat, as one.
 - Tests: `tests/js/boat.test.mjs`. Three new words, in all 16 languages (`tools/i18n/tr/*/lantern-bay.txt`). Nothing
   online.
+
+## Day and night on the farm page and the pond (2026-11-28, live; "Farm & habitat" side session)
+
+The owner: "The farming and the fishing mini game windows should follow the day night cycle." One source for all three
+screens: `web/js/game/daylight.js` (rules, tested in node) and `daylight-ui.js` (drawing). The village's own numbers
+moved there unchanged: `hourOf` (the device's clock), `isNight` (8 pm to 6 am), `darkAt(hour)` (the night's shade, 0 by
+day to `NIGHT_DARK` 0.55, a dusk from 6 pm and a dawn to 7:30), `rainyOn(date)` (about one day in four, the same days for
+everyone). habitat.js now calls them, and `nightShade`, `rainShade`, `rainDrops`, `glows` from daylight-ui.js (same
+pixels as before; the rain now hangs still with "reduce motion", in the village too).
+- **The farm page** (farmpage.js `draw`): after the field and the creature, the night's shade over everything, a rainy
+  day's grey, a Lantern soup night's glow round the creature (as in the village), then what each plot needs ON TOP
+  (the "+" of an empty plot, the thirsty drop, the ripe sparkle, the plot just tapped) so it reads at night as by day,
+  then the rain. Nothing about how it plays changed.
+- **The pond** (fishing-ui.js `draw`): its backdrops are painted by NIGHT (the village's art is painted by day), so the
+  day is made the other way round. `lookMix(nightShare(hour))` picks two of three looks and how far between them: day,
+  dusk, night as drawn. Each look of a backdrop is made once (`backdropLook`): by day the village's blue sky
+  (`SKY.day`) and every colour relit (`relightPixel`: the colour divided by the violet light it was painted under,
+  `NIGHT_LIGHT`, never more saturated than it was drawn; warm bright pixels, the lit windows and lamps, go dark glass
+  `GLASS`); at dusk the warm sky (`SKY.dusk`), a warmer relight, the windows lit. A layer painted in the village's day
+  colours (`DAY_PAINTED`: Lantern bay's quay props) goes the village's way instead (`lookPixel`): as drawn by day with
+  its lamps off, under the night's shade after dark with its lamps bright. The water's colours are relit the same way
+  (`waterArt(pond, look)`). After dark the lights glow (`SCENE_LIGHTS`: Lantern bay's lighthouse, clock face and quay
+  lamps, the shore's lighthouse, the city park's street lamps, the night woods' mushrooms; the dock's pink lamp; the
+  boat's cabin windows, `boat-ui.js boatLightsAt`, not its bow lantern, which the creature stands in front of). The
+  dock, the boat, the creature and its rod are drawn on a second canvas (`front`) and shaded there (night, rain) before
+  they go on the scene; the fish shadows, the line, the bobber and a fish caught are never shaded, so fishing reads
+  and plays as before. A rainy day: the grey over the backdrop and water (under the fish), the rain over it all.
+- Pictures (day, dusk, night, rain): the main chat's notes folder, `daynight-1..6`.
+- Tests: `tests/js/daylight.test.mjs`; room.test.mjs's weather-order test reads the new calls.

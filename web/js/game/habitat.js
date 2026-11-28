@@ -55,6 +55,8 @@ import { BOAT_YARD, COTTAGE, PIER_CHAIR, PIER_RIPPLES, TROPHY_POST, YARD_DOOR_SP
 import { openTrophy, trophyAt, trophyOn, trophyScene } from "./trophy-ui.js";
 import { HOME_POND, boatOn, boatPond } from "./boat.js";
 import { boatGlows, boatScene } from "./boat-ui.js";
+import { darkAt, hourOf, isNight, rainyOn } from "./daylight.js";
+import { glows, nightShade, rainDrops, rainShade } from "./daylight-ui.js";
 import { DECALS, PROPS, ROOFS, ROOF_EXTRAS, SHEETS, TILE, drawCorners, roofRows } from "./battlemap.js";
 import { marketStall } from "./market.js";
 
@@ -437,8 +439,8 @@ export function habitat() {
   // `rise` frames, forwards then backwards. How long that takes (0: it has none).
   const riseMs = (look) => { const r = drawingOf(look).anims.rise; return r ? r.ms.reduce((s, v) => s + v, 0) : 0; };
   const emote = (id, secs = 1.8) => { if (id) { pet.emote = id; pet.emoteT = secs; } };
-  // It rains on about one day in four (the same days for everyone, so it is weather and not a glitch).
-  const rainy = () => { const d = new Date(); return (d.getDate() * 7 + d.getMonth()) % 4 === 0; };
+  // It rains on about one day in four (daylight.js: the farm page and the pond share the village's weather).
+  const rainy = () => rainyOn();
   const decorArt = {}; // decoration id -> image
   // The room (prototype "habitat_room", room.js): the habitat window is the creature's room, and its door leads out to
   // the outdoor scene (the village to come). `view` is which side of the door it is on (this device only).
@@ -692,14 +694,8 @@ export function habitat() {
   /** After dark, over the night's shade (which falls on the whole scene in one pass): a warm glow round each light,
    * the lamp posts and the Star Shrine, so they still shine (the owner: night shading on everything, lights bright). */
   function nightLights(dark) {
-    const k = Math.min(1, dark / 0.55);
-    const glow = (x, y, r, a) => {
-      const g = ctx.createRadialGradient(x, y, 1, x, y, r);
-      g.addColorStop(0, `rgba(255, 210, 130, ${a * k})`); g.addColorStop(0.45, `rgba(255, 180, 90, ${a * k * 0.4})`); g.addColorStop(1, "rgba(255, 170, 80, 0)");
-      ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r * 2, r * 2);
-    };
-    ctx.save();
-    ctx.globalCompositeOperation = "lighter";
+    const lights = [];
+    const glow = (x, y, r, a) => lights.push([x, y, r, a]);
     for (const p of sceneMap().props) {
       if (p.id !== "lamp_post") continue;
       const img = PROPS[p.id] && yimg(PROPS[p.id].art);
@@ -709,7 +705,7 @@ export function habitat() {
     }
     if (inYard() && farmOn() && shrineTier(game)) glow(SHRINE.x, SHRINE.y - 26, 22, 0.35);
     if (inYard() && boatOn()) for (const [x, y, r, a] of boatGlows(performance.now())) glow(x, y, r, a); // (the boat's windows, its bow lantern)
-    ctx.restore();
+    glows(ctx, lights, dark); // (daylight-ui.js: the same glow as the farm page's and the pond's)
   }
   /** Everything standing on the yard's field, each with its depth (the y of its foot) and how to draw it. */
   function yardScene(now, sparkle) {
@@ -1100,8 +1096,8 @@ export function habitat() {
 
   function tick(dt, now) {
     const look = refreshLook();
-    const hour = new Date().getHours() + new Date().getMinutes() / 60;
-    const night = hour < 6 || hour >= 20;
+    const hour = hourOf(); // (daylight.js: the village's clock, shared with the farm page and the pond)
+    const night = isNight(hour);
     const asleep = (night && !pet.moodT) || pet.napUntil > performance.now(); // (or napping on its bed: slice 4)
     if (rolling && (rolling.t += dt / 0.7) >= 1) rolling = null;
     // Wander: walk to a spot, wait, pick another. Eggs just wobble. (In the room it walks round the furniture.)
@@ -1124,7 +1120,7 @@ export function habitat() {
     }
 
     // Sky: day and night, with a little dusk.
-    const dark = night ? 0.55 : hour > 18 ? (hour - 18) * 0.22 : hour < 7.5 ? (7.5 - hour) * 0.3 : 0;
+    const dark = darkAt(hour);
     if (outside()) { // the camera glides after the creature (straight onto it when it comes out)
       const want = inHall() ? 0 : inFarm() ? farmCamera(pet.x) : cameraFor(pet.x, boatOn());
       camX = camReady ? camX + (want - camX) * Math.min(1, dt * 5) : want;
@@ -1144,11 +1140,8 @@ export function habitat() {
     }
     // (in the room only the far view shows, through the window and the doorway, then the room over it)
     if (inRoom()) drawHillsFront();
-    if (art.rain && rainy() && !outside()) { // (not indoors; outside it falls over everything, below)
-      const fall = Math.floor(now / 14) % 32; // the tile repeats, sliding down and a little to the left
-      for (let x = 0; x < W + 32; x += 32) for (let y = -32; y < H; y += 32) ctx.drawImage(art.rain, x - Math.floor(fall / 2), y + fall);
-    }
-    if (dark && !outside()) { ctx.fillStyle = `rgba(20, 12, 48, ${dark})`; ctx.fillRect(0, 0, W, H); } // (outside: over everything, below)
+    if (art.rain && rainy() && !outside()) rainDrops(ctx, art.rain, 0, 0, W, H, now); // (not indoors; outside it falls over everything, below)
+    if (dark && !outside()) nightShade(ctx, 0, 0, W, H, dark); // (outside: over everything, below)
     if (doorT > 0) doorT -= dt;
     if (inRoom() && art.room) {
       ctx.drawImage(art.room, 0, 0);
@@ -1159,7 +1152,7 @@ export function habitat() {
       const open = doorT > 0 || (pet.after === "out" && Math.hypot(pet.x - ROOM.doorSpot.x, pet.y - ROOM.doorSpot.y) < 26);
       const leaf = open ? art.doorOpen : art.door;
       if (leaf) ctx.drawImage(leaf, ROOM.door.x0, ROOM.door.y0);
-      if (dark) { ctx.fillStyle = `rgba(20, 12, 48, ${dark * 0.45})`; ctx.fillRect(0, 0, W, H); } // (indoors, lamps: less dark)
+      if (dark) nightShade(ctx, 0, 0, W, H, dark * 0.45); // (indoors, lamps: less dark)
     }
 
     ctx.save();
@@ -1286,18 +1279,14 @@ export function habitat() {
     for (const it of yardItems) if (it.y > feet) it.draw(); // (and on the field)
     // Night outside falls on everything on the field alike (the ground, the buildings, the props, the Muffles, the
     // creature), as in the battles; inside the hall the lamps are lit (less dark).
-    if (dark && outside()) { ctx.fillStyle = `rgba(20, 12, 48, ${inHall() ? dark * 0.45 : dark})`; ctx.fillRect(cam(), 0, W, H); }
+    if (dark && outside()) nightShade(ctx, cam(), 0, W, H, inHall() ? dark * 0.45 : dark);
     if (outside() && !inHall() && rainy()) { // the rain: a grey sky over the whole scene, as the night is (every building, prop,
       // Muffle and the creature alike: the owner, "the shading of the day night or weather cycles dont seem to effect the
       // new assets"), then the drops over it all
-      ctx.fillStyle = "rgba(44, 54, 74, 0.24)"; ctx.fillRect(cam(), 0, W, H);
+      rainShade(ctx, cam(), 0, W, H);
     }
     if (dark && outside() && !inHall()) nightLights(dark); // (then the lights on top, so they stay bright)
-    if (outside() && !inHall() && rainy() && art.rain) {
-      const fall = Math.floor(now / 14) % 32;
-      const x0 = Math.floor(cam() / 32) * 32;
-      for (let x = x0; x < cam() + W + 32; x += 32) for (let y = -32; y < H; y += 32) ctx.drawImage(art.rain, x - Math.floor(fall / 2), y + fall);
-    }
+    if (outside() && !inHall() && rainy() && art.rain) rainDrops(ctx, art.rain, cam(), 0, W, H, now); // (still with "reduce motion")
     if (outside() && !inHall() && farmOn()) { ctx.save(); ctx.translate(cam(), 0); seasonOverlay(now); ctx.restore(); } // (prototype "farm")
     if (lanternNight()) { // (Lantern soup: the glow, and now and then a Muffle comes to say a word)
       const g2 = ctx.createRadialGradient(pet.x, feet - 10, 2, pet.x, feet - 10, 34);

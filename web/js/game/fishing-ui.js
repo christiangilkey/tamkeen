@@ -41,7 +41,9 @@ import { SPRITE, fishPicture, fishSprite, fishTile } from "./fishart.js";
 import { rollTier } from "./farm.js";
 import { cardsWaiting, dockReview } from "./reviewplay.js";
 import { BOAT_ART, BOAT_DECK, BOAT_LINE, boatBob, boatOn, byBoat, tripAt, tripKind } from "./boat.js";
-import { drawBoat } from "./boat-ui.js";
+import { boatLightsAt, drawBoat } from "./boat-ui.js";
+import { SCENE_LIGHTS, darkAt, hourOf, lookMix, nightShare, paintedAs, rainyOn, relightHex } from "./daylight.js";
+import { drawBackdrop, glows, nightShade, rainDrops, rainShade } from "./daylight-ui.js";
 
 const W = 320;
 const H = 180;
@@ -89,13 +91,14 @@ export async function fishWaiting(game = getGame()) {
   return pondShadows(game, vocab, { pond: fishingOf(game).pond, flashDue, boss: (uid) => isBoss(game, uid) }).due;
 }
 
-/** The water of a pond, painted once: bands from the far light water to the near deep water, dithered between. */
-function waterArt(pond) {
+/** The water of a pond, painted once for each look (daylight.js: "day", "dusk", or "night", its colours as they are):
+ * bands from the far light water to the near deep water, dithered between. */
+function waterArt(pond, look = "night") {
   const c = document.createElement("canvas");
   c.width = W;
   c.height = H - WATER_Y;
   const g = c.getContext("2d");
-  const [deep, mid, light] = pond.water;
+  const [deep, mid, light] = pond.water.map((col) => relightHex(col, look));
   const bands = [[0, light], [7, mid], [30, deep]];
   for (let y = 0; y < c.height; y++) {
     let colour = deep;
@@ -164,8 +167,16 @@ export function openPond(opts = {}) {
   </div></div>`);
   const $ = (q) => wrap.querySelector(q);
   const canvas = $("canvas");
-  const ctx = canvas.getContext("2d");
-  ctx.imageSmoothingEnabled = false;
+  const main = canvas.getContext("2d");
+  main.imageSmoothingEnabled = false;
+  let ctx = main; // (what is drawn on: the canvas, or `front` while the dock, boat and creature are drawn after dark)
+  // After dark and on a rainy day the dock, the boat and the creature are drawn here first and shaded as the village
+  // shades them, then laid on the scene (the fish shadows, the line, the bobber and a fish caught stay clear).
+  const front = document.createElement("canvas");
+  front.width = canvas.width;
+  front.height = canvas.height;
+  const fctx = front.getContext("2d");
+  fctx.imageSmoothingEnabled = false;
   document.body.append(wrap);
 
   // ----- what the scene holds -----
@@ -182,14 +193,15 @@ export function openPond(opts = {}) {
   const sc = { mode: "idle", t0: performance.now(), bob: null, cast: null, shadows: [], target: null, drops: [], rings: [], fish: null, emote: null, aura: null };
   const setMode = (m) => { sc.mode = m; sc.t0 = performance.now(); if (!closed && wrap.isConnected) hint(); };
   const art = {};
-  let water = waterArt(pond);
+  let waters = {}; // the pond's water in each look (waterArt), painted when first needed
+  const waterLook = (look) => waters[look] || (waters[look] = waterArt(pond, look));
   const look = describe(game.creature);
   const isEgg = look.stage === "egg";
   let eggPic = null;
   let frames = {};
 
   for (const [key, file] of [["dock", "fish/dock.png"], ["bobber", "fish/bobber.png"], ["exclaim", "fx/emote_exclaim.png"], ["sweat", "fx/emote_sweat.png"],
-    ["love", "fx/emote_love.png"], ["shadow", "fx/shadow_m.png"], ...(boat ? [["boat", BOAT_ART]] : [])]) loadImage(file).then((img) => { art[key] = img; });
+    ["love", "fx/emote_love.png"], ["shadow", "fx/shadow_m.png"], ["rain", "habitat/rain.png"], ...(boat ? [["boat", BOAT_ART]] : [])]) loadImage(file).then((img) => { art[key] = img; });
   function loadScene() {
     for (const layer of HABITAT.layers) { art[layer] = null; loadImage(`habitat/${pond.scene}/${layer}.png`).then((img) => { if (!closed) art[layer] = img; }); }
   }
@@ -484,13 +496,21 @@ export function openPond(opts = {}) {
   }
 
   function draw(now) {
+    ctx = main;
     ctx.setTransform(S, 0, 0, S, 0, 0);
     ctx.clearRect(0, 0, W, H);
-    for (const layer of HABITAT.layers) if (art[layer]) ctx.drawImage(art[layer], 0, -LIFT);
-    ctx.drawImage(water, 0, WATER_Y);
+    // The village's day and night (daylight.js, the same clock): the backdrops are drawn by night, so by day they are
+    // relit with the village's blue sky, at dusk the sky goes warm and the lights come on, at night they are as drawn,
+    // their lamps glowing; the water follows. On a rainy day, the village's grey sky (not over the fish).
+    const hour = hourOf(), dark = darkAt(hour), mix = lookMix(nightShare(hour)), rain = rainyOn();
+    if (!drawBackdrop(ctx, HABITAT.layers.map((l) => art[l]), mix, 0, -LIFT, HABITAT.layers.slice(1).map((l) => paintedAs(pond.scene, l)))) for (const layer of HABITAT.layers) if (art[layer]) ctx.drawImage(art[layer], 0, -LIFT);
+    glows(ctx, (SCENE_LIGHTS[pond.scene] || []).map(([x, y, r, a]) => [x, y - LIFT, r, a]), dark);
+    if (mix.t < 1) ctx.drawImage(waterLook(mix.from), 0, WATER_Y);
+    if (mix.t > 0) { ctx.globalAlpha = mix.t < 1 ? mix.t : 1; ctx.drawImage(waterLook(mix.to), 0, WATER_Y); ctx.globalAlpha = 1; }
+    if (rain) rainShade(ctx, 0, 0, W, H);
     // glints: short light dashes drifting on the water, fewer far away
     const gold = golden(game) > 0;
-    ctx.fillStyle = gold ? "#ffd75c" : pond.water[3];
+    ctx.fillStyle = gold ? "#ffd75c" : relightHex(pond.water[3], mix.t < 0.5 ? mix.from : mix.to);
     for (let i = 0; i < (gold ? 52 : 34); i++) {
       const y = WATER_Y + 3 + ((i * 37) % (H - WATER_Y - 5));
       const drift = (now / (60 + (i % 5) * 22) + i * 53) % (W + 40);
@@ -511,6 +531,9 @@ export function openPond(opts = {}) {
     ctx.globalAlpha = 1;
 
     // the dock, or at a pond reached by boat the steam boat (prototype "boat"), the creature on its foredeck
+    const shaded = dark > 0 || rain; // (drawn on `front`, then shaded and laid on the scene: below)
+    if (shaded) { fctx.setTransform(1, 0, 0, 1, 0, 0); fctx.clearRect(0, 0, front.width, front.height); fctx.setTransform(S, 0, 0, S, 0, 0); ctx = fctx; }
+    const lights = [];
     stand.x = CX;
     stand.y = FEET_Y;
     if (aboard()) {
@@ -520,6 +543,7 @@ export function openPond(opts = {}) {
       drawBoat(ctx, art.boat, bx, top, now, going);
       stand.x = bx + BOAT_DECK.x;
       stand.y = top + BOAT_DECK.y;
+      lights.push(...boatLightsAt(bx, top).slice(0, 2)); // (its cabin's windows, as in the village; the bow lantern is behind the creature here)
     } else if (art.dock) ctx.drawImage(art.dock, DOCK[0], DOCK[1]);
     else { ctx.fillStyle = "#5a3d2e"; ctx.fillRect(DOCK[0], FEET_Y - 3, 62, 6); ctx.fillStyle = "#2c1c18"; ctx.fillRect(DOCK[0], FEET_Y + 3, 62, 2); ctx.fillRect(DOCK[0] + 6, FEET_Y + 5, 3, 9); ctx.fillRect(DOCK[0] + 53, FEET_Y + 5, 3, 9); }
 
@@ -553,6 +577,19 @@ export function openPond(opts = {}) {
       }
     }
     const tip = drawRod(hand, rodAngle(now));
+    if (shaded) { // the village's night shade and rainy grey on just what was drawn, then onto the scene, the lights over it
+      fctx.setTransform(1, 0, 0, 1, 0, 0);
+      fctx.globalCompositeOperation = "source-atop";
+      nightShade(fctx, 0, 0, front.width, front.height, dark);
+      if (rain) rainShade(fctx, 0, 0, front.width, front.height);
+      fctx.globalCompositeOperation = "source-over";
+      ctx = main;
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.drawImage(front, 0, 0);
+      ctx.setTransform(S, 0, 0, S, 0, 0);
+    }
+    glows(ctx, lights, dark);
+    if (!aboard()) glows(ctx, [[DOCK[0] + 4, DOCK[1] + 4, 10, 0.4]], dark, [255, 90, 170]); // (the dock's pink lamp)
     // the line and the bobber
     if (sc.mode === "cast" && sc.bob) {
       const q = clamp((p - 0.36) / 0.5, 0, 1);
@@ -606,6 +643,7 @@ export function openPond(opts = {}) {
       if (!boat) ctx.drawImage(art[sc.emote.id], ex, ey);
       else { ctx.save(); ctx.translate(Math.round(ex), Math.round(ey)); ctx.scale(K, K); ctx.drawImage(art[sc.emote.id], 0, 0); ctx.restore(); }
     }
+    if (rain) rainDrops(ctx, art.rain, 0, 0, W, H, now); // (the village's rain, over it all; still with "reduce motion")
   }
 
   // ----- casting -----
@@ -1051,7 +1089,7 @@ export function openPond(opts = {}) {
     pond = pondById(id);
     F.pond = id;
     saveGame();
-    water = waterArt(pond);
+    waters = {};
     loadScene();
     sc.shadows = [];
     refresh(true);
