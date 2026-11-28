@@ -74,7 +74,7 @@ def main(draft_path: str) -> None:
         return same[0] if len(same) == 1 else None
 
     def stress_of(word: str, pos: str) -> str | None:
-        if sum(ch in VOWELS for ch in plain(word)) < 2 or "ё" in fold(word):
+        if all(sum(ch in VOWELS for ch in part) < 2 for part in plain(word).split()) or "ё" in fold(word):
             return ""
         e = entry(word, pos)
         if e:
@@ -113,7 +113,8 @@ def main(draft_path: str) -> None:
         if pos not in POS:
             problems.append(f"{where}: pos {pos}")
         last_bracket = re.search(r"\(([^()]*)\)\s*$", meaning)
-        if not (last_bracket and plain(re.split(r"[,; ]", last_bracket.group(1).strip())[0]) == plain(word)):
+        first = re.split(r"[,;]", last_bracket.group(1))[0].strip() if last_bracket else ""
+        if not (last_bracket and plain(word) in (plain(first), plain(first.split(" ")[0]))):
             s = stress_of(word, pos)
             e = entry(word, pos)
             perfective = pos == "verb" and e is not None and e["aspect"] == "perfective"
