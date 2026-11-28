@@ -26,6 +26,9 @@ const PATHS = {
     <path class="solid" d="M10.2 9.3v5.4l4.6-2.7z"/>`,
   film: `<rect class="fill" x="3.5" y="4" width="17" height="16" rx="2.6"/><rect x="3.5" y="4" width="17" height="16" rx="2.6"/>
     <path d="M7.5 4v16M16.5 4v16M3.5 9.3h4M3.5 14.7h4M16.5 9.3h4M16.5 14.7h4"/>`,
+  // A television: Prime Video's bubble on the Content home map (a plain sign, not Amazon's logo).
+  tv: `<rect class="fill" x="3" y="5" width="18" height="12.5" rx="2.6"/><rect x="3" y="5" width="18" height="12.5" rx="2.6"/>
+    <path d="M8.5 20.5h7M12 17.5v3"/><path class="solid" d="M10.4 8.6v5.3l4.4-2.65z"/>`,
   videofile: `<path class="fill" d="M6.5 3.5H14l4.5 4.5v11a1.5 1.5 0 0 1-1.5 1.5H6.5A1.5 1.5 0 0 1 5 19V5a1.5 1.5 0 0 1 1.5-1.5z"/>
     <path d="M6.5 3.5H14l4.5 4.5v11a1.5 1.5 0 0 1-1.5 1.5H6.5A1.5 1.5 0 0 1 5 19V5a1.5 1.5 0 0 1 1.5-1.5z"/><path d="M14 3.5V8h4.5"/>
     <path class="solid" d="M10.2 11.8v4.6l3.9-2.3z"/>`,

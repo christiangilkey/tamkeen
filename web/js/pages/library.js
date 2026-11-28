@@ -28,7 +28,8 @@ import { lessonPanel } from "../components/lessonpanel.js";
 import { classroomPanel } from "../components/classroompanel.js";
 import { homeMap } from "../components/homemap.js";
 import { inProgress } from "../components/continuecard.js";
-import { RECENT_DAYS, ringOf, usage } from "../libraryhome.js";
+import { RECENT_DAYS, primeUse, ringOf, usage } from "../libraryhome.js";
+import { PRIME_NAME } from "../primevideo.js";
 import { definerConfig } from "../define-service.js";
 import { cleanProgress } from "../grammardata.js";
 import { classroomShown } from "../dliclass.js";
@@ -1354,6 +1355,13 @@ export async function render(view, { feedId: routeFeed, query }) {
     $("#lib-home").hidden = false;
     const kinds = KINDS.filter((k) => k.key !== "home" && (!k.when || k.when()))
       .map((k) => ({ key: k.key, label: k.label, icon: k.icon, href: hrefOf(k) }));
+    // Prime Video has its own bubble, next to Netflix's (the owner, 2026-11-28: "let's get Prime added"). It has no tab:
+    // its titles aren't kept in the Library (the light way, primevideo.js), so it opens the Netflix tab, where its note
+    // and "Get the Tamkeen extension" are; it is as big as the titles words were saved from (libraryhome.js primeUse).
+    const nf = kinds.findIndex((k) => k.key === "netflix");
+    if (nf >= 0 && feature("prime_video")) kinds.splice(nf + 1, 0, { key: "prime", label: PRIME_NAME, icon: "tv", href: kinds[nf].href });
+    const cards = nf >= 0 ? await api("/vocab").catch(() => []) : [];
+    if (!root.isConnected) return;
     // The plum ring: only while something is missing on this device (libraryhome.js ringOf), from the app's own checks.
     let aiKey = false;
     try { aiKey = !!definerConfig().key; } catch { /* no settings yet */ } // (both versions of define-service.js have it)
@@ -1370,7 +1378,7 @@ export async function render(view, { feedId: routeFeed, query }) {
     const resume = going.map((it) => ({ ...it, href: `#/episode/${it.id}`, left: leftLabel(it), frac: fraction(it), section: sectionOf(it) }));
     const box = $("#lib-home");
     box.innerHTML = `<div class="lh-mapbox"></div>`;
-    closeHome = homeMap(box.querySelector(".lh-mapbox"), { kinds, uses: homeUsage(), rings, lang: courseLang, resume });
+    closeHome = homeMap(box.querySelector(".lh-mapbox"), { kinds, uses: homeUsage(cards), rings, lang: courseLang, resume });
   }
   /** How much each kind is used, from what this device knows: the things kept in each (episodes, books, pages…), the
    *  ones opened in the last RECENT_DAYS (progress.js, matched to their feed by its title), the grammar lessons finished
@@ -1382,9 +1390,11 @@ export async function render(view, { feedId: routeFeed, query }) {
     const f = feeds.find((x) => x.title === item.sub);
     return (f && kindOfFeed(f)) || (item.kind === "page" ? "pages" : item.kind === "video" ? "youtube" : "podcasts");
   }
-  function homeUsage() {
+  function homeUsage(cards = []) {
     const items = {}, recent = {};
     const add = (to, k, n = 1) => { if (k) to[k] = (to[k] || 0) + n; };
+    const prime = primeUse(cards); // (from the words saved there: Prime Video titles aren't in the Library)
+    add(items, "prime", prime.items); add(recent, "prime", prime.recent);
     for (const f of feeds) add(items, kindOfFeed(f), f.episode_count || 0);
     const since = Date.now() - RECENT_DAYS * 86400000;
     for (const p of allProgress()) {

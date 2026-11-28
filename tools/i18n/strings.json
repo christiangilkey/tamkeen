@@ -19570,6 +19570,21 @@
   "f": "web/js/game/fishdata.js"
  },
  {
+  "id": "3800d93c",
+  "k": "Lantern bay",
+  "f": "web/js/game/fishdata.js"
+ },
+ {
+  "id": "a79ce0fa",
+  "k": "Clownfish",
+  "f": "web/js/game/fishdata.js"
+ },
+ {
+  "id": "a4b5eddc",
+  "k": "Seahorse",
+  "f": "web/js/game/fishdata.js"
+ },
+ {
   "id": "b5c7618d",
   "k": "Bubble guppy",
   "f": "web/js/game/fishdata.js"
