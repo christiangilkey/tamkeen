@@ -1,0 +1,11 @@
+# Favourites (prototype favourites): the heart, its messages and the Library's Favourites
+7655e8df	Nei tuoi preferiti. Tocca per toglierlo
+6b2ac06d	Aggiungi ai preferiti
+f3c1e235	Aggiunto ai Preferiti. Lo trovi in Contenuti → Preferiti.
+c3e1fcbd	Tolto dai Preferiti.
+66f102b8	Togli dai preferiti
+e6ccc0fd	Preferiti
+dded87d2	Tutto ciò che hai segnato con il cuore, l'ultimo in cima.
+0fd4187e	Ancora nessun preferito
+651e956c	Tocca il cuore in alto in qualsiasi cosa riproduci o leggi, e viene tenuto qui: reel, video, podcast, libri, film e serie TV, pagine web e i tuoi file.
+fe3bddf0	Nessun preferito corrisponde a questo filtro.

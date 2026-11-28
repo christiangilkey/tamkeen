@@ -1,0 +1,11 @@
+# Favourites (prototype favourites): the heart, its messages and the Library's Favourites
+7655e8df	Als teus preferits. Toca per treure'l
+6b2ac06d	Afegeix als preferits
+f3c1e235	Afegit als preferits. El trobaràs a Contingut → Preferits.
+c3e1fcbd	Tret dels preferits.
+66f102b8	Treu dels preferits
+e6ccc0fd	Preferits
+dded87d2	Tot el que has marcat amb el cor, el darrer a dalt de tot.
+0fd4187e	Encara no hi ha preferits
+651e956c	Toca el cor a dalt de qualsevol cosa que reprodueixis o llegeixis, i es guarda aquí: reels, vídeos, pòdcasts, llibres, pel·lícules i sèries, pàgines web i els teus fitxers.
+fe3bddf0	Cap preferit no coincideix amb aquest filtre.

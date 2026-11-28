@@ -1,0 +1,11 @@
+# Favourites (prototype favourites): the heart, its messages and the Library's Favourites
+7655e8df	已在收藏中。点按可移除
+6b2ac06d	加入收藏
+f3c1e235	已加入收藏。可在内容 → 收藏中找到。
+c3e1fcbd	已从收藏中移除。
+66f102b8	从收藏中移除
+e6ccc0fd	收藏
+dded87d2	你用爱心标记过的所有内容，最后标记的在最上面。
+0fd4187e	还没有收藏
+651e956c	在你播放或阅读的任何内容顶部点按爱心，它就会保存在这里：短视频、视频、播客、书籍、影视、网页和你自己的文件。
+fe3bddf0	没有符合此筛选条件的收藏。

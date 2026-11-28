@@ -46,9 +46,10 @@ def _episode(episode_id: int) -> dict[str, Any]:
 @router.get("/episodes")
 def list_episodes(feed_id: int | None = None, status: str | None = None, q: str | None = None,
                   limit: int = 100, offset: int = 0, scope: str | None = None,
-                  channel: str | None = None) -> dict[str, Any]:
+                  channel: str | None = None, ids: str | None = None) -> dict[str, Any]:
     """`scope=podcasts` leaves out the built-in lists (own videos and audio, webpages, YouTube) and the
     audiobooks. `channel` keeps one YouTube channel's videos (a video's description is its channel's name).
+    `ids` ("4,17,250", at most 2000) keeps only those, whatever list they are in (the Library's Favourites).
     An audiobook's chapters come in chapter order (app/audiobooks.py), not newest first."""
     # Only what is in the language being learned (an untranscribed episode is in its podcast's).
     study = languages.study()
@@ -63,6 +64,11 @@ def list_episodes(feed_id: int | None = None, status: str | None = None, q: str 
         values = STATUS_FILTERS[status]
         where.append(f"e.status IN ({','.join('?' * len(values))})")
         args.extend(values)
+    if ids is not None:
+        wanted = sorted({int(x) for x in ids.split(",") if x.strip().isdigit()})[:2000]
+        marks = ",".join("?" * len(wanted))
+        where.append("e.id IN (%s)" % marks if wanted else "0 = 1")
+        args.extend(wanted)
     if channel:
         where.append("TRIM(e.description) = ?")
         args.append(channel.strip())
@@ -71,7 +77,7 @@ def list_episodes(feed_id: int | None = None, status: str | None = None, q: str 
         args.append(f"%{q}%")
     clause = f"WHERE {' AND '.join(where)}" if where else ""
     limit = max(1, min(limit, 500))
-    columns = """e.id, e.feed_id, e.title, e.published, e.duration, e.image, e.status, e.progress,
+    columns = """e.id, e.uid, e.feed_id, e.title, e.published, e.duration, e.image, e.status, e.progress,
                  e.error, e.audio_path IS NOT NULL AS has_audio, e.audio_type, e.guid, e.audio_url,
                  substr(e.description, 1, 200) AS description, COALESCE(e.language, f.language) AS language,
                  f.url AS feed_url,

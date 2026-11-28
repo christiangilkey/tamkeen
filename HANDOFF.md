@@ -10550,3 +10550,28 @@ go out". Built as the approved mockups (notes folder `glyph-cave-1..11`, `glyph-
   cottage's door) changes screen when it reaches the opening.
 - Tests: `tests/js/glyphcave.test.mjs`; boat, trophyfish, room and hall tests read the lines that gained `trailOn()` /
   `!inCave()`.
+
+## Favourites: a heart on everything, and a Favourites place in Content (2026-11-28; prototype `favourites`, NOT released)
+
+The owner, 2026-11-28: "I should be able to mark some of the reels as my favorites as well and have those in a separate
+favorites folder. Same with podcasts, videos, books, all that stuff, and files, all that."
+
+- **Marks:** `web/js/favourites.js` keeps `{id: {fav: 1|0, fts}}` in localStorage `favourites` (by the item's id on this
+  device), like watched.js / progress.js. A mark taken out stays as `fav: 0`, so taking one out travels too. Event
+  `tamkeen:favourites` on window when a mark changes (here or from another device).
+- **Sync (no Supabase):** listensync.js puts `fav` / `fts` on the item's listening record (`recordOf(id, p, finished,
+  mark)`); `app/listening.py` and its twin `web/js/listening.js` clean and merge them: the mark changed last wins (a
+  tie: marked), the keys are only there once marked (`fts > 0`), and favourites are never trimmed (like finished ones).
+  New cases at the end of `tests/fixtures/listening_cases.json`. Older apps simply drop the fields; the merge keeps them.
+- **The heart:** `web/js/components/favbutton.js` `favButton(idOf)` (null while the prototype is off) in the top row of
+  player.js (also the not-yet-transcribed page and the Netflix-elsewhere pages), reader.js, book.js, reels.js (redrawn
+  on Next) and the lesson page (lessonview.js: a lesson is marked by its passage episode, or its first track).
+  `favouriteAction(id)` gives `{label, icon, on, run}` for the per-item menu the owner is still choosing (hold and/or ⋯);
+  **the menu itself is not built** (waiting for his choice from the Main Chat).
+- **Favourites in Content:** a kind right after Home (`KINDS` key `favourites`, `when: feature("favourites")`, no + button),
+  drawn by `loadFavourites` in pages/library.js: `GET /episodes?ids=…` (new `ids` filter in app/api/episodes.py and
+  mobile/src/js/backend.js; the computer's list now includes `uid`), the Library's own cards in the order marked (last
+  first), chips for one kind (`&of=reels`, so Back undoes it), each card with its heart. A lesson's card opens the lesson
+  (`#/library?show=lessons&lesson=<id>`, lessonpanel.js `openId`). Content's Home map gets a Favourites bubble for free.
+- Tests: `tests/js/favourites.test.mjs` (two devices through the phone-style app), `tests/test_listening.py` (the route
+  and `ids`), the shared cases. Pictures: the notes folder of the session that built it, `favourites/`.

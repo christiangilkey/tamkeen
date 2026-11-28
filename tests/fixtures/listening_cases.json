@@ -230,6 +230,121 @@
      "sub": ""
     }
    }
+  },
+  {
+   "in": {
+    "f1": {
+     "fav": 1,
+     "fts": 1700000000500.7
+    }
+   },
+   "out": {
+    "f1": {
+     "kind": "audio",
+     "ts": 0,
+     "pos": 0,
+     "dur": 0,
+     "frac": 0,
+     "done": 0,
+     "title": "",
+     "sub": "",
+     "fav": 1,
+     "fts": 1700000000500
+    }
+   }
+  },
+  {
+   "in": {
+    "f1": {
+     "fav": true,
+     "fts": 50,
+     "ts": 40,
+     "pos": 10,
+     "dur": 100
+    }
+   },
+   "out": {
+    "f1": {
+     "kind": "audio",
+     "ts": 40,
+     "pos": 10,
+     "dur": 100,
+     "frac": 0,
+     "done": 0,
+     "title": "",
+     "sub": "",
+     "fav": 1,
+     "fts": 50
+    }
+   }
+  },
+  {
+   "in": {
+    "f1": {
+     "fav": "1",
+     "fts": 50
+    },
+    "f2": {
+     "fav": 2,
+     "fts": 50
+    },
+    "f3": {
+     "fav": 1,
+     "fts": "50"
+    },
+    "f4": {
+     "fav": 1
+    }
+   },
+   "out": {
+    "f1": {
+     "kind": "audio",
+     "ts": 0,
+     "pos": 0,
+     "dur": 0,
+     "frac": 0,
+     "done": 0,
+     "title": "",
+     "sub": "",
+     "fav": 0,
+     "fts": 50
+    },
+    "f2": {
+     "kind": "audio",
+     "ts": 0,
+     "pos": 0,
+     "dur": 0,
+     "frac": 0,
+     "done": 0,
+     "title": "",
+     "sub": "",
+     "fav": 0,
+     "fts": 50
+    }
+   }
+  },
+  {
+   "in": {
+    "f1": {
+     "fav": 0,
+     "fts": 9,
+     "ts": 0
+    }
+   },
+   "out": {
+    "f1": {
+     "kind": "audio",
+     "ts": 0,
+     "pos": 0,
+     "dur": 0,
+     "frac": 0,
+     "done": 0,
+     "title": "",
+     "sub": "",
+     "fav": 0,
+     "fts": 9
+    }
+   }
   }
  ],
  "merge": [
@@ -501,6 +616,126 @@
      "done": 3,
      "title": "",
      "sub": ""
+    }
+   }
+  },
+  {
+   "mine": {
+    "a": {
+     "ts": 100,
+     "pos": 30,
+     "dur": 900
+    }
+   },
+   "theirs": {
+    "a": {
+     "fav": 1,
+     "fts": 200
+    }
+   },
+   "out": {
+    "a": {
+     "kind": "audio",
+     "ts": 100,
+     "pos": 30,
+     "dur": 900,
+     "frac": 0,
+     "done": 0,
+     "title": "",
+     "sub": "",
+     "fav": 1,
+     "fts": 200
+    }
+   }
+  },
+  {
+   "mine": {
+    "a": {
+     "ts": 300,
+     "pos": 30,
+     "dur": 900,
+     "fav": 1,
+     "fts": 200
+    }
+   },
+   "theirs": {
+    "a": {
+     "ts": 100,
+     "fav": 0,
+     "fts": 250
+    }
+   },
+   "out": {
+    "a": {
+     "kind": "audio",
+     "ts": 300,
+     "pos": 30,
+     "dur": 900,
+     "frac": 0,
+     "done": 0,
+     "title": "",
+     "sub": "",
+     "fav": 0,
+     "fts": 250
+    }
+   }
+  },
+  {
+   "mine": {
+    "a": {
+     "fav": 0,
+     "fts": 250
+    }
+   },
+   "theirs": {
+    "a": {
+     "fav": 1,
+     "fts": 250
+    }
+   },
+   "out": {
+    "a": {
+     "kind": "audio",
+     "ts": 0,
+     "pos": 0,
+     "dur": 0,
+     "frac": 0,
+     "done": 0,
+     "title": "",
+     "sub": "",
+     "fav": 1,
+     "fts": 250
+    }
+   }
+  },
+  {
+   "mine": {
+    "a": {
+     "ts": 500,
+     "done": 500,
+     "fav": 1,
+     "fts": 10
+    }
+   },
+   "theirs": {
+    "a": {
+     "ts": 600,
+     "pos": 5,
+     "dur": 900
+    }
+   },
+   "out": {
+    "a": {
+     "kind": "audio",
+     "ts": 600,
+     "pos": 5,
+     "dur": 900,
+     "frac": 0,
+     "done": 500,
+     "title": "",
+     "sub": "",
+     "fav": 1,
+     "fts": 10
     }
    }
   }

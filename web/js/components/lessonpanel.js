@@ -72,8 +72,9 @@ async function importFiles(files, { onDone }) {
   }
 }
 
-/** Fill `el` with the My files tab (key "lessons"). Returns a cleanup function. */
-export function lessonPanel(el, language) {
+/** Fill `el` with the My files tab (key "lessons"). `openId`: a lesson to open at once (#/library?show=lessons&lesson=…,
+ *  from the Library's Favourites). Returns a cleanup function. */
+export function lessonPanel(el, language, { openId = "" } = {}) {
   let alive = true;
   let roles = { teacher: [], student: false, cls: null };
   let assigned = [];
@@ -142,6 +143,11 @@ export function lessonPanel(el, language) {
       listEl.append(row);
     }
     paintAssigned(lessons);
+    if (openId) { // (once: Back from it shows the list)
+      const want = lessons.find((r) => r.id === openId);
+      openId = "";
+      if (want && !open) show(want);
+    }
   }
 
   function paintAssigned(lessons) {

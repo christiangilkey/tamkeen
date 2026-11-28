@@ -1,0 +1,11 @@
+# Favourites (prototype favourites): the heart, its messages and the Library's Favourites
+7655e8df	Nos seus favoritos. Toque para tirar
+6b2ac06d	Adicionar aos favoritos
+f3c1e235	Adicionado aos Favoritos. Ele fica em Conteúdo → Favoritos.
+c3e1fcbd	Tirado dos Favoritos.
+66f102b8	Tirar dos favoritos
+e6ccc0fd	Favoritos
+dded87d2	Tudo o que você marcou com o coração, o último no topo.
+0fd4187e	Ainda não há favoritos
+651e956c	Toque no coração no alto de qualquer coisa que você tocar ou ler, e ela fica guardada aqui: reels, vídeos, podcasts, livros, filmes e séries, páginas da web e seus próprios arquivos.
+fe3bddf0	Nenhum favorito corresponde a este filtro.

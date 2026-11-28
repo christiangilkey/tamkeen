@@ -12,7 +12,10 @@ const vocab = read("web/js/pages/vocab.js");
 
 test("Courses is the Library's first kind", () => {
   const kinds = library.slice(library.indexOf("const KINDS = ["), library.indexOf("];", library.indexOf("const KINDS = [")));
-  const keys = [...kinds.matchAll(/key: "(\w+)"/g)].map((m) => m[1]);
+  const every = [...kinds.matchAll(/key: "(\w+)"/g)].map((m) => m[1]);
+  // (Favourites, prototype "favourites", sits right after Home: favourites.test.mjs)
+  assert.equal(every[1], "favourites");
+  const keys = every.filter((k) => k !== "favourites");
   // (Home, the bubble map, comes first for the owner's devices: prototype "library_home", libraryhome.test.mjs)
   assert.equal(keys[0], "home");
   assert.equal(keys[1], "courses");

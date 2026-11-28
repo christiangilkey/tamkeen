@@ -1,0 +1,11 @@
+# Favourites (prototype favourites): the heart, its messages and the Library's Favourites
+7655e8df	Nasa mga paborito mo. I-tap para alisin
+6b2ac06d	Idagdag sa mga paborito
+f3c1e235	Idinagdag sa Mga Paborito. Makikita mo ito sa Nilalaman → Mga Paborito.
+c3e1fcbd	Inalis sa Mga Paborito.
+66f102b8	Alisin sa mga paborito
+e6ccc0fd	Mga Paborito
+dded87d2	Lahat ng minarkahan mo ng puso, ang huling minarkahan ang nasa itaas.
+0fd4187e	Wala pang paborito
+651e956c	I-tap ang puso sa itaas ng anumang pinapatugtog o binabasa mo, at itatago ito rito: mga reel, video, podcast, aklat, Pelikula/TV, webpage at sarili mong mga file.
+fe3bddf0	Walang paboritong tumutugma sa filter na ito.

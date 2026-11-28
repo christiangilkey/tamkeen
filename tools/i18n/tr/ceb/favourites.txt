@@ -1,0 +1,11 @@
+# Favourites (prototype favourites): the heart, its messages and the Library's Favourites
+7655e8df	Naa sa imong mga paborito. Tuploka aron kuhaon
+6b2ac06d	Idugang sa mga paborito
+f3c1e235	Gidugang sa mga Paborito. Makit-an kini sa Sulod → Mga Paborito.
+c3e1fcbd	Gikuha sa mga Paborito.
+66f102b8	Kuhaa sa mga paborito
+e6ccc0fd	Mga Paborito
+dded87d2	Tanan nga imong gimarkahan sa kasingkasing, ang kataposan nga gimarkahan anaa sa ibabaw.
+0fd4187e	Wala pay mga paborito
+651e956c	Tuploka ang kasingkasing sa ibabaw sa bisan unsa nga imong gipatokar o gibasa, ug kini itago dinhi: mga reel, video, podcast, libro, Salida/TV, webpage ug imong kaugalingong mga file.
+fe3bddf0	Walay paborito nga mohaom niini nga filter.

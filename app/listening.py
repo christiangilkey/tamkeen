@@ -13,8 +13,11 @@ One record per episode uid: {kind, ts, pos, dur, frac, done, title, sub}
     frac   how far through a page or book, 0..1 (the furthest point seen)
     done   when it was finished (ms), 0 if not: once finished it stays finished
     title, sub  its title and where it is from (for "Continue"), at most 200 characters each
+    fav, fts    a favourite (prototype "favourites", web/js/favourites.js): fav 1 if it is one, 0 if it was taken out,
+                and fts when that was last changed (ms). Both only there once it has been marked (fts > 0).
 
-Two copies merge item by item: the one used last wins, but "finished" and a page's furthest point are kept from both.
+Two copies merge item by item: the one used last wins, but "finished" and a page's furthest point are kept from both,
+and the favourite mark changed last wins (on a tie, marked). Favourites are all kept, like finished ones.
 web/js/listening.js cleanState / mergeState are the twins of clean_state / merge_state
 (tests/fixtures/listening_cases.json keeps them in step).
 """
@@ -67,14 +70,23 @@ def clean_entry(rec: Any) -> dict[str, Any] | None:
            "ts": _int(rec.get("ts")), "pos": _int(rec.get("pos")), "dur": _int(rec.get("dur")),
            "frac": _frac(rec.get("frac")), "done": _int(rec.get("done")),
            "title": _text(rec.get("title")), "sub": _text(rec.get("sub"))}
-    if not out["ts"] and not out["done"]:
+    fts = _int(rec.get("fts"))
+    if fts:
+        out["fav"] = 1 if rec.get("fav") is True or (type(rec.get("fav")) in (int, float) and rec.get("fav") == 1) else 0
+        out["fts"] = fts
+    if not out["ts"] and not out["done"] and not fts:
         return None
     return out
 
 
+def _when(e: dict[str, Any]) -> int:
+    """When it was last used or marked."""
+    return max(e["ts"], e.get("fts", 0))
+
+
 def clean_state(state: Any) -> dict[str, dict[str, Any]]:
-    """All records made safe, in uid order: finished ones all kept, unfinished ones the newest UNFINISHED_KEPT,
-    never more than MOST in all."""
+    """All records made safe, in uid order: finished ones and favourites all kept, the others the newest
+    UNFINISHED_KEPT, never more than MOST in all."""
     if not isinstance(state, dict):
         return {}
     good: dict[str, dict[str, Any]] = {}
@@ -83,8 +95,8 @@ def clean_state(state: Any) -> dict[str, dict[str, Any]]:
             entry = clean_entry(rec)
             if entry is not None:
                 good[uid] = entry
-    newest = sorted(good, key=lambda u: (good[u]["ts"], good[u]["done"], u), reverse=True)
-    unfinished = [u for u in newest if not good[u]["done"]][UNFINISHED_KEPT:]
+    newest = sorted(good, key=lambda u: (_when(good[u]), good[u]["done"], u), reverse=True)
+    unfinished = [u for u in newest if not good[u]["done"] and not good[u].get("fav")][UNFINISHED_KEPT:]
     dropped = set(unfinished) | set(newest[MOST:])
     return {u: good[u] for u in sorted(good) if u not in dropped}
 
@@ -95,11 +107,18 @@ def _rank(e: dict[str, Any]) -> tuple:
 
 def merge_entry(a: dict[str, Any] | None, b: dict[str, Any] | None) -> dict[str, Any] | None:
     """Two clean records of one item as one: the one used last (on a tie, the larger by _rank, so every device
-    agrees), with "finished" and the furthest point of a page kept from both."""
+    agrees), with "finished" and the furthest point of a page kept from both, and the favourite mark changed last."""
     if a is None or b is None:
         return a or b
     win = a if _rank(a) >= _rank(b) else b
-    return {**win, "done": max(a["done"], b["done"]), "frac": max(a["frac"], b["frac"])}
+    out = {**win, "done": max(a["done"], b["done"]), "frac": max(a["frac"], b["frac"])}
+    out.pop("fav", None)
+    out.pop("fts", None)
+    fa, fb = a.get("fts", 0), b.get("fts", 0)
+    if fa or fb:  # the favourite mark changed last; on a tie, marked
+        out["fts"] = max(fa, fb)
+        out["fav"] = (a if fa > fb else b)["fav"] if fa != fb else max(a["fav"], b["fav"])
+    return out
 
 
 def merge_state(mine: Any, theirs: Any) -> dict[str, dict[str, Any]]:

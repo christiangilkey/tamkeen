@@ -5940,6 +5940,31 @@
   "f": "web/js/components/dubtip.js"
  },
  {
+  "id": "7655e8df",
+  "k": "In your favourites. Tap to take it out",
+  "f": "web/js/components/favbutton.js"
+ },
+ {
+  "id": "6b2ac06d",
+  "k": "Add to favourites",
+  "f": "web/js/components/favbutton.js"
+ },
+ {
+  "id": "f3c1e235",
+  "k": "Added to Favourites. Find it in Content → Favourites.",
+  "f": "web/js/components/favbutton.js"
+ },
+ {
+  "id": "c3e1fcbd",
+  "k": "Taken out of Favourites.",
+  "f": "web/js/components/favbutton.js"
+ },
+ {
+  "id": "66f102b8",
+  "k": "Take out of favourites",
+  "f": "web/js/components/favbutton.js"
+ },
+ {
   "id": "70afe9ef",
   "k": "Dismiss",
   "f": "web/js/components/fixit.js"
@@ -27325,6 +27350,11 @@
   "f": "web/js/pages/library.js"
  },
  {
+  "id": "e6ccc0fd",
+  "k": "Favourites",
+  "f": "web/js/pages/library.js"
+ },
+ {
   "id": "5fcebeef",
   "k": "Basics",
   "f": "web/js/pages/library.js"
@@ -27597,6 +27627,11 @@
  {
   "id": "69e00218",
   "k": "Added “{0}”. {1}",
+  "f": "web/js/pages/library.js"
+ },
+ {
+  "id": "dded87d2",
+  "k": "Everything you marked with the heart, the one marked last at the top.",
   "f": "web/js/pages/library.js"
  },
  {
@@ -27917,6 +27952,21 @@
  {
   "id": "954481cf",
   "k": "Press + to add a podcast, a video or a web page.",
+  "f": "web/js/pages/library.js"
+ },
+ {
+  "id": "0fd4187e",
+  "k": "No favourites yet",
+  "f": "web/js/pages/library.js"
+ },
+ {
+  "id": "651e956c",
+  "k": "Tap the heart at the top of anything you play or read, and it is kept here: reels, videos, podcasts, books, Movies/TV, webpages and your own files.",
+  "f": "web/js/pages/library.js"
+ },
+ {
+  "id": "fe3bddf0",
+  "k": "No favourites match this filter.",
   "f": "web/js/pages/library.js"
  },
  {

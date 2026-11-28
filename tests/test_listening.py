@@ -88,6 +88,23 @@ def test_the_page_takes_in_by_its_ids_and_only_what_is_still_in_the_library(clie
     assert [(i["id"], i["uid"], i["pos"]) for i in items] == [(1, "uid1", 20)]
 
 
+def test_a_favourite_travels_with_its_record_and_the_library_lists_favourites_by_id(client):
+    """Favourites (prototype "favourites", web/js/favourites.js): the mark rides on the item's record (fav, fts), a mark
+    taken out later wins, and GET /api/episodes?ids= gives only those (the Library's Favourites)."""
+    assert client.post("/api/listening", json={"items": [{"id": "2", "kind": "video", "ts": 0, "fav": 1, "fts": 70}]}).json() == {"saved": 1}
+    items = {i["id"]: i for i in client.get("/api/listening").json()["items"]}
+    assert items[2]["fav"] == 1 and items[2]["fts"] == 70
+    client.post("/api/listening", json={"items": [{"id": "2", "kind": "video", "ts": 0, "fav": 0, "fts": 60}]})  # older
+    assert {i["id"]: i for i in client.get("/api/listening").json()["items"]}[2]["fav"] == 1
+    client.post("/api/listening", json={"items": [{"id": "2", "kind": "video", "ts": 0, "fav": 0, "fts": 90}]})
+    assert {i["id"]: i for i in client.get("/api/listening").json()["items"]}[2]["fav"] == 0
+    got = client.get("/api/episodes", params={"ids": "2,3,1,x,999"}).json()
+    assert sorted(e["id"] for e in got["items"]) == [1, 2] and got["total"] == 2  # (3 was deleted; x and 999 aren't there)
+    assert {e["id"]: e["uid"] for e in got["items"]} == {1: "uid1", 2: "uid2"}
+    assert client.get("/api/episodes", params={"ids": ""}).json()["total"] == 0
+    assert client.get("/api/episodes").json()["total"] == 2  # (no ids: everything, as before)
+
+
 def test_a_wrong_body_is_refused(client):
     assert client.post("/api/listening", json={"items": "x"}).status_code == 400
     assert client.post("/api/listening", json={"items": [{}] * 2001}).status_code == 400

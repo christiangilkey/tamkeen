@@ -66,6 +66,8 @@ const PATHS = {
   filter: `<path d="M4 7h16M7 12h10M10 17h4"/>`, // the Library's Filter (what to show, in what order)
   refresh: `<path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4.5v4h-4"/>`,
   // A five-pointed star: save a word to the vocab list.
+  // A favourite (favourites.js): filled while it is one (components/favbutton.js).
+  heart: `<path class="fill" d="M12 19.6S4 14.9 4 9.3a4.1 4.1 0 0 1 8-1.6 4.1 4.1 0 0 1 8 1.6c0 5.6-8 10.3-8 10.3z"/><path d="M12 19.6S4 14.9 4 9.3a4.1 4.1 0 0 1 8-1.6 4.1 4.1 0 0 1 8 1.6c0 5.6-8 10.3-8 10.3z"/>`,
   star: `<path class="fill" d="M12 3.8l2.5 5.1 5.6.8-4 3.9.9 5.6-5-2.6-5 2.6.9-5.6-4-3.9 5.6-.8z"/><path d="M12 3.8l2.5 5.1 5.6.8-4 3.9.9 5.6-5-2.6-5 2.6.9-5.6-4-3.9 5.6-.8z"/>`,
   // Quick lookup: a lightning bolt. Detailed lookup: a target with an arrow in its centre.
   bolt: `<path class="fill" d="M13.2 3 5.5 13.6h5.3L9.9 21l7.6-10.6h-5.2z"/><path d="M13.2 3 5.5 13.6h5.3L9.9 21l7.6-10.6h-5.2z"/>`,

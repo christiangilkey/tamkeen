@@ -63,6 +63,7 @@ export const PROTOTYPES = {
   market: { name: "The Market: Home's Shop tile is the Market, one sheet with every stall of the village market (the tailor, the herald's moves, the baker, the florist's seeds and farm things, the grocer, the cook, the fisher's rods, today's orders), each with its Muffle; My things is a dresser in the cottage, and the aquarium stands on a table", released: true, since: "2026-11-27" },
   boat: { name: "The steam boat: a small wooden paddle steamer moored at the end of the village pier (one plank longer); tap it and your creature goes aboard to the other ponds and fishes from its foredeck, at the village's size; changing pond, the boat steams off and comes in again (Lantern bay is still fished from the pier's chair)", released: true, since: "2026-11-28" },
   meaning_first: { name: "Add words from the meaning: leave the word empty and type its meaning (or paste \"= library\"), and Tamkeen finds the word in the language you're learning, then fills in the rest", released: true, since: "2026-11-25" },
+  favourites: { name: "Favourites: a heart at the top of every player and reader (podcasts, YouTube, reels, books and audiobooks, Movies/TV, webpages, your own files and lessons) and a Favourites place in Content with all of them, the one marked last first, with chips for one kind; synced to your other devices through your own Google Drive", released: false, since: "2026-11-28" },
 };
 
 const KEY = "tamkeenPrototype";

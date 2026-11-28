@@ -23,6 +23,7 @@ import { wordFixer } from "../fixword.js";
 import { lookupToggle } from "../components/lookupmode.js";
 import { markWord } from "../definer.js";
 import * as reader from "./reader.js";
+import { favButton } from "../components/favbutton.js";
 import { isBook } from "../books.js";
 import { isAudiobookFeed } from "../audiobooks.js";
 import { captionKind, channelOf, dubbedTrack, followChannel, importVideo, isFollowing, isYouTube, noteWatched, readVideo, saveVideo,
@@ -96,6 +97,8 @@ function renderPending(view, ep) {
       <a class="btn" href="#/library">Back to library</a></div>
     </div></div>`);
   panel.querySelector("h1").textContent = ep.title;
+  const fav = favButton(ep.id); // (a favourite before it is transcribed too: prototype favourites)
+  if (fav) panel.querySelector(".row").append(fav);
   const yt = isYouTube(ep);
   if (yt) {
     panel.querySelector("#st").insertAdjacentHTML("afterend",
@@ -174,6 +177,8 @@ async function renderNetflixElsewhere(view, ep) {
       </div></div>`);
     panel.querySelector("h1").textContent = ep.title;
     panel.querySelector("a.primary").href = `https://www.netflix.com/watch/${ep.guid}`;
+    const fav = favButton(ep.id);
+    if (fav) panel.querySelector(".row").append(fav);
     view.append(panel);
     return undefined;
   }
@@ -190,6 +195,8 @@ async function renderNetflixElsewhere(view, ep) {
   const [, why, where] = panel.querySelectorAll("p");
   why.textContent = lines[0];
   where.textContent = lines[1];
+  const fav = favButton(ep.id);
+  if (fav) panel.querySelector(".row").append(fav);
   view.append(panel);
   return undefined;
 }
@@ -666,6 +673,10 @@ export async function render(view, { id, query }) {
     };
     $(".player-head > .row").prepend(fix);
   }
+  // The favourite heart (prototype favourites, components/favbutton.js): first in the row, for everything played here
+  // (a Netflix title too).
+  const fav = favButton(ep.id);
+  if (fav) $(".player-head > .row").prepend(fav);
 
   // ---------- an audiobook's next chapter (audiobooks.js) ----------
   // A button to it (it lights up when this chapter ends), and the next chapter is transcribed while

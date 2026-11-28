@@ -17,6 +17,7 @@ import { openTranscriptEditor } from "./transcripteditor.js";
 import { dropZone } from "../filedrop.js";
 import { audioBar } from "./lessonbar.js";
 import { lessonWords } from "./lessonwords.js";
+import { favButton } from "./favbutton.js";
 import { tapSwitch } from "./tapswitch.js";
 import { episodeLanguage, studyLanguage } from "../languages.js";
 
@@ -54,6 +55,15 @@ export function lessonView(el, recIn, { roles = { teacher: [] }, back, assigned 
 
   page.querySelector("[data-a=back]").onclick = () => { flush(); back(); };
   page.querySelector("[data-a=more]").onclick = (e) => moreMenu(e.currentTarget);
+  // The favourite heart (prototype favourites): a lesson is marked by its passage (or, with none, its first track), the
+  // episode the Library's Favourites lists it by and opens it from (pages/library.js lessonOf).
+  let favId = null;
+  const fav = favButton(() => favId);
+  if (fav) {
+    page.querySelector("[data-a=more]").before(fav);
+    const uid = rec.passage || (rec.tracks[0] && rec.tracks[0].uid) || "";
+    episodeByUid(uid).then((ep) => { favId = ep ? ep.id : null; fav.paint(); });
+  }
 
   // ---------------------------------------------------------------- saving answers
   // Kept on the learner's own devices as they go (the synced record). A lesson from a class sends its answers online

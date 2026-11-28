@@ -1,0 +1,11 @@
+# Favourites (prototype favourites): the heart, its messages and the Library's Favourites
+7655e8df	In deinen Favoriten. Tippen zum Entfernen
+6b2ac06d	Zu Favoriten hinzufügen
+f3c1e235	Zu den Favoriten hinzugefügt. Du findest es unter Inhalte → Favoriten.
+c3e1fcbd	Aus den Favoriten entfernt.
+66f102b8	Aus den Favoriten entfernen
+e6ccc0fd	Favoriten
+dded87d2	Alles, was du mit dem Herz markiert hast, das zuletzt markierte oben.
+0fd4187e	Noch keine Favoriten
+651e956c	Tippe auf das Herz oben in allem, was du abspielst oder liest, und es wird hier aufbewahrt: Reels, Videos, Podcasts, Bücher, Filme & Serien, Webseiten und deine eigenen Dateien.
+fe3bddf0	Keine Favoriten passen zu diesem Filter.
