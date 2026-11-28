@@ -167,16 +167,16 @@
   },
   "ex-it": {
    "file": "it-examples.json.gz",
-   "bytes": 3045077,
-   "sha256": "8b0e92bfcc9b180e6fe7561343530b7d04500c50dce3c526413e8963bc567ce5",
+   "bytes": 3106715,
+   "sha256": "e013c0a8611349f39a386dd1d32caaf305ead96275daa5cca3ed1c5861c47420",
    "title": "Italian example sentences",
    "db": "Tatoeba + English Wiktionary (Wiktextract) + Tamkeen's Basics course",
    "license": "CC-BY-2.0-FR + CC-BY-SA-4.0",
-   "sentences": 69362,
+   "sentences": 71352,
    "wiktionary": 4546,
    "pronunciations": 47430,
-   "course": 996,
-   "forms": 25043
+   "course": 2986,
+   "forms": 25094
   },
   "ex-ja": {
    "file": "ja-examples.json.gz",
