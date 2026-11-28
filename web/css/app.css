@@ -1194,17 +1194,32 @@ button:active:not(:disabled), .btn:active, .continue-btn:active, .continue-row:a
 .hero-streak { margin-inline-start: auto; display: inline-flex; align-items: center; gap: var(--s-4); padding: var(--s-4) var(--s-12);
   border-radius: var(--r-pill); corner-shape: round; background: var(--gold); color: var(--gold-ink);
   font-size: var(--fs-20); font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; flex: none; }
-.hero-streak .ic { flex: none; }
-.hero-streak .ic .fill { fill: currentColor; fill-opacity: .25; }
 .hero-streak.cold { background: var(--surface-2); color: var(--ink-2); }
-.hero-streak.open .ic { opacity: .6; } /* today's cards still to do: the flame isn't lit yet */
 .hero-streak[hidden] { display: none; }
 /* The same streak beside each friend's name (pages/friends.js itemRow). */
 .name-streak { display: inline-flex; align-items: center; gap: var(--s-4); margin-inline-start: var(--s-8); color: var(--ink);
   font-size: var(--fs-14); font-weight: 700; font-variant-numeric: tabular-nums; vertical-align: -2px; }
-.name-streak .ic { color: var(--streak); }
-.name-streak .ic .fill { fill: currentColor; fill-opacity: .25; }
 .name-streak.cold { opacity: .45; }
+/* The streak flame (review/fire.js): six hand-drawn stages, 12x12 with 4 frames each, drawn at 2x (24px). The box
+   keeps the line's height (--sf-box) and the flame overflows it evenly, so the badge stays the size it was. Faster
+   flicker as it grows. Still under "reduce motion", paused while the page is hidden; grey and still with no streak;
+   faded and still while today's cards are still to do (the flame isn't lit yet). */
+.streak-fire { --sf-box: 20px; position: relative; display: inline-block; flex: none; width: 24px; height: var(--sf-box); }
+.name-streak .streak-fire, .gb-flame .streak-fire { --sf-box: 16px; }
+.streak-fire::before { content: ""; position: absolute; inset-inline: 0; top: calc((var(--sf-box) - 24px) / 2); height: 24px;
+  background: url("../game-art/ui/streak/streak_1.png") 0 0 / 96px 24px no-repeat; image-rendering: pixelated;
+  animation: sf-flicker 680ms steps(4) infinite; }
+@keyframes sf-flicker { to { background-position-x: -96px; } }
+.streak-fire.s2::before { background-image: url("../game-art/ui/streak/streak_2.png"); animation-duration: 600ms; }
+.streak-fire.s3::before { background-image: url("../game-art/ui/streak/streak_3.png"); animation-duration: 520ms; }
+.streak-fire.s4::before { background-image: url("../game-art/ui/streak/streak_4.png"); animation-duration: 480ms; }
+.streak-fire.s5::before { background-image: url("../game-art/ui/streak/streak_5.png"); animation-duration: 400ms; }
+.streak-fire.s6::before { background-image: url("../game-art/ui/streak/streak_6.png"); animation-duration: 340ms; }
+.streak-fire.cold::before, .streak-fire.still::before { animation: none; }
+.streak-fire.cold { filter: grayscale(1); }
+.streak-fire.still { opacity: .6; }
+.page-hidden .streak-fire::before { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { .streak-fire::before { animation: none; } }
 .hero-loading { color: var(--ink-2); padding: var(--s-24) 0; text-align: center; }
 /* Continue: the one main thing. The title large; the play button is the screen's main (teal) button. */
 .continue-btn { position: relative; display: flex; align-items: center; gap: var(--s-16); padding: var(--s-24) var(--s-16) var(--s-24) var(--s-24);
@@ -1935,7 +1950,7 @@ button.today-chip { cursor: pointer; font: inherit; }
 .gb-lang { font-weight: 600; }
 .game-bar > .gb-flame { font-variant-numeric: tabular-nums; color: var(--ink-2); }
 .gb-flame b { font-weight: 700; color: var(--ink); }
-.game-bar > .gb-flame.lit { color: var(--warn); }
+.game-bar > .gb-flame.lit { color: var(--ink); }
 .gb-flame:not(.lit) { opacity: .55; }
 .gb-big { display: flex; justify-content: center; }
 .gb-league { display: inline-flex; }

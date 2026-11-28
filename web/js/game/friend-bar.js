@@ -7,6 +7,7 @@ import { h } from "../app.js";
 import { icon as lineIcon } from "../icons.js";
 import { isLanguage, langInfo } from "../languages.js";
 import { streakNow } from "../review/streak.js";
+import { fireHtml } from "../review/fire.js";
 import { LEAGUES, TYPES, VARIANTS, beastById } from "./data.js";
 import { describe, formOf } from "./genome.js";
 import { showcaseGenome, xpToday } from "./battle.js";
@@ -109,7 +110,8 @@ export function gameBar(row, { now = new Date(), game = true, me = false, name =
         me ? "The goal streak in the creature game is a different one: days of listening or reading." : "",
       ], me && today && today.today === "open" ? { label: "Review now", run: () => { location.hash = "#/vocab"; } } : null);
     });
-    flame.innerHTML = `${lineIcon("flame", 16)}<b></b>`;
+    // (the streak's own flame at this streak's stage, review/fire.js; mine stays still until today's cards are done)
+    flame.innerHTML = `${fireHtml(n, { still: !!(me && today && today.today === "open") })}<b></b>`;
     flame.querySelector("b").textContent = n.toLocaleString();
     bar.append(flame);
   }

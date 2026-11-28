@@ -1,0 +1,23 @@
+# streak fire, stage 3 frame 4 (planned by hand, one letter per pixel)
+O=#5a1608
+R=#b8280e
+o=#ec5d14
+y=#ffa126
+Y=#ffdb4d
+W=#fff4c2
+b=#3a86e0
+c=#9ad6ff
+w=#f4fbff
+SIZE 12 12
+.......O....
+.......OO...
+......OyO...
+.....OyRO...
+....OyoRO...
+....OYyoRO..
+...OyYyoRO..
+...OYWYyoRO.
+..OyYWWYoRO.
+..OYWWWYyRO.
+..OYWWWYyRO.
+...OOOOOOO..

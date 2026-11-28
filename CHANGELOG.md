@@ -16,6 +16,7 @@ The app was called **Arabic Podcast Studio** until v0.8.0.
 
 - **New:** Crops have a fifth growth stage: between the sprout and the full plant, a young plant finding its shape, drawn by hand for all 37 crops (a carrot's orange shoulder at the soil, an apple sapling, a pea reaching for its cane).
 - **New:** **The Wellspring Trail and the glyph cave.** A path now leads north out of the village, up a trail two screens long through pine woods, over a stream and past old ruins to a cave. Inside, the Wellspring Glyph counts how many of the 3,000 most common words of your language you really know (remembered in your flashcards, or well known from battles), says how much of everyday speech they cover, and shows its six chapters; tap the wall's tablets to see every word. Each Arabic dialect has its own small stone, lit once you know all its words.
+- **New:** **The streak flame grows.** The daily streak's flame at the top of the Games page is now a hand-drawn pixel fire that flickers, and it grows with the streak: a small flame at 1 day, taller and brighter at 3 and 7, sparks at 14, a blaze at 21, and from 30 days a white-hot blaze with a blue core and embers. Friends' flames in the Friends list show their own streak's stage. It stays still if your device is set to reduce motion, and until today's flashcards are done.
 
 ## v0.79.2 — 2026-11-28
 

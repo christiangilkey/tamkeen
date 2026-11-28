@@ -1,0 +1,50 @@
+// The streak flame (review/fire.js; the owner, 2026-11-28): six hand-drawn stages growing to 30 days, animated, still
+// under "reduce motion", paused while the page is hidden, on the Games badge and beside friends' names.
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { fireClass, fireStage, FIRE_STAGES } from "../../web/js/review/fire.js";
+
+const root = new URL("../../", import.meta.url);
+const read = (p) => readFileSync(new URL(p, root), "utf8");
+
+test("the stage grows at 1, 3, 7, 14, 21 and 30 days and stays at the top after 30", () => {
+  assert.deepEqual(FIRE_STAGES, [1, 3, 7, 14, 21, 30]);
+  const want = { 0: 0, 1: 1, 2: 1, 3: 2, 6: 2, 7: 3, 13: 3, 14: 4, 20: 4, 21: 5, 29: 5, 30: 6, 31: 6, 400: 6 };
+  for (const [days, stage] of Object.entries(want)) assert.equal(fireStage(Number(days)), stage, `${days} days`);
+  assert.equal(fireStage(undefined), 0);
+  assert.equal(fireStage(-3), 0);
+});
+
+test("no streak is a grey still flame; today's cards still to do is a still one", () => {
+  assert.equal(fireClass(0), "streak-fire s1 cold");
+  assert.equal(fireClass(14), "streak-fire s4");
+  assert.equal(fireClass(14, { still: true }), "streak-fire s4 still");
+  assert.equal(fireClass(0, { still: true }), "streak-fire s1 cold");
+});
+
+test("each stage has its 4-frame sheet (12x12 frames side by side) and its hand-drawn source", () => {
+  for (let s = 1; s <= 6; s++) {
+    const png = readFileSync(new URL(`web/game-art/ui/streak/streak_${s}.png`, root));
+    assert.equal(png.readUInt32BE(16), 48, `stage ${s} width`);
+    assert.equal(png.readUInt32BE(20), 12, `stage ${s} height`);
+    readFileSync(new URL(`game/art-src/ui/streak/streak_${s}.aseprite`, root));
+  }
+});
+
+test("the flicker stops under reduce motion and while the page is hidden; the badge keeps its size", () => {
+  const css = read("web/css/app.css");
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{ \.streak-fire::before \{ animation: none; \} \}/);
+  assert.match(css, /\.page-hidden \.streak-fire::before \{ animation-play-state: paused; \}/);
+  assert.match(css, /\.streak-fire\.cold::before, \.streak-fire\.still::before \{ animation: none; \}/);
+  for (let s = 2; s <= 6; s++) assert.match(css, new RegExp(`\\.streak-fire\\.s${s}::before \\{ background-image: url\\("\\.\\./game-art/ui/streak/streak_${s}\\.png"\\)`));
+  // the box keeps the line's height; the 24px flame overflows it evenly instead of making the pill taller
+  assert.match(css, /\.streak-fire \{ --sf-box: 20px;[^}]*height: var\(--sf-box\)/);
+  assert.match(read("web/js/review/fire.js"), /visibilitychange/);
+});
+
+test("the Games badge, the friends list and the friend bar all show it", () => {
+  assert.match(read("web/js/pages/home.js"), /setFire\(el\.querySelector\("\.streak-fire"\), n, \{ still: result\.today === "open" \}\)/);
+  assert.match(read("web/js/pages/friends.js"), /class="name-streak[^`]*\$\{fireHtml\(n\)\}/);
+  assert.match(read("web/js/game/friend-bar.js"), /flame\.innerHTML = `\$\{fireHtml\(n,/);
+});
