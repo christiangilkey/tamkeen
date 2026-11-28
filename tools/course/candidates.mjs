@@ -21,8 +21,9 @@ if (!lang) throw new Error("usage: node tools/course/candidates.mjs <lang>");
 const KEEP_DEFAULT = 3200; // candidates kept: 2,000 are needed, the rest is room for the ones left out (2,600 until 2026-11-28; the extra only goes on the end)
 // Bisaya and Tagalog are counted from web text that is mostly English, names and pieces: their 2,600 candidates
 // hold only about 1,300-1,450 usable words, so they keep more. The extra ones only go on the end: ranks 1001-3600
-// come out the same. (Their ranked lists must reach that far: build/<lang>-ranked.json.)
-const KEEP_BY_LANG = { ceb: 6000, tl: 4500, hi: 3200 }; // (Hindi: its subtitles hold many English loans, which stay out)
+// come out the same. (Their ranked lists must reach that far: build/<lang>-ranked.json.) Tagalog's 4,500 gave 1,520
+// words (2026-11-28), about a third, so it keeps 7,000 to reach 3,000.
+const KEEP_BY_LANG = { ceb: 6000, tl: 7000, hi: 3200 }; // (Hindi: its subtitles hold many English loans, which stay out)
 const KEEP = KEEP_BY_LANG[lang] || KEEP_DEFAULT;
 const COMPARE = 2000;
 
