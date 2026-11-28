@@ -21,17 +21,17 @@
    "file": "ca/course.json",
    "title": "Catalan basics",
    "variety": "Central Catalan (Barcelona), in the current spelling (2017 rules: soc, dona)",
-   "words": 1000,
-   "planned": 1000,
-   "bytes": 402964,
+   "words": 3000,
+   "planned": 3000,
+   "bytes": 840200,
    "audio_bytes": 13667054,
-   "sha256": "b46503f8520c109b9a58464b7e69ec8b0cff2c9ebf56e679d3568a17556741a3",
+   "sha256": "465761ec0c2593bdf29bdf179ca88d484bbc226c2fadc9d69393457e8327de69",
    "voice": {
     "engine": "azure",
     "name": "Joana (Azure, Catalonia)",
     "synthetic": true
    },
-   "built": "2026-10-25"
+   "built": "2026-11-28"
   },
   "ceb": {
    "file": "ceb/course.json",

@@ -76,16 +76,16 @@
   },
   "ex-ca": {
    "file": "ca-examples.json.gz",
-   "bytes": 1225829,
-   "sha256": "9f8d4d3017c65ec7c8b8f594d550a17f6fa8530ff65154c8397eb2438b223db2",
+   "bytes": 1290983,
+   "sha256": "2144190e2baccf994b631eab5d0d5fb888b2e4b0c2001d840d68a2dbcae66c84",
    "title": "Catalan example sentences",
    "db": "Tatoeba + English Wiktionary (Wiktextract) + Tamkeen's Basics course",
    "license": "CC-BY-2.0-FR + CC-BY-SA-4.0",
-   "sentences": 20976,
+   "sentences": 22974,
    "wiktionary": 1401,
    "pronunciations": 23856,
-   "course": 992,
-   "forms": 9138
+   "course": 2990,
+   "forms": 9397
   },
   "ex-ceb": {
    "file": "ceb-examples.json.gz",
