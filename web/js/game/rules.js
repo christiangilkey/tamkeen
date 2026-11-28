@@ -82,6 +82,7 @@ function attach(state) {
 export function newState(seed = (Math.random() * 2 ** 32) >>> 0) {
   return attach({
     v: VERSION, xp: 0, coins: 0, goal: 10,
+    callsReset: 1, // (a new game has no spot checks to forget: normalize's one-time reset is done)
     roster: [newGenome(seed)], active: 0,
     items: { freeze: 1, hint: 0 },
     streak: 0, best_streak: 0, last_complete: "",
@@ -137,6 +138,11 @@ export function normalize(state) {
   if (Object.prototype.hasOwnProperty.call(s, "creature")) delete s.creature;
   attach(s);
   const oldCuriosity = s.curious20 !== true; // saved when curiosity filled 20 times faster
+  // Once per game (the owner, 2026-11-28: "just fix it"): the memory calls record (spot checks, game/spotcheck.js) is
+  // cleared, because up to v0.79.2 a spot check could be wider than a phone's screen and its right answer cut off, which
+  // forced misses. Luck counts again after the next 5 checks, as for a new player. The flag is in the saved game, so it
+  // happens on whichever device loads the game first and never again (merge.js keeps old misses from coming back).
+  if (s.callsReset !== 1) { s.calls = ""; s.callsReset = 1; }
   for (const [k, v] of Object.entries(fresh)) if (s[k] === undefined) s[k] = v;
   s.items = { ...fresh.items, ...(s.items || {}) };
   s.day = { ...fresh.day, ...(s.day || {}) };

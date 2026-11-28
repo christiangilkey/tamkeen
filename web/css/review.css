@@ -764,7 +764,7 @@ body.rv-open { overflow: hidden; }
 /* A spot check: a plain solid cover over the whole of the cards (the owner, 2026-11-28: "a clean cover ... It should just
    cover the whole thing"), edge to edge, the game left as it is; the word, four meanings, a 3-second bar, in the cards'
    font. It goes when the check is answered and the cards come back. */
-.rp-check { position: absolute; inset: 0; z-index: 3; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center;
+.rp-check { position: absolute; inset: 0; z-index: 3; box-sizing: border-box; display: flex; flex-direction: column; justify-content: flex-start; justify-content: safe center;
   gap: var(--s-12); padding: var(--s-16) max(var(--s-16), calc((100% - 520px) / 2)); overflow-y: auto; text-align: center;
   background: var(--surface); color: var(--ink); font-family: var(--fun-font); } /* (the cards' font beside a game: the pixel one) */
 @media (max-width: 899px) { .rp-check { padding-bottom: max(var(--s-16), env(safe-area-inset-bottom)); } }
@@ -775,8 +775,13 @@ body.rv-open { overflow: hidden; }
 .rp-check-bar i { display: block; height: 100%; width: 100%; background: var(--teal); }
 .rp-check-ask { margin: 0; font-size: var(--fs-14); color: var(--ink-2); }
 .rp-check-word { font-family: var(--ar-font); font-size: var(--fs-34); line-height: var(--lh-head); overflow-wrap: anywhere; }
-.rp-check-options { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-8); }
-.rp-opt { position: relative; display: flex; align-items: center; justify-content: center; gap: var(--s-8); min-height: 52px; padding: var(--s-8) var(--s-12);
+/* The four meanings: never wider than the box (the owner, 2026-11-28: a long meaning had stretched them off a phone's
+   screen, the word and the right answer with them): two across where there is room, else one a row, each long meaning
+   wrapping inside its own button; with too little height the box scrolls (and is centred only when it all fits). */
+.rp-check > * { flex: none; min-width: 0; }
+.rp-check-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: var(--s-8); }
+.rp-opt-text { min-width: 0; white-space: normal; overflow-wrap: anywhere; }
+.rp-opt { position: relative; min-width: 0; display: flex; align-items: center; justify-content: center; gap: var(--s-8); min-height: 52px; padding: var(--s-8) var(--s-12);
   border: 0; border-radius: var(--r-s); background: var(--surface-2); color: var(--ink); font-size: var(--fs-16); font-weight: 600; overflow-wrap: anywhere; }
 .rp-opt:disabled { cursor: default; }
 .rp-opt.right { background: var(--teal); color: var(--teal-ink); }

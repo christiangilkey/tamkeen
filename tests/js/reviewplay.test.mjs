@@ -275,3 +275,42 @@ test("typing on a docked card takes it full screen on a phone, sized to what the
   assert.ok(dock.indexOf("const sizeFull") < dock.indexOf("handle = openReview("), "set up before anything can call end()");
   assert.match(src("css/review.css"), /\.rp-full > \.rv-docked \{ position: fixed; z-index: 20; inset: auto 0; top: var\(--rp-vv-top, 0px\); height: var\(--rp-vv-h, 100dvh\); \}/);
 });
+
+test("the spot check fits a phone: the word near the top, four meanings never wider than the box, nothing cut off (the owner, 2026-11-28)", () => {
+  // "it only showed me 2 things ... neither seemed to be correct": a long meaning had stretched the two columns far wider
+  // than the screen, and the box (centred) lost its top and left, the word and the right answer with them.
+  const css = src("css/review.css");
+  assert.match(css, /\.rp-check-options \{ display: grid; grid-template-columns: repeat\(auto-fit, minmax\(min\(100%, 220px\), 1fr\)\);/, "one a row on a phone");
+  assert.match(css, /\.rp-opt-text \{ min-width: 0; white-space: normal; overflow-wrap: anywhere; \}/, "a long meaning wraps in its button");
+  assert.match(css, /\.rp-opt \{ position: relative; min-width: 0;/);
+  assert.match(css, /justify-content: flex-start; justify-content: safe center;/, "centred only when it all fits: never cut off at the top");
+  const js = src("js/game/reviewplay.js");
+  assert.ok(js.indexOf('<div class="rp-check-word"') < js.indexOf('<p class="rp-check-ask">'), "the word before the question");
+  assert.match(js, /const over = box\.scrollHeight - box\.clientHeight;/, "too tall: it grows upward over the game");
+  assert.match(js, /document\.fonts\.ready\.then\(fitBox\)/, "measured again once its fonts are in");
+});
+
+test("the memory calls record is cleared once per game (forced misses up to v0.79.2), and old misses never come back by sync", async () => {
+  const { normalize, newState } = await import("../../web/js/game/rules.js");
+  const { combine } = await import("../../web/js/game/merge.js");
+  const old = newState(3);
+  delete old.callsReset;
+  old.calls = "0011000100";
+  const s = normalize(JSON.parse(JSON.stringify(old)));
+  assert.equal(s.calls, "", "the first load clears it");
+  assert.equal(s.callsReset, 1);
+  s.calls = "11";
+  assert.equal(normalize(s).calls, "11", "and never again");
+  assert.equal(newState(4).callsReset, 1, "a new game needs no reset");
+  // a second device's copy from before the reset (more XP, so the merge's base) never brings its misses back
+  const stale = JSON.parse(JSON.stringify(old));
+  stale.xp = 9999;
+  const fresh = { ...JSON.parse(JSON.stringify(s)), calls: "111" };
+  assert.equal(combine(fresh, stale).calls, "111");
+  assert.equal(combine(stale, fresh).calls, "111");
+  assert.equal(combine(stale, fresh).callsReset, 1);
+  // two copies after it: the one with more checks
+  assert.equal(combine({ ...fresh, calls: "1" }, { ...fresh, calls: "1101", xp: 5 }).calls, "1101");
+  const py = readFileSync(new URL("../../app/sync/gamemerge.py", import.meta.url), "utf8");
+  assert.match(py, /ra, rb = _num\(a\.get\("callsReset"\)\) == 1, _num\(b\.get\("callsReset"\)\) == 1/, "the desktop server merges it the same way");
+});

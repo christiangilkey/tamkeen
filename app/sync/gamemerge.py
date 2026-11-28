@@ -356,5 +356,16 @@ def combine(mine: dict[str, Any], theirs: dict[str, Any]) -> dict[str, Any]:
     farm = _join_farm(a.get("farm"), b.get("farm"))
     if farm is not None:
         out["farm"] = farm
+    # The memory calls record after its one-time reset (rules.js normalize, callsReset), as merge.js: a copy from before
+    # the reset never brings its old misses back; of two copies after it, the one with more checks in it.
+    ra, rb = _num(a.get("callsReset")) == 1, _num(b.get("callsReset")) == 1
+    if ra or rb:
+        def calls(s: dict[str, Any]) -> str:
+            return s.get("calls") if isinstance(s.get("calls"), str) else ""
+        if ra and rb:
+            out["calls"] = calls(b) if len(calls(b)) > len(calls(a)) else calls(a)
+        else:
+            out["calls"] = calls(a if ra else b)
+        out["callsReset"] = 1
     out["updated_at"] = max(_num(a.get("updated_at")), _num(b.get("updated_at")))
     return out
