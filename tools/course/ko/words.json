@@ -25120,6 +25120,2373 @@
       "meaning": "goddess",
       "sentence": "그리스 신화에 나오는 ⟦여신⟧이에요.",
       "translation": "She's a ⟦goddess⟧ from Greek mythology."
+    },
+    {
+      "n": 2741,
+      "rank": 3284,
+      "word": "여인",
+      "pos": "noun",
+      "meaning": "woman (literary)",
+      "sentence": "그림 속 ⟦여인⟧이 웃고 있어요.",
+      "translation": "The ⟦woman⟧ in the painting is smiling."
+    },
+    {
+      "n": 2742,
+      "rank": 3285,
+      "word": "열매",
+      "pos": "noun",
+      "meaning": "fruit (of a plant); berry",
+      "sentence": "나무에 ⟦열매⟧가 많이 열렸어요.",
+      "translation": "The tree is full of ⟦fruit⟧."
+    },
+    {
+      "n": 2743,
+      "rank": 3286,
+      "word": "영감",
+      "pos": "noun",
+      "meaning": "inspiration; old man (rude)",
+      "sentence": "여행에서 많은 ⟦영감⟧을 받았어요.",
+      "translation": "I got a lot of ⟦inspiration⟧ from the trip."
+    },
+    {
+      "n": 2744,
+      "rank": 3287,
+      "word": "영리",
+      "pos": "adj",
+      "meaning": "clever; smart (영리하다); profit (영리 단체: for-profit organization)",
+      "sentence": "우리 강아지는 정말 ⟦영리⟧해요.",
+      "translation": "Our dog is really ⟦smart⟧."
+    },
+    {
+      "n": 2745,
+      "rank": 3288,
+      "word": "영주",
+      "pos": "noun",
+      "meaning": "lord (of a castle); permanent residence (영주권: green card)",
+      "sentence": "옛날에 이 성에는 ⟦영주⟧가 살았어요.",
+      "translation": "Long ago, a ⟦lord⟧ lived in this castle."
+    },
+    {
+      "n": 2746,
+      "rank": 3289,
+      "word": "우유",
+      "pos": "noun",
+      "meaning": "milk",
+      "sentence": "아침마다 ⟦우유⟧를 한 잔 마셔요.",
+      "translation": "I drink a glass of ⟦milk⟧ every morning."
+    },
+    {
+      "n": 2747,
+      "rank": 3291,
+      "word": "이치",
+      "pos": "noun",
+      "meaning": "reason; logic; the way things are",
+      "sentence": "그건 ⟦이치⟧에 안 맞아요.",
+      "translation": "That doesn't make ⟦sense⟧."
+    },
+    {
+      "n": 2748,
+      "rank": 3292,
+      "word": "인연",
+      "pos": "noun",
+      "meaning": "fate; connection (between people)",
+      "sentence": "우리는 ⟦인연⟧이 있나 봐요.",
+      "translation": "I guess we have a special ⟦connection⟧."
+    },
+    {
+      "n": 2749,
+      "rank": 3293,
+      "word": "일반인",
+      "pos": "noun",
+      "meaning": "ordinary person; member of the public",
+      "sentence": "이 시설은 ⟦일반인⟧도 이용할 수 있어요.",
+      "translation": "The ⟦general public⟧ can use this facility too."
+    },
+    {
+      "n": 2750,
+      "rank": 3294,
+      "word": "자문",
+      "pos": "noun",
+      "meaning": "advice; consultation (자문하다)",
+      "sentence": "전문가에게 ⟦자문⟧을 구했어요.",
+      "translation": "We asked an expert for ⟦advice⟧."
+    },
+    {
+      "n": 2751,
+      "rank": 3295,
+      "word": "자세히",
+      "pos": "adv",
+      "meaning": "in detail; closely",
+      "sentence": "⟦자세히⟧ 좀 설명해 주세요.",
+      "translation": "Please explain it ⟦in detail⟧."
+    },
+    {
+      "n": 2752,
+      "rank": 3296,
+      "word": "적합",
+      "pos": "adj",
+      "meaning": "suitable; right (적합하다)",
+      "sentence": "이 일은 저한테 ⟦적합⟧하지 않아요.",
+      "translation": "This job isn't ⟦right⟧ for me."
+    },
+    {
+      "n": 2753,
+      "rank": 3297,
+      "word": "전차",
+      "pos": "noun",
+      "meaning": "tank (military); streetcar",
+      "sentence": "⟦전차⟧가 도로를 지나갔어요.",
+      "translation": "A ⟦tank⟧ went down the road."
+    },
+    {
+      "n": 2754,
+      "rank": 3298,
+      "word": "지붕",
+      "pos": "noun",
+      "meaning": "roof",
+      "sentence": "⟦지붕⟧에 눈이 쌓였어요.",
+      "translation": "Snow piled up on the ⟦roof⟧."
+    },
+    {
+      "n": 2755,
+      "rank": 3299,
+      "word": "진흥",
+      "pos": "noun",
+      "meaning": "promotion (of an industry, of culture) (진흥하다)",
+      "sentence": "정부가 관광 ⟦진흥⟧에 힘쓰고 있어요.",
+      "translation": "The government is working to ⟦promote⟧ tourism."
+    },
+    {
+      "n": 2756,
+      "rank": 3300,
+      "word": "질서",
+      "pos": "noun",
+      "meaning": "order (rules); orderliness",
+      "sentence": "⟦질서⟧를 지켜 주세요.",
+      "translation": "Please keep things ⟦orderly⟧."
+    },
+    {
+      "n": 2757,
+      "rank": 3301,
+      "word": "찢다",
+      "pos": "verb",
+      "meaning": "to tear; to rip",
+      "sentence": "화가 나서 편지를 ⟦찢었⟧어요.",
+      "translation": "I got angry and ⟦tore up⟧ the letter.",
+      "form": "찢었"
+    },
+    {
+      "n": 2758,
+      "rank": 3302,
+      "word": "착용",
+      "pos": "noun",
+      "meaning": "wearing (착용하다: to wear, to put on)",
+      "sentence": "안전벨트를 꼭 ⟦착용⟧해 주세요.",
+      "translation": "Please be sure to ⟦wear⟧ your seatbelt."
+    },
+    {
+      "n": 2759,
+      "rank": 3303,
+      "word": "창문",
+      "pos": "noun",
+      "meaning": "window",
+      "sentence": "⟦창문⟧ 좀 열어도 돼요?",
+      "translation": "Can I open the ⟦window⟧?"
+    },
+    {
+      "n": 2760,
+      "rank": 3304,
+      "word": "추구",
+      "pos": "noun",
+      "meaning": "pursuit (추구하다: to pursue)",
+      "sentence": "모든 사람은 행복을 ⟦추구⟧해요.",
+      "translation": "Everyone ⟦pursues⟧ happiness."
+    },
+    {
+      "n": 2761,
+      "rank": 3305,
+      "word": "출구",
+      "pos": "noun",
+      "meaning": "exit",
+      "sentence": "삼 번 ⟦출구⟧에서 만나요.",
+      "translation": "Let's meet at ⟦Exit⟧ three."
+    },
+    {
+      "n": 2762,
+      "rank": 3307,
+      "word": "취미",
+      "pos": "noun",
+      "meaning": "hobby",
+      "sentence": "⟦취미⟧가 뭐예요?",
+      "translation": "What are your ⟦hobbies⟧?"
+    },
+    {
+      "n": 2763,
+      "rank": 3308,
+      "word": "태그",
+      "pos": "noun",
+      "meaning": "tag (on social media; a label)",
+      "sentence": "사진에 친구를 ⟦태그⟧했어요.",
+      "translation": "I ⟦tagged⟧ my friend in the photo."
+    },
+    {
+      "n": 2764,
+      "rank": 3309,
+      "word": "터널",
+      "pos": "noun",
+      "meaning": "tunnel",
+      "sentence": "⟦터널⟧ 안에서는 전화가 안 돼요.",
+      "translation": "Calls don't work in the ⟦tunnel⟧."
+    },
+    {
+      "n": 2765,
+      "rank": 3310,
+      "word": "특이",
+      "pos": "adj",
+      "meaning": "unusual; peculiar (특이하다)",
+      "sentence": "이름이 정말 ⟦특이⟧하네요.",
+      "translation": "Your name is really ⟦unusual⟧."
+    },
+    {
+      "n": 2766,
+      "rank": 3312,
+      "word": "폭행",
+      "pos": "noun",
+      "meaning": "assault (폭행하다: to assault)",
+      "sentence": "그 남자는 ⟦폭행⟧으로 체포됐어요.",
+      "translation": "That man was arrested for ⟦assault⟧."
+    },
+    {
+      "n": 2767,
+      "rank": 3313,
+      "word": "표지",
+      "pos": "noun",
+      "meaning": "cover (of a book); sign",
+      "sentence": "책 ⟦표지⟧가 예뻐서 샀어요.",
+      "translation": "I bought the book because the ⟦cover⟧ was pretty."
+    },
+    {
+      "n": 2768,
+      "rank": 3314,
+      "word": "프로필",
+      "pos": "noun",
+      "meaning": "profile",
+      "sentence": "⟦프로필⟧ 사진 바꿨어요?",
+      "translation": "Did you change your ⟦profile⟧ picture?"
+    },
+    {
+      "n": 2769,
+      "rank": 3315,
+      "word": "학부",
+      "pos": "noun",
+      "meaning": "undergraduate (studies); faculty, college",
+      "sentence": "⟦학부⟧ 때 경제학을 전공했어요.",
+      "translation": "I majored in economics as an ⟦undergrad⟧."
+    },
+    {
+      "n": 2770,
+      "rank": 3316,
+      "word": "휴대",
+      "pos": "noun",
+      "meaning": "carrying (with you) (휴대하다; 휴대폰: cell phone)",
+      "sentence": "여권을 항상 ⟦휴대⟧하세요.",
+      "translation": "Always ⟦carry⟧ your passport with you."
+    },
+    {
+      "n": 2771,
+      "rank": 3317,
+      "word": "입히다",
+      "pos": "verb",
+      "meaning": "to dress (someone); to put clothes on (someone)",
+      "sentence": "아이한테 두꺼운 옷을 ⟦입혔⟧어요.",
+      "translation": "I ⟦dressed⟧ my kid in warm clothes.",
+      "form": "입혔"
+    },
+    {
+      "n": 2772,
+      "rank": 3318,
+      "word": "하얗다",
+      "pos": "adj",
+      "meaning": "white",
+      "sentence": "눈이 와서 온 세상이 ⟦하얘⟧요.",
+      "translation": "It snowed, so the whole world is ⟦white⟧.",
+      "form": "하얘"
+    },
+    {
+      "n": 2773,
+      "rank": 3320,
+      "word": "넘기다",
+      "pos": "verb",
+      "meaning": "to turn (a page); to pass, to hand over; to get past",
+      "sentence": "다음 페이지로 ⟦넘기⟧세요.",
+      "translation": "⟦Turn⟧ to the next page.",
+      "form": "넘기"
+    },
+    {
+      "n": 2774,
+      "rank": 3321,
+      "word": "망치다",
+      "pos": "verb",
+      "meaning": "to ruin; to mess up",
+      "sentence": "시험을 완전히 ⟦망쳤⟧어요.",
+      "translation": "I totally ⟦messed up⟧ the exam.",
+      "form": "망쳤"
+    },
+    {
+      "n": 2775,
+      "rank": 3322,
+      "word": "숨기다",
+      "pos": "verb",
+      "meaning": "to hide",
+      "sentence": "뭘 ⟦숨기⟧고 있어요?",
+      "translation": "What are you ⟦hiding⟧?",
+      "form": "숨기"
+    },
+    {
+      "n": 2776,
+      "rank": 3323,
+      "word": "뒤지다",
+      "pos": "verb",
+      "meaning": "to rummage, to search through; to fall behind",
+      "sentence": "누가 제 가방을 ⟦뒤졌⟧어요?",
+      "translation": "Who ⟦went through⟧ my bag?",
+      "form": "뒤졌"
+    },
+    {
+      "n": 2777,
+      "rank": 3324,
+      "word": "흔하다",
+      "pos": "adj",
+      "meaning": "common",
+      "sentence": "이 이름은 한국에서 아주 ⟦흔해⟧요.",
+      "translation": "This name is very ⟦common⟧ in Korea.",
+      "form": "흔해"
+    },
+    {
+      "n": 2778,
+      "rank": 3326,
+      "word": "게스트",
+      "pos": "noun",
+      "meaning": "guest (on a show)",
+      "sentence": "오늘 방송의 ⟦게스트⟧는 누구예요?",
+      "translation": "Who's the ⟦guest⟧ on today's show?"
+    },
+    {
+      "n": 2779,
+      "rank": 3327,
+      "word": "구성원",
+      "pos": "noun",
+      "meaning": "member (of a group, of society)",
+      "sentence": "모든 ⟦구성원⟧이 회의에 참석했어요.",
+      "translation": "All the ⟦members⟧ attended the meeting."
+    },
+    {
+      "n": 2780,
+      "rank": 3330,
+      "word": "기법",
+      "pos": "noun",
+      "meaning": "technique",
+      "sentence": "이 그림은 새로운 ⟦기법⟧으로 그렸어요.",
+      "translation": "This painting was done with a new ⟦technique⟧."
+    },
+    {
+      "n": 2781,
+      "rank": 3331,
+      "word": "깔끔",
+      "pos": "adj",
+      "meaning": "neat; tidy; clean (깔끔하다)",
+      "sentence": "방이 정말 ⟦깔끔⟧하네요.",
+      "translation": "Your room is really ⟦tidy⟧."
+    },
+    {
+      "n": 2782,
+      "rank": 3332,
+      "word": "다이어트",
+      "pos": "noun",
+      "meaning": "diet (to lose weight)",
+      "sentence": "저 요즘 ⟦다이어트⟧ 중이에요.",
+      "translation": "I'm on a ⟦diet⟧ these days."
+    },
+    {
+      "n": 2783,
+      "rank": 3333,
+      "word": "단순히",
+      "pos": "adv",
+      "meaning": "simply; merely; just",
+      "sentence": "⟦단순히⟧ 궁금해서 물어봤어요.",
+      "translation": "I asked ⟦simply⟧ because I was curious."
+    },
+    {
+      "n": 2784,
+      "rank": 3334,
+      "word": "단일",
+      "pos": "noun",
+      "meaning": "single; unified",
+      "sentence": "남북 ⟦단일⟧팀이 경기에 나갔어요.",
+      "translation": "A ⟦unified⟧ inter-Korean team competed."
+    },
+    {
+      "n": 2785,
+      "rank": 3335,
+      "word": "단장",
+      "pos": "noun",
+      "meaning": "head, leader (of a team, a troupe, a squad); decoration",
+      "sentence": "제가 응원단 ⟦단장⟧을 맡았어요.",
+      "translation": "I became the ⟦leader⟧ of the cheering squad."
+    },
+    {
+      "n": 2786,
+      "rank": 3336,
+      "word": "뒤집다",
+      "pos": "verb",
+      "meaning": "to turn over; to flip; to turn inside out",
+      "sentence": "고기는 한 번만 ⟦뒤집⟧으세요.",
+      "translation": "⟦Flip⟧ the meat only once.",
+      "form": "뒤집"
+    },
+    {
+      "n": 2787,
+      "rank": 3337,
+      "word": "디자이너",
+      "pos": "noun",
+      "meaning": "designer",
+      "sentence": "제 꿈은 옷 ⟦디자이너⟧예요.",
+      "translation": "My dream is to be a fashion ⟦designer⟧."
+    },
+    {
+      "n": 2788,
+      "rank": 3339,
+      "word": "먼지",
+      "pos": "noun",
+      "meaning": "dust (미세먼지: fine dust)",
+      "sentence": "오늘 미세⟦먼지⟧가 심해요.",
+      "translation": "The fine ⟦dust⟧ is bad today."
+    },
+    {
+      "n": 2789,
+      "rank": 3341,
+      "word": "면적",
+      "pos": "noun",
+      "meaning": "area (size)",
+      "sentence": "이 집 ⟦면적⟧이 얼마나 돼요?",
+      "translation": "What's the floor ⟦area⟧ of this house?"
+    },
+    {
+      "n": 2790,
+      "rank": 3342,
+      "word": "무덤",
+      "pos": "noun",
+      "meaning": "grave; tomb",
+      "sentence": "할아버지 ⟦무덤⟧에 꽃을 놓았어요.",
+      "translation": "I put flowers on my grandfather's ⟦grave⟧."
+    },
+    {
+      "n": 2791,
+      "rank": 3343,
+      "word": "미션",
+      "pos": "noun",
+      "meaning": "mission; task (in games, on shows)",
+      "sentence": "이번 ⟦미션⟧은 정말 어려워요.",
+      "translation": "This ⟦mission⟧ is really hard."
+    },
+    {
+      "n": 2792,
+      "rank": 3345,
+      "word": "발굴",
+      "pos": "noun",
+      "meaning": "excavation; discovering (talent) (발굴하다)",
+      "sentence": "그 감독은 신인 배우를 많이 ⟦발굴⟧했어요.",
+      "translation": "That director ⟦discovered⟧ lots of new actors."
+    },
+    {
+      "n": 2793,
+      "rank": 3346,
+      "word": "보물",
+      "pos": "noun",
+      "meaning": "treasure",
+      "sentence": "이 사진은 제 ⟦보물⟧이에요.",
+      "translation": "This photo is my ⟦treasure⟧."
+    },
+    {
+      "n": 2794,
+      "rank": 3347,
+      "word": "복구",
+      "pos": "noun",
+      "meaning": "restoration; recovery (복구하다: to restore, to recover)",
+      "sentence": "지운 파일을 ⟦복구⟧할 수 있어요?",
+      "translation": "Can you ⟦recover⟧ the files I deleted?"
+    },
+    {
+      "n": 2795,
+      "rank": 3348,
+      "word": "복사",
+      "pos": "noun",
+      "meaning": "copy (복사하다: to copy, to photocopy)",
+      "sentence": "이것 좀 다섯 장 ⟦복사⟧해 주세요.",
+      "translation": "Please make five ⟦copies⟧ of this."
+    },
+    {
+      "n": 2796,
+      "rank": 3349,
+      "word": "부채",
+      "pos": "noun",
+      "meaning": "hand fan; debt",
+      "sentence": "더워서 ⟦부채⟧를 부쳤어요.",
+      "translation": "It was hot, so I fanned myself with a ⟦hand fan⟧."
+    },
+    {
+      "n": 2797,
+      "rank": 3350,
+      "word": "사격",
+      "pos": "noun",
+      "meaning": "shooting; firing (사격하다)",
+      "sentence": "군대에서 ⟦사격⟧ 훈련을 했어요.",
+      "translation": "We did ⟦shooting⟧ practice in the army."
+    },
+    {
+      "n": 2798,
+      "rank": 3351,
+      "word": "사양",
+      "pos": "noun",
+      "meaning": "specs; politely declining (사양하다)",
+      "sentence": "이 컴퓨터 ⟦사양⟧이 어떻게 돼요?",
+      "translation": "What are the ⟦specs⟧ on this computer?"
+    },
+    {
+      "n": 2799,
+      "rank": 3353,
+      "word": "소비자",
+      "pos": "noun",
+      "meaning": "consumer",
+      "sentence": "⟦소비자⟧들이 가격에 불만이 많아요.",
+      "translation": "⟦Consumers⟧ are very unhappy with the prices."
+    },
+    {
+      "n": 2800,
+      "rank": 3354,
+      "word": "소화",
+      "pos": "noun",
+      "meaning": "digestion; putting out a fire (소화기: fire extinguisher)",
+      "sentence": "밥 먹고 나서 ⟦소화⟧가 안 돼요.",
+      "translation": "I've had ⟦indigestion⟧ since I ate."
+    },
+    {
+      "n": 2801,
+      "rank": 3355,
+      "word": "실질",
+      "pos": "noun",
+      "meaning": "substance; reality (실질적: real, practical)",
+      "sentence": "⟦실질⟧적인 도움이 필요해요.",
+      "translation": "I need ⟦real⟧ help."
+    },
+    {
+      "n": 2802,
+      "rank": 3356,
+      "word": "썩다",
+      "pos": "verb",
+      "meaning": "to rot; to go bad",
+      "sentence": "사과가 다 ⟦썩었⟧어요.",
+      "translation": "The apples have all ⟦gone rotten⟧.",
+      "form": "썩었"
+    },
+    {
+      "n": 2803,
+      "rank": 3357,
+      "word": "아무튼",
+      "pos": "adv",
+      "meaning": "anyway",
+      "sentence": "⟦아무튼⟧ 내일 다시 얘기해요.",
+      "translation": "⟦Anyway⟧, let's talk again tomorrow."
+    },
+    {
+      "n": 2804,
+      "rank": 3358,
+      "word": "아이디",
+      "pos": "noun",
+      "meaning": "user ID; username",
+      "sentence": "⟦아이디⟧랑 비밀번호를 입력하세요.",
+      "translation": "Enter your ⟦ID⟧ and password."
+    },
+    {
+      "n": 2805,
+      "rank": 3359,
+      "word": "예비",
+      "pos": "noun",
+      "meaning": "spare; preliminary; future, to-be (예비 신부: bride-to-be)",
+      "sentence": "⟦예비⟧ 타이어는 트렁크에 있어요.",
+      "translation": "The ⟦spare⟧ tire is in the trunk."
+    },
+    {
+      "n": 2806,
+      "rank": 3360,
+      "word": "온갖",
+      "pos": "det",
+      "meaning": "all kinds of",
+      "sentence": "⟦온갖⟧ 핑계를 다 대요.",
+      "translation": "He makes ⟦all kinds of⟧ excuses."
+    },
+    {
+      "n": 2807,
+      "rank": 3361,
+      "word": "웹툰",
+      "pos": "noun",
+      "meaning": "webtoon (online comic)",
+      "sentence": "요즘 재밌는 ⟦웹툰⟧ 있어요?",
+      "translation": "Are there any good ⟦webtoons⟧ these days?"
+    },
+    {
+      "n": 2808,
+      "rank": 3362,
+      "word": "유기",
+      "pos": "noun",
+      "meaning": "abandonment (유기견: abandoned dog); organic (유기농)",
+      "sentence": "⟦유기⟧견을 입양했어요.",
+      "translation": "I adopted an ⟦abandoned⟧ dog."
+    },
+    {
+      "n": 2809,
+      "rank": 3363,
+      "word": "저자",
+      "pos": "noun",
+      "meaning": "author",
+      "sentence": "이 책의 ⟦저자⟧를 직접 만났어요.",
+      "translation": "I met the ⟦author⟧ of this book in person."
+    },
+    {
+      "n": 2810,
+      "rank": 3364,
+      "word": "좌석",
+      "pos": "noun",
+      "meaning": "seat",
+      "sentence": "창가 ⟦좌석⟧으로 주세요.",
+      "translation": "A window ⟦seat⟧, please."
+    },
+    {
+      "n": 2811,
+      "rank": 3365,
+      "word": "진리",
+      "pos": "noun",
+      "meaning": "truth",
+      "sentence": "그건 변하지 않는 ⟦진리⟧예요.",
+      "translation": "That's a ⟦truth⟧ that never changes."
+    },
+    {
+      "n": 2812,
+      "rank": 3367,
+      "word": "추락",
+      "pos": "noun",
+      "meaning": "fall; crash (추락하다: to crash, to fall)",
+      "sentence": "비행기가 바다에 ⟦추락⟧했어요.",
+      "translation": "The plane ⟦crashed⟧ into the sea."
+    },
+    {
+      "n": 2813,
+      "rank": 3369,
+      "word": "포럼",
+      "pos": "noun",
+      "meaning": "forum",
+      "sentence": "다음 주에 경제 ⟦포럼⟧이 열려요.",
+      "translation": "An economic ⟦forum⟧ is being held next week."
+    },
+    {
+      "n": 2814,
+      "rank": 3370,
+      "word": "협의회",
+      "pos": "noun",
+      "meaning": "council; association",
+      "sentence": "학부모 ⟦협의회⟧에 참석했어요.",
+      "translation": "I attended the parents' ⟦council⟧."
+    },
+    {
+      "n": 2815,
+      "rank": 3371,
+      "word": "홀로",
+      "pos": "adv",
+      "meaning": "alone; by oneself",
+      "sentence": "그는 ⟦홀로⟧ 아이를 키웠어요.",
+      "translation": "He raised the child ⟦alone⟧."
+    },
+    {
+      "n": 2816,
+      "rank": 3372,
+      "word": "화상",
+      "pos": "noun",
+      "meaning": "burn (injury); video (화상 회의: video call)",
+      "sentence": "뜨거운 물에 ⟦화상⟧을 입었어요.",
+      "translation": "I got a ⟦burn⟧ from hot water."
+    },
+    {
+      "n": 2817,
+      "rank": 3373,
+      "word": "회전",
+      "pos": "noun",
+      "meaning": "turning; rotation (회전하다: to turn, to spin)",
+      "sentence": "⟦회전⟧초밥 먹으러 갈래요?",
+      "translation": "Want to go for ⟦conveyor-belt⟧ sushi?"
+    },
+    {
+      "n": 2818,
+      "rank": 3374,
+      "word": "따라가다",
+      "pos": "verb",
+      "meaning": "to follow; to go along (with)",
+      "sentence": "앞차를 ⟦따라가⟧ 주세요.",
+      "translation": "Please ⟦follow⟧ the car in front.",
+      "form": "따라가"
+    },
+    {
+      "n": 2819,
+      "rank": 3375,
+      "word": "신나다",
+      "pos": "verb",
+      "meaning": "to be excited; to have fun",
+      "sentence": "아이들이 눈을 보고 ⟦신났⟧어요.",
+      "translation": "The kids ⟦got excited⟧ when they saw the snow.",
+      "form": "신났"
+    },
+    {
+      "n": 2820,
+      "rank": 3376,
+      "word": "주어지다",
+      "pos": "verb",
+      "meaning": "to be given",
+      "sentence": "우리에게 한 시간이 ⟦주어졌⟧어요.",
+      "translation": "We ⟦were given⟧ one hour.",
+      "form": "주어졌"
+    },
+    {
+      "n": 2821,
+      "rank": 3377,
+      "word": "급하다",
+      "pos": "adj",
+      "meaning": "urgent; in a hurry",
+      "sentence": "⟦급한⟧ 일이 생겨서 먼저 갈게요.",
+      "translation": "Something ⟦urgent⟧ came up, so I'll head out first.",
+      "form": "급한"
+    },
+    {
+      "n": 2822,
+      "rank": 3378,
+      "word": "꿈꾸다",
+      "pos": "verb",
+      "meaning": "to dream (of)",
+      "sentence": "어릴 때부터 가수를 ⟦꿈꿨⟧어요.",
+      "translation": "I've ⟦dreamed⟧ of being a singer since I was little.",
+      "form": "꿈꿨"
+    },
+    {
+      "n": 2823,
+      "rank": 3379,
+      "word": "잃어버리다",
+      "pos": "verb",
+      "meaning": "to lose (something)",
+      "sentence": "휴대폰을 ⟦잃어버렸⟧어요.",
+      "translation": "I ⟦lost⟧ my phone.",
+      "form": "잃어버렸"
+    },
+    {
+      "n": 2824,
+      "rank": 3380,
+      "word": "이따",
+      "pos": "adv",
+      "meaning": "later (today); in a bit",
+      "sentence": "⟦이따⟧ 전화할게요.",
+      "translation": "I'll call you ⟦later⟧."
+    },
+    {
+      "n": 2825,
+      "rank": 3381,
+      "word": "끼다",
+      "pos": "verb",
+      "meaning": "to wear (a ring, glasses, gloves); to get stuck; to fog up",
+      "sentence": "결혼반지를 ⟦끼⟧고 있어요.",
+      "translation": "She's ⟦wearing⟧ a wedding ring.",
+      "form": "끼"
+    },
+    {
+      "n": 2826,
+      "rank": 3382,
+      "word": "개설",
+      "pos": "noun",
+      "meaning": "opening (an account, a course) (개설하다)",
+      "sentence": "은행에서 통장을 ⟦개설⟧했어요.",
+      "translation": "I ⟦opened⟧ a bank account."
+    },
+    {
+      "n": 2827,
+      "rank": 3383,
+      "word": "고교",
+      "pos": "noun",
+      "meaning": "high school (short for 고등학교)",
+      "sentence": "그 두 사람은 ⟦고교⟧ 동창이에요.",
+      "translation": "Those two were ⟦high school⟧ classmates."
+    },
+    {
+      "n": 2828,
+      "rank": 3384,
+      "word": "교육청",
+      "pos": "noun",
+      "meaning": "office of education (school district)",
+      "sentence": "⟦교육청⟧에서 새 정책을 발표했어요.",
+      "translation": "The ⟦education office⟧ announced a new policy."
+    },
+    {
+      "n": 2829,
+      "rank": 3385,
+      "word": "귀신",
+      "pos": "noun",
+      "meaning": "ghost",
+      "sentence": "이 집에 ⟦귀신⟧이 나온대요.",
+      "translation": "They say there's a ⟦ghost⟧ in this house."
+    },
+    {
+      "n": 2830,
+      "rank": 3386,
+      "word": "규제",
+      "pos": "noun",
+      "meaning": "regulation; restriction (규제하다)",
+      "sentence": "정부가 ⟦규제⟧를 강화했어요.",
+      "translation": "The government tightened ⟦regulations⟧."
+    },
+    {
+      "n": 2831,
+      "rank": 3387,
+      "word": "늙다",
+      "pos": "verb",
+      "meaning": "to grow old",
+      "sentence": "저도 이제 ⟦늙었⟧나 봐요.",
+      "translation": "I guess I'm ⟦getting old⟧ too.",
+      "form": "늙었"
+    },
+    {
+      "n": 2832,
+      "rank": 3388,
+      "word": "대박",
+      "pos": "noun",
+      "meaning": "awesome; huge hit; jackpot",
+      "sentence": "와, 이거 ⟦대박⟧이에요!",
+      "translation": "Wow, this is ⟦awesome⟧!"
+    },
+    {
+      "n": 2833,
+      "rank": 3389,
+      "word": "도서",
+      "pos": "noun",
+      "meaning": "books (formal)",
+      "sentence": "⟦도서⟧ 대출은 두 권까지 돼요.",
+      "translation": "You can borrow up to two ⟦books⟧."
+    },
+    {
+      "n": 2834,
+      "rank": 3393,
+      "word": "명확",
+      "pos": "adj",
+      "meaning": "clear (명확하다)",
+      "sentence": "답이 ⟦명확⟧하지 않아요.",
+      "translation": "The answer isn't ⟦clear⟧."
+    },
+    {
+      "n": 2835,
+      "rank": 3394,
+      "word": "물고기",
+      "pos": "noun",
+      "meaning": "fish (alive)",
+      "sentence": "강에 ⟦물고기⟧가 많아요.",
+      "translation": "There are lots of ⟦fish⟧ in the river."
+    },
+    {
+      "n": 2836,
+      "rank": 3395,
+      "word": "백인",
+      "pos": "noun",
+      "meaning": "white person",
+      "sentence": "그 동네에는 ⟦백인⟧이 많이 살아요.",
+      "translation": "Lots of ⟦white people⟧ live in that neighborhood."
+    },
+    {
+      "n": 2837,
+      "rank": 3396,
+      "word": "벌이",
+      "pos": "noun",
+      "meaning": "earnings; income",
+      "sentence": "요즘 ⟦벌이⟧가 괜찮아요.",
+      "translation": "My ⟦earnings⟧ are decent these days."
+    },
+    {
+      "n": 2838,
+      "rank": 3397,
+      "word": "법칙",
+      "pos": "noun",
+      "meaning": "law (of nature); rule",
+      "sentence": "그게 자연의 ⟦법칙⟧이에요.",
+      "translation": "That's the ⟦law⟧ of nature."
+    },
+    {
+      "n": 2839,
+      "rank": 3398,
+      "word": "복원",
+      "pos": "noun",
+      "meaning": "restoration (복원하다: to restore)",
+      "sentence": "이 궁은 몇 년 전에 ⟦복원⟧됐어요.",
+      "translation": "This palace was ⟦restored⟧ a few years ago."
+    },
+    {
+      "n": 2840,
+      "rank": 3399,
+      "word": "불행",
+      "pos": "noun",
+      "meaning": "unhappiness; misfortune (불행하다: unhappy)",
+      "sentence": "돈이 많아도 ⟦불행⟧할 수 있어요.",
+      "translation": "You can be ⟦unhappy⟧ even with lots of money."
+    },
+    {
+      "n": 2841,
+      "rank": 3400,
+      "word": "사막",
+      "pos": "noun",
+      "meaning": "desert",
+      "sentence": "⟦사막⟧에서 낙타를 탔어요.",
+      "translation": "I rode a camel in the ⟦desert⟧."
+    },
+    {
+      "n": 2842,
+      "rank": 3401,
+      "word": "샘플",
+      "pos": "noun",
+      "meaning": "sample",
+      "sentence": "화장품 ⟦샘플⟧ 좀 주세요.",
+      "translation": "Can I have some cosmetic ⟦samples⟧?"
+    },
+    {
+      "n": 2843,
+      "rank": 3402,
+      "word": "생태",
+      "pos": "noun",
+      "meaning": "ecology; ecosystem",
+      "sentence": "이 강의 ⟦생태⟧가 많이 회복됐어요.",
+      "translation": "The river's ⟦ecosystem⟧ has recovered a lot."
+    },
+    {
+      "n": 2844,
+      "rank": 3404,
+      "word": "시사",
+      "pos": "noun",
+      "meaning": "current affairs",
+      "sentence": "아버지는 ⟦시사⟧ 프로그램을 즐겨 보세요.",
+      "translation": "My father enjoys ⟦current affairs⟧ programs."
+    },
+    {
+      "n": 2845,
+      "rank": 3405,
+      "word": "안경",
+      "pos": "noun",
+      "meaning": "glasses",
+      "sentence": "⟦안경⟧ 어디 뒀는지 기억이 안 나요.",
+      "translation": "I can't remember where I put my ⟦glasses⟧."
+    },
+    {
+      "n": 2846,
+      "rank": 3407,
+      "word": "연상",
+      "pos": "noun",
+      "meaning": "older (partner); association (연상하다: to bring to mind)",
+      "sentence": "남자 친구가 저보다 세 살 ⟦연상⟧이에요.",
+      "translation": "My boyfriend is three years ⟦older⟧ than me."
+    },
+    {
+      "n": 2847,
+      "rank": 3408,
+      "word": "외모",
+      "pos": "noun",
+      "meaning": "(physical) appearance; looks",
+      "sentence": "⟦외모⟧보다 성격이 중요해요.",
+      "translation": "Personality matters more than ⟦looks⟧."
+    },
+    {
+      "n": 2848,
+      "rank": 3409,
+      "word": "요인",
+      "pos": "noun",
+      "meaning": "factor; cause",
+      "sentence": "스트레스는 병의 큰 ⟦요인⟧이에요.",
+      "translation": "Stress is a big ⟦factor⟧ in illness."
+    },
+    {
+      "n": 2849,
+      "rank": 3410,
+      "word": "우울",
+      "pos": "adj",
+      "meaning": "depressed; gloomy (우울하다; 우울증: depression)",
+      "sentence": "비가 오면 기분이 ⟦우울⟧해요.",
+      "translation": "When it rains, I feel ⟦down⟧."
+    },
+    {
+      "n": 2850,
+      "rank": 3411,
+      "word": "이분",
+      "pos": "pron",
+      "meaning": "this person (polite)",
+      "sentence": "⟦이분⟧이 제 선생님이세요.",
+      "translation": "⟦This⟧ is my teacher."
+    },
+    {
+      "n": 2851,
+      "rank": 3413,
+      "word": "익다",
+      "pos": "verb",
+      "meaning": "to be cooked; to ripen; to become familiar",
+      "sentence": "고기가 아직 안 ⟦익었⟧어요.",
+      "translation": "The meat isn't ⟦cooked⟧ yet.",
+      "form": "익었"
+    },
+    {
+      "n": 2852,
+      "rank": 3414,
+      "word": "일부러",
+      "pos": "adv",
+      "meaning": "on purpose",
+      "sentence": "⟦일부러⟧ 그런 거 아니에요.",
+      "translation": "I didn't do it ⟦on purpose⟧."
+    },
+    {
+      "n": 2853,
+      "rank": 3415,
+      "word": "제휴",
+      "pos": "noun",
+      "meaning": "partnership; tie-up (제휴하다)",
+      "sentence": "두 회사가 ⟦제휴⟧를 맺었어요.",
+      "translation": "The two companies formed a ⟦partnership⟧."
+    },
+    {
+      "n": 2854,
+      "rank": 3416,
+      "word": "주사",
+      "pos": "noun",
+      "meaning": "injection; shot",
+      "sentence": "병원에서 ⟦주사⟧를 맞았어요.",
+      "translation": "I got a ⟦shot⟧ at the hospital."
+    },
+    {
+      "n": 2855,
+      "rank": 3417,
+      "word": "주체",
+      "pos": "noun",
+      "meaning": "subject; the main agent, driving force",
+      "sentence": "이 행사의 ⟦주체⟧는 학생들이에요.",
+      "translation": "The students are the ⟦driving force⟧ behind this event."
+    },
+    {
+      "n": 2856,
+      "rank": 3418,
+      "word": "중국어",
+      "pos": "noun",
+      "meaning": "Chinese (language)",
+      "sentence": "⟦중국어⟧를 조금 할 줄 알아요.",
+      "translation": "I can speak a little ⟦Chinese⟧."
+    },
+    {
+      "n": 2857,
+      "rank": 3419,
+      "word": "증권",
+      "pos": "noun",
+      "meaning": "securities; stocks (증권사: brokerage)",
+      "sentence": "형은 ⟦증권⟧ 회사에 다녀요.",
+      "translation": "My older brother works at a ⟦securities⟧ firm."
+    },
+    {
+      "n": 2858,
+      "rank": 3420,
+      "word": "지향",
+      "pos": "noun",
+      "meaning": "aim; orientation (지향하다: to aim for)",
+      "sentence": "우리 회사는 고객 만족을 ⟦지향⟧해요.",
+      "translation": "Our company ⟦aims for⟧ customer satisfaction."
+    },
+    {
+      "n": 2859,
+      "rank": 3422,
+      "word": "집착",
+      "pos": "noun",
+      "meaning": "obsession (집착하다: to be obsessed)",
+      "sentence": "그 사람은 돈에 ⟦집착⟧해요.",
+      "translation": "He's ⟦obsessed⟧ with money."
+    },
+    {
+      "n": 2860,
+      "rank": 3423,
+      "word": "체력",
+      "pos": "noun",
+      "meaning": "stamina; physical strength",
+      "sentence": "요즘 ⟦체력⟧이 많이 떨어졌어요.",
+      "translation": "My ⟦stamina⟧ has dropped a lot lately."
+    },
+    {
+      "n": 2861,
+      "rank": 3424,
+      "word": "출근",
+      "pos": "noun",
+      "meaning": "going to work (출근하다: to go to work)",
+      "sentence": "저는 아침 여덟 시에 ⟦출근⟧해요.",
+      "translation": "I ⟦go to work⟧ at eight in the morning."
+    },
+    {
+      "n": 2862,
+      "rank": 3425,
+      "word": "캠페인",
+      "pos": "noun",
+      "meaning": "campaign",
+      "sentence": "학교에서 환경 ⟦캠페인⟧을 했어요.",
+      "translation": "We ran an environmental ⟦campaign⟧ at school."
+    },
+    {
+      "n": 2863,
+      "rank": 3428,
+      "word": "특별히",
+      "pos": "adv",
+      "meaning": "especially; particularly",
+      "sentence": "⟦특별히⟧ 먹고 싶은 거 있어요?",
+      "translation": "Is there anything you ⟦particularly⟧ want to eat?"
+    },
+    {
+      "n": 2864,
+      "rank": 3429,
+      "word": "파견",
+      "pos": "noun",
+      "meaning": "dispatch; sending (staff) (파견하다: to send)",
+      "sentence": "회사에서 저를 해외로 ⟦파견⟧했어요.",
+      "translation": "My company ⟦sent⟧ me abroad."
+    },
+    {
+      "n": 2865,
+      "rank": 3431,
+      "word": "풍부",
+      "pos": "adj",
+      "meaning": "rich; abundant (풍부하다)",
+      "sentence": "이 과일은 비타민이 ⟦풍부⟧해요.",
+      "translation": "This fruit is ⟦rich⟧ in vitamins."
+    },
+    {
+      "n": 2866,
+      "rank": 3432,
+      "word": "해양",
+      "pos": "noun",
+      "meaning": "ocean; marine",
+      "sentence": "저는 ⟦해양⟧ 생물에 관심이 많아요.",
+      "translation": "I'm really interested in ⟦marine⟧ life."
+    },
+    {
+      "n": 2867,
+      "rank": 3433,
+      "word": "협박",
+      "pos": "noun",
+      "meaning": "threat (협박하다: to threaten)",
+      "sentence": "누가 저를 ⟦협박⟧하고 있어요.",
+      "translation": "Someone is ⟦threatening⟧ me."
+    },
+    {
+      "n": 2868,
+      "rank": 3434,
+      "word": "활발",
+      "pos": "adj",
+      "meaning": "lively; outgoing; active (활발하다)",
+      "sentence": "제 딸은 성격이 ⟦활발⟧해요.",
+      "translation": "My daughter is very ⟦outgoing⟧."
+    },
+    {
+      "n": 2869,
+      "rank": 3436,
+      "word": "가하다",
+      "pos": "verb",
+      "meaning": "to apply, to put (pressure, force) (formal)",
+      "sentence": "정부가 그 회사에 압력을 ⟦가했⟧어요.",
+      "translation": "The government ⟦put⟧ pressure on that company.",
+      "form": "가했"
+    },
+    {
+      "n": 2870,
+      "rank": 3437,
+      "word": "교황",
+      "pos": "noun",
+      "meaning": "the Pope",
+      "sentence": "⟦교황⟧이 한국을 방문했어요.",
+      "translation": "The ⟦Pope⟧ visited Korea."
+    },
+    {
+      "n": 2871,
+      "rank": 3438,
+      "word": "구리",
+      "pos": "noun",
+      "meaning": "copper",
+      "sentence": "이 냄비는 ⟦구리⟧로 만들었어요.",
+      "translation": "This pot is made of ⟦copper⟧."
+    },
+    {
+      "n": 2872,
+      "rank": 3439,
+      "word": "군수",
+      "pos": "noun",
+      "meaning": "county head; military supplies",
+      "sentence": "⟦군수⟧가 마을 행사에 왔어요.",
+      "translation": "The ⟦county head⟧ came to the village event."
+    },
+    {
+      "n": 2873,
+      "rank": 3440,
+      "word": "기름",
+      "pos": "noun",
+      "meaning": "oil; fuel, gas",
+      "sentence": "차에 ⟦기름⟧ 넣어야 돼요.",
+      "translation": "I need to put ⟦gas⟧ in the car."
+    },
+    {
+      "n": 2874,
+      "rank": 3441,
+      "word": "꾸준히",
+      "pos": "adv",
+      "meaning": "steadily; regularly",
+      "sentence": "운동을 ⟦꾸준히⟧ 하고 있어요.",
+      "translation": "I'm exercising ⟦regularly⟧."
+    },
+    {
+      "n": 2875,
+      "rank": 3442,
+      "word": "난리",
+      "pos": "noun",
+      "meaning": "fuss; chaos; uproar",
+      "sentence": "아이들 때문에 집이 ⟦난리⟧예요.",
+      "translation": "The house is ⟦chaos⟧ because of the kids."
+    },
+    {
+      "n": 2876,
+      "rank": 3443,
+      "word": "도덕",
+      "pos": "noun",
+      "meaning": "morality; ethics (a school subject)",
+      "sentence": "그건 ⟦도덕⟧적으로 문제가 있어요.",
+      "translation": "That's ⟦morally⟧ questionable."
+    },
+    {
+      "n": 2877,
+      "rank": 3444,
+      "word": "동화",
+      "pos": "noun",
+      "meaning": "fairy tale; children's story",
+      "sentence": "자기 전에 아이에게 ⟦동화⟧를 읽어 줘요.",
+      "translation": "I read my child a ⟦fairy tale⟧ before bed."
+    },
+    {
+      "n": 2878,
+      "rank": 3445,
+      "word": "드라이브",
+      "pos": "noun",
+      "meaning": "drive (for fun); (computer) drive",
+      "sentence": "주말에 바닷가로 ⟦드라이브⟧ 갔어요.",
+      "translation": "We went for a ⟦drive⟧ to the beach on the weekend."
+    },
+    {
+      "n": 2879,
+      "rank": 3446,
+      "word": "똑똑",
+      "pos": "adj",
+      "meaning": "smart (똑똑하다); knock knock (똑똑)",
+      "sentence": "그 아이는 정말 ⟦똑똑⟧해요.",
+      "translation": "That kid is really ⟦smart⟧."
+    },
+    {
+      "n": 2880,
+      "rank": 3449,
+      "word": "로맨스",
+      "pos": "noun",
+      "meaning": "romance",
+      "sentence": "저는 ⟦로맨스⟧ 영화를 좋아해요.",
+      "translation": "I like ⟦romance⟧ movies."
+    },
+    {
+      "n": 2881,
+      "rank": 3453,
+      "word": "맛집",
+      "pos": "noun",
+      "meaning": "great place to eat; popular restaurant",
+      "sentence": "이 근처에 ⟦맛집⟧이 많아요.",
+      "translation": "There are lots of ⟦great places to eat⟧ around here."
+    },
+    {
+      "n": 2882,
+      "rank": 3455,
+      "word": "명성",
+      "pos": "noun",
+      "meaning": "fame; reputation",
+      "sentence": "그 식당은 ⟦명성⟧만큼 맛있었어요.",
+      "translation": "That restaurant was as good as its ⟦reputation⟧."
+    },
+    {
+      "n": 2883,
+      "rank": 3456,
+      "word": "문구",
+      "pos": "noun",
+      "meaning": "stationery; phrase, wording",
+      "sentence": "학교 앞 ⟦문구⟧점에서 공책을 샀어요.",
+      "translation": "I bought a notebook at the ⟦stationery⟧ store in front of the school."
+    },
+    {
+      "n": 2884,
+      "rank": 3457,
+      "word": "문명",
+      "pos": "noun",
+      "meaning": "civilization",
+      "sentence": "고대 ⟦문명⟧에 관한 책을 읽었어요.",
+      "translation": "I read a book about ancient ⟦civilizations⟧."
+    },
+    {
+      "n": 2885,
+      "rank": 3458,
+      "word": "배정",
+      "pos": "noun",
+      "meaning": "assignment; allocation (배정되다: to be assigned)",
+      "sentence": "저는 삼 반에 ⟦배정⟧됐어요.",
+      "translation": "I ⟦was assigned⟧ to class three."
+    },
+    {
+      "n": 2886,
+      "rank": 3459,
+      "word": "사령관",
+      "pos": "noun",
+      "meaning": "commander",
+      "sentence": "⟦사령관⟧이 공격 명령을 내렸어요.",
+      "translation": "The ⟦commander⟧ gave the order to attack."
+    },
+    {
+      "n": 2887,
+      "rank": 3460,
+      "word": "상사",
+      "pos": "noun",
+      "meaning": "boss; superior (at work)",
+      "sentence": "⟦상사⟧ 때문에 스트레스를 받아요.",
+      "translation": "My ⟦boss⟧ stresses me out."
+    },
+    {
+      "n": 2888,
+      "rank": 3461,
+      "word": "상영",
+      "pos": "noun",
+      "meaning": "screening, showing (of a film) (상영하다)",
+      "sentence": "그 영화는 지금 ⟦상영⟧ 중이에요.",
+      "translation": "That movie is ⟦showing⟧ now."
+    },
+    {
+      "n": 2889,
+      "rank": 3462,
+      "word": "술집",
+      "pos": "noun",
+      "meaning": "bar; pub",
+      "sentence": "회사 앞 ⟦술집⟧에서 만나요.",
+      "translation": "Let's meet at the ⟦bar⟧ in front of the office."
+    },
+    {
+      "n": 2890,
+      "rank": 3463,
+      "word": "신설",
+      "pos": "noun",
+      "meaning": "newly setting up (신설되다: to be newly established)",
+      "sentence": "우리 학교에 새 학과가 ⟦신설⟧됐어요.",
+      "translation": "A new department ⟦was set up⟧ at our school."
+    },
+    {
+      "n": 2891,
+      "rank": 3464,
+      "word": "아뇨",
+      "pos": "interj",
+      "meaning": "no (polite, spoken)",
+      "sentence": "⟦아뇨⟧, 괜찮아요.",
+      "translation": "⟦No⟧, I'm fine."
+    },
+    {
+      "n": 2892,
+      "rank": 3465,
+      "word": "양쪽",
+      "pos": "noun",
+      "meaning": "both sides",
+      "sentence": "길 ⟦양쪽⟧에 나무가 있어요.",
+      "translation": "There are trees on ⟦both sides⟧ of the road."
+    },
+    {
+      "n": 2893,
+      "rank": 3466,
+      "word": "어머",
+      "pos": "interj",
+      "meaning": "oh my (said mostly by women)",
+      "sentence": "⟦어머⟧, 정말이에요?",
+      "translation": "⟦Oh my⟧, really?"
+    },
+    {
+      "n": 2894,
+      "rank": 3467,
+      "word": "연재",
+      "pos": "noun",
+      "meaning": "serialization (연재하다: to publish in installments)",
+      "sentence": "그 작가는 인터넷에 소설을 ⟦연재⟧해요.",
+      "translation": "That writer ⟦serializes⟧ a novel online."
+    },
+    {
+      "n": 2895,
+      "rank": 3468,
+      "word": "오리",
+      "pos": "noun",
+      "meaning": "duck",
+      "sentence": "호수에 ⟦오리⟧가 떠 있어요.",
+      "translation": "There are ⟦ducks⟧ floating on the lake."
+    },
+    {
+      "n": 2896,
+      "rank": 3469,
+      "word": "왠지",
+      "pos": "adv",
+      "meaning": "somehow; for some reason",
+      "sentence": "⟦왠지⟧ 오늘은 기분이 좋아요.",
+      "translation": "⟦For some reason⟧, I feel good today."
+    },
+    {
+      "n": 2897,
+      "rank": 3470,
+      "word": "우정",
+      "pos": "noun",
+      "meaning": "friendship",
+      "sentence": "우리 ⟦우정⟧은 영원할 거예요.",
+      "translation": "Our ⟦friendship⟧ will last forever."
+    },
+    {
+      "n": 2898,
+      "rank": 3472,
+      "word": "유로",
+      "pos": "noun",
+      "meaning": "euro",
+      "sentence": "여기서 ⟦유로⟧로 환전할 수 있어요?",
+      "translation": "Can I change money into ⟦euros⟧ here?"
+    },
+    {
+      "n": 2899,
+      "rank": 3473,
+      "word": "의문",
+      "pos": "noun",
+      "meaning": "doubt; question",
+      "sentence": "그 말에 ⟦의문⟧이 들었어요.",
+      "translation": "I had ⟦doubts⟧ about what he said."
+    },
+    {
+      "n": 2900,
+      "rank": 3474,
+      "word": "의존",
+      "pos": "noun",
+      "meaning": "dependence (의존하다: to depend on)",
+      "sentence": "요즘 사람들은 휴대폰에 너무 ⟦의존⟧해요.",
+      "translation": "People these days ⟦depend⟧ too much on their phones."
+    },
+    {
+      "n": 2901,
+      "rank": 3475,
+      "word": "이식",
+      "pos": "noun",
+      "meaning": "transplant (이식하다)",
+      "sentence": "아버지가 신장 ⟦이식⟧ 수술을 받으셨어요.",
+      "translation": "My father had a kidney ⟦transplant⟧."
+    },
+    {
+      "n": 2902,
+      "rank": 3476,
+      "word": "이자",
+      "pos": "noun",
+      "meaning": "interest (on money)",
+      "sentence": "은행 ⟦이자⟧가 너무 낮아요.",
+      "translation": "Bank ⟦interest⟧ rates are too low."
+    },
+    {
+      "n": 2903,
+      "rank": 3477,
+      "word": "인종",
+      "pos": "noun",
+      "meaning": "race (of people)",
+      "sentence": "⟦인종⟧ 차별은 나쁜 거예요.",
+      "translation": "⟦Racial⟧ discrimination is wrong."
+    },
+    {
+      "n": 2904,
+      "rank": 3478,
+      "word": "자본",
+      "pos": "noun",
+      "meaning": "capital (money)",
+      "sentence": "가게를 열려면 ⟦자본⟧이 필요해요.",
+      "translation": "You need ⟦capital⟧ to open a store."
+    },
+    {
+      "n": 2905,
+      "rank": 3479,
+      "word": "조기",
+      "pos": "noun",
+      "meaning": "early (조기 졸업: early graduation); yellow croaker (fish)",
+      "sentence": "형은 대학을 ⟦조기⟧ 졸업했어요.",
+      "translation": "My brother graduated from college ⟦early⟧."
+    },
+    {
+      "n": 2906,
+      "rank": 3480,
+      "word": "지위",
+      "pos": "noun",
+      "meaning": "status; position",
+      "sentence": "그분은 회사에서 높은 ⟦지위⟧에 있어요.",
+      "translation": "He holds a high ⟦position⟧ in the company."
+    },
+    {
+      "n": 2907,
+      "rank": 3482,
+      "word": "철저",
+      "pos": "adj",
+      "meaning": "thorough (철저하다; 철저히: thoroughly)",
+      "sentence": "시험 준비를 ⟦철저⟧하게 했어요.",
+      "translation": "I prepared ⟦thoroughly⟧ for the exam."
+    },
+    {
+      "n": 2908,
+      "rank": 3483,
+      "word": "추측",
+      "pos": "noun",
+      "meaning": "guess; speculation (추측하다: to guess)",
+      "sentence": "그건 그냥 제 ⟦추측⟧이에요.",
+      "translation": "That's just my ⟦guess⟧."
+    },
+    {
+      "n": 2909,
+      "rank": 3484,
+      "word": "침",
+      "pos": "noun",
+      "meaning": "spit, saliva; acupuncture (needle)",
+      "sentence": "길에 ⟦침⟧ 뱉지 마세요.",
+      "translation": "Don't ⟦spit⟧ on the street."
+    },
+    {
+      "n": 2910,
+      "rank": 3485,
+      "word": "틈",
+      "pos": "noun",
+      "meaning": "gap; crack; a spare moment",
+      "sentence": "바쁘시겠지만 ⟦틈⟧ 날 때 연락 주세요.",
+      "translation": "I know you're busy, but call me when you ⟦get a moment⟧."
+    },
+    {
+      "n": 2911,
+      "rank": 3486,
+      "word": "흡수",
+      "pos": "noun",
+      "meaning": "absorption (흡수하다: to absorb)",
+      "sentence": "이 수건은 물을 잘 ⟦흡수⟧해요.",
+      "translation": "This towel ⟦absorbs⟧ water well."
+    },
+    {
+      "n": 2912,
+      "rank": 3489,
+      "word": "여기다",
+      "pos": "verb",
+      "meaning": "to regard; to consider; to think of (as)",
+      "sentence": "저는 그 사람을 가족처럼 ⟦여겨⟧요.",
+      "translation": "I ⟦think of⟧ him as family.",
+      "form": "여겨"
+    },
+    {
+      "n": 2913,
+      "rank": 3490,
+      "word": "흔들리다",
+      "pos": "verb",
+      "meaning": "to shake; to sway",
+      "sentence": "지진 때문에 건물이 ⟦흔들렸⟧어요.",
+      "translation": "The building ⟦shook⟧ because of the earthquake.",
+      "form": "흔들렸"
+    },
+    {
+      "n": 2914,
+      "rank": 3491,
+      "word": "외치다",
+      "pos": "verb",
+      "meaning": "to shout; to cry out",
+      "sentence": "누가 제 이름을 ⟦외쳤⟧어요.",
+      "translation": "Someone ⟦shouted⟧ my name.",
+      "form": "외쳤"
+    },
+    {
+      "n": 2915,
+      "rank": 3494,
+      "word": "가동",
+      "pos": "noun",
+      "meaning": "operation, running (of a machine, a factory) (가동하다)",
+      "sentence": "공장이 다시 ⟦가동⟧되기 시작했어요.",
+      "translation": "The factory started ⟦running⟧ again."
+    },
+    {
+      "n": 2916,
+      "rank": 3495,
+      "word": "감기",
+      "pos": "noun",
+      "meaning": "cold (illness)",
+      "sentence": "⟦감기⟧ 걸렸어요?",
+      "translation": "Did you catch a ⟦cold⟧?"
+    },
+    {
+      "n": 2917,
+      "rank": 3496,
+      "word": "개별",
+      "pos": "noun",
+      "meaning": "individual; separate; one by one",
+      "sentence": "학생들과 ⟦개별⟧ 상담을 했어요.",
+      "translation": "I had ⟦one-on-one⟧ talks with the students."
+    },
+    {
+      "n": 2918,
+      "rank": 3497,
+      "word": "개시",
+      "pos": "noun",
+      "meaning": "start; launch (개시하다)",
+      "sentence": "새 서비스를 다음 주에 ⟦개시⟧해요.",
+      "translation": "We ⟦launch⟧ the new service next week."
+    },
+    {
+      "n": 2919,
+      "rank": 3498,
+      "word": "고발",
+      "pos": "noun",
+      "meaning": "accusation; reporting (to the authorities) (고발하다)",
+      "sentence": "그 회사를 경찰에 ⟦고발⟧했어요.",
+      "translation": "I ⟦reported⟧ that company to the police."
+    },
+    {
+      "n": 2920,
+      "rank": 3499,
+      "word": "공통",
+      "pos": "noun",
+      "meaning": "common (shared)",
+      "sentence": "우리는 ⟦공통⟧ 관심사가 많아요.",
+      "translation": "We have a lot of interests in ⟦common⟧."
+    },
+    {
+      "n": 2921,
+      "rank": 3500,
+      "word": "그래프",
+      "pos": "noun",
+      "meaning": "graph",
+      "sentence": "이 ⟦그래프⟧를 보면 알 수 있어요.",
+      "translation": "You can see it if you look at this ⟦graph⟧."
+    },
+    {
+      "n": 2922,
+      "rank": 3501,
+      "word": "그림자",
+      "pos": "noun",
+      "meaning": "shadow",
+      "sentence": "해가 지니까 ⟦그림자⟧가 길어졌어요.",
+      "translation": "The ⟦shadows⟧ got longer as the sun went down."
+    },
+    {
+      "n": 2923,
+      "rank": 3502,
+      "word": "그해",
+      "pos": "noun",
+      "meaning": "that year",
+      "sentence": "⟦그해⟧ 겨울은 정말 추웠어요.",
+      "translation": "The winter ⟦that year⟧ was really cold."
+    },
+    {
+      "n": 2924,
+      "rank": 3503,
+      "word": "당국",
+      "pos": "noun",
+      "meaning": "the authorities",
+      "sentence": "⟦당국⟧이 사고 원인을 조사하고 있어요.",
+      "translation": "The ⟦authorities⟧ are investigating the cause of the accident."
+    },
+    {
+      "n": 2925,
+      "rank": 3504,
+      "word": "대처",
+      "pos": "noun",
+      "meaning": "dealing with, handling (대처하다: to cope with)",
+      "sentence": "그는 위기에 침착하게 ⟦대처⟧했어요.",
+      "translation": "He ⟦handled⟧ the crisis calmly."
+    },
+    {
+      "n": 2926,
+      "rank": 3505,
+      "word": "동양",
+      "pos": "noun",
+      "meaning": "the East; Asia (the Orient)",
+      "sentence": "⟦동양⟧ 문화에 관심이 많아요.",
+      "translation": "I'm very interested in ⟦Eastern⟧ culture."
+    },
+    {
+      "n": 2927,
+      "rank": 3506,
+      "word": "때로",
+      "pos": "adv",
+      "meaning": "sometimes; at times",
+      "sentence": "⟦때로⟧ 혼자 있고 싶을 때가 있어요.",
+      "translation": "⟦Sometimes⟧ I want to be alone."
+    },
+    {
+      "n": 2928,
+      "rank": 3507,
+      "word": "떡",
+      "pos": "noun",
+      "meaning": "rice cake",
+      "sentence": "설날에 ⟦떡⟧국을 먹어요.",
+      "translation": "We eat ⟦rice cake⟧ soup on Lunar New Year."
+    },
+    {
+      "n": 2929,
+      "rank": 3508,
+      "word": "마약",
+      "pos": "noun",
+      "meaning": "drugs (illegal)",
+      "sentence": "그 배우는 ⟦마약⟧ 때문에 체포됐어요.",
+      "translation": "That actor was arrested for ⟦drugs⟧."
+    },
+    {
+      "n": 2930,
+      "rank": 3509,
+      "word": "변수",
+      "pos": "noun",
+      "meaning": "variable; unknown factor",
+      "sentence": "날씨가 큰 ⟦변수⟧예요.",
+      "translation": "The weather is a big ⟦unknown⟧."
+    },
+    {
+      "n": 2931,
+      "rank": 3511,
+      "word": "비서",
+      "pos": "noun",
+      "meaning": "secretary",
+      "sentence": "⟦비서⟧한테 일정을 물어볼게요.",
+      "translation": "I'll ask my ⟦secretary⟧ about the schedule."
+    },
+    {
+      "n": 2932,
+      "rank": 3512,
+      "word": "사법",
+      "pos": "noun",
+      "meaning": "the judiciary; justice (system) (사법 시험: bar exam)",
+      "sentence": "그는 ⟦사법⟧ 시험에 합격했어요.",
+      "translation": "He passed the ⟦bar⟧ exam."
+    },
+    {
+      "n": 2933,
+      "rank": 3514,
+      "word": "서부",
+      "pos": "noun",
+      "meaning": "the west, western part (of a country); the Wild West",
+      "sentence": "저는 ⟦서부⟧ 영화를 좋아해요.",
+      "translation": "I like ⟦Western⟧ movies."
+    },
+    {
+      "n": 2934,
+      "rank": 3515,
+      "word": "선박",
+      "pos": "noun",
+      "meaning": "ship; vessel",
+      "sentence": "항구에 ⟦선박⟧이 많이 있어요.",
+      "translation": "There are lots of ⟦ships⟧ in the port."
+    },
+    {
+      "n": 2935,
+      "rank": 3516,
+      "word": "수십",
+      "pos": "num",
+      "meaning": "dozens; tens (of)",
+      "sentence": "⟦수십⟧ 번 전화했어요.",
+      "translation": "I called ⟦dozens⟧ of times."
+    },
+    {
+      "n": 2936,
+      "rank": 3517,
+      "word": "시범",
+      "pos": "noun",
+      "meaning": "demonstration; pilot, trial (시범 운영: trial run)",
+      "sentence": "선생님이 먼저 ⟦시범⟧을 보여 주셨어요.",
+      "translation": "The teacher gave us a ⟦demonstration⟧ first."
+    },
+    {
+      "n": 2937,
+      "rank": 3518,
+      "word": "실내",
+      "pos": "noun",
+      "meaning": "indoors; inside",
+      "sentence": "⟦실내⟧에서는 담배를 피우면 안 돼요.",
+      "translation": "You can't smoke ⟦indoors⟧."
+    },
+    {
+      "n": 2938,
+      "rank": 3519,
+      "word": "아이스크림",
+      "pos": "noun",
+      "meaning": "ice cream",
+      "sentence": "더워서 ⟦아이스크림⟧을 먹었어요.",
+      "translation": "It was hot, so I had ⟦ice cream⟧."
+    },
+    {
+      "n": 2939,
+      "rank": 3521,
+      "word": "애초",
+      "pos": "noun",
+      "meaning": "the very beginning (애초에: in the first place)",
+      "sentence": "⟦애초⟧에 가지 말았어야 했어요.",
+      "translation": "I shouldn't have gone ⟦in the first place⟧."
+    },
+    {
+      "n": 2940,
+      "rank": 3523,
+      "word": "용도",
+      "pos": "noun",
+      "meaning": "use; purpose",
+      "sentence": "이건 무슨 ⟦용도⟧예요?",
+      "translation": "What is this ⟦used for⟧?"
+    },
+    {
+      "n": 2941,
+      "rank": 3524,
+      "word": "유출",
+      "pos": "noun",
+      "meaning": "leak (유출되다: to be leaked)",
+      "sentence": "개인 정보가 ⟦유출⟧됐어요.",
+      "translation": "Personal information ⟦was leaked⟧."
+    },
+    {
+      "n": 2942,
+      "rank": 3525,
+      "word": "음원",
+      "pos": "noun",
+      "meaning": "(digital) music, song release (음원 차트: music charts)",
+      "sentence": "그 노래가 ⟦음원⟧ 차트 일 위예요.",
+      "translation": "That song is number one on the ⟦music⟧ charts."
+    },
+    {
+      "n": 2943,
+      "rank": 3526,
+      "word": "인민",
+      "pos": "noun",
+      "meaning": "the people (in North Korea, China)",
+      "sentence": "북한에서는 국민을 ⟦인민⟧이라고 불러요.",
+      "translation": "In North Korea, citizens are called ⟦'the people'⟧."
+    },
+    {
+      "n": 2944,
+      "rank": 3527,
+      "word": "장점",
+      "pos": "noun",
+      "meaning": "strength; advantage; good point",
+      "sentence": "이 집의 ⟦장점⟧은 역이 가깝다는 거예요.",
+      "translation": "The ⟦good thing⟧ about this place is that it's close to the station."
+    },
+    {
+      "n": 2945,
+      "rank": 3528,
+      "word": "재배",
+      "pos": "noun",
+      "meaning": "growing, cultivation (재배하다: to grow)",
+      "sentence": "이 지역은 사과 ⟦재배⟧로 유명해요.",
+      "translation": "This region is famous for ⟦growing⟧ apples."
+    },
+    {
+      "n": 2946,
+      "rank": 3529,
+      "word": "지갑",
+      "pos": "noun",
+      "meaning": "wallet",
+      "sentence": "⟦지갑⟧에 현금이 하나도 없어요.",
+      "translation": "I don't have any cash in my ⟦wallet⟧."
+    },
+    {
+      "n": 2947,
+      "rank": 3530,
+      "word": "직무",
+      "pos": "noun",
+      "meaning": "duties; role (at work)",
+      "sentence": "새로운 ⟦직무⟧에 적응하고 있어요.",
+      "translation": "I'm getting used to my new ⟦role⟧."
+    },
+    {
+      "n": 2948,
+      "rank": 3531,
+      "word": "찬성",
+      "pos": "noun",
+      "meaning": "agreement, approval (찬성하다: to be in favor)",
+      "sentence": "저는 그 의견에 ⟦찬성⟧해요.",
+      "translation": "I'm ⟦in favor of⟧ that idea."
+    },
+    {
+      "n": 2949,
+      "rank": 3532,
+      "word": "총회",
+      "pos": "noun",
+      "meaning": "general meeting; general assembly",
+      "sentence": "다음 주에 주주 ⟦총회⟧가 있어요.",
+      "translation": "There's a shareholders' ⟦general meeting⟧ next week."
+    },
+    {
+      "n": 2950,
+      "rank": 3533,
+      "word": "포스터",
+      "pos": "noun",
+      "meaning": "poster",
+      "sentence": "벽에 영화 ⟦포스터⟧를 붙였어요.",
+      "translation": "I put up a movie ⟦poster⟧ on the wall."
+    },
+    {
+      "n": 2951,
+      "rank": 3534,
+      "word": "해상",
+      "pos": "noun",
+      "meaning": "(at) sea; maritime",
+      "sentence": "⟦해상⟧에서 사고가 났어요.",
+      "translation": "There was an accident ⟦at sea⟧."
+    },
+    {
+      "n": 2952,
+      "rank": 3535,
+      "word": "해안",
+      "pos": "noun",
+      "meaning": "coast; shore",
+      "sentence": "⟦해안⟧을 따라 걸었어요.",
+      "translation": "We walked along the ⟦coast⟧."
+    },
+    {
+      "n": 2953,
+      "rank": 3537,
+      "word": "황제",
+      "pos": "noun",
+      "meaning": "emperor",
+      "sentence": "그 ⟦황제⟧는 나라를 오래 다스렸어요.",
+      "translation": "The ⟦emperor⟧ ruled the country for a long time."
+    },
+    {
+      "n": 2954,
+      "rank": 3540,
+      "word": "쌓이다",
+      "pos": "verb",
+      "meaning": "to pile up; to build up",
+      "sentence": "요즘 스트레스가 많이 ⟦쌓였⟧어요.",
+      "translation": "A lot of stress has ⟦built up⟧ lately.",
+      "form": "쌓였"
+    },
+    {
+      "n": 2955,
+      "rank": 3543,
+      "word": "가짜",
+      "pos": "noun",
+      "meaning": "fake",
+      "sentence": "이 가방은 ⟦가짜⟧예요.",
+      "translation": "This bag is ⟦fake⟧."
+    },
+    {
+      "n": 2956,
+      "rank": 3544,
+      "word": "감옥",
+      "pos": "noun",
+      "meaning": "prison; jail",
+      "sentence": "그 사람은 십 년 동안 ⟦감옥⟧에 있었어요.",
+      "translation": "He was in ⟦prison⟧ for ten years."
+    },
+    {
+      "n": 2957,
+      "rank": 3545,
+      "word": "감자",
+      "pos": "noun",
+      "meaning": "potato",
+      "sentence": "⟦감자⟧를 삶아 먹었어요.",
+      "translation": "I boiled some ⟦potatoes⟧ and ate them."
+    },
+    {
+      "n": 2958,
+      "rank": 3546,
+      "word": "결심",
+      "pos": "noun",
+      "meaning": "decision, resolution (결심하다: to make up one's mind)",
+      "sentence": "올해는 담배를 끊기로 ⟦결심⟧했어요.",
+      "translation": "This year I've ⟦decided⟧ to quit smoking."
+    },
+    {
+      "n": 2959,
+      "rank": 3547,
+      "word": "골프",
+      "pos": "noun",
+      "meaning": "golf",
+      "sentence": "아버지는 주말마다 ⟦골프⟧를 치세요.",
+      "translation": "My father plays ⟦golf⟧ every weekend."
+    },
+    {
+      "n": 2960,
+      "rank": 3548,
+      "word": "그쪽",
+      "pos": "pron",
+      "meaning": "that way; that side; you (to someone you don't know well)",
+      "sentence": "⟦그쪽⟧으로 가면 역이 나와요.",
+      "translation": "If you go ⟦that way⟧, you'll come to the station."
+    },
+    {
+      "n": 2961,
+      "rank": 3549,
+      "word": "기온",
+      "pos": "noun",
+      "meaning": "temperature (of the air)",
+      "sentence": "오늘 ⟦기온⟧이 영하로 떨어졌어요.",
+      "translation": "The ⟦temperature⟧ dropped below zero today."
+    },
+    {
+      "n": 2962,
+      "rank": 3550,
+      "word": "김치",
+      "pos": "noun",
+      "meaning": "kimchi",
+      "sentence": "할머니가 ⟦김치⟧를 담그셨어요.",
+      "translation": "Grandma made ⟦kimchi⟧."
+    },
+    {
+      "n": 2963,
+      "rank": 3551,
+      "word": "끔찍",
+      "pos": "adj",
+      "meaning": "terrible; horrible (끔찍하다)",
+      "sentence": "그 사고는 정말 ⟦끔찍⟧했어요.",
+      "translation": "That accident was really ⟦horrible⟧."
+    },
+    {
+      "n": 2964,
+      "rank": 3554,
+      "word": "대량",
+      "pos": "noun",
+      "meaning": "large quantity; mass",
+      "sentence": "회사에서 물을 ⟦대량⟧으로 주문했어요.",
+      "translation": "The office ordered water ⟦in bulk⟧."
+    },
+    {
+      "n": 2965,
+      "rank": 3555,
+      "word": "대우",
+      "pos": "noun",
+      "meaning": "treatment (of people); pay and conditions",
+      "sentence": "그 회사는 직원 ⟦대우⟧가 좋아요.",
+      "translation": "That company ⟦treats⟧ its employees well."
+    },
+    {
+      "n": 2966,
+      "rank": 3556,
+      "word": "모니터",
+      "pos": "noun",
+      "meaning": "monitor (screen)",
+      "sentence": "⟦모니터⟧가 갑자기 꺼졌어요.",
+      "translation": "The ⟦monitor⟧ suddenly turned off."
+    },
+    {
+      "n": 2967,
+      "rank": 3558,
+      "word": "미팅",
+      "pos": "noun",
+      "meaning": "(business) meeting; group blind date",
+      "sentence": "오후에 거래처랑 ⟦미팅⟧이 있어요.",
+      "translation": "I have a ⟦meeting⟧ with a client this afternoon."
+    },
+    {
+      "n": 2968,
+      "rank": 3560,
+      "word": "변환",
+      "pos": "noun",
+      "meaning": "conversion (변환하다: to convert)",
+      "sentence": "이 파일을 다른 형식으로 ⟦변환⟧해 주세요.",
+      "translation": "Please ⟦convert⟧ this file to another format."
+    },
+    {
+      "n": 2969,
+      "rank": 3561,
+      "word": "본질",
+      "pos": "noun",
+      "meaning": "essence; the heart (of a matter)",
+      "sentence": "그게 문제의 ⟦본질⟧이에요.",
+      "translation": "That's the ⟦heart⟧ of the problem."
+    },
+    {
+      "n": 2970,
+      "rank": 3562,
+      "word": "블록",
+      "pos": "noun",
+      "meaning": "block (toy; city block)",
+      "sentence": "아이가 ⟦블록⟧으로 집을 만들었어요.",
+      "translation": "The kid built a house out of ⟦blocks⟧."
+    },
+    {
+      "n": 2971,
+      "rank": 3563,
+      "word": "사무소",
+      "pos": "noun",
+      "meaning": "office (of an agency, a firm)",
+      "sentence": "부동산 ⟦사무소⟧에 전화했어요.",
+      "translation": "I called the real estate ⟦office⟧."
+    },
+    {
+      "n": 2972,
+      "rank": 3564,
+      "word": "소득",
+      "pos": "noun",
+      "meaning": "income",
+      "sentence": "⟦소득⟧에 따라 세금이 달라요.",
+      "translation": "Taxes differ depending on ⟦income⟧."
+    },
+    {
+      "n": 2973,
+      "rank": 3565,
+      "word": "소수",
+      "pos": "noun",
+      "meaning": "minority; small number; decimal",
+      "sentence": "⟦소수⟧의 사람만 그 사실을 알아요.",
+      "translation": "Only a ⟦few⟧ people know that."
+    },
+    {
+      "n": 2974,
+      "rank": 3566,
+      "word": "손실",
+      "pos": "noun",
+      "meaning": "loss (of money)",
+      "sentence": "회사가 큰 ⟦손실⟧을 봤어요.",
+      "translation": "The company suffered a big ⟦loss⟧."
+    },
+    {
+      "n": 2975,
+      "rank": 3567,
+      "word": "승객",
+      "pos": "noun",
+      "meaning": "passenger",
+      "sentence": "버스에 ⟦승객⟧이 별로 없어요.",
+      "translation": "There aren't many ⟦passengers⟧ on the bus."
+    },
+    {
+      "n": 2976,
+      "rank": 3568,
+      "word": "식량",
+      "pos": "noun",
+      "meaning": "food (supplies)",
+      "sentence": "그 나라는 ⟦식량⟧이 부족해요.",
+      "translation": "That country is short of ⟦food⟧."
+    },
+    {
+      "n": 2977,
+      "rank": 3569,
+      "word": "신속",
+      "pos": "adj",
+      "meaning": "quick; prompt (신속하다; 신속히: promptly)",
+      "sentence": "⟦신속⟧한 답변 감사합니다.",
+      "translation": "Thank you for the ⟦quick⟧ reply."
+    },
+    {
+      "n": 2978,
+      "rank": 3570,
+      "word": "아카데미",
+      "pos": "noun",
+      "meaning": "academy; the Academy Awards",
+      "sentence": "그 영화가 ⟦아카데미⟧ 상을 받았어요.",
+      "translation": "That movie won an ⟦Academy⟧ Award."
+    },
+    {
+      "n": 2979,
+      "rank": 3572,
+      "word": "얇다",
+      "pos": "adj",
+      "meaning": "thin",
+      "sentence": "이 옷은 너무 ⟦얇⟧아요.",
+      "translation": "These clothes are too ⟦thin⟧.",
+      "form": "얇"
+    },
+    {
+      "n": 2980,
+      "rank": 3574,
+      "word": "오염",
+      "pos": "noun",
+      "meaning": "pollution; contamination (오염되다: to be polluted)",
+      "sentence": "이 강은 ⟦오염⟧이 심해요.",
+      "translation": "This river is badly ⟦polluted⟧."
+    },
+    {
+      "n": 2981,
+      "rank": 3575,
+      "word": "요금",
+      "pos": "noun",
+      "meaning": "fare; fee; charge",
+      "sentence": "택시 ⟦요금⟧이 또 올랐어요.",
+      "translation": "Taxi ⟦fares⟧ went up again."
+    },
+    {
+      "n": 2982,
+      "rank": 3576,
+      "word": "육성",
+      "pos": "noun",
+      "meaning": "training, developing (people, an industry) (육성하다); one's own voice",
+      "sentence": "정부가 인재 ⟦육성⟧에 투자하고 있어요.",
+      "translation": "The government is investing in ⟦developing⟧ talent."
+    },
+    {
+      "n": 2983,
+      "rank": 3577,
+      "word": "인쇄",
+      "pos": "noun",
+      "meaning": "printing (인쇄하다: to print)",
+      "sentence": "프린터에서 ⟦인쇄⟧가 안 돼요.",
+      "translation": "The printer won't ⟦print⟧."
+    },
+    {
+      "n": 2984,
+      "rank": 3578,
+      "word": "일자",
+      "pos": "noun",
+      "meaning": "date",
+      "sentence": "회의 ⟦일자⟧가 바뀌었어요.",
+      "translation": "The ⟦date⟧ of the meeting changed."
+    },
+    {
+      "n": 2985,
+      "rank": 3579,
+      "word": "임명",
+      "pos": "noun",
+      "meaning": "appointment (임명하다: to appoint)",
+      "sentence": "그분이 새 장관으로 ⟦임명⟧됐어요.",
+      "translation": "He was ⟦appointed⟧ as the new minister."
+    },
+    {
+      "n": 2986,
+      "rank": 3580,
+      "word": "자산",
+      "pos": "noun",
+      "meaning": "assets; property",
+      "sentence": "건강이 제일 큰 ⟦자산⟧이에요.",
+      "translation": "Your health is your greatest ⟦asset⟧."
+    },
+    {
+      "n": 2987,
+      "rank": 3581,
+      "word": "장미",
+      "pos": "noun",
+      "meaning": "rose",
+      "sentence": "생일에 ⟦장미⟧ 꽃다발을 받았어요.",
+      "translation": "I got a bouquet of ⟦roses⟧ for my birthday."
+    },
+    {
+      "n": 2988,
+      "rank": 3582,
+      "word": "재현",
+      "pos": "noun",
+      "meaning": "recreation; reproduction (재현하다: to recreate)",
+      "sentence": "그 영화는 옛날 서울을 잘 ⟦재현⟧했어요.",
+      "translation": "That movie ⟦recreated⟧ old Seoul really well."
+    },
+    {
+      "n": 2989,
+      "rank": 3583,
+      "word": "전선",
+      "pos": "noun",
+      "meaning": "electric wire; cable; front (line, in war or weather)",
+      "sentence": "⟦전선⟧이 끊어져서 불이 나갔어요.",
+      "translation": "A ⟦power line⟧ snapped and the lights went out."
+    },
+    {
+      "n": 2990,
+      "rank": 3584,
+      "word": "좌우",
+      "pos": "noun",
+      "meaning": "left and right; both sides",
+      "sentence": "길을 건널 때는 ⟦좌우⟧를 잘 보세요.",
+      "translation": "Look ⟦left and right⟧ carefully when you cross the street."
+    },
+    {
+      "n": 2991,
+      "rank": 3585,
+      "word": "주머니",
+      "pos": "noun",
+      "meaning": "pocket; pouch",
+      "sentence": "열쇠는 제 ⟦주머니⟧에 있어요.",
+      "translation": "The keys are in my ⟦pocket⟧."
+    },
+    {
+      "n": 2992,
+      "rank": 3586,
+      "word": "중복",
+      "pos": "noun",
+      "meaning": "duplication; overlap (중복되다: to overlap)",
+      "sentence": "같은 질문이 ⟦중복⟧돼요.",
+      "translation": "The same question ⟦appears twice⟧."
+    },
+    {
+      "n": 2993,
+      "rank": 3587,
+      "word": "진상",
+      "pos": "noun",
+      "meaning": "nightmare customer; jerk (casual); the truth (of a matter)",
+      "sentence": "그 손님 진짜 ⟦진상⟧이에요.",
+      "translation": "That customer is a real ⟦nightmare⟧."
+    },
+    {
+      "n": 2994,
+      "rank": 3588,
+      "word": "케이블",
+      "pos": "noun",
+      "meaning": "cable",
+      "sentence": "충전 ⟦케이블⟧ 좀 빌려줄래요?",
+      "translation": "Can I borrow your charging ⟦cable⟧?"
+    },
+    {
+      "n": 2995,
+      "rank": 3590,
+      "word": "틀다",
+      "pos": "verb",
+      "meaning": "to turn on (music, the AC, a tap); to turn",
+      "sentence": "더우니까 에어컨 좀 ⟦틀⟧어 주세요.",
+      "translation": "It's hot, so please ⟦turn on⟧ the AC.",
+      "form": "틀"
+    },
+    {
+      "n": 2996,
+      "rank": 3591,
+      "word": "학문",
+      "pos": "noun",
+      "meaning": "learning; scholarship; academic study",
+      "sentence": "⟦학문⟧에는 끝이 없어요.",
+      "translation": "There's no end to ⟦learning⟧."
+    },
+    {
+      "n": 2997,
+      "rank": 3593,
+      "word": "홈런",
+      "pos": "noun",
+      "meaning": "home run",
+      "sentence": "그 선수가 오늘 ⟦홈런⟧을 쳤어요.",
+      "translation": "That player hit a ⟦home run⟧ today."
+    },
+    {
+      "n": 2998,
+      "rank": 3594,
+      "word": "후배",
+      "pos": "noun",
+      "meaning": "junior (at school or work)",
+      "sentence": "회사 ⟦후배⟧한테 밥을 샀어요.",
+      "translation": "I bought lunch for a ⟦junior⟧ colleague."
+    },
+    {
+      "n": 2999,
+      "rank": 3598,
+      "word": "주거",
+      "pos": "noun",
+      "meaning": "housing; residence",
+      "sentence": "이 동네는 ⟦주거⟧ 환경이 좋아요.",
+      "translation": "This neighborhood is a nice place to ⟦live⟧."
+    },
+    {
+      "n": 3000,
+      "rank": 3599,
+      "word": "줄이다",
+      "pos": "verb",
+      "meaning": "to reduce; to cut down; to turn down (the volume)",
+      "sentence": "소리 좀 ⟦줄여⟧ 주세요.",
+      "translation": "Please turn ⟦down⟧ the volume.",
+      "form": "줄여"
     }
   ]
 }
