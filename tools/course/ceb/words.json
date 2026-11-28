@@ -16678,6 +16678,458 @@
       "meaning": "pest; nuisance",
       "sentence": "⟦Peste⟧ kaayo ning mga lamok.",
       "translation": "These mosquitoes are such ⟦pests⟧."
+    },
+    {
+      "n": 1851,
+      "rank": 3078,
+      "word": "salabutan",
+      "pos": "noun",
+      "meaning": "understanding; intellect",
+      "sentence": "Lapas na kana sa akong ⟦salabutan⟧.",
+      "translation": "That's beyond my ⟦understanding⟧."
+    },
+    {
+      "n": 1852,
+      "rank": 3079,
+      "word": "trigo",
+      "pos": "noun",
+      "meaning": "wheat",
+      "sentence": "Gikan sa ⟦trigo⟧ ang harina.",
+      "translation": "Flour comes from ⟦wheat⟧."
+    },
+    {
+      "n": 1853,
+      "rank": 3080,
+      "word": "badlong",
+      "pos": "verb",
+      "meaning": "to scold; to reprimand",
+      "sentence": "⟦Gibadlong⟧ siya sa iyang amahan.",
+      "translation": "His father ⟦told him off⟧."
+    },
+    {
+      "n": 1854,
+      "rank": 3082,
+      "word": "pastilan",
+      "pos": "interj",
+      "meaning": "oh my!; goodness!",
+      "sentence": "⟦Pastilan⟧, ka gwapa nimo!",
+      "translation": "⟦Oh my⟧, you're so pretty!"
+    },
+    {
+      "n": 1855,
+      "rank": 3093,
+      "word": "konsyumer",
+      "pos": "noun",
+      "meaning": "consumer",
+      "sentence": "Kinahanglan protektahan ang mga ⟦konsyumer⟧.",
+      "translation": "⟦Consumers⟧ need to be protected."
+    },
+    {
+      "n": 1856,
+      "rank": 3099,
+      "word": "mais",
+      "pos": "noun",
+      "meaning": "corn",
+      "sentence": "Nagtanom mi og ⟦mais⟧.",
+      "translation": "We planted ⟦corn⟧."
+    },
+    {
+      "n": 1857,
+      "rank": 3100,
+      "word": "torre",
+      "pos": "noun",
+      "meaning": "tower",
+      "sentence": "Taas kaayo ang ⟦torre⟧ sa simbahan.",
+      "translation": "The church ⟦tower⟧ is very tall."
+    },
+    {
+      "n": 1858,
+      "rank": 3108,
+      "word": "dingding",
+      "pos": "noun",
+      "meaning": "wall",
+      "sentence": "Gibitay ang litrato sa ⟦dingding⟧.",
+      "translation": "The photo was hung on the ⟦wall⟧."
+    },
+    {
+      "n": 1859,
+      "rank": 3114,
+      "word": "saserdote",
+      "pos": "noun",
+      "meaning": "priest (in the Bible)",
+      "sentence": "Nag-ampo ang ⟦saserdote⟧ sa templo.",
+      "translation": "The ⟦priest⟧ prayed in the temple."
+    },
+    {
+      "n": 1860,
+      "rank": 3115,
+      "word": "norte",
+      "pos": "noun",
+      "meaning": "north",
+      "sentence": "Sa ⟦norte⟧ sa Sugbo ang ilang balay.",
+      "translation": "Their house is in the ⟦north⟧ of Cebu."
+    },
+    {
+      "n": 1861,
+      "rank": 3116,
+      "word": "nong",
+      "pos": "noun",
+      "meaning": "Nong (to an older man)",
+      "sentence": "Pila ang plete, ⟦Nong⟧?",
+      "translation": "How much is the fare, ⟦sir⟧?"
+    },
+    {
+      "n": 1862,
+      "rank": 3118,
+      "word": "pangga",
+      "pos": "verb",
+      "meaning": "to cherish; darling (pinangga: favourite, beloved)",
+      "sentence": "Siya ang ⟦pinangga⟧ sa iyang lola.",
+      "translation": "He's his grandma's ⟦favourite⟧.",
+      "form": "pinangga"
+    },
+    {
+      "n": 1863,
+      "rank": 3120,
+      "word": "bungbong",
+      "pos": "noun",
+      "meaning": "wall",
+      "sentence": "Gipintalan namo og puti ang ⟦bungbong⟧.",
+      "translation": "We painted the ⟦wall⟧ white."
+    },
+    {
+      "n": 1864,
+      "rank": 3121,
+      "word": "tunaw",
+      "pos": "verb",
+      "meaning": "to melt (matunaw)",
+      "sentence": "⟦Natunaw⟧ na ang yelo.",
+      "translation": "The ice has ⟦melted⟧."
+    },
+    {
+      "n": 1865,
+      "rank": 3127,
+      "word": "kuko",
+      "pos": "noun",
+      "meaning": "nail (of a finger, a toe); claw",
+      "sentence": "Putla ang imong ⟦kuko⟧.",
+      "translation": "Cut your ⟦nails⟧."
+    },
+    {
+      "n": 1866,
+      "rank": 3129,
+      "word": "romantiko",
+      "pos": "adj",
+      "meaning": "romantic",
+      "sentence": "⟦Romantiko⟧ kaayo ang iyang bana.",
+      "translation": "Her husband is very ⟦romantic⟧."
+    },
+    {
+      "n": 1867,
+      "rank": 3139,
+      "word": "pakigbisog",
+      "pos": "verb",
+      "meaning": "to struggle; to fight (for)",
+      "sentence": "⟦Nakigbisog⟧ siya sa iyang sakit.",
+      "translation": "He ⟦fought⟧ against his illness.",
+      "form": "nakigbisog"
+    },
+    {
+      "n": 1868,
+      "rank": 3143,
+      "word": "tataw",
+      "pos": "adj",
+      "meaning": "clear; evident",
+      "sentence": "⟦Tataw⟧ nga sayop siya.",
+      "translation": "It's ⟦clear⟧ he was wrong."
+    },
+    {
+      "n": 1869,
+      "rank": 3149,
+      "word": "saging",
+      "pos": "noun",
+      "meaning": "banana",
+      "sentence": "Usa ka bugkos nga ⟦saging⟧, palihug.",
+      "translation": "A bunch of ⟦bananas⟧, please."
+    },
+    {
+      "n": 1870,
+      "rank": 3150,
+      "word": "ambak",
+      "pos": "verb",
+      "meaning": "to jump (up, down); to leap",
+      "sentence": "⟦Miambak⟧ ang iring sa lamesa.",
+      "translation": "The cat ⟦jumped⟧ onto the table."
+    },
+    {
+      "n": 1871,
+      "rank": 3160,
+      "word": "pasar",
+      "pos": "verb",
+      "meaning": "to pass (a test)",
+      "sentence": "⟦Nakapasar⟧ siya sa board exam.",
+      "translation": "She ⟦passed⟧ the board exam."
+    },
+    {
+      "n": 1872,
+      "rank": 3171,
+      "word": "perti",
+      "pos": "adv",
+      "meaning": "very; terribly",
+      "sentence": "⟦Perti⟧ kaayo nga init!",
+      "translation": "It's ⟦terribly⟧ hot!"
+    },
+    {
+      "n": 1873,
+      "rank": 3176,
+      "word": "relo",
+      "pos": "noun",
+      "meaning": "watch; clock",
+      "sentence": "Wala koy ⟦relo⟧.",
+      "translation": "I don't have a ⟦watch⟧."
+    },
+    {
+      "n": 1874,
+      "rank": 3177,
+      "word": "anam-anam",
+      "pos": "adv",
+      "meaning": "gradually; little by little",
+      "sentence": "⟦Anam-anam⟧ nga milambo ang iyang Bisaya.",
+      "translation": "Her Bisaya ⟦gradually⟧ improved."
+    },
+    {
+      "n": 1875,
+      "rank": 3178,
+      "word": "pasangil",
+      "pos": "noun",
+      "meaning": "excuse; to make excuses",
+      "sentence": "Ayaw na og ⟦pasangil⟧.",
+      "translation": "No more ⟦excuses⟧."
+    },
+    {
+      "n": 1876,
+      "rank": 3183,
+      "word": "hikog",
+      "pos": "noun",
+      "meaning": "suicide; to kill oneself (maghikog)",
+      "sentence": "Dili solusyon ang ⟦paghikog⟧.",
+      "translation": "⟦Suicide⟧ is not the answer."
+    },
+    {
+      "n": 1877,
+      "rank": 3185,
+      "word": "gapas",
+      "pos": "noun",
+      "meaning": "cotton",
+      "sentence": "⟦Gapas⟧ ang akong sinina.",
+      "translation": "My shirt is ⟦cotton⟧."
+    },
+    {
+      "n": 1878,
+      "rank": 3186,
+      "word": "gisi",
+      "pos": "verb",
+      "meaning": "to tear; torn",
+      "sentence": "⟦Nagisi⟧ ang akong karsones.",
+      "translation": "My pants ⟦ripped⟧."
+    },
+    {
+      "n": 1879,
+      "rank": 3189,
+      "word": "pasig-uli",
+      "pos": "verb",
+      "meaning": "to give back; to restore",
+      "sentence": "⟦Gipasig-uli⟧ niya ang kwarta.",
+      "translation": "He ⟦gave back⟧ the money."
+    },
+    {
+      "n": 1880,
+      "rank": 3198,
+      "word": "pilak",
+      "pos": "noun",
+      "meaning": "silver",
+      "sentence": "⟦Pilak⟧ ang iyang kwintas.",
+      "translation": "Her necklace is ⟦silver⟧."
+    },
+    {
+      "n": 1881,
+      "rank": 3201,
+      "word": "mapahitas-on",
+      "pos": "adj",
+      "meaning": "arrogant; proud",
+      "sentence": "⟦Mapahitas-on⟧ kaayo siya.",
+      "translation": "He's so ⟦arrogant⟧."
+    },
+    {
+      "n": 1882,
+      "rank": 3203,
+      "word": "baskog",
+      "pos": "adj",
+      "meaning": "strong; healthy; robust",
+      "sentence": "⟦Baskog⟧ pa kaayo si Lolo.",
+      "translation": "Grandpa is still very ⟦strong⟧."
+    },
+    {
+      "n": 1883,
+      "rank": 3206,
+      "word": "pisi",
+      "pos": "noun",
+      "meaning": "rope; string",
+      "sentence": "Gihigot nila ang baboy gamit ang ⟦pisi⟧.",
+      "translation": "They tied the pig with a ⟦rope⟧."
+    },
+    {
+      "n": 1884,
+      "rank": 3210,
+      "word": "palad",
+      "pos": "noun",
+      "meaning": "palm (of the hand); fortune",
+      "sentence": "Maayo ang imong ⟦palad⟧.",
+      "translation": "You have good ⟦fortune⟧."
+    },
+    {
+      "n": 1885,
+      "rank": 3215,
+      "word": "paniudto",
+      "pos": "noun",
+      "meaning": "lunch",
+      "sentence": "Kuyog ta og ⟦paniudto⟧.",
+      "translation": "Let's have ⟦lunch⟧ together."
+    },
+    {
+      "n": 1886,
+      "rank": 3217,
+      "word": "pahid",
+      "pos": "verb",
+      "meaning": "to wipe; to rub on",
+      "sentence": "⟦Ipahid⟧ ang tambal sa samad.",
+      "translation": "⟦Rub⟧ the ointment on the wound."
+    },
+    {
+      "n": 1887,
+      "rank": 3224,
+      "word": "sapot",
+      "pos": "verb",
+      "meaning": "to get upset; to sulk",
+      "sentence": "⟦Nasapot⟧ siya kay nalate ko.",
+      "translation": "She ⟦got upset⟧ because I was late."
+    },
+    {
+      "n": 1888,
+      "rank": 3230,
+      "word": "konteksto",
+      "pos": "noun",
+      "meaning": "context",
+      "sentence": "Unsa ang ⟦konteksto⟧ sa iyang gisulti?",
+      "translation": "What was the ⟦context⟧ of what he said?"
+    },
+    {
+      "n": 1889,
+      "rank": 3231,
+      "word": "hampak",
+      "pos": "verb",
+      "meaning": "to slap; to swat",
+      "sentence": "⟦Gihampak⟧ niya ang lamok.",
+      "translation": "He ⟦swatted⟧ the mosquito."
+    },
+    {
+      "n": 1890,
+      "rank": 3232,
+      "word": "tingdagdag",
+      "pos": "noun",
+      "meaning": "autumn",
+      "sentence": "Mangahulog ang mga dahon sa ⟦tingdagdag⟧.",
+      "translation": "The leaves fall in ⟦autumn⟧."
+    },
+    {
+      "n": 1891,
+      "rank": 3233,
+      "word": "bakterya",
+      "pos": "noun",
+      "meaning": "bacteria",
+      "sentence": "Mapatay sa sabon ang ⟦bakterya⟧.",
+      "translation": "Soap kills ⟦bacteria⟧."
+    },
+    {
+      "n": 1892,
+      "rank": 3234,
+      "word": "lata",
+      "pos": "noun",
+      "meaning": "can; tin",
+      "sentence": "Ablihi ang ⟦lata⟧ sa sardinas.",
+      "translation": "Open the ⟦can⟧ of sardines."
+    },
+    {
+      "n": 1893,
+      "rank": 3235,
+      "word": "misyonaryo",
+      "pos": "noun",
+      "meaning": "missionary",
+      "sentence": "⟦Misyonaryo⟧ ang iyang amahan.",
+      "translation": "Her father is a ⟦missionary⟧."
+    },
+    {
+      "n": 1894,
+      "rank": 3236,
+      "word": "tanaw",
+      "pos": "verb",
+      "meaning": "to look out at; to view",
+      "sentence": "⟦Tanawa⟧ ang dagat gikan diri.",
+      "translation": "⟦Look out⟧ at the sea from here."
+    },
+    {
+      "n": 1895,
+      "rank": 3248,
+      "word": "imbento",
+      "pos": "verb",
+      "meaning": "to invent",
+      "sentence": "Kinsa ang ⟦nag-imbento⟧ sa telepono?",
+      "translation": "Who ⟦invented⟧ the telephone?"
+    },
+    {
+      "n": 1896,
+      "rank": 3249,
+      "word": "busog",
+      "pos": "adj",
+      "meaning": "full (after eating)",
+      "sentence": "⟦Busog⟧ na ko, salamat.",
+      "translation": "I'm ⟦full⟧, thanks."
+    },
+    {
+      "n": 1897,
+      "rank": 3251,
+      "word": "pasipala",
+      "pos": "verb",
+      "meaning": "to insult; to mock (something holy)",
+      "sentence": "Ayaw ⟦pasipalaha⟧ ang Dios.",
+      "translation": "Don't ⟦mock⟧ God."
+    },
+    {
+      "n": 1898,
+      "rank": 3256,
+      "word": "kandila",
+      "pos": "noun",
+      "meaning": "candle",
+      "sentence": "Nagsiga mi og ⟦kandila⟧ sa simbahan.",
+      "translation": "We lit a ⟦candle⟧ in church."
+    },
+    {
+      "n": 1899,
+      "rank": 3259,
+      "word": "sabwag",
+      "pos": "verb",
+      "meaning": "to scatter; to sprinkle",
+      "sentence": "⟦Gisabwag⟧ niya ang mga binhi.",
+      "translation": "She ⟦scattered⟧ the seeds."
+    },
+    {
+      "n": 1900,
+      "rank": 3260,
+      "word": "tig-a",
+      "pos": "adj",
+      "meaning": "tough; stiff (matig-a)",
+      "sentence": "⟦Matig-a⟧ ang karne.",
+      "translation": "The meat is ⟦tough⟧."
     }
   ]
 }
