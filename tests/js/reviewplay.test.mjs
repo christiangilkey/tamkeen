@@ -208,12 +208,12 @@ test("a harvest takes the meter's and a check's luck, never more than double, an
   assert.ok(lucky > plain, `${lucky} > ${plain}`);
 });
 
-test("stacked on a phone, side by side on a computer; the cards keep their own look and font beside the game", () => {
+test("stacked on a phone, side by side on a computer; beside the game the cards wear the game look (since 2026-11-28)", () => {
   const css = src("css/review.css");
   assert.match(css, /\.live-wrap\.rp-on \{ flex-direction: column;/);
   assert.match(css, /@media \(min-width: 900px\) \{\n {2}\.live-wrap\.rp-on \{ flex-direction: row; \}/);
   assert.match(css, /\.rv\.rv-docked \{ position: absolute; inset: 0;/);
-  assert.match(css, /\.live-wrap \.rv-docked \{ font-family: var\(--ui-font\);/, "not the game screens' pixel font");
+  assert.match(css, /\.live-wrap \.rv-docked \{ font-family: var\(--fun-font\);/, "the game screens' pixel font (the owner, 2026-11-28)");
   const r = src("js/pages/review.js");
   assert.match(r, /\(dock \|\| document\.body\)\.append\(el\);/);
   assert.match(r, /if \(!dock\) try \{ history\.pushState/, "the back button closes the game's page, as before");
@@ -231,4 +231,43 @@ test("a spot check covers the whole of the cards, not the game: a plain solid co
   assert.doesNotMatch(rule, /border-radius|box-shadow|opacity/, "plain and solid, edge to edge");
   assert.match(css, /\.rp-held > \.rv-docked \{ visibility: hidden; \}/, "the waiting cards can't show through or round it");
   assert.doesNotMatch(css, /\.rp-held \.rv-stage/, "no longer faded behind it");
+});
+
+test("docked under a game the reviewer wears the game look; the full-screen one is unchanged (the owner, 2026-11-28)", () => {
+  // "the vocab reviewer should have more of the gamified look while it's underneath the game ... The standard one stays
+  // exactly the same ... the background stays the moving colours"
+  const css = src("css/review.css");
+  assert.match(css, /\.live-wrap \.rv-docked \{ font-family: var\(--fun-font\);/, "the pixel font beside a game");
+  assert.match(css, /\.rv-docked \.rv-card \{[^}]*border-image: url\("\.\.\/game-art\/ui\/panel_step\.png"\) 3 fill \/ 12px stretch;/, "the game panels' frame");
+  assert.match(css, /\.live-wrap \.rv-docked :is\(input, textarea, select, \[contenteditable="true"\]\) \{ font-family: var\(--ui-font\); \}/, "typing in the plain font");
+  assert.doesNotMatch(css, /\.rv-docked \.rv-bg/, "the moving colours behind stay as they are");
+  // every game-look rule is scoped to the docked reviewer
+  for (const rule of css.match(/^[^\n{}]*(fun-font|panel_step)[^\n{}]*\{/gm) || []) if (/\.rv\b|\.rv-/.test(rule)) assert.match(rule, /rv-docked/, rule);
+});
+
+test("the summary docked: its buttons stay in view and what is only read scrolls (the owner, 2026-11-28)", () => {
+  // "the buttons stay visible (like the Done button once reviewing is done), and extra information that's non-functional
+  // ... can be viewed by scrolling down"
+  const r = src("js/pages/review.js");
+  assert.match(r, /panel\.innerHTML = `<div class="rv-panel-body">\s*<div class="rv-ring"/);
+  assert.match(r, /<\/div>\n {6}<\/div>\n {6}<div class="rv-panel-actions">/, "the buttons after the body, not in it");
+  const css = src("css/review.css");
+  assert.match(css, /\.rv-panel-body \{ display: contents; \}/, "full screen it is no box: nothing changes there");
+  assert.match(css, /\.rv-docked \.rv-panel:not\(\[hidden\]\) \{ display: flex; flex-direction: column; height: 100%; padding: 0; overflow: hidden; \}/);
+  assert.match(css, /\.rv-docked \.rv-panel-body \{ display: block; flex: 1 1 auto; min-height: 0; overflow-y: auto;/);
+  assert.match(css, /\.rv-docked \.rv-panel-actions \{ flex: none;/);
+});
+
+test("typing on a docked card takes it full screen on a phone, sized to what the keyboard leaves (the owner, 2026-11-28)", () => {
+  // "When editing sections in the small card viewer, it cuts it off a lot. So when editing sections, it should expand to
+  // the full-screen view so the user can see more"
+  const dock = src("js/game/reviewplay.js");
+  assert.match(dock, /if \(!\(el instanceof Element\) \|\| !el\.matches\(TYPING\) \|\| !window\.matchMedia\("\(max-width: 899px\)"\)\.matches\) return;/);
+  assert.match(dock, /dock\.classList\.add\("rp-full"\);/);
+  assert.match(dock, /dock\.style\.setProperty\("--rp-vv-h", `\$\{Math\.round\(vv\.height\)\}px`\);/, "the visual viewport: above the keyboard");
+  assert.match(dock, /if \(!closed && !editing\(document\.activeElement\)\) dock\.classList\.remove\("rp-full"\);/, "back when typing stops");
+  assert.match(dock, /answers\+\+;\n {4}dock\.classList\.remove\("rp-full"\);/, "and when the card is answered");
+  assert.match(dock, /window\.visualViewport\.removeEventListener\("resize", sizeFull\);/, "tidied up");
+  assert.ok(dock.indexOf("const sizeFull") < dock.indexOf("handle = openReview("), "set up before anything can call end()");
+  assert.match(src("css/review.css"), /\.rp-full > \.rv-docked \{ position: fixed; z-index: 20; inset: auto 0; top: var\(--rp-vv-top, 0px\); height: var\(--rp-vv-h, 100dvh\); \}/);
 });

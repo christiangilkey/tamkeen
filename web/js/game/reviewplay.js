@@ -29,6 +29,9 @@ import { sortFolders } from "../review/vocabedit.js";
 import { getGame, saveGame, sfx } from "./game.js";
 import { CHECK_AFTER, CHECK_SECONDS, SHARP_LUCK, callShare, callsLuck, checkFor, dueCheck, noteCall, wantsCheck } from "./spotcheck.js";
 
+/** A box the keyboard types in (as review.js TYPED): one on a docked card takes the cards full screen on a phone. */
+const TYPING = "input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=range]), textarea, select, [contenteditable]:not([contenteditable=false])";
+
 /** How many cards the reviewer would ask now (due ones and the day's new ones), as it plans them. */
 export async function cardsWaiting() {
   try {
@@ -93,6 +96,7 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended }) {
   // ----- each answer: one game moment, the same whichever answer; now and then a spot check -----
   function answered(a) {
     answers++;
+    dock.classList.remove("rp-full"); // (a card answered: back under the game, if typing had taken it full screen)
     if (!a.redo) {
       const luck = callsLuck(getGame()) * (sharp ? SHARP_LUCK : 1);
       moments = moments.then(() => (closed ? null : act(a, luck))).then((r) => {
@@ -173,6 +177,32 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended }) {
   };
   document.addEventListener("keydown", onKey, true);
 
+  // Typing on a card, on a phone, the cards take the whole screen (the owner, 2026-11-28: "When editing sections in the
+  // small card viewer, it cuts it off a lot. So when editing sections, it should expand to the full-screen view so the
+  // user can see more"): sized to what the keyboard leaves (visualViewport), the box being typed in brought into view.
+  // They go back under the game when typing stops (the box left, the card answered). The game carries on under them.
+  const vv = window.visualViewport;
+  const sizeFull = () => {
+    if (!vv) return;
+    dock.style.setProperty("--rp-vv-top", `${Math.round(vv.offsetTop)}px`);
+    dock.style.setProperty("--rp-vv-h", `${Math.round(vv.height)}px`);
+    const el = document.activeElement; // (the keyboard coming up: the box being typed in stays in view)
+    if (dock.classList.contains("rp-full") && el instanceof Element && dock.contains(el) && el.matches(TYPING)) requestAnimationFrame(() => el.scrollIntoView({ block: "nearest" }));
+  };
+  /** Still editing: the keyboard is in a box on the card, or a button of the card's own (Paste…) was just pressed. */
+  const editing = (el) => el instanceof Element && dock.contains(el) && (el.matches(TYPING) || (!!el.closest(".rv-card") && dock.classList.contains("rp-full")));
+  const onFocusIn = (e) => {
+    const el = e.target;
+    if (!(el instanceof Element) || !el.matches(TYPING) || !window.matchMedia("(max-width: 899px)").matches) return;
+    sizeFull();
+    dock.classList.add("rp-full");
+    setTimeout(() => { if (document.activeElement === el) el.scrollIntoView({ block: "center" }); }, 80);
+  };
+  const onFocusOut = () => setTimeout(() => { if (!closed && !editing(document.activeElement)) dock.classList.remove("rp-full"); }, 0);
+  dock.addEventListener("focusin", onFocusIn);
+  dock.addEventListener("focusout", onFocusOut);
+  if (vv) { vv.addEventListener("resize", sizeFull); vv.addEventListener("scroll", sizeFull); }
+
   // ----- the reviewer, docked: the same one the Vocab page opens -----
   let handle = null;
   handle = openReview({
@@ -214,6 +244,7 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended }) {
     if (checking) clearInterval(checking.timer);
     checking = null;
     document.removeEventListener("keydown", onKey, true);
+    if (window.visualViewport) { window.visualViewport.removeEventListener("resize", sizeFull); window.visualViewport.removeEventListener("scroll", sizeFull); }
     try { player.stop(); } catch { /* nothing playing */ }
     stopDevice();
     dock.remove();

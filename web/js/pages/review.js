@@ -1315,7 +1315,8 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
     lean(0);
     header();
     panel.hidden = false;
-    panel.innerHTML = `
+    // (what is only read is in a body of its own: docked beside a game it scrolls, and the buttons under it stay in view)
+    panel.innerHTML = `<div class="rv-panel-body">
       <div class="rv-ring" style="--p:0"><div><b>${share == null ? "✓" : "0%"}</b><span>${studied ? "remembered first time" : share == null ? "nothing waiting" : "chance of recalling a learned word"}</span></div></div>
       <h2>${studied ? "Session complete" : "All caught up"}</h2>
       <p>${studied
@@ -1330,6 +1331,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
       ${studied && finds.some(Boolean) ? `<div class="rv-coming">Found this session</div><div class="rv-finds" translate="no"></div>` : ""}
       <div class="rv-coming">Coming back to you</div>
       <div class="rv-forecast">${ahead.map((n, i) => `<div class="${n ? "" : "none"}"><b>${n || ""}</b><i style="height:${Math.round((n / top) * 100)}%;animation-delay:${i * 60}ms"></i><span>${dayName(i + 1)}</span></div>`).join("")}</div>
+      </div>
       <div class="rv-panel-actions">
         ${more ? `<button type="button" class="rv-more">Learn ${more} more new word${more === 1 ? "" : "s"}</button>` : ""}
         <button type="button" class="rv-done">Done</button>
