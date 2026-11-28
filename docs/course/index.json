@@ -5,17 +5,17 @@
    "file": "ar/course.json",
    "title": "Arabic basics",
    "variety": "Modern Standard Arabic",
-   "words": 1000,
-   "planned": 1000,
-   "bytes": 438126,
+   "words": 3000,
+   "planned": 3000,
+   "bytes": 984137,
    "audio_bytes": 12830500,
-   "sha256": "78495c0d5476969a5ec046741e0cda1a9610188f76c5d3e56b2c22bb1f48c74a",
+   "sha256": "eba8bd24c15d091a87ec4697d5018ef6615edb8aef005173d069c6d0cd6a71bf",
    "voice": {
     "engine": "azure",
     "name": "Zariyah (Azure, Saudi Arabia)",
     "synthetic": true
    },
-   "built": "2026-11-27"
+   "built": "2026-11-28"
   },
   "ca": {
    "file": "ca/course.json",

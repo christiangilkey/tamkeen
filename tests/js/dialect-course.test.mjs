@@ -9,7 +9,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { DIALECT_COURSES, msaWords, overlaps, searchKey, spellings, courseId } from "../../tools/course/dialect/overlap.mjs";
+import { DIALECT_COURSES, DIALECT_USE, msaWords, overlaps, sameWord, searchKey, spellings, courseId } from "../../tools/course/dialect/overlap.mjs";
 import { ARABIC_VARIETIES, basicsId, cardOf, courseIdOf, varietiesOffered, varietyChoice } from "../../web/js/coursedata.js";
 import { checkCourse, cleanProgress, courseFor, courseIdOf as grammarIdOf, DIALECTS } from "../../web/js/grammardata.js";
 
@@ -33,6 +33,27 @@ test("the check finds a dialect word that is an MSA word, from either list", () 
   assert.deepEqual(found.map((f) => f.n), [2, 4, 5]);
   assert.match(found[0].msa[0], /common word 1/);
   assert.match(found[2].msa[0], /MSA basics word 1/);
+});
+
+// (the MSA list at 3,000 words, 2026-11-28: a word with the same letters can be a different word)
+test("a different word with the same letters isn't counted: other vowels or shadda, or other letters the search folds", () => {
+  for (const [a, b] of [["زَيّ", "زِيّ"], ["زَيْن", "زَيَّنَ"], ["هَلَا", "هَلَّا"], ["كاين", "كَائِن"], ["ولّى", "وَلِيّ"], ["تَبَع", "تَبِعَ"], ["عنّق", "عُنُق"]]) {
+    assert.equal(sameWord(a, b), false, `${a} / ${b}`);
+  }
+  for (const [a, b] of [["كَمان", "كَمَان"], ["آه", "آهٍ"], ["دَقّ", "دَقَّ"], ["مِش", "مش"], ["فِي", "فِي"]]) assert.equal(sameWord(a, b), true, `${a} / ${b}`);
+  const msa = msaWords({ basics: [{ n: 1, word: "زِيّ" }, { n: 2, word: "شَيْء" }], common: [] });
+  assert.deepEqual(overlaps([{ n: 1, word: "زَيّ" }, { n: 2, word: "شَيء" }], msa).map((f) => f.n), [2]);
+});
+
+test("each word kept for its dialect use has a reason, is in a dialect course, and really is an MSA word", () => {
+  const msa = msaWords();
+  const inCourses = new Set(DIALECT_COURSES.flatMap((id) => existsSync(at(`tools/course/${id}/words.json`))
+    ? readJson(`tools/course/${id}/words.json`).words.flatMap((w) => spellings(w.word)) : []));
+  for (const [k, why] of Object.entries(DIALECT_USE)) {
+    assert.ok(why.length > 20, `${k}: say how the dialect uses it`);
+    assert.ok(inCourses.has(k), `${k}: no dialect course has it any more: take it out of DIALECT_USE`);
+    assert.ok(msa.has(k), `${k}: no longer an MSA word: take it out of DIALECT_USE`);
+  }
 });
 
 test("the real MSA list holds both the basics course and the common words", () => {
