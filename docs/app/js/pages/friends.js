@@ -19,6 +19,7 @@ import { battleFriend, homeRaids, publishNow } from "../game/friends-game.js";
 import { feature } from "../prototype.js";
 import { lastStreak } from "../review/flame.js";
 import { streakNow } from "../review/streak.js";
+import { fireHtml } from "../review/fire.js";
 import { firstVisitTour } from "../components/tour.js";
 import { moreButton } from "../components/safetyui.js";
 import { dropZone } from "../filedrop.js";
@@ -125,10 +126,11 @@ export async function render(view, { tab = "" } = {}) {
     row.querySelector(".item-lead").append(lead);
     row.querySelector(".n").textContent = name;
     if (tags.length) row.querySelector(".item-name").append(tagChips(tags));
-    // A friend's daily streak right beside the name, the gold flame of Home's (the owner: 0 days shows too).
+    // A friend's daily streak right beside the name, the flame of Home's at the friend's own stage (review/fire.js;
+    // the owner: 0 days shows too).
     if (streak) {
       const n = game ? streakNow(game) : 0;
-      const chip = h(`<span class="name-streak${n ? "" : " cold"}" role="img">${icon("flame", 16)}<b></b></span>`);
+      const chip = h(`<span class="name-streak${n ? "" : " cold"}" role="img">${fireHtml(n)}<b></b></span>`);
       chip.querySelector("b").textContent = n.toLocaleString();
       const label = n === 1 ? "Daily streak: 1 day" : `Daily streak: ${n} days`;
       chip.title = label;

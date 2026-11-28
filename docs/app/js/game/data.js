@@ -698,6 +698,9 @@ export function artFiles() {
   extra("fx/spark.png", [8, 8]);
   for (const size of Object.keys(SHADOW)) extra(`fx/shadow_${size}.png`, SHADOW[size]);
   extra("habitat/rain.png", [32, 32]);
+  // The Wellspring Trail and its cave (prototype "glyph_cave", glyphcave-ui.js; hand-drawn: game/art-src/cave/)
+  for (const [id, size] of [["cave_wall", [176, 16]], ["wellspring", [144, 64]], ["waystone", [32, 32]], ["pillar", [16, 48]],
+    ["cave_mouth", [64, 48]], ["pool", [96, 24]], ["mini_glyph", [28, 20]]]) extra(`cave/${id}.png`, size);
   for (const id of EMOTES) extra(`fx/emote_${id}.png`, [12, 12]);
   for (const id of ["gift", "check", "lock", "egg_mystery", "arrow"]) extra(`icon/${id}.png`, [16, 16]);
   for (const id of ["panel", "panel_dark", "bubble", "button", "button_pressed", "button_disabled", "rarity_common", "rarity_lucky", "rarity_jackpot"]) extra(`ui/${id}.png`, [24, 24]);

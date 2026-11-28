@@ -245,6 +245,10 @@ async function pickAndSend(x, y, media) {
   }))]);
 }
 
+/** Send `media` to a friend (or a class), with the same choice the paper airplane opens, at (x, y): the hold menu's
+ *  Share (components/itemmenu.js). */
+export const shareMedia = (media, x, y) => pickAndSend(x, y, media);
+
 /** The paper-airplane button. `media` is an item or a function returning the current one (for
  * players whose content changes, like the reel player). Icon-only; add text with {label: true}. */
 export function sendButton(media, { label = false } = {}) {

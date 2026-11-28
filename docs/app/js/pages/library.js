@@ -39,6 +39,11 @@ import { askBookTitle } from "../components/audiobooksheet.js";
 import { canRecord, listenAndSave } from "../components/listenbox.js";
 import { dropZone } from "../filedrop.js";
 import { BOOK_DROP } from "../books.js";
+import { EVENT as FAV_EVENT, favouriteIds } from "../favourites.js";
+import { favButton } from "../components/favbutton.js";
+import { holdMenu } from "../components/itemmenu.js";
+import { LESSONS_FEED } from "../lessons.js";
+import { readState as lessonState } from "../lessonstore.js";
 
 /** The phone (or web app) asked to transcribe Bisaya: only the computer can, with its Bisaya model
  *  (no cloud provider knows the language). The episodes are queued for the computer; this says so. */
@@ -130,6 +135,10 @@ const KINDS = [
   // Home: everything in the Library at a glance, as a bubble map (prototype "library_home", components/homemap.js). Its
   // own entry, first; the Library still reopens on the kind used last (the owner, 2026-11-27: "Last section used").
   { key: "home", label: "Home", icon: "home", href: "#/library?show=home", when: () => feature("library_home") },
+  // Favourites (prototype "favourites", favourites.js; the owner, 2026-11-28: "a separate favorites folder"): everything
+  // marked with the heart, of every kind together, the one marked last first, with chips for one kind at a time.
+  // Its list is drawn by loadFavourites; it has no feed of its own and nothing to add (the heart marks things).
+  { key: "favourites", label: "Favourites", icon: "heart", href: "#/library?show=favourites", when: () => feature("favourites") },
   { key: "courses", label: "Basics", icon: "learn", href: "#/library?show=courses", when: () => !noBasics() },
   { key: "conversation", label: "Conversation", icon: "speak", href: "#/library?show=conversation" },
   { key: "podcasts", label: "Podcasts", icon: "podcast", href: "#/library?show=podcasts",
@@ -595,9 +604,11 @@ export async function render(view, { feedId: routeFeed, query }) {
     root.classList.toggle("shelf-kind", kind === "audiobooks" && !feedId);
     try { localStorage.setItem(LAST_KIND_KEY, kind); } catch { /* storage off */ }
     // A kind with nothing in it yet (say, no YouTube videos) has no list of its own.
-    const emptyKind = !feedId && kind !== "podcasts" && !panelKind(kind) && !(kind === "audiobooks" && myBooks().length)
+    const emptyKind = !feedId && kind !== "podcasts" && kind !== "favourites" && !panelKind(kind) && !(kind === "audiobooks" && myBooks().length)
       ? KINDS.find((k) => k.key === kind) : null;
     markEmpty("head", !!emptyKind);
+    root.classList.toggle("favourites-kind", kind === "favourites");
+    $("#add-fab").style.display = kind === "favourites" ? "none" : ""; // (nothing is added to Favourites: the heart marks things)
     if (kind === "courses") { showCourses(); return; }
     if (kind === "conversation") { showConversation(); return; }
     if (kind === "lessons") { showLessons(); return; }
@@ -613,6 +624,11 @@ export async function render(view, { feedId: routeFeed, query }) {
     }
     if (!feedId && kind === "audiobooks") {
       head.append(bookShelf());
+      return;
+    }
+    if (kind === "favourites") {
+      head.append(h(`<div class="lib-head"><div class="meta"><h1>Favourites</h1>
+        <div class="desc small">Everything you marked with the heart, the one marked last at the top.</div></div></div>`));
       return;
     }
     if (!feedId) {
@@ -856,6 +872,7 @@ export async function render(view, { feedId: routeFeed, query }) {
       updateSelection();
     };
     row._ep = ep;
+    holdMenu(row, () => row._ep, { onChange: () => loadEpisodes() }); // (press and hold, or right-click: prototype mark_watched)
     renderStatus(row);
     return row;
   }
@@ -950,6 +967,7 @@ export async function render(view, { feedId: routeFeed, query }) {
     };
     row._ep = ep;
     row.dataset.sig = sig;
+    holdMenu(row, () => row._ep, { onChange: () => loadEpisodes() }); // (press and hold, or right-click: prototype mark_watched)
     renderStatus(row);
     return row;
   }
@@ -1233,6 +1251,7 @@ export async function render(view, { feedId: routeFeed, query }) {
 
   async function loadEpisodes(append = false) {
     if (panelKind(kind)) return; // no episodes: renderHead shows the courses, or the conversations
+    if (kind === "favourites") { await loadFavourites(append); return; }
     if (!append) offset = 0;
     if (!feedId && kind !== "podcasts") { // nothing of this kind yet, or the audiobooks' shelf: renderHead shows it
       renderTabs({});
@@ -1324,7 +1343,18 @@ export async function render(view, { feedId: routeFeed, query }) {
       if (!arranged.length) listEl.append(h(`<div class="empty">No episodes match this filter.</div>`));
       if (!stopPreviews) stopPreviews = scrollPreviews(listEl); // (YouTube's cards only: no other card has data-video)
     }
-    for (const ep of arranged.slice(drawn, drawn + CARD_PAGE)) listEl.append(card(ep));
+    for (const ep of arranged.slice(drawn, drawn + CARD_PAGE)) {
+      const row = card(ep);
+      // Where the finished ones start, in the usual order: a small "Watched" (or Listened to, Read) heading above them
+      // (prototype mark_watched; the owner's mock-up, 2026-11-28). Not when they are all there is.
+      const before = listEl.lastElementChild; // (the card drawn last, if any)
+      if (feature("mark_watched") && row.dataset.state === "done" && before && before.classList.contains("yt-card") && before.dataset.state !== "done" && readChoice().sort === "suggested") {
+        const head = h(`<h3 class="lib-done-head"></h3>`);
+        head.textContent = doneWord(kind);
+        listEl.append(head);
+      }
+      listEl.append(row);
+    }
     drawn = Math.min(arranged.length, drawn + CARD_PAGE);
     $("#more").hidden = drawn >= arranged.length;
   }
@@ -1334,6 +1364,105 @@ export async function render(view, { feedId: routeFeed, query }) {
     const f = feedId ? feeds.find((x) => x.id === feedId) : null;
     return !(f && isAudiobookFeed(f.url));
   }
+
+  // ----- Favourites (prototype favourites): what is marked with the heart, every kind together -----
+  // Asked for by id (GET /episodes?ids=...), in the order they were marked (the one marked last first). Chips choose one
+  // kind ("of" in the address, so Back undoes it); each card has its heart, to take it out here.
+  const favOf = query.get("of") || "";
+  let lessonsByUid = null; // a lesson's passage and tracks' uids -> the lesson, for opening a lesson from here
+  async function lessonOf(ep) {
+    if (!lessonsByUid) {
+      lessonsByUid = new Map();
+      try {
+        for (const rec of Object.values(await lessonState())) {
+          if (rec.gone) continue;
+          for (const uid of [rec.passage, ...rec.tracks.map((tr) => tr.uid)]) if (uid) lessonsByUid.set(uid, rec);
+        }
+      } catch { /* no lessons */ }
+    }
+    return lessonsByUid.get(String(ep.uid || ep.id)) || null;
+  }
+  async function loadFavourites(append) {
+    if (append) { // (Load more: the next cards of the same list)
+      for (const ep of arranged.slice(drawn, drawn + CARD_PAGE)) listEl.append(await favCard(ep));
+      drawn = Math.min(arranged.length, drawn + CARD_PAGE);
+      $("#more").hidden = drawn >= arranged.length;
+      return;
+    }
+    const ids = favouriteIds();
+    const found = [];
+    for (let i = 0; i < ids.length && i < 2000; i += 400) {
+      const chunk = ids.slice(i, i + 400);
+      const data = await api(`/episodes?${new URLSearchParams({ ids: chunk.join(","), limit: "500" })}`).catch(() => ({ items: [] }));
+      found.push(...(data.items || []));
+    }
+    if (!root.isConnected) return;
+    const rank = new Map(ids.map((id, i) => [id, i]));
+    const all = found.filter((ep) => rank.has(String(ep.id))).sort((a, b) => rank.get(String(a.id)) - rank.get(String(b.id)));
+    const kindOf = (ep) => (ep.feed_url === LESSONS_FEED ? "lessons" : KIND_OF_ICON[kindIcon(ep)] || "podcasts");
+    const q = titleQuery.toLowerCase();
+    arranged = all.filter((ep) => (!favOf || kindOf(ep) === favOf) && (!q || (ep.title || "").toLowerCase().includes(q)));
+    drawn = 0;
+    watchedNow = watchedIds();
+    progressNow = null;
+    reusable = new Map();
+    listed = new Map(all.map((ep) => [String(ep.id), ep.status]));
+    listEl.innerHTML = "";
+    listEl.classList.add("yt-feed");
+    root.classList.add("cards-kind");
+    $("#lib-filter").hidden = true;
+    renderTabs({});
+    updateSelection();
+    showListEmpty(false);
+    // The chips: All, then each kind there are favourites of, in the Library's order, with how many.
+    const box = $("#lib-chips");
+    box.innerHTML = "";
+    const counts = new Map();
+    for (const ep of all) counts.set(kindOf(ep), (counts.get(kindOf(ep)) || 0) + 1);
+    const go = (of) => { location.hash = `#/library?${new URLSearchParams(of ? { show: "favourites", of } : { show: "favourites" })}`; };
+    const chip = (label, n, on, of) => {
+      const b = h(`<button type="button" class="lc-chip${on ? " on" : ""}" aria-pressed="${on}"><span class="l"></span> <span class="n"></span></button>`);
+      b.querySelector(".l").textContent = label;
+      b.querySelector(".n").textContent = String(n);
+      b.onclick = () => go(on ? "" : of);
+      return b;
+    };
+    const group = h(`<div class="lc-group" role="group"></div>`);
+    group.setAttribute("aria-label", t("Show only"));
+    group.append(chip(t("All"), all.length, !favOf, ""));
+    for (const k of KINDS) if (counts.has(k.key)) group.append(chip(t(k.label), counts.get(k.key), favOf === k.key, k.key));
+    box.append(group);
+    box.hidden = counts.size < 2 && !favOf; // (one kind only: nothing to choose between)
+    if (!all.length) {
+      listEl.append(h(`<div class="lib-empty">
+        <span class="le-icon">${icon("heart", 34)}</span>
+        <h2 class="le-title">No favourites yet</h2>
+        <p class="le-text">Tap the heart at the top of anything you play or read, and it is kept here: reels, videos, podcasts, books, Movies/TV, webpages and your own files.</p>
+      </div>`));
+      $("#more").hidden = true;
+      return;
+    }
+    if (!arranged.length) listEl.append(h(`<div class="empty">No favourites match this filter.</div>`));
+    for (const ep of arranged.slice(0, CARD_PAGE)) listEl.append(await favCard(ep));
+    drawn = Math.min(arranged.length, CARD_PAGE);
+    $("#more").hidden = drawn >= arranged.length;
+    if (!stopPreviews) stopPreviews = scrollPreviews(listEl);
+  }
+  /** A favourite's card: the Library's own card, with its heart; a lesson's opens the lesson (My files). */
+  async function favCard(ep) {
+    const row = card(ep);
+    const fav = favButton(ep.id);
+    if (fav && !row.querySelector(".fav-btn")) row.querySelector(".yt-actions").prepend(fav);
+    if (ep.feed_url === LESSONS_FEED) {
+      const rec = await lessonOf(ep);
+      if (rec) for (const a of row.querySelectorAll('a[href^="#/episode/"]')) a.href = `#/library?${new URLSearchParams({ show: "lessons", lesson: rec.id })}`;
+    }
+    return row;
+  }
+  // A heart tapped here, or a mark from another device: the list is drawn again (soon, once).
+  let favTimer = 0;
+  const onFavs = () => { if (kind !== "favourites") return; clearTimeout(favTimer); favTimer = setTimeout(() => loadEpisodes(), 300); };
+  window.addEventListener(FAV_EVENT, onFavs);
 
   function showListEmpty(on) {
     $(".lib-main").classList.toggle("list-empty", on);
@@ -1374,7 +1503,7 @@ export async function render(view, { feedId: routeFeed, query }) {
   let closeLessons = null;
   function showLessons() {
     $("#lib-lessons").hidden = false;
-    if (!closeLessons) closeLessons = lessonPanel($("#lib-lessons"), courseLang);
+    if (!closeLessons) closeLessons = lessonPanel($("#lib-lessons"), courseLang, { openId: query.get("lesson") || "" });
   }
   // ----- the Classroom a DLI teacher and their students share (components/classroompanel.js, prototype "classroom") -----
   let closeClassroom = null;
@@ -1422,6 +1551,7 @@ export async function render(view, { feedId: routeFeed, query }) {
     const prime = primeUse(cards); // (Movies/TV: Prime Video's titles, from the words saved there; they aren't in the Library)
     add(items, "netflix", prime.items); add(recent, "netflix", prime.recent);
     for (const f of feeds) add(items, kindOfFeed(f), f.episode_count || 0);
+    if (feature("favourites")) add(items, "favourites", favouriteIds().length);
     const since = Date.now() - RECENT_DAYS * 86400000;
     for (const p of allProgress()) {
       if (!p.ts || p.ts < since) continue;
@@ -1705,6 +1835,7 @@ export async function render(view, { feedId: routeFeed, query }) {
   };
   let countsTimer;
   const scheduleCounts = () => {
+    if (kind === "favourites") { scheduleReload(); return; } // (its chips are its own: drawn with its list)
     clearTimeout(countsTimer);
     countsTimer = setTimeout(async () => {
       const params = new URLSearchParams({ limit: 1 });
@@ -1765,6 +1896,7 @@ export async function render(view, { feedId: routeFeed, query }) {
     if (stopPreviews) stopPreviews();
     offDrop();
     offEp(); offFeeds(); offRe(); clearTimeout(reloadTimer); clearTimeout(countsTimer); window.removeEventListener("resize", aimHint);
+    window.removeEventListener(FAV_EVENT, onFavs); clearTimeout(favTimer);
     if (closeCourse) closeCourse(); if (closeGrammar) closeGrammar(); if (closeDli) closeDli();
     if (closeConverse) closeConverse();
     if (closeLessons) closeLessons();

@@ -598,6 +598,20 @@ label.check input { margin-top: var(--s-4); }
 .ep.yt-card .status .row { justify-content: flex-start; gap: var(--s-8); }
 .ep.yt-card .status .pill.done { display: none; } /* (transcribed: the usual state, so a card only says when it is not) */
 @media (max-width: 600px) { .yt-actions { padding-inline-start: 0; } }
+/* Where the finished ones start, in the Library's usual order (prototype mark_watched): "Watched" (or Listened to, Read). */
+.lib-done-head { grid-column: 1 / -1; margin: var(--s-16) 0 calc(-1 * var(--s-16)); font-size: var(--fs-14); font-weight: 600; color: var(--ink-2); line-height: var(--lh-head); }
+/* The hold menu (components/itemmenu.js, prototype mark_watched): the item's picture and title, then its actions as rows. */
+.item-sheet-back .modal-head { display: none; }
+.item-sheet-back .modal-body { padding: 0; }
+.is-head { display: flex; align-items: center; gap: var(--s-12); padding: var(--s-16) var(--s-24); border-bottom: 1px solid var(--line); }
+.is-pic { flex: none; width: 72px; aspect-ratio: 16 / 10; border-radius: var(--r-s); object-fit: cover; background: var(--surface-2); color: var(--ink-2); display: grid; place-items: center; }
+.is-text { min-width: 0; }
+.is-title { font-size: var(--fs-16); font-weight: 600; line-height: var(--lh-head); overflow-wrap: anywhere; }
+.is-sub { margin-top: var(--s-4); font-size: var(--fs-14); color: var(--ink-2); }
+.is-acts { display: flex; flex-direction: column; padding: var(--s-8) 0 var(--s-16); }
+.is-act { display: flex; align-items: center; justify-content: flex-start; gap: var(--s-16); width: 100%; min-height: 48px; margin: 0; padding: var(--s-12) var(--s-24); border: 0; border-radius: 0; background: none; color: var(--ink); font-size: var(--fs-16); font-weight: 400; text-align: start; }
+.is-act:hover, .is-act:focus-visible { background: var(--surface-2); }
+.is-act.main { color: var(--teal); font-weight: 600; }
 /* The Filter button (where the transcription pills were: they are in its popup now) and its popup. */
 .library.cards-kind .lib-main .lib-bar .tabs { display: none; }
 .library.cards-kind .lib-bar .filter-row { justify-content: flex-start; flex-wrap: nowrap; gap: var(--s-8); padding: var(--s-8) 0; }
@@ -1194,17 +1208,32 @@ button:active:not(:disabled), .btn:active, .continue-btn:active, .continue-row:a
 .hero-streak { margin-inline-start: auto; display: inline-flex; align-items: center; gap: var(--s-4); padding: var(--s-4) var(--s-12);
   border-radius: var(--r-pill); corner-shape: round; background: var(--gold); color: var(--gold-ink);
   font-size: var(--fs-20); font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; flex: none; }
-.hero-streak .ic { flex: none; }
-.hero-streak .ic .fill { fill: currentColor; fill-opacity: .25; }
 .hero-streak.cold { background: var(--surface-2); color: var(--ink-2); }
-.hero-streak.open .ic { opacity: .6; } /* today's cards still to do: the flame isn't lit yet */
 .hero-streak[hidden] { display: none; }
 /* The same streak beside each friend's name (pages/friends.js itemRow). */
 .name-streak { display: inline-flex; align-items: center; gap: var(--s-4); margin-inline-start: var(--s-8); color: var(--ink);
   font-size: var(--fs-14); font-weight: 700; font-variant-numeric: tabular-nums; vertical-align: -2px; }
-.name-streak .ic { color: var(--streak); }
-.name-streak .ic .fill { fill: currentColor; fill-opacity: .25; }
 .name-streak.cold { opacity: .45; }
+/* The streak flame (review/fire.js): six hand-drawn stages, 12x12 with 4 frames each, drawn at 2x (24px). The box
+   keeps the line's height (--sf-box) and the flame overflows it evenly, so the badge stays the size it was. Faster
+   flicker as it grows. Still under "reduce motion", paused while the page is hidden; grey and still with no streak;
+   faded and still while today's cards are still to do (the flame isn't lit yet). */
+.streak-fire { --sf-box: 20px; position: relative; display: inline-block; flex: none; width: 24px; height: var(--sf-box); }
+.name-streak .streak-fire, .gb-flame .streak-fire { --sf-box: 16px; }
+.streak-fire::before { content: ""; position: absolute; inset-inline: 0; top: calc((var(--sf-box) - 24px) / 2); height: 24px;
+  background: url("../game-art/ui/streak/streak_1.png") 0 0 / 96px 24px no-repeat; image-rendering: pixelated;
+  animation: sf-flicker 680ms steps(4) infinite; }
+@keyframes sf-flicker { to { background-position-x: -96px; } }
+.streak-fire.s2::before { background-image: url("../game-art/ui/streak/streak_2.png"); animation-duration: 600ms; }
+.streak-fire.s3::before { background-image: url("../game-art/ui/streak/streak_3.png"); animation-duration: 520ms; }
+.streak-fire.s4::before { background-image: url("../game-art/ui/streak/streak_4.png"); animation-duration: 480ms; }
+.streak-fire.s5::before { background-image: url("../game-art/ui/streak/streak_5.png"); animation-duration: 400ms; }
+.streak-fire.s6::before { background-image: url("../game-art/ui/streak/streak_6.png"); animation-duration: 340ms; }
+.streak-fire.cold::before, .streak-fire.still::before { animation: none; }
+.streak-fire.cold { filter: grayscale(1); }
+.streak-fire.still { opacity: .6; }
+.page-hidden .streak-fire::before { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { .streak-fire::before { animation: none; } }
 .hero-loading { color: var(--ink-2); padding: var(--s-24) 0; text-align: center; }
 /* Continue: the one main thing. The title large; the play button is the screen's main (teal) button. */
 .continue-btn { position: relative; display: flex; align-items: center; gap: var(--s-16); padding: var(--s-24) var(--s-16) var(--s-24) var(--s-24);
@@ -1935,7 +1964,7 @@ button.today-chip { cursor: pointer; font: inherit; }
 .gb-lang { font-weight: 600; }
 .game-bar > .gb-flame { font-variant-numeric: tabular-nums; color: var(--ink-2); }
 .gb-flame b { font-weight: 700; color: var(--ink); }
-.game-bar > .gb-flame.lit { color: var(--warn); }
+.game-bar > .gb-flame.lit { color: var(--ink); }
 .gb-flame:not(.lit) { opacity: .55; }
 .gb-big { display: flex; justify-content: center; }
 .gb-league { display: inline-flex; }
@@ -4523,22 +4552,6 @@ button.cv-chip.fix { color: var(--ink); cursor: pointer; }
 .rp-on .farmp-empty { font-size: var(--fs-12); }
 .rp-on .farmp-actions { flex: none; }
 .rp-on .farmp-actions button { min-height: 44px; padding: 0 var(--s-12); }
-/* the question: a game panel (stepped pixel corners), the word big, four answers */
-.px-corner { clip-path: polygon(0 8px, 4px 8px, 4px 4px, 8px 4px, 8px 0, calc(100% - 8px) 0, calc(100% - 8px) 4px, calc(100% - 4px) 4px,
-  calc(100% - 4px) 8px, 100% 8px, 100% calc(100% - 8px), calc(100% - 4px) calc(100% - 8px), calc(100% - 4px) calc(100% - 4px),
-  calc(100% - 8px) calc(100% - 4px), calc(100% - 8px) 100%, 8px 100%, 8px calc(100% - 4px), 4px calc(100% - 4px), 4px calc(100% - 8px), 0 calc(100% - 8px)); }
-.farmp-ask { display: flex; flex-direction: column; gap: var(--s-8); padding: var(--s-16); background: var(--surface); text-align: center; }
-.farmp-ask[hidden] { display: none; }
-.farmp-ask-title { font-size: var(--fs-16); font-weight: 700; }
-.farmp-ask .lbq-ask { color: var(--ink-2); }
-.farmp-ask .lbq-prompt { font-size: clamp(24px, 6.5vw, 34px); color: var(--ink); }
-.farmp-ask .lbq-opt { min-height: 56px; background: var(--surface-2); color: var(--ink); border-radius: var(--r-s); }
-.farmp-ask .lbq-opt.right { background: var(--teal); color: var(--teal-ink); }
-.farmp-ask .lbq-opt.wrong { background: var(--danger-tint); color: var(--danger); }
-.farmp-verdict { font-size: var(--fs-16); font-weight: 700; }
-.farmp-verdict.ok { color: var(--teal); }
-.farmp-verdict.no { color: var(--danger); }
-.farmp-verdict[hidden] { display: none; }
 
 /* The Market (prototype "market", market.js): every stall of the village market in one game sheet. The whole Market is a
    list of rows (each stall's keeper, its name, what it sells, what it takes), today's orders first; a stall open has its
@@ -4596,3 +4609,29 @@ button.cv-chip.fix { color: var(--ink); cursor: pointer; }
 .champ-rating span { color: var(--ink-2); font-size: var(--fs-14); }
 /* The trophy fish's card (prototype trophy_fish, trophy-ui.js): the champion card's shape, the fish caught at 4x. */
 .trophy-fish { margin-top: var(--s-8); }
+/* The Wellspring Glyph's cards (prototype glyph_cave, game/glyph-ui.js): the known words in the game's pixel font over the
+   game's bar, the coverage line, the chapters as rows; the word wall's marks: the words you know in their own script, the
+   rest in the Muffles' forgotten script (game-art/muffle/glyphs.png, as their speech shows them). */
+.glyph-card { display: grid; gap: var(--s-8); }
+.glyph-count { display: flex; justify-content: center; align-items: baseline; gap: var(--s-8); margin: 0; font-family: var(--fun-font); }
+.glyph-count b { font-size: var(--fs-34); line-height: var(--lh-head); font-weight: 700; }
+.glyph-count span { color: var(--ink-2); font-size: var(--fs-20); }
+.glyph-bar { width: 100%; }
+.glyph-cover { margin: var(--s-4) 0 0; font-size: var(--fs-16); line-height: var(--lh-text); }
+.glyph-note { margin: 0; color: var(--ink-2); font-size: var(--fs-14); line-height: var(--lh-text); }
+.glyph-chapters { margin: var(--s-8) 0 0; padding: 0; list-style: none; }
+.glyph-chapters li { display: flex; justify-content: space-between; gap: var(--s-12); padding: var(--s-8) 0; border-top: 1px solid var(--line); color: var(--ink-2); font-size: var(--fs-14); }
+.glyph-chapters li.reached { color: var(--ink); }
+.glyph-chapters li.next { color: var(--ink); font-weight: 700; }
+.glyph-wall { display: grid; gap: var(--s-12); }
+.glyph-wall-head { display: flex; align-items: center; gap: var(--s-8); }
+.glyph-wall-head p { flex: 1; margin: 0; color: var(--ink-2); font-size: var(--fs-14); text-align: center; }
+.glyph-wall-head button { min-width: 44px; font-size: var(--fs-20); }
+.glyph-pick { min-height: 48px; margin: 0; color: var(--ink-2); font-size: var(--fs-14); line-height: var(--lh-text); }
+.glyph-pick b { color: var(--ink); font-size: var(--fs-20); font-weight: 600; }
+.glyph-marks { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-4) var(--s-12); max-height: 50vh; overflow-y: auto; }
+.glyph-mark { display: inline-flex; align-items: center; gap: 1px; min-height: 0; padding: var(--s-4) 0; border: 0; background: none;
+  color: var(--ink); font-size: var(--fs-16); cursor: pointer; }
+.glyph-mark.picked { border-radius: var(--r-s); outline: 2px solid var(--teal); outline-offset: 2px; }
+.glyph-mark .mg { display: inline-block; width: 7px; height: 9px; opacity: .6; image-rendering: pixelated;
+  background: url("../game-art/muffle/glyphs.png") calc(var(--g, 0) * -8px) 0 / 96px 9px no-repeat; }

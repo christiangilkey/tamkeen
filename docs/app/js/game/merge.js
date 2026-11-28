@@ -325,6 +325,14 @@ export function combine(mine, theirs) {
   if (home) out.home = home;
   const farm = joinFarm(a.farm, b.farm);
   if (farm) out.farm = farm;
+  // The memory calls record after its one-time reset (rules.normalize, callsReset): a copy from before the reset never
+  // brings its old misses back; of two copies after it (both started from empty), the one with more checks in it.
+  const ra = num(a.callsReset) === 1, rb = num(b.callsReset) === 1;
+  if (ra || rb) {
+    const calls = (s) => (typeof s.calls === "string" ? s.calls : "");
+    out.calls = ra && rb ? (calls(b).length > calls(a).length ? calls(b) : calls(a)) : calls(ra ? a : b);
+    out.callsReset = 1;
+  }
   out.updated_at = Math.max(num(a.updated_at), num(b.updated_at));
   return out;
 }

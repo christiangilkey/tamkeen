@@ -620,7 +620,14 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
     box.style.height = `${box.scrollHeight + 2}px`;
   }
   /** Is there more of the back below the card's edge? (The card then fades out at the bottom.) */
-  const more = () => face.classList.toggle("more", face.scrollHeight - face.clientHeight - face.scrollTop > 6);
+  const more = () => {
+    face.classList.toggle("more", face.scrollHeight - face.clientHeight - face.scrollTop > 6);
+    // (docked beside a game, the card is short: its fade never starts above the meaning's last line, so the word and the
+    // meaning always show clearly and only what follows fades; the owner, 2026-11-28. Only the docked rule reads it.)
+    if (!dock) return;
+    const m = face.querySelector(".rv-back .rv-ans-meaning:not([hidden])");
+    face.style.setProperty("--clear-to", m ? `${Math.max(0, Math.round(m.getBoundingClientRect().bottom - face.getBoundingClientRect().top + 6))}px` : "0px");
+  };
   // A window resized, or a phone turned: the boxes wrap their text differently.
   const onResize = () => { if (!flipped) return; for (const box of face.querySelectorAll("textarea")) fit(box); more(); };
   window.addEventListener("resize", onResize);

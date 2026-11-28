@@ -15,6 +15,7 @@ import { feature } from "../prototype.js";
 import { creatorBar } from "../components/creatorbar.js";
 import { icon } from "../icons.js";
 import { firstVisitTour } from "../components/tour.js";
+import { fireHtml, setFire } from "../review/fire.js";
 
 function greeting() {
   const hour = new Date().getHours();
@@ -38,7 +39,7 @@ export async function render(view) {
     <section class="hero">
       <div class="hero-top">
         ${greet ? `<div><div class="hero-ar ar" ${langAttrs(studyLanguage())}>${esc(ar)}</div><div class="hero-en">${en}</div></div>` : "<div></div>"}
-        <div class="hero-streak" id="hero-streak" role="img" hidden>${icon("flame", 20)}<span></span></div>
+        <div class="hero-streak" id="hero-streak" role="img" hidden>${fireHtml(0)}<span></span></div>
       </div>
       <div class="hero-main" id="main"><div class="hero-loading">…</div></div>
     </section>
@@ -55,14 +56,15 @@ export async function render(view) {
   // Gifts from Tamkeen's creator waiting for me are added to my game (prototype "owner_gifts": giftsync.js).
   if (feature("owner_gifts")) import("../giftsync.js").then(({ collectGifts }) => collectGifts()).catch(() => {});
   // The daily streak (days in a row the flashcard goal was met: review/flame.js), at the right of the
-  // greeting, in its gold: the owner wanted it there, a flame icon rather than an emoji.
+  // greeting, in its gold: the owner wanted it there, a flame rather than an emoji. The flame grows with the streak
+  // (review/fire.js: six hand-drawn stages up to 30 days) and stays still until today's cards are done.
   import("../review/flame.js").then(({ myStreak }) => myStreak()).then(({ result }) => {
     const el = view.querySelector("#hero-streak");
     if (!el || !result) return;
     const n = result.days || 0;
     el.querySelector("span").textContent = String(n);
     el.classList.toggle("cold", n === 0);
-    el.classList.toggle("open", result.today === "open" && n > 0);
+    setFire(el.querySelector(".streak-fire"), n, { still: result.today === "open" });
     const label = n === 1 ? "Daily streak: 1 day" : `Daily streak: ${n} days`;
     el.title = `${label}. Each day you meet your flashcard goal, new words and reviews, adds a day.${result.today === "open" ? " Today's cards are still to do." : ""}`;
     el.setAttribute("aria-label", label);

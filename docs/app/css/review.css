@@ -697,11 +697,25 @@ body.rv-open { overflow: hidden; }
 .live-wrap .rv-docked :is(h1, h2, h3, h4) { font-family: var(--fun-font); }
 .live-wrap .rv-docked .display-font { font-family: var(--display-font); }
 .live-wrap .rv-docked :is(input, textarea, select, [contenteditable="true"]) { font-family: var(--ui-font); }
+/* (and every number it shows: the ring, the tiles, the cards left, the streak chip are study numbers in Commissioner
+   elsewhere (app.css); beside a game they are the game's, the owner, 2026-11-28: "a few numbers in this ... are still
+   not using the pixel sans") */
+.live-wrap .rv-docked :is(.rv-ring b, .rv-stats b, .rv-left, .rv-streak, .rv-clock, .rv-speed, .rv-best, .rv-boost, .rv-forecast, .caught-up-mark, .goal-counts) {
+  font-family: var(--fun-font); font-variation-settings: normal; }
 .rv-docked .rv-card { border-radius: 0; background: transparent; border: 12px solid transparent; image-rendering: pixelated;
   border-image: url("../game-art/ui/panel_step.png") 3 fill / 12px stretch; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .rv-docked .rv-card { border-image-source: url("../game-art/ui/panel_step_dark.png"); } }
 :root[data-theme="dark"] .rv-docked .rv-card { border-image-source: url("../game-art/ui/panel_step_dark.png"); }
 .rv-docked .rv-scroll { border-radius: 0; }
+/* The back beside a game: the word and its meaning near the top of the short card, never under its fade (the owner,
+   2026-11-28: "the word to learn on the front clear and the definition clear, and the purple text shows but faded, so
+   the user knows they can scroll down"): the fade starts after the meaning (review.js more: --clear-to). */
+.rv-docked .rv-answer { padding-top: var(--s-12); padding-bottom: var(--s-12); }
+/* (the word sized to the card's height, not the screen's width: on a short phone a long word left no room for its meaning) */
+.rv-docked .rv-scroll { container-type: size; }
+.rv-docked .rv-word { font-size: clamp(28px, 22cqh, 76px); line-height: 1.2; }
+.rv-docked .rv-scroll.more { -webkit-mask-image: linear-gradient(#000 max(calc(100% - 44px), var(--clear-to, 0px)), transparent max(100%, calc(var(--clear-to, 0px) + 44px)));
+  mask-image: linear-gradient(#000 max(calc(100% - 44px), var(--clear-to, 0px)), transparent max(100%, calc(var(--clear-to, 0px) + 44px))); }
 .rv-docked .rv-front { padding-top: 32px; }
 .rv-docked .rv-kind { top: 6px; inset-inline-start: 8px; }
 .rv-docked .rv-timer { top: 0; inset-inline: 14px; }
@@ -759,9 +773,9 @@ body.rv-open { overflow: hidden; }
 /* A spot check: a plain solid cover over the whole of the cards (the owner, 2026-11-28: "a clean cover ... It should just
    cover the whole thing"), edge to edge, the game left as it is; the word, four meanings, a 3-second bar, in the cards'
    font. It goes when the check is answered and the cards come back. */
-.rp-check { position: absolute; inset: 0; z-index: 3; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center;
+.rp-check { position: absolute; inset: 0; z-index: 3; box-sizing: border-box; display: flex; flex-direction: column; justify-content: flex-start; justify-content: safe center;
   gap: var(--s-12); padding: var(--s-16) max(var(--s-16), calc((100% - 520px) / 2)); overflow-y: auto; text-align: center;
-  background: var(--surface); color: var(--ink); font-family: var(--ui-font); }
+  background: var(--surface); color: var(--ink); font-family: var(--fun-font); } /* (the cards' font beside a game: the pixel one) */
 @media (max-width: 899px) { .rp-check { padding-bottom: max(var(--s-16), env(safe-area-inset-bottom)); } }
 .rp-check[hidden] { display: none; }
 .rp-check-head { display: flex; align-items: baseline; justify-content: space-between; font-size: var(--fs-16); font-weight: 700; }
@@ -770,8 +784,13 @@ body.rv-open { overflow: hidden; }
 .rp-check-bar i { display: block; height: 100%; width: 100%; background: var(--teal); }
 .rp-check-ask { margin: 0; font-size: var(--fs-14); color: var(--ink-2); }
 .rp-check-word { font-family: var(--ar-font); font-size: var(--fs-34); line-height: var(--lh-head); overflow-wrap: anywhere; }
-.rp-check-options { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-8); }
-.rp-opt { position: relative; display: flex; align-items: center; justify-content: center; gap: var(--s-8); min-height: 52px; padding: var(--s-8) var(--s-12);
+/* The four meanings: never wider than the box (the owner, 2026-11-28: a long meaning had stretched them off a phone's
+   screen, the word and the right answer with them): two across where there is room, else one a row, each long meaning
+   wrapping inside its own button; with too little height the box scrolls (and is centred only when it all fits). */
+.rp-check > * { flex: none; min-width: 0; }
+.rp-check-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: var(--s-8); }
+.rp-opt-text { min-width: 0; white-space: normal; overflow-wrap: anywhere; }
+.rp-opt { position: relative; min-width: 0; display: flex; align-items: center; justify-content: center; gap: var(--s-8); min-height: 52px; padding: var(--s-8) var(--s-12);
   border: 0; border-radius: var(--r-s); background: var(--surface-2); color: var(--ink); font-size: var(--fs-16); font-weight: 600; overflow-wrap: anywhere; }
 .rp-opt:disabled { cursor: default; }
 .rp-opt.right { background: var(--teal); color: var(--teal-ink); }

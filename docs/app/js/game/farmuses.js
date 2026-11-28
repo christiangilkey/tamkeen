@@ -5,7 +5,10 @@
 //     creature "Well fed" for a day: +5% attack and defence ONLY in battles against the game (battle.fighter vsGame);
 //   - fishing bait: a crop makes bait; with bait the pond's luck is a quarter more, one bait a fish landed;
 //   - the Cookbook at the cook's pot in the market: dishes cooked from crops and honey, each with one effect;
-//   - Muffle orders: three a day in the market ("5 carrots"); filling one pays coins (ORDER_COINS) and wakes a forgotten word;
+//   - Muffle orders: three a day in the market ("5 carrots"); filling one pays coins (ORDER_COINS). No word wakes for it
+//     (the owner, 2026-11-28: "The word should only be woken up by the user actually learning the word, not by some
+//     reward as a game gimmick"): the Muffles' words wake as you learn them (habitat.js muffleSpeak);
+//     words woken by orders and the feast before 2026-11-28 stay woken (farm.woken, wokenKeys);
 //   - selling at the fruit stall for glow.
 // The owner's rules hold: no money, nothing adds strength between people, nothing dies or spoils, no pay for tapping
 // (everything here is grown with answered words first).
@@ -143,7 +146,7 @@ export const RECIPES = [
   { id: "berry_tart", name: "Berry tart", needs: [["fruit", 3], ["grain", 1]], text: "Your creature turns a warm berry colour for a day. Only its look changes." },
   { id: "moon_jelly", name: "Moon jelly", needs: [["fruit", 2], ["honey", 1]], text: "Your creature turns a cool moonlit colour for a day. Only its look changes." },
   { id: "lantern_soup", name: "Lantern soup", needs: [["gourd", 1], ["veg", 2]], text: "Tonight your creature glows in the village, and Muffles come over to say a word." },
-  { id: "feast", name: "Muffle feast", needs: [["veg", 3], ["fruit", 3], ["grain", 2]], when: "festival", text: "Only on a festival day. The Muffles feast with you, and 3 of their forgotten words wake at once." },
+  { id: "feast", name: "Muffle feast", needs: [["veg", 3], ["fruit", 3], ["grain", 2]], when: "festival", text: "Only on a festival day. The Muffles feast with you and pay you 15 coins." }, // (FEAST_COINS)
   { id: "champion", name: "Champion's meal", needs: [["veg", 2], ["grain", 2], ["honey", 1]], text: "A boost for your next gym fight: 10% more attack and defence. Only against the game." },
   { id: "porridge", name: "Warm porridge", needs: [["grain", 2], ["honey", 1]], egg: true, text: "Fed to an egg, it raises the lowest talent the egg can roll." },
 ];
@@ -172,7 +175,7 @@ export function buffsOf(state) {
 /**
  * Cook a dish: its ingredients leave the barn, its effect starts. `opts.egg`: the roster index of the egg Warm
  * porridge is for (`opts.porridge(state, index)`: talents.js warmPorridge, given by the caller). Returns {effect} or an
- * error message string. (The feast's woken words are chosen by the caller, who knows the language: `wake`.)
+ * error message string. The Muffle feast pays FEAST_COINS (it woke 3 words before 2026-11-28; no longer: the owner).
  */
 export function cook(state, id, opts = {}, now = new Date()) {
   const r = recipeById(id);
@@ -197,6 +200,7 @@ export function cook(state, id, opts = {}, now = new Date()) {
   else if (TINTS[id] && state.creature) state.creature.tint = { hue: TINTS[id], until: t + DAY };
   else if (id === "lantern_soup") b.lantern = dayKey(now);
   else if (id === "champion") b.champion = (Number(b.champion) || 0) + 1;
+  else if (id === "feast") state.coins = (Number(state.coins) || 0) + FEAST_COINS;
   touch(f, now);
   return { effect: id };
 }
@@ -207,7 +211,8 @@ export function wokenKeys(state, lang) {
   const w = farmOf(state).woken;
   return new Set(w && Array.isArray(w[lang]) ? w[lang] : []);
 }
-/** Wake words (their keys, muffles.readLine's) for `lang`. */
+/** Wake words (their keys, muffles.readLine's) for `lang`. Nothing in the game calls it since 2026-11-28 (orders and the
+ * feast no longer wake words); kept with wokenKeys, which still reads the words woken before. */
 export function wake(state, lang, keys, now = new Date()) {
   const f = farmOf(state);
   if (!f.woken || typeof f.woken !== "object") f.woken = {};
@@ -224,8 +229,11 @@ const hash = (s) => { let h = 2166136261; for (const ch of String(s)) h = Math.i
  * with a battle win (4) and the daily goal (10); three orders a day at most, so 15 a day at most. This bends the old
  * "flashcards pay glow, battles pay coins" rule for orders only. */
 export const ORDER_COINS = 5;
+/** What the Muffle feast pays (a festival day only): three orders' worth (the main chat's pick, 2026-11-28, when the feast
+ * stopped waking words). */
+export const FEAST_COINS = 3 * ORDER_COINS;
 /** Today's three orders (the same for everyone on a day): [{i, folk, crop, n, coins, done}]. A Muffle asks for crops
- * of this week, a few of one kind; filling it pays ORDER_COINS and wakes one of their words. */
+ * of this week, a few of one kind; filling it pays ORDER_COINS. */
 export function ordersToday(state, now = new Date()) {
   const f = farmOf(state);
   const day = dayKey(now);
@@ -241,8 +249,8 @@ export function ordersToday(state, now = new Date()) {
   // (two orders from one Muffle: the later one waits for another day)
   return out.filter((o, k) => out.findIndex((p) => p.folk === o.folk) === k);
 }
-/** Fill order `i` from the barn: its coins go to `state.coins`. Returns {coins} or an error message string (the
- * caller wakes a word). (`_glow`: kept for the callers; orders paid glow before 2026-11-27.) */
+/** Fill order `i` from the barn: its coins go to `state.coins`. Returns {coins} or an error message string.
+ * (`_glow`: kept for the callers; orders paid glow before 2026-11-27.) */
 export function fillOrder(state, _glow, i, now = new Date()) {
   const o = ordersToday(state, now).find((x) => x.i === i);
   if (!o) return "There's no such order today.";

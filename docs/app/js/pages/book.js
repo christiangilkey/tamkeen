@@ -30,6 +30,7 @@ import { wordCursor } from "../padcursor.js";
 import { isPhrase, phraseText } from "../phrase.js";
 import { pageGuide } from "../components/tour.js";
 import { playerSteps } from "../components/guideart.js";
+import { favButton } from "../components/favbutton.js";
 
 const SWIPE_PX = 60;
 
@@ -79,6 +80,8 @@ export async function render(view, { id, data, query }) {
     </div>`));
   const $ = (sel) => view.querySelector(sel);
   $("#font-down").before(lookupToggle()); // quick or detailed lookup
+  const fav = favButton(ep.id); // the favourite heart (prototype favourites)
+  if (fav) $(".player-head > .row").prepend(fav);
   const tapBtn = tapSwitch(); // Tap words on or off (prototype tap_switch), at the end of the page bar
   if (tapBtn) $("#next").after(tapBtn);
   const tr = $("#text");

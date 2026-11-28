@@ -13,6 +13,7 @@
 // No screen code here (the game's rules import it, and the tests run it without a browser).
 
 export const PROTOTYPES = {
+  glyph_cave: { name: "The Wellspring Trail and the glyph cave: a path north from the village to a two-screen trail and a cave where the Wellspring Glyph counts the known words of the 3,000 most common (its card, the word wall, the coverage line, the chapters, the Arabic dialects' mini glyphs)", released: true, since: "2026-11-28" },
   review_play: { name: "Review while you play: on the fishing pond and the farm page, your flashcards docked over the game on a phone and beside it on a computer; each answer lands a fish or tends a plot, the same for either answer; spot checks on about 1 in 6 Remembered cards (four meanings) and a memory calls meter that raises the odds of rare finds; the cards are the only way to play there (no Quick play since 2026-11-28)", released: true, since: "2026-11-28" },
   games_content: { name: "Home is Games and Library is Content (the tabs' names), and Home without the greeting", released: true, since: "2026-11-27" },
   library_physics: { name: "Content's Home: drag the bubbles about, and the others make room (kept on this device)", released: true, since: "2026-11-27" },
@@ -62,6 +63,8 @@ export const PROTOTYPES = {
   market: { name: "The Market: Home's Shop tile is the Market, one sheet with every stall of the village market (the tailor, the herald's moves, the baker, the florist's seeds and farm things, the grocer, the cook, the fisher's rods, today's orders), each with its Muffle; My things is a dresser in the cottage, and the aquarium stands on a table", released: true, since: "2026-11-27" },
   boat: { name: "The steam boat: a small wooden paddle steamer moored at the end of the village pier (one plank longer); tap it and your creature goes aboard to the other ponds and fishes from its foredeck, at the village's size; changing pond, the boat steams off and comes in again (Lantern bay is still fished from the pier's chair)", released: true, since: "2026-11-28" },
   meaning_first: { name: "Add words from the meaning: leave the word empty and type its meaning (or paste \"= library\"), and Tamkeen finds the word in the language you're learning, then fills in the rest", released: true, since: "2026-11-25" },
+  favourites: { name: "Favourites: a heart at the top of every player and reader (podcasts, YouTube, reels, books and audiobooks, Movies/TV, webpages, your own files and lessons) and a Favourites place in Content with all of them, the one marked last first, with chips for one kind; synced to your other devices through your own Google Drive", released: false, since: "2026-11-28" },
+  mark_watched: { name: "Hold for a menu: press and hold anything in Content (or a reel on the Reels page), or right-click it on a computer, for a sheet with Mark as watched (listened to, read; or not), Add to favourites and Share; marked, it goes down among the finished ones under a small Watched heading, with Undo; synced to your other devices, the un-marking too", released: false, since: "2026-11-28" },
 };
 
 const KEY = "tamkeenPrototype";

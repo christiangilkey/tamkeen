@@ -3,8 +3,9 @@
 // be done there and all the watering planting harvesting ... visually interesting, fun satisfying and addicting", and
 // "each interaction with them should require a question answered"). Full screen, like the fishing pond: the season,
 // glow and barn at the top, what needs doing today, the field with big plots and your creature among the rows, the
-// watering chain, the seed tray, "Water next" and the seed stand. Every planting, watering and harvest asks one of your
-// words on the page's own question panel; then that job's moment plays on the plot (game-art/farm/card.png): planting
+// watering chain, the seed tray and the seed stand. Since 2026-11-28 the docked flashcards (review_play) do the jobs:
+// each card answered plants, waters or harvests (the page's own question panel is gone with Quick play); a growing plant
+// can be dug up by hand from its card. Each job's moment plays on the plot (game-art/farm/card.png): planting
 // digs, drops the seed and a sprout pops up; watering pours the can, the soil darkens and the plant grows; a wrong
 // watering drizzles; a harvest pops out with its rarity reveal (reveal.js, as fishing's catch). The owner's rules hold:
 // nothing pays for speed (the chain is a sound, not a reward), every word studied grows every plant, nothing dies.
@@ -12,16 +13,15 @@
 import { h, toast } from "../app.js";
 import { t } from "../i18n.js";
 import { icon as lineIcon } from "../icons.js";
-import { detectLanguage, setLang } from "../languages.js";
 import { getGame, saveGame, sfx } from "./game.js";
 import { describe, formOf } from "./genome.js";
 import { garden } from "./idle.js";
 import { artCache, composeCreature, icon } from "./render.js";
-import { answerQuestion, dayKey, pickQuestion } from "./rules.js";
+import { dayKey } from "./rules.js";
 import { reveal } from "./reveal.js";
-import { CROPS, barnCap, barnCount, digUp, farmOf, fieldSize, harvest, inSeason, plant, plantState, seasonOf, underGlass, water, waterAround } from "./farm.js";
-import { cropIcon, farmWords, harvestLine, nextSeasonLine, openBarn, openFence, openSeasonPeek, openSeedStand, plantCard, sayAnswer, seasonTag } from "./farm-ui.js";
-import { feature } from "../prototype.js";
+import { EPIC } from "./loot.js";
+import { CROPS, RIPE_STAGE, WILTED, barnCap, barnCount, cropCol, digUp, farmOf, fieldSize, harvest, inSeason, plant, plantState, seasonOf, underGlass, water, waterAround } from "./farm.js";
+import { cropIcon, harvestLine, nextSeasonLine, openBarn, openFence, openSeasonPeek, openSeedStand, plantCard, seasonTag } from "./farm-ui.js";
 import { dockReview } from "./reviewplay.js";
 import { buffsOf } from "./farmuses.js";
 import { NIGHT_DARK, darkAt, hourOf, isNight, rainyOn } from "./daylight.js";
@@ -52,13 +52,6 @@ export function openFarm({ changed = () => {} } = {}) {
         <p class="farmp-tray-head"></p>
         <div class="farmp-tray" role="listbox" aria-label="Seeds"></div>
         <div class="farmp-actions"><button type="button" class="farmp-stand"></button></div>
-      </div>
-      <div class="farmp-ask px-corner" hidden>
-        <div class="farmp-ask-title"></div>
-        <div class="lbq-ask"></div>
-        <div class="lbq-prompt"></div>
-        <div class="lbq-options"></div>
-        <div class="farmp-verdict" hidden></div>
       </div>
     </div>
   </div></div>`);
@@ -181,18 +174,18 @@ export function openFarm({ changed = () => {} } = {}) {
       // the plant at its stage (by how far it has grown): planting shows its sprout only once the seed is in; a
       // watering that moves it on a stage shows the last one first; a harvest pops it out; digging up tugs it, then it
       // comes up out of the ground
-      let stage = s ? (s.wilted ? 4 : s.stage) : 0;
+      let stage = s ? (s.wilted ? WILTED : s.stage) : 0;
       let lift = 0, show = true, tug = 0;
       if (m && m.kind === "plant") { show = t1 > 1900; lift = show ? Math.max(0, Math.round((2300 - t1) / 100)) : 0; stage = 0; }
       if (m && m.kind === "water" && m.from !== undefined && t1 < 1100) stage = m.from;
-      if (m && m.kind === "harvest") { lift = -Math.round(Math.min(1, t1 / 400) * 14); show = t1 < 700; stage = 3; }
+      if (m && m.kind === "harvest") { lift = -Math.round(Math.min(1, t1 / 400) * 14); show = t1 < 700; stage = RIPE_STAGE; }
       if (m && m.kind === "dig") { stage = m.stage; tug = t1 < 450 ? (Math.floor(t1 / 60) % 2 ? 1 : -1) : 0; lift = -Math.round(Math.min(1, Math.max(0, t1 - 450) / 350) * 18); show = t1 < 950; }
       const c = s ? s.crop : CROPS.find((x) => x.id === (m && m.crop));
       const row = c ? CROPS.indexOf(c) : -1;
       if (show && crops && row >= 0) {
         ctx.save(); ctx.beginPath(); ctx.rect(p.x - 14, 0, 28, p.y + 12); ctx.clip();
         if (s && s.resting) ctx.globalAlpha = 0.6;
-        ctx.drawImage(crops, stage * 16, row * 24, 16, 24, p.x - 8 + tug, p.y - 17 + lift, 16, 24);
+        ctx.drawImage(crops, cropCol(stage) * 16, row * 24, 16, 24, p.x - 8 + tug, p.y - 17 + lift, 16, 24);
         ctx.restore();
       }
       // the job's moment over the plot (the card's frames: the plot sits at 8, 16 in each 32 x 32 frame, 16 across)
@@ -225,12 +218,16 @@ export function openFarm({ changed = () => {} } = {}) {
     nightShade(ctx, 0, 0, sceneW(), sceneH(), dark);
     if (rain) rainShade(ctx, 0, 0, sceneW(), sceneH());
     if ((isNight(hour) || hour >= 18) && buffsOf(game).lantern === dayKey()) glows(ctx, [[pet.x, pet.y - 14, 34, 0.45]], NIGHT_DARK, [255, 214, 120]);
+    const ripeNow = keys().filter((key) => { const s = plantState(game, key); return s && s.ripe; }); // (their sparkle takes turns: below)
+    const twinkling = ripeNow.length && now % 2800 < 800 ? ripeNow[Math.floor(now / 2800) % ripeNow.length] : null;
     for (const key of keys()) {
       const p = at(key), s = plantState(game, key), m = moments.find((x) => x.key === key);
       if (flash && flash.key === key && now < flash.until) { ctx.fillStyle = "#fff8d0"; ctx.fillRect(p.x - 12, p.y - 12, 24, 1); ctx.fillRect(p.x - 12, p.y + 11, 24, 1); ctx.fillRect(p.x - 12, p.y - 12, 1, 24); ctx.fillRect(p.x + 11, p.y - 12, 1, 24); }
       if (!s && !(m && (m.kind === "plant" || m.kind === "dig"))) { ctx.fillStyle = "rgba(255,255,255,.5)"; ctx.fillRect(p.x - 1, p.y - 4, 2, 8); ctx.fillRect(p.x - 4, p.y - 1, 8, 2); continue; }
       if (s && s.thirsty && !m) { const bx = p.x + 7, by = p.y - 14 + Math.round(Math.sin(now / 260 + p.x) * 1.5); ctx.fillStyle = "#1e2a44"; ctx.fillRect(bx - 2, by - 1, 5, 6); ctx.fillRect(bx - 1, by - 3, 3, 2); ctx.fillStyle = "#4a9ae8"; ctx.fillRect(bx - 1, by, 3, 4); ctx.fillRect(bx, by - 2, 1, 2); ctx.fillStyle = "#c8e8ff"; ctx.fillRect(bx - 1, by, 1, 1); }
-      if (s && s.ripe && !m && Math.floor(now / 400 + p.x) % 3 === 0) { ctx.fillStyle = "#fff4b4"; for (const [dx, dy] of [[-8, -10], [8, -6], [0, -16]]) { ctx.fillRect(p.x + dx, p.y + dy, 1, 3); ctx.fillRect(p.x + dx - 1, p.y + dy + 1, 3, 1); } }
+      // (a ripe plot's sparkle: one at a time, taking turns slowly, as on the yard's farm; the owner, 2026-11-28: "way too
+      // much sparkling happening here with all the plants")
+      if (s && s.ripe && !m && twinkling === key) { ctx.fillStyle = "#fff4b4"; for (const [dx, dy] of [[-8, -10], [8, -6], [0, -16]]) { ctx.fillRect(p.x + dx, p.y + dy, 1, 3); ctx.fillRect(p.x + dx - 1, p.y + dy + 1, 3, 1); } }
     }
     for (let i = moments.length - 1; i >= 0; i--) if (now - moments[i].t0 > 2700) moments.splice(i, 1);
     if (rain) rainDrops(ctx, pic("habitat/rain.png"), 0, 0, sceneW(), sceneH(), now); // (still with "reduce motion")
@@ -253,91 +250,25 @@ export function openFarm({ changed = () => {} } = {}) {
     if (!busy) { sfx("tick"); openFence({ changed: () => { fit(); paint(); } }); } // (the fence and the grass round it: how big the field is, and growing it)
   });
 
-  async function tapPlot(key) {
-    if (busy || rp) return; // (beside the cards, the cards tend the field)
+  // A plot tapped: the cards plant, water and harvest; a growing (or resting) plant can still be dug up by hand (the
+  // owner, 2026-11-28: "add the way to dig up plants if the user selects it"): its card, how far it has grown, Dig up.
+  // An empty or ripe plot waits for the cards.
+  function tapPlot(key) {
+    if (busy) return;
+    const s = plantState(game, key);
+    if (!s || s.ripe) return;
     flash = { key, until: performance.now() + 420 };
-    walkTo(key);
-    const s = plantState(game, key);
-    if (!s) {
-      if (!seed) { toast(t("Pick a seed below first.")); return; }
-      const c = CROPS.find((x) => x.id === seed);
-      if (!inSeason(c) && !underGlass(game, key)) { toast(seasonTag(c)); return; } // ("Back in Autumn")
-      await ask("plant", key, c, () => { const err = plant(game, key, c.id); if (err) { toast(t(err), { error: true }); return null; } return {}; });
-      return;
-    }
-    if (s.ripe) { await ask("harvest", key, s.crop, () => harvest(game, key)); return; }
-    // a growing (or resting) plant: its card, how far it has grown, and Water / Dig up, each asking a word
     sfx("tick");
-    plantCard(key, { water: s.growing ? () => waterPlot(key) : null, dig: () => digPlot(key), harvest: () => ask("harvest", key, s.crop, () => harvest(game, key)) });
+    plantCard(key, { dig: () => digPlot(key) });
   }
-  /** Water a plot with a word: right or wrong, a full watering (the owner's rule); the watering can's neighbours too. */
-  function waterPlot(key) {
-    const s = plantState(game, key);
-    if (!s || !s.growing) return Promise.resolve();
-    return ask("water", key, s.crop, () => { const r = water(game, key, true); if (typeof r === "string") { toast(t(r), { error: true }); return null; } return { ...r, from: s.stage, more: waterAround(game, key).length }; });
-  }
-  /** Dig a plot up with a word (the owner, 2026-11-28): right or wrong, it comes up and its seed goes back in the tray. */
+  /** Dig a plot up: it comes up and its seed goes back in the tray (farm.js digUp, as before), no word asked. */
   function digPlot(key) {
     const s = plantState(game, key);
-    if (!s || s.ripe) return Promise.resolve();
-    return ask("dig", key, s.crop, () => { const err = digUp(game, key); if (err) { toast(t(err), { error: true }); return null; } return { stage: s.wilted ? 4 : s.stage }; });
+    if (!s || s.ripe) return;
+    walkTo(key);
+    const err = digUp(game, key);
+    finish("dig", key, s.crop, true, err || { stage: s.wilted ? WILTED : s.stage });
   }
-
-  /** One word asked on the page's own panel, then the job done and its moment played. */
-  async function ask(kind, key, crop, act) {
-    busy = true;
-    try {
-      const vocab = await farmWords(game);
-      const q = pickQuestion(game, vocab, Math.random, new Date());
-      if (!alive) return;
-      if (!q) { finish(kind, key, crop, true, act(true)); return; } // (no word to ask: it is done straight away)
-      const panel = $(".farmp-ask");
-      $(".farmp-tools").hidden = true;
-      panel.hidden = false;
-      const name = t(crop.name).toLowerCase();
-      $(".farmp-ask-title").textContent = kind === "plant" ? t("Plant the {0}", name) : kind === "water" ? t("Water the {0}", name)
-        : kind === "dig" ? t("Dig up the {0}", name) : t("Harvest the {0}", name);
-      $(".farmp-ask .lbq-ask").textContent = t("Which of your words means this?");
-      const prompt = $(".farmp-ask .lbq-prompt");
-      prompt.textContent = q.prompt;
-      setLang(prompt, detectLanguage(q.prompt));
-      const box = $(".farmp-ask .lbq-options");
-      box.replaceChildren();
-      const verdict = $(".farmp-verdict");
-      verdict.hidden = true;
-      const chosen = await new Promise((resolve) => {
-        q.options.forEach((text, i) => {
-          const b = h(`<button type="button" class="lbq-opt"><span class="lbq-text" dir="auto" translate="no"></span></button>`);
-          const el = b.querySelector(".lbq-text"); el.textContent = text; setLang(el, detectLanguage(text));
-          b.onclick = () => resolve(i);
-          box.append(b);
-        });
-        cancelAsk = () => resolve(-1);
-      });
-      cancelAsk = null;
-      if (chosen < 0 || !alive) return;
-      const buttons = [...box.children];
-      const correct = chosen === q.answer;
-      buttons.forEach((b) => { b.disabled = true; });
-      buttons[q.answer].classList.add("right");
-      if (!correct) buttons[chosen].classList.add("wrong");
-      answerQuestion(game, q.uid, correct);
-      sayAnswer(q, vocab); // (the right word, said, as in battles and at the pond)
-      const r = act(correct);
-      verdict.hidden = false;
-      verdict.className = `farmp-verdict ${correct ? "ok" : "no"}`;
-      verdict.textContent = kind === "plant" ? (correct ? t("Right! It's planted.") : t("Not quite, but it's planted all the same."))
-        : kind === "water" ? (correct ? t("Right! It's watered.") : t("Not quite, but it's watered all the same."))
-          : kind === "dig" ? (correct ? t("Right! It's dug up, and its seed is back in your tray.") : t("Not quite, but it's dug up all the same, and its seed is back in your tray."))
-            : (correct ? t("Right!") : t("Not quite, but it's harvested all the same."));
-      finish(kind, key, crop, correct, r);
-      await new Promise((ok) => setTimeout(ok, correct ? 900 : 1700));
-      if (!alive) return;
-      panel.hidden = true;
-      $(".farmp-tools").hidden = false;
-    } finally { busy = false; }
-  }
-  let cancelAsk = null;
 
   /** The job done: its moment, its sound, the chain, the harvest's reveal. */
   function finish(kind, key, crop, correct, r) {
@@ -351,7 +282,8 @@ export function openFarm({ changed = () => {} } = {}) {
     } else if (kind === "dig") { moments.push({ kind: "dig", key, t0: now, crop: crop.id, stage: r.stage }); sfx("tick"); setTimeout(() => alive && sfx("plant"), 450); }
     else if (kind === "harvest") {
       moments.push({ kind: "harvest", key, t0: now, crop: crop.id });
-      const shown = reveal($(".farmp-field"), { rolled: true, tier: r.tier, reward: null }, { art: h(cropIcon(crop, 32)), title: t(crop.name), text: harvestLine(r), top: 10 });
+      // (a chip over the field; a big find (Epic and up) over the whole screen, where all its words fit on any phone)
+      const shown = reveal(r.tier >= EPIC ? null : $(".farmp-field"), { rolled: true, tier: r.tier, reward: null }, { art: h(cropIcon(crop, 32)), title: t(crop.name), text: harvestLine(r), top: 10 });
       shown.then(() => {}).catch(() => {});
     }
     paint();
@@ -437,8 +369,7 @@ export function openFarm({ changed = () => {} } = {}) {
   $(".farmp-close").onclick = () => close();
   const onKey = (e) => {
     if (document.querySelectorAll(".modal-back").length) return; // (a box over the page answers first)
-    if (e.key === "Escape") { e.preventDefault(); if (cancelAsk) cancelAsk(); else close(); }
-    if (!rp && !$(".farmp-ask").hidden && /^[1-4]$/.test(e.key)) { const b = $(".farmp-ask .lbq-options").children[Number(e.key) - 1]; if (b && !b.disabled) b.click(); }
+    if (e.key === "Escape") { e.preventDefault(); close(); }
   };
   document.addEventListener("keydown", onKey);
   const onResize = () => fit();
@@ -447,7 +378,6 @@ export function openFarm({ changed = () => {} } = {}) {
     if (!alive) return;
     alive = false;
     if (rp) { const r = rp; rp = null; r.close(); }
-    if (cancelAsk) cancelAsk();
     document.removeEventListener("keydown", onKey);
     window.removeEventListener("resize", onResize);
     wrap.remove();

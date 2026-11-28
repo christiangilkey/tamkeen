@@ -15,7 +15,7 @@ import { seenOf } from "../lexicon/seen.js";
 import { COUNTER_SPOT, HALL_DOOR_SPOT, HALL_WALK, hallBlocked, hallMap, tapHall } from "./hall.js";
 import { championOn, championScene, hideChampion, openChampion, placeChampion } from "./champion-ui.js";
 import { DAIS_FRONT } from "./champion.js";
-import { CROPS, beesToday, buildingsOn, cropById as cropOf, decorById, decorOn, farmJobs, farmOf, fieldSize, harvest as harvestPlant, level as upLevel, placeBuilding, placeDecor, plantState, seasonOf, spots as fieldSpots, sprinklerOn, underGlass } from "./farm.js";
+import { CROPS, WILTED, beesToday, buildingsOn, cropById as cropOf, cropCol, decorById, decorOn, farmJobs, farmOf, fieldSize, harvest as harvestPlant, level as upLevel, placeBuilding, placeDecor, plantState, seasonOf, spots as fieldSpots, sprinklerOn, underGlass } from "./farm.js";
 import { openBuilding } from "./garden.js";
 import { structureArt } from "./sections.js";
 import { BARN, FARM_GATE, FARM_IN, FARM_W, FARM_WALK, SEED_STAND, UPGRADE_AT, farmBlocked, farmCamera, farmMap, inPen, plotAt, spotXY, sprinklerAt, tapFarm } from "./farmmap.js";
@@ -55,6 +55,10 @@ import { BOAT_YARD, COTTAGE, PIER_CHAIR, PIER_RIPPLES, TROPHY_POST, YARD_DOOR_SP
 import { openTrophy, trophyAt, trophyOn, trophyScene } from "./trophy-ui.js";
 import { HOME_POND, boatOn, boatPond } from "./boat.js";
 import { boatGlows, boatScene } from "./boat-ui.js";
+import { CAVE_IN, CAVE_UP, CAVE_WALK, GLYPH_FRONT, MOUTH_SPOT, NORTH_TOP, TRAIL_IN, TRAIL_UP, TRAIL_WALK, caveBlocked, caveMap, onNorthPath, tabletFront,
+  tapCave, tapTrail, trailBlocked, trailCamera, trailMap } from "./glyphcave.js";
+import { caveLight, caveScene, caveWall, northScene, trailLights, trailScene } from "./glyphcave-ui.js";
+import { celebrate, glyphNow, newlyDone, openGlyph, openMini, openWall, refreshGlyph, waystoneNote } from "./glyph-ui.js";
 import { darkAt, hourOf, isNight, rainyOn } from "./daylight.js";
 import { glows, nightShade, rainDrops, rainShade } from "./daylight-ui.js";
 import { DECALS, PROPS, ROOFS, ROOF_EXTRAS, SHEETS, TILE, drawCorners, roofRows } from "./battlemap.js";
@@ -67,6 +71,8 @@ const RING_FILL = ["#5cf2b0", "#2fbf86"]; // outer and inner pixels as it fills 
 const RING_DONE = ["#c9ffe6", "#5cf2b0"];
 const RING_TRACK = ["rgba(6, 10, 22, .62)", "rgba(6, 10, 22, .38)"];
 const HOLD_MS = 550;                      // a press this long opens the explanation instead
+/** The farm's "ready" twinkle (farmScene): one plays (its 4 frames at 170 ms), then quiet until TWINKLE_EVERY is up. */
+const TWINKLE_MS = 4 * 170, TWINKLE_EVERY = TWINKLE_MS + 2000;
 const OVERLAYS = ".game-sheet-wrap, .live-wrap, .modal-back, .battle-wrap";
 const SEEN_KEY = "tamkeen.game.homeSeen";  // what the card showed last time, on this device (what came in meanwhile flies in)
 
@@ -456,12 +462,22 @@ export function habitat() {
   const farmOn = () => roomOn() && feature("farm");
   const inFarm = () => farmOn() && view === "farm";
   if (view === "farm" && !farmOn()) view = "yard";
+  // (prototype "glyph_cave", glyphcave.js: the Wellspring Trail up the path north of the village, and its cave)
+  const trailOn = () => roomOn() && feature("glyph_cave");
+  const inTrail = () => trailOn() && view === "trail";
+  const inCave = () => trailOn() && view === "cave";
+  if ((view === "trail" || view === "cave") && !trailOn()) view = "yard";
+  const glyphHere = () => glyphNow() || {}; // (glyph-ui.js: the counts, once they are in)
+  const caveBurst = {}; // (a mini glyph newly lit: its slot -> when its sparks began)
+  const glyphChanged = (v) => { for (const m of newlyDone(v)) { caveBurst[m.slot] = performance.now(); celebrate(m); } };
+  const shownMinis = () => (glyphHere().mini || []).map((m) => m.slot);
+  if (inTrail() || inCave()) refreshGlyph(glyphChanged); // (back on Home in the same visit, still up there)
   const inYard = () => roomOn() && view === "yard";
   // (prototype "boat", boat.js: the steam boat moored at the pier, whose end is a plank longer, with water east of it)
   const YARD_WALK_NOW = () => yardWalk(boatOn());
-  const walkArea = () => (inRoom() ? ROOM.walk : inHall() ? HALL_WALK : inFarm() ? FARM_WALK : YARD_WALK_NOW());
+  const walkArea = () => (inRoom() ? ROOM.walk : inHall() ? HALL_WALK : inFarm() ? FARM_WALK : inTrail() ? TRAIL_WALK : inCave() ? CAVE_WALK : YARD_WALK_NOW());
   /** The map of the place outside it is in: the yard and village, the hall's inside, or the farm. */
-  const sceneMap = () => (inHall() ? hallMap(championOn()) : inFarm() ? farmMap(...fieldSize(game)) : yardMap(trophyOn(), boatOn()));
+  const sceneMap = () => (inHall() ? hallMap(championOn()) : inFarm() ? farmMap(...fieldSize(game)) : inTrail() ? trailMap() : inCave() ? caveMap() : yardMap(trophyOn(), boatOn(), trailOn()));
   /** The yard's gate to the farm (at its left edge, on the path): where it stands. */
   const FARM_DOOR = { x: 18, y: 94 };
   /** How near the yard's left edge (and the farm's right edge) a tap carries on into the other (the owner: "if the
@@ -499,7 +515,8 @@ export function habitat() {
   const blocked = () => (inRoom() ? blockedCells(furniture(), (id) => (decorArt[id] && decorArt[id].width) || 32)
     : inHall() ? hallBlocked((p) => cellKey(p, HALL_WALK), undefined, championOn())
     : inFarm() ? farmBlocked(...fieldSize(game), (p) => cellKey(p, FARM_WALK), blockedCells([...buildingsOn(game).map((b) => ({ id: b.id, x: b.x, y: b.y })), ...farmStanding().map(([id, at]) => ({ id, x: at.x, y: at.y }))], () => 26, FARM_WALK))
-    : yardBlocked((p) => cellKey(p, YARD_WALK_NOW()), blockedCells(yardStanding(), standWidth, YARD_WALK_NOW()), trophyOn(), boatOn()));
+    : inTrail() ? trailBlocked((p) => cellKey(p, TRAIL_WALK)) : inCave() ? caveBlocked((p) => cellKey(p, CAVE_WALK), shownMinis())
+    : yardBlocked((p) => cellKey(p, YARD_WALK_NOW()), blockedCells(yardStanding(), standWidth, YARD_WALK_NOW()), trophyOn(), boatOn(), trailOn()));
   /** Where the creature's feet are now: on the room's floor, or on the outdoor ground. */
   const feetNow = () => (inRoom() ? (isEgg() ? ROOM.egg.y : pet.y) : outside() ? (isEgg() ? YARD_EGG.y : pet.y) : HABITAT.ground);
   /** Walk to a spot in the room, round the furniture; `after`: "out" goes through the door on arriving. */
@@ -526,11 +543,16 @@ export function habitat() {
     pet.path = [];
     pet.after = null;
     camReady = false; // (the camera starts where it comes out)
+    if (to === "trail" || to === "cave") refreshGlyph(glyphChanged); // (the waystones, the glyph, the tablets: counted afresh)
     const hallDoor = stationById("hall");
     if (to === "farm") { pet.x = FARM_IN.x; pet.y = FARM_IN.y; walkTo({ x: FARM_IN.x - 40, y: FARM_IN.y - 4 }); }
     else if (to === "yard" && from === "farm") { pet.x = FARM_DOOR.x + 4; pet.y = FARM_DOOR.y; walkTo({ x: FARM_DOOR.x + 44, y: FARM_DOOR.y + 4 }); }
     else if (to === "hall") { pet.x = HALL_DOOR_SPOT.x; pet.y = HALL_DOOR_SPOT.y; walkTo({ x: HALL_DOOR_SPOT.x, y: HALL_DOOR_SPOT.y - 26 }); }
     else if (to === "yard" && from === "hall" && hallDoor) { pet.x = hallDoor.x; pet.y = hallDoor.y + 2; walkTo({ x: hallDoor.x, y: hallDoor.y + 24 }); }
+    else if (to === "trail" && from === "cave") { pet.x = MOUTH_SPOT.x; pet.y = MOUTH_SPOT.y; walkTo({ x: MOUTH_SPOT.x - 8, y: MOUTH_SPOT.y + 24 }); }
+    else if (to === "trail") { pet.x = TRAIL_IN.x; pet.y = TRAIL_IN.y; walkTo(TRAIL_UP); }
+    else if (to === "cave") { pet.x = CAVE_IN.x; pet.y = CAVE_IN.y; walkTo(CAVE_UP); }
+    else if (to === "yard" && from === "trail") { pet.x = NORTH_TOP.x; pet.y = NORTH_TOP.y; walkTo({ x: NORTH_TOP.x, y: NORTH_TOP.y + 46 }); }
     else if (to === "yard") { pet.x = YARD_DOOR_SPOT.x; pet.y = YARD_DOOR_SPOT.y; walkTo({ x: YARD_DOOR_SPOT.x + 40, y: YARD_DOOR_SPOT.y + 30 }); }
     else { pet.x = ROOM.doorSpot.x; pet.y = ROOM.doorSpot.y; walkTo({ x: ROOM.doorSpot.x - 50, y: 116 }); }
   }
@@ -635,7 +657,7 @@ export function habitat() {
    * every frame, only where the window shows. */
   let groundOf = "";
   function drawYard(now = performance.now()) {
-    const which = inHall() ? "hall" : inFarm() ? `farm${fieldSize(game).join("x")}` : boatOn() ? "yard+boat" : "yard";
+    const which = inHall() ? "hall" : inFarm() ? `farm${fieldSize(game).join("x")}` : inTrail() ? "trail" : inCave() ? "cave" : `${boatOn() ? "yard+boat" : "yard"}${trailOn() ? "+trail" : ""}`;
     if (which !== groundOf) { groundOf = which; yardDirty = true; yardGround = null; }
     if (yardDirty) {
       yardDirty = false;
@@ -644,7 +666,7 @@ export function habitat() {
       if (!yardGround) { yardGround = document.createElement("canvas"); yardGround.width = m.width; yardGround.height = H; }
       const g = yardGround.getContext("2d");
       g.imageSmoothingEnabled = false;
-      g.fillStyle = inHall() ? "#3a3440" : "#3f7a34";
+      g.fillStyle = inHall() ? "#3a3440" : inCave() ? "#1a1826" : "#3f7a34";
       g.fillRect(0, 0, m.width, H);
       for (let cy = 0; cy <= m.rows; cy++) for (let cx = 0; cx <= m.cols; cx++) {
         const layers = drawCorners(m, cx, cy);
@@ -706,6 +728,7 @@ export function habitat() {
     if (inYard() && farmOn() && shrineTier(game)) glow(SHRINE.x, SHRINE.y - 26, 22, 0.35);
     if (inYard() && boatOn()) for (const [x, y, r, a] of boatGlows(performance.now())) glow(x, y, r, a); // (the boat's windows, its bow lantern)
     glows(ctx, lights, dark); // (daylight-ui.js: the same glow as the farm page's and the pond's)
+    if (inTrail() || (inYard() && trailOn())) glows(ctx, trailLights({ village: inYard(), lit: glyphHere().waystones || 0 }), dark, [110, 230, 255]); // (the waystones' blue, the cave mouth's)
   }
   /** Everything standing on the yard's field, each with its depth (the y of its foot) and how to draw it. */
   function yardScene(now, sparkle) {
@@ -785,6 +808,9 @@ export function habitat() {
     }
     if (inFarm()) farmScene(out, now, sparkle);
     if (inHall() && championOn()) championScene(out, { ctx, now, img: yimg, k: creatureScale() }); // (the ranked champion's dais)
+    if (inYard() && trailOn()) northScene(out, { ctx, img: yimg }); // (the waystone at the path north)
+    if (inTrail()) trailScene(out, { ctx, img: yimg, lit: glyphHere().waystones || 0 }); // (the waystones, the ruins' pillars, the cave mouth)
+    if (inCave()) caveScene(out, { ctx, img: yimg, now, notches: glyphHere().notches || 0, minis: glyphHere().mini || [], burst: caveBurst });
     if (inYard() && shrineTier(game)) { // the Star Shrine (slice 3), once there is stardust
       const pic = yimg(`farm/shrine_${shrineTier(game)}.png`);
       if (pic) out.push({ y: SHRINE.y, draw: () => {
@@ -882,7 +908,7 @@ export function habitat() {
   // (prototype "boat": the fisher keeps to the pier's far planks, clear of the boat moored along its end)
   if (boatOn()) { const fisher = folk.find((f) => f.id === "fisher"); if (fisher) { fisher.x = 862; fisher.y = 86; } }
   /** The Muffles where the creature is: the village's, or the hall's custodian. */
-  const folkHere = () => folk.filter((f) => (f.scene || "yard") === (inHall() ? "hall" : inFarm() ? "farm" : "yard"));
+  const folkHere = () => (inTrail() || inCave() ? [] : folk.filter((f) => (f.scene || "yard") === (inHall() ? "hall" : inFarm() ? "farm" : "yard")));
   let learned = null, learnedReady = null; // the uids of the words remembered in the flashcards (for which of a Muffle's words show)
   const loadLearned = () => {
     if (!learnedReady) learnedReady = api("/reviews").then((r) => { learned = new Set([...reviewStates((r && r.reviews) || {})].filter(([, c]) => c && c.known).map(([uid]) => uid)); })
@@ -1122,13 +1148,14 @@ export function habitat() {
     // Sky: day and night, with a little dusk.
     const dark = darkAt(hour);
     if (outside()) { // the camera glides after the creature (straight onto it when it comes out)
-      const want = inHall() ? 0 : inFarm() ? farmCamera(pet.x) : cameraFor(pet.x, boatOn());
+      const want = inHall() || inCave() ? 0 : inTrail() ? trailCamera(pet.x) : inFarm() ? farmCamera(pet.x) : cameraFor(pet.x, boatOn());
       camX = camReady ? camX + (want - camX) * Math.min(1, dt * 5) : want;
       camReady = true;
     } else camReady = false;
     ctx.clearRect(0, 0, W, H);
     if (outside()) drawYard(now);
     else drawHills(hour);
+    if (inCave()) caveWall(ctx, yimg, glyphHere().tablets); // (its back wall, the tablets lit by their words)
     const arc = (hour >= 6 && hour < 20 ? (hour - 6) / 14 : ((hour + 4) % 24) / 10);
     if (inRoom()) { // through the window (x 116-198) and the doorway: the sun by day, the moon by night, clouds by day
       const orb = night ? art.room_moon : art.room_sun;
@@ -1279,15 +1306,16 @@ export function habitat() {
     for (const it of yardItems) if (it.y > feet) it.draw(); // (and on the field)
     // Night outside falls on everything on the field alike (the ground, the buildings, the props, the Muffles, the
     // creature), as in the battles; inside the hall the lamps are lit (less dark).
-    if (dark && outside()) nightShade(ctx, cam(), 0, W, H, inHall() ? dark * 0.45 : dark);
-    if (outside() && !inHall() && rainy()) { // the rain: a grey sky over the whole scene, as the night is (every building, prop,
+    if (dark && outside() && !inCave()) nightShade(ctx, cam(), 0, W, H, inHall() ? dark * 0.45 : dark);
+    if (outside() && !inHall() && !inCave() && rainy()) { // the rain: a grey sky over the whole scene, as the night is (every building, prop,
       // Muffle and the creature alike: the owner, "the shading of the day night or weather cycles dont seem to effect the
       // new assets"), then the drops over it all
       rainShade(ctx, cam(), 0, W, H);
     }
-    if (dark && outside() && !inHall()) nightLights(dark); // (then the lights on top, so they stay bright)
-    if (outside() && !inHall() && rainy() && art.rain) rainDrops(ctx, art.rain, cam(), 0, W, H, now); // (still with "reduce motion")
-    if (outside() && !inHall() && farmOn()) { ctx.save(); ctx.translate(cam(), 0); seasonOverlay(now); ctx.restore(); } // (prototype "farm")
+    if (dark && outside() && !inHall() && !inCave()) nightLights(dark); // (then the lights on top, so they stay bright)
+    if (outside() && !inHall() && !inCave() && rainy() && art.rain) rainDrops(ctx, art.rain, cam(), 0, W, H, now); // (still with "reduce motion")
+    if (outside() && !inHall() && !inCave() && farmOn()) { ctx.save(); ctx.translate(cam(), 0); seasonOverlay(now); ctx.restore(); } // (prototype "farm")
+    if (inCave()) caveLight(ctx, { now, w: W, h: H, known: glyphHere().known || 0, tablets: glyphHere().tablets, minis: glyphHere().mini || [] }); // (always dark in there: its own light)
     if (lanternNight()) { // (Lantern soup: the glow, and now and then a Muffle comes to say a word)
       const g2 = ctx.createRadialGradient(pet.x, feet - 10, 2, pet.x, feet - 10, 34);
       g2.addColorStop(0, "rgba(255, 214, 120, 0.45)"); g2.addColorStop(1, "rgba(255, 214, 120, 0)");
@@ -1400,6 +1428,11 @@ export function habitat() {
     if (what === "champion") { sfx("tick"); openChampion(); return; }
     if (what === "trophy") { sfx("tick"); openTrophy(); return; }
     if (what === "boat") { sfx("tick"); openBoat(); return; }
+    if (what === "trail" || what === "trailout") { sfx("tick"); goThrough("trail"); return; } // (up the path north; out of the cave)
+    if (what === "village") { sfx("tick"); goThrough("yard"); return; }
+    if (what === "cave") { sfx("tick"); goThrough("cave"); return; }
+    if (what === "glyph") { openGlyph(); return; }
+    if (what.startsWith("tablet")) { openWall(Number(what.slice(6)) || 0); return; }
     if (what === "register") { // at the hall's counter: the custodian says something, and the gym register opens
       const c = folk.find((f) => f.id === "custodian");
       if (c) muffleSpeak(c);
@@ -1477,7 +1510,18 @@ export function habitat() {
    * missed), a drop over a thirsty one, a twinkle over a ripe one; the seed stand and the gate back. */
   function farmScene(out, now, sparkle) {
     const soil = yimg("farm/soil.png"), crops = yimg("farm/crops.png");
-    for (const sp of fieldSpots(game)) {
+    // One twinkle at a time over the farm, taking turns slowly (the owner, 2026-11-28: "I feel like there's way too much
+    // sparkling happening here with all the plants"): a ripe crop, or a building with glow waiting, plays the "ready"
+    // twinkle once, then about 2 s of quiet, then the next one does. Nothing ready: nothing twinkles. (A harvest's burst,
+    // feedback for a tap, is left as it is.)
+    const auto = automated(game);
+    const spots = fieldSpots(game);
+    const due = [...spots.filter((sp) => { const st = plantState(game, sp.key); return st && st.ripe; }).map((sp) => sp.key),
+      ...buildingsOn(game).filter((b) => { const p = garden(game).plots[b.i]; return !auto && p && p.stored >= 1; }).map((b) => `b${b.i}`)];
+    const phase = now % TWINKLE_EVERY;
+    const twinkling = due.length && phase < TWINKLE_MS ? due[Math.floor(now / TWINKLE_EVERY) % due.length] : null;
+    const tFrame = Math.floor(phase / 170) % FX_FRAMES.ready;
+    for (const sp of spots) {
       const at = spotXY(sp.c, sp.r);
       const st = plantState(game, sp.key);
       if (soil) out.push({ y: at.y - 9, draw: () => {
@@ -1491,12 +1535,12 @@ export function habitat() {
       if (underGlass(game, sp.key)) { const gl = yimg("farm/glass.png"); if (gl) out.push({ y: at.y + 6, draw: () => ctx.drawImage(gl, at.x - 8, at.y - 16) }); } // (slice 5: the greenhouse)
       if (!st || !crops) continue;
       const row = CROPS.indexOf(st.crop);
-      const frame = st.wilted ? 4 : st.stage;
+      const frame = cropCol(st.wilted ? WILTED : st.stage);
       out.push({ y: at.y + 5, draw: () => {
         if (st.resting) ctx.globalAlpha = 0.6;
         ctx.drawImage(crops, frame * 16, row * 24, 16, 24, at.x - 8, at.y + 5 - 21, 16, 24);
         ctx.globalAlpha = 1;
-        if (st.ripe && art.ready) drawSheet(ctx, art.ready, FX_FRAMES.ready, sparkle, at.x, at.y - 8);
+        if (st.ripe && art.ready && twinkling === sp.key) drawSheet(ctx, art.ready, FX_FRAMES.ready, tFrame, at.x, at.y - 8);
         if (st.thirsty) { // a drop of water over it, bobbing: it wants its word today
           const by = at.y - 20 + Math.round(Math.sin(now / 260 + sp.c + sp.r) * 1.5);
           ctx.fillStyle = "#1e2a44";
@@ -1507,8 +1551,7 @@ export function habitat() {
         }
       } });
     }
-    // the garden's buildings where they stand (slice 2): glow waiting glows and twinkles; bees round the hive
-    const auto = automated(game);
+    // the garden's buildings where they stand (slice 2): glow waiting glows (and twinkles in its turn); bees round the hive
     for (const b of buildingsOn(game)) {
       const a = structureArt(b.id, b.tier);
       const img = yimg(a.file);
@@ -1525,7 +1568,7 @@ export function habitat() {
           ctx.globalAlpha = 0.22 + 0.16 * Math.sin(now / 320 + b.i);
           ctx.drawImage(img, x, y);
           ctx.restore();
-          if (art.ready) drawSheet(ctx, art.ready, FX_FRAMES.ready, (sparkle + b.i) % FX_FRAMES.ready, b.x, y + img.height / 2);
+          if (art.ready && twinkling === `b${b.i}`) drawSheet(ctx, art.ready, FX_FRAMES.ready, tFrame, b.x, y + img.height / 2);
           if (art.glowIcon) ctx.drawImage(art.glowIcon, b.x - 8, y - 14 + Math.round(Math.sin(now / 300 + b.i) * 2));
         }
         if (b.kind === "hive") { // a bee for each word saved today (three a tier at most), buzzing round it
@@ -1659,6 +1702,10 @@ export function habitat() {
     if (inRoom()) walkTo(clampToFloor({ x: pet.x + step[0] * 26, y: pet.y + step[1] * 12 }));
     else if (inYard() && farmOn() && step[0] < 0 && pet.x < FARM_EDGE + 26) walkTo(FARM_DOOR, "use:farmgate"); // (on past the left edge: the farm)
     else if (inFarm() && step[0] > 0 && pet.x > FARM_WALK.x1 + 8 - FARM_EDGE - 26) walkTo(FARM_IN, "use:yardgate"); // (on past the right: the yard)
+    else if (inYard() && trailOn() && step[1] < 0 && pet.y < 40 && Math.abs(pet.x - NORTH_TOP.x) < 14) walkTo(NORTH_TOP, "use:trail"); // (on up the path north: the trail)
+    else if (inTrail() && step[1] > 0 && pet.y > H - 24 && Math.abs(pet.x - TRAIL_IN.x) < 20) walkTo(TRAIL_IN, "use:village"); // (back down: the village)
+    else if (inTrail() && step[1] < 0 && pet.y < MOUTH_SPOT.y + 16 && Math.abs(pet.x - MOUTH_SPOT.x) < 20) walkTo(MOUTH_SPOT, "use:cave"); // (into the cave)
+    else if (inCave() && step[1] > 0 && pet.y > H - 24 && Math.abs(pet.x - CAVE_IN.x) < 28) walkTo(CAVE_IN, "use:trailout"); // (out of the cave)
     else walkTo(clampToFloor({ x: pet.x + step[0] * 26, y: pet.y + step[1] * 14 }, walkArea()));
   });
   const scenePoint = (e) => {
@@ -1761,6 +1808,25 @@ export function habitat() {
       if (!isEgg()) walkTo(clampToFloor({ x, y }, FARM_WALK));
       return;
     }
+    // The Wellspring Trail (glyphcave.js): back down to the village, into the cave, a waystone (its chapter), the ground.
+    if (inTrail() && !pressed) {
+      const w = tapTrail(x, y);
+      if (w.kind === "down") { if (isEgg()) useThing("village"); else walkTo(TRAIL_IN, "use:village"); return; }
+      if (w.kind === "mouth") { if (isEgg()) useThing("cave"); else walkTo(MOUTH_SPOT, "use:cave"); return; }
+      if (w.kind === "waystone") { waystoneNote(w.k); return; }
+      if (!isEgg()) walkTo(clampToFloor({ x, y }, TRAIL_WALK));
+      return;
+    }
+    // The cave: the way out, the glyph (its card), a word tablet (the word wall), a dialect's mini glyph, the floor.
+    if (inCave() && !pressed) {
+      const w = tapCave(x, y, shownMinis());
+      if (w.kind === "out") { if (isEgg()) useThing("trailout"); else walkTo(CAVE_IN, "use:trailout"); return; }
+      if (w.kind === "glyph") { if (isEgg()) useThing("glyph"); else walkTo(GLYPH_FRONT, "use:glyph"); return; }
+      if (w.kind === "tablet") { if (isEgg()) useThing(`tablet${w.k}`); else walkTo(tabletFront(w.k), `use:tablet${w.k}`); return; }
+      if (w.kind === "mini") { const m = (glyphHere().mini || []).find((q) => q.slot === w.slot); if (m) openMini(m); return; }
+      if (!isEgg()) walkTo(clampToFloor({ x, y }, CAVE_WALK));
+      return;
+    }
     // Inside the hall (hall.js): its door goes back out, the counter is where it signs up, the floor is walked on.
     if (inHall() && !pressed) {
       const w = tapHall(x, y, championOn());
@@ -1794,6 +1860,7 @@ export function habitat() {
       if (isEgg()) useThing("shrine"); else walkTo({ x: SHRINE.x, y: SHRINE.y + 10 }, "use:shrine");
       return;
     }
+    if (inYard() && trailOn() && !pressed && onNorthPath(x, y)) { if (isEgg()) useThing("trail"); else walkTo(NORTH_TOP, "use:trail"); return; } // the path north (or its waystone): up to the trail
     if (inYard() && farmOn() && !pressed && (x < FARM_EDGE || (Math.abs(x - FARM_DOOR.x) < 18 && y > FARM_DOOR.y - 38 && y < FARM_DOOR.y + 6))) { // the farm: its gate, or anywhere along the yard's left edge
       if (isEgg()) useThing("farmgate"); else walkTo(FARM_DOOR, "use:farmgate");
       return;

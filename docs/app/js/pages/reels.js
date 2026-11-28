@@ -35,6 +35,8 @@ import { DEFAULT_CHOICE, arrange } from "../libsort.js";
 import { allProgress } from "../progress.js";
 import { arrowButtons, dictationButton, dictationOn, dictationPanel } from "../components/dictation.js";
 import { pieceWords, sentencesFromWords, wordNear, wordUnits } from "../dictation.js";
+import { favButton } from "../components/favbutton.js";
+import { holdMenu } from "../components/itemmenu.js";
 
 export const REEL_TYPE = "video/instagram";
 export const REELS_FEED = "local:reels";
@@ -177,6 +179,7 @@ async function renderList(view) {
       row.querySelector("button").onclick = async () => {
         try { await api(`/episodes/${ep.id}`, { method: "DELETE" }); row.remove(); } catch (e) { toast(e.message, { error: true }); }
       };
+      holdMenu(row, () => ep, { onChange: drawList }); // press and hold (or right-click): Mark as watched… (prototype mark_watched)
       list.append(row);
     }
   }
@@ -694,6 +697,9 @@ async function renderPlayer(view, { query }) {
     const item = mediaFromEpisode(reels[index]);
     return item && { ...item, language: episodeLanguage(reels[index]) };
   }));
+  // The favourite heart (prototype favourites): for the reel being watched, so a function too; drawn again by show().
+  const fav = favButton(() => (reels[index] ? reels[index].id : null));
+  if (fav) $(".reel-title").after(fav);
   // (The popup lives in the right half of the bar. The owner had the "Tap a word to see what it means."
   // hint that filled it while closed taken away.)
 
@@ -850,6 +856,7 @@ async function renderPlayer(view, { query }) {
     target = null;
     $("#reel-n").textContent = `${index + 1} / ${reels.length}`;
     $("#reel-who").textContent = `@${ep.description || ""}`;
+    if (fav) fav.paint();
     history.replaceState(null, "", `#/reels/play?at=${ep.id}${onlyParam}`); // so "back" and a reopen land on this reel
     if (!again) {
       if (cursor) cursor.hide();  // another reel's words: the highlight starts again

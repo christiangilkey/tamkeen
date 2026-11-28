@@ -114,8 +114,8 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended }) {
     if (!q) return;
     box.innerHTML = `<div class="rp-check-head"><b>Spot check</b><span class="rp-check-left" translate="no"></span></div>
       <div class="rp-check-bar"><i></i></div>
-      <p class="rp-check-ask">You said you remembered this. Which meaning is it?</p>
       <div class="rp-check-word" translate="no"></div>
+      <p class="rp-check-ask">You said you remembered this. Which meaning is it?</p>
       <div class="rp-check-options"></div>
       <p class="rp-check-verdict" role="status" hidden></p>`;
     const shown = box.querySelector(".rp-check-word");
@@ -130,6 +130,18 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended }) {
     });
     checking = { q, word, buttons, done: false, shownAt: performance.now(), timer: 0 };
     box.hidden = false;
+    // (too tall for the cards' half on a short phone: it grows upward over the game just as far as it needs, never past
+    // the top of the screen, so the word and all four meanings show at once with no scrolling against the clock)
+    box.style.top = "";
+    const fitBox = () => { // (again once it has laid out and its fonts are in: it measures its words)
+      if (box.hidden) return;
+      const over = box.scrollHeight - box.clientHeight;
+      if (over > 0) box.style.top = `${-Math.round(Math.min(over + 8 - (parseFloat(box.style.top) || 0), Math.max(0, box.getBoundingClientRect().top - (parseFloat(box.style.top) || 0))))}px`;
+    };
+    fitBox();
+    requestAnimationFrame(fitBox);
+    setTimeout(fitBox, 250);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitBox).catch(() => {});
     dock.classList.add("rp-held"); // (the cards wait, out of sight under it, while it is open)
     sfx("tick");
     const c = checking;

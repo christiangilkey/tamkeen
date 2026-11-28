@@ -27,6 +27,7 @@ import { wordCursor } from "../padcursor.js";
 import { isPhrase, phraseText } from "../phrase.js";
 import { pageGuide } from "../components/tour.js";
 import { playerSteps } from "../components/guideart.js";
+import { favButton } from "../components/favbutton.js";
 
 const TITLE_SEG = -1; // the title's words form a line of their own, before the page's first block
 
@@ -118,6 +119,8 @@ export async function render(view, { id, data, query }) {
   $("#font-down").before(lookupToggle()); // quick or detailed lookup
   // Send this page to a friend (its address travels; their copy is read from the page itself).
   if (source) $("#font-up").after(sendButton(() => mediaFromEpisode(ep)));
+  const fav = favButton(ep.id); // the favourite heart (prototype favourites)
+  if (fav) $(".player-head > .row").prepend(fav);
   const tr = $("#text");
   pageGuide("reader", view.querySelector(".reader"), playerSteps("reader")); // the "?" in the top bar
 

@@ -1,0 +1,212 @@
+// The Wellspring Glyph on screen (prototype "glyph_cave"; glyph.js is the counting, glyphcave.js the trail and cave,
+// glyphcave-ui.js their drawing): loading the counts, and the three cards it opens.
+//   - The glyph's card (tap the stone): the known words out of 3,000, a bar, how much of everyday speech they cover,
+//     how words count, and the six chapters (reached, the next with how many to go, later). "Word wall" opens the wall.
+//   - The word wall (tap a tablet, or "Word wall"): one tablet at a time (250 words), every word a mark: the ones you
+//     know written out, the rest in the Muffles' forgotten script (as their speech shows them). Tap a mark to see the
+//     word, its meaning and whether you know it.
+//   - A dialect's mini glyph (tap one of the small stones round the dais): its known words out of its total.
+
+import { api, h, platform, toast } from "../app.js";
+import { t } from "../i18n.js";
+import { langInfo, setLang, studyLanguage } from "../languages.js";
+import { courseUrl } from "../coursedata.js";
+import { states as reviewStates } from "../review/deck.js";
+import { getGame, sfx } from "./game.js";
+import { details } from "./screenparts.js";
+import { glyphsFor } from "./muffles.js";
+import { CHAPTERS, GOAL, TABLET, TABLETS, chapterList, chaptersReached, coverage, coveragePercent, glyphCount, knownRule,
+  miniGlyphs, tabletShares, waystonesLit } from "./glyph.js";
+
+const url = (name) => courseUrl(name, { platform, host: typeof location !== "undefined" ? location.hostname : "" });
+const fmt = (n) => Number(n || 0).toLocaleString();
+const lsGet = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch { /* storage off */ } };
+
+// ---------- the counts ----------
+const courses = new Map(); // course id -> the course (fetched once a visit)
+async function fetchJson(name) {
+  const r = await fetch(url(name));
+  if (!r.ok) throw new Error(r.status === 404 ? "none" : "unreachable");
+  return r.json();
+}
+async function courseOf(id) {
+  if (!courses.has(id)) courses.set(id, fetchJson(`${id}/course.json`).catch((e) => { courses.delete(id); throw e; }));
+  return courses.get(id);
+}
+let now = null;       // the last counts: {lang, state: "ready" | "none" | "away", course, total, known, …}
+let loading = null;
+let onChange = () => {};
+/** The counts as last made (null before the first): habitat.js draws the notches, waystones and tablets from it. */
+export const glyphNow = () => now;
+/** Count again (on going up the trail, into the cave, or after a card closes); `changed` runs when they are in. */
+export function refreshGlyph(changed) {
+  if (changed) onChange = changed;
+  if (loading) return loading;
+  loading = count().then((v) => { now = v; onChange(v); return v; }).catch(() => now).finally(() => { loading = null; });
+  return loading;
+}
+async function count() {
+  const lang = studyLanguage();
+  const game = getGame();
+  const [vocab, reviews, index] = await Promise.all([
+    api("/vocab").catch(() => []),
+    api("/reviews").then((r) => (r && r.reviews) || {}).catch(() => ({})),
+    fetchJson("index.json").catch(() => null),
+  ]);
+  const learned = new Set([...reviewStates(reviews)].filter(([, c]) => c && c.known).map(([uid]) => uid));
+  const isKnown = knownRule(learned, game.review);
+  if (!index) return { lang, state: "away" };
+  const minis = {};
+  if (lang === "ar") { // (the dialects' mini glyphs: only an Arabic learner's cards hold their words)
+    for (const id of Object.keys(index.courses || {}).filter((k) => k.startsWith("ar-"))) {
+      try { const c = glyphCount(await courseOf(id), vocab, isKnown); minis[id] = { total: c.total, known: c.known, inCards: c.inCards }; } catch { /* that one stays dark */ }
+    }
+  }
+  const mini = miniGlyphs(index, minis);
+  if (!index.courses || !index.courses[lang]) return { lang, state: "none", mini };
+  let course;
+  try { course = await courseOf(lang); } catch { return { lang, state: "away", mini }; }
+  const c = glyphCount(course, vocab, isKnown);
+  let freq = null;
+  try { freq = (await import("./glyphfreq.js")).FREQ[lang] || null; } catch { /* no coverage line */ }
+  const words = course.words || [];
+  return {
+    lang, state: "ready", course, words, total: c.total, known: c.known, inCards: c.inCards, marks: c.marks.known,
+    tablets: tabletShares(c.marks.known), notches: chaptersReached(c.known), waystones: waystonesLit(c.known),
+    cover: coveragePercent(coverage(c.marks.known, freq)), mini,
+  };
+}
+
+/** A mini glyph newly complete on this device: its celebration is due (once each). */
+export function newlyDone(v) {
+  const out = [];
+  for (const m of (v && v.mini) || []) {
+    if (!m.done || lsGet(`glyphMiniDone:${m.id}`)) continue;
+    lsSet(`glyphMiniDone:${m.id}`, "1");
+    out.push(m);
+  }
+  return out;
+}
+/** Say a mini glyph has lit. */
+export function celebrate(m) {
+  sfx("jackpot");
+  toast(t("The {0} stone is lit: you know every word of it.", t(m.name)));
+}
+
+/** A waystone on the trail tapped: which chapter lights it (`k`: 0-3, the path's order). */
+export function waystoneNote(k) {
+  sfx("tick");
+  const c = CHAPTERS[k];
+  const lit = now && now.state === "ready" && now.known >= c.at;
+  toast(lit ? t("This stone lit when you knew {0} of the 3,000 words: {1}.", fmt(c.at), t(c.name))
+    : t("This stone lights when you know {0} of the 3,000 words.", fmt(c.at)));
+}
+
+// ---------- the glyph's card ----------
+const langName = (code) => t((langInfo(code) || {}).name || code);
+/** The glyph's card. */
+export function openGlyph() {
+  sfx("tick");
+  details((d) => {
+    const v = now;
+    const close = { word: "Close", primary: true, run: () => d.close() };
+    const more = h(`<div class="glyph-card"></div>`);
+    const line = (text, cls = "glyph-note") => { const p = h(`<p class="${cls}"></p>`); p.textContent = text; more.append(p); return p; };
+    if (!v) { line(t("Counting your words…")); refreshGlyph(() => d.redraw()); return { title: "The Wellspring Glyph", more, buttons: [close] }; }
+    if (v.state === "none") { line(t("There's no Frequency word list for {0} yet, so the glyph can't count it.", langName(v.lang))); return { title: "The Wellspring Glyph", more, buttons: [close] }; }
+    if (v.state === "away") { line(t("The word list couldn't be loaded. Check your connection and try again.")); return { title: "The Wellspring Glyph", more, buttons: [close] }; }
+    const count = h(`<p class="glyph-count"><b translate="no"></b><span translate="no"></span></p>`);
+    count.querySelector("b").textContent = fmt(v.known);
+    count.querySelector("span").textContent = `/ ${fmt(GOAL)}`;
+    more.append(count);
+    more.append(h(`<span class="cr-bar glyph-bar"><i style="width:${Math.round(Math.min(1, v.known / GOAL) * 100)}%"></i></span>`));
+    if (v.known > 0 && v.cover !== null) line(t("You know the words in about {0}% of everyday {1}.", v.cover, langName(v.lang)), "glyph-cover");
+    else line(t("Learn a word from Basics' Frequency words and a mark on the glyph lights up."), "glyph-cover");
+    line(t("Only the 3,000 most common words count: the ones that carry a conversation. A word counts once you've remembered it in your flashcards, or know it well from battles. Tap a tablet on the wall to see its words."));
+    if (v.total < GOAL) line(t("Basics has {0} of them for {1} so far.", fmt(v.total), langName(v.lang)));
+    const list = h(`<ol class="glyph-chapters"></ol>`);
+    for (const c of chapterList(v.known)) {
+      const row = h(`<li class="${c.reached ? "reached" : c.next ? "next" : "later"}"><span></span><span></span></li>`);
+      row.firstChild.textContent = `${fmt(c.at)} · ${t(c.name)}`;
+      row.lastChild.textContent = c.reached ? t("Reached") : c.next ? t("{0} to go", fmt(c.toGo)) : "";
+      list.append(row);
+    }
+    more.append(list);
+    const first = Math.max(0, v.tablets.findIndex((s) => s !== null && s < 1));
+    return { title: "The Wellspring Glyph", more, buttons: [{ word: t("Word wall"), run: () => { d.close(); openWall(first); } }, close] };
+  });
+}
+
+// ---------- the word wall ----------
+/** The word wall at tablet `k` (0-11). */
+export function openWall(k = 0) {
+  sfx("tick");
+  let at = Math.max(0, Math.min(TABLETS - 1, k));
+  let picked = -1;
+  details((d) => {
+    const v = now;
+    const close = { word: "Close", primary: true, run: () => d.close() };
+    if (!v || v.state !== "ready") { if (!v) refreshGlyph(() => d.redraw()); return { title: "The word wall", text: t(v ? "The word list couldn't be loaded. Check your connection and try again." : "Counting your words…"), buttons: [close] }; }
+    const from = at * TABLET, words = v.words.slice(from, from + TABLET);
+    const more = h(`<div class="glyph-wall">
+      <div class="glyph-wall-head"><button type="button" class="ghost glyph-prev"></button><p></p><button type="button" class="ghost glyph-next"></button></div>
+      <p class="glyph-pick"></p>
+      <div class="glyph-marks"></div>
+    </div>`);
+    const head = more.querySelector(".glyph-wall-head p");
+    const knownHere = v.marks.slice(from, from + words.length).filter(Boolean).length;
+    head.textContent = words.length
+      ? t("Tablet {0} of {1} · words {2}–{3} · {4} known", at + 1, TABLETS, fmt(from + 1), fmt(from + words.length), fmt(knownHere))
+      : t("Tablet {0} of {1} · its words aren't written yet", at + 1, TABLETS);
+    const prev = more.querySelector(".glyph-prev"), next = more.querySelector(".glyph-next");
+    prev.textContent = "‹"; next.textContent = "›";
+    prev.setAttribute("aria-label", t("Previous tablet")); next.setAttribute("aria-label", t("Next tablet"));
+    prev.disabled = at === 0; next.disabled = at === TABLETS - 1;
+    prev.onclick = () => { at--; picked = -1; d.redraw(); };
+    next.onclick = () => { at++; picked = -1; d.redraw(); };
+    const pick = more.querySelector(".glyph-pick");
+    const box = more.querySelector(".glyph-marks");
+    setLang(box, v.lang);
+    words.forEach((w, i) => {
+      const known = !!v.marks[from + i];
+      const b = h(`<button type="button" class="glyph-mark${known ? " known" : ""}${picked === i ? " picked" : ""}"></button>`);
+      if (known) b.textContent = w.word;
+      else {
+        b.setAttribute("aria-label", t("A word not learned yet"));
+        for (const g of glyphsFor(w.word)) b.append(h(`<i class="mg" style="--g:${g}"></i>`));
+      }
+      b.onclick = () => { picked = i; d.redraw(); };
+      box.append(b);
+    });
+    if (picked >= 0 && words[picked]) {
+      const w = words[picked];
+      const word = h(`<b></b>`);
+      word.textContent = w.word;
+      setLang(word, v.lang);
+      pick.append(word, ` · ${w.meaning || ""} · ${v.marks[from + picked] ? t("you know it") : t("not learned yet")}`);
+    } else pick.textContent = t("Tap a mark to see its word.");
+    return { title: "The word wall", more, buttons: [close] };
+  });
+}
+
+// ---------- a dialect's mini glyph ----------
+/** A mini glyph's card. */
+export function openMini(m) {
+  sfx("tick");
+  details((d) => {
+    const more = h(`<div class="glyph-card"></div>`);
+    const count = h(`<p class="glyph-count"><b translate="no"></b><span translate="no"></span></p>`);
+    count.querySelector("b").textContent = fmt(m.known);
+    count.querySelector("span").textContent = `/ ${fmt(m.total)}`;
+    more.append(count, h(`<span class="cr-bar glyph-bar"><i style="width:${Math.round(Math.min(1, m.total ? m.known / m.total : 0) * 100)}%"></i></span>`));
+    const p = h(`<p class="glyph-note"></p>`);
+    p.textContent = m.done ? t("You know every word of {0} Basics: its stone is lit.", t(m.name))
+      : t("The {0} words you know, out of its Basics. Each dialect has its own stone; its words don't count toward the 3,000.", t(m.name));
+    more.append(p);
+    return { title: t(m.name), more, buttons: [{ word: "Close", primary: true, run: () => d.close() }] };
+  });
+}
+
+// (the chapters' names, for the language files: glyph.js holds them)
+void [t("Songs Return"), t("The Lantern Tower"), t("The Story Circle"), t("The North Road"), t("The Elders' Words"), t("The Glyph Awakens")];
