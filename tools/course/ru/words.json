@@ -11295,6 +11295,956 @@
       "meaning": "difference (ра́зница)",
       "sentence": "Какая ⟦разница⟧?",
       "translation": "What's the ⟦difference⟧?"
+    },
+    {
+      "n": 1201,
+      "rank": 1236,
+      "word": "заходить",
+      "pos": "verb",
+      "meaning": "to come in; to drop in (often) (заходи́ть)",
+      "sentence": "⟦Заходите⟧, не стесняйтесь!",
+      "translation": "⟦Come in⟧, don't be shy!",
+      "form": "Заходите"
+    },
+    {
+      "n": 1202,
+      "rank": 1237,
+      "word": "исчезнуть",
+      "pos": "verb",
+      "meaning": "to disappear; to vanish (исче́знуть, pf.)",
+      "sentence": "Кошка куда-то ⟦исчезла⟧.",
+      "translation": "The cat has ⟦disappeared⟧ somewhere.",
+      "form": "исчезла"
+    },
+    {
+      "n": 1203,
+      "rank": 1238,
+      "word": "смешно",
+      "pos": "adv",
+      "meaning": "funny; it's funny (смешно́)",
+      "sentence": "Это совсем не ⟦смешно⟧!",
+      "translation": "It's not ⟦funny⟧ at all!"
+    },
+    {
+      "n": 1204,
+      "rank": 1241,
+      "word": "обед",
+      "pos": "noun",
+      "meaning": "lunch; dinner (midday meal) (обе́д)",
+      "sentence": "Пойдём на ⟦обед⟧?",
+      "translation": "Shall we go for ⟦lunch⟧?"
+    },
+    {
+      "n": 1205,
+      "rank": 1242,
+      "word": "тихо",
+      "pos": "adv",
+      "meaning": "quietly; quiet; ти́ше!: quiet! (ти́хо)",
+      "sentence": "Здесь очень ⟦тихо⟧.",
+      "translation": "It's very ⟦quiet⟧ here."
+    },
+    {
+      "n": 1206,
+      "rank": 1243,
+      "word": "никак",
+      "pos": "adv",
+      "meaning": "in no way; not at all; никак не: just can't (ника́к)",
+      "sentence": "Я ⟦никак⟧ не могу уснуть.",
+      "translation": "I ⟦just can't⟧ get to sleep."
+    },
+    {
+      "n": 1207,
+      "rank": 1244,
+      "word": "остановиться",
+      "pos": "verb",
+      "meaning": "to stop; to stay (at a hotel) (останови́ться, pf.)",
+      "sentence": "Мы ⟦остановились⟧ в гостинице.",
+      "translation": "We ⟦stayed⟧ at a hotel.",
+      "form": "остановились"
+    },
+    {
+      "n": 1208,
+      "rank": 1245,
+      "word": "тяжело",
+      "pos": "adv",
+      "meaning": "(it's) hard; heavily (тяжело́)",
+      "sentence": "Мне ⟦тяжело⟧ об этом говорить.",
+      "translation": "It's ⟦hard⟧ for me to talk about it."
+    },
+    {
+      "n": 1209,
+      "rank": 1246,
+      "word": "молодец",
+      "pos": "noun",
+      "meaning": "well done!; good boy or girl (молоде́ц)",
+      "sentence": "⟦Молодец⟧, отличная работа!",
+      "translation": "⟦Well done⟧, great work!"
+    },
+    {
+      "n": 1210,
+      "rank": 1247,
+      "word": "переводчик",
+      "pos": "noun",
+      "meaning": "translator; interpreter (перево́дчик)",
+      "sentence": "Она работает ⟦переводчиком⟧.",
+      "translation": "She works as a ⟦translator⟧.",
+      "form": "переводчиком"
+    },
+    {
+      "n": 1211,
+      "rank": 1248,
+      "word": "заплатить",
+      "pos": "verb",
+      "meaning": "to pay (заплати́ть, pf.)",
+      "sentence": "Сколько ты ⟦заплатил⟧?",
+      "translation": "How much did you ⟦pay⟧?",
+      "form": "заплатил"
+    },
+    {
+      "n": 1212,
+      "rank": 1249,
+      "word": "недавно",
+      "pos": "adv",
+      "meaning": "recently; not long ago (неда́вно)",
+      "sentence": "Мы ⟦недавно⟧ переехали.",
+      "translation": "We moved ⟦recently⟧."
+    },
+    {
+      "n": 1213,
+      "rank": 1250,
+      "word": "стоить",
+      "pos": "verb",
+      "meaning": "to cost; to be worth (сто́ить)",
+      "sentence": "Этот фильм ⟦стоит⟧ посмотреть.",
+      "translation": "This film is ⟦worth⟧ watching.",
+      "form": "стоит"
+    },
+    {
+      "n": 1214,
+      "rank": 1251,
+      "word": "придумать",
+      "pos": "verb",
+      "meaning": "to think up; to invent (приду́мать, pf.)",
+      "sentence": "Я ⟦придумал⟧ план!",
+      "translation": "I've ⟦come up with⟧ a plan!",
+      "form": "придумал"
+    },
+    {
+      "n": 1215,
+      "rank": 1252,
+      "word": "босс",
+      "pos": "noun",
+      "meaning": "boss",
+      "sentence": "Мой ⟦босс⟧ сегодня злой.",
+      "translation": "My ⟦boss⟧ is angry today."
+    },
+    {
+      "n": 1216,
+      "rank": 1253,
+      "word": "стрелять",
+      "pos": "verb",
+      "meaning": "to shoot; to fire (стреля́ть)",
+      "sentence": "Не ⟦стреляйте⟧!",
+      "translation": "Don't ⟦shoot⟧!",
+      "form": "стреляйте"
+    },
+    {
+      "n": 1217,
+      "rank": 1254,
+      "word": "продать",
+      "pos": "verb",
+      "meaning": "to sell (прода́ть, pf.)",
+      "sentence": "Мы ⟦продали⟧ старую машину.",
+      "translation": "We ⟦sold⟧ our old car.",
+      "form": "продали"
+    },
+    {
+      "n": 1218,
+      "rank": 1256,
+      "word": "поймать",
+      "pos": "verb",
+      "meaning": "to catch (пойма́ть, pf.)",
+      "sentence": "Я ⟦поймал⟧ большую рыбу!",
+      "translation": "I ⟦caught⟧ a big fish!",
+      "form": "поймал"
+    },
+    {
+      "n": 1219,
+      "rank": 1258,
+      "word": "намного",
+      "pos": "adv",
+      "meaning": "much; far (with comparatives) (намно́го)",
+      "sentence": "Сегодня ⟦намного⟧ теплее.",
+      "translation": "It's ⟦much⟧ warmer today."
+    },
+    {
+      "n": 1220,
+      "rank": 1259,
+      "word": "украинский",
+      "pos": "adj",
+      "meaning": "Ukrainian (украи́нский)",
+      "sentence": "Это настоящий ⟦украинский⟧ борщ.",
+      "translation": "This is real ⟦Ukrainian⟧ borscht."
+    },
+    {
+      "n": 1221,
+      "rank": 1260,
+      "word": "секрет",
+      "pos": "noun",
+      "meaning": "secret (секре́т)",
+      "sentence": "Это ⟦секрет⟧!",
+      "translation": "It's a ⟦secret⟧!"
+    },
+    {
+      "n": 1222,
+      "rank": 1261,
+      "word": "пожаловать",
+      "pos": "verb",
+      "meaning": "добро́ пожа́ловать: welcome! (пожа́ловать, pf.)",
+      "sentence": "Добро ⟦пожаловать⟧!",
+      "translation": "⟦Welcome⟧!"
+    },
+    {
+      "n": 1223,
+      "rank": 1262,
+      "word": "обнаружить",
+      "pos": "verb",
+      "meaning": "to discover; to find (обнару́жить, pf.)",
+      "sentence": "Утром я ⟦обнаружил⟧, что кошелёк пропал.",
+      "translation": "In the morning I ⟦found⟧ my wallet was gone.",
+      "form": "обнаружил"
+    },
+    {
+      "n": 1224,
+      "rank": 1263,
+      "word": "брак",
+      "pos": "noun",
+      "meaning": "marriage; defect",
+      "sentence": "У них счастливый ⟦брак⟧.",
+      "translation": "They have a happy ⟦marriage⟧."
+    },
+    {
+      "n": 1225,
+      "rank": 1264,
+      "word": "судья",
+      "pos": "noun",
+      "meaning": "judge; referee (судья́)",
+      "sentence": "⟦Судья⟧ дал пенальти.",
+      "translation": "The ⟦referee⟧ gave a penalty."
+    },
+    {
+      "n": 1226,
+      "rank": 1265,
+      "word": "украсть",
+      "pos": "verb",
+      "meaning": "to steal (укра́сть, pf.)",
+      "sentence": "У меня ⟦украли⟧ телефон!",
+      "translation": "My phone's been ⟦stolen⟧!",
+      "form": "украли"
+    },
+    {
+      "n": 1227,
+      "rank": 1266,
+      "word": "профессор",
+      "pos": "noun",
+      "meaning": "professor (профе́ссор)",
+      "sentence": "Наш ⟦профессор⟧ очень строгий.",
+      "translation": "Our ⟦professor⟧ is very strict."
+    },
+    {
+      "n": 1228,
+      "rank": 1268,
+      "word": "обвинение",
+      "pos": "noun",
+      "meaning": "charge; accusation (обвине́ние)",
+      "sentence": "Это серьёзное ⟦обвинение⟧.",
+      "translation": "That's a serious ⟦accusation⟧."
+    },
+    {
+      "n": 1229,
+      "rank": 1269,
+      "word": "фото",
+      "pos": "noun",
+      "meaning": "photo (фо́то)",
+      "sentence": "Покажи ⟦фото⟧!",
+      "translation": "Show me the ⟦photo⟧!"
+    },
+    {
+      "n": 1230,
+      "rank": 1271,
+      "word": "успокоиться",
+      "pos": "verb",
+      "meaning": "to calm down (успоко́иться, pf.)",
+      "sentence": "⟦Успокойся⟧, всё хорошо.",
+      "translation": "⟦Calm down⟧, everything's fine.",
+      "form": "Успокойся"
+    },
+    {
+      "n": 1231,
+      "rank": 1272,
+      "word": "передать",
+      "pos": "verb",
+      "meaning": "to pass; to hand; to give (a message) (переда́ть, pf.)",
+      "sentence": "⟦Передай⟧ соль, пожалуйста.",
+      "translation": "⟦Pass⟧ the salt, please.",
+      "form": "Передай"
+    },
+    {
+      "n": 1232,
+      "rank": 1273,
+      "word": "больной",
+      "pos": "adj",
+      "meaning": "sick; ill; (as a noun) patient (больно́й)",
+      "sentence": "⟦Больной⟧ спит.",
+      "translation": "The ⟦patient⟧ is asleep."
+    },
+    {
+      "n": 1233,
+      "rank": 1275,
+      "word": "урок",
+      "pos": "noun",
+      "meaning": "lesson; уро́ки: homework (уро́к)",
+      "sentence": "Ты сделал ⟦уроки⟧?",
+      "translation": "Have you done your ⟦homework⟧?",
+      "form": "уроки"
+    },
+    {
+      "n": 1234,
+      "rank": 1276,
+      "word": "готовить",
+      "pos": "verb",
+      "meaning": "to cook; to prepare (гото́вить)",
+      "sentence": "Папа хорошо ⟦готовит⟧.",
+      "translation": "Dad ⟦cooks⟧ well.",
+      "form": "готовит"
+    },
+    {
+      "n": 1235,
+      "rank": 1278,
+      "word": "билет",
+      "pos": "noun",
+      "meaning": "ticket (биле́т)",
+      "sentence": "У тебя есть ⟦билет⟧?",
+      "translation": "Have you got a ⟦ticket⟧?"
+    },
+    {
+      "n": 1236,
+      "rank": 1279,
+      "word": "петь",
+      "pos": "verb",
+      "meaning": "to sing",
+      "sentence": "Она красиво ⟦поёт⟧.",
+      "translation": "She ⟦sings⟧ beautifully.",
+      "form": "поёт"
+    },
+    {
+      "n": 1237,
+      "rank": 1280,
+      "word": "дядя",
+      "pos": "noun",
+      "meaning": "uncle; man (to a child) (дя́дя)",
+      "sentence": "Мой ⟦дядя⟧ живёт в деревне.",
+      "translation": "My ⟦uncle⟧ lives in the country."
+    },
+    {
+      "n": 1238,
+      "rank": 1281,
+      "word": "нормальный",
+      "pos": "adj",
+      "meaning": "normal; decent; OK (норма́льный)",
+      "sentence": "Он ⟦нормальный⟧ парень.",
+      "translation": "He's an ⟦OK⟧ guy."
+    },
+    {
+      "n": 1239,
+      "rank": 1283,
+      "word": "покой",
+      "pos": "noun",
+      "meaning": "peace; rest; оста́вь меня́ в поко́е: leave me alone (поко́й)",
+      "sentence": "Оставь меня в ⟦покое⟧!",
+      "translation": "Leave me ⟦alone⟧!",
+      "form": "покое"
+    },
+    {
+      "n": 1240,
+      "rank": 1284,
+      "word": "ужасный",
+      "pos": "adj",
+      "meaning": "terrible; awful (ужа́сный)",
+      "sentence": "Какая ⟦ужасная⟧ погода!",
+      "translation": "What ⟦awful⟧ weather!",
+      "form": "ужасная"
+    },
+    {
+      "n": 1241,
+      "rank": 1285,
+      "word": "выяснить",
+      "pos": "verb",
+      "meaning": "to find out (вы́яснить, pf.)",
+      "sentence": "Надо ⟦выяснить⟧, кто это сделал.",
+      "translation": "We need to ⟦find out⟧ who did it."
+    },
+    {
+      "n": 1242,
+      "rank": 1286,
+      "word": "устать",
+      "pos": "verb",
+      "meaning": "to get tired; я уста́л: I'm tired (уста́ть, pf.)",
+      "sentence": "Я очень ⟦устал⟧.",
+      "translation": "I'm very ⟦tired⟧.",
+      "form": "устал"
+    },
+    {
+      "n": 1243,
+      "rank": 1287,
+      "word": "чай",
+      "pos": "noun",
+      "meaning": "tea",
+      "sentence": "Хочешь ⟦чаю⟧?",
+      "translation": "Would you like some ⟦tea⟧?",
+      "form": "чаю"
+    },
+    {
+      "n": 1244,
+      "rank": 1288,
+      "word": "блин",
+      "pos": "noun",
+      "meaning": "pancake; damn! (mild)",
+      "sentence": "⟦Блин⟧, я опоздал!",
+      "translation": "⟦Damn⟧, I'm late!"
+    },
+    {
+      "n": 1245,
+      "rank": 1289,
+      "word": "мадам",
+      "pos": "noun",
+      "meaning": "madam; Madame (мада́м)",
+      "sentence": "Прошу вас, ⟦мадам⟧.",
+      "translation": "After you, ⟦madam⟧."
+    },
+    {
+      "n": 1246,
+      "rank": 1290,
+      "word": "мечта",
+      "pos": "noun",
+      "meaning": "dream (a wish) (мечта́)",
+      "sentence": "Это моя ⟦мечта⟧!",
+      "translation": "It's my ⟦dream⟧!"
+    },
+    {
+      "n": 1247,
+      "rank": 1291,
+      "word": "бумага",
+      "pos": "noun",
+      "meaning": "paper; documents (бума́га)",
+      "sentence": "У тебя есть ручка и ⟦бумага⟧?",
+      "translation": "Have you got a pen and ⟦paper⟧?"
+    },
+    {
+      "n": 1248,
+      "rank": 1292,
+      "word": "лес",
+      "pos": "noun",
+      "meaning": "forest; woods",
+      "sentence": "Мы гуляли в ⟦лесу⟧.",
+      "translation": "We went for a walk in the ⟦woods⟧.",
+      "form": "лесу"
+    },
+    {
+      "n": 1249,
+      "rank": 1293,
+      "word": "нос",
+      "pos": "noun",
+      "meaning": "nose",
+      "sentence": "У меня течёт из ⟦носа⟧.",
+      "translation": "My ⟦nose⟧ is running.",
+      "form": "носа"
+    },
+    {
+      "n": 1250,
+      "rank": 1294,
+      "word": "федерация",
+      "pos": "noun",
+      "meaning": "federation (федера́ция)",
+      "sentence": "Он президент ⟦федерации⟧ футбола.",
+      "translation": "He's president of the football ⟦federation⟧.",
+      "form": "федерации"
+    },
+    {
+      "n": 1251,
+      "rank": 1295,
+      "word": "желать",
+      "pos": "verb",
+      "meaning": "to wish (жела́ть)",
+      "sentence": "⟦Желаю⟧ удачи!",
+      "translation": "I ⟦wish⟧ you luck!",
+      "form": "Желаю"
+    },
+    {
+      "n": 1252,
+      "rank": 1296,
+      "word": "звук",
+      "pos": "noun",
+      "meaning": "sound",
+      "sentence": "Сделай ⟦звук⟧ потише.",
+      "translation": "Turn the ⟦sound⟧ down."
+    },
+    {
+      "n": 1253,
+      "rank": 1297,
+      "word": "нечего",
+      "pos": "pron",
+      "meaning": "nothing (to do, to say...) (не́чего)",
+      "sentence": "Мне ⟦нечего⟧ надеть.",
+      "translation": "I've got ⟦nothing⟧ to wear."
+    },
+    {
+      "n": 1254,
+      "rank": 1298,
+      "word": "видимо",
+      "pos": "adv",
+      "meaning": "apparently; evidently (ви́димо)",
+      "sentence": "⟦Видимо⟧, он не придёт.",
+      "translation": "⟦Apparently⟧ he isn't coming."
+    },
+    {
+      "n": 1255,
+      "rank": 1299,
+      "word": "серьёзный",
+      "pos": "adj",
+      "meaning": "serious",
+      "sentence": "У нас ⟦серьёзная⟧ проблема.",
+      "translation": "We have a ⟦serious⟧ problem.",
+      "form": "серьёзная"
+    },
+    {
+      "n": 1256,
+      "rank": 1301,
+      "word": "отправиться",
+      "pos": "verb",
+      "meaning": "to set off; to go (отпра́виться, pf.)",
+      "sentence": "Мы ⟦отправились⟧ в путь рано утром.",
+      "translation": "We ⟦set off⟧ early in the morning.",
+      "form": "отправились"
+    },
+    {
+      "n": 1257,
+      "rank": 1302,
+      "word": "сесть",
+      "pos": "verb",
+      "meaning": "to sit down; to get on (a bus) (сесть, pf.)",
+      "sentence": "Он ⟦сел⟧ рядом со мной.",
+      "translation": "He ⟦sat down⟧ next to me.",
+      "form": "сел"
+    },
+    {
+      "n": 1258,
+      "rank": 1303,
+      "word": "компьютер",
+      "pos": "noun",
+      "meaning": "computer (компью́тер)",
+      "sentence": "У меня сломался ⟦компьютер⟧.",
+      "translation": "My ⟦computer⟧ has broken."
+    },
+    {
+      "n": 1259,
+      "rank": 1304,
+      "word": "касаться",
+      "pos": "verb",
+      "meaning": "to concern; to touch (каса́ться)",
+      "sentence": "Это тебя не ⟦касается⟧.",
+      "translation": "That doesn't ⟦concern⟧ you.",
+      "form": "касается"
+    },
+    {
+      "n": 1260,
+      "rank": 1305,
+      "word": "угроза",
+      "pos": "noun",
+      "meaning": "threat (угро́за)",
+      "sentence": "Это ⟦угроза⟧?",
+      "translation": "Is that a ⟦threat⟧?"
+    },
+    {
+      "n": 1261,
+      "rank": 1306,
+      "word": "энергия",
+      "pos": "noun",
+      "meaning": "energy (эне́ргия)",
+      "sentence": "У детей столько ⟦энергии⟧!",
+      "translation": "Kids have so much ⟦energy⟧!",
+      "form": "энергии"
+    },
+    {
+      "n": 1262,
+      "rank": 1307,
+      "word": "обязан",
+      "pos": "adj",
+      "meaning": "obliged; (one) must (обя́зан; обя́зана, обя́заны)",
+      "sentence": "Ты не ⟦обязан⟧ это делать.",
+      "translation": "You don't ⟦have to⟧ do this."
+    },
+    {
+      "n": 1263,
+      "rank": 1309,
+      "word": "куча",
+      "pos": "noun",
+      "meaning": "heap; pile; a lot (of) (ку́ча)",
+      "sentence": "У меня ⟦куча⟧ дел.",
+      "translation": "I've got ⟦loads⟧ to do."
+    },
+    {
+      "n": 1264,
+      "rank": 1310,
+      "word": "восемь",
+      "pos": "num",
+      "meaning": "eight (во́семь)",
+      "sentence": "Я встаю в ⟦восемь⟧.",
+      "translation": "I get up at ⟦eight⟧."
+    },
+    {
+      "n": 1265,
+      "rank": 1311,
+      "word": "замечательно",
+      "pos": "adv",
+      "meaning": "wonderful; wonderfully (замеча́тельно)",
+      "sentence": "Всё прошло ⟦замечательно⟧.",
+      "translation": "It all went ⟦wonderfully⟧."
+    },
+    {
+      "n": 1266,
+      "rank": 1312,
+      "word": "радость",
+      "pos": "noun",
+      "meaning": "joy (ра́дость)",
+      "sentence": "Какая ⟦радость⟧!",
+      "translation": "What a ⟦joy⟧!"
+    },
+    {
+      "n": 1267,
+      "rank": 1313,
+      "word": "страх",
+      "pos": "noun",
+      "meaning": "fear",
+      "sentence": "Он победил свой ⟦страх⟧.",
+      "translation": "He overcame his ⟦fear⟧."
+    },
+    {
+      "n": 1268,
+      "rank": 1314,
+      "word": "бар",
+      "pos": "noun",
+      "meaning": "bar",
+      "sentence": "Пойдём в ⟦бар⟧?",
+      "translation": "Shall we go to a ⟦bar⟧?"
+    },
+    {
+      "n": 1269,
+      "rank": 1315,
+      "word": "понадобиться",
+      "pos": "verb",
+      "meaning": "to be needed (мне пона́добится: I'll need) (пона́добиться, pf.)",
+      "sentence": "Тебе ⟦понадобится⟧ зонт.",
+      "translation": "You'll ⟦need⟧ an umbrella.",
+      "form": "понадобится"
+    },
+    {
+      "n": 1270,
+      "rank": 1316,
+      "word": "английский",
+      "pos": "adj",
+      "meaning": "English; англи́йский язы́к: English (англи́йский)",
+      "sentence": "Я учу ⟦английский⟧.",
+      "translation": "I'm learning ⟦English⟧."
+    },
+    {
+      "n": 1271,
+      "rank": 1317,
+      "word": "вниз",
+      "pos": "adv",
+      "meaning": "down; downstairs (direction)",
+      "sentence": "Спустись ⟦вниз⟧, тебя ждут.",
+      "translation": "Come ⟦downstairs⟧, they're waiting for you."
+    },
+    {
+      "n": 1272,
+      "rank": 1318,
+      "word": "видео",
+      "pos": "noun",
+      "meaning": "video (ви́део)",
+      "sentence": "Посмотри это ⟦видео⟧!",
+      "translation": "Watch this ⟦video⟧!"
+    },
+    {
+      "n": 1273,
+      "rank": 1319,
+      "word": "сигнал",
+      "pos": "noun",
+      "meaning": "signal (сигна́л)",
+      "sentence": "Здесь нет ⟦сигнала⟧.",
+      "translation": "There's no ⟦signal⟧ here.",
+      "form": "сигнала"
+    },
+    {
+      "n": 1274,
+      "rank": 1320,
+      "word": "окей",
+      "pos": "interj",
+      "meaning": "OK (colloquial) (оке́й)",
+      "sentence": "⟦Окей⟧, договорились.",
+      "translation": "⟦OK⟧, it's a deal."
+    },
+    {
+      "n": 1275,
+      "rank": 1321,
+      "word": "костюм",
+      "pos": "noun",
+      "meaning": "suit; costume (костю́м)",
+      "sentence": "Он купил новый ⟦костюм⟧.",
+      "translation": "He bought a new ⟦suit⟧."
+    },
+    {
+      "n": 1276,
+      "rank": 1322,
+      "word": "клясться",
+      "pos": "verb",
+      "meaning": "to swear (a promise) (кля́сться)",
+      "sentence": "⟦Клянусь⟧, это правда!",
+      "translation": "I ⟦swear⟧ it's true!",
+      "form": "Клянусь"
+    },
+    {
+      "n": 1277,
+      "rank": 1323,
+      "word": "взрослый",
+      "pos": "adj",
+      "meaning": "adult; grown-up (взро́слый)",
+      "sentence": "Ты уже ⟦взрослый⟧.",
+      "translation": "You're a ⟦grown-up⟧ now."
+    },
+    {
+      "n": 1278,
+      "rank": 1324,
+      "word": "опасность",
+      "pos": "noun",
+      "meaning": "danger (опа́сность)",
+      "sentence": "Ты в ⟦опасности⟧!",
+      "translation": "You're in ⟦danger⟧!",
+      "form": "опасности"
+    },
+    {
+      "n": 1279,
+      "rank": 1325,
+      "word": "встать",
+      "pos": "verb",
+      "meaning": "to get up; to stand up (встать, pf.)",
+      "sentence": "⟦Встань⟧, когда говоришь с учителем.",
+      "translation": "⟦Stand up⟧ when you speak to the teacher.",
+      "form": "Встань"
+    },
+    {
+      "n": 1280,
+      "rank": 1326,
+      "word": "наркотик",
+      "pos": "noun",
+      "meaning": "drug (narcotic) (нарко́тик)",
+      "sentence": "Он никогда не пробовал ⟦наркотики⟧.",
+      "translation": "He's never tried ⟦drugs⟧.",
+      "form": "наркотики"
+    },
+    {
+      "n": 1281,
+      "rank": 1327,
+      "word": "кольцо",
+      "pos": "noun",
+      "meaning": "ring (кольцо́)",
+      "sentence": "Какое красивое ⟦кольцо⟧!",
+      "translation": "What a beautiful ⟦ring⟧!"
+    },
+    {
+      "n": 1282,
+      "rank": 1328,
+      "word": "пациент",
+      "pos": "noun",
+      "meaning": "patient (пацие́нт)",
+      "sentence": "Врач осматривает ⟦пациента⟧.",
+      "translation": "The doctor is examining the ⟦patient⟧.",
+      "form": "пациента"
+    },
+    {
+      "n": 1283,
+      "rank": 1329,
+      "word": "лично",
+      "pos": "adv",
+      "meaning": "personally; in person (ли́чно)",
+      "sentence": "Я ⟦лично⟧ с ним поговорю.",
+      "translation": "I'll talk to him ⟦personally⟧."
+    },
+    {
+      "n": 1284,
+      "rank": 1330,
+      "word": "собраться",
+      "pos": "verb",
+      "meaning": "to gather; to be about to; to get ready (собра́ться, pf.)",
+      "sentence": "Я ⟦собрался⟧ уходить, и тут ты позвонил.",
+      "translation": "I was ⟦about to⟧ leave when you called.",
+      "form": "собрался"
+    },
+    {
+      "n": 1285,
+      "rank": 1331,
+      "word": "покинуть",
+      "pos": "verb",
+      "meaning": "to leave; to abandon (поки́нуть, pf.)",
+      "sentence": "Он ⟦покинул⟧ родной город в двадцать лет.",
+      "translation": "He ⟦left⟧ his home town at twenty.",
+      "form": "покинул"
+    },
+    {
+      "n": 1286,
+      "rank": 1332,
+      "word": "колледж",
+      "pos": "noun",
+      "meaning": "college (колле́дж)",
+      "sentence": "Сестра учится в ⟦колледже⟧.",
+      "translation": "My sister is at ⟦college⟧.",
+      "form": "колледже"
+    },
+    {
+      "n": 1287,
+      "rank": 1333,
+      "word": "кабинет",
+      "pos": "noun",
+      "meaning": "office; study; (doctor's) room (кабине́т)",
+      "sentence": "Директор у себя в ⟦кабинете⟧.",
+      "translation": "The director is in his ⟦office⟧.",
+      "form": "кабинете"
+    },
+    {
+      "n": 1288,
+      "rank": 1334,
+      "word": "пропустить",
+      "pos": "verb",
+      "meaning": "to miss; to skip; to let through (пропусти́ть, pf.)",
+      "sentence": "Я ⟦пропустил⟧ автобус.",
+      "translation": "I ⟦missed⟧ the bus.",
+      "form": "пропустил"
+    },
+    {
+      "n": 1289,
+      "rank": 1335,
+      "word": "идиот",
+      "pos": "noun",
+      "meaning": "idiot (идио́т)",
+      "sentence": "Какой же я ⟦идиот⟧!",
+      "translation": "What an ⟦idiot⟧ I am!"
+    },
+    {
+      "n": 1290,
+      "rank": 1336,
+      "word": "платье",
+      "pos": "noun",
+      "meaning": "dress (пла́тье)",
+      "sentence": "Тебе идёт это ⟦платье⟧.",
+      "translation": "That ⟦dress⟧ suits you."
+    },
+    {
+      "n": 1291,
+      "rank": 1337,
+      "word": "пригласить",
+      "pos": "verb",
+      "meaning": "to invite (пригласи́ть, pf.)",
+      "sentence": "Он ⟦пригласил⟧ меня в кино.",
+      "translation": "He ⟦invited⟧ me to the cinema.",
+      "form": "пригласил"
+    },
+    {
+      "n": 1292,
+      "rank": 1338,
+      "word": "попытаться",
+      "pos": "verb",
+      "meaning": "to try; to attempt (попыта́ться, pf.)",
+      "sentence": "Я ⟦попытаюсь⟧ ему объяснить.",
+      "translation": "I'll ⟦try⟧ to explain it to him.",
+      "form": "попытаюсь"
+    },
+    {
+      "n": 1293,
+      "rank": 1339,
+      "word": "весело",
+      "pos": "adv",
+      "meaning": "fun; cheerfully; нам ве́село: we're having fun (ве́село)",
+      "sentence": "Нам было очень ⟦весело⟧.",
+      "translation": "We had a lot of ⟦fun⟧."
+    },
+    {
+      "n": 1294,
+      "rank": 1340,
+      "word": "наверняка",
+      "pos": "adv",
+      "meaning": "surely; for sure; most likely (наверняка́)",
+      "sentence": "Он ⟦наверняка⟧ уже дома.",
+      "translation": "He's ⟦surely⟧ home by now."
+    },
+    {
+      "n": 1295,
+      "rank": 1341,
+      "word": "дама",
+      "pos": "noun",
+      "meaning": "lady; queen (in cards) (да́ма)",
+      "sentence": "Пропустите ⟦даму⟧ вперёд.",
+      "translation": "Let the ⟦lady⟧ go first.",
+      "form": "даму"
+    },
+    {
+      "n": 1296,
+      "rank": 1342,
+      "word": "плакать",
+      "pos": "verb",
+      "meaning": "to cry (пла́кать)",
+      "sentence": "Почему ты ⟦плачешь⟧?",
+      "translation": "Why are you ⟦crying⟧?",
+      "form": "плачешь"
+    },
+    {
+      "n": 1297,
+      "rank": 1343,
+      "word": "пиво",
+      "pos": "noun",
+      "meaning": "beer (пи́во)",
+      "sentence": "Два ⟦пива⟧, пожалуйста.",
+      "translation": "Two ⟦beers⟧, please.",
+      "form": "пива"
+    },
+    {
+      "n": 1298,
+      "rank": 1344,
+      "word": "справиться",
+      "pos": "verb",
+      "meaning": "to cope; to manage (спра́виться, pf.)",
+      "sentence": "Не волнуйся, я ⟦справлюсь⟧.",
+      "translation": "Don't worry, I'll ⟦manage⟧.",
+      "form": "справлюсь"
+    },
+    {
+      "n": 1299,
+      "rank": 1345,
+      "word": "совершить",
+      "pos": "verb",
+      "meaning": "to commit; to make; to carry out (соверши́ть, pf.)",
+      "sentence": "Я ⟦совершил⟧ ошибку.",
+      "translation": "I ⟦made⟧ a mistake.",
+      "form": "совершил"
+    },
+    {
+      "n": 1300,
+      "rank": 1346,
+      "word": "автобус",
+      "pos": "noun",
+      "meaning": "bus (авто́бус)",
+      "sentence": "Я езжу на работу на ⟦автобусе⟧.",
+      "translation": "I go to work by ⟦bus⟧.",
+      "form": "автобусе"
     }
   ]
 }
