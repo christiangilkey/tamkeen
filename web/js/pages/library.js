@@ -7,7 +7,7 @@ import { icon } from "../icons.js";
 import { studyLanguage } from "../languages.js";
 import { allProgress, fraction, isUnfinished, leftLabel } from "../progress.js";
 import { watchedIds, watchedPill } from "../watched.js";
-import { NETFLIX_FEED, isNetflix } from "../netflix.js";
+import { NETFLIX_FEED, extensionLink, isNetflix, unavailableText } from "../netflix.js";
 import { isYouTube, loadFollows, unfollowChannel, videoId as youTubeId } from "../youtube.js";
 import { feature } from "../prototype.js";
 import { clock, scrollPreviews, startAt } from "../ytpreview.js";
@@ -15,7 +15,7 @@ import { STATES, addedAt, arrange, changedCount, cleanChoice, stateOf } from "..
 import { channelAddress, followedChannels, smallImage } from "../ytfollow.js";
 import { WAY_FOR_KIND, openAddSheet } from "../components/addsheet.js";
 import { confirmBox, openModal } from "../components/modal.js";
-import { t } from "../i18n.js";
+import { t, uiLanguage } from "../i18n.js";
 import { mediaFromEpisode, sendButton } from "../components/sendmedia.js";
 import { troubleshootButton } from "../components/troubleshoot.js";
 import { firstVisitTour } from "../components/tour.js";
@@ -28,7 +28,8 @@ import { lessonPanel } from "../components/lessonpanel.js";
 import { classroomPanel } from "../components/classroompanel.js";
 import { homeMap } from "../components/homemap.js";
 import { inProgress } from "../components/continuecard.js";
-import { RECENT_DAYS, ringOf, usage } from "../libraryhome.js";
+import { RECENT_DAYS, primeUse, ringOf, usage } from "../libraryhome.js";
+import { PRIME_NAME } from "../primevideo.js";
 import { definerConfig } from "../define-service.js";
 import { cleanProgress } from "../grammardata.js";
 import { classroomShown } from "../dliclass.js";
@@ -135,7 +136,9 @@ const KINDS = [
     empty: "Add podcasts with the + button below." },
   { key: "youtube", label: "YouTube", icon: "video", feed: YOUTUBE_FEED,
     empty: "Add YouTube videos with the + button below." },
-  { key: "netflix", label: "Netflix", icon: "film", feed: NETFLIX_FEED,
+  // Movies/TV (the owner, 2026-11-28: "change the Netflix tab to movies/TV"): Netflix and Prime Video, its two services.
+  // Its key stays "netflix", so links (#/library?show=netflix) and saved choices still work; ?show=movies does too.
+  { key: "netflix", label: "Movies/TV", icon: "film", feed: NETFLIX_FEED,
     empty: "Add Netflix shows and films with the + button below." },
   { key: "pages", label: "My webpages", icon: "page", feed: PAGES_FEED,
     empty: "Add webpages with the + button below." },
@@ -271,6 +274,7 @@ export async function render(view, { feedId: routeFeed, query }) {
   // owner: "having it default to courses each time is annoying"), or Courses the first time.
   // (DLI was a tab of Basics until 2026-11-27: its old address, ?show=courses&tab=dli, opens the DLI entry.)
   if (query.get("show") === "courses" && query.get("tab") === "dli" && isKind("dli")) query.set("show", "dli");
+  if (query.get("show") === "movies") query.set("show", "netflix"); // (Movies/TV's own address; its key is "netflix")
   // A link to one of Basics' tabs (#/library?tab=basics: the Review banner's "Get words") opens Basics, even with Home first.
   if (!query.get("show") && ["basics", "grammar"].includes(query.get("tab")) && isKind("courses")) query.set("show", "courses");
   let kind = isKind(query.get("show")) ? query.get("show") : feedId ? "podcasts"
@@ -492,8 +496,42 @@ export async function render(view, { feedId: routeFeed, query }) {
     </div>`);
     if (k.key === "books") el.append(bookButtons());
     if (k.key === "audio") { const row = listenRow(); if (row) el.append(row); }
-    if (k.key === "netflix" && feature("prime_video")) addOnHere(el); // (no Netflix titles yet: where to get the extension)
+    // (Movies/TV before any Netflix title: its two services, as its heading has them once there is one)
+    if (k.key === "netflix" && !feeds.some((f) => f.url === NETFLIX_FEED)) el.append(movieServices());
     return el;
+  }
+  /** Movies/TV's two services (the owner, 2026-11-28: "change the Netflix tab to movies/TV"), side by side: Netflix,
+   * with "Open Netflix" where it plays here, "Get the Tamkeen extension" in the web app on a computer, or where it works
+   * instead (a phone); and Prime Video, with the extension's box (components/addonlink.js). */
+  function movieServices() {
+    const box = h(`<div class="mtv-services"><section class="mtv-svc mtv-netflix"><h2 class="mtv-name">${icon("film", 18)} <span></span></h2>
+      <p class="small muted mtv-text">Titles you watched from Netflix. They play from Netflix, in Tamkeen on a Windows
+      computer or in a web browser with the Tamkeen extension; their subtitles are the transcript.</p></section></div>`);
+    box.querySelector(".mtv-netflix .mtv-name span").textContent = "Netflix"; // (the services' own names, never translated)
+    netflixSupport().then((support) => {
+      if (!box.isConnected) return;
+      const netflix = box.querySelector(".mtv-netflix");
+      if (support.ok) {
+        const row = h(`<div class="row"><button type="button">${icon("film", 16)} Open Netflix</button></div>`);
+        row.querySelector("button").onclick = () => openNetflix().catch((err) => toast(err.message, { error: true }));
+        netflix.append(row);
+      } else if (support.reason === "web-computer") {
+        const row = h(`<div class="row"><a class="btn primary" target="_blank" rel="noopener">${icon("puzzle", 16)} Get the Tamkeen extension</a></div>`);
+        row.querySelector("a").href = extensionLink(navigator.userAgent, uiLanguage());
+        netflix.append(row);
+      } else {
+        const note = h(`<p class="small mtv-text"></p>`); // (a phone: where Netflix works instead)
+        note.textContent = unavailableText(support.reason).lines[1];
+        netflix.append(note);
+      }
+      if (feature("prime_video")) {
+        const prime = h(`<section class="mtv-svc mtv-prime"><h2 class="mtv-name">${icon("tv", 18)} <span></span></h2></section>`);
+        prime.querySelector("span").textContent = PRIME_NAME;
+        box.append(prime);
+        addOnHere(prime);
+      }
+    }).catch(() => {});
+    return box;
   }
   /** (prototype prime_video) The browser extension's box for Netflix and Prime Video (components/addonlink.js),
    * at the end of `box`: where to get it on a computer, a plain note on a phone. */
@@ -635,18 +673,10 @@ export async function render(view, { feedId: routeFeed, query }) {
       return;
     }
     if (f.url === NETFLIX_FEED) {
-      const el = h(`<div class="lib-head"><div class="ph video-ph">${icon("film", 44)}</div><div class="meta"><h1>${esc(f.title)}</h1>
-        <div class="desc small">Titles you watched from Netflix. They play from Netflix, in Tamkeen on a Windows
-        computer or in a web browser with the Tamkeen extension; their subtitles are the transcript.</div></div></div>`);
+      // Movies/TV: its two services side by side (stacked on a phone), each with what it needs here (movieServices).
+      const el = h(`<div class="lib-head"><div class="ph video-ph">${icon("film", 44)}</div><div class="meta"><h1>Movies/TV</h1></div></div>`);
+      el.querySelector(".meta").append(movieServices());
       head.append(el);
-      netflixSupport().then((support) => {
-        if (!el.isConnected) return;
-        if (feature("prime_video")) addOnHere(el.querySelector(".meta"));
-        if (!support.ok) return;
-        const row = h(`<div class="row" style="margin-top:8px"><button type="button">${icon("film", 16)} Open Netflix</button></div>`);
-        row.querySelector("button").onclick = () => openNetflix().catch((err) => toast(err.message, { error: true }));
-        el.querySelector(".meta").append(row);
-      }).catch(() => {});
       return;
     }
     if (isLocalFeed(f.url)) {
@@ -1354,6 +1384,10 @@ export async function render(view, { feedId: routeFeed, query }) {
     $("#lib-home").hidden = false;
     const kinds = KINDS.filter((k) => k.key !== "home" && (!k.when || k.when()))
       .map((k) => ({ key: k.key, label: k.label, icon: k.icon, href: hrefOf(k) }));
+    // Movies/TV's bubble counts Prime Video's titles too, from the words saved there (its titles aren't kept in the
+    // Library: the light way, primevideo.js; libraryhome.js primeUse).
+    const cards = kinds.some((k) => k.key === "netflix") && feature("prime_video") ? await api("/vocab").catch(() => []) : [];
+    if (!root.isConnected) return;
     // The plum ring: only while something is missing on this device (libraryhome.js ringOf), from the app's own checks.
     let aiKey = false;
     try { aiKey = !!definerConfig().key; } catch { /* no settings yet */ } // (both versions of define-service.js have it)
@@ -1370,7 +1404,7 @@ export async function render(view, { feedId: routeFeed, query }) {
     const resume = going.map((it) => ({ ...it, href: `#/episode/${it.id}`, left: leftLabel(it), frac: fraction(it), section: sectionOf(it) }));
     const box = $("#lib-home");
     box.innerHTML = `<div class="lh-mapbox"></div>`;
-    closeHome = homeMap(box.querySelector(".lh-mapbox"), { kinds, uses: homeUsage(), rings, lang: courseLang, resume });
+    closeHome = homeMap(box.querySelector(".lh-mapbox"), { kinds, uses: homeUsage(cards), rings, lang: courseLang, resume });
   }
   /** How much each kind is used, from what this device knows: the things kept in each (episodes, books, pages…), the
    *  ones opened in the last RECENT_DAYS (progress.js, matched to their feed by its title), the grammar lessons finished
@@ -1382,9 +1416,11 @@ export async function render(view, { feedId: routeFeed, query }) {
     const f = feeds.find((x) => x.title === item.sub);
     return (f && kindOfFeed(f)) || (item.kind === "page" ? "pages" : item.kind === "video" ? "youtube" : "podcasts");
   }
-  function homeUsage() {
+  function homeUsage(cards = []) {
     const items = {}, recent = {};
     const add = (to, k, n = 1) => { if (k) to[k] = (to[k] || 0) + n; };
+    const prime = primeUse(cards); // (Movies/TV: Prime Video's titles, from the words saved there; they aren't in the Library)
+    add(items, "netflix", prime.items); add(recent, "netflix", prime.recent);
     for (const f of feeds) add(items, kindOfFeed(f), f.episode_count || 0);
     const since = Date.now() - RECENT_DAYS * 86400000;
     for (const p of allProgress()) {
