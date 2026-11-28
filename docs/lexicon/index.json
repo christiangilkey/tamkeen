@@ -76,16 +76,16 @@
   },
   "ex-ca": {
    "file": "ca-examples.json.gz",
-   "bytes": 1225829,
-   "sha256": "9f8d4d3017c65ec7c8b8f594d550a17f6fa8530ff65154c8397eb2438b223db2",
+   "bytes": 1290983,
+   "sha256": "2144190e2baccf994b631eab5d0d5fb888b2e4b0c2001d840d68a2dbcae66c84",
    "title": "Catalan example sentences",
    "db": "Tatoeba + English Wiktionary (Wiktextract) + Tamkeen's Basics course",
    "license": "CC-BY-2.0-FR + CC-BY-SA-4.0",
-   "sentences": 20976,
+   "sentences": 22974,
    "wiktionary": 1401,
    "pronunciations": 23856,
-   "course": 992,
-   "forms": 9138
+   "course": 2990,
+   "forms": 9397
   },
   "ex-ceb": {
    "file": "ceb-examples.json.gz",
@@ -167,16 +167,16 @@
   },
   "ex-it": {
    "file": "it-examples.json.gz",
-   "bytes": 3045077,
-   "sha256": "8b0e92bfcc9b180e6fe7561343530b7d04500c50dce3c526413e8963bc567ce5",
+   "bytes": 3106715,
+   "sha256": "e013c0a8611349f39a386dd1d32caaf305ead96275daa5cca3ed1c5861c47420",
    "title": "Italian example sentences",
    "db": "Tatoeba + English Wiktionary (Wiktextract) + Tamkeen's Basics course",
    "license": "CC-BY-2.0-FR + CC-BY-SA-4.0",
-   "sentences": 69362,
+   "sentences": 71352,
    "wiktionary": 4546,
    "pronunciations": 47430,
-   "course": 996,
-   "forms": 25043
+   "course": 2986,
+   "forms": 25094
   },
   "ex-ja": {
    "file": "ja-examples.json.gz",
@@ -193,16 +193,16 @@
   },
   "ex-ko": {
    "file": "ko-examples.json.gz",
-   "bytes": 1636984,
-   "sha256": "457903b476cb7dccba6d75b3022864c7094f3eb82c527fe55725cabb8a7cd97d",
+   "bytes": 1705997,
+   "sha256": "9db7464d4e395b1201d6faed688980f9b66b51d9d998bc6f1e5727ef12884da9",
    "title": "Korean example sentences",
    "db": "Tatoeba + English Wiktionary (Wiktextract) + Tamkeen's Basics course",
    "license": "CC-BY-2.0-FR + CC-BY-SA-4.0",
-   "sentences": 24349,
+   "sentences": 26344,
    "wiktionary": 6290,
    "pronunciations": 30221,
-   "course": 988,
-   "forms": 1266
+   "course": 2983,
+   "forms": 1317
   },
   "ex-la": {
    "file": "la-examples.json.gz",
@@ -232,16 +232,16 @@
   },
   "ex-ru": {
    "file": "ru-examples.json.gz",
-   "bytes": 6320409,
-   "sha256": "a1f0098d88ed777262631cf7cd8a10b1bf056ec05949d39cd479071a718a348b",
+   "bytes": 6390657,
+   "sha256": "8a5562ec8315650aa2047686479465761fb9c538bd5ae937c8c74876a4d0aeb0",
    "title": "Russian example sentences",
    "db": "Tatoeba + English Wiktionary (Wiktextract) + Tamkeen's Basics course",
    "license": "CC-BY-2.0-FR + CC-BY-SA-4.0",
-   "sentences": 113625,
+   "sentences": 115620,
    "wiktionary": 13897,
    "pronunciations": 51779,
-   "course": 999,
-   "forms": 56253
+   "course": 2994,
+   "forms": 56371
   },
   "ex-th": {
    "file": "th-examples.json.gz",
