@@ -12176,6 +12176,456 @@
       "meaning": "to spin; to turn around",
       "sentence": "⟦Nagtuyok⟧ ang akong ulo.",
       "translation": "My head is ⟦spinning⟧."
+    },
+    {
+      "n": 1351,
+      "rank": 1864,
+      "word": "nipis",
+      "pos": "adj",
+      "meaning": "thin",
+      "sentence": "⟦Nipis⟧ kaayo ang papel.",
+      "translation": "The paper is very ⟦thin⟧."
+    },
+    {
+      "n": 1352,
+      "rank": 1865,
+      "word": "resort",
+      "pos": "noun",
+      "meaning": "resort (by the beach)",
+      "sentence": "Nangaligo mi sa ⟦resort⟧.",
+      "translation": "We went swimming at a ⟦resort⟧."
+    },
+    {
+      "n": 1353,
+      "rank": 1867,
+      "word": "gamot",
+      "pos": "noun",
+      "meaning": "root (of a plant)",
+      "sentence": "Lawom ang ⟦gamot⟧ sa kahoy.",
+      "translation": "The tree's ⟦roots⟧ are deep."
+    },
+    {
+      "n": 1354,
+      "rank": 1868,
+      "word": "tugnaw",
+      "pos": "adj",
+      "meaning": "cold (weather)",
+      "sentence": "⟦Tugnaw⟧ kaayo karong buntaga.",
+      "translation": "It's really ⟦cold⟧ this morning."
+    },
+    {
+      "n": 1355,
+      "rank": 1870,
+      "word": "hago",
+      "pos": "noun",
+      "meaning": "hard work; effort (kahago)",
+      "sentence": "Salamat sa imong ⟦kahago⟧.",
+      "translation": "Thanks for your ⟦hard work⟧."
+    },
+    {
+      "n": 1356,
+      "rank": 1873,
+      "word": "parte",
+      "pos": "noun",
+      "meaning": "part; share",
+      "sentence": "Asa ang akong ⟦parte⟧?",
+      "translation": "Where's my ⟦share⟧?"
+    },
+    {
+      "n": 1357,
+      "rank": 1875,
+      "word": "septyembre",
+      "pos": "noun",
+      "meaning": "September",
+      "sentence": "Sa ⟦Septyembre⟧ ko mobiya.",
+      "translation": "I'm leaving in ⟦September⟧."
+    },
+    {
+      "n": 1358,
+      "rank": 1877,
+      "word": "bihag",
+      "pos": "verb",
+      "meaning": "to capture; to take captive; captive",
+      "sentence": "⟦Gibihag⟧ sa mga rebelde ang mga turista.",
+      "translation": "The rebels ⟦captured⟧ the tourists."
+    },
+    {
+      "n": 1359,
+      "rank": 1878,
+      "word": "kongregasyon",
+      "pos": "noun",
+      "meaning": "congregation",
+      "sentence": "Nag-awit ang ⟦kongregasyon⟧.",
+      "translation": "The ⟦congregation⟧ sang."
+    },
+    {
+      "n": 1360,
+      "rank": 1880,
+      "word": "pulgada",
+      "pos": "noun",
+      "meaning": "inch",
+      "sentence": "Pila ka ⟦pulgada⟧ ang imong TV?",
+      "translation": "How many ⟦inches⟧ is your TV?"
+    },
+    {
+      "n": 1361,
+      "rank": 1883,
+      "word": "kumusta",
+      "pos": "interj",
+      "meaning": "how are you; how is ...; hello",
+      "sentence": "⟦Kumusta⟧ ang imong adlaw?",
+      "translation": "⟦How⟧ was your day?"
+    },
+    {
+      "n": 1362,
+      "rank": 1884,
+      "word": "espada",
+      "pos": "noun",
+      "meaning": "sword",
+      "sentence": "Taas ang ⟦espada⟧ sa sundalo.",
+      "translation": "The soldier's ⟦sword⟧ is long."
+    },
+    {
+      "n": 1363,
+      "rank": 1885,
+      "word": "hupay",
+      "pos": "verb",
+      "meaning": "to ease; to calm down (kahupayan: relief)",
+      "sentence": "⟦Nahupay⟧ na ang iyang sakit.",
+      "translation": "His pain has ⟦eased⟧."
+    },
+    {
+      "n": 1364,
+      "rank": 1886,
+      "word": "katalagman",
+      "pos": "noun",
+      "meaning": "disaster",
+      "sentence": "Daghang namatay sa ⟦katalagman⟧.",
+      "translation": "Many died in the ⟦disaster⟧."
+    },
+    {
+      "n": 1365,
+      "rank": 1887,
+      "word": "bunyag",
+      "pos": "verb",
+      "meaning": "to baptize; baptism",
+      "sentence": "⟦Gibunyagan⟧ ang bata karong Domingo.",
+      "translation": "The baby was ⟦baptized⟧ this Sunday."
+    },
+    {
+      "n": 1366,
+      "rank": 1889,
+      "word": "eksakto",
+      "pos": "adj",
+      "meaning": "exact; sharp (on time)",
+      "sentence": "Moabot ko og alas siyete ⟦eksakto⟧.",
+      "translation": "I'll arrive at seven ⟦sharp⟧."
+    },
+    {
+      "n": 1367,
+      "rank": 1890,
+      "word": "bisikleta",
+      "pos": "noun",
+      "meaning": "bicycle; to ride a bike (magbisikleta)",
+      "sentence": "⟦Nagbisikleta⟧ ko padulong sa trabaho.",
+      "translation": "I ⟦ride my bike⟧ to work."
+    },
+    {
+      "n": 1368,
+      "rank": 1891,
+      "word": "tunog",
+      "pos": "noun",
+      "meaning": "sound",
+      "sentence": "Unsa kadtong ⟦tunog⟧?",
+      "translation": "What was that ⟦sound⟧?"
+    },
+    {
+      "n": 1369,
+      "rank": 1893,
+      "word": "basol",
+      "pos": "verb",
+      "meaning": "to blame; to regret",
+      "sentence": "Ayaw ko ⟦basola⟧.",
+      "translation": "Don't ⟦blame⟧ me."
+    },
+    {
+      "n": 1370,
+      "rank": 1894,
+      "word": "kasarangan",
+      "pos": "adj",
+      "meaning": "average; moderate",
+      "sentence": "⟦Kasarangan⟧ ra ang iyang grado.",
+      "translation": "His grades are just ⟦average⟧."
+    },
+    {
+      "n": 1371,
+      "rank": 1895,
+      "word": "dunot",
+      "pos": "adj",
+      "meaning": "rotten",
+      "sentence": "⟦Dunot⟧ na ang mansanas.",
+      "translation": "The apple is ⟦rotten⟧."
+    },
+    {
+      "n": 1372,
+      "rank": 1896,
+      "word": "handum",
+      "pos": "verb",
+      "meaning": "to remember fondly; memory; keepsake (handumanan)",
+      "sentence": "⟦Handumanan⟧ kini gikan sa akong lola.",
+      "translation": "This is a ⟦keepsake⟧ from my grandmother."
+    },
+    {
+      "n": 1373,
+      "rank": 1897,
+      "word": "han-ay",
+      "pos": "verb",
+      "meaning": "to arrange; to put in order",
+      "sentence": "⟦Han-aya⟧ ang mga libro.",
+      "translation": "⟦Arrange⟧ the books."
+    },
+    {
+      "n": 1374,
+      "rank": 1899,
+      "word": "molupyo",
+      "pos": "noun",
+      "meaning": "inhabitant; resident",
+      "sentence": "Nagreklamo ang mga ⟦molupyo⟧.",
+      "translation": "The ⟦residents⟧ complained."
+    },
+    {
+      "n": 1375,
+      "rank": 1900,
+      "word": "linog",
+      "pos": "noun",
+      "meaning": "earthquake",
+      "sentence": "Kusog kaayo ang ⟦linog⟧ gabii.",
+      "translation": "The ⟦earthquake⟧ last night was really strong."
+    },
+    {
+      "n": 1376,
+      "rank": 1901,
+      "word": "tulon",
+      "pos": "verb",
+      "meaning": "to swallow",
+      "sentence": "⟦Gitulon⟧ sa bata ang sensilyo.",
+      "translation": "The child ⟦swallowed⟧ a coin."
+    },
+    {
+      "n": 1377,
+      "rank": 1902,
+      "word": "kanal",
+      "pos": "noun",
+      "meaning": "drain; canal",
+      "sentence": "Barado ang ⟦kanal⟧.",
+      "translation": "The ⟦drain⟧ is clogged."
+    },
+    {
+      "n": 1378,
+      "rank": 1906,
+      "word": "open",
+      "pos": "adj",
+      "meaning": "open (a shop)",
+      "sentence": "⟦Open⟧ pa ba ang tindahan?",
+      "translation": "Is the store still ⟦open⟧?"
+    },
+    {
+      "n": 1379,
+      "rank": 1909,
+      "word": "istruktura",
+      "pos": "noun",
+      "meaning": "structure",
+      "sentence": "Lig-on ang ⟦istruktura⟧ sa building.",
+      "translation": "The building's ⟦structure⟧ is solid."
+    },
+    {
+      "n": 1380,
+      "rank": 1910,
+      "word": "hiyas",
+      "pos": "noun",
+      "meaning": "jewel; gem",
+      "sentence": "Ang imong anak usa ka ⟦hiyas⟧.",
+      "translation": "Your child is a ⟦jewel⟧."
+    },
+    {
+      "n": 1381,
+      "rank": 1911,
+      "word": "book",
+      "pos": "verb",
+      "meaning": "to book (a room, a ticket)",
+      "sentence": "⟦I-book⟧ nako ang hotel.",
+      "translation": "I'll ⟦book⟧ the hotel."
+    },
+    {
+      "n": 1382,
+      "rank": 1914,
+      "word": "konsepto",
+      "pos": "noun",
+      "meaning": "concept",
+      "sentence": "Lisud sabton ang ⟦konsepto⟧.",
+      "translation": "The ⟦concept⟧ is hard to understand."
+    },
+    {
+      "n": 1383,
+      "rank": 1917,
+      "word": "singsing",
+      "pos": "noun",
+      "meaning": "ring (on a finger)",
+      "sentence": "Nawala ang akong ⟦singsing⟧.",
+      "translation": "I lost my ⟦ring⟧."
+    },
+    {
+      "n": 1384,
+      "rank": 1921,
+      "word": "kahibulong",
+      "pos": "adj",
+      "meaning": "amazing; a wonder",
+      "sentence": "⟦Kahibulong⟧ kaayo ang imong talento.",
+      "translation": "Your talent is ⟦amazing⟧."
+    },
+    {
+      "n": 1385,
+      "rank": 1926,
+      "word": "imbis",
+      "pos": "conj",
+      "meaning": "instead (of)",
+      "sentence": "⟦Imbis⟧ nga motabang, mikatawa siya.",
+      "translation": "⟦Instead of⟧ helping, he laughed."
+    },
+    {
+      "n": 1386,
+      "rank": 1929,
+      "word": "party",
+      "pos": "noun",
+      "meaning": "party",
+      "sentence": "Moadto ka sa ⟦party⟧ ugma?",
+      "translation": "Are you going to the ⟦party⟧ tomorrow?"
+    },
+    {
+      "n": 1387,
+      "rank": 1930,
+      "word": "anha",
+      "pos": "adv",
+      "meaning": "(will be) there, where you are",
+      "sentence": "⟦Anha⟧ ko ugma sa inyo.",
+      "translation": "I'll be ⟦there⟧ at your place tomorrow."
+    },
+    {
+      "n": 1388,
+      "rank": 1933,
+      "word": "ospital",
+      "pos": "noun",
+      "meaning": "hospital",
+      "sentence": "Naa siya sa ⟦ospital⟧ karon.",
+      "translation": "He's in the ⟦hospital⟧ now."
+    },
+    {
+      "n": 1389,
+      "rank": 1934,
+      "word": "bayaw",
+      "pos": "verb",
+      "meaning": "to lift up; to raise high",
+      "sentence": "⟦Ibayaw⟧ ang inyong mga kamot.",
+      "translation": "⟦Raise⟧ your hands."
+    },
+    {
+      "n": 1390,
+      "rank": 1935,
+      "word": "senior",
+      "pos": "noun",
+      "meaning": "senior (citizen)",
+      "sentence": "Naay diskwento ang mga ⟦senior⟧.",
+      "translation": "⟦Seniors⟧ get a discount."
+    },
+    {
+      "n": 1391,
+      "rank": 1936,
+      "word": "konsumo",
+      "pos": "noun",
+      "meaning": "consumption; use",
+      "sentence": "Taas ang among ⟦konsumo⟧ sa kuryente.",
+      "translation": "Our electricity ⟦use⟧ is high."
+    },
+    {
+      "n": 1392,
+      "rank": 1938,
+      "word": "kapitulo",
+      "pos": "noun",
+      "meaning": "chapter",
+      "sentence": "Basaha ang unang ⟦kapitulo⟧.",
+      "translation": "Read the first ⟦chapter⟧."
+    },
+    {
+      "n": 1393,
+      "rank": 1941,
+      "word": "himamat",
+      "pos": "verb",
+      "meaning": "to meet; to run into",
+      "sentence": "⟦Nahimamat⟧ nako siya sa merkado.",
+      "translation": "I ⟦ran into⟧ him at the market."
+    },
+    {
+      "n": 1394,
+      "rank": 1942,
+      "word": "bitamina",
+      "pos": "noun",
+      "meaning": "vitamins",
+      "sentence": "Moinom ko og ⟦bitamina⟧ matag buntag.",
+      "translation": "I take ⟦vitamins⟧ every morning."
+    },
+    {
+      "n": 1395,
+      "rank": 1945,
+      "word": "balas",
+      "pos": "noun",
+      "meaning": "sand",
+      "sentence": "Puti ang ⟦balas⟧ sa baybayon.",
+      "translation": "The ⟦sand⟧ on the beach is white."
+    },
+    {
+      "n": 1396,
+      "rank": 1946,
+      "word": "bitay",
+      "pos": "verb",
+      "meaning": "to hang (something) up",
+      "sentence": "⟦Ibitay⟧ ang sinina.",
+      "translation": "⟦Hang⟧ the clothes up."
+    },
+    {
+      "n": 1397,
+      "rank": 1948,
+      "word": "makinarya",
+      "pos": "noun",
+      "meaning": "machinery",
+      "sentence": "Mahal ang ⟦makinarya⟧ sa uma.",
+      "translation": "Farm ⟦machinery⟧ is expensive."
+    },
+    {
+      "n": 1398,
+      "rank": 1949,
+      "word": "aluminyo",
+      "pos": "noun",
+      "meaning": "aluminium",
+      "sentence": "⟦Aluminyo⟧ ang kaldero.",
+      "translation": "The pot is made of ⟦aluminium⟧."
+    },
+    {
+      "n": 1399,
+      "rank": 1951,
+      "word": "residente",
+      "pos": "noun",
+      "meaning": "resident",
+      "sentence": "⟦Residente⟧ ko sa Lapu-Lapu.",
+      "translation": "I'm a ⟦resident⟧ of Lapu-Lapu."
+    },
+    {
+      "n": 1400,
+      "rank": 1953,
+      "word": "liog",
+      "pos": "noun",
+      "meaning": "neck",
+      "sentence": "Nagsul-ob siya og kwintas sa ⟦liog⟧.",
+      "translation": "She wore a necklace around her ⟦neck⟧."
     }
   ]
 }
