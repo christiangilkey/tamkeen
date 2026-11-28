@@ -3,7 +3,7 @@
   "title": "Bisaya basics",
   "variety": "Bisaya (Cebuano) as spoken in Cebu",
   "planned": 3000,
-  "about": "The most common words of Bisaya (Cebuano), counted in the Cebuano web text of OPUS's NLLB collection (ODC-By 1.0) and grouped by root with tools/course/ceb/rank.mjs, most common first, 50 to a unit. Names of people and places, and English words, are left out. Verbs are listed by their root (kaon, to eat), as Bisaya dictionaries list them. Each word has one short everyday sentence that uses it the way people in Cebu say it, with its English translation; ⟦ ⟧ marks the part that translates the word.",
+  "about": "The most common words of Bisaya (Cebuano), counted in the Cebuano web text of OPUS's NLLB collection (ODC-By 1.0) and grouped by root with tools/course/ceb/rank.mjs, most common first, 50 to a unit: words 1-1000 from that ranked list, words 1001 on from the same counts in the same order (tools/course/ceb/candidates.json). Names of people and places, and English words that aren't everyday loans, are left out; loans people in Cebu really use (online, text, load) are kept. Verbs are listed by their root (kaon, to eat), as Bisaya dictionaries list them. Each word has one short everyday sentence that uses it the way people in Cebu say it, with its English translation; ⟦ ⟧ marks the part that translates the word.",
   "words": [
     {
       "n": 1,
