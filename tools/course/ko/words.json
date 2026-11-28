@@ -10311,11 +10311,12 @@
     {
       "n": 1113,
       "rank": 1227,
-      "word": "유일",
-      "pos": "noun",
-      "meaning": "the only (one); sole",
+      "word": "유일하다",
+      "pos": "adj",
+      "meaning": "only; sole; unique",
       "sentence": "너는 내 ⟦유일⟧한 친구야.",
-      "translation": "You're my ⟦only⟧ friend."
+      "translation": "You're my ⟦only⟧ friend.",
+      "form": "유일"
     },
     {
       "n": 1114,
@@ -11101,11 +11102,12 @@
     {
       "n": 1200,
       "rank": 1353,
-      "word": "우수",
-      "pos": "noun",
-      "meaning": "excellence (우수하다: excellent)",
+      "word": "우수하다",
+      "pos": "adj",
+      "meaning": "excellent; outstanding",
       "sentence": "그 학생은 성적이 ⟦우수⟧해요.",
-      "translation": "That student's grades are ⟦excellent⟧."
+      "translation": "That student's grades are ⟦excellent⟧.",
+      "form": "우수"
     },
     {
       "n": 1201,
@@ -11382,11 +11384,12 @@
     {
       "n": 1231,
       "rank": 1390,
-      "word": "유사",
-      "pos": "noun",
-      "meaning": "similarity (유사하다: similar)",
+      "word": "유사하다",
+      "pos": "adj",
+      "meaning": "similar",
       "sentence": "두 사건은 ⟦유사⟧한 점이 많아요.",
-      "translation": "The two cases have a lot of ⟦similarities⟧."
+      "translation": "The two cases have a lot of ⟦similarities⟧.",
+      "form": "유사"
     },
     {
       "n": 1232,
@@ -12146,11 +12149,12 @@
     {
       "n": 1315,
       "rank": 1496,
-      "word": "동일",
-      "pos": "noun",
-      "meaning": "the same; identical (동일하다)",
+      "word": "동일하다",
+      "pos": "adj",
+      "meaning": "the same; identical",
       "sentence": "두 사람은 ⟦동일⟧한 사람이에요.",
-      "translation": "They're the ⟦same⟧ person."
+      "translation": "They're the ⟦same⟧ person.",
+      "form": "동일"
     },
     {
       "n": 1316,
@@ -12182,11 +12186,12 @@
     {
       "n": 1319,
       "rank": 1500,
-      "word": "심각",
-      "pos": "noun",
-      "meaning": "serious; grave (심각하다)",
+      "word": "심각하다",
+      "pos": "adj",
+      "meaning": "serious; grave",
       "sentence": "상황이 생각보다 ⟦심각⟧해요.",
-      "translation": "The situation is more ⟦serious⟧ than I thought."
+      "translation": "The situation is more ⟦serious⟧ than I thought.",
+      "form": "심각"
     },
     {
       "n": 1320,
@@ -12355,11 +12360,12 @@
     {
       "n": 1338,
       "rank": 1527,
-      "word": "정확",
-      "pos": "noun",
-      "meaning": "exact; accurate; correct (정확하다)",
+      "word": "정확하다",
+      "pos": "adj",
+      "meaning": "exact; accurate; correct",
       "sentence": "⟦정확⟧한 시간을 알려 주세요.",
-      "translation": "Please tell me the ⟦exact⟧ time."
+      "translation": "Please tell me the ⟦exact⟧ time.",
+      "form": "정확"
     },
     {
       "n": 1339,
@@ -12754,11 +12760,12 @@
     {
       "n": 1382,
       "rank": 1582,
-      "word": "강력",
-      "pos": "noun",
-      "meaning": "powerful; strong (강력하다)",
+      "word": "강력하다",
+      "pos": "adj",
+      "meaning": "powerful; strong",
       "sentence": "이번 태풍은 아주 ⟦강력⟧해요.",
-      "translation": "This typhoon is very ⟦powerful⟧."
+      "translation": "This typhoon is very ⟦powerful⟧.",
+      "form": "강력"
     },
     {
       "n": 1383,
@@ -13453,11 +13460,12 @@
     {
       "n": 1459,
       "rank": 1674,
-      "word": "확실",
-      "pos": "noun",
-      "meaning": "certain; sure (확실하다)",
+      "word": "확실하다",
+      "pos": "adj",
+      "meaning": "certain; sure",
       "sentence": "그게 ⟦확실⟧해요?",
-      "translation": "Are you ⟦sure⟧ about that?"
+      "translation": "Are you ⟦sure⟧ about that?",
+      "form": "확실"
     },
     {
       "n": 1460,
@@ -13724,11 +13732,12 @@
     {
       "n": 1489,
       "rank": 1714,
-      "word": "충분",
-      "pos": "noun",
-      "meaning": "enough; sufficient (충분하다)",
+      "word": "충분하다",
+      "pos": "adj",
+      "meaning": "enough; sufficient",
       "sentence": "이거면 ⟦충분⟧해요.",
-      "translation": "This is ⟦enough⟧."
+      "translation": "This is ⟦enough⟧.",
+      "form": "충분"
     },
     {
       "n": 1490,
@@ -13918,11 +13927,12 @@
     {
       "n": 1510,
       "rank": 1738,
-      "word": "훌륭",
+      "word": "훌륭하다",
       "pos": "adj",
-      "meaning": "excellent; great (훌륭하다)",
+      "meaning": "excellent; great",
       "sentence": "정말 ⟦훌륭한⟧ 선생님이세요.",
-      "translation": "She's a truly ⟦great⟧ teacher."
+      "translation": "She's a truly ⟦great⟧ teacher.",
+      "form": "훌륭"
     },
     {
       "n": 1511,
@@ -14446,11 +14456,12 @@
     {
       "n": 1568,
       "rank": 1815,
-      "word": "단순",
+      "word": "단순하다",
       "pos": "adj",
-      "meaning": "simple (단순하다)",
+      "meaning": "simple",
       "sentence": "생각보다 ⟦단순해⟧요.",
-      "translation": "It's ⟦simpler⟧ than I thought."
+      "translation": "It's ⟦simpler⟧ than I thought.",
+      "form": "단순"
     },
     {
       "n": 1569,
@@ -14572,11 +14583,12 @@
     {
       "n": 1582,
       "rank": 1834,
-      "word": "거대",
+      "word": "거대하다",
       "pos": "adj",
-      "meaning": "huge; giant (거대하다)",
+      "meaning": "huge; giant",
       "sentence": "⟦거대한⟧ 배가 들어왔어요.",
-      "translation": "A ⟦huge⟧ ship came in."
+      "translation": "A ⟦huge⟧ ship came in.",
+      "form": "거대"
     },
     {
       "n": 1583,
@@ -14953,11 +14965,12 @@
     {
       "n": 1624,
       "rank": 1881,
-      "word": "익숙",
+      "word": "익숙하다",
       "pos": "adj",
-      "meaning": "familiar; used to (익숙하다)",
+      "meaning": "familiar; used to",
       "sentence": "이제 서울 생활에 ⟦익숙해⟧졌어요.",
-      "translation": "I've ⟦gotten used to⟧ life in Seoul now."
+      "translation": "I've ⟦gotten used to⟧ life in Seoul now.",
+      "form": "익숙"
     },
     {
       "n": 1625,
@@ -15143,11 +15156,12 @@
     {
       "n": 1645,
       "rank": 1903,
-      "word": "소중",
+      "word": "소중하다",
       "pos": "adj",
-      "meaning": "precious; dear (소중하다)",
+      "meaning": "precious; dear",
       "sentence": "가족이 제일 ⟦소중해⟧요.",
-      "translation": "Family is the most ⟦precious⟧ thing."
+      "translation": "Family is the most ⟦precious⟧ thing.",
+      "form": "소중"
     },
     {
       "n": 1646,
@@ -16437,11 +16451,12 @@
     {
       "n": 1788,
       "rank": 2095,
-      "word": "순수",
+      "word": "순수하다",
       "pos": "adj",
-      "meaning": "pure; innocent (순수하다)",
+      "meaning": "pure; innocent",
       "sentence": "그 아이는 정말 ⟦순수해⟧요.",
-      "translation": "That child is so ⟦innocent⟧."
+      "translation": "That child is so ⟦innocent⟧.",
+      "form": "순수"
     },
     {
       "n": 1789,
@@ -16656,11 +16671,12 @@
     {
       "n": 1812,
       "rank": 2128,
-      "word": "위대",
+      "word": "위대하다",
       "pos": "adj",
-      "meaning": "great (위대하다)",
+      "meaning": "great",
       "sentence": "세종대왕은 ⟦위대한⟧ 왕이었어요.",
-      "translation": "King Sejong was a ⟦great⟧ king."
+      "translation": "King Sejong was a ⟦great⟧ king.",
+      "form": "위대"
     },
     {
       "n": 1813,
@@ -16901,10 +16917,10 @@
     {
       "n": 1839,
       "rank": 2158,
-      "word": "적극",
+      "word": "적극적",
       "pos": "noun",
-      "meaning": "active; positive (적극적으로: actively)",
-      "sentence": "수업에 ⟦적극⟧적으로 참여하세요.",
+      "meaning": "active; enthusiastic",
+      "sentence": "수업에 ⟦적극적⟧으로 참여하세요.",
       "translation": "Take part ⟦actively⟧ in class."
     },
     {
@@ -17236,11 +17252,12 @@
     {
       "n": 1876,
       "rank": 2202,
-      "word": "평범",
+      "word": "평범하다",
       "pos": "adj",
-      "meaning": "ordinary; normal (평범하다)",
+      "meaning": "ordinary; normal",
       "sentence": "저는 그냥 ⟦평범한⟧ 회사원이에요.",
-      "translation": "I'm just an ⟦ordinary⟧ office worker."
+      "translation": "I'm just an ⟦ordinary⟧ office worker.",
+      "form": "평범"
     },
     {
       "n": 1877,
@@ -17430,11 +17447,12 @@
     {
       "n": 1897,
       "rank": 2228,
-      "word": "섹시",
+      "word": "섹시하다",
       "pos": "adj",
-      "meaning": "sexy (섹시하다)",
+      "meaning": "sexy",
       "sentence": "그 가수는 정말 ⟦섹시해⟧요.",
-      "translation": "That singer is really ⟦sexy⟧."
+      "translation": "That singer is really ⟦sexy⟧.",
+      "form": "섹시"
     },
     {
       "n": 1898,
@@ -17856,11 +17874,12 @@
     {
       "n": 1944,
       "rank": 2282,
-      "word": "투명",
+      "word": "투명하다",
       "pos": "adj",
-      "meaning": "transparent; clear (투명하다)",
+      "meaning": "transparent; clear",
       "sentence": "바닷물이 정말 ⟦투명해⟧요.",
-      "translation": "The sea water is really ⟦clear⟧."
+      "translation": "The sea water is really ⟦clear⟧.",
+      "form": "투명"
     },
     {
       "n": 1945,
@@ -18182,20 +18201,22 @@
     {
       "n": 1980,
       "rank": 2323,
-      "word": "조용",
+      "word": "조용하다",
       "pos": "adj",
-      "meaning": "quiet (조용하다)",
+      "meaning": "quiet",
       "sentence": "이 동네는 정말 ⟦조용해⟧요.",
-      "translation": "This neighborhood is really ⟦quiet⟧."
+      "translation": "This neighborhood is really ⟦quiet⟧.",
+      "form": "조용"
     },
     {
       "n": 1981,
       "rank": 2324,
-      "word": "진지",
+      "word": "진지하다",
       "pos": "adj",
-      "meaning": "serious; earnest (진지하다)",
+      "meaning": "serious; earnest",
       "sentence": "왜 이렇게 ⟦진지해⟧요?",
-      "translation": "Why are you so ⟦serious⟧?"
+      "translation": "Why are you so ⟦serious⟧?",
+      "form": "진지"
     },
     {
       "n": 1982,
@@ -18383,20 +18404,21 @@
     {
       "n": 2002,
       "rank": 2349,
-      "word": "본격",
+      "word": "본격적",
       "pos": "noun",
-      "meaning": "in earnest (본격적으로: properly, in earnest)",
-      "sentence": "다음 주부터 ⟦본격⟧적으로 시작해요.",
+      "meaning": "in earnest; full-scale (본격적으로: properly)",
+      "sentence": "다음 주부터 ⟦본격적⟧으로 시작해요.",
       "translation": "We start ⟦in earnest⟧ next week."
     },
     {
       "n": 2003,
       "rank": 2350,
-      "word": "상당",
-      "pos": "noun",
-      "meaning": "considerable (상당하다); equivalent",
+      "word": "상당하다",
+      "pos": "adj",
+      "meaning": "considerable; quite a lot",
       "sentence": "⟦상당⟧한 시간이 걸렸어요.",
-      "translation": "It took a ⟦considerable⟧ amount of time."
+      "translation": "It took a ⟦considerable⟧ amount of time.",
+      "form": "상당"
     },
     {
       "n": 2004,
@@ -19533,11 +19555,12 @@
     {
       "n": 2128,
       "rank": 2516,
-      "word": "시원",
+      "word": "시원하다",
       "pos": "adj",
-      "meaning": "cool; refreshing; relieved (시원하다)",
+      "meaning": "cool; refreshing; relieved",
       "sentence": "바람이 정말 ⟦시원⟧해요.",
-      "translation": "The breeze is really ⟦cool⟧."
+      "translation": "The breeze is really ⟦cool⟧.",
+      "form": "시원"
     },
     {
       "n": 2129,
@@ -19677,10 +19700,10 @@
     {
       "n": 2144,
       "rank": 2537,
-      "word": "구체",
+      "word": "구체적",
       "pos": "noun",
-      "meaning": "concreteness (구체적: specific)",
-      "sentence": "좀 더 ⟦구체⟧적으로 말해 주세요.",
+      "meaning": "specific; concrete",
+      "sentence": "좀 더 ⟦구체적⟧으로 말해 주세요.",
       "translation": "Please be more ⟦specific⟧."
     },
     {
@@ -20370,11 +20393,12 @@
     {
       "n": 2220,
       "rank": 2631,
-      "word": "적절",
-      "pos": "noun",
-      "meaning": "appropriateness (적절하다: appropriate, right)",
+      "word": "적절하다",
+      "pos": "adj",
+      "meaning": "appropriate; right; suitable",
       "sentence": "⟦적절⟧한 때에 말할게요.",
-      "translation": "I'll tell you at the ⟦right⟧ time."
+      "translation": "I'll tell you at the ⟦right⟧ time.",
+      "form": "적절"
     },
     {
       "n": 2221,
@@ -20844,10 +20868,10 @@
     {
       "n": 2272,
       "rank": 2694,
-      "word": "활성",
+      "word": "활성화",
       "pos": "noun",
-      "meaning": "activity; active (활성화: activation, turning on)",
-      "sentence": "알림 기능을 ⟦활성⟧화하세요.",
+      "meaning": "activation; turning on (활성화하다)",
+      "sentence": "알림 기능을 ⟦활성화⟧하세요.",
       "translation": "⟦Turn on⟧ notifications."
     },
     {
@@ -21444,10 +21468,10 @@
     {
       "n": 2338,
       "rank": 2776,
-      "word": "저작",
+      "word": "저작권",
       "pos": "noun",
-      "meaning": "writing; written work (저작권: copyright)",
-      "sentence": "이 사진은 ⟦저작⟧권이 있어요.",
+      "meaning": "copyright",
+      "sentence": "이 사진은 ⟦저작권⟧이 있어요.",
       "translation": "This photo is protected by ⟦copyright⟧."
     },
     {
@@ -21462,10 +21486,10 @@
     {
       "n": 2340,
       "rank": 2779,
-      "word": "주관",
+      "word": "주관적",
       "pos": "noun",
-      "meaning": "subjectivity (주관적: subjective); organizing",
-      "sentence": "그건 제 ⟦주관⟧적인 생각이에요.",
+      "meaning": "subjective",
+      "sentence": "그건 제 ⟦주관적⟧인 생각이에요.",
       "translation": "That's just my ⟦subjective⟧ opinion."
     },
     {
@@ -22111,10 +22135,10 @@
     {
       "n": 2411,
       "rank": 2868,
-      "word": "긍정",
+      "word": "긍정적",
       "pos": "noun",
-      "meaning": "positive; affirmation (긍정적: positive)",
-      "sentence": "그 사람은 항상 ⟦긍정⟧적이에요.",
+      "meaning": "positive (in outlook)",
+      "sentence": "그 사람은 항상 ⟦긍정적⟧이에요.",
       "translation": "She's always ⟦positive⟧."
     },
     {
@@ -23002,11 +23026,12 @@
     {
       "n": 2509,
       "rank": 2984,
-      "word": "화려",
+      "word": "화려하다",
       "pos": "adj",
-      "meaning": "fancy; flashy; colorful (화려하다)",
+      "meaning": "fancy; flashy; colorful",
       "sentence": "옷이 너무 ⟦화려⟧해요.",
-      "translation": "The outfit is too ⟦flashy⟧."
+      "translation": "The outfit is too ⟦flashy⟧.",
+      "form": "화려"
     },
     {
       "n": 2510,
@@ -23550,11 +23575,12 @@
     {
       "n": 2569,
       "rank": 3065,
-      "word": "편안",
+      "word": "편안하다",
       "pos": "adj",
-      "meaning": "comfortable; at ease (편안하다)",
+      "meaning": "comfortable; at ease",
       "sentence": "집에 오니까 ⟦편안⟧해요.",
-      "translation": "I feel ⟦at ease⟧ now that I'm home."
+      "translation": "I feel ⟦at ease⟧ now that I'm home.",
+      "form": "편안"
     },
     {
       "n": 2570,
@@ -23892,11 +23918,12 @@
     {
       "n": 2606,
       "rank": 3111,
-      "word": "중대",
+      "word": "중대하다",
       "pos": "adj",
-      "meaning": "serious; grave (중대하다); company (army unit)",
+      "meaning": "serious; grave; important",
       "sentence": "이건 ⟦중대⟧한 문제예요.",
-      "translation": "This is a ⟦serious⟧ problem."
+      "translation": "This is a ⟦serious⟧ problem.",
+      "form": "중대"
     },
     {
       "n": 2607,
@@ -24076,11 +24103,12 @@
     {
       "n": 2626,
       "rank": 3136,
-      "word": "곤란",
+      "word": "곤란하다",
       "pos": "adj",
-      "meaning": "difficult; awkward (곤란하다)",
+      "meaning": "difficult; awkward",
       "sentence": "그건 좀 ⟦곤란⟧해요.",
-      "translation": "That's a bit ⟦difficult⟧."
+      "translation": "That's a bit ⟦difficult⟧.",
+      "form": "곤란"
     },
     {
       "n": 2627,
@@ -24204,11 +24232,12 @@
     {
       "n": 2640,
       "rank": 3154,
-      "word": "솔직",
+      "word": "솔직하다",
       "pos": "adj",
-      "meaning": "honest; frank (솔직하다)",
+      "meaning": "honest; frank",
       "sentence": "⟦솔직⟧하게 말해 주세요.",
-      "translation": "Please be ⟦honest⟧ with me."
+      "translation": "Please be ⟦honest⟧ with me.",
+      "form": "솔직"
     },
     {
       "n": 2641,
@@ -24661,11 +24690,12 @@
     {
       "n": 2690,
       "rank": 3219,
-      "word": "불쌍",
+      "word": "불쌍하다",
       "pos": "adj",
-      "meaning": "pitiful; poor (불쌍하다)",
+      "meaning": "pitiful; poor",
       "sentence": "그 강아지가 너무 ⟦불쌍⟧해요.",
-      "translation": "I feel so ⟦sorry⟧ for that puppy."
+      "translation": "I feel so ⟦sorry⟧ for that puppy.",
+      "form": "불쌍"
     },
     {
       "n": 2691,
@@ -24980,11 +25010,12 @@
     {
       "n": 2725,
       "rank": 3265,
-      "word": "독특",
+      "word": "독특하다",
       "pos": "adj",
-      "meaning": "unique; distinctive (독특하다)",
+      "meaning": "unique; distinctive",
       "sentence": "이 카페는 인테리어가 ⟦독특⟧해요.",
-      "translation": "This café's interior is ⟦unique⟧."
+      "translation": "This café's interior is ⟦unique⟧.",
+      "form": "독특"
     },
     {
       "n": 2726,
@@ -25034,11 +25065,12 @@
     {
       "n": 2731,
       "rank": 3272,
-      "word": "멍청",
+      "word": "멍청하다",
       "pos": "adj",
-      "meaning": "stupid; dumb (멍청하다)",
+      "meaning": "stupid; dumb",
       "sentence": "제가 너무 ⟦멍청⟧했어요.",
-      "translation": "I was so ⟦stupid⟧."
+      "translation": "I was so ⟦stupid⟧.",
+      "form": "멍청"
     },
     {
       "n": 2732,
@@ -25061,11 +25093,12 @@
     {
       "n": 2734,
       "rank": 3276,
-      "word": "상세",
+      "word": "상세하다",
       "pos": "adj",
-      "meaning": "detailed (상세하다; 상세히: in detail)",
+      "meaning": "detailed",
       "sentence": "⟦상세⟧한 내용은 홈페이지를 보세요.",
-      "translation": "See our website for ⟦more details⟧."
+      "translation": "See our website for ⟦more details⟧.",
+      "form": "상세"
     },
     {
       "n": 2735,
@@ -25151,11 +25184,12 @@
     {
       "n": 2744,
       "rank": 3287,
-      "word": "영리",
+      "word": "영리하다",
       "pos": "adj",
-      "meaning": "clever; smart (영리하다); profit (영리 단체: for-profit organization)",
+      "meaning": "clever; smart",
       "sentence": "우리 강아지는 정말 ⟦영리⟧해요.",
-      "translation": "Our dog is really ⟦smart⟧."
+      "translation": "Our dog is really ⟦smart⟧.",
+      "form": "영리"
     },
     {
       "n": 2745,
@@ -25223,11 +25257,12 @@
     {
       "n": 2752,
       "rank": 3296,
-      "word": "적합",
+      "word": "적합하다",
       "pos": "adj",
-      "meaning": "suitable; right (적합하다)",
+      "meaning": "suitable; right",
       "sentence": "이 일은 저한테 ⟦적합⟧하지 않아요.",
-      "translation": "This job isn't ⟦right⟧ for me."
+      "translation": "This job isn't ⟦right⟧ for me.",
+      "form": "적합"
     },
     {
       "n": 2753,
@@ -25341,11 +25376,12 @@
     {
       "n": 2765,
       "rank": 3310,
-      "word": "특이",
+      "word": "특이하다",
       "pos": "adj",
-      "meaning": "unusual; peculiar (특이하다)",
+      "meaning": "unusual; peculiar",
       "sentence": "이름이 정말 ⟦특이⟧하네요.",
-      "translation": "Your name is really ⟦unusual⟧."
+      "translation": "Your name is really ⟦unusual⟧.",
+      "form": "특이"
     },
     {
       "n": 2766,
@@ -25492,11 +25528,12 @@
     {
       "n": 2781,
       "rank": 3331,
-      "word": "깔끔",
+      "word": "깔끔하다",
       "pos": "adj",
-      "meaning": "neat; tidy; clean (깔끔하다)",
+      "meaning": "neat; tidy; clean",
       "sentence": "방이 정말 ⟦깔끔⟧하네요.",
-      "translation": "Your room is really ⟦tidy⟧."
+      "translation": "Your room is really ⟦tidy⟧.",
+      "form": "깔끔"
     },
     {
       "n": 2782,
@@ -25673,10 +25710,10 @@
     {
       "n": 2801,
       "rank": 3355,
-      "word": "실질",
+      "word": "실질적",
       "pos": "noun",
-      "meaning": "substance; reality (실질적: real, practical)",
-      "sentence": "⟦실질⟧적인 도움이 필요해요.",
+      "meaning": "real; practical; substantial",
+      "sentence": "⟦실질적⟧인 도움이 필요해요.",
       "translation": "I need ⟦real⟧ help."
     },
     {
@@ -25979,11 +26016,12 @@
     {
       "n": 2834,
       "rank": 3393,
-      "word": "명확",
+      "word": "명확하다",
       "pos": "adj",
-      "meaning": "clear (명확하다)",
+      "meaning": "clear",
       "sentence": "답이 ⟦명확⟧하지 않아요.",
-      "translation": "The answer isn't ⟦clear⟧."
+      "translation": "The answer isn't ⟦clear⟧.",
+      "form": "명확"
     },
     {
       "n": 2835,
@@ -26114,11 +26152,12 @@
     {
       "n": 2849,
       "rank": 3410,
-      "word": "우울",
+      "word": "우울하다",
       "pos": "adj",
-      "meaning": "depressed; gloomy (우울하다; 우울증: depression)",
+      "meaning": "depressed; gloomy",
       "sentence": "비가 오면 기분이 ⟦우울⟧해요.",
-      "translation": "When it rains, I feel ⟦down⟧."
+      "translation": "When it rains, I feel ⟦down⟧.",
+      "form": "우울"
     },
     {
       "n": 2850,
@@ -26259,11 +26298,12 @@
     {
       "n": 2865,
       "rank": 3431,
-      "word": "풍부",
+      "word": "풍부하다",
       "pos": "adj",
-      "meaning": "rich; abundant (풍부하다)",
+      "meaning": "rich; abundant",
       "sentence": "이 과일은 비타민이 ⟦풍부⟧해요.",
-      "translation": "This fruit is ⟦rich⟧ in vitamins."
+      "translation": "This fruit is ⟦rich⟧ in vitamins.",
+      "form": "풍부"
     },
     {
       "n": 2866,
@@ -26286,11 +26326,12 @@
     {
       "n": 2868,
       "rank": 3434,
-      "word": "활발",
+      "word": "활발하다",
       "pos": "adj",
-      "meaning": "lively; outgoing; active (활발하다)",
+      "meaning": "lively; outgoing; active",
       "sentence": "제 딸은 성격이 ⟦활발⟧해요.",
-      "translation": "My daughter is very ⟦outgoing⟧."
+      "translation": "My daughter is very ⟦outgoing⟧.",
+      "form": "활발"
     },
     {
       "n": 2869,
@@ -26386,11 +26427,12 @@
     {
       "n": 2879,
       "rank": 3446,
-      "word": "똑똑",
+      "word": "똑똑하다",
       "pos": "adj",
-      "meaning": "smart (똑똑하다); knock knock (똑똑)",
+      "meaning": "smart; clever",
       "sentence": "그 아이는 정말 ⟦똑똑⟧해요.",
-      "translation": "That kid is really ⟦smart⟧."
+      "translation": "That kid is really ⟦smart⟧.",
+      "form": "똑똑"
     },
     {
       "n": 2880,
@@ -26638,11 +26680,12 @@
     {
       "n": 2907,
       "rank": 3482,
-      "word": "철저",
+      "word": "철저하다",
       "pos": "adj",
-      "meaning": "thorough (철저하다; 철저히: thoroughly)",
+      "meaning": "thorough",
       "sentence": "시험 준비를 ⟦철저⟧하게 했어요.",
-      "translation": "I prepared ⟦thoroughly⟧ for the exam."
+      "translation": "I prepared ⟦thoroughly⟧ for the exam.",
+      "form": "철저"
     },
     {
       "n": 2908,
@@ -27146,11 +27189,12 @@
     {
       "n": 2963,
       "rank": 3551,
-      "word": "끔찍",
+      "word": "끔찍하다",
       "pos": "adj",
-      "meaning": "terrible; horrible (끔찍하다)",
+      "meaning": "terrible; horrible",
       "sentence": "그 사고는 정말 ⟦끔찍⟧했어요.",
-      "translation": "That accident was really ⟦horrible⟧."
+      "translation": "That accident was really ⟦horrible⟧.",
+      "form": "끔찍"
     },
     {
       "n": 2964,
@@ -27272,11 +27316,12 @@
     {
       "n": 2977,
       "rank": 3569,
-      "word": "신속",
+      "word": "신속하다",
       "pos": "adj",
-      "meaning": "quick; prompt (신속하다; 신속히: promptly)",
+      "meaning": "quick; prompt",
       "sentence": "⟦신속⟧한 답변 감사합니다.",
-      "translation": "Thank you for the ⟦quick⟧ reply."
+      "translation": "Thank you for the ⟦quick⟧ reply.",
+      "form": "신속"
     },
     {
       "n": 2978,
