@@ -9021,7 +9021,7 @@
       "n": 1002,
       "rank": 1004,
       "word": "أَيُّهَا",
-      "pos": "particle",
+      "pos": "part",
       "meaning": "O … (calling someone: أَيُّهَا الْ…)",
       "sentence": "⟦أَيُّهَا⟧ الْأَصْدِقَاءُ، شُكْرًا لَكُمْ.",
       "translation": "⟦Dear⟧ friends, thank you."
@@ -9076,7 +9076,7 @@
       "n": 1008,
       "rank": 1017,
       "word": "هَا",
-      "pos": "particle",
+      "pos": "part",
       "meaning": "here (is) (هَا هُوَ: here he is; هَا نَحْنُ: here we are)",
       "sentence": "⟦هَا⟧ نَحْنُ فِي الْبَيْتِ أَخِيرًا.",
       "translation": "⟦Here⟧ we are, home at last."
@@ -9379,7 +9379,7 @@
       "n": 1041,
       "rank": 1063,
       "word": "هَلَّا",
-      "pos": "particle",
+      "pos": "part",
       "meaning": "won't you…?; would you…? (a polite request)",
       "sentence": "⟦هَلَّا⟧ جَلَسْتَ مَعَنَا؟",
       "translation": "⟦Won't you⟧ sit with us?"
@@ -9744,7 +9744,7 @@
       "pos": "noun",
       "meaning": "authority, body (organisation); appearance",
       "sentence": "تُشْرِفُ ⟦هَيْئَةٌ⟧ حُكُومِيَّةٌ عَلَى الْمَطَارِ.",
-      "translation": "A government ⟦body⟧ runs the airport."
+      "translation": "A government ⟦body⟧ oversees the airport."
     },
     {
       "n": 1081,
@@ -9978,7 +9978,7 @@
       "n": 1106,
       "rank": 1145,
       "word": "بَلَى",
-      "pos": "particle",
+      "pos": "part",
       "meaning": "yes (to a negative question)",
       "sentence": "أَلَمْ تَأْكُلْ؟ ⟦بَلَى⟧، أَكَلْتُ.",
       "translation": "Didn't you eat? ⟦Yes⟧, I did."
@@ -10425,10 +10425,10 @@
     {
       "n": 1155,
       "rank": 1202,
-      "word": "بِرِيطَانِيّ",
+      "word": "بَرِيطَانِيّ",
       "pos": "adj",
       "meaning": "British",
-      "sentence": "شَاهَدْتُ فِيلْمًا ⟦بِرِيطَانِيًّا⟧ قَدِيمًا.",
+      "sentence": "شَاهَدْتُ فِيلْمًا ⟦بَرِيطَانِيًّا⟧ قَدِيمًا.",
       "translation": "I watched an old ⟦British⟧ film."
     },
     {
@@ -10894,7 +10894,7 @@
       "n": 1205,
       "rank": 1264,
       "word": "إِنَّمَا",
-      "pos": "particle",
+      "pos": "part",
       "meaning": "but rather; only",
       "sentence": "لَمْ أَتَأَخَّرْ، ⟦إِنَّمَا⟧ وَصَلْتَ أَنْتَ مُبَكِّرًا.",
       "translation": "I wasn't late; ⟦rather⟧, you arrived early."
@@ -14011,7 +14011,7 @@
       "word": "فِئَة",
       "pos": "noun",
       "meaning": "group, category",
-      "sentence": "هٰذَا الْفُنْدُقُ مِنْ ⟦فِئَةِ⟧ خَمْسِ نُجُومٍ.",
+      "sentence": "هٰذَا الْفُنْدُقُ مِنْ ⟦فِئَةِ⟧ خَمْسَةِ نُجُومٍ.",
       "translation": "This hotel is in the five-star ⟦category⟧."
     },
     {
@@ -14678,10 +14678,10 @@
     {
       "n": 1616,
       "rank": 1771,
-      "word": "كُمْبْيُوتَر",
+      "word": "كُمْبِيُوتَر",
       "pos": "noun",
       "meaning": "computer",
-      "sentence": "الْ⟦كُمْبْيُوتَرُ⟧ بَطِيءٌ جِدًّا الْيَوْمَ.",
+      "sentence": "الْ⟦كُمْبِيُوتَرُ⟧ بَطِيءٌ جِدًّا الْيَوْمَ.",
       "translation": "The ⟦computer⟧ is really slow today."
     },
     {
@@ -15097,10 +15097,10 @@
     {
       "n": 1662,
       "rank": 1825,
-      "word": "تَذْكَرَة",
+      "word": "تَذْكِرَة",
       "pos": "noun",
       "meaning": "ticket",
-      "sentence": "اشْتَرَيْتُ ⟦تَذْكَرَةَ⟧ الْقِطَارِ أَمْسِ.",
+      "sentence": "اشْتَرَيْتُ ⟦تَذْكِرَةَ⟧ الْقِطَارِ أَمْسِ.",
       "translation": "I bought the train ⟦ticket⟧ yesterday."
     },
     {
@@ -17567,7 +17567,7 @@
       "n": 1930,
       "rank": 2147,
       "word": "لَعَلَّ",
-      "pos": "particle",
+      "pos": "part",
       "meaning": "perhaps, maybe",
       "sentence": "⟦لَعَلَّ⟧ الْمَطَرَ يَتَوَقَّفُ قَرِيبًا.",
       "translation": "⟦Perhaps⟧ the rain will stop soon."
@@ -18927,7 +18927,7 @@
       "n": 2078,
       "rank": 2343,
       "word": "لَوْلَا",
-      "pos": "particle",
+      "pos": "part",
       "meaning": "if it weren't for",
       "sentence": "⟦لَوْلَا⟧ مُسَاعَدَتُكَ لَمَا نَجَحْتُ.",
       "translation": "⟦If it weren't for⟧ your help, I wouldn't have succeeded."
@@ -20666,7 +20666,7 @@
       "word": "فَاكِهَة",
       "pos": "noun",
       "meaning": "fruit",
-      "sentence": "أَيُّ ⟦فَاكِهَةٍ⟧ تُحِبُّ؟",
+      "sentence": "أَيَّ ⟦فَاكِهَةٍ⟧ تُحِبُّ؟",
       "translation": "Which ⟦fruit⟧ do you like?"
     },
     {
@@ -20772,7 +20772,7 @@
       "n": 2280,
       "rank": 2621,
       "word": "بَيْدَ",
-      "pos": "particle",
+      "pos": "part",
       "meaning": "(بَيْدَ أَنَّ) however, but",
       "sentence": "الْفُنْدُقُ جَمِيلٌ، ⟦بَيْدَ⟧ أَنَّهُ غَالٍ.",
       "translation": "The hotel is nice, ⟦but⟧ it's expensive."
@@ -23167,9 +23167,9 @@
       "n": 2542,
       "rank": 2987,
       "word": "سِيَّمَا",
-      "pos": "particle",
+      "pos": "part",
       "meaning": "(لَا سِيَّمَا) especially",
-      "sentence": "أُحِبُّ الرِّيَاضَةَ، ⟦لَا سِيَّمَا⟧ السِّبَاحَةَ.",
+      "sentence": "أُحِبُّ الرِّيَاضَةَ، ⟦لَا سِيَّمَا⟧ السِّبَاحَةِ.",
       "translation": "I love sport, ⟦especially⟧ swimming."
     },
     {
@@ -25799,7 +25799,7 @@
       "n": 2828,
       "rank": 3359,
       "word": "لَيْتَ",
-      "pos": "particle",
+      "pos": "part",
       "meaning": "if only, I wish (لَيْتَنِي: I wish I)",
       "sentence": "⟦لَيْتَ⟧نِي كُنْتُ مَعَكُمْ أَمْسِ.",
       "translation": "⟦I wish⟧ I'd been with you yesterday."
@@ -25917,7 +25917,7 @@
       "n": 2841,
       "rank": 3378,
       "word": "نَاهِيكَ",
-      "pos": "particle",
+      "pos": "part",
       "meaning": "(نَاهِيكَ عَنْ) let alone, not to mention",
       "sentence": "الْبَيْتُ صَغِيرٌ، ⟦نَاهِيكَ عَنْ⟧ سِعْرِهِ الْمُرْتَفِعِ.",
       "translation": "The house is small, ⟦not to mention⟧ its high price."
