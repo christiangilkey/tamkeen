@@ -197,17 +197,17 @@
    "file": "pt/course.json",
    "title": "Portuguese basics",
    "variety": "Brazilian Portuguese",
-   "words": 1000,
-   "planned": 1000,
-   "bytes": 401869,
+   "words": 3000,
+   "planned": 3000,
+   "bytes": 828954,
    "audio_bytes": 12372076,
-   "sha256": "25a406bcb5cc64046a2c87c17e783d93d54fcf96fa94f807523f28996c968d26",
+   "sha256": "9aba3b11ab3611a88634473fb4c2da4fceef05f06198d3574a5538c72893515e",
    "voice": {
     "engine": "azure",
     "name": "Francisca (Azure, Brazil)",
     "synthetic": true
    },
-   "built": "2026-10-25"
+   "built": "2026-11-27"
   },
   "ru": {
    "file": "ru/course.json",
