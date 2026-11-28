@@ -10457,4 +10457,15 @@ away as suggested, one dock only. Approved as drawn.
   it comes in from the left (`TRIP_IN` 1.6 s); from the dock it only comes in; back to Lantern bay it only steams off.
   No casting while it is under way; a card answered beside the pond (review_play) waits for it to come in, then lands
   its fish as usual (`tripDone`). Without the prototype every drawing call is the old one.
-- Tests: `tests/js/boat.test.mjs`. No new words to translate, nothing online.
+- **Lantern bay** (the owner, 2026-11-28: the default pond "remade and renamed to fit the new village"; he picked the
+  name, plain fish names, the village sea's blue, the night sky kept). With the prototype, the starting pond "Neon
+  lagoon" (id `tide`, unchanged, so saves and catches keep working) becomes "Lantern bay": the village across the bay
+  at dusk behind a stone quay, a lighthouse, lamps and their reflections (`web/game-art/habitat/harbour/`: `sky` is the
+  shore's; `far`, `mid` and `ground` hand-drawn in Aseprite through the MCP from per-pixel plans,
+  `game/art-src/habitat/harbour/plans/lantern_bay.py` writes the `.txt` grids, each export matches its plan exactly).
+  Its water is `#0e2b58 #13396e #205b96 #a2cee6`, and "Neon clownfish" / "Neon seahorse" are "Clownfish" / "Seahorse".
+  All of it is one object, fishdata.js `LANTERN_BAY`, put in place by boat.js `applyLanternBay()` as boat.js loads
+  (fishing.js imports it), so every screen naming the pond or a fish agrees; without the prototype nothing changes.
+  data.js `artFiles` lists the harbour layers (not a habitat theme to live in). Released with the boat, as one.
+- Tests: `tests/js/boat.test.mjs`. Three new words, in all 16 languages (`tools/i18n/tr/*/lantern-bay.txt`). Nothing
+  online.
