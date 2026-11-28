@@ -20119,6 +20119,456 @@
       "meaning": "brake",
       "sentence": "Guba ang ⟦preno⟧ sa akong motor.",
       "translation": "My motorbike's ⟦brakes⟧ are broken."
+    },
+    {
+      "n": 2233,
+      "rank": 4913,
+      "word": "piloto",
+      "pos": "noun",
+      "meaning": "pilot",
+      "sentence": "⟦Piloto⟧ ang iyang anak.",
+      "translation": "Her son is a ⟦pilot⟧."
+    },
+    {
+      "n": 2234,
+      "rank": 4916,
+      "word": "matngon",
+      "pos": "verb",
+      "meaning": "to watch out; to be careful (pagmatngon)",
+      "sentence": "⟦Pagmatngon⟧ sa mga kawatan!",
+      "translation": "⟦Watch out⟧ for thieves!"
+    },
+    {
+      "n": 2235,
+      "rank": 4926,
+      "word": "klinika",
+      "pos": "noun",
+      "meaning": "clinic",
+      "sentence": "Moadto ko sa ⟦klinika⟧.",
+      "translation": "I'm going to the ⟦clinic⟧."
+    },
+    {
+      "n": 2236,
+      "rank": 4927,
+      "word": "lukop",
+      "pos": "verb",
+      "meaning": "to cover (all of); to spread over",
+      "sentence": "⟦Nalukop⟧ sa baha ang tibuok lungsod.",
+      "translation": "The flood ⟦covered⟧ the whole town."
+    },
+    {
+      "n": 2237,
+      "rank": 4930,
+      "word": "imbitasyon",
+      "pos": "noun",
+      "meaning": "invitation",
+      "sentence": "Salamat sa ⟦imbitasyon⟧.",
+      "translation": "Thanks for the ⟦invitation⟧."
+    },
+    {
+      "n": 2238,
+      "rank": 4940,
+      "word": "gapos",
+      "pos": "verb",
+      "meaning": "to tie up; to bind",
+      "sentence": "⟦Gigapos⟧ sa mga kawatan ang guwardiya.",
+      "translation": "The robbers ⟦tied up⟧ the guard."
+    },
+    {
+      "n": 2239,
+      "rank": 4951,
+      "word": "itoy",
+      "pos": "noun",
+      "meaning": "puppy",
+      "sentence": "Cute kaayo ang ⟦itoy⟧.",
+      "translation": "The ⟦puppy⟧ is so cute."
+    },
+    {
+      "n": 2240,
+      "rank": 4957,
+      "word": "bida",
+      "pos": "noun",
+      "meaning": "star; hero (of a film, a story)",
+      "sentence": "Siya ang ⟦bida⟧ sa pelikula.",
+      "translation": "He's the ⟦star⟧ of the film."
+    },
+    {
+      "n": 2241,
+      "rank": 4959,
+      "word": "tseke",
+      "pos": "noun",
+      "meaning": "cheque",
+      "sentence": "Gibayran ko niya og ⟦tseke⟧.",
+      "translation": "He paid me by ⟦cheque⟧."
+    },
+    {
+      "n": 2242,
+      "rank": 4967,
+      "word": "taud",
+      "pos": "noun",
+      "meaning": "a while (taud-taud: after a while)",
+      "sentence": "⟦Taud-taud⟧ pa, miabot siya.",
+      "translation": "⟦After a while⟧, he arrived."
+    },
+    {
+      "n": 2243,
+      "rank": 4968,
+      "word": "hepe",
+      "pos": "noun",
+      "meaning": "chief (of police, of a group)",
+      "sentence": "Nakig-istorya ko sa ⟦hepe⟧ sa pulis.",
+      "translation": "I spoke to the police ⟦chief⟧."
+    },
+    {
+      "n": 2244,
+      "rank": 4971,
+      "word": "sarsa",
+      "pos": "noun",
+      "meaning": "sauce",
+      "sentence": "Lami kaayo ang ⟦sarsa⟧.",
+      "translation": "The ⟦sauce⟧ is delicious."
+    },
+    {
+      "n": 2245,
+      "rank": 4973,
+      "word": "monumento",
+      "pos": "noun",
+      "meaning": "monument",
+      "sentence": "Naa sa plasa ang ⟦monumento⟧ ni Rizal.",
+      "translation": "Rizal's ⟦monument⟧ is in the plaza."
+    },
+    {
+      "n": 2246,
+      "rank": 4974,
+      "word": "ihi",
+      "pos": "noun",
+      "meaning": "urine; to pee (moihi)",
+      "sentence": "Gusto ko ⟦moihi⟧.",
+      "translation": "I need to ⟦pee⟧."
+    },
+    {
+      "n": 2247,
+      "rank": 4979,
+      "word": "obispo",
+      "pos": "noun",
+      "meaning": "bishop",
+      "sentence": "Mibisita ang ⟦obispo⟧ sa among parokya.",
+      "translation": "The ⟦bishop⟧ visited our parish."
+    },
+    {
+      "n": 2248,
+      "rank": 4985,
+      "word": "hingangha",
+      "pos": "verb",
+      "meaning": "to be amazed (nahingangha)",
+      "sentence": "⟦Nahingangha⟧ ko sa iyang talento.",
+      "translation": "I was ⟦amazed⟧ by her talent."
+    },
+    {
+      "n": 2249,
+      "rank": 4994,
+      "word": "pig-ot",
+      "pos": "verb",
+      "meaning": "to wring out; to squeeze",
+      "sentence": "⟦Pig-ota⟧ ang basa nga sinina.",
+      "translation": "⟦Wring out⟧ the wet clothes."
+    },
+    {
+      "n": 2250,
+      "rank": 4997,
+      "word": "resibo",
+      "pos": "noun",
+      "meaning": "receipt",
+      "sentence": "Palihug hatagi ko og ⟦resibo⟧.",
+      "translation": "Please give me a ⟦receipt⟧."
+    },
+    {
+      "n": 2251,
+      "rank": 5002,
+      "word": "ugangan",
+      "pos": "noun",
+      "meaning": "parent-in-law",
+      "sentence": "Buotan ang akong ⟦ugangan⟧.",
+      "translation": "My ⟦mother-in-law⟧ is kind."
+    },
+    {
+      "n": 2252,
+      "rank": 5006,
+      "word": "lukot",
+      "pos": "verb",
+      "meaning": "to roll up",
+      "sentence": "⟦Lukota⟧ ang banig.",
+      "translation": "⟦Roll up⟧ the mat."
+    },
+    {
+      "n": 2253,
+      "rank": 5012,
+      "word": "komite",
+      "pos": "noun",
+      "meaning": "committee",
+      "sentence": "Miyembro ko sa ⟦komite⟧.",
+      "translation": "I'm on the ⟦committee⟧."
+    },
+    {
+      "n": 2254,
+      "rank": 5019,
+      "word": "dulot",
+      "pos": "verb",
+      "meaning": "to serve, to offer (food, a drink)",
+      "sentence": "⟦Gidulot⟧ niya ang pagkaon sa bisita.",
+      "translation": "She ⟦served⟧ the food to the guests."
+    },
+    {
+      "n": 2255,
+      "rank": 5021,
+      "word": "pangpang",
+      "pos": "noun",
+      "meaning": "bank (of a river); shore",
+      "sentence": "Naglingkod mi sa ⟦pangpang⟧ sa suba.",
+      "translation": "We sat on the river ⟦bank⟧."
+    },
+    {
+      "n": 2256,
+      "rank": 5029,
+      "word": "komedya",
+      "pos": "noun",
+      "meaning": "comedy",
+      "sentence": "Ganahan ko og ⟦komedya⟧ nga pelikula.",
+      "translation": "I like ⟦comedy⟧ films."
+    },
+    {
+      "n": 2257,
+      "rank": 5039,
+      "word": "nurse",
+      "pos": "noun",
+      "meaning": "nurse",
+      "sentence": "⟦Nurse⟧ ang akong igsoon sa ospital.",
+      "translation": "My sister is a ⟦nurse⟧ at the hospital."
+    },
+    {
+      "n": 2258,
+      "rank": 5057,
+      "word": "silaw",
+      "pos": "verb",
+      "meaning": "to dazzle; glare (masilaw)",
+      "sentence": "⟦Nasilaw⟧ ko sa suga.",
+      "translation": "I was ⟦dazzled⟧ by the light."
+    },
+    {
+      "n": 2259,
+      "rank": 5060,
+      "word": "proud",
+      "pos": "adj",
+      "meaning": "proud",
+      "sentence": "⟦Proud⟧ kaayo ko nimo.",
+      "translation": "I'm so ⟦proud⟧ of you."
+    },
+    {
+      "n": 2260,
+      "rank": 5063,
+      "word": "dagom",
+      "pos": "noun",
+      "meaning": "needle",
+      "sentence": "Nalagbasan ko sa ⟦dagom⟧.",
+      "translation": "I got pricked by a ⟦needle⟧."
+    },
+    {
+      "n": 2261,
+      "rank": 5065,
+      "word": "gaba",
+      "pos": "noun",
+      "meaning": "divine punishment; karma",
+      "sentence": "⟦Gaba⟧ kana sa imong gibuhat.",
+      "translation": "That's ⟦karma⟧ for what you did."
+    },
+    {
+      "n": 2262,
+      "rank": 5071,
+      "word": "konklusyon",
+      "pos": "noun",
+      "meaning": "conclusion",
+      "sentence": "Unsa ang imong ⟦konklusyon⟧?",
+      "translation": "What's your ⟦conclusion⟧?"
+    },
+    {
+      "n": 2263,
+      "rank": 5072,
+      "word": "paso",
+      "pos": "noun",
+      "meaning": "burn; to get burned (napaso)",
+      "sentence": "Naa siyay ⟦paso⟧ sa kamot.",
+      "translation": "He has a ⟦burn⟧ on his hand."
+    },
+    {
+      "n": 2264,
+      "rank": 5075,
+      "word": "bangga",
+      "pos": "verb",
+      "meaning": "to collide; to crash into",
+      "sentence": "⟦Nabangga⟧ ang duha ka awto.",
+      "translation": "Two cars ⟦collided⟧."
+    },
+    {
+      "n": 2265,
+      "rank": 5095,
+      "word": "himuot",
+      "pos": "verb",
+      "meaning": "to be pleased (nahimuot)",
+      "sentence": "⟦Nahimuot⟧ ang iyang ginikanan.",
+      "translation": "Her parents were ⟦pleased⟧."
+    },
+    {
+      "n": 2266,
+      "rank": 5103,
+      "word": "singko",
+      "pos": "num",
+      "meaning": "five (in prices, time)",
+      "sentence": "⟦Singko⟧ pesos ra ang plete.",
+      "translation": "The fare is only ⟦five⟧ pesos."
+    },
+    {
+      "n": 2267,
+      "rank": 5108,
+      "word": "permiso",
+      "pos": "noun",
+      "meaning": "permission",
+      "sentence": "Nangayo siya og ⟦permiso⟧.",
+      "translation": "She asked for ⟦permission⟧."
+    },
+    {
+      "n": 2268,
+      "rank": 5112,
+      "word": "mikropono",
+      "pos": "noun",
+      "meaning": "microphone",
+      "sentence": "Hatagi siya og ⟦mikropono⟧.",
+      "translation": "Give her the ⟦microphone⟧."
+    },
+    {
+      "n": 2269,
+      "rank": 5116,
+      "word": "hiwi",
+      "pos": "adj",
+      "meaning": "crooked; tilted",
+      "sentence": "⟦Hiwi⟧ ang litrato sa bungbong.",
+      "translation": "The picture on the wall is ⟦crooked⟧."
+    },
+    {
+      "n": 2270,
+      "rank": 5125,
+      "word": "uniporme",
+      "pos": "noun",
+      "meaning": "uniform",
+      "sentence": "Isul-ob ang imong ⟦uniporme⟧.",
+      "translation": "Put on your ⟦uniform⟧."
+    },
+    {
+      "n": 2271,
+      "rank": 5134,
+      "word": "heneral",
+      "pos": "noun",
+      "meaning": "general (in the army)",
+      "sentence": "Usa ka ⟦heneral⟧ ang iyang lolo.",
+      "translation": "His grandfather was a ⟦general⟧."
+    },
+    {
+      "n": 2272,
+      "rank": 5140,
+      "word": "amuma",
+      "pos": "verb",
+      "meaning": "to nurture; to care for",
+      "sentence": "⟦Giamuma⟧ niya ang mga bata.",
+      "translation": "She ⟦cared for⟧ the children."
+    },
+    {
+      "n": 2273,
+      "rank": 5143,
+      "word": "sorpresa",
+      "pos": "noun",
+      "meaning": "surprise",
+      "sentence": "Usa ka ⟦sorpresa⟧ kini para nimo!",
+      "translation": "This is a ⟦surprise⟧ for you!"
+    },
+    {
+      "n": 2274,
+      "rank": 5163,
+      "word": "bukag",
+      "pos": "noun",
+      "meaning": "basket",
+      "sentence": "Ibutang ang prutas sa ⟦bukag⟧.",
+      "translation": "Put the fruit in the ⟦basket⟧."
+    },
+    {
+      "n": 2275,
+      "rank": 5168,
+      "word": "bagahe",
+      "pos": "noun",
+      "meaning": "luggage",
+      "sentence": "Asa ang among ⟦bagahe⟧?",
+      "translation": "Where's our ⟦luggage⟧?"
+    },
+    {
+      "n": 2276,
+      "rank": 5170,
+      "word": "tagay",
+      "pos": "noun",
+      "meaning": "a round (of drinks); to pour a drink for",
+      "sentence": "Ikaw na ang ⟦tagay⟧.",
+      "translation": "It's your ⟦turn⟧ to drink."
+    },
+    {
+      "n": 2277,
+      "rank": 5174,
+      "word": "retiro",
+      "pos": "verb",
+      "meaning": "to retire",
+      "sentence": "⟦Moretiro⟧ na siya sa sunod tuig.",
+      "translation": "He's ⟦retiring⟧ next year."
+    },
+    {
+      "n": 2278,
+      "rank": 5175,
+      "word": "paluyo",
+      "pos": "verb",
+      "meaning": "to back; to support (paluyohan)",
+      "sentence": "⟦Gipaluyohan⟧ siya sa iyang pamilya.",
+      "translation": "His family ⟦backed⟧ him."
+    },
+    {
+      "n": 2279,
+      "rank": 5194,
+      "word": "hardin",
+      "pos": "noun",
+      "meaning": "garden",
+      "sentence": "Daghang bulak sa ⟦hardin⟧.",
+      "translation": "There are lots of flowers in the ⟦garden⟧."
+    },
+    {
+      "n": 2280,
+      "rank": 5199,
+      "word": "aparador",
+      "pos": "noun",
+      "meaning": "wardrobe; cupboard",
+      "sentence": "Ibutang ang sinina sa ⟦aparador⟧.",
+      "translation": "Put the clothes in the ⟦wardrobe⟧."
+    },
+    {
+      "n": 2281,
+      "rank": 5200,
+      "word": "pader",
+      "pos": "noun",
+      "meaning": "wall (of stone, round a place)",
+      "sentence": "Taas ang ⟦pader⟧ sa ilang balay.",
+      "translation": "The ⟦wall⟧ round their house is high."
+    },
+    {
+      "n": 2282,
+      "rank": 5205,
+      "word": "kagaw",
+      "pos": "noun",
+      "meaning": "germ",
+      "sentence": "Daghang ⟦kagaw⟧ ang hugaw nga kamot.",
+      "translation": "Dirty hands carry lots of ⟦germs⟧."
     }
   ]
 }
