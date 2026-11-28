@@ -3,7 +3,7 @@
   "title": "Tagalog basics",
   "variety": "Tagalog (Filipino) as spoken in Manila",
   "planned": 3000,
-  "about": "The most common words of everyday Tagalog (wordfreq counts for Filipino, grouped by root with the app's Tagalog analyzer and tools/course/tl/rank.mjs), most common first, 50 to a unit. Names of people and places, and English words, are left out. Verbs are shown in the form a learner says them (kumain, magluto), adjectives with their ma- (maganda). Each word has one short everyday sentence in the Tagalog of Manila, with its English translation; ⟦ ⟧ marks the part that translates the word.",
+  "about": "The 3,000 most common words of everyday Tagalog, most common first, 50 to a unit: words 1-1000 from wordfreq counts for Filipino, words 1001-3000 from tools/course/tl/candidates.json, both grouped by root with the app's Tagalog analyzer and tools/course/tl/rank.mjs. Names of people and places are left out, and so is English, except the everyday loans people in Manila really say (cellphone, school, traffic). Verbs are shown in the form a learner says them (kumain, magluto), adjectives with their ma- (maganda). Each word has one short everyday sentence in the Tagalog of Manila, with its English translation; ⟦ ⟧ marks the part that translates the word.",
   "words": [
     {
       "n": 1,
