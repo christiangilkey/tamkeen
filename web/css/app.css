@@ -1,6 +1,6 @@
 @font-face {
   font-family: "Noto Naskh Arabic";
-  src: url("/fonts/NotoNaskhArabic.woff2") format("woff2");
+  src: url("../fonts/NotoNaskhArabic.woff2") format("woff2");
   font-weight: 400 700;
   font-display: swap;
   unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF,

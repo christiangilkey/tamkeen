@@ -336,6 +336,35 @@ export async function goToGoogleSignIn({ quiet = false, renew = false, tasks = f
   return true;
 }
 
+// ---------- learntamkeen.com/signin: the link the owner sends his students ----------
+// The site's sign-in page (webapp/site/signin/) asks the month and year of birth, keeps the answer in this site's
+// storage under SITE_SIGNIN_KEY and opens the app at "#/signin". The app then saves that answer as its own age
+// question would (agegate.js `online_from`; an answer the app already has is kept, never replaced) and makes its
+// usual trip to Google (goToGoogleSignIn), so signing in there is this app's one sign-in, Drive and Friends both.
+export const SITE_SIGNIN_KEY = "tk_site_signin";
+
+/** The age answer the sign-in page left: "ok", "YYYY-MM" or "" (none, too old, or not one of those). Used once. */
+export function siteAgeAnswer(raw, now = Date.now()) {
+  let kept = null;
+  try { kept = JSON.parse(raw || "null"); } catch { return ""; }
+  if (!kept || now - (Number(kept.at) || 0) > 15 * 60 * 1000) return "";
+  const age = String(kept.age || "");
+  return age === "ok" || /^\d{4}-(0[1-9]|1[0-2])$/.test(age) ? age : "";
+}
+
+/** Opened as ".../app/#/signin" from the site's sign-in page: keep its age answer, then off to Google's page. */
+async function siteSignIn() {
+  let raw = null;
+  try { raw = localStorage.getItem(SITE_SIGNIN_KEY); localStorage.removeItem(SITE_SIGNIN_KEY); } catch { /* storage off */ }
+  const age = siteAgeAnswer(raw);
+  const { onlineAge } = await import("./agegate.js");
+  if (age && onlineAge(settings.online_from) === "ask") await saveSettingsPatch({ online_from: age });
+  // Back from Google on Home (or the first-run screens, which boot sends a new learner to), not on "#/signin" again.
+  history.replaceState(null, "", location.pathname + location.search + "#/");
+  document.getElementById("view").innerHTML = `<div class="page"><p class="muted" style="text-align:center;margin-top:30vh">Opening Google…</p></div>`;
+  await goToGoogleSignIn();
+}
+
 // ---------- the refresh button (components/refreshbutton.js) ----------
 let refreshing = false; // a sync the refresh button asked for: the page on screen is drawn again after it
 
@@ -1546,6 +1575,8 @@ async function boot() {
   // The web app, back from Google's sign-in page (see finishWebSignIn).
   const cameBack = isWeb && /(^|[#&])(id_token|error)=/.test(location.hash);
   if (cameBack) finishWebSignIn();
+  // Sent here by learntamkeen.com/signin: straight on to Google's page (siteSignIn), before the first-run screens.
+  if (isWeb && !cameBack && /^#\/signin(\?|$)/.test(location.hash)) { await siteSignIn(); return; }
   if (!settings.welcome_seen || !settings.study_language) location.hash = "#/welcome"; // first run: choose a language
   // The web app's hour-long Drive pass ran out since last time: a quick hop to Google and straight
   // back first, with nothing to tap (renewQuietly), instead of asking to reconnect.

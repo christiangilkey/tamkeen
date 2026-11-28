@@ -2902,9 +2902,25 @@ offline service worker; the version is the latest git tag unless `APP_VERSION` i
 docs/app at every release** so the web app matches.
 - **learntamkeen.com (2026-11-09)**: the owner bought the domain (Porkbun) for the web app. It is a second GitHub
   Pages site, repo **christiangilkey/learntamkeen** (public; checkout at `C:\Users\chris\Documents\arabic-tts\learntamkeen-site`),
-  holding a copy of docs/app at its top (the app opens straight away) plus privacy/terms/cookies, a `CNAME` and `.nojekyll`.
+  holding a copy of docs/app plus privacy/terms/cookies, a `CNAME` and `.nojekyll`.
   **At every release, after build-web.mjs and its commit, run `node webapp/publish-site.mjs ../learntamkeen-site`**
-  (copies, commits "Web app x.y.z", pushes). The old github.io address is kept on purpose (owner's choice): moving the
+  (lays out, commits "Web app x.y.z", pushes; `--no-push` only lays out, for a look or a test).
+  **Front page and /app (2026-11-27, owner's yes; not yet published: waits for him to add the redirect address below
+  and say publish):** the site's top is now a front page (`webapp/site/index.html`, `site.css`), the app is in
+  **/app/**, and **learntamkeen.com/signin** (`webapp/site/signin/`) is the link the owner sends his DLI students:
+  month and year of birth (agegate.js's own rules, imported from /app/js), then one "Sign in with Google" button. That
+  page doesn't sign in itself: it leaves the age answer in the site's storage (`tk_site_signin`, 15 minutes, used once)
+  and opens `/app/#/signin`, where `siteSignIn()` (mobile/src/js/app.js; live for everyone, owner's choice, not a
+  prototype) saves it as `online_from` (an answer the app already has wins) and calls goToGoogleSignIn. Moving the app
+  lost no data: storage belongs to the whole address. `webapp/site/forward.js` sends old app links (`#/…`), Google
+  answers (`#id_token…`), "Share → Tamkeen" (`?share_url`) and home-screen installs (standalone) on to /app/;
+  `webapp/site/sw.js` retires the old app's service worker at the top (it unregisters itself). The redirect the app
+  gives Google is now `https://learntamkeen.com/app/`, which must be among the Web client's "Authorized redirect URIs"
+  in Google Cloud before publishing (keep `https://learntamkeen.com/` too). The extension's "open the web app" address
+  became `/app/` (extension/scripts/build.mjs; the extension needs rebuilding). The app's Arabic font link was
+  root-absolute (`/fonts/…`, broken under /app/ and on github.io): now `../fonts/…`. Tests: tests/js/site.test.mjs.
+  Subscriptions: a plan only, on hold (owner: "hold off… just wanted a structure and some ideas"): Paddle as merchant
+  of record, sold on the site, tied to the Google sign-in, cancel from Settings, in-app renewal notices. The old github.io address is kept on purpose (owner's choice): moving the
   tamkeen repo's Pages to the domain would redirect github.io, and GitHub's redirects carry no CORS header, so installed
   phone apps couldn't fetch dictionaries, books or courses. Each address keeps its own browser storage. Needed outside
   the repo: DNS at Porkbun (apex A/AAAA to GitHub Pages, www CNAME to christiangilkey.github.io), the Google OAuth
