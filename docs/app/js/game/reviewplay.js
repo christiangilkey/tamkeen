@@ -12,7 +12,9 @@
 // couple of cards later (game/spotcheck.js): the word and four meanings, 8 seconds. Right is "Sharp!" and a
 // luckier next catch or harvest; wrong, that card becomes "Not remembered" (nothing else). The memory calls meter, how
 // often "Remembered" holds up, raises the odds of rare fish and golden crops. No speech checks (the owner's "4 no").
-// The game's own questions stay as Quick play, for when nothing is due or by choice.
+// The reviewer is always there: there is no mode without the cards (the owner, 2026-11-28: "There shouldn't be a Quick play
+// button to bring it back to how it was", and "That entire option shouldn't be available"). With nothing due
+// it says so ("All caught up", with "Learn more" when new words are waiting), and its Done closes the game page.
 
 import { api, h, toast } from "../app.js";
 import { t } from "../i18n.js";
@@ -27,6 +29,9 @@ import { sortFolders } from "../review/vocabedit.js";
 import { getGame, saveGame, sfx } from "./game.js";
 import { CHECK_AFTER, CHECK_SECONDS, SHARP_LUCK, callShare, callsLuck, checkFor, dueCheck, noteCall, wantsCheck } from "./spotcheck.js";
 
+/** A box the keyboard types in (as review.js TYPED): one on a docked card takes the cards full screen on a phone. */
+const TYPING = "input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=range]), textarea, select, [contenteditable]:not([contenteditable=false])";
+
 /** How many cards the reviewer would ask now (due ones and the day's new ones), as it plans them. */
 export async function cardsWaiting() {
   try {
@@ -39,19 +44,20 @@ export async function cardsWaiting() {
 /**
  * Dock the reviewer on a game page.
  *   wrap   the page (its .live-wrap): the reviewer goes in at its start, over the game on a phone, beside it on a computer
- *   foot   the part under the game's scene: the game's line (the meter, what it is doing, Quick play) goes there
+ *   foot   the part under the game's scene: the game's line (the meter, what it is doing) goes there
  *   kind   "fish" or "farm": what a passed check makes luckier, in its words
  *   turn(word)          a card is turned; returns a few words for what the game does ("The line flies out…"), or ""
  *   act(answer, luck)   an answer (onAnswer's, below): one game moment at `luck` (the meter's, and a passed check's);
  *                       resolves to {text: what it did, lucky: whether `luck` was used}
- *   ended()             the reviewer has gone (Quick play, or Done at the end of the cards): the page plays as before
- * Resolves to {close, reviewing} or to null when there is nothing to review (the page is left as it was).
+ *   ended()             the reviewer has gone (Done at the end of the cards, or "All caught up"): the page closes
+ * Resolves to {close, reviewing}, or to null when the words couldn't be loaded.
  */
 export async function dockReview({ wrap, foot, kind, turn, act, ended }) {
   let vocab, log, fl;
   try { [vocab, log, fl] = await Promise.all([api("/vocab"), loadLog(), api("/vocab/folders").catch(() => [])]); } catch { return null; }
   const p = plan(vocab, states(log), dayNumber(), newPerDay());
-  if ((!p.due.length && !p.fresh.length) || !wrap.isConnected || document.querySelector(".rv")) return null;
+  if (!wrap.isConnected || document.querySelector(".rv")) return null;
+  const waiting = p.due.length + p.fresh.length; // (none: the reviewer says "All caught up")
   const folders = sortFolders(Array.isArray(fl) ? fl : []);
   const player = snippetPlayer();
   const say = cardSayer(player.playSnippet);
@@ -60,7 +66,6 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended }) {
   const bar = h(`<div class="rp-bar">
     <button type="button" class="rp-calls" title="Memory calls: how often your Remembered held up at spot checks"><span>Memory calls</span><b translate="no"></b></button>
     <span class="rp-doing" role="status"></span>
-    <button type="button" class="rp-quick">Quick play</button>
   </div>`);
   // a spot check covers the cards, all of them, while it is open; the game beside them stays as it is (the owner,
   // 2026-11-28: "The spot checks should cover the card section, not the game section ... a clean cover")
@@ -73,7 +78,7 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended }) {
   let closed = false;
   let sharp = false;      // a check was passed: the next catch or harvest is luckier
   let answers = 0;        // cards answered since it docked
-  const waiting = [];     // spot checks to come: {word, at (the answer after which it is asked)}
+  const checks = [];      // spot checks to come: {word, at (the answer after which it is asked)}
   let checking = null;    // the check on screen: {q, word, buttons, done, timer, shownAt}
   let moments = Promise.resolve(); // the game's moments, one after another
 
@@ -91,15 +96,16 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended }) {
   // ----- each answer: one game moment, the same whichever answer; now and then a spot check -----
   function answered(a) {
     answers++;
+    dock.classList.remove("rp-full"); // (a card answered: back under the game, if typing had taken it full screen)
     if (!a.redo) {
       const luck = callsLuck(getGame()) * (sharp ? SHARP_LUCK : 1);
       moments = moments.then(() => (closed ? null : act(a, luck))).then((r) => {
         if (r && r.lucky) sharp = false;
         if (r && r.text) doing(r.text);
       }).catch(() => { /* a moment that went wrong never stops the cards */ });
-      if (a.remembered && wantsCheck()) waiting.push({ word: a.word, at: answers + CHECK_AFTER });
+      if (a.remembered && wantsCheck()) checks.push({ word: a.word, at: answers + CHECK_AFTER });
     }
-    if (!checking) { const c = dueCheck(waiting, answers); if (c) setTimeout(() => ask(c.word), 450); }
+    if (!checking) { const c = dueCheck(checks, answers); if (c) setTimeout(() => ask(c.word), 450); }
   }
 
   /** A spot check on `word`: its four meanings over the cards; the cards wait for it under it (openReview's `hold`). */
@@ -161,7 +167,7 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended }) {
       dock.classList.remove("rp-held");
       if (closed) return;
       box.hidden = true;
-      const next = dueCheck(waiting, answers);
+      const next = dueCheck(checks, answers);
       if (next) setTimeout(() => ask(next.word), 300);
     }, ok ? 900 : 1700);
   }
@@ -170,6 +176,32 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended }) {
     if (/^[1-4]$/.test(e.key)) { e.preventDefault(); e.stopPropagation(); choose(Number(e.key) - 1); }
   };
   document.addEventListener("keydown", onKey, true);
+
+  // Typing on a card, on a phone, the cards take the whole screen (the owner, 2026-11-28: "When editing sections in the
+  // small card viewer, it cuts it off a lot. So when editing sections, it should expand to the full-screen view so the
+  // user can see more"): sized to what the keyboard leaves (visualViewport), the box being typed in brought into view.
+  // They go back under the game when typing stops (the box left, the card answered). The game carries on under them.
+  const vv = window.visualViewport;
+  const sizeFull = () => {
+    if (!vv) return;
+    dock.style.setProperty("--rp-vv-top", `${Math.round(vv.offsetTop)}px`);
+    dock.style.setProperty("--rp-vv-h", `${Math.round(vv.height)}px`);
+    const el = document.activeElement; // (the keyboard coming up: the box being typed in stays in view)
+    if (dock.classList.contains("rp-full") && el instanceof Element && dock.contains(el) && el.matches(TYPING)) requestAnimationFrame(() => el.scrollIntoView({ block: "nearest" }));
+  };
+  /** Still editing: the keyboard is in a box on the card, or a button of the card's own (Paste…) was just pressed. */
+  const editing = (el) => el instanceof Element && dock.contains(el) && (el.matches(TYPING) || (!!el.closest(".rv-card") && dock.classList.contains("rp-full")));
+  const onFocusIn = (e) => {
+    const el = e.target;
+    if (!(el instanceof Element) || !el.matches(TYPING) || !window.matchMedia("(max-width: 899px)").matches) return;
+    sizeFull();
+    dock.classList.add("rp-full");
+    setTimeout(() => { if (document.activeElement === el) el.scrollIntoView({ block: "center" }); }, 80);
+  };
+  const onFocusOut = () => setTimeout(() => { if (!closed && !editing(document.activeElement)) dock.classList.remove("rp-full"); }, 0);
+  dock.addEventListener("focusin", onFocusIn);
+  dock.addEventListener("focusout", onFocusOut);
+  if (vv) { vv.addEventListener("resize", sizeFull); vv.addEventListener("scroll", sizeFull); }
 
   // ----- the reviewer, docked: the same one the Vocab page opens -----
   let handle = null;
@@ -203,9 +235,8 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended }) {
     hold: () => !!checking,
   });
   if (!handle) { end(true); return null; }
-  bar.querySelector(".rp-quick").onclick = () => { sfx("tick"); handle.close(); };
   paintCalls();
-  doing(kind === "farm" ? t("Turn a card: each answer tends a plot.") : t("Turn a card: each answer lands a fish."));
+  if (waiting) doing(kind === "farm" ? t("Turn a card: each answer tends a plot.") : t("Turn a card: each answer lands a fish."));
 
   function end(quiet = false) {
     if (closed) return;
@@ -213,6 +244,7 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended }) {
     if (checking) clearInterval(checking.timer);
     checking = null;
     document.removeEventListener("keydown", onKey, true);
+    if (window.visualViewport) { window.visualViewport.removeEventListener("resize", sizeFull); window.visualViewport.removeEventListener("scroll", sizeFull); }
     try { player.stop(); } catch { /* nothing playing */ }
     stopDevice();
     dock.remove();

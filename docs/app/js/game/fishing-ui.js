@@ -39,7 +39,7 @@ import {
 } from "./fishing.js";
 import { SPRITE, fishPicture, fishSprite, fishTile } from "./fishart.js";
 import { rollTier } from "./farm.js";
-import { cardsWaiting, dockReview } from "./reviewplay.js";
+import { dockReview } from "./reviewplay.js";
 import { BOAT_ART, BOAT_DECK, BOAT_LINE, boatBob, boatOn, byBoat, tripAt, tripKind } from "./boat.js";
 import { boatLightsAt, drawBoat } from "./boat-ui.js";
 import { SCENE_LIGHTS, darkAt, hourOf, lookMix, nightShare, paintedAs, rainyOn, relightHex } from "./daylight.js";
@@ -157,9 +157,8 @@ export function openPond(opts = {}) {
       <div class="fish-gate" hidden></div>
     </div>
     <div class="fish-foot">
-      <div class="fish-act">
+      <div class="fish-act" hidden>
         <button type="button" class="primary fish-cast">Cast</button>
-        <button type="button" class="fish-review" hidden></button>
         <p class="fish-hint"></p>
       </div>
       <div class="fish-card" hidden></div>
@@ -976,28 +975,20 @@ export function openPond(opts = {}) {
 
   // ----- review while you play (prototype "review_play": game/reviewplay.js) -----
   // With cards waiting, the vocab reviewer comes up over the pond (beside it on a computer). Turning a card casts; each
-  // answer lands the fish on the line, the same whichever answer. Quick play (the pond's own questions) is one tap away.
-  let rp = null; // the docked reviewer, while it is there
+  // answer lands the fish on the line, the same whichever answer. It is the only way to fish: the pond's own casts and
+  // questions are never offered (the owner, 2026-11-28: "There shouldn't be a Quick play
+  // button to bring it back to how it was", and "That entire option shouldn't be available"). Done at the end of the cards (or on "All caught up")
+  // closes the pond.
+  const PENDING = { close() {}, reviewing: () => false };
+  let rp = PENDING; // the docked reviewer; until it has come up, PENDING holds its place (nothing casts meanwhile)
   async function startReview() {
-    if (!feature("review_play") || rp || closed || busy || sc.mode !== "idle") return;
-    $(".fish-review").hidden = true;
+    if (rp !== PENDING || closed) return;
     const r = await dockReview({ wrap, foot: $(".fish-foot"), kind: "fish", turn: () => reviewCast(), act: (a, luck) => reviewCatch(luck),
-      ended: () => { rp = null; if (closed) return; $(".fish-act").hidden = false; hint(); offerReview(); } });
-    if (!r) { offerReview(); return; }
-    if (closed || busy || sc.mode !== "idle") { r.close(); return; } // (a cast of its own began meanwhile)
+      ended: () => { rp = null; close(); } });
+    if (!r) return; // (the words couldn't be loaded: the pond shows, with nothing to cast)
+    if (closed) { r.close(); return; }
     rp = r;
-    $(".fish-act").hidden = true;
   }
-  /** In quick play with cards waiting: the button that brings the reviewer back. */
-  async function offerReview() {
-    const b = $(".fish-review");
-    if (!feature("review_play") || rp || closed) { b.hidden = true; return; }
-    const n = await cardsWaiting();
-    if (closed || rp) return;
-    b.hidden = !n;
-    b.textContent = t("Review your cards here ({0})", n);
-  }
-  $(".fish-review").onclick = () => startReview();
   /** A card turned beside the pond: the line goes out to the biggest fish swimming (or the middle of the water). */
   function reviewCast() {
     if (closed || busy || trip || sc.mode !== "idle") return "";

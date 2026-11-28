@@ -65,6 +65,18 @@ export function coursePanel(box, lang, { onCards = () => {}, course: courseId = 
   player.addEventListener("timeupdate", () => { if (player.currentTime >= stopAt) player.pause(); });
   let closeDict = null; // "Type what you hear", while it is open in a unit
   let course = null, cards = [], prog = null;
+  let unitsAt = null; // where the list of units was scrolled to when a unit opened: back comes to the same place
+  const scroller = () => box.closest("#view");
+  let underBar = null; // keeps a unit's bar just under the library's own sticky bar, whose height changes with the screen
+  function stickUnder() {
+    const lb = (box.closest(".library") || document).querySelector(".lib-bar");
+    const set = () => {
+      const on = lb && lb.offsetParent !== null;
+      box.style.setProperty("--cu-top", on ? `${Math.max(0, lb.offsetHeight + (parseFloat(getComputedStyle(lb).top) || 0))}px` : "0px");
+    };
+    set();
+    if (lb && !underBar && typeof ResizeObserver !== "undefined") { underBar = new ResizeObserver(set); underBar.observe(lb); }
+  }
   const attrs = langAttrs(lang);
   const name = (langInfo(lang) || {}).name || lang;
   // Every word of a sentence can be tapped: it is said, its meaning shows, and it can be saved as a card
@@ -111,7 +123,9 @@ export function coursePanel(box, lang, { onCards = () => {}, course: courseId = 
   }
 
   // ----- the course -----
-  function drawCourse() {
+  /** The list of units; `from`: the unit just left, whose place in the list comes back (where it was scrolled to, or
+   * its tile in the middle when the unit was the first thing shown). */
+  function drawCourse(from = 0) {
     lsSet(`course:${id}:unit`, "");
     const inCards = prog.have.size;
     const pct = Math.round((inCards / prog.planned) * 100);
@@ -142,6 +156,12 @@ export function coursePanel(box, lang, { onCards = () => {}, course: courseId = 
       grid.append(tile);
     }
     box.append(grid);
+    const s = scroller();
+    if (from && s) {
+      if (unitsAt !== null) s.scrollTop = unitsAt;
+      else grid.children[from - 1]?.scrollIntoView({ block: "center" });
+    }
+    unitsAt = null;
     box.append(h(course.voice
       ? `<p class="small muted course-credit">The audio is a computer voice (${esc(course.voice.name || "text to speech")}).
       Meanings and translations are in English for now.</p>`
@@ -156,14 +176,21 @@ export function coursePanel(box, lang, { onCards = () => {}, course: courseId = 
     if (!unit) return drawCourse();
     lsSet(`course:${id}:unit`, String(n));
     const missing = () => unit.words.filter((w) => !prog.have.has(w.n));
+    const s = scroller();
+    if (s && box.querySelector(".course-units")) unitsAt = s.scrollTop;
     box.innerHTML = "";
+    // The way back to the units stays at the top of the screen however far down the unit is scrolled (the owner,
+    // 2026-11-28: "there should be an easy back button at all times, which will bring you back to the frequency lists").
+    const bar = h(`<div class="cu-bar">
+      <button type="button" class="ghost cu-back">${icon("chevronLeft", 18)} <span>All units</span></button>
+      <h2>Unit ${n}</h2>
+    </div>`);
     const head = h(`<div class="cu-head">
-      <button type="button" class="btn ghost cu-back" title="All units" aria-label="All units">←</button>
-      <div class="cu-headtext"><h2>Unit ${n}</h2><span class="muted cu-count"></span></div>
+      <span class="muted cu-count"></span>
       <button type="button" class="ghost cu-dict-btn" aria-pressed="false" title="Type what you hear: the unit's words or sentences, one at a time">${icon("keyboard", 16)} Type what you hear</button>
       <button type="button" class="primary cu-addall"></button>
     </div>`);
-    head.querySelector(".cu-back").onclick = () => { if (closeDict) closeDict(); player.pause(); drawCourse(); };
+    bar.querySelector(".cu-back").onclick = () => { if (closeDict) closeDict(); player.pause(); drawCourse(n); };
     const addAll = head.querySelector(".cu-addall");
     const paintHead = () => {
       const left = missing().length;
@@ -172,7 +199,9 @@ export function coursePanel(box, lang, { onCards = () => {}, course: courseId = 
       addAll.textContent = left === unit.words.length ? `Add all ${left} to my cards` : `Add the other ${left}`;
     };
     paintHead();
-    box.append(head);
+    box.append(bar, head);
+    stickUnder();
+    if (s && box.getBoundingClientRect().top < s.getBoundingClientRect().top) box.scrollIntoView({ block: "start" }); // (the unit from its start)
     const list = h(`<ol class="cu-words"></ol>`);
     const rows = new Map();
     for (const w of unit.words) {
@@ -371,6 +400,7 @@ export function coursePanel(box, lang, { onCards = () => {}, course: courseId = 
 
   load();
   return () => {
+    if (underBar) underBar.disconnect();
     if (closeDict) closeDict();
     player.pause();
     player.removeAttribute("src");

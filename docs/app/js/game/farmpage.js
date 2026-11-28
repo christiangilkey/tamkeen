@@ -22,7 +22,7 @@ import { reveal } from "./reveal.js";
 import { CROPS, barnCap, barnCount, digUp, farmOf, fieldSize, harvest, inSeason, plant, plantState, seasonOf, underGlass, water, waterAround } from "./farm.js";
 import { cropIcon, farmWords, harvestLine, nextSeasonLine, openBarn, openFence, openSeasonPeek, openSeedStand, plantCard, sayAnswer, seasonTag } from "./farm-ui.js";
 import { feature } from "../prototype.js";
-import { cardsWaiting, dockReview } from "./reviewplay.js";
+import { dockReview } from "./reviewplay.js";
 import { buffsOf } from "./farmuses.js";
 import { NIGHT_DARK, darkAt, hourOf, isNight, rainyOn } from "./daylight.js";
 import { glows, nightShade, rainDrops, rainShade } from "./daylight-ui.js";
@@ -39,7 +39,7 @@ export function openFarm({ changed = () => {} } = {}) {
   document.querySelector(".farm-wrap")?.remove();
   const wrap = h(`<div class="live-wrap farm-wrap" role="dialog" aria-label="Farm"><div class="farmp">
     <div class="farmp-top">
-      <span class="farmp-title"><b></b><button type="button" class="farmp-season"></button></span>
+      <span class="farmp-title"><b></b><button type="button" class="farmp-season"><span></span></button></span>
       <span class="farmp-chip farmp-glow" title="Glow">${icon("glow")}<b translate="no"></b></span>
       <button type="button" class="farmp-chip farmp-barn" title="Your barn">${icon("basket")}<b translate="no"></b></button>
       <button type="button" class="ghost icon farmp-close" title="Close (Esc)" aria-label="Close">${lineIcon("close", 20)}</button>
@@ -51,8 +51,7 @@ export function openFarm({ changed = () => {} } = {}) {
       <div class="farmp-tools">
         <p class="farmp-tray-head"></p>
         <div class="farmp-tray" role="listbox" aria-label="Seeds"></div>
-        <div class="farmp-actions"><button type="button" class="primary farmp-next"></button><button type="button" class="farmp-stand"></button><button type="button" class="farmp-review" hidden></button></div>
-        <p class="farmp-hint"></p>
+        <div class="farmp-actions"><button type="button" class="farmp-stand"></button></div>
       </div>
       <div class="farmp-ask px-corner" hidden>
         <div class="farmp-ask-title"></div>
@@ -68,15 +67,17 @@ export function openFarm({ changed = () => {} } = {}) {
   const canvas = $("canvas");
   const ctx = canvas.getContext("2d");
   $(".farmp-title b").textContent = t("Farm");
-  $(".farmp-next").innerHTML = dropIcon();
-  $(".farmp-next").append(` ${t("Water next")}`);
   $(".farmp-stand").textContent = t("Seed stand");
-  $(".farmp-hint").textContent = t("Every word you study grows all your plants a little. Tap a plot: planting, watering, harvesting and digging up each ask one of your words.");
   $(".farmp-chain span").textContent = t("Watering chain");
   $(".farmp-season").onclick = () => { sfx("tick"); openSeasonPeek(); }; // (the next season, and the seeds it brings)
 
   let alive = true, busy = false, seed = null, chain = 0;
-  let rp = null; // the vocab reviewer docked over the field, while it is there (review_play)
+  // The vocab reviewer docked over the field (review_play). It is the only way to play: no plot is tapped and no question
+  // of the field's own is asked (the owner, 2026-11-28: "There shouldn't be a Quick play
+  // button to bring it back to how it was", and "That entire option shouldn't be available"). Until it has come up,
+  // `rp` holds its place.
+  const PENDING = { close() {}, reviewing: () => false };
+  let rp = PENDING;
   let pet = { x: 0, y: 0, tx: 0, ty: 0, frame: null };
   const moments = []; // {kind: "plant" | "water" | "drizzle" | "harvest", key, t0, grew}
   let flash = null;   // {key, until}
@@ -95,7 +96,7 @@ export function openFarm({ changed = () => {} } = {}) {
     const box = $(".farmp-field").getBoundingClientRect();
     const room = Math.max(160, window.innerHeight - 420); // (the rest of the page: the top, chips, chain, tray, buttons)
     const cell = rp // (beside the cards the field fits the room the page has left, its plots never tapped)
-      ? Math.max(24, Math.min(box.width / Math.min(w, 4.2), ($(".farmp").clientHeight - 200) / (Math.max(3, hh) + 1.4)))
+      ? Math.max(24, Math.min(box.width / Math.min(w, 4.2), ($(".farmp").clientHeight - 250) / (Math.max(3, hh) + 1.4)))
       : Math.max(44, Math.min(box.width / Math.min(w, 4.2), room / Math.max(3, hh))) ; // (a fingertip at least; four columns across a phone)
     const k = cell / CELL;
     const was = canvas.style.width;
@@ -116,7 +117,8 @@ export function openFarm({ changed = () => {} } = {}) {
   // ----- the numbers at the top, today's chips, the tray -----
   function paint() {
     const now = new Date();
-    $(".farmp-season").textContent = `${t(SEASON_NAME[seasonOf(now)])} · ${nextSeasonLine(now)}`; // ("Summer · Autumn in 3 days")
+    // (in a span of its own: a button centres text too long for it, cutting both ends off; the span trims the end only)
+    $(".farmp-season span").textContent = `${t(SEASON_NAME[seasonOf(now)])} · ${nextSeasonLine(now)}`; // ("Summer · Autumn in 3 days")
     $(".farmp-glow b").textContent = Math.floor(garden(game).glow).toLocaleString();
     $(".farmp-barn b").textContent = barnCount(game).toLocaleString();
     let thirsty = 0, ripe = 0, empty = 0, growing = 0;
@@ -127,7 +129,6 @@ export function openFarm({ changed = () => {} } = {}) {
     if (thirsty) chip("water", dropIcon(), t("{0} need water", thirsty));
     if (ripe) chip("ripe", lineIcon("sparkle", 16), t("{0} ripe", ripe));
     if (empty) chip("", lineIcon("plus", 16), t("{0} empty", empty));
-    $(".farmp-next").disabled = !growing; // (no daily cap: anything growing can be watered again)
     // (the seeds to plant, labelled as seeds: they show their crop's picture, and the owner took them for harvests;
     // harvests are in the barn, the basket at the top)
     $(".farmp-tray-head").textContent = t("Seeds to plant");
@@ -142,7 +143,8 @@ export function openFarm({ changed = () => {} } = {}) {
       const b = h(`<button type="button" class="farmp-seed${c.id === seed ? " on" : ""}" role="option" aria-selected="${c.id === seed}">${cropIcon(c, 32)}<span class="farmp-seed-name"></span><b translate="no"></b></button>`);
       b.querySelector(".farmp-seed-name").textContent = t(c.name); // (its own class: the crop's picture is a span too)
       b.querySelector("b").textContent = `×${f.seeds[c.id]}`;
-      if (!ok) { b.classList.add("off"); b.title = seasonTag(c); } // ("Back in Autumn")
+      b.title = ok ? t(c.name) : seasonTag(c); // (beside the cards only the picture shows; "Back in Autumn")
+      if (!ok) b.classList.add("off");
       b.onclick = () => { seed = c.id; sfx("tick"); paint(); };
       tray.append(b);
     }
@@ -359,27 +361,17 @@ export function openFarm({ changed = () => {} } = {}) {
   // With cards waiting, the vocab reviewer comes up over the field (beside it on a computer). Turning a card sends your
   // creature to the next job; each answer does it, the same whichever answer: a ripe crop harvested first, then a
   // thirsty one watered, then an empty plot planted with the seed picked in the tray.
+  // The seeds to plant and the seed stand stay under the field beside the cards (the cards plant the seed picked there).
+  // Done at the end of the cards (or on "All caught up") closes the farm.
   async function startReview() {
-    if (!feature("review_play") || rp || !alive || busy) return;
-    $(".farmp-review").hidden = true;
+    if (rp !== PENDING || !alive) return;
     const r = await dockReview({ wrap, foot: $(".farmp-foot"), kind: "farm", turn: () => reviewWalk(), act: (a, luck) => reviewTend(luck),
-      ended: () => { rp = null; if (!alive) return; $(".farmp-tools").hidden = false; fit(); paint(); offerReview(); } });
-    if (!r) { offerReview(); return; }
-    if (!alive || busy) { r.close(); return; } // (a question of its own began meanwhile)
+      ended: () => { rp = null; close(); } });
+    if (!r) { fit(); return; } // (the words couldn't be loaded: the field shows, with nothing to tap)
+    if (!alive) { r.close(); return; }
     rp = r;
-    $(".farmp-tools").hidden = true;
     fit();
   }
-  /** Without the cards, while some are waiting: the button that brings them back. */
-  async function offerReview() {
-    const b = $(".farmp-review");
-    if (!feature("review_play") || rp || !alive) { b.hidden = true; return; }
-    const n = await cardsWaiting();
-    if (!alive || rp) return;
-    b.hidden = !n;
-    b.textContent = t("Review your cards here ({0})", n);
-  }
-  $(".farmp-review").onclick = () => startReview();
   /** The next job a card does: a ripe crop (with room in the barn), else one not watered today, else an empty plot the
    * picked seed can go in, else a growing one nearest ripe (no daily cap); the nearest your creature. Null when
    * nothing is growing and nothing can be planted. */
@@ -432,14 +424,7 @@ export function openFarm({ changed = () => {} } = {}) {
   }
 
   // ----- the buttons, the keyboard, closing -----
-  $(".farmp-next").onclick = () => { // the nearest plot not watered today; else the growing one nearest ripe (no daily cap)
-    if (busy || rp) return;
-    const key = waterNext();
-    if (!key) { toast(t("Nothing is growing right now.")); return; }
-    flash = { key, until: performance.now() + 420 };
-    walkTo(key);
-    waterPlot(key);
-  };
+  /** The nearest plot not watered today; else the growing one nearest ripe (no daily cap). */
   function waterNext() {
     const near = (list) => list.sort((a, b) => Math.hypot(at(a).x - pet.x, at(a).y - pet.y) - Math.hypot(at(b).x - pet.x, at(b).y - pet.y))[0];
     const all = keys().map((k) => [k, plantState(game, k)]).filter(([, s]) => s && s.growing);

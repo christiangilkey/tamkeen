@@ -9,6 +9,16 @@ const WHATS_NEW = new Map();
 // (A version named twice gets both lists, in order: a feature can add its line before the release notes are written.)
 const notes = (version, ...lines) => WHATS_NEW.set(version, [...(WHATS_NEW.get(version) || []), ...lines]);
 
+notes("0.79.2",
+  "The steam boat takes you to the other ponds");
+notes("0.79.2",
+  "The week's biggest fish hangs at the pier");
+notes("0.79.2",
+  "The ranked champion stands in the championship hall");
+notes("0.79.2",
+  "Tagalog Frequency words go up to 3,000");
+notes("0.79.2",
+  "Cards under a game take the game's look");
 notes("0.79.1",
   "Frequency words now go up to 3,000");
 notes("0.79.1",
