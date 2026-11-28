@@ -12608,6 +12608,906 @@
       "meaning": "(kwǎa) right (side)",
       "sentence": "ห้องน้ำอยู่ทาง⟦ขวา⟧",
       "translation": "The toilet's on the ⟦right⟧."
+    },
+    {
+      "n": 1401,
+      "rank": 1519,
+      "word": "หลักสูตร",
+      "pos": "noun",
+      "meaning": "(làk-sùut) course, curriculum, programme (of study)",
+      "sentence": "⟦หลักสูตร⟧นี้เรียนสามเดือน",
+      "translation": "This ⟦course⟧ lasts three months."
+    },
+    {
+      "n": 1402,
+      "rank": 1522,
+      "word": "ตอบแทน",
+      "pos": "verb",
+      "meaning": "(dtɔ̀ɔp-tɛɛn) to repay, to return (a favour); in return",
+      "sentence": "ฉันอยาก⟦ตอบแทน⟧บุญคุณแม่",
+      "translation": "I want to ⟦repay⟧ Mum for all she's done."
+    },
+    {
+      "n": 1403,
+      "rank": 1523,
+      "word": "ดอกเบี้ย",
+      "pos": "noun",
+      "meaning": "(dɔ̀ɔk-bîia) interest (on money)",
+      "sentence": "ธนาคารนี้ให้⟦ดอกเบี้ย⟧สูง",
+      "translation": "This bank pays high ⟦interest⟧."
+    },
+    {
+      "n": 1404,
+      "rank": 1525,
+      "word": "พยาน",
+      "pos": "noun",
+      "meaning": "(pá-yaan) witness; evidence",
+      "sentence": "เขาเป็น⟦พยาน⟧ในงานแต่ง",
+      "translation": "He was a ⟦witness⟧ at the wedding."
+    },
+    {
+      "n": 1405,
+      "rank": 1526,
+      "word": "ยินยอม",
+      "pos": "verb",
+      "meaning": "(yin-yɔɔm) to consent, to agree, to allow",
+      "sentence": "พ่อแม่⟦ยินยอม⟧ให้ไปแล้ว",
+      "translation": "My parents have ⟦agreed⟧ to let me go."
+    },
+    {
+      "n": 1406,
+      "rank": 1527,
+      "word": "ทัน",
+      "pos": "verb",
+      "meaning": "(tan) to be in time (for), to catch up with",
+      "sentence": "รีบไปเดี๋ยวไม่⟦ทัน⟧",
+      "translation": "Hurry, or we won't make it in ⟦time⟧."
+    },
+    {
+      "n": 1407,
+      "rank": 1529,
+      "word": "ชัก",
+      "pos": "verb",
+      "meaning": "(chák) to pull; to start to, to get (ชักจะ…); to have a fit",
+      "sentence": "⟦ชัก⟧หิวแล้วสิ",
+      "translation": "I'm ⟦starting to get⟧ hungry."
+    },
+    {
+      "n": 1408,
+      "rank": 1530,
+      "word": "ไข่",
+      "pos": "noun",
+      "meaning": "(kài) egg",
+      "sentence": "ฉันกิน⟦ไข่⟧ต้มทุกเช้า",
+      "translation": "I eat a boiled ⟦egg⟧ every morning."
+    },
+    {
+      "n": 1409,
+      "rank": 1531,
+      "word": "บุคลากร",
+      "pos": "noun",
+      "meaning": "(bùk-ká-laa-gɔɔn) staff, personnel",
+      "sentence": "โรงพยาบาลขาด⟦บุคลากร⟧",
+      "translation": "The hospital is short of ⟦staff⟧."
+    },
+    {
+      "n": 1410,
+      "rank": 1532,
+      "word": "หมู",
+      "pos": "noun",
+      "meaning": "(mǔu) pig; pork; (casual) easy, a piece of cake",
+      "sentence": "ขอข้าวผัด⟦หมู⟧หนึ่งจาน",
+      "translation": "One ⟦pork⟧ fried rice, please."
+    },
+    {
+      "n": 1411,
+      "rank": 1533,
+      "word": "ชื่อเสียง",
+      "pos": "noun",
+      "meaning": "(chʉ̂ʉ-sǐiang) fame, reputation",
+      "sentence": "ร้านนี้มี⟦ชื่อเสียง⟧มาก",
+      "translation": "This restaurant is very ⟦famous⟧."
+    },
+    {
+      "n": 1412,
+      "rank": 1534,
+      "word": "โท",
+      "pos": "adj",
+      "meaning": "(too) second (in rank), master's (ปริญญาโท)",
+      "sentence": "พี่สาวเรียนปริญญา⟦โท⟧",
+      "translation": "My big sister is doing a ⟦master's⟧ degree."
+    },
+    {
+      "n": 1413,
+      "rank": 1535,
+      "word": "บ่น",
+      "pos": "verb",
+      "meaning": "(bòn) to complain, to grumble, to nag",
+      "sentence": "แม่⟦บ่น⟧ทั้งวันเลย",
+      "translation": "Mum ⟦nagged⟧ all day."
+    },
+    {
+      "n": 1414,
+      "rank": 1536,
+      "word": "เอก",
+      "pos": "adj",
+      "meaning": "(èek) first, principal; major (subject); excellent",
+      "sentence": "เขาเรียน⟦เอก⟧ภาษาอังกฤษ",
+      "translation": "He's ⟦majoring⟧ in English."
+    },
+    {
+      "n": 1415,
+      "rank": 1537,
+      "word": "เผา",
+      "pos": "verb",
+      "meaning": "(pǎo) to burn",
+      "sentence": "ห้าม⟦เผา⟧ขยะ",
+      "translation": "Don't ⟦burn⟧ rubbish."
+    },
+    {
+      "n": 1416,
+      "rank": 1538,
+      "word": "ตำนาน",
+      "pos": "noun",
+      "meaning": "(dtam-naan) legend",
+      "sentence": "⟦ตำนาน⟧นี้เล่ากันมานาน",
+      "translation": "This ⟦legend⟧ has been told for ages."
+    },
+    {
+      "n": 1417,
+      "rank": 1540,
+      "word": "ฟื้นฟู",
+      "pos": "verb",
+      "meaning": "(fʉ́ʉn-fuu) to restore, to revive, to rehabilitate",
+      "sentence": "เมืองนี้ค่อยๆ ⟦ฟื้นฟู⟧หลังน้ำท่วม",
+      "translation": "This town is slowly ⟦recovering⟧ after the flood."
+    },
+    {
+      "n": 1418,
+      "rank": 1541,
+      "word": "ส่วนร่วม",
+      "pos": "noun",
+      "meaning": "(sùuan-rûuam) part, participation (มีส่วนร่วม: to take part)",
+      "sentence": "ทุกคนมี⟦ส่วนร่วม⟧ในงานนี้",
+      "translation": "Everyone ⟦took part⟧ in this."
+    },
+    {
+      "n": 1419,
+      "rank": 1542,
+      "word": "ที่แล้ว",
+      "pos": "adj",
+      "meaning": "(tîi-lɛ́ɛo) last (week, month), previous",
+      "sentence": "อาทิตย์⟦ที่แล้ว⟧ฉันไม่สบาย",
+      "translation": "I was ill ⟦last⟧ week."
+    },
+    {
+      "n": 1420,
+      "rank": 1543,
+      "word": "ข้อตกลง",
+      "pos": "noun",
+      "meaning": "(kɔ̂ɔ-dtòk-long) agreement, deal, terms",
+      "sentence": "อ่าน⟦ข้อตกลง⟧ก่อนกดยอมรับ",
+      "translation": "Read the ⟦terms⟧ before you click accept."
+    },
+    {
+      "n": 1421,
+      "rank": 1544,
+      "word": "ตัวละคร",
+      "pos": "noun",
+      "meaning": "(dtuua-lá-kɔɔn) character (in a story, a film, a game)",
+      "sentence": "ฉันชอบ⟦ตัวละคร⟧นี้ที่สุด",
+      "translation": "I like this ⟦character⟧ best."
+    },
+    {
+      "n": 1422,
+      "rank": 1545,
+      "word": "ถ่ายทอด",
+      "pos": "verb",
+      "meaning": "(tàai-tɔ̂ɔt) to broadcast (live); to pass on (knowledge)",
+      "sentence": "ช่องนี้⟦ถ่ายทอด⟧สดฟุตบอล",
+      "translation": "This channel ⟦broadcasts⟧ football live."
+    },
+    {
+      "n": 1423,
+      "rank": 1546,
+      "word": "เบื้องต้น",
+      "pos": "adj",
+      "meaning": "(bʉ̂ʉang-dtôn) basic, preliminary, initial",
+      "sentence": "ฉันพูดได้แค่ระดับ⟦เบื้องต้น⟧",
+      "translation": "I can only speak at a ⟦basic⟧ level."
+    },
+    {
+      "n": 1424,
+      "rank": 1547,
+      "word": "นาฬิกา",
+      "pos": "noun",
+      "meaning": "(naa-lí-gaa) clock, watch; o'clock (formal, in times)",
+      "sentence": "⟦นาฬิกา⟧เรือนนี้ของพ่อ",
+      "translation": "This ⟦watch⟧ was my father's."
+    },
+    {
+      "n": 1425,
+      "rank": 1548,
+      "word": "แน่น",
+      "pos": "adj",
+      "meaning": "(nɛ̂n) tight; packed, crowded",
+      "sentence": "รถไฟเช้านี้คน⟦แน่น⟧มาก",
+      "translation": "The train was ⟦packed⟧ this morning."
+    },
+    {
+      "n": 1426,
+      "rank": 1549,
+      "word": "สูญเสีย",
+      "pos": "verb",
+      "meaning": "(sǔun-sǐia) to lose (someone, something precious)",
+      "sentence": "เขา⟦สูญเสีย⟧พ่อไปปีที่แล้ว",
+      "translation": "He ⟦lost⟧ his father last year."
+    },
+    {
+      "n": 1427,
+      "rank": 1550,
+      "word": "ลำบาก",
+      "pos": "adj",
+      "meaning": "(lam-bàak) hard, difficult (of life, a situation)",
+      "sentence": "ชีวิตช่วงนั้น⟦ลำบาก⟧มาก",
+      "translation": "Life was really ⟦hard⟧ back then."
+    },
+    {
+      "n": 1428,
+      "rank": 1551,
+      "word": "ลาน",
+      "pos": "noun",
+      "meaning": "(laan) open space, square, yard; (ลานจอดรถ) car park",
+      "sentence": "เด็กๆ เล่นที่⟦ลาน⟧หน้าวัด",
+      "translation": "The kids play in the ⟦square⟧ in front of the temple."
+    },
+    {
+      "n": 1429,
+      "rank": 1552,
+      "word": "ดับ",
+      "pos": "verb",
+      "meaning": "(dàp) to go out, to turn off (a light, a fire, an engine)",
+      "sentence": "ไฟ⟦ดับ⟧อีกแล้ว",
+      "translation": "The power's ⟦gone out⟧ again."
+    },
+    {
+      "n": 1430,
+      "rank": 1553,
+      "word": "สมัคร",
+      "pos": "verb",
+      "meaning": "(sà-màk) to apply, to sign up, to register",
+      "sentence": "ฉันอยาก⟦สมัคร⟧งานที่นี่",
+      "translation": "I'd like to ⟦apply⟧ for a job here."
+    },
+    {
+      "n": 1431,
+      "rank": 1555,
+      "word": "ยิ่งใหญ่",
+      "pos": "adj",
+      "meaning": "(yîng-yài) great, grand, magnificent",
+      "sentence": "งานนี้จัด⟦ยิ่งใหญ่⟧มาก",
+      "translation": "This event was really ⟦grand⟧."
+    },
+    {
+      "n": 1432,
+      "rank": 1556,
+      "word": "ก๊าซ",
+      "pos": "noun",
+      "meaning": "(gáat) gas",
+      "sentence": "⟦ก๊าซ⟧หุงต้มหมดแล้ว",
+      "translation": "The cooking ⟦gas⟧ has run out."
+    },
+    {
+      "n": 1433,
+      "rank": 1557,
+      "word": "มีอายุ",
+      "pos": "verb",
+      "meaning": "(mii-aa-yú) to be (an age); to be getting on (in years)",
+      "sentence": "ต้นไม้นี้⟦มีอายุ⟧ร้อยปี",
+      "translation": "This tree is a hundred years ⟦old⟧."
+    },
+    {
+      "n": 1434,
+      "rank": 1558,
+      "word": "นิทาน",
+      "pos": "noun",
+      "meaning": "(ní-taan) story, tale (for children); fable",
+      "sentence": "แม่เล่า⟦นิทาน⟧ก่อนนอน",
+      "translation": "Mum tells a bedtime ⟦story⟧."
+    },
+    {
+      "n": 1435,
+      "rank": 1559,
+      "word": "ตระหนัก",
+      "pos": "verb",
+      "meaning": "(dtrà-nàk) to realise, to be aware of",
+      "sentence": "เขา⟦ตระหนัก⟧ถึงปัญหานี้",
+      "translation": "He's ⟦aware⟧ of this problem."
+    },
+    {
+      "n": 1436,
+      "rank": 1560,
+      "word": "โทร",
+      "pos": "verb",
+      "meaning": "(too) to phone, to call",
+      "sentence": "เดี๋ยว⟦โทร⟧กลับนะ",
+      "translation": "I'll ⟦call⟧ you back."
+    },
+    {
+      "n": 1437,
+      "rank": 1562,
+      "word": "แสวงหา",
+      "pos": "verb",
+      "meaning": "(sà-wɛ̌ɛng-hǎa) to seek, to look for",
+      "sentence": "เขาย้ายมา⟦แสวงหา⟧ชีวิตใหม่",
+      "translation": "He moved here to ⟦seek⟧ a new life."
+    },
+    {
+      "n": 1438,
+      "rank": 1563,
+      "word": "มืด",
+      "pos": "adj",
+      "meaning": "(mʉ̂ʉt) dark",
+      "sentence": "ข้างนอก⟦มืด⟧แล้ว",
+      "translation": "It's ⟦dark⟧ outside now."
+    },
+    {
+      "n": 1439,
+      "rank": 1564,
+      "word": "ดีใจ",
+      "pos": "adj",
+      "meaning": "(dii-jai) glad, happy, delighted",
+      "sentence": "⟦ดีใจ⟧ด้วยนะ",
+      "translation": "I'm so ⟦happy⟧ for you!"
+    },
+    {
+      "n": 1440,
+      "rank": 1565,
+      "word": "พี่ชาย",
+      "pos": "noun",
+      "meaning": "(pîi-chaai) older brother",
+      "sentence": "⟦พี่ชาย⟧ฉันทำงานที่ธนาคาร",
+      "translation": "My ⟦older brother⟧ works at a bank."
+    },
+    {
+      "n": 1441,
+      "rank": 1566,
+      "word": "ฤดู",
+      "pos": "noun",
+      "meaning": "(rʉ́-duu) season",
+      "sentence": "⟦ฤดู⟧ฝนปีนี้มาเร็ว",
+      "translation": "The rainy ⟦season⟧ came early this year."
+    },
+    {
+      "n": 1442,
+      "rank": 1567,
+      "word": "แย่",
+      "pos": "adj",
+      "meaning": "(yɛ̂ɛ) bad, awful; (แย่แล้ว) oh no!",
+      "sentence": "⟦แย่⟧แล้ว ลืมกุญแจ",
+      "translation": "⟦Oh no⟧, I forgot my keys!"
+    },
+    {
+      "n": 1443,
+      "rank": 1568,
+      "word": "ตรงข้าม",
+      "pos": "adj",
+      "meaning": "(dtrong-kâam) opposite",
+      "sentence": "ร้านกาแฟอยู่⟦ตรงข้าม⟧ธนาคาร",
+      "translation": "The coffee shop is ⟦opposite⟧ the bank."
+    },
+    {
+      "n": 1444,
+      "rank": 1569,
+      "word": "แต่ว่า",
+      "pos": "conj",
+      "meaning": "(dtɛ̀ɛ-wâa) but",
+      "sentence": "อยากไป ⟦แต่ว่า⟧ไม่มีเวลา",
+      "translation": "I want to go, ⟦but⟧ I've got no time."
+    },
+    {
+      "n": 1445,
+      "rank": 1570,
+      "word": "รอยยิ้ม",
+      "pos": "noun",
+      "meaning": "(rɔɔi-yím) smile",
+      "sentence": "เธอมี⟦รอยยิ้ม⟧ที่สวย",
+      "translation": "She has a beautiful ⟦smile⟧."
+    },
+    {
+      "n": 1446,
+      "rank": 1572,
+      "word": "เฉลี่ย",
+      "pos": "verb",
+      "meaning": "(chà-lìia) to average; on average",
+      "sentence": "⟦เฉลี่ย⟧วันละสองชั่วโมง",
+      "translation": "Two hours a day ⟦on average⟧."
+    },
+    {
+      "n": 1447,
+      "rank": 1574,
+      "word": "ระเบิด",
+      "pos": "verb",
+      "meaning": "(rá-bə̀ət) to explode; a bomb",
+      "sentence": "ยางรถ⟦ระเบิด⟧กลางทาง",
+      "translation": "The tyre ⟦burst⟧ on the way."
+    },
+    {
+      "n": 1448,
+      "rank": 1575,
+      "word": "บันได",
+      "pos": "noun",
+      "meaning": "(ban-dai) stairs, steps; ladder",
+      "sentence": "ขึ้น⟦บันได⟧ไปชั้นสอง",
+      "translation": "Take the ⟦stairs⟧ up to the second floor."
+    },
+    {
+      "n": 1449,
+      "rank": 1576,
+      "word": "รองเท้า",
+      "pos": "noun",
+      "meaning": "(rɔɔng-táao) shoe(s)",
+      "sentence": "ถอด⟦รองเท้า⟧ก่อนเข้าบ้าน",
+      "translation": "Take off your ⟦shoes⟧ before going in the house."
+    },
+    {
+      "n": 1450,
+      "rank": 1577,
+      "word": "กังวล",
+      "pos": "verb",
+      "meaning": "(gang-won) to worry, to be anxious",
+      "sentence": "ไม่ต้อง⟦กังวล⟧นะ",
+      "translation": "Don't ⟦worry⟧."
+    },
+    {
+      "n": 1451,
+      "rank": 1578,
+      "word": "เชื่อมโยง",
+      "pos": "verb",
+      "meaning": "(chʉ̂ʉam-yoong) to link, to connect",
+      "sentence": "สองเรื่องนี้⟦เชื่อมโยง⟧กัน",
+      "translation": "These two things are ⟦linked⟧."
+    },
+    {
+      "n": 1452,
+      "rank": 1579,
+      "word": "หลุด",
+      "pos": "verb",
+      "meaning": "(lùt) to come off, to come loose; to slip out",
+      "sentence": "กระดุม⟦หลุด⟧ไปเม็ดนึง",
+      "translation": "A button has ⟦come off⟧."
+    },
+    {
+      "n": 1453,
+      "rank": 1580,
+      "word": "ขับ",
+      "pos": "verb",
+      "meaning": "(kàp) to drive; to ride (a motorbike)",
+      "sentence": "คุณ⟦ขับ⟧รถเป็นไหม",
+      "translation": "Can you ⟦drive⟧?"
+    },
+    {
+      "n": 1454,
+      "rank": 1581,
+      "word": "เหลือเกิน",
+      "pos": "adv",
+      "meaning": "(lʉ̌ʉa-gəən) so very, terribly",
+      "sentence": "วันนี้ร้อน⟦เหลือเกิน⟧",
+      "translation": "It's ⟦terribly⟧ hot today."
+    },
+    {
+      "n": 1455,
+      "rank": 1582,
+      "word": "ชิน",
+      "pos": "verb",
+      "meaning": "(chin) to be used to, to get used to",
+      "sentence": "อยู่นานๆ ก็⟦ชิน⟧เอง",
+      "translation": "Stay a while and you'll ⟦get used to⟧ it."
+    },
+    {
+      "n": 1456,
+      "rank": 1584,
+      "word": "แปลง",
+      "pos": "noun",
+      "meaning": "(bplɛɛng) plot, bed (of land); to convert, to change",
+      "sentence": "ยายปลูกผักสาม⟦แปลง⟧",
+      "translation": "Grandma grows three ⟦beds⟧ of vegetables."
+    },
+    {
+      "n": 1457,
+      "rank": 1585,
+      "word": "ยากจน",
+      "pos": "adj",
+      "meaning": "(yâak-jon) poor, needy",
+      "sentence": "ครอบครัวเขา⟦ยากจน⟧มาก",
+      "translation": "His family is very ⟦poor⟧."
+    },
+    {
+      "n": 1458,
+      "rank": 1587,
+      "word": "คุม",
+      "pos": "verb",
+      "meaning": "(kum) to control, to supervise, to be in charge of",
+      "sentence": "ใคร⟦คุม⟧งานนี้อยู่",
+      "translation": "Who's ⟦in charge of⟧ this job?"
+    },
+    {
+      "n": 1459,
+      "rank": 1588,
+      "word": "ปรากฏการณ์",
+      "pos": "noun",
+      "meaning": "(bpraa-gòt-dtà-gaan) phenomenon",
+      "sentence": "⟦ปรากฏการณ์⟧นี้เกิดปีละครั้ง",
+      "translation": "This ⟦phenomenon⟧ happens once a year."
+    },
+    {
+      "n": 1460,
+      "rank": 1589,
+      "word": "ผู้ปกครอง",
+      "pos": "noun",
+      "meaning": "(pûu-bpòk-krɔɔng) parent, guardian (of a pupil)",
+      "sentence": "โรงเรียนเชิญ⟦ผู้ปกครอง⟧มาประชุม",
+      "translation": "The school invited ⟦parents⟧ to a meeting."
+    },
+    {
+      "n": 1461,
+      "rank": 1591,
+      "word": "ผู้ใช้",
+      "pos": "noun",
+      "meaning": "(pûu-chái) user",
+      "sentence": "แอปนี้มี⟦ผู้ใช้⟧เป็นล้าน",
+      "translation": "This app has millions of ⟦users⟧."
+    },
+    {
+      "n": 1462,
+      "rank": 1592,
+      "word": "รัฐสภา",
+      "pos": "noun",
+      "meaning": "(rát-tà-sà-paa) parliament",
+      "sentence": "⟦รัฐสภา⟧จะประชุมพรุ่งนี้",
+      "translation": "⟦Parliament⟧ meets tomorrow."
+    },
+    {
+      "n": 1463,
+      "rank": 1593,
+      "word": "วัยรุ่น",
+      "pos": "noun",
+      "meaning": "(wai-rûn) teenager; young people",
+      "sentence": "⟦วัยรุ่น⟧ชอบเพลงนี้มาก",
+      "translation": "⟦Teenagers⟧ love this song."
+    },
+    {
+      "n": 1464,
+      "rank": 1594,
+      "word": "สื่อมวลชน",
+      "pos": "noun",
+      "meaning": "(sʉ̀ʉ-muuan-chon) the media, the press",
+      "sentence": "⟦สื่อมวลชน⟧มารอหน้าตึก",
+      "translation": "The ⟦press⟧ are waiting outside the building."
+    },
+    {
+      "n": 1465,
+      "rank": 1595,
+      "word": "ถัด",
+      "pos": "adj",
+      "meaning": "(tàt) next (in a row)",
+      "sentence": "ร้านอยู่⟦ถัด⟧จากธนาคาร",
+      "translation": "The shop is ⟦next⟧ to the bank."
+    },
+    {
+      "n": 1466,
+      "rank": 1596,
+      "word": "เผยแพร่",
+      "pos": "verb",
+      "meaning": "(pə̌əi-prɛ̂ɛ) to spread, to publish, to make public",
+      "sentence": "ห้าม⟦เผยแพร่⟧รูปนี้นะ",
+      "translation": "Don't ⟦share⟧ this photo, OK?"
+    },
+    {
+      "n": 1467,
+      "rank": 1597,
+      "word": "คลอง",
+      "pos": "noun",
+      "meaning": "(klɔɔng) canal",
+      "sentence": "บ้านยายอยู่ริม⟦คลอง⟧",
+      "translation": "Grandma's house is by the ⟦canal⟧."
+    },
+    {
+      "n": 1468,
+      "rank": 1598,
+      "word": "ตื่นเต้น",
+      "pos": "verb",
+      "meaning": "(dtʉ̀ʉn-dtên) to be excited",
+      "sentence": "ฉัน⟦ตื่นเต้น⟧จนนอนไม่หลับ",
+      "translation": "I'm so ⟦excited⟧ I can't sleep."
+    },
+    {
+      "n": 1469,
+      "rank": 1599,
+      "word": "ยกเลิก",
+      "pos": "verb",
+      "meaning": "(yók-lə̂ək) to cancel",
+      "sentence": "เที่ยวบินถูก⟦ยกเลิก⟧",
+      "translation": "The flight has been ⟦cancelled⟧."
+    },
+    {
+      "n": 1470,
+      "rank": 1600,
+      "word": "หัก",
+      "pos": "verb",
+      "meaning": "(hàk) to break, to snap; to deduct",
+      "sentence": "ขาเก้าอี้⟦หัก⟧แล้ว",
+      "translation": "The chair leg has ⟦broken⟧."
+    },
+    {
+      "n": 1471,
+      "rank": 1601,
+      "word": "เก้าอี้",
+      "pos": "noun",
+      "meaning": "(gâo-îi) chair",
+      "sentence": "ขอยืม⟦เก้าอี้⟧ตัวนี้นะ",
+      "translation": "Can I borrow this ⟦chair⟧?"
+    },
+    {
+      "n": 1472,
+      "rank": 1602,
+      "word": "อักษร",
+      "pos": "noun",
+      "meaning": "(àk-sɔ̌ɔn) letter (of an alphabet), script",
+      "sentence": "ฉันเขียน⟦อักษร⟧ไทยยังไม่คล่อง",
+      "translation": "I can't write Thai ⟦letters⟧ well yet."
+    },
+    {
+      "n": 1473,
+      "rank": 1603,
+      "word": "ย่า",
+      "pos": "noun",
+      "meaning": "(yâa) grandmother (father's mother)",
+      "sentence": "⟦ย่า⟧ทำขนมเก่งมาก",
+      "translation": "⟦Grandma⟧ is great at making desserts."
+    },
+    {
+      "n": 1474,
+      "rank": 1604,
+      "word": "ปฏิวัติ",
+      "pos": "noun",
+      "meaning": "(bpà-dtì-wát) revolution; coup",
+      "sentence": "เกิด⟦ปฏิวัติ⟧เมื่อหลายปีก่อน",
+      "translation": "There was a ⟦coup⟧ many years ago."
+    },
+    {
+      "n": 1475,
+      "rank": 1605,
+      "word": "แปด",
+      "pos": "num",
+      "meaning": "(bpɛ̀ɛt) eight",
+      "sentence": "ร้านเปิด⟦แปด⟧โมงเช้า",
+      "translation": "The shop opens at ⟦eight⟧ in the morning."
+    },
+    {
+      "n": 1476,
+      "rank": 1606,
+      "word": "ป่วย",
+      "pos": "verb",
+      "meaning": "(bpùai) to be ill, sick",
+      "sentence": "วันนี้ลูก⟦ป่วย⟧ ไปโรงเรียนไม่ได้",
+      "translation": "My kid is ⟦sick⟧ today and can't go to school."
+    },
+    {
+      "n": 1477,
+      "rank": 1607,
+      "word": "ซัก",
+      "pos": "verb",
+      "meaning": "(sák) to wash (clothes); to question",
+      "sentence": "ฉันต้อง⟦ซัก⟧ผ้าวันนี้",
+      "translation": "I need to do the ⟦washing⟧ today."
+    },
+    {
+      "n": 1478,
+      "rank": 1609,
+      "word": "แขก",
+      "pos": "noun",
+      "meaning": "(kɛ̀ɛk) guest, visitor",
+      "sentence": "วันนี้มี⟦แขก⟧มาบ้าน",
+      "translation": "We've got ⟦guests⟧ coming today."
+    },
+    {
+      "n": 1479,
+      "rank": 1610,
+      "word": "นิตยสาร",
+      "pos": "noun",
+      "meaning": "(nít-dtà-yá-sǎan) magazine",
+      "sentence": "แม่ชอบอ่าน⟦นิตยสาร⟧",
+      "translation": "Mum likes reading ⟦magazines⟧."
+    },
+    {
+      "n": 1480,
+      "rank": 1611,
+      "word": "ปู่",
+      "pos": "noun",
+      "meaning": "(bpùu) grandfather (father's father)",
+      "sentence": "⟦ปู่⟧ชอบเล่าเรื่องเก่าๆ",
+      "translation": "⟦Grandpa⟧ loves telling old stories."
+    },
+    {
+      "n": 1481,
+      "rank": 1612,
+      "word": "ประสาท",
+      "pos": "noun",
+      "meaning": "(bprà-sàat) nerves; (casual) crazy, nuts",
+      "sentence": "เสียงนี้ทำฉัน⟦ประสาท⟧จะกิน",
+      "translation": "This noise is getting on my ⟦nerves⟧."
+    },
+    {
+      "n": 1482,
+      "rank": 1613,
+      "word": "เกียรติ",
+      "pos": "noun",
+      "meaning": "(gìiat) honour",
+      "sentence": "เป็น⟦เกียรติ⟧มากที่ได้มาที่นี่",
+      "translation": "It's a great ⟦honour⟧ to be here."
+    },
+    {
+      "n": 1483,
+      "rank": 1614,
+      "word": "ทอด",
+      "pos": "verb",
+      "meaning": "(tɔ̂ɔt) to fry (in oil)",
+      "sentence": "แม่⟦ทอด⟧ไข่ให้กิน",
+      "translation": "Mum ⟦fried⟧ an egg for me."
+    },
+    {
+      "n": 1484,
+      "rank": 1615,
+      "word": "น้ำตา",
+      "pos": "noun",
+      "meaning": "(nám-dtaa) tears",
+      "sentence": "เธอมี⟦น้ำตา⟧ไหลออกมา",
+      "translation": "⟦Tears⟧ ran down her face."
+    },
+    {
+      "n": 1485,
+      "rank": 1616,
+      "word": "ปราศจาก",
+      "pos": "prep",
+      "meaning": "(bpràat-sà-jàak) without, free of (formal)",
+      "sentence": "ขนมนี้⟦ปราศจาก⟧น้ำตาล",
+      "translation": "This snack is ⟦sugar-free⟧."
+    },
+    {
+      "n": 1486,
+      "rank": 1617,
+      "word": "กว้างขวาง",
+      "pos": "adj",
+      "meaning": "(gwâang-kwǎang) spacious, wide; wide-ranging",
+      "sentence": "บ้านหลังนี้⟦กว้างขวาง⟧ดี",
+      "translation": "This house is nice and ⟦spacious⟧."
+    },
+    {
+      "n": 1487,
+      "rank": 1618,
+      "word": "กำจัด",
+      "pos": "verb",
+      "meaning": "(gam-jàt) to get rid of, to eliminate",
+      "sentence": "ยานี้⟦กำจัด⟧ยุงได้",
+      "translation": "This spray ⟦gets rid of⟧ mosquitoes."
+    },
+    {
+      "n": 1488,
+      "rank": 1619,
+      "word": "โชคดี",
+      "pos": "adj",
+      "meaning": "(chôok-dii) lucky; good luck!",
+      "sentence": "⟦โชคดี⟧นะ",
+      "translation": "⟦Good luck⟧!"
+    },
+    {
+      "n": 1489,
+      "rank": 1620,
+      "word": "ตุลาคม",
+      "pos": "noun",
+      "meaning": "(dtù-laa-kom) October",
+      "sentence": "ฉันเกิดเดือน⟦ตุลาคม⟧",
+      "translation": "I was born in ⟦October⟧."
+    },
+    {
+      "n": 1490,
+      "rank": 1621,
+      "word": "ผู้จัดการ",
+      "pos": "noun",
+      "meaning": "(pûu-jàt-gaan) manager",
+      "sentence": "ขอคุยกับ⟦ผู้จัดการ⟧หน่อย",
+      "translation": "I'd like to speak to the ⟦manager⟧."
+    },
+    {
+      "n": 1491,
+      "rank": 1622,
+      "word": "จดหมาย",
+      "pos": "noun",
+      "meaning": "(jòt-mǎai) letter (mail)",
+      "sentence": "ฉันได้⟦จดหมาย⟧จากเพื่อน",
+      "translation": "I got a ⟦letter⟧ from a friend."
+    },
+    {
+      "n": 1492,
+      "rank": 1623,
+      "word": "ผู้บริโภค",
+      "pos": "noun",
+      "meaning": "(pûu-bɔɔ-rí-pôok) consumer",
+      "sentence": "⟦ผู้บริโภค⟧ควรอ่านฉลาก",
+      "translation": "⟦Consumers⟧ should read the label."
+    },
+    {
+      "n": 1493,
+      "rank": 1625,
+      "word": "ขยับ",
+      "pos": "verb",
+      "meaning": "(kà-yàp) to move (a little), to shift",
+      "sentence": "⟦ขยับ⟧ไปหน่อยได้ไหม",
+      "translation": "Could you ⟦move over⟧ a bit?"
+    },
+    {
+      "n": 1494,
+      "rank": 1626,
+      "word": "พูดคุย",
+      "pos": "verb",
+      "meaning": "(pûut-kui) to talk, to chat",
+      "sentence": "เรา⟦พูดคุย⟧กันทั้งคืน",
+      "translation": "We ⟦talked⟧ all night."
+    },
+    {
+      "n": 1495,
+      "rank": 1627,
+      "word": "เจ็ด",
+      "pos": "num",
+      "meaning": "(jèt) seven",
+      "sentence": "หนึ่งสัปดาห์มี⟦เจ็ด⟧วัน",
+      "translation": "A week has ⟦seven⟧ days."
+    },
+    {
+      "n": 1496,
+      "rank": 1629,
+      "word": "ดินแดน",
+      "pos": "noun",
+      "meaning": "(din-dɛɛn) land, territory, realm",
+      "sentence": "ที่นี่เหมือน⟦ดินแดน⟧ในฝัน",
+      "translation": "This place is like a dream ⟦land⟧."
+    },
+    {
+      "n": 1497,
+      "rank": 1630,
+      "word": "ศูนย์กลาง",
+      "pos": "noun",
+      "meaning": "(sǔun-glaang) centre, hub",
+      "sentence": "สยามเป็น⟦ศูนย์กลาง⟧ช้อปปิ้ง",
+      "translation": "Siam is a shopping ⟦hub⟧."
+    },
+    {
+      "n": 1498,
+      "rank": 1631,
+      "word": "เสือ",
+      "pos": "noun",
+      "meaning": "(sʉ̌ʉa) tiger",
+      "sentence": "⟦เสือ⟧ตัวนี้ตัวใหญ่มาก",
+      "translation": "This ⟦tiger⟧ is huge."
+    },
+    {
+      "n": 1499,
+      "rank": 1632,
+      "word": "สนทนา",
+      "pos": "verb",
+      "meaning": "(sǒn-tá-naa) to converse, to have a conversation",
+      "sentence": "ห้องนี้ใช้⟦สนทนา⟧ภาษาอังกฤษ",
+      "translation": "This room is for English ⟦conversation⟧."
+    },
+    {
+      "n": 1500,
+      "rank": 1633,
+      "word": "ล้ม",
+      "pos": "verb",
+      "meaning": "(lóm) to fall over; to collapse",
+      "sentence": "ระวัง⟦ล้ม⟧นะ พื้นเปียก",
+      "translation": "Careful you don't ⟦fall⟧, the floor's wet."
     }
   ]
 }
