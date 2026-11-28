@@ -1,0 +1,8 @@
+1fa7ba99	Comprar {0} por {1} de brillo
+608f8179	Rara · solo esta semana
+c11d75e0	En existencia: {0} de {1}
+02ff6590	Agotado
+463271cc	Se repone mañana
+d0db5360	Se repone en {0} días
+1a6b1ed2	Los sobres de semillas raras de esta semana se han agotado. Llegan más el lunes.
+905772b9	No quedan tantos sobres raros esta semana.

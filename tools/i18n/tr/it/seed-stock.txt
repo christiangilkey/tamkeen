@@ -1,0 +1,8 @@
+1fa7ba99	Compra {0} per {1} di bagliore
+608f8179	Raro · solo questa settimana
+c11d75e0	Disponibili: {0} su {1}
+02ff6590	Esaurito
+463271cc	Torna disponibile domani
+d0db5360	Torna disponibile tra {0} giorni
+1a6b1ed2	Le bustine di semi rari di questa settimana sono esaurite. Ne arrivano altre lunedì.
+905772b9	Non restano così tante bustine rare questa settimana.

@@ -22,7 +22,7 @@ import { cleanName, cleanProfiles } from "./remote.js";
 import {
   FAVOURITES, GROUP_NAME, RECIPES, canCook, cook, feedCrop, festivalDay, fillOrder, have, isFavourite, makeBait, sell, sellPrice,
 } from "./farmuses.js";
-import { answerQuestion, markDue, pickQuestion, weekNumber } from "./rules.js";
+import { answerQuestion, markDue, pickQuestion } from "./rules.js";
 import { pondWords } from "./fishing.js";
 import { TIERS } from "./loot.js";
 import { getGame, saveGame, sfx } from "./game.js";
@@ -33,8 +33,8 @@ import { feature } from "../prototype.js";
 import {
   CROPS, DECOR, DECOR_MAX, SPRINKLER_DAYS, UPGRADES, barnCap, barnCount, barnList, buyDecor, buySeeds, buyUpgrade, cropById,
   daysToNextSeason, decorById, decorOn, digUp, farmOf, fenceCost, fieldSize, grind, growFence, inSeason, level, needOf, nextSeasonOf, plant,
-  plantState, publicFarm, rareSeedOf, removeDecor, seasonOf, seedPrice, seedsComing, seedsOnSale, sprinklerOn, underGlass, upgradeById,
-  upgradeCost, water, waterAround, RIPE_STAGE, WILTED, cropCol,
+  plantState, publicFarm, rareLeft, rareSeedOf, removeDecor, seasonOf, seedPrice, seedsComing, seedsOnSale, sprinklerOn, underGlass, upgradeById,
+  upgradeCost, water, waterAround, RARE_STOCK, RIPE_STAGE, WILTED, cropCol,
 } from "./farm.js";
 
 const ART = new URL("../../game-art/farm/", import.meta.url).href;
@@ -104,20 +104,19 @@ function cropCard(c, now = new Date()) {
   });
 }
 
-/** The seed stand: this week's seeds (the season's and the all-year ones) and the week's rare seed packet. */
+/** The seed stand, on the game side (the owner, 2026-11-28: the stepped pixel frame, the pixel font, bigger crops, game
+ * buttons, the glow price as a chip): this week's seeds (the season's and the all-year ones), drawn at 3x, and the week's
+ * rare packet at 4x under a gold "Rare · this week only" ribbon, from a weekly stock of five (farm.js rareLeft; the
+ * owner: "Maybe a stock for it"): pips for what's left, and when none are, "Sold out" and when it restocks. */
 export function openSeedStand({ changed = () => {} } = {}) {
   const game = getGame();
   details((d) => {
     const g = garden(game);
     const f = farmOf(game);
-    const more = h(`<div class="farm-list"></div>`);
+    const more = h(`<div class="farm-list ss-stand"></div>`);
     const shop = block(seasonLine());
     for (const c of seedsOnSale()) shop.append(seedRow(c));
-    more.append(shop);
-    const rare = rareSeedOf();
-    const rb = block("This week's rare seed");
-    rb.append(seedRow(rare, f.rareWeek === weekNumber(), true));
-    more.append(rb);
+    more.append(shop, rareBlock());
     // (the farm loop, farmloop.js: when a plot's crop runs out of seeds, the cards buy one here; on unless switched off)
     const tb = feature("farm_loop") ? block("Top up seeds with glow") : null;
     const topSw = switcher([{ id: "on", word: t("On") }, { id: "off", word: t("Off") }], loopOf(game).topUp ? "on" : "off",
@@ -127,16 +126,19 @@ export function openSeedStand({ changed = () => {} } = {}) {
     if (tb) { tb.append(h(`<p class="gs-row-sub">${t("When a spot's crop runs out of seeds, your cards buy one here with glow, so the field keeps growing.")}</p>`)); more.append(tb); }
     return {
       title: "Seed stand",
+      game: true,
       text: "Seeds for your field, bought with glow. Each season has its own crops; all-year ones grow any week.",
       more,
-      note: t("You have {0} glow.", fmt(g.glow)),
+      note: t("You have {0} glow.", fmt(g.glow)), // (in the text colour: the game look's note, not a warning)
       buttons: [{ word: "Close", run: () => d.close() }, { word: "Upgrades", primary: true, run: () => { d.close(); openFarmShop({ changed }); } }],
     };
-    function seedRow(c, had = false, weekly = false) {
+    /** A buy button: the glow price as a pixel chip on a pixel-cornered game button (`.ss-buy`). */
+    function buyButton(c) {
       const price = seedPrice(c);
-      const btn = h(`<button type="button" class="primary farm-buy"></button>`);
+      const btn = h(`<button type="button" class="primary farm-buy ss-buy"></button>`);
       btn.innerHTML = amount("glow", price, g.glow < price);
-      btn.disabled = had || g.glow < price;
+      btn.disabled = g.glow < price;
+      btn.setAttribute("aria-label", t("Buy {0} for {1} glow", t(c.name), fmt(price)));
       btn.onclick = () => {
         const err = buySeeds(game, g, c.id);
         if (err) { toast(t(err), { error: true }); return; }
@@ -145,11 +147,33 @@ export function openSeedStand({ changed = () => {} } = {}) {
         changed();
         d.redraw();
       };
+      return btn;
+    }
+    function seedRow(c) {
       const have = f.seeds[c.id] || 0;
-      // its season plainly ("Summer", "All year"); the rare packet: "This week only", and when it changes
-      const when = weekly ? [t("This week only"), rareChanges()] : [seasonTag(c)];
-      const sub = [...when, daysLine(c), have ? t("You have {0}", have) : "", had ? t("Bought this week") : ""].filter(Boolean).join(" · ");
-      return row({ pic: cropIcon(c, 32), name: t(c.name), sub, end: btn });
+      // its season plainly ("Summer", "All year")
+      const sub = [seasonTag(c), daysLine(c), have ? t("You have {0}", have) : ""].filter(Boolean).join(" · ");
+      return row({ pic: cropIcon(c, 48), name: t(c.name), sub, end: buyButton(c) });
+    }
+    /** The week's rare packet: the ribbon, the crop at 4x, and its stock: "In stock: 3 of 5" with a pip for each packet
+     * (lit: still to buy), or "Sold out" with when it restocks, in the calm second colour. */
+    function rareBlock() {
+      const c = rareSeedOf();
+      const left = rareLeft(f);
+      const b = h(`<section class="gs-block ss-rare"><span class="ss-ribbon"></span></section>`);
+      b.querySelector(".ss-ribbon").textContent = t("Rare · this week only");
+      const have = f.seeds[c.id] || 0;
+      const sub = [left ? rareChanges() : "", daysLine(c), have ? t("You have {0}", have) : ""].filter(Boolean).join(" · ");
+      b.append(row({ pic: cropIcon(c, 64), name: t(c.name), sub, end: left ? buyButton(c) : "" }));
+      const n = daysToNextSeason();
+      const stock = left
+        ? h(`<div class="ss-stock"><span class="ss-pips" role="img">${Array.from({ length: RARE_STOCK }, (_, i) => `<i class="${i < left ? "on" : ""}"></i>`).join("")}</span><b class="ss-stock-n"></b></div>`)
+        : h(`<div class="ss-stock ss-out"><b class="ss-stock-n"></b><span class="ss-restock"></span></div>`);
+      stock.querySelector(".ss-stock-n").textContent = left ? t("In stock: {0} of {1}", left, RARE_STOCK) : t("Sold out");
+      if (left) stock.querySelector(".ss-pips").setAttribute("aria-label", t("In stock: {0} of {1}", left, RARE_STOCK));
+      else stock.querySelector(".ss-restock").textContent = n === 1 ? t("Restocks tomorrow") : t("Restocks in {0} days", n);
+      b.append(stock);
+      return b;
     }
   });
 }

@@ -1,0 +1,8 @@
+1fa7ba99	Compra {0} per {1} de brill
+608f8179	Rara · només aquesta setmana
+c11d75e0	En estoc: {0} de {1}
+02ff6590	Esgotat
+463271cc	Es reposa demà
+d0db5360	Es reposa d'aquí a {0} dies
+1a6b1ed2	Els sobres de llavors rares d'aquesta setmana s'han esgotat. N'arriben més dilluns.
+905772b9	No queden tants sobres rars aquesta setmana.

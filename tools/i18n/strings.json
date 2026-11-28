@@ -18425,11 +18425,6 @@
   "f": "web/js/game/farm-ui.js"
  },
  {
-  "id": "0622a419",
-  "k": "This week's rare seed",
-  "f": "web/js/game/farm-ui.js"
- },
- {
   "id": "3bfc7130",
   "k": "Top up seeds with glow",
   "f": "web/js/game/farm-ui.js"
@@ -18465,8 +18460,8 @@
   "f": "web/js/game/farm-ui.js"
  },
  {
-  "id": "0fbb6a40",
-  "k": "This week only",
+  "id": "1fa7ba99",
+  "k": "Buy {0} for {1} glow",
   "f": "web/js/game/farm-ui.js"
  },
  {
@@ -18475,8 +18470,28 @@
   "f": "web/js/game/farm-ui.js"
  },
  {
-  "id": "823de556",
-  "k": "Bought this week",
+  "id": "608f8179",
+  "k": "Rare · this week only",
+  "f": "web/js/game/farm-ui.js"
+ },
+ {
+  "id": "c11d75e0",
+  "k": "In stock: {0} of {1}",
+  "f": "web/js/game/farm-ui.js"
+ },
+ {
+  "id": "02ff6590",
+  "k": "Sold out",
+  "f": "web/js/game/farm-ui.js"
+ },
+ {
+  "id": "463271cc",
+  "k": "Restocks tomorrow",
+  "f": "web/js/game/farm-ui.js"
+ },
+ {
+  "id": "d0db5360",
+  "k": "Restocks in {0} days",
   "f": "web/js/game/farm-ui.js"
  },
  {
@@ -19275,8 +19290,13 @@
   "f": "web/js/game/farm.js"
  },
  {
-  "id": "b5b91b68",
-  "k": "You've had this week's rare seed packet.",
+  "id": "1a6b1ed2",
+  "k": "This week's rare packets are sold out. More come on Monday.",
+  "f": "web/js/game/farm.js"
+ },
+ {
+  "id": "905772b9",
+  "k": "There aren't that many rare packets left this week.",
   "f": "web/js/game/farm.js"
  },
  {

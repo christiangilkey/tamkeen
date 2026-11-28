@@ -1,0 +1,8 @@
+1fa7ba99	Paliton ang {0} sa {1} ka sanag
+608f8179	Talagsaon · niining semanaha ra
+c11d75e0	Anaa pa: {0} sa {1}
+02ff6590	Nahurot na
+463271cc	Mapunoan ugma
+d0db5360	Mapunoan sa {0} ka adlaw
+1a6b1ed2	Nahurot na ang talagsaong mga pakete sa liso karong semanaha. Moabot ang uban sa Lunes.
+905772b9	Wala nay ingon niana kadaghan nga talagsaong pakete karong semanaha.

@@ -1,0 +1,8 @@
+1fa7ba99	Bilhin ang {0} sa {1} liwanag
+608f8179	Bihira · ngayong linggo lang
+c11d75e0	Mayroon pa: {0} sa {1}
+02ff6590	Ubos na
+463271cc	Magkakaroon ulit bukas
+d0db5360	Magkakaroon ulit sa loob ng {0} araw
+1a6b1ed2	Ubos na ang mga bihirang pakete ng binhi ngayong linggo. May darating pa sa Lunes.
+905772b9	Wala nang ganoon karaming bihirang pakete ngayong linggo.

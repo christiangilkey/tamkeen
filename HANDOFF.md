@@ -10188,11 +10188,18 @@ from the same chat; 4 and 5 (uses, upgrades, Cropdex screen, talents, creature c
   mirrored, the same size). The upgrades stand west of the biggest field. A building or decoration whose saved spot
   the layout now covers is shown at the nearest open spot (`farmmap.nearestFree`, in `buildingsOn` / `decorOn`).
 - **Rules:** `web/js/game/farm.js` (pure), saved in `state.farm` = {fence, plots {"c,r": {crop, m, days, last, planted,
-  lastWater}}, seeds, barn {"crop:tier": n}, rareWeek, dex, at}. 37 crops: 8 a season, wheat and basil all year,
-  three rare ones (one a week as the rare seed packet). Seasons turn on Mondays, the same for everyone (the season ahead: `nextSeasonOf`, `seedsComing`, `daysToNextSeason`;
+  lastWater}}, seeds, barn {"crop:tier": n}, rareStock {week, bought}, rareWeek, dex, at}. 37 crops: 8 a season, wheat
+  and basil all year, three rare ones (the week's rare seed packet, in turn). **The rare packet's stock** (the owner,
+  2026-11-28: "Maybe a stock for it", in place of one a week): `RARE_STOCK` = 5 a week each player, `rareLeft(f)` from
+  `rareStock` (another week's, or none, as in older saves: none bought); back on Monday with the next packet.
+  `buySeeds` says "sold out. More come on Monday" at 0 and never sells more than are left; it still writes `rareWeek`,
+  which older copies of the app read (they then sell no more that week), but nothing reads it as a limit now. Seasons turn on Mondays, the same for everyone (the season ahead: `nextSeasonOf`, `seedsComing`, `daysToNextSeason`;
   farm-ui `seasonTag(c)` says a crop's season plainly, "All year" / "Summer" / "Back in Autumn", on the plant card,
-  the barn card, the seed stand and the Cropdex's crop card (`cropCard`); the rare packet says "This week only" and
-  when it changes; the farm page's title says "Summer · Autumn in 3 days", a tap opening `openSeasonPeek`, the owner
+  the barn card, the seed stand and the Cropdex's crop card (`cropCard`); the rare packet sits under a gold "Rare ·
+  this week only" ribbon with its stock, pips and "In stock: 3 of 5", or "Sold out" and "Restocks in N days" in the
+  calm second colour, and when it changes. The seed stand is in the game look (2026-11-28): `details()` with
+  `game: true` (screenparts.js) gives its box the stepped pixel frame, the pixel font, pixel-cornered buttons and the
+  note in the text colour (`.gs-game`, `.gs-game-box`, app.css); crops at 3x, the rare one at 4x (`.ss-*`); the farm page's title says "Summer · Autumn in 3 days", a tap opening `openSeasonPeek`, the owner
   2026-11-28)
   (`weekNumber % 4`). Seeds cost glow (8 x days, rare 60 x days). The field starts 3 x 3 and grows a column or a row
   per fence section (150 glow, x1.45 each), to 12 x 6 (the plan said "about 12 x 12"; the world is 9 tiles high).

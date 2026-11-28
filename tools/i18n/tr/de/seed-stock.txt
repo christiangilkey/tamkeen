@@ -1,0 +1,8 @@
+1fa7ba99	{0} für {1} Glimmer kaufen
+608f8179	Selten · nur diese Woche
+c11d75e0	Vorrätig: {0} von {1}
+02ff6590	Ausverkauft
+463271cc	Morgen wieder vorrätig
+d0db5360	In {0} Tagen wieder vorrätig
+1a6b1ed2	Die seltenen Samentüten dieser Woche sind ausverkauft. Am Montag kommen neue.
+905772b9	So viele seltene Samentüten sind diese Woche nicht mehr übrig.

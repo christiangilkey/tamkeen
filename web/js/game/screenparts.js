@@ -109,7 +109,9 @@ export function switcher(options, current, pick, cls = "") {
  *    facts: [[label, value markup]], text, more (an element under the text: a list of choices), note,
  *    buttons: [{word, pic (markup before it), extra (markup after it: a price), primary, danger, disabled, run(d)}]}
  * Facts are labelled cells, two to a row. `note` (a word on why a button can't be pressed) keeps its line even
- * when empty, so the buttons never move. Returns d: {close, redraw}.
+ * when empty, so the buttons never move. `game: true` gives the box the game side's look (the stepped pixel frame, the
+ * pixel font, pixel-cornered buttons; the note in the text colour: `.gs-game`, app.css): the seed stand. Returns d:
+ * {close, redraw}.
  * Inside `inline(container, open)` the box is drawn into `container` instead (the Market's stalls, prototype "market":
  * the farm's own stall screens, unchanged): no title, no Close button, and `d.close()` does nothing.
  */
@@ -122,7 +124,8 @@ export function details(fill) {
     const v = fill(d);
     if (!v) { if (m) m.close(); return; }
     if (m) m.setTitle(v.title || "");
-    const box = h(`<div class="gs-detail${into ? " gs-detail-inline" : ""}"></div>`);
+    if (m) m.el.classList.toggle("gs-game", !!v.game);
+    const box = h(`<div class="gs-detail${into ? " gs-detail-inline" : ""}${v.game ? " gs-game-box" : ""}"></div>`);
     if (v.pic) {
       const pic = h(`<div class="gs-detail-pic"></div>`);
       if (typeof v.pic === "string") pic.innerHTML = v.pic; else pic.append(v.pic);

@@ -1,0 +1,8 @@
+1fa7ba99	Comprar {0} por {1} de brilho
+608f8179	Rara · só esta semana
+c11d75e0	Em estoque: {0} de {1}
+02ff6590	Esgotado
+463271cc	Volta amanhã
+d0db5360	Volta daqui a {0} dias
+1a6b1ed2	Os pacotes de sementes raras desta semana esgotaram. Chegam mais na segunda-feira.
+905772b9	Não restam tantos pacotes raros esta semana.

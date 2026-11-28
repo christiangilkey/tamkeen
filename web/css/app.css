@@ -297,8 +297,8 @@ h1, h2, .display-font, .review-banner strong, .caught-up-title { font-family: va
    should be pixel sans"): the habitat on Home with its counters, tiles and aquarium, the game sheets (shop,
    creatures, battles, the farm's and the garden's panels), the full-screen games (farm, fishing, live battles), the
    pond's catch, the tavern, raids and old games. Headings too. A studied word keeps its own script's font (.ar). */
-.habitat, .game-sheet-wrap, .live-wrap, .fish-catch, .home-tavern, .home-raid, .home-oldgame,
-:is(.habitat, .game-sheet-wrap, .live-wrap, .fish-catch, .home-tavern, .home-raid, .home-oldgame) :is(h1, h2, h3, h4, .display-font) {
+.habitat, .game-sheet-wrap, .live-wrap, .fish-catch, .home-tavern, .home-raid, .home-oldgame, .modal-back.gs-game,
+:is(.habitat, .game-sheet-wrap, .live-wrap, .fish-catch, .home-tavern, .home-raid, .home-oldgame, .modal-back.gs-game) :is(h1, h2, h3, h4, .display-font) {
   font-family: var(--fun-font);
 }
 h1, h2 { font-weight: 600; letter-spacing: -.005em; }
@@ -3939,13 +3939,13 @@ button.fr-boss:focus-visible { outline: 2px solid var(--teal); outline-offset: 4
 /* Game panels and reward pop-ups: the stepped pixel corner (the owner's yes, 2026-11-27), instead of a squircle. A 9px
    frame drawn in Aseprite (game/art-src/ui/panel_step.aseprite, and its dark twin), shown at 4x: plum outline, gold rim,
    3px stepped corners; its middle fills the panel. The study side keeps its squircles. */
-.game-sheet, .fish-catch {
+.game-sheet, .fish-catch, .gs-game .modal-box {
   border-radius: 0; background: transparent; box-shadow: none; image-rendering: pixelated;
   border: 12px solid transparent; border-image: url("../game-art/ui/panel_step.png") 3 fill / 12px stretch;
 }
 .fish-catch { border-image-source: url("../game-art/ui/panel_step_dark.png"); } /* (always on the dark pond) */
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .game-sheet { border-image-source: url("../game-art/ui/panel_step_dark.png"); } }
-:root[data-theme="dark"] .game-sheet { border-image-source: url("../game-art/ui/panel_step_dark.png"); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) :is(.game-sheet, .gs-game .modal-box) { border-image-source: url("../game-art/ui/panel_step_dark.png"); } }
+:root[data-theme="dark"] :is(.game-sheet, .gs-game .modal-box) { border-image-source: url("../game-art/ui/panel_step_dark.png"); }
 .fish-catch-row { display: flex; align-items: center; justify-content: center; gap: var(--s-16); }
 .fish-catch-pic { display: grid; place-items: center; padding: var(--s-8) var(--s-12); border-radius: var(--r-s); line-height: 0;
   background: color-mix(in srgb, var(--tier, var(--game-grey)) 20%, var(--game-night-2)); }
@@ -4538,6 +4538,33 @@ button.cv-chip.fix { color: var(--ink); cursor: pointer; }
 .farm-list { display: grid; gap: var(--s-12); align-self: stretch; /* (the sheet centres its parts: a grid inside would shrink to its content) */ }
 .farm-list .gs-block { display: grid; gap: var(--s-8); }
 .farm-buy { min-width: 76px; }
+/* A details() box in the game look (game: true, screenparts.js; the seed stand): the game sheets' stepped frame and pixel
+   font (above); its note is a plain fact in the text colour, not a warning; its buttons and the stand's buy buttons get
+   the game's pixel corners (as the order card's Give). */
+.gs-game-box .gs-detail-note { color: var(--ink); font-weight: 400; }
+.gs-game-box .confirm-buttons button, .ss-buy { border-radius: 0;
+  clip-path: polygon(0 4px, 2px 4px, 2px 2px, 4px 2px, 4px 0, calc(100% - 4px) 0, calc(100% - 4px) 2px, calc(100% - 2px) 2px,
+    calc(100% - 2px) 4px, 100% 4px, 100% calc(100% - 4px), calc(100% - 2px) calc(100% - 4px), calc(100% - 2px) calc(100% - 2px),
+    calc(100% - 4px) calc(100% - 2px), calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 2px), 2px calc(100% - 2px), 2px calc(100% - 4px), 0 calc(100% - 4px)); }
+/* The seed stand (farm-ui.js openSeedStand): the crops at 3x (the rare one at 4x), the glow price in the pixel font on
+   the buy button, the rare packet's gold ribbon (the owner's ask) with notched ends, and its weekly stock as pips. */
+.ss-stand .gs-amount { font-family: var(--fun-font); font-weight: 400; font-size: var(--fs-16); }
+.ss-buy { min-height: 44px; }
+.ss-stand .gs-row { border-radius: 0;
+  clip-path: polygon(0 4px, 2px 4px, 2px 2px, 4px 2px, 4px 0, calc(100% - 4px) 0, calc(100% - 4px) 2px, calc(100% - 2px) 2px,
+    calc(100% - 2px) 4px, 100% 4px, 100% calc(100% - 4px), calc(100% - 2px) calc(100% - 4px), calc(100% - 2px) calc(100% - 2px),
+    calc(100% - 4px) calc(100% - 2px), calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 2px), 2px calc(100% - 2px), 2px calc(100% - 4px), 0 calc(100% - 4px)); }
+.ss-rare .gs-row { grid-template-columns: 68px minmax(0, 1fr) auto; }
+.ss-rare .gs-row-pic { width: 68px; height: 68px; }
+.ss-ribbon { text-align: center; padding: var(--s-4) var(--s-24); background: var(--gold); color: var(--gold-ink); font-family: var(--fun-font); font-size: var(--fs-14);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 8px) 50%, 100% 100%, 0 100%, 8px 50%); }
+.ss-stock { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--s-4) var(--s-12); }
+.ss-stock-n { font-family: var(--fun-font); font-size: var(--fs-16); font-weight: 400; font-variant-numeric: tabular-nums; }
+.ss-pips { display: inline-flex; gap: var(--s-4); }
+.ss-pips i { display: block; width: 12px; height: 12px; background: var(--line);
+  clip-path: polygon(0 2px, 2px 2px, 2px 0, calc(100% - 2px) 0, calc(100% - 2px) 2px, 100% 2px, 100% calc(100% - 2px), calc(100% - 2px) calc(100% - 2px), calc(100% - 2px) 100%, 2px 100%, 2px calc(100% - 2px), 0 calc(100% - 2px)); }
+.ss-pips i.on { background: var(--teal); }
+.ss-restock { color: var(--ink-2); font-size: var(--fs-14); }
 .farm-plant { font-weight: 700; color: var(--teal); }
 .farm-barn { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: var(--s-8); align-self: stretch; /* (the sheet centres its parts: without this the grid shrank to one column) */ }
 .farm-barn-item { display: flex; flex-direction: column; align-items: center; gap: var(--s-4); padding: var(--s-8) var(--s-4); border-radius: var(--r-s);

@@ -1,0 +1,8 @@
+1fa7ba99	Acheter {0} pour {1} de lueur
+608f8179	Rare · cette semaine seulement
+c11d75e0	En stock : {0} sur {1}
+02ff6590	Épuisé
+463271cc	Réassort demain
+d0db5360	Réassort dans {0} jours
+1a6b1ed2	Les sachets de graines rares de cette semaine sont épuisés. D'autres arrivent lundi.
+905772b9	Il ne reste pas autant de sachets rares cette semaine.

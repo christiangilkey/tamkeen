@@ -111,8 +111,18 @@ function setMaturity(p, c, m) {
 }
 /** What a crop's seeds cost in glow (one seed, one plant). */
 export const seedPrice = (c) => (c.rare ? 60 : 8) * c.days;
-/** This week's rare seed packet (one may be bought a week). */
+/** This week's rare seed packet (a weekly stock of RARE_STOCK each player, rareLeft). */
 export const rareSeedOf = (now = new Date()) => RARE_CROPS[weekNumber(now) % RARE_CROPS.length];
+/** The rare seed packets each player can buy a week (the owner, 2026-11-28: "Maybe a stock for it"; in place of one a
+ * week). The stock comes back on Monday, with the next season and its packet (daysToNextSeason). */
+export const RARE_STOCK = 5;
+/** How many of this week's rare packets are left to buy (`f.rareStock` = {week, bought}; another week's, or none, as
+ * older saves have: none bought yet. The old one-a-week mark, `f.rareWeek`, no longer limits anything). */
+export function rareLeft(f, now = new Date()) {
+  const s = f.rareStock;
+  const bought = s && typeof s === "object" && s.week === weekNumber(now) ? Math.max(0, Math.floor(Number(s.bought) || 0)) : 0;
+  return Math.max(0, RARE_STOCK - bought);
+}
 /** Is a crop in season (and so growing) now? */
 export const inSeason = (c, now = new Date()) => !!c && (c.season === "all" || c.season === seasonOf(now));
 /** The seeds sold this week: the season's and the all-year ones (the rare packet is apart). */
@@ -180,21 +190,27 @@ export function growFence(state, glow, now = new Date()) {
   return "";
 }
 
-/** Buy seeds with glow (`glow`: the garden, idle.garden(state)). The rare packet: one a week. Returns an error, or "". */
+/** Buy seeds with glow (`glow`: the garden, idle.garden(state)). The rare packet: from the week's stock (rareLeft).
+ * Returns an error, or "". */
 export function buySeeds(state, glow, id, n = 1, now = new Date()) {
   const f = farmOf(state);
   const c = cropById(id);
   if (!c) return "Those seeds aren't for sale.";
+  n = Math.max(1, Math.floor(n) || 1);
   if (c.rare) {
     if (rareSeedOf(now).id !== id) return "That rare seed isn't on sale this week.";
-    if (f.rareWeek === weekNumber(now)) return "You've had this week's rare seed packet.";
-    n = 1;
+    const left = rareLeft(f, now);
+    if (!left) return "This week's rare packets are sold out. More come on Monday.";
+    if (n > left) return "There aren't that many rare packets left this week.";
   } else if (!inSeason(c, now)) return "Those seeds are out of season.";
   const cost = seedPrice(c) * n;
   if (glow.glow < cost) return `You need ${Math.ceil(cost - glow.glow)} more glow.`;
   glow.glow -= cost;
   f.seeds[id] = (f.seeds[id] || 0) + n;
-  if (c.rare) f.rareWeek = weekNumber(now);
+  if (c.rare) {
+    f.rareStock = { week: weekNumber(now), bought: RARE_STOCK - rareLeft(f, now) + n };
+    f.rareWeek = weekNumber(now); // (still kept: older copies of the app read it and sell no more that week)
+  }
   touch(f, now);
   return "";
 }

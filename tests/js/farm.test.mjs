@@ -7,11 +7,12 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import {
   CROPS, FENCE_MAX, GROW_PER_WORD, MATURITY_PER_DAY, MAX_SIZE, RARE_CROPS, SEASONS, WATER_BOOST, barnList, buySeeds, cropById, digUp,
-  daysToNextSeason, farmOf, fenceCost, fieldSize, grow, growFence, harvest, inSeason, needOf, nextSeasonOf, plant, plantState, rareSeedOf,
+  daysToNextSeason, farmOf, fenceCost, fieldSize, grow, growFence, harvest, inSeason, needOf, nextSeasonOf, plant, plantState, rareLeft, rareSeedOf, RARE_STOCK,
   rollTier, seasonOf, seedsComing, seedsOnSale, sizeAfter, spots, stageOf, ungrow, water, cropCol,
 } from "../../web/js/game/farm.js";
 import { BARN, BUILD_SPOTS, FARM_COLS, FARM_IN, FIELD, GAP_ROW, PLOT_SLACK, SEED_STAND, farmBlocked, farmMap, fieldLeft, gapCol, plotAt, spotXY, tapFarm } from "../../web/js/game/farmmap.js";
 import { LEGENDARY } from "../../web/js/game/loot.js";
+import { weekNumber } from "../../web/js/game/rules.js";
 import { PROTOTYPES } from "../../web/js/prototype.js";
 
 const day = (n) => new Date(2026, 10, 23 + n, 12); // Monday 23 November 2026, then the days after it
@@ -56,11 +57,14 @@ test("the season ahead (the owner, 2026-11-28): next week's season, the seeds it
   const coming = seedsComing(day(0));
   assert.equal(coming.length, 8);
   assert.ok(coming.every((c) => c.season === nextSeasonOf(day(0)) && !inSeason(c, day(0)) && inSeason(c, day(7))));
-  // the words for it (farm-ui.js): "All year", the season while it's on, "Back in Autumn" out of it; "This week only"
-  // and its countdown on the rare packet; "Autumn in 3 days" on the farm page's header, a tap peeking at the seeds
+  // the words for it (farm-ui.js): "All year", the season while it's on, "Back in Autumn" out of it; the rare packet
+  // under its "Rare · this week only" ribbon with its countdown; "Autumn in 3 days" on the farm page's header, a tap
+  // peeking at the seeds
   const ui = src("farm-ui.js");
   assert.match(ui, /c\.season === "all" \? t\("All year"\)\s*: inSeason\(c, now\) \? t\(SEASON_NAME\[c\.season\]\) : t\("Back in \{0\}", t\(SEASON_NAME\[c\.season\]\)\)/);
-  assert.match(ui, /weekly \? \[t\("This week only"\), rareChanges\(\)\] : \[seasonTag\(c\)\]/);
+  assert.match(ui, /const sub = \[seasonTag\(c\), daysLine\(c\), have \? t\("You have \{0\}", have\) : ""\]/);
+  assert.match(ui, /\.textContent = t\("Rare · this week only"\);/);
+  assert.match(ui, /const sub = \[left \? rareChanges\(\) : "", daysLine\(c\)/);
   for (const card of ["fact(\"Season\", `<span>${seasonTag(c)}</span>`), fact(\"Bait\"", "fact(\"Growth\", `<span>${growthLine(s)}</span>`), fact(\"Season\", `<span>${seasonTag(c)}</span>`)",
     "cell.onclick = () => cropCard(c);"]) assert.ok(ui.includes(card), card);
   const page = src("farmpage.js");
@@ -71,13 +75,35 @@ test("the season ahead (the owner, 2026-11-28): next week's season, the seeds it
   assert.match(src("farmloop.js"), /const fits = \(state, key, c, now\) => !!c && \(inSeason\(c, now\) \|\| underGlass\(state, key\)\);/, "the cards plant only a seed in its season (or under glass)");
 });
 
-test("seeds for glow: out of season refused, the rare packet once a week; not enough glow refused", () => {
+test("seeds for glow: out of season refused, the rare packet from a weekly stock of 5; not enough glow refused", () => {
   const s = fresh();
   const off = CROPS.find((c) => c.season !== "all" && !inSeason(c, day(0)));
   assert.match(buySeeds(s, glow(s), off.id, 1, day(0)), /out of season/);
   const rare = rareSeedOf(day(0));
+  assert.match(buySeeds(s, glow(s), rareSeedOf(day(7)).id, 1, day(0)), /isn't on sale this week/);
   assert.equal(buySeeds(s, glow(s), rare.id, 1, day(0)), "");
-  assert.match(buySeeds(s, glow(s), rare.id, 1, day(1)), /this week/);
+  assert.equal(buySeeds(s, glow(s), rare.id, 1, day(1)), "", "no longer one a week");
+  assert.equal(rareLeft(farmOf(s), day(1)), RARE_STOCK - 2);
+  assert.match(buySeeds(s, glow(s), rare.id, 4, day(1)), /that many/, "never more than the stock left");
+  assert.equal(buySeeds(s, glow(s), rare.id, 3, day(6)), "", "the rest of the week's five");
+  assert.equal(rareLeft(farmOf(s), day(6)), 0);
+  const before = glow(s).glow;
+  assert.match(buySeeds(s, glow(s), rare.id, 1, day(6)), /sold out\. More come on Monday/, "a clear word when none are left");
+  assert.equal(glow(s).glow, before, "nothing charged");
+  assert.equal(farmOf(s).seeds[rare.id], RARE_STOCK);
+  // Monday: the next season's packet, a full stock again (counted by the week, as the stand's restock line says)
+  assert.equal(rareLeft(farmOf(s), day(7)), RARE_STOCK);
+  assert.equal(buySeeds(s, glow(s), rareSeedOf(day(7)).id, 1, day(7)), "");
+  assert.deepEqual(farmOf(s).rareStock, { week: weekNumber(day(7)), bought: 1 });
+  // an older save: its one-a-week mark (rareWeek) limits nothing, and it counts as none bought
+  const old = fresh();
+  farmOf(old).rareWeek = weekNumber(day(0));
+  assert.equal(rareLeft(farmOf(old), day(0)), RARE_STOCK);
+  assert.equal(buySeeds(old, glow(old), rare.id, 1, day(0)), "");
+  for (const odd of [null, 7, "x", { week: "w", bought: 2 }, { week: weekNumber(day(0)), bought: -3 }]) {
+    farmOf(old).rareStock = odd;
+    assert.equal(rareLeft(farmOf(old), day(0)), RARE_STOCK, JSON.stringify(odd));
+  }
   s.idle.glow = 1;
   assert.match(buySeeds(s, glow(s), "tomato", 1, day(0)), /more glow/);
 });
