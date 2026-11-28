@@ -189,10 +189,12 @@ test("the village's path north: dirt up column 13 with its waystone, only with t
 });
 
 test("the art is the hand-drawn set, at its sizes, with its Aseprite sources and plans", () => {
-  const sizes = { cave_wall: [176, 16], wellspring: [144, 64], waystone: [32, 32], pillar: [16, 48], cave_mouth: [64, 48], pool: [96, 24], mini_glyph: [28, 20] };
+  // (the pillars, the cave mouth, the waystones and the rocks above the mouth redrawn 2026-11-28 in the village props'
+  // style, the owner: "they don't really fit the style, and they're not quite detailed enough": plans/trail_redraw.py)
+  const sizes = { cave_wall: [176, 16], wellspring: [144, 64], waystone: [32, 32], pillar: [20, 52], cave_mouth: [64, 56], hill_rocks: [32, 24], pool: [96, 24], mini_glyph: [28, 20] };
   for (const [id, size] of Object.entries(sizes)) assert.deepEqual(pngSize(`web/game-art/cave/${id}.png`), size, id);
-  for (const src of ["cave_wall", "wellspring_glyph", "waystone", "pillar", "cave_mouth", "pool", "mini_glyph"]) assert.ok(existsSync(root(`game/art-src/cave/${src}.aseprite`)), src);
-  for (const plan of ["cave_wall.txt", "waystone.txt", "waystone_unlit.txt", "wellspring_glyph_f1.txt", "mini_glyph_f2.txt", "trail_props.py", "wellspring_glyph.py"]) assert.ok(existsSync(root(`game/art-src/cave/plans/${plan}`)), plan);
+  for (const src of ["cave_wall", "wellspring_glyph", "waystone", "pillar", "cave_mouth", "hill_rocks", "pool", "mini_glyph"]) assert.ok(existsSync(root(`game/art-src/cave/${src}.aseprite`)), src);
+  for (const plan of ["cave_wall.txt", "waystone.txt", "waystone_unlit.txt", "wellspring_glyph_f1.txt", "mini_glyph_f2.txt", "trail_props.py", "trail_redraw.py", "hill_rocks.txt", "wellspring_glyph.py"]) assert.ok(existsSync(root(`game/art-src/cave/plans/${plan}`)), plan);
   // the stone's notches are drawn carved in its picture's plan: the game lights them
   const rows = read("game/art-src/cave/plans/wellspring_glyph_f1.txt").split("\n").filter((l) => l && !l.startsWith("#") && !l.startsWith("SIZE") && l[1] !== "=");
   for (const [x, y] of NOTCHES) assert.equal(rows[y].slice(x, x + 2), "22", `notch ${x},${y} carved`);

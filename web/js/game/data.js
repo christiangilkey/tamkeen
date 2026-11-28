@@ -703,8 +703,8 @@ export function artFiles() {
   for (const size of Object.keys(SHADOW)) extra(`fx/shadow_${size}.png`, SHADOW[size]);
   extra("habitat/rain.png", [32, 32]);
   // The Wellspring Trail and its cave (prototype "glyph_cave", glyphcave-ui.js; hand-drawn: game/art-src/cave/)
-  for (const [id, size] of [["cave_wall", [176, 16]], ["wellspring", [144, 64]], ["waystone", [32, 32]], ["pillar", [16, 48]],
-    ["cave_mouth", [64, 48]], ["pool", [96, 24]], ["mini_glyph", [28, 20]]]) extra(`cave/${id}.png`, size);
+  for (const [id, size] of [["cave_wall", [176, 16]], ["wellspring", [144, 64]], ["waystone", [32, 32]], ["pillar", [20, 52]],
+    ["cave_mouth", [64, 56]], ["hill_rocks", [32, 24]], ["pool", [96, 24]], ["mini_glyph", [28, 20]]]) extra(`cave/${id}.png`, size);
   // The seasonal festival (prototype "seasons_festival", festival-ui.js; hand-drawn: game/art-src/festival/)
   for (const s of ["spring", "summer", "autumn", "winter"]) { extra(`festival/bunting_${s}.png`, [48, 12]); extra(`festival/${s}_table.png`, [36, 26]); }
   extra("festival/lantern.png", [10, 16]);

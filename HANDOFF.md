@@ -10548,6 +10548,11 @@ go out". Built as the approved mockups (notes folder `glyph-cave-1..11`, `glyph-
 - **Art** (hand-drawn in Aseprite through the MCP, each frame matching its plan exactly): `web/game-art/cave/` waystone (lit,
   unlit), cave_mouth, pillar, cave_wall (11 tiles: the 4 new are the tablets dark and lit), wellspring (3 pulse frames,
   notches carved), pool (2), mini_glyph (unlit, lit); sources `game/art-src/cave/*.aseprite`, plans in `plans/`.
+  **Redrawn 2026-11-28** (the owner: "I really don't like how the pillars look … the entrance … the rock that's by the
+  entrance"; approved from the before/after): pillar (now 20 x 52, fluted, its sign at row 25), cave_mouth (64 x 56,
+  mossy boulders round a stepped doorway, the inner glow at row 41, the glyph at row 15), waystone (lit, unlit) and the
+  new hill_rocks (32 x 24, `HILL_ROCKS` at tile 33,1, in place of the battle props' boulder_mossy there), all in the
+  village props' palette from `plans/trail_redraw.py`. The cave's pillars block a 20 px base (`caveBlocked`).
 - Open choices of the owner's, built with the recommendation meanwhile: the cave is a carved-stone chamber (not rough
   rock); the waystones light one by one with the chapters; the creature (bigger than the cave mouth, as with the
   cottage's door) changes screen when it reaches the opening.

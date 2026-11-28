@@ -13,7 +13,7 @@ import { TILE } from "./battlemap.js";
 import { NIGHT_DARK } from "./daylight.js";
 import { calm, glows } from "./daylight-ui.js";
 import { GOAL, tabletLook } from "./glyph.js";
-import { CAVE_MOUTH, CAVE_PILLARS, GLYPH_SIGN, GLYPH_STONE, MINI_SPOTS, NORTH_WAYSTONE, NOTCHES, POOL, TABLET_COLS, TABLET_ROW,
+import { CAVE_MOUTH, CAVE_PILLARS, GLYPH_SIGN, GLYPH_STONE, HILL_ROCKS, MINI_SPOTS, NORTH_WAYSTONE, NOTCHES, POOL, TABLET_COLS, TABLET_ROW,
   TABLET_TILES, TRAIL_PILLARS, TRAIL_WAYSTONES, WALL_ROWS, WAY_OUT, footSpot } from "./glyphcave.js";
 
 const CYAN = [110, 230, 255];
@@ -36,11 +36,13 @@ export function northScene(out, { ctx, img }) {
   standing(out, ctx, img("cave/waystone.png"), NORTH_WAYSTONE, 0, 16);
 }
 
-/** The trail: the four waystones (`lit`: how many are lit, in the path's order), the ruins' pillars, the cave mouth. */
+/** The trail: the four waystones (`lit`: how many are lit, in the path's order), the ruins' pillars, the cave mouth and
+ * the rocks on the hill above it. */
 export function trailScene(out, { ctx, img, lit = 0 }) {
   const way = img("cave/waystone.png");
   TRAIL_WAYSTONES.forEach((p, k) => standing(out, ctx, way, p, k < lit ? 0 : 16, 16));
   for (const p of TRAIL_PILLARS) standing(out, ctx, img("cave/pillar.png"), p);
+  standing(out, ctx, img("cave/hill_rocks.png"), HILL_ROCKS);
   standing(out, ctx, img("cave/cave_mouth.png"), CAVE_MOUTH);
 }
 /** The trail's lights after dark (and the village's waystone): [x, y, radius, strength], cyan (habitat.js lays them on
@@ -49,7 +51,8 @@ export function trailLights({ village = false, lit = 0 } = {}) {
   const sign = (p) => { const s = footSpot(p); return [s.x, s.y - 20, 14, 0.45]; };
   if (village) return [sign(NORTH_WAYSTONE)];
   const m = footSpot(CAVE_MOUTH);
-  return [...TRAIL_WAYSTONES.slice(0, lit).map(sign), [m.x, m.y - 6, 18, 0.4], [m.x, m.y - 40, 8, 0.3]];
+  // (the glow from deep inside, where the steps go down (the mouth's row 41 of 56), and its carved glyph (row 15))
+  return [...TRAIL_WAYSTONES.slice(0, lit).map(sign), [m.x, m.y - 15, 18, 0.4], [m.x, m.y - 41, 8, 0.3]];
 }
 
 /** The cave's back wall, its tablets by how many of their words are known (`tablets`: glyph.js tabletShares, or none
@@ -118,7 +121,7 @@ export function caveLight(ctx, { now, w, h, known = 0, tablets = null, minis = [
   glows(ctx, [[GLYPH_SIGN.x, GLYPH_SIGN.y + 4, 80, (0.26 + 0.2 * share) * pulse]], NIGHT_DARK, [70, 170, 255]); // the glyph's light on the chamber
   glows(ctx, [[GLYPH_SIGN.x, GLYPH_SIGN.y - 2, 13, 0.22 * pulse]], NIGHT_DARK, [120, 240, 255]); // its halo
   glows(ctx, [[POOL.x, POOL.y - 12, 30, 0.32]], NIGHT_DARK, [60, 170, 230]); // the pool
-  glows(ctx, CAVE_PILLARS.map((p) => [p.x, p.y - 26, 12, 0.3]), NIGHT_DARK, [100, 230, 255]); // the pillars' signs
+  glows(ctx, CAVE_PILLARS.map((p) => [p.x, p.y - 27, 12, 0.3]), NIGHT_DARK, [100, 230, 255]); // the pillars' signs (their row 25 of 52)
   glows(ctx, [[280, 80, 16, 0.28], [8, 96, 16, 0.28], [38, 132, 16, 0.28], [296, 70, 16, 0.28], [24, 124, 16, 0.28], [72, 72, 16, 0.28]], NIGHT_DARK, [70, 150, 255]); // crystals
   const lit = [];
   TABLET_COLS.forEach((c, k) => { const s = tablets ? tablets[k] : 0; if (s > 0) lit.push([c * TILE + 8, TABLET_ROW * TILE + 8, 10, 0.1 + 0.12 * s]); });

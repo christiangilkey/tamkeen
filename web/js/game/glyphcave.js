@@ -52,7 +52,7 @@ const TRAIL_LETTERS = { h: "high", F: "forest_floor", g: "grass", f: "flowers", 
 // What stands on it (battlemap.PROPS ids): x, y = the left tile of its foot and its row; w its foot's width.
 const TRAIL_PROPS = [
   // trees and rocks along the hilltop
-  { id: "pine", x: 7, y: 1, w: 2 }, { id: "pine_tall", x: 15, y: 1, w: 2 }, { id: "rock_big_cluster", x: 11, y: 1, w: 2 }, { id: "boulder_mossy", x: 33, y: 1 },
+  { id: "pine", x: 7, y: 1, w: 2 }, { id: "pine_tall", x: 15, y: 1, w: 2 }, { id: "rock_big_cluster", x: 11, y: 1, w: 2 },
   // the west woods
   { id: "pine_tall", x: 1, y: 4, w: 2 }, { id: "pine", x: 5, y: 3, w: 2 }, { id: "pine", x: 0, y: 8, w: 2 }, { id: "log_mossy", x: 5, y: 8, w: 3 },
   { id: "stump_mossy", x: 7, y: 4 }, { id: "mushroom", x: 3, y: 5 }, { id: "bush", x: 2, y: 6 },
@@ -75,6 +75,9 @@ const TRAIL_DECALS = [
 export const TRAIL_WAYSTONES = [{ x: 9, y: 5 }, { x: 17, y: 5 }, { x: 31, y: 5 }, { x: 37, y: 4 }];
 export const TRAIL_PILLARS = [{ x: 26, y: 3 }, { x: 30, y: 3 }];
 export const CAVE_MOUTH = { x: 34, y: 3, w: 4 };
+/** The mossy rocks half sunk in the hilltop above the cave mouth (game-art/cave/hill_rocks.png, 32 x 24; hand-drawn
+ * 2026-11-28 in place of the battle props' little boulder there, which the owner found out of place). */
+export const HILL_ROCKS = { x: 33, y: 1, w: 2 };
 /** A piece's picture spot: the middle of its foot tiles and the bottom of its row (as habitat.js stands props). */
 export const footSpot = (p) => ({ x: p.x * TILE + ((p.w || 1) * TILE) / 2, y: (p.y + 1) * TILE });
 
@@ -211,7 +214,7 @@ export function caveBlocked(cellKeyOf, minis = []) {
     for (let x = CAVE_WALK.x0; x <= CAVE_WALK.x1; x += 2) {
       const tx = Math.floor(x / TILE), ty = Math.floor(y / TILE), i = ty * m.cols + tx;
       const piece = inBox(x, y, GLYPH_STONE.x - 22, GLYPH_STONE.y - 14, GLYPH_STONE.x + 22, GLYPH_STONE.y + 4)
-        || CAVE_PILLARS.some((p) => inBox(x, y, p.x - 8, p.y - 10, p.x + 8, p.y + 2))
+        || CAVE_PILLARS.some((p) => inBox(x, y, p.x - 10, p.y - 10, p.x + 10, p.y + 2)) // (its base 20 px wide)
         || inBox(x, y, POOL_BASIN.x0, POOL_BASIN.y0, POOL_BASIN.x1, POOL_BASIN.y1)
         || minis.some((s) => inBox(x, y, MINI_SPOTS[s].x - 6, MINI_SPOTS[s].y - 6, MINI_SPOTS[s].x + 6, MINI_SPOTS[s].y + 2));
       if (!CAVE_WALKABLE.has(m.tiles[i]) || m.propTiles[i] || piece) out.add(cellKeyOf({ x, y }));
