@@ -197,61 +197,61 @@
    "n": 31,
    "from": 1501,
    "to": 1550,
-   "ready": false
+   "ready": true
   },
   {
    "n": 32,
    "from": 1551,
    "to": 1600,
-   "ready": false
+   "ready": true
   },
   {
    "n": 33,
    "from": 1601,
    "to": 1650,
-   "ready": false
+   "ready": true
   },
   {
    "n": 34,
    "from": 1651,
    "to": 1700,
-   "ready": false
+   "ready": true
   },
   {
    "n": 35,
    "from": 1701,
    "to": 1750,
-   "ready": false
+   "ready": true
   },
   {
    "n": 36,
    "from": 1751,
    "to": 1800,
-   "ready": false
+   "ready": true
   },
   {
    "n": 37,
    "from": 1801,
    "to": 1850,
-   "ready": false
+   "ready": true
   },
   {
    "n": 38,
    "from": 1851,
    "to": 1900,
-   "ready": false
+   "ready": true
   },
   {
    "n": 39,
    "from": 1901,
    "to": 1950,
-   "ready": false
+   "ready": true
   },
   {
    "n": 40,
    "from": 1951,
    "to": 2000,
-   "ready": false
+   "ready": true
   },
   {
    "n": 41,
@@ -23374,6 +23374,4006 @@
    "meaning": "a narrow way for walking",
    "sentence": "Follow this ⟦path⟧ through the woods.",
    "translation": "Follow this ⟦path⟧ through the woods."
+  },
+  {
+   "n": 1501,
+   "word": "insurance",
+   "pos": "noun",
+   "meaning": "money you pay a company so that it pays you if something bad happens",
+   "sentence": "Does your ⟦insurance⟧ cover this?",
+   "translation": "Does your ⟦insurance⟧ cover this?"
+  },
+  {
+   "n": 1502,
+   "word": "madam",
+   "pos": "noun",
+   "meaning": "a polite way to talk to a woman you don't know (often ma'am)",
+   "sentence": "Can I help you, ⟦madam⟧?",
+   "translation": "Can I help you, ⟦madam⟧?"
+  },
+  {
+   "n": 1503,
+   "word": "commander",
+   "pos": "noun",
+   "meaning": "a person in charge, especially in the army or navy",
+   "sentence": "The ⟦commander⟧ gave the order.",
+   "translation": "The ⟦commander⟧ gave the order."
+  },
+  {
+   "n": 1504,
+   "word": "repeat",
+   "pos": "verb",
+   "meaning": "to say or do again",
+   "sentence": "Could you ⟦repeat⟧ that, please?",
+   "translation": "Could you ⟦repeat⟧ that, please?"
+  },
+  {
+   "n": 1505,
+   "word": "throat",
+   "pos": "noun",
+   "meaning": "the inside of your neck, where food and air go down",
+   "sentence": "I have a sore ⟦throat⟧.",
+   "translation": "I have a sore ⟦throat⟧."
+  },
+  {
+   "n": 1506,
+   "word": "bite",
+   "pos": "verb",
+   "meaning": "to cut with your teeth (bit, bitten); (noun) a small amount of food",
+   "sentence": "Does your dog ⟦bite⟧?",
+   "translation": "Does your dog ⟦bite⟧?"
+  },
+  {
+   "n": 1507,
+   "word": "shame",
+   "pos": "noun",
+   "meaning": "a bad feeling when you did something wrong; what a shame = that's too bad",
+   "sentence": "What a ⟦shame⟧ you can't come.",
+   "translation": "What a ⟦shame⟧ you can't come."
+  },
+  {
+   "n": 1508,
+   "word": "weak",
+   "pos": "adj",
+   "meaning": "not strong",
+   "sentence": "I still feel ⟦weak⟧ after being sick.",
+   "translation": "I still feel ⟦weak⟧ after being sick."
+  },
+  {
+   "n": 1509,
+   "word": "weather",
+   "pos": "noun",
+   "meaning": "how hot, cold, sunny or rainy it is",
+   "sentence": "How's the ⟦weather⟧ there?",
+   "translation": "How's the ⟦weather⟧ there?"
+  },
+  {
+   "n": 1510,
+   "word": "buck",
+   "pos": "noun",
+   "meaning": "a dollar (informal); a male deer",
+   "sentence": "Can I borrow ten ⟦bucks⟧?",
+   "translation": "Can I borrow ten ⟦bucks⟧?"
+  },
+  {
+   "n": 1511,
+   "word": "birth",
+   "pos": "noun",
+   "meaning": "the time when a baby is born; give birth = have a baby",
+   "sentence": "What's your date of ⟦birth⟧?",
+   "translation": "What's your date of ⟦birth⟧?"
+  },
+  {
+   "n": 1512,
+   "word": "onto",
+   "pos": "prep",
+   "meaning": "to a position on",
+   "sentence": "The cat jumped ⟦onto⟧ the table.",
+   "translation": "The cat jumped ⟦onto⟧ the table."
+  },
+  {
+   "n": 1513,
+   "word": "express",
+   "pos": "verb",
+   "meaning": "to show a feeling or idea in words or actions; (adj) fast (express train)",
+   "sentence": "It's hard to ⟦express⟧ how I feel.",
+   "translation": "It's hard to ⟦express⟧ how I feel."
+  },
+  {
+   "n": 1514,
+   "word": "exchange",
+   "pos": "verb",
+   "meaning": "to give one thing and get another; to take something back to a store for a different one",
+   "sentence": "Can I ⟦exchange⟧ this for a smaller size?",
+   "translation": "Can I ⟦exchange⟧ this for a smaller size?"
+  },
+  {
+   "n": 1515,
+   "word": "firm",
+   "pos": "noun",
+   "meaning": "a company, especially of lawyers; (adj) strong and solid, not soft",
+   "sentence": "She works at a law ⟦firm⟧.",
+   "translation": "She works at a law ⟦firm⟧."
+  },
+  {
+   "n": 1516,
+   "word": "attend",
+   "pos": "verb",
+   "meaning": "to go to an event, a school or a meeting",
+   "sentence": "Will you ⟦attend⟧ the meeting tomorrow?",
+   "translation": "Will you ⟦attend⟧ the meeting tomorrow?"
+  },
+  {
+   "n": 1517,
+   "word": "devil",
+   "pos": "noun",
+   "meaning": "the most powerful evil spirit in some religions; a naughty person",
+   "sentence": "Our puppy is a little ⟦devil⟧.",
+   "translation": "Our puppy is a little ⟦devil⟧."
+  },
+  {
+   "n": 1518,
+   "word": "theater",
+   "pos": "noun",
+   "meaning": "a building where you watch plays or movies (movie theater)",
+   "sentence": "Let's meet at the movie ⟦theater⟧.",
+   "translation": "Let's meet at the movie ⟦theater⟧."
+  },
+  {
+   "n": 1519,
+   "word": "document",
+   "pos": "noun",
+   "meaning": "an official paper; a computer file with writing",
+   "sentence": "Please sign this ⟦document⟧.",
+   "translation": "Please sign this ⟦document⟧."
+  },
+  {
+   "n": 1520,
+   "word": "cast",
+   "pos": "noun",
+   "meaning": "all the actors in a movie or play; a hard cover that protects a broken arm or leg; (verb) to throw (cast, cast)",
+   "sentence": "He has a ⟦cast⟧ on his arm.",
+   "translation": "He has a ⟦cast⟧ on his arm."
+  },
+  {
+   "n": 1521,
+   "word": "desire",
+   "pos": "noun",
+   "meaning": "a strong wish",
+   "sentence": "She has a strong ⟦desire⟧ to travel.",
+   "translation": "She has a strong ⟦desire⟧ to travel."
+  },
+  {
+   "n": 1522,
+   "word": "occur",
+   "pos": "verb",
+   "meaning": "to happen; occur to = to come into your mind",
+   "sentence": "It never ⟦occurred⟧ to me to ask.",
+   "translation": "It never ⟦occurred⟧ to me to ask."
+  },
+  {
+   "n": 1523,
+   "word": "plate",
+   "pos": "noun",
+   "meaning": "a flat dish for food",
+   "sentence": "Put your ⟦plate⟧ in the sink.",
+   "translation": "Put your ⟦plate⟧ in the sink."
+  },
+  {
+   "n": 1524,
+   "word": "intend",
+   "pos": "verb",
+   "meaning": "to plan to do something",
+   "sentence": "I didn't ⟦intend⟧ to hurt you.",
+   "translation": "I didn't ⟦intend⟧ to hurt you."
+  },
+  {
+   "n": 1525,
+   "word": "airport",
+   "pos": "noun",
+   "meaning": "a place where planes land and take off",
+   "sentence": "Can you drive me to the ⟦airport⟧?",
+   "translation": "Can you drive me to the ⟦airport⟧?"
+  },
+  {
+   "n": 1526,
+   "word": "aware",
+   "pos": "adj",
+   "meaning": "knowing about something",
+   "sentence": "Are you ⟦aware⟧ of the problem?",
+   "translation": "Are you ⟦aware⟧ of the problem?"
+  },
+  {
+   "n": 1527,
+   "word": "grace",
+   "pos": "noun",
+   "meaning": "a smooth and beautiful way of moving; a short prayer before a meal; kindness",
+   "sentence": "Who wants to say ⟦grace⟧ tonight?",
+   "translation": "Who wants to say ⟦grace⟧ tonight?"
+  },
+  {
+   "n": 1528,
+   "word": "silly",
+   "pos": "adj",
+   "meaning": "funny in a childish way; not sensible",
+   "sentence": "That's a ⟦silly⟧ question.",
+   "translation": "That's a ⟦silly⟧ question."
+  },
+  {
+   "n": 1529,
+   "word": "divorce",
+   "pos": "noun",
+   "meaning": "the legal end of a marriage; (verb) to end a marriage",
+   "sentence": "They're getting a ⟦divorce⟧.",
+   "translation": "They're getting a ⟦divorce⟧."
+  },
+  {
+   "n": 1530,
+   "word": "split",
+   "pos": "verb",
+   "meaning": "to divide into parts; to share; to break apart (split, split)",
+   "sentence": "Let's ⟦split⟧ the bill.",
+   "translation": "Let's ⟦split⟧ the bill."
+  },
+  {
+   "n": 1531,
+   "word": "actor",
+   "pos": "noun",
+   "meaning": "a person who acts in movies, plays or TV shows",
+   "sentence": "He wants to be an ⟦actor⟧.",
+   "translation": "He wants to be an ⟦actor⟧."
+  },
+  {
+   "n": 1532,
+   "word": "fantastic",
+   "pos": "adj",
+   "meaning": "very good; wonderful",
+   "sentence": "You look ⟦fantastic⟧!",
+   "translation": "You look ⟦fantastic⟧!"
+  },
+  {
+   "n": 1533,
+   "word": "traffic",
+   "pos": "noun",
+   "meaning": "the cars and trucks moving on a road",
+   "sentence": "Sorry I'm late, ⟦traffic⟧ was terrible.",
+   "translation": "Sorry I'm late, ⟦traffic⟧ was terrible."
+  },
+  {
+   "n": 1534,
+   "word": "solve",
+   "pos": "verb",
+   "meaning": "to find the answer to a problem",
+   "sentence": "Can you ⟦solve⟧ this puzzle?",
+   "translation": "Can you ⟦solve⟧ this puzzle?"
+  },
+  {
+   "n": 1535,
+   "word": "employee",
+   "pos": "noun",
+   "meaning": "a person who works for a company or a person",
+   "sentence": "The company has fifty ⟦employees⟧.",
+   "translation": "The company has fifty ⟦employees⟧."
+  },
+  {
+   "n": 1536,
+   "word": "milk",
+   "pos": "noun",
+   "meaning": "the white drink that comes from cows",
+   "sentence": "We're out of ⟦milk⟧.",
+   "translation": "We're out of ⟦milk⟧."
+  },
+  {
+   "n": 1537,
+   "word": "meat",
+   "pos": "noun",
+   "meaning": "the flesh of animals eaten as food",
+   "sentence": "I don't eat ⟦meat⟧.",
+   "translation": "I don't eat ⟦meat⟧."
+  },
+  {
+   "n": 1538,
+   "word": "medicine",
+   "pos": "noun",
+   "meaning": "something you take to get better when you are sick; the study of treating illness",
+   "sentence": "Did you take your ⟦medicine⟧?",
+   "translation": "Did you take your ⟦medicine⟧?"
+  },
+  {
+   "n": 1539,
+   "word": "writer",
+   "pos": "noun",
+   "meaning": "a person who writes books, stories or articles",
+   "sentence": "She's a ⟦writer⟧ for a magazine.",
+   "translation": "She's a ⟦writer⟧ for a magazine."
+  },
+  {
+   "n": 1540,
+   "word": "channel",
+   "pos": "noun",
+   "meaning": "a TV station; a way of sending information",
+   "sentence": "Can you change the ⟦channel⟧?",
+   "translation": "Can you change the ⟦channel⟧?"
+  },
+  {
+   "n": 1541,
+   "word": "physical",
+   "pos": "adj",
+   "meaning": "about the body; real, that you can touch",
+   "sentence": "Is your job very ⟦physical⟧?",
+   "translation": "Is your job very ⟦physical⟧?"
+  },
+  {
+   "n": 1542,
+   "word": "fashion",
+   "pos": "noun",
+   "meaning": "the popular style of clothes at a time",
+   "sentence": "She wants to work in ⟦fashion⟧.",
+   "translation": "She wants to work in ⟦fashion⟧."
+  },
+  {
+   "n": 1543,
+   "word": "feed",
+   "pos": "verb",
+   "meaning": "to give food to a person or animal (fed, fed)",
+   "sentence": "Did you ⟦feed⟧ the cat?",
+   "translation": "Did you ⟦feed⟧ the cat?"
+  },
+  {
+   "n": 1544,
+   "word": "flat",
+   "pos": "adj",
+   "meaning": "smooth and level; (tire) with no air in it",
+   "sentence": "We got a ⟦flat⟧ tire on the way.",
+   "translation": "We got a ⟦flat⟧ tire on the way."
+  },
+  {
+   "n": 1545,
+   "word": "bang",
+   "pos": "noun",
+   "meaning": "a sudden loud noise; (verb) to hit hard and noisily; bangs = hair cut short over the forehead",
+   "sentence": "We heard a loud ⟦bang⟧ outside.",
+   "translation": "We heard a loud ⟦bang⟧ outside."
+  },
+  {
+   "n": 1546,
+   "word": "royal",
+   "pos": "adj",
+   "meaning": "about a king or queen and their family",
+   "sentence": "The ⟦royal⟧ family lives in that castle.",
+   "translation": "The ⟦royal⟧ family lives in that castle."
+  },
+  {
+   "n": 1547,
+   "word": "despite",
+   "pos": "prep",
+   "meaning": "even though something is true; in spite of",
+   "sentence": "We went out ⟦despite⟧ the rain.",
+   "translation": "We went out ⟦despite⟧ the rain."
+  },
+  {
+   "n": 1548,
+   "word": "noise",
+   "pos": "noun",
+   "meaning": "a sound, especially a loud or unpleasant one",
+   "sentence": "What's that ⟦noise⟧?",
+   "translation": "What's that ⟦noise⟧?"
+  },
+  {
+   "n": 1549,
+   "word": "gather",
+   "pos": "verb",
+   "meaning": "to come together in a group; to collect things",
+   "sentence": "The whole family ⟦gathered⟧ for Thanksgiving.",
+   "translation": "The whole family ⟦gathered⟧ for Thanksgiving."
+  },
+  {
+   "n": 1550,
+   "word": "behavior",
+   "pos": "noun",
+   "meaning": "the way someone acts",
+   "sentence": "I'm sorry for my ⟦behavior⟧ last night.",
+   "translation": "I'm sorry for my ⟦behavior⟧ last night."
+  },
+  {
+   "n": 1551,
+   "word": "forest",
+   "pos": "noun",
+   "meaning": "a large area with many trees",
+   "sentence": "We went hiking in the ⟦forest⟧.",
+   "translation": "We went hiking in the ⟦forest⟧."
+  },
+  {
+   "n": 1552,
+   "word": "object",
+   "pos": "noun",
+   "meaning": "a thing you can see and touch; a purpose; (verb, stress on the second part) to say you don't agree",
+   "sentence": "What's that shiny ⟦object⟧ on the floor?",
+   "translation": "What's that shiny ⟦object⟧ on the floor?"
+  },
+  {
+   "n": 1553,
+   "word": "senior",
+   "pos": "noun",
+   "meaning": "a student in the last year of high school or college; an older person; (adj) higher in rank",
+   "sentence": "My son is a ⟦senior⟧ in high school.",
+   "translation": "My son is a ⟦senior⟧ in high school."
+  },
+  {
+   "n": 1554,
+   "word": "sentence",
+   "pos": "noun",
+   "meaning": "a group of words with a full meaning; a punishment a judge gives",
+   "sentence": "Read the first ⟦sentence⟧ out loud.",
+   "translation": "Read the first ⟦sentence⟧ out loud."
+  },
+  {
+   "n": 1555,
+   "word": "device",
+   "pos": "noun",
+   "meaning": "a machine or tool made for a special job, like a phone",
+   "sentence": "Please turn off all your ⟦devices⟧.",
+   "translation": "Please turn off all your ⟦devices⟧."
+  },
+  {
+   "n": 1556,
+   "word": "deny",
+   "pos": "verb",
+   "meaning": "to say something is not true; to refuse to give",
+   "sentence": "She ⟦denied⟧ breaking the vase.",
+   "translation": "She ⟦denied⟧ breaking the vase."
+  },
+  {
+   "n": 1557,
+   "word": "engage",
+   "pos": "verb",
+   "meaning": "engaged = having promised to marry someone; to take part in something",
+   "sentence": "My brother just got ⟦engaged⟧!",
+   "translation": "My brother just got ⟦engaged⟧!"
+  },
+  {
+   "n": 1558,
+   "word": "defend",
+   "pos": "verb",
+   "meaning": "to protect from attack; to speak in support of someone",
+   "sentence": "My big sister always ⟦defends⟧ me.",
+   "translation": "My big sister always ⟦defends⟧ me."
+  },
+  {
+   "n": 1559,
+   "word": "nut",
+   "pos": "noun",
+   "meaning": "a dry fruit with a hard shell; nuts = crazy (informal)",
+   "sentence": "I'm allergic to ⟦nuts⟧.",
+   "translation": "I'm allergic to ⟦nuts⟧."
+  },
+  {
+   "n": 1560,
+   "word": "lay",
+   "pos": "verb",
+   "meaning": "to put something down flat (laid, laid); lay off = to stop employing someone",
+   "sentence": "She ⟦laid⟧ the baby in the crib.",
+   "translation": "She ⟦laid⟧ the baby in the crib."
+  },
+  {
+   "n": 1561,
+   "word": "storm",
+   "pos": "noun",
+   "meaning": "very bad weather with strong wind and rain",
+   "sentence": "The ⟦storm⟧ knocked out the power.",
+   "translation": "The ⟦storm⟧ knocked out the power."
+  },
+  {
+   "n": 1562,
+   "word": "ridiculous",
+   "pos": "adj",
+   "meaning": "very silly; crazy",
+   "sentence": "This price is ⟦ridiculous⟧.",
+   "translation": "This price is ⟦ridiculous⟧."
+  },
+  {
+   "n": 1563,
+   "word": "odd",
+   "pos": "adj",
+   "meaning": "strange; (number) not able to be divided by two",
+   "sentence": "It's ⟦odd⟧ that he didn't call.",
+   "translation": "It's ⟦odd⟧ that he didn't call."
+  },
+  {
+   "n": 1564,
+   "word": "citizen",
+   "pos": "noun",
+   "meaning": "a person who legally belongs to a country",
+   "sentence": "She became a ⟦citizen⟧ last year.",
+   "translation": "She became a ⟦citizen⟧ last year."
+  },
+  {
+   "n": 1565,
+   "word": "breath",
+   "pos": "noun",
+   "meaning": "the air you take in and let out; out of breath = breathing hard",
+   "sentence": "Take a deep ⟦breath⟧.",
+   "translation": "Take a deep ⟦breath⟧."
+  },
+  {
+   "n": 1566,
+   "word": "potential",
+   "pos": "noun",
+   "meaning": "a natural ability that can grow; (adj) possible",
+   "sentence": "Your son has a lot of ⟦potential⟧.",
+   "translation": "Your son has a lot of ⟦potential⟧."
+  },
+  {
+   "n": 1567,
+   "word": "holiday",
+   "pos": "noun",
+   "meaning": "a day when people don't work, like Thanksgiving; (British) vacation",
+   "sentence": "What are you doing for the ⟦holidays⟧?",
+   "translation": "What are you doing for the ⟦holidays⟧?"
+  },
+  {
+   "n": 1568,
+   "word": "proof",
+   "pos": "noun",
+   "meaning": "facts that show something is true",
+   "sentence": "Do you have any ⟦proof⟧?",
+   "translation": "Do you have any ⟦proof⟧?"
+  },
+  {
+   "n": 1569,
+   "word": "shift",
+   "pos": "noun",
+   "meaning": "a set period of work; a change; (verb) to move or change",
+   "sentence": "I work the night ⟦shift⟧ this week.",
+   "translation": "I work the night ⟦shift⟧ this week."
+  },
+  {
+   "n": 1570,
+   "word": "awful",
+   "pos": "adj",
+   "meaning": "very bad",
+   "sentence": "This coffee tastes ⟦awful⟧.",
+   "translation": "This coffee tastes ⟦awful⟧."
+  },
+  {
+   "n": 1571,
+   "word": "honestly",
+   "pos": "adv",
+   "meaning": "truthfully; (spoken) said to show you mean it or are annoyed",
+   "sentence": "⟦Honestly⟧, I don't care.",
+   "translation": "⟦Honestly⟧, I don't care."
+  },
+  {
+   "n": 1572,
+   "word": "generation",
+   "pos": "noun",
+   "meaning": "all the people born around the same time",
+   "sentence": "My parents' ⟦generation⟧ didn't have cell phones.",
+   "translation": "My parents' ⟦generation⟧ didn't have cell phones."
+  },
+  {
+   "n": 1573,
+   "word": "ow",
+   "pos": "interj",
+   "meaning": "said when you feel sudden pain",
+   "sentence": "⟦Ow⟧! That hurt!",
+   "translation": "⟦Ow⟧! That hurt!"
+  },
+  {
+   "n": 1574,
+   "word": "suicide",
+   "pos": "noun",
+   "meaning": "the act of killing yourself on purpose",
+   "sentence": "Please call a helpline if you think about ⟦suicide⟧.",
+   "translation": "Please call a helpline if you think about ⟦suicide⟧."
+  },
+  {
+   "n": 1575,
+   "word": "pool",
+   "pos": "noun",
+   "meaning": "a place filled with water for swimming",
+   "sentence": "Let's go to the ⟦pool⟧ this afternoon.",
+   "translation": "Let's go to the ⟦pool⟧ this afternoon."
+  },
+  {
+   "n": 1576,
+   "word": "pants",
+   "pos": "noun",
+   "meaning": "clothes that cover each leg separately (British: trousers)",
+   "sentence": "These ⟦pants⟧ are too long.",
+   "translation": "These ⟦pants⟧ are too long."
+  },
+  {
+   "n": 1577,
+   "word": "yard",
+   "pos": "noun",
+   "meaning": "the area of grass around a house; a unit of length (about 0.9 meters)",
+   "sentence": "The kids are playing in the back ⟦yard⟧.",
+   "translation": "The kids are playing in the back ⟦yard⟧."
+  },
+  {
+   "n": 1578,
+   "word": "mass",
+   "pos": "noun",
+   "meaning": "a large amount or number; a large piece with no clear shape; Mass = a Catholic church service",
+   "sentence": "A ⟦mass⟧ of dark clouds covered the sky.",
+   "translation": "A ⟦mass⟧ of dark clouds covered the sky."
+  },
+  {
+   "n": 1579,
+   "word": "item",
+   "pos": "noun",
+   "meaning": "one thing in a list or group",
+   "sentence": "I only have one ⟦item⟧, can I go first?",
+   "translation": "I only have one ⟦item⟧, can I go first?"
+  },
+  {
+   "n": 1580,
+   "word": "function",
+   "pos": "noun",
+   "meaning": "the job something does; an event; (verb) to work",
+   "sentence": "What's the ⟦function⟧ of this button?",
+   "translation": "What's the ⟦function⟧ of this button?"
+  },
+  {
+   "n": 1581,
+   "word": "threat",
+   "pos": "noun",
+   "meaning": "a statement that you will hurt someone; a possible danger",
+   "sentence": "Is that a ⟦threat⟧?",
+   "translation": "Is that a ⟦threat⟧?"
+  },
+  {
+   "n": 1582,
+   "word": "eventually",
+   "pos": "adv",
+   "meaning": "in the end, after a long time",
+   "sentence": "He'll ⟦eventually⟧ understand.",
+   "translation": "He'll ⟦eventually⟧ understand."
+  },
+  {
+   "n": 1583,
+   "word": "bright",
+   "pos": "adj",
+   "meaning": "full of light; with strong color; smart",
+   "sentence": "She painted her room ⟦bright⟧ yellow.",
+   "translation": "She painted her room ⟦bright⟧ yellow."
+  },
+  {
+   "n": 1584,
+   "word": "quarter",
+   "pos": "noun",
+   "meaning": "one of four equal parts; 15 minutes; a 25-cent coin",
+   "sentence": "It's a ⟦quarter⟧ past three.",
+   "translation": "It's a ⟦quarter⟧ past three."
+  },
+  {
+   "n": 1585,
+   "word": "rape",
+   "pos": "noun",
+   "meaning": "the crime of forcing someone to have sex",
+   "sentence": "⟦Rape⟧ is a serious crime.",
+   "translation": "⟦Rape⟧ is a serious crime."
+  },
+  {
+   "n": 1586,
+   "word": "prevent",
+   "pos": "verb",
+   "meaning": "to stop something from happening",
+   "sentence": "Washing your hands helps ⟦prevent⟧ colds.",
+   "translation": "Washing your hands helps ⟦prevent⟧ colds."
+  },
+  {
+   "n": 1587,
+   "word": "pocket",
+   "pos": "noun",
+   "meaning": "a small bag sewn into clothes",
+   "sentence": "My phone is in my ⟦pocket⟧.",
+   "translation": "My phone is in my ⟦pocket⟧."
+  },
+  {
+   "n": 1588,
+   "word": "surface",
+   "pos": "noun",
+   "meaning": "the top or outside of something",
+   "sentence": "Wipe the ⟦surface⟧ with a damp cloth.",
+   "translation": "Wipe the ⟦surface⟧ with a damp cloth."
+  },
+  {
+   "n": 1589,
+   "word": "giant",
+   "pos": "adj",
+   "meaning": "very large; (noun) a very big person in stories",
+   "sentence": "We ordered a ⟦giant⟧ pizza.",
+   "translation": "We ordered a ⟦giant⟧ pizza."
+  },
+  {
+   "n": 1590,
+   "word": "lover",
+   "pos": "noun",
+   "meaning": "a person you have a sexual relationship with; a person who loves something (a dog lover)",
+   "sentence": "She's a real animal ⟦lover⟧.",
+   "translation": "She's a real animal ⟦lover⟧."
+  },
+  {
+   "n": 1591,
+   "word": "guide",
+   "pos": "noun",
+   "meaning": "a person who shows tourists around; a book with information; (verb) to show the way",
+   "sentence": "Our tour ⟦guide⟧ was really funny.",
+   "translation": "Our tour ⟦guide⟧ was really funny."
+  },
+  {
+   "n": 1592,
+   "word": "sergeant",
+   "pos": "noun",
+   "meaning": "a soldier or police officer of middle rank",
+   "sentence": "The ⟦sergeant⟧ told us to line up.",
+   "translation": "The ⟦sergeant⟧ told us to line up."
+  },
+  {
+   "n": 1593,
+   "word": "expert",
+   "pos": "noun",
+   "meaning": "a person who knows a lot about something",
+   "sentence": "I'm no ⟦expert⟧, but it looks broken.",
+   "translation": "I'm no ⟦expert⟧, but it looks broken."
+  },
+  {
+   "n": 1594,
+   "word": "advantage",
+   "pos": "noun",
+   "meaning": "something that helps you be better or win; take advantage of = to use well or unfairly",
+   "sentence": "Living near work is a big ⟦advantage⟧.",
+   "translation": "Living near work is a big ⟦advantage⟧."
+  },
+  {
+   "n": 1595,
+   "word": "rob",
+   "pos": "verb",
+   "meaning": "to steal from a person or place",
+   "sentence": "Someone ⟦robbed⟧ the bank downtown.",
+   "translation": "Someone ⟦robbed⟧ the bank downtown."
+  },
+  {
+   "n": 1596,
+   "word": "successful",
+   "pos": "adj",
+   "meaning": "having done what you tried to do; having gotten money or fame",
+   "sentence": "Her new business is very ⟦successful⟧.",
+   "translation": "Her new business is very ⟦successful⟧."
+  },
+  {
+   "n": 1597,
+   "word": "confused",
+   "pos": "adj",
+   "meaning": "not able to understand or think clearly",
+   "sentence": "I'm ⟦confused⟧, can you explain again?",
+   "translation": "I'm ⟦confused⟧, can you explain again?"
+  },
+  {
+   "n": 1598,
+   "word": "Japanese",
+   "pos": "adj",
+   "meaning": "from Japan; (noun) the language of Japan",
+   "sentence": "I'm taking a ⟦Japanese⟧ class.",
+   "translation": "I'm taking a ⟦Japanese⟧ class."
+  },
+  {
+   "n": 1599,
+   "word": "edge",
+   "pos": "noun",
+   "meaning": "the outside end or line of something",
+   "sentence": "The glass fell off the ⟦edge⟧ of the table.",
+   "translation": "The glass fell off the ⟦edge⟧ of the table."
+  },
+  {
+   "n": 1600,
+   "word": "wheel",
+   "pos": "noun",
+   "meaning": "a round thing that turns under a car or bike; steering wheel",
+   "sentence": "My bike needs a new front ⟦wheel⟧.",
+   "translation": "My bike needs a new front ⟦wheel⟧."
+  },
+  {
+   "n": 1601,
+   "word": "aid",
+   "pos": "noun",
+   "meaning": "help, especially money, food or care given to people who need it; first aid = quick care for someone who is hurt",
+   "sentence": "We learned first ⟦aid⟧ at work.",
+   "translation": "We learned first ⟦aid⟧ at work."
+  },
+  {
+   "n": 1602,
+   "word": "pig",
+   "pos": "noun",
+   "meaning": "a farm animal with pink skin, a flat nose and a short curly tail",
+   "sentence": "The ⟦pig⟧ is rolling in the mud.",
+   "translation": "The ⟦pig⟧ is rolling in the mud."
+  },
+  {
+   "n": 1603,
+   "word": "incredible",
+   "pos": "adj",
+   "meaning": "amazing; very good; hard to believe",
+   "sentence": "The view from here is ⟦incredible⟧!",
+   "translation": "The view from here is ⟦incredible⟧!"
+  },
+  {
+   "n": 1604,
+   "word": "influence",
+   "pos": "noun",
+   "meaning": "the power to change how someone thinks or acts; verb: to change how someone thinks or acts",
+   "sentence": "My grandmother had a big ⟦influence⟧ on me.",
+   "translation": "My grandmother had a big ⟦influence⟧ on me."
+  },
+  {
+   "n": 1605,
+   "word": "drag",
+   "pos": "verb",
+   "meaning": "to pull something heavy along the ground; what a drag = how boring (informal)",
+   "sentence": "Help me ⟦drag⟧ this box inside.",
+   "translation": "Help me ⟦drag⟧ this box inside."
+  },
+  {
+   "n": 1606,
+   "word": "hardly",
+   "pos": "adv",
+   "meaning": "almost not; only just",
+   "sentence": "I can ⟦hardly⟧ hear you.",
+   "translation": "I can ⟦hardly⟧ hear you."
+  },
+  {
+   "n": 1607,
+   "word": "literally",
+   "pos": "adv",
+   "meaning": "exactly, really; (informal) used to make what you say stronger",
+   "sentence": "I ⟦literally⟧ just got home.",
+   "translation": "I ⟦literally⟧ just got home."
+  },
+  {
+   "n": 1608,
+   "word": "narrator",
+   "pos": "noun",
+   "meaning": "the person who tells the story in a book, movie or show",
+   "sentence": "The ⟦narrator⟧ has a deep voice.",
+   "translation": "The ⟦narrator⟧ has a deep voice."
+  },
+  {
+   "n": 1609,
+   "word": "slip",
+   "pos": "verb",
+   "meaning": "to slide by accident and fall or almost fall; to go somewhere quietly",
+   "sentence": "Be careful, don't ⟦slip⟧ on the ice.",
+   "translation": "Be careful, don't ⟦slip⟧ on the ice."
+  },
+  {
+   "n": 1610,
+   "word": "somehow",
+   "pos": "adv",
+   "meaning": "in a way you don't know or can't explain",
+   "sentence": "⟦Somehow⟧ we got there on time.",
+   "translation": "⟦Somehow⟧ we got there on time."
+  },
+  {
+   "n": 1611,
+   "word": "ignore",
+   "pos": "verb",
+   "meaning": "to pay no attention to someone or something",
+   "sentence": "Just ⟦ignore⟧ him.",
+   "translation": "Just ⟦ignore⟧ him."
+  },
+  {
+   "n": 1612,
+   "word": "loan",
+   "pos": "noun",
+   "meaning": "money that you borrow and must pay back; verb: to lend",
+   "sentence": "We got a ⟦loan⟧ to buy the house.",
+   "translation": "We got a ⟦loan⟧ to buy the house."
+  },
+  {
+   "n": 1613,
+   "word": "magazine",
+   "pos": "noun",
+   "meaning": "a thin book with stories and pictures that comes out every week or month",
+   "sentence": "She's reading a ⟦magazine⟧ on the couch.",
+   "translation": "She's reading a ⟦magazine⟧ on the couch."
+  },
+  {
+   "n": 1614,
+   "word": "whoever",
+   "pos": "pron",
+   "meaning": "any person who; the person who",
+   "sentence": "⟦Whoever⟧ gets home first, start dinner.",
+   "translation": "⟦Whoever⟧ gets home first, start dinner."
+  },
+  {
+   "n": 1615,
+   "word": "asleep",
+   "pos": "adj",
+   "meaning": "sleeping; fall asleep = start to sleep",
+   "sentence": "The kids are finally ⟦asleep⟧.",
+   "translation": "The kids are finally ⟦asleep⟧."
+  },
+  {
+   "n": 1616,
+   "word": "hook",
+   "pos": "noun",
+   "meaning": "a curved piece of metal or plastic for hanging things or catching fish; verb: hook up = connect",
+   "sentence": "Hang your coat on the ⟦hook⟧.",
+   "translation": "Hang your coat on the ⟦hook⟧."
+  },
+  {
+   "n": 1617,
+   "word": "cream",
+   "pos": "noun",
+   "meaning": "the thick fatty part of milk; a soft thing you put on your skin",
+   "sentence": "Do you want ⟦cream⟧ in your coffee?",
+   "translation": "Do you want ⟦cream⟧ in your coffee?"
+  },
+  {
+   "n": 1618,
+   "word": "bullshit",
+   "pos": "noun",
+   "meaning": "(very rude) nonsense; something that is not true",
+   "sentence": "That's ⟦bullshit⟧ and you know it.",
+   "translation": "That's ⟦bullshit⟧ and you know it."
+  },
+  {
+   "n": 1619,
+   "word": "metal",
+   "pos": "noun",
+   "meaning": "a hard material like iron, gold or steel",
+   "sentence": "This chair is made of ⟦metal⟧.",
+   "translation": "This chair is made of ⟦metal⟧."
+  },
+  {
+   "n": 1620,
+   "word": "agreement",
+   "pos": "noun",
+   "meaning": "a deal or plan that people accept; having the same opinion",
+   "sentence": "We finally reached an ⟦agreement⟧.",
+   "translation": "We finally reached an ⟦agreement⟧."
+  },
+  {
+   "n": 1621,
+   "word": "comfortable",
+   "pos": "adj",
+   "meaning": "feeling relaxed, with no pain or worry; soft and nice to use",
+   "sentence": "This couch is really ⟦comfortable⟧.",
+   "translation": "This couch is really ⟦comfortable⟧."
+  },
+  {
+   "n": 1622,
+   "word": "ocean",
+   "pos": "noun",
+   "meaning": "the very large area of salt water that covers most of the earth",
+   "sentence": "The ⟦ocean⟧ is cold today.",
+   "translation": "The ⟦ocean⟧ is cold today."
+  },
+  {
+   "n": 1623,
+   "word": "prisoner",
+   "pos": "noun",
+   "meaning": "a person who is kept in prison or held by force",
+   "sentence": "The ⟦prisoner⟧ was released yesterday.",
+   "translation": "The ⟦prisoner⟧ was released yesterday."
+  },
+  {
+   "n": 1624,
+   "word": "soft",
+   "pos": "adj",
+   "meaning": "not hard; nice to touch; quiet and gentle",
+   "sentence": "This blanket is so ⟦soft⟧.",
+   "translation": "This blanket is so ⟦soft⟧."
+  },
+  {
+   "n": 1625,
+   "word": "assistant",
+   "pos": "noun",
+   "meaning": "a person whose job is to help someone",
+   "sentence": "My ⟦assistant⟧ will call you back.",
+   "translation": "My ⟦assistant⟧ will call you back."
+  },
+  {
+   "n": 1626,
+   "word": "apple",
+   "pos": "noun",
+   "meaning": "a round fruit with red, green or yellow skin",
+   "sentence": "I eat an ⟦apple⟧ every morning.",
+   "translation": "I eat an ⟦apple⟧ every morning."
+  },
+  {
+   "n": 1627,
+   "word": "capture",
+   "pos": "verb",
+   "meaning": "to catch a person or animal; to show or record something well in a photo or words",
+   "sentence": "The police ⟦captured⟧ the thief.",
+   "translation": "The police ⟦captured⟧ the thief."
+  },
+  {
+   "n": 1628,
+   "word": "upstairs",
+   "pos": "adv",
+   "meaning": "on or to a higher floor of a building",
+   "sentence": "My bedroom is ⟦upstairs⟧.",
+   "translation": "My bedroom is ⟦upstairs⟧."
+  },
+  {
+   "n": 1629,
+   "word": "stress",
+   "pos": "noun",
+   "meaning": "worry and pressure from problems or too much work; verb: to worry (informal)",
+   "sentence": "Exercise helps me deal with ⟦stress⟧.",
+   "translation": "Exercise helps me deal with ⟦stress⟧."
+  },
+  {
+   "n": 1630,
+   "word": "maintain",
+   "pos": "verb",
+   "meaning": "to keep something in good condition or at the same level",
+   "sentence": "It's hard to ⟦maintain⟧ an old house.",
+   "translation": "It's hard to ⟦maintain⟧ an old house."
+  },
+  {
+   "n": 1631,
+   "word": "perfectly",
+   "pos": "adv",
+   "meaning": "in a perfect way; completely",
+   "sentence": "The dress fits ⟦perfectly⟧.",
+   "translation": "The dress fits ⟦perfectly⟧."
+  },
+  {
+   "n": 1632,
+   "word": "library",
+   "pos": "noun",
+   "meaning": "a place where you can read or borrow books",
+   "sentence": "I'm returning these books to the ⟦library⟧.",
+   "translation": "I'm returning these books to the ⟦library⟧."
+  },
+  {
+   "n": 1633,
+   "word": "western",
+   "pos": "adj",
+   "meaning": "in or from the west; noun: a cowboy movie",
+   "sentence": "We drove through the ⟦western⟧ states last summer.",
+   "translation": "We drove through the ⟦western⟧ states last summer."
+  },
+  {
+   "n": 1634,
+   "word": "directly",
+   "pos": "adv",
+   "meaning": "straight, with nothing or no one in between; right away",
+   "sentence": "You can call me ⟦directly⟧.",
+   "translation": "You can call me ⟦directly⟧."
+  },
+  {
+   "n": 1635,
+   "word": "Spanish",
+   "pos": "adj",
+   "meaning": "from Spain; noun: the language of Spain, Mexico and many other countries",
+   "sentence": "Can you help me with my ⟦Spanish⟧ homework?",
+   "translation": "Can you help me with my ⟦Spanish⟧ homework?"
+  },
+  {
+   "n": 1636,
+   "word": "healthy",
+   "pos": "adj",
+   "meaning": "well, not sick; good for your body",
+   "sentence": "Try to eat more ⟦healthy⟧ food.",
+   "translation": "Try to eat more ⟦healthy⟧ food."
+  },
+  {
+   "n": 1637,
+   "word": "chain",
+   "pos": "noun",
+   "meaning": "metal rings joined together in a line; a group of stores or hotels with the same owner",
+   "sentence": "My bike ⟦chain⟧ fell off.",
+   "translation": "My bike ⟦chain⟧ fell off."
+  },
+  {
+   "n": 1638,
+   "word": "asshole",
+   "pos": "noun",
+   "meaning": "(very rude) a mean or stupid person",
+   "sentence": "Don't be such an ⟦asshole⟧.",
+   "translation": "Don't be such an ⟦asshole⟧."
+  },
+  {
+   "n": 1639,
+   "word": "throughout",
+   "pos": "prep",
+   "meaning": "in every part of; during the whole time of",
+   "sentence": "It rained ⟦throughout⟧ the day.",
+   "translation": "It rained ⟦throughout⟧ the day."
+  },
+  {
+   "n": 1640,
+   "word": "silver",
+   "pos": "noun",
+   "meaning": "a shiny gray-white metal; the color of this metal",
+   "sentence": "Her earrings are made of ⟦silver⟧.",
+   "translation": "Her earrings are made of ⟦silver⟧."
+  },
+  {
+   "n": 1641,
+   "word": "protection",
+   "pos": "noun",
+   "meaning": "keeping someone or something safe from harm",
+   "sentence": "Wear sunscreen for ⟦protection⟧ from the sun.",
+   "translation": "Wear sunscreen for ⟦protection⟧ from the sun."
+  },
+  {
+   "n": 1642,
+   "word": "flow",
+   "pos": "verb",
+   "meaning": "to move along smoothly, like water; noun: a smooth movement",
+   "sentence": "The river ⟦flows⟧ into the lake.",
+   "translation": "The river ⟦flows⟧ into the lake."
+  },
+  {
+   "n": 1643,
+   "word": "shower",
+   "pos": "noun",
+   "meaning": "washing your body under water that falls from above; the place where you do this; a short rain",
+   "sentence": "I'm going to take a ⟦shower⟧.",
+   "translation": "I'm going to take a ⟦shower⟧."
+  },
+  {
+   "n": 1644,
+   "word": "newspaper",
+   "pos": "noun",
+   "meaning": "printed pages with news that come out every day or week",
+   "sentence": "My dad reads the ⟦newspaper⟧ every morning.",
+   "translation": "My dad reads the ⟦newspaper⟧ every morning."
+  },
+  {
+   "n": 1645,
+   "word": "surgery",
+   "pos": "noun",
+   "meaning": "medical treatment where a doctor cuts open the body to fix something",
+   "sentence": "My uncle needs ⟦surgery⟧ on his knee.",
+   "translation": "My uncle needs ⟦surgery⟧ on his knee."
+  },
+  {
+   "n": 1646,
+   "word": "dumb",
+   "pos": "adj",
+   "meaning": "stupid (informal)",
+   "sentence": "That was a ⟦dumb⟧ idea.",
+   "translation": "That was a ⟦dumb⟧ idea."
+  },
+  {
+   "n": 1647,
+   "word": "dump",
+   "pos": "verb",
+   "meaning": "to throw away or drop carelessly; (informal) to end a relationship with someone; noun: a place for trash",
+   "sentence": "She ⟦dumped⟧ her boyfriend last week.",
+   "translation": "She ⟦dumped⟧ her boyfriend last week."
+  },
+  {
+   "n": 1648,
+   "word": "warn",
+   "pos": "verb",
+   "meaning": "to tell someone about a danger or problem before it happens",
+   "sentence": "I ⟦warned⟧ you about the traffic.",
+   "translation": "I ⟦warned⟧ you about the traffic."
+  },
+  {
+   "n": 1649,
+   "word": "impact",
+   "pos": "noun",
+   "meaning": "a strong effect on something; the force when one thing hits another",
+   "sentence": "Your words had a real ⟦impact⟧ on me.",
+   "translation": "Your words had a real ⟦impact⟧ on me."
+  },
+  {
+   "n": 1650,
+   "word": "embarrassed",
+   "pos": "adj",
+   "meaning": "feeling shy or ashamed in front of other people (embarrass, embarrassing)",
+   "sentence": "I was so ⟦embarrassed⟧ when I fell.",
+   "translation": "I was so ⟦embarrassed⟧ when I fell."
+  },
+  {
+   "n": 1651,
+   "word": "attorney",
+   "pos": "noun",
+   "meaning": "a lawyer",
+   "sentence": "Her mom is an ⟦attorney⟧.",
+   "translation": "Her mom is an ⟦attorney⟧."
+  },
+  {
+   "n": 1652,
+   "word": "spell",
+   "pos": "verb",
+   "meaning": "to say or write the letters of a word in order (spelled); noun: magic words",
+   "sentence": "How do you ⟦spell⟧ your last name?",
+   "translation": "How do you ⟦spell⟧ your last name?"
+  },
+  {
+   "n": 1653,
+   "word": "balance",
+   "pos": "noun",
+   "meaning": "being steady and not falling over; the money in a bank account",
+   "sentence": "I lost my ⟦balance⟧ and fell.",
+   "translation": "I lost my ⟦balance⟧ and fell."
+  },
+  {
+   "n": 1654,
+   "word": "twenty",
+   "pos": "num",
+   "meaning": "the number 20",
+   "sentence": "I need ⟦twenty⟧ dollars.",
+   "translation": "I need ⟦twenty⟧ dollars."
+  },
+  {
+   "n": 1655,
+   "word": "lab",
+   "pos": "noun",
+   "meaning": "a room for science work and tests (short for laboratory)",
+   "sentence": "The ⟦lab⟧ results will be ready tomorrow.",
+   "translation": "The ⟦lab⟧ results will be ready tomorrow."
+  },
+  {
+   "n": 1656,
+   "word": "thought",
+   "pos": "noun",
+   "meaning": "an idea or opinion; the act of thinking",
+   "sentence": "Thanks, that's a kind ⟦thought⟧.",
+   "translation": "Thanks, that's a kind ⟦thought⟧."
+  },
+  {
+   "n": 1657,
+   "word": "sugar",
+   "pos": "noun",
+   "meaning": "a sweet white or brown food used to make things sweet",
+   "sentence": "Do you take ⟦sugar⟧ in your tea?",
+   "translation": "Do you take ⟦sugar⟧ in your tea?"
+  },
+  {
+   "n": 1658,
+   "word": "gang",
+   "pos": "noun",
+   "meaning": "a group of people who commit crimes together; (informal) a group of friends",
+   "sentence": "He joined a ⟦gang⟧ when he was young.",
+   "translation": "He joined a ⟦gang⟧ when he was young."
+  },
+  {
+   "n": 1659,
+   "word": "license",
+   "pos": "noun",
+   "meaning": "an official paper that lets you do something, like drive",
+   "sentence": "Can I see your driver's ⟦license⟧?",
+   "translation": "Can I see your driver's ⟦license⟧?"
+  },
+  {
+   "n": 1660,
+   "word": "unfortunately",
+   "pos": "adv",
+   "meaning": "sadly; used to say something is bad news",
+   "sentence": "⟦Unfortunately⟧, the store is closed today.",
+   "translation": "⟦Unfortunately⟧, the store is closed today."
+  },
+  {
+   "n": 1661,
+   "word": "meal",
+   "pos": "noun",
+   "meaning": "food eaten at one time, like breakfast, lunch or dinner",
+   "sentence": "Thanks for the delicious ⟦meal⟧.",
+   "translation": "Thanks for the delicious ⟦meal⟧."
+  },
+  {
+   "n": 1662,
+   "word": "coast",
+   "pos": "noun",
+   "meaning": "the land next to the sea",
+   "sentence": "We drove along the ⟦coast⟧.",
+   "translation": "We drove along the ⟦coast⟧."
+  },
+  {
+   "n": 1663,
+   "word": "injury",
+   "pos": "noun",
+   "meaning": "damage to the body, from an accident or attack",
+   "sentence": "He missed the game because of an ⟦injury⟧.",
+   "translation": "He missed the game because of an ⟦injury⟧."
+  },
+  {
+   "n": 1664,
+   "word": "construction",
+   "pos": "noun",
+   "meaning": "the building of houses, roads and other things",
+   "sentence": "There's ⟦construction⟧ on the highway again.",
+   "translation": "There's ⟦construction⟧ on the highway again."
+  },
+  {
+   "n": 1665,
+   "word": "commission",
+   "pos": "noun",
+   "meaning": "money paid to someone for each thing they sell; an official group that looks into something",
+   "sentence": "She gets a ⟦commission⟧ on every car she sells.",
+   "translation": "She gets a ⟦commission⟧ on every car she sells."
+  },
+  {
+   "n": 1666,
+   "word": "usual",
+   "pos": "adj",
+   "meaning": "normal; happening most of the time; as usual = like always",
+   "sentence": "He was late, as ⟦usual⟧.",
+   "translation": "He was late, as ⟦usual⟧."
+  },
+  {
+   "n": 1667,
+   "word": "particularly",
+   "pos": "adv",
+   "meaning": "especially; more than usual",
+   "sentence": "I'm not ⟦particularly⟧ hungry.",
+   "translation": "I'm not ⟦particularly⟧ hungry."
+  },
+  {
+   "n": 1668,
+   "word": "inspector",
+   "pos": "noun",
+   "meaning": "a person whose job is to check that things are done right; a police officer of high rank",
+   "sentence": "The ⟦inspector⟧ checked the restaurant kitchen.",
+   "translation": "The ⟦inspector⟧ checked the restaurant kitchen."
+  },
+  {
+   "n": 1669,
+   "word": "cent",
+   "pos": "noun",
+   "meaning": "one hundredth of a dollar; a coin worth this (a penny)",
+   "sentence": "It costs ninety-nine ⟦cents⟧.",
+   "translation": "It costs ninety-nine ⟦cents⟧."
+  },
+  {
+   "n": 1670,
+   "word": "ancient",
+   "pos": "adj",
+   "meaning": "very old; from a long time ago",
+   "sentence": "We learned about ⟦ancient⟧ history in school.",
+   "translation": "We learned about ⟦ancient⟧ history in school."
+  },
+  {
+   "n": 1671,
+   "word": "applause",
+   "pos": "noun",
+   "meaning": "the sound of people clapping their hands to show they liked something",
+   "sentence": "Let's give her a round of ⟦applause⟧!",
+   "translation": "Let's give her a round of ⟦applause⟧!"
+  },
+  {
+   "n": 1672,
+   "word": "Monday",
+   "pos": "noun",
+   "meaning": "the day after Sunday",
+   "sentence": "I have a meeting on ⟦Monday⟧.",
+   "translation": "I have a meeting on ⟦Monday⟧."
+  },
+  {
+   "n": 1673,
+   "word": "secure",
+   "pos": "adj",
+   "meaning": "safe; firmly closed or fixed; verb: to make safe, or to get something",
+   "sentence": "Is this website ⟦secure⟧?",
+   "translation": "Is this website ⟦secure⟧?"
+  },
+  {
+   "n": 1674,
+   "word": "mayor",
+   "pos": "noun",
+   "meaning": "the leader of a city or town government",
+   "sentence": "The ⟦mayor⟧ opened the new park.",
+   "translation": "The ⟦mayor⟧ opened the new park."
+  },
+  {
+   "n": 1675,
+   "word": "afford",
+   "pos": "verb",
+   "meaning": "to have enough money or time for something",
+   "sentence": "We can't ⟦afford⟧ a new car right now.",
+   "translation": "We can't ⟦afford⟧ a new car right now."
+  },
+  {
+   "n": 1676,
+   "word": "sword",
+   "pos": "noun",
+   "meaning": "a weapon with a long sharp metal blade",
+   "sentence": "The knight carried a ⟦sword⟧.",
+   "translation": "The knight carried a ⟦sword⟧."
+  },
+  {
+   "n": 1677,
+   "word": "ill",
+   "pos": "adj",
+   "meaning": "sick",
+   "sentence": "My grandmother is very ⟦ill⟧.",
+   "translation": "My grandmother is very ⟦ill⟧."
+  },
+  {
+   "n": 1678,
+   "word": "border",
+   "pos": "noun",
+   "meaning": "the line between two countries or areas; an edge",
+   "sentence": "We crossed the ⟦border⟧ at noon.",
+   "translation": "We crossed the ⟦border⟧ at noon."
+  },
+  {
+   "n": 1679,
+   "word": "sexual",
+   "pos": "adj",
+   "meaning": "about sex",
+   "sentence": "The class teaches teens about ⟦sexual⟧ health.",
+   "translation": "The class teaches teens about ⟦sexual⟧ health."
+  },
+  {
+   "n": 1680,
+   "word": "previous",
+   "pos": "adj",
+   "meaning": "before this one; earlier",
+   "sentence": "I liked my ⟦previous⟧ job better.",
+   "translation": "I liked my ⟦previous⟧ job better."
+  },
+  {
+   "n": 1681,
+   "word": "register",
+   "pos": "verb",
+   "meaning": "to put your name on an official list; noun: a cash register in a store",
+   "sentence": "You need to ⟦register⟧ for the class online.",
+   "translation": "You need to ⟦register⟧ for the class online."
+  },
+  {
+   "n": 1682,
+   "word": "poison",
+   "pos": "noun",
+   "meaning": "something that can kill or hurt you if you eat, drink or breathe it",
+   "sentence": "Keep that ⟦poison⟧ away from the dog.",
+   "translation": "Keep that ⟦poison⟧ away from the dog."
+  },
+  {
+   "n": 1683,
+   "word": "route",
+   "pos": "noun",
+   "meaning": "the way from one place to another",
+   "sentence": "What's the fastest ⟦route⟧ to the airport?",
+   "translation": "What's the fastest ⟦route⟧ to the airport?"
+  },
+  {
+   "n": 1684,
+   "word": "tool",
+   "pos": "noun",
+   "meaning": "a thing you hold in your hand to do a job, like a hammer",
+   "sentence": "My dad keeps his ⟦tools⟧ in the garage.",
+   "translation": "My dad keeps his ⟦tools⟧ in the garage."
+  },
+  {
+   "n": 1685,
+   "word": "universe",
+   "pos": "noun",
+   "meaning": "everything that exists, including all the stars and planets",
+   "sentence": "Do you think we're alone in the ⟦universe⟧?",
+   "translation": "Do you think we're alone in the ⟦universe⟧?"
+  },
+  {
+   "n": 1686,
+   "word": "alarm",
+   "pos": "noun",
+   "meaning": "a loud sound that warns you of danger; a clock that wakes you up",
+   "sentence": "My ⟦alarm⟧ didn't go off this morning.",
+   "translation": "My ⟦alarm⟧ didn't go off this morning."
+  },
+  {
+   "n": 1687,
+   "word": "harm",
+   "pos": "noun",
+   "meaning": "hurt or damage; verb: to hurt",
+   "sentence": "He didn't mean any ⟦harm⟧.",
+   "translation": "He didn't mean any ⟦harm⟧."
+  },
+  {
+   "n": 1688,
+   "word": "bond",
+   "pos": "noun",
+   "meaning": "a close feeling between people; a paper you buy from a government or company that pays back later",
+   "sentence": "The sisters have a strong ⟦bond⟧.",
+   "translation": "The sisters have a strong ⟦bond⟧."
+  },
+  {
+   "n": 1689,
+   "word": "journey",
+   "pos": "noun",
+   "meaning": "a trip, especially a long one",
+   "sentence": "It was a long ⟦journey⟧ home.",
+   "translation": "It was a long ⟦journey⟧ home."
+  },
+  {
+   "n": 1690,
+   "word": "therefore",
+   "pos": "adv",
+   "meaning": "for that reason; so (formal)",
+   "sentence": "She was sick and ⟦therefore⟧ stayed home.",
+   "translation": "She was sick and ⟦therefore⟧ stayed home."
+  },
+  {
+   "n": 1691,
+   "word": "creature",
+   "pos": "noun",
+   "meaning": "any living thing, especially an animal or a strange animal",
+   "sentence": "What is that little ⟦creature⟧ in the garden?",
+   "translation": "What is that little ⟦creature⟧ in the garden?"
+  },
+  {
+   "n": 1692,
+   "word": "progress",
+   "pos": "noun",
+   "meaning": "moving forward; getting better at something",
+   "sentence": "You're making great ⟦progress⟧!",
+   "translation": "You're making great ⟦progress⟧!"
+  },
+  {
+   "n": 1693,
+   "word": "communication",
+   "pos": "noun",
+   "meaning": "sharing information or feelings with others",
+   "sentence": "Good ⟦communication⟧ is important in a marriage.",
+   "translation": "Good ⟦communication⟧ is important in a marriage."
+  },
+  {
+   "n": 1694,
+   "word": "joy",
+   "pos": "noun",
+   "meaning": "great happiness",
+   "sentence": "Her new baby brings her so much ⟦joy⟧.",
+   "translation": "Her new baby brings her so much ⟦joy⟧."
+  },
+  {
+   "n": 1695,
+   "word": "scale",
+   "pos": "noun",
+   "meaning": "a range of numbers for measuring; a machine for weighing things; size",
+   "sentence": "On a ⟦scale⟧ of one to ten, how much does it hurt?",
+   "translation": "On a ⟦scale⟧ of one to ten, how much does it hurt?"
+  },
+  {
+   "n": 1696,
+   "word": "aim",
+   "pos": "verb",
+   "meaning": "to plan or try to do something; to point something at a target",
+   "sentence": "We ⟦aim⟧ to finish by Friday.",
+   "translation": "We ⟦aim⟧ to finish by Friday."
+  },
+  {
+   "n": 1697,
+   "word": "regret",
+   "pos": "verb",
+   "meaning": "to feel sorry or sad about something you did or didn't do (regretted)",
+   "sentence": "You won't ⟦regret⟧ it!",
+   "translation": "You won't ⟦regret⟧ it!"
+  },
+  {
+   "n": 1698,
+   "word": "estate",
+   "pos": "noun",
+   "meaning": "all the money and property a person owns, especially when they die; real estate = land and buildings",
+   "sentence": "She works in real ⟦estate⟧.",
+   "translation": "She works in real ⟦estate⟧."
+  },
+  {
+   "n": 1699,
+   "word": "climb",
+   "pos": "verb",
+   "meaning": "to go up something using your hands and feet",
+   "sentence": "The kids love to ⟦climb⟧ trees.",
+   "translation": "The kids love to ⟦climb⟧ trees."
+  },
+  {
+   "n": 1700,
+   "word": "coat",
+   "pos": "noun",
+   "meaning": "a warm piece of clothing worn over other clothes outside; a layer of paint",
+   "sentence": "Put on your ⟦coat⟧, it's cold.",
+   "translation": "Put on your ⟦coat⟧, it's cold."
+  },
+  {
+   "n": 1701,
+   "word": "conduct",
+   "pos": "verb",
+   "meaning": "to organize and do something, like a test or a study; to lead an orchestra; noun: behavior",
+   "sentence": "They ⟦conducted⟧ a study on sleep.",
+   "translation": "They ⟦conducted⟧ a study on sleep."
+  },
+  {
+   "n": 1702,
+   "word": "whenever",
+   "pos": "conj",
+   "meaning": "every time that; at any time",
+   "sentence": "Call me ⟦whenever⟧ you want.",
+   "translation": "Call me ⟦whenever⟧ you want."
+  },
+  {
+   "n": 1703,
+   "word": "shoulder",
+   "pos": "noun",
+   "meaning": "the part of the body between the neck and the arm",
+   "sentence": "My ⟦shoulder⟧ hurts.",
+   "translation": "My ⟦shoulder⟧ hurts."
+  },
+  {
+   "n": 1704,
+   "word": "ought",
+   "pos": "verb",
+   "meaning": "ought to = should",
+   "sentence": "You ⟦ought⟧ to call your mother.",
+   "translation": "You ⟦ought⟧ to call your mother."
+  },
+  {
+   "n": 1705,
+   "word": "locate",
+   "pos": "verb",
+   "meaning": "to find where something is; be located = be in a place",
+   "sentence": "The hotel is ⟦located⟧ near the beach.",
+   "translation": "The hotel is ⟦located⟧ near the beach."
+  },
+  {
+   "n": 1706,
+   "word": "majesty",
+   "pos": "noun",
+   "meaning": "Your/His/Her Majesty = how you speak to or about a king or queen",
+   "sentence": "Yes, Your ⟦Majesty⟧.",
+   "translation": "Yes, Your ⟦Majesty⟧."
+  },
+  {
+   "n": 1707,
+   "word": "inform",
+   "pos": "verb",
+   "meaning": "to tell someone facts or news, often officially",
+   "sentence": "Please ⟦inform⟧ us if you will be late.",
+   "translation": "Please ⟦inform⟧ us if you will be late."
+  },
+  {
+   "n": 1708,
+   "word": "equipment",
+   "pos": "noun",
+   "meaning": "the tools and machines you need for a job or activity",
+   "sentence": "The gym has new ⟦equipment⟧.",
+   "translation": "The gym has new ⟦equipment⟧."
+  },
+  {
+   "n": 1709,
+   "word": "bowl",
+   "pos": "noun",
+   "meaning": "a round deep dish for food like soup or cereal; bowling = a game where you roll a ball at pins",
+   "sentence": "I had a ⟦bowl⟧ of cereal for breakfast.",
+   "translation": "I had a ⟦bowl⟧ of cereal for breakfast."
+  },
+  {
+   "n": 1710,
+   "word": "debt",
+   "pos": "noun",
+   "meaning": "money that you owe",
+   "sentence": "We're finally out of ⟦debt⟧!",
+   "translation": "We're finally out of ⟦debt⟧!"
+  },
+  {
+   "n": 1711,
+   "word": "fully",
+   "pos": "adv",
+   "meaning": "completely",
+   "sentence": "The hotel is ⟦fully⟧ booked.",
+   "translation": "The hotel is ⟦fully⟧ booked."
+  },
+  {
+   "n": 1712,
+   "word": "horrible",
+   "pos": "adj",
+   "meaning": "very bad or unpleasant",
+   "sentence": "The weather was ⟦horrible⟧ all week.",
+   "translation": "The weather was ⟦horrible⟧ all week."
+  },
+  {
+   "n": 1713,
+   "word": "division",
+   "pos": "noun",
+   "meaning": "a part of a company, army or sports league; splitting into parts; (math) dividing",
+   "sentence": "Our team is first in its ⟦division⟧.",
+   "translation": "Our team is first in its ⟦division⟧."
+  },
+  {
+   "n": 1714,
+   "word": "victory",
+   "pos": "noun",
+   "meaning": "winning a game, fight or war",
+   "sentence": "The team celebrated their ⟦victory⟧.",
+   "translation": "The team celebrated their ⟦victory⟧."
+  },
+  {
+   "n": 1715,
+   "word": "zone",
+   "pos": "noun",
+   "meaning": "an area with a special use or feature",
+   "sentence": "This is a no-parking ⟦zone⟧.",
+   "translation": "This is a no-parking ⟦zone⟧."
+  },
+  {
+   "n": 1716,
+   "word": "talent",
+   "pos": "noun",
+   "meaning": "a natural ability to do something well",
+   "sentence": "Your daughter has a real ⟦talent⟧ for music.",
+   "translation": "Your daughter has a real ⟦talent⟧ for music."
+  },
+  {
+   "n": 1717,
+   "word": "studio",
+   "pos": "noun",
+   "meaning": "a room where music, TV or movies are made, or where an artist works; a small apartment with one main room",
+   "sentence": "The band is recording in the ⟦studio⟧.",
+   "translation": "The band is recording in the ⟦studio⟧."
+  },
+  {
+   "n": 1718,
+   "word": "tiny",
+   "pos": "adj",
+   "meaning": "very small",
+   "sentence": "Their apartment is ⟦tiny⟧.",
+   "translation": "Their apartment is ⟦tiny⟧."
+  },
+  {
+   "n": 1719,
+   "word": "punch",
+   "pos": "verb",
+   "meaning": "to hit hard with your fist; noun: a sweet fruit drink",
+   "sentence": "My brother ⟦punched⟧ me in the arm.",
+   "translation": "My brother ⟦punched⟧ me in the arm."
+  },
+  {
+   "n": 1720,
+   "word": "television",
+   "pos": "noun",
+   "meaning": "a TV; the programs shown on it",
+   "sentence": "There's nothing good on ⟦television⟧ tonight.",
+   "translation": "There's nothing good on ⟦television⟧ tonight."
+  },
+  {
+   "n": 1721,
+   "word": "commercial",
+   "pos": "noun",
+   "meaning": "an ad on TV or radio; adj: about buying and selling",
+   "sentence": "I hate this ⟦commercial⟧.",
+   "translation": "I hate this ⟦commercial⟧."
+  },
+  {
+   "n": 1722,
+   "word": "organize",
+   "pos": "verb",
+   "meaning": "to plan something; to put things in order (British: organise)",
+   "sentence": "I need to ⟦organize⟧ my closet.",
+   "translation": "I need to ⟦organize⟧ my closet."
+  },
+  {
+   "n": 1723,
+   "word": "bath",
+   "pos": "noun",
+   "meaning": "washing your body in a tub of water; the tub itself",
+   "sentence": "The baby needs a ⟦bath⟧.",
+   "translation": "The baby needs a ⟦bath⟧."
+  },
+  {
+   "n": 1724,
+   "word": "respond",
+   "pos": "verb",
+   "meaning": "to answer; to react",
+   "sentence": "She didn't ⟦respond⟧ to my text.",
+   "translation": "She didn't ⟦respond⟧ to my text."
+  },
+  {
+   "n": 1725,
+   "word": "billion",
+   "pos": "num",
+   "meaning": "1,000,000,000; a thousand million",
+   "sentence": "There are about eight ⟦billion⟧ people in the world.",
+   "translation": "There are about eight ⟦billion⟧ people in the world."
+  },
+  {
+   "n": 1726,
+   "word": "tank",
+   "pos": "noun",
+   "meaning": "a container for liquid or gas; a heavy army vehicle with a big gun",
+   "sentence": "Fill up the ⟦tank⟧ before the trip.",
+   "translation": "Fill up the ⟦tank⟧ before the trip."
+  },
+  {
+   "n": 1727,
+   "word": "circle",
+   "pos": "noun",
+   "meaning": "a round shape like an O; a group of people",
+   "sentence": "The kids sat in a ⟦circle⟧.",
+   "translation": "The kids sat in a ⟦circle⟧."
+  },
+  {
+   "n": 1728,
+   "word": "surely",
+   "pos": "adv",
+   "meaning": "certainly; used to say you think something must be true",
+   "sentence": "⟦Surely⟧ you don't believe him?",
+   "translation": "⟦Surely⟧ you don't believe him?"
+  },
+  {
+   "n": 1729,
+   "word": "civil",
+   "pos": "adj",
+   "meaning": "about ordinary people, not the army or the church; polite; civil rights = equal rights for everyone",
+   "sentence": "They got married in a ⟦civil⟧ ceremony.",
+   "translation": "They got married in a ⟦civil⟧ ceremony."
+  },
+  {
+   "n": 1730,
+   "word": "propose",
+   "pos": "verb",
+   "meaning": "to suggest a plan; to ask someone to marry you",
+   "sentence": "He ⟦proposed⟧ to her on the beach.",
+   "translation": "He ⟦proposed⟧ to her on the beach."
+  },
+  {
+   "n": 1731,
+   "word": "prime",
+   "pos": "adj",
+   "meaning": "most important; best; prime minister = the leader of the government in some countries",
+   "sentence": "This house is in a ⟦prime⟧ location.",
+   "translation": "This house is in a ⟦prime⟧ location."
+  },
+  {
+   "n": 1732,
+   "word": "gray",
+   "pos": "adj",
+   "meaning": "the color between black and white (British: grey)",
+   "sentence": "My dad's hair is turning ⟦gray⟧.",
+   "translation": "My dad's hair is turning ⟦gray⟧."
+  },
+  {
+   "n": 1733,
+   "word": "defeat",
+   "pos": "verb",
+   "meaning": "to win against someone in a game or fight; noun: losing",
+   "sentence": "Our team ⟦defeated⟧ the champions.",
+   "translation": "Our team ⟦defeated⟧ the champions."
+  },
+  {
+   "n": 1734,
+   "word": "snow",
+   "pos": "noun",
+   "meaning": "soft white pieces of frozen water that fall from the sky",
+   "sentence": "The kids are playing in the ⟦snow⟧.",
+   "translation": "The kids are playing in the ⟦snow⟧."
+  },
+  {
+   "n": 1735,
+   "word": "bike",
+   "pos": "noun",
+   "meaning": "a bicycle; (informal) a motorcycle",
+   "sentence": "I ride my ⟦bike⟧ to work.",
+   "translation": "I ride my ⟦bike⟧ to work."
+  },
+  {
+   "n": 1736,
+   "word": "wire",
+   "pos": "noun",
+   "meaning": "a long thin piece of metal, used for electricity or to hold things",
+   "sentence": "Don't touch that ⟦wire⟧!",
+   "translation": "Don't touch that ⟦wire⟧!"
+  },
+  {
+   "n": 1737,
+   "word": "recommend",
+   "pos": "verb",
+   "meaning": "to say that something is good or that someone should do something",
+   "sentence": "Can you ⟦recommend⟧ a good restaurant?",
+   "translation": "Can you ⟦recommend⟧ a good restaurant?"
+  },
+  {
+   "n": 1738,
+   "word": "slowly",
+   "pos": "adv",
+   "meaning": "not fast",
+   "sentence": "Drive ⟦slowly⟧, the road is icy.",
+   "translation": "Drive ⟦slowly⟧, the road is icy."
+  },
+  {
+   "n": 1739,
+   "word": "achieve",
+   "pos": "verb",
+   "meaning": "to succeed in doing something after working hard",
+   "sentence": "You can ⟦achieve⟧ anything if you try.",
+   "translation": "You can ⟦achieve⟧ anything if you try."
+  },
+  {
+   "n": 1740,
+   "word": "basic",
+   "pos": "adj",
+   "meaning": "simple; the most important and necessary; basics = the simple main facts or things",
+   "sentence": "I only know ⟦basic⟧ French.",
+   "translation": "I only know ⟦basic⟧ French."
+  },
+  {
+   "n": 1741,
+   "word": "goddamn",
+   "pos": "adj",
+   "meaning": "(rude) used to show anger; damned",
+   "sentence": "Where are my ⟦goddamn⟧ keys?",
+   "translation": "Where are my ⟦goddamn⟧ keys?"
+  },
+  {
+   "n": 1742,
+   "word": "governor",
+   "pos": "noun",
+   "meaning": "the elected leader of a US state",
+   "sentence": "The ⟦governor⟧ visited our school.",
+   "translation": "The ⟦governor⟧ visited our school."
+  },
+  {
+   "n": 1743,
+   "word": "expensive",
+   "pos": "adj",
+   "meaning": "costing a lot of money",
+   "sentence": "This restaurant is too ⟦expensive⟧.",
+   "translation": "This restaurant is too ⟦expensive⟧."
+  },
+  {
+   "n": 1744,
+   "word": "rat",
+   "pos": "noun",
+   "meaning": "an animal like a big mouse with a long tail; (informal) a person who tells secrets or cheats",
+   "sentence": "I saw a ⟦rat⟧ in the subway.",
+   "translation": "I saw a ⟦rat⟧ in the subway."
+  },
+  {
+   "n": 1745,
+   "word": "highly",
+   "pos": "adv",
+   "meaning": "very; very much",
+   "sentence": "I ⟦highly⟧ recommend this book.",
+   "translation": "I ⟦highly⟧ recommend this book."
+  },
+  {
+   "n": 1746,
+   "word": "mostly",
+   "pos": "adv",
+   "meaning": "mainly; most of the time",
+   "sentence": "The guests were ⟦mostly⟧ family.",
+   "translation": "The guests were ⟦mostly⟧ family."
+  },
+  {
+   "n": 1747,
+   "word": "negative",
+   "pos": "adj",
+   "meaning": "bad or harmful; thinking only of the bad side; saying no; (of a test) showing something is not there",
+   "sentence": "Try not to be so ⟦negative⟧.",
+   "translation": "Try not to be so ⟦negative⟧."
+  },
+  {
+   "n": 1748,
+   "word": "brilliant",
+   "pos": "adj",
+   "meaning": "very smart; very bright; (British) great",
+   "sentence": "She's a ⟦brilliant⟧ student.",
+   "translation": "She's a ⟦brilliant⟧ student."
+  },
+  {
+   "n": 1749,
+   "word": "sample",
+   "pos": "noun",
+   "meaning": "a small amount of something that shows what the rest is like",
+   "sentence": "Would you like a free ⟦sample⟧?",
+   "translation": "Would you like a free ⟦sample⟧?"
+  },
+  {
+   "n": 1750,
+   "word": "session",
+   "pos": "noun",
+   "meaning": "a period of time for an activity",
+   "sentence": "My next therapy ⟦session⟧ is on Thursday.",
+   "translation": "My next therapy ⟦session⟧ is on Thursday."
+  },
+  {
+   "n": 1751,
+   "word": "kinda",
+   "pos": "adv",
+   "meaning": "kind of; a little; somewhat (informal, spoken)",
+   "sentence": "I'm ⟦kinda⟧ tired.",
+   "translation": "I'm ⟦kinda⟧ tired."
+  },
+  {
+   "n": 1752,
+   "word": "basically",
+   "pos": "adv",
+   "meaning": "in the most important ways; in simple words",
+   "sentence": "It's ⟦basically⟧ the same thing.",
+   "translation": "It's ⟦basically⟧ the same thing."
+  },
+  {
+   "n": 1753,
+   "word": "politics",
+   "pos": "noun",
+   "meaning": "the activities of government and of people who want power in it",
+   "sentence": "I try not to talk about ⟦politics⟧ at dinner.",
+   "translation": "I try not to talk about ⟦politics⟧ at dinner."
+  },
+  {
+   "n": 1754,
+   "word": "facility",
+   "pos": "noun",
+   "meaning": "a building or place for a special use; facilities = rooms and equipment for something",
+   "sentence": "The school has great sports ⟦facilities⟧.",
+   "translation": "The school has great sports ⟦facilities⟧."
+  },
+  {
+   "n": 1755,
+   "word": "tall",
+   "pos": "adj",
+   "meaning": "high; bigger than usual from bottom to top",
+   "sentence": "How ⟦tall⟧ are you?",
+   "translation": "How ⟦tall⟧ are you?"
+  },
+  {
+   "n": 1756,
+   "word": "investigate",
+   "pos": "verb",
+   "meaning": "to try to find out the facts about something",
+   "sentence": "The police are ⟦investigating⟧ the fire.",
+   "translation": "The police are ⟦investigating⟧ the fire."
+  },
+  {
+   "n": 1757,
+   "word": "Italian",
+   "pos": "adj",
+   "meaning": "from Italy; noun: the language of Italy",
+   "sentence": "Let's get ⟦Italian⟧ food tonight.",
+   "translation": "Let's get ⟦Italian⟧ food tonight."
+  },
+  {
+   "n": 1758,
+   "word": "lip",
+   "pos": "noun",
+   "meaning": "one of the two soft edges of your mouth",
+   "sentence": "My ⟦lips⟧ are dry.",
+   "translation": "My ⟦lips⟧ are dry."
+  },
+  {
+   "n": 1759,
+   "word": "charm",
+   "pos": "noun",
+   "meaning": "a quality that makes people like someone or something; a small object worn for luck; charming = very pleasant",
+   "sentence": "The old town has a lot of ⟦charm⟧.",
+   "translation": "The old town has a lot of ⟦charm⟧."
+  },
+  {
+   "n": 1760,
+   "word": "iron",
+   "pos": "noun",
+   "meaning": "a strong hard metal; a hot tool for making clothes smooth; verb: to make clothes smooth",
+   "sentence": "Spinach is full of ⟦iron⟧.",
+   "translation": "Spinach is full of ⟦iron⟧."
+  },
+  {
+   "n": 1761,
+   "word": "exercise",
+   "pos": "noun",
+   "meaning": "activity to keep your body healthy; a practice task",
+   "sentence": "I get ⟦exercise⟧ by walking the dog.",
+   "translation": "I get ⟦exercise⟧ by walking the dog."
+  },
+  {
+   "n": 1762,
+   "word": "whisper",
+   "pos": "verb",
+   "meaning": "to speak very quietly",
+   "sentence": "Why are you ⟦whispering⟧?",
+   "translation": "Why are you ⟦whispering⟧?"
+  },
+  {
+   "n": 1763,
+   "word": "knee",
+   "pos": "noun",
+   "meaning": "the joint in the middle of your leg where it bends",
+   "sentence": "My ⟦knee⟧ hurts when I run.",
+   "translation": "My ⟦knee⟧ hurts when I run."
+  },
+  {
+   "n": 1764,
+   "word": "roof",
+   "pos": "noun",
+   "meaning": "the top part of a building or car",
+   "sentence": "The ⟦roof⟧ is leaking again.",
+   "translation": "The ⟦roof⟧ is leaking again."
+  },
+  {
+   "n": 1765,
+   "word": "fourth",
+   "pos": "num",
+   "meaning": "number 4 in order; one fourth = a quarter",
+   "sentence": "We live on the ⟦fourth⟧ floor.",
+   "translation": "We live on the ⟦fourth⟧ floor."
+  },
+  {
+   "n": 1766,
+   "word": "environment",
+   "pos": "noun",
+   "meaning": "the natural world of air, land, water, plants and animals; the place and conditions around you",
+   "sentence": "We should protect the ⟦environment⟧.",
+   "translation": "We should protect the ⟦environment⟧."
+  },
+  {
+   "n": 1767,
+   "word": "rescue",
+   "pos": "verb",
+   "meaning": "to save someone from danger; noun: saving someone",
+   "sentence": "Firefighters ⟦rescued⟧ the cat from the tree.",
+   "translation": "Firefighters ⟦rescued⟧ the cat from the tree."
+  },
+  {
+   "n": 1768,
+   "word": "grandma",
+   "pos": "noun",
+   "meaning": "grandmother (informal)",
+   "sentence": "We're visiting ⟦Grandma⟧ this weekend.",
+   "translation": "We're visiting ⟦Grandma⟧ this weekend."
+  },
+  {
+   "n": 1769,
+   "word": "trace",
+   "pos": "noun",
+   "meaning": "a small sign that something was there; verb: to find where something came from; to copy a drawing",
+   "sentence": "He disappeared without a ⟦trace⟧.",
+   "translation": "He disappeared without a ⟦trace⟧."
+  },
+  {
+   "n": 1770,
+   "word": "proper",
+   "pos": "adj",
+   "meaning": "right, correct, or suitable",
+   "sentence": "You need ⟦proper⟧ shoes for hiking.",
+   "translation": "You need ⟦proper⟧ shoes for hiking."
+  },
+  {
+   "n": 1771,
+   "word": "guarantee",
+   "pos": "verb",
+   "meaning": "to promise that something will happen or is true; noun: a written promise to fix a product",
+   "sentence": "I ⟦guarantee⟧ you'll love it.",
+   "translation": "I ⟦guarantee⟧ you'll love it."
+  },
+  {
+   "n": 1772,
+   "word": "arrange",
+   "pos": "verb",
+   "meaning": "to plan or organize; to put things in order",
+   "sentence": "Can you ⟦arrange⟧ a meeting for Tuesday?",
+   "translation": "Can you ⟦arrange⟧ a meeting for Tuesday?"
+  },
+  {
+   "n": 1773,
+   "word": "extremely",
+   "pos": "adv",
+   "meaning": "very, very",
+   "sentence": "The test was ⟦extremely⟧ hard.",
+   "translation": "The test was ⟦extremely⟧ hard."
+  },
+  {
+   "n": 1774,
+   "word": "appeal",
+   "pos": "verb",
+   "meaning": "to be interesting or attractive to someone; to ask strongly for help; to ask a court to change a decision",
+   "sentence": "The idea doesn't ⟦appeal⟧ to me.",
+   "translation": "The idea doesn't ⟦appeal⟧ to me."
+  },
+  {
+   "n": 1775,
+   "word": "element",
+   "pos": "noun",
+   "meaning": "a basic part of something; (science) a simple substance like gold or oxygen",
+   "sentence": "Trust is an important ⟦element⟧ of friendship.",
+   "translation": "Trust is an important ⟦element⟧ of friendship."
+  },
+  {
+   "n": 1776,
+   "word": "warning",
+   "pos": "noun",
+   "meaning": "something that tells you about a danger or problem",
+   "sentence": "There's a storm ⟦warning⟧ for tonight.",
+   "translation": "There's a storm ⟦warning⟧ for tonight."
+  },
+  {
+   "n": 1777,
+   "word": "rank",
+   "pos": "noun",
+   "meaning": "a position in a group or list, especially in the army or police",
+   "sentence": "What ⟦rank⟧ is your uncle in the army?",
+   "translation": "What ⟦rank⟧ is your uncle in the army?"
+  },
+  {
+   "n": 1778,
+   "word": "champion",
+   "pos": "noun",
+   "meaning": "the winner of a competition",
+   "sentence": "She's the state tennis ⟦champion⟧.",
+   "translation": "She's the state tennis ⟦champion⟧."
+  },
+  {
+   "n": 1779,
+   "word": "spin",
+   "pos": "verb",
+   "meaning": "to turn around and around quickly (spun, spun)",
+   "sentence": "The kids ⟦spin⟧ until they get dizzy.",
+   "translation": "The kids ⟦spin⟧ until they get dizzy."
+  },
+  {
+   "n": 1780,
+   "word": "sacrifice",
+   "pos": "noun",
+   "meaning": "giving up something you want for something more important",
+   "sentence": "My parents made a lot of ⟦sacrifices⟧ for us.",
+   "translation": "My parents made a lot of ⟦sacrifices⟧ for us."
+  },
+  {
+   "n": 1781,
+   "word": "rip",
+   "pos": "verb",
+   "meaning": "to tear quickly; RIP = rest in peace",
+   "sentence": "Oops, I ⟦ripped⟧ my favorite jeans.",
+   "translation": "Oops, I ⟦ripped⟧ my favorite jeans."
+  },
+  {
+   "n": 1782,
+   "word": "sweetheart",
+   "pos": "noun",
+   "meaning": "a word you call someone you love; a boyfriend or girlfriend",
+   "sentence": "Good night, ⟦sweetheart⟧.",
+   "translation": "Good night, ⟦sweetheart⟧."
+  },
+  {
+   "n": 1783,
+   "word": "abandon",
+   "pos": "verb",
+   "meaning": "to leave someone or something forever; to stop doing something",
+   "sentence": "Someone ⟦abandoned⟧ a puppy near our house.",
+   "translation": "Someone ⟦abandoned⟧ a puppy near our house."
+  },
+  {
+   "n": 1784,
+   "word": "task",
+   "pos": "noun",
+   "meaning": "a piece of work you have to do",
+   "sentence": "Cleaning the garage is a big ⟦task⟧.",
+   "translation": "Cleaning the garage is a big ⟦task⟧."
+  },
+  {
+   "n": 1785,
+   "word": "ad",
+   "pos": "noun",
+   "meaning": "an advertisement; a notice or short video selling something",
+   "sentence": "I saw an ⟦ad⟧ for a cheap apartment.",
+   "translation": "I saw an ⟦ad⟧ for a cheap apartment."
+  },
+  {
+   "n": 1786,
+   "word": "seal",
+   "pos": "verb",
+   "meaning": "to close something tightly; noun: a sea animal; an official mark",
+   "sentence": "Did you ⟦seal⟧ the envelope?",
+   "translation": "Did you ⟦seal⟧ the envelope?"
+  },
+  {
+   "n": 1787,
+   "word": "nowhere",
+   "pos": "adv",
+   "meaning": "not anywhere; in or to no place",
+   "sentence": "There's ⟦nowhere⟧ to park.",
+   "translation": "There's ⟦nowhere⟧ to park."
+  },
+  {
+   "n": 1788,
+   "word": "accuse",
+   "pos": "verb",
+   "meaning": "to say that someone did something wrong",
+   "sentence": "Are you ⟦accusing⟧ me of lying?",
+   "translation": "Are you ⟦accusing⟧ me of lying?"
+  },
+  {
+   "n": 1789,
+   "word": "priest",
+   "pos": "noun",
+   "meaning": "a person who leads religious services, especially in a church",
+   "sentence": "The ⟦priest⟧ married them in a small church.",
+   "translation": "The ⟦priest⟧ married them in a small church."
+  },
+  {
+   "n": 1790,
+   "word": "thief",
+   "pos": "noun",
+   "meaning": "a person who steals (plural: thieves)",
+   "sentence": "The ⟦thief⟧ ran off with her purse.",
+   "translation": "The ⟦thief⟧ ran off with her purse."
+  },
+  {
+   "n": 1791,
+   "word": "violence",
+   "pos": "noun",
+   "meaning": "using force to hurt people or damage things",
+   "sentence": "There's too much ⟦violence⟧ on TV.",
+   "translation": "There's too much ⟦violence⟧ on TV."
+  },
+  {
+   "n": 1792,
+   "word": "actual",
+   "pos": "adj",
+   "meaning": "real; true",
+   "sentence": "What was the ⟦actual⟧ problem?",
+   "translation": "What was the ⟦actual⟧ problem?"
+  },
+  {
+   "n": 1793,
+   "word": "scientist",
+   "pos": "noun",
+   "meaning": "a person who studies science",
+   "sentence": "My sister wants to be a ⟦scientist⟧.",
+   "translation": "My sister wants to be a ⟦scientist⟧."
+  },
+  {
+   "n": 1794,
+   "word": "button",
+   "pos": "noun",
+   "meaning": "a small round thing that closes a shirt or coat; a part you press on a machine",
+   "sentence": "Which ⟦button⟧ turns it on?",
+   "translation": "Which ⟦button⟧ turns it on?"
+  },
+  {
+   "n": 1795,
+   "word": "reaction",
+   "pos": "noun",
+   "meaning": "what you do or feel because of something; a bad effect of food or medicine on the body",
+   "sentence": "I had an allergic ⟦reaction⟧ to peanuts.",
+   "translation": "I had an allergic ⟦reaction⟧ to peanuts."
+  },
+  {
+   "n": 1796,
+   "word": "desk",
+   "pos": "noun",
+   "meaning": "a table for working or studying; a place where you get help (front desk)",
+   "sentence": "Your keys are on my ⟦desk⟧.",
+   "translation": "Your keys are on my ⟦desk⟧."
+  },
+  {
+   "n": 1797,
+   "word": "disappointed",
+   "pos": "adj",
+   "meaning": "sad because something was not as good as you hoped (disappoint, disappointing)",
+   "sentence": "We were ⟦disappointed⟧ by the movie.",
+   "translation": "We were ⟦disappointed⟧ by the movie."
+  },
+  {
+   "n": 1798,
+   "word": "sin",
+   "pos": "noun",
+   "meaning": "something that breaks religious rules",
+   "sentence": "Lying is a ⟦sin⟧ in many religions.",
+   "translation": "Lying is a ⟦sin⟧ in many religions."
+  },
+  {
+   "n": 1799,
+   "word": "theme",
+   "pos": "noun",
+   "meaning": "the main subject or idea; theme park = a big park with rides",
+   "sentence": "What's the ⟦theme⟧ of the party?",
+   "translation": "What's the ⟦theme⟧ of the party?"
+  },
+  {
+   "n": 1800,
+   "word": "reference",
+   "pos": "noun",
+   "meaning": "a letter or call about you from an old boss or teacher; mentioning something; something you look at for information",
+   "sentence": "My old boss gave me a great ⟦reference⟧.",
+   "translation": "My old boss gave me a great ⟦reference⟧."
+  },
+  {
+   "n": 1801,
+   "word": "investment",
+   "pos": "noun",
+   "meaning": "money you put into something to make more money; something worth paying for",
+   "sentence": "A good mattress is a smart ⟦investment⟧.",
+   "translation": "A good mattress is a smart ⟦investment⟧."
+  },
+  {
+   "n": 1802,
+   "word": "exciting",
+   "pos": "adj",
+   "meaning": "making you feel happy and full of energy (excite)",
+   "sentence": "The game was really ⟦exciting⟧.",
+   "translation": "The game was really ⟦exciting⟧."
+  },
+  {
+   "n": 1803,
+   "word": "spare",
+   "pos": "adj",
+   "meaning": "extra, kept in case it's needed; free (spare time); verb: to give or save",
+   "sentence": "Do you have a ⟦spare⟧ key?",
+   "translation": "Do you have a ⟦spare⟧ key?"
+  },
+  {
+   "n": 1804,
+   "word": "obvious",
+   "pos": "adj",
+   "meaning": "easy to see or understand",
+   "sentence": "The answer is ⟦obvious⟧.",
+   "translation": "The answer is ⟦obvious⟧."
+  },
+  {
+   "n": 1805,
+   "word": "frame",
+   "pos": "noun",
+   "meaning": "the border around a picture, window or door; the part of glasses that holds the lenses",
+   "sentence": "I bought a ⟦frame⟧ for this photo.",
+   "translation": "I bought a ⟦frame⟧ for this photo."
+  },
+  {
+   "n": 1806,
+   "word": "previously",
+   "pos": "adv",
+   "meaning": "before; earlier",
+   "sentence": "I ⟦previously⟧ worked at a bank.",
+   "translation": "I ⟦previously⟧ worked at a bank."
+  },
+  {
+   "n": 1807,
+   "word": "global",
+   "pos": "adj",
+   "meaning": "about the whole world",
+   "sentence": "It's a ⟦global⟧ company with offices everywhere.",
+   "translation": "It's a ⟦global⟧ company with offices everywhere."
+  },
+  {
+   "n": 1808,
+   "word": "profit",
+   "pos": "noun",
+   "meaning": "money you make after paying all your costs",
+   "sentence": "The store made a small ⟦profit⟧ this year.",
+   "translation": "The store made a small ⟦profit⟧ this year."
+  },
+  {
+   "n": 1809,
+   "word": "shadow",
+   "pos": "noun",
+   "meaning": "the dark shape made when something blocks the light",
+   "sentence": "The dog is chasing its ⟦shadow⟧.",
+   "translation": "The dog is chasing its ⟦shadow⟧."
+  },
+  {
+   "n": 1810,
+   "word": "failure",
+   "pos": "noun",
+   "meaning": "not succeeding; something that doesn't work; heart failure = when the heart stops working well",
+   "sentence": "Don't be afraid of ⟦failure⟧.",
+   "translation": "Don't be afraid of ⟦failure⟧."
+  },
+  {
+   "n": 1811,
+   "word": "income",
+   "pos": "noun",
+   "meaning": "money you get from work or other things",
+   "sentence": "What's your monthly ⟦income⟧?",
+   "translation": "What's your monthly ⟦income⟧?"
+  },
+  {
+   "n": 1812,
+   "word": "cancel",
+   "pos": "verb",
+   "meaning": "to say that a planned event will not happen; to stop an order (canceled; British: cancelled)",
+   "sentence": "They ⟦canceled⟧ our flight.",
+   "translation": "They ⟦canceled⟧ our flight."
+  },
+  {
+   "n": 1813,
+   "word": "youth",
+   "pos": "noun",
+   "meaning": "the time when you are young; young people",
+   "sentence": "In his ⟦youth⟧, my grandpa played baseball.",
+   "translation": "In his ⟦youth⟧, my grandpa played baseball."
+  },
+  {
+   "n": 1814,
+   "word": "candidate",
+   "pos": "noun",
+   "meaning": "a person who wants a job or wants to be elected",
+   "sentence": "We interviewed three ⟦candidates⟧ for the job.",
+   "translation": "We interviewed three ⟦candidates⟧ for the job."
+  },
+  {
+   "n": 1815,
+   "word": "stare",
+   "pos": "verb",
+   "meaning": "to look at something or someone for a long time",
+   "sentence": "It's rude to ⟦stare⟧.",
+   "translation": "It's rude to ⟦stare⟧."
+  },
+  {
+   "n": 1816,
+   "word": "pilot",
+   "pos": "noun",
+   "meaning": "a person who flies a plane",
+   "sentence": "The ⟦pilot⟧ said we will land soon.",
+   "translation": "The ⟦pilot⟧ said we will land soon."
+  },
+  {
+   "n": 1817,
+   "word": "factory",
+   "pos": "noun",
+   "meaning": "a building where things are made by machines",
+   "sentence": "My dad works in a car ⟦factory⟧.",
+   "translation": "My dad works in a car ⟦factory⟧."
+  },
+  {
+   "n": 1818,
+   "word": "silence",
+   "pos": "noun",
+   "meaning": "no sound at all; not talking",
+   "sentence": "There was a long ⟦silence⟧.",
+   "translation": "There was a long ⟦silence⟧."
+  },
+  {
+   "n": 1819,
+   "word": "nonsense",
+   "pos": "noun",
+   "meaning": "words or ideas that are silly or not true",
+   "sentence": "That's complete ⟦nonsense⟧!",
+   "translation": "That's complete ⟦nonsense⟧!"
+  },
+  {
+   "n": 1820,
+   "word": "mental",
+   "pos": "adj",
+   "meaning": "about the mind",
+   "sentence": "Taking care of your ⟦mental⟧ health matters.",
+   "translation": "Taking care of your ⟦mental⟧ health matters."
+  },
+  {
+   "n": 1821,
+   "word": "profile",
+   "pos": "noun",
+   "meaning": "information about a person, like on a website; the side view of a face",
+   "sentence": "I updated my ⟦profile⟧ picture.",
+   "translation": "I updated my ⟦profile⟧ picture."
+  },
+  {
+   "n": 1822,
+   "word": "complain",
+   "pos": "verb",
+   "meaning": "to say you are not happy about something",
+   "sentence": "Stop ⟦complaining⟧ and eat your dinner.",
+   "translation": "Stop ⟦complaining⟧ and eat your dinner."
+  },
+  {
+   "n": 1823,
+   "word": "significant",
+   "pos": "adj",
+   "meaning": "important; large enough to notice",
+   "sentence": "Prices went up by a ⟦significant⟧ amount.",
+   "translation": "Prices went up by a ⟦significant⟧ amount."
+  },
+  {
+   "n": 1824,
+   "word": "bedroom",
+   "pos": "noun",
+   "meaning": "a room for sleeping",
+   "sentence": "Our house has three ⟦bedrooms⟧.",
+   "translation": "Our house has three ⟦bedrooms⟧."
+  },
+  {
+   "n": 1825,
+   "word": "cigarette",
+   "pos": "noun",
+   "meaning": "a small roll of paper with tobacco inside that people smoke",
+   "sentence": "You can't smoke a ⟦cigarette⟧ in here.",
+   "translation": "You can't smoke a ⟦cigarette⟧ in here."
+  },
+  {
+   "n": 1826,
+   "word": "thus",
+   "pos": "adv",
+   "meaning": "so; because of this; in this way (formal)",
+   "sentence": "Prices went up, and ⟦thus⟧ sales went down.",
+   "translation": "Prices went up, and ⟦thus⟧ sales went down."
+  },
+  {
+   "n": 1827,
+   "word": "aw",
+   "pos": "interj",
+   "meaning": "a sound showing that something is sweet, or that you feel sorry",
+   "sentence": "⟦Aw⟧, that puppy is so cute!",
+   "translation": "⟦Aw⟧, that puppy is so cute!"
+  },
+  {
+   "n": 1828,
+   "word": "extend",
+   "pos": "verb",
+   "meaning": "to make something longer or bigger; to reach out",
+   "sentence": "Can we ⟦extend⟧ our stay one more night?",
+   "translation": "Can we ⟦extend⟧ our stay one more night?"
+  },
+  {
+   "n": 1829,
+   "word": "ugly",
+   "pos": "adj",
+   "meaning": "not nice to look at",
+   "sentence": "I think that sweater is ⟦ugly⟧.",
+   "translation": "I think that sweater is ⟦ugly⟧."
+  },
+  {
+   "n": 1830,
+   "word": "row",
+   "pos": "noun",
+   "meaning": "a line of people or things side by side; in a row = one after another",
+   "sentence": "We sat in the front ⟦row⟧.",
+   "translation": "We sat in the front ⟦row⟧."
+  },
+  {
+   "n": 1831,
+   "word": "background",
+   "pos": "noun",
+   "meaning": "the area behind the main thing in a picture or sound; a person's family, education and past",
+   "sentence": "There's a lot of noise in the ⟦background⟧.",
+   "translation": "There's a lot of noise in the ⟦background⟧."
+  },
+  {
+   "n": 1832,
+   "word": "argument",
+   "pos": "noun",
+   "meaning": "an angry talk between people who disagree; a reason for an opinion",
+   "sentence": "My parents had an ⟦argument⟧ about money.",
+   "translation": "My parents had an ⟦argument⟧ about money."
+  },
+  {
+   "n": 1833,
+   "word": "vision",
+   "pos": "noun",
+   "meaning": "the ability to see; an idea or picture of the future",
+   "sentence": "My ⟦vision⟧ is getting worse.",
+   "translation": "My ⟦vision⟧ is getting worse."
+  },
+  {
+   "n": 1834,
+   "word": "cheese",
+   "pos": "noun",
+   "meaning": "a food made from milk, often yellow or white",
+   "sentence": "Would you like more ⟦cheese⟧ on your pasta?",
+   "translation": "Would you like more ⟦cheese⟧ on your pasta?"
+  },
+  {
+   "n": 1835,
+   "word": "species",
+   "pos": "noun",
+   "meaning": "a group of animals or plants of the same kind (plural: species)",
+   "sentence": "There are many ⟦species⟧ of fish in this lake.",
+   "translation": "There are many ⟦species⟧ of fish in this lake."
+  },
+  {
+   "n": 1836,
+   "word": "wet",
+   "pos": "adj",
+   "meaning": "covered with water or another liquid",
+   "sentence": "My hair is still ⟦wet⟧.",
+   "translation": "My hair is still ⟦wet⟧."
+  },
+  {
+   "n": 1837,
+   "word": "abuse",
+   "pos": "noun",
+   "meaning": "cruel treatment of a person or animal; using something in a bad or harmful way; verb: to treat badly",
+   "sentence": "Drug ⟦abuse⟧ is a serious problem.",
+   "translation": "Drug ⟦abuse⟧ is a serious problem."
+  },
+  {
+   "n": 1838,
+   "word": "personally",
+   "pos": "adv",
+   "meaning": "speaking for myself; in person",
+   "sentence": "⟦Personally⟧, I prefer tea.",
+   "translation": "⟦Personally⟧, I prefer tea."
+  },
+  {
+   "n": 1839,
+   "word": "payment",
+   "pos": "noun",
+   "meaning": "money that you pay; paying",
+   "sentence": "The car ⟦payment⟧ is due on Friday.",
+   "translation": "The car ⟦payment⟧ is due on Friday."
+  },
+  {
+   "n": 1840,
+   "word": "pattern",
+   "pos": "noun",
+   "meaning": "a design of shapes or colors that repeat; the usual way something happens",
+   "sentence": "I love the ⟦pattern⟧ on your shirt.",
+   "translation": "I love the ⟦pattern⟧ on your shirt."
+  },
+  {
+   "n": 1841,
+   "word": "active",
+   "pos": "adj",
+   "meaning": "busy doing things; moving a lot",
+   "sentence": "My grandparents are very ⟦active⟧.",
+   "translation": "My grandparents are very ⟦active⟧."
+  },
+  {
+   "n": 1842,
+   "word": "yellow",
+   "pos": "adj",
+   "meaning": "the color of lemons or the sun",
+   "sentence": "She painted the kitchen ⟦yellow⟧.",
+   "translation": "She painted the kitchen ⟦yellow⟧."
+  },
+  {
+   "n": 1843,
+   "word": "rare",
+   "pos": "adj",
+   "meaning": "not common; (of meat) cooked only a little",
+   "sentence": "It's ⟦rare⟧ to see snow here.",
+   "translation": "It's ⟦rare⟧ to see snow here."
+  },
+  {
+   "n": 1844,
+   "word": "fruit",
+   "pos": "noun",
+   "meaning": "food from a plant that has seeds, like apples and bananas",
+   "sentence": "Eat more ⟦fruit⟧ and vegetables.",
+   "translation": "Eat more ⟦fruit⟧ and vegetables."
+  },
+  {
+   "n": 1845,
+   "word": "happiness",
+   "pos": "noun",
+   "meaning": "the feeling of being happy",
+   "sentence": "Money can't buy ⟦happiness⟧.",
+   "translation": "Money can't buy ⟦happiness⟧."
+  },
+  {
+   "n": 1846,
+   "word": "executive",
+   "pos": "noun",
+   "meaning": "a person with an important job running a company",
+   "sentence": "She's an ⟦executive⟧ at a big bank.",
+   "translation": "She's an ⟦executive⟧ at a big bank."
+  },
+  {
+   "n": 1847,
+   "word": "diamond",
+   "pos": "noun",
+   "meaning": "a very hard, clear, valuable stone",
+   "sentence": "Look at the ⟦diamond⟧ in her ring!",
+   "translation": "Look at the ⟦diamond⟧ in her ring!"
+  },
+  {
+   "n": 1848,
+   "word": "lately",
+   "pos": "adv",
+   "meaning": "recently; in the last few days or weeks",
+   "sentence": "I've been really busy ⟦lately⟧.",
+   "translation": "I've been really busy ⟦lately⟧."
+  },
+  {
+   "n": 1849,
+   "word": "borrow",
+   "pos": "verb",
+   "meaning": "to take something from someone and give it back later",
+   "sentence": "Can I ⟦borrow⟧ your car tonight?",
+   "translation": "Can I ⟦borrow⟧ your car tonight?"
+  },
+  {
+   "n": 1850,
+   "word": "wolf",
+   "pos": "noun",
+   "meaning": "a wild animal like a large dog (plural: wolves)",
+   "sentence": "We heard a ⟦wolf⟧ howl at night.",
+   "translation": "We heard a ⟦wolf⟧ howl at night."
+  },
+  {
+   "n": 1851,
+   "word": "sheriff",
+   "pos": "noun",
+   "meaning": "the chief police officer of a US county",
+   "sentence": "The ⟦sheriff⟧ closed the road after the storm.",
+   "translation": "The ⟦sheriff⟧ closed the road after the storm."
+  },
+  {
+   "n": 1852,
+   "word": "tire",
+   "pos": "noun",
+   "meaning": "the rubber ring around a car or bike wheel (British: tyre); verb: to become tired",
+   "sentence": "Check the air in your ⟦tires⟧.",
+   "translation": "Check the air in your ⟦tires⟧."
+  },
+  {
+   "n": 1853,
+   "word": "analysis",
+   "pos": "noun",
+   "meaning": "a careful study of something to understand it (plural: analyses)",
+   "sentence": "The doctor sent my blood for ⟦analysis⟧.",
+   "translation": "The doctor sent my blood for ⟦analysis⟧."
+  },
+  {
+   "n": 1854,
+   "word": "golden",
+   "pos": "adj",
+   "meaning": "made of gold or the color of gold; very good",
+   "sentence": "The beach has ⟦golden⟧ sand.",
+   "translation": "The beach has ⟦golden⟧ sand."
+  },
+  {
+   "n": 1855,
+   "word": "pill",
+   "pos": "noun",
+   "meaning": "a small piece of medicine you swallow",
+   "sentence": "Take one ⟦pill⟧ twice a day.",
+   "translation": "Take one ⟦pill⟧ twice a day."
+  },
+  {
+   "n": 1856,
+   "word": "ugh",
+   "pos": "interj",
+   "meaning": "a sound showing you are annoyed or think something is gross",
+   "sentence": "⟦Ugh⟧, I hate Mondays.",
+   "translation": "⟦Ugh⟧, I hate Mondays."
+  },
+  {
+   "n": 1857,
+   "word": "castle",
+   "pos": "noun",
+   "meaning": "a large strong old building where kings and queens lived",
+   "sentence": "The kids built a sand ⟦castle⟧.",
+   "translation": "The kids built a sand ⟦castle⟧."
+  },
+  {
+   "n": 1858,
+   "word": "mirror",
+   "pos": "noun",
+   "meaning": "a glass you look at to see yourself",
+   "sentence": "She looked in the ⟦mirror⟧ and smiled.",
+   "translation": "She looked in the ⟦mirror⟧ and smiled."
+  },
+  {
+   "n": 1859,
+   "word": "inspire",
+   "pos": "verb",
+   "meaning": "to give someone the wish and the ideas to do something",
+   "sentence": "My teacher ⟦inspired⟧ me to become a writer.",
+   "translation": "My teacher ⟦inspired⟧ me to become a writer."
+  },
+  {
+   "n": 1860,
+   "word": "familiar",
+   "pos": "adj",
+   "meaning": "known to you; easy to recognize",
+   "sentence": "Your face looks ⟦familiar⟧.",
+   "translation": "Your face looks ⟦familiar⟧."
+  },
+  {
+   "n": 1861,
+   "word": "chest",
+   "pos": "noun",
+   "meaning": "the front of your body between your neck and stomach; a big strong box",
+   "sentence": "The ball hit me in the ⟦chest⟧.",
+   "translation": "The ball hit me in the ⟦chest⟧."
+  },
+  {
+   "n": 1862,
+   "word": "mobile",
+   "pos": "adj",
+   "meaning": "able to move or be moved easily; mobile phone = a cell phone",
+   "sentence": "The website works on ⟦mobile⟧ phones too.",
+   "translation": "The website works on ⟦mobile⟧ phones too."
+  },
+  {
+   "n": 1863,
+   "word": "reward",
+   "pos": "noun",
+   "meaning": "something you get for doing something good; verb: to give something for doing good",
+   "sentence": "The kids got ice cream as a ⟦reward⟧.",
+   "translation": "The kids got ice cream as a ⟦reward⟧."
+  },
+  {
+   "n": 1864,
+   "word": "complex",
+   "pos": "adj",
+   "meaning": "having many parts; hard to understand; noun: a group of buildings",
+   "sentence": "The problem is more ⟦complex⟧ than we thought.",
+   "translation": "The problem is more ⟦complex⟧ than we thought."
+  },
+  {
+   "n": 1865,
+   "word": "appointment",
+   "pos": "noun",
+   "meaning": "a time you agree to meet someone, like a doctor",
+   "sentence": "I have a dentist ⟦appointment⟧ at three.",
+   "translation": "I have a dentist ⟦appointment⟧ at three."
+  },
+  {
+   "n": 1866,
+   "word": "independent",
+   "pos": "adj",
+   "meaning": "not controlled by others; not needing help from others",
+   "sentence": "My daughter is very ⟦independent⟧.",
+   "translation": "My daughter is very ⟦independent⟧."
+  },
+  {
+   "n": 1867,
+   "word": "spy",
+   "pos": "noun",
+   "meaning": "a person who secretly gets information for a country or company; verb: to watch secretly",
+   "sentence": "My son loves ⟦spy⟧ movies.",
+   "translation": "My son loves ⟦spy⟧ movies."
+  },
+  {
+   "n": 1868,
+   "word": "wrap",
+   "pos": "verb",
+   "meaning": "to cover something in paper or cloth",
+   "sentence": "Help me ⟦wrap⟧ the presents.",
+   "translation": "Help me ⟦wrap⟧ the presents."
+  },
+  {
+   "n": 1869,
+   "word": "pardon",
+   "pos": "verb",
+   "meaning": "pardon me = excuse me, or please say that again; to forgive a crime officially",
+   "sentence": "⟦Pardon⟧ me, I didn't hear you.",
+   "translation": "⟦Pardon⟧ me, I didn't hear you."
+  },
+  {
+   "n": 1870,
+   "word": "monitor",
+   "pos": "noun",
+   "meaning": "a computer screen; a machine that watches something, like a heart; verb: to watch carefully",
+   "sentence": "I need a bigger ⟦monitor⟧ for work.",
+   "translation": "I need a bigger ⟦monitor⟧ for work."
+  },
+  {
+   "n": 1871,
+   "word": "factor",
+   "pos": "noun",
+   "meaning": "one of the things that cause or affect something",
+   "sentence": "Price is a big ⟦factor⟧ for us.",
+   "translation": "Price is a big ⟦factor⟧ for us."
+  },
+  {
+   "n": 1872,
+   "word": "status",
+   "pos": "noun",
+   "meaning": "the state of something at a time; position in society or a group",
+   "sentence": "What's the ⟦status⟧ of my order?",
+   "translation": "What's the ⟦status⟧ of my order?"
+  },
+  {
+   "n": 1873,
+   "word": "temperature",
+   "pos": "noun",
+   "meaning": "how hot or cold something is; a fever",
+   "sentence": "The baby has a high ⟦temperature⟧.",
+   "translation": "The baby has a high ⟦temperature⟧."
+  },
+  {
+   "n": 1874,
+   "word": "nail",
+   "pos": "noun",
+   "meaning": "the hard part at the end of your fingers and toes; a thin metal pin you hit with a hammer",
+   "sentence": "Stop biting your ⟦nails⟧.",
+   "translation": "Stop biting your ⟦nails⟧."
+  },
+  {
+   "n": 1875,
+   "word": "jealous",
+   "pos": "adj",
+   "meaning": "unhappy because someone has something you want, or afraid of losing someone's love",
+   "sentence": "My little brother gets ⟦jealous⟧ easily.",
+   "translation": "My little brother gets ⟦jealous⟧ easily."
+  },
+  {
+   "n": 1876,
+   "word": "wound",
+   "pos": "noun",
+   "meaning": "an injury, especially a cut in the skin; wounded = hurt",
+   "sentence": "Clean the ⟦wound⟧ with soap and water.",
+   "translation": "Clean the ⟦wound⟧ with soap and water."
+  },
+  {
+   "n": 1877,
+   "word": "prize",
+   "pos": "noun",
+   "meaning": "something given to the winner",
+   "sentence": "She won first ⟦prize⟧.",
+   "translation": "She won first ⟦prize⟧."
+  },
+  {
+   "n": 1878,
+   "word": "indicate",
+   "pos": "verb",
+   "meaning": "to show that something is true or exists; to point to",
+   "sentence": "The results ⟦indicate⟧ a small problem.",
+   "translation": "The results ⟦indicate⟧ a small problem."
+  },
+  {
+   "n": 1879,
+   "word": "valley",
+   "pos": "noun",
+   "meaning": "low land between hills or mountains",
+   "sentence": "There's a river in the ⟦valley⟧.",
+   "translation": "There's a river in the ⟦valley⟧."
+  },
+  {
+   "n": 1880,
+   "word": "desert",
+   "pos": "noun",
+   "meaning": "a large dry area with sand and very little rain",
+   "sentence": "It's very hot in the ⟦desert⟧.",
+   "translation": "It's very hot in the ⟦desert⟧."
+  },
+  {
+   "n": 1881,
+   "word": "cloud",
+   "pos": "noun",
+   "meaning": "a white or gray mass in the sky made of tiny drops of water",
+   "sentence": "Look at that big dark ⟦cloud⟧!",
+   "translation": "Look at that big dark ⟦cloud⟧!"
+  },
+  {
+   "n": 1882,
+   "word": "horn",
+   "pos": "noun",
+   "meaning": "the thing in a car that makes a loud warning sound; a hard pointed thing on an animal's head; a brass instrument",
+   "sentence": "The driver behind us kept beeping his ⟦horn⟧.",
+   "translation": "The driver behind us kept beeping his ⟦horn⟧."
+  },
+  {
+   "n": 1883,
+   "word": "presence",
+   "pos": "noun",
+   "meaning": "being in a place",
+   "sentence": "Thank you for your ⟦presence⟧ today.",
+   "translation": "Thank you for your ⟦presence⟧ today."
+  },
+  {
+   "n": 1884,
+   "word": "dragon",
+   "pos": "noun",
+   "meaning": "a large imaginary animal that breathes fire",
+   "sentence": "My son drew a ⟦dragon⟧ with wings.",
+   "translation": "My son drew a ⟦dragon⟧ with wings."
+  },
+  {
+   "n": 1885,
+   "word": "alien",
+   "pos": "noun",
+   "meaning": "a creature from another planet; (formal) a person from another country",
+   "sentence": "I think ⟦aliens⟧ are real.",
+   "translation": "I think ⟦aliens⟧ are real."
+  },
+  {
+   "n": 1886,
+   "word": "chef",
+   "pos": "noun",
+   "meaning": "a professional cook",
+   "sentence": "The ⟦chef⟧ made us a special dessert.",
+   "translation": "The ⟦chef⟧ made us a special dessert."
+  },
+  {
+   "n": 1887,
+   "word": "select",
+   "pos": "verb",
+   "meaning": "to choose",
+   "sentence": "⟦Select⟧ a size from the list.",
+   "translation": "⟦Select⟧ a size from the list."
+  },
+  {
+   "n": 1888,
+   "word": "insist",
+   "pos": "verb",
+   "meaning": "to say firmly that something must happen or is true",
+   "sentence": "If you ⟦insist⟧, I'll stay for dinner.",
+   "translation": "If you ⟦insist⟧, I'll stay for dinner."
+  },
+  {
+   "n": 1889,
+   "word": "loose",
+   "pos": "adj",
+   "meaning": "not tight; not fixed firmly",
+   "sentence": "One of my teeth is ⟦loose⟧.",
+   "translation": "One of my teeth is ⟦loose⟧."
+  },
+  {
+   "n": 1890,
+   "word": "incident",
+   "pos": "noun",
+   "meaning": "something that happens, especially something bad or unusual",
+   "sentence": "The police are looking into the ⟦incident⟧.",
+   "translation": "The police are looking into the ⟦incident⟧."
+  },
+  {
+   "n": 1891,
+   "word": "chat",
+   "pos": "verb",
+   "meaning": "to talk in a friendly, relaxed way; noun: a friendly talk",
+   "sentence": "Let's ⟦chat⟧ over coffee.",
+   "translation": "Let's ⟦chat⟧ over coffee."
+  },
+  {
+   "n": 1892,
+   "word": "brave",
+   "pos": "adj",
+   "meaning": "not afraid of danger or pain",
+   "sentence": "You were very ⟦brave⟧ at the doctor.",
+   "translation": "You were very ⟦brave⟧ at the doctor."
+  },
+  {
+   "n": 1893,
+   "word": "mood",
+   "pos": "noun",
+   "meaning": "the way you feel at a time",
+   "sentence": "I'm in a good ⟦mood⟧ today.",
+   "translation": "I'm in a good ⟦mood⟧ today."
+  },
+  {
+   "n": 1894,
+   "word": "funeral",
+   "pos": "noun",
+   "meaning": "a ceremony for a person who has died",
+   "sentence": "We went to my uncle's ⟦funeral⟧.",
+   "translation": "We went to my uncle's ⟦funeral⟧."
+  },
+  {
+   "n": 1895,
+   "word": "multiple",
+   "pos": "adj",
+   "meaning": "many; more than one",
+   "sentence": "I called her ⟦multiple⟧ times.",
+   "translation": "I called her ⟦multiple⟧ times."
+  },
+  {
+   "n": 1896,
+   "word": "root",
+   "pos": "noun",
+   "meaning": "the part of a plant that grows under the ground; the cause of something",
+   "sentence": "The tree's ⟦roots⟧ are breaking the sidewalk.",
+   "translation": "The tree's ⟦roots⟧ are breaking the sidewalk."
+  },
+  {
+   "n": 1897,
+   "word": "mystery",
+   "pos": "noun",
+   "meaning": "something that is hard to explain or understand; a story about a crime",
+   "sentence": "It's a ⟦mystery⟧ where my socks go.",
+   "translation": "It's a ⟦mystery⟧ where my socks go."
+  },
+  {
+   "n": 1898,
+   "word": "naked",
+   "pos": "adj",
+   "meaning": "not wearing any clothes",
+   "sentence": "The baby ran around the house ⟦naked⟧.",
+   "translation": "The baby ran around the house ⟦naked⟧."
+  },
+  {
+   "n": 1899,
+   "word": "troop",
+   "pos": "noun",
+   "meaning": "troops = soldiers; a group of people or animals",
+   "sentence": "The ⟦troops⟧ came home after a year.",
+   "translation": "The ⟦troops⟧ came home after a year."
+  },
+  {
+   "n": 1900,
+   "word": "possibility",
+   "pos": "noun",
+   "meaning": "something that might happen or be true",
+   "sentence": "There's a ⟦possibility⟧ we'll move next year.",
+   "translation": "There's a ⟦possibility⟧ we'll move next year."
+  },
+  {
+   "n": 1901,
+   "word": "tower",
+   "pos": "noun",
+   "meaning": "a tall, narrow building or part of a building",
+   "sentence": "You can see the whole city from the ⟦tower⟧.",
+   "translation": "You can see the whole city from the ⟦tower⟧."
+  },
+  {
+   "n": 1902,
+   "word": "dish",
+   "pos": "noun",
+   "meaning": "a plate or bowl; food cooked in a special way; the dishes = plates and cups to wash",
+   "sentence": "It's your turn to do the ⟦dishes⟧.",
+   "translation": "It's your turn to do the ⟦dishes⟧."
+  },
+  {
+   "n": 1903,
+   "word": "slave",
+   "pos": "noun",
+   "meaning": "a person who is owned by another person and forced to work without pay",
+   "sentence": "Long ago, many people were forced to live as ⟦slaves⟧.",
+   "translation": "Long ago, many people were forced to live as ⟦slaves⟧."
+  },
+  {
+   "n": 1904,
+   "word": "tongue",
+   "pos": "noun",
+   "meaning": "the soft part in your mouth that moves and tastes; a language (mother tongue)",
+   "sentence": "Ouch, I burned my ⟦tongue⟧!",
+   "translation": "Ouch, I burned my ⟦tongue⟧!"
+  },
+  {
+   "n": 1905,
+   "word": "permission",
+   "pos": "noun",
+   "meaning": "being allowed to do something",
+   "sentence": "You need your parents' ⟦permission⟧ to go.",
+   "translation": "You need your parents' ⟦permission⟧ to go."
+  },
+  {
+   "n": 1906,
+   "word": "grave",
+   "pos": "noun",
+   "meaning": "a place in the ground where a dead person is buried; adj: very serious",
+   "sentence": "We put flowers on Grandpa's ⟦grave⟧.",
+   "translation": "We put flowers on Grandpa's ⟦grave⟧."
+  },
+  {
+   "n": 1907,
+   "word": "babe",
+   "pos": "noun",
+   "meaning": "(informal) a word for someone you love; a baby",
+   "sentence": "Hey ⟦babe⟧, how was your day?",
+   "translation": "Hey ⟦babe⟧, how was your day?"
+  },
+  {
+   "n": 1908,
+   "word": "photograph",
+   "pos": "noun",
+   "meaning": "a photo; a picture made with a camera; verb: to take a photo",
+   "sentence": "Can I take your ⟦photograph⟧?",
+   "translation": "Can I take your ⟦photograph⟧?"
+  },
+  {
+   "n": 1909,
+   "word": "chocolate",
+   "pos": "noun",
+   "meaning": "a sweet brown food made from cocoa",
+   "sentence": "I'd love a piece of ⟦chocolate⟧.",
+   "translation": "I'd love a piece of ⟦chocolate⟧."
+  },
+  {
+   "n": 1910,
+   "word": "bread",
+   "pos": "noun",
+   "meaning": "a food made of flour and water, baked in an oven",
+   "sentence": "Can you pick up some ⟦bread⟧ on the way home?",
+   "translation": "Can you pick up some ⟦bread⟧ on the way home?"
+  },
+  {
+   "n": 1911,
+   "word": "chip",
+   "pos": "noun",
+   "meaning": "chips = thin crispy slices of fried potato; a small piece broken off; a small part inside a computer",
+   "sentence": "Pass me the ⟦chips⟧, please.",
+   "translation": "Pass me the ⟦chips⟧, please."
+  },
+  {
+   "n": 1912,
+   "word": "shine",
+   "pos": "verb",
+   "meaning": "to give out or reflect bright light (shone or shined)",
+   "sentence": "The sun is ⟦shining⟧ today.",
+   "translation": "The sun is ⟦shining⟧ today."
+  },
+  {
+   "n": 1913,
+   "word": "insane",
+   "pos": "adj",
+   "meaning": "crazy; (informal) amazing or extreme",
+   "sentence": "The traffic today is ⟦insane⟧.",
+   "translation": "The traffic today is ⟦insane⟧."
+  },
+  {
+   "n": 1914,
+   "word": "strategy",
+   "pos": "noun",
+   "meaning": "a plan for reaching a goal",
+   "sentence": "What's our ⟦strategy⟧ for the game?",
+   "translation": "What's our ⟦strategy⟧ for the game?"
+  },
+  {
+   "n": 1915,
+   "word": "pal",
+   "pos": "noun",
+   "meaning": "a friend (informal)",
+   "sentence": "Thanks, ⟦pal⟧.",
+   "translation": "Thanks, ⟦pal⟧."
+  },
+  {
+   "n": 1916,
+   "word": "temple",
+   "pos": "noun",
+   "meaning": "a building for religious worship; the flat side of your head next to the eye",
+   "sentence": "We took off our shoes before entering the ⟦temple⟧.",
+   "translation": "We took off our shoes before entering the ⟦temple⟧."
+  },
+  {
+   "n": 1917,
+   "word": "religious",
+   "pos": "adj",
+   "meaning": "about religion; believing strongly in a religion",
+   "sentence": "My grandmother is very ⟦religious⟧.",
+   "translation": "My grandmother is very ⟦religious⟧."
+  },
+  {
+   "n": 1918,
+   "word": "illegal",
+   "pos": "adj",
+   "meaning": "against the law",
+   "sentence": "It's ⟦illegal⟧ to park here.",
+   "translation": "It's ⟦illegal⟧ to park here."
+  },
+  {
+   "n": 1919,
+   "word": "joint",
+   "pos": "noun",
+   "meaning": "a place in the body where two bones meet; adj: shared by two or more people",
+   "sentence": "My ⟦joints⟧ hurt when it's cold.",
+   "translation": "My ⟦joints⟧ hurt when it's cold."
+  },
+  {
+   "n": 1920,
+   "word": "intelligence",
+   "pos": "noun",
+   "meaning": "the ability to learn and understand; secret information about other countries",
+   "sentence": "Artificial ⟦intelligence⟧ is changing everything.",
+   "translation": "Artificial ⟦intelligence⟧ is changing everything."
+  },
+  {
+   "n": 1921,
+   "word": "barely",
+   "pos": "adv",
+   "meaning": "almost not; only just",
+   "sentence": "I could ⟦barely⟧ stay awake.",
+   "translation": "I could ⟦barely⟧ stay awake."
+  },
+  {
+   "n": 1922,
+   "word": "meter",
+   "pos": "noun",
+   "meaning": "a unit of length, about 3.3 feet (British: metre); a machine that measures something (parking meter)",
+   "sentence": "Put some coins in the parking ⟦meter⟧.",
+   "translation": "Put some coins in the parking ⟦meter⟧."
+  },
+  {
+   "n": 1923,
+   "word": "bust",
+   "pos": "verb",
+   "meaning": "(informal) to catch someone doing something wrong; to break",
+   "sentence": "My mom ⟦busted⟧ me eating cookies.",
+   "translation": "My mom ⟦busted⟧ me eating cookies."
+  },
+  {
+   "n": 1924,
+   "word": "neighborhood",
+   "pos": "noun",
+   "meaning": "the area around where you live (British: neighbourhood)",
+   "sentence": "This is a quiet ⟦neighborhood⟧.",
+   "translation": "This is a quiet ⟦neighborhood⟧."
+  },
+  {
+   "n": 1925,
+   "word": "fate",
+   "pos": "noun",
+   "meaning": "a power that some people believe decides what will happen; what happens to someone in the end",
+   "sentence": "Maybe it was ⟦fate⟧ that we met.",
+   "translation": "Maybe it was ⟦fate⟧ that we met."
+  },
+  {
+   "n": 1926,
+   "word": "toilet",
+   "pos": "noun",
+   "meaning": "the bowl in the bathroom you sit on; (British) a bathroom",
+   "sentence": "The ⟦toilet⟧ is broken again.",
+   "translation": "The ⟦toilet⟧ is broken again."
+  },
+  {
+   "n": 1927,
+   "word": "additional",
+   "pos": "adj",
+   "meaning": "extra; more",
+   "sentence": "There's an ⟦additional⟧ fee for bags.",
+   "translation": "There's an ⟦additional⟧ fee for bags."
+  },
+  {
+   "n": 1928,
+   "word": "concept",
+   "pos": "noun",
+   "meaning": "an idea",
+   "sentence": "The ⟦concept⟧ is simple.",
+   "translation": "The ⟦concept⟧ is simple."
+  },
+  {
+   "n": 1929,
+   "word": "graduate",
+   "pos": "verb",
+   "meaning": "to finish school or college; noun: a person who has finished",
+   "sentence": "My son ⟦graduated⟧ from high school.",
+   "translation": "My son ⟦graduated⟧ from high school."
+  },
+  {
+   "n": 1930,
+   "word": "religion",
+   "pos": "noun",
+   "meaning": "belief in a god or gods and the practices that go with it",
+   "sentence": "Students learn about different ⟦religions⟧.",
+   "translation": "Students learn about different ⟦religions⟧."
+  },
+  {
+   "n": 1931,
+   "word": "pure",
+   "pos": "adj",
+   "meaning": "not mixed with anything else; clean",
+   "sentence": "This shirt is ⟦pure⟧ cotton.",
+   "translation": "This shirt is ⟦pure⟧ cotton."
+  },
+  {
+   "n": 1932,
+   "word": "experiment",
+   "pos": "noun",
+   "meaning": "a scientific test to find out something; trying something new",
+   "sentence": "We did a fun ⟦experiment⟧ in science class.",
+   "translation": "We did a fun ⟦experiment⟧ in science class."
+  },
+  {
+   "n": 1933,
+   "word": "flag",
+   "pos": "noun",
+   "meaning": "a piece of cloth with a design that stands for a country or group",
+   "sentence": "The ⟦flag⟧ is waving in the wind.",
+   "translation": "The ⟦flag⟧ is waving in the wind."
+  },
+  {
+   "n": 1934,
+   "word": "cure",
+   "pos": "noun",
+   "meaning": "a medicine or treatment that makes a sick person well; verb: to make well",
+   "sentence": "There's no ⟦cure⟧ for the common cold.",
+   "translation": "There's no ⟦cure⟧ for the common cold."
+  },
+  {
+   "n": 1935,
+   "word": "fuel",
+   "pos": "noun",
+   "meaning": "something like gas, oil or wood that is burned for heat or power",
+   "sentence": "We're running low on ⟦fuel⟧.",
+   "translation": "We're running low on ⟦fuel⟧."
+  },
+  {
+   "n": 1936,
+   "word": "nah",
+   "pos": "interj",
+   "meaning": "no (informal)",
+   "sentence": "⟦Nah⟧, I'm not hungry.",
+   "translation": "⟦Nah⟧, I'm not hungry."
+  },
+  {
+   "n": 1937,
+   "word": "generally",
+   "pos": "adv",
+   "meaning": "usually; in most cases",
+   "sentence": "I ⟦generally⟧ go to bed at ten.",
+   "translation": "I ⟦generally⟧ go to bed at ten."
+  },
+  {
+   "n": 1938,
+   "word": "reporter",
+   "pos": "noun",
+   "meaning": "a person who finds and tells news for TV, radio or newspapers",
+   "sentence": "A ⟦reporter⟧ asked me some questions.",
+   "translation": "A ⟦reporter⟧ asked me some questions."
+  },
+  {
+   "n": 1939,
+   "word": "museum",
+   "pos": "noun",
+   "meaning": "a building where you can see art, history or science objects",
+   "sentence": "Let's go to the art ⟦museum⟧ on Saturday.",
+   "translation": "Let's go to the art ⟦museum⟧ on Saturday."
+  },
+  {
+   "n": 1940,
+   "word": "rough",
+   "pos": "adj",
+   "meaning": "difficult; not smooth; not exact",
+   "sentence": "I had a ⟦rough⟧ day at work.",
+   "translation": "I had a ⟦rough⟧ day at work."
+  },
+  {
+   "n": 1941,
+   "word": "port",
+   "pos": "noun",
+   "meaning": "a town or place where ships stop; a place on a computer to plug things in",
+   "sentence": "The ship arrived at the ⟦port⟧ in the morning.",
+   "translation": "The ship arrived at the ⟦port⟧ in the morning."
+  },
+  {
+   "n": 1942,
+   "word": "recover",
+   "pos": "verb",
+   "meaning": "to get well again after being sick or hurt; to get back something lost",
+   "sentence": "She's ⟦recovering⟧ from the flu.",
+   "translation": "She's ⟦recovering⟧ from the flu."
+  },
+  {
+   "n": 1943,
+   "word": "transport",
+   "pos": "verb",
+   "meaning": "to move people or things from one place to another; noun: (British) transportation",
+   "sentence": "The truck will ⟦transport⟧ our furniture.",
+   "translation": "The truck will ⟦transport⟧ our furniture."
+  },
+  {
+   "n": 1944,
+   "word": "swing",
+   "pos": "verb",
+   "meaning": "to move back and forth or around (swung, swung); noun: a seat that hangs from ropes or chains",
+   "sentence": "Don't ⟦swing⟧ your bag around.",
+   "translation": "Don't ⟦swing⟧ your bag around."
+  },
+  {
+   "n": 1945,
+   "word": "toy",
+   "pos": "noun",
+   "meaning": "a thing for children to play with",
+   "sentence": "Pick up your ⟦toys⟧, please.",
+   "translation": "Pick up your ⟦toys⟧, please."
+  },
+  {
+   "n": 1946,
+   "word": "squad",
+   "pos": "noun",
+   "meaning": "a small group of soldiers, police or players",
+   "sentence": "She made the cheerleading ⟦squad⟧.",
+   "translation": "She made the cheerleading ⟦squad⟧."
+  },
+  {
+   "n": 1947,
+   "word": "administration",
+   "pos": "noun",
+   "meaning": "managing a company, school or organization; the people who do this; a government",
+   "sentence": "Talk to the school ⟦administration⟧ about it.",
+   "translation": "Talk to the school ⟦administration⟧ about it."
+  },
+  {
+   "n": 1948,
+   "word": "scare",
+   "pos": "verb",
+   "meaning": "to make someone afraid; noun: a sudden fear",
+   "sentence": "Don't ⟦scare⟧ me like that!",
+   "translation": "Don't ⟦scare⟧ me like that!"
+  },
+  {
+   "n": 1949,
+   "word": "reserve",
+   "pos": "verb",
+   "meaning": "to ask for something to be kept for you, like a table or room; noun: something kept for later",
+   "sentence": "I ⟦reserved⟧ a table for four.",
+   "translation": "I ⟦reserved⟧ a table for four."
+  },
+  {
+   "n": 1950,
+   "word": "boot",
+   "pos": "noun",
+   "meaning": "a shoe that covers your foot and part of your leg; verb: to start a computer",
+   "sentence": "Wear your ⟦boots⟧, it's snowing.",
+   "translation": "Wear your ⟦boots⟧, it's snowing."
+  },
+  {
+   "n": 1951,
+   "word": "package",
+   "pos": "noun",
+   "meaning": "a box or something wrapped that is sent by mail; a set of things sold together",
+   "sentence": "A ⟦package⟧ came for you today.",
+   "translation": "A ⟦package⟧ came for you today."
+  },
+  {
+   "n": 1952,
+   "word": "grandpa",
+   "pos": "noun",
+   "meaning": "grandfather (informal)",
+   "sentence": "⟦Grandpa⟧ tells the best stories.",
+   "translation": "⟦Grandpa⟧ tells the best stories."
+  },
+  {
+   "n": 1953,
+   "word": "economy",
+   "pos": "noun",
+   "meaning": "the system of money, jobs and business in a country; economy class = the cheapest seats",
+   "sentence": "The ⟦economy⟧ is getting better.",
+   "translation": "The ⟦economy⟧ is getting better."
+  },
+  {
+   "n": 1954,
+   "word": "encourage",
+   "pos": "verb",
+   "meaning": "to give someone hope or confidence to do something",
+   "sentence": "My parents always ⟦encouraged⟧ me.",
+   "translation": "My parents always ⟦encouraged⟧ me."
+  },
+  {
+   "n": 1955,
+   "word": "stomach",
+   "pos": "noun",
+   "meaning": "the organ where food goes after you eat; your belly",
+   "sentence": "My ⟦stomach⟧ hurts.",
+   "translation": "My ⟦stomach⟧ hurts."
+  },
+  {
+   "n": 1956,
+   "word": "classic",
+   "pos": "adj",
+   "meaning": "very good and popular for a long time; typical",
+   "sentence": "We watched a ⟦classic⟧ movie last night.",
+   "translation": "We watched a ⟦classic⟧ movie last night."
+  },
+  {
+   "n": 1957,
+   "word": "expose",
+   "pos": "verb",
+   "meaning": "to leave something uncovered; to show something hidden; to let someone meet or feel something",
+   "sentence": "Don't ⟦expose⟧ the baby to too much sun.",
+   "translation": "Don't ⟦expose⟧ the baby to too much sun."
+  },
+  {
+   "n": 1958,
+   "word": "kidnap",
+   "pos": "verb",
+   "meaning": "to take a person away by force and keep them",
+   "sentence": "The movie is about a boy who gets ⟦kidnapped⟧.",
+   "translation": "The movie is about a boy who gets ⟦kidnapped⟧."
+  },
+  {
+   "n": 1959,
+   "word": "foundation",
+   "pos": "noun",
+   "meaning": "the base under a building; a group that gives money for good causes; makeup for the face",
+   "sentence": "The house has a strong ⟦foundation⟧.",
+   "translation": "The house has a strong ⟦foundation⟧."
+  },
+  {
+   "n": 1960,
+   "word": "crush",
+   "pos": "noun",
+   "meaning": "(informal) a strong, short feeling of liking someone; verb: to press something so hard that it breaks",
+   "sentence": "I think she has a ⟦crush⟧ on you.",
+   "translation": "I think she has a ⟦crush⟧ on you."
+  },
+  {
+   "n": 1961,
+   "word": "display",
+   "pos": "noun",
+   "meaning": "things put out so people can see them; a screen",
+   "sentence": "Look at the Christmas ⟦display⟧ in the window.",
+   "translation": "Look at the Christmas ⟦display⟧ in the window."
+  },
+  {
+   "n": 1962,
+   "word": "sink",
+   "pos": "verb",
+   "meaning": "to go down under water (sank, sunk); noun: a basin with a faucet in the kitchen or bathroom",
+   "sentence": "The boat started to ⟦sink⟧.",
+   "translation": "The boat started to ⟦sink⟧."
+  },
+  {
+   "n": 1963,
+   "word": "fortune",
+   "pos": "noun",
+   "meaning": "a lot of money; luck; what will happen in your future",
+   "sentence": "That car cost a ⟦fortune⟧.",
+   "translation": "That car cost a ⟦fortune⟧."
+  },
+  {
+   "n": 1964,
+   "word": "bay",
+   "pos": "noun",
+   "meaning": "a part of the sea partly surrounded by land",
+   "sentence": "We watched the boats in the ⟦bay⟧.",
+   "translation": "We watched the boats in the ⟦bay⟧."
+  },
+  {
+   "n": 1965,
+   "word": "solid",
+   "pos": "adj",
+   "meaning": "hard, not liquid or gas; strong; good and reliable",
+   "sentence": "The ice is ⟦solid⟧ enough to walk on.",
+   "translation": "The ice is ⟦solid⟧ enough to walk on."
+  },
+  {
+   "n": 1966,
+   "word": "app",
+   "pos": "noun",
+   "meaning": "a program on a phone or computer",
+   "sentence": "Download the ⟦app⟧ to order food.",
+   "translation": "Download the ⟦app⟧ to order food."
+  },
+  {
+   "n": 1967,
+   "word": "lonely",
+   "pos": "adj",
+   "meaning": "sad because you are alone",
+   "sentence": "I get ⟦lonely⟧ when my wife travels.",
+   "translation": "I get ⟦lonely⟧ when my wife travels."
+  },
+  {
+   "n": 1968,
+   "word": "ours",
+   "pos": "pron",
+   "meaning": "belonging to us",
+   "sentence": "That house is ⟦ours⟧.",
+   "translation": "That house is ⟦ours⟧."
+  },
+  {
+   "n": 1969,
+   "word": "promote",
+   "pos": "verb",
+   "meaning": "to give someone a better job; to help sell or advertise something",
+   "sentence": "My boss ⟦promoted⟧ me last week!",
+   "translation": "My boss ⟦promoted⟧ me last week!"
+  },
+  {
+   "n": 1970,
+   "word": "disgusting",
+   "pos": "adj",
+   "meaning": "very unpleasant; making you feel sick (disgust, disgusted)",
+   "sentence": "This milk smells ⟦disgusting⟧.",
+   "translation": "This milk smells ⟦disgusting⟧."
+  },
+  {
+   "n": 1971,
+   "word": "effective",
+   "pos": "adj",
+   "meaning": "working well; giving the result you want",
+   "sentence": "This medicine is very ⟦effective⟧.",
+   "translation": "This medicine is very ⟦effective⟧."
+  },
+  {
+   "n": 1972,
+   "word": "attitude",
+   "pos": "noun",
+   "meaning": "the way you think or feel about something, shown by how you act",
+   "sentence": "I like your positive ⟦attitude⟧.",
+   "translation": "I like your positive ⟦attitude⟧."
+  },
+  {
+   "n": 1973,
+   "word": "senator",
+   "pos": "noun",
+   "meaning": "a member of a senate, a part of the government that makes laws",
+   "sentence": "We wrote a letter to our ⟦senator⟧.",
+   "translation": "We wrote a letter to our ⟦senator⟧."
+  },
+  {
+   "n": 1974,
+   "word": "quote",
+   "pos": "verb",
+   "meaning": "to repeat someone's exact words; to give a price; noun: words repeated from someone",
+   "sentence": "Can I ⟦quote⟧ you on that?",
+   "translation": "Can I ⟦quote⟧ you on that?"
+  },
+  {
+   "n": 1975,
+   "word": "estimate",
+   "pos": "verb",
+   "meaning": "to guess the size, cost or amount of something; noun: a guess of the cost",
+   "sentence": "I'd ⟦estimate⟧ it takes about an hour.",
+   "translation": "I'd ⟦estimate⟧ it takes about an hour."
+  },
+  {
+   "n": 1976,
+   "word": "approve",
+   "pos": "verb",
+   "meaning": "to officially say yes; to think something is good",
+   "sentence": "The bank ⟦approved⟧ our loan.",
+   "translation": "The bank ⟦approved⟧ our loan."
+  },
+  {
+   "n": 1977,
+   "word": "circumstance",
+   "pos": "noun",
+   "meaning": "circumstances = the facts or conditions around an event",
+   "sentence": "Under the ⟦circumstances⟧, you did your best.",
+   "translation": "Under the ⟦circumstances⟧, you did your best."
+  },
+  {
+   "n": 1978,
+   "word": "sudden",
+   "pos": "adj",
+   "meaning": "happening quickly, with no warning; all of a sudden = suddenly",
+   "sentence": "Why the ⟦sudden⟧ change of plans?",
+   "translation": "Why the ⟦sudden⟧ change of plans?"
+  },
+  {
+   "n": 1979,
+   "word": "zero",
+   "pos": "num",
+   "meaning": "the number 0; nothing",
+   "sentence": "It's ⟦zero⟧ degrees outside.",
+   "translation": "It's ⟦zero⟧ degrees outside."
+  },
+  {
+   "n": 1980,
+   "word": "majority",
+   "pos": "noun",
+   "meaning": "more than half of a group",
+   "sentence": "The ⟦majority⟧ of my friends live nearby.",
+   "translation": "The ⟦majority⟧ of my friends live nearby."
+  },
+  {
+   "n": 1981,
+   "word": "uniform",
+   "pos": "noun",
+   "meaning": "special clothes worn by people at work or school",
+   "sentence": "The kids wear a ⟦uniform⟧ to school.",
+   "translation": "The kids wear a ⟦uniform⟧ to school."
+  },
+  {
+   "n": 1982,
+   "word": "identity",
+   "pos": "noun",
+   "meaning": "who a person is",
+   "sentence": "You need a photo ID to prove your ⟦identity⟧.",
+   "translation": "You need a photo ID to prove your ⟦identity⟧."
+  },
+  {
+   "n": 1983,
+   "word": "sue",
+   "pos": "verb",
+   "meaning": "to ask a court to make someone pay you for harm they did",
+   "sentence": "She ⟦sued⟧ the company and won.",
+   "translation": "She ⟦sued⟧ the company and won."
+  },
+  {
+   "n": 1984,
+   "word": "cow",
+   "pos": "noun",
+   "meaning": "a large female farm animal that gives milk",
+   "sentence": "The ⟦cows⟧ are eating grass.",
+   "translation": "The ⟦cows⟧ are eating grass."
+  },
+  {
+   "n": 1985,
+   "word": "retire",
+   "pos": "verb",
+   "meaning": "to stop working because you are older",
+   "sentence": "My dad ⟦retired⟧ last year.",
+   "translation": "My dad ⟦retired⟧ last year."
+  },
+  {
+   "n": 1986,
+   "word": "decade",
+   "pos": "noun",
+   "meaning": "ten years",
+   "sentence": "We've lived here for a ⟦decade⟧.",
+   "translation": "We've lived here for a ⟦decade⟧."
+  },
+  {
+   "n": 1987,
+   "word": "murderer",
+   "pos": "noun",
+   "meaning": "a person who kills someone on purpose",
+   "sentence": "The police caught the ⟦murderer⟧.",
+   "translation": "The police caught the ⟦murderer⟧."
+  },
+  {
+   "n": 1988,
+   "word": "aside",
+   "pos": "adv",
+   "meaning": "to one side; away; aside from = except",
+   "sentence": "Can you step ⟦aside⟧, please?",
+   "translation": "Can you step ⟦aside⟧, please?"
+  },
+  {
+   "n": 1989,
+   "word": "kingdom",
+   "pos": "noun",
+   "meaning": "a country ruled by a king or queen",
+   "sentence": "The story is about a magic ⟦kingdom⟧.",
+   "translation": "The story is about a magic ⟦kingdom⟧."
+  },
+  {
+   "n": 1990,
+   "word": "properly",
+   "pos": "adv",
+   "meaning": "in the right or correct way",
+   "sentence": "Make sure you wash your hands ⟦properly⟧.",
+   "translation": "Make sure you wash your hands ⟦properly⟧."
+  },
+  {
+   "n": 1991,
+   "word": "fancy",
+   "pos": "adj",
+   "meaning": "expensive and stylish; not simple",
+   "sentence": "We ate at a ⟦fancy⟧ restaurant.",
+   "translation": "We ate at a ⟦fancy⟧ restaurant."
+  },
+  {
+   "n": 1992,
+   "word": "heal",
+   "pos": "verb",
+   "meaning": "to become healthy again; to make well",
+   "sentence": "The cut will ⟦heal⟧ in a few days.",
+   "translation": "The cut will ⟦heal⟧ in a few days."
+  },
+  {
+   "n": 1993,
+   "word": "complicated",
+   "pos": "adj",
+   "meaning": "hard to understand; having many parts",
+   "sentence": "The instructions are too ⟦complicated⟧.",
+   "translation": "The instructions are too ⟦complicated⟧."
+  },
+  {
+   "n": 1994,
+   "word": "handsome",
+   "pos": "adj",
+   "meaning": "good-looking (usually for men)",
+   "sentence": "You look very ⟦handsome⟧ today.",
+   "translation": "You look very ⟦handsome⟧ today."
+  },
+  {
+   "n": 1995,
+   "word": "prayer",
+   "pos": "noun",
+   "meaning": "words you say to God or a god",
+   "sentence": "She says a ⟦prayer⟧ before every meal.",
+   "translation": "She says a ⟦prayer⟧ before every meal."
+  },
+  {
+   "n": 1996,
+   "word": "relation",
+   "pos": "noun",
+   "meaning": "relations = the way people or groups deal with each other; a connection; a family member",
+   "sentence": "We have good ⟦relations⟧ with our neighbors.",
+   "translation": "We have good ⟦relations⟧ with our neighbors."
+  },
+  {
+   "n": 1997,
+   "word": "equal",
+   "pos": "adj",
+   "meaning": "the same in size, amount or value; having the same rights",
+   "sentence": "Cut the cake into ⟦equal⟧ pieces.",
+   "translation": "Cut the cake into ⟦equal⟧ pieces."
+  },
+  {
+   "n": 1998,
+   "word": "annual",
+   "pos": "adj",
+   "meaning": "happening once a year",
+   "sentence": "Our ⟦annual⟧ family reunion is in July.",
+   "translation": "Our ⟦annual⟧ family reunion is in July."
+  },
+  {
+   "n": 1999,
+   "word": "capable",
+   "pos": "adj",
+   "meaning": "able to do something; skilled",
+   "sentence": "You're ⟦capable⟧ of so much more.",
+   "translation": "You're ⟦capable⟧ of so much more."
+  },
+  {
+   "n": 2000,
+   "word": "stream",
+   "pos": "verb",
+   "meaning": "to watch or listen to something online as it plays; noun: a small river",
+   "sentence": "We can ⟦stream⟧ the game online.",
+   "translation": "We can ⟦stream⟧ the game online."
   }
  ]
 }
