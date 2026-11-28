@@ -48,7 +48,7 @@ test("every decoration is indoor, outdoor or planted (the owner's list)", () => 
   for (const id of [...INDOOR, ...PLANTED]) assert.ok(ids.includes(id), `${id} is a decoration`);
   const count = { indoor: 0, outdoor: 0, planted: 0 };
   for (const d of DECOR) count[placeOf(d.id)]++;
-  assert.deepEqual(count, { indoor: 7, outdoor: 11, planted: 6 });
+  assert.deepEqual(count, { indoor: 11, outdoor: 11, planted: 6 }); // (indoor: with the festivals' four lanterns, 2026-11-28)
   assert.equal(placeOf("decor/bed"), "indoor");
   assert.equal(placeOf("decor/fountain"), "outdoor");
   assert.equal(placeOf("decor/tree_fruit"), "planted");

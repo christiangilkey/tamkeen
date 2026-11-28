@@ -1,0 +1,14 @@
+ad461bc9	Blütenlaterne
+f89709b8	Sonnenlaterne
+ee99d91a	Erntelaterne
+f21282ef	Schneelaterne
+d0a086e1	Erledigt. Das nächste Fest ist nächsten Sonntag.
+c078ba43	Danke! {0} gehört jetzt dir: Sie steht in deinem Häuschen.
+281fb487	Das Frühlingsfest
+0b191f0a	Das Sommerfest
+f353f05a	Das Herbstfest
+7e55be9e	Das Winterfest
+f2689498	Das Fest ist nur sonntags.
+19dd60e0	Du hast den Auftrag des Fests schon erfüllt.
+2ecd540f	Noch {0}: Bau sie auf deinem Hof an.
+a7419509	Erledigt

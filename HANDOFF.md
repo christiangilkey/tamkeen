@@ -10607,6 +10607,31 @@ mock-ups he chose "Option A, hold for a menu" and "after: it moves down, with Un
 - Tests: `tests/js/markwatched.test.mjs` (two devices, the order, the source of the menu), new merge cases at the end of
   `tests/fixtures/listening_cases.json`. Pictures: the building session's notes folder, `mark-watched/`.
 
+## The seasonal festival (prototype `seasons_festival`, 2026-11-28, released; "Gym leaders" side session)
+The owner's picks: Sundays only; all four seasons, the bunting recoloured and a table for each; the order asks for 3 of
+the season's crops and pays 25 coins and the season's home decoration; no words woken.
+- **Rules** (`web/js/game/festival.js`, pure): `festivalOf(now)` (farmuses.festivalDay: Sundays; the season is
+  farm.seasonOf, weekly). `festivalOrder(state, now)`: three different non-rare crops of the season, picked by the day
+  (the same for everyone), 3, 2 and 2 of them (`WANT_COUNTS`); `done` from `farm.festival {day, done}`; `gift` while the
+  season's lantern isn't owned. `fillFestival`: farmuses `take` (now exported) commonest first, `FESTIVAL_COINS` 25 (five
+  orders), the lantern owned and placed (rules.placeDecor) the first time.
+- **The lanterns** (data.js DECOR, `prize: "festival"` so shopStock and rewards never offer them; room.js INDOOR):
+  blossom, sun, harvest, snow (32 x 32, `web/game-art/decor/`).
+- **The village** (`festival-ui.js`, habitat.js `festOn()` = farm on + the prototype + a Sunday): the season's bunting (4
+  strips of 48 x 12 from x 344, top 6) with a paper lantern at each join (warm glow at night, `festivalLights`), the
+  season's table (36 x 26, foot middle 337, 84), villager1 held behind it at (337, 72) with the order note, a tap on the
+  table or on it opens the card (`openFestival`).
+- **The order card** (`ordercard.js`, the market's orders too, farm-ui.js openOrder; the owner: "the order page should be
+  a little bit more fun"): the game panel's stepped frame, the Muffle's sprite (frame 0 at 2x) and the village's dark
+  speech bubble with glyphs (muffles.glyphsFor: no real word, so the known-words rule holds) and the crops at 4x (3x for
+  three), a pixel bar per crop (`.order-bar`: ui/bar_frame + bar_fill), the coins and the gift as chips, a Give button
+  with pixel corners; short: "{0} more to go: grow them on your farm."; filled: its bars full and "Filled".
+- **Art** (hand-drawn in Aseprite through the MCP, every export 0 pixels off its plan): `game/art-src/festival/`, plans
+  `plans/autumn_festival.py` (bunting, lantern, harvest_table) and `plans/seasons_festival.py` (the other seasons'
+  bunting and tables, the four home lanterns). Exports: `web/game-art/festival/bunting_<season>.png`,
+  `<season>_table.png` (autumn's from bunting.aseprite and harvest_table.aseprite), `lantern.png`.
+- Tests: `tests/js/festival.test.mjs`. Pictures: the main chat's notes folder, `festival-*.png`.
+
 ## The Muffle logo (2026-11-28; the owner: "the Tamkeen logo should now be the purple hooded Muffle head", then picked version A)
 - **The art** is hand-drawn in Aseprite in `game/art-src/brand/`: `logo-head.aseprite` (32 x 32: layers hood, face,
   cheeks-stars, gold, outline) and `logo-head16.aseprite` (redrawn at 16 x 16 for browser tabs: eyes, blush and bobble, no

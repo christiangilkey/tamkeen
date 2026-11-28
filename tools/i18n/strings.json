@@ -17090,6 +17090,26 @@
   "f": "web/js/game/data.js"
  },
  {
+  "id": "ad461bc9",
+  "k": "Blossom lantern",
+  "f": "web/js/game/data.js"
+ },
+ {
+  "id": "f89709b8",
+  "k": "Sun lantern",
+  "f": "web/js/game/data.js"
+ },
+ {
+  "id": "ee99d91a",
+  "k": "Harvest lantern",
+  "f": "web/js/game/data.js"
+ },
+ {
+  "id": "f21282ef",
+  "k": "Snow lantern",
+  "f": "web/js/game/data.js"
+ },
+ {
   "id": "7a115bb8",
   "k": "Night owl: studied after 10 at night",
   "f": "web/js/game/data.js"
@@ -18885,31 +18905,6 @@
   "f": "web/js/game/farm-ui.js"
  },
  {
-  "id": "ed4f3cdb",
-  "k": "Wants",
-  "f": "web/js/game/farm-ui.js"
- },
- {
-  "id": "2a78f0e9",
-  "k": "Pays",
-  "f": "web/js/game/farm-ui.js"
- },
- {
-  "id": "421d4257",
-  "k": "Fill a Muffle's order from your barn and they pay you in coins.",
-  "f": "web/js/game/farm-ui.js"
- },
- {
-  "id": "243a0db8",
-  "k": "Grow some more first: the order waits until tomorrow.",
-  "f": "web/js/game/farm-ui.js"
- },
- {
-  "id": "184eb63a",
-  "k": "Thank you!",
-  "f": "web/js/game/farm-ui.js"
- },
- {
   "id": "a6ad3f82",
   "k": "Built",
   "f": "web/js/game/farm-ui.js"
@@ -19633,6 +19628,51 @@
   "id": "ba1e8eab",
   "k": "You don't have enough in your barn.",
   "f": "web/js/game/farmuses.js"
+ },
+ {
+  "id": "d0a086e1",
+  "k": "Filled. The next festival is next Sunday.",
+  "f": "web/js/game/festival-ui.js"
+ },
+ {
+  "id": "c078ba43",
+  "k": "Thank you! The {0} is yours: it stands in your cottage.",
+  "f": "web/js/game/festival-ui.js"
+ },
+ {
+  "id": "184eb63a",
+  "k": "Thank you!",
+  "f": "web/js/game/festival-ui.js"
+ },
+ {
+  "id": "281fb487",
+  "k": "The Spring festival",
+  "f": "web/js/game/festival.js"
+ },
+ {
+  "id": "0b191f0a",
+  "k": "The Summer festival",
+  "f": "web/js/game/festival.js"
+ },
+ {
+  "id": "f353f05a",
+  "k": "The Autumn festival",
+  "f": "web/js/game/festival.js"
+ },
+ {
+  "id": "7e55be9e",
+  "k": "The Winter festival",
+  "f": "web/js/game/festival.js"
+ },
+ {
+  "id": "f2689498",
+  "k": "The festival is only on Sundays.",
+  "f": "web/js/game/festival.js"
+ },
+ {
+  "id": "19dd60e0",
+  "k": "You've filled the festival's order.",
+  "f": "web/js/game/festival.js"
  },
  {
   "id": "94627c74",
@@ -23798,6 +23838,21 @@
   "id": "7c7f5d04",
   "k": "Level",
   "f": "web/js/game/oldgames.js"
+ },
+ {
+  "id": "2a78f0e9",
+  "k": "Pays",
+  "f": "web/js/game/ordercard.js"
+ },
+ {
+  "id": "2ecd540f",
+  "k": "{0} more to go: grow them on your farm.",
+  "f": "web/js/game/ordercard.js"
+ },
+ {
+  "id": "a7419509",
+  "k": "Filled",
+  "f": "web/js/game/ordercard.js"
  },
  {
   "id": "28f05b16",

@@ -1,0 +1,14 @@
+ad461bc9	Farol de flores
+f89709b8	Farol del sol
+ee99d91a	Farol de la cosecha
+f21282ef	Farol de nieve
+d0a086e1	Hecho. La próxima fiesta es el domingo que viene.
+c078ba43	¡Gracias! {0}: ya es tuyo y está en tu casita.
+281fb487	La fiesta de primavera
+0b191f0a	La fiesta de verano
+f353f05a	La fiesta de otoño
+7e55be9e	La fiesta de invierno
+f2689498	La fiesta es solo los domingos.
+19dd60e0	Ya has completado el pedido de la fiesta.
+2ecd540f	Faltan {0}: cultívalos en tu granja.
+a7419509	Hecho

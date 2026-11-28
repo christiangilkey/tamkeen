@@ -1,0 +1,14 @@
+ad461bc9	Fanal de flors
+f89709b8	Fanal del sol
+ee99d91a	Fanal de la collita
+f21282ef	Fanal de neu
+d0a086e1	Fet. La propera festa és diumenge vinent.
+c078ba43	Gràcies! Ja tens {0}: és a la teva caseta.
+281fb487	La festa de primavera
+0b191f0a	La festa d'estiu
+f353f05a	La festa de tardor
+7e55be9e	La festa d'hivern
+f2689498	La festa només és els diumenges.
+19dd60e0	Ja has fet la comanda de la festa.
+2ecd540f	En falten {0}: cultiva'ls a la teva granja.
+a7419509	Fet

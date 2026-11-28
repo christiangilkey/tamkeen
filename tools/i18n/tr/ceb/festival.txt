@@ -1,0 +1,14 @@
+ad461bc9	Parol sa Bulak
+f89709b8	Parol sa Adlaw
+ee99d91a	Parol sa Ani
+f21282ef	Parol sa Niyebe
+d0a086e1	Nahuman na. Ang sunod nga pista sa sunod Domingo.
+c078ba43	Salamat! Imo na ang {0}: naa na sa imong payag.
+281fb487	Ang Pista sa Tingpamulak
+0b191f0a	Ang Pista sa Ting-init
+f353f05a	Ang Pista sa Tinglarag
+7e55be9e	Ang Pista sa Tingtugnaw
+f2689498	Ang pista kay Domingo ra.
+19dd60e0	Nahuman na nimo ang order sa pista.
+2ecd540f	{0} pa ang kulang: tanma kini sa imong umahan.
+a7419509	Nahuman na

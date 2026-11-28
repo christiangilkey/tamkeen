@@ -166,7 +166,8 @@ test("orders and the feast wake no words (the owner, 2026-11-28): orders pay coi
   assert.equal(wokenKeys(s, "ar").size, 0, "and no word wakes");
   const ui = readFileSync(new URL("../../web/js/game/farm-ui.js", import.meta.url), "utf8");
   assert.doesNotMatch(ui, /wakeWords|\bwake\(/, "nothing on the farm's screens wakes a word");
-  assert.match(ui, /toast\(t\("Thank you!"\)\);/);
+  // (the order card thanks you: the game side's, ordercard.js, since 2026-11-28)
+  assert.match(readFileSync(new URL("../../web/js/game/ordercard.js", import.meta.url), "utf8"), /toast\(thanks \|\| t\("Thank you!"\)\);/);
   assert.match(ui, /if \(rr\.id === "feast"\) toast\(t\("The Muffles feast with you\."\)\);/);
   const market = readFileSync(new URL("../../web/js/game/market.js", import.meta.url), "utf8");
   assert.doesNotMatch(market + ui, /wakes one of their|forgotten words wakes|old words again/, "no wording promises it");

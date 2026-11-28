@@ -4676,3 +4676,44 @@ button.cv-chip.fix { color: var(--ink); cursor: pointer; }
 .glyph-mark.picked { border-radius: var(--r-s); outline: 2px solid var(--teal); outline-offset: 2px; }
 .glyph-mark .mg { display: inline-block; width: 7px; height: 9px; opacity: .6; image-rendering: pixelated;
   background: url("../game-art/muffle/glyphs.png") calc(var(--g, 0) * -8px) 0 / 96px 9px no-repeat; }
+/* A Muffle's order on the game side (ordercard.js; the owner, 2026-11-28: "the order page should be a little bit more fun
+   and interesting"): the game panel's stepped frame, the Muffle who asked (its sprite at 2x) with its speech bubble (the
+   village's: dark, a light edge) in their forgotten script and what it wants drawn big, a pixel bar for each crop, the
+   coins as a chip, a game button. */
+.order-sheet { width: min(420px, 100%); }
+.order-body { display: flex; flex-direction: column; gap: var(--s-16); }
+.order-scene { display: flex; align-items: flex-end; gap: var(--s-8); }
+.order-folk { flex: none; width: 80px; height: 80px; image-rendering: pixelated; background: 0 0 / 1360px 80px no-repeat;
+  animation: order-breath 1.04s steps(1) infinite; }
+@keyframes order-breath { 50% { transform: translateY(-2px); } }
+.order-bubble { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--s-4) var(--s-8);
+  margin-bottom: var(--s-24); padding: var(--s-8) var(--s-12); border: 2px solid var(--game-on); border-radius: 0; color: var(--game-on);
+  background: var(--game-black); } /* (the Muffles' own bubble, as in the village: .pet-word.muffle-say) */
+.order-gw { display: inline-flex; gap: 1px; }
+.order-gw .mg { display: inline-block; width: 14px; height: 18px; image-rendering: pixelated;
+  background: url("../game-art/muffle/glyphs.png") calc(var(--g, 0) * -16px) 0 / 192px 18px no-repeat; }
+.order-asks { display: inline-flex; flex-wrap: wrap; justify-content: center; gap: var(--s-4) var(--s-12); }
+.order-ask { display: inline-flex; align-items: center; gap: var(--s-4); }
+.order-ask b { font-family: var(--fun-font); font-size: var(--fs-20); font-variant-numeric: tabular-nums; }
+.order-wants { display: flex; flex-direction: column; gap: var(--s-8); }
+.order-want { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "pic name count" "pic bar bar"; align-items: center; gap: var(--s-4) var(--s-12); }
+.order-pic { grid-area: pic; line-height: 0; }
+.order-name { grid-area: name; font-size: var(--fs-16); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.order-count { grid-area: count; font-family: var(--fun-font); font-size: var(--fs-16); font-variant-numeric: tabular-nums; }
+.order-bar { grid-area: bar; display: block; height: 16px; box-sizing: border-box; border: 4px solid transparent; border-radius: 0; overflow: visible;
+  border-image: url("../game-art/ui/bar_frame.png") 2 fill / 4px; image-rendering: pixelated; }
+.order-bar i { display: block; height: 100%; border-radius: 0; background: url("../game-art/ui/bar_fill.png") 0 0 / 8px 8px repeat-x; image-rendering: pixelated; }
+.order-want.full .order-count { color: var(--goal); }
+.order-pays { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-8); }
+.order-label { color: var(--ink-2); font-size: var(--fs-14); }
+.order-chip { display: inline-flex; align-items: center; gap: var(--s-8); min-height: 32px; padding: var(--s-4) var(--s-12); border-radius: var(--r-pill); corner-shape: round;
+  background: var(--surface-2); font-size: var(--fs-16); }
+.order-chip .gs-amount { font-family: var(--fun-font); color: var(--coin); }
+.order-gift img { image-rendering: pixelated; }
+.order-note { margin: 0; color: var(--ink-2); font-size: var(--fs-14); text-align: center; }
+.order-note[hidden] { display: none; }
+.order-give { width: 100%; min-height: 48px; font-size: var(--fs-20); border-radius: 0;
+  clip-path: polygon(0 4px, 2px 4px, 2px 2px, 4px 2px, 4px 0, calc(100% - 4px) 0, calc(100% - 4px) 2px, calc(100% - 2px) 2px,
+    calc(100% - 2px) 4px, 100% 4px, 100% calc(100% - 4px), calc(100% - 2px) calc(100% - 4px), calc(100% - 2px) calc(100% - 2px),
+    calc(100% - 4px) calc(100% - 2px), calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 2px), 2px calc(100% - 2px), 2px calc(100% - 4px), 0 calc(100% - 4px)); }
+@media (prefers-reduced-motion: reduce) { .order-folk { animation: none; } }

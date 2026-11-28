@@ -58,6 +58,8 @@ import { boatGlows, boatScene } from "./boat-ui.js";
 import { CAVE_IN, CAVE_UP, CAVE_WALK, GLYPH_FRONT, MOUTH_SPOT, NORTH_TOP, TRAIL_IN, TRAIL_UP, TRAIL_WALK, caveBlocked, caveMap, onNorthPath, tabletFront,
   tapCave, tapTrail, trailBlocked, trailCamera, trailMap } from "./glyphcave.js";
 import { caveLight, caveScene, caveWall, northScene, trailLights, trailScene } from "./glyphcave-ui.js";
+import { festivalNow, festivalOrder } from "./festival.js";
+import { FEST_HOST, festivalLights, festivalScene, festivalTap, openFestival } from "./festival-ui.js";
 import { celebrate, glyphNow, newlyDone, openGlyph, openMini, openWall, refreshGlyph, waystoneNote } from "./glyph-ui.js";
 import { darkAt, hourOf, isNight, rainyOn } from "./daylight.js";
 import { glows, nightShade, rainDrops, rainShade } from "./daylight-ui.js";
@@ -462,6 +464,8 @@ export function habitat() {
   const farmOn = () => roomOn() && feature("farm");
   const inFarm = () => farmOn() && view === "farm";
   if (view === "farm" && !farmOn()) view = "yard";
+  // (prototype "seasons_festival", festival.js: on Sundays the market square dresses up for the season, with an order)
+  const festOn = () => farmOn() && feature("seasons_festival") && festivalNow();
   // (prototype "glyph_cave", glyphcave.js: the Wellspring Trail up the path north of the village, and its cave)
   const trailOn = () => roomOn() && feature("glyph_cave");
   const inTrail = () => trailOn() && view === "trail";
@@ -727,6 +731,7 @@ export function habitat() {
     }
     if (inYard() && farmOn() && shrineTier(game)) glow(SHRINE.x, SHRINE.y - 26, 22, 0.35);
     if (inYard() && boatOn()) for (const [x, y, r, a] of boatGlows(performance.now())) glow(x, y, r, a); // (the boat's windows, its bow lantern)
+    if (inYard() && festOn()) for (const [x, y, r, a] of festivalLights()) glow(x, y, r, a); // (the festival's paper lanterns)
     glows(ctx, lights, dark); // (daylight-ui.js: the same glow as the farm page's and the pond's)
     if (inTrail() || (inYard() && trailOn())) glows(ctx, trailLights({ village: inYard(), lit: glyphHere().waystones || 0 }), dark, [110, 230, 255]); // (the waystones' blue, the cave mouth's)
   }
@@ -788,7 +793,8 @@ export function habitat() {
         ctx.drawImage(img, frame * 40, 0, 40, 40, -20, -37 - bob, 40, 40);
         ctx.restore();
       } });
-      if (farmOn() && ordersToday(game).some((o) => o.folk === f.id && !o.done)) out.push({ y: f.y + 0.5, draw: () => { // (slice 4: an order)
+      const festNote = f.id === FEST_HOST.id && festOn() && !festivalOrder(game).done; // (the festival's order, at its table)
+      if (festNote || (farmOn() && ordersToday(game).some((o) => o.folk === f.id && !o.done))) out.push({ y: f.y + 0.5, draw: () => { // (slice 4: an order)
         const bx = Math.round(f.x), by = Math.round(f.y - 30 + Math.sin(now / 300) * 1.5);
         ctx.fillStyle = "#1e1a2c"; ctx.fillRect(bx - 4, by - 7, 9, 10);
         ctx.fillStyle = "#fff4c0"; ctx.fillRect(bx - 3, by - 6, 7, 8);
@@ -809,6 +815,7 @@ export function habitat() {
     if (inFarm()) farmScene(out, now, sparkle);
     if (inHall() && championOn()) championScene(out, { ctx, now, img: yimg, k: creatureScale() }); // (the ranked champion's dais)
     if (inYard() && trailOn()) northScene(out, { ctx, img: yimg }); // (the waystone at the path north)
+    if (inYard() && festOn()) festivalScene(out, { ctx, img: yimg }); // (Sundays: the season's table, the bunting and its lanterns)
     if (inTrail()) trailScene(out, { ctx, img: yimg, lit: glyphHere().waystones || 0 }); // (the waystones, the ruins' pillars, the cave mouth)
     if (inCave()) caveScene(out, { ctx, img: yimg, now, notches: glyphHere().notches || 0, minis: glyphHere().mini || [], burst: caveBurst });
     if (inYard() && shrineTier(game)) { // the Star Shrine (slice 3), once there is stardust
@@ -966,6 +973,7 @@ export function habitat() {
   /** The Muffles' moment: the two who walk about, a word as the creature passes, the bubble kept over its speaker. */
   function folkTick(dt) {
     for (const f of folkHere()) {
+      if (f.id === FEST_HOST.id && festOn()) { f.x = FEST_HOST.x; f.y = FEST_HOST.y; f.to = null; f.mv = null; f.dir = 1; continue; } // (it keeps the festival's table)
       if (!f.walk) continue;
       if (!f.to) { f.mv = null; if ((f.rest -= dt) > 0) continue; const [x0, y0, x1, y1] = f.walk; f.to = { x: x0 + Math.random() * (x1 - x0), y: y0 + Math.random() * (y1 - y0) }; }
       const dx = f.to.x - f.x, dy = f.to.y - f.y, d = Math.hypot(dx, dy);
@@ -1758,6 +1766,7 @@ export function habitat() {
     const under = outside() && !pressed ? muffleAt(x, y) : null;
     const mf = under && under.id === pressedMuffle ? under : null; // (a press that began on open ground walks, whoever wanders under it)
     if (mf && mf.id === "custodian") { if (isEgg()) useThing("register"); else walkTo(COUNTER_SPOT, "use:register"); return; } // (the hall's: sign up)
+    if (inYard() && festOn() && !pressed && ((mf && mf.id === FEST_HOST.id) || festivalTap(x, y))) { sfx("tick"); openFestival({ changed: () => paintHud() }); return; } // (the festival's table)
     if (mf && farmOn() && mf.id === "cook") { sfx("tick"); openCookbook({ changed: () => paintHud() }); return; } // (slice 4: the Cookbook)
     const order = mf && farmOn() ? ordersToday(game).find((o) => o.folk === mf.id && !o.done) : null;
     if (order) { sfx("tick"); openOrder(order, t(MUFFLE_NAMES[mf.id] || "Muffle"), { changed: () => paintHud() }); return; }

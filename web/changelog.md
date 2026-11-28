@@ -14,6 +14,8 @@ The app was called **Arabic Podcast Studio** until v0.8.0.
 
 ## Unreleased
 
+- **New:** **The seasonal festival.** On Sundays the market square dresses up for the week's season: bunting in the season's colours over the stalls, paper lanterns that glow after dark, and a table of the season's harvest where the west path comes in (spring strawberries and blossom, summer melon and corn, autumn pumpkin and apples, winter cocoa and pears). The Muffle behind it asks for three of the season's crops; bring them and it pays 25 coins and, the first time, the season's lantern to keep in your cottage (Blossom, Sun, Harvest or Snow lantern). Every piece is hand-drawn.
+- **Improved:** **Muffle orders look like the game.** The order card now has the game's pixel frame and lettering, the Muffle who asked with its speech bubble (in their forgotten script, what it wants drawn big), a pixel bar for how many you have, the coins as a chip and a proper Give button. When you're short it says kindly how many more to grow ("3 more to go") instead of a red warning.
 ## v0.79.3 — 2026-11-28
 
 - **New:** Crops have a fifth growth stage: between the sprout and the full plant, a young plant finding its shape, drawn by hand for all 37 crops (a carrot's orange shoulder at the soil, an apple sapling, a pea reaching for its cane).

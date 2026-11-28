@@ -1,0 +1,14 @@
+ad461bc9	Parol na Bulaklak
+f89709b8	Parol ng Araw
+ee99d91a	Parol ng Ani
+f21282ef	Parol ng Niyebe
+d0a086e1	Tapos na. Ang susunod na pista ay sa susunod na Linggo.
+c078ba43	Salamat! Iyo na ang {0}: nasa kubo mo na ito.
+281fb487	Ang Pista ng Tagsibol
+0b191f0a	Ang Pista ng Tag-init
+f353f05a	Ang Pista ng Taglagas
+7e55be9e	Ang Pista ng Taglamig
+f2689498	Tuwing Linggo lang ang pista.
+19dd60e0	Natapos mo na ang order ng pista.
+2ecd540f	Kulang pa ng {0}: magtanim pa sa iyong bukid.
+a7419509	Tapos na

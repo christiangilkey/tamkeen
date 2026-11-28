@@ -1,0 +1,14 @@
+ad461bc9	Lanterna de flores
+f89709b8	Lanterna do sol
+ee99d91a	Lanterna da colheita
+f21282ef	Lanterna de neve
+d0a086e1	Feito. A próxima festa é no próximo domingo.
+c078ba43	Obrigado! {0}: agora é sua, está na sua casinha.
+281fb487	A festa da primavera
+0b191f0a	A festa do verão
+f353f05a	A festa do outono
+7e55be9e	A festa do inverno
+f2689498	A festa é só aos domingos.
+19dd60e0	Você já completou o pedido da festa.
+2ecd540f	Faltam {0}: cultive-os na sua fazenda.
+a7419509	Feito

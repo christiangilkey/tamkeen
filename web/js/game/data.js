@@ -227,6 +227,10 @@ export const DECOR = [
   decor("pond", "Pond", 50, 32), decor("campfire", "Campfire", 35, 32), decor("tent", "Tent", 55, 32), decor("lamp_post", "Lamp post", 30, 32),
   decor("tree_fruit", "Fruit tree", 70, 48), decor("fountain", "Fountain", 90, 48), decor("arch", "Arch", 80, 48),
   decor("statue", "Statue", 120, 48, { requires: ["streak_7"] }),
+  // the festivals' lanterns, one a season (festival.js: filling a festival's order gives that season's; never sold,
+  // hand-drawn: game/art-src/festival/plans/seasons_festival.py)
+  decor("blossom_lantern", "Blossom lantern", 60, 32, { prize: "festival" }), decor("sun_lantern", "Sun lantern", 60, 32, { prize: "festival" }),
+  decor("harvest_lantern", "Harvest lantern", 60, 32, { prize: "festival" }), decor("snow_lantern", "Snow lantern", 60, 32, { prize: "festival" }),
 ];
 export const CATALOG = [...ITEMS, ...DECOR];
 export const itemById = (id) => CATALOG.find((x) => x.id === id) || null;
@@ -701,6 +705,9 @@ export function artFiles() {
   // The Wellspring Trail and its cave (prototype "glyph_cave", glyphcave-ui.js; hand-drawn: game/art-src/cave/)
   for (const [id, size] of [["cave_wall", [176, 16]], ["wellspring", [144, 64]], ["waystone", [32, 32]], ["pillar", [16, 48]],
     ["cave_mouth", [64, 48]], ["pool", [96, 24]], ["mini_glyph", [28, 20]]]) extra(`cave/${id}.png`, size);
+  // The seasonal festival (prototype "seasons_festival", festival-ui.js; hand-drawn: game/art-src/festival/)
+  for (const s of ["spring", "summer", "autumn", "winter"]) { extra(`festival/bunting_${s}.png`, [48, 12]); extra(`festival/${s}_table.png`, [36, 26]); }
+  extra("festival/lantern.png", [10, 16]);
   for (const id of EMOTES) extra(`fx/emote_${id}.png`, [12, 12]);
   for (const id of ["gift", "check", "lock", "egg_mystery", "arrow"]) extra(`icon/${id}.png`, [16, 16]);
   for (const id of ["panel", "panel_dark", "bubble", "button", "button_pressed", "button_disabled", "rarity_common", "rarity_lucky", "rarity_jackpot"]) extra(`ui/${id}.png`, [24, 24]);
