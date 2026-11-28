@@ -369,3 +369,17 @@ test("the spot checks' meter says what it is and what it gives (the owner, 2026-
   assert.doesNotMatch(js, /t\("Memory calls|<span>Memory calls/, "the old name is gone from the screen");
   assert.match(src("css/review.css"), /\.rp-calls \{ font-family: var\(--fun-font\);/);
 });
+
+test("the spot check's arcade look, for the real check and practice (the owner's pick, 2026-11-28)", () => {
+  const css = src("css/review.css");
+  assert.match(css, /\.rp-check \{ background: var\(--game-night\); color: var\(--game-on\); border: 12px solid transparent;[^}]*panel_step_dark\.png/, "the game panels' stepped frame");
+  assert.match(css, /\.rp-check-bar \{ display: grid; grid-template-columns: repeat\(8, 1fr\);/, "eight time blocks");
+  assert.match(css, /\.rp-opt:active:not\(:disabled\) \{ transform: translateY\(3px\); border-bottom-width: 2px; \}/, "a button sinks when pressed");
+  assert.match(css, /\.rp-no \.rp-opt\.wrong \{ animation: rp-shake/, "a wrong one shakes");
+  assert.match(css, /\.rp-ok \.rp-opt\.right \{ animation: rp-flash/, "a right one flashes");
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{ \.rp-ok \.rp-opt\.right, \.rp-ok \.rp-check-verdict, \.rp-no \.rp-opt\.wrong/, "still for those who ask for less motion");
+  const js = src("js/game/reviewplay.js");
+  assert.match(js, /const TIME_BLOCKS = "<i><\/i>"\.repeat\(8\);/);
+  assert.match(js, /<b>\$\{icon\("type_spark", 16\)\}<span>Spot check<\/span><\/b>/, "the badge with the game's spark");
+  assert.equal((js.match(/placeBox\(false\); \/\/ \(the verdict under the meanings: still on screen\)/g) || []).length, 2, "the verdict stays on screen, check and practice");
+});

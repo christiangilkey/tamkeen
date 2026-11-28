@@ -30,9 +30,13 @@ import { getGame, saveGame, sfx } from "./game.js";
 import { CALLS_LUCK_MAX, CALLS_MIN, CHECK_AFTER, CHECK_SECONDS, SHARP_LUCK, callShare, callsLuck, callsOf, checkFor, dueCheck, nextPractice, noteCall,
   wantsCheck } from "./spotcheck.js";
 import { feature } from "../prototype.js";
+import { icon } from "./render.js";
 
 /** A box the keyboard types in (as review.js TYPED): one on a docked card takes the cards full screen on a phone. */
 const TYPING = "input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=range]), textarea, select, [contenteditable]:not([contenteditable=false])";
+
+/** The spot check's time as 8 gold blocks that go out one by one (the owner's pick of the arcade look, 2026-11-28). */
+const TIME_BLOCKS = "<i></i>".repeat(8);
 
 /** How many cards the reviewer would ask now (due ones and the day's new ones), as it plans them. */
 export async function cardsWaiting() {
@@ -116,10 +120,19 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended }) {
     if (!checking) { const c = dueCheck(checks, answers); if (c) setTimeout(() => ask(c.word), 450); }
   }
 
+  /** The time left on the box: the head's seconds, and its blocks going out one by one (the arcade look's timer). */
+  function paintTime(left) {
+    const blocks = box.querySelectorAll(".rp-check-bar i");
+    const on = Math.ceil((Math.max(0, left) / CHECK_SECONDS) * blocks.length);
+    blocks.forEach((b, k) => b.classList.toggle("off", k >= on));
+    const s = box.querySelector(".rp-check-left");
+    if (s) s.textContent = `${Math.max(0, Math.ceil(left))} s`;
+  }
+
   /** The box shown: too tall for the cards' half on a short phone, it grows upward over the game just as far as it needs,
    * never past the top of the screen, so the word and all four meanings show at once with no scrolling against the clock. */
-  function placeBox() {
-    box.style.top = "";
+  function placeBox(fresh = true) {
+    if (fresh) box.style.top = "";
     const fitBox = () => { // (again once it has laid out and its fonts are in: it measures its words)
       if (box.hidden) return;
       const over = box.scrollHeight - box.clientHeight;
@@ -135,8 +148,8 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended }) {
   function ask(word) {
     const q = closed || checking ? null : checkFor(word, vocab);
     if (!q) return;
-    box.innerHTML = `<div class="rp-check-head"><b>Spot check</b><span class="rp-check-left" translate="no"></span></div>
-      <div class="rp-check-bar"><i></i></div>
+    box.innerHTML = `<div class="rp-check-head"><b>${icon("type_spark", 16)}<span>Spot check</span></b><span class="rp-check-left" translate="no"></span></div>
+      <div class="rp-check-bar">${TIME_BLOCKS}</div>
       <div class="rp-check-word" translate="no"></div>
       <p class="rp-check-ask">You said you remembered this. Which meaning is it?</p>
       <div class="rp-check-options"></div>
@@ -152,6 +165,7 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended }) {
       return b;
     });
     checking = { q, word, buttons, done: false, shownAt: performance.now(), timer: 0 };
+    box.classList.remove("rp-ok", "rp-no");
     box.hidden = false;
     placeBox();
     dock.classList.add("rp-held"); // (the cards wait, out of sight under it, while it is open)
@@ -159,8 +173,7 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended }) {
     const c = checking;
     c.timer = setInterval(() => {
       const left = CHECK_SECONDS - (performance.now() - c.shownAt) / 1000;
-      box.querySelector(".rp-check-bar i").style.width = `${Math.max(0, left / CHECK_SECONDS) * 100}%`;
-      box.querySelector(".rp-check-left").textContent = `${Math.max(0, Math.ceil(left))} s`;
+      paintTime(left);
       if (left <= 0) choose(null);
     }, 100);
   }
@@ -178,6 +191,8 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended }) {
     if (i !== null && !ok) c.buttons[i].classList.add("wrong");
     if (ok) sharp = true;
     else if (handle) handle.regrade(c.word);
+    box.classList.add(ok ? "rp-ok" : "rp-no");
+    placeBox(false); // (the verdict under the meanings: still on screen)
     const verdict = box.querySelector(".rp-check-verdict");
     verdict.hidden = false;
     verdict.className = `rp-check-verdict ${ok ? "ok" : "no"}`;
@@ -222,8 +237,8 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended }) {
     practice.last = q.uid;
     practice.asked.set(q.uid, (practice.asked.get(q.uid) || 0) + 1);
     box.innerHTML = `<div class="rp-practice-tag"></div>
-      <div class="rp-check-head"><b>Keep playing</b><span class="rp-check-left" translate="no"></span></div>
-      <div class="rp-check-bar"><i></i></div>
+      <div class="rp-check-head"><b>${icon("type_spark", 16)}<span>Keep playing</span></b><span class="rp-check-left" translate="no"></span></div>
+      <div class="rp-check-bar">${TIME_BLOCKS}</div>
       <div class="rp-check-word" translate="no"></div>
       <p class="rp-check-ask">Which meaning is it?</p>
       <div class="rp-check-options"></div>
@@ -244,6 +259,7 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended }) {
       return b;
     });
     box.querySelector(".rp-practice-done").onclick = () => { sfx("tick"); endPractice(); };
+    box.classList.remove("rp-ok", "rp-no");
     box.hidden = false;
     placeBox();
     dock.classList.add("rp-held");
@@ -252,8 +268,7 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended }) {
     p.timer = setInterval(() => {
       if (practice !== p) { clearInterval(p.timer); return; }
       const left = CHECK_SECONDS - (performance.now() - shownAt) / 1000;
-      box.querySelector(".rp-check-bar i").style.width = `${Math.max(0, left / CHECK_SECONDS) * 100}%`;
-      box.querySelector(".rp-check-left").textContent = `${Math.max(0, Math.ceil(left))} s`;
+      paintTime(left);
       if (left <= 0) practiceChoose(null);
     }, 100);
   }
@@ -271,6 +286,8 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended }) {
     verdict.hidden = false;
     verdict.className = `rp-check-verdict ${ok ? "ok" : "no"}`;
     verdict.textContent = ok ? t("Right!") : t("Not quite");
+    box.classList.add(ok ? "rp-ok" : "rp-no");
+    placeBox(false); // (the verdict under the meanings: still on screen)
     sfx(ok ? "common" : "surprise");
     if (ok) {
       const a = { practice: true, remembered: true, word: p.q.word, uid: p.q.uid };
