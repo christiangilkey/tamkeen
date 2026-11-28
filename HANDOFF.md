@@ -10429,3 +10429,32 @@ actually got caught". Art and card approved from the mockups (main chat notes fo
 - remote.js `cleanFish` now caps a length at that kind's real longest at its tier (it was 999 for every fish).
 - Tests: `tests/js/trophyfish.test.mjs` (the SQL's fish list must match fishdata.js: re-run v21 when fish are added).
   Translations: `tools/i18n/tr/<code>/trophy-fish.txt`. Privacy page and the CLAUDE.md access matrix updated.
+
+## The steam boat (prototype `boat`, 2026-11-28, NOT released; "Farm & habitat" side session)
+
+The owner (2026-11-27): "I think the pier should be a dock for a small animated steam fishing boat, the creature will
+use that to take it to the other fishing spots, that means the fishing screen in the other spots should show the
+creature standing on the old fishing boat." Then (2026-11-28, from the mockups in the main chat's notes folder,
+boat2-1..3): "more wooden and less decks", the creature "a bit smaller on it" (he picked the village's size), sailing
+away as suggested, one dock only. Approved as drawn.
+- **The art:** `web/game-art/village/boat.png`, four frames of 96 x 76 side by side (the wheel an eighth of a turn, the
+  smoke), hand-drawn in Aseprite through the MCP (`game/art-src/boat/paddleboat.aseprite`, plan `plans/paddleboat.py`;
+  the older steamer files there are the first design). Its waterline is the picture's row 74; a creature's feet go on
+  the foredeck at 76,55 (boat.js `BOAT_LINE`, `BOAT_DECK`); its lights after dark are `BOAT_LIGHTS`.
+- **The village:** the pier one plank longer (tile 55, rows 5-6) and four columns of deep water east of it (yard.js
+  `BOAT_COLS`, `yardMap(trophy, true)`, `yardBlocked(.., .., trophy, true)`, `yardWalk(true)`, `cameraFor(x, true)`;
+  without the prototype the village is 56 columns as before). The boat is moored along the pier's end (`BOAT_YARD`:
+  picture left 840, waterline on 137), bobbing and puffing (boat-ui.js `boatScene`), its windows and bow lantern lit
+  at night (`boatGlows`). The fisher Muffle moves to the pier's far planks (862, 86) so the boat's stack doesn't cut
+  through him. Tap the boat: the creature walks to the pier's end (`BOAT_YARD.front`) and the pond opens at the pond it
+  last fished by boat, else the first open one (boat.js `boatPond`), the boat coming in. The pier's chair opens Lantern
+  bay (the home pond, boat.js `HOME_POND` = "tide"), fished from the dock as before.
+- **The fishing screen** (fishing-ui.js, only with the prototype): the canvas is drawn at 3 pixels per scene pixel
+  (`S`) and the creature at two thirds (`K`), so it is the village's size and still crisp, on the dock and on the boat
+  alike. At a pond reached by boat the boat rests at the left (`BOAT_REST` 8, waterline `BOAT_WATER` 150), the creature
+  on its foredeck, the fish swimming clear of its bow (`SWIM_BOAT`), and a catch comes in over the bow. Changing pond
+  (boat.js `tripKind`): to another pond by boat it steams off to the right (`TRIP_OUT` 1.4 s), the scene changes, and
+  it comes in from the left (`TRIP_IN` 1.6 s); from the dock it only comes in; back to Lantern bay it only steams off.
+  No casting while it is under way; a card answered beside the pond (review_play) waits for it to come in, then lands
+  its fish as usual (`tripDone`). Without the prototype every drawing call is the old one.
+- Tests: `tests/js/boat.test.mjs`. No new words to translate, nothing online.

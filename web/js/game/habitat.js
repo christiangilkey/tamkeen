@@ -44,15 +44,17 @@ import { cleanName } from "./remote.js";
 import { KINDS, SHOP_SEEN_KEY, collectables, gains, goalRing, ringPixels, tileDots, wallet } from "./homecard.js";
 import { fly } from "./fly.js";
 import { fishWaiting, openPond } from "./fishing-ui.js";
-import { fishingOf } from "./fishing.js";
+import { PONDS, fishingOf, pondNeed } from "./fishing.js";
 import { aquariumView, drawTinyFish } from "./aquarium.js";
 import { TANK_SIZE } from "./fishdata.js";
 import { TIERS } from "./loot.js";
 import { feature } from "../prototype.js";
 import { ROOM, blockedCells, cellKey, clampToFloor, depthScale, findPath, isIndoor, roomLayout, savedView, saveView, tapIn } from "./room.js";
 import { SHRINE } from "./yard.js";
-import { COTTAGE, PIER_CHAIR, PIER_RIPPLES, TROPHY_POST, YARD_DOOR_SPOT, YARD_EGG, YARD_WALK, cameraFor, decorSpot, plotSpot, stationAt, stationById, tankSpot, tapYard, thingSpot, yardBlocked, yardMap } from "./yard.js";
+import { BOAT_YARD, COTTAGE, PIER_CHAIR, PIER_RIPPLES, TROPHY_POST, YARD_DOOR_SPOT, YARD_EGG, boatAt, cameraFor, decorSpot, plotSpot, stationAt, stationById, tankSpot, tapYard, thingSpot, yardBlocked, yardMap, yardWalk } from "./yard.js";
 import { openTrophy, trophyAt, trophyOn, trophyScene } from "./trophy-ui.js";
+import { HOME_POND, boatOn, boatPond } from "./boat.js";
+import { boatGlows, boatScene } from "./boat-ui.js";
 import { DECALS, PROPS, ROOFS, ROOF_EXTRAS, SHEETS, TILE, drawCorners, roofRows } from "./battlemap.js";
 import { marketStall } from "./market.js";
 
@@ -453,9 +455,11 @@ export function habitat() {
   const inFarm = () => farmOn() && view === "farm";
   if (view === "farm" && !farmOn()) view = "yard";
   const inYard = () => roomOn() && view === "yard";
-  const walkArea = () => (inRoom() ? ROOM.walk : inHall() ? HALL_WALK : inFarm() ? FARM_WALK : YARD_WALK);
+  // (prototype "boat", boat.js: the steam boat moored at the pier, whose end is a plank longer, with water east of it)
+  const YARD_WALK_NOW = () => yardWalk(boatOn());
+  const walkArea = () => (inRoom() ? ROOM.walk : inHall() ? HALL_WALK : inFarm() ? FARM_WALK : YARD_WALK_NOW());
   /** The map of the place outside it is in: the yard and village, the hall's inside, or the farm. */
-  const sceneMap = () => (inHall() ? hallMap(championOn()) : inFarm() ? farmMap(...fieldSize(game)) : yardMap(trophyOn()));
+  const sceneMap = () => (inHall() ? hallMap(championOn()) : inFarm() ? farmMap(...fieldSize(game)) : yardMap(trophyOn(), boatOn()));
   /** The yard's gate to the farm (at its left edge, on the path): where it stands. */
   const FARM_DOOR = { x: 18, y: 94 };
   /** How near the yard's left edge (and the farm's right edge) a tap carries on into the other (the owner: "if the
@@ -493,7 +497,7 @@ export function habitat() {
   const blocked = () => (inRoom() ? blockedCells(furniture(), (id) => (decorArt[id] && decorArt[id].width) || 32)
     : inHall() ? hallBlocked((p) => cellKey(p, HALL_WALK), undefined, championOn())
     : inFarm() ? farmBlocked(...fieldSize(game), (p) => cellKey(p, FARM_WALK), blockedCells([...buildingsOn(game).map((b) => ({ id: b.id, x: b.x, y: b.y })), ...farmStanding().map(([id, at]) => ({ id, x: at.x, y: at.y }))], () => 26, FARM_WALK))
-    : yardBlocked((p) => cellKey(p, YARD_WALK), blockedCells(yardStanding(), standWidth, YARD_WALK), trophyOn()));
+    : yardBlocked((p) => cellKey(p, YARD_WALK_NOW()), blockedCells(yardStanding(), standWidth, YARD_WALK_NOW()), trophyOn(), boatOn()));
   /** Where the creature's feet are now: on the room's floor, or on the outdoor ground. */
   const feetNow = () => (inRoom() ? (isEgg() ? ROOM.egg.y : pet.y) : outside() ? (isEgg() ? YARD_EGG.y : pet.y) : HABITAT.ground);
   /** Walk to a spot in the room, round the furniture; `after`: "out" goes through the door on arriving. */
@@ -629,7 +633,7 @@ export function habitat() {
    * every frame, only where the window shows. */
   let groundOf = "";
   function drawYard(now = performance.now()) {
-    const which = inHall() ? "hall" : inFarm() ? `farm${fieldSize(game).join("x")}` : "yard";
+    const which = inHall() ? "hall" : inFarm() ? `farm${fieldSize(game).join("x")}` : boatOn() ? "yard+boat" : "yard";
     if (which !== groundOf) { groundOf = which; yardDirty = true; yardGround = null; }
     if (yardDirty) {
       yardDirty = false;
@@ -704,6 +708,7 @@ export function habitat() {
       glow(cx, top + 5, 26, 0.55);
     }
     if (inYard() && farmOn() && shrineTier(game)) glow(SHRINE.x, SHRINE.y - 26, 22, 0.35);
+    if (inYard() && boatOn()) for (const [x, y, r, a] of boatGlows(performance.now())) glow(x, y, r, a); // (the boat's windows, its bow lantern)
     ctx.restore();
   }
   /** Everything standing on the yard's field, each with its depth (the y of its foot) and how to draw it. */
@@ -818,6 +823,7 @@ export function habitat() {
       const chair = yimg("village/pier_chair.png");
       if (chair) out.push({ y: PIER_CHAIR.y, draw: () => ctx.drawImage(chair, PIER_CHAIR.x - 16, PIER_CHAIR.y - chair.height + 3) });
       if (trophyOn()) trophyScene(out, { ctx, img: yimg }); // (the trophy fish: the week's biggest catch on its post, prototype)
+      if (boatOn()) boatScene(out, { ctx, img: yimg, now }); // (the steam boat moored at the pier's end, prototype)
     }
     // the mailbox: its flag up when a friend's gift has come (tap it: the creature fetches it)
     const mail = things.some((it) => it.kind === "gift");
@@ -877,6 +883,8 @@ export function habitat() {
   // ----- the Muffles (muffles.js): where each is, and what it says -----
   const MUFFLE_NAMES = { grocer: "The grocer", baker: "The baker", barkeep: "The barkeep", florist: "The florist", tailor: "The tailor", fisher: "The fisher" };
   const folk = FOLK.map((f, i) => ({ ...f, dir: 1, phase: f.phase ?? i * 0.37, said: 0, spoke: 0, to: null, mv: null, rest: 2 + i }));
+  // (prototype "boat": the fisher keeps to the pier's far planks, clear of the boat moored along its end)
+  if (boatOn()) { const fisher = folk.find((f) => f.id === "fisher"); if (fisher) { fisher.x = 862; fisher.y = 86; } }
   /** The Muffles where the creature is: the village's, or the hall's custodian. */
   const folkHere = () => folk.filter((f) => (f.scene || "yard") === (inHall() ? "hall" : inFarm() ? "farm" : "yard"));
   let learned = null, learnedReady = null; // the uids of the words remembered in the flashcards (for which of a Muffle's words show)
@@ -1118,7 +1126,7 @@ export function habitat() {
     // Sky: day and night, with a little dusk.
     const dark = night ? 0.55 : hour > 18 ? (hour - 18) * 0.22 : hour < 7.5 ? (7.5 - hour) * 0.3 : 0;
     if (outside()) { // the camera glides after the creature (straight onto it when it comes out)
-      const want = inHall() ? 0 : inFarm() ? farmCamera(pet.x) : cameraFor(pet.x);
+      const want = inHall() ? 0 : inFarm() ? farmCamera(pet.x) : cameraFor(pet.x, boatOn());
       camX = camReady ? camX + (want - camX) * Math.min(1, dt * 5) : want;
       camReady = true;
     } else camReady = false;
@@ -1385,6 +1393,12 @@ export function habitat() {
     toast(t("It hatched! Bring it out on the Creatures page.")).prepend(h(icon("egg")), " ");
     paintHud();
   }
+  /** Aboard the steam boat (prototype "boat"): off it steams to the pond it last fished by boat (else the first one
+   * open), and the pond opens with the boat coming in. */
+  function openBoat() {
+    const to = boatPond(fishingOf(game).pond, (id) => pondNeed(game, id).open, PONDS);
+    openPond({ pond: to || undefined, arrive: !!to, changed: () => paintHud(), closed: () => paintFishing(), sheet: go });
+  }
   /** The creature uses something it has walked to (slice 4). Nothing here pays anything: it is for fun and for
    * looking after it (the owner's rules: no money, no battle strength, no pay for tapping). */
   function useThing(what) {
@@ -1396,6 +1410,7 @@ export function habitat() {
     if (what === "yardgate") { sfx("tick"); goThrough("yard"); return; }
     if (what === "champion") { sfx("tick"); openChampion(); return; }
     if (what === "trophy") { sfx("tick"); openTrophy(); return; }
+    if (what === "boat") { sfx("tick"); openBoat(); return; }
     if (what === "register") { // at the hall's counter: the custodian says something, and the gym register opens
       const c = folk.find((f) => f.id === "custodian");
       if (c) muffleSpeak(c);
@@ -1441,7 +1456,7 @@ export function habitat() {
     // (prototype "market": the market's stalls open their own stall of the Market sheet)
     const stallOf = { cloth: "tailor", bread: "baker", flowers: "florist", fruit: "grocer" }[st.id];
     if (feature("market") && stallOf) { marketStall(stallOf); go("market"); return; }
-    if (st.opens === "pond") openPond({ changed: () => paintHud(), closed: () => paintFishing(), sheet: go });
+    if (st.opens === "pond") openPond({ ...(boatOn() ? { pond: HOME_POND } : {}), changed: () => paintHud(), closed: () => paintFishing(), sheet: go }); // (with the boat, the chair is Lantern bay's)
     else if (st.opens === "garden" && farmOn()) openFruitStall({ changed: () => paintHud() }); // (slice 4: selling harvests)
     else if (st.opens === "gyms" && roomOn()) goThrough("hall"); // (in through its door: the custodian keeps the register)
     else if (st.opens === "gyms") import("./gyms-ui.js").then((m) => m.openGyms()).catch(() => {});
@@ -1683,7 +1698,7 @@ export function habitat() {
     const cx = isEgg() ? (inRoom() ? ROOM.egg.x : W / 2) : pet.x;
     // Moving a decoration (slice 2): after "Move it", the next tap says where it goes.
     if (roomOn() && !pressed && carry && !carry.to) {
-      const to = inRoom() ? clampToFloor({ x, y: Math.max(y, ROOM.walk.y0) }) : clampToFloor({ x, y: Math.max(y, YARD_WALK.y0 + 30) }, YARD_WALK);
+      const to = inRoom() ? clampToFloor({ x, y: Math.max(y, ROOM.walk.y0) }) : clampToFloor({ x, y: Math.max(y, YARD_WALK_NOW().y0 + 30) }, YARD_WALK_NOW());
       carry.to = to;
       if (isEgg()) { setSpot(game, carry.id, to); saveGame(); carry = null; return; } // (an egg can't carry: it just goes there)
       const from = (inRoom() ? furniture() : yardDecor()).find((d) => d.id === carry.id);
@@ -1814,11 +1829,14 @@ export function habitat() {
     else if (inYard() && trophyOn() && trophyAt(x, y)) { // the trophy fish's post: it walks over and the card opens
       if (isEgg()) useThing("trophy"); else walkTo(TROPHY_POST.front, "use:trophy");
     }
+    else if (inYard() && boatOn() && boatAt(x, y)) { // the steam boat: it walks to the pier's end and goes aboard
+      if (isEgg()) useThing("boat"); else walkTo(BOAT_YARD.front, "use:boat");
+    }
     else if (outside() && stationAt(x, y)) { // the village: a stall, a door or the pier; it walks there and it opens
       const st = stationAt(x, y);
       if (isEgg()) openStation(st); else walkTo({ x: st.x, y: st.y }, `go:${st.id}`);
     }
-    else if (outside() && !isEgg()) walkTo(clampToFloor({ x, y }, YARD_WALK)); // anywhere else outside: it walks there
+    else if (outside() && !isEgg()) walkTo(clampToFloor({ x, y }, YARD_WALK_NOW())); // anywhere else outside: it walks there
   });
 
   const stop = onGame((result) => {
