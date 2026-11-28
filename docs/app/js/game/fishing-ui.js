@@ -40,6 +40,10 @@ import {
 import { SPRITE, fishPicture, fishSprite, fishTile } from "./fishart.js";
 import { rollTier } from "./farm.js";
 import { cardsWaiting, dockReview } from "./reviewplay.js";
+import { BOAT_ART, BOAT_DECK, BOAT_LINE, boatBob, boatOn, byBoat, tripAt, tripKind } from "./boat.js";
+import { boatLightsAt, drawBoat } from "./boat-ui.js";
+import { SCENE_LIGHTS, darkAt, hourOf, lookMix, nightShare, paintedAs, rainyOn, relightHex } from "./daylight.js";
+import { drawBackdrop, glows, nightShade, rainDrops, rainShade } from "./daylight-ui.js";
 
 const W = 320;
 const H = 180;
@@ -49,6 +53,11 @@ const CX = 50;                       // the creature stands here, on the dock...
 const FEET_Y = 111;                  // ...with its feet on this line
 const DOCK = [14, 99];               // where the dock's picture goes (its top-left)
 const SWIM = { x0: 104, x1: 306, y0: 124, y1: 170 }; // where shadows swim
+// (prototype "boat", boat.js: at a pond reached by boat the creature fishes from the steam boat's foredeck. The boat rests
+// with its left edge here and its waterline on BOAT_WATER, and the fish swim clear of its bow.)
+const BOAT_REST = 8;
+const BOAT_WATER = 150;
+const SWIM_BOAT = { ...SWIM, x0: 118 };
 const ROD_LEN = 36;
 const QUIZ_S = 12;                   // seconds to answer a bite before the fish gets away
 const KEYS = ["1", "2", "3", "4"];
@@ -82,13 +91,14 @@ export async function fishWaiting(game = getGame()) {
   return pondShadows(game, vocab, { pond: fishingOf(game).pond, flashDue, boss: (uid) => isBoss(game, uid) }).due;
 }
 
-/** The water of a pond, painted once: bands from the far light water to the near deep water, dithered between. */
-function waterArt(pond) {
+/** The water of a pond, painted once for each look (daylight.js: "day", "dusk", or "night", its colours as they are):
+ * bands from the far light water to the near deep water, dithered between. */
+function waterArt(pond, look = "night") {
   const c = document.createElement("canvas");
   c.width = W;
   c.height = H - WATER_Y;
   const g = c.getContext("2d");
-  const [deep, mid, light] = pond.water;
+  const [deep, mid, light] = pond.water.map((col) => relightHex(col, look));
   const bands = [[0, light], [7, mid], [30, deep]];
   for (let y = 0; y < c.height; y++) {
     let colour = deep;
@@ -116,6 +126,18 @@ export function openPond(opts = {}) {
   let pondId = opts.pond && pondNeed(game, opts.pond).open ? opts.pond : pondNeed(game, F.pond).open ? F.pond : "tide";
   let pond = pondById(pondId);
   F.pond = pondId;
+  // The steam boat (prototype "boat"): at a pond reached by boat the creature stands on its foredeck, and changing pond
+  // is a trip (it steams off to the right, and in again from the left). The creature is drawn at the village's size
+  // (the owner: "a bit smaller on it"), two thirds, so the canvas has 3 pixels for each of the scene's to keep it crisp.
+  const boat = boatOn();
+  const S = boat ? 3 : 1;           // canvas pixels per scene pixel
+  const K = boat ? 2 / 3 : 1;       // the creature's size
+  const stand = { x: CX, y: FEET_Y }; // where its feet are now: on the dock, or on the boat's foredeck
+  let trip = null;                  // a trip between ponds: {phase: "out" | "in", t0, to}
+  let tripDone = null;              // {p, resolve}: the cards beside the pond wait for the trip to end
+  const aboard = () => boat && byBoat(pondId);
+  const swim = () => (aboard() ? SWIM_BOAT : SWIM);
+  const rodLen = boat ? Math.round(ROD_LEN * 0.85) : ROD_LEN;
 
   document.querySelector(".fish-wrap")?.remove();
   const wrap = h(`<div class="live-wrap fish-wrap" role="dialog" aria-label="Fishing"><div class="fish">
@@ -130,7 +152,7 @@ export function openPond(opts = {}) {
       <button type="button" class="fish-basket">${icon("basket")}<b translate="no"></b><span class="fish-basket-word">Upgrades</span><i class="fish-basket-dot" hidden></i></button>
       <button type="button" class="ghost icon fish-close" title="Close" aria-label="Close">${icon("close")}</button>
     </div>
-    <div class="fish-stage"><canvas width="${W}" height="${H}" role="button" tabindex="-1" aria-label="The pond: tap the water to cast"></canvas>
+    <div class="fish-stage"><canvas width="${W * S}" height="${H * S}" role="button" tabindex="-1" aria-label="The pond: tap the water to cast"></canvas>
       <div class="fish-say" hidden></div>
       <div class="fish-gate" hidden></div>
     </div>
@@ -145,8 +167,16 @@ export function openPond(opts = {}) {
   </div></div>`);
   const $ = (q) => wrap.querySelector(q);
   const canvas = $("canvas");
-  const ctx = canvas.getContext("2d");
-  ctx.imageSmoothingEnabled = false;
+  const main = canvas.getContext("2d");
+  main.imageSmoothingEnabled = false;
+  let ctx = main; // (what is drawn on: the canvas, or `front` while the dock, boat and creature are drawn after dark)
+  // After dark and on a rainy day the dock, the boat and the creature are drawn here first and shaded as the village
+  // shades them, then laid on the scene (the fish shadows, the line, the bobber and a fish caught stay clear).
+  const front = document.createElement("canvas");
+  front.width = canvas.width;
+  front.height = canvas.height;
+  const fctx = front.getContext("2d");
+  fctx.imageSmoothingEnabled = false;
   document.body.append(wrap);
 
   // ----- what the scene holds -----
@@ -163,14 +193,15 @@ export function openPond(opts = {}) {
   const sc = { mode: "idle", t0: performance.now(), bob: null, cast: null, shadows: [], target: null, drops: [], rings: [], fish: null, emote: null, aura: null };
   const setMode = (m) => { sc.mode = m; sc.t0 = performance.now(); if (!closed && wrap.isConnected) hint(); };
   const art = {};
-  let water = waterArt(pond);
+  let waters = {}; // the pond's water in each look (waterArt), painted when first needed
+  const waterLook = (look) => waters[look] || (waters[look] = waterArt(pond, look));
   const look = describe(game.creature);
   const isEgg = look.stage === "egg";
   let eggPic = null;
   let frames = {};
 
   for (const [key, file] of [["dock", "fish/dock.png"], ["bobber", "fish/bobber.png"], ["exclaim", "fx/emote_exclaim.png"], ["sweat", "fx/emote_sweat.png"],
-    ["love", "fx/emote_love.png"], ["shadow", "fx/shadow_m.png"]]) loadImage(file).then((img) => { art[key] = img; });
+    ["love", "fx/emote_love.png"], ["shadow", "fx/shadow_m.png"], ["rain", "habitat/rain.png"], ...(boat ? [["boat", BOAT_ART]] : [])]) loadImage(file).then((img) => { art[key] = img; });
   function loadScene() {
     for (const layer of HABITAT.layers) { art[layer] = null; loadImage(`habitat/${pond.scene}/${layer}.png`).then((img) => { if (!closed) art[layer] = img; }); }
   }
@@ -239,7 +270,7 @@ export function openPond(opts = {}) {
   }
 
   // ----- the shadows -----
-  const spot = () => ({ x: lerp(SWIM.x0, SWIM.x1, rand()), y: lerp(SWIM.y0, SWIM.y1, rand()) });
+  const spot = () => { const sw = swim(); return { x: lerp(sw.x0, sw.x1, rand()), y: lerp(sw.y0, sw.y1, rand()) }; };
   function spawn(s, inside) {
     const p = spot();
     const to = spot();
@@ -341,14 +372,15 @@ export function openPond(opts = {}) {
    * with it), and never further back than its front edge, so the rod is clear of its body whatever its shape (a
    * wide golem's hand is on its far side). An egg's rod stands beside it. */
   function handOf(pose) {
-    if (isEgg) return [CX + 11, FEET_Y - 12];
+    if (isEgg) return [stand.x + 11 * K, stand.y - 12 * K];
     const b = drawingOf(look);
     const a = b.anims[pose.anim];
     const at = (a && a.at && a.at.held && a.at.held[pose.frame]) || [0, 0];
     const [ox, oy] = beastOrigin(b);
     const [sx, sy] = (b.sockets && b.sockets.held) || [FRAME / 2 - ox + 8, FRAME - oy - 14];
-    const front = CX - FRAME / 2 + ox + b.box[2] - 7; // (its drawing's right edge, a little way in)
-    return [Math.max(CX - FRAME / 2 + ox + sx + at[0], front), FEET_Y - FRAME + oy + sy + at[1]];
+    const front = -FRAME / 2 + ox + b.box[2] - 7; // (its drawing's right edge, a little way in)
+    // (from its feet, at its own size; then at the size it is drawn: the village's on the boat prototype)
+    return [stand.x + Math.max(-FRAME / 2 + ox + sx + at[0], front) * K, stand.y + (-FRAME + oy + sy + at[1]) * K];
   }
   /** The rod's angle now, in degrees (0 points right, -90 straight up), by what is happening. */
   function rodAngle(now) {
@@ -378,7 +410,7 @@ export function openPond(opts = {}) {
   }
   function drawRod(hand, deg) {
     const a = (deg * Math.PI) / 180;
-    const tip = [hand[0] + Math.cos(a) * ROD_LEN, hand[1] + Math.sin(a) * ROD_LEN];
+    const tip = [hand[0] + Math.cos(a) * rodLen, hand[1] + Math.sin(a) * rodLen];
     const butt = [hand[0] - Math.cos(a) * 4, hand[1] - Math.sin(a) * 4];
     const [dark, wood, light] = rodColours();
     const px = linePixels(butt[0], butt[1], tip[0], tip[1]);
@@ -432,6 +464,12 @@ export function openPond(opts = {}) {
 
   // ----- one frame -----
   function tick(dt, now) {
+    if (trip && tripAt(trip, now, BOAT_REST, W).done) { // (a trip between ponds: out of sight, the scene changes; in, it rests)
+      const done = trip;
+      trip = null;
+      if (done.phase === "out") { arrivePond(done.to); if (byBoat(done.to)) trip = { phase: "in", t0: now, to: done.to }; }
+      if (!trip && tripDone) { tripDone.resolve(); tripDone = null; hint(); }
+    }
     for (const s of sc.shadows) moveShadow(s, dt, now);
     sc.shadows = sc.shadows.filter((s) => s.mode !== "gone");
     for (const d of sc.drops) { d.x += d.vx * dt; d.y += d.vy * dt; d.vy += 160 * dt; d.life -= dt; }
@@ -458,12 +496,21 @@ export function openPond(opts = {}) {
   }
 
   function draw(now) {
+    ctx = main;
+    ctx.setTransform(S, 0, 0, S, 0, 0);
     ctx.clearRect(0, 0, W, H);
-    for (const layer of HABITAT.layers) if (art[layer]) ctx.drawImage(art[layer], 0, -LIFT);
-    ctx.drawImage(water, 0, WATER_Y);
+    // The village's day and night (daylight.js, the same clock): the backdrops are drawn by night, so by day they are
+    // relit with the village's blue sky, at dusk the sky goes warm and the lights come on, at night they are as drawn,
+    // their lamps glowing; the water follows. On a rainy day, the village's grey sky (not over the fish).
+    const hour = hourOf(), dark = darkAt(hour), mix = lookMix(nightShare(hour)), rain = rainyOn();
+    if (!drawBackdrop(ctx, HABITAT.layers.map((l) => art[l]), mix, 0, -LIFT, HABITAT.layers.slice(1).map((l) => paintedAs(pond.scene, l)))) for (const layer of HABITAT.layers) if (art[layer]) ctx.drawImage(art[layer], 0, -LIFT);
+    glows(ctx, (SCENE_LIGHTS[pond.scene] || []).map(([x, y, r, a]) => [x, y - LIFT, r, a]), dark);
+    if (mix.t < 1) ctx.drawImage(waterLook(mix.from), 0, WATER_Y);
+    if (mix.t > 0) { ctx.globalAlpha = mix.t < 1 ? mix.t : 1; ctx.drawImage(waterLook(mix.to), 0, WATER_Y); ctx.globalAlpha = 1; }
+    if (rain) rainShade(ctx, 0, 0, W, H);
     // glints: short light dashes drifting on the water, fewer far away
     const gold = golden(game) > 0;
-    ctx.fillStyle = gold ? "#ffd75c" : pond.water[3];
+    ctx.fillStyle = gold ? "#ffd75c" : relightHex(pond.water[3], mix.t < 0.5 ? mix.from : mix.to);
     for (let i = 0; i < (gold ? 52 : 34); i++) {
       const y = WATER_Y + 3 + ((i * 37) % (H - WATER_Y - 5));
       const drift = (now / (60 + (i % 5) * 22) + i * 53) % (W + 40);
@@ -483,8 +530,21 @@ export function openPond(opts = {}) {
     }
     ctx.globalAlpha = 1;
 
-    // the dock
-    if (art.dock) ctx.drawImage(art.dock, DOCK[0], DOCK[1]);
+    // the dock, or at a pond reached by boat the steam boat (prototype "boat"), the creature on its foredeck
+    const shaded = dark > 0 || rain; // (drawn on `front`, then shaded and laid on the scene: below)
+    if (shaded) { fctx.setTransform(1, 0, 0, 1, 0, 0); fctx.clearRect(0, 0, front.width, front.height); fctx.setTransform(S, 0, 0, S, 0, 0); ctx = fctx; }
+    const lights = [];
+    stand.x = CX;
+    stand.y = FEET_Y;
+    if (aboard()) {
+      const going = !!trip;
+      const bx = going ? tripAt(trip, now, BOAT_REST, W).x : BOAT_REST;
+      const top = BOAT_WATER - BOAT_LINE + (going ? 0 : boatBob(now));
+      drawBoat(ctx, art.boat, bx, top, now, going);
+      stand.x = bx + BOAT_DECK.x;
+      stand.y = top + BOAT_DECK.y;
+      lights.push(...boatLightsAt(bx, top).slice(0, 2)); // (its cabin's windows, as in the village; the bow lantern is behind the creature here)
+    } else if (art.dock) ctx.drawImage(art.dock, DOCK[0], DOCK[1]);
     else { ctx.fillStyle = "#5a3d2e"; ctx.fillRect(DOCK[0], FEET_Y - 3, 62, 6); ctx.fillStyle = "#2c1c18"; ctx.fillRect(DOCK[0], FEET_Y + 3, 62, 2); ctx.fillRect(DOCK[0] + 6, FEET_Y + 5, 3, 9); ctx.fillRect(DOCK[0] + 53, FEET_Y + 5, 3, 9); }
 
     // the creature (or the egg), with what it is doing
@@ -492,23 +552,44 @@ export function openPond(opts = {}) {
     const action = { cast: "cast", wait: "wait", card: "wait", fight: "reel", reel: "reel", leap: "catch", cheer: "cheer" }[sc.mode] || "idle";
     const pose = isEgg ? { anim: "idle", frame: 0, eyes: "open" } : animAt(look, action, now - (action === "idle" ? 0 : sc.t0));
     if (sc.mode === "cheer") pose.eyes = "happy";
-    const hop = sc.mode === "cheer" ? Math.round(Math.abs(Math.sin(now / 110)) * 6) : 0;
+    const hop = sc.mode === "cheer" ? Math.round(Math.abs(Math.sin(now / 110)) * 6 * K) : 0;
     const lean = sc.mode === "cast" && p > 0.22 && p < 0.5 ? Math.round(3 * Math.sin(Math.PI * ((p - 0.22) / 0.28))) : sc.mode === "fight" ? Math.round(Math.sin(now / 55)) : 0;
-    if (art.shadow) ctx.drawImage(art.shadow, Math.round(CX - 3 - art.shadow.width / 2), FEET_Y - Math.floor(art.shadow.height / 2));
+    if (art.shadow && !boat) ctx.drawImage(art.shadow, Math.round(CX - 3 - art.shadow.width / 2), FEET_Y - Math.floor(art.shadow.height / 2));
+    else if (art.shadow && !aboard()) { // (on the dock at its smaller size; on the boat it stands on the deck)
+      ctx.save(); ctx.translate(stand.x - 3 * K, stand.y); ctx.scale(K, K);
+      ctx.drawImage(art.shadow, -Math.round(art.shadow.width / 2), -Math.floor(art.shadow.height / 2));
+      ctx.restore();
+    }
     const hand = handOf(pose);
     hand[0] += lean; hand[1] -= hop;
     if (isEgg) {
-      if (eggPic) ctx.drawImage(eggPic, Math.round(CX - eggPic.width / 2 + (sc.mode === "fight" || sc.mode === "card" ? Math.sin(now / 60) : 0)), FEET_Y - eggPic.height - hop);
+      const wobble = sc.mode === "fight" || sc.mode === "card" ? Math.sin(now / 60) : 0;
+      if (eggPic && !boat) ctx.drawImage(eggPic, Math.round(CX - eggPic.width / 2 + wobble), FEET_Y - eggPic.height - hop);
+      else if (eggPic) { ctx.save(); ctx.translate(stand.x + wobble, stand.y - hop); ctx.scale(K, K); ctx.drawImage(eggPic, -Math.round(eggPic.width / 2), -eggPic.height); ctx.restore(); }
     } else {
       const frame = creatureFrame(pose);
       if (frame) {
         ctx.save();
-        ctx.translate(CX + lean, FEET_Y - hop);
+        ctx.translate(stand.x + lean, stand.y - hop);
+        if (boat) ctx.scale(K, K);
         drawLiving(ctx, frame, look, now);
         ctx.restore();
       }
     }
     const tip = drawRod(hand, rodAngle(now));
+    if (shaded) { // the village's night shade and rainy grey on just what was drawn, then onto the scene, the lights over it
+      fctx.setTransform(1, 0, 0, 1, 0, 0);
+      fctx.globalCompositeOperation = "source-atop";
+      nightShade(fctx, 0, 0, front.width, front.height, dark);
+      if (rain) rainShade(fctx, 0, 0, front.width, front.height);
+      fctx.globalCompositeOperation = "source-over";
+      ctx = main;
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.drawImage(front, 0, 0);
+      ctx.setTransform(S, 0, 0, S, 0, 0);
+    }
+    glows(ctx, lights, dark);
+    if (!aboard()) glows(ctx, [[DOCK[0] + 4, DOCK[1] + 4, 10, 0.4]], dark, [255, 90, 170]); // (the dock's pink lamp)
     // the line and the bobber
     if (sc.mode === "cast" && sc.bob) {
       const q = clamp((p - 0.36) / 0.5, 0, 1);
@@ -529,8 +610,8 @@ export function openPond(opts = {}) {
     // a fish out of the water: leaping to the creature, then held up
     if (sc.fish) {
       const f = sc.fish;
-      const top = FEET_Y - (isEgg ? 34 : beastHeight(look)) - hop - SPRITE[1] + 3; // (held up, just over its head)
-      let x = CX - SPRITE[0] / 2 + 4, y = top;
+      const top = stand.y - hop + ((isEgg ? -34 : -beastHeight(look)) - SPRITE[1] + 3) * K; // (held up, just over its head)
+      let x = stand.x + (-SPRITE[0] / 2 + 4) * K, y = top;
       if (sc.mode === "leap") {
         const q = ease(clamp(p / 0.55, 0, 1));
         x = lerp(f.from[0], x, q);
@@ -538,8 +619,9 @@ export function openPond(opts = {}) {
       }
       if (f.sprite) {
         ctx.save();
-        ctx.translate(Math.round(x + SPRITE[0] / 2), Math.round(y + SPRITE[1] / 2));
+        ctx.translate(Math.round(x + (SPRITE[0] * K) / 2), Math.round(y + (SPRITE[1] * K) / 2));
         if (sc.mode === "leap") ctx.rotate(-0.5 + clamp(p / 0.55, 0, 1) * 0.5);
+        if (boat) ctx.scale(K, K);
         ctx.drawImage(f.sprite, -SPRITE[0] / 2, -SPRITE[1] / 2);
         ctx.restore();
         if (f.guard) {
@@ -547,7 +629,7 @@ export function openPond(opts = {}) {
           for (let i = 0; i < 6; i++) {
             const a = now / 380 + (i * Math.PI) / 3;
             ctx.globalAlpha = 0.5 + 0.5 * Math.sin(now / 120 + i);
-            ctx.fillRect(Math.round(x + SPRITE[0] / 2 + Math.cos(a) * 17), Math.round(y + SPRITE[1] / 2 + Math.sin(a) * 11), 1, 1);
+            ctx.fillRect(Math.round(x + (SPRITE[0] * K) / 2 + Math.cos(a) * 17 * K), Math.round(y + (SPRITE[1] * K) / 2 + Math.sin(a) * 11 * K), 1, 1);
           }
           ctx.globalAlpha = 1;
         }
@@ -557,8 +639,11 @@ export function openPond(opts = {}) {
     ctx.globalAlpha = 1;
     // how it feels: "!" at a bite, a sweat drop when one gets away
     if (sc.emote && now < sc.emote.until && art[sc.emote.id]) {
-      ctx.drawImage(art[sc.emote.id], CX + 8, FEET_Y - (isEgg ? 34 : beastHeight(look)) - 12 - hop);
+      const ex = stand.x + 8 * K, ey = stand.y - ((isEgg ? 34 : beastHeight(look)) + 12) * K - hop;
+      if (!boat) ctx.drawImage(art[sc.emote.id], ex, ey);
+      else { ctx.save(); ctx.translate(Math.round(ex), Math.round(ey)); ctx.scale(K, K); ctx.drawImage(art[sc.emote.id], 0, 0); ctx.restore(); }
     }
+    if (rain) rainDrops(ctx, art.rain, 0, 0, W, H, now); // (the village's rain, over it all; still with "reduce motion")
   }
 
   // ----- casting -----
@@ -568,8 +653,9 @@ export function openPond(opts = {}) {
     return [((e.clientX - r.left) / r.width) * W, ((e.clientY - r.top) / r.height) * H];
   }
   function cast(x, y) {
-    if (busy || closed || sc.mode !== "idle" || !info.shadows.length) return;
-    sc.bob = { x: clamp(x, SWIM.x0 - 6, SWIM.x1 + 4), y: clamp(y, SWIM.y0 - 6, SWIM.y1 + 4) };
+    if (busy || closed || trip || sc.mode !== "idle" || !info.shadows.length) return;
+    const sw = swim();
+    sc.bob = { x: clamp(x, sw.x0 - 6, sw.x1 + 4), y: clamp(y, sw.y0 - 6, sw.y1 + 4) };
     sc.target = null;
     setMode("cast");
     sfx("pet");
@@ -579,8 +665,9 @@ export function openPond(opts = {}) {
   function castAtBest() {
     const s = sc.shadows.filter((x) => x.mode === "swim" && x.alpha > 0.5)
       .sort((a, b) => SHADOWS[b.cls].len - SHADOWS[a.cls].len)[0] || sc.shadows.find((x) => x.mode === "swim");
-    if (s) cast(clamp(s.x + 12 * s.dir, SWIM.x0, SWIM.x1), s.y);
-    else cast(lerp(SWIM.x0, SWIM.x1, 0.4), lerp(SWIM.y0, SWIM.y1, 0.5));
+    const sw = swim();
+    if (s) cast(clamp(s.x + 12 * s.dir, sw.x0, sw.x1), s.y);
+    else cast(lerp(sw.x0, sw.x1, 0.4), lerp(sw.y0, sw.y1, 0.5));
   }
   function reelIn() {
     if (busy || (sc.mode !== "wait" && sc.mode !== "cast")) return;
@@ -759,7 +846,7 @@ export function openPond(opts = {}) {
       const guard = guardShow && isGuardian(got.fish.sp);
       if (guard && sc.fish) {
         sc.fish.guard = true;
-        sparkle(CX + 4, FEET_Y - 40, 70, pond.water[3]);
+        sparkle(stand.x + 4 * K, stand.y - 40 * K, 70, pond.water[3]);
         sfx("lucky");
         await wait(700);
         if (closed) return;
@@ -817,7 +904,7 @@ export function openPond(opts = {}) {
     const k = fast ? 0.55 : 1;
     setMode("reel");
     const from = { ...sc.bob };
-    const to = { x: DOCK[0] + 66, y: FEET_Y + 8 };
+    const to = aboard() ? { x: stand.x + 22, y: BOAT_WATER - 2 } : { x: DOCK[0] + 66, y: FEET_Y + 8 }; // (to the bow, or the dock's end)
     const t0 = performance.now();
     while (!closed && performance.now() - t0 < 900 * k) {
       const q = ease((performance.now() - t0) / (900 * k));
@@ -913,9 +1000,10 @@ export function openPond(opts = {}) {
   $(".fish-review").onclick = () => startReview();
   /** A card turned beside the pond: the line goes out to the biggest fish swimming (or the middle of the water). */
   function reviewCast() {
-    if (closed || busy || sc.mode !== "idle") return "";
+    if (closed || busy || trip || sc.mode !== "idle") return "";
     const s = sc.shadows.filter((x) => x.mode === "swim" && x.alpha > 0.5).sort((a, b) => SHADOWS[b.cls].len - SHADOWS[a.cls].len)[0];
-    sc.bob = s ? { x: clamp(s.x + 12 * s.dir, SWIM.x0, SWIM.x1), y: clamp(s.y, SWIM.y0, SWIM.y1) } : { x: lerp(SWIM.x0, SWIM.x1, 0.4), y: lerp(SWIM.y0, SWIM.y1, 0.5) };
+    const sw = swim();
+    sc.bob = s ? { x: clamp(s.x + 12 * s.dir, sw.x0, sw.x1), y: clamp(s.y, sw.y0, sw.y1) } : { x: lerp(sw.x0, sw.x1, 0.4), y: lerp(sw.y0, sw.y1, 0.5) };
     sc.target = null;
     setMode("cast");
     sfx("pet");
@@ -926,6 +1014,7 @@ export function openPond(opts = {}) {
    * creature's home water, a Golden hour) times `luck` (the memory calls meter, a spot check passed), Legendary at most,
    * and not counted in the flashcards' own luck record (farm.rollTier). No fights here: the cards set the pace. */
   async function reviewCatch(luck) {
+    if (trip && tripDone) await tripDone.p; // (the boat under way: the catch waits for it to come in)
     if (closed || busy) return null;
     if (!sc.bob) reviewCast();
     if (!sc.bob) return null;
@@ -963,7 +1052,7 @@ export function openPond(opts = {}) {
 
   // ----- changing pond, the luck explained -----
   function pondBox() {
-    if (busy) return;
+    if (busy || trip) return;
     const m = openModal({ title: t("Ponds"), cls: "gs-detail-back" });
     const list = h(`<div class="fish-ponds"></div>`);
     for (const p of PONDS) {
@@ -983,12 +1072,24 @@ export function openPond(opts = {}) {
     }
     m.body.append(list);
   }
+  /** Off to another pond: by boat (prototype "boat") a trip, steaming off to the right and in again from the left;
+   * from the pier's dock to a pond reached by boat it only comes in, and back to the dock it only steams off. */
   function changePond(id) {
+    const kind = boat ? tripKind(pondId, id) : "";
+    if (!kind) { arrivePond(id); return; }
+    if (sc.mode === "wait" || sc.mode === "cast") reelIn();
+    if (!tripDone) { let resolve; const p = new Promise((r) => { resolve = r; }); tripDone = { p, resolve }; }
+    sfx("tick");
+    if (kind === "arrive") { arrivePond(id); trip = { phase: "in", t0: performance.now(), to: id }; }
+    else trip = { phase: "out", t0: performance.now(), to: id };
+    hint();
+  }
+  function arrivePond(id) {
     pondId = id;
     pond = pondById(id);
     F.pond = id;
     saveGame();
-    water = waterArt(pond);
+    waters = {};
     loadScene();
     sc.shadows = [];
     refresh(true);
@@ -1089,6 +1190,7 @@ export function openPond(opts = {}) {
     }
     if (fighting) { escape(game, { pond: pondId, sp: fighting.sp, tier: fighting.tier }); fighting = null; saveGame(); }
     closed = true;
+    if (tripDone) { tripDone.resolve(); tripDone = null; } // (a catch waiting for the boat: let go, as the pond closes)
     if (rp) { const r = rp; rp = null; r.close(); }
     cancelAnimationFrame(raf);
     clearTimeout(sayTimer);
@@ -1104,6 +1206,8 @@ export function openPond(opts = {}) {
 
   paintHud();
   hint();
+  // (aboard from the village, prototype "boat": the boat comes in with the creature on its foredeck)
+  if (opts.arrive && aboard()) { let resolve; const p = new Promise((r) => { resolve = r; }); tripDone = { p, resolve }; trip = { phase: "in", t0: performance.now(), to: pondId }; }
   loop();
   Promise.all([loadWords(game), battleDictionary().catch(() => null)]).then(([w, d]) => {
     if (closed) return;

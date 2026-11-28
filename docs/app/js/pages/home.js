@@ -1,7 +1,7 @@
 // Home: one obvious next step. If something is unfinished (see progress.js for the rules) the
 // screen is a big "Continue" button; otherwise it says you're caught up and offers at most
-// three things to do next. Deliberately short: no feed, nothing endless. A brand-new learner (nothing
-// in the library yet) gets "Start here" instead: a lesson, a video or a podcast.
+// three things to do next. Deliberately short: no feed, nothing endless. (A brand-new learner's "Start here" block
+// went, the owner 2026-11-28: the Games screen isn't where to start; the Content tab is.)
 // With the Library's Home (prototype "library_home") "Continue" and "You're all caught up" move there
 // (components/continuecard.js); with "games_content" (the owner, 2026-11-27: "rename the home page to games") the
 // greeting goes ("I also don't think the good morning thing in the home page is necessary").
@@ -12,11 +12,9 @@ import { continueInto } from "../components/continuecard.js";
 import { habitat } from "../game/habitat.js";
 import { gameOn } from "../components/gameswitch.js";
 import { feature } from "../prototype.js";
-import { dliShown } from "../components/dlipanel.js";
 import { creatorBar } from "../components/creatorbar.js";
 import { icon } from "../icons.js";
 import { firstVisitTour } from "../components/tour.js";
-import { t } from "../i18n.js";
 
 function greeting() {
   const hour = new Date().getHours();
@@ -87,24 +85,9 @@ export async function render(view) {
   const moved = feature("library_home");
   if (!moved && await continueInto(main, more, 3)) {
     // (the button and at most two more: three choices in total)
-  } else if (await libraryEmpty()) {
-    const name = langInfo(studyLanguage()).name;
-    main.append(h(`<div class="caught-up home-start">
-      <div class="caught-up-title">Start here</div>
-      <div class="caught-up-sub">Pick something to learn from, then tap any word in it to see what it means.</div>
-    </div>`));
-    more.append(h(`<div class="home-choices">
-      <a class="choice" href="#/library?show=courses"><span class="choice-ico">${icon("learn", 20)}</span><span><strong>New to the language? Start with Basics</strong>
-        <span class="small muted">The first words and a little grammar, to get you ready for real content</span></span></a>
-      <a class="choice" href="#/library?show=youtube"><span class="choice-ico">${icon("video", 20)}</span><span><strong>Watch a video</strong>
-        <span class="small muted">YouTube videos with captions you can tap</span></span></a>
-      <a class="choice" href="#/discover"><span class="choice-ico">${icon("podcast", 20)}</span><span><strong>Listen to a podcast</strong>
-        <span class="small muted"></span></span></a>
-    </div>`));
-    more.querySelector('a[href="#/discover"] .muted').textContent = t("Popular {0} podcasts", t(name));
-    // A DLI student has their DLI course and no Basics (prototype "dli_basics", pages/library.js), so no Basics card either.
-    if (feature("dli_basics") && dliShown(studyLanguage())) more.querySelector('a[href="#/library?show=courses"]').remove();
-  } else if (moved) {
+  } else if (moved || await libraryEmpty()) {
+    // (no "Start here" block with Basics, a video and a podcast for a new learner either: the owner, 2026-11-28,
+    // "This section can be removed from games"; the Content tab is where to start)
     view.querySelector(".hero-main").hidden = true; // ("caught up" is the Library's to say now)
     more.remove(); // (empty: no gap left where it was)
   } else {
@@ -126,8 +109,6 @@ export async function render(view) {
   firstVisitTour("home", view.querySelector(".home"), [
     { target: ".lang-switch", anywhere: true, title: "The language you're learning",
       text: "Switch to another language you're learning, or add one. Each keeps its own library, words and reviews." },
-    { target: ".home-start", title: "Start here",
-      text: "Pick a lesson, a video or a podcast. In any of them, tap a word to see what it means and hear it." },
     { target: ".continue-btn", title: "Carry on",
       text: "Picks up your latest episode, video or page where you stopped." },
     { target: ".habitat-scene", title: "Your creature", text: "It grows with the XP you earn while studying, and the ring round it fills toward today's goal." },

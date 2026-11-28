@@ -43,4 +43,5 @@ README.
 
 Basics' Frequency words 1001-3000 (not these lists) are chosen from a blend weighted toward spoken language: 70%
 film and TV subtitle counts (FrequencyWords, OpenSubtitles 2018, CC BY-SA 4.0) and 30% wordfreq; see
-licenses/frequencywords.txt and tools/course/FREQUENCY-3000.md.
+licenses/frequencywords.txt and tools/course/FREQUENCY-3000.md. How every list was checked against speech and a
+second source, and where each source comes from: tools/course/SOURCES.md.

@@ -23,7 +23,7 @@ import { plan, states } from "./deck.js";
 import { newPerDay } from "../pages/review.js";
 import { studyLanguage } from "../languages.js";
 import { goalOf, migrateGoal, withGoal } from "./goalsetting.js";
-import { LENGTHS, MILESTONES, checkIn, dailyAmounts, friendly, goalNewWords, langLog, progress, rateFrom, rateTotal, suggestTarget } from "./longgoal.js";
+import { LENGTHS, MILESTONES, checkIn, dailyAmounts, friendly, goalDates, goalNewWords, langLog, progress, rateFrom, rateTotal, suggestTarget } from "./longgoal.js";
 import { feature } from "../prototype.js";
 
 const TITLE = {
@@ -196,7 +196,9 @@ export function openGoalEditor(goal, log) {
   const editing = goal && !goal.fresh;
   let measure = goal ? goal.measure : "learned";
   let length = editing ? null : 30;  // a new goal: a month (the length people finish most)
-  let end = editing ? goal.end : today + 29;
+  // its first and last day (goalDates: a length picked runs from today, also when changing a goal)
+  let dates = goalDates({ today, length, goal: editing ? goal : null });
+  let end = dates.end;
   let touched = editing;  // the target typed by the learner is kept when the measure or length changes
   // (prototype goal_rate) "How many" in all, or a day / week / month, worked out over the goal's whole time; a goal
   // typed as a rate opens as it was typed ("20 a day"), and a new end date scales it.
@@ -223,7 +225,7 @@ export function openGoalEditor(goal, log) {
   const $ = (s) => m.body.querySelector(s);
   const input = $("#lg-target");
   const amounts = () => dailyAmounts(log, measure);
-  const start = () => (editing ? goal.start : today);
+  const start = () => dates.start;
   const span = () => Math.max(1, end - start() + 1);  // the goal's whole time, in days
   const typed = () => Math.max(0, Math.round(Number(input.value) || 0));
   /** The goal's total: the number typed, or that rate over the goal's whole time. */
@@ -235,8 +237,8 @@ export function openGoalEditor(goal, log) {
   function refresh() {
     for (const b of m.body.querySelectorAll(".lg-measures button")) b.classList.toggle("on", b.dataset.m === measure);
     for (const b of m.body.querySelectorAll(".lg-lengths button")) b.classList.toggle("on", Number(b.dataset.d) === length);
-    if (length) end = start() + length - 1;
-    if (end < today) end = today;
+    dates = goalDates({ today, length, goal: editing ? goal : null });
+    end = dates.end;
     $(".lg-ends").textContent = `Ends ${dateText(end)}`;
     if (!touched) {
       const suggested = suggestTarget(amounts(), measure, today, end - start() + 1);
@@ -245,6 +247,8 @@ export function openGoalEditor(goal, log) {
     const n = total();
     const days = Math.max(1, end - Math.max(today, start()) + 1);
     $(".lg-about").textContent = n ? PACE[measure](friendly(n / days)) : "";
+    // (a rate typed: the number in the box is the pace, so no "about …" line to contradict it)
+    $(".lg-about").hidden = unit !== "total";
     if (rates) {
       for (const b of m.body.querySelectorAll(".lg-units button")) b.classList.toggle("on", b.dataset.u === unit);
       // "= 1,800 new words by 15 Feb", as it is worked out while typing
@@ -269,7 +273,8 @@ export function openGoalEditor(goal, log) {
   };
   $(".lg-save").onclick = async () => {
     const target = total();
-    const next = { measure, target, start: start(), end, made: editing ? goal.made : Date.now() };
+    // (a goal changed to start again today is a new goal: its milestones are celebrated afresh)
+    const next = { measure, target, start: start(), end, made: editing && start() === goal.start ? goal.made : Date.now() };
     if (unit !== "total") next.rate = { per: unit, n: typed() };  // (kept with the total, to show it as typed)
     try { await saveGoal(next); } catch { toast("Couldn't save the goal.", { error: true }); return; }
     m.close();

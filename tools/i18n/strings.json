@@ -33790,6 +33790,31 @@
   "f": "web/js/vowels.js"
  },
  {
+  "id": "9c0ffeec",
+  "k": "Frequency words now go up to 3,000",
+  "f": "web/js/whatsnew.js"
+ },
+ {
+  "id": "d1591a1b",
+  "k": "Movies/TV: Netflix and Prime Video side by side",
+  "f": "web/js/whatsnew.js"
+ },
+ {
+  "id": "fa92e585",
+  "k": "The farm and the pond follow day and night",
+  "f": "web/js/whatsnew.js"
+ },
+ {
+  "id": "3183b077",
+  "k": "Spot checks give you 8 seconds",
+  "f": "web/js/whatsnew.js"
+ },
+ {
+  "id": "9f8006d6",
+  "k": "Basics shows its words again",
+  "f": "web/js/whatsnew.js"
+ },
+ {
   "id": "ffea9410",
   "k": "Review while you play: flashcards beside the pond and the farm",
   "f": "web/js/whatsnew.js"

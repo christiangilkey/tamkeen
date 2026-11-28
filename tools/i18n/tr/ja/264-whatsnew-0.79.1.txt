@@ -1,0 +1,6 @@
+# What is new in v0.79.1 (web/js/whatsnew.js).
+9c0ffeec	頻出単語が3,000語まで広がりました
+d1591a1b	映画/TV：NetflixとPrime Videoを並べて
+fa92e585	農場と池が昼と夜に合わせて変わる
+3183b077	抜き打ちチェックは8秒に
+9f8006d6	基礎に単語がふたたび表示されます

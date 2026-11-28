@@ -1,0 +1,6 @@
+# What is new in v0.79.1 (web/js/whatsnew.js).
+9c0ffeec	Les mots fréquents vont maintenant jusqu'à 3 000
+d1591a1b	Films/séries : Netflix et Prime Video côte à côte
+fa92e585	La ferme et l'étang suivent le jour et la nuit
+3183b077	Les vérifications éclair te laissent 8 secondes
+9f8006d6	Les bases affichent à nouveau leurs mots

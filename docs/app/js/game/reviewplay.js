@@ -9,7 +9,7 @@
 // The game only reacts: a card turned gets it ready (a cast, a walk to the next plot), and each card answered plays one
 // game moment (a catch, a watering, a harvest, a planting), the same for "Remembered" and "Not remembered", so an
 // honest "Not remembered" never costs anything in the game. About one "Remembered" card in six gets a spot check a
-// couple of cards later (game/spotcheck.js): the word and four meanings, about 3 seconds. Right is "Sharp!" and a
+// couple of cards later (game/spotcheck.js): the word and four meanings, 8 seconds. Right is "Sharp!" and a
 // luckier next catch or harvest; wrong, that card becomes "Not remembered" (nothing else). The memory calls meter, how
 // often "Remembered" holds up, raises the odds of rare fish and golden crops. No speech checks (the owner's "4 no").
 // The game's own questions stay as Quick play, for when nothing is due or by choice.

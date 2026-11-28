@@ -1,0 +1,6 @@
+# What is new in v0.79.1 (web/js/whatsnew.js).
+9c0ffeec	Las palabras frecuentes llegan ahora hasta 3000
+d1591a1b	Películas/TV: Netflix y Prime Video lado a lado
+fa92e585	La granja y el estanque siguen el día y la noche
+3183b077	Las comprobaciones rápidas te dan 8 segundos
+9f8006d6	Básicos vuelve a mostrar sus palabras

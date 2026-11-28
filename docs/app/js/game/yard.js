@@ -100,25 +100,55 @@ export const YARD_DOOR_SPOT = { x: COTTAGE.door.tx * TILE + TILE / 2, y: (COTTAG
 export const SHRINE = { x: 9 * TILE + 8, y: 4 * TILE + 10 };
 /** Where its feet may be outside. */
 export const YARD_WALK = { x0: 8, x1: WORLD_W - 8, y0: 10, y1: H - 4 };
+
+/** The steam boat (prototype "boat", boat.js; the owner: "the pier should be a dock for a small animated steam fishing
+ * boat"): the pier one plank longer (column 55) and BOAT_COLS more columns of deep water east of it, the boat moored
+ * along the pier's end. `x` its picture's left, `water` the world row its waterline (the picture's row 74) sits on,
+ * `front` where the creature stands on the pier to board, `rect` what a tap finds it by (its hull and cabin, below the
+ * planks it overlaps). */
+export const BOAT_COLS = 4;
+export const BOAT_YARD = { x: 840, water: 137, front: { x: 886, y: 92 }, rect: [846, 97, 934, 138] };
+/** The field's columns and width, with the boat's water or without. */
+export const worldCols = (boat = false) => WORLD_COLS + (boat ? BOAT_COLS : 0);
+export const worldW = (boat = false) => worldCols(boat) * TILE;
+/** Where its feet may be outside, with the boat's longer pier or without. */
+export const yardWalk = (boat = false) => (boat ? { ...YARD_WALK, x1: worldW(true) - 8 } : YARD_WALK);
 /** Where an egg sits outside. */
 export const YARD_EGG = { x: W / 2, y: 104 };
 
-let made = null;
-/** The yard as a battle-map object (battlemap.js format: tiles, props, decals, roofs), so the arena's drawing works on it. */
-export function yardMap() {
-  if (made) return made;
+/** The trophy fish (prototype "trophy_fish", trophy-ui.js; the owner: "extend the pier inland"): a square of pier planks
+ * where the path meets the pier (columns 47-49, rows 4-6), and on it the post the week's biggest catch hangs from.
+ * `x, y` the post picture's top left (game-art/village/trophy_post.png, 32 x 48), `foot` its feet's row, `hook` where a
+ * fish's mouth hangs, `front` where the creature stands to look, `tile` the square its foot blocks. */
+export const TROPHY_DECK = { x0: 47, x1: 49, y0: 4, y1: 6 };
+export const TROPHY_POST = { x: 787, y: 32, w: 32, h: 48, foot: 79, hook: { x: 811, y: 52 }, front: { x: 790, y: 92 }, tile: { x: 49, y: 4 } };
+
+const made = {};
+/** The yard as a battle-map object (battlemap.js format: tiles, props, decals, roofs), so the arena's drawing works on it.
+ * `trophy`: with the trophy fish's deck at the pier (prototype "trophy_fish"). `boat`: with the steam boat's longer
+ * pier and the deep water east of it (prototype "boat"). */
+export function yardMap(trophy = false, boat = false) {
+  const key = `${trophy ? "trophy" : "plain"}${boat ? "+boat" : ""}`;
+  if (made[key]) return made[key];
+  const cols = worldCols(boat);
   const tiles = [];
-  for (const row of LAYOUT) for (const ch of row) tiles.push(LETTERS[ch] || "grass");
+  for (const row of LAYOUT) {
+    for (const ch of row) tiles.push(LETTERS[ch] || "grass");
+    if (boat) for (let k = 0; k < BOAT_COLS; k++) tiles.push("deep_water");
+  }
+  const at = (x, y) => y * cols + x;
+  if (trophy) for (let y = TROPHY_DECK.y0; y <= TROPHY_DECK.y1; y++) for (let x = TROPHY_DECK.x0; x <= TROPHY_DECK.x1; x++) tiles[at(x, y)] = "bridge";
+  if (boat) { tiles[at(55, 5)] = "bridge"; tiles[at(55, 6)] = "bridge"; } // (the pier's end, where the boat is moored)
   const propTiles = tiles.map(() => null);
   const props = PROPS_HERE.map((p) => ({ ...p, w: footOf(p.id) }));
-  for (const p of props) for (let k = 0; k < p.w; k++) if (p.x + k < WORLD_COLS) propTiles[p.y * WORLD_COLS + p.x + k] = p.id;
-  made = {
-    seed: "yard", seedNum: 20261125, theme: "village", cols: WORLD_COLS, rows: YARD_ROWS, width: WORLD_W, height: H, base: "grass",
+  for (const p of props) for (let k = 0; k < p.w; k++) if (p.x + k < cols) propTiles[at(p.x + k, p.y)] = p.id;
+  made[key] = {
+    seed: "yard", seedNum: 20261125, theme: "village", cols, rows: YARD_ROWS, width: cols * TILE, height: H, base: "grass",
     light: "day", tiles, propTiles, under: tiles.map(() => null), props: props.sort((a, b) => a.y - b.y || a.x - b.x),
     decals: DECALS_HERE, ornaments: [], hazards: [], secrets: [],
     roofs: BUILDINGS.map((b) => ({ x0: b.x0, y0: b.y0, w: b.w, h: b.h, style: b.style, extras: b.extras, alpha: 1 })),
   };
-  return made;
+  return made[key];
 }
 const FOOT = { tree_fruit: 2, tree_round: 2, tree_poplar: 1, bush_flower: 1, bush: 1, stump: 1, boulder_mossy: 1,
   stall: 2, stall_cloth: 2, stall_bread: 2, well: 2, vendor_cart_flowers: 2, bench: 2 };
@@ -126,16 +156,20 @@ const footOf = (id) => FOOT[id] || 1;
 
 const WALKABLE = new Set(["grass", "dirt", "cobbles", "flowers", "tall_grass", "shallows", "bridge"]);
 /** The grid squares (room.js cells over YARD_WALK) the creature can't walk on: the cottage, deep water, the props'
- * feet. `extra`: the squares of what else stands there (room.blockedCells with YARD_WALK). */
-export function yardBlocked(cellKeyOf, extra = new Set()) {
+ * feet. `extra`: the squares of what else stands there (room.blockedCells with YARD_WALK). `trophy`: with the trophy
+ * fish's deck and post (prototype "trophy_fish"; the post's foot is in the way, its deck walked on). `boat`: with the
+ * steam boat's longer pier (prototype "boat"; the boat itself is on deep water). */
+export function yardBlocked(cellKeyOf, extra = new Set(), trophy = false, boat = false) {
   const out = new Set(extra);
-  const m = yardMap();
-  for (let y = YARD_WALK.y0; y <= YARD_WALK.y1; y += 2) {
-    for (let x = YARD_WALK.x0; x <= YARD_WALK.x1; x += 2) {
+  const m = yardMap(trophy, boat);
+  const walk = yardWalk(boat);
+  for (let y = walk.y0; y <= walk.y1; y += 2) {
+    for (let x = walk.x0; x <= walk.x1; x += 2) {
       const tx = Math.floor(x / TILE), ty = Math.floor(y / TILE);
-      const id = m.tiles[ty * WORLD_COLS + tx];
+      const id = m.tiles[ty * m.cols + tx];
       const inHouse = BUILDINGS.some((b) => tx >= b.x0 && tx < b.x0 + b.w && ty >= b.y0 && ty < b.y0 + b.h);
-      if (inHouse || !WALKABLE.has(id) || m.propTiles[ty * WORLD_COLS + tx]) out.add(cellKeyOf({ x, y }));
+      const post = trophy && tx === TROPHY_POST.tile.x && ty === TROPHY_POST.tile.y;
+      if (inHouse || post || !WALKABLE.has(id) || m.propTiles[ty * m.cols + tx]) out.add(cellKeyOf({ x, y }));
     }
   }
   return out;
@@ -156,8 +190,11 @@ export const tankSpot = (x) => ({ x, y: H - 4 });
 /** The station a tap at (x, y) outside finds (a stall, a door, the pier), or null. */
 export const stationAt = (x, y) => STATIONS.find((s) => x >= s.rect[0] && x <= s.rect[2] && y >= s.rect[1] && y <= s.rect[3]) || null;
 
-/** Where the camera stands (its left edge) for the creature at x: it in the middle, kept on the field. */
-export const cameraFor = (x) => Math.max(0, Math.min(WORLD_W - W, x - W / 2));
+/** Where the camera stands (its left edge) for the creature at x: it in the middle, kept on the field (`boat`: the
+ * field with the steam boat's water, prototype "boat"). */
+export const cameraFor = (x, boat = false) => Math.max(0, Math.min(worldW(boat) - W, x - W / 2));
+/** Whether a tap at (x, y) outside is on the moored boat (prototype "boat"). */
+export const boatAt = (x, y) => x >= BOAT_YARD.rect[0] && x <= BOAT_YARD.rect[2] && y >= BOAT_YARD.rect[1] && y <= BOAT_YARD.rect[3];
 
 /** What a tap at (x, y) outside means: "door" (the cottage's door: in it goes) or "ground" (walk there). */
 export function tapYard(x, y) {

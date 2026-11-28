@@ -14,6 +14,17 @@ The app was called **Arabic Podcast Studio** until v0.8.0.
 
 ## Unreleased
 
+## v0.79.1 — 2026-11-28
+
+- **Fixed:** Basics: the units showed no words in v0.79.0. They're back.
+- **New:** **Frequency words go up to 3,000.** Arabic, Catalan, Chinese, English, French, German, Hindi, Italian, Japanese, Korean, Persian, Portuguese, Russian, Spanish and Thai now have 3,000 words each, Bisaya 2,465 (as far as everyday Bisaya goes) and Tagalog 1,997 so far, each with an everyday sentence. Words 1-1000 stay where they were, except 18 words of web pages and old books (in Hindi, Persian, Chinese, Arabic and Thai), each swapped in its own place for a commoner spoken word. The new words are said by the app's own voice until their recordings are made (planned for February–March 2027).
+- **New:** The farm and the fishing pond follow the village's day and night: dusk, lamps lit after dark, and rain on rainy days.
+- **Changed:** The Library's Netflix section is now **Movies/TV**, with Netflix and Prime Video side by side, and one Movies/TV bubble on Content's home map.
+- **Changed:** Review while you play: a spot check gives you 8 seconds instead of 3.
+- **Changed:** The Games screen no longer has the "Start here" block.
+- **Fixed:** Long-term goal: a length picked when changing a goal now runs from today, so "3 a day for 2 months" asks 3 a day, not about 4.
+- **Fixed:** Arabic dialect courses: a dialect word spelled like a different Standard Arabic word in the 3,000 is no longer counted as one you already have.
+
 ## v0.79.0 — 2026-11-28
 
 - **New:** **Review while you play.** On the fishing pond and the farm screen, your flashcards can sit right beside the game: below it on a phone, with the buttons in thumb reach, and on the left on a computer. Every card you answer lands a fish or tends a plot, the same for Remembered and Not remembered. About one in six Remembered cards gets a quick spot check (pick its meaning from four); a right pick brings luck, and a miss sends the card back for another look. A memory meter raises the odds of rare finds the more you remember. **Quick play** puts the cards away when you just want to play.
