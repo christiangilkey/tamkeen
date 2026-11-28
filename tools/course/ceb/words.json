@@ -2,6 +2,7 @@
   "lang": "ceb",
   "title": "Bisaya basics",
   "variety": "Bisaya (Cebuano) as spoken in Cebu",
+  "planned": 3000,
   "about": "The most common words of Bisaya (Cebuano), counted in the Cebuano web text of OPUS's NLLB collection (ODC-By 1.0) and grouped by root with tools/course/ceb/rank.mjs, most common first, 50 to a unit. Names of people and places, and English words, are left out. Verbs are listed by their root (kaon, to eat), as Bisaya dictionaries list them. Each word has one short everyday sentence that uses it the way people in Cebu say it, with its English translation; ⟦ ⟧ marks the part that translates the word.",
   "words": [
     {
@@ -9021,6 +9022,456 @@
       "meaning": "to make up for; to take back; to get back",
       "sentence": "⟦Mobawi⟧ ko nimo.",
       "translation": "I'll ⟦make it up⟧ to you."
+    },
+    {
+      "n": 1001,
+      "rank": 1003,
+      "word": "online",
+      "pos": "adv",
+      "meaning": "online (on the internet)",
+      "sentence": "⟦Online⟧ ra ko mopalit og sinina.",
+      "translation": "I only buy clothes ⟦online⟧."
+    },
+    {
+      "n": 1002,
+      "rank": 1011,
+      "word": "pag",
+      "pos": "conj",
+      "meaning": "when; once (in talk: pag-abot = when ... arrives)",
+      "sentence": "⟦Pag⟧ ulan, sa balay ra mi.",
+      "translation": "⟦When⟧ it rains, we just stay home."
+    },
+    {
+      "n": 1003,
+      "rank": 1012,
+      "word": "post",
+      "pos": "verb",
+      "meaning": "to post (online)",
+      "sentence": "⟦I-post⟧ nako ang litrato.",
+      "translation": "I'll ⟦post⟧ the photo."
+    },
+    {
+      "n": 1004,
+      "rank": 1024,
+      "word": "website",
+      "pos": "noun",
+      "meaning": "website",
+      "sentence": "Bisitaha ang among ⟦website⟧.",
+      "translation": "Visit our ⟦website⟧."
+    },
+    {
+      "n": 1005,
+      "rank": 1025,
+      "word": "media",
+      "pos": "noun",
+      "meaning": "the media (news, social media)",
+      "sentence": "Gibalita kini sa ⟦media⟧.",
+      "translation": "It was reported in the ⟦media⟧."
+    },
+    {
+      "n": 1006,
+      "rank": 1028,
+      "word": "espiritu",
+      "pos": "noun",
+      "meaning": "spirit",
+      "sentence": "Lig-on ang iyang ⟦espiritu⟧.",
+      "translation": "Her ⟦spirit⟧ is strong."
+    },
+    {
+      "n": 1007,
+      "rank": 1029,
+      "word": "email",
+      "pos": "noun",
+      "meaning": "email",
+      "sentence": "Padalhi ko og ⟦email⟧.",
+      "translation": "Send me an ⟦email⟧."
+    },
+    {
+      "n": 1008,
+      "rank": 1031,
+      "word": "oy",
+      "pos": "interj",
+      "meaning": "hey! (to call someone)",
+      "sentence": "⟦Oy⟧, asa man ka padulong?",
+      "translation": "⟦Hey⟧, where are you headed?"
+    },
+    {
+      "n": 1009,
+      "rank": 1035,
+      "word": "text",
+      "pos": "verb",
+      "meaning": "to text; a text message",
+      "sentence": "⟦I-text⟧ lang ko inig abot nimo.",
+      "translation": "Just ⟦text⟧ me when you get there."
+    },
+    {
+      "n": 1010,
+      "rank": 1037,
+      "word": "natural",
+      "pos": "adj",
+      "meaning": "natural; normal",
+      "sentence": "⟦Natural⟧ ra nga mahadlok ka.",
+      "translation": "It's ⟦natural⟧ to be scared."
+    },
+    {
+      "n": 1011,
+      "rank": 1038,
+      "word": "download",
+      "pos": "verb",
+      "meaning": "to download",
+      "sentence": "⟦I-download⟧ nako ang kanta.",
+      "translation": "I'll ⟦download⟧ the song."
+    },
+    {
+      "n": 1012,
+      "rank": 1042,
+      "word": "bonus",
+      "pos": "noun",
+      "meaning": "bonus (extra pay)",
+      "sentence": "Nakadawat mi og ⟦bonus⟧ karong Pasko.",
+      "translation": "We got a ⟦bonus⟧ this Christmas."
+    },
+    {
+      "n": 1013,
+      "rank": 1043,
+      "word": "personal",
+      "pos": "adj",
+      "meaning": "personal",
+      "sentence": "⟦Personal⟧ kana nga pangutana.",
+      "translation": "That's a ⟦personal⟧ question."
+    },
+    {
+      "n": 1014,
+      "rank": 1046,
+      "word": "datos",
+      "pos": "noun",
+      "meaning": "data; facts and figures",
+      "sentence": "Kulang pa ang among ⟦datos⟧.",
+      "translation": "We don't have enough ⟦data⟧ yet."
+    },
+    {
+      "n": 1015,
+      "rank": 1050,
+      "word": "start",
+      "pos": "verb",
+      "meaning": "to start",
+      "sentence": "⟦Mag-start⟧ na ta?",
+      "translation": "Shall we ⟦start⟧?"
+    },
+    {
+      "n": 1016,
+      "rank": 1051,
+      "word": "file",
+      "pos": "noun",
+      "meaning": "file (a document)",
+      "sentence": "Asa nimo gibutang ang ⟦file⟧?",
+      "translation": "Where did you put the ⟦file⟧?"
+    },
+    {
+      "n": 1017,
+      "rank": 1052,
+      "word": "sir",
+      "pos": "noun",
+      "meaning": "sir (polite word to a man)",
+      "sentence": "Salamat kaayo, ⟦sir⟧.",
+      "translation": "Thank you very much, ⟦sir⟧."
+    },
+    {
+      "n": 1018,
+      "rank": 1053,
+      "word": "internet",
+      "pos": "noun",
+      "meaning": "internet",
+      "sentence": "Walay ⟦internet⟧ diri.",
+      "translation": "There's no ⟦internet⟧ here."
+    },
+    {
+      "n": 1019,
+      "rank": 1070,
+      "word": "bag",
+      "pos": "noun",
+      "meaning": "bag",
+      "sentence": "Asa man ang akong ⟦bag⟧?",
+      "translation": "Where's my ⟦bag⟧?"
+    },
+    {
+      "n": 1020,
+      "rank": 1072,
+      "word": "app",
+      "pos": "noun",
+      "meaning": "app",
+      "sentence": "Unsa nga ⟦app⟧ ang imong gigamit?",
+      "translation": "Which ⟦app⟧ do you use?"
+    },
+    {
+      "n": 1021,
+      "rank": 1074,
+      "word": "ha",
+      "pos": "part",
+      "meaning": "okay? (at the end, asking someone to agree); huh?",
+      "sentence": "Ayaw kalimti, ⟦ha⟧?",
+      "translation": "Don't forget, ⟦okay⟧?"
+    },
+    {
+      "n": 1022,
+      "rank": 1076,
+      "word": "operasyon",
+      "pos": "noun",
+      "meaning": "operation; surgery",
+      "sentence": "Kinahanglan siya og ⟦operasyon⟧.",
+      "translation": "He needs an ⟦operation⟧."
+    },
+    {
+      "n": 1023,
+      "rank": 1080,
+      "word": "account",
+      "pos": "noun",
+      "meaning": "account (online, at a bank)",
+      "sentence": "Na-hack ang akong ⟦account⟧.",
+      "translation": "My ⟦account⟧ got hacked."
+    },
+    {
+      "n": 1024,
+      "rank": 1081,
+      "word": "balak",
+      "pos": "noun",
+      "meaning": "poem",
+      "sentence": "Nagsulat siya og ⟦balak⟧ para nimo.",
+      "translation": "He wrote a ⟦poem⟧ for you."
+    },
+    {
+      "n": 1025,
+      "rank": 1089,
+      "word": "Bisaya",
+      "pos": "noun",
+      "meaning": "Bisaya; Cebuano (the language, the people)",
+      "sentence": "Kabalo ka mag-⟦Bisaya⟧?",
+      "translation": "Can you speak ⟦Bisaya⟧?"
+    },
+    {
+      "n": 1026,
+      "rank": 1091,
+      "word": "gingharian",
+      "pos": "noun",
+      "meaning": "kingdom",
+      "sentence": "Kaniadto, usa ka ⟦gingharian⟧ ang Sugbo.",
+      "translation": "Long ago, Cebu was a ⟦kingdom⟧."
+    },
+    {
+      "n": 1027,
+      "rank": 1096,
+      "word": "update",
+      "pos": "noun",
+      "meaning": "update; to update",
+      "sentence": "Hatagi ko og ⟦update⟧ unya.",
+      "translation": "Give me an ⟦update⟧ later."
+    },
+    {
+      "n": 1028,
+      "rank": 1104,
+      "word": "TV",
+      "pos": "noun",
+      "meaning": "TV",
+      "sentence": "Nagtan-aw si Lola og ⟦TV⟧.",
+      "translation": "Grandma is watching ⟦TV⟧."
+    },
+    {
+      "n": 1029,
+      "rank": 1105,
+      "word": "klik",
+      "pos": "verb",
+      "meaning": "to click",
+      "sentence": "⟦I-klik⟧ lang dinhi.",
+      "translation": "Just ⟦click⟧ here."
+    },
+    {
+      "n": 1030,
+      "rank": 1106,
+      "word": "aw",
+      "pos": "interj",
+      "meaning": "oh (I see); well",
+      "sentence": "⟦Aw⟧, mao diay.",
+      "translation": "⟦Oh⟧, I see."
+    },
+    {
+      "n": 1031,
+      "rank": 1107,
+      "word": "chat",
+      "pos": "verb",
+      "meaning": "to chat (online)",
+      "sentence": "⟦Nag-chat⟧ mi gabii.",
+      "translation": "We ⟦chatted⟧ last night."
+    },
+    {
+      "n": 1032,
+      "rank": 1112,
+      "word": "link",
+      "pos": "noun",
+      "meaning": "link",
+      "sentence": "Ipadala nako ang ⟦link⟧.",
+      "translation": "I'll send the ⟦link⟧."
+    },
+    {
+      "n": 1033,
+      "rank": 1115,
+      "word": "okay",
+      "pos": "adj",
+      "meaning": "okay; fine",
+      "sentence": "⟦Okay⟧ ra ko, salamat.",
+      "translation": "I'm ⟦okay⟧, thanks."
+    },
+    {
+      "n": 1034,
+      "rank": 1117,
+      "word": "data",
+      "pos": "noun",
+      "meaning": "(mobile) data",
+      "sentence": "Wala na koy ⟦data⟧.",
+      "translation": "I'm out of ⟦data⟧."
+    },
+    {
+      "n": 1035,
+      "rank": 1120,
+      "word": "tattoo",
+      "pos": "noun",
+      "meaning": "tattoo",
+      "sentence": "Naa siyay ⟦tattoo⟧ sa bukton.",
+      "translation": "He has a ⟦tattoo⟧ on his arm."
+    },
+    {
+      "n": 1036,
+      "rank": 1122,
+      "word": "brand",
+      "pos": "noun",
+      "meaning": "brand",
+      "sentence": "Unsa nga ⟦brand⟧ ang imong sapatos?",
+      "translation": "What ⟦brand⟧ are your shoes?"
+    },
+    {
+      "n": 1037,
+      "rank": 1124,
+      "word": "hotel",
+      "pos": "noun",
+      "meaning": "hotel",
+      "sentence": "Duol ra sa dagat ang ⟦hotel⟧.",
+      "translation": "The ⟦hotel⟧ is close to the sea."
+    },
+    {
+      "n": 1038,
+      "rank": 1127,
+      "word": "himaya",
+      "pos": "noun",
+      "meaning": "glory",
+      "sentence": "⟦Himaya⟧ sa Dios!",
+      "translation": "⟦Glory⟧ to God!"
+    },
+    {
+      "n": 1039,
+      "rank": 1130,
+      "word": "card",
+      "pos": "noun",
+      "meaning": "card (bank card, ID card)",
+      "sentence": "Pwede ko mobayad gamit ang ⟦card⟧?",
+      "translation": "Can I pay by ⟦card⟧?"
+    },
+    {
+      "n": 1040,
+      "rank": 1152,
+      "word": "boss",
+      "pos": "noun",
+      "meaning": "boss",
+      "sentence": "Istrikto kaayo ang akong ⟦boss⟧.",
+      "translation": "My ⟦boss⟧ is very strict."
+    },
+    {
+      "n": 1041,
+      "rank": 1155,
+      "word": "phone",
+      "pos": "noun",
+      "meaning": "phone",
+      "sentence": "Asa man nako nabutang ang akong ⟦phone⟧?",
+      "translation": "Where did I put my ⟦phone⟧?"
+    },
+    {
+      "n": 1042,
+      "rank": 1156,
+      "word": "laglag",
+      "pos": "verb",
+      "meaning": "to fall (off, out); to drop and lose",
+      "sentence": "⟦Nalaglag⟧ ang akong pitaka.",
+      "translation": "My wallet ⟦fell out⟧ somewhere."
+    },
+    {
+      "n": 1043,
+      "rank": 1164,
+      "word": "uy",
+      "pos": "interj",
+      "meaning": "oh! wow! (surprise)",
+      "sentence": "⟦Uy⟧, nindot kaayo!",
+      "translation": "⟦Oh wow⟧, that's so nice!"
+    },
+    {
+      "n": 1044,
+      "rank": 1165,
+      "word": "bala",
+      "pos": "noun",
+      "meaning": "bullet",
+      "sentence": "Wala nay ⟦bala⟧ ang pusil.",
+      "translation": "The gun is out of ⟦bullets⟧."
+    },
+    {
+      "n": 1045,
+      "rank": 1170,
+      "word": "computer",
+      "pos": "noun",
+      "meaning": "computer",
+      "sentence": "Guba ang akong ⟦computer⟧.",
+      "translation": "My ⟦computer⟧ is broken."
+    },
+    {
+      "n": 1046,
+      "rank": 1187,
+      "word": "hinabo",
+      "pos": "verb",
+      "meaning": "to happen",
+      "sentence": "Unsa may ⟦nahinabo⟧ nimo?",
+      "translation": "What ⟦happened⟧ to you?"
+    },
+    {
+      "n": 1047,
+      "rank": 1189,
+      "word": "bai",
+      "pos": "noun",
+      "meaning": "buddy; dude (to a man, in Cebu)",
+      "sentence": "Kumusta na, ⟦bai⟧?",
+      "translation": "How's it going, ⟦buddy⟧?"
+    },
+    {
+      "n": 1048,
+      "rank": 1191,
+      "word": "ay",
+      "pos": "interj",
+      "meaning": "oh!; ouch!",
+      "sentence": "⟦Ay⟧, sakit kaayo!",
+      "translation": "⟦Ouch⟧, that really hurts!"
+    },
+    {
+      "n": 1049,
+      "rank": 1194,
+      "word": "normal",
+      "pos": "adj",
+      "meaning": "normal",
+      "sentence": "⟦Normal⟧ ra na sa bata.",
+      "translation": "That's ⟦normal⟧ for a child."
+    },
+    {
+      "n": 1050,
+      "rank": 1210,
+      "word": "airport",
+      "pos": "noun",
+      "meaning": "airport",
+      "sentence": "Hatda ko sa ⟦airport⟧, palihug.",
+      "translation": "Take me to the ⟦airport⟧, please."
     }
   ]
 }
