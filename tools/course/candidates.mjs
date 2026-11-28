@@ -42,6 +42,20 @@ const course = JSON.parse(readFileSync(join(here, lang, "words.json"), "utf8")).
 const inCourse = new Set(course.map((w) => keyOf(w.word)));
 for (const w of course) for (const f of [].concat(w.form || [])) inCourse.add(keyOf(f));
 const already = (e) => inCourse.has(keyOf(e.lemma)) || e.forms.some((f) => inCourse.has(keyOf(f)));
+// The frequency check (tools/course/SOURCES.md, 2026-11-27) and what the owner decided after it:
+// - words taken out of 1-1000 as words of web pages or old texts rather than speech (कर्म, دانلود, 网址, หล่อน) stay out:
+//   the word that took each one's place names it (`replaces` in words.json);
+// - words the checks rank high that the counting here missed come first. Korean 하지만, 지난해, 번째 and 가능성 aren't in
+//   its ranked list at all (its grouping makes them into other words), and 입다 and 담다 rank 5,347th and 4,293rd; Japanese
+//   それで, やばい and めっちゃ rank past 4,300th and けれども isn't there, though each is among the 400 commonest written
+//   forms of YODAS's speech (하지만 99th, それで 116th).
+const takenOut = new Set(course.filter((w) => w.replaces).map((w) => keyOf(w.replaces)));
+// (an Arabic word that ends in -in, نَادٍ, is نادي with the article: the analyzer's lemma is the latter)
+const isTakenOut = (e) => [e.lemma, ...e.forms].some((f) => takenOut.has(keyOf(f))
+  || (lang === "ar" && /^ال/.test(keyOf(f)) && takenOut.has(keyOf(f).replace(/^ال/, "").replace(/ي$/, ""))));
+const ADDED = { ko: ["하지만", "번째", "지난해", "입다", "담다", "가능성"], ja: ["それで", "けれども", "めっちゃ", "やばい"] };
+const added = (ADDED[lang] || []).filter((w) => !inCourse.has(keyOf(w)));
+const addedKeys = new Set(added.map(keyOf));
 
 // The dictionary table of the language, where there is one (docs/lexicon/<lang>-lemmas.json.gz): a candidate it
 // doesn't know is flagged (often a name, or a word from another language in the counts).
@@ -110,17 +124,18 @@ function flagOf(e) {
 
 const dropped = [];
 const after = (list, keep = false) => entries(list).filter((e) => {
-  if (already(e)) return false;
-  const why = junkOf(e);
+  if (already(e) || addedKeys.has(keyOf(e.lemma))) return false;
+  const why = isTakenOut(e) ? "taken out of words 1-1000 after the frequency check (the owner, 2026-11-27)" : junkOf(e);
   if (why && keep) dropped.push({ lemma: e.lemma, why });
   return !why;
 });
 const blend = after(read(`${lang}-ranked.json`), true);
 const plain = existsSync(join(here, "build", `${lang}-ranked-wordfreq.json`)) ? after(read(`${lang}-ranked-wordfreq.json`)) : null;
 
-const words = blend.slice(0, KEEP).map((e, i) => {
-  const out = { rank: 1000 + i + 1, lemma: e.lemma, freq: e.freq, forms: e.forms.slice(0, 4) };
-  const flag = flagOf(e);
+const firsts = added.map((lemma) => ({ lemma, forms: [], added: "the frequency check (2026-11-27): common in speech and news, missed by the counting; the owner chose to add it" }));
+const words = [...firsts, ...blend].slice(0, KEEP).map((e, i) => {
+  const out = e.added ? { rank: 1000 + i + 1, lemma: e.lemma, added: e.added } : { rank: 1000 + i + 1, lemma: e.lemma, freq: e.freq, forms: e.forms.slice(0, 4) };
+  const flag = e.added ? undefined : flagOf(e);
   if (flag) out.flag = flag;
   return out;
 });

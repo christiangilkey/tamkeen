@@ -58,3 +58,22 @@ Speech is YODAS captions (Tatoeba for tl and ceb). Where the two sources disagre
 talk that news lacks (*hola, bonjour, привет, うん*), and Leipzig has 2020–2024 news (Trump, Ukraine, Covid). Languages
 written without spaces between words, or with endings joined on, score lower partly because of how text is cut
 into words.
+
+## What the owner decided after the check (2026-11-27)
+
+1. **Out of words 1–1000**: 18 words that came from web pages or old texts rather than speech. Each one's place
+   (its number, so no other word moves) went to the next most common spoken word among the language's candidates,
+   which names the word it replaced (`replaces` in words.json) and keeps its candidate rank. Cards people already
+   made from the old words stay in their decks; only the list changed. The new words have no recording yet (built
+   with `--no-new-audio`): the app's own voice says them until the next Azure month.
+   - Hindi: कर्म → ख़ैर, पाप → बकवास, गुण → पागल, संस्कृत → यक़ीन, रस → दरवाज़ा, शुद्ध → सिर, भक्ति → शुक्रिया
+   - Persian: دانلود → قربان, لینک → خواهش, ترانه → متأسف
+   - Chinese: 编辑 → 嗯, 网址 → 爸爸
+   - Arabic: نَادٍ → مَرْحَبًا, رَابِط → هَيَّا
+   - Thai: ย่อม → ไอ้, หล่อน → อะ, ข้าพเจ้า → ช่อง, ทฤษฎี → แตก
+
+   `candidates.mjs` leaves the 18 out of 1001–3000 too ("taken out ... after the frequency check" in `left_out`).
+2. **Into 1001–3000, first**: Korean 하지만, 번째, 지난해, 입다, 담다, 가능성, and Japanese それで, けれども, めっちゃ,
+   やばい, which both checks rank high and the counting missed (`ADDED` in `candidates.mjs`; `added` in candidates.json).
+3. **Hindi English loans** (सब्सक्राइब, ऑप्शन, प्रॉब्लम) stay out.
+4. **Bisaya** rests on its one corpus (NLLB web text) for now: there is no fair second source.

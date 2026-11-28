@@ -15,6 +15,9 @@ the style to copy) and its ranking script in `tools/course/<lang>/`.
 The course **is** the shared list: the Glyph counts how many of the language's Frequency words the learner has
 (`web/js/coursedata.js` `courseCount`, the same matching as Basics' own progress). So:
 - **Words 1–1000 stay exactly as they are** (numbers, order, spelling): learners' progress and the Glyph count on them.
+  (The one change: after the frequency check the owner swapped 18 words of web pages and old texts, each in its own
+  place, for spoken ones; `SOURCES.md` lists them. Korean and Japanese candidates start with 10 words the check
+  found missing, marked `added`: write them first.)
 - Words 1001–3000 come from **`tools/course/<lang>/candidates.json`**: review it, then write 1001–3000 **in that
   order**. It is made for every language the same way by one shared step (not by you), weighted toward spoken
   language, as the owner chose ("70% speech, 30% current"): each written form's count per million words is 0.7 ×

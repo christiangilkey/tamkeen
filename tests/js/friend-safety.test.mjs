@@ -101,7 +101,7 @@ test("a whole hostile profile row comes out holding only known values in range",
   // (their farm, for the harvest board: numbers in range, no crop that isn't a plain name, nothing else)
   assert.deepEqual(p.farm, { week: null, n: 100000, best: null, size: [3, 6], dex: 0 });
   // (their aquarium, from fishing: only fish the game has, a tier and a length in range, nothing else)
-  assert.deepEqual(p.aquarium, { tank: [{ sp: "koi", t: 0, cm: 999 }], week: null, best: null, dex: 0 });
+  assert.deepEqual(p.aquarium, { tank: [{ sp: "koi", t: 0, cm: 60 }], week: null, best: null, dex: 0 }, "a koi no longer than a Common koi grows");
   assert.equal(p.form, 1);
   assert.equal(p.rating, 1000, "a rating sent as text");
   assert.equal(p.league, 0);

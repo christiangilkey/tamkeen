@@ -11,7 +11,7 @@
   "name": "Premwadee (Azure, Thailand)",
   "synthetic": true
  },
- "built": "2026-10-25",
+ "built": "2026-11-27",
  "units": [
   {
    "n": 1,
@@ -6799,7 +6799,7 @@
     "sent_end": 3.419
    },
    "clip": {
-    "pack": "audio/u08-5a29c1512d.pack",
+    "pack": "audio/u08-7c4ae0b9fc.pack",
     "at": 0,
     "size": 13037
    }
@@ -6818,7 +6818,7 @@
     "sent_end": 2.967
    },
    "clip": {
-    "pack": "audio/u08-5a29c1512d.pack",
+    "pack": "audio/u08-7c4ae0b9fc.pack",
     "at": 13037,
     "size": 11831
    }
@@ -6837,7 +6837,7 @@
     "sent_end": 3.345
    },
    "clip": {
-    "pack": "audio/u08-5a29c1512d.pack",
+    "pack": "audio/u08-7c4ae0b9fc.pack",
     "at": 24868,
     "size": 12553
    }
@@ -6856,7 +6856,7 @@
     "sent_end": 2.247
    },
    "clip": {
-    "pack": "audio/u08-5a29c1512d.pack",
+    "pack": "audio/u08-7c4ae0b9fc.pack",
     "at": 37421,
     "size": 8425
    }
@@ -6875,7 +6875,7 @@
     "sent_end": 2.79
    },
    "clip": {
-    "pack": "audio/u08-5a29c1512d.pack",
+    "pack": "audio/u08-7c4ae0b9fc.pack",
     "at": 45846,
     "size": 10584
    }
@@ -6894,7 +6894,7 @@
     "sent_end": 3.195
    },
    "clip": {
-    "pack": "audio/u08-5a29c1512d.pack",
+    "pack": "audio/u08-7c4ae0b9fc.pack",
     "at": 56430,
     "size": 12297
    }
@@ -6913,7 +6913,7 @@
     "sent_end": 2.674
    },
    "clip": {
-    "pack": "audio/u08-5a29c1512d.pack",
+    "pack": "audio/u08-7c4ae0b9fc.pack",
     "at": 68727,
     "size": 10171
    }
@@ -6932,7 +6932,7 @@
     "sent_end": 3.329
    },
    "clip": {
-    "pack": "audio/u08-5a29c1512d.pack",
+    "pack": "audio/u08-7c4ae0b9fc.pack",
     "at": 78898,
     "size": 12228
    }
@@ -6951,7 +6951,7 @@
     "sent_end": 3.111
    },
    "clip": {
-    "pack": "audio/u08-5a29c1512d.pack",
+    "pack": "audio/u08-7c4ae0b9fc.pack",
     "at": 91126,
     "size": 11950
    }
@@ -6970,7 +6970,7 @@
     "sent_end": 2.414
    },
    "clip": {
-    "pack": "audio/u08-5a29c1512d.pack",
+    "pack": "audio/u08-7c4ae0b9fc.pack",
     "at": 103076,
     "size": 9347
    }
@@ -6989,7 +6989,7 @@
     "sent_end": 3.661
    },
    "clip": {
-    "pack": "audio/u08-5a29c1512d.pack",
+    "pack": "audio/u08-7c4ae0b9fc.pack",
     "at": 112423,
     "size": 14112
    }
@@ -7008,7 +7008,7 @@
     "sent_end": 3.757
    },
    "clip": {
-    "pack": "audio/u08-5a29c1512d.pack",
+    "pack": "audio/u08-7c4ae0b9fc.pack",
     "at": 126535,
     "size": 14516
    }
@@ -7027,7 +7027,7 @@
     "sent_end": 3.192
    },
    "clip": {
-    "pack": "audio/u08-5a29c1512d.pack",
+    "pack": "audio/u08-7c4ae0b9fc.pack",
     "at": 141051,
     "size": 12186
    }
@@ -7046,7 +7046,7 @@
     "sent_end": 2.865
    },
    "clip": {
-    "pack": "audio/u08-5a29c1512d.pack",
+    "pack": "audio/u08-7c4ae0b9fc.pack",
     "at": 153237,
     "size": 10872
    }
@@ -7065,7 +7065,7 @@
     "sent_end": 3.279
    },
    "clip": {
-    "pack": "audio/u08-5a29c1512d.pack",
+    "pack": "audio/u08-7c4ae0b9fc.pack",
     "at": 164109,
     "size": 12651
    }
@@ -7084,7 +7084,7 @@
     "sent_end": 3.2
    },
    "clip": {
-    "pack": "audio/u08-5a29c1512d.pack",
+    "pack": "audio/u08-7c4ae0b9fc.pack",
     "at": 176760,
     "size": 12249
    }
@@ -7103,7 +7103,7 @@
     "sent_end": 3.216
    },
    "clip": {
-    "pack": "audio/u08-5a29c1512d.pack",
+    "pack": "audio/u08-7c4ae0b9fc.pack",
     "at": 189009,
     "size": 12196
    }
@@ -7122,7 +7122,7 @@
     "sent_end": 2.653
    },
    "clip": {
-    "pack": "audio/u08-5a29c1512d.pack",
+    "pack": "audio/u08-7c4ae0b9fc.pack",
     "at": 201205,
     "size": 10001
    }
@@ -7141,7 +7141,7 @@
     "sent_end": 3.479
    },
    "clip": {
-    "pack": "audio/u08-5a29c1512d.pack",
+    "pack": "audio/u08-7c4ae0b9fc.pack",
     "at": 211206,
     "size": 13490
    }
@@ -7160,7 +7160,7 @@
     "sent_end": 2.864
    },
    "clip": {
-    "pack": "audio/u08-5a29c1512d.pack",
+    "pack": "audio/u08-7c4ae0b9fc.pack",
     "at": 224696,
     "size": 10443
    }
@@ -7179,7 +7179,7 @@
     "sent_end": 3.526
    },
    "clip": {
-    "pack": "audio/u08-5a29c1512d.pack",
+    "pack": "audio/u08-7c4ae0b9fc.pack",
     "at": 235139,
     "size": 13607
    }
@@ -7198,7 +7198,7 @@
     "sent_end": 3.413
    },
    "clip": {
-    "pack": "audio/u08-5a29c1512d.pack",
+    "pack": "audio/u08-7c4ae0b9fc.pack",
     "at": 248746,
     "size": 12969
    }
@@ -7217,7 +7217,7 @@
     "sent_end": 2.99
    },
    "clip": {
-    "pack": "audio/u08-5a29c1512d.pack",
+    "pack": "audio/u08-7c4ae0b9fc.pack",
     "at": 261715,
     "size": 11347
    }
@@ -7236,7 +7236,7 @@
     "sent_end": 3.416
    },
    "clip": {
-    "pack": "audio/u08-5a29c1512d.pack",
+    "pack": "audio/u08-7c4ae0b9fc.pack",
     "at": 273062,
     "size": 13414
    }
@@ -7255,7 +7255,7 @@
     "sent_end": 3.4
    },
    "clip": {
-    "pack": "audio/u08-5a29c1512d.pack",
+    "pack": "audio/u08-7c4ae0b9fc.pack",
     "at": 286476,
     "size": 13346
    }
@@ -7274,7 +7274,7 @@
     "sent_end": 3.257
    },
    "clip": {
-    "pack": "audio/u08-5a29c1512d.pack",
+    "pack": "audio/u08-7c4ae0b9fc.pack",
     "at": 299822,
     "size": 12245
    }
@@ -7293,7 +7293,7 @@
     "sent_end": 2.781
    },
    "clip": {
-    "pack": "audio/u08-5a29c1512d.pack",
+    "pack": "audio/u08-7c4ae0b9fc.pack",
     "at": 312067,
     "size": 10573
    }
@@ -7312,7 +7312,7 @@
     "sent_end": 3.303
    },
    "clip": {
-    "pack": "audio/u08-5a29c1512d.pack",
+    "pack": "audio/u08-7c4ae0b9fc.pack",
     "at": 322640,
     "size": 12890
    }
@@ -7331,7 +7331,7 @@
     "sent_end": 3.45
    },
    "clip": {
-    "pack": "audio/u08-5a29c1512d.pack",
+    "pack": "audio/u08-7c4ae0b9fc.pack",
     "at": 335530,
     "size": 13257
    }
@@ -7350,7 +7350,7 @@
     "sent_end": 2.666
    },
    "clip": {
-    "pack": "audio/u08-5a29c1512d.pack",
+    "pack": "audio/u08-7c4ae0b9fc.pack",
     "at": 348787,
     "size": 10047
    }
@@ -7369,7 +7369,7 @@
     "sent_end": 2.935
    },
    "clip": {
-    "pack": "audio/u08-5a29c1512d.pack",
+    "pack": "audio/u08-7c4ae0b9fc.pack",
     "at": 358834,
     "size": 11110
    }
@@ -7388,7 +7388,7 @@
     "sent_end": 2.946
    },
    "clip": {
-    "pack": "audio/u08-5a29c1512d.pack",
+    "pack": "audio/u08-7c4ae0b9fc.pack",
     "at": 369944,
     "size": 11139
    }
@@ -7407,7 +7407,7 @@
     "sent_end": 3.457
    },
    "clip": {
-    "pack": "audio/u08-5a29c1512d.pack",
+    "pack": "audio/u08-7c4ae0b9fc.pack",
     "at": 381083,
     "size": 12780
    }
@@ -7426,7 +7426,7 @@
     "sent_end": 3.198
    },
    "clip": {
-    "pack": "audio/u08-5a29c1512d.pack",
+    "pack": "audio/u08-7c4ae0b9fc.pack",
     "at": 393863,
     "size": 11789
    }
@@ -7445,7 +7445,7 @@
     "sent_end": 2.694
    },
    "clip": {
-    "pack": "audio/u08-5a29c1512d.pack",
+    "pack": "audio/u08-7c4ae0b9fc.pack",
     "at": 405652,
     "size": 10041
    }
@@ -7464,7 +7464,7 @@
     "sent_end": 2.732
    },
    "clip": {
-    "pack": "audio/u08-5a29c1512d.pack",
+    "pack": "audio/u08-7c4ae0b9fc.pack",
     "at": 415693,
     "size": 10082
    }
@@ -7483,7 +7483,7 @@
     "sent_end": 2.876
    },
    "clip": {
-    "pack": "audio/u08-5a29c1512d.pack",
+    "pack": "audio/u08-7c4ae0b9fc.pack",
     "at": 425775,
     "size": 10382
    }
@@ -7502,7 +7502,7 @@
     "sent_end": 3.428
    },
    "clip": {
-    "pack": "audio/u08-5a29c1512d.pack",
+    "pack": "audio/u08-7c4ae0b9fc.pack",
     "at": 436157,
     "size": 12993
    }
@@ -7521,7 +7521,7 @@
     "sent_end": 2.907
    },
    "clip": {
-    "pack": "audio/u08-5a29c1512d.pack",
+    "pack": "audio/u08-7c4ae0b9fc.pack",
     "at": 449150,
     "size": 10592
    }
@@ -7540,7 +7540,7 @@
     "sent_end": 3.103
    },
    "clip": {
-    "pack": "audio/u08-5a29c1512d.pack",
+    "pack": "audio/u08-7c4ae0b9fc.pack",
     "at": 459742,
     "size": 11695
    }
@@ -7559,7 +7559,7 @@
     "sent_end": 2.69
    },
    "clip": {
-    "pack": "audio/u08-5a29c1512d.pack",
+    "pack": "audio/u08-7c4ae0b9fc.pack",
     "at": 471437,
     "size": 10087
    }
@@ -7578,7 +7578,7 @@
     "sent_end": 3.472
    },
    "clip": {
-    "pack": "audio/u08-5a29c1512d.pack",
+    "pack": "audio/u08-7c4ae0b9fc.pack",
     "at": 481524,
     "size": 13477
    }
@@ -7597,7 +7597,7 @@
     "sent_end": 2.924
    },
    "clip": {
-    "pack": "audio/u08-5a29c1512d.pack",
+    "pack": "audio/u08-7c4ae0b9fc.pack",
     "at": 495001,
     "size": 11236
    }
@@ -7616,7 +7616,7 @@
     "sent_end": 3.27
    },
    "clip": {
-    "pack": "audio/u08-5a29c1512d.pack",
+    "pack": "audio/u08-7c4ae0b9fc.pack",
     "at": 506237,
     "size": 12554
    }
@@ -7635,7 +7635,7 @@
     "sent_end": 2.581
    },
    "clip": {
-    "pack": "audio/u08-5a29c1512d.pack",
+    "pack": "audio/u08-7c4ae0b9fc.pack",
     "at": 518791,
     "size": 9575
    }
@@ -7654,7 +7654,7 @@
     "sent_end": 3.631
    },
    "clip": {
-    "pack": "audio/u08-5a29c1512d.pack",
+    "pack": "audio/u08-7c4ae0b9fc.pack",
     "at": 528366,
     "size": 14228
    }
@@ -7673,7 +7673,7 @@
     "sent_end": 3.512
    },
    "clip": {
-    "pack": "audio/u08-5a29c1512d.pack",
+    "pack": "audio/u08-7c4ae0b9fc.pack",
     "at": 542594,
     "size": 13380
    }
@@ -7692,7 +7692,7 @@
     "sent_end": 2.54
    },
    "clip": {
-    "pack": "audio/u08-5a29c1512d.pack",
+    "pack": "audio/u08-7c4ae0b9fc.pack",
     "at": 555974,
     "size": 9616
    }
@@ -7711,29 +7711,18 @@
     "sent_end": 3.179
    },
    "clip": {
-    "pack": "audio/u08-5a29c1512d.pack",
+    "pack": "audio/u08-7c4ae0b9fc.pack",
     "at": 565590,
     "size": 12205
    }
   },
   {
    "n": 400,
-   "word": "ย่อม",
-   "pos": "adv",
-   "meaning": "(yɔ̂m) naturally, surely, bound to",
-   "sentence": "คนทำดี⟦ย่อม⟧ได้ดี",
-   "translation": "Those who do good will ⟦surely⟧ be rewarded.",
-   "times": {
-    "start": 0.06,
-    "end": 0.569,
-    "sent_start": 1.469,
-    "sent_end": 2.928
-   },
-   "clip": {
-    "pack": "audio/u08-5a29c1512d.pack",
-    "at": 577795,
-    "size": 11311
-   }
+   "word": "ไอ้",
+   "pos": "prefix",
+   "meaning": "(âi) (before a man's name or a word for a person or thing: familiar, or rude) you ...; that damn ...",
+   "sentence": "⟦ไอ้⟧หนู มานี่สิ",
+   "translation": "Come here, ⟦kiddo⟧."
   },
   {
    "n": 401,
@@ -8699,7 +8688,7 @@
     "sent_end": 3.158
    },
    "clip": {
-    "pack": "audio/u10-fde0f38910.pack",
+    "pack": "audio/u10-9d161d1d1b.pack",
     "at": 0,
     "size": 11420
    }
@@ -8718,7 +8707,7 @@
     "sent_end": 2.896
    },
    "clip": {
-    "pack": "audio/u10-fde0f38910.pack",
+    "pack": "audio/u10-9d161d1d1b.pack",
     "at": 11420,
     "size": 11204
    }
@@ -8737,7 +8726,7 @@
     "sent_end": 3.547
    },
    "clip": {
-    "pack": "audio/u10-fde0f38910.pack",
+    "pack": "audio/u10-9d161d1d1b.pack",
     "at": 22624,
     "size": 14669
    }
@@ -8756,7 +8745,7 @@
     "sent_end": 3.969
    },
    "clip": {
-    "pack": "audio/u10-fde0f38910.pack",
+    "pack": "audio/u10-9d161d1d1b.pack",
     "at": 37293,
     "size": 15215
    }
@@ -8775,7 +8764,7 @@
     "sent_end": 3.19
    },
    "clip": {
-    "pack": "audio/u10-fde0f38910.pack",
+    "pack": "audio/u10-9d161d1d1b.pack",
     "at": 52508,
     "size": 12157
    }
@@ -8794,7 +8783,7 @@
     "sent_end": 3.232
    },
    "clip": {
-    "pack": "audio/u10-fde0f38910.pack",
+    "pack": "audio/u10-9d161d1d1b.pack",
     "at": 64665,
     "size": 12473
    }
@@ -8813,7 +8802,7 @@
     "sent_end": 2.763
    },
    "clip": {
-    "pack": "audio/u10-fde0f38910.pack",
+    "pack": "audio/u10-9d161d1d1b.pack",
     "at": 77138,
     "size": 10911
    }
@@ -8832,7 +8821,7 @@
     "sent_end": 3.417
    },
    "clip": {
-    "pack": "audio/u10-fde0f38910.pack",
+    "pack": "audio/u10-9d161d1d1b.pack",
     "at": 88049,
     "size": 13284
    }
@@ -8851,7 +8840,7 @@
     "sent_end": 2.768
    },
    "clip": {
-    "pack": "audio/u10-fde0f38910.pack",
+    "pack": "audio/u10-9d161d1d1b.pack",
     "at": 101333,
     "size": 10483
    }
@@ -8870,7 +8859,7 @@
     "sent_end": 3.449
    },
    "clip": {
-    "pack": "audio/u10-fde0f38910.pack",
+    "pack": "audio/u10-9d161d1d1b.pack",
     "at": 111816,
     "size": 13096
    }
@@ -8889,7 +8878,7 @@
     "sent_end": 2.828
    },
    "clip": {
-    "pack": "audio/u10-fde0f38910.pack",
+    "pack": "audio/u10-9d161d1d1b.pack",
     "at": 124912,
     "size": 10660
    }
@@ -8908,7 +8897,7 @@
     "sent_end": 2.602
    },
    "clip": {
-    "pack": "audio/u10-fde0f38910.pack",
+    "pack": "audio/u10-9d161d1d1b.pack",
     "at": 135572,
     "size": 9794
    }
@@ -8927,7 +8916,7 @@
     "sent_end": 2.854
    },
    "clip": {
-    "pack": "audio/u10-fde0f38910.pack",
+    "pack": "audio/u10-9d161d1d1b.pack",
     "at": 145366,
     "size": 10681
    }
@@ -8946,7 +8935,7 @@
     "sent_end": 3.147
    },
    "clip": {
-    "pack": "audio/u10-fde0f38910.pack",
+    "pack": "audio/u10-9d161d1d1b.pack",
     "at": 156047,
     "size": 12220
    }
@@ -8965,7 +8954,7 @@
     "sent_end": 3.646
    },
    "clip": {
-    "pack": "audio/u10-fde0f38910.pack",
+    "pack": "audio/u10-9d161d1d1b.pack",
     "at": 168267,
     "size": 14227
    }
@@ -8984,7 +8973,7 @@
     "sent_end": 4.142
    },
    "clip": {
-    "pack": "audio/u10-fde0f38910.pack",
+    "pack": "audio/u10-9d161d1d1b.pack",
     "at": 182494,
     "size": 16112
    }
@@ -9003,7 +8992,7 @@
     "sent_end": 3.704
    },
    "clip": {
-    "pack": "audio/u10-fde0f38910.pack",
+    "pack": "audio/u10-9d161d1d1b.pack",
     "at": 198606,
     "size": 14322
    }
@@ -9022,7 +9011,7 @@
     "sent_end": 2.941
    },
    "clip": {
-    "pack": "audio/u10-fde0f38910.pack",
+    "pack": "audio/u10-9d161d1d1b.pack",
     "at": 212928,
     "size": 11129
    }
@@ -9041,7 +9030,7 @@
     "sent_end": 3.332
    },
    "clip": {
-    "pack": "audio/u10-fde0f38910.pack",
+    "pack": "audio/u10-9d161d1d1b.pack",
     "at": 224057,
     "size": 12811
    }
@@ -9060,7 +9049,7 @@
     "sent_end": 3.18
    },
    "clip": {
-    "pack": "audio/u10-fde0f38910.pack",
+    "pack": "audio/u10-9d161d1d1b.pack",
     "at": 236868,
     "size": 12188
    }
@@ -9079,7 +9068,7 @@
     "sent_end": 2.799
    },
    "clip": {
-    "pack": "audio/u10-fde0f38910.pack",
+    "pack": "audio/u10-9d161d1d1b.pack",
     "at": 249056,
     "size": 11198
    }
@@ -9098,7 +9087,7 @@
     "sent_end": 2.813
    },
    "clip": {
-    "pack": "audio/u10-fde0f38910.pack",
+    "pack": "audio/u10-9d161d1d1b.pack",
     "at": 260254,
     "size": 10716
    }
@@ -9117,7 +9106,7 @@
     "sent_end": 2.955
    },
    "clip": {
-    "pack": "audio/u10-fde0f38910.pack",
+    "pack": "audio/u10-9d161d1d1b.pack",
     "at": 270970,
     "size": 10888
    }
@@ -9136,7 +9125,7 @@
     "sent_end": 3.354
    },
    "clip": {
-    "pack": "audio/u10-fde0f38910.pack",
+    "pack": "audio/u10-9d161d1d1b.pack",
     "at": 281858,
     "size": 12966
    }
@@ -9155,7 +9144,7 @@
     "sent_end": 3.459
    },
    "clip": {
-    "pack": "audio/u10-fde0f38910.pack",
+    "pack": "audio/u10-9d161d1d1b.pack",
     "at": 294824,
     "size": 13450
    }
@@ -9174,7 +9163,7 @@
     "sent_end": 3.053
    },
    "clip": {
-    "pack": "audio/u10-fde0f38910.pack",
+    "pack": "audio/u10-9d161d1d1b.pack",
     "at": 308274,
     "size": 11501
    }
@@ -9193,7 +9182,7 @@
     "sent_end": 3.17
    },
    "clip": {
-    "pack": "audio/u10-fde0f38910.pack",
+    "pack": "audio/u10-9d161d1d1b.pack",
     "at": 319775,
     "size": 12129
    }
@@ -9212,7 +9201,7 @@
     "sent_end": 3.357
    },
    "clip": {
-    "pack": "audio/u10-fde0f38910.pack",
+    "pack": "audio/u10-9d161d1d1b.pack",
     "at": 331904,
     "size": 12733
    }
@@ -9231,7 +9220,7 @@
     "sent_end": 2.603
    },
    "clip": {
-    "pack": "audio/u10-fde0f38910.pack",
+    "pack": "audio/u10-9d161d1d1b.pack",
     "at": 344637,
     "size": 9702
    }
@@ -9250,7 +9239,7 @@
     "sent_end": 3.924
    },
    "clip": {
-    "pack": "audio/u10-fde0f38910.pack",
+    "pack": "audio/u10-9d161d1d1b.pack",
     "at": 354339,
     "size": 15366
    }
@@ -9269,7 +9258,7 @@
     "sent_end": 3.375
    },
    "clip": {
-    "pack": "audio/u10-fde0f38910.pack",
+    "pack": "audio/u10-9d161d1d1b.pack",
     "at": 369705,
     "size": 12839
    }
@@ -9288,7 +9277,7 @@
     "sent_end": 2.824
    },
    "clip": {
-    "pack": "audio/u10-fde0f38910.pack",
+    "pack": "audio/u10-9d161d1d1b.pack",
     "at": 382544,
     "size": 10785
    }
@@ -9307,7 +9296,7 @@
     "sent_end": 3.745
    },
    "clip": {
-    "pack": "audio/u10-fde0f38910.pack",
+    "pack": "audio/u10-9d161d1d1b.pack",
     "at": 393329,
     "size": 14453
    }
@@ -9326,7 +9315,7 @@
     "sent_end": 2.551
    },
    "clip": {
-    "pack": "audio/u10-fde0f38910.pack",
+    "pack": "audio/u10-9d161d1d1b.pack",
     "at": 407782,
     "size": 9387
    }
@@ -9345,7 +9334,7 @@
     "sent_end": 3.295
    },
    "clip": {
-    "pack": "audio/u10-fde0f38910.pack",
+    "pack": "audio/u10-9d161d1d1b.pack",
     "at": 417169,
     "size": 12590
    }
@@ -9364,7 +9353,7 @@
     "sent_end": 3.35
    },
    "clip": {
-    "pack": "audio/u10-fde0f38910.pack",
+    "pack": "audio/u10-9d161d1d1b.pack",
     "at": 429759,
     "size": 12938
    }
@@ -9383,7 +9372,7 @@
     "sent_end": 3.012
    },
    "clip": {
-    "pack": "audio/u10-fde0f38910.pack",
+    "pack": "audio/u10-9d161d1d1b.pack",
     "at": 442697,
     "size": 11577
    }
@@ -9402,29 +9391,18 @@
     "sent_end": 2.969
    },
    "clip": {
-    "pack": "audio/u10-fde0f38910.pack",
+    "pack": "audio/u10-9d161d1d1b.pack",
     "at": 454274,
     "size": 11350
    }
   },
   {
    "n": 489,
-   "word": "หล่อน",
-   "pos": "pron",
-   "meaning": "(lɔ̀n) she, her (in stories and novels)",
-   "sentence": "⟦หล่อน⟧ยิ้มให้ฉัน",
-   "translation": "⟦She⟧ smiled at me.",
-   "times": {
-    "start": 0.06,
-    "end": 0.512,
-    "sent_start": 1.412,
-    "sent_end": 2.542
-   },
-   "clip": {
-    "pack": "audio/u10-fde0f38910.pack",
-    "at": 465624,
-    "size": 9524
-   }
+   "word": "อะ",
+   "pos": "part",
+   "meaning": "(àh) (casual word at the end of a sentence: adds feeling, like “you know” or “ugh”)",
+   "sentence": "ไม่รู้⟦อะ⟧",
+   "translation": "I don't know⟦, man⟧."
   },
   {
    "n": 490,
@@ -9440,8 +9418,8 @@
     "sent_end": 2.891
    },
    "clip": {
-    "pack": "audio/u10-fde0f38910.pack",
-    "at": 475148,
+    "pack": "audio/u10-9d161d1d1b.pack",
+    "at": 465624,
     "size": 10961
    }
   },
@@ -9459,8 +9437,8 @@
     "sent_end": 2.693
    },
    "clip": {
-    "pack": "audio/u10-fde0f38910.pack",
-    "at": 486109,
+    "pack": "audio/u10-9d161d1d1b.pack",
+    "at": 476585,
     "size": 10082
    }
   },
@@ -9478,8 +9456,8 @@
     "sent_end": 3.166
    },
    "clip": {
-    "pack": "audio/u10-fde0f38910.pack",
-    "at": 496191,
+    "pack": "audio/u10-9d161d1d1b.pack",
+    "at": 486667,
     "size": 12397
    }
   },
@@ -9497,8 +9475,8 @@
     "sent_end": 3.205
    },
    "clip": {
-    "pack": "audio/u10-fde0f38910.pack",
-    "at": 508588,
+    "pack": "audio/u10-9d161d1d1b.pack",
+    "at": 499064,
     "size": 11976
    }
   },
@@ -9516,8 +9494,8 @@
     "sent_end": 3.064
    },
    "clip": {
-    "pack": "audio/u10-fde0f38910.pack",
-    "at": 520564,
+    "pack": "audio/u10-9d161d1d1b.pack",
+    "at": 511040,
     "size": 11790
    }
   },
@@ -9535,8 +9513,8 @@
     "sent_end": 3.029
    },
    "clip": {
-    "pack": "audio/u10-fde0f38910.pack",
-    "at": 532354,
+    "pack": "audio/u10-9d161d1d1b.pack",
+    "at": 522830,
     "size": 11740
    }
   },
@@ -9554,8 +9532,8 @@
     "sent_end": 3.199
    },
    "clip": {
-    "pack": "audio/u10-fde0f38910.pack",
-    "at": 544094,
+    "pack": "audio/u10-9d161d1d1b.pack",
+    "at": 534570,
     "size": 12161
    }
   },
@@ -9573,8 +9551,8 @@
     "sent_end": 2.886
    },
    "clip": {
-    "pack": "audio/u10-fde0f38910.pack",
-    "at": 556255,
+    "pack": "audio/u10-9d161d1d1b.pack",
+    "at": 546731,
     "size": 11097
    }
   },
@@ -9592,8 +9570,8 @@
     "sent_end": 3.031
    },
    "clip": {
-    "pack": "audio/u10-fde0f38910.pack",
-    "at": 567352,
+    "pack": "audio/u10-9d161d1d1b.pack",
+    "at": 557828,
     "size": 11656
    }
   },
@@ -9611,8 +9589,8 @@
     "sent_end": 3.157
    },
    "clip": {
-    "pack": "audio/u10-fde0f38910.pack",
-    "at": 579008,
+    "pack": "audio/u10-9d161d1d1b.pack",
+    "at": 569484,
     "size": 12139
    }
   },
@@ -9630,8 +9608,8 @@
     "sent_end": 3.219
    },
    "clip": {
-    "pack": "audio/u10-fde0f38910.pack",
-    "at": 591147,
+    "pack": "audio/u10-9d161d1d1b.pack",
+    "at": 581623,
     "size": 12314
    }
   },
@@ -11549,7 +11527,7 @@
     "sent_end": 2.864
    },
    "clip": {
-    "pack": "audio/u13-bf9f02bae9.pack",
+    "pack": "audio/u13-8692619142.pack",
     "at": 0,
     "size": 10876
    }
@@ -11568,7 +11546,7 @@
     "sent_end": 2.531
    },
    "clip": {
-    "pack": "audio/u13-bf9f02bae9.pack",
+    "pack": "audio/u13-8692619142.pack",
     "at": 10876,
     "size": 9394
    }
@@ -11587,7 +11565,7 @@
     "sent_end": 3.303
    },
    "clip": {
-    "pack": "audio/u13-bf9f02bae9.pack",
+    "pack": "audio/u13-8692619142.pack",
     "at": 20270,
     "size": 12690
    }
@@ -11606,7 +11584,7 @@
     "sent_end": 3.635
    },
    "clip": {
-    "pack": "audio/u13-bf9f02bae9.pack",
+    "pack": "audio/u13-8692619142.pack",
     "at": 32960,
     "size": 13935
    }
@@ -11625,7 +11603,7 @@
     "sent_end": 2.871
    },
    "clip": {
-    "pack": "audio/u13-bf9f02bae9.pack",
+    "pack": "audio/u13-8692619142.pack",
     "at": 46895,
     "size": 10822
    }
@@ -11644,7 +11622,7 @@
     "sent_end": 2.882
    },
    "clip": {
-    "pack": "audio/u13-bf9f02bae9.pack",
+    "pack": "audio/u13-8692619142.pack",
     "at": 57717,
     "size": 10723
    }
@@ -11663,7 +11641,7 @@
     "sent_end": 2.943
    },
    "clip": {
-    "pack": "audio/u13-bf9f02bae9.pack",
+    "pack": "audio/u13-8692619142.pack",
     "at": 68440,
     "size": 11308
    }
@@ -11682,7 +11660,7 @@
     "sent_end": 3.278
    },
    "clip": {
-    "pack": "audio/u13-bf9f02bae9.pack",
+    "pack": "audio/u13-8692619142.pack",
     "at": 79748,
     "size": 12451
    }
@@ -11701,7 +11679,7 @@
     "sent_end": 2.827
    },
    "clip": {
-    "pack": "audio/u13-bf9f02bae9.pack",
+    "pack": "audio/u13-8692619142.pack",
     "at": 92199,
     "size": 10670
    }
@@ -11720,7 +11698,7 @@
     "sent_end": 2.913
    },
    "clip": {
-    "pack": "audio/u13-bf9f02bae9.pack",
+    "pack": "audio/u13-8692619142.pack",
     "at": 102869,
     "size": 10275
    }
@@ -11739,7 +11717,7 @@
     "sent_end": 3.173
    },
    "clip": {
-    "pack": "audio/u13-bf9f02bae9.pack",
+    "pack": "audio/u13-8692619142.pack",
     "at": 113144,
     "size": 12116
    }
@@ -11758,7 +11736,7 @@
     "sent_end": 2.994
    },
    "clip": {
-    "pack": "audio/u13-bf9f02bae9.pack",
+    "pack": "audio/u13-8692619142.pack",
     "at": 125260,
     "size": 11301
    }
@@ -11777,7 +11755,7 @@
     "sent_end": 3.401
    },
    "clip": {
-    "pack": "audio/u13-bf9f02bae9.pack",
+    "pack": "audio/u13-8692619142.pack",
     "at": 136561,
     "size": 13102
    }
@@ -11796,7 +11774,7 @@
     "sent_end": 2.805
    },
    "clip": {
-    "pack": "audio/u13-bf9f02bae9.pack",
+    "pack": "audio/u13-8692619142.pack",
     "at": 149663,
     "size": 10549
    }
@@ -11815,7 +11793,7 @@
     "sent_end": 3.583
    },
    "clip": {
-    "pack": "audio/u13-bf9f02bae9.pack",
+    "pack": "audio/u13-8692619142.pack",
     "at": 160212,
     "size": 13107
    }
@@ -11834,7 +11812,7 @@
     "sent_end": 3.196
    },
    "clip": {
-    "pack": "audio/u13-bf9f02bae9.pack",
+    "pack": "audio/u13-8692619142.pack",
     "at": 173319,
     "size": 12092
    }
@@ -11853,7 +11831,7 @@
     "sent_end": 2.779
    },
    "clip": {
-    "pack": "audio/u13-bf9f02bae9.pack",
+    "pack": "audio/u13-8692619142.pack",
     "at": 185411,
     "size": 10598
    }
@@ -11872,7 +11850,7 @@
     "sent_end": 2.884
    },
    "clip": {
-    "pack": "audio/u13-bf9f02bae9.pack",
+    "pack": "audio/u13-8692619142.pack",
     "at": 196009,
     "size": 10958
    }
@@ -11891,7 +11869,7 @@
     "sent_end": 2.772
    },
    "clip": {
-    "pack": "audio/u13-bf9f02bae9.pack",
+    "pack": "audio/u13-8692619142.pack",
     "at": 206967,
     "size": 10537
    }
@@ -11910,7 +11888,7 @@
     "sent_end": 3.69
    },
    "clip": {
-    "pack": "audio/u13-bf9f02bae9.pack",
+    "pack": "audio/u13-8692619142.pack",
     "at": 217504,
     "size": 14366
    }
@@ -11929,7 +11907,7 @@
     "sent_end": 3.841
    },
    "clip": {
-    "pack": "audio/u13-bf9f02bae9.pack",
+    "pack": "audio/u13-8692619142.pack",
     "at": 231870,
     "size": 14995
    }
@@ -11948,7 +11926,7 @@
     "sent_end": 3.176
    },
    "clip": {
-    "pack": "audio/u13-bf9f02bae9.pack",
+    "pack": "audio/u13-8692619142.pack",
     "at": 246865,
     "size": 12292
    }
@@ -11967,7 +11945,7 @@
     "sent_end": 2.959
    },
    "clip": {
-    "pack": "audio/u13-bf9f02bae9.pack",
+    "pack": "audio/u13-8692619142.pack",
     "at": 259157,
     "size": 11108
    }
@@ -11986,29 +11964,18 @@
     "sent_end": 3.001
    },
    "clip": {
-    "pack": "audio/u13-bf9f02bae9.pack",
+    "pack": "audio/u13-8692619142.pack",
     "at": 270265,
     "size": 11534
    }
   },
   {
    "n": 625,
-   "word": "ข้าพเจ้า",
-   "pos": "pron",
-   "meaning": "(kâa-pá-jâao) I, me (very formal: speeches, letters)",
-   "sentence": "⟦ข้าพเจ้า⟧ขอสัญญาว่าจะทำดี",
-   "translation": "⟦I⟧ promise to do good.",
-   "times": {
-    "start": 0.06,
-    "end": 0.928,
-    "sent_start": 1.828,
-    "sent_end": 3.893
-   },
-   "clip": {
-    "pack": "audio/u13-bf9f02bae9.pack",
-    "at": 281799,
-    "size": 15218
-   }
+   "word": "ช่อง",
+   "pos": "noun",
+   "meaning": "(chɔ̂ng) channel (on TV); gap, slot; lane",
+   "sentence": "เปิด⟦ช่อง⟧สามหน่อย",
+   "translation": "Put on ⟦channel⟧ three, please."
   },
   {
    "n": 626,
@@ -12024,8 +11991,8 @@
     "sent_end": 2.466
    },
    "clip": {
-    "pack": "audio/u13-bf9f02bae9.pack",
-    "at": 297017,
+    "pack": "audio/u13-8692619142.pack",
+    "at": 281799,
     "size": 9514
    }
   },
@@ -12043,8 +12010,8 @@
     "sent_end": 3.368
    },
    "clip": {
-    "pack": "audio/u13-bf9f02bae9.pack",
-    "at": 306531,
+    "pack": "audio/u13-8692619142.pack",
+    "at": 291313,
     "size": 13108
    }
   },
@@ -12062,8 +12029,8 @@
     "sent_end": 2.565
    },
    "clip": {
-    "pack": "audio/u13-bf9f02bae9.pack",
-    "at": 319639,
+    "pack": "audio/u13-8692619142.pack",
+    "at": 304421,
     "size": 9631
    }
   },
@@ -12081,8 +12048,8 @@
     "sent_end": 2.603
    },
    "clip": {
-    "pack": "audio/u13-bf9f02bae9.pack",
-    "at": 329270,
+    "pack": "audio/u13-8692619142.pack",
+    "at": 314052,
     "size": 9735
    }
   },
@@ -12100,8 +12067,8 @@
     "sent_end": 3.605
    },
    "clip": {
-    "pack": "audio/u13-bf9f02bae9.pack",
-    "at": 339005,
+    "pack": "audio/u13-8692619142.pack",
+    "at": 323787,
     "size": 13018
    }
   },
@@ -12119,8 +12086,8 @@
     "sent_end": 3.604
    },
    "clip": {
-    "pack": "audio/u13-bf9f02bae9.pack",
-    "at": 352023,
+    "pack": "audio/u13-8692619142.pack",
+    "at": 336805,
     "size": 13944
    }
   },
@@ -12138,8 +12105,8 @@
     "sent_end": 3.623
    },
    "clip": {
-    "pack": "audio/u13-bf9f02bae9.pack",
-    "at": 365967,
+    "pack": "audio/u13-8692619142.pack",
+    "at": 350749,
     "size": 13904
    }
   },
@@ -12157,8 +12124,8 @@
     "sent_end": 3.417
    },
    "clip": {
-    "pack": "audio/u13-bf9f02bae9.pack",
-    "at": 379871,
+    "pack": "audio/u13-8692619142.pack",
+    "at": 364653,
     "size": 13145
    }
   },
@@ -12176,8 +12143,8 @@
     "sent_end": 2.67
    },
    "clip": {
-    "pack": "audio/u13-bf9f02bae9.pack",
-    "at": 393016,
+    "pack": "audio/u13-8692619142.pack",
+    "at": 377798,
     "size": 10090
    }
   },
@@ -12195,8 +12162,8 @@
     "sent_end": 2.714
    },
    "clip": {
-    "pack": "audio/u13-bf9f02bae9.pack",
-    "at": 403106,
+    "pack": "audio/u13-8692619142.pack",
+    "at": 387888,
     "size": 10329
    }
   },
@@ -12214,8 +12181,8 @@
     "sent_end": 2.841
    },
    "clip": {
-    "pack": "audio/u13-bf9f02bae9.pack",
-    "at": 413435,
+    "pack": "audio/u13-8692619142.pack",
+    "at": 398217,
     "size": 10832
    }
   },
@@ -12233,8 +12200,8 @@
     "sent_end": 3.861
    },
    "clip": {
-    "pack": "audio/u13-bf9f02bae9.pack",
-    "at": 424267,
+    "pack": "audio/u13-8692619142.pack",
+    "at": 409049,
     "size": 14835
    }
   },
@@ -12252,29 +12219,18 @@
     "sent_end": 3.37
    },
    "clip": {
-    "pack": "audio/u13-bf9f02bae9.pack",
-    "at": 439102,
+    "pack": "audio/u13-8692619142.pack",
+    "at": 423884,
     "size": 12851
    }
   },
   {
    "n": 639,
-   "word": "ทฤษฎี",
-   "pos": "noun",
-   "meaning": "(trít-sà-dii) theory",
-   "sentence": "⟦ทฤษฎี⟧นี้เข้าใจยาก",
-   "translation": "This ⟦theory⟧ is hard to understand.",
-   "times": {
-    "start": 0.06,
-    "end": 0.78,
-    "sent_start": 1.68,
-    "sent_end": 3.226
-   },
-   "clip": {
-    "pack": "audio/u13-bf9f02bae9.pack",
-    "at": 451953,
-    "size": 12452
-   }
+   "word": "แตก",
+   "pos": "verb",
+   "meaning": "(tɛ̀ɛk) to break, to crack (glass, a plate)",
+   "sentence": "แก้ว⟦แตก⟧แล้ว",
+   "translation": "The glass has ⟦broken⟧."
   },
   {
    "n": 640,
@@ -12290,8 +12246,8 @@
     "sent_end": 3.002
    },
    "clip": {
-    "pack": "audio/u13-bf9f02bae9.pack",
-    "at": 464405,
+    "pack": "audio/u13-8692619142.pack",
+    "at": 436735,
     "size": 11319
    }
   },
@@ -12309,8 +12265,8 @@
     "sent_end": 2.985
    },
    "clip": {
-    "pack": "audio/u13-bf9f02bae9.pack",
-    "at": 475724,
+    "pack": "audio/u13-8692619142.pack",
+    "at": 448054,
     "size": 11495
    }
   },
@@ -12328,8 +12284,8 @@
     "sent_end": 3.287
    },
    "clip": {
-    "pack": "audio/u13-bf9f02bae9.pack",
-    "at": 487219,
+    "pack": "audio/u13-8692619142.pack",
+    "at": 459549,
     "size": 12804
    }
   },
@@ -12347,8 +12303,8 @@
     "sent_end": 3.565
    },
    "clip": {
-    "pack": "audio/u13-bf9f02bae9.pack",
-    "at": 500023,
+    "pack": "audio/u13-8692619142.pack",
+    "at": 472353,
     "size": 13707
    }
   },
@@ -12366,8 +12322,8 @@
     "sent_end": 2.521
    },
    "clip": {
-    "pack": "audio/u13-bf9f02bae9.pack",
-    "at": 513730,
+    "pack": "audio/u13-8692619142.pack",
+    "at": 486060,
     "size": 9129
    }
   },
@@ -12385,8 +12341,8 @@
     "sent_end": 3.163
    },
    "clip": {
-    "pack": "audio/u13-bf9f02bae9.pack",
-    "at": 522859,
+    "pack": "audio/u13-8692619142.pack",
+    "at": 495189,
     "size": 12172
    }
   },
@@ -12404,8 +12360,8 @@
     "sent_end": 3.111
    },
    "clip": {
-    "pack": "audio/u13-bf9f02bae9.pack",
-    "at": 535031,
+    "pack": "audio/u13-8692619142.pack",
+    "at": 507361,
     "size": 11356
    }
   },
@@ -12423,8 +12379,8 @@
     "sent_end": 3.305
    },
    "clip": {
-    "pack": "audio/u13-bf9f02bae9.pack",
-    "at": 546387,
+    "pack": "audio/u13-8692619142.pack",
+    "at": 518717,
     "size": 12478
    }
   },
@@ -12442,8 +12398,8 @@
     "sent_end": 3.075
    },
    "clip": {
-    "pack": "audio/u13-bf9f02bae9.pack",
-    "at": 558865,
+    "pack": "audio/u13-8692619142.pack",
+    "at": 531195,
     "size": 11549
    }
   },
@@ -12461,8 +12417,8 @@
     "sent_end": 2.846
    },
    "clip": {
-    "pack": "audio/u13-bf9f02bae9.pack",
-    "at": 570414,
+    "pack": "audio/u13-8692619142.pack",
+    "at": 542744,
     "size": 10869
    }
   },
@@ -12480,8 +12436,8 @@
     "sent_end": 3.088
    },
    "clip": {
-    "pack": "audio/u13-bf9f02bae9.pack",
-    "at": 581283,
+    "pack": "audio/u13-8692619142.pack",
+    "at": 553613,
     "size": 11639
    }
   },

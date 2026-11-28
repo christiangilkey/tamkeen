@@ -24300,6 +24300,66 @@
   "f": "web/js/game/tavern.js"
  },
  {
+  "id": "be96f512",
+  "k": "That's you: the biggest catch this week",
+  "f": "web/js/game/trophy-ui.js"
+ },
+ {
+  "id": "5c96b902",
+  "k": "Caught the biggest fish this week",
+  "f": "web/js/game/trophy-ui.js"
+ },
+ {
+  "id": "e2cf6f44",
+  "k": "The biggest catch among your friends this week",
+  "f": "web/js/game/trophy-ui.js"
+ },
+ {
+  "id": "e5ff813e",
+  "k": "{0} · a new week's catch on Monday",
+  "f": "web/js/game/trophy-ui.js"
+ },
+ {
+  "id": "1b4cfa21",
+  "k": "Friends' board",
+  "f": "web/js/game/trophy-ui.js"
+ },
+ {
+  "id": "c12cb32a",
+  "k": "A fish this app doesn't have yet",
+  "f": "web/js/game/trophy-ui.js"
+ },
+ {
+  "id": "2802dc3d",
+  "k": "This week's biggest catch is a kind of fish this version of Tamkeen doesn't know. Update the app to see it on the hook.",
+  "f": "web/js/game/trophy-ui.js"
+ },
+ {
+  "id": "b9bc089b",
+  "k": "The trophy post",
+  "f": "web/js/game/trophy-ui.js"
+ },
+ {
+  "id": "0c948431",
+  "k": "The biggest fish anyone catches this week hangs here, for players who are online and signed in.",
+  "f": "web/js/game/trophy-ui.js"
+ },
+ {
+  "id": "c1346369",
+  "k": "No catch this week yet",
+  "f": "web/js/game/trophy-ui.js"
+ },
+ {
+  "id": "057d384e",
+  "k": "The biggest fish anyone catches this week hangs here, with the name of whoever caught it.",
+  "f": "web/js/game/trophy-ui.js"
+ },
+ {
+  "id": "e0858790",
+  "k": "The board shows when you're online and signed in.",
+  "f": "web/js/game/trophy-ui.js"
+ },
+ {
   "id": "5428d235",
   "k": "Level {0}: {1} XP",
   "f": "web/js/game/xpbadge.js"
@@ -35447,6 +35507,11 @@
  {
   "id": "4c6de3cb",
   "k": "Connecting works in the installed app.",
+  "f": "mobile/src/js/app.js"
+ },
+ {
+  "id": "ad35c732",
+  "k": "Opening Google…",
   "f": "mobile/src/js/app.js"
  },
  {

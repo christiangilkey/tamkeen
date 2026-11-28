@@ -301,7 +301,7 @@ test("a friend's aquarium is checked on arrival: only fish the game has, sane ti
   assert.deepEqual(Object.keys(a).sort(), ["best", "dex", "tank", "week"]);
   assert.equal(a.tank.length, 6);
   assert.deepEqual(a.tank[0], { sp: "ray", t: 4, cm: 80.3 });
-  assert.deepEqual(a.tank[1], { sp: "koi", t: 9, cm: 999 }, "a made-up tier and length are brought into range");
+  assert.deepEqual(a.tank[1], { sp: "koi", t: 9, cm: 92.4 }, "a made-up tier and length are brought into range: no longer than a koi grows (60 cm x 1.54)");
   assert.ok(a.tank.every((f) => FISH.some((k) => k.id === f.sp)));
   assert.equal(a.dex, 540);
   assert.deepEqual(a.best, { sp: "pike", t: 3, cm: 77 });

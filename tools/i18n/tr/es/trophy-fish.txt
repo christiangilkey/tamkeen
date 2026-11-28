@@ -1,0 +1,13 @@
+be96f512	Eres tú: la mayor captura de la semana
+5c96b902	Pescó el pez más grande de la semana
+e2cf6f44	La mayor captura de tus amigos esta semana
+e5ff813e	{0} · una nueva captura cada lunes
+1b4cfa21	Tablero de amigos
+c12cb32a	Un pez que esta app aún no tiene
+2802dc3d	La mayor captura de esta semana es un tipo de pez que esta versión de Tamkeen no conoce. Actualiza la app para verlo en el anzuelo.
+b9bc089b	El poste del trofeo
+0c948431	Aquí cuelga el pez más grande que alguien pesque esta semana, para quienes están conectados y con la sesión iniciada.
+c1346369	Aún no hay captura esta semana
+057d384e	Aquí cuelga el pez más grande que alguien pesque esta semana, con el nombre de quien lo pescó.
+e0858790	El tablero aparece cuando estás conectado y con la sesión iniciada.
+ad35c732	Abriendo Google…

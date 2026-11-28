@@ -7,15 +7,15 @@
    "variety": "Modern Standard Arabic",
    "words": 1000,
    "planned": 1000,
-   "bytes": 438526,
-   "audio_bytes": 12856940,
-   "sha256": "0ce0e63de0a075845247b054ea79210eccdeba9fd54451aa3bc59a87e945534e",
+   "bytes": 438126,
+   "audio_bytes": 12830500,
+   "sha256": "78495c0d5476969a5ec046741e0cda1a9610188f76c5d3e56b2c22bb1f48c74a",
    "voice": {
     "engine": "azure",
     "name": "Zariyah (Azure, Saudi Arabia)",
     "synthetic": true
    },
-   "built": "2026-10-25"
+   "built": "2026-11-27"
   },
   "ca": {
    "file": "ca/course.json",
@@ -53,17 +53,17 @@
    "file": "de/course.json",
    "title": "German basics",
    "variety": "Standard German (Germany)",
-   "words": 1000,
-   "planned": 1000,
-   "bytes": 408610,
+   "words": 3000,
+   "planned": 3000,
+   "bytes": 846605,
    "audio_bytes": 12871131,
-   "sha256": "6a9e789ce52900b27d278faa6480f058d8dc3ddb55e080e1bb0cb41a4a2dbcd1",
+   "sha256": "bd3987d0747e613ca8bd546c13669e8db50dddde10f19e3149f69892fca5335d",
    "voice": {
     "engine": "azure",
     "name": "Katja (Azure, Germany)",
     "synthetic": true
    },
-   "built": "2026-10-25"
+   "built": "2026-11-27"
   },
   "en": {
    "file": "en/course.json",
@@ -103,15 +103,15 @@
    "variety": "Iranian Persian (standard written)",
    "words": 1000,
    "planned": 1000,
-   "bytes": 429720,
-   "audio_bytes": 11947234,
-   "sha256": "249b56269f1bc5a436c3e27c7125020afe9a4de12f3f69ab2dd59a824072dba1",
+   "bytes": 429163,
+   "audio_bytes": 11912458,
+   "sha256": "9e1b6c2e6eb499b2952e99db87933fb685144e87269319e976274e7070c4c010",
    "voice": {
     "engine": "azure",
     "name": "Dilara (Azure, Iran)",
     "synthetic": true
    },
-   "built": "2026-10-25"
+   "built": "2026-11-27"
   },
   "fr": {
    "file": "fr/course.json",
@@ -135,15 +135,15 @@
    "variety": "Everyday Hindi (India), in Devanagari",
    "words": 1000,
    "planned": 1000,
-   "bytes": 462089,
-   "audio_bytes": 13278609,
-   "sha256": "858b56913d07b0f044a7561adb6f106785b70e46f86225e86c66a9b4bedfad16",
+   "bytes": 460657,
+   "audio_bytes": 13191143,
+   "sha256": "1b1d42be4954b705473091884fd3b14a10531489d2d2210d4332b5a7e2fccf7c",
    "voice": {
     "engine": "azure",
     "name": "Swara (Azure, India)",
     "synthetic": true
    },
-   "built": "2026-10-25"
+   "built": "2026-11-27"
   },
   "it": {
    "file": "it/course.json",
@@ -231,15 +231,15 @@
    "variety": "Central Thai (standard Thai, as spoken in Bangkok)",
    "words": 1000,
    "planned": 1000,
-   "bytes": 461462,
-   "audio_bytes": 11719538,
-   "sha256": "ca778b061a6baa3eae3e7006f49badeec75b94bc9099b0f717bef0fcd9f4eb10",
+   "bytes": 460669,
+   "audio_bytes": 11671033,
+   "sha256": "59c1b503faa715baee5ecaf974ba0a54f44e64c3e6e76c671ec3b9ade366e4b8",
    "voice": {
     "engine": "azure",
     "name": "Premwadee (Azure, Thailand)",
     "synthetic": true
    },
-   "built": "2026-10-25"
+   "built": "2026-11-27"
   },
   "tl": {
    "file": "tl/course.json",
@@ -263,15 +263,15 @@
    "variety": "Mandarin Chinese (mainland standard, simplified characters)",
    "words": 1000,
    "planned": 1000,
-   "bytes": 412708,
-   "audio_bytes": 11234060,
-   "sha256": "ac78d528a725fa763b0d422afa94dbe7c14ee2a2e92d0b6fcc19c2afabd7b955",
+   "bytes": 412282,
+   "audio_bytes": 11210467,
+   "sha256": "f09cd8a49adea458fba54841e8c130f207251add0c07e05dd50b28e040de133a",
    "voice": {
     "engine": "azure",
     "name": "Xiaoxiao (Azure, mainland China)",
     "synthetic": true
    },
-   "built": "2026-10-25"
+   "built": "2026-11-27"
   },
   "ar-lev": {
    "file": "ar-lev/course.json",

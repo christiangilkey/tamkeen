@@ -188,7 +188,8 @@ test("every published word's clip is in its unit's pack, starts as an Ogg file, 
       continue;
     }
     const used = new Map(); // pack -> bytes its clips cover
-    for (const w of course.words) {
+    // (a word whose audio isn't made yet is text only, said by the app's own voice: build_course.py --no-new-audio)
+    for (const w of voiced) {
       const c = clipOf(w);
       assert.ok(c && c.at !== undefined, `${id} ${w.n}: has a clip in a pack`);
       const unit = Math.ceil(w.n / course.unit);

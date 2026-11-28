@@ -1,0 +1,13 @@
+be96f512	Sei tu: la cattura più grossa della settimana
+5c96b902	Ha pescato il pesce più grosso della settimana
+e2cf6f44	La cattura più grossa dei tuoi amici questa settimana
+e5ff813e	{0} · una nuova cattura ogni lunedì
+1b4cfa21	Bacheca degli amici
+c12cb32a	Un pesce che questa app non ha ancora
+2802dc3d	La cattura più grossa della settimana è un tipo di pesce che questa versione di Tamkeen non conosce. Aggiorna l'app per vederlo all'amo.
+b9bc089b	Il palo del trofeo
+0c948431	Qui è appeso il pesce più grosso pescato da chiunque questa settimana, per chi è online e ha effettuato l'accesso.
+c1346369	Ancora nessuna cattura questa settimana
+057d384e	Qui è appeso il pesce più grosso pescato da chiunque questa settimana, con il nome di chi l'ha pescato.
+e0858790	La bacheca appare quando sei online e hai effettuato l'accesso.
+ad35c732	Apertura di Google…

@@ -4038,12 +4038,13 @@
     },
     {
       "n": 445,
-      "rank": 516,
-      "word": "دانلود",
+      "rank": 1048,
+      "word": "قربان",
       "pos": "noun",
-      "meaning": "(dânlod) download (دانلود کردن: to download)",
-      "sentence": "این برنامه را ⟦دانلود⟧ کن.",
-      "translation": "⟦Download⟧ this app."
+      "meaning": "(ghorbân) sir (to someone above you); sacrifice (قربانت بروم: I'd do anything for you)",
+      "sentence": "بله ⟦قربان⟧.",
+      "translation": "Yes, ⟦sir⟧.",
+      "replaces": "دانلود"
     },
     {
       "n": 446,
@@ -7264,12 +7265,13 @@
     },
     {
       "n": 802,
-      "rank": 964,
-      "word": "لینک",
+      "rank": 1050,
+      "word": "خواهش",
       "pos": "noun",
-      "meaning": "(link) link",
-      "sentence": "⟦لینک⟧ را برایم بفرست.",
-      "translation": "Send me the ⟦link⟧."
+      "meaning": "(khâhesh) request (خواهش می‌کنم: please; you're welcome)",
+      "sentence": "⟦خواهش⟧ می‌کنم، بفرمایید.",
+      "translation": "⟦You're welcome⟧, go ahead.",
+      "replaces": "لینک"
     },
     {
       "n": 803,
@@ -7507,12 +7509,14 @@
     },
     {
       "n": 829,
-      "rank": 997,
-      "word": "ترانه",
-      "pos": "noun",
-      "meaning": "(tarâne) song",
-      "sentence": "این ⟦ترانه⟧ را از رادیو شنیدم.",
-      "translation": "I heard this ⟦song⟧ on the radio."
+      "rank": 1054,
+      "word": "متأسف",
+      "pos": "adj",
+      "meaning": "(mota'assef) sorry",
+      "sentence": "خیلی ⟦متأسفم⟧.",
+      "translation": "I'm very ⟦sorry⟧.",
+      "form": "متأسفم",
+      "replaces": "ترانه"
     },
     {
       "n": 830,

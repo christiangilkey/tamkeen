@@ -2902,9 +2902,25 @@ offline service worker; the version is the latest git tag unless `APP_VERSION` i
 docs/app at every release** so the web app matches.
 - **learntamkeen.com (2026-11-09)**: the owner bought the domain (Porkbun) for the web app. It is a second GitHub
   Pages site, repo **christiangilkey/learntamkeen** (public; checkout at `C:\Users\chris\Documents\arabic-tts\learntamkeen-site`),
-  holding a copy of docs/app at its top (the app opens straight away) plus privacy/terms/cookies, a `CNAME` and `.nojekyll`.
+  holding a copy of docs/app plus privacy/terms/cookies, a `CNAME` and `.nojekyll`.
   **At every release, after build-web.mjs and its commit, run `node webapp/publish-site.mjs ../learntamkeen-site`**
-  (copies, commits "Web app x.y.z", pushes). The old github.io address is kept on purpose (owner's choice): moving the
+  (lays out, commits "Web app x.y.z", pushes; `--no-push` only lays out, for a look or a test).
+  **Front page and /app (2026-11-27, owner's yes; not yet published: waits for him to add the redirect address below
+  and say publish):** the site's top is now a front page (`webapp/site/index.html`, `site.css`), the app is in
+  **/app/**, and **learntamkeen.com/signin** (`webapp/site/signin/`) is the link the owner sends his DLI students:
+  month and year of birth (agegate.js's own rules, imported from /app/js), then one "Sign in with Google" button. That
+  page doesn't sign in itself: it leaves the age answer in the site's storage (`tk_site_signin`, 15 minutes, used once)
+  and opens `/app/#/signin`, where `siteSignIn()` (mobile/src/js/app.js; live for everyone, owner's choice, not a
+  prototype) saves it as `online_from` (an answer the app already has wins) and calls goToGoogleSignIn. Moving the app
+  lost no data: storage belongs to the whole address. `webapp/site/forward.js` sends old app links (`#/…`), Google
+  answers (`#id_token…`), "Share → Tamkeen" (`?share_url`) and home-screen installs (standalone) on to /app/;
+  `webapp/site/sw.js` retires the old app's service worker at the top (it unregisters itself). The redirect the app
+  gives Google is now `https://learntamkeen.com/app/`, which must be among the Web client's "Authorized redirect URIs"
+  in Google Cloud before publishing (keep `https://learntamkeen.com/` too). The extension's "open the web app" address
+  became `/app/` (extension/scripts/build.mjs; the extension needs rebuilding). The app's Arabic font link was
+  root-absolute (`/fonts/…`, broken under /app/ and on github.io): now `../fonts/…`. Tests: tests/js/site.test.mjs.
+  Subscriptions: a plan only, on hold (owner: "hold off… just wanted a structure and some ideas"): Paddle as merchant
+  of record, sold on the site, tied to the Google sign-in, cancel from Settings, in-app renewal notices. The old github.io address is kept on purpose (owner's choice): moving the
   tamkeen repo's Pages to the domain would redirect github.io, and GitHub's redirects carry no CORS header, so installed
   phone apps couldn't fetch dictionaries, books or courses. Each address keeps its own browser storage. Needed outside
   the repo: DNS at Porkbun (apex A/AAAA to GitHub Pages, www CNAME to christiangilkey.github.io), the Google OAuth
@@ -10386,3 +10402,30 @@ their whole party. And something indicating that they're like the best."
   Every export matched its plan exactly (0 differences).
 - Tests: `tests/js/champion.test.mjs` (the answer's checks, the dais's place, the fallback, the SQL file's rules).
 - Open: a real check with two accounts once v22 is run (the champion's team appears for the other; the switch hides it).
+
+## The trophy fish at the pier (prototype `trophy_fish`, 2026-11-28, NOT released; "Farm & habitat" side session)
+
+The owner (2026-11-27): the biggest fish anyone caught this week hangs at the dock; tap it for who caught it. His answers
+(2026-11-28): "Show to everyone signed in, no settings switch", and "ensure that it shows the sprite of the fish that
+actually got caught". Art and card approved from the mockups (main chat notes folder, trophy-0..4).
+- **Where:** a 3 x 3 square of pier planks where the path meets the pier (yard.js `TROPHY_DECK`, columns 47-49, rows 4-6:
+  `yardMap(true)` / `yardBlocked(.., .., true)`, cached apart; without the prototype the village is as before), and on it
+  the post (`TROPHY_POST`: picture top left 787,32; its hook at 811,52; the creature looks from `front`; its foot blocks
+  tile 49,4). The picture: `web/game-art/village/trophy_post.png`, 32 x 48, hand-drawn in Aseprite through the MCP
+  (`game/art-src/trophy/trophy_post.aseprite`, plan `plans/trophy_post.py`).
+- **The fish:** exactly the one caught: its kind's picture and its tier's edge (fishart.js `fishSprite(sp, t)`: the only
+  things that change how a fish looks), turned a quarter so it hangs head up, its mouth on the hook (trophy.js `hangAt`).
+  A kind this device doesn't have is never drawn as another fish: the hook stays empty and the card says to update.
+- **Who:** `supabase/v21-trophy-fish.sql` `trophy_fish(p_week)` (security definer): this week's biggest "best catch" from
+  every game profile (v9's aquarium column), usernames only, people blocked either way left out, and a cheat guard
+  (`private.fish_kinds`, each kind's longest Common length from fishdata.js; a catch longer than `longest x (1 + 0.06 x
+  tier)`, an unknown kind or a tier between steps is skipped). It also lifts v9's length check to 1300 cm (an Eternal
+  Geode whale is 1232 cm). Self-test: `supabase/test_rls_trophy_fish.sql`. Until it is run, the post shows the
+  biggest catch among friends and guild-mates (fishscreen.js `boardRows`, fishing.js `catchBoard`: trophy.js
+  `trophyFromBoard`). Asked when the village is drawn, again after two minutes (trophy-ui.js `trophyNow`).
+- **The card** (trophy-ui.js `openTrophy`, shaped as the champion's): the username, "Caught the biggest fish this week"
+  ("That's you" when it is), the length and tier, the fish at 4x with its name, its pond and "a new week's catch on
+  Monday"; "Friends' board" opens the fishing board. Empty week: "No catch this week yet" and "Go fishing".
+- remote.js `cleanFish` now caps a length at that kind's real longest at its tier (it was 999 for every fish).
+- Tests: `tests/js/trophyfish.test.mjs` (the SQL's fish list must match fishdata.js: re-run v21 when fish are added).
+  Translations: `tools/i18n/tr/<code>/trophy-fish.txt`. Privacy page and the CLAUDE.md access matrix updated.

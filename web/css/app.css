@@ -1,6 +1,6 @@
 @font-face {
   font-family: "Noto Naskh Arabic";
-  src: url("/fonts/NotoNaskhArabic.woff2") format("woff2");
+  src: url("../fonts/NotoNaskhArabic.woff2") format("woff2");
   font-weight: 400 700;
   font-display: swap;
   unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF,
@@ -4580,3 +4580,5 @@ button.cv-chip.fix { color: var(--ink); cursor: pointer; }
 .champ-hidden img { image-rendering: pixelated; }
 .champ-rating { display: flex; align-items: center; gap: var(--s-8); margin: 0; font-family: var(--fun-font); font-size: var(--fs-20); }
 .champ-rating span { color: var(--ink-2); font-size: var(--fs-14); }
+/* The trophy fish's card (prototype trophy_fish, trophy-ui.js): the champion card's shape, the fish caught at 4x. */
+.trophy-fish { margin-top: var(--s-8); }
