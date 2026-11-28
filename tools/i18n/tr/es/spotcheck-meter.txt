@@ -1,0 +1,5 @@
+# The spot checks' meter under a game (2026-11-28: it said "Memory calls").
+619fc507	Comprobaciones · Suerte tras {0}
+4a353063	Comprobaciones {0}% · Suerte ×{1}
+5268f3e0	Comprobaciones {0}% · Sin bonus de suerte
+e7e321e3	Las comprobaciones ponen a prueba las palabras que marcas como recordadas. Cuantas más aciertes, más suerte tendrás en cada pesca y cosecha (hasta ×{0}).

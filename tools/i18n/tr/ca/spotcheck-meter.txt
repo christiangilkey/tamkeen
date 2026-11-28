@@ -1,0 +1,5 @@
+# The spot checks' meter under a game (2026-11-28: it said "Memory calls").
+619fc507	Comprovacions · Sort després de {0}
+4a353063	Comprovacions {0}% · Sort ×{1}
+5268f3e0	Comprovacions {0}% · Sense bonus de sort
+e7e321e3	Les comprovacions posen a prova les paraules que marques com a recordades. Com més n'encertes, més sort tens en cada captura i collita (fins a ×{0}).

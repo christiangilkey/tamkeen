@@ -768,7 +768,7 @@ body.rv-open { overflow: hidden; }
 .rp-bar[hidden] { display: none; }
 .rp-calls { flex: none; margin-inline-end: auto; display: inline-flex; align-items: center; gap: var(--s-4); min-height: 32px; padding: var(--s-4) var(--s-12); border: 0;
   border-radius: var(--r-pill); background: var(--gold); color: var(--gold-ink); font-size: var(--fs-14); font-weight: 700; }
-.rp-calls b { font-family: var(--fun-font); font-weight: 600; font-variant-numeric: tabular-nums; }
+.rp-calls { font-family: var(--fun-font); font-weight: 600; font-variant-numeric: tabular-nums; text-align: start; max-width: 100%; }
 .rp-doing { order: 3; flex: 1 1 100%; min-width: 0; font-size: var(--fs-14); text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* A spot check: a plain solid cover over the whole of the cards (the owner, 2026-11-28: "a clean cover ... It should just
    cover the whole thing"), edge to edge, the game left as it is; the word, four meanings, a 3-second bar, in the cards'

@@ -23995,28 +23995,28 @@
   "f": "web/js/game/reveal.js"
  },
  {
-  "id": "5380d3bf",
-  "k": "Memory calls: how often your Remembered held up at spot checks",
-  "f": "web/js/game/reviewplay.js"
- },
- {
-  "id": "aff11eee",
-  "k": "Memory calls",
-  "f": "web/js/game/reviewplay.js"
- },
- {
   "id": "ab9781ff",
   "k": "Spot check",
   "f": "web/js/game/reviewplay.js"
  },
  {
-  "id": "443aec07",
-  "k": "Memory calls: how often your Remembered holds up at the spot checks. Keep it high for rarer finds.",
+  "id": "e7e321e3",
+  "k": "Spot checks test the words you mark Remembered. The more you get right, the more luck you have on every catch and harvest (up to ×{0}).",
   "f": "web/js/game/reviewplay.js"
  },
  {
-  "id": "ae45d977",
-  "k": "Memory calls: {0}% of your Remembered held up at the spot checks. Luck on every find: ×{1}.",
+  "id": "619fc507",
+  "k": "Spot checks · Luck after {0}",
+  "f": "web/js/game/reviewplay.js"
+ },
+ {
+  "id": "4a353063",
+  "k": "Spot checks {0}% · Luck ×{1}",
+  "f": "web/js/game/reviewplay.js"
+ },
+ {
+  "id": "5268f3e0",
+  "k": "Spot checks {0}% · No luck bonus",
   "f": "web/js/game/reviewplay.js"
  },
  {

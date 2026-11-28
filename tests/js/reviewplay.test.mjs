@@ -360,3 +360,12 @@ test("practice (Keep playing, prototype practice_round): learned words, the weak
   for (const f of ["js/game/fishing-ui.js", "js/game/farmpage.js"]) assert.match(src(f), /a\.practice \? PRACTICE_TOP_TIER : Infinity/, f);
   assert.match(src("js/game/farm.js"), /const tier = Math\.min\(topTier, rollTier\(/);
 });
+
+test("the spot checks' meter says what it is and what it gives (the owner, 2026-11-28)", () => {
+  const js = src("js/game/reviewplay.js");
+  assert.match(js, /t\("Spot checks · Luck after \{0\}", CALLS_MIN\)/, "before its first checks");
+  assert.match(js, /luck > 1 \? t\("Spot checks \{0\}% · Luck ×\{1\}", Math\.round\(share \* 100\), luck\) : t\("Spot checks \{0\}% · No luck bonus", Math\.round\(share \* 100\)\)/);
+  assert.match(js, /The more you get right, the more luck you have on every catch and harvest \(up to ×\{0\}\)\.", CALLS_LUCK_MAX\)/, "the tap says it plainly");
+  assert.doesNotMatch(js, /t\("Memory calls|<span>Memory calls/, "the old name is gone from the screen");
+  assert.match(src("css/review.css"), /\.rp-calls \{ font-family: var\(--fun-font\);/);
+});

@@ -27,7 +27,8 @@ import { plan, states } from "../review/deck.js";
 import { dayNumber } from "../review/fsrs.js";
 import { sortFolders } from "../review/vocabedit.js";
 import { getGame, saveGame, sfx } from "./game.js";
-import { CHECK_AFTER, CHECK_SECONDS, SHARP_LUCK, callShare, callsLuck, checkFor, dueCheck, nextPractice, noteCall, wantsCheck } from "./spotcheck.js";
+import { CALLS_LUCK_MAX, CALLS_MIN, CHECK_AFTER, CHECK_SECONDS, SHARP_LUCK, callShare, callsLuck, callsOf, checkFor, dueCheck, nextPractice, noteCall,
+  wantsCheck } from "./spotcheck.js";
 import { feature } from "../prototype.js";
 
 /** A box the keyboard types in (as review.js TYPED): one on a docked card takes the cards full screen on a phone. */
@@ -65,7 +66,7 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended }) {
 
   const dock = h(`<div class="rp-dock"></div>`);
   const bar = h(`<div class="rp-bar">
-    <button type="button" class="rp-calls" title="Memory calls: how often your Remembered held up at spot checks"><span>Memory calls</span><b translate="no"></b></button>
+    <button type="button" class="rp-calls"></button>
     <span class="rp-doing" role="status"></span>
   </div>`);
   // a spot check covers the cards, all of them, while it is open; the game beside them stays as it is (the owner,
@@ -84,14 +85,20 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended }) {
   let moments = Promise.resolve(); // the game's moments, one after another
 
   function doing(text) { if (text && !closed) bar.querySelector(".rp-doing").textContent = text; }
+  // The spot checks' meter (the owner, 2026-11-28, who didn't see what "Memory calls 80%" did): what it is and what it
+  // gives, "Spot checks 80% · Luck ×1.25"; before its first CALLS_MIN checks "Spot checks · Luck after 5"; at or under
+  // the floor "Spot checks 55% · No luck bonus".
+  const HOW = () => t("Spot checks test the words you mark Remembered. The more you get right, the more luck you have on every catch and harvest (up to ×{0}).", CALLS_LUCK_MAX);
   function paintCalls() {
-    const share = callShare(getGame());
-    bar.querySelector(".rp-calls b").textContent = share === null ? "–" : `${Math.round(share * 100)}%`;
+    const g = getGame();
+    const share = callShare(g), luck = callsLuck(g);
+    const b = bar.querySelector(".rp-calls");
+    b.textContent = share === null || callsOf(g).length < CALLS_MIN ? t("Spot checks · Luck after {0}", CALLS_MIN)
+      : luck > 1 ? t("Spot checks {0}% · Luck ×{1}", Math.round(share * 100), luck) : t("Spot checks {0}% · No luck bonus", Math.round(share * 100));
+    b.title = HOW();
   }
   bar.querySelector(".rp-calls").onclick = () => {
-    const g = getGame();
-    toast(callShare(g) === null ? t("Memory calls: how often your Remembered holds up at the spot checks. Keep it high for rarer finds.")
-      : t("Memory calls: {0}% of your Remembered held up at the spot checks. Luck on every find: ×{1}.", Math.round(callShare(g) * 100), callsLuck(g)));
+    toast(HOW());
   };
 
   // ----- each answer: one game moment, the same whichever answer; now and then a spot check -----

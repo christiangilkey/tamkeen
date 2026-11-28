@@ -1,0 +1,5 @@
+# The spot checks' meter under a game (2026-11-28: it said "Memory calls").
+619fc507	Verificações · Sorte após {0}
+4a353063	Verificações {0}% · Sorte ×{1}
+5268f3e0	Verificações {0}% · Sem bônus de sorte
+e7e321e3	As verificações testam as palavras que você marca como lembradas. Quanto mais acertar, mais sorte terá em cada pesca e colheita (até ×{0}).

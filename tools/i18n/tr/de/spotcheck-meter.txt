@@ -1,0 +1,5 @@
+# The spot checks' meter under a game (2026-11-28: it said "Memory calls").
+619fc507	Stichproben · Glück nach {0}
+4a353063	Stichproben {0}% · Glück ×{1}
+5268f3e0	Stichproben {0}% · Kein Glücksbonus
+e7e321e3	Stichproben prüfen die Wörter, die du als gewusst markierst. Je mehr du richtig hast, desto mehr Glück hast du bei jedem Fang und jeder Ernte (bis ×{0}).

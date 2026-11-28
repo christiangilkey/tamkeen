@@ -1,0 +1,5 @@
+# The spot checks' meter under a game (2026-11-28: it said "Memory calls").
+619fc507	Vérifs · Chance après {0}
+4a353063	Vérifs {0} % · Chance ×{1}
+5268f3e0	Vérifs {0} % · Pas de bonus de chance
+e7e321e3	Les vérifs testent les mots que tu marques comme retenus. Plus tu en réussis, plus tu as de chance à chaque pêche et récolte (jusqu'à ×{0}).
