@@ -1,0 +1,4 @@
+# What is new in v0.79.4 (web/js/whatsnew.js).
+cfc07d11	Un logo nuevo: el Muffle de capucha morada
+fa6d9aa9	Las comprobaciones rápidas tienen aspecto arcade
+2a5d5d9e	Los pedidos de los Muffles parecen del juego

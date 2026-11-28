@@ -9,6 +9,12 @@ const WHATS_NEW = new Map();
 // (A version named twice gets both lists, in order: a feature can add its line before the release notes are written.)
 const notes = (version, ...lines) => WHATS_NEW.set(version, [...(WHATS_NEW.get(version) || []), ...lines]);
 
+notes("0.79.4",
+  "A new logo: the purple-hooded Muffle");
+notes("0.79.4",
+  "Spot checks get an arcade look");
+notes("0.79.4",
+  "Muffle orders look like the game");
 notes("0.79.3",
   "The Wellspring Trail and the glyph cave");
 notes("0.79.3",

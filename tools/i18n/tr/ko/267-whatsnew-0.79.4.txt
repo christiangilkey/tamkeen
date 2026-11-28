@@ -1,0 +1,4 @@
+# What is new in v0.79.4 (web/js/whatsnew.js).
+cfc07d11	새 로고: 보라색 두건을 쓴 머플
+fa6d9aa9	스팟 체크가 아케이드 스타일로
+2a5d5d9e	머플 주문이 게임 모양으로

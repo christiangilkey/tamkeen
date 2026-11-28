@@ -1,0 +1,4 @@
+# What is new in v0.79.4 (web/js/whatsnew.js).
+cfc07d11	Un logo nou: el Muffle de caputxa porpra
+fa6d9aa9	Les comprovacions ràpides tenen aspecte d'arcade
+2a5d5d9e	Les comandes dels Muffles semblen del joc

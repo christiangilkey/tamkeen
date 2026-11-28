@@ -1,0 +1,4 @@
+# What is new in v0.79.4 (web/js/whatsnew.js).
+cfc07d11	Bag-ong logo: ang Muffle nga purpura ang kalo
+fa6d9aa9	Ang spot check adunay arcade nga hitsura
+2a5d5d9e	Ang mga order sa Muffle morag sa dula na

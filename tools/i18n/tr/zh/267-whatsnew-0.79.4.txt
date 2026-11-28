@@ -1,0 +1,4 @@
+# What is new in v0.79.4 (web/js/whatsnew.js).
+cfc07d11	新标志:紫色兜帽的马弗
+fa6d9aa9	抽查换上街机风格
+2a5d5d9e	马弗的订单换上游戏外观

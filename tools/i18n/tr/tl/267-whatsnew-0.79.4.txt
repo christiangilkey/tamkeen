@@ -1,0 +1,4 @@
+# What is new in v0.79.4 (web/js/whatsnew.js).
+cfc07d11	Bagong logo: ang Muffle na lila ang talukbong
+fa6d9aa9	May arcade na itsura na ang spot check
+2a5d5d9e	Mukhang laro na ang mga order ng Muffle

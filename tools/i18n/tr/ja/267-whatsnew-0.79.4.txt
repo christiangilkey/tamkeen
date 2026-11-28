@@ -1,0 +1,4 @@
+# What is new in v0.79.4 (web/js/whatsnew.js).
+cfc07d11	新しいロゴ:紫フードのマフル
+fa6d9aa9	スポットチェックがアーケード風に
+2a5d5d9e	マフルの注文がゲームらしい見た目に

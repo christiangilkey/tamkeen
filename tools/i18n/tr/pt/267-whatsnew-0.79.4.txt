@@ -1,0 +1,4 @@
+# What is new in v0.79.4 (web/js/whatsnew.js).
+cfc07d11	Um novo logo: o Muffle de capuz roxo
+fa6d9aa9	As verificações rápidas ganham visual de arcade
+2a5d5d9e	Os pedidos dos Muffles parecem do jogo

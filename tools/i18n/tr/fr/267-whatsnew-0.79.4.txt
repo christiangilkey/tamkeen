@@ -1,0 +1,4 @@
+# What is new in v0.79.4 (web/js/whatsnew.js).
+cfc07d11	Un nouveau logo : le Muffle à capuche violette
+fa6d9aa9	Les vérifications éclair prennent un air d'arcade
+2a5d5d9e	Les commandes des Muffles ont l'allure du jeu

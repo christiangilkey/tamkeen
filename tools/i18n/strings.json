@@ -34120,6 +34120,21 @@
   "f": "web/js/vowels.js"
  },
  {
+  "id": "cfc07d11",
+  "k": "A new logo: the purple-hooded Muffle",
+  "f": "web/js/whatsnew.js"
+ },
+ {
+  "id": "fa6d9aa9",
+  "k": "Spot checks get an arcade look",
+  "f": "web/js/whatsnew.js"
+ },
+ {
+  "id": "2a5d5d9e",
+  "k": "Muffle orders look like the game",
+  "f": "web/js/whatsnew.js"
+ },
+ {
   "id": "d2eb3df7",
   "k": "The Wellspring Trail and the glyph cave",
   "f": "web/js/whatsnew.js"

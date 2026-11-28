@@ -1,0 +1,4 @@
+# What is new in v0.79.4 (web/js/whatsnew.js).
+cfc07d11	Ein neues Logo: der Muffle mit lila Kapuze
+fa6d9aa9	Stichproben im Arcade-Look
+2a5d5d9e	Muffle-Bestellungen sehen aus wie das Spiel
