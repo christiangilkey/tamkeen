@@ -11111,6 +11111,1820 @@
       "meaning": "match; agreement (いっち)",
       "sentence": "指紋が⟦一致⟧しました。",
       "translation": "The fingerprints ⟦matched⟧."
+    },
+    {
+      "n": 1201,
+      "rank": 1278,
+      "word": "閣下",
+      "pos": "noun",
+      "meaning": "Your Excellency (かっか)",
+      "sentence": "⟦閣下⟧、お車の用意ができました。",
+      "translation": "⟦Your Excellency⟧, your car is ready."
+    },
+    {
+      "n": 1202,
+      "rank": 1279,
+      "word": "距離",
+      "pos": "noun",
+      "meaning": "distance (きょり)",
+      "sentence": "駅までの⟦距離⟧はどのくらいですか。",
+      "translation": "What's the ⟦distance⟧ to the station?"
+    },
+    {
+      "n": 1203,
+      "rank": 1280,
+      "word": "案内",
+      "pos": "noun",
+      "meaning": "guidance; showing around (あんない)",
+      "sentence": "町を⟦案内⟧しましょうか。",
+      "translation": "Shall I ⟦show you around⟧ town?"
+    },
+    {
+      "n": 1204,
+      "rank": 1281,
+      "word": "次第",
+      "pos": "noun",
+      "meaning": "depending on; as soon as (しだい)",
+      "sentence": "それはあなた⟦次第⟧です。",
+      "translation": "That's ⟦up to⟧ you."
+    },
+    {
+      "n": 1205,
+      "rank": 1282,
+      "word": "怪物",
+      "pos": "noun",
+      "meaning": "monster (かいぶつ)",
+      "sentence": "湖に⟦怪物⟧がいるそうです。",
+      "translation": "They say there's a ⟦monster⟧ in the lake."
+    },
+    {
+      "n": 1206,
+      "rank": 1283,
+      "word": "機械",
+      "pos": "noun",
+      "meaning": "machine (きかい)",
+      "sentence": "この⟦機械⟧の使い方を教えてください。",
+      "translation": "Please show me how to use this ⟦machine⟧."
+    },
+    {
+      "n": 1207,
+      "rank": 1284,
+      "word": "戦闘",
+      "pos": "noun",
+      "meaning": "battle; combat; fighting (せんとう)",
+      "sentence": "⟦戦闘⟧は朝まで続きました。",
+      "translation": "The ⟦fighting⟧ went on until morning."
+    },
+    {
+      "n": 1208,
+      "rank": 1285,
+      "word": "夫人",
+      "pos": "noun",
+      "meaning": "wife (of someone); Mrs.; madam (ふじん)",
+      "sentence": "社長の⟦夫人⟧にお会いしました。",
+      "translation": "I met the company president's ⟦wife⟧."
+    },
+    {
+      "n": 1209,
+      "rank": 1286,
+      "word": "足りる",
+      "pos": "verb",
+      "meaning": "to be enough (たりる)",
+      "sentence": "お金が⟦足り⟧ません。",
+      "translation": "I don't have ⟦enough⟧ money.",
+      "form": "足り"
+    },
+    {
+      "n": 1210,
+      "rank": 1287,
+      "word": "確信",
+      "pos": "noun",
+      "meaning": "being sure; conviction (かくしん)",
+      "sentence": "彼が犯人だと⟦確信⟧しています。",
+      "translation": "I'm ⟦sure⟧ he did it."
+    },
+    {
+      "n": 1211,
+      "rank": 1289,
+      "word": "感染",
+      "pos": "noun",
+      "meaning": "infection (かんせん)",
+      "sentence": "ウイルスに⟦感染⟧しました。",
+      "translation": "I was ⟦infected⟧ with a virus."
+    },
+    {
+      "n": 1212,
+      "rank": 1290,
+      "word": "後悔",
+      "pos": "noun",
+      "meaning": "regret (こうかい)",
+      "sentence": "あとで⟦後悔⟧しますよ。",
+      "translation": "You'll ⟦regret⟧ it later."
+    },
+    {
+      "n": 1213,
+      "rank": 1292,
+      "word": "乗せる",
+      "pos": "verb",
+      "meaning": "to give (someone) a ride; to put on (のせる)",
+      "sentence": "駅まで⟦乗せ⟧てくれませんか。",
+      "translation": "Could you ⟦give⟧ me a ride to the station?",
+      "form": "乗せ"
+    },
+    {
+      "n": 1214,
+      "rank": 1293,
+      "word": "発生",
+      "pos": "noun",
+      "meaning": "occurrence; outbreak (はっせい)",
+      "sentence": "台風が⟦発生⟧しました。",
+      "translation": "A typhoon has ⟦formed⟧."
+    },
+    {
+      "n": 1215,
+      "rank": 1294,
+      "word": "なんて",
+      "pos": "part",
+      "meaning": "such a thing as; things like (casual); what a…!",
+      "sentence": "幽霊⟦なんて⟧いませんよ。",
+      "translation": "There's no ⟦such thing as⟧ ghosts."
+    },
+    {
+      "n": 1216,
+      "rank": 1296,
+      "word": "以内",
+      "pos": "noun",
+      "meaning": "within (いない)",
+      "sentence": "一時間⟦以内⟧に戻ります。",
+      "translation": "I'll be back ⟦within⟧ an hour."
+    },
+    {
+      "n": 1217,
+      "rank": 1297,
+      "word": "制御",
+      "pos": "noun",
+      "meaning": "control (せいぎょ)",
+      "sentence": "車が⟦制御⟧できなくなりました。",
+      "translation": "I lost ⟦control⟧ of the car."
+    },
+    {
+      "n": 1218,
+      "rank": 1298,
+      "word": "処理",
+      "pos": "noun",
+      "meaning": "dealing with; processing (しょり)",
+      "sentence": "この仕事は今日中に⟦処理⟧します。",
+      "translation": "I'll ⟦deal with⟧ this job today."
+    },
+    {
+      "n": 1219,
+      "rank": 1299,
+      "word": "恋人",
+      "pos": "noun",
+      "meaning": "boyfriend; girlfriend; lover (こいびと)",
+      "sentence": "⟦恋人⟧はいますか。",
+      "translation": "Do you have a ⟦boyfriend or girlfriend⟧?"
+    },
+    {
+      "n": 1220,
+      "rank": 1301,
+      "word": "満足",
+      "pos": "noun",
+      "meaning": "satisfaction (まんぞく)",
+      "sentence": "結果に⟦満足⟧しています。",
+      "translation": "I'm ⟦satisfied⟧ with the result."
+    },
+    {
+      "n": 1221,
+      "rank": 1302,
+      "word": "回復",
+      "pos": "noun",
+      "meaning": "recovery (かいふく)",
+      "sentence": "母は病気から⟦回復⟧しました。",
+      "translation": "My mother has ⟦recovered⟧ from her illness."
+    },
+    {
+      "n": 1222,
+      "rank": 1303,
+      "word": "無視",
+      "pos": "noun",
+      "meaning": "ignoring (むし)",
+      "sentence": "私を⟦無視⟧しないでください。",
+      "translation": "Don't ⟦ignore⟧ me."
+    },
+    {
+      "n": 1223,
+      "rank": 1304,
+      "word": "アクセス",
+      "pos": "noun",
+      "meaning": "access; how to get there",
+      "sentence": "ホテルは駅から⟦アクセス⟧がいいです。",
+      "translation": "The hotel has easy ⟦access⟧ from the station."
+    },
+    {
+      "n": 1224,
+      "rank": 1305,
+      "word": "王子",
+      "pos": "noun",
+      "meaning": "prince (おうじ)",
+      "sentence": "⟦王子⟧はお姫様と結婚しました。",
+      "translation": "The ⟦prince⟧ married the princess."
+    },
+    {
+      "n": 1225,
+      "rank": 1306,
+      "word": "巨人",
+      "pos": "noun",
+      "meaning": "giant (きょじん)",
+      "sentence": "昔、この山に⟦巨人⟧が住んでいました。",
+      "translation": "Long ago, a ⟦giant⟧ lived on this mountain."
+    },
+    {
+      "n": 1226,
+      "rank": 1307,
+      "word": "知り合い",
+      "pos": "noun",
+      "meaning": "acquaintance; someone one knows (しりあい)",
+      "sentence": "彼は大学の⟦知り合い⟧です。",
+      "translation": "He's ⟦someone I know⟧ from university."
+    },
+    {
+      "n": 1227,
+      "rank": 1308,
+      "word": "物語",
+      "pos": "noun",
+      "meaning": "story; tale (ものがたり)",
+      "sentence": "これは悲しい⟦物語⟧です。",
+      "translation": "This is a sad ⟦story⟧."
+    },
+    {
+      "n": 1228,
+      "rank": 1309,
+      "word": "評価",
+      "pos": "noun",
+      "meaning": "rating; evaluation (ひょうか)",
+      "sentence": "このお店は⟦評価⟧が高いです。",
+      "translation": "This shop has high ⟦ratings⟧."
+    },
+    {
+      "n": 1229,
+      "rank": 1310,
+      "word": "同意",
+      "pos": "noun",
+      "meaning": "agreement; consent (どうい)",
+      "sentence": "その意見に⟦同意⟧します。",
+      "translation": "I ⟦agree⟧ with that opinion."
+    },
+    {
+      "n": 1230,
+      "rank": 1311,
+      "word": "書類",
+      "pos": "noun",
+      "meaning": "documents; papers (しょるい)",
+      "sentence": "この⟦書類⟧にサインしてください。",
+      "translation": "Please sign these ⟦papers⟧."
+    },
+    {
+      "n": 1231,
+      "rank": 1314,
+      "word": "偶然",
+      "pos": "adv",
+      "meaning": "by chance; coincidence (ぐうぜん)",
+      "sentence": "駅で⟦偶然⟧、先生に会いました。",
+      "translation": "I ran into my teacher at the station ⟦by chance⟧."
+    },
+    {
+      "n": 1232,
+      "rank": 1315,
+      "word": "他人",
+      "pos": "noun",
+      "meaning": "other people; stranger (たにん)",
+      "sentence": "⟦他人⟧の物を勝手に使わないでください。",
+      "translation": "Don't use ⟦other people's⟧ things without asking."
+    },
+    {
+      "n": 1233,
+      "rank": 1316,
+      "word": "開発",
+      "pos": "noun",
+      "meaning": "development (かいはつ)",
+      "sentence": "新しいゲームを⟦開発⟧しています。",
+      "translation": "We're ⟦developing⟧ a new game."
+    },
+    {
+      "n": 1234,
+      "rank": 1317,
+      "word": "呼吸",
+      "pos": "noun",
+      "meaning": "breathing (こきゅう)",
+      "sentence": "ゆっくり⟦呼吸⟧してください。",
+      "translation": "Please ⟦breathe⟧ slowly."
+    },
+    {
+      "n": 1235,
+      "rank": 1318,
+      "word": "味方",
+      "pos": "noun",
+      "meaning": "ally; on someone's side (みかた)",
+      "sentence": "私はいつもあなたの⟦味方⟧です。",
+      "translation": "I'm always ⟦on your side⟧."
+    },
+    {
+      "n": 1236,
+      "rank": 1319,
+      "word": "分析",
+      "pos": "noun",
+      "meaning": "analysis (ぶんせき)",
+      "sentence": "データを⟦分析⟧しました。",
+      "translation": "I ⟦analyzed⟧ the data."
+    },
+    {
+      "n": 1237,
+      "rank": 1320,
+      "word": "兵器",
+      "pos": "noun",
+      "meaning": "weapons; arms (へいき)",
+      "sentence": "核⟦兵器⟧に反対です。",
+      "translation": "I'm against nuclear ⟦weapons⟧."
+    },
+    {
+      "n": 1238,
+      "rank": 1321,
+      "word": "惑星",
+      "pos": "noun",
+      "meaning": "planet (わくせい)",
+      "sentence": "地球は青い⟦惑星⟧です。",
+      "translation": "The earth is a blue ⟦planet⟧."
+    },
+    {
+      "n": 1239,
+      "rank": 1322,
+      "word": "一生",
+      "pos": "noun",
+      "meaning": "whole life; lifetime (いっしょう)",
+      "sentence": "この日は⟦一生⟧忘れません。",
+      "translation": "I'll never forget this day ⟦as long as I live⟧."
+    },
+    {
+      "n": 1240,
+      "rank": 1323,
+      "word": "軍隊",
+      "pos": "noun",
+      "meaning": "army; the military (ぐんたい)",
+      "sentence": "祖父は⟦軍隊⟧にいました。",
+      "translation": "My grandfather was in the ⟦army⟧."
+    },
+    {
+      "n": 1241,
+      "rank": 1324,
+      "word": "神経",
+      "pos": "noun",
+      "meaning": "nerves (しんけい: 神経質 nervous)",
+      "sentence": "試験の前は⟦神経⟧質になります。",
+      "translation": "I get ⟦nervous⟧ before exams."
+    },
+    {
+      "n": 1242,
+      "rank": 1325,
+      "word": "安定",
+      "pos": "noun",
+      "meaning": "stability (あんてい)",
+      "sentence": "彼の仕事は⟦安定⟧しています。",
+      "translation": "His job is ⟦stable⟧."
+    },
+    {
+      "n": 1243,
+      "rank": 1327,
+      "word": "自己",
+      "pos": "noun",
+      "meaning": "self (じこ: 自己紹介 introducing oneself)",
+      "sentence": "まず⟦自己⟧紹介をしてください。",
+      "translation": "First, please introduce ⟦yourself⟧."
+    },
+    {
+      "n": 1244,
+      "rank": 1328,
+      "word": "手段",
+      "pos": "noun",
+      "meaning": "means; way (しゅだん)",
+      "sentence": "ほかに⟦手段⟧はありません。",
+      "translation": "There's no other ⟦way⟧."
+    },
+    {
+      "n": 1245,
+      "rank": 1329,
+      "word": "再び",
+      "pos": "adv",
+      "meaning": "again (ふたたび)",
+      "sentence": "⟦再び⟧この町に戻ってきました。",
+      "translation": "I came back to this town ⟦again⟧."
+    },
+    {
+      "n": 1246,
+      "rank": 1330,
+      "word": "両方",
+      "pos": "noun",
+      "meaning": "both (りょうほう)",
+      "sentence": "⟦両方⟧とも好きです。",
+      "translation": "I like ⟦both⟧."
+    },
+    {
+      "n": 1247,
+      "rank": 1331,
+      "word": "提案",
+      "pos": "noun",
+      "meaning": "proposal; suggestion (ていあん)",
+      "sentence": "何かいい⟦提案⟧はありますか。",
+      "translation": "Do you have any good ⟦suggestions⟧?"
+    },
+    {
+      "n": 1248,
+      "rank": 1332,
+      "word": "アパート",
+      "pos": "noun",
+      "meaning": "apartment (building)",
+      "sentence": "駅の近くの⟦アパート⟧に住んでいます。",
+      "translation": "I live in an ⟦apartment⟧ near the station."
+    },
+    {
+      "n": 1249,
+      "rank": 1333,
+      "word": "魅力",
+      "pos": "noun",
+      "meaning": "charm; appeal (みりょく)",
+      "sentence": "この町の⟦魅力⟧は何ですか。",
+      "translation": "What's the ⟦appeal⟧ of this town?"
+    },
+    {
+      "n": 1250,
+      "rank": 1335,
+      "word": "最低",
+      "pos": "noun",
+      "meaning": "the worst; at least (さいてい)",
+      "sentence": "⟦最低⟧でも一週間かかります。",
+      "translation": "It'll take ⟦at least⟧ a week."
+    },
+    {
+      "n": 1251,
+      "rank": 1336,
+      "word": "所有",
+      "pos": "noun",
+      "meaning": "ownership (しょゆう)",
+      "sentence": "この土地は国が⟦所有⟧しています。",
+      "translation": "This land is ⟦owned⟧ by the state."
+    },
+    {
+      "n": 1252,
+      "rank": 1338,
+      "word": "太陽",
+      "pos": "noun",
+      "meaning": "the sun (たいよう)",
+      "sentence": "⟦太陽⟧が沈みました。",
+      "translation": "The ⟦sun⟧ has set."
+    },
+    {
+      "n": 1253,
+      "rank": 1339,
+      "word": "資金",
+      "pos": "noun",
+      "meaning": "funds; capital (しきん)",
+      "sentence": "店を開く⟦資金⟧がありません。",
+      "translation": "I don't have the ⟦funds⟧ to open a shop."
+    },
+    {
+      "n": 1254,
+      "rank": 1340,
+      "word": "親友",
+      "pos": "noun",
+      "meaning": "best friend (しんゆう)",
+      "sentence": "彼女は私の⟦親友⟧です。",
+      "translation": "She's my ⟦best friend⟧."
+    },
+    {
+      "n": 1255,
+      "rank": 1341,
+      "word": "時計",
+      "pos": "noun",
+      "meaning": "clock; watch (とけい)",
+      "sentence": "この⟦時計⟧は五分進んでいます。",
+      "translation": "This ⟦clock⟧ is five minutes fast."
+    },
+    {
+      "n": 1256,
+      "rank": 1342,
+      "word": "指揮",
+      "pos": "noun",
+      "meaning": "command; conducting (しき)",
+      "sentence": "彼がオーケストラを⟦指揮⟧します。",
+      "translation": "He ⟦conducts⟧ the orchestra."
+    },
+    {
+      "n": 1257,
+      "rank": 1343,
+      "word": "特定",
+      "pos": "noun",
+      "meaning": "identifying; specific (とくてい)",
+      "sentence": "警察は犯人を⟦特定⟧しました。",
+      "translation": "The police ⟦identified⟧ the culprit."
+    },
+    {
+      "n": 1258,
+      "rank": 1344,
+      "word": "確実",
+      "pos": "adj",
+      "meaning": "certain; sure; reliable (かくじつ)",
+      "sentence": "この方法が一番⟦確実⟧です。",
+      "translation": "This way is the most ⟦reliable⟧."
+    },
+    {
+      "n": 1259,
+      "rank": 1345,
+      "word": "市",
+      "pos": "noun",
+      "meaning": "city (し)",
+      "sentence": "⟦市⟧の図書館で本を借りました。",
+      "translation": "I borrowed a book from the ⟦city⟧ library.",
+      "say": "し"
+    },
+    {
+      "n": 1260,
+      "rank": 1346,
+      "word": "同様",
+      "pos": "adj",
+      "meaning": "the same; similar (どうよう)",
+      "sentence": "今年も去年と⟦同様⟧に暑いです。",
+      "translation": "This year is hot, ⟦just like⟧ last year."
+    },
+    {
+      "n": 1261,
+      "rank": 1347,
+      "word": "確保",
+      "pos": "noun",
+      "meaning": "securing; getting hold of (かくほ)",
+      "sentence": "早く行って席を⟦確保⟧します。",
+      "translation": "I'll go early and ⟦get⟧ seats."
+    },
+    {
+      "n": 1262,
+      "rank": 1348,
+      "word": "関連",
+      "pos": "noun",
+      "meaning": "connection; related (かんれん)",
+      "sentence": "この二つの事件には⟦関連⟧があります。",
+      "translation": "These two cases are ⟦connected⟧."
+    },
+    {
+      "n": 1263,
+      "rank": 1349,
+      "word": "土地",
+      "pos": "noun",
+      "meaning": "land; plot (とち)",
+      "sentence": "この辺りは⟦土地⟧が高いです。",
+      "translation": "⟦Land⟧ is expensive around here."
+    },
+    {
+      "n": 1264,
+      "rank": 1350,
+      "word": "立場",
+      "pos": "noun",
+      "meaning": "position; standpoint (たちば)",
+      "sentence": "私の⟦立場⟧も考えてください。",
+      "translation": "Please think about my ⟦position⟧ too."
+    },
+    {
+      "n": 1265,
+      "rank": 1352,
+      "word": "身体",
+      "pos": "noun",
+      "meaning": "body (しんたい; a formal word for 体)",
+      "sentence": "学校で⟦身体⟧検査がありました。",
+      "translation": "We had a ⟦physical⟧ checkup at school.",
+      "say": "しんたい"
+    },
+    {
+      "n": 1266,
+      "rank": 1354,
+      "word": "具合",
+      "pos": "noun",
+      "meaning": "condition; how one feels (ぐあい)",
+      "sentence": "⟦具合⟧が悪いんですか。",
+      "translation": "Are you ⟦feeling⟧ unwell?"
+    },
+    {
+      "n": 1267,
+      "rank": 1357,
+      "word": "医療",
+      "pos": "noun",
+      "meaning": "medical care (いりょう)",
+      "sentence": "この国の⟦医療⟧は進んでいます。",
+      "translation": "⟦Medical care⟧ in this country is advanced."
+    },
+    {
+      "n": 1268,
+      "rank": 1361,
+      "word": "修理",
+      "pos": "noun",
+      "meaning": "repair (しゅうり)",
+      "sentence": "車を⟦修理⟧に出しました。",
+      "translation": "I took my car in for ⟦repairs⟧."
+    },
+    {
+      "n": 1269,
+      "rank": 1362,
+      "word": "優秀",
+      "pos": "adj",
+      "meaning": "excellent; brilliant (ゆうしゅう)",
+      "sentence": "彼女はとても⟦優秀⟧な学生です。",
+      "translation": "She's a very ⟦bright⟧ student."
+    },
+    {
+      "n": 1270,
+      "rank": 1363,
+      "word": "才能",
+      "pos": "noun",
+      "meaning": "talent (さいのう)",
+      "sentence": "あなたには音楽の⟦才能⟧があります。",
+      "translation": "You have a ⟦talent⟧ for music."
+    },
+    {
+      "n": 1271,
+      "rank": 1367,
+      "word": "都市",
+      "pos": "noun",
+      "meaning": "city (とし)",
+      "sentence": "東京は大きな⟦都市⟧です。",
+      "translation": "Tokyo is a big ⟦city⟧."
+    },
+    {
+      "n": 1272,
+      "rank": 1371,
+      "word": "金持ち",
+      "pos": "noun",
+      "meaning": "rich person; rich (かねもち)",
+      "sentence": "彼の家は⟦金持ち⟧です。",
+      "translation": "His family is ⟦rich⟧."
+    },
+    {
+      "n": 1273,
+      "rank": 1372,
+      "word": "表",
+      "pos": "noun",
+      "meaning": "table; chart (ひょう); front side (おもて)",
+      "sentence": "結果を⟦表⟧にまとめました。",
+      "translation": "I put the results in a ⟦table⟧.",
+      "say": "ひょう"
+    },
+    {
+      "n": 1274,
+      "rank": 1373,
+      "word": "救急車",
+      "pos": "noun",
+      "meaning": "ambulance (きゅうきゅうしゃ)",
+      "sentence": "すぐ⟦救急車⟧を呼んでください。",
+      "translation": "Call an ⟦ambulance⟧ right away."
+    },
+    {
+      "n": 1275,
+      "rank": 1374,
+      "word": "納得",
+      "pos": "noun",
+      "meaning": "being convinced; accepting (なっとく)",
+      "sentence": "その説明には⟦納得⟧できません。",
+      "translation": "I'm not ⟦convinced⟧ by that explanation."
+    },
+    {
+      "n": 1276,
+      "rank": 1375,
+      "word": "正体",
+      "pos": "noun",
+      "meaning": "true identity; what something really is (しょうたい)",
+      "sentence": "彼の⟦正体⟧は誰も知りません。",
+      "translation": "No one knows his ⟦true identity⟧."
+    },
+    {
+      "n": 1277,
+      "rank": 1376,
+      "word": "列車",
+      "pos": "noun",
+      "meaning": "train (れっしゃ)",
+      "sentence": "夜行⟦列車⟧で北海道に行きました。",
+      "translation": "I went to Hokkaido on a night ⟦train⟧."
+    },
+    {
+      "n": 1278,
+      "rank": 1377,
+      "word": "規則",
+      "pos": "noun",
+      "meaning": "rule; regulation (きそく)",
+      "sentence": "学校の⟦規則⟧を守りましょう。",
+      "translation": "Let's follow the school ⟦rules⟧."
+    },
+    {
+      "n": 1279,
+      "rank": 1378,
+      "word": "空気",
+      "pos": "noun",
+      "meaning": "air; atmosphere (くうき)",
+      "sentence": "山の⟦空気⟧はおいしいです。",
+      "translation": "The mountain ⟦air⟧ is so fresh."
+    },
+    {
+      "n": 1280,
+      "rank": 1380,
+      "word": "暴力",
+      "pos": "noun",
+      "meaning": "violence (ぼうりょく)",
+      "sentence": "⟦暴力⟧はいけません。",
+      "translation": "⟦Violence⟧ is wrong."
+    },
+    {
+      "n": 1281,
+      "rank": 1381,
+      "word": "英雄",
+      "pos": "noun",
+      "meaning": "hero (えいゆう)",
+      "sentence": "彼は町の⟦英雄⟧になりました。",
+      "translation": "He became the town's ⟦hero⟧."
+    },
+    {
+      "n": 1282,
+      "rank": 1383,
+      "word": "興奮",
+      "pos": "noun",
+      "meaning": "excitement (こうふん)",
+      "sentence": "子供たちは⟦興奮⟧して眠れません。",
+      "translation": "The kids are too ⟦excited⟧ to sleep."
+    },
+    {
+      "n": 1283,
+      "rank": 1384,
+      "word": "応答",
+      "pos": "noun",
+      "meaning": "answer; response (おうとう)",
+      "sentence": "呼んでも⟦応答⟧がありません。",
+      "translation": "There's no ⟦answer⟧ when I call."
+    },
+    {
+      "n": 1284,
+      "rank": 1385,
+      "word": "連邦",
+      "pos": "noun",
+      "meaning": "federation; federal (れんぽう)",
+      "sentence": "彼は⟦連邦⟧捜査官です。",
+      "translation": "He's a ⟦federal⟧ agent."
+    },
+    {
+      "n": 1285,
+      "rank": 1386,
+      "word": "帽子",
+      "pos": "noun",
+      "meaning": "hat; cap (ぼうし)",
+      "sentence": "外は暑いから⟦帽子⟧をかぶってください。",
+      "translation": "It's hot outside, so wear a ⟦hat⟧."
+    },
+    {
+      "n": 1286,
+      "rank": 1387,
+      "word": "あるいは",
+      "pos": "conj",
+      "meaning": "or; perhaps (formal)",
+      "sentence": "電話⟦あるいは⟧メールで連絡してください。",
+      "translation": "Please contact us by phone ⟦or⟧ email."
+    },
+    {
+      "n": 1287,
+      "rank": 1388,
+      "word": "名誉",
+      "pos": "noun",
+      "meaning": "honour (めいよ)",
+      "sentence": "それは私にとって大変な⟦名誉⟧です。",
+      "translation": "That's a great ⟦honour⟧ for me."
+    },
+    {
+      "n": 1288,
+      "rank": 1389,
+      "word": "気の毒",
+      "pos": "adj",
+      "meaning": "unfortunate; pitiful; I'm sorry to hear (きのどく)",
+      "sentence": "それはお⟦気の毒⟧です。",
+      "translation": "I'm so ⟦sorry⟧ to hear that."
+    },
+    {
+      "n": 1289,
+      "rank": 1390,
+      "word": "対処",
+      "pos": "noun",
+      "meaning": "dealing with; handling (たいしょ)",
+      "sentence": "この問題にどう⟦対処⟧しますか。",
+      "translation": "How will you ⟦deal with⟧ this problem?"
+    },
+    {
+      "n": 1290,
+      "rank": 1391,
+      "word": "立派",
+      "pos": "adj",
+      "meaning": "fine; splendid; respectable (りっぱ)",
+      "sentence": "⟦立派⟧な家ですね。",
+      "translation": "What a ⟦fine⟧ house."
+    },
+    {
+      "n": 1291,
+      "rank": 1392,
+      "word": "城",
+      "pos": "noun",
+      "meaning": "castle (しろ)",
+      "sentence": "山の上に古い⟦城⟧があります。",
+      "translation": "There's an old ⟦castle⟧ on the mountain.",
+      "say": "しろ"
+    },
+    {
+      "n": 1292,
+      "rank": 1393,
+      "word": "起動",
+      "pos": "noun",
+      "meaning": "starting up; booting (きどう)",
+      "sentence": "パソコンが⟦起動⟧しません。",
+      "translation": "My computer won't ⟦start up⟧."
+    },
+    {
+      "n": 1293,
+      "rank": 1394,
+      "word": "正義",
+      "pos": "noun",
+      "meaning": "justice (せいぎ)",
+      "sentence": "彼は⟦正義⟧のために戦いました。",
+      "translation": "He fought for ⟦justice⟧."
+    },
+    {
+      "n": 1294,
+      "rank": 1395,
+      "word": "指紋",
+      "pos": "noun",
+      "meaning": "fingerprint (しもん)",
+      "sentence": "ドアに⟦指紋⟧が残っていました。",
+      "translation": "There were ⟦fingerprints⟧ on the door."
+    },
+    {
+      "n": 1295,
+      "rank": 1396,
+      "word": "国家",
+      "pos": "noun",
+      "meaning": "the state; nation (こっか)",
+      "sentence": "それは⟦国家⟧の秘密です。",
+      "translation": "That's a ⟦state⟧ secret."
+    },
+    {
+      "n": 1296,
+      "rank": 1397,
+      "word": "無線",
+      "pos": "noun",
+      "meaning": "radio; wireless (むせん)",
+      "sentence": "⟦無線⟧で本部に連絡しました。",
+      "translation": "I contacted headquarters by ⟦radio⟧."
+    },
+    {
+      "n": 1297,
+      "rank": 1398,
+      "word": "出身",
+      "pos": "noun",
+      "meaning": "where one is from (しゅっしん)",
+      "sentence": "ご⟦出身⟧はどちらですか。",
+      "translation": "Where are you ⟦from⟧?"
+    },
+    {
+      "n": 1298,
+      "rank": 1399,
+      "word": "工場",
+      "pos": "noun",
+      "meaning": "factory (こうじょう)",
+      "sentence": "父は車の⟦工場⟧で働いています。",
+      "translation": "My father works in a car ⟦factory⟧."
+    },
+    {
+      "n": 1299,
+      "rank": 1400,
+      "word": "いい加減",
+      "pos": "adj",
+      "meaning": "careless; half-hearted; enough already (いいかげん)",
+      "sentence": "⟦いい加減⟧にしてください。",
+      "translation": "That's ⟦enough⟧!"
+    },
+    {
+      "n": 1300,
+      "rank": 1402,
+      "word": "あらゆる",
+      "pos": "det",
+      "meaning": "every; all kinds of",
+      "sentence": "⟦あらゆる⟧方法を試しました。",
+      "translation": "I tried ⟦every⟧ way I could."
+    },
+    {
+      "n": 1301,
+      "rank": 1403,
+      "word": "交渉",
+      "pos": "noun",
+      "meaning": "negotiation (こうしょう)",
+      "sentence": "給料について会社と⟦交渉⟧しました。",
+      "translation": "I ⟦negotiated⟧ my pay with the company."
+    },
+    {
+      "n": 1302,
+      "rank": 1404,
+      "word": "本部",
+      "pos": "noun",
+      "meaning": "headquarters (ほんぶ)",
+      "sentence": "⟦本部⟧から連絡がありました。",
+      "translation": "We heard from ⟦headquarters⟧."
+    },
+    {
+      "n": 1303,
+      "rank": 1405,
+      "word": "機関",
+      "pos": "noun",
+      "meaning": "agency; system; engine (きかん)",
+      "sentence": "この町は公共交通⟦機関⟧が便利です。",
+      "translation": "Public ⟦transport⟧ is convenient in this town."
+    },
+    {
+      "n": 1304,
+      "rank": 1406,
+      "word": "接触",
+      "pos": "noun",
+      "meaning": "contact; touch (せっしょく)",
+      "sentence": "犯人から⟦接触⟧がありました。",
+      "translation": "The criminal ⟦made contact⟧."
+    },
+    {
+      "n": 1305,
+      "rank": 1407,
+      "word": "誤解",
+      "pos": "noun",
+      "meaning": "misunderstanding (ごかい)",
+      "sentence": "それは⟦誤解⟧です。",
+      "translation": "That's a ⟦misunderstanding⟧."
+    },
+    {
+      "n": 1306,
+      "rank": 1409,
+      "word": "説得",
+      "pos": "noun",
+      "meaning": "persuasion (せっとく)",
+      "sentence": "父を⟦説得⟧するのは難しいです。",
+      "translation": "It's hard to ⟦persuade⟧ my father."
+    },
+    {
+      "n": 1307,
+      "rank": 1410,
+      "word": "生命",
+      "pos": "noun",
+      "meaning": "life (せいめい)",
+      "sentence": "⟦生命⟧保険に入っています。",
+      "translation": "I have ⟦life⟧ insurance."
+    },
+    {
+      "n": 1308,
+      "rank": 1411,
+      "word": "保険",
+      "pos": "noun",
+      "meaning": "insurance (ほけん)",
+      "sentence": "旅行の前に⟦保険⟧に入りました。",
+      "translation": "I got ⟦insurance⟧ before my trip."
+    },
+    {
+      "n": 1309,
+      "rank": 1412,
+      "word": "疑問",
+      "pos": "noun",
+      "meaning": "question; doubt (ぎもん)",
+      "sentence": "その話には⟦疑問⟧があります。",
+      "translation": "I have my ⟦doubts⟧ about that story."
+    },
+    {
+      "n": 1310,
+      "rank": 1413,
+      "word": "維持",
+      "pos": "noun",
+      "meaning": "keeping up; maintenance (いじ)",
+      "sentence": "健康を⟦維持⟧するために歩いています。",
+      "translation": "I walk to ⟦stay⟧ healthy."
+    },
+    {
+      "n": 1311,
+      "rank": 1415,
+      "word": "巨大",
+      "pos": "adj",
+      "meaning": "huge; giant (きょだい)",
+      "sentence": "⟦巨大⟧な船が港に着きました。",
+      "translation": "A ⟦huge⟧ ship came into the port."
+    },
+    {
+      "n": 1312,
+      "rank": 1416,
+      "word": "内部",
+      "pos": "noun",
+      "meaning": "inside; internal (ないぶ)",
+      "sentence": "これは会社の⟦内部⟧の問題です。",
+      "translation": "This is an ⟦internal⟧ company problem."
+    },
+    {
+      "n": 1313,
+      "rank": 1417,
+      "word": "間違える",
+      "pos": "verb",
+      "meaning": "to make a mistake; to get wrong (まちがえる)",
+      "sentence": "電話番号を⟦間違え⟧ました。",
+      "translation": "I dialed the ⟦wrong⟧ number.",
+      "form": "間違え"
+    },
+    {
+      "n": 1314,
+      "rank": 1418,
+      "word": "地図",
+      "pos": "noun",
+      "meaning": "map (ちず)",
+      "sentence": "⟦地図⟧を見せてください。",
+      "translation": "Please show me the ⟦map⟧."
+    },
+    {
+      "n": 1315,
+      "rank": 1419,
+      "word": "保証",
+      "pos": "noun",
+      "meaning": "guarantee; warranty (ほしょう)",
+      "sentence": "この時計は一年間の⟦保証⟧が付いています。",
+      "translation": "This watch comes with a one-year ⟦warranty⟧."
+    },
+    {
+      "n": 1316,
+      "rank": 1421,
+      "word": "程度",
+      "pos": "noun",
+      "meaning": "degree; extent; about (ていど)",
+      "sentence": "一時間⟦程度⟧で終わります。",
+      "translation": "It'll be over in ⟦about⟧ an hour."
+    },
+    {
+      "n": 1317,
+      "rank": 1422,
+      "word": "空港",
+      "pos": "noun",
+      "meaning": "airport (くうこう)",
+      "sentence": "⟦空港⟧まで迎えに行きます。",
+      "translation": "I'll pick you up at the ⟦airport⟧."
+    },
+    {
+      "n": 1318,
+      "rank": 1423,
+      "word": "手がかり",
+      "pos": "noun",
+      "meaning": "clue (てがかり)",
+      "sentence": "まだ何の⟦手がかり⟧もありません。",
+      "translation": "There are no ⟦clues⟧ yet."
+    },
+    {
+      "n": 1319,
+      "rank": 1424,
+      "word": "片付ける",
+      "pos": "verb",
+      "meaning": "to tidy up; to put away (かたづける)",
+      "sentence": "部屋を⟦片付け⟧てください。",
+      "translation": "Please ⟦tidy up⟧ your room.",
+      "form": "片付け"
+    },
+    {
+      "n": 1320,
+      "rank": 1425,
+      "word": "同僚",
+      "pos": "noun",
+      "meaning": "coworker (どうりょう)",
+      "sentence": "⟦同僚⟧と昼ご飯を食べました。",
+      "translation": "I had lunch with a ⟦coworker⟧."
+    },
+    {
+      "n": 1321,
+      "rank": 1426,
+      "word": "アップ",
+      "pos": "noun",
+      "meaning": "going up; uploading; a rise",
+      "sentence": "動画をネットに⟦アップ⟧しました。",
+      "translation": "I ⟦uploaded⟧ a video online."
+    },
+    {
+      "n": 1322,
+      "rank": 1429,
+      "word": "標的",
+      "pos": "noun",
+      "meaning": "target (ひょうてき)",
+      "sentence": "次の⟦標的⟧は誰ですか。",
+      "translation": "Who's the next ⟦target⟧?"
+    },
+    {
+      "n": 1323,
+      "rank": 1430,
+      "word": "医師",
+      "pos": "noun",
+      "meaning": "doctor (いし; more formal than 医者)",
+      "sentence": "彼女はこの病院の⟦医師⟧です。",
+      "translation": "She's a ⟦doctor⟧ at this hospital."
+    },
+    {
+      "n": 1324,
+      "rank": 1431,
+      "word": "大佐",
+      "pos": "noun",
+      "meaning": "colonel; (navy) captain (たいさ)",
+      "sentence": "⟦大佐⟧、準備ができました。",
+      "translation": "⟦Colonel⟧, we're ready."
+    },
+    {
+      "n": 1325,
+      "rank": 1432,
+      "word": "得意",
+      "pos": "adj",
+      "meaning": "good at; one's strong point (とくい)",
+      "sentence": "数学は⟦得意⟧ではありません。",
+      "translation": "Maths isn't my ⟦strong point⟧."
+    },
+    {
+      "n": 1326,
+      "rank": 1433,
+      "word": "承知",
+      "pos": "noun",
+      "meaning": "knowing; agreeing (しょうち: 承知しました certainly)",
+      "sentence": "⟦承知⟧しました。",
+      "translation": "⟦Certainly⟧."
+    },
+    {
+      "n": 1327,
+      "rank": 1435,
+      "word": "大量",
+      "pos": "noun",
+      "meaning": "large amount (たいりょう)",
+      "sentence": "⟦大量⟧の雨が降りました。",
+      "translation": "A ⟦huge amount of⟧ rain fell."
+    },
+    {
+      "n": 1328,
+      "rank": 1437,
+      "word": "大した",
+      "pos": "det",
+      "meaning": "great; much (大したことない: it's nothing)",
+      "sentence": "⟦大した⟧ことはありません。",
+      "translation": "It's ⟦nothing serious⟧."
+    },
+    {
+      "n": 1329,
+      "rank": 1438,
+      "word": "違反",
+      "pos": "noun",
+      "meaning": "violation; breaking (a rule) (いはん)",
+      "sentence": "それは交通⟦違反⟧です。",
+      "translation": "That's a traffic ⟦violation⟧."
+    },
+    {
+      "n": 1330,
+      "rank": 1439,
+      "word": "無実",
+      "pos": "noun",
+      "meaning": "innocent (むじつ)",
+      "sentence": "私は⟦無実⟧です。",
+      "translation": "I'm ⟦innocent⟧."
+    },
+    {
+      "n": 1331,
+      "rank": 1440,
+      "word": "光栄",
+      "pos": "noun",
+      "meaning": "honour; privilege (こうえい)",
+      "sentence": "お会いできて⟦光栄⟧です。",
+      "translation": "It's an ⟦honour⟧ to meet you."
+    },
+    {
+      "n": 1332,
+      "rank": 1441,
+      "word": "育てる",
+      "pos": "verb",
+      "meaning": "to raise; to grow (そだてる)",
+      "sentence": "庭でトマトを⟦育て⟧ています。",
+      "translation": "I'm ⟦growing⟧ tomatoes in the garden.",
+      "form": "育て"
+    },
+    {
+      "n": 1333,
+      "rank": 1443,
+      "word": "目覚める",
+      "pos": "verb",
+      "meaning": "to wake up (めざめる)",
+      "sentence": "朝早く⟦目覚め⟧ました。",
+      "translation": "I ⟦woke up⟧ early in the morning.",
+      "form": "目覚め"
+    },
+    {
+      "n": 1334,
+      "rank": 1444,
+      "word": "貴様",
+      "pos": "pron",
+      "meaning": "you (very rude, in anger) (きさま)",
+      "sentence": "⟦貴様⟧、何をした！",
+      "translation": "What have ⟦you⟧ done!"
+    },
+    {
+      "n": 1335,
+      "rank": 1445,
+      "word": "艦隊",
+      "pos": "noun",
+      "meaning": "fleet (かんたい)",
+      "sentence": "⟦艦隊⟧が港を出ました。",
+      "translation": "The ⟦fleet⟧ left the harbour."
+    },
+    {
+      "n": 1336,
+      "rank": 1449,
+      "word": "指輪",
+      "pos": "noun",
+      "meaning": "ring (ゆびわ)",
+      "sentence": "彼から⟦指輪⟧をもらいました。",
+      "translation": "He gave me a ⟦ring⟧."
+    },
+    {
+      "n": 1337,
+      "rank": 1450,
+      "word": "一方",
+      "pos": "noun",
+      "meaning": "on the other hand; one side (いっぽう)",
+      "sentence": "兄は背が高いです。⟦一方⟧、弟は低いです。",
+      "translation": "My older brother is tall. ⟦On the other hand⟧, my younger brother is short."
+    },
+    {
+      "n": 1338,
+      "rank": 1451,
+      "word": "離婚",
+      "pos": "noun",
+      "meaning": "divorce (りこん)",
+      "sentence": "両親は去年⟦離婚⟧しました。",
+      "translation": "My parents ⟦divorced⟧ last year."
+    },
+    {
+      "n": 1339,
+      "rank": 1453,
+      "word": "事情",
+      "pos": "noun",
+      "meaning": "circumstances; reasons (じじょう)",
+      "sentence": "家の⟦事情⟧で会社を辞めました。",
+      "translation": "I quit my job for family ⟦reasons⟧."
+    },
+    {
+      "n": 1340,
+      "rank": 1454,
+      "word": "男の子",
+      "pos": "noun",
+      "meaning": "boy (おとこのこ)",
+      "sentence": "⟦男の子⟧が生まれました。",
+      "translation": "A ⟦baby boy⟧ was born."
+    },
+    {
+      "n": 1341,
+      "rank": 1455,
+      "word": "台無し",
+      "pos": "noun",
+      "meaning": "ruined (だいなし)",
+      "sentence": "雨で旅行が⟦台無し⟧になりました。",
+      "translation": "The rain ⟦ruined⟧ our trip."
+    },
+    {
+      "n": 1342,
+      "rank": 1456,
+      "word": "委員",
+      "pos": "noun",
+      "meaning": "committee member (いいん: 委員会 committee)",
+      "sentence": "クラスの⟦委員⟧に選ばれました。",
+      "translation": "I was chosen as a class ⟦representative⟧."
+    },
+    {
+      "n": 1343,
+      "rank": 1457,
+      "word": "鉄",
+      "pos": "noun",
+      "meaning": "iron (てつ)",
+      "sentence": "この橋は⟦鉄⟧でできています。",
+      "translation": "This bridge is made of ⟦iron⟧.",
+      "say": "てつ"
+    },
+    {
+      "n": 1344,
+      "rank": 1458,
+      "word": "釈放",
+      "pos": "noun",
+      "meaning": "release (from custody) (しゃくほう)",
+      "sentence": "彼は昨日⟦釈放⟧されました。",
+      "translation": "He was ⟦released⟧ yesterday."
+    },
+    {
+      "n": 1345,
+      "rank": 1459,
+      "word": "設計",
+      "pos": "noun",
+      "meaning": "design; plan (せっけい)",
+      "sentence": "この家は父が⟦設計⟧しました。",
+      "translation": "My father ⟦designed⟧ this house."
+    },
+    {
+      "n": 1346,
+      "rank": 1460,
+      "word": "生物",
+      "pos": "noun",
+      "meaning": "living things; creatures; biology (せいぶつ)",
+      "sentence": "海にはたくさんの⟦生物⟧がいます。",
+      "translation": "Many ⟦creatures⟧ live in the sea."
+    },
+    {
+      "n": 1347,
+      "rank": 1461,
+      "word": "上司",
+      "pos": "noun",
+      "meaning": "boss; superior (じょうし)",
+      "sentence": "⟦上司⟧に相談しました。",
+      "translation": "I talked it over with my ⟦boss⟧."
+    },
+    {
+      "n": 1348,
+      "rank": 1462,
+      "word": "食べ物",
+      "pos": "noun",
+      "meaning": "food (たべもの)",
+      "sentence": "好きな⟦食べ物⟧は何ですか。",
+      "translation": "What's your favourite ⟦food⟧?"
+    },
+    {
+      "n": 1349,
+      "rank": 1463,
+      "word": "戦士",
+      "pos": "noun",
+      "meaning": "warrior; fighter (せんし)",
+      "sentence": "彼は勇敢な⟦戦士⟧でした。",
+      "translation": "He was a brave ⟦warrior⟧."
+    },
+    {
+      "n": 1350,
+      "rank": 1464,
+      "word": "手配",
+      "pos": "noun",
+      "meaning": "arranging (てはい)",
+      "sentence": "タクシーを⟦手配⟧しましょうか。",
+      "translation": "Shall I ⟦arrange⟧ a taxi?"
+    },
+    {
+      "n": 1351,
+      "rank": 1465,
+      "word": "発射",
+      "pos": "noun",
+      "meaning": "launch; firing (はっしゃ)",
+      "sentence": "ロケットが⟦発射⟧されました。",
+      "translation": "The rocket was ⟦launched⟧."
+    },
+    {
+      "n": 1352,
+      "rank": 1466,
+      "word": "道路",
+      "pos": "noun",
+      "meaning": "road (どうろ)",
+      "sentence": "⟦道路⟧が混んでいます。",
+      "translation": "The ⟦roads⟧ are busy."
+    },
+    {
+      "n": 1353,
+      "rank": 1467,
+      "word": "中止",
+      "pos": "noun",
+      "meaning": "cancellation; calling off (ちゅうし)",
+      "sentence": "雨で試合は⟦中止⟧になりました。",
+      "translation": "The game was ⟦called off⟧ because of rain."
+    },
+    {
+      "n": 1354,
+      "rank": 1469,
+      "word": "食料",
+      "pos": "noun",
+      "meaning": "food; provisions (しょくりょう)",
+      "sentence": "一週間分の⟦食料⟧を買いました。",
+      "translation": "I bought a week's worth of ⟦food⟧."
+    },
+    {
+      "n": 1355,
+      "rank": 1470,
+      "word": "天才",
+      "pos": "noun",
+      "meaning": "genius (てんさい)",
+      "sentence": "あの子は⟦天才⟧です。",
+      "translation": "That kid is a ⟦genius⟧."
+    },
+    {
+      "n": 1356,
+      "rank": 1471,
+      "word": "都合",
+      "pos": "noun",
+      "meaning": "convenience; circumstances (つごう)",
+      "sentence": "明日のご⟦都合⟧はいかがですか。",
+      "translation": "Does tomorrow ⟦work⟧ for you?"
+    },
+    {
+      "n": 1357,
+      "rank": 1472,
+      "word": "投げる",
+      "pos": "verb",
+      "meaning": "to throw (なげる)",
+      "sentence": "ボールを⟦投げ⟧てください。",
+      "translation": "Please ⟦throw⟧ the ball.",
+      "form": "投げ"
+    },
+    {
+      "n": 1358,
+      "rank": 1473,
+      "word": "単純",
+      "pos": "adj",
+      "meaning": "simple (たんじゅん)",
+      "sentence": "答えは⟦単純⟧です。",
+      "translation": "The answer is ⟦simple⟧."
+    },
+    {
+      "n": 1359,
+      "rank": 1474,
+      "word": "区",
+      "pos": "noun",
+      "meaning": "ward; district (く)",
+      "sentence": "どの⟦区⟧に住んでいますか。",
+      "translation": "Which ⟦ward⟧ do you live in?",
+      "say": "く"
+    },
+    {
+      "n": 1360,
+      "rank": 1475,
+      "word": "物質",
+      "pos": "noun",
+      "meaning": "substance; matter (ぶっしつ)",
+      "sentence": "これは危険な⟦物質⟧です。",
+      "translation": "This is a dangerous ⟦substance⟧."
+    },
+    {
+      "n": 1361,
+      "rank": 1476,
+      "word": "待機",
+      "pos": "noun",
+      "meaning": "standing by (たいき)",
+      "sentence": "外で⟦待機⟧してください。",
+      "translation": "Please ⟦stand by⟧ outside."
+    },
+    {
+      "n": 1362,
+      "rank": 1477,
+      "word": "口座",
+      "pos": "noun",
+      "meaning": "(bank) account (こうざ)",
+      "sentence": "銀行に⟦口座⟧を作りました。",
+      "translation": "I opened a bank ⟦account⟧."
+    },
+    {
+      "n": 1363,
+      "rank": 1478,
+      "word": "金庫",
+      "pos": "noun",
+      "meaning": "safe (きんこ)",
+      "sentence": "大事な書類は⟦金庫⟧に入れています。",
+      "translation": "I keep important papers in the ⟦safe⟧."
+    },
+    {
+      "n": 1364,
+      "rank": 1479,
+      "word": "注文",
+      "pos": "noun",
+      "meaning": "order (ちゅうもん)",
+      "sentence": "ご⟦注文⟧はお決まりですか。",
+      "translation": "Are you ready to ⟦order⟧?"
+    },
+    {
+      "n": 1365,
+      "rank": 1481,
+      "word": "大勢",
+      "pos": "noun",
+      "meaning": "a lot of people (おおぜい)",
+      "sentence": "駅に人が⟦大勢⟧いました。",
+      "translation": "There were ⟦lots of⟧ people at the station."
+    },
+    {
+      "n": 1366,
+      "rank": 1482,
+      "word": "操作",
+      "pos": "noun",
+      "meaning": "operating (a machine); controls (そうさ)",
+      "sentence": "このアプリは⟦操作⟧が簡単です。",
+      "translation": "This app is easy to ⟦use⟧."
+    },
+    {
+      "n": 1367,
+      "rank": 1483,
+      "word": "注目",
+      "pos": "noun",
+      "meaning": "attention (ちゅうもく)",
+      "sentence": "彼は今、世界中から⟦注目⟧されています。",
+      "translation": "He's getting ⟦attention⟧ from all over the world."
+    },
+    {
+      "n": 1368,
+      "rank": 1484,
+      "word": "優先",
+      "pos": "noun",
+      "meaning": "priority (ゆうせん)",
+      "sentence": "安全を⟦優先⟧してください。",
+      "translation": "Please put safety ⟦first⟧."
+    },
+    {
+      "n": 1369,
+      "rank": 1485,
+      "word": "現金",
+      "pos": "noun",
+      "meaning": "cash (げんきん)",
+      "sentence": "⟦現金⟧で払います。",
+      "translation": "I'll pay in ⟦cash⟧."
+    },
+    {
+      "n": 1370,
+      "rank": 1486,
+      "word": "関心",
+      "pos": "noun",
+      "meaning": "interest (かんしん)",
+      "sentence": "若い人は政治に⟦関心⟧がありません。",
+      "translation": "Young people have no ⟦interest⟧ in politics."
+    },
+    {
+      "n": 1371,
+      "rank": 1487,
+      "word": "主張",
+      "pos": "noun",
+      "meaning": "claim; insisting (しゅちょう)",
+      "sentence": "彼は無実を⟦主張⟧しています。",
+      "translation": "He ⟦claims⟧ he's innocent."
+    },
+    {
+      "n": 1372,
+      "rank": 1488,
+      "word": "自動",
+      "pos": "noun",
+      "meaning": "automatic (じどう)",
+      "sentence": "ドアは⟦自動⟧で開きます。",
+      "translation": "The door opens ⟦automatically⟧."
+    },
+    {
+      "n": 1373,
+      "rank": 1489,
+      "word": "王国",
+      "pos": "noun",
+      "meaning": "kingdom (おうこく)",
+      "sentence": "昔、ここに小さな⟦王国⟧がありました。",
+      "translation": "Long ago, there was a small ⟦kingdom⟧ here."
+    },
+    {
+      "n": 1374,
+      "rank": 1490,
+      "word": "親切",
+      "pos": "adj",
+      "meaning": "kind (しんせつ)",
+      "sentence": "ご⟦親切⟧にありがとうございます。",
+      "translation": "Thank you for your ⟦kindness⟧."
+    },
+    {
+      "n": 1375,
+      "rank": 1491,
+      "word": "贈り物",
+      "pos": "noun",
+      "meaning": "gift (おくりもの)",
+      "sentence": "母への⟦贈り物⟧を選んでいます。",
+      "translation": "I'm choosing a ⟦gift⟧ for my mother."
+    },
+    {
+      "n": 1376,
+      "rank": 1492,
+      "word": "衛星",
+      "pos": "noun",
+      "meaning": "satellite (えいせい)",
+      "sentence": "月は地球の⟦衛星⟧です。",
+      "translation": "The moon is the earth's ⟦satellite⟧."
+    },
+    {
+      "n": 1377,
+      "rank": 1493,
+      "word": "駐車場",
+      "pos": "noun",
+      "meaning": "parking lot (ちゅうしゃじょう)",
+      "sentence": "⟦駐車場⟧はどこですか。",
+      "translation": "Where's the ⟦parking lot⟧?"
+    },
+    {
+      "n": 1378,
+      "rank": 1495,
+      "word": "ちゃん",
+      "pos": "suffix",
+      "meaning": "(after the name of a child, a friend or a family member; affectionate)",
+      "sentence": "お姉⟦ちゃん⟧、待って！",
+      "translation": "Wait, ⟦sis⟧!"
+    },
+    {
+      "n": 1379,
+      "rank": 1496,
+      "word": "知らせる",
+      "pos": "verb",
+      "meaning": "to let know; to tell (しらせる)",
+      "sentence": "結果がわかったら⟦知らせ⟧てください。",
+      "translation": "Please ⟦let me know⟧ when you have the results.",
+      "form": "知らせ"
+    },
+    {
+      "n": 1380,
+      "rank": 1497,
+      "word": "自ら",
+      "pos": "adv",
+      "meaning": "oneself; personally (みずから)",
+      "sentence": "社長が⟦自ら⟧説明しました。",
+      "translation": "The president explained it ⟦himself⟧."
+    },
+    {
+      "n": 1381,
+      "rank": 1498,
+      "word": "仕業",
+      "pos": "noun",
+      "meaning": "someone's doing (usually bad) (しわざ)",
+      "sentence": "これは誰の⟦仕業⟧ですか。",
+      "translation": "Who ⟦did⟧ this?"
+    },
+    {
+      "n": 1382,
+      "rank": 1499,
+      "word": "緊張",
+      "pos": "noun",
+      "meaning": "nervousness; tension (きんちょう)",
+      "sentence": "面接の前はとても⟦緊張⟧します。",
+      "translation": "I get very ⟦nervous⟧ before interviews."
+    },
+    {
+      "n": 1383,
+      "rank": 1501,
+      "word": "自信",
+      "pos": "noun",
+      "meaning": "confidence (じしん)",
+      "sentence": "テストには⟦自信⟧があります。",
+      "translation": "I'm ⟦confident⟧ about the test."
+    },
+    {
+      "n": 1384,
+      "rank": 1502,
+      "word": "化学",
+      "pos": "noun",
+      "meaning": "chemistry (かがく)",
+      "sentence": "大学で⟦化学⟧を勉強しています。",
+      "translation": "I'm studying ⟦chemistry⟧ at university."
+    },
+    {
+      "n": 1385,
+      "rank": 1504,
+      "word": "大使",
+      "pos": "noun",
+      "meaning": "ambassador (たいし: 大使館 embassy)",
+      "sentence": "⟦大使⟧館でビザをもらいました。",
+      "translation": "I got my visa at the ⟦embassy⟧."
+    },
+    {
+      "n": 1386,
+      "rank": 1506,
+      "word": "返事",
+      "pos": "noun",
+      "meaning": "reply; answer (へんじ)",
+      "sentence": "メールの⟦返事⟧がまだ来ません。",
+      "translation": "I still haven't had a ⟦reply⟧ to my email."
+    },
+    {
+      "n": 1387,
+      "rank": 1507,
+      "word": "義務",
+      "pos": "noun",
+      "meaning": "duty; obligation (ぎむ)",
+      "sentence": "それは親の⟦義務⟧です。",
+      "translation": "That's a parent's ⟦duty⟧."
+    },
+    {
+      "n": 1388,
+      "rank": 1508,
+      "word": "経営",
+      "pos": "noun",
+      "meaning": "management; running (a business) (けいえい)",
+      "sentence": "父はレストランを⟦経営⟧しています。",
+      "translation": "My father ⟦runs⟧ a restaurant."
+    },
+    {
+      "n": 1389,
+      "rank": 1510,
+      "word": "尋問",
+      "pos": "noun",
+      "meaning": "questioning; interrogation (じんもん)",
+      "sentence": "警察で⟦尋問⟧を受けました。",
+      "translation": "I was ⟦questioned⟧ by the police."
+    },
+    {
+      "n": 1390,
+      "rank": 1511,
+      "word": "教師",
+      "pos": "noun",
+      "meaning": "teacher (きょうし)",
+      "sentence": "母は高校の⟦教師⟧です。",
+      "translation": "My mother is a high school ⟦teacher⟧."
+    },
+    {
+      "n": 1391,
+      "rank": 1512,
+      "word": "小屋",
+      "pos": "noun",
+      "meaning": "hut; cabin; shed (こや)",
+      "sentence": "山の中に古い⟦小屋⟧があります。",
+      "translation": "There's an old ⟦cabin⟧ in the mountains."
+    },
+    {
+      "n": 1392,
+      "rank": 1513,
+      "word": "伝説",
+      "pos": "noun",
+      "meaning": "legend (でんせつ)",
+      "sentence": "この湖には古い⟦伝説⟧があります。",
+      "translation": "This lake has an old ⟦legend⟧."
+    },
+    {
+      "n": 1393,
+      "rank": 1514,
+      "word": "人質",
+      "pos": "noun",
+      "meaning": "hostage (ひとじち)",
+      "sentence": "犯人は⟦人質⟧を取りました。",
+      "translation": "The criminal took a ⟦hostage⟧."
+    },
+    {
+      "n": 1394,
+      "rank": 1515,
+      "word": "出来事",
+      "pos": "noun",
+      "meaning": "event; something that happened (できごと)",
+      "sentence": "今日あった⟦出来事⟧を話してください。",
+      "translation": "Tell me ⟦what happened⟧ today."
+    },
+    {
+      "n": 1395,
+      "rank": 1516,
+      "word": "防衛",
+      "pos": "noun",
+      "meaning": "defence (ぼうえい)",
+      "sentence": "国の⟦防衛⟧はとても大切です。",
+      "translation": "National ⟦defence⟧ is very important."
+    },
+    {
+      "n": 1396,
+      "rank": 1517,
+      "word": "始末",
+      "pos": "noun",
+      "meaning": "dealing with; getting rid of (しまつ)",
+      "sentence": "ゴミの⟦始末⟧をお願いします。",
+      "translation": "Please ⟦get rid of⟧ the rubbish."
+    },
+    {
+      "n": 1397,
+      "rank": 1518,
+      "word": "有罪",
+      "pos": "noun",
+      "meaning": "guilty (ゆうざい)",
+      "sentence": "彼は⟦有罪⟧になりました。",
+      "translation": "He was found ⟦guilty⟧."
+    },
+    {
+      "n": 1398,
+      "rank": 1519,
+      "word": "慎重",
+      "pos": "adj",
+      "meaning": "careful; cautious (しんちょう)",
+      "sentence": "⟦慎重⟧に運転してください。",
+      "translation": "Please drive ⟦carefully⟧."
+    },
+    {
+      "n": 1399,
+      "rank": 1520,
+      "word": "生存",
+      "pos": "noun",
+      "meaning": "survival; being alive (せいぞん)",
+      "sentence": "⟦生存⟧者が見つかりました。",
+      "translation": "⟦Survivors⟧ have been found."
+    },
+    {
+      "n": 1400,
+      "rank": 1521,
+      "word": "背中",
+      "pos": "noun",
+      "meaning": "back (of the body) (せなか)",
+      "sentence": "⟦背中⟧が痛いです。",
+      "translation": "My ⟦back⟧ hurts."
     }
   ]
 }
