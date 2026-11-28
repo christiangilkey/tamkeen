@@ -154,16 +154,16 @@
   },
   "ex-hi": {
    "file": "hi-examples.json.gz",
-   "bytes": 524102,
-   "sha256": "79f79482c42584aefea1b6c93806a099574c97d19e5e081aeae72ec57b61f317",
+   "bytes": 603117,
+   "sha256": "f351935c2381d3c347b16004602ddca92439681d7668e6f08bccdc4a69deb41f",
    "title": "Hindi example sentences",
    "db": "Tatoeba + English Wiktionary (Wiktextract) + Tamkeen's Basics course",
    "license": "CC-BY-2.0-FR + CC-BY-SA-4.0",
-   "sentences": 7520,
+   "sentences": 9511,
    "wiktionary": 4413,
    "pronunciations": 17726,
-   "course": 992,
-   "forms": 2567
+   "course": 2983,
+   "forms": 2876
   },
   "ex-it": {
    "file": "it-examples.json.gz",
