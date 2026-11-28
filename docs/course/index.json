@@ -87,9 +87,9 @@
    "variety": "Latin American Spanish (Mexico)",
    "words": 3000,
    "planned": 3000,
-   "bytes": 820977,
+   "bytes": 820978,
    "audio_bytes": 12315147,
-   "sha256": "88b1b62ba80ebb7d120df80fe31f046d0ec993ec7209f9603a7b3601561ecf3e",
+   "sha256": "6857e09ed3868f336b51025a7008d5083d1f770de2a0205902360adaad63b7d5",
    "voice": {
     "engine": "azure",
     "name": "Dalia (Azure, Mexico)",

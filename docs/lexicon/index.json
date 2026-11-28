@@ -115,16 +115,16 @@
   },
   "ex-es": {
    "file": "es-examples.json.gz",
-   "bytes": 3653174,
-   "sha256": "5513ef2cae49bff956ccce1273420417e5011a00ad9e9bcbecf2ef092cb2605d",
+   "bytes": 3713094,
+   "sha256": "5e25d86a5fd302b1ba966b986c60ba5cc340f48be5fdf8609265dd4dd0b86daa",
    "title": "Spanish example sentences",
    "db": "Tatoeba + English Wiktionary (Wiktextract) + Tamkeen's Basics course",
    "license": "CC-BY-2.0-FR + CC-BY-SA-4.0",
-   "sentences": 69357,
+   "sentences": 71337,
    "wiktionary": 4958,
    "pronunciations": 67935,
-   "course": 982,
-   "forms": 29612
+   "course": 2962,
+   "forms": 29641
   },
   "ex-fa": {
    "file": "fa-examples.json.gz",
