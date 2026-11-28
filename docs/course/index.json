@@ -119,9 +119,9 @@
    "variety": "French (France)",
    "words": 3000,
    "planned": 3000,
-   "bytes": 829587,
+   "bytes": 829613,
    "audio_bytes": 11651328,
-   "sha256": "c684fb81a6ebe7927b14e1faee193ff933064aa019b3439b2139872b05e76ede",
+   "sha256": "0c818cad1bb9a44751843fb2008293ef3c1db3936fdb125be7467c140acbdbc6",
    "voice": {
     "engine": "azure",
     "name": "Denise (Azure, France)",
