@@ -17,7 +17,7 @@ export const FRESH_BELOW = 4;
  *   - Things with no words to read need a transcription key on the phones and the web app (the computer writes
  *     transcripts itself): {why: "stt"} when `stt` (stt.js sttConfig) has none, unless this language is only heard
  *     on the computer anyway (`blocked`: no key would help).
- *   - Netflix: {why: "netflix", reason} where it can't play here (app.js netflixSupport): a phone or an iPhone (the
+ *   - Movies/TV (its key is "netflix"; Prime Video works the same way, with the extension): {why: "netflix", reason} where Netflix can't play here (app.js netflixSupport): a phone or an iPhone (the
  *     computer app), or the web app on a computer without the Tamkeen extension. Never on the computer app itself.
  */
 export function ringOf(kind, { platform = "", aiKey = false, stt = {}, netflix = null } = {}) {
@@ -27,6 +27,24 @@ export function ringOf(kind, { platform = "", aiKey = false, stt = {}, netflix =
   }
   if (kind === "netflix") return platform === "desktop" || !netflix || netflix.ok ? null : { why: "netflix", reason: netflix.reason || "" };
   return null;
+}
+
+/**
+ * How much Prime Video is used (it counts towards Movies/TV's bubble), from the words saved there (Prime Video titles aren't kept in the Library: the light
+ * way, primevideo.js): {items: the titles words came from, recent: those with a word saved in the last RECENT_DAYS}.
+ * A card's source reads "Prime Video · The Show · S1:E3" (primevideo.js primeSource); `created_at` is in seconds.
+ */
+export function primeUse(cards = [], now = Date.now()) {
+  const all = new Set(), lately = new Set();
+  const since = now / 1000 - RECENT_DAYS * 86400;
+  for (const c of Array.isArray(cards) ? cards : []) {
+    const src = String((c && (c.episode_title || c.source)) || "");
+    if (!/^Prime Video( · |$)/.test(src)) continue;
+    const title = src.split(" · ")[1] || "";
+    all.add(title);
+    if (Number(c.created_at) >= since) lately.add(title);
+  }
+  return { items: all.size, recent: lately.size };
 }
 
 /**

@@ -9,6 +9,16 @@ const WHATS_NEW = new Map();
 // (A version named twice gets both lists, in order: a feature can add its line before the release notes are written.)
 const notes = (version, ...lines) => WHATS_NEW.set(version, [...(WHATS_NEW.get(version) || []), ...lines]);
 
+notes("0.79.1",
+  "Frequency words now go up to 3,000");
+notes("0.79.1",
+  "Movies/TV: Netflix and Prime Video side by side");
+notes("0.79.1",
+  "The farm and the pond follow day and night");
+notes("0.79.1",
+  "Spot checks give you 8 seconds");
+notes("0.79.1",
+  "Basics shows its words again");
 notes("0.79.0",
   "Review while you play: flashcards beside the pond and the farm");
 notes("0.79.0",
