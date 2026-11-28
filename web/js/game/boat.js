@@ -10,8 +10,21 @@
 // yard.js BOAT_YARD. Pure: no screen code (boat-ui.js draws it in the village, fishing-ui.js on the water).
 
 import { feature } from "../prototype.js";
+import { FISH, LANTERN_BAY, PONDS } from "./fishdata.js";
 
 export const boatOn = () => feature("boat");
+
+/** With the boat (prototype mode until it is released), the starting pond is Lantern bay: its name, backdrop and water,
+ * and its two "Neon" fish named plainly (fishdata.js LANTERN_BAY). Put in place once, as this file loads (fishing.js
+ * loads it), so every screen that names a pond or a fish shows the same. True if it was. */
+export function applyLanternBay(on = boatOn()) {
+  if (!on) return false;
+  Object.assign(PONDS.find((p) => p.id === LANTERN_BAY.pond.id), LANTERN_BAY.pond);
+  for (const f of LANTERN_BAY.fish) Object.assign(FISH.find((x) => x.id === f.id), f);
+  return true;
+}
+applyLanternBay();
+
 export const BOAT_ART = "village/boat.png";
 /** One frame's size, and the picture's row on the waterline. */
 export const BOAT_W = 96;
