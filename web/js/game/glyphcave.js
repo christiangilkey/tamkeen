@@ -108,8 +108,8 @@ function mapOf(key, rows, letters, base, props, decals, seedNum) {
 /** The trail as a battle map (battlemap.drawCorners draws its ground, as yard.js yardMap). */
 export const trailMap = () => mapOf("trail", TRAIL, TRAIL_LETTERS, "grass", TRAIL_PROPS, TRAIL_DECALS, 20261127);
 
-const TRAIL_WALKABLE = new Set(["grass", "dirt", "flowers", "tall_grass", "forest_floor", "shallows", "bridge", "cobbles"]);
-/** The grid squares (room.js cells over TRAIL_WALK) the creature can't walk on: the hill, the stream's deep middle, the
+const TRAIL_WALKABLE = new Set(["grass", "dirt", "flowers", "tall_grass", "forest_floor", "bridge", "cobbles"]); // (no water: only the bridge crosses the stream)
+/** The grid squares (room.js cells over TRAIL_WALK) the creature can't walk on: the hill, the stream (shallows and deep), the
  * props' feet, the waystones', the pillars'. */
 export function trailBlocked(cellKeyOf, extra = new Set()) {
   const out = new Set(extra);
@@ -178,6 +178,9 @@ export const TABLET_TILES = { 5: { none: 7, dark: 7, part: 5, lit: 8 }, 6: { non
 export const GLYPH_STONE = { x: 160, y: 100, w: 48, h: 64 };
 export const CAVE_PILLARS = [{ x: 108, y: 88 }, { x: 212, y: 88 }];
 export const POOL = { x: 70, y: 140, w: 48, h: 24 };
+/** The pool's basin in the cave's px, its stone rim included (pool.png's rows 1-20, columns 1-46): never walked on
+ * (until 2026-11-28 only its front half was blocked, so the creature could stand on the water's far side). */
+export const POOL_BASIN = { x0: POOL.x - 23, y0: POOL.y - 23, x1: POOL.x + 22, y1: POOL.y + 2 };
 export const MINI_SPOTS = [{ x: 128, y: 97 }, { x: 138, y: 108 }, { x: 160, y: 113 }, { x: 182, y: 108 }, { x: 192, y: 97 }];
 /** The glyph stone's six chapter notches: the left of each 2-pixel notch in the stone's own picture
  * (game/art-src/cave/plans/wellspring_glyph.py NOTCH_X), lit in its cyan as chapters are reached. */
@@ -209,7 +212,7 @@ export function caveBlocked(cellKeyOf, minis = []) {
       const tx = Math.floor(x / TILE), ty = Math.floor(y / TILE), i = ty * m.cols + tx;
       const piece = inBox(x, y, GLYPH_STONE.x - 22, GLYPH_STONE.y - 14, GLYPH_STONE.x + 22, GLYPH_STONE.y + 4)
         || CAVE_PILLARS.some((p) => inBox(x, y, p.x - 8, p.y - 10, p.x + 8, p.y + 2))
-        || inBox(x, y, POOL.x - 22, POOL.y - 14, POOL.x + 22, POOL.y + 2)
+        || inBox(x, y, POOL_BASIN.x0, POOL_BASIN.y0, POOL_BASIN.x1, POOL_BASIN.y1)
         || minis.some((s) => inBox(x, y, MINI_SPOTS[s].x - 6, MINI_SPOTS[s].y - 6, MINI_SPOTS[s].x + 6, MINI_SPOTS[s].y + 2));
       if (!CAVE_WALKABLE.has(m.tiles[i]) || m.propTiles[i] || piece) out.add(cellKeyOf({ x, y }));
     }
