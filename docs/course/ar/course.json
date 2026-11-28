@@ -3,8 +3,8 @@
  "lang": "ar",
  "title": "Arabic basics",
  "variety": "Modern Standard Arabic",
- "about": "The most common words of written and spoken Arabic (wordfreq counts, grouped by dictionary word with tools/course/rank.mjs), most common first, 50 to a unit. Names of people and places are left out. Each word has one short everyday sentence that uses it the way native speakers do, fully vowelled, with its English translation; ⟦ ⟧ marks the part that translates the word.",
- "planned": 1000,
+ "about": "The 3,000 most common words of Arabic, most common first, 50 to a unit: words 1-1000 from wordfreq counts, words 1001-3000 weighted toward speech (70% film and TV subtitles, OpenSubtitles 2018, and 30% wordfreq; tools/course/ar/candidates.json), both grouped by dictionary word with tools/course/rank.mjs. Names of people and places and nationalities are left out. Each word has one short everyday sentence that uses it the way native speakers do, fully vowelled, with its English translation; ⟦ ⟧ marks the part that translates the word.",
+ "planned": 3000,
  "unit": 50,
  "voice": {
   "engine": "azure",
@@ -132,6 +132,246 @@
    "from": 951,
    "to": 1000,
    "ready": true
+  },
+  {
+   "n": 21,
+   "from": 1001,
+   "to": 1050,
+   "ready": true
+  },
+  {
+   "n": 22,
+   "from": 1051,
+   "to": 1100,
+   "ready": false
+  },
+  {
+   "n": 23,
+   "from": 1101,
+   "to": 1150,
+   "ready": false
+  },
+  {
+   "n": 24,
+   "from": 1151,
+   "to": 1200,
+   "ready": false
+  },
+  {
+   "n": 25,
+   "from": 1201,
+   "to": 1250,
+   "ready": false
+  },
+  {
+   "n": 26,
+   "from": 1251,
+   "to": 1300,
+   "ready": false
+  },
+  {
+   "n": 27,
+   "from": 1301,
+   "to": 1350,
+   "ready": false
+  },
+  {
+   "n": 28,
+   "from": 1351,
+   "to": 1400,
+   "ready": false
+  },
+  {
+   "n": 29,
+   "from": 1401,
+   "to": 1450,
+   "ready": false
+  },
+  {
+   "n": 30,
+   "from": 1451,
+   "to": 1500,
+   "ready": false
+  },
+  {
+   "n": 31,
+   "from": 1501,
+   "to": 1550,
+   "ready": false
+  },
+  {
+   "n": 32,
+   "from": 1551,
+   "to": 1600,
+   "ready": false
+  },
+  {
+   "n": 33,
+   "from": 1601,
+   "to": 1650,
+   "ready": false
+  },
+  {
+   "n": 34,
+   "from": 1651,
+   "to": 1700,
+   "ready": false
+  },
+  {
+   "n": 35,
+   "from": 1701,
+   "to": 1750,
+   "ready": false
+  },
+  {
+   "n": 36,
+   "from": 1751,
+   "to": 1800,
+   "ready": false
+  },
+  {
+   "n": 37,
+   "from": 1801,
+   "to": 1850,
+   "ready": false
+  },
+  {
+   "n": 38,
+   "from": 1851,
+   "to": 1900,
+   "ready": false
+  },
+  {
+   "n": 39,
+   "from": 1901,
+   "to": 1950,
+   "ready": false
+  },
+  {
+   "n": 40,
+   "from": 1951,
+   "to": 2000,
+   "ready": false
+  },
+  {
+   "n": 41,
+   "from": 2001,
+   "to": 2050,
+   "ready": false
+  },
+  {
+   "n": 42,
+   "from": 2051,
+   "to": 2100,
+   "ready": false
+  },
+  {
+   "n": 43,
+   "from": 2101,
+   "to": 2150,
+   "ready": false
+  },
+  {
+   "n": 44,
+   "from": 2151,
+   "to": 2200,
+   "ready": false
+  },
+  {
+   "n": 45,
+   "from": 2201,
+   "to": 2250,
+   "ready": false
+  },
+  {
+   "n": 46,
+   "from": 2251,
+   "to": 2300,
+   "ready": false
+  },
+  {
+   "n": 47,
+   "from": 2301,
+   "to": 2350,
+   "ready": false
+  },
+  {
+   "n": 48,
+   "from": 2351,
+   "to": 2400,
+   "ready": false
+  },
+  {
+   "n": 49,
+   "from": 2401,
+   "to": 2450,
+   "ready": false
+  },
+  {
+   "n": 50,
+   "from": 2451,
+   "to": 2500,
+   "ready": false
+  },
+  {
+   "n": 51,
+   "from": 2501,
+   "to": 2550,
+   "ready": false
+  },
+  {
+   "n": 52,
+   "from": 2551,
+   "to": 2600,
+   "ready": false
+  },
+  {
+   "n": 53,
+   "from": 2601,
+   "to": 2650,
+   "ready": false
+  },
+  {
+   "n": 54,
+   "from": 2651,
+   "to": 2700,
+   "ready": false
+  },
+  {
+   "n": 55,
+   "from": 2701,
+   "to": 2750,
+   "ready": false
+  },
+  {
+   "n": 56,
+   "from": 2751,
+   "to": 2800,
+   "ready": false
+  },
+  {
+   "n": 57,
+   "from": 2801,
+   "to": 2850,
+   "ready": false
+  },
+  {
+   "n": 58,
+   "from": 2851,
+   "to": 2900,
+   "ready": false
+  },
+  {
+   "n": 59,
+   "from": 2901,
+   "to": 2950,
+   "ready": false
+  },
+  {
+   "n": 60,
+   "from": 2951,
+   "to": 3000,
+   "ready": false
   }
  ],
  "words": [
@@ -19112,6 +19352,406 @@
     "at": 614318,
     "size": 14696
    }
+  },
+  {
+   "n": 1001,
+   "word": "كَلَّا",
+   "pos": "interj",
+   "meaning": "no! (firmly); not at all",
+   "sentence": "⟦كَلَّا⟧، هٰذَا غَيْرُ صَحِيحٍ!",
+   "translation": "⟦No⟧, that's not true!"
+  },
+  {
+   "n": 1002,
+   "word": "أَيُّهَا",
+   "pos": "particle",
+   "meaning": "O … (calling someone: أَيُّهَا الْ…)",
+   "sentence": "⟦أَيُّهَا⟧ الْأَصْدِقَاءُ، شُكْرًا لَكُمْ.",
+   "translation": "⟦Dear⟧ friends, thank you."
+  },
+  {
+   "n": 1003,
+   "word": "ثَانِيَة",
+   "pos": "noun",
+   "meaning": "second (of time)",
+   "sentence": "انْتَظِرْ ⟦ثَانِيَةً⟧ مِنْ فَضْلِكَ.",
+   "translation": "Wait a ⟦second⟧, please."
+  },
+  {
+   "n": 1004,
+   "word": "إِلٰه",
+   "pos": "noun",
+   "meaning": "god",
+   "sentence": "كَانَ لِلْيُونَانِ ⟦إِلٰهٌ⟧ لِلْبَحْرِ.",
+   "translation": "The Greeks had a ⟦god⟧ of the sea."
+  },
+  {
+   "n": 1005,
+   "word": "أُوه",
+   "pos": "interj",
+   "meaning": "oh!",
+   "sentence": "⟦أُوه⟧، هٰذَا جَمِيلٌ جِدًّا!",
+   "translation": "⟦Oh⟧, that's really nice!"
+  },
+  {
+   "n": 1006,
+   "word": "وَدَعَ",
+   "pos": "verb",
+   "meaning": "to let; to leave (mostly دَعْ: let!)",
+   "sentence": "⟦دَعْنِي⟧ أُسَاعِدُكَ.",
+   "translation": "⟦Let me⟧ help you."
+  },
+  {
+   "n": 1007,
+   "word": "حُصُول",
+   "pos": "noun",
+   "meaning": "getting, obtaining (الْحُصُولُ عَلَى)",
+   "sentence": "أُرِيدُ الْ⟦حُصُولَ⟧ عَلَى وَظِيفَةٍ جَدِيدَةٍ.",
+   "translation": "I want ⟦to get⟧ a new job."
+  },
+  {
+   "n": 1008,
+   "word": "هَا",
+   "pos": "particle",
+   "meaning": "here (is) (هَا هُوَ: here he is; هَا نَحْنُ: here we are)",
+   "sentence": "⟦هَا⟧ نَحْنُ فِي الْبَيْتِ أَخِيرًا.",
+   "translation": "⟦Here⟧ we are, home at last."
+  },
+  {
+   "n": 1009,
+   "word": "مُتَأَكِّد",
+   "pos": "adj",
+   "meaning": "sure, certain",
+   "sentence": "هَلْ أَنْتَ ⟦مُتَأَكِّدٌ⟧ مِنْ ذٰلِكَ؟",
+   "translation": "Are you ⟦sure⟧ about that?"
+  },
+  {
+   "n": 1010,
+   "word": "إِطْلَاق",
+   "pos": "noun",
+   "meaning": "launch; firing (عَلَى الْإِطْلَاقِ: at all)",
+   "sentence": "لَمْ أَنَمْ ⟦عَلَى الْإِطْلَاقِ⟧.",
+   "translation": "I didn't sleep ⟦at all⟧."
+  },
+  {
+   "n": 1011,
+   "word": "أَمْرِيكِيّ",
+   "pos": "adj",
+   "meaning": "American",
+   "sentence": "شَاهَدْنَا فِيلْمًا ⟦أَمْرِيكِيًّا⟧ مُضْحِكًا.",
+   "translation": "We watched a funny ⟦American⟧ film."
+  },
+  {
+   "n": 1012,
+   "word": "لَعْنَة",
+   "pos": "noun",
+   "meaning": "curse; (اللَّعْنَةُ!) damn!",
+   "sentence": "⟦اللَّعْنَةُ⟧! نَسِيتُ مَفَاتِيحِي.",
+   "translation": "⟦Damn⟧! I forgot my keys."
+  },
+  {
+   "n": 1013,
+   "word": "سَعُودِيّ",
+   "pos": "adj",
+   "meaning": "Saudi",
+   "sentence": "يَعْمَلُ أَخِي فِي شَرِكَةٍ ⟦سَعُودِيَّةٍ⟧.",
+   "translation": "My brother works for a ⟦Saudi⟧ company."
+  },
+  {
+   "n": 1014,
+   "word": "قَصَدَ",
+   "pos": "verb",
+   "meaning": "to mean; to intend",
+   "sentence": "مَاذَا ⟦تَقْصِدُ⟧؟",
+   "translation": "What do you ⟦mean⟧?"
+  },
+  {
+   "n": 1015,
+   "word": "مُجَدَّدًا",
+   "pos": "adv",
+   "meaning": "again",
+   "sentence": "سَأَتَّصِلُ بِكَ ⟦مُجَدَّدًا⟧ غَدًا.",
+   "translation": "I'll call you ⟦again⟧ tomorrow."
+  },
+  {
+   "n": 1016,
+   "word": "قِيَام",
+   "pos": "noun",
+   "meaning": "doing, carrying out (الْقِيَامُ بِـ)",
+   "sentence": "عَلَيْنَا الْ⟦قِيَامُ⟧ بِشَيْءٍ.",
+   "translation": "We have ⟦to do⟧ something."
+  },
+  {
+   "n": 1017,
+   "word": "مَيِّت",
+   "pos": "adj",
+   "meaning": "dead",
+   "sentence": "وَجَدْنَا طَائِرًا ⟦مَيِّتًا⟧ فِي الْحَدِيقَةِ.",
+   "translation": "We found a ⟦dead⟧ bird in the garden."
+  },
+  {
+   "n": 1018,
+   "word": "مُتَّحِد",
+   "pos": "adj",
+   "meaning": "united",
+   "sentence": "تَعْمَلُ فِي الْأُمَمِ الْ⟦مُتَّحِدَةِ⟧.",
+   "translation": "She works at the ⟦United⟧ Nations."
+  },
+  {
+   "n": 1019,
+   "word": "جَحِيم",
+   "pos": "noun",
+   "meaning": "hell",
+   "sentence": "كَانَ الْيَوْمُ ⟦جَحِيمًا⟧ فِي الْعَمَلِ.",
+   "translation": "Today was ⟦hell⟧ at work."
+  },
+  {
+   "n": 1020,
+   "word": "بَأْس",
+   "pos": "noun",
+   "meaning": "harm (لَا بَأْسَ: it's all right)",
+   "sentence": "⟦لَا بَأْسَ⟧، يَحْدُثُ هٰذَا كَثِيرًا.",
+   "translation": "⟦It's all right⟧, this happens a lot."
+  },
+  {
+   "n": 1021,
+   "word": "آهٍ",
+   "pos": "interj",
+   "meaning": "ah!; oh!; ouch!",
+   "sentence": "⟦آهٍ⟧! رَأْسِي يُؤْلِمُنِي.",
+   "translation": "⟦Ouch⟧! My head hurts."
+  },
+  {
+   "n": 1022,
+   "word": "تَبًّا",
+   "pos": "interj",
+   "meaning": "damn!",
+   "sentence": "⟦تَبًّا⟧! تَأَخَّرْتُ عَنِ الْعَمَلِ.",
+   "translation": "⟦Damn⟧! I'm late for work."
+  },
+  {
+   "n": 1023,
+   "word": "رَبّ",
+   "pos": "noun",
+   "meaning": "lord; (الرَّبُّ) the Lord",
+   "sentence": "يَا ⟦رَبِّ⟧، سَاعِدْنِي!",
+   "translation": "Oh ⟦Lord⟧, help me!"
+  },
+  {
+   "n": 1024,
+   "word": "رَجَاءً",
+   "pos": "adv",
+   "meaning": "please",
+   "sentence": "⟦رَجَاءً⟧، أَغْلِقِ الْبَابَ.",
+   "translation": "⟦Please⟧ close the door."
+  },
+  {
+   "n": 1025,
+   "word": "سُورِيّ",
+   "pos": "adj",
+   "meaning": "Syrian",
+   "sentence": "جَارُنَا ⟦سُورِيٌّ⟧ مِنْ حَلَبَ.",
+   "translation": "Our neighbour is ⟦Syrian⟧, from Aleppo."
+  },
+  {
+   "n": 1026,
+   "word": "تَوّ",
+   "pos": "noun",
+   "meaning": "(لِلتَّوِّ) just, just now",
+   "sentence": "وَصَلْتُ ⟦لِلتَّوِّ⟧ مِنَ الْمَطَارِ.",
+   "translation": "I've ⟦just⟧ got back from the airport."
+  },
+  {
+   "n": 1027,
+   "word": "جِنْس",
+   "pos": "noun",
+   "meaning": "sex; gender; kind",
+   "sentence": "مَا ⟦جِنْسُ⟧ الطِّفْلِ، وَلَدٌ أَمْ بِنْتٌ؟",
+   "translation": "What's the baby's ⟦sex⟧, a boy or a girl?"
+  },
+  {
+   "n": 1028,
+   "word": "ضَبْط",
+   "pos": "noun",
+   "meaning": "setting, adjusting (بِالضَّبْطِ: exactly)",
+   "sentence": "هٰذَا مَا أُرِيدُهُ ⟦بِالضَّبْطِ⟧.",
+   "translation": "That's ⟦exactly⟧ what I want."
+  },
+  {
+   "n": 1029,
+   "word": "مُسْتَعِدّ",
+   "pos": "adj",
+   "meaning": "ready; willing",
+   "sentence": "أَنَا ⟦مُسْتَعِدٌّ⟧ لِلسَّفَرِ.",
+   "translation": "I'm ⟦ready⟧ to travel."
+  },
+  {
+   "n": 1030,
+   "word": "إِعَادَة",
+   "pos": "noun",
+   "meaning": "doing again, repeating; giving back",
+   "sentence": "هَلْ يُمْكِنُكَ ⟦إِعَادَةُ⟧ السُّؤَالِ؟",
+   "translation": "Can you ⟦repeat⟧ the question?"
+  },
+  {
+   "n": 1031,
+   "word": "رُوح",
+   "pos": "noun",
+   "meaning": "soul; spirit",
+   "sentence": "هِيَ ⟦رُوحُ⟧ الْبَيْتِ.",
+   "translation": "She's the ⟦soul⟧ of the house."
+  },
+  {
+   "n": 1032,
+   "word": "مِصْرِيّ",
+   "pos": "adj",
+   "meaning": "Egyptian",
+   "sentence": "أُحِبُّ الطَّعَامَ الْ⟦مِصْرِيَّ⟧ كَثِيرًا.",
+   "translation": "I really love ⟦Egyptian⟧ food."
+  },
+  {
+   "n": 1033,
+   "word": "مَجْنُون",
+   "pos": "adj",
+   "meaning": "crazy, mad",
+   "sentence": "هَلْ أَنْتَ ⟦مَجْنُونٌ⟧؟",
+   "translation": "Are you ⟦crazy⟧?"
+  },
+  {
+   "n": 1034,
+   "word": "رَامَ",
+   "pos": "verb",
+   "meaning": "to wish for (عَلَى مَا يُرَامُ: fine, all right)",
+   "sentence": "كُلُّ شَيْءٍ ⟦عَلَى مَا يُرَامُ⟧.",
+   "translation": "Everything is ⟦fine⟧."
+  },
+  {
+   "n": 1035,
+   "word": "حَفْلَة",
+   "pos": "noun",
+   "meaning": "party",
+   "sentence": "سَنُقِيمُ ⟦حَفْلَةً⟧ فِي الْبَيْتِ.",
+   "translation": "We're having a ⟦party⟧ at home."
+  },
+  {
+   "n": 1036,
+   "word": "بَقَاء",
+   "pos": "noun",
+   "meaning": "staying; survival",
+   "sentence": "أُفَضِّلُ الْ⟦بَقَاءَ⟧ فِي الْبَيْتِ اللَّيْلَةَ.",
+   "translation": "I'd rather ⟦stay⟧ home tonight."
+  },
+  {
+   "n": 1037,
+   "word": "وَاسِطَة",
+   "pos": "noun",
+   "meaning": "means; (بِوَاسِطَةِ) by, by means of",
+   "sentence": "أُرْسِلَتِ الرِّسَالَةُ ⟦بِوَاسِطَةِ⟧ الْبَرِيدِ.",
+   "translation": "The letter was sent ⟦by⟧ post."
+  },
+  {
+   "n": 1038,
+   "word": "مَدَى",
+   "pos": "noun",
+   "meaning": "extent; range (عَلَى مَدَى: over)",
+   "sentence": "عَمِلْنَا مَعًا ⟦عَلَى مَدَى⟧ ثَلَاثِ سَنَوَاتٍ.",
+   "translation": "We worked together ⟦over⟧ three years."
+  },
+  {
+   "n": 1039,
+   "word": "تَحَرَّكَ",
+   "pos": "verb",
+   "meaning": "to move",
+   "sentence": "لَا ⟦تَتَحَرَّكْ⟧!",
+   "translation": "Don't ⟦move⟧!"
+  },
+  {
+   "n": 1040,
+   "word": "تَمَكَّنَ",
+   "pos": "verb",
+   "meaning": "to manage to; to be able to (تَمَكَّنَ مِنْ)",
+   "sentence": "لَمْ ⟦أَتَمَكَّنْ⟧ مِنَ النَّوْمِ.",
+   "translation": "I didn't ⟦manage⟧ to sleep."
+  },
+  {
+   "n": 1041,
+   "word": "هَلَّا",
+   "pos": "particle",
+   "meaning": "won't you…?; would you…? (a polite request)",
+   "sentence": "⟦هَلَّا⟧ جَلَسْتَ مَعَنَا؟",
+   "translation": "⟦Won't you⟧ sit with us?"
+  },
+  {
+   "n": 1042,
+   "word": "رُوسِيّ",
+   "pos": "adj",
+   "meaning": "Russian; (الرُّوسِيَّة) Russian (language)",
+   "sentence": "أَتَعَلَّمُ اللُّغَةَ ال⟦رُّوسِيَّةَ⟧.",
+   "translation": "I'm learning ⟦Russian⟧."
+  },
+  {
+   "n": 1043,
+   "word": "سَامّ",
+   "pos": "adj",
+   "meaning": "poisonous, toxic",
+   "sentence": "هٰذَا النَّبَاتُ ⟦سَامٌّ⟧، لَا تَلْمَسْهُ!",
+   "translation": "This plant is ⟦poisonous⟧, don't touch it!"
+  },
+  {
+   "n": 1044,
+   "word": "حَانَ",
+   "pos": "verb",
+   "meaning": "to be time (حَانَ الْوَقْتُ: it's time)",
+   "sentence": "⟦حَانَ⟧ وَقْتُ الذَّهَابِ.",
+   "translation": "⟦It's time⟧ to go."
+  },
+  {
+   "n": 1045,
+   "word": "وَدَاع",
+   "pos": "noun",
+   "meaning": "farewell (وَدَاعًا: goodbye)",
+   "sentence": "⟦وَدَاعًا⟧ يَا أَصْدِقَائِي!",
+   "translation": "⟦Goodbye⟧, my friends!"
+  },
+  {
+   "n": 1046,
+   "word": "عَمِيل",
+   "pos": "noun",
+   "meaning": "client, customer; agent",
+   "sentence": "هٰذَا ⟦عَمِيلٌ⟧ جَدِيدٌ لِلشَّرِكَةِ.",
+   "translation": "This is a new ⟦client⟧ of the company."
+  },
+  {
+   "n": 1047,
+   "word": "مُخَدِّر",
+   "pos": "noun",
+   "meaning": "drug; (مُخَدِّرَات) drugs",
+   "sentence": "الْ⟦مُخَدِّرَاتُ⟧ تُدَمِّرُ حَيَاةَ النَّاسِ.",
+   "translation": "⟦Drugs⟧ destroy people's lives."
+  },
+  {
+   "n": 1048,
+   "word": "جَلَسَ",
+   "pos": "verb",
+   "meaning": "to sit (down)",
+   "sentence": "⟦اجْلِسْ⟧ هُنَا مِنْ فَضْلِكَ.",
+   "translation": "⟦Sit⟧ here, please."
+  },
+  {
+   "n": 1049,
+   "word": "أَلْقَى",
+   "pos": "verb",
+   "meaning": "to throw; (أَلْقَى نَظْرَةً) to take a look",
+   "sentence": "⟦أَلْقَى⟧ الْوَلَدُ الْكُرَةَ إِلَيَّ.",
+   "translation": "The boy ⟦threw⟧ the ball to me."
+  },
+  {
+   "n": 1050,
+   "word": "طَالَمَا",
+   "pos": "conj",
+   "meaning": "as long as",
+   "sentence": "سَأَبْقَى ⟦طَالَمَا⟧ أَنْتَ هُنَا.",
+   "translation": "I'll stay ⟦as long as⟧ you're here."
   }
  ]
 }
