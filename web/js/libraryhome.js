@@ -26,7 +26,29 @@ export function ringOf(kind, { platform = "", aiKey = false, stt = {}, netflix =
     return platform === "desktop" || (stt && (stt.on || stt.blocked)) ? null : { why: "stt" };
   }
   if (kind === "netflix") return platform === "desktop" || !netflix || netflix.ok ? null : { why: "netflix", reason: netflix.reason || "" };
+  // Prime Video (the owner, 2026-11-28: "let's get Prime added"): it only works in a computer's Chrome or Edge with the
+  // Tamkeen extension (primevideo.js), so the ring shows where that's missing: the web app on a computer without the
+  // extension, and the phones. The computer app can't see whether its computer's browser has the extension: no ring.
+  if (kind === "prime") return platform === "desktop" || !netflix || netflix.ok ? null : { why: "prime", reason: netflix.reason || "" };
   return null;
+}
+
+/**
+ * How much Prime Video is used, from the words saved there (Prime Video titles aren't kept in the Library: the light
+ * way, primevideo.js): {items: the titles words came from, recent: those with a word saved in the last RECENT_DAYS}.
+ * A card's source reads "Prime Video · The Show · S1:E3" (primevideo.js primeSource); `created_at` is in seconds.
+ */
+export function primeUse(cards = [], now = Date.now()) {
+  const all = new Set(), lately = new Set();
+  const since = now / 1000 - RECENT_DAYS * 86400;
+  for (const c of Array.isArray(cards) ? cards : []) {
+    const src = String((c && (c.episode_title || c.source)) || "");
+    if (!/^Prime Video( · |$)/.test(src)) continue;
+    const title = src.split(" · ")[1] || "";
+    all.add(title);
+    if (Number(c.created_at) >= since) lately.add(title);
+  }
+  return { items: all.size, recent: lately.size };
 }
 
 /**

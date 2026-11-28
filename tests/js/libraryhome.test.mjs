@@ -4,7 +4,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { FRESH_BELOW, bubbleSizes, layoutBubbles, ringOf, usage } from "../../web/js/libraryhome.js";
+import { FRESH_BELOW, arrange, bubbleSizes, layoutBubbles, overlaps, primeUse, ringOf, usage } from "../../web/js/libraryhome.js";
 
 const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), "utf8");
 const KINDS = ["courses", "conversation", "podcasts", "youtube", "netflix", "pages", "books", "audiobooks", "reels", "videos", "audio", "lessons"]
@@ -85,4 +85,46 @@ test("a link to one of Basics' tabs still opens Basics with Home first (the Revi
   const library = read("web/js/pages/library.js");
   assert.ok(library.includes(`if (!query.get("show") && ["basics", "grammar"].includes(query.get("tab")) && isKind("courses")) query.set("show", "courses");`));
   assert.ok(library.indexOf(`["basics", "grammar"].includes(query.get("tab"))`) < library.indexOf("let kind = isKind(query.get(\"show\"))"));
+});
+
+// Prime Video's own bubble (the owner, 2026-11-28: "let's get Prime added to this new version").
+test("Prime Video: a ring where the extension is missing (the web app on a computer, the phones), never on the computer app", () => {
+  assert.deepEqual(ringOf("prime", { platform: "android", netflix: { ok: false, reason: "web-computer" } }), { why: "prime", reason: "web-computer" });
+  assert.deepEqual(ringOf("prime", { platform: "android", netflix: { ok: false, reason: "iphone" } }), { why: "prime", reason: "iphone" });
+  assert.equal(ringOf("prime", { platform: "android", netflix: { ok: true, reason: "" } }), null, "the web app with the extension");
+  assert.equal(ringOf("prime", { platform: "desktop", netflix: { ok: false, reason: "desktop-os" } }), null);
+});
+
+test("Prime Video's size: the titles words were saved from, those with a word in the last 30 days counting as recent", () => {
+  const now = Date.UTC(2026, 10, 28), day = 86400;
+  const cards = [
+    { episode_title: "Prime Video · Fallout · S1:E3", created_at: now / 1000 - 2 * day },
+    { episode_title: "Prime Video · Fallout · S1:E4", created_at: now / 1000 - 3 * day },
+    { episode_title: "Prime Video · The Boys", created_at: now / 1000 - 90 * day },
+    { source: "Prime Video", created_at: now / 1000 - 1 * day },
+    { episode_title: "Netflix · Elite", created_at: now / 1000 },
+    { episode_title: "Prime Videos are fun" },
+  ];
+  assert.deepEqual(primeUse(cards, now), { items: 3, recent: 2 });
+  assert.deepEqual(primeUse(null), { items: 0, recent: 0 });
+});
+
+test("the map draws Prime Video beside Netflix, on every version, opening the Netflix tab where its note is", () => {
+  const library = read("web/js/pages/library.js"), map = read("web/js/components/homemap.js");
+  assert.ok(library.includes('kinds.splice(nf + 1, 0, { key: "prime", label: PRIME_NAME, icon: "tv", href: kinds[nf].href });'));
+  assert.match(library, /const prime = primeUse\(cards\);/);
+  assert.match(map, /if \(ring && ring.why === "prime"\) return t\("Needs the browser extension"\);/);
+  assert.match(map, /say.textContent = primeNote\(phone\);/);
+  assert.match(read("web/js/icons.js"), /^  tv: `/m);
+});
+
+test("with Prime Video's bubble too, the arranged map has nothing overlapping, phone and computer", () => {
+  const kinds = [...KINDS.slice(0, 5), { key: "prime", label: "Prime Video", icon: "tv", href: "#", note: true }, ...KINDS.slice(5)];
+  for (const [W, H, phone] of [[358, 640, true], [980, 705, false]]) {
+    const sizes = bubbleSizes(kinds, { podcasts: 40, youtube: 22, prime: 9, books: 11, reels: 8, courses: 6 }, { phone });
+    const { nodes, cx, cy } = layoutBubbles(sizes, W, H, { phone });
+    const bodies = [{ key: "hub", hub: true, x: cx, y: cy, w: phone ? 90 : 150, h: phone ? 40 : 60 },
+      ...nodes.map((n) => ({ key: n.key, x: n.x, y: n.y, r: n.r, ...(n.below ? { lw: n.key === "prime" ? 128 : 80, lh: n.key === "prime" ? 52 : 18 } : {}) }))];
+    assert.deepEqual(overlaps(arrange(bodies, { W, H }), W, H), [], `${W}`);
+  }
 });

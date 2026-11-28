@@ -1,7 +1,7 @@
 // The Library's Home as a bubble map (prototype "library_home", pages/library.js): every kind of thing in the Library
 // as a circle round the language being learned, bigger the more it is used. A brand-plum ring marks a kind that needs
 // something not set up on this device yet (libraryhome.js ringOf: a key, or for Netflix the computer app or the browser
-// extension); tapping a ringed bubble says what is missing, with a button to set it up, instead of opening it blind.
+// extension, for Prime Video the browser extension); tapping a ringed bubble says what is missing, with a button to set it up, instead of opening it blind.
 // Tapping any other bubble opens that kind. No legend (the owner: "I don't think the legend at the bottom is
 // necessary"). The map sits on a dark stage in either theme (the owner chose the dark picture; libraryhome.css).
 
@@ -12,6 +12,7 @@ import { t, uiLanguage } from "../i18n.js";
 import { settingsHref } from "../fixes.js";
 import { openModal } from "./modal.js";
 import { extensionLink, unavailableText } from "../netflix.js";
+import { PRIME_NAME, primeNote } from "../primevideo.js";
 import { arrange, bubbleSizes, extentOf, layoutBubbles, linksOf, overlaps, physicsStep, relax, setHomes } from "../libraryhome.js";
 import { feature } from "../prototype.js";
 
@@ -21,13 +22,14 @@ const DESKTOP_DOWNLOAD = "https://github.com/christiangilkey/tamkeen/releases/la
 
 /** The short line under a ringed bubble's name, where one helps at a glance (Netflix: what it needs). */
 function ringLabel(ring) {
+  if (ring && ring.why === "prime") return t("Needs the browser extension"); // (on a phone too: it works on a computer)
   if (!ring || ring.why !== "netflix") return "";
   return ring.reason === "web-computer" ? t("Needs the browser extension") : t("Needs the computer app");
 }
 
 /** What a ringed bubble says when tapped: what is missing, a button to set it up, and the kind itself anyway. */
 function explainRing(ring, name, href) {
-  const m = openModal({ title: ring.why === "netflix" ? unavailableText(ring.reason).title : t("Needs your own key") });
+  const m = openModal({ title: ring.why === "prime" ? PRIME_NAME : ring.why === "netflix" ? unavailableText(ring.reason).title : t("Needs your own key") });
   const body = h(`<div class="stack lh-why-box"><p></p><div class="row"><a class="btn primary"></a><a class="btn"></a></div></div>`);
   const [say, go, anyway] = [body.querySelector("p"), body.querySelector("a.primary"), body.querySelector("a:not(.primary)")];
   if (ring.why === "ai") {
@@ -38,6 +40,17 @@ function explainRing(ring, name, href) {
     say.textContent = t("These come with no words to read: a speech-to-text service writes them with your own key, or the Tamkeen computer app does it for free. Add a key in Settings.");
     go.textContent = t("Add a key");
     go.href = settingsHref("listening", "sttkey");
+  } else if (ring.why === "prime") {
+    // (what the Netflix tab's Prime Video note says; a phone can't add the extension, so no button there)
+    const phone = ["web-phone", "android", "iphone"].includes(ring.reason);
+    say.textContent = primeNote(phone);
+    if (phone) go.remove();
+    else {
+      go.textContent = t("Get the Tamkeen extension");
+      go.href = extensionLink(navigator.userAgent, uiLanguage());
+      go.target = "_blank";
+      go.rel = "noopener";
+    }
   } else {
     say.textContent = unavailableText(ring.reason).lines[0];
     if (ring.reason === "web-computer") {
@@ -52,6 +65,7 @@ function explainRing(ring, name, href) {
   }
   anyway.textContent = t("Open {0}", name);
   anyway.href = href;
+  if (ring.why === "prime") anyway.remove(); // (Prime Video plays on primevideo.com, not in here: nothing to open anyway)
   for (const a of [go, anyway]) a.addEventListener("click", () => m.close());
   m.body.append(body);
 }

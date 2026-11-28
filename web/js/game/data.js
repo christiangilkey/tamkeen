@@ -641,6 +641,8 @@ export function artFiles() {
   for (const theme of HABITAT.themes) {
     for (const layer of HABITAT.layers) add(`habitat/${theme}/${layer}.png`, HABITAT.size, "layer", { theme, layer });
   }
+  // Lantern bay's backdrop (fishdata.js LANTERN_BAY: the pond only, not a habitat to live in; drawn by hand)
+  for (const layer of HABITAT.layers) add(`habitat/harbour/${layer}.png`, HABITAT.size, "layer", { theme: "harbour", layer });
   add("habitat/sun.png", [24, 24], "sun");
   add("habitat/moon.png", [24, 24], "moon");
   add("habitat/cloud_1.png", [48, 16], "cloud");
