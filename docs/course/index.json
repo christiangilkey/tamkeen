@@ -229,17 +229,17 @@
    "file": "th/course.json",
    "title": "Thai basics",
    "variety": "Central Thai (standard Thai, as spoken in Bangkok)",
-   "words": 1000,
-   "planned": 1000,
-   "bytes": 460669,
+   "words": 3000,
+   "planned": 3000,
+   "bytes": 1015744,
    "audio_bytes": 11671033,
-   "sha256": "59c1b503faa715baee5ecaf974ba0a54f44e64c3e6e76c671ec3b9ade366e4b8",
+   "sha256": "62f2564bd04cc67c6fd94d1cd08989918f717c51a384321e70bc332ff366ec1c",
    "voice": {
     "engine": "azure",
     "name": "Premwadee (Azure, Thailand)",
     "synthetic": true
    },
-   "built": "2026-11-27"
+   "built": "2026-11-28"
   },
   "tl": {
    "file": "tl/course.json",
