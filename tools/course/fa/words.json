@@ -2,7 +2,8 @@
   "lang": "fa",
   "title": "Persian basics",
   "variety": "Iranian Persian (standard written)",
-  "about": "The most common words of written and spoken Persian (wordfreq counts, grouped by dictionary word with tools/course/fa/rank.mjs), most common first, 50 to a unit. Names of people and places are left out, and verbs are listed by their infinitive. Each word has one short everyday sentence in standard written Iranian Persian, with its English translation; ⟦ ⟧ marks the part that translates the word. The romanisation in brackets follows Tehran speech: â as in 'father', a as in 'cat', e as in 'bed', o as in 'go', i as in 'see', u as in 'food'; kh and gh are said in the throat, and ' is a catch in the voice.",
+  "planned": 3000,
+  "about": "The most common words of spoken and written Persian, most common first, 50 to a unit: words 1-1000 by wordfreq counts, words 1001-3000 by a blend weighted toward speech (70% film and TV subtitles, 30% wordfreq; tools/course/fa/candidates.json), both grouped by dictionary word with tools/course/fa/rank.mjs. The subtitles are colloquial (تونم, اینو): each word is written in its standard written form, and forms of a word already in the list are left out. Names of people and places are left out, and verbs are listed by their infinitive. Each word has one short everyday sentence in standard written Iranian Persian, with its English translation; ⟦ ⟧ marks the part that translates the word. The romanisation in brackets follows Tehran speech: â as in 'father', a as in 'cat', e as in 'bed', o as in 'go', i as in 'see', u as in 'food'; kh and gh are said in the throat, and ' is a catch in the voice.",
   "words": [
     {
       "n": 1,
