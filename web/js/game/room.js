@@ -183,10 +183,11 @@ export function tapIn(x, y) {
 }
 
 // ---------- where the creature is (this visit only: which side of its door) ----------
-const VIEWS = ["room", "yard", "hall", "farm"];
+const VIEWS = ["room", "yard", "hall", "farm", "trail", "cave"];
 let here = "room"; // (every launch starts in its room, in the cottage: the owner, "When starting the game the creature
 // should always start inside the cottage"; going back to Home in the same visit finds it where it was)
-/** "room", "yard" (outside), "hall" (inside the championship hall, hall.js) or "farm" (farmmap.js), for this visit. */
+/** "room", "yard" (outside), "hall" (inside the championship hall, hall.js), "farm" (farmmap.js), or "trail" / "cave" (the
+ * Wellspring Trail and its cave, glyphcave.js), for this visit. */
 export function savedView() {
   return here;
 }

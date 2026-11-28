@@ -142,7 +142,8 @@ test("the weather falls on everything outside alike: the night's tint and the ra
   const front = h.indexOf("for (const it of yardItems) if (it.y > feet) it.draw();");
   assert.ok(front > 0);
   // (the shade, the grey and the drops are drawn by daylight-ui.js, shared with the farm page and the pond)
-  for (const step of ["if (dark && outside()) nightShade(", "if (outside() && !inHall() && rainy()) {", "if (outside() && !inHall() && rainy() && art.rain) rainDrops("])
+  // (not in the Wellspring cave, prototype "glyph_cave": it has its own dark and no weather)
+  for (const step of ["if (dark && outside() && !inCave()) nightShade(", "if (outside() && !inHall() && !inCave() && rainy()) {", "if (outside() && !inHall() && !inCave() && rainy() && art.rain) rainDrops("])
     assert.ok(h.indexOf(step) > front, `after everything on the field: ${step}`);
-  assert.ok(h.indexOf("if (outside() && !inHall() && rainy() && art.rain) rainDrops(") > h.indexOf("nightLights(dark); //"), "the rain over the lamps' glow too");
+  assert.ok(h.indexOf("if (outside() && !inHall() && !inCave() && rainy() && art.rain) rainDrops(") > h.indexOf("nightLights(dark); //"), "the rain over the lamps' glow too");
 });

@@ -14,6 +14,8 @@ The app was called **Arabic Podcast Studio** until v0.8.0.
 
 ## Unreleased
 
+- **New:** **The Wellspring Trail and the glyph cave.** A path now leads north out of the village, up a trail two screens long through pine woods, over a stream and past old ruins to a cave. Inside, the Wellspring Glyph counts how many of the 3,000 most common words of your language you really know (remembered in your flashcards, or well known from battles), says how much of everyday speech they cover, and shows its six chapters; tap the wall's tablets to see every word. Each Arabic dialect has its own small stone, lit once you know all its words.
+
 ## v0.79.2 — 2026-11-28
 
 - **New:** **The steam boat.** A small wooden paddle steamer is moored at the end of the village pier. Tap it and your creature goes aboard to the other ponds and fishes from its deck; changing pond, the boat steams off and comes in again. The first pond is now **Lantern bay**, hand-drawn, with the village's rooftops across the water.

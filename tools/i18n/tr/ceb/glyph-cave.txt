@@ -1,0 +1,31 @@
+13a898d6	Ang bato sa {0} nagsiga na: kahibalo ka sa matag pulong niini.
+afb91971	Nagsiga kining bato dihang nakahibalo ka og {0} sa 3,000 ka pulong: {1}.
+96fca6d1	Mosiga kining bato kon kahibalo ka na og {0} sa 3,000 ka pulong.
+23490e05	Giihap ang imong mga pulong…
+0287ea87	Ang Glyph sa Tuburan
+5ddaca3e	Wala pay listahan sa Mga kasagarang pulong para sa {0}, busa dili kini maihap sa glyph.
+5b051959	Wala ma-load ang listahan sa mga pulong. Susiha ang imong koneksyon ug sulayi pag-usab.
+bad1395c	Kahibalo ka sa mga pulong sa mga {0}% sa adlaw-adlaw nga {1}.
+d2bff3d0	Pagkat-on og pulong gikan sa Mga kasagarang pulong sa Batakan ug mosiga ang usa ka marka sa glyph.
+4d443208	Ang 3,000 lang ka labing kasagarang pulong ang maihap: ang nagdala sa panag-istorya. Maihap ang usa ka pulong kon nahinumdoman na nimo kini sa imong mga flashcard, o kahibalo ka niini pag-ayo gikan sa mga gubat. Tuplia ang usa ka papan sa bungbong aron makita ang mga pulong niini.
+3ab93e69	Ang Batakan adunay {0} niini para sa {1} sa pagkakaron.
+83d88a52	{0} pa
+295d4098	Bungbong sa mga pulong
+d3c0594f	Ang bungbong sa mga pulong
+b1df5e66	Papan {0} sa {1} · mga pulong {2}–{3} · {4} nahibaloan
+7d6a71ad	Papan {0} sa {1} · wala pa masulat ang mga pulong niini
+9db03c2b	Miaging papan
+7575c3a2	Sunod nga papan
+81203256	Usa ka pulong nga wala pa nimo makat-oni
+7b05d44e	kahibalo ka niini
+34d2338d	wala pa makat-oni
+8f0e01e6	Tuplia ang usa ka marka aron makita ang pulong niini.
+9557a95d	Kahibalo ka sa matag pulong sa Batakan sa {0}: nagsiga na ang bato niini.
+2e04533b	Ang mga pulong sa {0} nga imong nahibaloan, gikan sa Batakan niini. Matag diyalekto adunay kaugalingong bato; ang mga pulong niini dili maihap sa 3,000.
+e8c04d47	Mibalik ang mga Kanta
+9641ab38	Ang Torre sa Parol
+679348a1	Ang Lingin sa mga Sugilanon
+9e1245e5	Ang Dalan sa Amihanan
+58bba440	Ang mga Pulong sa mga Tigulang
+64f4300d	Ang Pagmata sa Glyph
+debd1fc5	Naabot

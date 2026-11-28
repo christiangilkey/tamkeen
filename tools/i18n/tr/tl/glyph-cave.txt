@@ -1,0 +1,31 @@
+13a898d6	Nakasindi na ang bato ng {0}: alam mo ang bawat salita nito.
+afb91971	Sumindi ang batong ito nang malaman mo ang {0} sa 3,000 salita: {1}.
+96fca6d1	Sisindi ang batong ito kapag alam mo na ang {0} sa 3,000 salita.
+23490e05	Binibilang ang iyong mga salita…
+0287ea87	Ang Glyph ng Bukal
+5ddaca3e	Wala pang listahan ng Mga madalas na salita para sa {0}, kaya hindi ito mabilang ng glyph.
+5b051959	Hindi ma-load ang listahan ng mga salita. Suriin ang iyong koneksyon at subukang muli.
+bad1395c	Alam mo ang mga salita sa mga {0}% ng pang-araw-araw na {1}.
+d2bff3d0	Matuto ng salita mula sa Mga madalas na salita ng Batayan at sisindi ang isang marka sa glyph.
+4d443208	Ang 3,000 pinakakaraniwang salita lang ang binibilang: ang mga nagdadala ng usapan. Bibilangin ang isang salita kapag naalala mo na ito sa iyong mga flashcard, o kilala mo ito nang husto mula sa mga laban. I-tap ang isang tableta sa pader para makita ang mga salita nito.
+3ab93e69	May {0} na nito ang Batayan para sa {1} sa ngayon.
+83d88a52	{0} pa
+295d4098	Pader ng mga salita
+d3c0594f	Ang pader ng mga salita
+b1df5e66	Tableta {0} sa {1} · mga salita {2}–{3} · {4} alam
+7d6a71ad	Tableta {0} sa {1} · hindi pa naisusulat ang mga salita nito
+9db03c2b	Nakaraang tableta
+7575c3a2	Susunod na tableta
+81203256	Isang salitang hindi mo pa natututunan
+7b05d44e	alam mo ito
+34d2338d	hindi pa natututunan
+8f0e01e6	I-tap ang isang marka para makita ang salita nito.
+9557a95d	Alam mo ang bawat salita sa Batayan ng {0}: nakasindi na ang bato nito.
+2e04533b	Ang mga salita ng {0} na alam mo, mula sa Batayan nito. May sariling bato ang bawat diyalekto; hindi kasama ang mga salita nito sa 3,000.
+e8c04d47	Ang Pagbabalik ng mga Awit
+9641ab38	Ang Tore ng Parol
+679348a1	Ang Bilog ng mga Kuwento
+9e1245e5	Ang Daan sa Hilaga
+58bba440	Ang mga Salita ng Matatanda
+64f4300d	Ang Paggising ng Glyph
+debd1fc5	Naabot

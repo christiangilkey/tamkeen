@@ -1,0 +1,31 @@
+13a898d6	La pietra dell'{0} è accesa: ne conosci ogni parola.
+afb91971	Questa pietra si è accesa quando conoscevi {0} delle 3.000 parole: {1}.
+96fca6d1	Questa pietra si accende quando conosci {0} delle 3.000 parole.
+23490e05	Contiamo le tue parole…
+0287ea87	Il Glifo della Sorgente
+5ddaca3e	Non c'è ancora una lista di Parole frequenti per {0}, quindi il glifo non può contare.
+5b051959	Non è stato possibile caricare la lista di parole. Controlla la connessione e riprova.
+bad1395c	Conosci le parole di circa il {0}% dell'{1} di tutti i giorni.
+d2bff3d0	Impara una parola dalle Parole frequenti di Base e un segno del glifo si accende.
+4d443208	Contano solo le 3.000 parole più comuni: quelle che reggono una conversazione. Una parola conta quando l'hai ricordata nelle tue schede, o la conosci bene dalle battaglie. Tocca una tavoletta del muro per vederne le parole.
+3ab93e69	Base ne ha {0} per l'{1} finora.
+83d88a52	Ne mancano {0}
+295d4098	Muro delle parole
+d3c0594f	Il muro delle parole
+b1df5e66	Tavoletta {0} di {1} · parole {2}–{3} · {4} conosciute
+7d6a71ad	Tavoletta {0} di {1} · le sue parole non sono ancora scritte
+9db03c2b	Tavoletta precedente
+7575c3a2	Tavoletta successiva
+81203256	Una parola non ancora imparata
+7b05d44e	la conosci
+34d2338d	non ancora imparata
+8f0e01e6	Tocca un segno per vederne la parola.
+9557a95d	Conosci ogni parola di Base dell'{0}: la sua pietra è accesa.
+2e04533b	Le parole dell'{0} che conosci, su quelle della sua Base. Ogni dialetto ha la sua pietra; le sue parole non contano per le 3.000.
+e8c04d47	Tornano le canzoni
+9641ab38	La torre della lanterna
+679348a1	Il cerchio dei racconti
+9e1245e5	La strada del nord
+58bba440	Le parole degli anziani
+64f4300d	Il glifo si risveglia
+debd1fc5	Raggiunto

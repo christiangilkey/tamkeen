@@ -1,0 +1,31 @@
+13a898d6	A pedra do {0} está acesa: você sabe todas as palavras dele.
+afb91971	Esta pedra acendeu quando você sabia {0} das 3.000 palavras: {1}.
+96fca6d1	Esta pedra acende quando você sabe {0} das 3.000 palavras.
+23490e05	Contando suas palavras…
+0287ea87	O Glifo da Nascente
+5ddaca3e	Ainda não há lista de Palavras frequentes para {0}, então o glifo não consegue contar.
+5b051959	Não foi possível carregar a lista de palavras. Verifique sua conexão e tente de novo.
+bad1395c	Você sabe as palavras de cerca de {0}% do {1} do dia a dia.
+d2bff3d0	Aprenda uma palavra das Palavras frequentes do Básico e uma marca do glifo se acende.
+4d443208	Só contam as 3.000 palavras mais comuns: as que sustentam uma conversa. Uma palavra conta quando você se lembrou dela nos seus cartões, ou a conhece bem das batalhas. Toque numa tábua do muro para ver as palavras dela.
+3ab93e69	O Básico tem {0} delas para {1} até agora.
+83d88a52	Faltam {0}
+295d4098	Muro de palavras
+d3c0594f	O muro de palavras
+b1df5e66	Tábua {0} de {1} · palavras {2}–{3} · {4} conhecidas
+7d6a71ad	Tábua {0} de {1} · as palavras dela ainda não foram escritas
+9db03c2b	Tábua anterior
+7575c3a2	Próxima tábua
+81203256	Uma palavra ainda não aprendida
+7b05d44e	você sabe
+34d2338d	ainda não aprendida
+8f0e01e6	Toque numa marca para ver a palavra.
+9557a95d	Você sabe todas as palavras do Básico de {0}: a pedra dele está acesa.
+2e04533b	As palavras de {0} que você sabe, do Básico dele. Cada dialeto tem a sua pedra; as palavras dele não contam para as 3.000.
+e8c04d47	As canções voltam
+9641ab38	A torre da lanterna
+679348a1	O círculo das histórias
+9e1245e5	A estrada do norte
+58bba440	As palavras dos anciãos
+64f4300d	O glifo desperta
+debd1fc5	Alcançado

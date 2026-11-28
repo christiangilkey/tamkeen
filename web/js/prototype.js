@@ -13,6 +13,7 @@
 // No screen code here (the game's rules import it, and the tests run it without a browser).
 
 export const PROTOTYPES = {
+  glyph_cave: { name: "The Wellspring Trail and the glyph cave: a path north from the village to a two-screen trail and a cave where the Wellspring Glyph counts the known words of the 3,000 most common (its card, the word wall, the coverage line, the chapters, the Arabic dialects' mini glyphs)", released: true, since: "2026-11-28" },
   review_play: { name: "Review while you play: on the fishing pond and the farm page, your flashcards docked over the game on a phone and beside it on a computer; each answer lands a fish or tends a plot, the same for either answer; spot checks on about 1 in 6 Remembered cards (four meanings) and a memory calls meter that raises the odds of rare finds; the cards are the only way to play there (no Quick play since 2026-11-28)", released: true, since: "2026-11-28" },
   games_content: { name: "Home is Games and Library is Content (the tabs' names), and Home without the greeting", released: true, since: "2026-11-27" },
   library_physics: { name: "Content's Home: drag the bubbles about, and the others make room (kept on this device)", released: true, since: "2026-11-27" },

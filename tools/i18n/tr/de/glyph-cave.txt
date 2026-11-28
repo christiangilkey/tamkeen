@@ -1,0 +1,31 @@
+13a898d6	Der Stein von {0} leuchtet: Du kennst jedes seiner Wörter.
+afb91971	Dieser Stein leuchtete auf, als du {0} der 3.000 Wörter kanntest: {1}.
+96fca6d1	Dieser Stein leuchtet auf, wenn du {0} der 3.000 Wörter kennst.
+23490e05	Deine Wörter werden gezählt…
+0287ea87	Die Quellglyphe
+5ddaca3e	Für {0} gibt es noch keine Liste der Häufigen Wörter, darum kann die Glyphe nicht zählen.
+5b051959	Die Wortliste konnte nicht geladen werden. Prüfe deine Verbindung und versuch es noch einmal.
+bad1395c	Du kennst die Wörter von etwa {0} % des Alltagsgesprächs auf {1}.
+d2bff3d0	Lerne ein Wort aus den Häufigen Wörtern in den Grundlagen, und eine Marke der Glyphe leuchtet auf.
+4d443208	Nur die 3.000 häufigsten Wörter zählen: die, die ein Gespräch tragen. Ein Wort zählt, sobald du es in deinen Karteikarten gewusst hast oder es aus Kämpfen gut kennst. Tippe auf eine Tafel an der Wand, um ihre Wörter zu sehen.
+3ab93e69	Die Grundlagen haben bisher {0} davon für {1}.
+83d88a52	Noch {0}
+295d4098	Wörterwand
+d3c0594f	Die Wörterwand
+b1df5e66	Tafel {0} von {1} · Wörter {2}–{3} · {4} gewusst
+7d6a71ad	Tafel {0} von {1} · ihre Wörter sind noch nicht geschrieben
+9db03c2b	Vorige Tafel
+7575c3a2	Nächste Tafel
+81203256	Ein Wort, das du noch nicht gelernt hast
+7b05d44e	du kennst es
+34d2338d	noch nicht gelernt
+8f0e01e6	Tippe auf eine Marke, um ihr Wort zu sehen.
+9557a95d	Du kennst jedes Wort der Grundlagen von {0}: Sein Stein leuchtet.
+2e04533b	Die Wörter von {0}, die du kennst, aus seinen Grundlagen. Jeder Dialekt hat seinen eigenen Stein; seine Wörter zählen nicht zu den 3.000.
+e8c04d47	Die Lieder kehren zurück
+9641ab38	Der Laternenturm
+679348a1	Der Erzählkreis
+9e1245e5	Die Nordstraße
+58bba440	Die Worte der Ältesten
+64f4300d	Die Glyphe erwacht
+debd1fc5	Erreicht

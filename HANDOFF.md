@@ -10501,3 +10501,51 @@ pixels as before; the rain now hangs still with "reduce motion", in the village 
   and plays as before. A rainy day: the grey over the backdrop and water (under the fish), the rain over it all.
 - Pictures (day, dusk, night, rain): the main chat's notes folder, `daynight-1..6`.
 - Tests: `tests/js/daylight.test.mjs`; room.test.mjs's weather-order test reads the new calls.
+
+## The Wellspring Trail and the glyph cave (prototype `glyph_cave`, 2026-11-28, released; "Farm & habitat" side session)
+
+The owner, 2026-11-27: the game's main plot driver, a carved glyph whose ring relights as the player learns the 3,000
+most common words ("that way it counts towards the user actually becoming conversationally fluent"), in a cave reached
+by "a detailed overworld the player can explore"; 2026-11-28: "build the trail and the glyph cave … I want everything to
+go out". Built as the approved mockups (notes folder `glyph-cave-1..11`, `glyph-v2-stone`).
+- **Where:** `web/js/game/glyphcave.js` (pure: the maps, where everything stands, what a tap means), drawn by habitat.js
+  like the yard (views `"trail"` and `"cave"` in room.js; `trailOn()` = `feature("glyph_cave")`). The village's path north
+  is yard.js `yardMap(trophy, boat, trail)`: dirt up column 13 from the path to the window's top, a waystone at its corner
+  (tile 12,3, always lit). Tap the path or the waystone (or press up there): the creature walks off the top to the trail.
+- **The trail** (40 x 9 tiles, the camera following): woods, meadow, a stream from a spring with a bridge, the ruins'
+  paved square with two carved pillars, the cave mouth at the east end. Four waystones light with the glyph's first four
+  chapters (`waystonesLit`); tap one for its chapter. Down off the bottom of the path (or tap there): back to the village.
+  After dark the lit waystones and the mouth glow blue (habitat.js nightLights, `trailLights`); rain and night as outside.
+- **The cave** (one window): the back wall of hand-drawn tiles, the Wellspring Glyph on its dais between two pillars, a
+  pool, crystals. Always dark: its own shade, then the glyph's blue light (stronger the more words are known), the pool,
+  pillars, crystals, lit tablets and mini glyphs, daylight from the way out (`glyphcave-ui.js caveLight`); no rain, no
+  night shade. With "reduce motion" the glyph doesn't pulse, the pool holds still, no motes. The way out: the bottom.
+- **Counting** (`glyph.js`, pure): the list is Basics' Frequency words (`docs/course/<lang>/course.json`), matched word by
+  word exactly as `coursedata.js courseCount` (tested equal). Known = remembered once in the flashcards (the reviewer's
+  `known`) or game.review box >= `MATURE_BOX` (`knownRule`). Chapters 500 Songs Return, 1,000 The Lantern Tower, 1,500 The
+  Story Circle, 2,000 The North Road, 2,500 The Elders' Words, 3,000 The Glyph Awakens: the stone's six notches light as
+  they're reached (`NOTCHES`, the stone's own cyan per pulse frame). **The chapters' rewards (festival, lit tower, longer
+  Muffle stories, the bridge to a new area, riddles, Wordkeeper look) are NOT built**: the card lists them by name only.
+  Nothing is ever locked behind the glyph. Counts load when the creature goes up the trail or into the cave
+  (`glyph-ui.js refreshGlyph`: /vocab, /reviews, the course index and course, fetched once a visit).
+- **The wall:** twelve tablets, 250 words each (`tabletShares`): dark (tiles 7/9) while none is known, part lit (5/6), lit
+  (8/10) when all are. Tap one: the word wall sheet at that tablet, every word a mark: known words written out (ink), the
+  rest in the Muffles' forgotten script (`muffles.js glyphsFor`, as their speech shows them); tap a mark for the word,
+  its meaning and whether you know it.
+- **The card** (tap the stone): known / 3,000 in the pixel font over the game's bar; the coverage line ("about N% of
+  everyday Spanish", rounded down) from `web/js/game/glyphfreq.js`, each Frequency word's share of everyday text as a
+  Zipf value, one character a word, made by `node tools/glyph/make_freq.mjs` from the course chat's local ranked counts
+  (`tools/course/build/*`, wordfreq; **rerun it when a course grows**: glyphcave.test.mjs checks the lengths); how words
+  count; Basics' total if under 3,000; the chapters (reached, the next with how many to go, later).
+- **Mini glyphs:** one per Arabic dialect course (Levantine, Egyptian, Gulf, Moroccan, Iraqi) in a stone circle round the
+  dais, shown for an Arabic learner once that course has words in the cards, lit when every word is known (a few sparks
+  and a toast once per device, localStorage `glyphMiniDone:<id>`). Tap one: its known / total. Dialect words never count
+  toward the 3,000. Note: dialects share words, so learning Levantine also lights some Egyptian marks.
+- **Art** (hand-drawn in Aseprite through the MCP, each frame matching its plan exactly): `web/game-art/cave/` waystone (lit,
+  unlit), cave_mouth, pillar, cave_wall (11 tiles: the 4 new are the tablets dark and lit), wellspring (3 pulse frames,
+  notches carved), pool (2), mini_glyph (unlit, lit); sources `game/art-src/cave/*.aseprite`, plans in `plans/`.
+- Open choices of the owner's, built with the recommendation meanwhile: the cave is a carved-stone chamber (not rough
+  rock); the waystones light one by one with the chapters; the creature (bigger than the cave mouth, as with the
+  cottage's door) changes screen when it reaches the opening.
+- Tests: `tests/js/glyphcave.test.mjs`; boat, trophyfish, room and hall tests read the lines that gained `trailOn()` /
+  `!inCave()`.

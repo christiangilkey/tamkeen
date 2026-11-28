@@ -1,0 +1,31 @@
+13a898d6	La pierre de l'{0} est allumée : tu en connais tous les mots.
+afb91971	Cette pierre s'est allumée quand tu connaissais {0} des 3 000 mots : {1}.
+96fca6d1	Cette pierre s'allume quand tu connais {0} des 3 000 mots.
+23490e05	On compte tes mots…
+0287ea87	Le Glyphe de la Source
+5ddaca3e	Il n'y a pas encore de liste de Mots fréquents pour {0}, donc le glyphe ne peut pas compter.
+5b051959	La liste de mots n'a pas pu être chargée. Vérifie ta connexion et réessaie.
+bad1395c	Tu connais les mots d'environ {0} % de l'{1} de tous les jours.
+d2bff3d0	Apprends un mot des Mots fréquents des Bases et une marque du glyphe s'allume.
+4d443208	Seuls comptent les 3 000 mots les plus courants : ceux qui portent une conversation. Un mot compte dès que tu t'en es souvenu dans tes cartes, ou que tu le connais bien grâce aux combats. Touche une tablette du mur pour voir ses mots.
+3ab93e69	Les Bases en ont {0} pour l'{1} pour l'instant.
+83d88a52	Encore {0}
+295d4098	Mur des mots
+d3c0594f	Le mur des mots
+b1df5e66	Tablette {0} sur {1} · mots {2}–{3} · {4} connus
+7d6a71ad	Tablette {0} sur {1} · ses mots ne sont pas encore écrits
+9db03c2b	Tablette précédente
+7575c3a2	Tablette suivante
+81203256	Un mot pas encore appris
+7b05d44e	tu le connais
+34d2338d	pas encore appris
+8f0e01e6	Touche une marque pour voir son mot.
+9557a95d	Tu connais tous les mots des Bases de l'{0} : sa pierre est allumée.
+2e04533b	Les mots de l'{0} que tu connais, sur ceux de ses Bases. Chaque dialecte a sa propre pierre ; ses mots ne comptent pas dans les 3 000.
+e8c04d47	Le retour des chansons
+9641ab38	La tour à la lanterne
+679348a1	Le cercle des contes
+9e1245e5	La route du nord
+58bba440	Les paroles des anciens
+64f4300d	Le glyphe s'éveille
+debd1fc5	Atteint

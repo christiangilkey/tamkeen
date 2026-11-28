@@ -21295,6 +21295,161 @@
   "f": "web/js/game/gifts.js"
  },
  {
+  "id": "13a898d6",
+  "k": "The {0} stone is lit: you know every word of it.",
+  "f": "web/js/game/glyph-ui.js"
+ },
+ {
+  "id": "afb91971",
+  "k": "This stone lit when you knew {0} of the 3,000 words: {1}.",
+  "f": "web/js/game/glyph-ui.js"
+ },
+ {
+  "id": "96fca6d1",
+  "k": "This stone lights when you know {0} of the 3,000 words.",
+  "f": "web/js/game/glyph-ui.js"
+ },
+ {
+  "id": "23490e05",
+  "k": "Counting your words…",
+  "f": "web/js/game/glyph-ui.js"
+ },
+ {
+  "id": "0287ea87",
+  "k": "The Wellspring Glyph",
+  "f": "web/js/game/glyph-ui.js"
+ },
+ {
+  "id": "5ddaca3e",
+  "k": "There's no Frequency word list for {0} yet, so the glyph can't count it.",
+  "f": "web/js/game/glyph-ui.js"
+ },
+ {
+  "id": "5b051959",
+  "k": "The word list couldn't be loaded. Check your connection and try again.",
+  "f": "web/js/game/glyph-ui.js"
+ },
+ {
+  "id": "bad1395c",
+  "k": "You know the words in about {0}% of everyday {1}.",
+  "f": "web/js/game/glyph-ui.js"
+ },
+ {
+  "id": "d2bff3d0",
+  "k": "Learn a word from Basics' Frequency words and a mark on the glyph lights up.",
+  "f": "web/js/game/glyph-ui.js"
+ },
+ {
+  "id": "4d443208",
+  "k": "Only the 3,000 most common words count: the ones that carry a conversation. A word counts once you've remembered it in your flashcards, or know it well from battles. Tap a tablet on the wall to see its words.",
+  "f": "web/js/game/glyph-ui.js"
+ },
+ {
+  "id": "3ab93e69",
+  "k": "Basics has {0} of them for {1} so far.",
+  "f": "web/js/game/glyph-ui.js"
+ },
+ {
+  "id": "debd1fc5",
+  "k": "Reached",
+  "f": "web/js/game/glyph-ui.js"
+ },
+ {
+  "id": "83d88a52",
+  "k": "{0} to go",
+  "f": "web/js/game/glyph-ui.js"
+ },
+ {
+  "id": "295d4098",
+  "k": "Word wall",
+  "f": "web/js/game/glyph-ui.js"
+ },
+ {
+  "id": "d3c0594f",
+  "k": "The word wall",
+  "f": "web/js/game/glyph-ui.js"
+ },
+ {
+  "id": "b1df5e66",
+  "k": "Tablet {0} of {1} · words {2}–{3} · {4} known",
+  "f": "web/js/game/glyph-ui.js"
+ },
+ {
+  "id": "7d6a71ad",
+  "k": "Tablet {0} of {1} · its words aren't written yet",
+  "f": "web/js/game/glyph-ui.js"
+ },
+ {
+  "id": "9db03c2b",
+  "k": "Previous tablet",
+  "f": "web/js/game/glyph-ui.js"
+ },
+ {
+  "id": "7575c3a2",
+  "k": "Next tablet",
+  "f": "web/js/game/glyph-ui.js"
+ },
+ {
+  "id": "81203256",
+  "k": "A word not learned yet",
+  "f": "web/js/game/glyph-ui.js"
+ },
+ {
+  "id": "7b05d44e",
+  "k": "you know it",
+  "f": "web/js/game/glyph-ui.js"
+ },
+ {
+  "id": "34d2338d",
+  "k": "not learned yet",
+  "f": "web/js/game/glyph-ui.js"
+ },
+ {
+  "id": "8f0e01e6",
+  "k": "Tap a mark to see its word.",
+  "f": "web/js/game/glyph-ui.js"
+ },
+ {
+  "id": "9557a95d",
+  "k": "You know every word of {0} Basics: its stone is lit.",
+  "f": "web/js/game/glyph-ui.js"
+ },
+ {
+  "id": "2e04533b",
+  "k": "The {0} words you know, out of its Basics. Each dialect has its own stone; its words don't count toward the 3,000.",
+  "f": "web/js/game/glyph-ui.js"
+ },
+ {
+  "id": "e8c04d47",
+  "k": "Songs Return",
+  "f": "web/js/game/glyph-ui.js"
+ },
+ {
+  "id": "9641ab38",
+  "k": "The Lantern Tower",
+  "f": "web/js/game/glyph-ui.js"
+ },
+ {
+  "id": "679348a1",
+  "k": "The Story Circle",
+  "f": "web/js/game/glyph-ui.js"
+ },
+ {
+  "id": "9e1245e5",
+  "k": "The North Road",
+  "f": "web/js/game/glyph-ui.js"
+ },
+ {
+  "id": "58bba440",
+  "k": "The Elders' Words",
+  "f": "web/js/game/glyph-ui.js"
+ },
+ {
+  "id": "64f4300d",
+  "k": "The Glyph Awakens",
+  "f": "web/js/game/glyph-ui.js"
+ },
+ {
   "id": "fb278703",
   "k": "Beaten",
   "f": "web/js/game/gyms-ui.js"

@@ -1,0 +1,31 @@
+13a898d6	La pedra de {0} és encesa: en saps totes les paraules.
+afb91971	Aquesta pedra es va encendre quan vas saber {0} de les 3.000 paraules: {1}.
+96fca6d1	Aquesta pedra s'encén quan saps {0} de les 3.000 paraules.
+23490e05	Comptant les teves paraules…
+0287ea87	El Glif de la Deu
+5ddaca3e	Encara no hi ha llista de Paraules freqüents per a {0}, i el glif no la pot comptar.
+5b051959	No s'ha pogut carregar la llista de paraules. Comprova la connexió i torna-ho a provar.
+bad1395c	Saps les paraules de prop del {0}% del {1} de cada dia.
+d2bff3d0	Aprèn una paraula de les Paraules freqüents de Bàsic i s'encendrà una marca del glif.
+4d443208	Només compten les 3.000 paraules més comunes: les que sostenen una conversa. Una paraula compta quan l'has recordada a les targetes, o la saps bé de les batalles. Toca una tauleta del mur per veure'n les paraules.
+3ab93e69	Bàsic en té {0} per a {1} de moment.
+83d88a52	En falten {0}
+295d4098	Mur de paraules
+d3c0594f	El mur de paraules
+b1df5e66	Tauleta {0} de {1} · paraules {2}–{3} · {4} sabudes
+7d6a71ad	Tauleta {0} de {1} · les seves paraules encara no s'han escrit
+9db03c2b	Tauleta anterior
+7575c3a2	Tauleta següent
+81203256	Una paraula que encara no has après
+7b05d44e	la saps
+34d2338d	encara no l'has apresa
+8f0e01e6	Toca una marca per veure'n la paraula.
+9557a95d	Saps totes les paraules de Bàsic de {0}: la seva pedra és encesa.
+2e04533b	Les paraules de {0} que saps, del seu Bàsic. Cada dialecte té la seva pedra; les seves paraules no compten per a les 3.000.
+e8c04d47	Tornen les cançons
+9641ab38	La torre del fanal
+679348a1	El cercle de contes
+9e1245e5	El camí del nord
+58bba440	Les paraules dels ancians
+64f4300d	El glif es desperta
+debd1fc5	Assolit
