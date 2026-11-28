@@ -21268,8 +21268,8 @@
    "word": "兵器",
    "pos": "noun",
    "meaning": "weapons; arms (へいき)",
-   "sentence": "核⟦兵器⟧に反対です。",
-   "translation": "I'm against nuclear ⟦weapons⟧."
+   "sentence": "その国は危険な⟦兵器⟧を持っています。",
+   "translation": "That country has dangerous ⟦weapons⟧."
   },
   {
    "n": 1238,
@@ -22452,8 +22452,8 @@
    "word": "大使",
    "pos": "noun",
    "meaning": "ambassador (たいし: 大使館 embassy)",
-   "sentence": "⟦大使⟧館でビザをもらいました。",
-   "translation": "I got my visa at the ⟦embassy⟧."
+   "sentence": "⟦大使⟧が記者会見を開きました。",
+   "translation": "The ⟦ambassador⟧ held a press conference."
   },
   {
    "n": 1386,
@@ -23364,8 +23364,8 @@
    "word": "帝国",
    "pos": "noun",
    "meaning": "empire (ていこく)",
-   "sentence": "ローマ⟦帝国⟧について学びました。",
-   "translation": "We learned about the Roman ⟦Empire⟧."
+   "sentence": "その⟦帝国⟧は三百年続きました。",
+   "translation": "That ⟦empire⟧ lasted three hundred years."
   },
   {
    "n": 1500,
@@ -25684,8 +25684,8 @@
    "word": "黄色",
    "pos": "noun",
    "meaning": "yellow (きいろ)",
-   "sentence": "庭に⟦黄色⟧い花が咲いています。",
-   "translation": "⟦Yellow⟧ flowers are blooming in the garden."
+   "sentence": "⟦黄色⟧が一番好きな色です。",
+   "translation": "⟦Yellow⟧ is my favourite colour."
   },
   {
    "n": 1790,
@@ -27060,8 +27060,8 @@
    "word": "長年",
    "pos": "noun",
    "meaning": "many years (ながねん)",
-   "sentence": "⟦長年⟧の夢がかないました。",
-   "translation": "My ⟦long-held⟧ dream came true."
+   "sentence": "⟦長年⟧、この町に住んでいます。",
+   "translation": "I've lived in this town for ⟦many years⟧."
   },
   {
    "n": 1962,
@@ -28636,8 +28636,8 @@
    "word": "モデル",
    "pos": "noun",
    "meaning": "model",
-   "sentence": "姉はファッション⟦モデル⟧です。",
-   "translation": "My sister is a fashion ⟦model⟧."
+   "sentence": "姉は⟦モデル⟧の仕事をしています。",
+   "translation": "My sister works as a ⟦model⟧."
   },
   {
    "n": 2159,
@@ -29852,8 +29852,8 @@
    "word": "構える",
    "pos": "verb",
    "meaning": "to take a stance; to aim (a weapon); to set up (かまえる)",
-   "sentence": "銃を⟦構え⟧ろ！",
-   "translation": "⟦Aim⟧ your guns!"
+   "sentence": "カメラを⟦構え⟧てください。",
+   "translation": "Please ⟦get⟧ your camera ready."
   },
   {
    "n": 2311,
@@ -31196,8 +31196,8 @@
    "word": "野獣",
    "pos": "noun",
    "meaning": "beast; wild animal (やじゅう)",
-   "sentence": "子どもの頃、「美女と⟦野獣⟧」が好きでした。",
-   "translation": "As a kid, I loved \"Beauty and the ⟦Beast⟧.\""
+   "sentence": "森で⟦野獣⟧に出会いました。",
+   "translation": "I came across a wild ⟦beast⟧ in the forest."
   },
   {
    "n": 2479,
@@ -32820,8 +32820,8 @@
    "word": "天皇",
    "pos": "noun",
    "meaning": "emperor (of Japan) (てんのう)",
-   "sentence": "⟦天皇⟧誕生日は祝日です。",
-   "translation": "The ⟦Emperor⟧'s birthday is a national holiday."
+   "sentence": "⟦天皇⟧は日本の象徴です。",
+   "translation": "The ⟦Emperor⟧ is the symbol of Japan."
   },
   {
    "n": 2682,
@@ -33091,7 +33091,7 @@
    "n": 2715,
    "word": "流す",
    "pos": "verb",
-   "meaning": "to let flow; to flush; to play (music)",
+   "meaning": "to let flow; to flush; to play (music) (ながす)",
    "sentence": "トイレの水を⟦流し⟧てください。",
    "translation": "Please ⟦flush⟧ the toilet."
   },

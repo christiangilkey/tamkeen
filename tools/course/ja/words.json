@@ -9373,7 +9373,8 @@
       "meaning": "no; without; un- (む: 無意味 pointless)",
       "sentence": "そんなことをしても⟦無⟧意味です。",
       "translation": "It's ⟦pointless⟧ to do that.",
-      "say": "む"
+      "say": "む",
+      "form": "無意味"
     },
     {
       "n": 1012,
@@ -9383,7 +9384,8 @@
       "meaning": "Mr.; Ms.; sir (very polite, after a name) (さま)",
       "sentence": "お客⟦様⟧、こちらへどうぞ。",
       "translation": "This way please, ⟦sir⟧.",
-      "say": "さま"
+      "say": "さま",
+      "form": "お客様"
     },
     {
       "n": 1013,
@@ -9486,7 +9488,8 @@
       "meaning": "un-; in-; not (ふ: 不便 inconvenient)",
       "sentence": "この町は⟦不⟧便です。",
       "translation": "This town is ⟦inconvenient⟧.",
-      "say": "ふ"
+      "say": "ふ",
+      "form": "不便"
     },
     {
       "n": 1024,
@@ -9495,7 +9498,8 @@
       "pos": "prefix",
       "meaning": "(polite word before a noun: お茶, お名前)",
       "sentence": "⟦お⟧茶をどうぞ。",
-      "translation": "Please have some ⟦tea⟧."
+      "translation": "Please have some ⟦tea⟧.",
+      "form": "お茶"
     },
     {
       "n": 1025,
@@ -10032,7 +10036,8 @@
       "meaning": "ceremony; formula (しき)",
       "sentence": "友達の結婚⟦式⟧に行きました。",
       "translation": "I went to my friend's wedding ⟦ceremony⟧.",
-      "say": "しき"
+      "say": "しき",
+      "form": "結婚式"
     },
     {
       "n": 1083,
@@ -11444,8 +11449,8 @@
       "word": "兵器",
       "pos": "noun",
       "meaning": "weapons; arms (へいき)",
-      "sentence": "核⟦兵器⟧に反対です。",
-      "translation": "I'm against nuclear ⟦weapons⟧."
+      "sentence": "その国は危険な⟦兵器⟧を持っています。",
+      "translation": "That country has dangerous ⟦weapons⟧."
     },
     {
       "n": 1238,
@@ -11481,7 +11486,8 @@
       "pos": "noun",
       "meaning": "nerves (しんけい: 神経質 nervous)",
       "sentence": "試験の前は⟦神経⟧質になります。",
-      "translation": "I get ⟦nervous⟧ before exams."
+      "translation": "I get ⟦nervous⟧ before exams.",
+      "form": "神経質"
     },
     {
       "n": 1242,
@@ -12725,7 +12731,8 @@
       "pos": "suffix",
       "meaning": "(after the name of a child, a friend or a family member; affectionate)",
       "sentence": "お姉⟦ちゃん⟧、待って！",
-      "translation": "Wait, ⟦sis⟧!"
+      "translation": "Wait, ⟦sis⟧!",
+      "form": "姉ちゃん"
     },
     {
       "n": 1379,
@@ -12788,8 +12795,8 @@
       "word": "大使",
       "pos": "noun",
       "meaning": "ambassador (たいし: 大使館 embassy)",
-      "sentence": "⟦大使⟧館でビザをもらいました。",
-      "translation": "I got my visa at the ⟦embassy⟧."
+      "sentence": "⟦大使⟧が記者会見を開きました。",
+      "translation": "The ⟦ambassador⟧ held a press conference."
     },
     {
       "n": 1386,
@@ -13261,7 +13268,8 @@
       "pos": "noun",
       "meaning": "the same time (どうじ)",
       "sentence": "二人は⟦同時⟧に笑いました。",
-      "translation": "They both laughed ⟦at the same time⟧."
+      "translation": "They both laughed ⟦at the same time⟧.",
+      "form": "同時に"
     },
     {
       "n": 1438,
@@ -13826,8 +13834,8 @@
       "word": "帝国",
       "pos": "noun",
       "meaning": "empire (ていこく)",
-      "sentence": "ローマ⟦帝国⟧について学びました。",
-      "translation": "We learned about the Roman ⟦Empire⟧."
+      "sentence": "その⟦帝国⟧は三百年続きました。",
+      "translation": "That ⟦empire⟧ lasted three hundred years."
     },
     {
       "n": 1500,
@@ -15664,7 +15672,8 @@
       "pos": "noun",
       "meaning": "effect; action (さよう: 副作用 side effect)",
       "sentence": "この薬には副⟦作用⟧があります。",
-      "translation": "This medicine has side ⟦effects⟧."
+      "translation": "This medicine has side ⟦effects⟧.",
+      "form": "副作用"
     },
     {
       "n": 1702,
@@ -15765,7 +15774,8 @@
       "pos": "noun",
       "meaning": "art; fine arts (びじゅつ: 美術館 art museum)",
       "sentence": "週末に⟦美術⟧館へ行きました。",
-      "translation": "I went to an ⟦art⟧ museum on the weekend."
+      "translation": "I went to an ⟦art⟧ museum on the weekend.",
+      "form": "美術館"
     },
     {
       "n": 1713,
@@ -16463,8 +16473,8 @@
       "word": "黄色",
       "pos": "noun",
       "meaning": "yellow (きいろ)",
-      "sentence": "庭に⟦黄色⟧い花が咲いています。",
-      "translation": "⟦Yellow⟧ flowers are blooming in the garden."
+      "sentence": "⟦黄色⟧が一番好きな色です。",
+      "translation": "⟦Yellow⟧ is my favourite colour."
     },
     {
       "n": 1790,
@@ -17683,7 +17693,8 @@
       "pos": "noun",
       "meaning": "sweets; snacks (かし: お菓子)",
       "sentence": "子供たちにお⟦菓子⟧をあげました。",
-      "translation": "I gave the kids some ⟦sweets⟧."
+      "translation": "I gave the kids some ⟦sweets⟧.",
+      "form": "お菓子"
     },
     {
       "n": 1924,
@@ -17954,7 +17965,8 @@
       "pos": "noun",
       "meaning": "firefighting (しょうぼう: 消防車 fire truck)",
       "sentence": "⟦消防⟧車が走っていきました。",
-      "translation": "A ⟦fire⟧ truck went by."
+      "translation": "A ⟦fire⟧ truck went by.",
+      "form": "消防車"
     },
     {
       "n": 1954,
@@ -18026,8 +18038,8 @@
       "word": "長年",
       "pos": "noun",
       "meaning": "many years (ながねん)",
-      "sentence": "⟦長年⟧の夢がかないました。",
-      "translation": "My ⟦long-held⟧ dream came true."
+      "sentence": "⟦長年⟧、この町に住んでいます。",
+      "translation": "I've lived in this town for ⟦many years⟧."
     },
     {
       "n": 1962,
@@ -18342,7 +18354,8 @@
       "pos": "noun",
       "meaning": "national defense (こくぼう)",
       "sentence": "彼は⟦国防⟧省で働いています。",
-      "translation": "He works at the ⟦Defense⟧ Department."
+      "translation": "He works at the ⟦Defense⟧ Department.",
+      "form": "国防省"
     },
     {
       "n": 1997,
@@ -18959,7 +18972,8 @@
       "pos": "noun",
       "meaning": "atom (げんし: 原子力 nuclear power)",
       "sentence": "⟦原子⟧力発電所の近くに住んでいます。",
-      "translation": "I live near a ⟦nuclear⟧ power plant."
+      "translation": "I live near a ⟦nuclear⟧ power plant.",
+      "form": "原子力"
     },
     {
       "n": 2065,
@@ -19193,7 +19207,8 @@
       "pos": "noun",
       "meaning": "protection; guardian (しゅご: 守護神)",
       "sentence": "この神様は村の⟦守護⟧神です。",
-      "translation": "This god is the village's ⟦guardian⟧ deity."
+      "translation": "This god is the village's ⟦guardian⟧ deity.",
+      "form": "守護神"
     },
     {
       "n": 2091,
@@ -19814,8 +19829,8 @@
       "word": "モデル",
       "pos": "noun",
       "meaning": "model",
-      "sentence": "姉はファッション⟦モデル⟧です。",
-      "translation": "My sister is a fashion ⟦model⟧."
+      "sentence": "姉は⟦モデル⟧の仕事をしています。",
+      "translation": "My sister works as a ⟦model⟧."
     },
     {
       "n": 2159,
@@ -20713,7 +20728,8 @@
       "pos": "noun",
       "meaning": "control (かんせい: 管制塔 control tower)",
       "sentence": "⟦管制⟧塔から連絡がありました。",
-      "translation": "We heard from the ⟦control⟧ tower."
+      "translation": "We heard from the ⟦control⟧ tower.",
+      "form": "管制塔"
     },
     {
       "n": 2258,
@@ -21194,8 +21210,8 @@
       "word": "構える",
       "pos": "verb",
       "meaning": "to take a stance; to aim (a weapon); to set up (かまえる)",
-      "sentence": "銃を⟦構え⟧ろ！",
-      "translation": "⟦Aim⟧ your guns!",
+      "sentence": "カメラを⟦構え⟧てください。",
+      "translation": "Please ⟦get⟧ your camera ready.",
       "form": "構え"
     },
     {
@@ -21259,7 +21275,8 @@
       "pos": "noun",
       "meaning": "(email) address",
       "sentence": "メール⟦アドレス⟧を教えてください。",
-      "translation": "Can you give me your email ⟦address⟧?"
+      "translation": "Can you give me your email ⟦address⟧?",
+      "form": "メールアドレス"
     },
     {
       "n": 2318,
@@ -21749,7 +21766,8 @@
       "pos": "noun",
       "meaning": "lifesaving (きゅうめい: 救命胴衣 life jacket)",
       "sentence": "⟦救命⟧胴衣を着てください。",
-      "translation": "Please put on your ⟦life⟧ jacket."
+      "translation": "Please put on your ⟦life⟧ jacket.",
+      "form": "救命胴衣"
     },
     {
       "n": 2372,
@@ -22717,8 +22735,8 @@
       "word": "野獣",
       "pos": "noun",
       "meaning": "beast; wild animal (やじゅう)",
-      "sentence": "子どもの頃、「美女と⟦野獣⟧」が好きでした。",
-      "translation": "As a kid, I loved \"Beauty and the ⟦Beast⟧.\""
+      "sentence": "森で⟦野獣⟧に出会いました。",
+      "translation": "I came across a wild ⟦beast⟧ in the forest."
     },
     {
       "n": 2479,
@@ -24543,7 +24561,8 @@
       "pos": "noun",
       "meaning": "in one go; all at once (いっき: 一気に)",
       "sentence": "ビールを⟦一気⟧に飲みました。",
-      "translation": "He drank the beer ⟦in one go⟧."
+      "translation": "He drank the beer ⟦in one go⟧.",
+      "form": "一気に"
     },
     {
       "n": 2680,
@@ -24560,8 +24579,8 @@
       "word": "天皇",
       "pos": "noun",
       "meaning": "emperor (of Japan) (てんのう)",
-      "sentence": "⟦天皇⟧誕生日は祝日です。",
-      "translation": "The ⟦Emperor⟧'s birthday is a national holiday."
+      "sentence": "⟦天皇⟧は日本の象徴です。",
+      "translation": "The ⟦Emperor⟧ is the symbol of Japan."
     },
     {
       "n": 2682,
@@ -24868,7 +24887,7 @@
       "rank": 3136,
       "word": "流す",
       "pos": "verb",
-      "meaning": "to let flow; to flush; to play (music)",
+      "meaning": "to let flow; to flush; to play (music) (ながす)",
       "sentence": "トイレの水を⟦流し⟧てください。",
       "translation": "Please ⟦flush⟧ the toilet.",
       "form": "流し"
@@ -25563,7 +25582,8 @@
       "pos": "noun",
       "meaning": "meeting face to face (たいめん)",
       "sentence": "今日は初⟦対面⟧ですね。",
-      "translation": "It's the first time we've ⟦met⟧, isn't it?"
+      "translation": "It's the first time we've ⟦met⟧, isn't it?",
+      "form": "初対面"
     },
     {
       "n": 2792,
@@ -26104,7 +26124,8 @@
       "pos": "noun",
       "meaning": "soft; software (short for ソフトウェア); soft-serve (ソフトクリーム)",
       "sentence": "⟦ソフト⟧クリームを食べました。",
-      "translation": "I had a ⟦soft-serve⟧ ice cream."
+      "translation": "I had a ⟦soft-serve⟧ ice cream.",
+      "form": "ソフトクリーム"
     },
     {
       "n": 2852,
@@ -27458,7 +27479,8 @@
       "meaning": "Japanese style (わ: 和食 Japanese food); harmony",
       "sentence": "夕食は⟦和⟧食にしましょう。",
       "translation": "Let's have ⟦Japanese⟧ food for dinner.",
-      "say": "わ"
+      "say": "わ",
+      "form": "和食"
     }
   ]
 }

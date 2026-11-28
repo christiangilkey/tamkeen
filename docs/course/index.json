@@ -167,9 +167,9 @@
    "variety": "Standard Japanese, polite です/ます style",
    "words": 3000,
    "planned": 3000,
-   "bytes": 889074,
+   "bytes": 889125,
    "audio_bytes": 13199435,
-   "sha256": "e15dbe815740202ad75cf791d81620b054ba0e2ec7b44a5b9499961fe6e13a7b",
+   "sha256": "398104edc2e8656fd6984f54ef50d18740ead632537a6c83effb25d0119d1092",
    "voice": {
     "engine": "azure",
     "name": "Nanami (Azure, Japan)",
