@@ -141,16 +141,16 @@
   },
   "ex-fr": {
    "file": "fr-examples.json.gz",
-   "bytes": 3883098,
-   "sha256": "4528438a3efa72edeccb9d56c07a346481cc57eaab975fe3d7629c415a2d1fd9",
+   "bytes": 3940797,
+   "sha256": "8e33745057c17e5e61f25f529c7fa7ee5345ea4c0d981315b2926c1a105f4b40",
    "title": "French example sentences",
    "db": "Tatoeba + English Wiktionary (Wiktextract) + Tamkeen's Basics course",
    "license": "CC-BY-2.0-FR + CC-BY-SA-4.0",
-   "sentences": 77977,
+   "sentences": 79962,
    "wiktionary": 7975,
    "pronunciations": 64201,
-   "course": 984,
-   "forms": 23698
+   "course": 2969,
+   "forms": 23718
   },
   "ex-hi": {
    "file": "hi-examples.json.gz",
