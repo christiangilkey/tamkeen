@@ -10221,8 +10221,8 @@
       "word": "ลูกสาว",
       "pos": "noun",
       "meaning": "(lûuk-sǎao) daughter",
-      "sentence": "⟦ลูกสาว⟧ฉันเรียนอยู่ ป.สาม",
-      "translation": "My ⟦daughter⟧ is in third grade."
+      "sentence": "⟦ลูกสาว⟧ฉันเรียนอยู่ประถมสาม",
+      "translation": "My ⟦daughter⟧ is in Year 3 of primary school."
     },
     {
       "n": 1136,
@@ -14523,8 +14523,8 @@
       "word": "รองรับ",
       "pos": "verb",
       "meaning": "(rɔɔng-ráp) to support (a system, a format), to handle; to cater for",
-      "sentence": "มือถือรุ่นนี้⟦รองรับ⟧ 5G ไหม",
-      "translation": "Does this phone ⟦support⟧ 5G?"
+      "sentence": "มือถือรุ่นนี้⟦รองรับ⟧ซิมสองใบ",
+      "translation": "This phone ⟦supports⟧ two SIM cards."
     },
     {
       "n": 1614,
@@ -15899,7 +15899,7 @@
       "rank": 1960,
       "word": "เออ",
       "pos": "intj",
-      "meaning": "(əə) yeah, OK (casual, to friends or younger people); oh yes (remembering)",
+      "meaning": "(əə, said like \"er\") yeah, OK (casual, to friends or younger people); oh yes (remembering)",
       "sentence": "⟦เออ⟧ ลืมไปเลย",
       "translation": "⟦Oh yeah⟧, I totally forgot."
     },
@@ -17348,7 +17348,7 @@
       "rank": 2157,
       "word": "เอ่อ",
       "pos": "intj",
-      "meaning": "(ə̀ə) um, er (when hesitating)",
+      "meaning": "(ə̀ə, said like \"er\") um, er (when hesitating)",
       "sentence": "⟦เอ่อ⟧ ขอคิดก่อนนะ",
       "translation": "⟦Um⟧, let me think first."
     },
@@ -19103,7 +19103,7 @@
       "rank": 2407,
       "word": "อ้อ",
       "pos": "intj",
-      "meaning": "(ɔ̂ɔ) oh, ah (when you understand or remember)",
+      "meaning": "(ɔ̂ɔ, said like \"aw\") oh, ah (when you understand or remember)",
       "sentence": "⟦อ้อ⟧ เข้าใจแล้ว",
       "translation": "⟦Oh⟧, I get it now."
     },
@@ -21983,7 +21983,7 @@
       "rank": 2821,
       "word": "แอร์",
       "pos": "noun",
-      "meaning": "(ɛɛ) air conditioner, air con; (casual) flight attendant",
+      "meaning": "(ɛɛ, from English \"air\") air conditioner, air con; (casual) flight attendant",
       "sentence": "เปิด⟦แอร์⟧หน่อย ร้อนมาก",
       "translation": "Turn on the ⟦air con⟧, it's really hot."
     },
@@ -25925,7 +25925,7 @@
       "rank": 3426,
       "word": "เอ๊ะ",
       "pos": "intj",
-      "meaning": "(é) huh?, hang on, eh? (surprise, puzzlement)",
+      "meaning": "(éh) huh?, hang on, eh? (surprise, puzzlement)",
       "sentence": "⟦เอ๊ะ⟧ กุญแจหายไปไหน",
       "translation": "⟦Huh⟧, where have my keys gone?"
     },

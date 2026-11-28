@@ -231,9 +231,9 @@
    "variety": "Central Thai (standard Thai, as spoken in Bangkok)",
    "words": 3000,
    "planned": 3000,
-   "bytes": 1015744,
+   "bytes": 1015862,
    "audio_bytes": 11671033,
-   "sha256": "62f2564bd04cc67c6fd94d1cd08989918f717c51a384321e70bc332ff366ec1c",
+   "sha256": "8a3a534e06e67a000b6eaaae78e69f03643524748b2f38c6cd67a941f454d6ce",
    "voice": {
     "engine": "azure",
     "name": "Premwadee (Azure, Thailand)",

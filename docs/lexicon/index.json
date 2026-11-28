@@ -245,8 +245,8 @@
   },
   "ex-th": {
    "file": "th-examples.json.gz",
-   "bytes": 480214,
-   "sha256": "74f66b772bd3a829305b7f0dcd0dbdbf63c38564e4788e61c27f4a5aaf9d7499",
+   "bytes": 480241,
+   "sha256": "6a1b96f697b8e0d4f326832d6556080f098384ba0bdf8be0c952d951553696b5",
    "title": "Thai example sentences",
    "db": "Tatoeba + English Wiktionary (Wiktextract) + Tamkeen's Basics course",
    "license": "CC-BY-2.0-FR + CC-BY-SA-4.0",
