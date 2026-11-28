@@ -1,0 +1,6 @@
+# What is new in v0.79.1 (web/js/whatsnew.js).
+9c0ffeec	高频词现已扩展到 3,000 个
+d1591a1b	影视：Netflix 和 Prime Video 并排
+fa92e585	农场和池塘随昼夜变化
+3183b077	抽查现在给你 8 秒
+9f8006d6	基础重新显示单词

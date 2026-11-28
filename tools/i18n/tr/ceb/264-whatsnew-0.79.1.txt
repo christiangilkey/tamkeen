@@ -1,0 +1,6 @@
+# What is new in v0.79.1 (web/js/whatsnew.js).
+9c0ffeec	Ang Frequency words moabot na hangtod 3,000
+d1591a1b	Movies/TV: Netflix ug Prime Video magkatupad
+fa92e585	Ang uma ug ang linaw mosunod sa adlaw ug gabii
+3183b077	Ang spot check mohatag nimo og 8 ka segundo
+9f8006d6	Ang Basics nagpakita na usab sa mga pulong niini

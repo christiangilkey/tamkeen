@@ -1,0 +1,6 @@
+# What is new in v0.79.1 (web/js/whatsnew.js).
+9c0ffeec	Les paraules freqüents arriben ara fins a 3.000
+d1591a1b	Pel·lícules i sèries: Netflix i Prime Video l'un al costat de l'altre
+fa92e585	La granja i l'estany segueixen el dia i la nit
+3183b077	Les comprovacions ràpides et donen 8 segons
+9f8006d6	Bàsics torna a mostrar les seves paraules

@@ -1,0 +1,6 @@
+# What is new in v0.79.1 (web/js/whatsnew.js).
+9c0ffeec	Le parole frequenti arrivano ora fino a 3.000
+d1591a1b	Film/TV: Netflix e Prime Video fianco a fianco
+fa92e585	La fattoria e lo stagno seguono il giorno e la notte
+3183b077	I controlli lampo ti danno 8 secondi
+9f8006d6	Le basi mostrano di nuovo le loro parole

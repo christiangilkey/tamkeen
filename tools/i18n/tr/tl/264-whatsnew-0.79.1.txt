@@ -1,0 +1,6 @@
+# What is new in v0.79.1 (web/js/whatsnew.js).
+9c0ffeec	Umaabot na hanggang 3,000 ang Frequency words
+d1591a1b	Movies/TV: Netflix at Prime Video magkatabi
+fa92e585	Sumusunod ang bukid at ang lawa sa araw at gabi
+3183b077	Bibigyan ka ng spot check ng 8 segundo
+9f8006d6	Ipinapakita na muli ng Basics ang mga salita nito

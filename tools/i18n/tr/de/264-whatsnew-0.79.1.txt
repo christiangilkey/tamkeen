@@ -1,0 +1,6 @@
+# What is new in v0.79.1 (web/js/whatsnew.js).
+9c0ffeec	Häufigste Wörter gehen jetzt bis 3.000
+d1591a1b	Filme/Serien: Netflix und Prime Video nebeneinander
+fa92e585	Hof und Teich folgen Tag und Nacht
+3183b077	Stichproben geben dir 8 Sekunden
+9f8006d6	Grundlagen zeigt seine Wörter wieder
