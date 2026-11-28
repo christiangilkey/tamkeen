@@ -21407,6 +21407,456 @@
       "meaning": "to kneel",
       "sentence": "⟦Miluhod⟧ siya sa simbahan.",
       "translation": "She ⟦knelt⟧ in church."
+    },
+    {
+      "n": 2376,
+      "rank": 5878,
+      "word": "uyoan",
+      "pos": "noun",
+      "meaning": "uncle",
+      "sentence": "Taga-Bohol ang akong ⟦uyoan⟧.",
+      "translation": "My ⟦uncle⟧ is from Bohol."
+    },
+    {
+      "n": 2377,
+      "rank": 5881,
+      "word": "gramo",
+      "pos": "noun",
+      "meaning": "gram",
+      "sentence": "Pila ka ⟦gramo⟧ ang asukal?",
+      "translation": "How many ⟦grams⟧ of sugar?"
+    },
+    {
+      "n": 2378,
+      "rank": 5883,
+      "word": "isumite",
+      "pos": "verb",
+      "meaning": "to submit; to hand in",
+      "sentence": "⟦Isumite⟧ ang imong report ugma.",
+      "translation": "⟦Hand in⟧ your report tomorrow."
+    },
+    {
+      "n": 2379,
+      "rank": 5918,
+      "word": "tabil",
+      "pos": "adj",
+      "meaning": "talkative; mouthy (tabilan)",
+      "sentence": "⟦Tabilan⟧ kaayo siya.",
+      "translation": "She's so ⟦talkative⟧."
+    },
+    {
+      "n": 2380,
+      "rank": 5920,
+      "word": "aircon",
+      "pos": "noun",
+      "meaning": "air conditioner",
+      "sentence": "Palonga ang ⟦aircon⟧.",
+      "translation": "Turn off the ⟦aircon⟧."
+    },
+    {
+      "n": 2381,
+      "rank": 5941,
+      "word": "sakmit",
+      "pos": "verb",
+      "meaning": "to snatch (nasakmit)",
+      "sentence": "⟦Nasakmit⟧ sa kawatan ang iyang cellphone.",
+      "translation": "A thief ⟦snatched⟧ her cellphone."
+    },
+    {
+      "n": 2382,
+      "rank": 5944,
+      "word": "pilay",
+      "pos": "verb",
+      "meaning": "to sprain; sprained (napilay)",
+      "sentence": "⟦Napilay⟧ ang iyang tiil.",
+      "translation": "He ⟦sprained⟧ his ankle."
+    },
+    {
+      "n": 2383,
+      "rank": 5951,
+      "word": "limos",
+      "pos": "noun",
+      "meaning": "alms; to beg (makililimos)",
+      "sentence": "Nangayo siya og ⟦limos⟧.",
+      "translation": "He begged for ⟦alms⟧."
+    },
+    {
+      "n": 2384,
+      "rank": 5996,
+      "word": "argumento",
+      "pos": "noun",
+      "meaning": "argument (reasoning)",
+      "sentence": "Lig-on ang iyang ⟦argumento⟧.",
+      "translation": "His ⟦argument⟧ is strong."
+    },
+    {
+      "n": 2385,
+      "rank": 6018,
+      "word": "ektarya",
+      "pos": "noun",
+      "meaning": "hectare",
+      "sentence": "Napulo ka ⟦ektarya⟧ ang ilang yuta.",
+      "translation": "Their land is ten ⟦hectares⟧."
+    },
+    {
+      "n": 2386,
+      "rank": 6019,
+      "word": "salop",
+      "pos": "verb",
+      "meaning": "to set (the sun); sunset (pagsalop)",
+      "sentence": "Nindot ang ⟦pagsalop⟧ sa adlaw.",
+      "translation": "The ⟦sunset⟧ is beautiful."
+    },
+    {
+      "n": 2387,
+      "rank": 6026,
+      "word": "labad",
+      "pos": "noun",
+      "meaning": "headache (labad sa ulo)",
+      "sentence": "⟦Labad⟧ kaayo ang akong ulo.",
+      "translation": "I have a bad ⟦headache⟧."
+    },
+    {
+      "n": 2388,
+      "rank": 6034,
+      "word": "luag",
+      "pos": "adj",
+      "meaning": "loose",
+      "sentence": "⟦Luag⟧ ang akong pantalon.",
+      "translation": "My trousers are ⟦loose⟧."
+    },
+    {
+      "n": 2389,
+      "rank": 6038,
+      "word": "tualya",
+      "pos": "noun",
+      "meaning": "towel",
+      "sentence": "Asa ang akong ⟦tualya⟧?",
+      "translation": "Where's my ⟦towel⟧?"
+    },
+    {
+      "n": 2390,
+      "rank": 6039,
+      "word": "nerbiyos",
+      "pos": "noun",
+      "meaning": "nerves; nervous",
+      "sentence": "⟦Nerbiyos⟧ kaayo ko.",
+      "translation": "I'm so ⟦nervous⟧."
+    },
+    {
+      "n": 2391,
+      "rank": 6052,
+      "word": "piyesa",
+      "pos": "noun",
+      "meaning": "spare part",
+      "sentence": "Wala nay ⟦piyesa⟧ ani nga motor.",
+      "translation": "There are no ⟦parts⟧ for this motorbike anymore."
+    },
+    {
+      "n": 2392,
+      "rank": 6053,
+      "word": "maypa",
+      "pos": "adv",
+      "meaning": "better (maypa pa: it would be better)",
+      "sentence": "⟦Maypa⟧ pa nga mopauli ta.",
+      "translation": "We'd ⟦better⟧ go home."
+    },
+    {
+      "n": 2393,
+      "rank": 6054,
+      "word": "huwes",
+      "pos": "noun",
+      "meaning": "judge",
+      "sentence": "Ang ⟦huwes⟧ ang mohukom.",
+      "translation": "The ⟦judge⟧ will decide."
+    },
+    {
+      "n": 2394,
+      "rank": 6082,
+      "word": "reyalidad",
+      "pos": "noun",
+      "meaning": "reality",
+      "sentence": "Kini ang ⟦reyalidad⟧.",
+      "translation": "This is ⟦reality⟧."
+    },
+    {
+      "n": 2395,
+      "rank": 6089,
+      "word": "paak",
+      "pos": "verb",
+      "meaning": "to bite",
+      "sentence": "⟦Gipaak⟧ ko sa iro.",
+      "translation": "A dog ⟦bit⟧ me."
+    },
+    {
+      "n": 2396,
+      "rank": 6096,
+      "word": "lugaw",
+      "pos": "noun",
+      "meaning": "rice porridge",
+      "sentence": "Maayo ang init nga ⟦lugaw⟧ kon masakiton.",
+      "translation": "Hot ⟦porridge⟧ is good when you're sick."
+    },
+    {
+      "n": 2397,
+      "rank": 6106,
+      "word": "buko",
+      "pos": "noun",
+      "meaning": "young coconut",
+      "sentence": "Presko kaayo ang ⟦buko⟧.",
+      "translation": "⟦Young coconut⟧ is so refreshing."
+    },
+    {
+      "n": 2398,
+      "rank": 6111,
+      "word": "tropikal",
+      "pos": "adj",
+      "meaning": "tropical",
+      "sentence": "⟦Tropikal⟧ ang klima sa Pilipinas.",
+      "translation": "The Philippines has a ⟦tropical⟧ climate."
+    },
+    {
+      "n": 2399,
+      "rank": 6123,
+      "word": "bastos",
+      "pos": "adj",
+      "meaning": "rude",
+      "sentence": "⟦Bastos⟧ kaayo siya.",
+      "translation": "He's so ⟦rude⟧."
+    },
+    {
+      "n": 2400,
+      "rank": 6129,
+      "word": "pauna",
+      "pos": "noun",
+      "meaning": "down payment; advance",
+      "sentence": "Naa bay ⟦pauna⟧?",
+      "translation": "Is there a ⟦down payment⟧?"
+    },
+    {
+      "n": 2401,
+      "rank": 6131,
+      "word": "kamiseta",
+      "pos": "noun",
+      "meaning": "T-shirt; undershirt",
+      "sentence": "Puti ang iyang ⟦kamiseta⟧.",
+      "translation": "His ⟦T-shirt⟧ is white."
+    },
+    {
+      "n": 2402,
+      "rank": 6148,
+      "word": "balkonahe",
+      "pos": "noun",
+      "meaning": "balcony",
+      "sentence": "Naglingkod mi sa ⟦balkonahe⟧.",
+      "translation": "We sat on the ⟦balcony⟧."
+    },
+    {
+      "n": 2403,
+      "rank": 6172,
+      "word": "balibad",
+      "pos": "verb",
+      "meaning": "to turn down; to refuse",
+      "sentence": "⟦Mibalibad⟧ siya sa akong tanyag.",
+      "translation": "She ⟦turned down⟧ my offer."
+    },
+    {
+      "n": 2404,
+      "rank": 6181,
+      "word": "ATM",
+      "pos": "noun",
+      "meaning": "ATM",
+      "sentence": "Asa ang pinakaduol nga ⟦ATM⟧?",
+      "translation": "Where's the nearest ⟦ATM⟧?"
+    },
+    {
+      "n": 2405,
+      "rank": 6189,
+      "word": "hamis",
+      "pos": "adj",
+      "meaning": "smooth",
+      "sentence": "⟦Hamis⟧ ang iyang panit.",
+      "translation": "Her skin is ⟦smooth⟧."
+    },
+    {
+      "n": 2406,
+      "rank": 6223,
+      "word": "busay",
+      "pos": "noun",
+      "meaning": "waterfall",
+      "sentence": "Taas kaayo ang ⟦busay⟧.",
+      "translation": "The ⟦waterfall⟧ is very high."
+    },
+    {
+      "n": 2407,
+      "rank": 6236,
+      "word": "tanod",
+      "pos": "noun",
+      "meaning": "village watchman",
+      "sentence": "Gidakop siya sa ⟦tanod⟧.",
+      "translation": "The village ⟦watchman⟧ caught him."
+    },
+    {
+      "n": 2408,
+      "rank": 6238,
+      "word": "lunop",
+      "pos": "verb",
+      "meaning": "to drown; flood",
+      "sentence": "⟦Nalunop⟧ ang bata sa suba.",
+      "translation": "The child ⟦drowned⟧ in the river."
+    },
+    {
+      "n": 2409,
+      "rank": 6243,
+      "word": "lababo",
+      "pos": "noun",
+      "meaning": "sink",
+      "sentence": "Hugasi ang pinggan sa ⟦lababo⟧.",
+      "translation": "Wash the dishes in the ⟦sink⟧."
+    },
+    {
+      "n": 2410,
+      "rank": 6267,
+      "word": "dosena",
+      "pos": "noun",
+      "meaning": "dozen",
+      "sentence": "Pila ang usa ka ⟦dosena⟧?",
+      "translation": "How much is a ⟦dozen⟧?"
+    },
+    {
+      "n": 2411,
+      "rank": 6280,
+      "word": "kooperatiba",
+      "pos": "noun",
+      "meaning": "cooperative",
+      "sentence": "Miyembro mi sa ⟦kooperatiba⟧.",
+      "translation": "We're members of the ⟦cooperative⟧."
+    },
+    {
+      "n": 2412,
+      "rank": 6284,
+      "word": "elementarya",
+      "pos": "noun",
+      "meaning": "elementary school",
+      "sentence": "Nagtudlo siya sa ⟦elementarya⟧.",
+      "translation": "She teaches at an ⟦elementary school⟧."
+    },
+    {
+      "n": 2413,
+      "rank": 6291,
+      "word": "baktas",
+      "pos": "verb",
+      "meaning": "to walk (on foot)",
+      "sentence": "⟦Nagbaktas⟧ lang mi padulong sa eskwelahan.",
+      "translation": "We just ⟦walked⟧ to school."
+    },
+    {
+      "n": 2414,
+      "rank": 6295,
+      "word": "asaynment",
+      "pos": "noun",
+      "meaning": "assignment; homework",
+      "sentence": "Nahuman na nimo ang imong ⟦asaynment⟧?",
+      "translation": "Have you finished your ⟦assignment⟧?"
+    },
+    {
+      "n": 2415,
+      "rank": 6315,
+      "word": "ting-ulan",
+      "pos": "noun",
+      "meaning": "rainy season",
+      "sentence": "Basa kanunay ang dalan sa ⟦ting-ulan⟧.",
+      "translation": "The roads are always wet in the ⟦rainy season⟧."
+    },
+    {
+      "n": 2416,
+      "rank": 6324,
+      "word": "bombilya",
+      "pos": "noun",
+      "meaning": "light bulb",
+      "sentence": "Ilisi ang ⟦bombilya⟧.",
+      "translation": "Change the ⟦light bulb⟧."
+    },
+    {
+      "n": 2417,
+      "rank": 6337,
+      "word": "agila",
+      "pos": "noun",
+      "meaning": "eagle",
+      "sentence": "Talagsaon ang ⟦agila⟧ sa Pilipinas.",
+      "translation": "The Philippine ⟦eagle⟧ is rare."
+    },
+    {
+      "n": 2418,
+      "rank": 6350,
+      "word": "ariyos",
+      "pos": "noun",
+      "meaning": "earrings",
+      "sentence": "Nindot ang iyang ⟦ariyos⟧.",
+      "translation": "Her ⟦earrings⟧ are lovely."
+    },
+    {
+      "n": 2419,
+      "rank": 6355,
+      "word": "gugol",
+      "pos": "verb",
+      "meaning": "to spend (time, money)",
+      "sentence": "Daghang oras ang akong ⟦gigugol⟧ niini.",
+      "translation": "I've ⟦spent⟧ a lot of time on this."
+    },
+    {
+      "n": 2420,
+      "rank": 6390,
+      "word": "lingkawas",
+      "pos": "verb",
+      "meaning": "to break free; to escape (from hardship)",
+      "sentence": "⟦Nakalingkawas⟧ siya sa kalisud.",
+      "translation": "She ⟦escaped⟧ poverty."
+    },
+    {
+      "n": 2421,
+      "rank": 6438,
+      "word": "ihaw",
+      "pos": "verb",
+      "meaning": "to slaughter (an animal); to grill",
+      "sentence": "⟦Giihaw⟧ nila ang baboy alang sa pista.",
+      "translation": "They ⟦slaughtered⟧ the pig for the fiesta."
+    },
+    {
+      "n": 2422,
+      "rank": 6496,
+      "word": "hapa",
+      "pos": "verb",
+      "meaning": "to lie face down",
+      "sentence": "⟦Mihapa⟧ siya sa higdaan.",
+      "translation": "She lay ⟦face down⟧ on the bed."
+    },
+    {
+      "n": 2423,
+      "rank": 6498,
+      "word": "tungtong",
+      "pos": "verb",
+      "meaning": "to stand on top of; to step on",
+      "sentence": "Ayaw ⟦tungtong⟧ sa lamesa.",
+      "translation": "Don't ⟦stand⟧ on the table."
+    },
+    {
+      "n": 2424,
+      "rank": 6502,
+      "word": "diborsyo",
+      "pos": "noun",
+      "meaning": "divorce",
+      "sentence": "Wala pay ⟦diborsyo⟧ sa Pilipinas.",
+      "translation": "There's still no ⟦divorce⟧ in the Philippines."
+    },
+    {
+      "n": 2425,
+      "rank": 6508,
+      "word": "kanaog",
+      "pos": "verb",
+      "meaning": "to come down; to go down",
+      "sentence": "⟦Mikanaog⟧ siya sa hagdanan.",
+      "translation": "She ⟦came down⟧ the stairs."
     }
   ]
 }
