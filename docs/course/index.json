@@ -117,17 +117,17 @@
    "file": "fr/course.json",
    "title": "French basics",
    "variety": "French (France)",
-   "words": 1000,
-   "planned": 1000,
-   "bytes": 407471,
+   "words": 3000,
+   "planned": 3000,
+   "bytes": 829579,
    "audio_bytes": 11651328,
-   "sha256": "afc4d71e5ec415579158b2e8ea036232f5bd64a557ecf43e3496940d8eca09cf",
+   "sha256": "0185fe8a20fc91c137b5e1ff3b6b2349fa7e13cb76241405785aa7ae2aee34cd",
    "voice": {
     "engine": "azure",
     "name": "Denise (Azure, France)",
     "synthetic": true
    },
-   "built": "2026-10-25"
+   "built": "2026-11-27"
   },
   "hi": {
    "file": "hi/course.json",
