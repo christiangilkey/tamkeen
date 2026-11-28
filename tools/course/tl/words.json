@@ -10869,6 +10869,2260 @@
       "sentence": "⟦Isinilang⟧ siya sa Cebu.",
       "translation": "She ⟦was born⟧ in Cebu.",
       "form": "isinilang"
+    },
+    {
+      "n": 1201,
+      "rank": 1566,
+      "word": "ilathala",
+      "pos": "verb",
+      "meaning": "to publish (inilathala: published)",
+      "sentence": "⟦Inilathala⟧ ang tula niya sa diyaryo.",
+      "translation": "Her poem ⟦was published⟧ in the newspaper.",
+      "form": "inilathala"
+    },
+    {
+      "n": 1202,
+      "rank": 1567,
+      "word": "banta",
+      "pos": "noun",
+      "meaning": "threat (magbanta: to threaten)",
+      "sentence": "May ⟦banta⟧ ng bagyo ngayong linggo.",
+      "translation": "There's a ⟦threat⟧ of a typhoon this week."
+    },
+    {
+      "n": 1203,
+      "rank": 1568,
+      "word": "ilapat",
+      "pos": "verb",
+      "meaning": "to apply (a rule, a method) (paglalapat: application)",
+      "sentence": "⟦Ilapat⟧ mo ang natutunan mo.",
+      "translation": "⟦Apply⟧ what you've learned."
+    },
+    {
+      "n": 1204,
+      "rank": 1569,
+      "word": "ginang",
+      "pos": "noun",
+      "meaning": "Mrs.; madam, lady",
+      "sentence": "Si ⟦Ginang⟧ Santos ang guro namin.",
+      "translation": "⟦Mrs.⟧ Santos is our teacher."
+    },
+    {
+      "n": 1205,
+      "rank": 1570,
+      "word": "respeto",
+      "pos": "noun",
+      "meaning": "respect (respetuhin: to respect)",
+      "sentence": "Kailangan ng ⟦respeto⟧ sa matatanda.",
+      "translation": "Elders deserve ⟦respect⟧."
+    },
+    {
+      "n": 1206,
+      "rank": 1571,
+      "word": "buwis",
+      "pos": "noun",
+      "meaning": "tax",
+      "sentence": "Nagbabayad kami ng ⟦buwis⟧ taun-taon.",
+      "translation": "We pay ⟦taxes⟧ every year."
+    },
+    {
+      "n": 1207,
+      "rank": 1572,
+      "word": "umangat",
+      "pos": "verb",
+      "meaning": "to rise, to go up (angat: ahead; iangat: to lift)",
+      "sentence": "⟦Umangat⟧ ang buhay nila.",
+      "translation": "Their life ⟦got better⟧."
+    },
+    {
+      "n": 1208,
+      "rank": 1576,
+      "word": "gas",
+      "pos": "noun",
+      "meaning": "gas (fuel; cooking gas)",
+      "sentence": "Naubusan kami ng ⟦gas⟧ sa daan.",
+      "translation": "We ran out of ⟦gas⟧ on the road."
+    },
+    {
+      "n": 1209,
+      "rank": 1578,
+      "word": "kampo",
+      "pos": "noun",
+      "meaning": "camp, base (military)",
+      "sentence": "Bumalik sa ⟦kampo⟧ ang mga sundalo.",
+      "translation": "The soldiers went back to ⟦camp⟧."
+    },
+    {
+      "n": 1210,
+      "rank": 1579,
+      "word": "kapitan",
+      "pos": "noun",
+      "meaning": "captain; barangay captain",
+      "sentence": "Kinausap namin ang ⟦kapitan⟧ ng barangay.",
+      "translation": "We spoke to the barangay ⟦captain⟧."
+    },
+    {
+      "n": 1211,
+      "rank": 1580,
+      "word": "koponan",
+      "pos": "noun",
+      "meaning": "team",
+      "sentence": "Nanalo ang ⟦koponan⟧ namin kagabi.",
+      "translation": "Our ⟦team⟧ won last night."
+    },
+    {
+      "n": 1212,
+      "rank": 1582,
+      "word": "pamagat",
+      "pos": "noun",
+      "meaning": "title (of a book, a song)",
+      "sentence": "Ano ang ⟦pamagat⟧ ng kantang iyan?",
+      "translation": "What's the ⟦title⟧ of that song?"
+    },
+    {
+      "n": 1213,
+      "rank": 1584,
+      "word": "tali",
+      "pos": "noun",
+      "meaning": "string, rope; leash (itali: to tie)",
+      "sentence": "Hawakan mo ang ⟦tali⟧ ng aso.",
+      "translation": "Hold the dog's ⟦leash⟧."
+    },
+    {
+      "n": 1214,
+      "rank": 1585,
+      "word": "droga",
+      "pos": "noun",
+      "meaning": "drugs (illegal)",
+      "sentence": "Lumayo ka sa ⟦droga⟧.",
+      "translation": "Stay away from ⟦drugs⟧."
+    },
+    {
+      "n": 1215,
+      "rank": 1586,
+      "word": "republika",
+      "pos": "noun",
+      "meaning": "republic",
+      "sentence": "⟦Republika⟧ ang Pilipinas.",
+      "translation": "The Philippines is a ⟦republic⟧."
+    },
+    {
+      "n": 1216,
+      "rank": 1587,
+      "word": "mamaya",
+      "pos": "adv",
+      "meaning": "later (today)",
+      "sentence": "⟦Mamaya⟧ na tayo kumain.",
+      "translation": "Let's eat ⟦later⟧."
+    },
+    {
+      "n": 1217,
+      "rank": 1588,
+      "word": "ngalan",
+      "pos": "noun",
+      "meaning": "name (formal; sa ngalan ng: in the name of, on behalf of)",
+      "sentence": "Nagsalita siya ⟦sa ngalan⟧ ng kumpanya.",
+      "translation": "She spoke ⟦on behalf⟧ of the company."
+    },
+    {
+      "n": 1218,
+      "rank": 1589,
+      "word": "sagana",
+      "pos": "adj",
+      "meaning": "plentiful, rich in (masagana: abundant)",
+      "sentence": "⟦Sagana⟧ sa isda ang dagat dito.",
+      "translation": "The sea here is ⟦rich⟧ in fish."
+    },
+    {
+      "n": 1219,
+      "rank": 1590,
+      "word": "alamat",
+      "pos": "noun",
+      "meaning": "legend",
+      "sentence": "Alam mo ba ang ⟦alamat⟧ ng pinya?",
+      "translation": "Do you know the ⟦legend⟧ of the pineapple?"
+    },
+    {
+      "n": 1220,
+      "rank": 1591,
+      "word": "hangad",
+      "pos": "noun",
+      "meaning": "wish, aim (hangarin: aim; maghangad: to aspire)",
+      "sentence": "Ang ⟦hangad⟧ ko ay makatapos ng pag-aaral.",
+      "translation": "My ⟦wish⟧ is to finish my studies."
+    },
+    {
+      "n": 1221,
+      "rank": 1592,
+      "word": "baybayin",
+      "pos": "noun",
+      "meaning": "coast, shore; the old Filipino script",
+      "sentence": "Nakatira sila sa ⟦baybayin⟧.",
+      "translation": "They live on the ⟦coast⟧."
+    },
+    {
+      "n": 1222,
+      "rank": 1593,
+      "word": "nayon",
+      "pos": "noun",
+      "meaning": "village",
+      "sentence": "Lumaki ako sa isang maliit na ⟦nayon⟧.",
+      "translation": "I grew up in a small ⟦village⟧."
+    },
+    {
+      "n": 1223,
+      "rank": 1595,
+      "word": "airport",
+      "pos": "noun",
+      "meaning": "airport (paliparan)",
+      "sentence": "Ihahatid kita sa ⟦airport⟧.",
+      "translation": "I'll take you to the ⟦airport⟧."
+    },
+    {
+      "n": 1224,
+      "rank": 1596,
+      "word": "doktor",
+      "pos": "noun",
+      "meaning": "doctor",
+      "sentence": "Magpatingin ka sa ⟦doktor⟧.",
+      "translation": "Go see a ⟦doctor⟧."
+    },
+    {
+      "n": 1225,
+      "rank": 1601,
+      "word": "mayor",
+      "pos": "noun",
+      "meaning": "mayor",
+      "sentence": "Nagsalita ang ⟦mayor⟧ sa plaza.",
+      "translation": "The ⟦mayor⟧ spoke in the town square."
+    },
+    {
+      "n": 1226,
+      "rank": 1604,
+      "word": "showbiz",
+      "pos": "noun",
+      "meaning": "show business, the entertainment world",
+      "sentence": "Matagal na siya sa ⟦showbiz⟧.",
+      "translation": "She's been in ⟦show business⟧ a long time."
+    },
+    {
+      "n": 1227,
+      "rank": 1607,
+      "word": "tanyag",
+      "pos": "adj",
+      "meaning": "famous, well-known (katanyagan: fame)",
+      "sentence": "⟦Tanyag⟧ ang lugar na ito sa mga turista.",
+      "translation": "This place is ⟦famous⟧ among tourists."
+    },
+    {
+      "n": 1228,
+      "rank": 1608,
+      "word": "nakalaan",
+      "pos": "adj",
+      "meaning": "set aside, reserved (for) (ilaan: to set aside)",
+      "sentence": "⟦Nakalaan⟧ ang perang ito sa pag-aaral mo.",
+      "translation": "This money is ⟦set aside⟧ for your studies."
+    },
+    {
+      "n": 1229,
+      "rank": 1609,
+      "word": "kopya",
+      "pos": "noun",
+      "meaning": "copy (kopyahin: to copy)",
+      "sentence": "Bigyan mo ako ng ⟦kopya⟧.",
+      "translation": "Give me a ⟦copy⟧."
+    },
+    {
+      "n": 1230,
+      "rank": 1611,
+      "word": "aksidente",
+      "pos": "noun",
+      "meaning": "accident (naaksidente: had an accident)",
+      "sentence": "Nagkaroon ng ⟦aksidente⟧ sa kanto.",
+      "translation": "There was an ⟦accident⟧ at the corner."
+    },
+    {
+      "n": 1231,
+      "rank": 1612,
+      "word": "kambal",
+      "pos": "noun",
+      "meaning": "twin",
+      "sentence": "⟦Kambal⟧ ang mga anak niya.",
+      "translation": "Her children are ⟦twins⟧."
+    },
+    {
+      "n": 1232,
+      "rank": 1613,
+      "word": "lasa",
+      "pos": "noun",
+      "meaning": "taste, flavor",
+      "sentence": "Ano ang ⟦lasa⟧ nito?",
+      "translation": "What does this ⟦taste⟧ like?"
+    },
+    {
+      "n": 1233,
+      "rank": 1614,
+      "word": "babala",
+      "pos": "noun",
+      "meaning": "warning (balaan: to warn)",
+      "sentence": "Hindi niya pinansin ang ⟦babala⟧.",
+      "translation": "He ignored the ⟦warning⟧."
+    },
+    {
+      "n": 1234,
+      "rank": 1615,
+      "word": "malimit",
+      "pos": "adv",
+      "meaning": "often (kalimitan: usually)",
+      "sentence": "⟦Malimit⟧ siyang dumalaw sa amin.",
+      "translation": "She ⟦often⟧ visits us."
+    },
+    {
+      "n": 1235,
+      "rank": 1616,
+      "word": "porsiyento",
+      "pos": "noun",
+      "meaning": "percent",
+      "sentence": "Sampung ⟦porsiyento⟧ ang diskwento.",
+      "translation": "The discount is ten ⟦percent⟧."
+    },
+    {
+      "n": 1236,
+      "rank": 1617,
+      "word": "sahod",
+      "pos": "noun",
+      "meaning": "salary, wages",
+      "sentence": "Kulang ang ⟦sahod⟧ ko.",
+      "translation": "My ⟦salary⟧ isn't enough."
+    },
+    {
+      "n": 1237,
+      "rank": 1618,
+      "word": "pansamantala",
+      "pos": "adj",
+      "meaning": "temporary; for now (pansamantalang: temporarily)",
+      "sentence": "⟦Pansamantala⟧ lang ang trabahong ito.",
+      "translation": "This job is only ⟦temporary⟧."
+    },
+    {
+      "n": 1238,
+      "rank": 1619,
+      "word": "banyaga",
+      "pos": "noun",
+      "meaning": "foreigner; foreign",
+      "sentence": "Maraming ⟦banyaga⟧ sa Boracay.",
+      "translation": "There are many ⟦foreigners⟧ in Boracay."
+    },
+    {
+      "n": 1239,
+      "rank": 1620,
+      "word": "turista",
+      "pos": "noun",
+      "meaning": "tourist",
+      "sentence": "Dumami ang ⟦turista⟧ ngayong taon.",
+      "translation": "⟦Tourists⟧ have increased this year."
+    },
+    {
+      "n": 1240,
+      "rank": 1621,
+      "word": "pamayanan",
+      "pos": "noun",
+      "meaning": "community",
+      "sentence": "Tumutulong siya sa ⟦pamayanan⟧.",
+      "translation": "She helps the ⟦community⟧."
+    },
+    {
+      "n": 1241,
+      "rank": 1622,
+      "word": "eroplano",
+      "pos": "noun",
+      "meaning": "airplane",
+      "sentence": "Unang beses kong sumakay ng ⟦eroplano⟧.",
+      "translation": "It's my first time on a ⟦plane⟧."
+    },
+    {
+      "n": 1242,
+      "rank": 1623,
+      "word": "makina",
+      "pos": "noun",
+      "meaning": "machine; engine",
+      "sentence": "Sira ang ⟦makina⟧ ng kotse.",
+      "translation": "The car's ⟦engine⟧ is broken."
+    },
+    {
+      "n": 1243,
+      "rank": 1624,
+      "word": "lupon",
+      "pos": "noun",
+      "meaning": "board, committee, panel",
+      "sentence": "Nagpulong ang ⟦lupon⟧ kahapon.",
+      "translation": "The ⟦board⟧ met yesterday."
+    },
+    {
+      "n": 1244,
+      "rank": 1625,
+      "word": "ahas",
+      "pos": "noun",
+      "meaning": "snake; (a person) traitor",
+      "sentence": "May ⟦ahas⟧ sa damuhan!",
+      "translation": "There's a ⟦snake⟧ in the grass!"
+    },
+    {
+      "n": 1245,
+      "rank": 1633,
+      "word": "presidente",
+      "pos": "noun",
+      "meaning": "president (pangulo)",
+      "sentence": "Sino ang ⟦presidente⟧ ng klase ninyo?",
+      "translation": "Who's your class ⟦president⟧?"
+    },
+    {
+      "n": 1246,
+      "rank": 1635,
+      "word": "sektor",
+      "pos": "noun",
+      "meaning": "sector",
+      "sentence": "Lumalaki ang ⟦sektor⟧ ng turismo.",
+      "translation": "The tourism ⟦sector⟧ is growing."
+    },
+    {
+      "n": 1247,
+      "rank": 1645,
+      "word": "pista",
+      "pos": "noun",
+      "meaning": "fiesta, town festival (kapistahan: feast day)",
+      "sentence": "⟦Pista⟧ sa amin sa Sabado.",
+      "translation": "It's the ⟦fiesta⟧ in our town on Saturday."
+    },
+    {
+      "n": 1248,
+      "rank": 1646,
+      "word": "kalsada",
+      "pos": "noun",
+      "meaning": "road, street",
+      "sentence": "Basa ang ⟦kalsada⟧ dahil sa ulan.",
+      "translation": "The ⟦road⟧ is wet from the rain."
+    },
+    {
+      "n": 1249,
+      "rank": 1647,
+      "word": "lumisan",
+      "pos": "verb",
+      "meaning": "to leave, to depart (formal)",
+      "sentence": "⟦Lumisan⟧ siya nang walang paalam.",
+      "translation": "He ⟦left⟧ without saying goodbye."
+    },
+    {
+      "n": 1250,
+      "rank": 1649,
+      "word": "putok",
+      "pos": "noun",
+      "meaning": "gunshot; bang (pumutok: to burst, to go off)",
+      "sentence": "May narinig akong ⟦putok⟧ kagabi.",
+      "translation": "I heard a ⟦gunshot⟧ last night."
+    },
+    {
+      "n": 1251,
+      "rank": 1650,
+      "word": "tuwiran",
+      "pos": "adj",
+      "meaning": "direct; directly (tuwirang: directly)",
+      "sentence": "Sabihin mo nang ⟦tuwiran⟧ sa kanya.",
+      "translation": "Tell him ⟦directly⟧."
+    },
+    {
+      "n": 1252,
+      "rank": 1651,
+      "word": "pasalubong",
+      "pos": "noun",
+      "meaning": "a gift brought back from a trip (salubungin: to meet, to welcome)",
+      "sentence": "May ⟦pasalubong⟧ ka ba sa amin?",
+      "translation": "Did you bring us ⟦something back⟧?"
+    },
+    {
+      "n": 1253,
+      "rank": 1652,
+      "word": "handog",
+      "pos": "noun",
+      "meaning": "gift, offering; presented by (ihandog: to offer)",
+      "sentence": "Munting ⟦handog⟧ ko ito sa iyo.",
+      "translation": "This is a little ⟦gift⟧ from me."
+    },
+    {
+      "n": 1254,
+      "rank": 1653,
+      "word": "matamis",
+      "pos": "adj",
+      "meaning": "sweet (tamis: sweetness)",
+      "sentence": "Masyadong ⟦matamis⟧ ang kape mo.",
+      "translation": "Your coffee is too ⟦sweet⟧."
+    },
+    {
+      "n": 1255,
+      "rank": 1655,
+      "word": "likido",
+      "pos": "noun",
+      "meaning": "liquid",
+      "sentence": "Bawal ang ⟦likido⟧ sa eroplano.",
+      "translation": "⟦Liquids⟧ aren't allowed on the plane."
+    },
+    {
+      "n": 1256,
+      "rank": 1656,
+      "word": "tutol",
+      "pos": "adj",
+      "meaning": "against, opposed (tumutol: to object)",
+      "sentence": "⟦Tutol⟧ ang mga magulang niya sa kasal.",
+      "translation": "Her parents are ⟦against⟧ the wedding."
+    },
+    {
+      "n": 1257,
+      "rank": 1657,
+      "word": "abuso",
+      "pos": "noun",
+      "meaning": "abuse (abusuhin: to abuse, to take advantage of)",
+      "sentence": "Hindi ko na kaya ang ⟦abuso⟧ niya.",
+      "translation": "I can't take his ⟦abuse⟧ anymore."
+    },
+    {
+      "n": 1258,
+      "rank": 1658,
+      "word": "bihira",
+      "pos": "adv",
+      "meaning": "rarely, seldom (bihirang: rare)",
+      "sentence": "⟦Bihira⟧ na siyang umuwi.",
+      "translation": "He ⟦rarely⟧ comes home now."
+    },
+    {
+      "n": 1259,
+      "rank": 1659,
+      "word": "ayun",
+      "pos": "interj",
+      "meaning": "there it is; there (over there)",
+      "sentence": "⟦Ayun⟧ ang bus!",
+      "translation": "⟦There's⟧ the bus!"
+    },
+    {
+      "n": 1260,
+      "rank": 1664,
+      "word": "interview",
+      "pos": "noun",
+      "meaning": "interview (for a job, on TV)",
+      "sentence": "May ⟦interview⟧ ako bukas ng umaga.",
+      "translation": "I have an ⟦interview⟧ tomorrow morning."
+    },
+    {
+      "n": 1261,
+      "rank": 1666,
+      "word": "level",
+      "pos": "noun",
+      "meaning": "level",
+      "sentence": "Nasa anong ⟦level⟧ ka na sa laro?",
+      "translation": "What ⟦level⟧ are you on in the game?"
+    },
+    {
+      "n": 1262,
+      "rank": 1667,
+      "word": "lider",
+      "pos": "noun",
+      "meaning": "leader",
+      "sentence": "Siya ang ⟦lider⟧ ng grupo.",
+      "translation": "She's the group's ⟦leader⟧."
+    },
+    {
+      "n": 1263,
+      "rank": 1677,
+      "word": "seguridad",
+      "pos": "noun",
+      "meaning": "security",
+      "sentence": "Mahigpit ang ⟦seguridad⟧ sa airport.",
+      "translation": "⟦Security⟧ is tight at the airport."
+    },
+    {
+      "n": 1264,
+      "rank": 1679,
+      "word": "trip",
+      "pos": "noun",
+      "meaning": "trip; (slang) what one feels like (trip ko: I feel like it)",
+      "sentence": "Kumusta ang ⟦trip⟧ ninyo sa Palawan?",
+      "translation": "How was your ⟦trip⟧ to Palawan?"
+    },
+    {
+      "n": 1265,
+      "rank": 1681,
+      "word": "virus",
+      "pos": "noun",
+      "meaning": "virus",
+      "sentence": "Kumalat ang ⟦virus⟧ sa buong bansa.",
+      "translation": "The ⟦virus⟧ spread across the whole country."
+    },
+    {
+      "n": 1266,
+      "rank": 1683,
+      "word": "Tsino",
+      "pos": "noun",
+      "meaning": "Chinese (a person; the language)",
+      "sentence": "⟦Tsino⟧ ang lolo ko.",
+      "translation": "My grandfather is ⟦Chinese⟧."
+    },
+    {
+      "n": 1267,
+      "rank": 1684,
+      "word": "detalye",
+      "pos": "noun",
+      "meaning": "detail",
+      "sentence": "Ikuwento mo ang lahat ng ⟦detalye⟧.",
+      "translation": "Tell me every ⟦detail⟧."
+    },
+    {
+      "n": 1268,
+      "rank": 1685,
+      "word": "tradisyon",
+      "pos": "noun",
+      "meaning": "tradition",
+      "sentence": "⟦Tradisyon⟧ namin ang Noche Buena.",
+      "translation": "Noche Buena is our ⟦tradition⟧."
+    },
+    {
+      "n": 1269,
+      "rank": 1686,
+      "word": "prinsesa",
+      "pos": "noun",
+      "meaning": "princess",
+      "sentence": "Parang ⟦prinsesa⟧ ang anak nila.",
+      "translation": "Their daughter is like a ⟦princess⟧."
+    },
+    {
+      "n": 1270,
+      "rank": 1687,
+      "word": "late",
+      "pos": "adj",
+      "meaning": "late",
+      "sentence": "⟦Late⟧ na naman siya.",
+      "translation": "He's ⟦late⟧ again."
+    },
+    {
+      "n": 1271,
+      "rank": 1688,
+      "word": "ilahad",
+      "pos": "verb",
+      "meaning": "to present, to lay out (inilahad: presented)",
+      "sentence": "⟦Inilahad⟧ niya ang plano sa amin.",
+      "translation": "She ⟦presented⟧ the plan to us.",
+      "form": "inilahad"
+    },
+    {
+      "n": 1272,
+      "rank": 1689,
+      "word": "sulit",
+      "pos": "adj",
+      "meaning": "worth it, good value",
+      "sentence": "⟦Sulit⟧ ang binayad ko.",
+      "translation": "It was ⟦worth⟧ what I paid."
+    },
+    {
+      "n": 1273,
+      "rank": 1690,
+      "word": "tropa",
+      "pos": "noun",
+      "meaning": "group of friends, buddies; troops",
+      "sentence": "Kasama ko ang ⟦tropa⟧ ko.",
+      "translation": "I'm with my ⟦buddies⟧."
+    },
+    {
+      "n": 1274,
+      "rank": 1691,
+      "word": "bilanggo",
+      "pos": "noun",
+      "meaning": "prisoner (bilangguan: prison)",
+      "sentence": "Nakatakas ang dalawang ⟦bilanggo⟧.",
+      "translation": "Two ⟦prisoners⟧ escaped."
+    },
+    {
+      "n": 1275,
+      "rank": 1692,
+      "word": "imposible",
+      "pos": "adj",
+      "meaning": "impossible",
+      "sentence": "Hindi ⟦imposible⟧ iyan.",
+      "translation": "That's not ⟦impossible⟧."
+    },
+    {
+      "n": 1276,
+      "rank": 1693,
+      "word": "bola",
+      "pos": "noun",
+      "meaning": "ball; (slang) flattery",
+      "sentence": "Ipasa mo ang ⟦bola⟧!",
+      "translation": "Pass the ⟦ball⟧!"
+    },
+    {
+      "n": 1277,
+      "rank": 1694,
+      "word": "alinman",
+      "pos": "pron",
+      "meaning": "any (of them), whichever",
+      "sentence": "Pumili ka ng ⟦alinman⟧ diyan.",
+      "translation": "Pick ⟦any⟧ of those."
+    },
+    {
+      "n": 1278,
+      "rank": 1695,
+      "word": "kagawad",
+      "pos": "noun",
+      "meaning": "councilor (a barangay official)",
+      "sentence": "⟦Kagawad⟧ sa barangay ang tatay niya.",
+      "translation": "His father is a barangay ⟦councilor⟧."
+    },
+    {
+      "n": 1279,
+      "rank": 1697,
+      "word": "commercial",
+      "pos": "noun",
+      "meaning": "commercial, TV ad",
+      "sentence": "Ang daming ⟦commercial⟧ sa palabas na ito.",
+      "translation": "This show has so many ⟦commercials⟧."
+    },
+    {
+      "n": 1280,
+      "rank": 1705,
+      "word": "leon",
+      "pos": "noun",
+      "meaning": "lion",
+      "sentence": "Nakakita kami ng ⟦leon⟧ sa zoo.",
+      "translation": "We saw a ⟦lion⟧ at the zoo."
+    },
+    {
+      "n": 1281,
+      "rank": 1707,
+      "word": "pakialam",
+      "pos": "noun",
+      "meaning": "concern, business (pakialaman: to meddle with)",
+      "sentence": "Wala akong ⟦pakialam⟧.",
+      "translation": "I don't ⟦care⟧."
+    },
+    {
+      "n": 1282,
+      "rank": 1708,
+      "word": "pangit",
+      "pos": "adj",
+      "meaning": "ugly; bad",
+      "sentence": "⟦Pangit⟧ ang panahon ngayon.",
+      "translation": "The weather is ⟦bad⟧ today."
+    },
+    {
+      "n": 1283,
+      "rank": 1713,
+      "word": "tinapay",
+      "pos": "noun",
+      "meaning": "bread",
+      "sentence": "Bumili ka ng ⟦tinapay⟧ sa panaderya.",
+      "translation": "Buy some ⟦bread⟧ at the bakery."
+    },
+    {
+      "n": 1284,
+      "rank": 1715,
+      "word": "angkan",
+      "pos": "noun",
+      "meaning": "clan, family line",
+      "sentence": "Galing sa mayamang ⟦angkan⟧ ang asawa niya.",
+      "translation": "Her husband comes from a rich ⟦family⟧."
+    },
+    {
+      "n": 1285,
+      "rank": 1716,
+      "word": "katwiran",
+      "pos": "noun",
+      "meaning": "reason, argument; justification (makatwiran: reasonable)",
+      "sentence": "May ⟦katwiran⟧ ka.",
+      "translation": "You have a ⟦point⟧."
+    },
+    {
+      "n": 1286,
+      "rank": 1717,
+      "word": "kantot",
+      "pos": "noun",
+      "meaning": "fuck, sex (vulgar)",
+      "sentence": "Bastos, puro ⟦kantot⟧ ang usapan nila.",
+      "translation": "So crude, all they talk about is ⟦fucking⟧."
+    },
+    {
+      "n": 1287,
+      "rank": 1718,
+      "word": "mahawa",
+      "pos": "verb",
+      "meaning": "to catch (an illness) (nakakahawa: contagious)",
+      "sentence": "Lumayo ka, baka ⟦mahawa⟧ ka.",
+      "translation": "Stay away, you might ⟦catch⟧ it."
+    },
+    {
+      "n": 1288,
+      "rank": 1720,
+      "word": "mabagal",
+      "pos": "adj",
+      "meaning": "slow (bagal: slowness)",
+      "sentence": "⟦Mabagal⟧ ang usad ng pila.",
+      "translation": "The line is moving ⟦slowly⟧."
+    },
+    {
+      "n": 1289,
+      "rank": 1721,
+      "word": "karagatan",
+      "pos": "noun",
+      "meaning": "ocean",
+      "sentence": "Malawak ang ⟦karagatan⟧.",
+      "translation": "The ⟦ocean⟧ is vast."
+    },
+    {
+      "n": 1290,
+      "rank": 1722,
+      "word": "kasintahan",
+      "pos": "noun",
+      "meaning": "sweetheart, boyfriend or girlfriend",
+      "sentence": "Kasama niya ang ⟦kasintahan⟧ niya.",
+      "translation": "She's with her ⟦sweetheart⟧."
+    },
+    {
+      "n": 1291,
+      "rank": 1723,
+      "word": "hirangin",
+      "pos": "verb",
+      "meaning": "to choose, to name, to appoint (hinirang: chosen)",
+      "sentence": "⟦Hinirang⟧ siyang pinakamahusay na guro.",
+      "translation": "She ⟦was named⟧ best teacher.",
+      "form": "hinirang"
+    },
+    {
+      "n": 1292,
+      "rank": 1724,
+      "word": "sakto",
+      "pos": "adj",
+      "meaning": "exactly right, just enough (sakto lang)",
+      "sentence": "⟦Sakto⟧ lang ang pera ko.",
+      "translation": "I have ⟦just enough⟧ money."
+    },
+    {
+      "n": 1293,
+      "rank": 1725,
+      "word": "malambot",
+      "pos": "adj",
+      "meaning": "soft; tender",
+      "sentence": "⟦Malambot⟧ ang kama sa hotel.",
+      "translation": "The bed at the hotel is ⟦soft⟧."
+    },
+    {
+      "n": 1294,
+      "rank": 1727,
+      "word": "aplikasyon",
+      "pos": "noun",
+      "meaning": "application (for a job; a form)",
+      "sentence": "Ipinasa ko na ang ⟦aplikasyon⟧ ko.",
+      "translation": "I've handed in my ⟦application⟧."
+    },
+    {
+      "n": 1295,
+      "rank": 1732,
+      "word": "excited",
+      "pos": "adj",
+      "meaning": "excited",
+      "sentence": "⟦Excited⟧ na akong makita ka.",
+      "translation": "I'm ⟦excited⟧ to see you."
+    },
+    {
+      "n": 1296,
+      "rank": 1733,
+      "word": "fan",
+      "pos": "noun",
+      "meaning": "fan (of someone); electric fan",
+      "sentence": "⟦Fan⟧ ako ng banda nila.",
+      "translation": "I'm a ⟦fan⟧ of their band."
+    },
+    {
+      "n": 1297,
+      "rank": 1736,
+      "word": "jeep",
+      "pos": "noun",
+      "meaning": "jeepney",
+      "sentence": "Sumakay ako ng ⟦jeep⟧ papuntang opisina.",
+      "translation": "I took a ⟦jeepney⟧ to the office."
+    },
+    {
+      "n": 1298,
+      "rank": 1737,
+      "word": "komposisyon",
+      "pos": "noun",
+      "meaning": "composition (an essay; a piece of music)",
+      "sentence": "Sumulat kami ng ⟦komposisyon⟧ sa klase.",
+      "translation": "We wrote a ⟦composition⟧ in class."
+    },
+    {
+      "n": 1299,
+      "rank": 1740,
+      "word": "mesa",
+      "pos": "noun",
+      "meaning": "table",
+      "sentence": "Ilagay mo ang mga plato sa ⟦mesa⟧.",
+      "translation": "Put the plates on the ⟦table⟧."
+    },
+    {
+      "n": 1300,
+      "rank": 1743,
+      "word": "protina",
+      "pos": "noun",
+      "meaning": "protein",
+      "sentence": "Mayaman sa ⟦protina⟧ ang itlog.",
+      "translation": "Eggs are rich in ⟦protein⟧."
+    },
+    {
+      "n": 1301,
+      "rank": 1746,
+      "word": "termino",
+      "pos": "noun",
+      "meaning": "term (of office); a term, a word",
+      "sentence": "Tapos na ang ⟦termino⟧ ng mayor.",
+      "translation": "The mayor's ⟦term⟧ is over."
+    },
+    {
+      "n": 1302,
+      "rank": 1747,
+      "word": "abogado",
+      "pos": "noun",
+      "meaning": "lawyer",
+      "sentence": "Kumuha siya ng ⟦abogado⟧.",
+      "translation": "He hired a ⟦lawyer⟧."
+    },
+    {
+      "n": 1303,
+      "rank": 1748,
+      "word": "eksakto",
+      "pos": "adj",
+      "meaning": "exact (eksaktong: exactly)",
+      "sentence": "Ano ang ⟦eksaktong⟧ address mo?",
+      "translation": "What's your ⟦exact⟧ address?"
+    },
+    {
+      "n": 1304,
+      "rank": 1749,
+      "word": "doktrina",
+      "pos": "noun",
+      "meaning": "doctrine",
+      "sentence": "Itinuturo nila ang ⟦doktrina⟧ ng simbahan.",
+      "translation": "They teach the church's ⟦doctrine⟧."
+    },
+    {
+      "n": 1305,
+      "rank": 1750,
+      "word": "takip",
+      "pos": "noun",
+      "meaning": "lid, cover (takpan: to cover)",
+      "sentence": "Nasaan ang ⟦takip⟧ ng kaldero?",
+      "translation": "Where's the pot's ⟦lid⟧?"
+    },
+    {
+      "n": 1306,
+      "rank": 1751,
+      "word": "amo",
+      "pos": "noun",
+      "meaning": "employer, boss (of a maid or a worker)",
+      "sentence": "Mabait ang ⟦amo⟧ niya sa Hong Kong.",
+      "translation": "Her ⟦employer⟧ in Hong Kong is kind."
+    },
+    {
+      "n": 1307,
+      "rank": 1752,
+      "word": "hamon",
+      "pos": "noun",
+      "meaning": "challenge (hamunin: to challenge); ham",
+      "sentence": "Tinanggap niya ang ⟦hamon⟧.",
+      "translation": "He accepted the ⟦challenge⟧."
+    },
+    {
+      "n": 1308,
+      "rank": 1753,
+      "word": "hinala",
+      "pos": "noun",
+      "meaning": "suspicion (paghinalaan: to suspect)",
+      "sentence": "Tama ang ⟦hinala⟧ ko.",
+      "translation": "My ⟦suspicion⟧ was right."
+    },
+    {
+      "n": 1309,
+      "rank": 1754,
+      "word": "kataga",
+      "pos": "noun",
+      "meaning": "word, term (formal)",
+      "sentence": "Ano ang ibig sabihin ng ⟦katagang⟧ ito?",
+      "translation": "What does this ⟦term⟧ mean?"
+    },
+    {
+      "n": 1310,
+      "rank": 1755,
+      "word": "gawi",
+      "pos": "noun",
+      "meaning": "habit, way, practice (nakagawian: usual practice)",
+      "sentence": "Masamang ⟦gawi⟧ ang magpuyat.",
+      "translation": "Staying up late is a bad ⟦habit⟧."
+    },
+    {
+      "n": 1311,
+      "rank": 1756,
+      "word": "simbolo",
+      "pos": "noun",
+      "meaning": "symbol",
+      "sentence": "Ang kalapati ay ⟦simbolo⟧ ng kapayapaan.",
+      "translation": "The dove is a ⟦symbol⟧ of peace."
+    },
+    {
+      "n": 1312,
+      "rank": 1757,
+      "word": "aksyon",
+      "pos": "noun",
+      "meaning": "action",
+      "sentence": "Kailangan na ng ⟦aksyon⟧, hindi salita.",
+      "translation": "We need ⟦action⟧ now, not words."
+    },
+    {
+      "n": 1313,
+      "rank": 1758,
+      "word": "alas",
+      "pos": "noun",
+      "meaning": "o'clock (alas-tres: three o'clock); ace",
+      "sentence": "⟦Alas-sais⟧ ako gigising bukas.",
+      "translation": "I'll get up at ⟦six o'clock⟧ tomorrow."
+    },
+    {
+      "n": 1314,
+      "rank": 1759,
+      "word": "alinsunod",
+      "pos": "prep",
+      "meaning": "in accordance with (alinsunod sa)",
+      "sentence": "Ginawa namin ito ⟦alinsunod⟧ sa batas.",
+      "translation": "We did this ⟦in accordance with⟧ the law."
+    },
+    {
+      "n": 1315,
+      "rank": 1767,
+      "word": "istraktura",
+      "pos": "noun",
+      "meaning": "structure",
+      "sentence": "Matibay ang ⟦istraktura⟧ ng gusali.",
+      "translation": "The building's ⟦structure⟧ is solid."
+    },
+    {
+      "n": 1316,
+      "rank": 1770,
+      "word": "liham",
+      "pos": "noun",
+      "meaning": "letter (formal)",
+      "sentence": "Sumulat siya ng ⟦liham⟧ sa nanay niya.",
+      "translation": "She wrote a ⟦letter⟧ to her mother."
+    },
+    {
+      "n": 1317,
+      "rank": 1773,
+      "word": "saglit",
+      "pos": "noun",
+      "meaning": "moment, instant (saglit lang: just a second)",
+      "sentence": "⟦Saglit⟧ lang, may tumatawag.",
+      "translation": "Just a ⟦second⟧, someone's calling."
+    },
+    {
+      "n": 1318,
+      "rank": 1774,
+      "word": "sangkatauhan",
+      "pos": "noun",
+      "meaning": "mankind, humanity",
+      "sentence": "Para sa buong ⟦sangkatauhan⟧ ang sakripisyo niya.",
+      "translation": "His sacrifice was for all of ⟦mankind⟧."
+    },
+    {
+      "n": 1319,
+      "rank": 1776,
+      "word": "tren",
+      "pos": "noun",
+      "meaning": "train",
+      "sentence": "Mabilis sumakay ng ⟦tren⟧ papuntang Makati.",
+      "translation": "It's quick to take the ⟦train⟧ to Makati."
+    },
+    {
+      "n": 1320,
+      "rank": 1777,
+      "word": "ubo",
+      "pos": "noun",
+      "meaning": "cough (umubo: to cough)",
+      "sentence": "Dalawang linggo na ang ⟦ubo⟧ ko.",
+      "translation": "I've had a ⟦cough⟧ for two weeks."
+    },
+    {
+      "n": 1321,
+      "rank": 1779,
+      "word": "kagat",
+      "pos": "noun",
+      "meaning": "bite (kumagat: to bite)",
+      "sentence": "Makati ang ⟦kagat⟧ ng lamok.",
+      "translation": "Mosquito ⟦bites⟧ are itchy."
+    },
+    {
+      "n": 1322,
+      "rank": 1780,
+      "word": "Islam",
+      "pos": "noun",
+      "meaning": "Islam",
+      "sentence": "⟦Islam⟧ ang relihiyon nila.",
+      "translation": "Their religion is ⟦Islam⟧."
+    },
+    {
+      "n": 1323,
+      "rank": 1781,
+      "word": "ambag",
+      "pos": "noun",
+      "meaning": "contribution, share (mag-ambag: to chip in)",
+      "sentence": "Magkano ang ⟦ambag⟧ ng bawat isa?",
+      "translation": "How much is each person's ⟦share⟧?"
+    },
+    {
+      "n": 1324,
+      "rank": 1782,
+      "word": "kontra",
+      "pos": "adj",
+      "meaning": "against, opposed (kumontra: to oppose)",
+      "sentence": "⟦Kontra⟧ siya sa lahat ng sinasabi ko.",
+      "translation": "She's ⟦against⟧ everything I say."
+    },
+    {
+      "n": 1325,
+      "rank": 1783,
+      "word": "karunungan",
+      "pos": "noun",
+      "meaning": "wisdom, knowledge",
+      "sentence": "Mahalaga ang ⟦karunungan⟧ ng matatanda.",
+      "translation": "The ⟦wisdom⟧ of elders matters."
+    },
+    {
+      "n": 1326,
+      "rank": 1784,
+      "word": "parangal",
+      "pos": "noun",
+      "meaning": "award, honor, tribute (parangalan: to honor)",
+      "sentence": "Tumanggap siya ng ⟦parangal⟧.",
+      "translation": "She received an ⟦award⟧."
+    },
+    {
+      "n": 1327,
+      "rank": 1785,
+      "word": "limitado",
+      "pos": "adj",
+      "meaning": "limited",
+      "sentence": "⟦Limitado⟧ lang ang upuan.",
+      "translation": "Seats are ⟦limited⟧."
+    },
+    {
+      "n": 1328,
+      "rank": 1787,
+      "word": "munti",
+      "pos": "adj",
+      "meaning": "little, tiny (munting)",
+      "sentence": "Isang ⟦munting⟧ bahay sa probinsya ang pangarap ko.",
+      "translation": "My dream is a ⟦little⟧ house in the province."
+    },
+    {
+      "n": 1329,
+      "rank": 1788,
+      "word": "nawa",
+      "pos": "part",
+      "meaning": "may (it be) (nawa'y: may it be that)",
+      "sentence": "Pagpalain ka ⟦nawa⟧ ng Diyos.",
+      "translation": "⟦May⟧ God bless you."
+    },
+    {
+      "n": 1330,
+      "rank": 1789,
+      "word": "tuwid",
+      "pos": "adj",
+      "meaning": "straight; upright (matuwid: righteous)",
+      "sentence": "Umupo ka nang ⟦tuwid⟧.",
+      "translation": "Sit up ⟦straight⟧."
+    },
+    {
+      "n": 1331,
+      "rank": 1790,
+      "word": "institusyon",
+      "pos": "noun",
+      "meaning": "institution",
+      "sentence": "Isang lumang ⟦institusyon⟧ ang unibersidad na ito.",
+      "translation": "This university is an old ⟦institution⟧."
+    },
+    {
+      "n": 1332,
+      "rank": 1791,
+      "word": "komisyon",
+      "pos": "noun",
+      "meaning": "commission (a body; a fee on sales)",
+      "sentence": "Malaki ang ⟦komisyon⟧ niya sa bawat benta.",
+      "translation": "Her ⟦commission⟧ on each sale is big."
+    },
+    {
+      "n": 1333,
+      "rank": 1792,
+      "word": "magtanim",
+      "pos": "verb",
+      "meaning": "to plant (tanim: a plant, a crop)",
+      "sentence": "⟦Magtanim⟧ tayo ng puno.",
+      "translation": "Let's ⟦plant⟧ a tree."
+    },
+    {
+      "n": 1334,
+      "rank": 1793,
+      "word": "damo",
+      "pos": "noun",
+      "meaning": "grass; weed",
+      "sentence": "Mataas na ang ⟦damo⟧ sa bakuran.",
+      "translation": "The ⟦grass⟧ in the yard is tall now."
+    },
+    {
+      "n": 1335,
+      "rank": 1797,
+      "word": "asukal",
+      "pos": "noun",
+      "meaning": "sugar",
+      "sentence": "Walang ⟦asukal⟧ ang kape ko.",
+      "translation": "My coffee has no ⟦sugar⟧."
+    },
+    {
+      "n": 1336,
+      "rank": 1799,
+      "word": "buod",
+      "pos": "noun",
+      "meaning": "summary",
+      "sentence": "Isulat mo ang ⟦buod⟧ ng kuwento.",
+      "translation": "Write a ⟦summary⟧ of the story."
+    },
+    {
+      "n": 1337,
+      "rank": 1800,
+      "word": "channel",
+      "pos": "noun",
+      "meaning": "channel (TV, online)",
+      "sentence": "Ilipat mo ang ⟦channel⟧.",
+      "translation": "Change the ⟦channel⟧."
+    },
+    {
+      "n": 1338,
+      "rank": 1802,
+      "word": "close",
+      "pos": "adj",
+      "meaning": "close (as friends or family)",
+      "sentence": "⟦Close⟧ kami ng kapatid ko.",
+      "translation": "My sister and I are ⟦close⟧."
+    },
+    {
+      "n": 1339,
+      "rank": 1806,
+      "word": "ID",
+      "pos": "noun",
+      "meaning": "ID (card)",
+      "sentence": "Ipakita mo ang ⟦ID⟧ mo sa guard.",
+      "translation": "Show your ⟦ID⟧ to the guard."
+    },
+    {
+      "n": 1340,
+      "rank": 1807,
+      "word": "istasyon",
+      "pos": "noun",
+      "meaning": "station",
+      "sentence": "Saan ang pinakamalapit na ⟦istasyon⟧ ng tren?",
+      "translation": "Where's the nearest train ⟦station⟧?"
+    },
+    {
+      "n": 1341,
+      "rank": 1811,
+      "word": "pisngi",
+      "pos": "noun",
+      "meaning": "cheek",
+      "sentence": "Hinalikan niya ako sa ⟦pisngi⟧.",
+      "translation": "She kissed me on the ⟦cheek⟧."
+    },
+    {
+      "n": 1342,
+      "rank": 1812,
+      "word": "radyo",
+      "pos": "noun",
+      "meaning": "radio",
+      "sentence": "Nakikinig si Lolo sa ⟦radyo⟧.",
+      "translation": "Grandpa is listening to the ⟦radio⟧."
+    },
+    {
+      "n": 1343,
+      "rank": 1816,
+      "word": "tumugtog",
+      "pos": "verb",
+      "meaning": "to play (music, an instrument) (tugtog: music played)",
+      "sentence": "Marunong siyang ⟦tumugtog⟧ ng gitara.",
+      "translation": "He knows how to ⟦play⟧ the guitar."
+    },
+    {
+      "n": 1344,
+      "rank": 1818,
+      "word": "estilo",
+      "pos": "noun",
+      "meaning": "style",
+      "sentence": "Gusto ko ang ⟦estilo⟧ ng buhok mo.",
+      "translation": "I like the ⟦style⟧ of your hair."
+    },
+    {
+      "n": 1345,
+      "rank": 1819,
+      "word": "mina",
+      "pos": "noun",
+      "meaning": "mine (for gold, coal)",
+      "sentence": "Nagtatrabaho siya sa ⟦mina⟧ ng ginto.",
+      "translation": "He works in a gold ⟦mine⟧."
+    },
+    {
+      "n": 1346,
+      "rank": 1820,
+      "word": "aliw",
+      "pos": "noun",
+      "meaning": "fun, comfort (nakakaaliw: entertaining)",
+      "sentence": "⟦Nakakaaliw⟧ ang palabas.",
+      "translation": "The show is ⟦entertaining⟧."
+    },
+    {
+      "n": 1347,
+      "rank": 1821,
+      "word": "duda",
+      "pos": "noun",
+      "meaning": "doubt (magduda: to doubt)",
+      "sentence": "Walang ⟦duda⟧, siya ang mananalo.",
+      "translation": "No ⟦doubt⟧, she'll win."
+    },
+    {
+      "n": 1348,
+      "rank": 1822,
+      "word": "kategorya",
+      "pos": "noun",
+      "meaning": "category",
+      "sentence": "Anong ⟦kategorya⟧ ang sasalihan mo?",
+      "translation": "Which ⟦category⟧ are you entering?"
+    },
+    {
+      "n": 1349,
+      "rank": 1825,
+      "word": "bigas",
+      "pos": "noun",
+      "meaning": "rice (uncooked)",
+      "sentence": "Mahal na ang ⟦bigas⟧ ngayon.",
+      "translation": "⟦Rice⟧ is expensive these days."
+    },
+    {
+      "n": 1350,
+      "rank": 1826,
+      "word": "Biyernes",
+      "pos": "noun",
+      "meaning": "Friday",
+      "sentence": "Sa ⟦Biyernes⟧ tayo magkita.",
+      "translation": "Let's meet on ⟦Friday⟧."
+    },
+    {
+      "n": 1351,
+      "rank": 1828,
+      "word": "gym",
+      "pos": "noun",
+      "meaning": "gym",
+      "sentence": "Pumupunta ako sa ⟦gym⟧ tuwing umaga.",
+      "translation": "I go to the ⟦gym⟧ every morning."
+    },
+    {
+      "n": 1352,
+      "rank": 1829,
+      "word": "internasyonal",
+      "pos": "adj",
+      "meaning": "international",
+      "sentence": "Lalaban siya sa ⟦internasyonal⟧ na paligsahan.",
+      "translation": "She'll compete in an ⟦international⟧ contest."
+    },
+    {
+      "n": 1353,
+      "rank": 1836,
+      "word": "pauna",
+      "pos": "adj",
+      "meaning": "advance, preliminary (paunang bayad: down payment)",
+      "sentence": "Magbigay ka muna ng ⟦paunang⟧ bayad.",
+      "translation": "Make an ⟦advance⟧ payment first."
+    },
+    {
+      "n": 1354,
+      "rank": 1837,
+      "word": "presyon",
+      "pos": "noun",
+      "meaning": "pressure (presyon ng dugo: blood pressure)",
+      "sentence": "Mataas ang ⟦presyon⟧ ng lolo ko.",
+      "translation": "My grandpa's blood ⟦pressure⟧ is high."
+    },
+    {
+      "n": 1355,
+      "rank": 1840,
+      "word": "titik",
+      "pos": "noun",
+      "meaning": "letter (of the alphabet); lyrics",
+      "sentence": "Isulat mo sa malalaking ⟦titik⟧.",
+      "translation": "Write it in capital ⟦letters⟧."
+    },
+    {
+      "n": 1356,
+      "rank": 1844,
+      "word": "disiplina",
+      "pos": "noun",
+      "meaning": "discipline",
+      "sentence": "Kailangan ng ⟦disiplina⟧ sa pag-aaral.",
+      "translation": "Studying takes ⟦discipline⟧."
+    },
+    {
+      "n": 1357,
+      "rank": 1845,
+      "word": "lata",
+      "pos": "noun",
+      "meaning": "can, tin (de-lata: canned food)",
+      "sentence": "Buksan mo ang ⟦lata⟧ ng sardinas.",
+      "translation": "Open the ⟦can⟧ of sardines."
+    },
+    {
+      "n": 1358,
+      "rank": 1846,
+      "word": "bangka",
+      "pos": "noun",
+      "meaning": "boat (a small one)",
+      "sentence": "Sumakay kami ng ⟦bangka⟧ papunta sa isla.",
+      "translation": "We took a ⟦boat⟧ to the island."
+    },
+    {
+      "n": 1359,
+      "rank": 1847,
+      "word": "ibuhos",
+      "pos": "verb",
+      "meaning": "to pour (bumuhos: to pour down)",
+      "sentence": "⟦Ibuhos⟧ mo ang tubig sa baso.",
+      "translation": "⟦Pour⟧ the water into the glass."
+    },
+    {
+      "n": 1360,
+      "rank": 1848,
+      "word": "deal",
+      "pos": "noun",
+      "meaning": "deal (deal!: agreed!)",
+      "sentence": "⟦Deal⟧! Ikaw ang magbabayad bukas.",
+      "translation": "⟦Deal⟧! You're paying tomorrow."
+    },
+    {
+      "n": 1361,
+      "rank": 1849,
+      "word": "organismo",
+      "pos": "noun",
+      "meaning": "organism",
+      "sentence": "Maliliit na ⟦organismo⟧ ang bakterya.",
+      "translation": "Bacteria are tiny ⟦organisms⟧."
+    },
+    {
+      "n": 1362,
+      "rank": 1850,
+      "word": "maghugas",
+      "pos": "verb",
+      "meaning": "to wash (hugasan: to wash something)",
+      "sentence": "⟦Maghugas⟧ ka ng kamay bago kumain.",
+      "translation": "⟦Wash⟧ your hands before eating."
+    },
+    {
+      "n": 1363,
+      "rank": 1851,
+      "word": "mano",
+      "pos": "noun",
+      "meaning": "the blessing (pressing an elder's hand to one's forehead: mano po)",
+      "sentence": "Mag-⟦mano⟧ ka kay Lola.",
+      "translation": "Take Grandma's hand for her ⟦blessing⟧."
+    },
+    {
+      "n": 1364,
+      "rank": 1852,
+      "word": "panimula",
+      "pos": "noun",
+      "meaning": "introduction, beginning",
+      "sentence": "Basahin mo muna ang ⟦panimula⟧.",
+      "translation": "Read the ⟦introduction⟧ first."
+    },
+    {
+      "n": 1365,
+      "rank": 1853,
+      "word": "umano",
+      "pos": "adv",
+      "meaning": "allegedly, reportedly",
+      "sentence": "Nagnakaw ⟦umano⟧ ang lalaki.",
+      "translation": "The man ⟦allegedly⟧ stole."
+    },
+    {
+      "n": 1366,
+      "rank": 1854,
+      "word": "misyon",
+      "pos": "noun",
+      "meaning": "mission",
+      "sentence": "Tapos na ang ⟦misyon⟧ natin.",
+      "translation": "Our ⟦mission⟧ is done."
+    },
+    {
+      "n": 1367,
+      "rank": 1856,
+      "word": "banyo",
+      "pos": "noun",
+      "meaning": "bathroom",
+      "sentence": "Nasaan ang ⟦banyo⟧?",
+      "translation": "Where's the ⟦bathroom⟧?"
+    },
+    {
+      "n": 1368,
+      "rank": 1860,
+      "word": "hita",
+      "pos": "noun",
+      "meaning": "thigh",
+      "sentence": "Masakit ang ⟦hita⟧ ko pagkatapos tumakbo.",
+      "translation": "My ⟦thigh⟧ hurts after running."
+    },
+    {
+      "n": 1369,
+      "rank": 1868,
+      "word": "tenga",
+      "pos": "noun",
+      "meaning": "ear (tainga)",
+      "sentence": "Hindi ko marinig, may tubig sa ⟦tenga⟧ ko.",
+      "translation": "I can't hear, there's water in my ⟦ear⟧."
+    },
+    {
+      "n": 1370,
+      "rank": 1873,
+      "word": "guhit",
+      "pos": "noun",
+      "meaning": "line; drawing (gumuhit: to draw)",
+      "sentence": "Ang ganda ng ⟦guhit⟧ mo!",
+      "translation": "Your ⟦drawing⟧ is so nice!"
+    },
+    {
+      "n": 1371,
+      "rank": 1875,
+      "word": "kalaunan",
+      "pos": "adv",
+      "meaning": "eventually, later on (kinalaunan)",
+      "sentence": "⟦Kalaunan⟧, naging magkaibigan sila.",
+      "translation": "⟦Eventually⟧, they became friends."
+    },
+    {
+      "n": 1372,
+      "rank": 1876,
+      "word": "magaan",
+      "pos": "adj",
+      "meaning": "light (not heavy); easy (gaan: lightness)",
+      "sentence": "⟦Magaan⟧ lang ang bag ko.",
+      "translation": "My bag is ⟦light⟧."
+    },
+    {
+      "n": 1373,
+      "rank": 1878,
+      "word": "demonyo",
+      "pos": "noun",
+      "meaning": "devil, demon",
+      "sentence": "Parang ⟦demonyo⟧ ang ugali niya.",
+      "translation": "He acts like a ⟦devil⟧."
+    },
+    {
+      "n": 1374,
+      "rank": 1879,
+      "word": "abroad",
+      "pos": "adv",
+      "meaning": "abroad (nasa abroad: working overseas)",
+      "sentence": "Nasa ⟦abroad⟧ ang tatay niya.",
+      "translation": "His father is ⟦abroad⟧."
+    },
+    {
+      "n": 1375,
+      "rank": 1892,
+      "word": "pagkakakilanlan",
+      "pos": "noun",
+      "meaning": "identity",
+      "sentence": "Itinago niya ang tunay niyang ⟦pagkakakilanlan⟧.",
+      "translation": "She hid her true ⟦identity⟧."
+    },
+    {
+      "n": 1376,
+      "rank": 1894,
+      "word": "puntos",
+      "pos": "noun",
+      "meaning": "points, score",
+      "sentence": "Ilang ⟦puntos⟧ ang lamang nila?",
+      "translation": "How many ⟦points⟧ are they ahead?"
+    },
+    {
+      "n": 1377,
+      "rank": 1897,
+      "word": "interesado",
+      "pos": "adj",
+      "meaning": "interested",
+      "sentence": "⟦Interesado⟧ ka ba sa trabaho?",
+      "translation": "Are you ⟦interested⟧ in the job?"
+    },
+    {
+      "n": 1378,
+      "rank": 1898,
+      "word": "masipag",
+      "pos": "adj",
+      "meaning": "hardworking (sipag: diligence)",
+      "sentence": "⟦Masipag⟧ ang bago naming kasambahay.",
+      "translation": "Our new housekeeper is ⟦hardworking⟧."
+    },
+    {
+      "n": 1379,
+      "rank": 1899,
+      "word": "tumalon",
+      "pos": "verb",
+      "meaning": "to jump (talon: a jump; a waterfall)",
+      "sentence": "⟦Tumalon⟧ ang bata sa tubig.",
+      "translation": "The child ⟦jumped⟧ into the water."
+    },
+    {
+      "n": 1380,
+      "rank": 1900,
+      "word": "ayan",
+      "pos": "interj",
+      "meaning": "there (it is), near you; see?",
+      "sentence": "⟦Ayan⟧, nahulog tuloy!",
+      "translation": "⟦See⟧, now it fell!"
+    },
+    {
+      "n": 1381,
+      "rank": 1901,
+      "word": "sawi",
+      "pos": "adj",
+      "meaning": "unlucky (in love); ill-fated (nasawi: died)",
+      "sentence": "⟦Sawi⟧ siya sa pag-ibig.",
+      "translation": "She's ⟦unlucky⟧ in love."
+    },
+    {
+      "n": 1382,
+      "rank": 1902,
+      "word": "yaya",
+      "pos": "noun",
+      "meaning": "nanny (yayain: to invite along)",
+      "sentence": "Ang ⟦yaya⟧ ang nag-aalaga sa mga bata.",
+      "translation": "The ⟦nanny⟧ looks after the kids."
+    },
+    {
+      "n": 1383,
+      "rank": 1903,
+      "word": "katayuan",
+      "pos": "noun",
+      "meaning": "status, standing; condition",
+      "sentence": "Ano ang ⟦katayuan⟧ ng pasyente?",
+      "translation": "What's the patient's ⟦condition⟧?"
+    },
+    {
+      "n": 1384,
+      "rank": 1904,
+      "word": "armas",
+      "pos": "noun",
+      "meaning": "weapon, arms",
+      "sentence": "Bawal magdala ng ⟦armas⟧ dito.",
+      "translation": "You can't bring ⟦weapons⟧ here."
+    },
+    {
+      "n": 1385,
+      "rank": 1907,
+      "word": "beach",
+      "pos": "noun",
+      "meaning": "beach",
+      "sentence": "Tara sa ⟦beach⟧ sa Sabado!",
+      "translation": "Let's go to the ⟦beach⟧ on Saturday!"
+    },
+    {
+      "n": 1386,
+      "rank": 1913,
+      "word": "heneral",
+      "pos": "noun",
+      "meaning": "general (in the army)",
+      "sentence": "Nagsalita ang ⟦heneral⟧ sa mga sundalo.",
+      "translation": "The ⟦general⟧ spoke to the soldiers."
+    },
+    {
+      "n": 1387,
+      "rank": 1919,
+      "word": "palasyo",
+      "pos": "noun",
+      "meaning": "palace",
+      "sentence": "Nakatira ang pangulo sa ⟦palasyo⟧.",
+      "translation": "The president lives in the ⟦palace⟧."
+    },
+    {
+      "n": 1388,
+      "rank": 1923,
+      "word": "alon",
+      "pos": "noun",
+      "meaning": "wave",
+      "sentence": "Malalaki ang ⟦alon⟧ ngayon.",
+      "translation": "The ⟦waves⟧ are big today."
+    },
+    {
+      "n": 1389,
+      "rank": 1924,
+      "word": "malabo",
+      "pos": "adj",
+      "meaning": "blurry, unclear; unlikely",
+      "sentence": "⟦Malabo⟧ ang litrato.",
+      "translation": "The photo is ⟦blurry⟧."
+    },
+    {
+      "n": 1390,
+      "rank": 1926,
+      "word": "kabit",
+      "pos": "noun",
+      "meaning": "mistress, the other woman; attachment (ikabit: to attach)",
+      "sentence": "May ⟦kabit⟧ daw ang asawa niya.",
+      "translation": "They say her husband has a ⟦mistress⟧."
+    },
+    {
+      "n": 1391,
+      "rank": 1927,
+      "word": "himala",
+      "pos": "noun",
+      "meaning": "miracle",
+      "sentence": "Isang ⟦himala⟧ na buhay pa siya.",
+      "translation": "It's a ⟦miracle⟧ he's still alive."
+    },
+    {
+      "n": 1392,
+      "rank": 1928,
+      "word": "dila",
+      "pos": "noun",
+      "meaning": "tongue",
+      "sentence": "Nakagat ko ang ⟦dila⟧ ko.",
+      "translation": "I bit my ⟦tongue⟧."
+    },
+    {
+      "n": 1393,
+      "rank": 1929,
+      "word": "mabango",
+      "pos": "adj",
+      "meaning": "fragrant, nice-smelling (pabango: perfume)",
+      "sentence": "⟦Mabango⟧ ang bulaklak.",
+      "translation": "The flower ⟦smells nice⟧."
+    },
+    {
+      "n": 1394,
+      "rank": 1930,
+      "word": "ruta",
+      "pos": "noun",
+      "meaning": "route",
+      "sentence": "Iba na ang ⟦ruta⟧ ng jeep.",
+      "translation": "The jeepney's ⟦route⟧ has changed."
+    },
+    {
+      "n": 1395,
+      "rank": 1931,
+      "word": "tambay",
+      "pos": "noun",
+      "meaning": "hanging out; someone who hangs around (tumambay: to hang out)",
+      "sentence": "⟦Tambay⟧ lang ako sa bahay ngayon.",
+      "translation": "I'm just ⟦hanging out⟧ at home today."
+    },
+    {
+      "n": 1396,
+      "rank": 1933,
+      "word": "tumpak",
+      "pos": "adj",
+      "meaning": "accurate, correct",
+      "sentence": "⟦Tumpak⟧ ang sagot mo.",
+      "translation": "Your answer is ⟦correct⟧."
+    },
+    {
+      "n": 1397,
+      "rank": 1934,
+      "word": "karahasan",
+      "pos": "noun",
+      "meaning": "violence (marahas: violent)",
+      "sentence": "Tutol kami sa ⟦karahasan⟧.",
+      "translation": "We're against ⟦violence⟧."
+    },
+    {
+      "n": 1398,
+      "rank": 1935,
+      "word": "uso",
+      "pos": "adj",
+      "meaning": "in fashion, trendy",
+      "sentence": "⟦Uso⟧ ngayon ang ganyang damit.",
+      "translation": "Clothes like that are ⟦in fashion⟧ now."
+    },
+    {
+      "n": 1399,
+      "rank": 1936,
+      "word": "planeta",
+      "pos": "noun",
+      "meaning": "planet",
+      "sentence": "Iisa lang ang ⟦planeta⟧ natin.",
+      "translation": "We have only one ⟦planet⟧."
+    },
+    {
+      "n": 1400,
+      "rank": 1938,
+      "word": "atensyon",
+      "pos": "noun",
+      "meaning": "attention",
+      "sentence": "Gusto lang niya ng ⟦atensyon⟧.",
+      "translation": "She just wants ⟦attention⟧."
+    },
+    {
+      "n": 1401,
+      "rank": 1949,
+      "word": "kaarawan",
+      "pos": "noun",
+      "meaning": "birthday",
+      "sentence": "Maligayang ⟦kaarawan⟧!",
+      "translation": "Happy ⟦birthday⟧!"
+    },
+    {
+      "n": 1402,
+      "rank": 1950,
+      "word": "klima",
+      "pos": "noun",
+      "meaning": "climate",
+      "sentence": "Mainit ang ⟦klima⟧ sa Pilipinas.",
+      "translation": "The ⟦climate⟧ in the Philippines is hot."
+    },
+    {
+      "n": 1403,
+      "rank": 1956,
+      "word": "posibilidad",
+      "pos": "noun",
+      "meaning": "possibility",
+      "sentence": "May ⟦posibilidad⟧ na umulan bukas.",
+      "translation": "There's a ⟦possibility⟧ of rain tomorrow."
+    },
+    {
+      "n": 1404,
+      "rank": 1957,
+      "word": "pundamental",
+      "pos": "adj",
+      "meaning": "fundamental, basic",
+      "sentence": "⟦Pundamental⟧ na karapatan ang edukasyon.",
+      "translation": "Education is a ⟦fundamental⟧ right."
+    },
+    {
+      "n": 1405,
+      "rank": 1959,
+      "word": "siyudad",
+      "pos": "noun",
+      "meaning": "city (lungsod)",
+      "sentence": "Mas gusto ko ang buhay sa ⟦siyudad⟧.",
+      "translation": "I prefer life in the ⟦city⟧."
+    },
+    {
+      "n": 1406,
+      "rank": 1961,
+      "word": "todo",
+      "pos": "adj",
+      "meaning": "all-out, full (todo na: all the way)",
+      "sentence": "⟦Todo⟧ ang suporta namin sa iyo.",
+      "translation": "You have our ⟦full⟧ support."
+    },
+    {
+      "n": 1407,
+      "rank": 1963,
+      "word": "tuktok",
+      "pos": "noun",
+      "meaning": "top, peak",
+      "sentence": "Narating namin ang ⟦tuktok⟧ ng bundok.",
+      "translation": "We reached the ⟦top⟧ of the mountain."
+    },
+    {
+      "n": 1408,
+      "rank": 1964,
+      "word": "espasyo",
+      "pos": "noun",
+      "meaning": "space, room",
+      "sentence": "Wala nang ⟦espasyo⟧ sa kotse.",
+      "translation": "There's no more ⟦room⟧ in the car."
+    },
+    {
+      "n": 1409,
+      "rank": 1965,
+      "word": "dumi",
+      "pos": "noun",
+      "meaning": "dirt; poop (madumi: dirty)",
+      "sentence": "Ang daming ⟦dumi⟧ sa sahig.",
+      "translation": "There's so much ⟦dirt⟧ on the floor."
+    },
+    {
+      "n": 1410,
+      "rank": 1966,
+      "word": "magwagi",
+      "pos": "verb",
+      "meaning": "to win (formal; nagwagi: won)",
+      "sentence": "⟦Nagwagi⟧ ang koponan nila sa liga.",
+      "translation": "Their team ⟦won⟧ the league.",
+      "form": "nagwagi"
+    },
+    {
+      "n": 1411,
+      "rank": 1969,
+      "word": "sumpa",
+      "pos": "noun",
+      "meaning": "curse; oath (sumumpa: to swear)",
+      "sentence": "Parang may ⟦sumpa⟧ ang bahay na ito.",
+      "translation": "It's like this house has a ⟦curse⟧."
+    },
+    {
+      "n": 1412,
+      "rank": 1971,
+      "word": "aparato",
+      "pos": "noun",
+      "meaning": "device, gadget",
+      "sentence": "Ano ang ⟦aparato⟧ na iyan?",
+      "translation": "What's that ⟦device⟧?"
+    },
+    {
+      "n": 1413,
+      "rank": 1973,
+      "word": "litrato",
+      "pos": "noun",
+      "meaning": "photo, picture",
+      "sentence": "Kunan mo kami ng ⟦litrato⟧.",
+      "translation": "Take a ⟦photo⟧ of us."
+    },
+    {
+      "n": 1414,
+      "rank": 1974,
+      "word": "app",
+      "pos": "noun",
+      "meaning": "app",
+      "sentence": "I-download mo ang ⟦app⟧ na ito.",
+      "translation": "Download this ⟦app⟧."
+    },
+    {
+      "n": 1415,
+      "rank": 1978,
+      "word": "crush",
+      "pos": "noun",
+      "meaning": "crush (someone one likes)",
+      "sentence": "Siya ang ⟦crush⟧ ko noong high school.",
+      "translation": "He was my ⟦crush⟧ in high school."
+    },
+    {
+      "n": 1416,
+      "rank": 1982,
+      "word": "karera",
+      "pos": "noun",
+      "meaning": "race; career",
+      "sentence": "Nanalo ang kabayo niya sa ⟦karera⟧.",
+      "translation": "His horse won the ⟦race⟧."
+    },
+    {
+      "n": 1417,
+      "rank": 1983,
+      "word": "koleksyon",
+      "pos": "noun",
+      "meaning": "collection",
+      "sentence": "Malaki ang ⟦koleksyon⟧ niya ng sapatos.",
+      "translation": "Her shoe ⟦collection⟧ is huge."
+    },
+    {
+      "n": 1418,
+      "rank": 1985,
+      "word": "leeg",
+      "pos": "noun",
+      "meaning": "neck",
+      "sentence": "Masakit ang ⟦leeg⟧ ko sa pagtulog.",
+      "translation": "My ⟦neck⟧ hurts from sleeping."
+    },
+    {
+      "n": 1419,
+      "rank": 1991,
+      "word": "pagtatanghal",
+      "pos": "noun",
+      "meaning": "performance, show (itanghal: to stage)",
+      "sentence": "Napakaganda ng ⟦pagtatanghal⟧ nila.",
+      "translation": "Their ⟦performance⟧ was wonderful."
+    },
+    {
+      "n": 1420,
+      "rank": 2001,
+      "word": "titulo",
+      "pos": "noun",
+      "meaning": "title (of land; a champion's title)",
+      "sentence": "Nasa bangko ang ⟦titulo⟧ ng lupa.",
+      "translation": "The land ⟦title⟧ is at the bank."
+    },
+    {
+      "n": 1421,
+      "rank": 2002,
+      "word": "lumubog",
+      "pos": "verb",
+      "meaning": "to sink; to set (the sun)",
+      "sentence": "⟦Lumubog⟧ na ang araw.",
+      "translation": "The sun ⟦has set⟧."
+    },
+    {
+      "n": 1422,
+      "rank": 2003,
+      "word": "imbak",
+      "pos": "noun",
+      "meaning": "stock, supply (mag-imbak: to store up)",
+      "sentence": "May ⟦imbak⟧ kaming bigas para sa bagyo.",
+      "translation": "We have a ⟦stock⟧ of rice for the typhoon."
+    },
+    {
+      "n": 1423,
+      "rank": 2008,
+      "word": "asul",
+      "pos": "adj",
+      "meaning": "blue",
+      "sentence": "⟦Asul⟧ ang paborito kong kulay.",
+      "translation": "⟦Blue⟧ is my favorite color."
+    },
+    {
+      "n": 1424,
+      "rank": 2017,
+      "word": "cute",
+      "pos": "adj",
+      "meaning": "cute",
+      "sentence": "Ang ⟦cute⟧ ng aso mo!",
+      "translation": "Your dog is so ⟦cute⟧!"
+    },
+    {
+      "n": 1425,
+      "rank": 2018,
+      "word": "distrito",
+      "pos": "noun",
+      "meaning": "district",
+      "sentence": "Taga-ikalawang ⟦distrito⟧ siya.",
+      "translation": "She's from the second ⟦district⟧."
+    },
+    {
+      "n": 1426,
+      "rank": 2019,
+      "word": "empleyado",
+      "pos": "noun",
+      "meaning": "employee",
+      "sentence": "Limampu ang ⟦empleyado⟧ ng kumpanya.",
+      "translation": "The company has fifty ⟦employees⟧."
+    },
+    {
+      "n": 1427,
+      "rank": 2023,
+      "word": "kriminal",
+      "pos": "noun",
+      "meaning": "criminal",
+      "sentence": "Nahuli na ang ⟦kriminal⟧.",
+      "translation": "The ⟦criminal⟧ has been caught."
+    },
+    {
+      "n": 1428,
+      "rank": 2024,
+      "word": "krisis",
+      "pos": "noun",
+      "meaning": "crisis",
+      "sentence": "May ⟦krisis⟧ sa tubig ngayon.",
+      "translation": "There's a water ⟦crisis⟧ now."
+    },
+    {
+      "n": 1429,
+      "rank": 2025,
+      "word": "kusina",
+      "pos": "noun",
+      "meaning": "kitchen",
+      "sentence": "Nasa ⟦kusina⟧ si Nanay.",
+      "translation": "Mom's in the ⟦kitchen⟧."
+    },
+    {
+      "n": 1430,
+      "rank": 2030,
+      "word": "nakasalalay",
+      "pos": "adj",
+      "meaning": "depending on, resting on (nakasalalay sa: depends on)",
+      "sentence": "⟦Nakasalalay⟧ sa iyo ang desisyon.",
+      "translation": "The decision ⟦is up to⟧ you."
+    },
+    {
+      "n": 1431,
+      "rank": 2033,
+      "word": "pimples",
+      "pos": "noun",
+      "meaning": "pimples (tagihawat)",
+      "sentence": "Dumami ang ⟦pimples⟧ ko dahil sa stress.",
+      "translation": "I've got more ⟦pimples⟧ because of stress."
+    },
+    {
+      "n": 1432,
+      "rank": 2035,
+      "word": "pook",
+      "pos": "noun",
+      "meaning": "place, area (formal)",
+      "sentence": "Makasaysayang ⟦pook⟧ ito.",
+      "translation": "This is a historic ⟦place⟧."
+    },
+    {
+      "n": 1433,
+      "rank": 2036,
+      "word": "proud",
+      "pos": "adj",
+      "meaning": "proud",
+      "sentence": "⟦Proud⟧ ako sa iyo, anak.",
+      "translation": "I'm ⟦proud⟧ of you, child."
+    },
+    {
+      "n": 1434,
+      "rank": 2040,
+      "word": "traffic",
+      "pos": "noun",
+      "meaning": "traffic (trapiko)",
+      "sentence": "Na-late ako dahil sa ⟦traffic⟧.",
+      "translation": "I was late because of the ⟦traffic⟧."
+    },
+    {
+      "n": 1435,
+      "rank": 2041,
+      "word": "pamilihan",
+      "pos": "noun",
+      "meaning": "market, shopping area (mamili: to shop)",
+      "sentence": "Maraming tao sa ⟦pamilihan⟧ tuwing Linggo.",
+      "translation": "The ⟦market⟧ is crowded every Sunday."
+    },
+    {
+      "n": 1436,
+      "rank": 2042,
+      "word": "bukid",
+      "pos": "noun",
+      "meaning": "farm, field; the countryside",
+      "sentence": "Nagtatrabaho sila sa ⟦bukid⟧.",
+      "translation": "They work on the ⟦farm⟧."
+    },
+    {
+      "n": 1437,
+      "rank": 2043,
+      "word": "kuko",
+      "pos": "noun",
+      "meaning": "nail (of a finger or toe); claw",
+      "sentence": "Gupitin mo ang ⟦kuko⟧ mo.",
+      "translation": "Cut your ⟦nails⟧."
+    },
+    {
+      "n": 1438,
+      "rank": 2044,
+      "word": "daig",
+      "pos": "adj",
+      "meaning": "beaten, outdone (manaig: to prevail)",
+      "sentence": "⟦Daig⟧ mo pa ang nanay ko sa pagluluto.",
+      "translation": "You ⟦beat⟧ even my mom at cooking."
+    },
+    {
+      "n": 1439,
+      "rank": 2045,
+      "word": "baon",
+      "pos": "noun",
+      "meaning": "packed lunch; allowance (for school)",
+      "sentence": "Ano ang ⟦baon⟧ mo ngayon?",
+      "translation": "What's in your ⟦packed lunch⟧ today?"
+    },
+    {
+      "n": 1440,
+      "rank": 2051,
+      "word": "emosyon",
+      "pos": "noun",
+      "meaning": "emotion",
+      "sentence": "Hindi niya maitago ang ⟦emosyon⟧ niya.",
+      "translation": "She couldn't hide her ⟦emotions⟧."
+    },
+    {
+      "n": 1441,
+      "rank": 2059,
+      "word": "lansangan",
+      "pos": "noun",
+      "meaning": "street, road (formal)",
+      "sentence": "Naglalaro ang mga bata sa ⟦lansangan⟧.",
+      "translation": "The kids play in the ⟦street⟧."
+    },
+    {
+      "n": 1442,
+      "rank": 2065,
+      "word": "pilak",
+      "pos": "noun",
+      "meaning": "silver",
+      "sentence": "Kuwintas na ⟦pilak⟧ ang regalo niya.",
+      "translation": "Her gift was a ⟦silver⟧ necklace."
+    },
+    {
+      "n": 1443,
+      "rank": 2068,
+      "word": "sanaysay",
+      "pos": "noun",
+      "meaning": "essay",
+      "sentence": "Sumulat ako ng ⟦sanaysay⟧ tungkol sa pamilya ko.",
+      "translation": "I wrote an ⟦essay⟧ about my family."
+    },
+    {
+      "n": 1444,
+      "rank": 2071,
+      "word": "tulay",
+      "pos": "noun",
+      "meaning": "bridge",
+      "sentence": "Sira ang ⟦tulay⟧ dahil sa baha.",
+      "translation": "The ⟦bridge⟧ is damaged from the flood."
+    },
+    {
+      "n": 1445,
+      "rank": 2073,
+      "word": "pila",
+      "pos": "noun",
+      "meaning": "line, queue (pumila: to line up)",
+      "sentence": "Ang haba ng ⟦pila⟧!",
+      "translation": "The ⟦line⟧ is so long!"
+    },
+    {
+      "n": 1446,
+      "rank": 2074,
+      "word": "permanente",
+      "pos": "adj",
+      "meaning": "permanent",
+      "sentence": "⟦Permanente⟧ na ang trabaho niya.",
+      "translation": "Her job is ⟦permanent⟧ now."
+    },
+    {
+      "n": 1447,
+      "rank": 2075,
+      "word": "barkada",
+      "pos": "noun",
+      "meaning": "group of friends, gang (kabarkada: one of the gang)",
+      "sentence": "Nag-outing kami ng ⟦barkada⟧ ko.",
+      "translation": "I went on an outing with my ⟦group of friends⟧."
+    },
+    {
+      "n": 1448,
+      "rank": 2077,
+      "word": "rebolusyon",
+      "pos": "noun",
+      "meaning": "revolution",
+      "sentence": "Nagsimula ang ⟦rebolusyon⟧ noong 1896.",
+      "translation": "The ⟦revolution⟧ began in 1896."
+    },
+    {
+      "n": 1449,
+      "rank": 2078,
+      "word": "wasto",
+      "pos": "adj",
+      "meaning": "correct, proper",
+      "sentence": "Gamitin mo ang ⟦wastong⟧ salita.",
+      "translation": "Use the ⟦proper⟧ word."
+    },
+    {
+      "n": 1450,
+      "rank": 2082,
+      "word": "dumalo",
+      "pos": "verb",
+      "meaning": "to attend",
+      "sentence": "⟦Dumalo⟧ ka ba sa pulong?",
+      "translation": "Did you ⟦attend⟧ the meeting?"
     }
   ]
 }
