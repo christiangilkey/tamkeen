@@ -799,3 +799,9 @@ body.rv-open { overflow: hidden; }
 @media (hover: none) { .rp-key { display: none; } }
 .rp-check-verdict { margin: 0; font-size: var(--fs-14); font-weight: 700; }
 .rp-check-verdict[hidden] { display: none; }
+/* Practice ("Keep playing", prototype practice_round): marked as practice in teal (plum means a new word), and a Done. */
+.rp-practice-tag { align-self: center; padding: var(--s-4) var(--s-12); border-radius: var(--r-pill); corner-shape: round; background: var(--teal); color: var(--teal-ink);
+  font-size: var(--fs-12); font-weight: 700; }
+.rp-practice-done { align-self: center; min-height: 44px; padding: 0 var(--s-24); border: 1px solid var(--line); border-radius: var(--r-s); background: none; color: var(--ink);
+  font: inherit; font-size: var(--fs-16); font-weight: 700; }
+.rv-panel-actions .rv-practice { background: var(--teal); color: #fff; }

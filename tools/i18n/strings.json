@@ -24045,6 +24045,16 @@
   "f": "web/js/game/reviewplay.js"
  },
  {
+  "id": "7d6130d3",
+  "k": "Nothing to practise yet: learn a few words first.",
+  "f": "web/js/game/reviewplay.js"
+ },
+ {
+  "id": "283f9a4a",
+  "k": "Practice · doesn't change your schedule",
+  "f": "web/js/game/reviewplay.js"
+ },
+ {
   "id": "5bc02171",
   "k": "Turn a card: each answer tends a plot.",
   "f": "web/js/game/reviewplay.js"

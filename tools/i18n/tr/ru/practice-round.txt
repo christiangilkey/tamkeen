@@ -1,0 +1,3 @@
+# Practice ("Keep playing") under a game (prototype practice_round, 2026-11-28).
+283f9a4a	Тренировка · не меняет твоё расписание
+7d6130d3	Пока нечего тренировать: сначала выучи несколько слов.

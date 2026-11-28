@@ -1,0 +1,3 @@
+# Practice ("Keep playing") under a game (prototype practice_round, 2026-11-28).
+283f9a4a	تمرین · برنامه‌ات را تغییر نمی‌دهد
+7d6130d3	هنوز چیزی برای تمرین نیست: اول چند واژه یاد بگیر.

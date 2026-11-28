@@ -1,0 +1,3 @@
+# Practice ("Keep playing") under a game (prototype practice_round, 2026-11-28).
+283f9a4a	练习 · 不会改变你的复习计划
+7d6130d3	还没有可以练习的词：先学几个词吧。

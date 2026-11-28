@@ -1,0 +1,3 @@
+# Practice ("Keep playing") under a game (prototype practice_round, 2026-11-28).
+283f9a4a	Esercizio · non cambia il tuo calendario
+7d6130d3	Niente da esercitare per ora: prima impara qualche parola.

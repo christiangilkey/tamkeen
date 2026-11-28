@@ -107,14 +107,14 @@ test("one card answered docked changes the card, XP, glow, goal and roll exactly
 });
 
 test("the game's reward is the same for either answer, and an answer taken back and given again acts once", () => {
-  const fish = fn(src("js/game/fishing-ui.js"), "  async function reviewCatch(luck) {", "\n  // ----- changing pond");
-  const farm = fn(src("js/game/farmpage.js"), "  async function reviewTend(luck) {", "\n  // ----- the buttons");
+  const fish = fn(src("js/game/fishing-ui.js"), "  async function reviewCatch(luck, topTier = Infinity) {", "\n  // ----- changing pond");
+  const farm = fn(src("js/game/farmpage.js"), "  async function reviewTend(luck, topTier = Infinity) {", "\n  // ----- the buttons");
   for (const [name, f] of [["catch", fish], ["tend", farm]]) {
     assert.doesNotMatch(f, /remembered|rating|correct\b/, `${name}: nothing in it looks at the answer`);
     assert.doesNotMatch(f, /answerQuestion\(|record\(game/, `${name}: the card is the reviewer's, not recorded again`);
   }
-  assert.match(src("js/game/fishing-ui.js"), /act: \(a, luck\) => reviewCatch\(luck\)/);
-  assert.match(src("js/game/farmpage.js"), /act: \(a, luck\) => reviewTend\(luck\)/);
+  assert.match(src("js/game/fishing-ui.js"), /act: \(a, luck\) => reviewCatch\(luck, a\.practice \? PRACTICE_TOP_TIER : Infinity\)/);
+  assert.match(src("js/game/farmpage.js"), /act: \(a, luck\) => reviewTend\(luck, a\.practice \? PRACTICE_TOP_TIER : Infinity\)/);
   assert.match(farm, /water\(game, job\.key, true\)/, "a full watering either way");
   assert.match(fish, /rollTier\(DUE_LUCK \* luckOf\(game, pondId\) \* \(golden\(game\) > 0 \? GOLDEN_LUCK : 1\) \* luck\)/, "the pond's luck, not the answer's");
   // Undo: the reviewer marks the answer given again, and the game skips it
@@ -169,7 +169,7 @@ test("spot checks: about 1 in 6 Remembered cards, a couple of cards later, four 
   assert.deepEqual(waiting, [{ word: "y", at: 4 }]);
   // the docked reviewer waits while one is open (openReview's hold), and there is no speech check anywhere
   const rp = src("js/game/reviewplay.js");
-  assert.match(rp, /hold: \(\) => !!checking,/);
+  assert.match(rp, /hold: \(\) => !!checking \|\| !!practice,/);
   const r = src("js/pages/review.js");
   for (const f of ["  async function flip() {", "  async function grade(rating, from = \"\") {", "  function takeBack() {"]) assert.match(fn(r, f, "\n  }\n"), /hold\(\)/, f);
   assert.doesNotMatch(src("js/game/spotcheck.js") + rp, /SpeechRecognition|hearmic|listenrec|getUserMedia/, "the owner's 4: no voice checks");
@@ -200,7 +200,7 @@ test("the memory calls meter: kept in the game, the latest 40 checks, luck only 
 test("a harvest takes the meter's and a check's luck, never more than double, and the rarer tiers come more often with it", async () => {
   const F = await import("../../web/js/game/farm.js");
   const src2 = src("js/game/farm.js");
-  assert.match(src2, /export function harvest\(state, key, rand = Math\.random, now = new Date\(\), bonus = 1\)/);
+  assert.match(src2, /export function harvest\(state, key, rand = Math\.random, now = new Date\(\), bonus = 1, topTier = Infinity\)/);
   assert.match(src2, /\* Math\.max\(1, Math\.min\(2, Number\(bonus\) \|\| 1\)\)/);
   let plain = 0, lucky = 0;
   const r1 = rng(9), r2 = rng(9);
@@ -324,4 +324,39 @@ test("the docked card's back: the word and its meaning clear, only what follows 
   assert.match(css, /\.rv-docked \.rv-scroll\.more \{ -webkit-mask-image: linear-gradient\(#000 max\(calc\(100% - 44px\), var\(--clear-to, 0px\)\)/, "the fade starts after the meaning");
   assert.match(css, /\.rv-docked \.rv-word \{ font-size: clamp\(28px, 22cqh, 76px\);/, "the word sized to the card's height");
   assert.match(css, /\.rv-scroll\.more \{ -webkit-mask-image: linear-gradient\(#000 calc\(100% - 44px\), transparent\);/, "the full-screen reviewer's fade unchanged");
+});
+
+test("practice (Keep playing, prototype practice_round): learned words, the weakest first, never twice in a row, recording nothing", async () => {
+  const { nextPractice, PRACTICE_TOP_TIER } = await import("../../web/js/game/spotcheck.js");
+  assert.equal(PROTOTYPES.practice_round.released, false);
+  assert.equal(PRACTICE_TOP_TIER, 1, "Common or Uncommon at most");
+  const ws = ["a", "b", "c", "d", "e"].map((u, i) => word(u, `meaning ${i}`));
+  const cards = new Map([
+    ["a", { known: true, s: 30, lapses: 0, day: 10 }],
+    ["b", { known: true, s: 2, lapses: 0, day: 10 }],
+    ["c", { known: true, s: 9, lapses: 1, day: 12, learning: true }],
+    ["d", { known: true, s: 9, lapses: 2, day: 11 }],
+    ["e", { known: false, s: 1, lapses: 0, day: 10 }], // (never remembered: not learned yet)
+  ]);
+  const order = [];
+  const asked = new Map();
+  let last = "";
+  for (let i = 0; i < 8; i++) {
+    const v = nextPractice(ws, cards, asked, last);
+    order.push(v.uid);
+    asked.set(v.uid, (asked.get(v.uid) || 0) + 1);
+    last = v.uid;
+  }
+  assert.deepEqual(order.slice(0, 4), ["c", "d", "b", "a"], "just missed, then forgotten before, then the weakest");
+  assert.ok(!order.includes("e"), "only words already learned");
+  assert.ok(order.every((u, i) => i === 0 || u !== order[i - 1]), "never twice in a row");
+  assert.equal(nextPractice([ws[0]], cards, new Map(), "a"), null, "nothing else to ask: none");
+  const js = src("js/game/reviewplay.js");
+  const fnText = js.slice(js.indexOf("function practiceChoose("), js.indexOf("function endPractice("));
+  assert.doesNotMatch(fnText, /noteCall|regrade|saveGame|recordAnswer/, "no memory call, no schedule");
+  assert.match(fnText, /if \(ok\) \{\n {6}const a = \{ practice: true,/, "only a right answer is a game moment");
+  assert.match(js, /onPractice: feature\("practice_round"\) \? \(\) => startPractice\(\) : null,/);
+  assert.match(src("js/pages/review.js"), /\$\{dock && onPractice \? `<button type="button" class="rv-practice">Keep playing<\/button>` : ""\}/, "on the summary, docked only");
+  for (const f of ["js/game/fishing-ui.js", "js/game/farmpage.js"]) assert.match(src(f), /a\.practice \? PRACTICE_TOP_TIER : Infinity/, f);
+  assert.match(src("js/game/farm.js"), /const tier = Math\.min\(topTier, rollTier\(/);
 });

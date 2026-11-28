@@ -1,0 +1,3 @@
+# Practice ("Keep playing") under a game (prototype practice_round, 2026-11-28).
+283f9a4a	練習 · スケジュールは変わりません
+7d6130d3	まだ練習する単語がありません。まずいくつか覚えましょう。

@@ -124,7 +124,7 @@ test("the fishing screen: only with the prototype does it change, and then the c
   assert.match(FISH_UI, /if \(boat\) ctx\.scale\(K, K\);\n\s+drawLiving\(/, "the creature drawn at its size");
   assert.match(FISH_UI, /const kind = boat \? tripKind\(pondId, id\) : "";\n\s+if \(!kind\) \{ arrivePond\(id\); return; \}/, "no boat: changing pond as before");
   // a trip never loses a card's catch beside the pond: it waits for the boat to come in
-  assert.match(FISH_UI, /async function reviewCatch\(luck\) \{\n\s+if \(trip && tripDone\) await tripDone\.p;/);
+  assert.match(FISH_UI, /async function reviewCatch\(luck, topTier = Infinity\) \{\n\s+if \(trip && tripDone\) await tripDone\.p;/);
   assert.match(FISH_UI, /if \(busy \|\| closed \|\| trip \|\| sc\.mode !== "idle" \|\| !info\.shadows\.length\) return;/, "no casting under way");
 });
 

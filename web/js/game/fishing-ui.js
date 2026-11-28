@@ -40,6 +40,7 @@ import {
 import { SPRITE, fishPicture, fishSprite, fishTile } from "./fishart.js";
 import { rollTier } from "./farm.js";
 import { dockReview } from "./reviewplay.js";
+import { PRACTICE_TOP_TIER } from "./spotcheck.js";
 import { BOAT_ART, BOAT_DECK, BOAT_LINE, boatBob, boatOn, byBoat, tripAt, tripKind } from "./boat.js";
 import { boatLightsAt, drawBoat } from "./boat-ui.js";
 import { SCENE_LIGHTS, darkAt, hourOf, lookMix, nightShare, paintedAs, rainyOn, relightHex } from "./daylight.js";
@@ -983,7 +984,7 @@ export function openPond(opts = {}) {
   let rp = PENDING; // the docked reviewer; until it has come up, PENDING holds its place (nothing casts meanwhile)
   async function startReview() {
     if (rp !== PENDING || closed) return;
-    const r = await dockReview({ wrap, foot: $(".fish-foot"), kind: "fish", turn: () => reviewCast(), act: (a, luck) => reviewCatch(luck),
+    const r = await dockReview({ wrap, foot: $(".fish-foot"), kind: "fish", turn: () => reviewCast(), act: (a, luck) => reviewCatch(luck, a.practice ? PRACTICE_TOP_TIER : Infinity),
       ended: () => { rp = null; close(); } });
     if (!r) return; // (the words couldn't be loaded: the pond shows, with nothing to cast)
     if (closed) { r.close(); return; }
@@ -1004,7 +1005,8 @@ export function openPond(opts = {}) {
    * game for "Remembered" and "Not remembered"), its rarity rolled at the pond's luck (a due card's, the rod, the
    * creature's home water, a Golden hour) times `luck` (the memory calls meter, a spot check passed), Legendary at most,
    * and not counted in the flashcards' own luck record (farm.rollTier). No fights here: the cards set the pace. */
-  async function reviewCatch(luck) {
+  // (`topTier`: practice's smaller catches, spotcheck.js PRACTICE_TOP_TIER)
+  async function reviewCatch(luck, topTier = Infinity) {
     if (trip && tripDone) await tripDone.p; // (the boat under way: the catch waits for it to come in)
     if (closed || busy) return null;
     if (!sc.bob) reviewCast();
@@ -1015,7 +1017,7 @@ export function openPond(opts = {}) {
         .sort((a, b) => Math.hypot(a.x - sc.bob.x, a.y - sc.bob.y) - Math.hypot(b.x - sc.bob.x, b.y - sc.bob.y));
       const sh = sc.target || free[0] || null;
       const sp = sh && sh.sp ? sh.sp : pickKind(pondId, sh ? sh.cls : "m", rand);
-      const tier = rollTier(DUE_LUCK * luckOf(game, pondId) * (golden(game) > 0 ? GOLDEN_LUCK : 1) * luck);
+      const tier = Math.min(topTier, rollTier(DUE_LUCK * luckOf(game, pondId) * (golden(game) > 0 ? GOLDEN_LUCK : 1) * luck));
       const got = land(game, { pond: pondId, sp, tier });
       saveGame();
       changed();

@@ -23,6 +23,7 @@ import { EPIC } from "./loot.js";
 import { CROPS, RIPE_STAGE, WILTED, barnCap, barnCount, cropCol, digUp, farmOf, fieldSize, harvest, inSeason, plant, plantState, seasonOf, underGlass, water, waterAround } from "./farm.js";
 import { cropIcon, harvestLine, nextSeasonLine, openBarn, openFence, openSeasonPeek, openSeedStand, plantCard, seasonTag } from "./farm-ui.js";
 import { dockReview } from "./reviewplay.js";
+import { PRACTICE_TOP_TIER } from "./spotcheck.js";
 import { buffsOf } from "./farmuses.js";
 import { NIGHT_DARK, darkAt, hourOf, isNight, rainyOn } from "./daylight.js";
 import { glows, nightShade, rainDrops, rainShade } from "./daylight-ui.js";
@@ -297,7 +298,7 @@ export function openFarm({ changed = () => {} } = {}) {
   // Done at the end of the cards (or on "All caught up") closes the farm.
   async function startReview() {
     if (rp !== PENDING || !alive) return;
-    const r = await dockReview({ wrap, foot: $(".farmp-foot"), kind: "farm", turn: () => reviewWalk(), act: (a, luck) => reviewTend(luck),
+    const r = await dockReview({ wrap, foot: $(".farmp-foot"), kind: "farm", turn: () => reviewWalk(), act: (a, luck) => reviewTend(luck, a.practice ? PRACTICE_TOP_TIER : Infinity),
       ended: () => { rp = null; close(); } });
     if (!r) { fit(); return; } // (the words couldn't be loaded: the field shows, with nothing to tap)
     if (!alive) { r.close(); return; }
@@ -332,7 +333,7 @@ export function openFarm({ changed = () => {} } = {}) {
   /** A card answered: the next job done, whatever the answer (the owner: the same in the game for "Remembered" and
    * "Not remembered", so a watering is a full one either way); a harvest's rarity takes `luck` (the memory calls meter,
    * a spot check passed). */
-  async function reviewTend(luck) {
+  async function reviewTend(luck, topTier = Infinity) {
     if (!alive) return null;
     const job = nextJob();
     if (!job) { paint(); return { text: t("Everything is tended for now. Your cards still count."), lucky: false }; }
@@ -340,7 +341,7 @@ export function openFarm({ changed = () => {} } = {}) {
     const crop = job.crop || plantState(game, job.key).crop;
     const name = t(crop.name).toLowerCase();
     if (job.kind === "harvest") {
-      const r = harvest(game, job.key, Math.random, new Date(), luck);
+      const r = harvest(game, job.key, Math.random, new Date(), luck, topTier);
       finish("harvest", job.key, crop, true, r);
       return typeof r === "string" ? null : { text: t("Harvested the {0}", name), lucky: true };
     }

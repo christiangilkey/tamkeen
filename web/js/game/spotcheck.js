@@ -84,3 +84,33 @@ export function dueCheck(waiting, n) {
   const i = waiting.findIndex((c) => c.at <= n);
   return i < 0 ? null : waiting.splice(i, 1)[0];
 }
+
+// ---------- practice ("Keep playing", prototype "practice_round") ----------
+// The owner, 2026-11-28: once the cards are done under a game, "Keep playing" asks words already learned, spot-check
+// style (the word and four meanings). It never touches the schedule, the memory calls, the day's goal or the streak; a
+// right answer is one game moment, smaller than the cards' (Common or Uncommon at most: PRACTICE_TOP_TIER), a wrong one
+// is nothing.
+
+/** The rarest a practice catch or harvest may be: Uncommon (loot.js TIERS[1]). */
+export const PRACTICE_TOP_TIER = 1;
+
+/**
+ * The next word to practise, from the words already learned (`cards`: deck.js states, a word counts once it has been
+ * remembered: `known`): the ones asked fewest times this round first (`asked`: uid -> times); then one just missed
+ * (`learning`); then those forgotten before, the latest first; then the lowest stability. Never `last` (a uid) again
+ * straight away. Null when there is none to ask.
+ */
+export function nextPractice(words, cards, asked = new Map(), last = "") {
+  const list = (words || []).filter((v) => {
+    const c = cards && cards.get(uidOf(v));
+    return reviewable(v) && meaningOf(v) && c && c.known && uidOf(v) !== String(last || "");
+  });
+  if (!list.length) return null;
+  const n = (v) => asked.get(uidOf(v)) || 0;
+  list.sort((a, b) => {
+    const ca = cards.get(uidOf(a)), cb = cards.get(uidOf(b));
+    const lapsed = (c) => (c.lapses > 0 ? Number(c.day) || 0 : -1);
+    return n(a) - n(b) || (cb.learning ? 1 : 0) - (ca.learning ? 1 : 0) || lapsed(cb) - lapsed(ca) || (Number(ca.s) || 0) - (Number(cb.s) || 0);
+  });
+  return list[0];
+}

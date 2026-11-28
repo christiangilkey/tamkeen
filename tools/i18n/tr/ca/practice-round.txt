@@ -1,0 +1,3 @@
+# Practice ("Keep playing") under a game (prototype practice_round, 2026-11-28).
+283f9a4a	Pràctica · no canvia el teu calendari
+7d6130d3	Encara no hi ha res per practicar: primer aprèn algunes paraules.

@@ -27,7 +27,8 @@ import { plan, states } from "../review/deck.js";
 import { dayNumber } from "../review/fsrs.js";
 import { sortFolders } from "../review/vocabedit.js";
 import { getGame, saveGame, sfx } from "./game.js";
-import { CHECK_AFTER, CHECK_SECONDS, SHARP_LUCK, callShare, callsLuck, checkFor, dueCheck, noteCall, wantsCheck } from "./spotcheck.js";
+import { CHECK_AFTER, CHECK_SECONDS, SHARP_LUCK, callShare, callsLuck, checkFor, dueCheck, nextPractice, noteCall, wantsCheck } from "./spotcheck.js";
+import { feature } from "../prototype.js";
 
 /** A box the keyboard types in (as review.js TYPED): one on a docked card takes the cards full screen on a phone. */
 const TYPING = "input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=range]), textarea, select, [contenteditable]:not([contenteditable=false])";
@@ -108,6 +109,21 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended }) {
     if (!checking) { const c = dueCheck(checks, answers); if (c) setTimeout(() => ask(c.word), 450); }
   }
 
+  /** The box shown: too tall for the cards' half on a short phone, it grows upward over the game just as far as it needs,
+   * never past the top of the screen, so the word and all four meanings show at once with no scrolling against the clock. */
+  function placeBox() {
+    box.style.top = "";
+    const fitBox = () => { // (again once it has laid out and its fonts are in: it measures its words)
+      if (box.hidden) return;
+      const over = box.scrollHeight - box.clientHeight;
+      if (over > 0) box.style.top = `${-Math.round(Math.min(over + 8 - (parseFloat(box.style.top) || 0), Math.max(0, box.getBoundingClientRect().top - (parseFloat(box.style.top) || 0))))}px`;
+    };
+    fitBox();
+    requestAnimationFrame(fitBox);
+    setTimeout(fitBox, 250);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitBox).catch(() => {});
+  }
+
   /** A spot check on `word`: its four meanings over the cards; the cards wait for it under it (openReview's `hold`). */
   function ask(word) {
     const q = closed || checking ? null : checkFor(word, vocab);
@@ -130,18 +146,7 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended }) {
     });
     checking = { q, word, buttons, done: false, shownAt: performance.now(), timer: 0 };
     box.hidden = false;
-    // (too tall for the cards' half on a short phone: it grows upward over the game just as far as it needs, never past
-    // the top of the screen, so the word and all four meanings show at once with no scrolling against the clock)
-    box.style.top = "";
-    const fitBox = () => { // (again once it has laid out and its fonts are in: it measures its words)
-      if (box.hidden) return;
-      const over = box.scrollHeight - box.clientHeight;
-      if (over > 0) box.style.top = `${-Math.round(Math.min(over + 8 - (parseFloat(box.style.top) || 0), Math.max(0, box.getBoundingClientRect().top - (parseFloat(box.style.top) || 0))))}px`;
-    };
-    fitBox();
-    requestAnimationFrame(fitBox);
-    setTimeout(fitBox, 250);
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitBox).catch(() => {});
+    placeBox();
     dock.classList.add("rp-held"); // (the cards wait, out of sight under it, while it is open)
     sfx("tick");
     const c = checking;
@@ -188,6 +193,99 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended }) {
     if (/^[1-4]$/.test(e.key)) { e.preventDefault(); e.stopPropagation(); choose(Number(e.key) - 1); }
   };
   document.addEventListener("keydown", onKey, true);
+
+  // ----- practice ("Keep playing", prototype "practice_round") -----
+  // The owner, 2026-11-28: with the cards done, the summary under a game offers "Keep playing": words already learned,
+  // spot-check style, the weakest and the ones just missed first (spotcheck.js nextPractice), never the same twice in a
+  // row, until Done. Marked as practice at the top of each question, in teal (plum means a new word). It records
+  // nothing: no review, no memory call, nothing toward the day's goal or the streak. A right answer is one game moment,
+  // a smaller one (Common or Uncommon at most: the games' PRACTICE_TOP_TIER); a wrong one, nothing.
+  let practice = null; // {asked: uid -> times, last: uid, q, buttons, done, timer}
+  function startPractice() {
+    if (closed || practice || checking) return;
+    practice = { asked: new Map(), last: "", q: null, buttons: [], done: true, timer: 0 };
+    sfx("tick");
+    practiceAsk();
+  }
+  function practiceAsk() {
+    if (closed || !practice) return;
+    const v = nextPractice(vocab, states(log), practice.asked, practice.last);
+    const q = v ? checkFor(v, vocab) : null;
+    if (!q) { endPractice(); toast(t("Nothing to practise yet: learn a few words first.")); return; }
+    practice.last = q.uid;
+    practice.asked.set(q.uid, (practice.asked.get(q.uid) || 0) + 1);
+    box.innerHTML = `<div class="rp-practice-tag"></div>
+      <div class="rp-check-head"><b>Keep playing</b><span class="rp-check-left" translate="no"></span></div>
+      <div class="rp-check-bar"><i></i></div>
+      <div class="rp-check-word" translate="no"></div>
+      <p class="rp-check-ask">Which meaning is it?</p>
+      <div class="rp-check-options"></div>
+      <p class="rp-check-verdict" role="status" hidden></p>
+      <button type="button" class="rp-practice-done">Done</button>`;
+    box.querySelector(".rp-practice-tag").textContent = t("Practice · doesn't change your schedule");
+    const shown = box.querySelector(".rp-check-word");
+    shown.textContent = q.word;
+    setLang(shown, detectLanguage(q.word));
+    const p = practice;
+    p.q = q;
+    p.done = false;
+    p.buttons = q.options.map((text, i) => {
+      const b = h(`<button type="button" class="rp-opt"><span class="rp-key" translate="no">${i + 1}</span><span class="rp-opt-text" dir="auto" translate="no"></span></button>`);
+      b.lastElementChild.textContent = text;
+      b.onclick = () => practiceChoose(i);
+      box.querySelector(".rp-check-options").append(b);
+      return b;
+    });
+    box.querySelector(".rp-practice-done").onclick = () => { sfx("tick"); endPractice(); };
+    box.hidden = false;
+    placeBox();
+    dock.classList.add("rp-held");
+    const shownAt = performance.now();
+    clearInterval(p.timer);
+    p.timer = setInterval(() => {
+      if (practice !== p) { clearInterval(p.timer); return; }
+      const left = CHECK_SECONDS - (performance.now() - shownAt) / 1000;
+      box.querySelector(".rp-check-bar i").style.width = `${Math.max(0, left / CHECK_SECONDS) * 100}%`;
+      box.querySelector(".rp-check-left").textContent = `${Math.max(0, Math.ceil(left))} s`;
+      if (left <= 0) practiceChoose(null);
+    }, 100);
+  }
+  /** A practice question answered (`i`), or not in time (null): nothing is recorded; right, one game moment. */
+  function practiceChoose(i) {
+    const p = practice;
+    if (!p || p.done) return;
+    p.done = true;
+    clearInterval(p.timer);
+    const ok = i === p.q.answer;
+    for (const b of p.buttons) b.disabled = true;
+    p.buttons[p.q.answer].classList.add("right");
+    if (i !== null && !ok) p.buttons[i].classList.add("wrong");
+    const verdict = box.querySelector(".rp-check-verdict");
+    verdict.hidden = false;
+    verdict.className = `rp-check-verdict ${ok ? "ok" : "no"}`;
+    verdict.textContent = ok ? t("Right!") : t("Not quite");
+    sfx(ok ? "common" : "surprise");
+    if (ok) {
+      const a = { practice: true, remembered: true, word: p.q.word, uid: p.q.uid };
+      moments = moments.then(() => (closed ? null : act(a, 1))).then((r) => { if (r && r.text) doing(r.text); })
+        .catch(() => { /* a moment that went wrong never stops practice */ });
+    }
+    setTimeout(() => { if (practice === p) practiceAsk(); }, ok ? 900 : 1700);
+  }
+  function endPractice() {
+    const p = practice;
+    if (!p) return;
+    clearInterval(p.timer);
+    practice = null;
+    box.hidden = true;
+    box.style.top = "";
+    dock.classList.remove("rp-held");
+  }
+  const onPracticeKey = (e) => {
+    if (!practice || practice.done || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (/^[1-4]$/.test(e.key)) { e.preventDefault(); e.stopPropagation(); practiceChoose(Number(e.key) - 1); }
+  };
+  document.addEventListener("keydown", onPracticeKey, true);
 
   // Typing on a card, on a phone, the cards take the whole screen (the owner, 2026-11-28: "When editing sections in the
   // small card viewer, it cuts it off a lot. So when editing sections, it should expand to the full-screen view so the
@@ -244,7 +342,8 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended }) {
     onClose: () => end(),
     onTurn: (v) => { try { doing(turn(v)); } catch { /* the cards go on */ } },
     onAnswer: answered,
-    hold: () => !!checking,
+    hold: () => !!checking || !!practice,
+    onPractice: feature("practice_round") ? () => startPractice() : null, // ("Keep playing" on the summary)
   });
   if (!handle) { end(true); return null; }
   paintCalls();
@@ -256,6 +355,8 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended }) {
     if (checking) clearInterval(checking.timer);
     checking = null;
     document.removeEventListener("keydown", onKey, true);
+    document.removeEventListener("keydown", onPracticeKey, true);
+    if (practice) { clearInterval(practice.timer); practice = null; }
     if (window.visualViewport) { window.visualViewport.removeEventListener("resize", sizeFull); window.visualViewport.removeEventListener("scroll", sizeFull); }
     try { player.stop(); } catch { /* nothing playing */ }
     stopDevice();
