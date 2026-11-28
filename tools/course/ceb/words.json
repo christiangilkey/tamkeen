@@ -13076,6 +13076,456 @@
       "meaning": "to go along with; to follow",
       "sentence": "⟦Mag-agad⟧ lang ko nimo.",
       "translation": "I'll just ⟦follow⟧ you."
+    },
+    {
+      "n": 1451,
+      "rank": 2045,
+      "word": "presyon",
+      "pos": "noun",
+      "meaning": "pressure; blood pressure",
+      "sentence": "Taas ang iyang ⟦presyon⟧.",
+      "translation": "His blood ⟦pressure⟧ is high."
+    },
+    {
+      "n": 1452,
+      "rank": 2050,
+      "word": "ranggo",
+      "pos": "noun",
+      "meaning": "rank",
+      "sentence": "Taas ang iyang ⟦ranggo⟧ sa militar.",
+      "translation": "He has a high ⟦rank⟧ in the military."
+    },
+    {
+      "n": 1453,
+      "rank": 2051,
+      "word": "milagro",
+      "pos": "noun",
+      "meaning": "miracle",
+      "sentence": "⟦Milagro⟧ nga buhi pa siya.",
+      "translation": "It's a ⟦miracle⟧ he's still alive."
+    },
+    {
+      "n": 1454,
+      "rank": 2054,
+      "word": "beach",
+      "pos": "noun",
+      "meaning": "beach",
+      "sentence": "Adto ta sa ⟦beach⟧!",
+      "translation": "Let's go to the ⟦beach⟧!"
+    },
+    {
+      "n": 1455,
+      "rank": 2057,
+      "word": "lisensya",
+      "pos": "noun",
+      "meaning": "licence",
+      "sentence": "Wala pa koy ⟦lisensya⟧ sa pagmaneho.",
+      "translation": "I don't have a driver's ⟦licence⟧ yet."
+    },
+    {
+      "n": 1456,
+      "rank": 2059,
+      "word": "adjust",
+      "pos": "verb",
+      "meaning": "to adjust; to get used to",
+      "sentence": "⟦Mag-adjust⟧ pa ko sa bag-ong trabaho.",
+      "translation": "I'm still ⟦adjusting⟧ to the new job."
+    },
+    {
+      "n": 1457,
+      "rank": 2060,
+      "word": "lubnganan",
+      "pos": "noun",
+      "meaning": "grave; cemetery",
+      "sentence": "Miadto mi sa ⟦lubnganan⟧ sa Undas.",
+      "translation": "We went to the ⟦cemetery⟧ on All Saints' Day."
+    },
+    {
+      "n": 1458,
+      "rank": 2063,
+      "word": "panihapon",
+      "pos": "noun",
+      "meaning": "dinner; supper",
+      "sentence": "Unsa ang atong ⟦panihapon⟧?",
+      "translation": "What's for ⟦dinner⟧?"
+    },
+    {
+      "n": 1459,
+      "rank": 2066,
+      "word": "munisipyo",
+      "pos": "noun",
+      "meaning": "town hall",
+      "sentence": "Nagtrabaho siya sa ⟦munisipyo⟧.",
+      "translation": "She works at the ⟦town hall⟧."
+    },
+    {
+      "n": 1460,
+      "rank": 2067,
+      "word": "signal",
+      "pos": "noun",
+      "meaning": "signal (phone)",
+      "sentence": "Hinay ang ⟦signal⟧ sa bukid.",
+      "translation": "The ⟦signal⟧ is weak in the mountains."
+    },
+    {
+      "n": 1461,
+      "rank": 2068,
+      "word": "episyente",
+      "pos": "adj",
+      "meaning": "efficient",
+      "sentence": "⟦Episyente⟧ kaayo siya motrabaho.",
+      "translation": "She works very ⟦efficiently⟧."
+    },
+    {
+      "n": 1462,
+      "rank": 2069,
+      "word": "tagamtam",
+      "pos": "verb",
+      "meaning": "to enjoy; to experience",
+      "sentence": "⟦Makatagamtam⟧ ka og nindot nga talan-awon.",
+      "translation": "You'll ⟦enjoy⟧ a beautiful view."
+    },
+    {
+      "n": 1463,
+      "rank": 2071,
+      "word": "api",
+      "pos": "verb",
+      "meaning": "to mistreat; to oppress",
+      "sentence": "Ayaw ⟦apiha⟧ ang mga kabus.",
+      "translation": "Don't ⟦mistreat⟧ the poor."
+    },
+    {
+      "n": 1464,
+      "rank": 2073,
+      "word": "tumbaga",
+      "pos": "noun",
+      "meaning": "copper; brass",
+      "sentence": "⟦Tumbaga⟧ ang alambre.",
+      "translation": "The wire is ⟦copper⟧."
+    },
+    {
+      "n": 1465,
+      "rank": 2075,
+      "word": "sina",
+      "pos": "verb",
+      "meaning": "to be jealous; envy (kasina)",
+      "sentence": "⟦Nasina⟧ siya sa iyang igsoon.",
+      "translation": "She was ⟦jealous⟧ of her sister."
+    },
+    {
+      "n": 1466,
+      "rank": 2076,
+      "word": "karton",
+      "pos": "noun",
+      "meaning": "cardboard box; cardboard",
+      "sentence": "Ibutang sa ⟦karton⟧.",
+      "translation": "Put it in the ⟦box⟧."
+    },
+    {
+      "n": 1467,
+      "rank": 2077,
+      "word": "kalikopan",
+      "pos": "noun",
+      "meaning": "environment",
+      "sentence": "Atimana ang ⟦kalikopan⟧.",
+      "translation": "Take care of the ⟦environment⟧."
+    },
+    {
+      "n": 1468,
+      "rank": 2078,
+      "word": "palisiya",
+      "pos": "noun",
+      "meaning": "policy",
+      "sentence": "Bag-o ang ⟦palisiya⟧ sa kompanya.",
+      "translation": "The company has a new ⟦policy⟧."
+    },
+    {
+      "n": 1469,
+      "rank": 2079,
+      "word": "dolyar",
+      "pos": "noun",
+      "meaning": "dollar",
+      "sentence": "Pila ang ⟦dolyar⟧ karon?",
+      "translation": "How much is the ⟦dollar⟧ now?"
+    },
+    {
+      "n": 1470,
+      "rank": 2081,
+      "word": "ngari",
+      "pos": "adv",
+      "meaning": "here (toward me)",
+      "sentence": "Dali ⟦ngari⟧!",
+      "translation": "Come ⟦here⟧!"
+    },
+    {
+      "n": 1471,
+      "rank": 2082,
+      "word": "priso",
+      "pos": "verb",
+      "meaning": "to jail; prisoner",
+      "sentence": "⟦Napriso⟧ siya tungod sa droga.",
+      "translation": "He was ⟦jailed⟧ because of drugs."
+    },
+    {
+      "n": 1472,
+      "rank": 2085,
+      "word": "representante",
+      "pos": "noun",
+      "meaning": "representative",
+      "sentence": "Kinsa ang among ⟦representante⟧?",
+      "translation": "Who's our ⟦representative⟧?"
+    },
+    {
+      "n": 1473,
+      "rank": 2092,
+      "word": "patigayon",
+      "pos": "noun",
+      "meaning": "business; trade",
+      "sentence": "Maayo ang ilang ⟦patigayon⟧.",
+      "translation": "Their ⟦business⟧ is doing well."
+    },
+    {
+      "n": 1474,
+      "rank": 2094,
+      "word": "noh",
+      "pos": "part",
+      "meaning": "right? isn't it? (at the end)",
+      "sentence": "Nindot, ⟦noh⟧?",
+      "translation": "Nice, ⟦isn't it⟧?"
+    },
+    {
+      "n": 1475,
+      "rank": 2097,
+      "word": "institusyon",
+      "pos": "noun",
+      "meaning": "institution",
+      "sentence": "Dakong ⟦institusyon⟧ ang simbahan.",
+      "translation": "The church is a big ⟦institution⟧."
+    },
+    {
+      "n": 1476,
+      "rank": 2098,
+      "word": "kooperasyon",
+      "pos": "noun",
+      "meaning": "cooperation",
+      "sentence": "Salamat sa inyong ⟦kooperasyon⟧.",
+      "translation": "Thanks for your ⟦cooperation⟧."
+    },
+    {
+      "n": 1477,
+      "rank": 2100,
+      "word": "banyo",
+      "pos": "noun",
+      "meaning": "bathroom",
+      "sentence": "Asa ang ⟦banyo⟧?",
+      "translation": "Where's the ⟦bathroom⟧?"
+    },
+    {
+      "n": 1478,
+      "rank": 2101,
+      "word": "tasa",
+      "pos": "noun",
+      "meaning": "cup",
+      "sentence": "Duha na ka ⟦tasa⟧ nga kape ang akong nainom.",
+      "translation": "I've already had two ⟦cups⟧ of coffee."
+    },
+    {
+      "n": 1479,
+      "rank": 2102,
+      "word": "atay",
+      "pos": "noun",
+      "meaning": "liver; damn! (a swear word)",
+      "sentence": "Sakit ang iyang ⟦atay⟧.",
+      "translation": "He has ⟦liver⟧ trouble."
+    },
+    {
+      "n": 1480,
+      "rank": 2104,
+      "word": "sapayan",
+      "pos": "noun",
+      "meaning": "walay sapayan: you're welcome",
+      "sentence": "Walay ⟦sapayan⟧.",
+      "translation": "You're ⟦welcome⟧."
+    },
+    {
+      "n": 1481,
+      "rank": 2106,
+      "word": "agrikultura",
+      "pos": "noun",
+      "meaning": "agriculture; farming",
+      "sentence": "Importante ang ⟦agrikultura⟧ sa probinsya.",
+      "translation": "⟦Farming⟧ is important in the province."
+    },
+    {
+      "n": 1482,
+      "rank": 2107,
+      "word": "swerte",
+      "pos": "adj",
+      "meaning": "lucky; luck",
+      "sentence": "⟦Swerte⟧ kaayo ka!",
+      "translation": "You're so ⟦lucky⟧!"
+    },
+    {
+      "n": 1483,
+      "rank": 2108,
+      "word": "takna",
+      "pos": "noun",
+      "meaning": "time; hour",
+      "sentence": "Unsa nga ⟦takna⟧ ang miting?",
+      "translation": "What ⟦time⟧ is the meeting?"
+    },
+    {
+      "n": 1484,
+      "rank": 2109,
+      "word": "radyo",
+      "pos": "noun",
+      "meaning": "radio",
+      "sentence": "Naminaw ko sa ⟦radyo⟧.",
+      "translation": "I'm listening to the ⟦radio⟧."
+    },
+    {
+      "n": 1485,
+      "rank": 2110,
+      "word": "parke",
+      "pos": "noun",
+      "meaning": "park",
+      "sentence": "Naglakaw-lakaw mi sa ⟦parke⟧.",
+      "translation": "We took a walk in the ⟦park⟧."
+    },
+    {
+      "n": 1486,
+      "rank": 2111,
+      "word": "mahay",
+      "pos": "verb",
+      "meaning": "to regret; to sulk",
+      "sentence": "Dili ko ⟦magmahay⟧.",
+      "translation": "I won't ⟦regret⟧ it."
+    },
+    {
+      "n": 1487,
+      "rank": 2113,
+      "word": "domingo",
+      "pos": "noun",
+      "meaning": "Sunday",
+      "sentence": "Magsimba ta sa ⟦Domingo⟧.",
+      "translation": "Let's go to church on ⟦Sunday⟧."
+    },
+    {
+      "n": 1488,
+      "rank": 2114,
+      "word": "higot",
+      "pos": "verb",
+      "meaning": "to tie",
+      "sentence": "⟦Gihigot⟧ niya ang iro sa kahoy.",
+      "translation": "He ⟦tied⟧ the dog to the tree."
+    },
+    {
+      "n": 1489,
+      "rank": 2118,
+      "word": "ihalas",
+      "pos": "adj",
+      "meaning": "wild",
+      "sentence": "Daghang ⟦ihalas⟧ nga hayop sa lasang.",
+      "translation": "There are lots of ⟦wild⟧ animals in the forest."
+    },
+    {
+      "n": 1490,
+      "rank": 2119,
+      "word": "abiabi",
+      "pos": "verb",
+      "meaning": "to welcome; to look after guests",
+      "sentence": "⟦Giabiabi⟧ mi nila pag-ayo.",
+      "translation": "They ⟦welcomed⟧ us warmly."
+    },
+    {
+      "n": 1491,
+      "rank": 2123,
+      "word": "kuta",
+      "pos": "noun",
+      "meaning": "fort",
+      "sentence": "Karaan na kaayo ang ⟦kuta⟧.",
+      "translation": "The ⟦fort⟧ is very old."
+    },
+    {
+      "n": 1492,
+      "rank": 2125,
+      "word": "regulasyon",
+      "pos": "noun",
+      "meaning": "regulation; rule",
+      "sentence": "Sunda ang ⟦regulasyon⟧.",
+      "translation": "Follow the ⟦regulations⟧."
+    },
+    {
+      "n": 1493,
+      "rank": 2126,
+      "word": "langga",
+      "pos": "noun",
+      "meaning": "darling; dear (palangga: beloved)",
+      "sentence": "⟦Langga⟧, asa ka?",
+      "translation": "⟦Darling⟧, where are you?"
+    },
+    {
+      "n": 1494,
+      "rank": 2127,
+      "word": "anad",
+      "pos": "verb",
+      "meaning": "to get used to (naanad)",
+      "sentence": "⟦Naanad⟧ na ko sa init.",
+      "translation": "I'm ⟦used to⟧ the heat now."
+    },
+    {
+      "n": 1495,
+      "rank": 2130,
+      "word": "ig-agaw",
+      "pos": "noun",
+      "meaning": "cousin",
+      "sentence": "⟦Ig-agaw⟧ nako siya.",
+      "translation": "She's my ⟦cousin⟧."
+    },
+    {
+      "n": 1496,
+      "rank": 2131,
+      "word": "eksperimento",
+      "pos": "noun",
+      "meaning": "experiment",
+      "sentence": "Usa ra ni ka ⟦eksperimento⟧.",
+      "translation": "This is just an ⟦experiment⟧."
+    },
+    {
+      "n": 1497,
+      "rank": 2132,
+      "word": "kampo",
+      "pos": "noun",
+      "meaning": "camp",
+      "sentence": "Nagpabilin mi sa ⟦kampo⟧.",
+      "translation": "We stayed at the ⟦camp⟧."
+    },
+    {
+      "n": 1498,
+      "rank": 2137,
+      "word": "pirme",
+      "pos": "adv",
+      "meaning": "always",
+      "sentence": "⟦Pirme⟧ siyang late.",
+      "translation": "He's ⟦always⟧ late."
+    },
+    {
+      "n": 1499,
+      "rank": 2138,
+      "word": "talento",
+      "pos": "noun",
+      "meaning": "talent",
+      "sentence": "Unsa ang imong ⟦talento⟧?",
+      "translation": "What's your ⟦talent⟧?"
+    },
+    {
+      "n": 1500,
+      "rank": 2139,
+      "word": "salamin",
+      "pos": "noun",
+      "meaning": "mirror; glasses",
+      "sentence": "Nagtan-aw siya sa ⟦salamin⟧.",
+      "translation": "She looked in the ⟦mirror⟧."
     }
   ]
 }
