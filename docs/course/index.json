@@ -133,17 +133,17 @@
    "file": "hi/course.json",
    "title": "Hindi basics",
    "variety": "Everyday Hindi (India), in Devanagari",
-   "words": 1000,
-   "planned": 1000,
-   "bytes": 460657,
+   "words": 3000,
+   "planned": 3000,
+   "bytes": 1034844,
    "audio_bytes": 13191143,
-   "sha256": "1b1d42be4954b705473091884fd3b14a10531489d2d2210d4332b5a7e2fccf7c",
+   "sha256": "874e9e595042306656ad7f52b0face5864d3f98df64f07bc4c4dc32246d8fa8f",
    "voice": {
     "engine": "azure",
     "name": "Swara (Azure, India)",
     "synthetic": true
    },
-   "built": "2026-11-27"
+   "built": "2026-11-28"
   },
   "it": {
    "file": "it/course.json",
@@ -229,17 +229,17 @@
    "file": "th/course.json",
    "title": "Thai basics",
    "variety": "Central Thai (standard Thai, as spoken in Bangkok)",
-   "words": 1000,
-   "planned": 1000,
-   "bytes": 460669,
+   "words": 3000,
+   "planned": 3000,
+   "bytes": 1015862,
    "audio_bytes": 11671033,
-   "sha256": "59c1b503faa715baee5ecaf974ba0a54f44e64c3e6e76c671ec3b9ade366e4b8",
+   "sha256": "8a3a534e06e67a000b6eaaae78e69f03643524748b2f38c6cd67a941f454d6ce",
    "voice": {
     "engine": "azure",
     "name": "Premwadee (Azure, Thailand)",
     "synthetic": true
    },
-   "built": "2026-11-27"
+   "built": "2026-11-28"
   },
   "tl": {
    "file": "tl/course.json",

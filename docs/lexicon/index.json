@@ -154,16 +154,16 @@
   },
   "ex-hi": {
    "file": "hi-examples.json.gz",
-   "bytes": 524102,
-   "sha256": "79f79482c42584aefea1b6c93806a099574c97d19e5e081aeae72ec57b61f317",
+   "bytes": 603117,
+   "sha256": "f351935c2381d3c347b16004602ddca92439681d7668e6f08bccdc4a69deb41f",
    "title": "Hindi example sentences",
    "db": "Tatoeba + English Wiktionary (Wiktextract) + Tamkeen's Basics course",
    "license": "CC-BY-2.0-FR + CC-BY-SA-4.0",
-   "sentences": 7520,
+   "sentences": 9511,
    "wiktionary": 4413,
    "pronunciations": 17726,
-   "course": 992,
-   "forms": 2567
+   "course": 2983,
+   "forms": 2876
   },
   "ex-it": {
    "file": "it-examples.json.gz",
@@ -245,15 +245,15 @@
   },
   "ex-th": {
    "file": "th-examples.json.gz",
-   "bytes": 406551,
-   "sha256": "335a5de90233c7fe64e06e79a854796cda942a0f353634b806645479c62091d5",
+   "bytes": 480241,
+   "sha256": "6a1b96f697b8e0d4f326832d6556080f098384ba0bdf8be0c952d951553696b5",
    "title": "Thai example sentences",
    "db": "Tatoeba + English Wiktionary (Wiktextract) + Tamkeen's Basics course",
    "license": "CC-BY-2.0-FR + CC-BY-SA-4.0",
-   "sentences": 7174,
+   "sentences": 9170,
    "wiktionary": 1820,
    "pronunciations": 15382,
-   "course": 988,
+   "course": 2984,
    "forms": 0
   },
   "ex-tl": {
