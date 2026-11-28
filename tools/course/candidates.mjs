@@ -22,7 +22,7 @@ const KEEP_DEFAULT = 3200; // candidates kept: 2,000 are needed, the rest is roo
 // Bisaya and Tagalog are counted from web text that is mostly English, names and pieces: their 2,600 candidates
 // hold only about 1,300-1,450 usable words, so they keep more. The extra ones only go on the end: ranks 1001-3600
 // come out the same. (Their ranked lists must reach that far: build/<lang>-ranked.json.)
-const KEEP_BY_LANG = { ceb: 4500, tl: 4500, hi: 3200 }; // (Hindi: its subtitles hold many English loans, which stay out)
+const KEEP_BY_LANG = { ceb: 6000, tl: 4500, hi: 3200 }; // (Hindi: its subtitles hold many English loans, which stay out)
 const KEEP = KEEP_BY_LANG[lang] || KEEP_DEFAULT;
 const COMPARE = 2000;
 
