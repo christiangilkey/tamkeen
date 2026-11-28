@@ -2,6 +2,7 @@
   "lang": "es",
   "title": "Spanish basics",
   "variety": "Latin American Spanish (Mexico)",
+  "planned": 3000,
   "about": "The most common words of written and spoken Spanish (wordfreq counts, grouped by dictionary word with tools/course/es/rank_es.py), most common first, 50 to a unit. Names of people and places and nationalities are left out. Each word has one short everyday sentence in the Spanish of Mexico (ustedes, not vosotros) that uses it the way native speakers do, with its English translation; ⟦ ⟧ marks the part that translates the word.",
   "words": [
     {
@@ -9230,6 +9231,938 @@
       "meaning": "behind (detrás de: behind)",
       "sentence": "El gato está ⟦detrás⟧ del sillón.",
       "translation": "The cat is ⟦behind⟧ the couch."
+    },
+    {
+      "n": 1001,
+      "rank": 1102,
+      "word": "valer",
+      "pos": "verb",
+      "meaning": "to be worth; to cost",
+      "sentence": "¿Cuánto ⟦vale⟧ este reloj?",
+      "translation": "What is this watch ⟦worth⟧?",
+      "form": "vale"
+    },
+    {
+      "n": 1002,
+      "rank": 1103,
+      "word": "mierda",
+      "pos": "noun",
+      "meaning": "shit, crap (vulgar)",
+      "sentence": "Esta película es una ⟦mierda⟧.",
+      "translation": "This movie is ⟦crap⟧."
+    },
+    {
+      "n": 1003,
+      "rank": 1104,
+      "word": "papá",
+      "pos": "noun",
+      "meaning": "dad (papás: parents)",
+      "sentence": "Mi ⟦papá⟧ trabaja en un banco.",
+      "translation": "My ⟦dad⟧ works at a bank."
+    },
+    {
+      "n": 1004,
+      "rank": 1107,
+      "word": "eh",
+      "pos": "interj",
+      "meaning": "huh?, eh?; hey",
+      "sentence": "Está muy bueno, ¿⟦eh⟧?",
+      "translation": "It's really good, ⟦huh⟧?"
+    },
+    {
+      "n": 1005,
+      "rank": 1108,
+      "word": "tío",
+      "pos": "noun",
+      "meaning": "uncle (tía: aunt)",
+      "sentence": "Mi ⟦tío⟧ vive en Monterrey.",
+      "translation": "My ⟦uncle⟧ lives in Monterrey."
+    },
+    {
+      "n": 1006,
+      "rank": 1109,
+      "word": "ah",
+      "pos": "interj",
+      "meaning": "ah, oh",
+      "sentence": "¡⟦Ah⟧, ya entiendo!",
+      "translation": "⟦Oh⟧, now I get it!"
+    },
+    {
+      "n": 1007,
+      "rank": 1110,
+      "word": "maldito",
+      "pos": "adj",
+      "meaning": "damn, damned, cursed",
+      "sentence": "Odio este ⟦maldito⟧ tráfico.",
+      "translation": "I hate this ⟦damn⟧ traffic."
+    },
+    {
+      "n": 1008,
+      "rank": 1111,
+      "word": "genial",
+      "pos": "adj",
+      "meaning": "great, brilliant",
+      "sentence": "Tu idea es ⟦genial⟧.",
+      "translation": "Your idea is ⟦great⟧."
+    },
+    {
+      "n": 1009,
+      "rank": 1112,
+      "word": "cariño",
+      "pos": "noun",
+      "meaning": "affection; darling, honey",
+      "sentence": "Buenos días, ⟦cariño⟧.",
+      "translation": "Good morning, ⟦honey⟧."
+    },
+    {
+      "n": 1010,
+      "rank": 1115,
+      "word": "adiós",
+      "pos": "interj",
+      "meaning": "goodbye, bye",
+      "sentence": "⟦Adiós⟧, nos vemos mañana.",
+      "translation": "⟦Goodbye⟧, see you tomorrow."
+    },
+    {
+      "n": 1011,
+      "rank": 1116,
+      "word": "listo",
+      "pos": "adj",
+      "meaning": "ready; (ser listo) clever",
+      "sentence": "¿Ya estás ⟦listo⟧?",
+      "translation": "Are you ⟦ready⟧ yet?"
+    },
+    {
+      "n": 1012,
+      "rank": 1117,
+      "word": "coche",
+      "pos": "noun",
+      "meaning": "car",
+      "sentence": "Dejé el ⟦coche⟧ en el estacionamiento.",
+      "translation": "I left the ⟦car⟧ in the parking lot."
+    },
+    {
+      "n": 1013,
+      "rank": 1118,
+      "word": "unir",
+      "pos": "verb",
+      "meaning": "to unite, join",
+      "sentence": "La música nos ⟦une⟧.",
+      "translation": "Music ⟦unites⟧ us.",
+      "form": "une"
+    },
+    {
+      "n": 1014,
+      "rank": 1119,
+      "word": "asesinar",
+      "pos": "verb",
+      "meaning": "to murder, assassinate",
+      "sentence": "Alguien quiere ⟦asesinar⟧ al rey.",
+      "translation": "Someone wants to ⟦murder⟧ the king."
+    },
+    {
+      "n": 1015,
+      "rank": 1120,
+      "word": "cuándo",
+      "pos": "adv",
+      "meaning": "when? (in questions)",
+      "sentence": "¿⟦Cuándo⟧ es tu cumpleaños?",
+      "translation": "⟦When⟧ is your birthday?"
+    },
+    {
+      "n": 1016,
+      "rank": 1121,
+      "word": "puta",
+      "pos": "noun",
+      "meaning": "whore; (vulgar) bitch, f***ing",
+      "sentence": "¡Ese hijo de ⟦puta⟧ me robó!",
+      "translation": "That son of a ⟦bitch⟧ robbed me!"
+    },
+    {
+      "n": 1017,
+      "rank": 1122,
+      "word": "bebé",
+      "pos": "noun",
+      "meaning": "baby",
+      "sentence": "El ⟦bebé⟧ está dormido.",
+      "translation": "The ⟦baby⟧ is asleep."
+    },
+    {
+      "n": 1018,
+      "rank": 1123,
+      "word": "muchacho",
+      "pos": "noun",
+      "meaning": "boy, young man (muchacha: girl)",
+      "sentence": "Ese ⟦muchacho⟧ es mi vecino.",
+      "translation": "That ⟦boy⟧ is my neighbor."
+    },
+    {
+      "n": 1019,
+      "rank": 1125,
+      "word": "habitación",
+      "pos": "noun",
+      "meaning": "room, bedroom",
+      "sentence": "Quiero una ⟦habitación⟧ para dos personas.",
+      "translation": "I'd like a ⟦room⟧ for two people."
+    },
+    {
+      "n": 1020,
+      "rank": 1126,
+      "word": "capitán",
+      "pos": "noun",
+      "meaning": "captain",
+      "sentence": "El ⟦capitán⟧ del equipo es mi amigo.",
+      "translation": "The team ⟦captain⟧ is my friend."
+    },
+    {
+      "n": 1021,
+      "rank": 1127,
+      "word": "exactamente",
+      "pos": "adv",
+      "meaning": "exactly",
+      "sentence": "Eso es ⟦exactamente⟧ lo que quiero.",
+      "translation": "That's ⟦exactly⟧ what I want."
+    },
+    {
+      "n": 1022,
+      "rank": 1129,
+      "word": "diablo",
+      "pos": "noun",
+      "meaning": "devil; (qué diablos) what the heck",
+      "sentence": "¿Qué ⟦diablos⟧ estás haciendo?",
+      "translation": "What the ⟦devil⟧ are you doing?",
+      "form": "diablos"
+    },
+    {
+      "n": 1023,
+      "rank": 1133,
+      "word": "demonio",
+      "pos": "noun",
+      "meaning": "demon; (demonios) heck",
+      "sentence": "¿Dónde ⟦demonios⟧ están mis llaves?",
+      "translation": "Where the ⟦heck⟧ are my keys?",
+      "form": "demonios"
+    },
+    {
+      "n": 1024,
+      "rank": 1136,
+      "word": "joder",
+      "pos": "verb",
+      "meaning": "(vulgar) to screw, f***; to annoy",
+      "sentence": "Deja de ⟦joder⟧ a tu hermana.",
+      "translation": "Stop ⟦bugging⟧ your sister."
+    },
+    {
+      "n": 1025,
+      "rank": 1139,
+      "word": "idiota",
+      "pos": "noun",
+      "meaning": "idiot; (adj) stupid",
+      "sentence": "No seas ⟦idiota⟧.",
+      "translation": "Don't be an ⟦idiot⟧."
+    },
+    {
+      "n": 1026,
+      "rank": 1140,
+      "word": "tranquilo",
+      "pos": "adj",
+      "meaning": "calm, quiet; (¡tranquilo!) relax",
+      "sentence": "⟦Tranquilo⟧, todo va a estar bien.",
+      "translation": "⟦Relax⟧, everything is going to be fine."
+    },
+    {
+      "n": 1027,
+      "rank": 1141,
+      "word": "bailar",
+      "pos": "verb",
+      "meaning": "to dance",
+      "sentence": "¿Quieres ⟦bailar⟧ conmigo?",
+      "translation": "Do you want to ⟦dance⟧ with me?"
+    },
+    {
+      "n": 1028,
+      "rank": 1142,
+      "word": "disparar",
+      "pos": "verb",
+      "meaning": "to shoot, fire",
+      "sentence": "¡No ⟦disparen⟧!",
+      "translation": "Don't ⟦shoot⟧!",
+      "form": "disparen"
+    },
+    {
+      "n": 1029,
+      "rank": 1143,
+      "word": "equivocar",
+      "pos": "verb",
+      "meaning": "(equivocarse) to be wrong, make a mistake",
+      "sentence": "Creo que te ⟦equivocas⟧.",
+      "translation": "I think you're ⟦wrong⟧.",
+      "form": "equivocas"
+    },
+    {
+      "n": 1030,
+      "rank": 1145,
+      "word": "agente",
+      "pos": "noun",
+      "meaning": "agent; officer",
+      "sentence": "El ⟦agente⟧ me pidió mi licencia.",
+      "translation": "The ⟦officer⟧ asked for my license."
+    },
+    {
+      "n": 1031,
+      "rank": 1147,
+      "word": "cenar",
+      "pos": "verb",
+      "meaning": "to have dinner (cena: dinner)",
+      "sentence": "¿Qué quieres ⟦cenar⟧ hoy?",
+      "translation": "What do you want ⟦for dinner⟧ today?"
+    },
+    {
+      "n": 1032,
+      "rank": 1149,
+      "word": "estúpido",
+      "pos": "adj",
+      "meaning": "stupid",
+      "sentence": "Fue una pregunta ⟦estúpida⟧.",
+      "translation": "It was a ⟦stupid⟧ question.",
+      "form": "estúpida"
+    },
+    {
+      "n": 1033,
+      "rank": 1150,
+      "word": "tonto",
+      "pos": "adj",
+      "meaning": "silly, dumb; (noun) fool",
+      "sentence": "No seas ⟦tonto⟧, no pasa nada.",
+      "translation": "Don't be ⟦silly⟧, it's fine."
+    },
+    {
+      "n": 1034,
+      "rank": 1151,
+      "word": "increíble",
+      "pos": "adj",
+      "meaning": "incredible, amazing",
+      "sentence": "La vista es ⟦increíble⟧.",
+      "translation": "The view is ⟦incredible⟧."
+    },
+    {
+      "n": 1035,
+      "rank": 1152,
+      "word": "marido",
+      "pos": "noun",
+      "meaning": "husband",
+      "sentence": "Mi ⟦marido⟧ cocina muy bien.",
+      "translation": "My ⟦husband⟧ cooks very well."
+    },
+    {
+      "n": 1036,
+      "rank": 1154,
+      "word": "despertar",
+      "pos": "verb",
+      "meaning": "to wake up",
+      "sentence": "Me ⟦desperté⟧ a las seis.",
+      "translation": "I ⟦woke up⟧ at six.",
+      "form": "desperté"
+    },
+    {
+      "n": 1037,
+      "rank": 1155,
+      "word": "bienvenido",
+      "pos": "adj",
+      "meaning": "welcome",
+      "sentence": "⟦Bienvenidos⟧ a mi casa.",
+      "translation": "⟦Welcome⟧ to my home.",
+      "form": "bienvenidos"
+    },
+    {
+      "n": 1038,
+      "rank": 1156,
+      "word": "confiar",
+      "pos": "verb",
+      "meaning": "to trust (confiar en: to trust)",
+      "sentence": "⟦Confío⟧ en ti.",
+      "translation": "I ⟦trust⟧ you.",
+      "form": "confío"
+    },
+    {
+      "n": 1039,
+      "rank": 1158,
+      "word": "bastar",
+      "pos": "verb",
+      "meaning": "to be enough; (¡basta!) enough!",
+      "sentence": "¡Ya ⟦basta⟧!",
+      "translation": "⟦Enough⟧ already!",
+      "form": "basta"
+    },
+    {
+      "n": 1040,
+      "rank": 1159,
+      "word": "divertido",
+      "pos": "adj",
+      "meaning": "fun, funny",
+      "sentence": "La fiesta estuvo muy ⟦divertida⟧.",
+      "translation": "The party was a lot of ⟦fun⟧.",
+      "form": "divertida"
+    },
+    {
+      "n": 1041,
+      "rank": 1160,
+      "word": "perdón",
+      "pos": "noun",
+      "meaning": "sorry, excuse me; forgiveness",
+      "sentence": "⟦Perdón⟧, ¿me deja pasar?",
+      "translation": "⟦Excuse me⟧, can I get by?"
+    },
+    {
+      "n": 1042,
+      "rank": 1161,
+      "word": "caballero",
+      "pos": "noun",
+      "meaning": "gentleman; knight",
+      "sentence": "Damas y ⟦caballeros⟧, bienvenidos.",
+      "translation": "Ladies and ⟦gentlemen⟧, welcome.",
+      "form": "caballeros"
+    },
+    {
+      "n": 1043,
+      "rank": 1162,
+      "word": "café",
+      "pos": "noun",
+      "meaning": "coffee; café",
+      "sentence": "¿Quieres un ⟦café⟧?",
+      "translation": "Would you like a ⟦coffee⟧?"
+    },
+    {
+      "n": 1044,
+      "rank": 1163,
+      "word": "señorita",
+      "pos": "noun",
+      "meaning": "miss; young lady",
+      "sentence": "⟦Señorita⟧, ¿me trae la cuenta?",
+      "translation": "⟦Miss⟧, could you bring me the check?"
+    },
+    {
+      "n": 1045,
+      "rank": 1165,
+      "word": "querido",
+      "pos": "adj",
+      "meaning": "dear, beloved; (noun) darling",
+      "sentence": "Te extraño, ⟦querida⟧.",
+      "translation": "I miss you, ⟦darling⟧.",
+      "form": "querida"
+    },
+    {
+      "n": 1046,
+      "rank": 1166,
+      "word": "sexo",
+      "pos": "noun",
+      "meaning": "sex",
+      "sentence": "No quiero hablar de ⟦sexo⟧ con mis papás.",
+      "translation": "I don't want to talk about ⟦sex⟧ with my parents."
+    },
+    {
+      "n": 1047,
+      "rank": 1167,
+      "word": "pelear",
+      "pos": "verb",
+      "meaning": "to fight, argue",
+      "sentence": "Mis hijos siempre ⟦pelean⟧.",
+      "translation": "My kids are always ⟦fighting⟧.",
+      "form": "pelean"
+    },
+    {
+      "n": 1048,
+      "rank": 1168,
+      "word": "anoche",
+      "pos": "adv",
+      "meaning": "last night",
+      "sentence": "⟦Anoche⟧ no dormí nada.",
+      "translation": "I didn't sleep at all ⟦last night⟧."
+    },
+    {
+      "n": 1049,
+      "rank": 1169,
+      "word": "afuera",
+      "pos": "adv",
+      "meaning": "outside",
+      "sentence": "Los niños juegan ⟦afuera⟧.",
+      "translation": "The kids are playing ⟦outside⟧."
+    },
+    {
+      "n": 1050,
+      "rank": 1170,
+      "word": "asesinato",
+      "pos": "noun",
+      "meaning": "murder",
+      "sentence": "La policía investiga el ⟦asesinato⟧.",
+      "translation": "The police are investigating the ⟦murder⟧."
+    },
+    {
+      "n": 1051,
+      "rank": 1171,
+      "word": "prometer",
+      "pos": "verb",
+      "meaning": "to promise",
+      "sentence": "Te lo ⟦prometo⟧.",
+      "translation": "I ⟦promise⟧ you.",
+      "form": "prometo"
+    },
+    {
+      "n": 1052,
+      "rank": 1172,
+      "word": "cita",
+      "pos": "noun",
+      "meaning": "appointment; date; quotation",
+      "sentence": "Tengo una ⟦cita⟧ con el dentista.",
+      "translation": "I have an ⟦appointment⟧ with the dentist."
+    },
+    {
+      "n": 1053,
+      "rank": 1174,
+      "word": "llorar",
+      "pos": "verb",
+      "meaning": "to cry",
+      "sentence": "¿Por qué ⟦lloras⟧?",
+      "translation": "Why are you ⟦crying⟧?",
+      "form": "lloras"
+    },
+    {
+      "n": 1054,
+      "rank": 1175,
+      "word": "baño",
+      "pos": "noun",
+      "meaning": "bathroom; bath",
+      "sentence": "¿Dónde está el ⟦baño⟧?",
+      "translation": "Where is the ⟦bathroom⟧?"
+    },
+    {
+      "n": 1055,
+      "rank": 1176,
+      "word": "escapar",
+      "pos": "verb",
+      "meaning": "to escape, run away",
+      "sentence": "El perro se ⟦escapó⟧ otra vez.",
+      "translation": "The dog ⟦ran away⟧ again.",
+      "form": "escapó"
+    },
+    {
+      "n": 1056,
+      "rank": 1177,
+      "word": "limpiar",
+      "pos": "verb",
+      "meaning": "to clean (limpio: clean)",
+      "sentence": "Hoy tengo que ⟦limpiar⟧ la cocina.",
+      "translation": "Today I have to ⟦clean⟧ the kitchen."
+    },
+    {
+      "n": 1057,
+      "rank": 1180,
+      "word": "perdonar",
+      "pos": "verb",
+      "meaning": "to forgive",
+      "sentence": "⟦Perdóname⟧, fue mi culpa.",
+      "translation": "⟦Forgive me⟧, it was my fault.",
+      "form": "perdóname"
+    },
+    {
+      "n": 1058,
+      "rank": 1181,
+      "word": "maravilloso",
+      "pos": "adj",
+      "meaning": "wonderful, marvelous",
+      "sentence": "Fue un día ⟦maravilloso⟧.",
+      "translation": "It was a ⟦wonderful⟧ day."
+    },
+    {
+      "n": 1059,
+      "rank": 1182,
+      "word": "enfermo",
+      "pos": "adj",
+      "meaning": "sick, ill; (noun) patient",
+      "sentence": "Hoy no voy a trabajar, estoy ⟦enfermo⟧.",
+      "translation": "I'm not going to work today, I'm ⟦sick⟧."
+    },
+    {
+      "n": 1060,
+      "rank": 1184,
+      "word": "pelo",
+      "pos": "noun",
+      "meaning": "hair",
+      "sentence": "Me voy a cortar el ⟦pelo⟧.",
+      "translation": "I'm going to get my ⟦hair⟧ cut."
+    },
+    {
+      "n": 1061,
+      "rank": 1185,
+      "word": "hotel",
+      "pos": "noun",
+      "meaning": "hotel",
+      "sentence": "El ⟦hotel⟧ está cerca de la playa.",
+      "translation": "The ⟦hotel⟧ is near the beach."
+    },
+    {
+      "n": 1062,
+      "rank": 1186,
+      "word": "caballo",
+      "pos": "noun",
+      "meaning": "horse",
+      "sentence": "Mi abuelo tenía un ⟦caballo⟧ blanco.",
+      "translation": "My grandfather had a white ⟦horse⟧."
+    },
+    {
+      "n": 1063,
+      "rank": 1187,
+      "word": "temer",
+      "pos": "verb",
+      "meaning": "to fear, be afraid",
+      "sentence": "⟦Temo⟧ que sea demasiado tarde.",
+      "translation": "I'm ⟦afraid⟧ it's too late.",
+      "form": "temo"
+    },
+    {
+      "n": 1064,
+      "rank": 1190,
+      "word": "disculpar",
+      "pos": "verb",
+      "meaning": "to excuse, forgive",
+      "sentence": "⟦Disculpe⟧, ¿qué hora es?",
+      "translation": "⟦Excuse me⟧, what time is it?",
+      "form": "disculpe"
+    },
+    {
+      "n": 1065,
+      "rank": 1192,
+      "word": "dulce",
+      "pos": "adj",
+      "meaning": "sweet; (noun) candy, sweet",
+      "sentence": "Este pastel está muy ⟦dulce⟧.",
+      "translation": "This cake is very ⟦sweet⟧."
+    },
+    {
+      "n": 1066,
+      "rank": 1193,
+      "word": "regalo",
+      "pos": "noun",
+      "meaning": "present, gift",
+      "sentence": "Te traje un ⟦regalo⟧.",
+      "translation": "I brought you a ⟦present⟧."
+    },
+    {
+      "n": 1067,
+      "rank": 1195,
+      "word": "accidente",
+      "pos": "noun",
+      "meaning": "accident",
+      "sentence": "Tuvo un ⟦accidente⟧ en la carretera.",
+      "translation": "He had an ⟦accident⟧ on the highway."
+    },
+    {
+      "n": 1068,
+      "rank": 1196,
+      "word": "brazo",
+      "pos": "noun",
+      "meaning": "arm",
+      "sentence": "Me duele el ⟦brazo⟧.",
+      "translation": "My ⟦arm⟧ hurts."
+    },
+    {
+      "n": 1069,
+      "rank": 1198,
+      "word": "droga",
+      "pos": "noun",
+      "meaning": "drug",
+      "sentence": "Las ⟦drogas⟧ destruyen familias.",
+      "translation": "⟦Drugs⟧ destroy families.",
+      "form": "drogas"
+    },
+    {
+      "n": 1070,
+      "rank": 1200,
+      "word": "ay",
+      "pos": "interj",
+      "meaning": "oh!; ow!",
+      "sentence": "¡⟦Ay⟧, me duele!",
+      "translation": "⟦Ow⟧, that hurts!"
+    },
+    {
+      "n": 1071,
+      "rank": 1202,
+      "word": "mentir",
+      "pos": "verb",
+      "meaning": "to lie (tell lies)",
+      "sentence": "No me ⟦mientas⟧.",
+      "translation": "Don't ⟦lie⟧ to me.",
+      "form": "mientas"
+    },
+    {
+      "n": 1072,
+      "rank": 1203,
+      "word": "avión",
+      "pos": "noun",
+      "meaning": "plane, airplane",
+      "sentence": "El ⟦avión⟧ sale a las ocho.",
+      "translation": "The ⟦plane⟧ leaves at eight."
+    },
+    {
+      "n": 1073,
+      "rank": 1204,
+      "word": "llave",
+      "pos": "noun",
+      "meaning": "key; faucet",
+      "sentence": "No encuentro mis ⟦llaves⟧.",
+      "translation": "I can't find my ⟦keys⟧.",
+      "form": "llaves"
+    },
+    {
+      "n": 1074,
+      "rank": 1205,
+      "word": "cocinar",
+      "pos": "verb",
+      "meaning": "to cook (cocina: kitchen)",
+      "sentence": "Mi abuela ⟦cocina⟧ muy rico.",
+      "translation": "My grandma ⟦cooks⟧ really well.",
+      "form": "cocina"
+    },
+    {
+      "n": 1075,
+      "rank": 1206,
+      "word": "disculpa",
+      "pos": "noun",
+      "meaning": "apology; (disculpa) excuse me, sorry",
+      "sentence": "Te debo una ⟦disculpa⟧.",
+      "translation": "I owe you an ⟦apology⟧."
+    },
+    {
+      "n": 1076,
+      "rank": 1207,
+      "word": "señal",
+      "pos": "noun",
+      "meaning": "signal; sign",
+      "sentence": "Aquí no hay ⟦señal⟧.",
+      "translation": "There's no ⟦signal⟧ here."
+    },
+    {
+      "n": 1077,
+      "rank": 1208,
+      "word": "barco",
+      "pos": "noun",
+      "meaning": "boat, ship",
+      "sentence": "Fuimos a la isla en ⟦barco⟧.",
+      "translation": "We went to the island by ⟦boat⟧."
+    },
+    {
+      "n": 1078,
+      "rank": 1209,
+      "word": "montón",
+      "pos": "noun",
+      "meaning": "pile, heap; (un montón) a lot",
+      "sentence": "Tengo un ⟦montón⟧ de trabajo.",
+      "translation": "I have a ⟦ton⟧ of work."
+    },
+    {
+      "n": 1079,
+      "rank": 1210,
+      "word": "caminar",
+      "pos": "verb",
+      "meaning": "to walk",
+      "sentence": "Me gusta ⟦caminar⟧ por el parque.",
+      "translation": "I like ⟦walking⟧ in the park."
+    },
+    {
+      "n": 1080,
+      "rank": 1211,
+      "word": "hambre",
+      "pos": "noun",
+      "meaning": "hunger (tener hambre: to be hungry)",
+      "sentence": "Tengo mucha ⟦hambre⟧.",
+      "translation": "I'm really ⟦hungry⟧."
+    },
+    {
+      "n": 1081,
+      "rank": 1212,
+      "word": "descansar",
+      "pos": "verb",
+      "meaning": "to rest",
+      "sentence": "Necesitas ⟦descansar⟧ un poco.",
+      "translation": "You need to ⟦rest⟧ a little."
+    },
+    {
+      "n": 1082,
+      "rank": 1213,
+      "word": "casar",
+      "pos": "verb",
+      "meaning": "(casarse) to get married",
+      "sentence": "Mi hermana se ⟦casa⟧ en junio.",
+      "translation": "My sister is ⟦getting married⟧ in June.",
+      "form": "casa"
+    },
+    {
+      "n": 1083,
+      "rank": 1214,
+      "word": "peligroso",
+      "pos": "adj",
+      "meaning": "dangerous",
+      "sentence": "Esa calle es muy ⟦peligrosa⟧ de noche.",
+      "translation": "That street is very ⟦dangerous⟧ at night.",
+      "form": "peligrosa"
+    },
+    {
+      "n": 1084,
+      "rank": 1217,
+      "word": "crimen",
+      "pos": "noun",
+      "meaning": "crime",
+      "sentence": "Nadie vio el ⟦crimen⟧.",
+      "translation": "Nobody saw the ⟦crime⟧."
+    },
+    {
+      "n": 1085,
+      "rank": 1218,
+      "word": "paciente",
+      "pos": "noun",
+      "meaning": "patient; (adj) patient",
+      "sentence": "El doctor tiene muchos ⟦pacientes⟧ hoy.",
+      "translation": "The doctor has a lot of ⟦patients⟧ today.",
+      "form": "pacientes"
+    },
+    {
+      "n": 1086,
+      "rank": 1220,
+      "word": "placer",
+      "pos": "noun",
+      "meaning": "pleasure",
+      "sentence": "Es un ⟦placer⟧ conocerte.",
+      "translation": "It's a ⟦pleasure⟧ to meet you."
+    },
+    {
+      "n": 1087,
+      "rank": 1222,
+      "word": "agradecer",
+      "pos": "verb",
+      "meaning": "to thank, be grateful for",
+      "sentence": "Te ⟦agradezco⟧ mucho tu ayuda.",
+      "translation": "I really ⟦appreciate⟧ your help.",
+      "form": "agradezco"
+    },
+    {
+      "n": 1088,
+      "rank": 1223,
+      "word": "callar",
+      "pos": "verb",
+      "meaning": "(callarse) to be quiet, shut up",
+      "sentence": "¡⟦Cállate⟧, por favor!",
+      "translation": "⟦Be quiet⟧, please!",
+      "form": "cállate"
+    },
+    {
+      "n": 1089,
+      "rank": 1224,
+      "word": "boda",
+      "pos": "noun",
+      "meaning": "wedding",
+      "sentence": "La ⟦boda⟧ es el sábado.",
+      "translation": "The ⟦wedding⟧ is on Saturday."
+    },
+    {
+      "n": 1090,
+      "rank": 1225,
+      "word": "culo",
+      "pos": "noun",
+      "meaning": "(vulgar) ass, butt",
+      "sentence": "Me caí de ⟦culo⟧.",
+      "translation": "I fell on my ⟦butt⟧."
+    },
+    {
+      "n": 1091,
+      "rank": 1226,
+      "word": "terrible",
+      "pos": "adj",
+      "meaning": "terrible, awful",
+      "sentence": "Fue un error ⟦terrible⟧.",
+      "translation": "It was a ⟦terrible⟧ mistake."
+    },
+    {
+      "n": 1092,
+      "rank": 1227,
+      "word": "arreglar",
+      "pos": "verb",
+      "meaning": "to fix, repair; to sort out",
+      "sentence": "¿Puedes ⟦arreglar⟧ mi bici?",
+      "translation": "Can you ⟦fix⟧ my bike?"
+    },
+    {
+      "n": 1093,
+      "rank": 1228,
+      "word": "conducir",
+      "pos": "verb",
+      "meaning": "to drive; to lead; to host (a show)",
+      "sentence": "Él ⟦conduce⟧ un programa de radio.",
+      "translation": "He ⟦hosts⟧ a radio show.",
+      "form": "conduce"
+    },
+    {
+      "n": 1094,
+      "rank": 1229,
+      "word": "triste",
+      "pos": "adj",
+      "meaning": "sad",
+      "sentence": "¿Por qué estás tan ⟦triste⟧?",
+      "translation": "Why are you so ⟦sad⟧?"
+    },
+    {
+      "n": 1095,
+      "rank": 1230,
+      "word": "cansado",
+      "pos": "adj",
+      "meaning": "tired",
+      "sentence": "Estoy muy ⟦cansado⟧ hoy.",
+      "translation": "I'm very ⟦tired⟧ today."
+    },
+    {
+      "n": 1096,
+      "rank": 1231,
+      "word": "broma",
+      "pos": "noun",
+      "meaning": "joke",
+      "sentence": "Es una ⟦broma⟧, no te enojes.",
+      "translation": "It's a ⟦joke⟧, don't get mad."
+    },
+    {
+      "n": 1097,
+      "rank": 1232,
+      "word": "tren",
+      "pos": "noun",
+      "meaning": "train",
+      "sentence": "Tomamos el ⟦tren⟧ a Puebla.",
+      "translation": "We took the ⟦train⟧ to Puebla."
+    },
+    {
+      "n": 1098,
+      "rank": 1233,
+      "word": "horrible",
+      "pos": "adj",
+      "meaning": "horrible, awful",
+      "sentence": "La comida estaba ⟦horrible⟧.",
+      "translation": "The food was ⟦horrible⟧."
+    },
+    {
+      "n": 1099,
+      "rank": 1234,
+      "word": "pierna",
+      "pos": "noun",
+      "meaning": "leg",
+      "sentence": "Se rompió la ⟦pierna⟧ jugando fútbol.",
+      "translation": "He broke his ⟦leg⟧ playing soccer."
+    },
+    {
+      "n": 1100,
+      "rank": 1235,
+      "word": "gritar",
+      "pos": "verb",
+      "meaning": "to shout, yell, scream",
+      "sentence": "No me ⟦grites⟧.",
+      "translation": "Don't ⟦yell⟧ at me.",
+      "form": "grites"
     }
   ]
 }
