@@ -32,7 +32,10 @@ for (const lang of langs) {
       seen.set(key, w.n);
       assert.ok(w.rank >= w.n, `${w.n}: its frequency rank (${w.rank}) can't be before its place in the course`);
     });
+    // Ranks rise within 1-1000 (the old list) and within 1001-3000 (candidates.json, FREQUENCY-3000.md), which
+    // starts its own count at 1001: so the check starts again at word 1001.
     for (let i = 1; i < course.words.length; i++) {
+      if (course.words[i].n === 1001) continue;
       assert.ok(course.words[i].rank > course.words[i - 1].rank, `ranks rise at word ${course.words[i].n}`);
     }
   });

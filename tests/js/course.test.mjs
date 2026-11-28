@@ -77,7 +77,8 @@ test("the Arabic course is numbered in order, with no word twice and nothing mis
     seen.set(key, w.n);
     assert.ok(w.rank >= w.n, `${w.n}: its frequency rank (${w.rank}) can't be before its place in the course`);
   });
-  for (let i = 1; i < ar.words.length; i++) assert.ok(ar.words[i].rank > ar.words[i - 1].rank, `ranks rise at word ${ar.words[i].n}`);
+  // Ranks rise within 1-1000 and within 1001-3000 (candidates.json starts its own count at 1001).
+  for (let i = 1; i < ar.words.length; i++) if (ar.words[i].n !== 1001) assert.ok(ar.words[i].rank > ar.words[i - 1].rank, `ranks rise at word ${ar.words[i].n}`);
 });
 
 test("each translation marks the word's part exactly once", () => {
