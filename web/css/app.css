@@ -1219,7 +1219,8 @@ button:active:not(:disabled), .btn:active, .continue-btn:active, .continue-row:a
    keeps the line's height (--sf-box) and the flame overflows it evenly, so the badge stays the size it was. Faster
    flicker as it grows. Still under "reduce motion", paused while the page is hidden; grey and still with no streak;
    faded and still while today's cards are still to do (the flame isn't lit yet). */
-.streak-fire { --sf-box: 20px; position: relative; display: inline-block; flex: none; width: 24px; height: var(--sf-box); }
+.streak-fire { --sf-box: 20px; position: relative; display: inline-block; flex: none; width: 24px; height: var(--sf-box);
+  margin-inline-end: var(--s-4); } /* (with the badge's gap, 8px to the number: the biggest stages fill their whole width) */
 .name-streak .streak-fire, .gb-flame .streak-fire { --sf-box: 16px; }
 .streak-fire::before { content: ""; position: absolute; inset-inline: 0; top: calc((var(--sf-box) - 24px) / 2); height: 24px;
   background: url("../game-art/ui/streak/streak_1.png") 0 0 / 96px 24px no-repeat; image-rendering: pixelated;

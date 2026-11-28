@@ -44,6 +44,13 @@ test("the flicker stops under reduce motion and while the page is hidden; the ba
 });
 
 test("the Games badge, the friends list and the friend bar all show it", () => {
+  // (the number has its own slot: writing it into the badge's first <span> put it inside the flame, v0.79.3)
+  const home = read("web/js/pages/home.js");
+  assert.ok(home.includes('${fireHtml(0)}<span class="hero-streak-n"></span>'), "the number's own slot");
+  assert.ok(home.includes('el.querySelector(".hero-streak-n").textContent = String(n)'), "the number goes in its slot");
+  assert.ok(!home.includes('querySelector("span")'), "nothing picks the badge's first span (the flame)");
+  // a gap beside the flame: the biggest stages fill their whole width
+  assert.match(read("web/css/app.css"), /\.streak-fire \{[^}]*margin-inline-end: var\(--s-4\);/);
   assert.match(read("web/js/pages/home.js"), /setFire\(el\.querySelector\("\.streak-fire"\), n, \{ still: result\.today === "open" \}\)/);
   assert.match(read("web/js/pages/friends.js"), /class="name-streak[^`]*\$\{fireHtml\(n\)\}/);
   assert.match(read("web/js/game/friend-bar.js"), /flame\.innerHTML = `\$\{fireHtml\(n,/);
