@@ -45,7 +45,8 @@ test("a wider field than the screen scrolls to its first plots whenever its size
   const p = src("farmpage.js");
   assert.match(p, /if \(canvas\.style\.width !== was\) toStart\(\);/, "fit() re-anchors on any new size");
   assert.match(p, /function toStart\(\) \{\n {4}const field = \$\("\.farmp-field"\);\n {4}field\.scrollLeft = getComputedStyle\(field\)\.direction === "rtl" \? 0 : field\.scrollWidth;/);
-  assert.match(p, /ended: \(\) => \{ rp = null; if \(!alive\) return; \$\("\.farmp-tools"\)\.hidden = false; fit\(\);/, "the cards closing refits the field");
+  // (since 2026-11-28 the cards never close on their own page: Done closes the farm, so there is nothing to refit)
+  assert.match(p, /ended: \(\) => \{ rp = null; close\(\); \}/, "Done at the end of the cards closes the farm");
 });
 
 test("in the village, a tap anywhere in the farm's pen (plots, paths, its fence) opens the farm page; no plot's sheet opens there", async () => {

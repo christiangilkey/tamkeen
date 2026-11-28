@@ -682,6 +682,9 @@ body.rv-open { overflow: hidden; }
   .live-wrap.rp-on > .fish, .live-wrap.rp-on > .farmp { flex: 1 1 0; height: 100%; }
 }
 .rv.rv-docked { position: absolute; inset: 0; z-index: 1; animation: none; }
+/* No close of its own beside a game: the cards are the only way to play there (the owner, 2026-11-28: "That entire option
+   shouldn't be available"). The game page's own close leaves; Done at the end closes the page too. */
+.rv-docked .rv-x { display: none; }
 /* The cards keep their own look beside the game (the owner's exception, DESIGN.md), not the game screen's pixel font. */
 .live-wrap .rv-docked { font-family: var(--ui-font); -webkit-user-select: auto; user-select: auto; -webkit-touch-callout: default; }
 .live-wrap .rv-docked :is(h1, h2, .display-font) { font-family: var(--display-font); }
@@ -707,14 +710,13 @@ body.rv-open { overflow: hidden; }
 .rp-on .fish-stage canvas { width: min(100%, max(220px, calc((45dvh - 150px) * 320 / 180))); }
 @media (min-width: 900px) { .rp-on .fish-stage canvas { width: min(100%, calc((100dvh - 220px) * 320 / 180)); } }
 .rp-on .fish-foot { min-height: 0; }
-/* The game's line: the memory calls meter, what the game is doing, Quick play. */
+/* The game's line: the memory calls meter, what the game is doing. */
 .rp-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-4) var(--s-8); width: 100%; padding-top: var(--s-4); }
 .rp-bar[hidden] { display: none; }
 .rp-calls { flex: none; margin-inline-end: auto; display: inline-flex; align-items: center; gap: var(--s-4); min-height: 32px; padding: var(--s-4) var(--s-12); border: 0;
   border-radius: var(--r-pill); background: var(--gold); color: var(--gold-ink); font-size: var(--fs-14); font-weight: 700; }
 .rp-calls b { font-family: var(--fun-font); font-weight: 600; font-variant-numeric: tabular-nums; }
 .rp-doing { order: 3; flex: 1 1 100%; min-width: 0; font-size: var(--fs-14); text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.rp-quick { flex: none; min-height: 32px; padding: var(--s-4) var(--s-8); border: 0; background: none; color: var(--teal); font-size: var(--fs-14); font-weight: 600; }
 /* A spot check: a plain solid cover over the whole of the cards (the owner, 2026-11-28: "a clean cover ... It should just
    cover the whole thing"), edge to edge, the game left as it is; the word, four meanings, a 3-second bar, in the cards'
    font. It goes when the check is answered and the cards come back. */
@@ -739,7 +741,3 @@ body.rv-open { overflow: hidden; }
 @media (hover: none) { .rp-key { display: none; } }
 .rp-check-verdict { margin: 0; font-size: var(--fs-14); font-weight: 700; }
 .rp-check-verdict[hidden] { display: none; }
-/* Quick play, with cards waiting: the button that brings them back (a second button: outlined). */
-.fish-review, .farmp-review { min-height: 44px; padding: var(--s-8) var(--s-16); border: 1px solid var(--line); border-radius: var(--r-s); background: none;
-  color: var(--teal); font-size: var(--fs-16); font-weight: 600; }
-.fish-review[hidden], .farmp-review[hidden] { display: none; }

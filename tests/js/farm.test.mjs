@@ -64,7 +64,7 @@ test("the season ahead (the owner, 2026-11-28): next week's season, the seeds it
   for (const card of ["fact(\"Season\", `<span>${seasonTag(c)}</span>`), fact(\"Bait\"", "fact(\"Growth\", `<span>${growthLine(s)}</span>`), fact(\"Season\", `<span>${seasonTag(c)}</span>`)",
     "cell.onclick = () => cropCard(c);"]) assert.ok(ui.includes(card), card);
   const page = src("farmpage.js");
-  assert.match(page, /\$\("\.farmp-season"\)\.textContent = `\$\{t\(SEASON_NAME\[seasonOf\(now\)\]\)\} · \$\{nextSeasonLine\(now\)\}`/);
+  assert.match(page, /\$\("\.farmp-season span"\)\.textContent = `\$\{t\(SEASON_NAME\[seasonOf\(now\)\]\)\} · \$\{nextSeasonLine\(now\)\}`/);
   assert.match(page, /\$\("\.farmp-season"\)\.onclick = \(\) => \{ sfx\("tick"\); openSeasonPeek\(\); \}/);
   assert.match(page, /toast\(seasonTag\(c\)\)/, "planting out of season says when it's back");
 });

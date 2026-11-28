@@ -4485,7 +4485,8 @@ button.cv-chip.fix { color: var(--ink); cursor: pointer; }
   font-weight: 700; line-height: var(--lh-head); }
 /* The season and when the next one comes ("Summer · Autumn in 3 days"), under the title: a tap peeks at next season's seeds. */
 .farmp-season { max-width: 100%; min-height: 20px; padding: 0; border: 0; background: none; color: var(--ink-2); font: inherit; font-size: var(--fs-12);
-  font-weight: 600; text-align: start; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+  font-weight: 600; text-align: start; cursor: pointer; }
+.farmp-season span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .farmp-chip { display: inline-flex; align-items: center; gap: var(--s-4); min-height: 32px; padding: var(--s-4) var(--s-12); border: 0;
   border-radius: var(--r-pill); background: var(--surface-2); color: var(--ink); font-weight: 700; font-size: var(--fs-14); font-variant-numeric: tabular-nums; }
 .farmp-close { flex: none; color: var(--ink); }
@@ -4510,10 +4511,18 @@ button.cv-chip.fix { color: var(--ink); cursor: pointer; }
 .farmp-seed.on { border-color: var(--teal); background: var(--teal-tint); }
 .farmp-seed.off { opacity: .5; }
 .farmp-empty { margin: 0; color: var(--ink-2); font-size: var(--fs-14); }
-.farmp-actions { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-8); }
+.farmp-actions { display: grid; gap: var(--s-8); }
 .farmp-actions button { min-height: 48px; border-radius: var(--r-s); font-size: var(--fs-16); font-weight: 600; }
 .farmp-stand { background: none; border: 1px solid var(--line); color: var(--teal); }
-.farmp-hint { margin: 0; text-align: center; font-size: var(--fs-14); color: var(--ink-2); }
+/* Beside the cards (review_play): the seeds and the seed stand in one row under the field, each seed its picture and count. */
+.rp-on .farmp-tools { flex-direction: row; align-items: center; gap: var(--s-8); flex: none; }
+.rp-on .farmp-tray-head { display: none; }
+.rp-on .farmp-tray { flex: 1 1 auto; min-width: 0; padding-block: 0; }
+.rp-on .farmp-seed { width: auto; flex-direction: row; gap: var(--s-4); padding: var(--s-4) var(--s-8); }
+.rp-on .farmp-seed-name { display: none; }
+.rp-on .farmp-empty { font-size: var(--fs-12); }
+.rp-on .farmp-actions { flex: none; }
+.rp-on .farmp-actions button { min-height: 44px; padding: 0 var(--s-12); }
 /* the question: a game panel (stepped pixel corners), the word big, four answers */
 .px-corner { clip-path: polygon(0 8px, 4px 8px, 4px 4px, 8px 4px, 8px 0, calc(100% - 8px) 0, calc(100% - 8px) 4px, calc(100% - 4px) 4px,
   calc(100% - 4px) 8px, 100% 8px, 100% calc(100% - 8px), calc(100% - 4px) calc(100% - 8px), calc(100% - 4px) calc(100% - 4px),

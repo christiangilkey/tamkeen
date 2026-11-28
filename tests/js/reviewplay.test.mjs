@@ -28,12 +28,23 @@ function fn(text, head, next) {
 const TODAY = 20700;
 const word = (uid, meaning) => ({ uid, id: uid, text: `w-${uid}`, meaning, created_at: 1000 });
 
-test("released for everybody in v0.79.0; the code still asks its switch", () => {
+test("released for everybody in v0.79.0; since 2026-11-28 the cards are the only way to play (no Quick play)", () => {
+  // The owner, 2026-11-28: "There shouldn't be a Quick play button to bring it back to how it was", and "That entire
+  // option shouldn't be available".
   assert.equal(PROTOTYPES.review_play.released, true, "released for everybody in v0.79.0");
+  const dock = src("js/game/reviewplay.js");
+  assert.doesNotMatch(dock, /rp-quick|Quick play<\/button>/, "no Quick play button");
+  assert.doesNotMatch(dock, /!p\.due\.length && !p\.fresh\.length\) \|\|/, "it docks with nothing due too (All caught up)");
+  assert.match(src("css/review.css"), /\.rv-docked \.rv-x \{ display: none; \}/, "no close of its own beside a game");
   for (const f of ["js/game/fishing-ui.js", "js/game/farmpage.js"]) {
-    assert.match(src(f), /if \(!feature\("review_play"\) \|\| rp \|\|/, `${f}: the docked reviewer asks its switch`);
-    assert.match(src(f), /b\.hidden = true; return; \}/, `${f}: and so does the button that brings it back`);
+    const s = src(f);
+    assert.match(s, /const PENDING = \{ close\(\) \{\}, reviewing: \(\) => false \};/, `${f}: nothing of the game's own until the cards come up`);
+    assert.match(s, /let rp = PENDING;/, f);
+    assert.match(s, /if \(rp !== PENDING \|\| (!alive|closed)\) return;/, f);
+    assert.match(s, /ended: \(\) => \{ rp = null; close\(\); \}/, `${f}: Done closes the game page`);
+    assert.doesNotMatch(s, /offerReview|cardsWaiting|fish-review|farmp-review|farmp-next/, `${f}: no way back to the old mode`);
   }
+  assert.match(src("js/game/fishing-ui.js"), /<div class="fish-act" hidden>/, "no Cast button");
 });
 
 test("one answer: the reviewer records it through one shared step, the same docked or full screen", () => {

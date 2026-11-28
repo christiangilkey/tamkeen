@@ -19265,16 +19265,6 @@
   "f": "web/js/game/farmpage.js"
  },
  {
-  "id": "a0250e49",
-  "k": "Water next",
-  "f": "web/js/game/farmpage.js"
- },
- {
-  "id": "67e86475",
-  "k": "Every word you study grows all your plants a little. Tap a plot: planting, watering, harvesting and digging up each ask one of your words.",
-  "f": "web/js/game/farmpage.js"
- },
- {
   "id": "2217b969",
   "k": "Watering chain",
   "f": "web/js/game/farmpage.js"
@@ -19320,11 +19310,6 @@
   "f": "web/js/game/farmpage.js"
  },
  {
-  "id": "0c6a283f",
-  "k": "Review your cards here ({0})",
-  "f": "web/js/game/farmpage.js"
- },
- {
   "id": "c50f6691",
   "k": "Off to harvest the {0}…",
   "f": "web/js/game/farmpage.js"
@@ -19357,11 +19342,6 @@
  {
   "id": "613cdcfc",
   "k": "Planted the {0}",
-  "f": "web/js/game/farmpage.js"
- },
- {
-  "id": "3b0a62f0",
-  "k": "Nothing is growing right now.",
   "f": "web/js/game/farmpage.js"
  },
  {
@@ -23752,11 +23732,6 @@
  {
   "id": "aff11eee",
   "k": "Memory calls",
-  "f": "web/js/game/reviewplay.js"
- },
- {
-  "id": "dc832f96",
-  "k": "Quick play",
   "f": "web/js/game/reviewplay.js"
  },
  {
