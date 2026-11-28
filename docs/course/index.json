@@ -101,17 +101,17 @@
    "file": "fa/course.json",
    "title": "Persian basics",
    "variety": "Iranian Persian (standard written)",
-   "words": 1000,
-   "planned": 1000,
-   "bytes": 429163,
+   "words": 3000,
+   "planned": 3000,
+   "bytes": 922464,
    "audio_bytes": 11912458,
-   "sha256": "9e1b6c2e6eb499b2952e99db87933fb685144e87269319e976274e7070c4c010",
+   "sha256": "643d08ffb2ab8af6976bc775509cb479f386a523440a81c5e038d735d64dd375",
    "voice": {
     "engine": "azure",
     "name": "Dilara (Azure, Iran)",
     "synthetic": true
    },
-   "built": "2026-11-27"
+   "built": "2026-11-28"
   },
   "fr": {
    "file": "fr/course.json",
