@@ -351,7 +351,7 @@ def write(name, grid):
     lines = [f"# {name} (planned by hand: game/art-src/boat/plans/steamer.py)", f"SIZE {W} {len(grid)}"]
     lines += [f"{k}={v}" for k, v in PAL.items()]
     lines += ["".join(r) for r in grid]
-    Path(__file__).with_name(f"{name}.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    Path(__file__).with_name(f"{name}.txt").write_bytes(("\n".join(lines) + "\n").encode("utf-8"))  # (LF on every system: write_text gives CRLF on Windows)
 
 
 if __name__ == "__main__":
