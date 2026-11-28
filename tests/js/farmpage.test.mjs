@@ -22,7 +22,7 @@ test("the docked cards do the jobs (no question panel of the page's own since 20
   const p = src("farmpage.js");
   assert.doesNotMatch(p, /async function ask\(|farmp-ask|pickQuestion|answerQuestion/, "no question panel left");
   assert.match(p, /if \(!s \|\| s\.ripe\) return;\n {4}flash = \{ key, until: performance\.now\(\) \+ 420 \};\n {4}sfx\("tick"\);\n {4}plantCard\(key, \{ dig: \(\) => digPlot\(key\) \}\);/);
-  assert.match(p, /const err = digUp\(game, key\);\n {4}finish\("dig", key, s\.crop, true, err \|\| \{ stage: s\.wilted \? 4 : s\.stage \}\);/, "dug up, its moment played, the seed back");
+  assert.match(p, /const err = digUp\(game, key\);\n {4}finish\("dig", key, s\.crop, true, err \|\| \{ stage: s\.wilted \? WILTED : s\.stage \}\);/, "dug up, its moment played, the seed back");
   assert.match(src("farm-ui.js"), /buttons: \[\.\.\.\(dig && !s\.ripe \? \[\{ word: "Dig up"/, "the card's Dig up (never on a ripe plant)");
 });
 

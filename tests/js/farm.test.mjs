@@ -4,11 +4,11 @@
 // barn.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import {
   CROPS, FENCE_MAX, GROW_PER_WORD, MATURITY_PER_DAY, MAX_SIZE, RARE_CROPS, SEASONS, WATER_BOOST, barnList, buySeeds, cropById, digUp,
   daysToNextSeason, farmOf, fenceCost, fieldSize, grow, growFence, harvest, inSeason, needOf, nextSeasonOf, plant, plantState, rareSeedOf,
-  rollTier, seasonOf, seedsComing, seedsOnSale, sizeAfter, spots, stageOf, ungrow, water,
+  rollTier, seasonOf, seedsComing, seedsOnSale, sizeAfter, spots, stageOf, ungrow, water, cropCol,
 } from "../../web/js/game/farm.js";
 import { BARN, BUILD_SPOTS, FARM_COLS, FARM_IN, FIELD, GAP_ROW, PLOT_SLACK, SEED_STAND, farmBlocked, farmMap, fieldLeft, gapCol, plotAt, spotXY, tapFarm } from "../../web/js/game/farmmap.js";
 import { LEGENDARY } from "../../web/js/game/loot.js";
@@ -93,11 +93,11 @@ test("growth: every word studied grows every growing plant; a watering one plant
   assert.equal(plantState(s, "0,0", day(0)).m, GROW_PER_WORD + 2 * WATER_BOOST);
   grow(s, 49, day(0));
   assert.ok(plantState(s, "1,0", day(0)).ripe, "50 words ripen a basil the same day");
-  assert.equal(plantState(s, "0,0", day(0)).stage, 2, "the tomato past half: growing");
+  assert.equal(plantState(s, "0,0", day(0)).stage, 3, "the tomato at 80%: growing (past the young plant, under 65%)");
   assert.deepEqual(grow(s, 1, day(0)), { "0,0": 1 }, "a ripe plant grows no more");
   grow(s, 100, day(0));
   st = plantState(s, "0,0", day(0));
-  assert.ok(st.ripe && st.stage === 3 && st.m === 75 && st.pct === 100 && !st.thirsty);
+  assert.ok(st.ripe && st.stage === 4 && st.m === 75 && st.pct === 100 && !st.thirsty); // (ripe is the fifth stage)
   assert.match(water(s, "0,0", true, day(0)), /ripe/);
 });
 
@@ -111,9 +111,10 @@ test("a bigger field grows more per word; Undo takes a word's growth back; the s
   assert.equal(Object.values(grown).reduce((a, b) => a + b, 0), small * 2, "twice the plants, twice the growth for one word");
   ungrow(s, grown);
   assert.deepEqual(["0,0", "1,0", "2,0", "0,1"].map((k) => plantState(s, k, day(0)).m), [1, 1, 0, 0], "Undo: as before that word");
-  assert.deepEqual([0, 0.1, 0.15, 0.49, 0.5, 0.99, 1].map(stageOf), [0, 0, 1, 1, 2, 2, 3]);
+  // (five stages since 2026-11-28: seed, sprout, young plant, growing, ripe)
+  assert.deepEqual([0, 0.1, 0.15, 0.34, 0.35, 0.64, 0.65, 0.99, 1].map(stageOf), [0, 0, 1, 1, 2, 2, 3, 3, 4]);
   grow(s, 44, day(0));
-  assert.deepEqual([plantState(s, "0,0", day(0)).stage, plantState(s, "0,0", day(0)).pct], [2, 60], "45 of 75: Growing · 60%");
+  assert.deepEqual([plantState(s, "0,0", day(0)).stage, plantState(s, "0,0", day(0)).pct], [2, 60], "45 of 75: Young plant · 60%");
 });
 
 test("an old save's plants keep their growth: water days become maturity, and an older copy of the app reads days", () => {
@@ -207,9 +208,13 @@ test("the farm's map: the fence round the field with a gap, the path to the gate
   assert.equal(tapFarm(fieldLeft(3) * 16 - 12, 40, 3, 3).kind, "fence");
 });
 
-test("the art: a row of five frames for every crop and an icon each, in farm.js's order (farmart.py's CROPS)", () => {
+test("the art: a row of six frames for every crop and an icon each, in farm.js's order (farmart.py's CROPS)", () => {
   const png = (f) => { const b = readFileSync(new URL(`../../web/game-art/farm/${f}`, import.meta.url)); return [b.readUInt32BE(16), b.readUInt32BE(20)]; };
-  assert.deepEqual(png("crops.png"), [80, 24 * CROPS.length]);
+  // seed, sprout, growing, ripe, wilted, and the young plant (2026-11-28: hand-drawn in Aseprite for every crop from its
+  // plan, game/art-src/farm/plans/young_<crop>.txt, the sixth column so the others kept their places)
+  assert.deepEqual(png("crops.png"), [96, 24 * CROPS.length]);
+  for (const c of CROPS) assert.ok(existsSync(new URL(`../../game/art-src/farm/plans/young_${c.id}.txt`, import.meta.url)), `${c.id}'s young plan`);
+  assert.deepEqual([0, 1, 2, 3, 4, 5].map(cropCol), [0, 1, 5, 2, 3, 4], "the young plant's frame is the sixth column");
   assert.deepEqual(png("icons.png"), [16 * CROPS.length, 16]);
   assert.deepEqual(png("soil.png"), [32, 16]);
   const py = readFileSync(new URL("../../tools/game_art/farmart.py", import.meta.url), "utf8");

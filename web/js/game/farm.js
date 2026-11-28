@@ -93,10 +93,17 @@ export const LANTERN_GROW = 2;       // near a lit Page Lantern (a reading day):
 export const ECHO_GROW = [1, 1.25, 1.5, 1.75]; // a listening day (the Echo Shell's tier): words grow every plant this much more
 /** The maturity a crop ripens at. */
 export const needOf = (c) => c.days * MATURITY_PER_DAY;
-/** The growth stages drawn (crops.png's frames 0-3: seed, sprout, growing, ripe; frame 4 is the wilted look), by how
- * far a plant has grown: a fraction under STAGE_AT[i] is stage i. */
-export const STAGE_AT = [0.15, 0.5, 1];
-export const stageOf = (frac) => (frac >= 1 ? 3 : STAGE_AT.findIndex((x) => frac < x));
+/** The growth stages drawn, by how far a plant has grown (a fraction under STAGE_AT[i] is stage i): 0 seed, 1 sprout,
+ * 2 young plant, 3 growing, 4 ripe (the owner, 2026-11-28: a fifth stage; "seed <15%, sprout <35%, young <65%, growing
+ * <100%"). WILTED is the look of a plant left thirsty. */
+export const STAGE_AT = [0.15, 0.35, 0.65, 1];
+export const RIPE_STAGE = 4;
+export const WILTED = 5;
+export const stageOf = (frac) => (frac >= 1 ? RIPE_STAGE : STAGE_AT.findIndex((x) => frac < x));
+/** Where a stage (or WILTED) is drawn in farm/crops.png: its column (the young plant, hand-drawn for every crop, is the
+ * sixth column, so the seed, sprout, growing, ripe and wilted frames kept their places). */
+const CROP_COL = [0, 1, 5, 2, 3, 4];
+export const cropCol = (stage) => CROP_COL[stage] ?? 0;
 /** A plant's maturity, kept for older copies of the app too (they read `days`, whole days of water). */
 function setMaturity(p, c, m) {
   p.m = Math.max(0, Math.min(needOf(c), Math.round(m * 100) / 100));

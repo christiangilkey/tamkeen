@@ -18490,6 +18490,11 @@
   "f": "web/js/game/farm-ui.js"
  },
  {
+  "id": "5b8bb395",
+  "k": "Young plant",
+  "f": "web/js/game/farm-ui.js"
+ },
+ {
   "id": "dcf20f49",
   "k": "Growing",
   "f": "web/js/game/farm-ui.js"

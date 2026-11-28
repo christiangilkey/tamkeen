@@ -10238,7 +10238,10 @@ from the same chat; 4 and 5 (uses, upgrades, Cropdex screen, talents, creature c
   then plays its moment on the plot (the card's frames, `farm/card.png`); a harvest gets reveal.js's rarity reveal.
   Right or wrong it is done, in full; with no word to ask, at once.
 - **Look:** `tools/game_art/farmart.py`, placed in Aseprite (sources `game/art-src/farm/`): `web/game-art/farm/`
-  crops.png (5 frames a crop: seed, sprout, growing, ripe, wilted), icons.png, soil.png (dry, watered), gate.png,
+  crops.png (6 frames a crop: seed, sprout, growing, ripe, wilted, and since 2026-11-28 the young plant, hand-drawn in
+  Aseprite for every crop from `plans/young_stage.py` as the sixth column; farm.js `STAGE_AT` [0.15, 0.35, 0.65, 1]: seed,
+  sprout, young plant, growing, ripe; `cropCol(stage)` picks the column, `WILTED` the thirsty look), icons.png, soil.png
+  (dry, watered), gate.png,
   seedstand.png. habitat.js `farmScene` draws soil, crops, a water drop over a thirsty plant, a twinkle over a ripe
   one; `seasonOverlay` shows the season outside (blossom, motes, leaves, snow) with the prototype.
 - **Sync:** merge.js `joinFarm` / gamemerge.py `_join_farm`: the copy changed later wins, whole, except that a plot

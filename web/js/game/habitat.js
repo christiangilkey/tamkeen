@@ -15,7 +15,7 @@ import { seenOf } from "../lexicon/seen.js";
 import { COUNTER_SPOT, HALL_DOOR_SPOT, HALL_WALK, hallBlocked, hallMap, tapHall } from "./hall.js";
 import { championOn, championScene, hideChampion, openChampion, placeChampion } from "./champion-ui.js";
 import { DAIS_FRONT } from "./champion.js";
-import { CROPS, beesToday, buildingsOn, cropById as cropOf, decorById, decorOn, farmJobs, farmOf, fieldSize, harvest as harvestPlant, level as upLevel, placeBuilding, placeDecor, plantState, seasonOf, spots as fieldSpots, sprinklerOn, underGlass } from "./farm.js";
+import { CROPS, WILTED, beesToday, buildingsOn, cropById as cropOf, cropCol, decorById, decorOn, farmJobs, farmOf, fieldSize, harvest as harvestPlant, level as upLevel, placeBuilding, placeDecor, plantState, seasonOf, spots as fieldSpots, sprinklerOn, underGlass } from "./farm.js";
 import { openBuilding } from "./garden.js";
 import { structureArt } from "./sections.js";
 import { BARN, FARM_GATE, FARM_IN, FARM_W, FARM_WALK, SEED_STAND, UPGRADE_AT, farmBlocked, farmCamera, farmMap, inPen, plotAt, spotXY, sprinklerAt, tapFarm } from "./farmmap.js";
@@ -1535,7 +1535,7 @@ export function habitat() {
       if (underGlass(game, sp.key)) { const gl = yimg("farm/glass.png"); if (gl) out.push({ y: at.y + 6, draw: () => ctx.drawImage(gl, at.x - 8, at.y - 16) }); } // (slice 5: the greenhouse)
       if (!st || !crops) continue;
       const row = CROPS.indexOf(st.crop);
-      const frame = st.wilted ? 4 : st.stage;
+      const frame = cropCol(st.wilted ? WILTED : st.stage);
       out.push({ y: at.y + 5, draw: () => {
         if (st.resting) ctx.globalAlpha = 0.6;
         ctx.drawImage(crops, frame * 16, row * 24, 16, 24, at.x - 8, at.y + 5 - 21, 16, 24);

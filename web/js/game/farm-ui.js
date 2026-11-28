@@ -31,7 +31,7 @@ import {
   CROPS, DECOR, DECOR_MAX, SPRINKLER_DAYS, UPGRADES, barnCap, barnCount, barnList, buyDecor, buySeeds, buyUpgrade, cropById,
   daysToNextSeason, decorById, decorOn, digUp, farmOf, fenceCost, fieldSize, grind, growFence, inSeason, level, needOf, nextSeasonOf, plant,
   plantState, publicFarm, rareSeedOf, removeDecor, seasonOf, seedPrice, seedsComing, seedsOnSale, sprinklerOn, underGlass, upgradeById,
-  upgradeCost, water, waterAround,
+  upgradeCost, water, waterAround, RIPE_STAGE, WILTED, cropCol,
 } from "./farm.js";
 
 const ART = new URL("../../game-art/farm/", import.meta.url).href;
@@ -251,7 +251,7 @@ export function plantCard(key, { water = null, dig = null, harvest = () => {} } 
   });
 }
 /** How far a plant has grown, in words: "Growing · 60%" (the stage the field shows, and how far to ripe). */
-const STAGE_NAME = ["Seed", "Sprout", "Growing", "Ripe"];
+const STAGE_NAME = ["Seed", "Sprout", "Young plant", "Growing", "Ripe"];
 export const growthLine = (s) => (s.ripe ? t("Ripe") : `${t(STAGE_NAME[s.stage])} · ${s.pct}%`);
 
 // ---------- watering: one due word on the question card ----------
@@ -353,9 +353,9 @@ function farmCard({ kind, key, crop, q, act, vocab = [] }) {
       if (soil) ctx.drawImage(soil, wet ? 16 : 0, 0, 16, 16, PLOT_AT.x, PLOT_AT.y, 16, 16);
       // the crop: none yet when planting until its sprout pops up; when watering, its stage (one up once it grew a
       // stage); digging up: tugged at, then up out of the earth and away
-      let stage = kind === "plant" ? (moment && t1 > 2000 ? 0 : -1) : kind === "dig" ? (before.wilted ? 4 : before.stage)
+      let stage = kind === "plant" ? (moment && t1 > 2000 ? 0 : -1) : kind === "dig" ? (before.wilted ? WILTED : before.stage)
         : before.stage + (moment && moment.up && t1 > 1100 ? 1 : 0);
-      stage = kind === "dig" ? stage : Math.min(3, stage);
+      stage = kind === "dig" ? stage : Math.min(RIPE_STAGE, stage);
       const dug = kind === "dig" && moment;
       if (crops && stage >= 0 && row >= 0 && !(dug && t1 > 950)) {
         const pop = kind === "plant" && t1 < 2300 ? Math.round((2300 - t1) / 100) : 0; // (the sprout rises out of the earth)
@@ -364,7 +364,7 @@ function farmCard({ kind, key, crop, q, act, vocab = [] }) {
         const lift = dug ? -Math.round(Math.min(1, Math.max(0, t1 - 450) / 350) * 18) : 0;
         ctx.save();
         ctx.beginPath(); ctx.rect(PLOT_AT.x - 4, 0, 24, PLOT_AT.y + 16); ctx.clip();
-        ctx.drawImage(crops, stage * 16, row * 24, 16, 24, PLOT_AT.x + tug, PLOT_AT.y - 11 + pop + perk + lift, 16, 24);
+        ctx.drawImage(crops, cropCol(stage) * 16, row * 24, 16, 24, PLOT_AT.x + tug, PLOT_AT.y - 11 + pop + perk + lift, 16, 24);
         ctx.restore();
       }
       if (dug && t1 > 400 && t1 < 1300) { // (the soil flies as it comes up: clods arcing out and falling back)

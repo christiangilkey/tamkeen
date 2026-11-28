@@ -20,7 +20,7 @@ import { artCache, composeCreature, icon } from "./render.js";
 import { dayKey } from "./rules.js";
 import { reveal } from "./reveal.js";
 import { EPIC } from "./loot.js";
-import { CROPS, barnCap, barnCount, digUp, farmOf, fieldSize, harvest, inSeason, plant, plantState, seasonOf, underGlass, water, waterAround } from "./farm.js";
+import { CROPS, RIPE_STAGE, WILTED, barnCap, barnCount, cropCol, digUp, farmOf, fieldSize, harvest, inSeason, plant, plantState, seasonOf, underGlass, water, waterAround } from "./farm.js";
 import { cropIcon, harvestLine, nextSeasonLine, openBarn, openFence, openSeasonPeek, openSeedStand, plantCard, seasonTag } from "./farm-ui.js";
 import { dockReview } from "./reviewplay.js";
 import { buffsOf } from "./farmuses.js";
@@ -174,18 +174,18 @@ export function openFarm({ changed = () => {} } = {}) {
       // the plant at its stage (by how far it has grown): planting shows its sprout only once the seed is in; a
       // watering that moves it on a stage shows the last one first; a harvest pops it out; digging up tugs it, then it
       // comes up out of the ground
-      let stage = s ? (s.wilted ? 4 : s.stage) : 0;
+      let stage = s ? (s.wilted ? WILTED : s.stage) : 0;
       let lift = 0, show = true, tug = 0;
       if (m && m.kind === "plant") { show = t1 > 1900; lift = show ? Math.max(0, Math.round((2300 - t1) / 100)) : 0; stage = 0; }
       if (m && m.kind === "water" && m.from !== undefined && t1 < 1100) stage = m.from;
-      if (m && m.kind === "harvest") { lift = -Math.round(Math.min(1, t1 / 400) * 14); show = t1 < 700; stage = 3; }
+      if (m && m.kind === "harvest") { lift = -Math.round(Math.min(1, t1 / 400) * 14); show = t1 < 700; stage = RIPE_STAGE; }
       if (m && m.kind === "dig") { stage = m.stage; tug = t1 < 450 ? (Math.floor(t1 / 60) % 2 ? 1 : -1) : 0; lift = -Math.round(Math.min(1, Math.max(0, t1 - 450) / 350) * 18); show = t1 < 950; }
       const c = s ? s.crop : CROPS.find((x) => x.id === (m && m.crop));
       const row = c ? CROPS.indexOf(c) : -1;
       if (show && crops && row >= 0) {
         ctx.save(); ctx.beginPath(); ctx.rect(p.x - 14, 0, 28, p.y + 12); ctx.clip();
         if (s && s.resting) ctx.globalAlpha = 0.6;
-        ctx.drawImage(crops, stage * 16, row * 24, 16, 24, p.x - 8 + tug, p.y - 17 + lift, 16, 24);
+        ctx.drawImage(crops, cropCol(stage) * 16, row * 24, 16, 24, p.x - 8 + tug, p.y - 17 + lift, 16, 24);
         ctx.restore();
       }
       // the job's moment over the plot (the card's frames: the plot sits at 8, 16 in each 32 x 32 frame, 16 across)
@@ -267,7 +267,7 @@ export function openFarm({ changed = () => {} } = {}) {
     if (!s || s.ripe) return;
     walkTo(key);
     const err = digUp(game, key);
-    finish("dig", key, s.crop, true, err || { stage: s.wilted ? 4 : s.stage });
+    finish("dig", key, s.crop, true, err || { stage: s.wilted ? WILTED : s.stage });
   }
 
   /** The job done: its moment, its sound, the chain, the harvest's reveal. */
