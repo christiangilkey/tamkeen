@@ -41,3 +41,10 @@ test("words can be written before their audio: the build keeps them as text, the
   assert.match(panel, /if \(!hasAudio\(w\)\) \{ \/\/ \(no audio made yet: the app's own voice\)/);
   assert.match(panel, /await sayText\(text, lang, \{ dialect \}\);/);
 });
+
+test("Basics' unit list: the file-level sayable() is never hidden by a name of its own inside drawUnit", () => {
+  // v0.79.0 shipped with drawUnit declaring `const sayable` below its call to the file's sayable(), so every unit
+  // threw "Cannot access 'sayable' before initialization" and showed no words.
+  const src = read("web/js/components/coursepanel.js");
+  assert.equal([...src.matchAll(/\b(?:const|let|var|function)\s+sayable\b/g)].length, 1, "sayable is declared once, at the top");
+});
