@@ -36,7 +36,7 @@ for (const [form, freq] of forms) {
   e.freq += freq;
   e.forms.push([form, freq]);
 }
-const ranked = [...byKey.values()].sort((x, y) => y.freq - x.freq).slice(0, 4000)
+const ranked = [...byKey.values()].sort((x, y) => y.freq - x.freq).slice(0, Number(process.env.RANK_TOP) || 4000) // (RANK_TOP: deeper, for Frequency words past 3600)
   .map((e, i) => ({ rank: i + 1, ...e, freq: Number(e.freq.toPrecision(4)), forms: e.forms.slice(0, 10).map(([f, n]) => [f, Number(n.toPrecision(3))]) }));
 writeFileSync(join(here, "..", "build", "tl-ranked.json"), JSON.stringify(ranked, null, 1));
 console.log(`${byKey.size} words from ${forms.length} forms; top ${ranked.length} -> build/tl-ranked.json`);
