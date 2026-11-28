@@ -219,16 +219,16 @@
   },
   "ex-pt": {
    "file": "pt-examples.json.gz",
-   "bytes": 3083925,
-   "sha256": "5d88cf9212504a3c90aae41736abb3725f8438c07a5f839b02e97fae4468095e",
+   "bytes": 3149043,
+   "sha256": "6b69cefb5288c8bc075db1c5c4069d5cfd3af2f84fada8027e61a8a23caa0db6",
    "title": "Portuguese example sentences",
    "db": "Tatoeba + English Wiktionary (Wiktextract) + Tamkeen's Basics course",
    "license": "CC-BY-2.0-FR + CC-BY-SA-4.0",
-   "sentences": 63078,
+   "sentences": 65064,
    "wiktionary": 4325,
    "pronunciations": 46213,
-   "course": 987,
-   "forms": 20539
+   "course": 2973,
+   "forms": 20574
   },
   "ex-ru": {
    "file": "ru-examples.json.gz",
