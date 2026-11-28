@@ -23764,24 +23764,6 @@
     },
     {
       "n": 2592,
-      "rank": 3092,
-      "word": "바른",
-      "pos": "det",
-      "meaning": "right; proper; upright (from 바르다)",
-      "sentence": "⟦바른⟧ 자세로 앉으세요.",
-      "translation": "Sit with ⟦proper⟧ posture."
-    },
-    {
-      "n": 2593,
-      "rank": 3093,
-      "word": "베리",
-      "pos": "noun",
-      "meaning": "berry",
-      "sentence": "요거트에 ⟦베리⟧를 올려 먹어요.",
-      "translation": "I eat yogurt with ⟦berries⟧ on top."
-    },
-    {
-      "n": 2594,
       "rank": 3094,
       "word": "부리다",
       "pos": "verb",
@@ -23791,7 +23773,7 @@
       "form": "부리"
     },
     {
-      "n": 2595,
+      "n": 2593,
       "rank": 3095,
       "word": "선임",
       "pos": "noun",
@@ -23800,7 +23782,7 @@
       "translation": "I got scolded by my ⟦senior⟧."
     },
     {
-      "n": 2596,
+      "n": 2594,
       "rank": 3096,
       "word": "수익",
       "pos": "noun",
@@ -23809,7 +23791,7 @@
       "translation": "This month's ⟦profits⟧ went up a lot."
     },
     {
-      "n": 2597,
+      "n": 2595,
       "rank": 3097,
       "word": "슬픔",
       "pos": "noun",
@@ -23818,7 +23800,7 @@
       "translation": "That ⟦sorrow⟧ can't be put into words."
     },
     {
-      "n": 2598,
+      "n": 2596,
       "rank": 3098,
       "word": "시체",
       "pos": "noun",
@@ -23827,7 +23809,7 @@
       "translation": "A ⟦body⟧ was found in the river."
     },
     {
-      "n": 2599,
+      "n": 2597,
       "rank": 3099,
       "word": "신사",
       "pos": "noun",
@@ -23836,7 +23818,7 @@
       "translation": "He's a real ⟦gentleman⟧."
     },
     {
-      "n": 2600,
+      "n": 2598,
       "rank": 3100,
       "word": "아이템",
       "pos": "noun",
@@ -23845,7 +23827,7 @@
       "translation": "I bought a new ⟦item⟧ in the game."
     },
     {
-      "n": 2601,
+      "n": 2599,
       "rank": 3102,
       "word": "어둠",
       "pos": "noun",
@@ -23854,7 +23836,7 @@
       "translation": "I can't see anything in the ⟦dark⟧."
     },
     {
-      "n": 2602,
+      "n": 2600,
       "rank": 3103,
       "word": "예방",
       "pos": "noun",
@@ -23863,7 +23845,7 @@
       "translation": "Washing your hands is important for ⟦preventing⟧ colds."
     },
     {
-      "n": 2603,
+      "n": 2601,
       "rank": 3104,
       "word": "원고",
       "pos": "noun",
@@ -23872,7 +23854,7 @@
       "translation": "I have to hand in the ⟦manuscript⟧ by tomorrow."
     },
     {
-      "n": 2604,
+      "n": 2602,
       "rank": 3105,
       "word": "일기",
       "pos": "noun",
@@ -23881,7 +23863,7 @@
       "translation": "I found the ⟦diary⟧ I kept as a kid."
     },
     {
-      "n": 2605,
+      "n": 2603,
       "rank": 3107,
       "word": "전파",
       "pos": "noun",
@@ -23890,7 +23872,7 @@
       "translation": "The ⟦signal⟧ is weak underground."
     },
     {
-      "n": 2606,
+      "n": 2604,
       "rank": 3109,
       "word": "제자",
       "pos": "noun",
@@ -23899,7 +23881,7 @@
       "translation": "All of the teacher's former ⟦students⟧ got together."
     },
     {
-      "n": 2607,
+      "n": 2605,
       "rank": 3110,
       "word": "좆",
       "pos": "noun",
@@ -23908,7 +23890,7 @@
       "translation": "Ugh, this is really ⟦fucked up⟧."
     },
     {
-      "n": 2608,
+      "n": 2606,
       "rank": 3111,
       "word": "중대",
       "pos": "adj",
@@ -23917,7 +23899,7 @@
       "translation": "This is a ⟦serious⟧ problem."
     },
     {
-      "n": 2609,
+      "n": 2607,
       "rank": 3112,
       "word": "증언",
       "pos": "noun",
@@ -23926,7 +23908,7 @@
       "translation": "He ⟦testified⟧ in court."
     },
     {
-      "n": 2610,
+      "n": 2608,
       "rank": 3113,
       "word": "철수",
       "pos": "noun",
@@ -23935,7 +23917,7 @@
       "translation": "The troops ⟦pulled out⟧ of that area."
     },
     {
-      "n": 2611,
+      "n": 2609,
       "rank": 3114,
       "word": "총괄",
       "pos": "noun",
@@ -23944,7 +23926,7 @@
       "translation": "She's ⟦in charge of⟧ this whole project."
     },
     {
-      "n": 2612,
+      "n": 2610,
       "rank": 3115,
       "word": "최악",
       "pos": "noun",
@@ -23953,7 +23935,7 @@
       "translation": "Today was the ⟦worst⟧ day."
     },
     {
-      "n": 2613,
+      "n": 2611,
       "rank": 3117,
       "word": "커뮤니티",
       "pos": "noun",
@@ -23962,7 +23944,7 @@
       "translation": "I posted on an online ⟦community⟧."
     },
     {
-      "n": 2614,
+      "n": 2612,
       "rank": 3118,
       "word": "코트",
       "pos": "noun",
@@ -23971,7 +23953,7 @@
       "translation": "It's cold, so put on a ⟦coat⟧ before you go out."
     },
     {
-      "n": 2615,
+      "n": 2613,
       "rank": 3120,
       "word": "타워",
       "pos": "noun",
@@ -23980,7 +23962,7 @@
       "translation": "We saw the night view from Namsan ⟦Tower⟧."
     },
     {
-      "n": 2616,
+      "n": 2614,
       "rank": 3121,
       "word": "특집",
       "pos": "noun",
@@ -23989,7 +23971,7 @@
       "translation": "I watched the Lunar New Year ⟦special⟧."
     },
     {
-      "n": 2617,
+      "n": 2615,
       "rank": 3122,
       "word": "파트",
       "pos": "noun",
@@ -23998,7 +23980,7 @@
       "translation": "My ⟦part⟧ is all done."
     },
     {
-      "n": 2618,
+      "n": 2616,
       "rank": 3123,
       "word": "폭풍",
       "pos": "noun",
@@ -24007,7 +23989,7 @@
       "translation": "The flight was cancelled because of the ⟦storm⟧."
     },
     {
-      "n": 2619,
+      "n": 2617,
       "rank": 3124,
       "word": "학술",
       "pos": "noun",
@@ -24016,7 +23998,7 @@
       "translation": "I'm presenting at an ⟦academic⟧ conference next week."
     },
     {
-      "n": 2620,
+      "n": 2618,
       "rank": 3125,
       "word": "허리",
       "pos": "noun",
@@ -24025,7 +24007,7 @@
       "translation": "My ⟦back⟧ hurts from sitting too long."
     },
     {
-      "n": 2621,
+      "n": 2619,
       "rank": 3128,
       "word": "흥분",
       "pos": "noun",
@@ -24034,7 +24016,7 @@
       "translation": "Don't get so ⟦worked up⟧."
     },
     {
-      "n": 2622,
+      "n": 2620,
       "rank": 3129,
       "word": "베이다",
       "pos": "verb",
@@ -24044,7 +24026,7 @@
       "form": "베였"
     },
     {
-      "n": 2623,
+      "n": 2621,
       "rank": 3130,
       "word": "부수다",
       "pos": "verb",
@@ -24054,7 +24036,7 @@
       "form": "부쉈"
     },
     {
-      "n": 2624,
+      "n": 2622,
       "rank": 3131,
       "word": "느리다",
       "pos": "adj",
@@ -24064,7 +24046,7 @@
       "form": "느려"
     },
     {
-      "n": 2625,
+      "n": 2623,
       "rank": 3132,
       "word": "견디다",
       "pos": "verb",
@@ -24074,7 +24056,7 @@
       "form": "견디"
     },
     {
-      "n": 2626,
+      "n": 2624,
       "rank": 3133,
       "word": "가문",
       "pos": "noun",
@@ -24083,7 +24065,7 @@
       "translation": "He comes from a famous ⟦family⟧."
     },
     {
-      "n": 2627,
+      "n": 2625,
       "rank": 3135,
       "word": "경비",
       "pos": "noun",
@@ -24092,7 +24074,7 @@
       "translation": "The apartment ⟦security guard⟧ kept my package for me."
     },
     {
-      "n": 2628,
+      "n": 2626,
       "rank": 3136,
       "word": "곤란",
       "pos": "adj",
@@ -24101,7 +24083,7 @@
       "translation": "That's a bit ⟦difficult⟧."
     },
     {
-      "n": 2629,
+      "n": 2627,
       "rank": 3138,
       "word": "공동체",
       "pos": "noun",
@@ -24110,7 +24092,7 @@
       "translation": "Our village is a small ⟦community⟧."
     },
     {
-      "n": 2630,
+      "n": 2628,
       "rank": 3139,
       "word": "다소",
       "pos": "adv",
@@ -24119,7 +24101,7 @@
       "translation": "The price is ⟦somewhat⟧ high."
     },
     {
-      "n": 2631,
+      "n": 2629,
       "rank": 3141,
       "word": "로고",
       "pos": "noun",
@@ -24128,7 +24110,7 @@
       "translation": "The company ⟦logo⟧ has changed."
     },
     {
-      "n": 2632,
+      "n": 2630,
       "rank": 3143,
       "word": "명품",
       "pos": "noun",
@@ -24137,7 +24119,7 @@
       "translation": "She only carries ⟦designer⟧ bags."
     },
     {
-      "n": 2633,
+      "n": 2631,
       "rank": 3144,
       "word": "발음",
       "pos": "noun",
@@ -24146,7 +24128,7 @@
       "translation": "Your Korean ⟦pronunciation⟧ is really good."
     },
     {
-      "n": 2634,
+      "n": 2632,
       "rank": 3145,
       "word": "배출",
       "pos": "noun",
@@ -24155,7 +24137,7 @@
       "translation": "This school has ⟦produced⟧ many famous actors."
     },
     {
-      "n": 2635,
+      "n": 2633,
       "rank": 3146,
       "word": "병력",
       "pos": "noun",
@@ -24164,7 +24146,7 @@
       "translation": "They sent ⟦troops⟧ to the border."
     },
     {
-      "n": 2636,
+      "n": 2634,
       "rank": 3147,
       "word": "분양",
       "pos": "noun",
@@ -24173,7 +24155,7 @@
       "translation": "I ⟦adopted⟧ a cat."
     },
     {
-      "n": 2637,
+      "n": 2635,
       "rank": 3148,
       "word": "살아남다",
       "pos": "verb",
@@ -24183,7 +24165,7 @@
       "form": "살아남"
     },
     {
-      "n": 2638,
+      "n": 2636,
       "rank": 3149,
       "word": "상하다",
       "pos": "verb",
@@ -24193,7 +24175,7 @@
       "form": "상했"
     },
     {
-      "n": 2639,
+      "n": 2637,
       "rank": 3151,
       "word": "성분",
       "pos": "noun",
@@ -24202,7 +24184,7 @@
       "translation": "What are the ⟦ingredients⟧ in this cosmetic?"
     },
     {
-      "n": 2640,
+      "n": 2638,
       "rank": 3152,
       "word": "세금",
       "pos": "noun",
@@ -24211,7 +24193,7 @@
       "translation": "My ⟦tax⟧ bill came out really high."
     },
     {
-      "n": 2641,
+      "n": 2639,
       "rank": 3153,
       "word": "소원",
       "pos": "noun",
@@ -24220,7 +24202,7 @@
       "translation": "My ⟦wish⟧ is to travel the world."
     },
     {
-      "n": 2642,
+      "n": 2640,
       "rank": 3154,
       "word": "솔직",
       "pos": "adj",
@@ -24229,7 +24211,7 @@
       "translation": "Please be ⟦honest⟧ with me."
     },
     {
-      "n": 2643,
+      "n": 2641,
       "rank": 3155,
       "word": "쇼핑",
       "pos": "noun",
