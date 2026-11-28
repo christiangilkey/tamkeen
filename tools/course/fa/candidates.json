@@ -23167,6 +23167,5170 @@
    "forms": [
     "نزار"
    ]
+  },
+  {
+   "rank": 3601,
+   "lemma": "کیس",
+   "freq": 0.00001446,
+   "forms": [
+    "کیسی",
+    "کیس"
+   ]
+  },
+  {
+   "rank": 3602,
+   "lemma": "گندم",
+   "freq": 0.00001446,
+   "forms": [
+    "گندم"
+   ]
+  },
+  {
+   "rank": 3603,
+   "lemma": "حیاط",
+   "freq": 0.00001445,
+   "forms": [
+    "حیاط"
+   ]
+  },
+  {
+   "rank": 3604,
+   "lemma": "بشکه",
+   "freq": 0.00001444,
+   "forms": [
+    "بشکه"
+   ]
+  },
+  {
+   "rank": 3605,
+   "lemma": "قید",
+   "freq": 0.00001443,
+   "forms": [
+    "قید",
+    "قيد"
+   ]
+  },
+  {
+   "rank": 3606,
+   "lemma": "افسردگی",
+   "freq": 0.00001443,
+   "forms": [
+    "افسردگی"
+   ]
+  },
+  {
+   "rank": 3607,
+   "lemma": "آهسته",
+   "freq": 0.00001442,
+   "forms": [
+    "آهسته"
+   ]
+  },
+  {
+   "rank": 3608,
+   "lemma": "پیرمرد",
+   "freq": 0.00001442,
+   "forms": [
+    "پیرمرد",
+    "پیرمردی"
+   ]
+  },
+  {
+   "rank": 3609,
+   "lemma": "منظم",
+   "freq": 0.00001441,
+   "forms": [
+    "منظم"
+   ]
+  },
+  {
+   "rank": 3610,
+   "lemma": "سالاد",
+   "freq": 0.00001441,
+   "forms": [
+    "سالاد"
+   ]
+  },
+  {
+   "rank": 3611,
+   "lemma": "ذات",
+   "freq": 0.0000144,
+   "forms": [
+    "ذات"
+   ]
+  },
+  {
+   "rank": 3612,
+   "lemma": "داستانی",
+   "freq": 0.0000144,
+   "forms": [
+    "داستانی"
+   ]
+  },
+  {
+   "rank": 3613,
+   "lemma": "رفاه",
+   "freq": 0.0000144,
+   "forms": [
+    "رفاه",
+    "رفاهی"
+   ]
+  },
+  {
+   "rank": 3614,
+   "lemma": "اکتبر",
+   "freq": 0.00001439,
+   "forms": [
+    "اکتبر"
+   ]
+  },
+  {
+   "rank": 3615,
+   "lemma": "معشوقه",
+   "freq": 0.00001439,
+   "forms": [
+    "معشوقه"
+   ]
+  },
+  {
+   "rank": 3616,
+   "lemma": "خونسرد",
+   "freq": 0.00001439,
+   "forms": [
+    "خونسرد",
+    "خونسردی"
+   ]
+  },
+  {
+   "rank": 3617,
+   "lemma": "وست",
+   "freq": 0.00001438,
+   "forms": [
+    "وست"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 3618,
+   "lemma": "والیبال",
+   "freq": 0.00001437,
+   "forms": [
+    "والیبال"
+   ]
+  },
+  {
+   "rank": 3619,
+   "lemma": "هیات",
+   "freq": 0.00001437,
+   "forms": [
+    "هیات",
+    "هيات"
+   ]
+  },
+  {
+   "rank": 3620,
+   "lemma": "اضافی",
+   "freq": 0.00001436,
+   "forms": [
+    "اضافی"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 3621,
+   "lemma": "پرسش",
+   "freq": 0.00001435,
+   "forms": [
+    "پرسش",
+    "پرسش‌های",
+    "پرسشی"
+   ]
+  },
+  {
+   "rank": 3622,
+   "lemma": "سادگی",
+   "freq": 0.00001435,
+   "forms": [
+    "سادگی"
+   ]
+  },
+  {
+   "rank": 3623,
+   "lemma": "تابوت",
+   "freq": 0.00001435,
+   "forms": [
+    "تابوت"
+   ]
+  },
+  {
+   "rank": 3624,
+   "lemma": "شرلوک",
+   "freq": 0.00001434,
+   "forms": [
+    "شرلوک"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 3625,
+   "lemma": "مسیحی",
+   "freq": 0.00001434,
+   "forms": [
+    "مسیحی",
+    "مسیحیان"
+   ]
+  },
+  {
+   "rank": 3626,
+   "lemma": "وجدان",
+   "freq": 0.00001434,
+   "forms": [
+    "وجدان"
+   ]
+  },
+  {
+   "rank": 3627,
+   "lemma": "نوین",
+   "freq": 0.00001434,
+   "forms": [
+    "نوین"
+   ]
+  },
+  {
+   "rank": 3628,
+   "lemma": "ترن",
+   "freq": 0.00001434,
+   "forms": [
+    "ترن",
+    "ترنت"
+   ]
+  },
+  {
+   "rank": 3629,
+   "lemma": "مونرو",
+   "freq": 0.00001433,
+   "forms": [
+    "مونرو"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 3630,
+   "lemma": "ترمز",
+   "freq": 0.00001433,
+   "forms": [
+    "ترمز"
+   ]
+  },
+  {
+   "rank": 3631,
+   "lemma": "پیغام",
+   "freq": 0.00001433,
+   "forms": [
+    "پیغام"
+   ]
+  },
+  {
+   "rank": 3632,
+   "lemma": "کاروان",
+   "freq": 0.00001432,
+   "forms": [
+    "کاروان"
+   ]
+  },
+  {
+   "rank": 3633,
+   "lemma": "سیگنال",
+   "freq": 0.00001429,
+   "forms": [
+    "سیگنال"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 3634,
+   "lemma": "معکوس",
+   "freq": 0.00001429,
+   "forms": [
+    "معکوس"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 3635,
+   "lemma": "حسادت",
+   "freq": 0.00001428,
+   "forms": [
+    "حسادت"
+   ]
+  },
+  {
+   "rank": 3636,
+   "lemma": "مور",
+   "freq": 0.00001428,
+   "forms": [
+    "مور"
+   ]
+  },
+  {
+   "rank": 3637,
+   "lemma": "برداره",
+   "freq": 0.00001428,
+   "forms": [
+    "برداره"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 3638,
+   "lemma": "رئیس‌جمهور",
+   "freq": 0.00001428,
+   "forms": [
+    "رئیس‌جمهور",
+    "رئیس‌جمهوری"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 3639,
+   "lemma": "تاجر",
+   "freq": 0.00001425,
+   "forms": [
+    "تاجر",
+    "تجار",
+    "تاجران"
+   ]
+  },
+  {
+   "rank": 3640,
+   "lemma": "مقدم",
+   "freq": 0.00001422,
+   "forms": [
+    "مقدم"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 3641,
+   "lemma": "قارچ",
+   "freq": 0.00001422,
+   "forms": [
+    "قارچ"
+   ]
+  },
+  {
+   "rank": 3642,
+   "lemma": "حصار",
+   "freq": 0.00001421,
+   "forms": [
+    "حصار",
+    "حصاری"
+   ]
+  },
+  {
+   "rank": 3643,
+   "lemma": "مخابرات",
+   "freq": 0.00001421,
+   "forms": [
+    "مخابرات",
+    "مخابراتی"
+   ]
+  },
+  {
+   "rank": 3644,
+   "lemma": "کیش",
+   "freq": 0.0000142,
+   "forms": [
+    "کیش"
+   ]
+  },
+  {
+   "rank": 3645,
+   "lemma": "مرده",
+   "freq": 0.00001419,
+   "forms": [
+    "مردگان"
+   ]
+  },
+  {
+   "rank": 3646,
+   "lemma": "لوکاس",
+   "freq": 0.00001419,
+   "forms": [
+    "لوکاس"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 3647,
+   "lemma": "قله",
+   "freq": 0.00001419,
+   "forms": [
+    "قله"
+   ]
+  },
+  {
+   "rank": 3648,
+   "lemma": "کدومشون",
+   "freq": 0.00001418,
+   "forms": [
+    "کدومشون"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 3649,
+   "lemma": "کلک",
+   "freq": 0.00001418,
+   "forms": [
+    "کلک"
+   ]
+  },
+  {
+   "rank": 3650,
+   "lemma": "جارو",
+   "freq": 0.00001417,
+   "forms": [
+    "جارو"
+   ]
+  },
+  {
+   "rank": 3651,
+   "lemma": "همو",
+   "freq": 0.00001415,
+   "forms": [
+    "همو"
+   ]
+  },
+  {
+   "rank": 3652,
+   "lemma": "برچسب",
+   "freq": 0.00001415,
+   "forms": [
+    "برچسب"
+   ]
+  },
+  {
+   "rank": 3653,
+   "lemma": "پری",
+   "freq": 0.00001415,
+   "forms": [
+    "پری"
+   ]
+  },
+  {
+   "rank": 3654,
+   "lemma": "معنوی",
+   "freq": 0.00001414,
+   "forms": [
+    "معنوی",
+    "معنوي",
+    "معنویت"
+   ]
+  },
+  {
+   "rank": 3655,
+   "lemma": "اشخاص",
+   "freq": 0.00001414,
+   "forms": [
+    "اشخاص",
+    "اشخاصی"
+   ]
+  },
+  {
+   "rank": 3656,
+   "lemma": "گواهی‌نامه",
+   "freq": 0.00001413,
+   "forms": [
+    "گواهينامه",
+    "گواهینامه"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 3657,
+   "lemma": "فقیه",
+   "freq": 0.00001413,
+   "forms": [
+    "فقیه",
+    "فقيه"
+   ]
+  },
+  {
+   "rank": 3658,
+   "lemma": "کسل",
+   "freq": 0.00001412,
+   "forms": [
+    "کسل"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 3659,
+   "lemma": "سرود",
+   "freq": 0.00001412,
+   "forms": [
+    "سرود"
+   ]
+  },
+  {
+   "rank": 3660,
+   "lemma": "کوفتی",
+   "freq": 0.00001411,
+   "forms": [
+    "کوفتی"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 3661,
+   "lemma": "وود",
+   "freq": 0.0000141,
+   "forms": [
+    "وود"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 3662,
+   "lemma": "تنگه",
+   "freq": 0.0000141,
+   "forms": [
+    "تنگه"
+   ]
+  },
+  {
+   "rank": 3663,
+   "lemma": "اینجور",
+   "freq": 0.00001409,
+   "forms": [
+    "اینجور"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 3664,
+   "lemma": "کوره",
+   "freq": 0.00001408,
+   "forms": [
+    "کوره"
+   ]
+  },
+  {
+   "rank": 3665,
+   "lemma": "اسپانیا",
+   "freq": 0.00001407,
+   "forms": [
+    "اسپانیا"
+   ]
+  },
+  {
+   "rank": 3666,
+   "lemma": "وسوسه",
+   "freq": 0.00001407,
+   "forms": [
+    "وسوسه"
+   ]
+  },
+  {
+   "rank": 3667,
+   "lemma": "چمدان",
+   "freq": 0.00001407,
+   "forms": [
+    "چمدون",
+    "چمدان"
+   ]
+  },
+  {
+   "rank": 3668,
+   "lemma": "قاشق",
+   "freq": 0.00001407,
+   "forms": [
+    "قاشق"
+   ]
+  },
+  {
+   "rank": 3669,
+   "lemma": "ذرت",
+   "freq": 0.00001406,
+   "forms": [
+    "ذرت"
+   ]
+  },
+  {
+   "rank": 3670,
+   "lemma": "بستر",
+   "freq": 0.00001405,
+   "forms": [
+    "بستر"
+   ]
+  },
+  {
+   "rank": 3671,
+   "lemma": "همسرتون",
+   "freq": 0.00001405,
+   "forms": [
+    "همسرتون"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 3672,
+   "lemma": "صحرا",
+   "freq": 0.00001404,
+   "forms": [
+    "صحرا",
+    "صحرای"
+   ]
+  },
+  {
+   "rank": 3673,
+   "lemma": "اکثریت",
+   "freq": 0.00001403,
+   "forms": [
+    "اکثریت"
+   ]
+  },
+  {
+   "rank": 3674,
+   "lemma": "بومی",
+   "freq": 0.00001403,
+   "forms": [
+    "بومی"
+   ]
+  },
+  {
+   "rank": 3675,
+   "lemma": "پاکت",
+   "freq": 0.00001403,
+   "forms": [
+    "پاکت"
+   ]
+  },
+  {
+   "rank": 3676,
+   "lemma": "بعید",
+   "freq": 0.00001402,
+   "forms": [
+    "بعيد",
+    "بعید"
+   ]
+  },
+  {
+   "rank": 3677,
+   "lemma": "چاله",
+   "freq": 0.00001402,
+   "forms": [
+    "چاله"
+   ]
+  },
+  {
+   "rank": 3678,
+   "lemma": "زیرزمین",
+   "freq": 0.00001401,
+   "forms": [
+    "زیرزمین",
+    "زیرزمینی"
+   ]
+  },
+  {
+   "rank": 3679,
+   "lemma": "کارلوس",
+   "freq": 0.00001401,
+   "forms": [
+    "کارلوس"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 3680,
+   "lemma": "خدانگهدار",
+   "freq": 0.00001398,
+   "forms": [
+    "خدانگهدار"
+   ]
+  },
+  {
+   "rank": 3681,
+   "lemma": "برگردن",
+   "freq": 0.00001396,
+   "forms": [
+    "برگردن"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 3682,
+   "lemma": "خوشتون",
+   "freq": 0.00001396,
+   "forms": [
+    "خوشتون"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 3683,
+   "lemma": "پیچ",
+   "freq": 0.00001393,
+   "forms": [
+    "پیچ"
+   ]
+  },
+  {
+   "rank": 3684,
+   "lemma": "استر",
+   "freq": 0.00001392,
+   "forms": [
+    "استر",
+    "استریت",
+    "استریم"
+   ]
+  },
+  {
+   "rank": 3685,
+   "lemma": "ایراد",
+   "freq": 0.00001391,
+   "forms": [
+    "ایراد",
+    "ایرادی"
+   ]
+  },
+  {
+   "rank": 3686,
+   "lemma": "میرزا",
+   "freq": 0.0000139,
+   "forms": [
+    "میرزا",
+    "میرزایی",
+    "میرزاده",
+    "میرزای"
+   ]
+  },
+  {
+   "rank": 3687,
+   "lemma": "کمان",
+   "freq": 0.00001389,
+   "forms": [
+    "کمان",
+    "کمانی"
+   ]
+  },
+  {
+   "rank": 3688,
+   "lemma": "ترسناکه",
+   "freq": 0.00001388,
+   "forms": [
+    "ترسناکه"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 3689,
+   "lemma": "وین",
+   "freq": 0.00001388,
+   "forms": [
+    "وین"
+   ]
+  },
+  {
+   "rank": 3690,
+   "lemma": "سلسله",
+   "freq": 0.00001388,
+   "forms": [
+    "سلسله"
+   ]
+  },
+  {
+   "rank": 3691,
+   "lemma": "ناصر",
+   "freq": 0.00001388,
+   "forms": [
+    "ناصر"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 3692,
+   "lemma": "دموکراسی",
+   "freq": 0.00001387,
+   "forms": [
+    "دموکراسی",
+    "دمکراسی"
+   ]
+  },
+  {
+   "rank": 3693,
+   "lemma": "چگونگی",
+   "freq": 0.00001387,
+   "forms": [
+    "چگونگی",
+    "چگونگي"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 3694,
+   "lemma": "دیدمش",
+   "freq": 0.00001387,
+   "forms": [
+    "دیدمش"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 3695,
+   "lemma": "بنگ",
+   "freq": 0.00001387,
+   "forms": [
+    "بنگ"
+   ]
+  },
+  {
+   "rank": 3696,
+   "lemma": "العمل",
+   "freq": 0.00001387,
+   "forms": [
+    "العمل"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 3697,
+   "lemma": "حالیکه",
+   "freq": 0.00001386,
+   "forms": [
+    "حالیکه",
+    "حالی‌که"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 3698,
+   "lemma": "همایش",
+   "freq": 0.00001386,
+   "forms": [
+    "همایش",
+    "همايش"
+   ]
+  },
+  {
+   "rank": 3699,
+   "lemma": "زاج",
+   "freq": 0.00001385,
+   "forms": [
+    "زک",
+    "زکی",
+    "زاکانی"
+   ]
+  },
+  {
+   "rank": 3700,
+   "lemma": "بزودی",
+   "freq": 0.00001384,
+   "forms": [
+    "بزودی"
+   ]
+  },
+  {
+   "rank": 3701,
+   "lemma": "اسکاتلند",
+   "freq": 0.00001384,
+   "forms": [
+    "اسکاتلند"
+   ]
+  },
+  {
+   "rank": 3702,
+   "lemma": "کرک",
+   "freq": 0.00001384,
+   "forms": [
+    "کرک"
+   ]
+  },
+  {
+   "rank": 3703,
+   "lemma": "تاسف",
+   "freq": 0.00001383,
+   "forms": [
+    "تاسف"
+   ]
+  },
+  {
+   "rank": 3704,
+   "lemma": "پانزده",
+   "freq": 0.00001381,
+   "forms": [
+    "پانزده"
+   ]
+  },
+  {
+   "rank": 3705,
+   "lemma": "بشقاب",
+   "freq": 0.0000138,
+   "forms": [
+    "بشقاب"
+   ]
+  },
+  {
+   "rank": 3706,
+   "lemma": "تفاهم",
+   "freq": 0.0000138,
+   "forms": [
+    "تفاهم"
+   ]
+  },
+  {
+   "rank": 3707,
+   "lemma": "زنانه",
+   "freq": 0.0000138,
+   "forms": [
+    "زنانه"
+   ]
+  },
+  {
+   "rank": 3708,
+   "lemma": "عزت",
+   "freq": 0.00001379,
+   "forms": [
+    "عزت",
+    "عزتی"
+   ]
+  },
+  {
+   "rank": 3709,
+   "lemma": "نهایتا",
+   "freq": 0.00001377,
+   "forms": [
+    "نهایتا"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 3710,
+   "lemma": "امپراتور",
+   "freq": 0.00001374,
+   "forms": [
+    "امپراتور"
+   ]
+  },
+  {
+   "rank": 3711,
+   "lemma": "سنا",
+   "freq": 0.00001374,
+   "forms": [
+    "سنا",
+    "سنای",
+    "سنایی"
+   ]
+  },
+  {
+   "rank": 3712,
+   "lemma": "حرفام",
+   "freq": 0.00001373,
+   "forms": [
+    "حرفام"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 3713,
+   "lemma": "فرکانس",
+   "freq": 0.00001373,
+   "forms": [
+    "فرکانس"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 3714,
+   "lemma": "فاضلاب",
+   "freq": 0.00001373,
+   "forms": [
+    "فاضلاب"
+   ]
+  },
+  {
+   "rank": 3715,
+   "lemma": "مرموز",
+   "freq": 0.00001371,
+   "forms": [
+    "مرموز"
+   ]
+  },
+  {
+   "rank": 3716,
+   "lemma": "ارشاد",
+   "freq": 0.00001371,
+   "forms": [
+    "ارشاد"
+   ]
+  },
+  {
+   "rank": 3717,
+   "lemma": "سینا",
+   "freq": 0.00001371,
+   "forms": [
+    "سینا"
+   ]
+  },
+  {
+   "rank": 3718,
+   "lemma": "ماساژ",
+   "freq": 0.00001371,
+   "forms": [
+    "ماساژ"
+   ]
+  },
+  {
+   "rank": 3719,
+   "lemma": "مربع",
+   "freq": 0.0000137,
+   "forms": [
+    "مربع",
+    "مربعی"
+   ]
+  },
+  {
+   "rank": 3720,
+   "lemma": "شتاب",
+   "freq": 0.00001369,
+   "forms": [
+    "شتاب",
+    "شتابان"
+   ]
+  },
+  {
+   "rank": 3721,
+   "lemma": "مورچه",
+   "freq": 0.00001369,
+   "forms": [
+    "مورچه"
+   ]
+  },
+  {
+   "rank": 3722,
+   "lemma": "جعفر",
+   "freq": 0.00001369,
+   "forms": [
+    "جعفر"
+   ]
+  },
+  {
+   "rank": 3723,
+   "lemma": "چرخش",
+   "freq": 0.00001368,
+   "forms": [
+    "چرخش",
+    "چرخشی"
+   ]
+  },
+  {
+   "rank": 3724,
+   "lemma": "گودال",
+   "freq": 0.00001368,
+   "forms": [
+    "گودال"
+   ]
+  },
+  {
+   "rank": 3725,
+   "lemma": "مقطع",
+   "freq": 0.00001368,
+   "forms": [
+    "مقطع",
+    "مقطعی"
+   ]
+  },
+  {
+   "rank": 3726,
+   "lemma": "بسکتبال",
+   "freq": 0.00001367,
+   "forms": [
+    "بسکتبال"
+   ]
+  },
+  {
+   "rank": 3727,
+   "lemma": "ارزشمند",
+   "freq": 0.00001367,
+   "forms": [
+    "ارزشمند",
+    "ارزشمندی"
+   ]
+  },
+  {
+   "rank": 3728,
+   "lemma": "غارت",
+   "freq": 0.00001367,
+   "forms": [
+    "غارت"
+   ]
+  },
+  {
+   "rank": 3729,
+   "lemma": "دبی",
+   "freq": 0.00001367,
+   "forms": [
+    "دبی"
+   ]
+  },
+  {
+   "rank": 3730,
+   "lemma": "شرت",
+   "freq": 0.00001367,
+   "forms": [
+    "شرت"
+   ]
+  },
+  {
+   "rank": 3731,
+   "lemma": "برقی",
+   "freq": 0.00001366,
+   "forms": [
+    "برقی"
+   ]
+  },
+  {
+   "rank": 3732,
+   "lemma": "عنکبوت",
+   "freq": 0.00001366,
+   "forms": [
+    "عنکبوت",
+    "عنکبوتی"
+   ]
+  },
+  {
+   "rank": 3733,
+   "lemma": "زر",
+   "freq": 0.00001366,
+   "forms": [
+    "زر",
+    "زری"
+   ]
+  },
+  {
+   "rank": 3734,
+   "lemma": "فر",
+   "freq": 0.00001366,
+   "forms": [
+    "فر"
+   ]
+  },
+  {
+   "rank": 3735,
+   "lemma": "داوود",
+   "freq": 0.00001365,
+   "forms": [
+    "داوود",
+    "داود",
+    "داودی"
+   ]
+  },
+  {
+   "rank": 3736,
+   "lemma": "رقاص",
+   "freq": 0.00001365,
+   "forms": [
+    "رقاص"
+   ]
+  },
+  {
+   "rank": 3737,
+   "lemma": "هجوم",
+   "freq": 0.00001365,
+   "forms": [
+    "هجوم",
+    "هجومی"
+   ]
+  },
+  {
+   "rank": 3738,
+   "lemma": "شناور",
+   "freq": 0.00001364,
+   "forms": [
+    "شناور"
+   ]
+  },
+  {
+   "rank": 3739,
+   "lemma": "برس",
+   "freq": 0.00001364,
+   "forms": [
+    "برس"
+   ]
+  },
+  {
+   "rank": 3740,
+   "lemma": "کما",
+   "freq": 0.00001363,
+   "forms": [
+    "کما"
+   ]
+  },
+  {
+   "rank": 3741,
+   "lemma": "تلفات",
+   "freq": 0.00001362,
+   "forms": [
+    "تلفات"
+   ]
+  },
+  {
+   "rank": 3742,
+   "lemma": "توت",
+   "freq": 0.00001362,
+   "forms": [
+    "توت"
+   ]
+  },
+  {
+   "rank": 3743,
+   "lemma": "مجهز",
+   "freq": 0.0000136,
+   "forms": [
+    "مجهز"
+   ]
+  },
+  {
+   "rank": 3744,
+   "lemma": "کم‌ترین",
+   "freq": 0.00001359,
+   "forms": [
+    "کمترین"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 3745,
+   "lemma": "بم",
+   "freq": 0.00001359,
+   "forms": [
+    "بم"
+   ]
+  },
+  {
+   "rank": 3746,
+   "lemma": "پلاستیک",
+   "freq": 0.00001358,
+   "forms": [
+    "پلاستیک",
+    "پلاستیکی"
+   ]
+  },
+  {
+   "rank": 3747,
+   "lemma": "ذهنی",
+   "freq": 0.00001357,
+   "forms": [
+    "ذهنی"
+   ]
+  },
+  {
+   "rank": 3748,
+   "lemma": "لرستان",
+   "freq": 0.00001356,
+   "forms": [
+    "لرستان",
+    "لرستانی"
+   ]
+  },
+  {
+   "rank": 3749,
+   "lemma": "بش",
+   "freq": 0.00001356,
+   "forms": [
+    "بش"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 3750,
+   "lemma": "دردناک",
+   "freq": 0.00001356,
+   "forms": [
+    "دردناک"
+   ]
+  },
+  {
+   "rank": 3751,
+   "lemma": "لیلی",
+   "freq": 0.00001355,
+   "forms": [
+    "لیلی"
+   ]
+  },
+  {
+   "rank": 3752,
+   "lemma": "پرو",
+   "freq": 0.00001355,
+   "forms": [
+    "پرو"
+   ]
+  },
+  {
+   "rank": 3753,
+   "lemma": "حرفمو",
+   "freq": 0.00001354,
+   "forms": [
+    "حرفمو"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 3754,
+   "lemma": "خانوادم",
+   "freq": 0.00001354,
+   "forms": [
+    "خانوادم"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 3755,
+   "lemma": "گوردون",
+   "freq": 0.00001354,
+   "forms": [
+    "گوردون"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 3756,
+   "lemma": "تقدیر",
+   "freq": 0.00001354,
+   "forms": [
+    "تقدیر"
+   ]
+  },
+  {
+   "rank": 3757,
+   "lemma": "جرأت",
+   "freq": 0.00001352,
+   "forms": [
+    "جرأت"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 3758,
+   "lemma": "ایکس",
+   "freq": 0.00001352,
+   "forms": [
+    "ایکس"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 3759,
+   "lemma": "مادام",
+   "freq": 0.00001352,
+   "forms": [
+    "مادام"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 3760,
+   "lemma": "عراقی",
+   "freq": 0.00001352,
+   "forms": [
+    "عراقی",
+    "عراقي"
+   ]
+  },
+  {
+   "rank": 3761,
+   "lemma": "پیانو",
+   "freq": 0.00001351,
+   "forms": [
+    "پیانو"
+   ]
+  },
+  {
+   "rank": 3762,
+   "lemma": "بریتانیا",
+   "freq": 0.00001351,
+   "forms": [
+    "بریتانیا"
+   ]
+  },
+  {
+   "rank": 3763,
+   "lemma": "جانور",
+   "freq": 0.00001351,
+   "forms": [
+    "جانور",
+    "جانوران",
+    "جانوری"
+   ]
+  },
+  {
+   "rank": 3764,
+   "lemma": "ریدن",
+   "freq": 0.00001351,
+   "forms": [
+    "رید",
+    "میرید"
+   ]
+  },
+  {
+   "rank": 3765,
+   "lemma": "جاست",
+   "freq": 0.0000135,
+   "forms": [
+    "جاست"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 3766,
+   "lemma": "آرش",
+   "freq": 0.00001349,
+   "forms": [
+    "آرش"
+   ]
+  },
+  {
+   "rank": 3767,
+   "lemma": "بتن",
+   "freq": 0.00001349,
+   "forms": [
+    "بتن",
+    "بتون"
+   ]
+  },
+  {
+   "rank": 3768,
+   "lemma": "اکشن",
+   "freq": 0.00001348,
+   "forms": [
+    "اکشن"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 3769,
+   "lemma": "عاقلانه",
+   "freq": 0.00001347,
+   "forms": [
+    "عاقلانه"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 3770,
+   "lemma": "یخچال",
+   "freq": 0.00001347,
+   "forms": [
+    "یخچال",
+    "یخچالی"
+   ]
+  },
+  {
+   "rank": 3771,
+   "lemma": "قلاب",
+   "freq": 0.00001346,
+   "forms": [
+    "قلاب",
+    "قلابی"
+   ]
+  },
+  {
+   "rank": 3772,
+   "lemma": "جیب",
+   "freq": 0.00001344,
+   "forms": [
+    "جیب",
+    "جیبی",
+    "جیبت"
+   ]
+  },
+  {
+   "rank": 3773,
+   "lemma": "سپر",
+   "freq": 0.00001344,
+   "forms": [
+    "سپر"
+   ]
+  },
+  {
+   "rank": 3774,
+   "lemma": "زنجیر",
+   "freq": 0.00001344,
+   "forms": [
+    "زنجیر",
+    "زنجیره‌ای",
+    "زنجیری"
+   ]
+  },
+  {
+   "rank": 3775,
+   "lemma": "سرمربی",
+   "freq": 0.00001341,
+   "forms": [
+    "سرمربی"
+   ]
+  },
+  {
+   "rank": 3776,
+   "lemma": "فردوسی",
+   "freq": 0.00001341,
+   "forms": [
+    "فردوسی"
+   ]
+  },
+  {
+   "rank": 3777,
+   "lemma": "مرتضی",
+   "freq": 0.00001341,
+   "forms": [
+    "مرتضی"
+   ]
+  },
+  {
+   "rank": 3778,
+   "lemma": "بازرگانی",
+   "freq": 0.00001341,
+   "forms": [
+    "بازرگانی"
+   ]
+  },
+  {
+   "rank": 3779,
+   "lemma": "لئو",
+   "freq": 0.0000134,
+   "forms": [
+    "لئو"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 3780,
+   "lemma": "آرمان",
+   "freq": 0.0000134,
+   "forms": [
+    "آرمان",
+    "آرمان‌های"
+   ]
+  },
+  {
+   "rank": 3781,
+   "lemma": "تاک",
+   "freq": 0.00001335,
+   "forms": [
+    "تاک",
+    "تاکی"
+   ]
+  },
+  {
+   "rank": 3782,
+   "lemma": "وحدت",
+   "freq": 0.00001335,
+   "forms": [
+    "وحدت"
+   ]
+  },
+  {
+   "rank": 3783,
+   "lemma": "مدیره",
+   "freq": 0.00001334,
+   "forms": [
+    "مدیره"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 3784,
+   "lemma": "مشخصا",
+   "freq": 0.00001334,
+   "forms": [
+    "مشخصا"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 3785,
+   "lemma": "کنگ",
+   "freq": 0.00001334,
+   "forms": [
+    "کنگ"
+   ]
+  },
+  {
+   "rank": 3786,
+   "lemma": "کریم",
+   "freq": 0.00001334,
+   "forms": [
+    "کریم"
+   ]
+  },
+  {
+   "rank": 3787,
+   "lemma": "کیلو",
+   "freq": 0.00001333,
+   "forms": [
+    "کیلو",
+    "کیلویی"
+   ]
+  },
+  {
+   "rank": 3788,
+   "lemma": "معما",
+   "freq": 0.00001333,
+   "forms": [
+    "معما",
+    "معمای",
+    "معمایی"
+   ]
+  },
+  {
+   "rank": 3789,
+   "lemma": "ماهیت",
+   "freq": 0.00001332,
+   "forms": [
+    "ماهیت",
+    "ماهيت"
+   ]
+  },
+  {
+   "rank": 3790,
+   "lemma": "یورو",
+   "freq": 0.00001331,
+   "forms": [
+    "یورو",
+    "یورویی"
+   ]
+  },
+  {
+   "rank": 3791,
+   "lemma": "قرارمون",
+   "freq": 0.0000133,
+   "forms": [
+    "قرارمون"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 3792,
+   "lemma": "پروتکل",
+   "freq": 0.00001328,
+   "forms": [
+    "پروتکل"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 3793,
+   "lemma": "بقا",
+   "freq": 0.00001327,
+   "forms": [
+    "بقا",
+    "بقای",
+    "بقایی"
+   ]
+  },
+  {
+   "rank": 3794,
+   "lemma": "سنج",
+   "freq": 0.00001327,
+   "forms": [
+    "سنج",
+    "سنجی"
+   ]
+  },
+  {
+   "rank": 3795,
+   "lemma": "نرم‌افزار",
+   "freq": 0.00001326,
+   "forms": [
+    "نرم‌افزار",
+    "نرم‌افزارهای",
+    "نرم‌افزاری"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 3796,
+   "lemma": "گیج",
+   "freq": 0.00001325,
+   "forms": [
+    "گیج"
+   ]
+  },
+  {
+   "rank": 3797,
+   "lemma": "قیافه",
+   "freq": 0.00001324,
+   "forms": [
+    "قیافه"
+   ]
+  },
+  {
+   "rank": 3798,
+   "lemma": "حوله",
+   "freq": 0.00001323,
+   "forms": [
+    "حوله"
+   ]
+  },
+  {
+   "rank": 3799,
+   "lemma": "چسب",
+   "freq": 0.00001323,
+   "forms": [
+    "چسب"
+   ]
+  },
+  {
+   "rank": 3800,
+   "lemma": "گلو",
+   "freq": 0.00001322,
+   "forms": [
+    "گلو",
+    "گلوم",
+    "گلوی"
+   ]
+  },
+  {
+   "rank": 3801,
+   "lemma": "کوتاهی",
+   "freq": 0.00001321,
+   "forms": [
+    "کوتاهی"
+   ]
+  },
+  {
+   "rank": 3802,
+   "lemma": "شدنه",
+   "freq": 0.00001321,
+   "forms": [
+    "شدنه"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 3803,
+   "lemma": "مهار",
+   "freq": 0.00001321,
+   "forms": [
+    "مهار"
+   ]
+  },
+  {
+   "rank": 3804,
+   "lemma": "تولیدن",
+   "freq": 0.0000132,
+   "forms": [
+    "تولیدی"
+   ]
+  },
+  {
+   "rank": 3805,
+   "lemma": "رسول",
+   "freq": 0.0000132,
+   "forms": [
+    "رسول",
+    "رسولی"
+   ]
+  },
+  {
+   "rank": 3806,
+   "lemma": "غیرقابل",
+   "freq": 0.00001319,
+   "forms": [
+    "غیرقابل"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 3807,
+   "lemma": "اسنپ",
+   "freq": 0.00001319,
+   "forms": [
+    "اسنپ"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 3808,
+   "lemma": "طوره",
+   "freq": 0.00001318,
+   "forms": [
+    "طوره"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 3809,
+   "lemma": "کریس",
+   "freq": 0.00001318,
+   "forms": [
+    "کریس"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 3810,
+   "lemma": "ارزون",
+   "freq": 0.00001317,
+   "forms": [
+    "ارزون"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 3811,
+   "lemma": "افتخاره",
+   "freq": 0.00001317,
+   "forms": [
+    "افتخاره"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 3812,
+   "lemma": "دستورالعمل",
+   "freq": 0.00001316,
+   "forms": [
+    "دستورالعمل"
+   ]
+  },
+  {
+   "rank": 3813,
+   "lemma": "روشون",
+   "freq": 0.00001316,
+   "forms": [
+    "روشون"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 3814,
+   "lemma": "کج",
+   "freq": 0.00001315,
+   "forms": [
+    "کج"
+   ]
+  },
+  {
+   "rank": 3815,
+   "lemma": "روبات",
+   "freq": 0.00001314,
+   "forms": [
+    "روبات"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 3816,
+   "lemma": "واستون",
+   "freq": 0.00001314,
+   "forms": [
+    "واستون"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 3817,
+   "lemma": "یادآوری",
+   "freq": 0.00001314,
+   "forms": [
+    "یادآوری"
+   ]
+  },
+  {
+   "rank": 3818,
+   "lemma": "عشقه",
+   "freq": 0.00001313,
+   "forms": [
+    "عشقه"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 3819,
+   "lemma": "خانوادت",
+   "freq": 0.00001313,
+   "forms": [
+    "خانوادت"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 3820,
+   "lemma": "ایوان",
+   "freq": 0.00001313,
+   "forms": [
+    "ایوان"
+   ]
+  },
+  {
+   "rank": 3821,
+   "lemma": "جنسیت",
+   "freq": 0.00001313,
+   "forms": [
+    "جنسیت",
+    "جنسیتی"
+   ]
+  },
+  {
+   "rank": 3822,
+   "lemma": "ازا",
+   "freq": 0.00001312,
+   "forms": [
+    "ازای"
+   ]
+  },
+  {
+   "rank": 3823,
+   "lemma": "تنفر",
+   "freq": 0.00001312,
+   "forms": [
+    "تنفر"
+   ]
+  },
+  {
+   "rank": 3824,
+   "lemma": "مهمات",
+   "freq": 0.00001312,
+   "forms": [
+    "مهمات"
+   ]
+  },
+  {
+   "rank": 3825,
+   "lemma": "الا",
+   "freq": 0.00001312,
+   "forms": [
+    "الا"
+   ]
+  },
+  {
+   "rank": 3826,
+   "lemma": "حاکمیت",
+   "freq": 0.00001311,
+   "forms": [
+    "حاکمیت"
+   ]
+  },
+  {
+   "rank": 3827,
+   "lemma": "سعدی",
+   "freq": 0.00001311,
+   "forms": [
+    "سعدی"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 3828,
+   "lemma": "عباسی",
+   "freq": 0.00001311,
+   "forms": [
+    "عباسی"
+   ]
+  },
+  {
+   "rank": 3829,
+   "lemma": "محمدی",
+   "freq": 0.00001311,
+   "forms": [
+    "محمدی"
+   ]
+  },
+  {
+   "rank": 3830,
+   "lemma": "رمضان",
+   "freq": 0.00001311,
+   "forms": [
+    "رمضان",
+    "رمضانی"
+   ]
+  },
+  {
+   "rank": 3831,
+   "lemma": "تصادفی",
+   "freq": 0.0000131,
+   "forms": [
+    "تصادفی"
+   ]
+  },
+  {
+   "rank": 3832,
+   "lemma": "سرتو",
+   "freq": 0.00001307,
+   "forms": [
+    "سرتو"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 3833,
+   "lemma": "پاپوش",
+   "freq": 0.00001307,
+   "forms": [
+    "پاپوش"
+   ]
+  },
+  {
+   "rank": 3834,
+   "lemma": "مهاجم",
+   "freq": 0.00001305,
+   "forms": [
+    "مهاجم",
+    "مهاجمان"
+   ]
+  },
+  {
+   "rank": 3835,
+   "lemma": "امپراطور",
+   "freq": 0.00001305,
+   "forms": [
+    "امپراطور"
+   ]
+  },
+  {
+   "rank": 3836,
+   "lemma": "زوم",
+   "freq": 0.00001304,
+   "forms": [
+    "زوم"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 3837,
+   "lemma": "ببینمش",
+   "freq": 0.00001304,
+   "forms": [
+    "ببینمش"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 3838,
+   "lemma": "لانه",
+   "freq": 0.00001303,
+   "forms": [
+    "لونه",
+    "لانه"
+   ]
+  },
+  {
+   "rank": 3839,
+   "lemma": "ناشناخته",
+   "freq": 0.00001302,
+   "forms": [
+    "ناشناخته"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 3840,
+   "lemma": "گویی",
+   "freq": 0.00001302,
+   "forms": [
+    "گویی",
+    "گوییم"
+   ]
+  },
+  {
+   "rank": 3841,
+   "lemma": "مفصل",
+   "freq": 0.000013,
+   "forms": [
+    "مفصل",
+    "مفصلی"
+   ]
+  },
+  {
+   "rank": 3842,
+   "lemma": "فاقد",
+   "freq": 0.00001299,
+   "forms": [
+    "فاقد"
+   ]
+  },
+  {
+   "rank": 3843,
+   "lemma": "چهارتا",
+   "freq": 0.00001299,
+   "forms": [
+    "چهارتا"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 3844,
+   "lemma": "احداث",
+   "freq": 0.00001299,
+   "forms": [
+    "احداث"
+   ]
+  },
+  {
+   "rank": 3845,
+   "lemma": "خرم",
+   "freq": 0.00001297,
+   "forms": [
+    "خرم"
+   ]
+  },
+  {
+   "rank": 3846,
+   "lemma": "فقه",
+   "freq": 0.00001297,
+   "forms": [
+    "فقه",
+    "فقهی",
+    "فقهای"
+   ]
+  },
+  {
+   "rank": 3847,
+   "lemma": "وسیع",
+   "freq": 0.00001296,
+   "forms": [
+    "وسیع",
+    "وسیعی"
+   ]
+  },
+  {
+   "rank": 3848,
+   "lemma": "شید",
+   "freq": 0.00001296,
+   "forms": [
+    "شید"
+   ]
+  },
+  {
+   "rank": 3849,
+   "lemma": "محفظه",
+   "freq": 0.00001296,
+   "forms": [
+    "محفظه"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 3850,
+   "lemma": "تنوع",
+   "freq": 0.00001295,
+   "forms": [
+    "تنوع"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 3851,
+   "lemma": "لورا",
+   "freq": 0.00001295,
+   "forms": [
+    "لورا"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 3852,
+   "lemma": "عکاس",
+   "freq": 0.00001293,
+   "forms": [
+    "عکاس",
+    "عکاسان"
+   ]
+  },
+  {
+   "rank": 3853,
+   "lemma": "اندرو",
+   "freq": 0.00001293,
+   "forms": [
+    "اندرو"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 3854,
+   "lemma": "تیپ",
+   "freq": 0.00001293,
+   "forms": [
+    "تیپ"
+   ]
+  },
+  {
+   "rank": 3855,
+   "lemma": "هواداران",
+   "freq": 0.00001292,
+   "forms": [
+    "هواداران"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 3856,
+   "lemma": "گرا",
+   "freq": 0.0000129,
+   "forms": [
+    "گرا"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 3857,
+   "lemma": "بعضیا",
+   "freq": 0.0000129,
+   "forms": [
+    "بعضيا",
+    "بعضیا"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 3858,
+   "lemma": "شفا",
+   "freq": 0.00001289,
+   "forms": [
+    "شفا"
+   ]
+  },
+  {
+   "rank": 3859,
+   "lemma": "مراد",
+   "freq": 0.00001289,
+   "forms": [
+    "مراد",
+    "مرادی"
+   ]
+  },
+  {
+   "rank": 3860,
+   "lemma": "مکانیک",
+   "freq": 0.00001287,
+   "forms": [
+    "مکانیک"
+   ]
+  },
+  {
+   "rank": 3861,
+   "lemma": "جلوشون",
+   "freq": 0.00001287,
+   "forms": [
+    "جلوشون"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 3862,
+   "lemma": "سوره",
+   "freq": 0.00001286,
+   "forms": [
+    "سوره"
+   ]
+  },
+  {
+   "rank": 3863,
+   "lemma": "شاهین",
+   "freq": 0.00001284,
+   "forms": [
+    "شاهین"
+   ]
+  },
+  {
+   "rank": 3864,
+   "lemma": "کیر",
+   "freq": 0.00001284,
+   "forms": [
+    "کیر"
+   ]
+  },
+  {
+   "rank": 3865,
+   "lemma": "دوقلو",
+   "freq": 0.00001284,
+   "forms": [
+    "دوقلو",
+    "دوقلوها"
+   ]
+  },
+  {
+   "rank": 3866,
+   "lemma": "رختخواب",
+   "freq": 0.00001284,
+   "forms": [
+    "رختخواب"
+   ]
+  },
+  {
+   "rank": 3867,
+   "lemma": "ننه",
+   "freq": 0.00001283,
+   "forms": [
+    "ننه"
+   ]
+  },
+  {
+   "rank": 3868,
+   "lemma": "هرکدوم",
+   "freq": 0.00001281,
+   "forms": [
+    "هرکدوم"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 3869,
+   "lemma": "تدوین",
+   "freq": 0.00001281,
+   "forms": [
+    "تدوین"
+   ]
+  },
+  {
+   "rank": 3870,
+   "lemma": "رئال",
+   "freq": 0.0000128,
+   "forms": [
+    "رئال"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 3871,
+   "lemma": "سمی",
+   "freq": 0.00001278,
+   "forms": [
+    "سمی"
+   ]
+  },
+  {
+   "rank": 3872,
+   "lemma": "منفجره",
+   "freq": 0.00001278,
+   "forms": [
+    "منفجره"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 3873,
+   "lemma": "لقب",
+   "freq": 0.00001278,
+   "forms": [
+    "لقب"
+   ]
+  },
+  {
+   "rank": 3874,
+   "lemma": "فریب",
+   "freq": 0.00001278,
+   "forms": [
+    "فریب"
+   ]
+  },
+  {
+   "rank": 3875,
+   "lemma": "گوجه",
+   "freq": 0.00001276,
+   "forms": [
+    "گوجه"
+   ]
+  },
+  {
+   "rank": 3876,
+   "lemma": "بزرگسال",
+   "freq": 0.00001276,
+   "forms": [
+    "بزرگسالان",
+    "بزرگسال",
+    "بزرگسالی"
+   ]
+  },
+  {
+   "rank": 3877,
+   "lemma": "گردنبند",
+   "freq": 0.00001275,
+   "forms": [
+    "گردنبند"
+   ]
+  },
+  {
+   "rank": 3878,
+   "lemma": "بان",
+   "freq": 0.00001274,
+   "forms": [
+    "بان"
+   ]
+  },
+  {
+   "rank": 3879,
+   "lemma": "معاصر",
+   "freq": 0.00001274,
+   "forms": [
+    "معاصر"
+   ]
+  },
+  {
+   "rank": 3880,
+   "lemma": "مکزیک",
+   "freq": 0.00001274,
+   "forms": [
+    "مکزیک",
+    "مکزیکی"
+   ]
+  },
+  {
+   "rank": 3881,
+   "lemma": "دایی",
+   "freq": 0.00001273,
+   "forms": [
+    "دایی",
+    "دایان",
+    "دایم",
+    "دایمی"
+   ]
+  },
+  {
+   "rank": 3882,
+   "lemma": "تصورش",
+   "freq": 0.00001273,
+   "forms": [
+    "تصورش"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 3883,
+   "lemma": "راهب",
+   "freq": 0.00001272,
+   "forms": [
+    "راهب"
+   ]
+  },
+  {
+   "rank": 3884,
+   "lemma": "انیمیشن",
+   "freq": 0.00001272,
+   "forms": [
+    "انیمیشن",
+    "انیمیشنی"
+   ]
+  },
+  {
+   "rank": 3885,
+   "lemma": "الدین",
+   "freq": 0.0000127,
+   "forms": [
+    "الدین"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 3886,
+   "lemma": "خصوصا",
+   "freq": 0.0000127,
+   "forms": [
+    "خصوصا"
+   ]
+  },
+  {
+   "rank": 3887,
+   "lemma": "بجای",
+   "freq": 0.00001269,
+   "forms": [
+    "بجای"
+   ]
+  },
+  {
+   "rank": 3888,
+   "lemma": "سالهاست",
+   "freq": 0.00001269,
+   "forms": [
+    "سالهاست",
+    "سال‌هاست"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 3889,
+   "lemma": "پاییدن",
+   "freq": 0.00001269,
+   "forms": [
+    "بپا"
+   ]
+  },
+  {
+   "rank": 3890,
+   "lemma": "فلورانس",
+   "freq": 0.00001267,
+   "forms": [
+    "فلورانس"
+   ]
+  },
+  {
+   "rank": 3891,
+   "lemma": "درگاه",
+   "freq": 0.00001265,
+   "forms": [
+    "درگاه"
+   ]
+  },
+  {
+   "rank": 3892,
+   "lemma": "اونچه",
+   "freq": 0.00001265,
+   "forms": [
+    "اونچه"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 3893,
+   "lemma": "مختصات",
+   "freq": 0.00001264,
+   "forms": [
+    "مختصات"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 3894,
+   "lemma": "خواه",
+   "freq": 0.00001264,
+   "forms": [
+    "خواه"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 3895,
+   "lemma": "مجروح",
+   "freq": 0.00001263,
+   "forms": [
+    "مجروح",
+    "مجروحان"
+   ]
+  },
+  {
+   "rank": 3896,
+   "lemma": "نشم",
+   "freq": 0.00001263,
+   "forms": [
+    "نشم"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 3897,
+   "lemma": "قشنگی",
+   "freq": 0.00001262,
+   "forms": [
+    "قشنگی"
+   ]
+  },
+  {
+   "rank": 3898,
+   "lemma": "ژن",
+   "freq": 0.00001262,
+   "forms": [
+    "ژن"
+   ]
+  },
+  {
+   "rank": 3899,
+   "lemma": "تاکسی",
+   "freq": 0.00001262,
+   "forms": [
+    "تاکسی"
+   ]
+  },
+  {
+   "rank": 3900,
+   "lemma": "خونریزی",
+   "freq": 0.00001262,
+   "forms": [
+    "خونریزی"
+   ]
+  },
+  {
+   "rank": 3901,
+   "lemma": "دنبالشون",
+   "freq": 0.00001262,
+   "forms": [
+    "دنبالشون"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 3902,
+   "lemma": "کام",
+   "freq": 0.00001262,
+   "forms": [
+    "کام",
+    "کامی"
+   ]
+  },
+  {
+   "rank": 3903,
+   "lemma": "چارچوب",
+   "freq": 0.00001261,
+   "forms": [
+    "چارچوب",
+    "چهارچوب",
+    "چارچوبی"
+   ]
+  },
+  {
+   "rank": 3904,
+   "lemma": "ژاپنی",
+   "freq": 0.00001258,
+   "forms": [
+    "ژاپنی"
+   ]
+  },
+  {
+   "rank": 3905,
+   "lemma": "واردات",
+   "freq": 0.00001258,
+   "forms": [
+    "واردات",
+    "وارداتی"
+   ]
+  },
+  {
+   "rank": 3906,
+   "lemma": "راسل",
+   "freq": 0.00001257,
+   "forms": [
+    "راسل"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 3907,
+   "lemma": "ناظر",
+   "freq": 0.00001256,
+   "forms": [
+    "ناظر",
+    "ناظری",
+    "ناظران"
+   ]
+  },
+  {
+   "rank": 3908,
+   "lemma": "ناخن",
+   "freq": 0.00001255,
+   "forms": [
+    "ناخن"
+   ]
+  },
+  {
+   "rank": 3909,
+   "lemma": "تحقق",
+   "freq": 0.00001255,
+   "forms": [
+    "تحقق"
+   ]
+  },
+  {
+   "rank": 3910,
+   "lemma": "تئوری",
+   "freq": 0.00001255,
+   "forms": [
+    "تئوری"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 3911,
+   "lemma": "بعله",
+   "freq": 0.00001255,
+   "forms": [
+    "بعله"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 3912,
+   "lemma": "بوق",
+   "freq": 0.00001254,
+   "forms": [
+    "بوق"
+   ]
+  },
+  {
+   "rank": 3913,
+   "lemma": "کارمو",
+   "freq": 0.00001254,
+   "forms": [
+    "کارمو"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 3914,
+   "lemma": "آنجلا",
+   "freq": 0.00001254,
+   "forms": [
+    "آنجلا"
+   ]
+  },
+  {
+   "rank": 3915,
+   "lemma": "خبردار",
+   "freq": 0.00001253,
+   "forms": [
+    "خبردار"
+   ]
+  },
+  {
+   "rank": 3916,
+   "lemma": "دز",
+   "freq": 0.00001253,
+   "forms": [
+    "دوز",
+    "دز"
+   ]
+  },
+  {
+   "rank": 3917,
+   "lemma": "رفتنه",
+   "freq": 0.00001252,
+   "forms": [
+    "رفتنه"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 3918,
+   "lemma": "گرایش",
+   "freq": 0.00001252,
+   "forms": [
+    "گرایش"
+   ]
+  },
+  {
+   "rank": 3919,
+   "lemma": "اصغر",
+   "freq": 0.00001252,
+   "forms": [
+    "اصغر"
+   ]
+  },
+  {
+   "rank": 3920,
+   "lemma": "اجتناب",
+   "freq": 0.00001251,
+   "forms": [
+    "اجتناب"
+   ]
+  },
+  {
+   "rank": 3921,
+   "lemma": "دستاتو",
+   "freq": 0.00001251,
+   "forms": [
+    "دستاتو"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 3922,
+   "lemma": "جماعت",
+   "freq": 0.00001251,
+   "forms": [
+    "جماعت",
+    "جماعتی"
+   ]
+  },
+  {
+   "rank": 3923,
+   "lemma": "اراک",
+   "freq": 0.00001251,
+   "forms": [
+    "اراک"
+   ]
+  },
+  {
+   "rank": 3924,
+   "lemma": "قدس",
+   "freq": 0.00001251,
+   "forms": [
+    "قدس"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 3925,
+   "lemma": "متحرک",
+   "freq": 0.0000125,
+   "forms": [
+    "متحرک"
+   ]
+  },
+  {
+   "rank": 3926,
+   "lemma": "دوختن",
+   "freq": 0.0000125,
+   "forms": [
+    "دوخته",
+    "دوختن",
+    "دوخت",
+    "دوزی"
+   ]
+  },
+  {
+   "rank": 3927,
+   "lemma": "معادله",
+   "freq": 0.0000125,
+   "forms": [
+    "معادله"
+   ]
+  },
+  {
+   "rank": 3928,
+   "lemma": "مکتب",
+   "freq": 0.0000125,
+   "forms": [
+    "مکتب",
+    "مکتبی"
+   ]
+  },
+  {
+   "rank": 3929,
+   "lemma": "بث",
+   "freq": 0.00001249,
+   "forms": [
+    "بث"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 3930,
+   "lemma": "پیروی",
+   "freq": 0.00001249,
+   "forms": [
+    "پیروی"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 3931,
+   "lemma": "پیک",
+   "freq": 0.00001248,
+   "forms": [
+    "پیک"
+   ]
+  },
+  {
+   "rank": 3932,
+   "lemma": "دکترا",
+   "freq": 0.00001247,
+   "forms": [
+    "دکترا"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 3933,
+   "lemma": "تلفنی",
+   "freq": 0.00001246,
+   "forms": [
+    "تلفنی"
+   ]
+  },
+  {
+   "rank": 3934,
+   "lemma": "ماهر",
+   "freq": 0.00001246,
+   "forms": [
+    "ماهر"
+   ]
+  },
+  {
+   "rank": 3935,
+   "lemma": "مارتا",
+   "freq": 0.00001246,
+   "forms": [
+    "مارتا"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 3936,
+   "lemma": "ژنتیک",
+   "freq": 0.00001245,
+   "forms": [
+    "ژنتیکی",
+    "ژنتیک"
+   ]
+  },
+  {
+   "rank": 3937,
+   "lemma": "برطرف",
+   "freq": 0.00001243,
+   "forms": [
+    "برطرف"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 3938,
+   "lemma": "ریک",
+   "freq": 0.00001243,
+   "forms": [
+    "ریک"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 3939,
+   "lemma": "کری",
+   "freq": 0.00001242,
+   "forms": [
+    "کری"
+   ]
+  },
+  {
+   "rank": 3940,
+   "lemma": "رپ",
+   "freq": 0.0000124,
+   "forms": [
+    "رپ"
+   ]
+  },
+  {
+   "rank": 3941,
+   "lemma": "عقاب",
+   "freq": 0.0000124,
+   "forms": [
+    "عقاب"
+   ]
+  },
+  {
+   "rank": 3942,
+   "lemma": "آموختن",
+   "freq": 0.00001239,
+   "forms": [
+    "آموخت",
+    "آموزی",
+    "آموزنده",
+    "آموختن"
+   ]
+  },
+  {
+   "rank": 3943,
+   "lemma": "منصفه",
+   "freq": 0.00001239,
+   "forms": [
+    "منصفه"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 3944,
+   "lemma": "شوروی",
+   "freq": 0.00001239,
+   "forms": [
+    "شوروی"
+   ]
+  },
+  {
+   "rank": 3945,
+   "lemma": "چته",
+   "freq": 0.00001237,
+   "forms": [
+    "چته"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 3946,
+   "lemma": "وقف",
+   "freq": 0.00001236,
+   "forms": [
+    "وقف"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 3947,
+   "lemma": "رعد",
+   "freq": 0.00001235,
+   "forms": [
+    "رعد"
+   ]
+  },
+  {
+   "rank": 3948,
+   "lemma": "کودتا",
+   "freq": 0.00001235,
+   "forms": [
+    "کودتا",
+    "کودتای"
+   ]
+  },
+  {
+   "rank": 3949,
+   "lemma": "برآورده",
+   "freq": 0.00001235,
+   "forms": [
+    "برآورده"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 3950,
+   "lemma": "سانت",
+   "freq": 0.00001234,
+   "forms": [
+    "سانت",
+    "سانتی"
+   ]
+  },
+  {
+   "rank": 3951,
+   "lemma": "حالشون",
+   "freq": 0.00001234,
+   "forms": [
+    "حالشون"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 3952,
+   "lemma": "ادرار",
+   "freq": 0.00001233,
+   "forms": [
+    "ادرار"
+   ]
+  },
+  {
+   "rank": 3953,
+   "lemma": "گاراژ",
+   "freq": 0.00001233,
+   "forms": [
+    "گاراژ"
+   ]
+  },
+  {
+   "rank": 3954,
+   "lemma": "فحش",
+   "freq": 0.00001233,
+   "forms": [
+    "فحش"
+   ]
+  },
+  {
+   "rank": 3955,
+   "lemma": "پرسه",
+   "freq": 0.00001233,
+   "forms": [
+    "پرسه"
+   ]
+  },
+  {
+   "rank": 3956,
+   "lemma": "نگهدار",
+   "freq": 0.00001232,
+   "forms": [
+    "نگهدار"
+   ]
+  },
+  {
+   "rank": 3957,
+   "lemma": "آنرا",
+   "freq": 0.00001231,
+   "forms": [
+    "آنرا"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 3958,
+   "lemma": "مغرور",
+   "freq": 0.00001231,
+   "forms": [
+    "مغرور"
+   ]
+  },
+  {
+   "rank": 3959,
+   "lemma": "جمشید",
+   "freq": 0.00001231,
+   "forms": [
+    "جمشید",
+    "جمشیدی"
+   ]
+  },
+  {
+   "rank": 3960,
+   "lemma": "تونید",
+   "freq": 0.00001231,
+   "forms": [
+    "تونید"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 3961,
+   "lemma": "سوژه",
+   "freq": 0.00001228,
+   "forms": [
+    "سوژه"
+   ]
+  },
+  {
+   "rank": 3962,
+   "lemma": "هادی",
+   "freq": 0.00001228,
+   "forms": [
+    "هادی"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 3963,
+   "lemma": "دراییدن",
+   "freq": 0.00001228,
+   "forms": [
+    "دراین",
+    "دراين"
+   ]
+  },
+  {
+   "rank": 3964,
+   "lemma": "طالبان",
+   "freq": 0.00001227,
+   "forms": [
+    "طالبان"
+   ]
+  },
+  {
+   "rank": 3965,
+   "lemma": "پلنگ",
+   "freq": 0.00001227,
+   "forms": [
+    "پلنگ"
+   ]
+  },
+  {
+   "rank": 3966,
+   "lemma": "امضاء",
+   "freq": 0.00001227,
+   "forms": [
+    "امضاء"
+   ]
+  },
+  {
+   "rank": 3967,
+   "lemma": "بلو",
+   "freq": 0.00001227,
+   "forms": [
+    "بلو",
+    "بلوم"
+   ]
+  },
+  {
+   "rank": 3968,
+   "lemma": "شرف",
+   "freq": 0.00001227,
+   "forms": [
+    "شرف"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 3969,
+   "lemma": "جنون",
+   "freq": 0.00001226,
+   "forms": [
+    "جنون"
+   ]
+  },
+  {
+   "rank": 3970,
+   "lemma": "شبا",
+   "freq": 0.00001225,
+   "forms": [
+    "شبا"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 3971,
+   "lemma": "کاظم",
+   "freq": 0.00001224,
+   "forms": [
+    "کاظم",
+    "کاظمی"
+   ]
+  },
+  {
+   "rank": 3972,
+   "lemma": "رسوند",
+   "freq": 0.00001224,
+   "forms": [
+    "رسوند"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 3973,
+   "lemma": "ناوگان",
+   "freq": 0.00001223,
+   "forms": [
+    "ناوگان"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 3974,
+   "lemma": "نگم",
+   "freq": 0.00001222,
+   "forms": [
+    "نگم"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 3975,
+   "lemma": "کلیر",
+   "freq": 0.00001222,
+   "forms": [
+    "کلیر"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 3976,
+   "lemma": "محمدعلی",
+   "freq": 0.00001221,
+   "forms": [
+    "محمدعلی"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 3977,
+   "lemma": "حماقت",
+   "freq": 0.00001221,
+   "forms": [
+    "حماقت"
+   ]
+  },
+  {
+   "rank": 3978,
+   "lemma": "خوار",
+   "freq": 0.00001219,
+   "forms": [
+    "خوار"
+   ]
+  },
+  {
+   "rank": 3979,
+   "lemma": "بنفش",
+   "freq": 0.00001219,
+   "forms": [
+    "بنفش"
+   ]
+  },
+  {
+   "rank": 3980,
+   "lemma": "برپا",
+   "freq": 0.00001219,
+   "forms": [
+    "برپا"
+   ]
+  },
+  {
+   "rank": 3981,
+   "lemma": "چسبیدن",
+   "freq": 0.00001218,
+   "forms": [
+    "بچسب",
+    "چسبیده"
+   ]
+  },
+  {
+   "rank": 3982,
+   "lemma": "راستای",
+   "freq": 0.00001216,
+   "forms": [
+    "راستای"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 3983,
+   "lemma": "چشماتو",
+   "freq": 0.00001215,
+   "forms": [
+    "چشماتو"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 3984,
+   "lemma": "جفتتون",
+   "freq": 0.00001215,
+   "forms": [
+    "جفتتون"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 3985,
+   "lemma": "تهاجم",
+   "freq": 0.00001215,
+   "forms": [
+    "تهاجم",
+    "تهاجمی"
+   ]
+  },
+  {
+   "rank": 3986,
+   "lemma": "دسر",
+   "freq": 0.00001214,
+   "forms": [
+    "دسر"
+   ]
+  },
+  {
+   "rank": 3987,
+   "lemma": "رایج",
+   "freq": 0.00001213,
+   "forms": [
+    "رایج"
+   ]
+  },
+  {
+   "rank": 3988,
+   "lemma": "خامه",
+   "freq": 0.00001212,
+   "forms": [
+    "خامه"
+   ]
+  },
+  {
+   "rank": 3989,
+   "lemma": "رویکرد",
+   "freq": 0.00001212,
+   "forms": [
+    "رویکرد",
+    "رویکردهای",
+    "رویکردی"
+   ]
+  },
+  {
+   "rank": 3990,
+   "lemma": "بزاره",
+   "freq": 0.00001212,
+   "forms": [
+    "بزاره"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 3991,
+   "lemma": "اولی",
+   "freq": 0.00001212,
+   "forms": [
+    "اولی"
+   ]
+  },
+  {
+   "rank": 3992,
+   "lemma": "وارث",
+   "freq": 0.00001212,
+   "forms": [
+    "وارث"
+   ]
+  },
+  {
+   "rank": 3993,
+   "lemma": "دشوار",
+   "freq": 0.00001211,
+   "forms": [
+    "دشوار"
+   ]
+  },
+  {
+   "rank": 3994,
+   "lemma": "سرگرمی",
+   "freq": 0.00001211,
+   "forms": [
+    "سرگرمی"
+   ]
+  },
+  {
+   "rank": 3995,
+   "lemma": "غر",
+   "freq": 0.0000121,
+   "forms": [
+    "غر"
+   ]
+  },
+  {
+   "rank": 3996,
+   "lemma": "رقیب",
+   "freq": 0.00001209,
+   "forms": [
+    "رقیب",
+    "رقیبان",
+    "رقیبی"
+   ]
+  },
+  {
+   "rank": 3997,
+   "lemma": "مؤسسه",
+   "freq": 0.00001208,
+   "forms": [
+    "مؤسسه",
+    "مؤسسات"
+   ]
+  },
+  {
+   "rank": 3998,
+   "lemma": "بحال",
+   "freq": 0.00001205,
+   "forms": [
+    "بحال"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 3999,
+   "lemma": "قاب",
+   "freq": 0.00001205,
+   "forms": [
+    "قاب"
+   ]
+  },
+  {
+   "rank": 4000,
+   "lemma": "بازرسی",
+   "freq": 0.00001204,
+   "forms": [
+    "بازرسی"
+   ]
+  },
+  {
+   "rank": 4001,
+   "lemma": "نگارش",
+   "freq": 0.00001204,
+   "forms": [
+    "نگارش",
+    "نگارشی"
+   ]
+  },
+  {
+   "rank": 4002,
+   "lemma": "شبح",
+   "freq": 0.00001203,
+   "forms": [
+    "شبح",
+    "اشباح"
+   ]
+  },
+  {
+   "rank": 4003,
+   "lemma": "سپری",
+   "freq": 0.00001202,
+   "forms": [
+    "سپری"
+   ]
+  },
+  {
+   "rank": 4004,
+   "lemma": "چو",
+   "freq": 0.00001202,
+   "forms": [
+    "چو"
+   ]
+  },
+  {
+   "rank": 4005,
+   "lemma": "بتمن",
+   "freq": 0.00001202,
+   "forms": [
+    "بتمن"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 4006,
+   "lemma": "جیک",
+   "freq": 0.00001201,
+   "forms": [
+    "جیک"
+   ]
+  },
+  {
+   "rank": 4007,
+   "lemma": "لامپ",
+   "freq": 0.00001201,
+   "forms": [
+    "لامپ"
+   ]
+  },
+  {
+   "rank": 4008,
+   "lemma": "کوله",
+   "freq": 0.000012,
+   "forms": [
+    "کوله"
+   ]
+  },
+  {
+   "rank": 4009,
+   "lemma": "هرکول",
+   "freq": 0.000012,
+   "forms": [
+    "هرکول"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 4010,
+   "lemma": "مبتنی",
+   "freq": 0.00001199,
+   "forms": [
+    "مبتنی"
+   ]
+  },
+  {
+   "rank": 4011,
+   "lemma": "حامد",
+   "freq": 0.00001199,
+   "forms": [
+    "حامد"
+   ]
+  },
+  {
+   "rank": 4012,
+   "lemma": "بطری",
+   "freq": 0.00001198,
+   "forms": [
+    "بطری"
+   ]
+  },
+  {
+   "rank": 4013,
+   "lemma": "دزدیدن",
+   "freq": 0.00001198,
+   "forms": [
+    "دزدیدن",
+    "دزدید"
+   ]
+  },
+  {
+   "rank": 4014,
+   "lemma": "سردرد",
+   "freq": 0.00001198,
+   "forms": [
+    "سردرد"
+   ]
+  },
+  {
+   "rank": 4015,
+   "lemma": "ترکش",
+   "freq": 0.00001196,
+   "forms": [
+    "ترکش"
+   ]
+  },
+  {
+   "rank": 4016,
+   "lemma": "خورشیدی",
+   "freq": 0.00001195,
+   "forms": [
+    "خورشیدی"
+   ]
+  },
+  {
+   "rank": 4017,
+   "lemma": "ابله",
+   "freq": 0.00001194,
+   "forms": [
+    "ابله"
+   ]
+  },
+  {
+   "rank": 4018,
+   "lemma": "رونمایی",
+   "freq": 0.00001194,
+   "forms": [
+    "رونمایی"
+   ]
+  },
+  {
+   "rank": 4019,
+   "lemma": "نوروز",
+   "freq": 0.00001194,
+   "forms": [
+    "نوروز"
+   ]
+  },
+  {
+   "rank": 4020,
+   "lemma": "تحمیل",
+   "freq": 0.00001194,
+   "forms": [
+    "تحمیل",
+    "تحميل"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 4021,
+   "lemma": "چوبی",
+   "freq": 0.00001194,
+   "forms": [
+    "چوبی"
+   ]
+  },
+  {
+   "rank": 4022,
+   "lemma": "زنجیره",
+   "freq": 0.00001193,
+   "forms": [
+    "زنجیره"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 4023,
+   "lemma": "مجددا",
+   "freq": 0.00001193,
+   "forms": [
+    "مجددا"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 4024,
+   "lemma": "شلاق",
+   "freq": 0.00001192,
+   "forms": [
+    "شلاق"
+   ]
+  },
+  {
+   "rank": 4025,
+   "lemma": "مداخله",
+   "freq": 0.00001192,
+   "forms": [
+    "مداخله",
+    "مداخلات"
+   ]
+  },
+  {
+   "rank": 4026,
+   "lemma": "مبنا",
+   "freq": 0.00001191,
+   "forms": [
+    "مبنای",
+    "مبنا"
+   ]
+  },
+  {
+   "rank": 4027,
+   "lemma": "جسی",
+   "freq": 0.00001191,
+   "forms": [
+    "جسی"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 4028,
+   "lemma": "اندکی",
+   "freq": 0.00001191,
+   "forms": [
+    "اندکی"
+   ]
+  },
+  {
+   "rank": 4029,
+   "lemma": "غش",
+   "freq": 0.00001191,
+   "forms": [
+    "غش"
+   ]
+  },
+  {
+   "rank": 4030,
+   "lemma": "جانشین",
+   "freq": 0.00001189,
+   "forms": [
+    "جانشین",
+    "جانشینی"
+   ]
+  },
+  {
+   "rank": 4031,
+   "lemma": "هالیوود",
+   "freq": 0.00001188,
+   "forms": [
+    "هالیوود",
+    "هالیوودی"
+   ]
+  },
+  {
+   "rank": 4032,
+   "lemma": "معاینه",
+   "freq": 0.00001187,
+   "forms": [
+    "معاينه",
+    "معاینه"
+   ]
+  },
+  {
+   "rank": 4033,
+   "lemma": "برمیگرده",
+   "freq": 0.00001187,
+   "forms": [
+    "برمیگرده",
+    "برمی‌گرده"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 4034,
+   "lemma": "رالف",
+   "freq": 0.00001187,
+   "forms": [
+    "رالف"
+   ]
+  },
+  {
+   "rank": 4035,
+   "lemma": "محال",
+   "freq": 0.00001186,
+   "forms": [
+    "محاله",
+    "محال"
+   ]
+  },
+  {
+   "rank": 4036,
+   "lemma": "اعتصاب",
+   "freq": 0.00001186,
+   "forms": [
+    "اعتصاب",
+    "اعتصابات"
+   ]
+  },
+  {
+   "rank": 4037,
+   "lemma": "جنگنده",
+   "freq": 0.00001184,
+   "forms": [
+    "جنگنده",
+    "جنگنده‌های"
+   ]
+  },
+  {
+   "rank": 4038,
+   "lemma": "پولشو",
+   "freq": 0.00001184,
+   "forms": [
+    "پولشو"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 4039,
+   "lemma": "دفع",
+   "freq": 0.00001182,
+   "forms": [
+    "دفع"
+   ]
+  },
+  {
+   "rank": 4040,
+   "lemma": "بجاش",
+   "freq": 0.00001182,
+   "forms": [
+    "بجاش"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 4041,
+   "lemma": "ناسا",
+   "freq": 0.00001181,
+   "forms": [
+    "ناسا"
+   ]
+  },
+  {
+   "rank": 4042,
+   "lemma": "فرنگی",
+   "freq": 0.00001181,
+   "forms": [
+    "فرنگی"
+   ]
+  },
+  {
+   "rank": 4043,
+   "lemma": "خیریه",
+   "freq": 0.0000118,
+   "forms": [
+    "خیریه"
+   ]
+  },
+  {
+   "rank": 4044,
+   "lemma": "عاقل",
+   "freq": 0.0000118,
+   "forms": [
+    "عاقل"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 4045,
+   "lemma": "وانت",
+   "freq": 0.0000118,
+   "forms": [
+    "وانت"
+   ]
+  },
+  {
+   "rank": 4046,
+   "lemma": "پیشین",
+   "freq": 0.00001179,
+   "forms": [
+    "پیشین"
+   ]
+  },
+  {
+   "rank": 4047,
+   "lemma": "ترش",
+   "freq": 0.00001178,
+   "forms": [
+    "ترش"
+   ]
+  },
+  {
+   "rank": 4048,
+   "lemma": "برگردونه",
+   "freq": 0.00001178,
+   "forms": [
+    "برگردونه"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 4049,
+   "lemma": "عاشورا",
+   "freq": 0.00001178,
+   "forms": [
+    "عاشورا",
+    "عاشورایی",
+    "عاشورای"
+   ]
+  },
+  {
+   "rank": 4050,
+   "lemma": "خودشونو",
+   "freq": 0.00001178,
+   "forms": [
+    "خودشونو"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 4051,
+   "lemma": "ضمانت",
+   "freq": 0.00001177,
+   "forms": [
+    "ضمانت"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 4052,
+   "lemma": "روباه",
+   "freq": 0.00001177,
+   "forms": [
+    "روباه"
+   ]
+  },
+  {
+   "rank": 4053,
+   "lemma": "پردازش",
+   "freq": 0.00001177,
+   "forms": [
+    "پردازش",
+    "پردازشی"
+   ]
+  },
+  {
+   "rank": 4054,
+   "lemma": "کلاب",
+   "freq": 0.00001177,
+   "forms": [
+    "کلاب"
+   ]
+  },
+  {
+   "rank": 4055,
+   "lemma": "ملا",
+   "freq": 0.00001176,
+   "forms": [
+    "ملا",
+    "ملات"
+   ]
+  },
+  {
+   "rank": 4056,
+   "lemma": "میتونست",
+   "freq": 0.00001175,
+   "forms": [
+    "میتونست"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 4057,
+   "lemma": "ندم",
+   "freq": 0.00001175,
+   "forms": [
+    "ندم"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 4058,
+   "lemma": "شکن",
+   "freq": 0.00001175,
+   "forms": [
+    "شکن"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 4059,
+   "lemma": "اکانت",
+   "freq": 0.00001175,
+   "forms": [
+    "اکانت"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 4060,
+   "lemma": "زهر",
+   "freq": 0.00001175,
+   "forms": [
+    "زهر"
+   ]
+  },
+  {
+   "rank": 4061,
+   "lemma": "هرج",
+   "freq": 0.00001173,
+   "forms": [
+    "هرج"
+   ]
+  },
+  {
+   "rank": 4062,
+   "lemma": "اسیر",
+   "freq": 0.00001173,
+   "forms": [
+    "اسیر",
+    "اسیران"
+   ]
+  },
+  {
+   "rank": 4063,
+   "lemma": "گیرند",
+   "freq": 0.00001172,
+   "forms": [
+    "گیرند",
+    "گيرند"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 4064,
+   "lemma": "اونجوری",
+   "freq": 0.00001172,
+   "forms": [
+    "اونجوری"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 4065,
+   "lemma": "مداوم",
+   "freq": 0.00001172,
+   "forms": [
+    "مداوم"
+   ]
+  },
+  {
+   "rank": 4066,
+   "lemma": "راشل",
+   "freq": 0.00001172,
+   "forms": [
+    "راشل"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 4067,
+   "lemma": "رن",
+   "freq": 0.00001171,
+   "forms": [
+    "رن"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 4068,
+   "lemma": "اشرف",
+   "freq": 0.00001171,
+   "forms": [
+    "اشرف",
+    "اشرفی"
+   ]
+  },
+  {
+   "rank": 4069,
+   "lemma": "تاکید",
+   "freq": 0.0000117,
+   "forms": [
+    "تاکید"
+   ]
+  },
+  {
+   "rank": 4070,
+   "lemma": "منتخب",
+   "freq": 0.0000117,
+   "forms": [
+    "منتخب"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 4071,
+   "lemma": "چمن",
+   "freq": 0.0000117,
+   "forms": [
+    "چمن"
+   ]
+  },
+  {
+   "rank": 4072,
+   "lemma": "بعدازظهر",
+   "freq": 0.00001169,
+   "forms": [
+    "بعدازظهر"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 4073,
+   "lemma": "مختصر",
+   "freq": 0.00001168,
+   "forms": [
+    "مختصر",
+    "مختصری"
+   ]
+  },
+  {
+   "rank": 4074,
+   "lemma": "بدتره",
+   "freq": 0.00001167,
+   "forms": [
+    "بدتره"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 4075,
+   "lemma": "پدرتون",
+   "freq": 0.00001167,
+   "forms": [
+    "پدرتون"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 4076,
+   "lemma": "یازده",
+   "freq": 0.00001165,
+   "forms": [
+    "یازده"
+   ]
+  },
+  {
+   "rank": 4077,
+   "lemma": "تیره",
+   "freq": 0.00001165,
+   "forms": [
+    "تیره"
+   ]
+  },
+  {
+   "rank": 4078,
+   "lemma": "حفره",
+   "freq": 0.00001165,
+   "forms": [
+    "حفره"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 4079,
+   "lemma": "دوستشون",
+   "freq": 0.00001164,
+   "forms": [
+    "دوستشون"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 4080,
+   "lemma": "جوراب",
+   "freq": 0.00001164,
+   "forms": [
+    "جوراب"
+   ]
+  },
+  {
+   "rank": 4081,
+   "lemma": "استیو",
+   "freq": 0.00001164,
+   "forms": [
+    "استیو"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 4082,
+   "lemma": "پخته",
+   "freq": 0.00001164,
+   "forms": [
+    "پخته"
+   ]
+  },
+  {
+   "rank": 4083,
+   "lemma": "قبال",
+   "freq": 0.00001163,
+   "forms": [
+    "قبال"
+   ]
+  },
+  {
+   "rank": 4084,
+   "lemma": "هار",
+   "freq": 0.00001162,
+   "forms": [
+    "هارت",
+    "هار"
+   ]
+  },
+  {
+   "rank": 4085,
+   "lemma": "تسلط",
+   "freq": 0.00001162,
+   "forms": [
+    "تسلط"
+   ]
+  },
+  {
+   "rank": 4086,
+   "lemma": "عقد",
+   "freq": 0.00001162,
+   "forms": [
+    "عقد"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 4087,
+   "lemma": "خودخواه",
+   "freq": 0.00001162,
+   "forms": [
+    "خودخواه",
+    "خودخواهی"
+   ]
+  },
+  {
+   "rank": 4088,
+   "lemma": "پیکر",
+   "freq": 0.00001162,
+   "forms": [
+    "پیکر"
+   ]
+  },
+  {
+   "rank": 4089,
+   "lemma": "اشتغال",
+   "freq": 0.00001161,
+   "forms": [
+    "اشتغال"
+   ]
+  },
+  {
+   "rank": 4090,
+   "lemma": "بازجویی",
+   "freq": 0.00001161,
+   "forms": [
+    "بازجویی"
+   ]
+  },
+  {
+   "rank": 4091,
+   "lemma": "جعل",
+   "freq": 0.00001161,
+   "forms": [
+    "جعل"
+   ]
+  },
+  {
+   "rank": 4092,
+   "lemma": "وب‌سایت",
+   "freq": 0.0000116,
+   "forms": [
+    "وبسایت",
+    "وب‌سایت"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 4093,
+   "lemma": "بهشتی",
+   "freq": 0.0000116,
+   "forms": [
+    "بهشتی"
+   ]
+  },
+  {
+   "rank": 4094,
+   "lemma": "براون",
+   "freq": 0.0000116,
+   "forms": [
+    "براون"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 4095,
+   "lemma": "ادی",
+   "freq": 0.0000116,
+   "forms": [
+    "ادی"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 4096,
+   "lemma": "بیوفته",
+   "freq": 0.00001159,
+   "forms": [
+    "بیوفته"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 4097,
+   "lemma": "ناجور",
+   "freq": 0.00001159,
+   "forms": [
+    "ناجور"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 4098,
+   "lemma": "گرو",
+   "freq": 0.00001159,
+   "forms": [
+    "گرو"
+   ]
+  },
+  {
+   "rank": 4099,
+   "lemma": "جمال",
+   "freq": 0.00001158,
+   "forms": [
+    "جمال",
+    "جمالی"
+   ]
+  },
+  {
+   "rank": 4100,
+   "lemma": "پهن",
+   "freq": 0.00001158,
+   "forms": [
+    "پهن"
+   ]
+  },
+  {
+   "rank": 4101,
+   "lemma": "اهالی",
+   "freq": 0.00001158,
+   "forms": [
+    "اهالی"
+   ]
+  },
+  {
+   "rank": 4102,
+   "lemma": "اسپرم",
+   "freq": 0.00001157,
+   "forms": [
+    "اسپرم",
+    "سفرم"
+   ]
+  },
+  {
+   "rank": 4103,
+   "lemma": "راجبش",
+   "freq": 0.00001156,
+   "forms": [
+    "راجبش"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 4104,
+   "lemma": "روال",
+   "freq": 0.00001156,
+   "forms": [
+    "روال"
+   ]
+  },
+  {
+   "rank": 4105,
+   "lemma": "سوئیس",
+   "freq": 0.00001156,
+   "forms": [
+    "سوئیس",
+    "سوییس"
+   ]
+  },
+  {
+   "rank": 4106,
+   "lemma": "خزانه",
+   "freq": 0.00001156,
+   "forms": [
+    "خزانه"
+   ]
+  },
+  {
+   "rank": 4107,
+   "lemma": "کبیر",
+   "freq": 0.00001155,
+   "forms": [
+    "کبیر"
+   ]
+  },
+  {
+   "rank": 4108,
+   "lemma": "رزم",
+   "freq": 0.00001155,
+   "forms": [
+    "رزمی",
+    "رزم"
+   ]
+  },
+  {
+   "rank": 4109,
+   "lemma": "چن",
+   "freq": 0.00001154,
+   "forms": [
+    "چن"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 4110,
+   "lemma": "روشنی",
+   "freq": 0.00001154,
+   "forms": [
+    "روشنی",
+    "روشني"
+   ]
+  },
+  {
+   "rank": 4111,
+   "lemma": "بدجوری",
+   "freq": 0.00001154,
+   "forms": [
+    "بدجوری"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 4112,
+   "lemma": "اندی",
+   "freq": 0.00001154,
+   "forms": [
+    "اندی",
+    "اندیش"
+   ]
+  },
+  {
+   "rank": 4113,
+   "lemma": "تلقی",
+   "freq": 0.00001153,
+   "forms": [
+    "تلقی",
+    "تلقي"
+   ]
+  },
+  {
+   "rank": 4114,
+   "lemma": "یجورایی",
+   "freq": 0.00001153,
+   "forms": [
+    "یجورایی"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 4115,
+   "lemma": "اینارو",
+   "freq": 0.00001153,
+   "forms": [
+    "اینارو"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 4116,
+   "lemma": "عاطفی",
+   "freq": 0.00001153,
+   "forms": [
+    "عاطفی",
+    "عاطفي"
+   ]
+  },
+  {
+   "rank": 4117,
+   "lemma": "لیز",
+   "freq": 0.00001152,
+   "forms": [
+    "لیز",
+    "لیزی"
+   ]
+  },
+  {
+   "rank": 4118,
+   "lemma": "همیشگی",
+   "freq": 0.00001152,
+   "forms": [
+    "همیشگی"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 4119,
+   "lemma": "بوک",
+   "freq": 0.00001152,
+   "forms": [
+    "بوک"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 4120,
+   "lemma": "اقیانوس",
+   "freq": 0.00001152,
+   "forms": [
+    "اقیانوس"
+   ]
+  },
+  {
+   "rank": 4121,
+   "lemma": "تنبل",
+   "freq": 0.00001151,
+   "forms": [
+    "تنبل"
+   ]
+  },
+  {
+   "rank": 4122,
+   "lemma": "کتابی",
+   "freq": 0.0000115,
+   "forms": [
+    "کتابی"
+   ]
+  },
+  {
+   "rank": 4123,
+   "lemma": "مجتمع",
+   "freq": 0.00001149,
+   "forms": [
+    "مجتمع"
+   ]
+  },
+  {
+   "rank": 4124,
+   "lemma": "بندازی",
+   "freq": 0.00001148,
+   "forms": [
+    "بندازی"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 4125,
+   "lemma": "واقعیه",
+   "freq": 0.00001148,
+   "forms": [
+    "واقعیه"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 4126,
+   "lemma": "دستاورد",
+   "freq": 0.00001148,
+   "forms": [
+    "دستاورد",
+    "دستاوردهای",
+    "دستاوردها"
+   ]
+  },
+  {
+   "rank": 4127,
+   "lemma": "عذرخواهی",
+   "freq": 0.00001147,
+   "forms": [
+    "عذرخواهی"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 4128,
+   "lemma": "امپراتوری",
+   "freq": 0.00001146,
+   "forms": [
+    "امپراطوری",
+    "امپراتوری"
+   ]
+  },
+  {
+   "rank": 4129,
+   "lemma": "تقاطع",
+   "freq": 0.00001146,
+   "forms": [
+    "تقاطع"
+   ]
+  },
+  {
+   "rank": 4130,
+   "lemma": "گاتا",
+   "freq": 0.00001146,
+   "forms": [
+    "گاتهام",
+    "گات"
+   ]
+  },
+  {
+   "rank": 4131,
+   "lemma": "کات",
+   "freq": 0.00001146,
+   "forms": [
+    "کات"
+   ]
+  },
+  {
+   "rank": 4132,
+   "lemma": "پاتو",
+   "freq": 0.00001145,
+   "forms": [
+    "پاتو"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 4133,
+   "lemma": "موثر",
+   "freq": 0.00001145,
+   "forms": [
+    "موثر"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 4134,
+   "lemma": "سبد",
+   "freq": 0.00001144,
+   "forms": [
+    "سبد"
+   ]
+  },
+  {
+   "rank": 4135,
+   "lemma": "دستیار",
+   "freq": 0.00001144,
+   "forms": [
+    "دستیار",
+    "دستیاری"
+   ]
+  },
+  {
+   "rank": 4136,
+   "lemma": "پال",
+   "freq": 0.00001143,
+   "forms": [
+    "پال",
+    "پالت"
+   ]
+  },
+  {
+   "rank": 4137,
+   "lemma": "عرشه",
+   "freq": 0.00001143,
+   "forms": [
+    "عرشه"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 4138,
+   "lemma": "اندوه",
+   "freq": 0.00001143,
+   "forms": [
+    "اندوه"
+   ]
+  },
+  {
+   "rank": 4139,
+   "lemma": "احیا",
+   "freq": 0.00001143,
+   "forms": [
+    "احیای",
+    "احیا"
+   ]
+  },
+  {
+   "rank": 4140,
+   "lemma": "کامرون",
+   "freq": 0.00001142,
+   "forms": [
+    "کامرون"
+   ]
+  },
+  {
+   "rank": 4141,
+   "lemma": "دا",
+   "freq": 0.00001142,
+   "forms": [
+    "دا"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 4142,
+   "lemma": "واکسن",
+   "freq": 0.00001141,
+   "forms": [
+    "واکسن"
+   ]
+  },
+  {
+   "rank": 4143,
+   "lemma": "فلفل",
+   "freq": 0.00001141,
+   "forms": [
+    "فلفل"
+   ]
+  },
+  {
+   "rank": 4144,
+   "lemma": "گرفتگی",
+   "freq": 0.00001141,
+   "forms": [
+    "گرفتگی",
+    "گرفتگي"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 4145,
+   "lemma": "ژان",
+   "freq": 0.00001141,
+   "forms": [
+    "ژان"
+   ]
+  },
+  {
+   "rank": 4146,
+   "lemma": "اورده",
+   "freq": 0.0000114,
+   "forms": [
+    "اورده"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 4147,
+   "lemma": "لغت",
+   "freq": 0.0000114,
+   "forms": [
+    "لغت"
+   ]
+  },
+  {
+   "rank": 4148,
+   "lemma": "کریمی",
+   "freq": 0.0000114,
+   "forms": [
+    "کریمی"
+   ]
+  },
+  {
+   "rank": 4149,
+   "lemma": "میانگین",
+   "freq": 0.0000114,
+   "forms": [
+    "میانگین"
+   ]
+  },
+  {
+   "rank": 4150,
+   "lemma": "واگن",
+   "freq": 0.00001139,
+   "forms": [
+    "واگن"
+   ]
+  },
+  {
+   "rank": 4151,
+   "lemma": "خاتم",
+   "freq": 0.00001139,
+   "forms": [
+    "خاتمی",
+    "خاتم"
+   ]
+  },
+  {
+   "rank": 4152,
+   "lemma": "آشوب",
+   "freq": 0.00001137,
+   "forms": [
+    "آشوب"
+   ]
+  },
+  {
+   "rank": 4153,
+   "lemma": "ربودن",
+   "freq": 0.00001137,
+   "forms": [
+    "ربوده",
+    "ربودن"
+   ]
+  },
+  {
+   "rank": 4154,
+   "lemma": "گوزن",
+   "freq": 0.00001137,
+   "forms": [
+    "گوزن"
+   ]
+  },
+  {
+   "rank": 4155,
+   "lemma": "منتقد",
+   "freq": 0.00001137,
+   "forms": [
+    "منتقد",
+    "منتقدان"
+   ]
+  },
+  {
+   "rank": 4156,
+   "lemma": "مورفی",
+   "freq": 0.00001136,
+   "forms": [
+    "مورفی"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 4157,
+   "lemma": "خواجه",
+   "freq": 0.00001136,
+   "forms": [
+    "خواجه"
+   ]
+  },
+  {
+   "rank": 4158,
+   "lemma": "ریه",
+   "freq": 0.00001135,
+   "forms": [
+    "ریه",
+    "ریگان"
+   ]
+  },
+  {
+   "rank": 4159,
+   "lemma": "بعداز",
+   "freq": 0.00001135,
+   "forms": [
+    "بعداز"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 4160,
+   "lemma": "اضطراب",
+   "freq": 0.00001133,
+   "forms": [
+    "اضطراب"
+   ]
+  },
+  {
+   "rank": 4161,
+   "lemma": "باشکوه",
+   "freq": 0.00001133,
+   "forms": [
+    "باشکوه"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 4162,
+   "lemma": "ادغام",
+   "freq": 0.00001133,
+   "forms": [
+    "ادغام"
+   ]
+  },
+  {
+   "rank": 4163,
+   "lemma": "لایحه",
+   "freq": 0.00001133,
+   "forms": [
+    "لایحه"
+   ]
+  },
+  {
+   "rank": 4164,
+   "lemma": "چیزه",
+   "freq": 0.00001132,
+   "forms": [
+    "چیزه"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 4165,
+   "lemma": "گیتار",
+   "freq": 0.00001132,
+   "forms": [
+    "گیتار"
+   ]
+  },
+  {
+   "rank": 4166,
+   "lemma": "جداگانه",
+   "freq": 0.00001132,
+   "forms": [
+    "جداگانه"
+   ]
+  },
+  {
+   "rank": 4167,
+   "lemma": "فشردن",
+   "freq": 0.00001132,
+   "forms": [
+    "فشرده"
+   ]
+  },
+  {
+   "rank": 4168,
+   "lemma": "صمیمی",
+   "freq": 0.00001131,
+   "forms": [
+    "صمیمی",
+    "صمیمیت"
+   ]
+  },
+  {
+   "rank": 4169,
+   "lemma": "اضطراری",
+   "freq": 0.00001131,
+   "forms": [
+    "اضطراری"
+   ]
+  },
+  {
+   "rank": 4170,
+   "lemma": "چتر",
+   "freq": 0.00001128,
+   "forms": [
+    "چتر"
+   ]
+  },
+  {
+   "rank": 4171,
+   "lemma": "درضمن",
+   "freq": 0.00001128,
+   "forms": [
+    "درضمن"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 4172,
+   "lemma": "دبستان",
+   "freq": 0.00001128,
+   "forms": [
+    "دبستان",
+    "دبستانی"
+   ]
+  },
+  {
+   "rank": 4173,
+   "lemma": "متفاوته",
+   "freq": 0.00001127,
+   "forms": [
+    "متفاوته"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 4174,
+   "lemma": "جوی",
+   "freq": 0.00001127,
+   "forms": [
+    "جوی",
+    "جویم"
+   ]
+  },
+  {
+   "rank": 4175,
+   "lemma": "سطحی",
+   "freq": 0.00001127,
+   "forms": [
+    "سطحی"
+   ]
+  },
+  {
+   "rank": 4176,
+   "lemma": "دکستر",
+   "freq": 0.00001126,
+   "forms": [
+    "دکستر"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 4177,
+   "lemma": "بستنی",
+   "freq": 0.00001126,
+   "forms": [
+    "بستنی"
+   ]
+  },
+  {
+   "rank": 4178,
+   "lemma": "هرم",
+   "freq": 0.00001124,
+   "forms": [
+    "هرم",
+    "اهرام",
+    "هرمی"
+   ]
+  },
+  {
+   "rank": 4179,
+   "lemma": "سقط",
+   "freq": 0.00001123,
+   "forms": [
+    "سقط"
+   ]
+  },
+  {
+   "rank": 4180,
+   "lemma": "ظلم",
+   "freq": 0.00001123,
+   "forms": [
+    "ظلم"
+   ]
+  },
+  {
+   "rank": 4181,
+   "lemma": "احتیاط",
+   "freq": 0.00001123,
+   "forms": [
+    "احتیاط"
+   ]
+  },
+  {
+   "rank": 4182,
+   "lemma": "انا",
+   "freq": 0.00001121,
+   "forms": [
+    "انا"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 4183,
+   "lemma": "ژانر",
+   "freq": 0.00001121,
+   "forms": [
+    "ژانر"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 4184,
+   "lemma": "دارک",
+   "freq": 0.00001121,
+   "forms": [
+    "دارک"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 4185,
+   "lemma": "حریم",
+   "freq": 0.00001121,
+   "forms": [
+    "حریم"
+   ]
+  },
+  {
+   "rank": 4186,
+   "lemma": "رقصیدن",
+   "freq": 0.00001121,
+   "forms": [
+    "برقص",
+    "رقصیدن"
+   ]
+  },
+  {
+   "rank": 4187,
+   "lemma": "خودتونو",
+   "freq": 0.00001121,
+   "forms": [
+    "خودتونو"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 4188,
+   "lemma": "هلند",
+   "freq": 0.0000112,
+   "forms": [
+    "هلند"
+   ]
+  },
+  {
+   "rank": 4189,
+   "lemma": "پیش‌بینی",
+   "freq": 0.0000112,
+   "forms": [
+    "پیش‌بینی",
+    "پیشبینی"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 4190,
+   "lemma": "گانه",
+   "freq": 0.0000112,
+   "forms": [
+    "گانه"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 4191,
+   "lemma": "دخترانه",
+   "freq": 0.00001119,
+   "forms": [
+    "دخترونه",
+    "دخترانه"
+   ]
+  },
+  {
+   "rank": 4192,
+   "lemma": "مهلت",
+   "freq": 0.00001118,
+   "forms": [
+    "مهلت"
+   ]
+  },
+  {
+   "rank": 4193,
+   "lemma": "حکومتی",
+   "freq": 0.00001118,
+   "forms": [
+    "حکومتی"
+   ]
+  },
+  {
+   "rank": 4194,
+   "lemma": "پایداری",
+   "freq": 0.00001117,
+   "forms": [
+    "پایداری"
+   ]
+  },
+  {
+   "rank": 4195,
+   "lemma": "پاشنه",
+   "freq": 0.00001117,
+   "forms": [
+    "پاشنه"
+   ]
+  },
+  {
+   "rank": 4196,
+   "lemma": "تقلید",
+   "freq": 0.00001116,
+   "forms": [
+    "تقلید"
+   ]
+  },
+  {
+   "rank": 4197,
+   "lemma": "بکشمش",
+   "freq": 0.00001116,
+   "forms": [
+    "بکشمش"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 4198,
+   "lemma": "ساری",
+   "freq": 0.00001116,
+   "forms": [
+    "ساری"
+   ]
+  },
+  {
+   "rank": 4199,
+   "lemma": "سامسونگ",
+   "freq": 0.00001116,
+   "forms": [
+    "سامسونگ"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
+  },
+  {
+   "rank": 4200,
+   "lemma": "سرمایه‌گذاری",
+   "freq": 0.00001116,
+   "forms": [
+    "سرمایه‌گذاری"
+   ],
+   "flag": "not in the dictionary table: a name, or another language?"
   }
  ],
  "left_out": [

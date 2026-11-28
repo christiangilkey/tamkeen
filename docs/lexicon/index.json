@@ -128,16 +128,16 @@
   },
   "ex-fa": {
    "file": "fa-examples.json.gz",
-   "bytes": 948304,
-   "sha256": "dd7747509d1c3436e5524ccbf078c4e766e2e6267f4a626dbb5eb8a303689757",
+   "bytes": 1014578,
+   "sha256": "2b7c8ecb9069474ff00f8afd7a9c84209eeb9c01973a2e84f095c43b8ee263f4",
    "title": "Persian example sentences",
    "db": "Tatoeba + English Wiktionary (Wiktextract) + Tamkeen's Basics course",
    "license": "CC-BY-2.0-FR + CC-BY-SA-4.0",
-   "sentences": 17388,
+   "sentences": 19386,
    "wiktionary": 2957,
    "pronunciations": 10708,
-   "course": 994,
-   "forms": 1444
+   "course": 2992,
+   "forms": 1502
   },
   "ex-fr": {
    "file": "fr-examples.json.gz",
