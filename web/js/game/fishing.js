@@ -23,6 +23,7 @@ import { rng } from "./genome.js";
 import { hideAnswer } from "../review/deck.js";
 import { feed } from "./idle.js";
 import { LEGENDARY, TIERS, rollAnswer } from "./loot.js";
+import "./boat.js"; // (with the steam boat, prototype "boat", the starting pond is Lantern bay: boat.js applyLanternBay)
 
 export { FISH, PONDS, RODS, TANKS, TANK_SIZE, fishById, fishOf, pondById };
 
