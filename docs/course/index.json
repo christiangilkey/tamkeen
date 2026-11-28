@@ -55,9 +55,9 @@
    "variety": "Standard German (Germany)",
    "words": 3000,
    "planned": 3000,
-   "bytes": 846552,
+   "bytes": 846605,
    "audio_bytes": 12871131,
-   "sha256": "11427ecd6d8a52fb7fdcd5413079bb3f934967d8545b81fe9a266dd53954ce4c",
+   "sha256": "bd3987d0747e613ca8bd546c13669e8db50dddde10f19e3149f69892fca5335d",
    "voice": {
     "engine": "azure",
     "name": "Katja (Azure, Germany)",

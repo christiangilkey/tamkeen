@@ -21097,9 +21097,9 @@
   },
   {
    "n": 1216,
-   "word": "Weihnachten",
+   "word": "das Weihnachten",
    "pos": "noun",
-   "meaning": "Christmas (no pl.)",
+   "meaning": "Christmas (usually said without the article; no pl.)",
    "sentence": "Frohe ⟦Weihnachten⟧!",
    "translation": "Merry ⟦Christmas⟧!"
   },
@@ -29323,7 +29323,7 @@
    "n": 2244,
    "word": "das Versehen",
    "pos": "noun",
-   "meaning": "mistake, oversight; aus Versehen: by accident",
+   "meaning": "mistake, oversight (pl. Versehen); aus Versehen: by accident",
    "sentence": "Das war nur ein ⟦Versehen⟧.",
    "translation": "That was just a ⟦mistake⟧."
   },

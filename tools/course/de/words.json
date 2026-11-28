@@ -11637,11 +11637,12 @@
     {
       "n": 1216,
       "rank": 1447,
-      "word": "Weihnachten",
+      "word": "das Weihnachten",
       "pos": "noun",
-      "meaning": "Christmas (no pl.)",
+      "meaning": "Christmas (usually said without the article; no pl.)",
       "sentence": "Frohe ⟦Weihnachten⟧!",
-      "translation": "Merry ⟦Christmas⟧!"
+      "translation": "Merry ⟦Christmas⟧!",
+      "form": "Weihnachten"
     },
     {
       "n": 1217,
@@ -21595,7 +21596,7 @@
       "rank": 2733,
       "word": "das Versehen",
       "pos": "noun",
-      "meaning": "mistake, oversight; aus Versehen: by accident",
+      "meaning": "mistake, oversight (pl. Versehen); aus Versehen: by accident",
       "sentence": "Das war nur ein ⟦Versehen⟧.",
       "translation": "That was just a ⟦mistake⟧.",
       "form": "Versehen"
