@@ -41,7 +41,7 @@ const head = `
   <script>window.TAMKEEN_WEB = true; window.TAMKEEN_PROXY = ${JSON.stringify(proxy)}; document.documentElement.dataset.theme = "dark";</script>
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#111318">
-  <link rel="apple-touch-icon" href="icons/icon-256.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 `;
 if (!html.includes("</head>")) throw new Error("index.html has no </head>");
@@ -50,7 +50,7 @@ html = html.replace("</head>", `${head}</head>`);
 html = html.replace('<meta name="color-scheme" content="light dark">', '<meta name="color-scheme" content="dark">');
 writeFileSync(index, html);
 
-const icons = ["icon-256.png", "icon-64.png"].filter((f) => existsSync(join(out, "icons", f)));
+const icons = ["icon-512.png", "icon-256.png", "icon-64.png"].filter((f) => existsSync(join(out, "icons", f)));
 writeFileSync(join(out, "manifest.webmanifest"), JSON.stringify({
   name: "Tamkeen",
   short_name: "Tamkeen",

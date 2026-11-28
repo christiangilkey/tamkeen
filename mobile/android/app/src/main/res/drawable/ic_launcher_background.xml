@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Tamkeen's plum-to-teal gradient (see packaging/make_icons.py). -->
+<!-- The logo's dark tile, behind the Muffle head: a shade lighter at the top so it still shows on a black
+     wallpaper (the same colours as TILE_TOP / TILE_BOTTOM in packaging/make_icons.py). -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <gradient android:angle="45" android:startColor="#360032" android:centerColor="#1B526D" android:endColor="#0B8693" />
+    <gradient android:angle="270" android:startColor="#201B28" android:endColor="#131116" />
 </shape>

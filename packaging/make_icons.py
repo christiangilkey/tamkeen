@@ -1,125 +1,162 @@
-"""Generate the Tamkeen app icon in every format from the brand logo. Run once; outputs are committed.
+"""Make the Tamkeen app icon in every format from the hand-drawn logo. Run once; outputs are committed.
 
-    python packaging/make_icons.py
+    .venv/Scripts/python.exe packaging/make_icons.py
 
-The logo (packaging/brand/tamkeen-logo.webp) is a wide banner: gold calligraphy "تمكين" on a
-plum-to-teal gradient. Icons are square, so the calligraphy is lifted off the banner as a
-mask, sharpened at a larger size, and placed on a freshly drawn copy of the same gradient.
+The logo is the purple-hooded Muffle's head (the owner's pick, 2026-11-28: version A, the head alone on the dark
+background). It is drawn by hand in Aseprite: game/art-src/brand/logo-head.aseprite at 32 x 32, and
+logo-head16.aseprite redrawn at 16 x 16 for browser tabs and other tiny places. Their .png exports are read here.
+Every size is a whole-number enlargement (nearest neighbour), so the pixels stay crisp. The only thing drawn here is
+the dark tile behind the head on app icons: the brand's dark background, a shade lighter at the top so the tile still
+shows on a black phone wallpaper.
 """
 
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageChops, ImageDraw, ImageFilter
+from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parent.parent
-LOGO = ROOT / "packaging" / "brand" / "tamkeen-logo.webp"
+ART = ROOT / "game" / "art-src" / "brand"
+HEAD = Image.open(ART / "logo-head.png").convert("RGBA")  # 32 x 32
+HEAD16 = Image.open(ART / "logo-head16.png").convert("RGBA")  # 16 x 16
+BRAND = ROOT / "packaging" / "brand"
 OUT = ROOT / "packaging" / "icons"
 WEB = ROOT / "web" / "icons"
 ANDROID = ROOT / "mobile" / "android" / "app" / "src" / "main" / "res"
 IOS = ROOT / "mobile" / "ios" / "App" / "App" / "Assets.xcassets"
 DOCS = ROOT / "docs"
-EXTENSION = ROOT / "extension" / "icons"
+EXTENSION = ROOT / "extension"
 
-PLUM, MID, TEAL = (54, 0, 50), (27, 82, 109), (11, 134, 147)
-GOLD = (241, 207, 123)
-S = 1024
-
-
-def gradient(size: int) -> Image.Image:
-    """The logo's background: plum (bottom-left) through deep blue to teal (top-right)."""
-    y, x = np.mgrid[0:size, 0:size] / (size - 1)
-    t = np.clip(0.62 * x + 0.38 * (1 - y), 0, 1)[..., None]
-    lo, mid, hi = (np.array(c, float) for c in (PLUM, MID, TEAL))
-    rgb = np.where(t < 0.5, lo + (mid - lo) * (t / 0.5), mid + (hi - mid) * ((t - 0.5) / 0.5))
-    return Image.fromarray(rgb.astype(np.uint8), "RGB").convert("RGBA")
+TILE_TOP, TILE_BOTTOM = (32, 27, 40), (19, 17, 22)  # bottom = the app's dark page colour (--paper, dark)
+NIGHT = (19, 17, 22)
 
 
-def calligraphy(height: int) -> Image.Image:
-    """The gold wordmark as a crisp alpha mask, scaled so it is `height` pixels tall."""
-    rgb = np.asarray(Image.open(LOGO).convert("RGB")).astype(float)
-    # How gold a pixel is: close to GOLD and far from the blue-ish background.
-    warmth = np.clip((rgb[..., 0] - rgb[..., 2] - 20) / 90, 0, 1) * np.clip((rgb[..., 0] - 150) / 70, 0, 1)
-    ys, xs = np.nonzero(warmth > 0.5)
-    pad = 6
-    box = (xs.min() - pad, ys.min() - pad, xs.max() + pad + 1, ys.max() + pad + 1)
-    mask = Image.fromarray((warmth * 255).astype(np.uint8), "L").crop(box)
-    scale = height / mask.height
-    big = mask.resize((round(mask.width * scale), height), Image.BICUBIC).filter(ImageFilter.GaussianBlur(scale * 0.55))
-    # Steepen the soft edge back into a clean outline.
-    return big.point(lambda v: max(0, min(255, int((v - 96) * 4))))
+def up(im: Image.Image, k: int) -> Image.Image:
+    return im.resize((im.width * k, im.height * k), Image.NEAREST)
 
 
-def compose(size: int, word_width: float, rounded: bool = True, background: bool = True) -> Image.Image:
-    """Square icon: gradient (optionally with rounded corners) and the wordmark centred on it."""
-    img = Image.new("RGBA", (size, size), (0, 0, 0, 0))
-    if background:
-        bg = gradient(size)
-        if rounded:
-            m = Image.new("L", (size, size), 0)
-            inset = round(size * 0.04)
-            ImageDraw.Draw(m).rounded_rectangle([inset, inset, size - inset, size - inset], radius=round(size * 0.215), fill=255)
-            img.paste(bg, (0, 0), m)
-        else:
-            img = bg
-    probe = calligraphy(400)
-    target_w = round(size * word_width)
-    word = calligraphy(round(400 * target_w / probe.width))
-    pos = ((size - word.width) // 2, (size - word.height) // 2)
-    shadow = Image.new("L", (size, size), 0)
-    shadow.paste(word, (pos[0] + round(size * 0.006), pos[1] + round(size * 0.012)))
-    shadow = shadow.filter(ImageFilter.GaussianBlur(size * 0.012)).point(lambda v: int(v * 0.45))
-    if background:
-        img.paste((20, 0, 30, 255), (0, 0), ImageChops.multiply(shadow, img.getchannel("A")))
-    layer = Image.new("RGBA", (size, size), GOLD + (0,))
-    full = Image.new("L", (size, size), 0)
-    full.paste(word, pos)
-    layer.putalpha(full)
-    img.alpha_composite(layer)
-    return img
+def head_k(n: int) -> int:
+    """How many times to enlarge the 32 px head on an n px tile: about two thirds of the tile."""
+    return max(1, round(n * 0.66 / 32))
+
+
+def tile(n: int) -> Image.Image:
+    """The dark tile, full bleed: a little lighter at the top."""
+    t = np.linspace(0, 1, n)[:, None, None]
+    top, bottom = np.array(TILE_TOP, float), np.array(TILE_BOTTOM, float)
+    rgb = np.broadcast_to(top + (bottom - top) * t, (n, n, 3)).astype(np.uint8)
+    return Image.fromarray(np.ascontiguousarray(rgb), "RGB").convert("RGBA")
+
+
+def with_head(base: Image.Image, k: int) -> Image.Image:
+    n = base.width
+    o = (n - 32 * k) // 2
+    base.alpha_composite(up(HEAD, k), (o, o))
+    return base
+
+
+def square(n: int) -> Image.Image:
+    """Full-bleed tile and head (for systems that round the corners themselves)."""
+    return with_head(tile(n), head_k(n))
+
+
+def shaped(n: int, shape: str) -> Image.Image:
+    """Tile and head with see-through corners: a rounded square ('round-rect') or a circle."""
+    ss = 4
+    m = Image.new("L", (n * ss, n * ss), 0)
+    d = ImageDraw.Draw(m)
+    if shape == "circle":
+        d.ellipse([0, 0, n * ss - 1, n * ss - 1], fill=255)
+    else:
+        inset = round(n * ss * 0.04)
+        d.rounded_rectangle([inset, inset, n * ss - inset - 1, n * ss - inset - 1], radius=round(n * ss * 0.215), fill=255)
+    out = Image.new("RGBA", (n, n), (0, 0, 0, 0))
+    out.paste(square(n), (0, 0), m.resize((n, n), Image.LANCZOS))
+    return out
+
+
+def alone(n: int) -> Image.Image:
+    """The head by itself on a see-through n px square: the 16 px drawing below 32 px, else the 32 px one."""
+    out = Image.new("RGBA", (n, n), (0, 0, 0, 0))
+    art = HEAD16 if n < 32 else up(HEAD, n // 32)
+    out.alpha_composite(art, ((n - art.width) // 2, (n - art.height) // 2))
+    return out
+
+
+def padded(n: int, art: Image.Image) -> Image.Image:
+    out = Image.new("RGBA", (n, n), (0, 0, 0, 0))
+    out.alpha_composite(art, ((n - art.width) // 2, (n - art.height) // 2))
+    return out
+
+
+def art_radius() -> float:
+    """How far the head's farthest pixel is from the middle of its 32 x 32 square, in drawing pixels."""
+    a = np.asarray(HEAD.getchannel("A"))
+    ys, xs = np.nonzero(a)
+    far = lambda v: np.maximum(np.abs(v - 16), np.abs(v + 1 - 16))  # the pixel's corner farthest from the middle
+    return float(np.max(np.hypot(far(xs), far(ys))))
 
 
 def main() -> None:
-    OUT.mkdir(parents=True, exist_ok=True)
-    WEB.mkdir(parents=True, exist_ok=True)
-    icon = compose(S, 0.74)
-    icon.save(OUT / "icon-1024.png")
-    for n in (512, 256):
-        icon.resize((n, n), Image.LANCZOS).save(OUT / f"icon-{n}.png")
-    icon.resize((256, 256), Image.LANCZOS).save(WEB / "icon-256.png")
-    icon.resize((64, 64), Image.LANCZOS).save(WEB / "icon-64.png")
-    icon.resize((256, 256), Image.LANCZOS).save(DOCS / "icon.png")
-    # The browser extension "Tamkeen for Netflix" (extension/): the sizes Chrome, Edge and Firefox ask for.
-    EXTENSION.mkdir(parents=True, exist_ok=True)
-    for n in (16, 32, 48, 128):
-        icon.resize((n, n), Image.LANCZOS).save(EXTENSION / f"icon-{n}.png")
-    icon.save(OUT / "icon.ico", sizes=[(16, 16), (24, 24), (32, 32), (48, 48), (64, 64), (128, 128), (256, 256)])
-    icon.save(OUT / "icon.icns", sizes=[(16, 16), (32, 32), (64, 64), (128, 128), (256, 256), (512, 512), (1024, 1024)])
+    for d in (OUT, WEB, BRAND, EXTENSION / "icons"):
+        d.mkdir(parents=True, exist_ok=True)
 
-    # Android: legacy square + round icons, and the adaptive icon's foreground (the wordmark
-    # alone, inside the central safe zone; its background is the gradient drawable).
-    square = compose(S, 0.74)
-    circle_mask = Image.new("L", (S, S), 0)
-    ImageDraw.Draw(circle_mask).ellipse([0, 0, S, S], fill=255)
-    round_icon = compose(S, 0.62, rounded=False)
-    round_icon.putalpha(circle_mask)
-    foreground = compose(S, 0.46, background=False)
+    # The logo itself: the head alone, 16 times its drawn size.
+    up(HEAD, 16).save(BRAND / "tamkeen-logo.webp", lossless=True)
+
+    # Desktop installers (Windows .ico, Mac .icns, Linux AppImage uses icon-256): rounded tiles; the tiniest sizes
+    # show the head alone, which reads better than a tile at 16-32 px.
+    for n in (1024, 512, 256):
+        shaped(n, "round-rect").save(OUT / f"icon-{n}.png")
+    ico = [alone(16), padded(24, HEAD16), alone(32)] + [shaped(n, "round-rect") for n in (48, 64, 128, 256)]
+    ico[-1].save(OUT / "icon.ico", sizes=[(i.width, i.height) for i in ico], append_images=ico[:-1])
+    icns = [alone(16), alone(32)] + [shaped(n, "round-rect") for n in (64, 128, 256, 512, 1024)]
+    icns[-1].save(OUT / "icon.icns", append_images=icns[:-1])
+
+    # Web (desktop app, phone app and web app share web/icons): tab icons and the header logo are the head alone;
+    # the app icons (manifest, notifications, About) are rounded tiles; iPhones' home-screen icon is a full square.
+    alone(16).save(WEB / "favicon-16.png")
+    alone(32).save(WEB / "favicon-32.png")
+    for k in (1, 2, 3):
+        up(HEAD, k).save(WEB / f"logo-head-{32 * k}.png")
+    for n in (64, 256, 512):
+        shaped(n, "round-rect").save(WEB / f"icon-{n}.png")
+    square(180).convert("RGB").save(WEB / "apple-touch-icon.png")
+    shaped(256, "round-rect").save(DOCS / "icon.png")
+
+    # The browser extension: the head alone in the toolbar (16, 32); the extensions page and the store want 96 px of
+    # artwork inside 16 px of see-through padding at 128.
+    alone(16).save(EXTENSION / "icons" / "icon-16.png")
+    alone(32).save(EXTENSION / "icons" / "icon-32.png")
+    shaped(48, "round-rect").save(EXTENSION / "icons" / "icon-48.png")
+    store = padded(128, shaped(96, "round-rect"))
+    store.save(EXTENSION / "icons" / "icon-128.png")
+    store.save(DOCS / "extension" / "icon-128.png")
+    store.save(EXTENSION / "store" / "images" / "store-icon-128.png")
+
+    # Android: the older square and round icons, and the adaptive icon's foreground (the head alone; its background
+    # is the dark tile, drawable/ic_launcher_background.xml). The foreground is 108 units with a 66-unit safe circle
+    # in the middle: the head's farthest pixel must stay inside it.
+    r = art_radius()
     for density, px in {"mdpi": 48, "hdpi": 72, "xhdpi": 96, "xxhdpi": 144, "xxxhdpi": 192}.items():
         d = ANDROID / f"mipmap-{density}"
         if not d.exists():
             continue
-        square.resize((px, px), Image.LANCZOS).save(d / "ic_launcher.png")
-        round_icon.resize((px, px), Image.LANCZOS).save(d / "ic_launcher_round.png")
-        fg = round(px * 108 / 48)
-        foreground.resize((fg, fg), Image.LANCZOS).save(d / "ic_launcher_foreground.png")
+        shaped(px, "round-rect").save(d / "ic_launcher.png")
+        shaped(px, "circle").save(d / "ic_launcher_round.png")
+        fg = px * 108 // 48
+        k = max(1, round(fg / 70))
+        while k > 1 and r * k > fg * 33 / 108:
+            k -= 1
+        padded(fg, up(HEAD, k)).save(d / "ic_launcher_foreground.png")
 
-    # iPhone: one full square with no see-through parts (the phone rounds the corners itself),
-    # and the opening screen: the wordmark alone on the app's dark background.
+    # iPhone: one full square with nothing see-through (the phone rounds the corners itself), and the opening screen:
+    # the head alone on the app's dark background.
     if IOS.exists():
-        compose(S, 0.62, rounded=False).convert("RGB").save(IOS / "AppIcon.appiconset" / "AppIcon-512@2x.png")
+        square(1024).convert("RGB").save(IOS / "AppIcon.appiconset" / "AppIcon-512@2x.png")
         side = 2732
-        splash = Image.new("RGBA", (side, side), (19, 17, 22, 255))
-        splash.alpha_composite(compose(side, 0.24, background=False))
+        splash = Image.new("RGBA", (side, side), NIGHT + (255,))
+        splash.alpha_composite(up(HEAD, 16), ((side - 512) // 2, (side - 512) // 2))
         for name in ("splash-2732x2732.png", "splash-2732x2732-1.png", "splash-2732x2732-2.png"):
             splash.convert("RGB").save(IOS / "Splash.imageset" / name, optimize=True)
     print("Icons written.")
