@@ -4580,3 +4580,5 @@ button.cv-chip.fix { color: var(--ink); cursor: pointer; }
 .champ-hidden img { image-rendering: pixelated; }
 .champ-rating { display: flex; align-items: center; gap: var(--s-8); margin: 0; font-family: var(--fun-font); font-size: var(--fs-20); }
 .champ-rating span { color: var(--ink-2); font-size: var(--fs-14); }
+/* The trophy fish's card (prototype trophy_fish, trophy-ui.js): the champion card's shape, the fish caught at 4x. */
+.trophy-fish { margin-top: var(--s-8); }

@@ -1,0 +1,13 @@
+be96f512	Ets tu: la captura més grossa de la setmana
+5c96b902	Ha pescat el peix més gros de la setmana
+e2cf6f44	La captura més grossa dels teus amics aquesta setmana
+e5ff813e	{0} · una nova captura cada dilluns
+1b4cfa21	Tauler dels amics
+c12cb32a	Un peix que aquesta app encara no té
+2802dc3d	La captura més grossa d'aquesta setmana és una mena de peix que aquesta versió de Tamkeen no coneix. Actualitza l'app per veure-la a l'ham.
+b9bc089b	El pal del trofeu
+0c948431	Aquí penja el peix més gros que algú pesqui aquesta setmana, per als jugadors connectats i amb la sessió iniciada.
+c1346369	Encara no hi ha cap captura aquesta setmana
+057d384e	Aquí penja el peix més gros que algú pesqui aquesta setmana, amb el nom de qui l'ha pescat.
+e0858790	El tauler es mostra quan estàs connectat i amb la sessió iniciada.
+ad35c732	Obrint Google…

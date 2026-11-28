@@ -94,6 +94,12 @@ raise `WORDING` in `dliclass.js` if what is shared changes). Applied to the live
 | The champion in the championship hall (`ranked_champion`, `supabase/v22-ranked-champion.sql`, prototype `ranked_champion`): the best player's username, rating, wins and battles, and the team they last took into a ranked battle (kept by `ranked_showcase_set` when a ranked battle starts; checked again on arrival as a friend's team) | if I'm the best, all of it shows to everyone signed in; the Settings switch "Show my team if I'm the ranked champion" (on unless switched off) hides my team, leaving my username and rating | as anyone | sees the best player neither of them has blocked: username, rating, record, team (unless hidden) | left out (each sees the next best instead) | no | all |
 | Ratings themselves | changed only by the server's settling of a match | no | no | no | no | all |
 
+| The trophy fish at the pier (`supabase/v21-trophy-fish.sql`, prototype `trophy_fish`) | Me | Anyone else signed in | Blocked (either way) | Under 16 / signed out | Admin |
+|---|---|---|---|---|---|
+| This week's biggest catch (`trophy_fish`): the catcher's username and the fish (kind, rarity, length), read from the "best catch this week" my app keeps in my game profile (v9) | see; if it's mine, everyone signed in sees it (no switch to hide: the owner's choice, 2026-11-28) | sees the biggest catch from someone neither of them has blocked | left out (each sees the next biggest instead) | no | all |
+| A catch longer than its kind grows, a kind the game lacks, a rarity between steps | never shown (`private.fish_kinds`, the cheat guard) | never shown | no | no | all |
+| The rest of my game profile and aquarium | as before: friends and guild-mates only (v9) | no | no | no | all |
+
 Message size, uploads and daily counts are capped in SQL. `created_at` is set by the server. Friends' game
 data is validated again on arrival (`web/js/game/remote.js`) and drawn without raw HTML.
 

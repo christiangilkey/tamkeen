@@ -1,0 +1,13 @@
+be96f512	Das bist du: der größte Fang der Woche
+5c96b902	Hat diese Woche den größten Fisch gefangen
+e2cf6f44	Der größte Fang deiner Freunde diese Woche
+e5ff813e	{0} · montags ein neuer Wochenfang
+1b4cfa21	Freundesliste
+c12cb32a	Ein Fisch, den diese App noch nicht kennt
+2802dc3d	Der größte Fang dieser Woche ist eine Fischart, die diese Version von Tamkeen nicht kennt. Aktualisiere die App, um ihn am Haken zu sehen.
+b9bc089b	Der Trophäenpfahl
+0c948431	Hier hängt der größte Fisch, den diese Woche jemand fängt – für alle, die online und angemeldet sind.
+c1346369	Diese Woche noch kein Fang
+057d384e	Hier hängt der größte Fisch, den diese Woche jemand fängt, mit dem Namen dessen, der ihn gefangen hat.
+e0858790	Die Liste erscheint, wenn du online und angemeldet bist.
+ad35c732	Google wird geöffnet…

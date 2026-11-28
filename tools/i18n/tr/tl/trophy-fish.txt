@@ -1,0 +1,13 @@
+be96f512	Ikaw ito: ang pinakamalaking huli ngayong linggo
+5c96b902	Nakahuli ng pinakamalaking isda ngayong linggo
+e2cf6f44	Ang pinakamalaking huli ng iyong mga kaibigan ngayong linggo
+e5ff813e	{0} · bagong huli tuwing Lunes
+1b4cfa21	Board ng mga kaibigan
+c12cb32a	Isdang wala pa sa app na ito
+2802dc3d	Ang pinakamalaking huli ngayong linggo ay uri ng isda na hindi pa kilala ng bersyong ito ng Tamkeen. I-update ang app para makita ito sa kawit.
+b9bc089b	Ang poste ng tropeo
+0c948431	Dito nakasabit ang pinakamalaking isdang mahuhuli ng sinuman ngayong linggo, para sa mga online at naka-sign in.
+c1346369	Wala pang huli ngayong linggo
+057d384e	Dito nakasabit ang pinakamalaking isdang mahuhuli ng sinuman ngayong linggo, kasama ang pangalan ng nakahuli.
+e0858790	Lumalabas ang board kapag online ka at naka-sign in.
+ad35c732	Binubuksan ang Google…

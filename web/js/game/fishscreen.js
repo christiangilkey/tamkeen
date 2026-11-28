@@ -190,6 +190,13 @@ function rodBox(game, i, again) {
 
 /** The biggest catch board: me, my friends and my guild-mates, this week. null when signed out or offline. */
 async function boardBlock(game) {
+  const rows = await boardRows(game);
+  return rows ? boardView(rows) : null;
+}
+
+/** The board's people: [{id, name, me, aquarium (checked)}], me first; null when signed out or offline (also the trophy
+ * fish's stand-in before supabase/v21-trophy-fish.sql is run: trophy-ui.js). */
+export async function boardRows(game) {
   const me = await social.currentUser();
   if (!me) return null;
   const [friends, guilds] = await Promise.all([social.friendsState(), social.guildsState().catch(() => null)]);
@@ -203,7 +210,7 @@ async function boardBlock(game) {
     const p = profiles.get(id);
     rows.push({ id, name: cleanName(user.username, 40) || t("A friend"), aquarium: p ? p.aquarium : null });
   }
-  return boardView(rows);
+  return rows;
 }
 
 /** The board as a block. `rows`: [{id, name (already cleaned), me, aquarium (already checked: remote.cleanAquarium)}]. */

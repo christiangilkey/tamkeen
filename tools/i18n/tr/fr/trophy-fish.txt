@@ -1,0 +1,13 @@
+be96f512	C'est toi : la plus grosse prise de la semaine
+5c96b902	A pêché le plus gros poisson de la semaine
+e2cf6f44	La plus grosse prise de tes amis cette semaine
+e5ff813e	{0} · une nouvelle prise chaque lundi
+1b4cfa21	Tableau des amis
+c12cb32a	Un poisson que cette appli n'a pas encore
+2802dc3d	La plus grosse prise de la semaine est une espèce de poisson que cette version de Tamkeen ne connaît pas. Mets l'appli à jour pour la voir au crochet.
+b9bc089b	Le poteau du trophée
+0c948431	Ici pend le plus gros poisson pêché par quelqu'un cette semaine, pour les joueurs en ligne et connectés.
+c1346369	Pas encore de prise cette semaine
+057d384e	Ici pend le plus gros poisson pêché par quelqu'un cette semaine, avec le nom de qui l'a pêché.
+e0858790	Le tableau s'affiche quand tu es en ligne et connecté.
+ad35c732	Ouverture de Google…
