@@ -2913,12 +2913,13 @@
     },
     {
       "n": 324,
-      "rank": 341,
-      "word": "نَادٍ",
-      "pos": "noun",
-      "meaning": "club (النَّادِي)",
-      "sentence": "أَذْهَبُ إِلَى ال⟦نَّادِي⟧ الرِّيَاضِيِّ كُلَّ يَوْمٍ.",
-      "translation": "I go to the sports ⟦club⟧ every day."
+      "rank": 1002,
+      "word": "مَرْحَبًا",
+      "pos": "interj",
+      "meaning": "hello; welcome",
+      "sentence": "⟦مَرْحَبًا⟧، كَيْفَ حَالُكَ؟",
+      "translation": "⟦Hello⟧, how are you?",
+      "replaces": "نَادٍ"
     },
     {
       "n": 325,
@@ -7666,12 +7667,13 @@
     },
     {
       "n": 852,
-      "rank": 1118,
-      "word": "رَابِط",
-      "pos": "noun",
-      "meaning": "link",
-      "sentence": "أَرْسِلْ لِيَ ال⟦رَّابِطَ⟧.",
-      "translation": "Send me the ⟦link⟧."
+      "rank": 1003,
+      "word": "هَيَّا",
+      "pos": "interj",
+      "meaning": "come on!; let's (هَيَّا بِنَا: let's go)",
+      "sentence": "⟦هَيَّا⟧ بِنَا إِلَى الْبَيْتِ!",
+      "translation": "⟦Come on⟧, let's go home!",
+      "replaces": "رَابِط"
     },
     {
       "n": 853,

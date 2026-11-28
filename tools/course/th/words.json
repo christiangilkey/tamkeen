@@ -3597,12 +3597,13 @@
     },
     {
       "n": 400,
-      "rank": 406,
-      "word": "ย่อม",
-      "pos": "adv",
-      "meaning": "(yɔ̂m) naturally, surely, bound to",
-      "sentence": "คนทำดี⟦ย่อม⟧ได้ดี",
-      "translation": "Those who do good will ⟦surely⟧ be rewarded."
+      "rank": 1011,
+      "word": "ไอ้",
+      "pos": "prefix",
+      "meaning": "(âi) (before a man's name or a word for a person or thing: familiar, or rude) you ...; that damn ...",
+      "sentence": "⟦ไอ้⟧หนู มานี่สิ",
+      "translation": "Come here, ⟦kiddo⟧.",
+      "replaces": "ย่อม"
     },
     {
       "n": 401,
@@ -4398,12 +4399,13 @@
     },
     {
       "n": 489,
-      "rank": 496,
-      "word": "หล่อน",
-      "pos": "pron",
-      "meaning": "(lɔ̀n) she, her (in stories and novels)",
-      "sentence": "⟦หล่อน⟧ยิ้มให้ฉัน",
-      "translation": "⟦She⟧ smiled at me."
+      "rank": 1044,
+      "word": "อะ",
+      "pos": "part",
+      "meaning": "(àh) (casual word at the end of a sentence: adds feeling, like “you know” or “ugh”)",
+      "sentence": "ไม่รู้⟦อะ⟧",
+      "translation": "I don't know⟦, man⟧.",
+      "replaces": "หล่อน"
     },
     {
       "n": 490,
@@ -5622,12 +5624,13 @@
     },
     {
       "n": 625,
-      "rank": 644,
-      "word": "ข้าพเจ้า",
-      "pos": "pron",
-      "meaning": "(kâa-pá-jâao) I, me (very formal: speeches, letters)",
-      "sentence": "⟦ข้าพเจ้า⟧ขอสัญญาว่าจะทำดี",
-      "translation": "⟦I⟧ promise to do good."
+      "rank": 1079,
+      "word": "ช่อง",
+      "pos": "noun",
+      "meaning": "(chɔ̂ng) channel (on TV); gap, slot; lane",
+      "sentence": "เปิด⟦ช่อง⟧สามหน่อย",
+      "translation": "Put on ⟦channel⟧ three, please.",
+      "replaces": "ข้าพเจ้า"
     },
     {
       "n": 626,
@@ -5748,12 +5751,13 @@
     },
     {
       "n": 639,
-      "rank": 658,
-      "word": "ทฤษฎี",
-      "pos": "noun",
-      "meaning": "(trít-sà-dii) theory",
-      "sentence": "⟦ทฤษฎี⟧นี้เข้าใจยาก",
-      "translation": "This ⟦theory⟧ is hard to understand."
+      "rank": 1093,
+      "word": "แตก",
+      "pos": "verb",
+      "meaning": "(tɛ̀ɛk) to break, to crack (glass, a plate)",
+      "sentence": "แก้ว⟦แตก⟧แล้ว",
+      "translation": "The glass has ⟦broken⟧.",
+      "replaces": "ทฤษฎี"
     },
     {
       "n": 640,

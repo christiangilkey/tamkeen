@@ -34,9 +34,15 @@ for (const lang of langs) {
     });
     // Ranks rise within 1-1000 (the old list) and within 1001-3000 (candidates.json, FREQUENCY-3000.md), which
     // starts its own count at 1001: so the check starts again at word 1001.
-    for (let i = 1; i < course.words.length; i++) {
-      if (course.words[i].n === 1001) continue;
-      assert.ok(course.words[i].rank > course.words[i - 1].rank, `ranks rise at word ${course.words[i].n}`);
+    // A word that took the place of one the owner took out after the frequency check (2026-11-27) keeps that place
+    // and its rank among the candidates: `replaces` names the word it replaced, and the others still rise.
+    const ranked = course.words.filter((w) => !w.replaces);
+    for (let i = 1; i < ranked.length; i++) {
+      if (ranked[i].n === 1001) continue;
+      assert.ok(ranked[i].rank > ranked[i - 1].rank, `ranks rise at word ${ranked[i].n}`);
+    }
+    for (const w of course.words.filter((x) => x.replaces)) {
+      assert.ok(w.rank > 1000 && !course.words.some((x) => fold(x.word) === fold(w.replaces)), `${w.n} replaces ${w.replaces}`);
     }
   });
 
