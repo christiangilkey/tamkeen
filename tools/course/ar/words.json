@@ -9046,6 +9046,15 @@
     },
     {
       "n": 1005,
+      "rank": 1008,
+      "word": "أُوه",
+      "pos": "interj",
+      "meaning": "oh!",
+      "sentence": "⟦أُوه⟧، هٰذَا جَمِيلٌ جِدًّا!",
+      "translation": "⟦Oh⟧, that's really nice!"
+    },
+    {
+      "n": 1006,
       "rank": 1011,
       "word": "وَدَعَ",
       "pos": "verb",
@@ -9055,7 +9064,7 @@
       "form": "دَعْنِي"
     },
     {
-      "n": 1006,
+      "n": 1007,
       "rank": 1012,
       "word": "حُصُول",
       "pos": "noun",
@@ -9064,7 +9073,16 @@
       "translation": "I want ⟦to get⟧ a new job."
     },
     {
-      "n": 1007,
+      "n": 1008,
+      "rank": 1017,
+      "word": "هَا",
+      "pos": "particle",
+      "meaning": "here (is) (هَا هُوَ: here he is; هَا نَحْنُ: here we are)",
+      "sentence": "⟦هَا⟧ نَحْنُ فِي الْبَيْتِ أَخِيرًا.",
+      "translation": "⟦Here⟧ we are, home at last."
+    },
+    {
+      "n": 1009,
       "rank": 1018,
       "word": "مُتَأَكِّد",
       "pos": "adj",
@@ -9073,7 +9091,7 @@
       "translation": "Are you ⟦sure⟧ about that?"
     },
     {
-      "n": 1008,
+      "n": 1010,
       "rank": 1019,
       "word": "إِطْلَاق",
       "pos": "noun",
@@ -9082,7 +9100,16 @@
       "translation": "I didn't sleep ⟦at all⟧."
     },
     {
-      "n": 1009,
+      "n": 1011,
+      "rank": 1020,
+      "word": "أَمْرِيكِيّ",
+      "pos": "adj",
+      "meaning": "American",
+      "sentence": "شَاهَدْنَا فِيلْمًا ⟦أَمْرِيكِيًّا⟧ مُضْحِكًا.",
+      "translation": "We watched a funny ⟦American⟧ film."
+    },
+    {
+      "n": 1012,
       "rank": 1021,
       "word": "لَعْنَة",
       "pos": "noun",
@@ -9091,7 +9118,16 @@
       "translation": "⟦Damn⟧! I forgot my keys."
     },
     {
-      "n": 1010,
+      "n": 1013,
+      "rank": 1022,
+      "word": "سَعُودِيّ",
+      "pos": "adj",
+      "meaning": "Saudi",
+      "sentence": "يَعْمَلُ أَخِي فِي شَرِكَةٍ ⟦سَعُودِيَّةٍ⟧.",
+      "translation": "My brother works for a ⟦Saudi⟧ company."
+    },
+    {
+      "n": 1014,
       "rank": 1023,
       "word": "قَصَدَ",
       "pos": "verb",
@@ -9101,7 +9137,7 @@
       "form": "تَقْصِدُ"
     },
     {
-      "n": 1011,
+      "n": 1015,
       "rank": 1025,
       "word": "مُجَدَّدًا",
       "pos": "adv",
@@ -9110,7 +9146,7 @@
       "translation": "I'll call you ⟦again⟧ tomorrow."
     },
     {
-      "n": 1012,
+      "n": 1016,
       "rank": 1026,
       "word": "قِيَام",
       "pos": "noun",
@@ -9119,7 +9155,7 @@
       "translation": "We have ⟦to do⟧ something."
     },
     {
-      "n": 1013,
+      "n": 1017,
       "rank": 1027,
       "word": "مَيِّت",
       "pos": "adj",
@@ -9128,7 +9164,7 @@
       "translation": "We found a ⟦dead⟧ bird in the garden."
     },
     {
-      "n": 1014,
+      "n": 1018,
       "rank": 1029,
       "word": "مُتَّحِد",
       "pos": "adj",
@@ -9137,7 +9173,7 @@
       "translation": "She works at the ⟦United⟧ Nations."
     },
     {
-      "n": 1015,
+      "n": 1019,
       "rank": 1030,
       "word": "جَحِيم",
       "pos": "noun",
@@ -9146,7 +9182,7 @@
       "translation": "Today was ⟦hell⟧ at work."
     },
     {
-      "n": 1016,
+      "n": 1020,
       "rank": 1031,
       "word": "بَأْس",
       "pos": "noun",
@@ -9155,7 +9191,7 @@
       "translation": "⟦It's all right⟧, this happens a lot."
     },
     {
-      "n": 1017,
+      "n": 1021,
       "rank": 1033,
       "word": "آهٍ",
       "pos": "interj",
@@ -9164,7 +9200,7 @@
       "translation": "⟦Ouch⟧! My head hurts."
     },
     {
-      "n": 1018,
+      "n": 1022,
       "rank": 1034,
       "word": "تَبًّا",
       "pos": "interj",
@@ -9173,7 +9209,7 @@
       "translation": "⟦Damn⟧! I'm late for work."
     },
     {
-      "n": 1019,
+      "n": 1023,
       "rank": 1037,
       "word": "رَبّ",
       "pos": "noun",
@@ -9182,7 +9218,7 @@
       "translation": "Oh ⟦Lord⟧, help me!"
     },
     {
-      "n": 1020,
+      "n": 1024,
       "rank": 1038,
       "word": "رَجَاءً",
       "pos": "adv",
@@ -9191,7 +9227,16 @@
       "translation": "⟦Please⟧ close the door."
     },
     {
-      "n": 1021,
+      "n": 1025,
+      "rank": 1041,
+      "word": "سُورِيّ",
+      "pos": "adj",
+      "meaning": "Syrian",
+      "sentence": "جَارُنَا ⟦سُورِيٌّ⟧ مِنْ حَلَبَ.",
+      "translation": "Our neighbour is ⟦Syrian⟧, from Aleppo."
+    },
+    {
+      "n": 1026,
       "rank": 1042,
       "word": "تَوّ",
       "pos": "noun",
@@ -9201,7 +9246,7 @@
       "form": "لِلتَّوِّ"
     },
     {
-      "n": 1022,
+      "n": 1027,
       "rank": 1044,
       "word": "جِنْس",
       "pos": "noun",
@@ -9210,7 +9255,7 @@
       "translation": "What's the baby's ⟦sex⟧, a boy or a girl?"
     },
     {
-      "n": 1023,
+      "n": 1028,
       "rank": 1045,
       "word": "ضَبْط",
       "pos": "noun",
@@ -9220,7 +9265,7 @@
       "form": "بِالضَّبْطِ"
     },
     {
-      "n": 1024,
+      "n": 1029,
       "rank": 1046,
       "word": "مُسْتَعِدّ",
       "pos": "adj",
@@ -9229,7 +9274,7 @@
       "translation": "I'm ⟦ready⟧ to travel."
     },
     {
-      "n": 1025,
+      "n": 1030,
       "rank": 1048,
       "word": "إِعَادَة",
       "pos": "noun",
@@ -9238,7 +9283,7 @@
       "translation": "Can you ⟦repeat⟧ the question?"
     },
     {
-      "n": 1026,
+      "n": 1031,
       "rank": 1049,
       "word": "رُوح",
       "pos": "noun",
@@ -9247,7 +9292,16 @@
       "translation": "She's the ⟦soul⟧ of the house."
     },
     {
-      "n": 1027,
+      "n": 1032,
+      "rank": 1050,
+      "word": "مِصْرِيّ",
+      "pos": "adj",
+      "meaning": "Egyptian",
+      "sentence": "أُحِبُّ الطَّعَامَ الْ⟦مِصْرِيَّ⟧ كَثِيرًا.",
+      "translation": "I really love ⟦Egyptian⟧ food."
+    },
+    {
+      "n": 1033,
       "rank": 1051,
       "word": "مَجْنُون",
       "pos": "adj",
@@ -9256,7 +9310,7 @@
       "translation": "Are you ⟦crazy⟧?"
     },
     {
-      "n": 1028,
+      "n": 1034,
       "rank": 1053,
       "word": "رَامَ",
       "pos": "verb",
@@ -9266,7 +9320,7 @@
       "form": "يُرَامُ"
     },
     {
-      "n": 1029,
+      "n": 1035,
       "rank": 1054,
       "word": "حَفْلَة",
       "pos": "noun",
@@ -9275,7 +9329,7 @@
       "translation": "We're having a ⟦party⟧ at home."
     },
     {
-      "n": 1030,
+      "n": 1036,
       "rank": 1056,
       "word": "بَقَاء",
       "pos": "noun",
@@ -9284,7 +9338,7 @@
       "translation": "I'd rather ⟦stay⟧ home tonight."
     },
     {
-      "n": 1031,
+      "n": 1037,
       "rank": 1057,
       "word": "وَاسِطَة",
       "pos": "noun",
@@ -9293,7 +9347,7 @@
       "translation": "The letter was sent ⟦by⟧ post."
     },
     {
-      "n": 1032,
+      "n": 1038,
       "rank": 1058,
       "word": "مَدَى",
       "pos": "noun",
@@ -9302,7 +9356,7 @@
       "translation": "We worked together ⟦over⟧ three years."
     },
     {
-      "n": 1033,
+      "n": 1039,
       "rank": 1060,
       "word": "تَحَرَّكَ",
       "pos": "verb",
@@ -9312,7 +9366,7 @@
       "form": "تَتَحَرَّكْ"
     },
     {
-      "n": 1034,
+      "n": 1040,
       "rank": 1062,
       "word": "تَمَكَّنَ",
       "pos": "verb",
@@ -9322,7 +9376,7 @@
       "form": "أَتَمَكَّنْ"
     },
     {
-      "n": 1035,
+      "n": 1041,
       "rank": 1063,
       "word": "هَلَّا",
       "pos": "particle",
@@ -9331,7 +9385,7 @@
       "translation": "⟦Won't you⟧ sit with us?"
     },
     {
-      "n": 1036,
+      "n": 1042,
       "rank": 1064,
       "word": "رُوسِيّ",
       "pos": "adj",
@@ -9340,7 +9394,16 @@
       "translation": "I'm learning ⟦Russian⟧."
     },
     {
-      "n": 1037,
+      "n": 1043,
+      "rank": 1065,
+      "word": "سَامّ",
+      "pos": "adj",
+      "meaning": "poisonous, toxic",
+      "sentence": "هٰذَا النَّبَاتُ ⟦سَامٌّ⟧، لَا تَلْمَسْهُ!",
+      "translation": "This plant is ⟦poisonous⟧, don't touch it!"
+    },
+    {
+      "n": 1044,
       "rank": 1066,
       "word": "حَانَ",
       "pos": "verb",
@@ -9349,7 +9412,7 @@
       "translation": "⟦It's time⟧ to go."
     },
     {
-      "n": 1038,
+      "n": 1045,
       "rank": 1067,
       "word": "وَدَاع",
       "pos": "noun",
@@ -9358,7 +9421,7 @@
       "translation": "⟦Goodbye⟧, my friends!"
     },
     {
-      "n": 1039,
+      "n": 1046,
       "rank": 1068,
       "word": "عَمِيل",
       "pos": "noun",
@@ -9367,7 +9430,7 @@
       "translation": "This is a new ⟦client⟧ of the company."
     },
     {
-      "n": 1040,
+      "n": 1047,
       "rank": 1070,
       "word": "مُخَدِّر",
       "pos": "noun",
@@ -9377,7 +9440,7 @@
       "form": "مُخَدِّرَات"
     },
     {
-      "n": 1041,
+      "n": 1048,
       "rank": 1071,
       "word": "جَلَسَ",
       "pos": "verb",
@@ -9387,7 +9450,7 @@
       "form": "اجْلِسْ"
     },
     {
-      "n": 1042,
+      "n": 1049,
       "rank": 1073,
       "word": "أَلْقَى",
       "pos": "verb",
@@ -9396,78 +9459,13 @@
       "translation": "The boy ⟦threw⟧ the ball to me."
     },
     {
-      "n": 1043,
+      "n": 1050,
       "rank": 1074,
       "word": "طَالَمَا",
       "pos": "conj",
       "meaning": "as long as",
       "sentence": "سَأَبْقَى ⟦طَالَمَا⟧ أَنْتَ هُنَا.",
       "translation": "I'll stay ⟦as long as⟧ you're here."
-    },
-    {
-      "n": 1044,
-      "rank": 1077,
-      "word": "تَعَلَّقَ",
-      "pos": "verb",
-      "meaning": "to be about, to concern (يَتَعَلَّقُ بِـ)",
-      "sentence": "الْأَمْرُ ⟦يَتَعَلَّقُ⟧ بِالْمَالِ.",
-      "translation": "It's ⟦about⟧ money.",
-      "form": "يَتَعَلَّقُ"
-    },
-    {
-      "n": 1045,
-      "rank": 1078,
-      "word": "قِطّ",
-      "pos": "noun",
-      "meaning": "cat",
-      "sentence": "عِنْدَنَا ⟦قِطٌّ⟧ أَبْيَضُ.",
-      "translation": "We have a white ⟦cat⟧."
-    },
-    {
-      "n": 1046,
-      "rank": 1079,
-      "word": "هُجُوم",
-      "pos": "noun",
-      "meaning": "attack",
-      "sentence": "بَدَأَ الْ⟦هُجُومُ⟧ فِي اللَّيْلِ.",
-      "translation": "The ⟦attack⟧ began at night."
-    },
-    {
-      "n": 1047,
-      "rank": 1081,
-      "word": "عَشَاء",
-      "pos": "noun",
-      "meaning": "dinner",
-      "sentence": "مَاذَا نَأْكُلُ لِلْ⟦عَشَاءِ⟧؟",
-      "translation": "What are we having for ⟦dinner⟧?"
-    },
-    {
-      "n": 1048,
-      "rank": 1082,
-      "word": "ضَحِيَّة",
-      "pos": "noun",
-      "meaning": "victim",
-      "sentence": "كَانَ ⟦ضَحِيَّةَ⟧ حَادِثِ سَيَّارَةٍ.",
-      "translation": "He was the ⟦victim⟧ of a car accident."
-    },
-    {
-      "n": 1049,
-      "rank": 1083,
-      "word": "تَعَرَّضَ",
-      "pos": "verb",
-      "meaning": "to be exposed to; to suffer (تَعَرَّضَ لِـ)",
-      "sentence": "لَا ⟦تَتَعَرَّضْ⟧ لِلشَّمْسِ طَوِيلًا.",
-      "translation": "Don't ⟦stay out in⟧ the sun too long.",
-      "form": "تَتَعَرَّضْ"
-    },
-    {
-      "n": 1050,
-      "rank": 1084,
-      "word": "غَادَرَ",
-      "pos": "verb",
-      "meaning": "to leave",
-      "sentence": "⟦غَادَرَ⟧ الْقِطَارُ فِي السَّاعَةِ السَّابِعَةِ.",
-      "translation": "The train ⟦left⟧ at seven o'clock."
     }
   ]
 }
