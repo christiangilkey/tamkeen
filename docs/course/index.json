@@ -53,17 +53,17 @@
    "file": "de/course.json",
    "title": "German basics",
    "variety": "Standard German (Germany)",
-   "words": 1000,
-   "planned": 1000,
-   "bytes": 408610,
+   "words": 3000,
+   "planned": 3000,
+   "bytes": 846605,
    "audio_bytes": 12871131,
-   "sha256": "6a9e789ce52900b27d278faa6480f058d8dc3ddb55e080e1bb0cb41a4a2dbcd1",
+   "sha256": "bd3987d0747e613ca8bd546c13669e8db50dddde10f19e3149f69892fca5335d",
    "voice": {
     "engine": "azure",
     "name": "Katja (Azure, Germany)",
     "synthetic": true
    },
-   "built": "2026-10-25"
+   "built": "2026-11-27"
   },
   "en": {
    "file": "en/course.json",
