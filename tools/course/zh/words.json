@@ -2,7 +2,8 @@
   "lang": "zh",
   "title": "Chinese basics",
   "variety": "Mandarin Chinese (mainland standard, simplified characters)",
-  "about": "The most common words of written and spoken Mandarin (wordfreq counts; Chinese words don't change form, so nothing needs grouping), most common first, 50 to a unit. Names of people and places are left out. Each word has its pinyin and a short English meaning, and one short everyday sentence in simplified characters that uses it the way native speakers do, with its English translation; ⟦ ⟧ marks the part that translates the word.",
+  "planned": 3000,
+  "about": "The 3,000 most common words of Mandarin, most common first, 50 to a unit: words 1-1000 from wordfreq counts of written and spoken Mandarin, words 1001-3000 weighted toward speech (70% film and TV subtitles, OpenSubtitles 2018, and 30% wordfreq; tools/course/zh/candidates.json). Chinese words don't change form, so nothing needs grouping. Names of people and places are left out, and so are two words of the list put together (一个, 不是). Each word has its pinyin and a short English meaning, and one short everyday sentence in simplified characters that uses it the way native speakers do, with its English translation; ⟦ ⟧ marks the part that translates the word.",
   "words": [
     {
       "n": 1,
@@ -9129,6 +9130,927 @@
       "meaning": "(dǒng) to understand",
       "sentence": "你⟦懂⟧我的意思吗？",
       "translation": "Do you ⟦understand⟧ what I mean?"
+    },
+    {
+      "n": 1001,
+      "rank": 1020,
+      "word": "嘿",
+      "pos": "interj",
+      "meaning": "(hēi) hey (to get someone's attention)",
+      "sentence": "⟦嘿⟧，你去哪儿？",
+      "translation": "⟦Hey⟧, where are you going?"
+    },
+    {
+      "n": 1002,
+      "rank": 1025,
+      "word": "没事",
+      "pos": "verb",
+      "meaning": "(méishì) it's nothing; it's all right; to be free",
+      "sentence": "别担心，我⟦没事⟧。",
+      "translation": "Don't worry, I'm ⟦all right⟧."
+    },
+    {
+      "n": 1003,
+      "rank": 1028,
+      "word": "你好",
+      "pos": "interj",
+      "meaning": "(nǐhǎo) hello",
+      "sentence": "⟦你好⟧，我叫小明。",
+      "translation": "⟦Hello⟧, my name is Xiaoming."
+    },
+    {
+      "n": 1004,
+      "rank": 1029,
+      "word": "抱歉",
+      "pos": "adj",
+      "meaning": "(bàoqiàn) sorry",
+      "sentence": "很⟦抱歉⟧，我来晚了。",
+      "translation": "I'm very ⟦sorry⟧ I'm late."
+    },
+    {
+      "n": 1005,
+      "rank": 1032,
+      "word": "对不起",
+      "pos": "verb",
+      "meaning": "(duìbuqǐ) sorry; excuse me",
+      "sentence": "⟦对不起⟧，我不是故意的。",
+      "translation": "⟦Sorry⟧, I didn't mean to."
+    },
+    {
+      "n": 1006,
+      "rank": 1040,
+      "word": "喂",
+      "pos": "interj",
+      "meaning": "(wéi) hello (on the phone); hey",
+      "sentence": "⟦喂⟧，你听得见吗？",
+      "translation": "⟦Hello⟧, can you hear me?",
+      "say": {
+        "alphabet": "sapi",
+        "ph": "wei 2"
+      }
+    },
+    {
+      "n": 1007,
+      "rank": 1042,
+      "word": "快点",
+      "pos": "adv",
+      "meaning": "(kuàidiǎn) hurry up; a bit faster",
+      "sentence": "⟦快点⟧，我们要迟到了！",
+      "translation": "⟦Hurry up⟧, we're going to be late!"
+    },
+    {
+      "n": 1008,
+      "rank": 1043,
+      "word": "嗨",
+      "pos": "interj",
+      "meaning": "(hāi) hi",
+      "sentence": "⟦嗨⟧，好久不见！",
+      "translation": "⟦Hi⟧, long time no see!"
+    },
+    {
+      "n": 1009,
+      "rank": 1044,
+      "word": "没错",
+      "pos": "adj",
+      "meaning": "(méicuò) that's right; exactly",
+      "sentence": "⟦没错⟧，就是他。",
+      "translation": "⟦That's right⟧, it's him."
+    },
+    {
+      "n": 1010,
+      "rank": 1045,
+      "word": "等等",
+      "pos": "verb",
+      "meaning": "(děngděng) wait a moment; and so on",
+      "sentence": "⟦等等⟧，我马上就来。",
+      "translation": "⟦Wait a moment⟧, I'm coming right now."
+    },
+    {
+      "n": 1011,
+      "rank": 1046,
+      "word": "出去",
+      "pos": "verb",
+      "meaning": "(chūqu) to go out",
+      "sentence": "我们晚上⟦出去⟧吃吧。",
+      "translation": "Let's ⟦go out⟧ to eat tonight."
+    },
+    {
+      "n": 1012,
+      "rank": 1047,
+      "word": "不行",
+      "pos": "adj",
+      "meaning": "(bùxíng) no way; it won't do; not good enough",
+      "sentence": "今天⟦不行⟧，明天吧。",
+      "translation": "Today's ⟦no good⟧; let's do tomorrow."
+    },
+    {
+      "n": 1013,
+      "rank": 1048,
+      "word": "小姐",
+      "pos": "noun",
+      "meaning": "(xiǎojie) Miss; young lady",
+      "sentence": "这位⟦小姐⟧，您需要帮忙吗？",
+      "translation": "Can I help you, ⟦miss⟧?"
+    },
+    {
+      "n": 1014,
+      "rank": 1049,
+      "word": "高兴",
+      "pos": "adj",
+      "meaning": "(gāoxìng) happy; glad",
+      "sentence": "认识你很⟦高兴⟧。",
+      "translation": "I'm ⟦glad⟧ to meet you."
+    },
+    {
+      "n": 1015,
+      "rank": 1050,
+      "word": "亲爱",
+      "pos": "adj",
+      "meaning": "(qīn'ài) dear (亲爱的 darling)",
+      "sentence": "⟦亲爱⟧的，晚饭做好了。",
+      "translation": "⟦Darling⟧, dinner's ready.",
+      "form": "亲爱的"
+    },
+    {
+      "n": 1016,
+      "rank": 1051,
+      "word": "上帝",
+      "pos": "noun",
+      "meaning": "(shàngdì) God",
+      "sentence": "我的⟦上帝⟧，这是真的吗？",
+      "translation": "Oh my ⟦God⟧, is this real?"
+    },
+    {
+      "n": 1017,
+      "rank": 1054,
+      "word": "听到",
+      "pos": "verb",
+      "meaning": "(tīngdào) to hear",
+      "sentence": "你⟦听到⟧那个声音了吗？",
+      "translation": "Did you ⟦hear⟧ that noise?"
+    },
+    {
+      "n": 1018,
+      "rank": 1055,
+      "word": "今晚",
+      "pos": "noun",
+      "meaning": "(jīnwǎn) tonight; this evening",
+      "sentence": "⟦今晚⟧我们去看电影吧。",
+      "translation": "Let's go to the cinema ⟦tonight⟧."
+    },
+    {
+      "n": 1019,
+      "rank": 1056,
+      "word": "干什么",
+      "pos": "pron",
+      "meaning": "(gàn shénme) what (are you) doing; why",
+      "sentence": "你在这儿⟦干什么⟧？",
+      "translation": "⟦What are you doing⟧ here?"
+    },
+    {
+      "n": 1020,
+      "rank": 1057,
+      "word": "再见",
+      "pos": "interj",
+      "meaning": "(zàijiàn) goodbye; see you",
+      "sentence": "明天见，⟦再见⟧！",
+      "translation": "See you tomorrow, ⟦bye⟧!"
+    },
+    {
+      "n": 1021,
+      "rank": 1058,
+      "word": "他妈的",
+      "pos": "interj",
+      "meaning": "(tāmāde) damn it; fucking (a swear word)",
+      "sentence": "⟦他妈的⟧，又下雨了！",
+      "translation": "⟦Damn it⟧, it's raining again!"
+    },
+    {
+      "n": 1022,
+      "rank": 1061,
+      "word": "要是",
+      "pos": "conj",
+      "meaning": "(yàoshi) if",
+      "sentence": "⟦要是⟧明天下雨，我们就不去了。",
+      "translation": "⟦If⟧ it rains tomorrow, we won't go."
+    },
+    {
+      "n": 1023,
+      "rank": 1062,
+      "word": "干嘛",
+      "pos": "pron",
+      "meaning": "(gànmá) what (are you) doing; why on earth",
+      "sentence": "你⟦干嘛⟧不早说？",
+      "translation": "⟦Why⟧ didn't you say so earlier?"
+    },
+    {
+      "n": 1024,
+      "rank": 1063,
+      "word": "马上",
+      "pos": "adv",
+      "meaning": "(mǎshàng) right away; at once",
+      "sentence": "你等一下，我⟦马上⟧回来。",
+      "translation": "Wait a moment, I'll be back ⟦right away⟧."
+    },
+    {
+      "n": 1025,
+      "rank": 1065,
+      "word": "看起来",
+      "pos": "verb",
+      "meaning": "(kàn qǐlai) to look (like); to seem",
+      "sentence": "你今天⟦看起来⟧很累。",
+      "translation": "You ⟦look⟧ very tired today."
+    },
+    {
+      "n": 1026,
+      "rank": 1070,
+      "word": "回去",
+      "pos": "verb",
+      "meaning": "(huíqu) to go back; to return",
+      "sentence": "太晚了，我们⟦回去⟧吧。",
+      "translation": "It's too late; let's ⟦go back⟧."
+    },
+    {
+      "n": 1027,
+      "rank": 1072,
+      "word": "见到",
+      "pos": "verb",
+      "meaning": "(jiàndào) to see; to meet",
+      "sentence": "很高兴⟦见到⟧你。",
+      "translation": "Nice to ⟦see⟧ you."
+    },
+    {
+      "n": 1028,
+      "rank": 1073,
+      "word": "喝",
+      "pos": "verb",
+      "meaning": "(hē) to drink",
+      "sentence": "你想⟦喝⟧点儿什么？",
+      "translation": "What would you like to ⟦drink⟧?",
+      "say": {
+        "alphabet": "sapi",
+        "ph": "he 1"
+      }
+    },
+    {
+      "n": 1029,
+      "rank": 1074,
+      "word": "该死",
+      "pos": "adj",
+      "meaning": "(gāisǐ) damn; damned",
+      "sentence": "⟦该死⟧，我把钥匙忘了！",
+      "translation": "⟦Damn⟧, I forgot my keys!"
+    },
+    {
+      "n": 1030,
+      "rank": 1075,
+      "word": "坐",
+      "pos": "verb",
+      "meaning": "(zuò) to sit; to travel by (bus, train, plane)",
+      "sentence": "请⟦坐⟧这儿。",
+      "translation": "Please ⟦sit⟧ here."
+    },
+    {
+      "n": 1031,
+      "rank": 1076,
+      "word": "家伙",
+      "pos": "noun",
+      "meaning": "(jiāhuo) guy; fellow",
+      "sentence": "这⟦家伙⟧真有意思。",
+      "translation": "This ⟦guy⟧ is really funny."
+    },
+    {
+      "n": 1032,
+      "rank": 1077,
+      "word": "小心",
+      "pos": "verb",
+      "meaning": "(xiǎoxīn) to be careful; look out",
+      "sentence": "路上⟦小心⟧！",
+      "translation": "⟦Be careful⟧ on the way!"
+    },
+    {
+      "n": 1033,
+      "rank": 1078,
+      "word": "好好",
+      "pos": "adv",
+      "meaning": "(hǎohǎo) properly; well; to one's heart's content",
+      "sentence": "你要⟦好好⟧休息。",
+      "translation": "You need to rest ⟦properly⟧."
+    },
+    {
+      "n": 1034,
+      "rank": 1079,
+      "word": "怎么办",
+      "pos": "pron",
+      "meaning": "(zěnme bàn) what to do",
+      "sentence": "我的手机丢了，⟦怎么办⟧？",
+      "translation": "I've lost my phone; ⟦what shall I do⟧?"
+    },
+    {
+      "n": 1035,
+      "rank": 1083,
+      "word": "没什么",
+      "pos": "pron",
+      "meaning": "(méi shénme) it's nothing; never mind",
+      "sentence": "⟦没什么⟧，一点小事。",
+      "translation": "⟦It's nothing⟧, just a small thing."
+    },
+    {
+      "n": 1036,
+      "rank": 1085,
+      "word": "伙计",
+      "pos": "noun",
+      "meaning": "(huǒji) mate; buddy",
+      "sentence": "⟦伙计⟧，帮我一下。",
+      "translation": "Give me a hand, ⟦mate⟧."
+    },
+    {
+      "n": 1037,
+      "rank": 1086,
+      "word": "房子",
+      "pos": "noun",
+      "meaning": "(fángzi) house",
+      "sentence": "他们买了一套新⟦房子⟧。",
+      "translation": "They've bought a new ⟦house⟧."
+    },
+    {
+      "n": 1038,
+      "rank": 1087,
+      "word": "漂亮",
+      "pos": "adj",
+      "meaning": "(piàoliang) pretty; beautiful",
+      "sentence": "你的裙子真⟦漂亮⟧！",
+      "translation": "Your dress is really ⟦pretty⟧!"
+    },
+    {
+      "n": 1039,
+      "rank": 1089,
+      "word": "还好",
+      "pos": "adj",
+      "meaning": "(háihǎo) not bad; all right; luckily",
+      "sentence": "考试怎么样？⟦还好⟧。",
+      "translation": "How was the exam? ⟦Not bad⟧."
+    },
+    {
+      "n": 1040,
+      "rank": 1090,
+      "word": "打电话",
+      "pos": "verb",
+      "meaning": "(dǎ diànhuà) to make a phone call",
+      "sentence": "到了给我⟦打电话⟧。",
+      "translation": "⟦Call⟧ me when you get there."
+    },
+    {
+      "n": 1041,
+      "rank": 1093,
+      "word": "拜托",
+      "pos": "verb",
+      "meaning": "(bàituō) please (I'm asking you); come on",
+      "sentence": "⟦拜托⟧你帮我一下。",
+      "translation": "⟦Please⟧ help me out."
+    },
+    {
+      "n": 1042,
+      "rank": 1098,
+      "word": "呃",
+      "pos": "interj",
+      "meaning": "(è) er; um",
+      "sentence": "⟦呃⟧，我想想。",
+      "translation": "⟦Um⟧, let me think."
+    },
+    {
+      "n": 1043,
+      "rank": 1099,
+      "word": "长官",
+      "pos": "noun",
+      "meaning": "(zhǎngguān) sir (to an officer); officer",
+      "sentence": "是，⟦长官⟧！",
+      "translation": "Yes, ⟦sir⟧!",
+      "say": {
+        "alphabet": "sapi",
+        "ph": "zhang 3 guan 1"
+      }
+    },
+    {
+      "n": 1044,
+      "rank": 1102,
+      "word": "睡",
+      "pos": "verb",
+      "meaning": "(shuì) to sleep",
+      "sentence": "我昨晚只⟦睡⟧了五个小时。",
+      "translation": "I only ⟦slept⟧ five hours last night."
+    },
+    {
+      "n": 1045,
+      "rank": 1104,
+      "word": "弄",
+      "pos": "verb",
+      "meaning": "(nòng) to do; to make; to get",
+      "sentence": "你把我的书⟦弄⟧脏了。",
+      "translation": "You've ⟦got⟧ my book dirty.",
+      "say": {
+        "alphabet": "sapi",
+        "ph": "nong 4"
+      }
+    },
+    {
+      "n": 1046,
+      "rank": 1105,
+      "word": "害怕",
+      "pos": "verb",
+      "meaning": "(hàipà) to be afraid",
+      "sentence": "别⟦害怕⟧，我在这儿。",
+      "translation": "Don't ⟦be afraid⟧, I'm here."
+    },
+    {
+      "n": 1047,
+      "rank": 1106,
+      "word": "混蛋",
+      "pos": "noun",
+      "meaning": "(húndàn) bastard; jerk",
+      "sentence": "你这个⟦混蛋⟧！",
+      "translation": "You ⟦bastard⟧!"
+    },
+    {
+      "n": 1048,
+      "rank": 1107,
+      "word": "打算",
+      "pos": "verb",
+      "meaning": "(dǎsuan) to plan; to intend; plan",
+      "sentence": "你周末⟦打算⟧做什么？",
+      "translation": "What are you ⟦planning⟧ to do at the weekend?"
+    },
+    {
+      "n": 1049,
+      "rank": 1108,
+      "word": "救",
+      "pos": "verb",
+      "meaning": "(jiù) to save; to rescue",
+      "sentence": "是他⟦救⟧了我的命。",
+      "translation": "It was he who ⟦saved⟧ my life."
+    },
+    {
+      "n": 1050,
+      "rank": 1109,
+      "word": "宝贝",
+      "pos": "noun",
+      "meaning": "(bǎobèi) baby; darling; treasure",
+      "sentence": "⟦宝贝⟧，该睡觉了。",
+      "translation": "Time for bed, ⟦baby⟧."
+    },
+    {
+      "n": 1051,
+      "rank": 1110,
+      "word": "进来",
+      "pos": "verb",
+      "meaning": "(jìnlai) to come in",
+      "sentence": "门开着，⟦进来⟧吧。",
+      "translation": "The door's open, ⟦come in⟧."
+    },
+    {
+      "n": 1052,
+      "rank": 1111,
+      "word": "就要",
+      "pos": "adv",
+      "meaning": "(jiùyào) to be about to; will soon",
+      "sentence": "火车⟦就要⟧开了。",
+      "translation": "The train ⟦is about to⟧ leave."
+    },
+    {
+      "n": 1053,
+      "rank": 1112,
+      "word": "枪",
+      "pos": "noun",
+      "meaning": "(qiāng) gun",
+      "sentence": "他手里拿着一把⟦枪⟧。",
+      "translation": "He's holding a ⟦gun⟧."
+    },
+    {
+      "n": 1054,
+      "rank": 1114,
+      "word": "衣服",
+      "pos": "noun",
+      "meaning": "(yīfu) clothes",
+      "sentence": "我去换件⟦衣服⟧。",
+      "translation": "I'll go and change my ⟦clothes⟧."
+    },
+    {
+      "n": 1055,
+      "rank": 1116,
+      "word": "麻烦",
+      "pos": "verb",
+      "meaning": "(máfan) to trouble (someone); troublesome; trouble",
+      "sentence": "⟦麻烦⟧你帮我拿一下。",
+      "translation": "Could I ⟦trouble⟧ you to hold this for me?"
+    },
+    {
+      "n": 1056,
+      "rank": 1117,
+      "word": "听说",
+      "pos": "verb",
+      "meaning": "(tīngshuō) to hear (that); people say",
+      "sentence": "我⟦听说⟧你要结婚了。",
+      "translation": "I ⟦hear⟧ you're getting married."
+    },
+    {
+      "n": 1057,
+      "rank": 1118,
+      "word": "夫人",
+      "pos": "noun",
+      "meaning": "(fūren) Mrs; madam; wife (polite)",
+      "sentence": "王⟦夫人⟧，请这边走。",
+      "translation": "This way, ⟦Mrs⟧ Wang."
+    },
+    {
+      "n": 1058,
+      "rank": 1119,
+      "word": "那边",
+      "pos": "pron",
+      "meaning": "(nàbiān) over there; that side",
+      "sentence": "洗手间在⟦那边⟧。",
+      "translation": "The toilets are ⟦over there⟧."
+    },
+    {
+      "n": 1059,
+      "rank": 1120,
+      "word": "怎么回事",
+      "pos": "pron",
+      "meaning": "(zěnme huí shì) what's going on; what happened",
+      "sentence": "这是⟦怎么回事⟧？",
+      "translation": "⟦What's going on⟧?"
+    },
+    {
+      "n": 1060,
+      "rank": 1124,
+      "word": "房间",
+      "pos": "noun",
+      "meaning": "(fángjiān) room",
+      "sentence": "这个⟦房间⟧有点儿小。",
+      "translation": "This ⟦room⟧ is a bit small."
+    },
+    {
+      "n": 1061,
+      "rank": 1125,
+      "word": "哇",
+      "pos": "interj",
+      "meaning": "(wā) wow",
+      "sentence": "⟦哇⟧，太好看了！",
+      "translation": "⟦Wow⟧, that looks great!"
+    },
+    {
+      "n": 1062,
+      "rank": 1126,
+      "word": "或许",
+      "pos": "adv",
+      "meaning": "(huòxǔ) perhaps; maybe",
+      "sentence": "⟦或许⟧他已经回家了。",
+      "translation": "⟦Perhaps⟧ he's already gone home."
+    },
+    {
+      "n": 1063,
+      "rank": 1127,
+      "word": "结婚",
+      "pos": "verb",
+      "meaning": "(jiéhūn) to get married",
+      "sentence": "他们去年⟦结婚⟧了。",
+      "translation": "They ⟦got married⟧ last year."
+    },
+    {
+      "n": 1064,
+      "rank": 1130,
+      "word": "忙",
+      "pos": "adj",
+      "meaning": "(máng) busy",
+      "sentence": "我这几天很⟦忙⟧。",
+      "translation": "I've been really ⟦busy⟧ these last few days."
+    },
+    {
+      "n": 1065,
+      "rank": 1132,
+      "word": "从来",
+      "pos": "adv",
+      "meaning": "(cónglái) always (从来不/没 never)",
+      "sentence": "他⟦从来⟧不喝酒。",
+      "translation": "He ⟦never⟧ drinks."
+    },
+    {
+      "n": 1066,
+      "rank": 1134,
+      "word": "刚才",
+      "pos": "noun",
+      "meaning": "(gāngcái) just now; a moment ago",
+      "sentence": "⟦刚才⟧有人给你打电话。",
+      "translation": "Someone phoned you ⟦just now⟧."
+    },
+    {
+      "n": 1067,
+      "rank": 1135,
+      "word": "进去",
+      "pos": "verb",
+      "meaning": "(jìnqu) to go in",
+      "sentence": "外面太冷了，我们⟦进去⟧吧。",
+      "translation": "It's too cold outside; let's ⟦go in⟧."
+    },
+    {
+      "n": 1068,
+      "rank": 1138,
+      "word": "样子",
+      "pos": "noun",
+      "meaning": "(yàngzi) look; appearance; way",
+      "sentence": "看他的⟦样子⟧，好像生病了。",
+      "translation": "From his ⟦look⟧, he seems to be ill."
+    },
+    {
+      "n": 1069,
+      "rank": 1142,
+      "word": "挺",
+      "pos": "adv",
+      "meaning": "(tǐng) quite; rather; very",
+      "sentence": "这家饭馆⟦挺⟧好吃的。",
+      "translation": "This restaurant is ⟦quite⟧ good."
+    },
+    {
+      "n": 1070,
+      "rank": 1144,
+      "word": "忘",
+      "pos": "verb",
+      "meaning": "(wàng) to forget",
+      "sentence": "我把他的名字⟦忘⟧了。",
+      "translation": "I've ⟦forgotten⟧ his name."
+    },
+    {
+      "n": 1071,
+      "rank": 1146,
+      "word": "女士",
+      "pos": "noun",
+      "meaning": "(nǚshì) lady; Ms",
+      "sentence": "⟦女士⟧们，先生们，晚上好！",
+      "translation": "Good evening, ⟦ladies⟧ and gentlemen!"
+    },
+    {
+      "n": 1072,
+      "rank": 1148,
+      "word": "没关系",
+      "pos": "verb",
+      "meaning": "(méi guānxi) it doesn't matter; that's all right",
+      "sentence": "“对不起。”“⟦没关系⟧。”",
+      "translation": "\"Sorry.\" \"⟦That's all right⟧.\""
+    },
+    {
+      "n": 1073,
+      "rank": 1149,
+      "word": "开心",
+      "pos": "adj",
+      "meaning": "(kāixīn) happy; having fun",
+      "sentence": "今天玩得很⟦开心⟧。",
+      "translation": "We had a lot of ⟦fun⟧ today."
+    },
+    {
+      "n": 1074,
+      "rank": 1152,
+      "word": "疯",
+      "pos": "adj",
+      "meaning": "(fēng) mad; crazy",
+      "sentence": "你⟦疯⟧了吗？",
+      "translation": "Are you ⟦crazy⟧?"
+    },
+    {
+      "n": 1075,
+      "rank": 1153,
+      "word": "奇怪",
+      "pos": "adj",
+      "meaning": "(qíguài) strange; odd",
+      "sentence": "这件事很⟦奇怪⟧。",
+      "translation": "This is very ⟦strange⟧."
+    },
+    {
+      "n": 1076,
+      "rank": 1154,
+      "word": "下去",
+      "pos": "verb",
+      "meaning": "(xiàqu) to go down; to go on (doing)",
+      "sentence": "请你说⟦下去⟧。",
+      "translation": "Please ⟦go on⟧."
+    },
+    {
+      "n": 1077,
+      "rank": 1155,
+      "word": "丈夫",
+      "pos": "noun",
+      "meaning": "(zhàngfu) husband",
+      "sentence": "她⟦丈夫⟧是医生。",
+      "translation": "Her ⟦husband⟧ is a doctor."
+    },
+    {
+      "n": 1078,
+      "rank": 1158,
+      "word": "够",
+      "pos": "verb",
+      "meaning": "(gòu) to be enough; enough",
+      "sentence": "钱⟦够⟧不够？",
+      "translation": "Is there ⟦enough⟧ money?"
+    },
+    {
+      "n": 1079,
+      "rank": 1161,
+      "word": "而已",
+      "pos": "part",
+      "meaning": "(éryǐ) only; that's all",
+      "sentence": "我只是问问⟦而已⟧。",
+      "translation": "I was only asking, ⟦that's all⟧."
+    },
+    {
+      "n": 1080,
+      "rank": 1162,
+      "word": "眼睛",
+      "pos": "noun",
+      "meaning": "(yǎnjing) eye",
+      "sentence": "她的⟦眼睛⟧很大。",
+      "translation": "She has big ⟦eyes⟧."
+    },
+    {
+      "n": 1081,
+      "rank": 1166,
+      "word": "别的",
+      "pos": "pron",
+      "meaning": "(biéde) other; something else",
+      "sentence": "你还要⟦别的⟧吗？",
+      "translation": "Do you want anything ⟦else⟧?"
+    },
+    {
+      "n": 1082,
+      "rank": 1169,
+      "word": "外面",
+      "pos": "noun",
+      "meaning": "(wàimian) outside",
+      "sentence": "⟦外面⟧在下雨。",
+      "translation": "It's raining ⟦outside⟧."
+    },
+    {
+      "n": 1083,
+      "rank": 1170,
+      "word": "掉",
+      "pos": "verb",
+      "meaning": "(diào) to fall; to drop; (after a verb) away, off",
+      "sentence": "我的手机⟦掉⟧在地上了。",
+      "translation": "My phone ⟦fell⟧ on the floor."
+    },
+    {
+      "n": 1084,
+      "rank": 1171,
+      "word": "待",
+      "pos": "verb",
+      "meaning": "(dāi) to stay",
+      "sentence": "我周末一直⟦待⟧在家里。",
+      "translation": "I ⟦stayed⟧ at home all weekend.",
+      "say": {
+        "alphabet": "sapi",
+        "ph": "dai 1"
+      }
+    },
+    {
+      "n": 1085,
+      "rank": 1172,
+      "word": "做到",
+      "pos": "verb",
+      "meaning": "(zuòdào) to manage to do; to achieve",
+      "sentence": "我相信你能⟦做到⟧。",
+      "translation": "I believe you can ⟦do it⟧."
+    },
+    {
+      "n": 1086,
+      "rank": 1173,
+      "word": "各位",
+      "pos": "pron",
+      "meaning": "(gèwèi) everyone (when speaking to a group)",
+      "sentence": "⟦各位⟧，请安静一下。",
+      "translation": "Quiet, please, ⟦everyone⟧."
+    },
+    {
+      "n": 1087,
+      "rank": 1175,
+      "word": "赢",
+      "pos": "verb",
+      "meaning": "(yíng) to win",
+      "sentence": "我们队⟦赢⟧了！",
+      "translation": "Our team ⟦won⟧!"
+    },
+    {
+      "n": 1088,
+      "rank": 1176,
+      "word": "啥",
+      "pos": "pron",
+      "meaning": "(shá) what (in everyday speech)",
+      "sentence": "你说⟦啥⟧？",
+      "translation": "⟦What⟧ did you say?"
+    },
+    {
+      "n": 1089,
+      "rank": 1178,
+      "word": "打开",
+      "pos": "verb",
+      "meaning": "(dǎkāi) to open; to turn on",
+      "sentence": "请⟦打开⟧窗户。",
+      "translation": "Please ⟦open⟧ the window."
+    },
+    {
+      "n": 1090,
+      "rank": 1179,
+      "word": "留下",
+      "pos": "verb",
+      "meaning": "(liúxià) to stay behind; to leave (behind)",
+      "sentence": "他给我⟦留下⟧了一封信。",
+      "translation": "He ⟦left⟧ me a letter."
+    },
+    {
+      "n": 1091,
+      "rank": 1180,
+      "word": "太好了",
+      "pos": "interj",
+      "meaning": "(tài hǎo le) great!; wonderful!",
+      "sentence": "你能来？⟦太好了⟧！",
+      "translation": "You can come? ⟦Great⟧!"
+    },
+    {
+      "n": 1092,
+      "rank": 1181,
+      "word": "回答",
+      "pos": "verb",
+      "meaning": "(huídá) to answer; answer",
+      "sentence": "请⟦回答⟧我的问题。",
+      "translation": "Please ⟦answer⟧ my question."
+    },
+    {
+      "n": 1093,
+      "rank": 1183,
+      "word": "上面",
+      "pos": "noun",
+      "meaning": "(shàngmian) on top; above",
+      "sentence": "书在桌子⟦上面⟧。",
+      "translation": "The book is ⟦on⟧ the table."
+    },
+    {
+      "n": 1094,
+      "rank": 1185,
+      "word": "猜",
+      "pos": "verb",
+      "meaning": "(cāi) to guess",
+      "sentence": "你⟦猜⟧我今天见到谁了？",
+      "translation": "⟦Guess⟧ who I saw today?"
+    },
+    {
+      "n": 1095,
+      "rank": 1186,
+      "word": "收到",
+      "pos": "verb",
+      "meaning": "(shōudào) to receive; to get",
+      "sentence": "你⟦收到⟧我的邮件了吗？",
+      "translation": "Did you ⟦get⟧ my email?"
+    },
+    {
+      "n": 1096,
+      "rank": 1187,
+      "word": "就算",
+      "pos": "conj",
+      "meaning": "(jiùsuàn) even if",
+      "sentence": "⟦就算⟧下雨，我也要去。",
+      "translation": "⟦Even if⟧ it rains, I'm still going."
+    },
+    {
+      "n": 1097,
+      "rank": 1188,
+      "word": "老婆",
+      "pos": "noun",
+      "meaning": "(lǎopo) wife (everyday word)",
+      "sentence": "我⟦老婆⟧做饭很好吃。",
+      "translation": "My ⟦wife⟧ is a great cook."
+    },
+    {
+      "n": 1098,
+      "rank": 1189,
+      "word": "有趣",
+      "pos": "adj",
+      "meaning": "(yǒuqù) interesting; fun",
+      "sentence": "这本书很⟦有趣⟧。",
+      "translation": "This book is very ⟦interesting⟧."
+    },
+    {
+      "n": 1099,
+      "rank": 1191,
+      "word": "伤害",
+      "pos": "verb",
+      "meaning": "(shānghài) to hurt; to harm",
+      "sentence": "我不想⟦伤害⟧你。",
+      "translation": "I don't want to ⟦hurt⟧ you."
+    },
+    {
+      "n": 1100,
+      "rank": 1192,
+      "word": "秘密",
+      "pos": "noun",
+      "meaning": "(mìmì) secret",
+      "sentence": "这是我们的⟦秘密⟧。",
+      "translation": "This is our ⟦secret⟧."
     }
   ]
 }
