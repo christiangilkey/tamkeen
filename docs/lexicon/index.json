@@ -258,16 +258,16 @@
   },
   "ex-tl": {
    "file": "tl-examples.json.gz",
-   "bytes": 986315,
-   "sha256": "5a17010c4bf301f272cc80bf51fe1ccd05f98556a9a86c88f9fd1c76af3e046a",
+   "bytes": 1017700,
+   "sha256": "b16416fcb6614bc0f78112ab0e55034b1425e99fffbb54a619a6f5e7ceee9b6c",
    "title": "Tagalog example sentences",
    "db": "Tatoeba + English Wiktionary (Wiktextract) + Tamkeen's Basics course",
    "license": "CC-BY-2.0-FR + CC-BY-SA-4.0",
-   "sentences": 22598,
+   "sentences": 23594,
    "wiktionary": 2058,
    "pronunciations": 22586,
-   "course": 990,
-   "forms": 3955
+   "course": 1986,
+   "forms": 4045
   },
   "ex-zh": {
    "file": "zh-examples.json.gz",
