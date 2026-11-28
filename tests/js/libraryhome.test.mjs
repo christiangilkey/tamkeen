@@ -4,7 +4,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { FRESH_BELOW, bubbleSizes, layoutBubbles, ringOf, usage } from "../../web/js/libraryhome.js";
+import { FRESH_BELOW, arrange, bubbleSizes, layoutBubbles, overlaps, primeUse, ringOf, usage } from "../../web/js/libraryhome.js";
 
 const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), "utf8");
 const KINDS = ["courses", "conversation", "podcasts", "youtube", "netflix", "pages", "books", "audiobooks", "reels", "videos", "audio", "lessons"]
@@ -85,4 +85,46 @@ test("a link to one of Basics' tabs still opens Basics with Home first (the Revi
   const library = read("web/js/pages/library.js");
   assert.ok(library.includes(`if (!query.get("show") && ["basics", "grammar"].includes(query.get("tab")) && isKind("courses")) query.set("show", "courses");`));
   assert.ok(library.indexOf(`["basics", "grammar"].includes(query.get("tab"))`) < library.indexOf("let kind = isKind(query.get(\"show\"))"));
+});
+
+// Movies/TV (the owner, 2026-11-28: "Then change the Netflix tab to movies/TV"): Netflix and Prime Video, one section.
+test("Prime Video counts towards Movies/TV: the titles words were saved from, those with a word in the last 30 days as recent", () => {
+  const now = Date.UTC(2026, 10, 28), day = 86400;
+  const cards = [
+    { episode_title: "Prime Video · Fallout · S1:E3", created_at: now / 1000 - 2 * day },
+    { episode_title: "Prime Video · Fallout · S1:E4", created_at: now / 1000 - 3 * day },
+    { episode_title: "Prime Video · The Boys", created_at: now / 1000 - 90 * day },
+    { source: "Prime Video", created_at: now / 1000 - 1 * day },
+    { episode_title: "Netflix · Elite", created_at: now / 1000 },
+    { episode_title: "Prime Videos are fun" },
+  ];
+  assert.deepEqual(primeUse(cards, now), { items: 3, recent: 2 });
+  assert.deepEqual(primeUse(null), { items: 0, recent: 0 });
+});
+
+test("Movies/TV: one name everywhere the section is meant, its old links still work, its two services side by side", () => {
+  const library = read("web/js/pages/library.js"), map = read("web/js/components/homemap.js"), sheet = read("web/js/components/addsheet.js");
+  assert.ok(library.includes('{ key: "netflix", label: "Movies/TV", icon: "film", feed: NETFLIX_FEED,'), "the kind keeps its key");
+  assert.ok(library.includes('if (query.get("show") === "movies") query.set("show", "netflix");'));
+  assert.match(library, /<h1>Movies\/TV<\/h1>/);
+  assert.match(library, /class="mtv-svc mtv-netflix"/);
+  assert.match(library, /class="mtv-svc mtv-prime"/);
+  assert.match(library, /add\(items, "netflix", prime\.items\); add\(recent, "netflix", prime\.recent\);/, "Prime Video's use is Movies/TV's");
+  assert.doesNotMatch(library, /key: "prime"/, "no bubble of its own");
+  assert.match(map, /return ring && ring\.why === "netflix" \? t\("Needs the browser extension"\) : "";/);
+  assert.match(map, /prime\.textContent = primeNote\(/);
+  assert.match(sheet, /\? "Movies\/TV" : w\.label/);
+  assert.match(read("web/css/media.css"), /\.mtv-services \{ display: flex; flex-wrap: wrap;/);
+  assert.match(read("web/js/icons.js"), /^  tv: `/m);
+});
+
+test("Movies/TV's bubble, with its two-line note, leaves nothing overlapping on the arranged map, phone and computer", () => {
+  const kinds = KINDS.map((k) => (k.key === "netflix" ? { ...k, note: true } : k));
+  for (const [W, H, phone] of [[358, 640, true], [980, 705, false]]) {
+    const sizes = bubbleSizes(kinds, { podcasts: 40, youtube: 22, netflix: 9, books: 11, reels: 8, courses: 6 }, { phone });
+    const { nodes, cx, cy } = layoutBubbles(sizes, W, H, { phone });
+    const bodies = [{ key: "hub", hub: true, x: cx, y: cy, w: phone ? 90 : 150, h: phone ? 40 : 60 },
+      ...nodes.map((n) => ({ key: n.key, x: n.x, y: n.y, r: n.r, ...(n.below ? { lw: n.note ? 128 : 80, lh: n.note ? 52 : 18 } : {}) }))];
+    assert.deepEqual(overlaps(arrange(bodies, { W, H }), W, H), [], `${W}`);
+  }
 });
