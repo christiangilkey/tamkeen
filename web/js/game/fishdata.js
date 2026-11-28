@@ -18,6 +18,16 @@ export const PONDS = [
   { id: "dusk", name: "Moon pool", scene: "forest", water: ["#140a26", "#241448", "#40287a", "#ff9cf0"], open: { gyms: 6, caught: 300 } },
 ];
 export const pondById = (id) => PONDS.find((p) => p.id === id) || PONDS[0];
+/**
+ * Lantern bay: the starting pond remade for the village (the owner, 2026-11-28: the default pond "remade and renamed to
+ * fit the new village"; he picked "Lantern bay"): the village across the bay at dusk (habitat/harbour/, drawn by hand),
+ * the village sea's blue, and plain names for its two "Neon" fish. It comes with the steam boat (prototype "boat"),
+ * which puts it in place when it loads (boat.js applyLanternBay), so the two are released together.
+ */
+export const LANTERN_BAY = {
+  pond: { id: "tide", name: "Lantern bay", scene: "harbour", water: ["#0e2b58", "#13396e", "#205b96", "#a2cee6"] },
+  fish: [{ id: "clownfish", name: "Clownfish" }, { id: "seahorse", name: "Seahorse" }],
+};
 
 /**
  * The fish: nine in each pond (the owner, 2026-11-25: "lots more types of fish, a few being much more rare than
