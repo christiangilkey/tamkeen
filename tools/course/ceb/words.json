@@ -10823,6 +10823,457 @@
       "meaning": "billion",
       "sentence": "Usa ka ⟦bilyon⟧ ang gasto sa tulay.",
       "translation": "The bridge cost a ⟦billion⟧."
+    },
+    {
+      "n": 1201,
+      "rank": 1557,
+      "word": "silag",
+      "pos": "verb",
+      "meaning": "to hate; to loathe (gikasilagan)",
+      "sentence": "⟦Gikasilagan⟧ nako ang bakak.",
+      "translation": "I ⟦hate⟧ lies."
+    },
+    {
+      "n": 1202,
+      "rank": 1558,
+      "word": "kasadpan",
+      "pos": "noun",
+      "meaning": "west",
+      "sentence": "Mosalop ang adlaw sa ⟦kasadpan⟧.",
+      "translation": "The sun sets in the ⟦west⟧."
+    },
+    {
+      "n": 1203,
+      "rank": 1560,
+      "word": "handuraw",
+      "pos": "verb",
+      "meaning": "to imagine",
+      "sentence": "⟦Handurawa⟧ ang imong kaugmaon.",
+      "translation": "⟦Imagine⟧ your future."
+    },
+    {
+      "n": 1204,
+      "rank": 1562,
+      "word": "diyutay",
+      "pos": "adj",
+      "meaning": "a little; few (kadiyot: a moment)",
+      "sentence": "⟦Diyutay⟧ ra ang nabilin.",
+      "translation": "Only ⟦a little⟧ is left."
+    },
+    {
+      "n": 1205,
+      "rank": 1563,
+      "word": "duda",
+      "pos": "verb",
+      "meaning": "to suspect; to doubt",
+      "sentence": "⟦Nagduda⟧ ko nga namakak siya.",
+      "translation": "I ⟦suspect⟧ he lied."
+    },
+    {
+      "n": 1206,
+      "rank": 1566,
+      "word": "direksyon",
+      "pos": "noun",
+      "meaning": "direction",
+      "sentence": "Sayop ang among ⟦direksyon⟧.",
+      "translation": "We went the wrong ⟦direction⟧."
+    },
+    {
+      "n": 1207,
+      "rank": 1567,
+      "word": "pinggan",
+      "pos": "noun",
+      "meaning": "plate; dishes",
+      "sentence": "Hugasi ang mga ⟦pinggan⟧.",
+      "translation": "Wash the ⟦dishes⟧."
+    },
+    {
+      "n": 1208,
+      "rank": 1570,
+      "word": "balo",
+      "pos": "noun",
+      "meaning": "widow; widower",
+      "sentence": "⟦Balo⟧ na siya.",
+      "translation": "She's a ⟦widow⟧ now."
+    },
+    {
+      "n": 1209,
+      "rank": 1571,
+      "word": "titulo",
+      "pos": "noun",
+      "meaning": "title (to land); degree",
+      "sentence": "Wala pay ⟦titulo⟧ ang yuta.",
+      "translation": "The land has no ⟦title⟧ yet."
+    },
+    {
+      "n": 1210,
+      "rank": 1572,
+      "word": "baby",
+      "pos": "noun",
+      "meaning": "baby",
+      "sentence": "Natulog na ang ⟦baby⟧.",
+      "translation": "The ⟦baby⟧ is asleep."
+    },
+    {
+      "n": 1211,
+      "rank": 1573,
+      "word": "bill",
+      "pos": "noun",
+      "meaning": "bill (to pay)",
+      "sentence": "Pila ang ⟦bill⟧ sa kuryente?",
+      "translation": "How much is the electric ⟦bill⟧?"
+    },
+    {
+      "n": 1212,
+      "rank": 1576,
+      "word": "apply",
+      "pos": "verb",
+      "meaning": "to apply (for a job, a loan)",
+      "sentence": "⟦Mag-apply⟧ ko og trabaho.",
+      "translation": "I'm going to ⟦apply⟧ for a job."
+    },
+    {
+      "n": 1213,
+      "rank": 1578,
+      "word": "print",
+      "pos": "verb",
+      "meaning": "to print",
+      "sentence": "⟦I-print⟧ nako ang tiket.",
+      "translation": "I'll ⟦print⟧ the ticket."
+    },
+    {
+      "n": 1214,
+      "rank": 1579,
+      "word": "hinulsol",
+      "pos": "verb",
+      "meaning": "to repent; to regret",
+      "sentence": "⟦Naghinulsol⟧ siya sa iyang sala.",
+      "translation": "He ⟦repented⟧ of his sin."
+    },
+    {
+      "n": 1215,
+      "rank": 1581,
+      "word": "sektor",
+      "pos": "noun",
+      "meaning": "sector",
+      "sentence": "Lig-on ang ⟦sektor⟧ sa turismo.",
+      "translation": "The tourism ⟦sector⟧ is strong."
+    },
+    {
+      "n": 1216,
+      "rank": 1582,
+      "word": "sigarilyo",
+      "pos": "noun",
+      "meaning": "cigarette",
+      "sentence": "Usa ka pakete sa ⟦sigarilyo⟧, palihug.",
+      "translation": "A pack of ⟦cigarettes⟧, please."
+    },
+    {
+      "n": 1217,
+      "rank": 1583,
+      "word": "katahum",
+      "pos": "noun",
+      "meaning": "beauty",
+      "sentence": "Nakurat ko sa ⟦katahum⟧ sa baybayon.",
+      "translation": "The ⟦beauty⟧ of the beach amazed me."
+    },
+    {
+      "n": 1218,
+      "rank": 1584,
+      "word": "gwapa",
+      "pos": "adj",
+      "meaning": "pretty; beautiful (a woman)",
+      "sentence": "⟦Gwapa⟧ kaayo ka karon.",
+      "translation": "You look really ⟦pretty⟧ today."
+    },
+    {
+      "n": 1219,
+      "rank": 1585,
+      "word": "kandidato",
+      "pos": "noun",
+      "meaning": "candidate",
+      "sentence": "Kinsa ang imong ⟦kandidato⟧?",
+      "translation": "Who's your ⟦candidate⟧?"
+    },
+    {
+      "n": 1220,
+      "rank": 1592,
+      "word": "gimbuhaton",
+      "pos": "noun",
+      "meaning": "duty; task",
+      "sentence": "Kini ang imong ⟦gimbuhaton⟧.",
+      "translation": "This is your ⟦duty⟧."
+    },
+    {
+      "n": 1221,
+      "rank": 1593,
+      "word": "sorry",
+      "pos": "interj",
+      "meaning": "sorry",
+      "sentence": "⟦Sorry⟧, nalate ko.",
+      "translation": "⟦Sorry⟧, I'm late."
+    },
+    {
+      "n": 1222,
+      "rank": 1594,
+      "word": "arang-arang",
+      "pos": "adj",
+      "meaning": "so-so; a bit better",
+      "sentence": "⟦Arang-arang⟧ na siya karon.",
+      "translation": "He's ⟦a bit better⟧ now."
+    },
+    {
+      "n": 1223,
+      "rank": 1595,
+      "word": "limitado",
+      "pos": "adj",
+      "meaning": "limited",
+      "sentence": "⟦Limitado⟧ ra ang among oras.",
+      "translation": "Our time is ⟦limited⟧."
+    },
+    {
+      "n": 1224,
+      "rank": 1596,
+      "word": "test",
+      "pos": "noun",
+      "meaning": "test (at school, at the doctor's)",
+      "sentence": "Lisud ang ⟦test⟧ ganina.",
+      "translation": "The ⟦test⟧ earlier was hard."
+    },
+    {
+      "n": 1225,
+      "rank": 1597,
+      "word": "puro",
+      "pos": "adj",
+      "meaning": "pure; nothing but",
+      "sentence": "⟦Puro⟧ lang ka sulti.",
+      "translation": "You're ⟦all⟧ talk."
+    },
+    {
+      "n": 1226,
+      "rank": 1598,
+      "word": "pakete",
+      "pos": "noun",
+      "meaning": "package; pack",
+      "sentence": "Naabot na ang imong ⟦pakete⟧.",
+      "translation": "Your ⟦package⟧ has arrived."
+    },
+    {
+      "n": 1227,
+      "rank": 1600,
+      "word": "abaga",
+      "pos": "noun",
+      "meaning": "shoulder",
+      "sentence": "Sakit ang akong ⟦abaga⟧.",
+      "translation": "My ⟦shoulder⟧ hurts."
+    },
+    {
+      "n": 1228,
+      "rank": 1601,
+      "word": "lungag",
+      "pos": "noun",
+      "meaning": "hole",
+      "sentence": "Naay ⟦lungag⟧ ang akong medyas.",
+      "translation": "There's a ⟦hole⟧ in my sock."
+    },
+    {
+      "n": 1229,
+      "rank": 1605,
+      "word": "kuya",
+      "pos": "noun",
+      "meaning": "big brother; (polite, to a young man)",
+      "sentence": "Nagtrabaho sa abroad ang akong ⟦kuya⟧.",
+      "translation": "My ⟦big brother⟧ works abroad."
+    },
+    {
+      "n": 1230,
+      "rank": 1607,
+      "word": "gobernador",
+      "pos": "noun",
+      "meaning": "governor",
+      "sentence": "Mibisita ang ⟦gobernador⟧ sa among lungsod.",
+      "translation": "The ⟦governor⟧ visited our town."
+    },
+    {
+      "n": 1231,
+      "rank": 1608,
+      "word": "lab-as",
+      "pos": "adj",
+      "meaning": "fresh (fish, meat)",
+      "sentence": "⟦Lab-as⟧ pa ang isda.",
+      "translation": "The fish is still ⟦fresh⟧."
+    },
+    {
+      "n": 1232,
+      "rank": 1612,
+      "word": "patatas",
+      "pos": "noun",
+      "meaning": "potato",
+      "sentence": "Ganahan ko og pritong ⟦patatas⟧.",
+      "translation": "I like fried ⟦potatoes⟧."
+    },
+    {
+      "n": 1233,
+      "rank": 1614,
+      "word": "probinsya",
+      "pos": "noun",
+      "meaning": "province; the countryside",
+      "sentence": "Taga-⟦probinsya⟧ ko.",
+      "translation": "I'm from the ⟦province⟧."
+    },
+    {
+      "n": 1234,
+      "rank": 1616,
+      "word": "ekipo",
+      "pos": "noun",
+      "meaning": "team; equipment",
+      "sentence": "Nidaog ang among ⟦ekipo⟧.",
+      "translation": "Our ⟦team⟧ won."
+    },
+    {
+      "n": 1235,
+      "rank": 1618,
+      "word": "kuyaw",
+      "pos": "adj",
+      "meaning": "dangerous; scary",
+      "sentence": "⟦Kuyaw⟧ kaayo diha, ayaw pagduol.",
+      "translation": "It's really ⟦dangerous⟧ there, stay away."
+    },
+    {
+      "n": 1236,
+      "rank": 1619,
+      "word": "pilit",
+      "pos": "verb",
+      "meaning": "to stick (on); sticky (rice)",
+      "sentence": "⟦Ipapilit⟧ ang litrato sa bungbong.",
+      "translation": "⟦Stick⟧ the photo on the wall."
+    },
+    {
+      "n": 1237,
+      "rank": 1621,
+      "word": "mag-uuma",
+      "pos": "noun",
+      "meaning": "farmer",
+      "sentence": "⟦Mag-uuma⟧ ang akong amahan.",
+      "translation": "My father is a ⟦farmer⟧."
+    },
+    {
+      "n": 1238,
+      "rank": 1622,
+      "word": "berde",
+      "pos": "adj",
+      "meaning": "green",
+      "sentence": "⟦Berde⟧ ang akong paborito nga kolor.",
+      "translation": "⟦Green⟧ is my favourite colour."
+    },
+    {
+      "n": 1239,
+      "rank": 1623,
+      "word": "abogado",
+      "pos": "noun",
+      "meaning": "lawyer",
+      "sentence": "Kinahanglan ko og ⟦abogado⟧.",
+      "translation": "I need a ⟦lawyer⟧."
+    },
+    {
+      "n": 1240,
+      "rank": 1624,
+      "word": "sumpa",
+      "pos": "verb",
+      "meaning": "to swear (an oath); oath (panumpa)",
+      "sentence": "⟦Nanumpa⟧ siya nga dili na mobalik.",
+      "translation": "He ⟦swore⟧ he would never come back.",
+      "form": "nanumpa"
+    },
+    {
+      "n": 1241,
+      "rank": 1625,
+      "word": "halangdon",
+      "pos": "adj",
+      "meaning": "noble; honourable",
+      "sentence": "⟦Halangdon⟧ ang iyang tumong.",
+      "translation": "Her goal is ⟦noble⟧."
+    },
+    {
+      "n": 1242,
+      "rank": 1626,
+      "word": "krus",
+      "pos": "noun",
+      "meaning": "cross",
+      "sentence": "Naay ⟦krus⟧ sa ibabaw sa simbahan.",
+      "translation": "There's a ⟦cross⟧ on top of the church."
+    },
+    {
+      "n": 1243,
+      "rank": 1627,
+      "word": "praktikal",
+      "pos": "adj",
+      "meaning": "practical",
+      "sentence": "Mas ⟦praktikal⟧ kung mosakay ta og bus.",
+      "translation": "It's more ⟦practical⟧ if we take the bus."
+    },
+    {
+      "n": 1244,
+      "rank": 1628,
+      "word": "budget",
+      "pos": "noun",
+      "meaning": "budget; money set aside",
+      "sentence": "Wala koy ⟦budget⟧ ana.",
+      "translation": "I don't have the ⟦budget⟧ for that."
+    },
+    {
+      "n": 1245,
+      "rank": 1629,
+      "word": "militar",
+      "pos": "noun",
+      "meaning": "military",
+      "sentence": "Nisulod siya sa ⟦militar⟧.",
+      "translation": "He joined the ⟦military⟧."
+    },
+    {
+      "n": 1246,
+      "rank": 1637,
+      "word": "tana",
+      "pos": "interj",
+      "meaning": "come on; let's (go)",
+      "sentence": "⟦Tana⟧, kaon na ta!",
+      "translation": "⟦Come on⟧, let's eat!"
+    },
+    {
+      "n": 1247,
+      "rank": 1639,
+      "word": "tiket",
+      "pos": "noun",
+      "meaning": "ticket",
+      "sentence": "Nakapalit na ka og ⟦tiket⟧?",
+      "translation": "Have you bought a ⟦ticket⟧ yet?"
+    },
+    {
+      "n": 1248,
+      "rank": 1640,
+      "word": "siyam",
+      "pos": "num",
+      "meaning": "nine",
+      "sentence": "⟦Siyam⟧ ka tuig na siya.",
+      "translation": "She's ⟦nine⟧ years old."
+    },
+    {
+      "n": 1249,
+      "rank": 1646,
+      "word": "mapa",
+      "pos": "noun",
+      "meaning": "map",
+      "sentence": "Tan-awa ang ⟦mapa⟧.",
+      "translation": "Look at the ⟦map⟧."
+    },
+    {
+      "n": 1250,
+      "rank": 1648,
+      "word": "sapa",
+      "pos": "noun",
+      "meaning": "stream; creek",
+      "sentence": "Naligo mi sa ⟦sapa⟧.",
+      "translation": "We swam in the ⟦stream⟧."
     }
   ]
 }
