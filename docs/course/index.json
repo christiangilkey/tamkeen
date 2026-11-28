@@ -69,17 +69,17 @@
    "file": "en/course.json",
    "title": "English basics",
    "variety": "American English",
-   "words": 1000,
-   "planned": 1000,
-   "bytes": 425106,
+   "words": 1100,
+   "planned": 3000,
+   "bytes": 450778,
    "audio_bytes": 10924244,
-   "sha256": "3782963026683489f9e206d5d8bf7ba5f3984d008395fb3d92062810a8ba1081",
+   "sha256": "9e188c4b9df8ecb7b68d83e8e084115479a62911545d6d521e0161fed7bcd9a0",
    "voice": {
     "engine": "azure",
     "name": "Jenny (Azure, United States)",
     "synthetic": true
    },
-   "built": "2026-10-25"
+   "built": "2026-11-27"
   },
   "es": {
    "file": "es/course.json",
