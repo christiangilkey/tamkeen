@@ -2,7 +2,8 @@
   "lang": "ru",
   "title": "Russian basics",
   "variety": "Standard Russian",
-  "about": "The most common words of written and spoken Russian (wordfreq counts, grouped by dictionary word with tools/course/ru/rank.py and the OpenRussian.org dictionary; the two verbs of an aspect pair count as two words), most common first, 50 to a unit. Names of people and places are left out. Each word has one short everyday sentence that uses it the way native speakers do, written with ё and without stress marks, and its English translation; ⟦ ⟧ marks the part that translates the word. The meaning shows where the word's stress falls (до́ма), except in words of one vowel and words with ё, which is always stressed.",
+  "planned": 3000,
+  "about": "The 3,000 most common words of spoken and written Russian, most common first, 50 to a unit: words 1-1000 from wordfreq counts, words 1001-3000 weighted toward speech (70% film and TV subtitles, OpenSubtitles 2018, and 30% wordfreq; tools/course/ru/candidates.json), both grouped by dictionary word with tools/course/ru/rank.py and the OpenRussian.org dictionary; the two verbs of an aspect pair count as two words. Names of people and places are left out. Each word has one short everyday sentence that uses it the way native speakers do, written with ё and without stress marks, and its English translation; ⟦ ⟧ marks the part that translates the word. The meaning shows where the word's stress falls (до́ма), except in words of one vowel and words with ё, which is always stressed.",
   "words": [
     {
       "n": 1,
@@ -9404,6 +9405,475 @@
       "sentence": "Давай ⟦поедем⟧ на море!",
       "translation": "Let's ⟦go⟧ to the seaside!",
       "form": "поедем"
+    },
+    {
+      "n": 1001,
+      "rank": 1001,
+      "word": "ладно",
+      "pos": "part",
+      "meaning": "OK; all right; fine (ла́дно)",
+      "sentence": "⟦Ладно⟧, я согласен.",
+      "translation": "⟦OK⟧, I agree."
+    },
+    {
+      "n": 1002,
+      "rank": 1002,
+      "word": "что-нибудь",
+      "pos": "pron",
+      "meaning": "anything; something, in questions and requests (что́-нибудь)",
+      "sentence": "Хочешь ⟦что-нибудь⟧ выпить?",
+      "translation": "Do you want ⟦something⟧ to drink?"
+    },
+    {
+      "n": 1003,
+      "rank": 1003,
+      "word": "эй",
+      "pos": "interj",
+      "meaning": "hey",
+      "sentence": "⟦Эй⟧, подожди меня!",
+      "translation": "⟦Hey⟧, wait for me!"
+    },
+    {
+      "n": 1004,
+      "rank": 1004,
+      "word": "мистер",
+      "pos": "noun",
+      "meaning": "Mr; mister, for English-speaking men (ми́стер)",
+      "sentence": "⟦Мистер⟧ Смит уже здесь.",
+      "translation": "⟦Mr⟧ Smith is already here."
+    },
+    {
+      "n": 1005,
+      "rank": 1005,
+      "word": "чёрт",
+      "pos": "noun",
+      "meaning": "devil; damn! (чёрт возьми́)",
+      "sentence": "⟦Чёрт⟧, я опять опоздал!",
+      "translation": "⟦Damn⟧, I'm late again!"
+    },
+    {
+      "n": 1006,
+      "rank": 1006,
+      "word": "боже",
+      "pos": "interj",
+      "meaning": "(my) God!; oh God (бо́же мой)",
+      "sentence": "⟦Боже⟧ мой, какой ужас!",
+      "translation": "Oh my ⟦God⟧, how awful!"
+    },
+    {
+      "n": 1007,
+      "rank": 1008,
+      "word": "сэр",
+      "pos": "noun",
+      "meaning": "sir",
+      "sentence": "Да, ⟦сэр⟧, я понял.",
+      "translation": "Yes, ⟦sir⟧, I understand."
+    },
+    {
+      "n": 1008,
+      "rank": 1009,
+      "word": "поговорить",
+      "pos": "verb",
+      "meaning": "to talk; to have a talk (поговори́ть, pf.)",
+      "sentence": "Нам надо ⟦поговорить⟧.",
+      "translation": "We need to ⟦talk⟧."
+    },
+    {
+      "n": 1009,
+      "rank": 1010,
+      "word": "простить",
+      "pos": "verb",
+      "meaning": "to forgive; прости́(те): sorry; excuse me (прости́ть, pf.)",
+      "sentence": "⟦Прости⟧, я не хотел.",
+      "translation": "⟦Sorry⟧, I didn't mean to.",
+      "form": "Прости"
+    },
+    {
+      "n": 1010,
+      "rank": 1012,
+      "word": "кое-что",
+      "pos": "pron",
+      "meaning": "something, without saying what (ко́е-что)",
+      "sentence": "Я хочу тебе ⟦кое-что⟧ показать.",
+      "translation": "I want to show you ⟦something⟧."
+    },
+    {
+      "n": 1011,
+      "rank": 1013,
+      "word": "похоже",
+      "pos": "adv",
+      "meaning": "it seems; it looks like (похо́же)",
+      "sentence": "⟦Похоже⟧, будет дождь.",
+      "translation": "⟦It looks like⟧ it's going to rain."
+    },
+    {
+      "n": 1012,
+      "rank": 1014,
+      "word": "отлично",
+      "pos": "adv",
+      "meaning": "excellent; great; very well (отли́чно)",
+      "sentence": "⟦Отлично⟧, тогда до завтра!",
+      "translation": "⟦Great⟧, see you tomorrow then!"
+    },
+    {
+      "n": 1013,
+      "rank": 1015,
+      "word": "подождать",
+      "pos": "verb",
+      "meaning": "to wait (a while) (подожда́ть, pf.)",
+      "sentence": "⟦Подождите⟧ минуту, пожалуйста.",
+      "translation": "⟦Wait⟧ a minute, please.",
+      "form": "Подождите"
+    },
+    {
+      "n": 1014,
+      "rank": 1016,
+      "word": "разве",
+      "pos": "part",
+      "meaning": "really?; surely not (in a question) (ра́зве)",
+      "sentence": "⟦Разве⟧ ты не знал?",
+      "translation": "⟦Didn't⟧ you know?"
+    },
+    {
+      "n": 1015,
+      "rank": 1018,
+      "word": "ага",
+      "pos": "interj",
+      "meaning": "uh-huh; yeah; aha (ага́)",
+      "sentence": "⟦Ага⟧, понятно.",
+      "translation": "⟦Aha⟧, I see."
+    },
+    {
+      "n": 1016,
+      "rank": 1020,
+      "word": "послушать",
+      "pos": "verb",
+      "meaning": "to listen (a while); послу́шай: listen (послу́шать, pf.)",
+      "sentence": "⟦Послушай⟧, у меня есть идея.",
+      "translation": "⟦Listen⟧, I have an idea.",
+      "form": "Послушай"
+    },
+    {
+      "n": 1017,
+      "rank": 1021,
+      "word": "жаль",
+      "pos": "adv",
+      "meaning": "(it's) a pity; sorry",
+      "sentence": "Очень ⟦жаль⟧, что ты не придёшь.",
+      "translation": "It's a real ⟦pity⟧ you're not coming."
+    },
+    {
+      "n": 1018,
+      "rank": 1022,
+      "word": "хватить",
+      "pos": "verb",
+      "meaning": "to be enough; хва́тит!: that's enough! (хвати́ть, pf.)",
+      "sentence": "⟦Хватит⟧ спорить!",
+      "translation": "⟦Enough⟧ arguing!",
+      "form": "Хватит"
+    },
+    {
+      "n": 1019,
+      "rank": 1023,
+      "word": "милый",
+      "pos": "adj",
+      "meaning": "sweet; nice; dear (ми́лый)",
+      "sentence": "Какой ⟦милый⟧ котёнок!",
+      "translation": "What a ⟦sweet⟧ kitten!"
+    },
+    {
+      "n": 1020,
+      "rank": 1024,
+      "word": "отсюда",
+      "pos": "adv",
+      "meaning": "from here (отсю́да)",
+      "sentence": "Уходи ⟦отсюда⟧!",
+      "translation": "Get out ⟦of here⟧!"
+    },
+    {
+      "n": 1021,
+      "rank": 1025,
+      "word": "верно",
+      "pos": "adv",
+      "meaning": "right; true; correct (ве́рно)",
+      "sentence": "Совершенно ⟦верно⟧!",
+      "translation": "Absolutely ⟦right⟧!"
+    },
+    {
+      "n": 1022,
+      "rank": 1026,
+      "word": "серьёзно",
+      "pos": "adv",
+      "meaning": "seriously; really?",
+      "sentence": "Ты ⟦серьёзно⟧?",
+      "translation": "Are you ⟦serious⟧?"
+    },
+    {
+      "n": 1023,
+      "rank": 1028,
+      "word": "насчёт",
+      "pos": "prep",
+      "meaning": "about; regarding",
+      "sentence": "Что ⟦насчёт⟧ ужина?",
+      "translation": "What ⟦about⟧ dinner?"
+    },
+    {
+      "n": 1024,
+      "rank": 1030,
+      "word": "итак",
+      "pos": "conj",
+      "meaning": "so; well then (ита́к)",
+      "sentence": "⟦Итак⟧, начнём урок.",
+      "translation": "⟦So⟧, let's start the lesson."
+    },
+    {
+      "n": 1025,
+      "rank": 1032,
+      "word": "ясно",
+      "pos": "adv",
+      "meaning": "clear; I see; clearly (я́сно)",
+      "sentence": "Всё ⟦ясно⟧, спасибо.",
+      "translation": "It's all ⟦clear⟧, thanks."
+    },
+    {
+      "n": 1026,
+      "rank": 1034,
+      "word": "поверить",
+      "pos": "verb",
+      "meaning": "to believe (пове́рить, pf.)",
+      "sentence": "Я не могу в это ⟦поверить⟧!",
+      "translation": "I can't ⟦believe⟧ it!"
+    },
+    {
+      "n": 1027,
+      "rank": 1035,
+      "word": "уходить",
+      "pos": "verb",
+      "meaning": "to leave; to go away (уходи́ть)",
+      "sentence": "Ты уже ⟦уходишь⟧?",
+      "translation": "Are you ⟦leaving⟧ already?",
+      "form": "уходишь"
+    },
+    {
+      "n": 1028,
+      "rank": 1036,
+      "word": "позвонить",
+      "pos": "verb",
+      "meaning": "to call; to phone; to ring (позвони́ть, pf.)",
+      "sentence": "⟦Позвони⟧ мне вечером.",
+      "translation": "⟦Call⟧ me in the evening.",
+      "form": "Позвони"
+    },
+    {
+      "n": 1029,
+      "rank": 1037,
+      "word": "нормально",
+      "pos": "adv",
+      "meaning": "fine; OK; normally (норма́льно)",
+      "sentence": "— Как дела? — ⟦Нормально⟧.",
+      "translation": "\"How are you?\" \"⟦Fine⟧.\""
+    },
+    {
+      "n": 1030,
+      "rank": 1038,
+      "word": "извинить",
+      "pos": "verb",
+      "meaning": "to excuse; to forgive; извини́(те): sorry; excuse me (извини́ть, pf.)",
+      "sentence": "⟦Извините⟧, где здесь туалет?",
+      "translation": "⟦Excuse me⟧, where's the toilet?",
+      "form": "Извините"
+    },
+    {
+      "n": 1031,
+      "rank": 1040,
+      "word": "звать",
+      "pos": "verb",
+      "meaning": "to call; как тебя́ зову́т?: what's your name?",
+      "sentence": "Как тебя ⟦зовут⟧?",
+      "translation": "What's your ⟦name⟧?",
+      "form": "зовут"
+    },
+    {
+      "n": 1032,
+      "rank": 1041,
+      "word": "мисс",
+      "pos": "noun",
+      "meaning": "Miss",
+      "sentence": "⟦Мисс⟧ Браун — наша учительница.",
+      "translation": "⟦Miss⟧ Brown is our teacher."
+    },
+    {
+      "n": 1033,
+      "rank": 1042,
+      "word": "господи",
+      "pos": "interj",
+      "meaning": "(oh) Lord!; good God! (го́споди)",
+      "sentence": "⟦Господи⟧, как я устал!",
+      "translation": "⟦Lord⟧, I'm so tired!"
+    },
+    {
+      "n": 1034,
+      "rank": 1043,
+      "word": "попробовать",
+      "pos": "verb",
+      "meaning": "to try; to taste (попро́бовать, pf.)",
+      "sentence": "Можно ⟦попробовать⟧?",
+      "translation": "Can I ⟦try⟧ it?"
+    },
+    {
+      "n": 1035,
+      "rank": 1045,
+      "word": "спасти",
+      "pos": "verb",
+      "meaning": "to save; to rescue (спасти́, pf.)",
+      "sentence": "Врачи ⟦спасли⟧ ему жизнь.",
+      "translation": "The doctors ⟦saved⟧ his life.",
+      "form": "спасли"
+    },
+    {
+      "n": 1036,
+      "rank": 1046,
+      "word": "шанс",
+      "pos": "noun",
+      "meaning": "chance",
+      "sentence": "Дай мне ещё один ⟦шанс⟧.",
+      "translation": "Give me one more ⟦chance⟧."
+    },
+    {
+      "n": 1037,
+      "rank": 1047,
+      "word": "встретиться",
+      "pos": "verb",
+      "meaning": "to meet (each other) (встре́титься, pf.)",
+      "sentence": "Давай ⟦встретимся⟧ у метро.",
+      "translation": "Let's ⟦meet⟧ at the metro.",
+      "form": "встретимся"
+    },
+    {
+      "n": 1038,
+      "rank": 1048,
+      "word": "попросить",
+      "pos": "verb",
+      "meaning": "to ask (for) (попроси́ть, pf.)",
+      "sentence": "Я ⟦попросил⟧ его помочь.",
+      "translation": "I ⟦asked⟧ him to help.",
+      "form": "попросил"
+    },
+    {
+      "n": 1039,
+      "rank": 1049,
+      "word": "миссис",
+      "pos": "noun",
+      "meaning": "Mrs (ми́ссис)",
+      "sentence": "⟦Миссис⟧ Джонс живёт рядом.",
+      "translation": "⟦Mrs⟧ Jones lives nearby."
+    },
+    {
+      "n": 1040,
+      "rank": 1051,
+      "word": "здорово",
+      "pos": "adv",
+      "meaning": "great!; cool (здо́рово)",
+      "sentence": "Как ⟦здорово⟧!",
+      "translation": "How ⟦great⟧!"
+    },
+    {
+      "n": 1041,
+      "rank": 1052,
+      "word": "понравиться",
+      "pos": "verb",
+      "meaning": "to like (мне понра́вилось: I liked it) (понра́виться, pf.)",
+      "sentence": "Тебе ⟦понравился⟧ фильм?",
+      "translation": "Did you ⟦like⟧ the film?",
+      "form": "понравился"
+    },
+    {
+      "n": 1042,
+      "rank": 1053,
+      "word": "забрать",
+      "pos": "verb",
+      "meaning": "to take (away); to pick up (забра́ть, pf.)",
+      "sentence": "Я ⟦заберу⟧ детей из школы.",
+      "translation": "I'll ⟦pick up⟧ the kids from school.",
+      "form": "заберу"
+    },
+    {
+      "n": 1043,
+      "rank": 1055,
+      "word": "обещать",
+      "pos": "verb",
+      "meaning": "to promise (обеща́ть)",
+      "sentence": "Я ⟦обещаю⟧, что приду.",
+      "translation": "I ⟦promise⟧ I'll come.",
+      "form": "обещаю"
+    },
+    {
+      "n": 1044,
+      "rank": 1056,
+      "word": "секунда",
+      "pos": "noun",
+      "meaning": "second (секу́нда)",
+      "sentence": "Одну ⟦секунду⟧!",
+      "translation": "Just a ⟦second⟧!",
+      "form": "секунду"
+    },
+    {
+      "n": 1045,
+      "rank": 1057,
+      "word": "тюрьма",
+      "pos": "noun",
+      "meaning": "prison; jail (тюрьма́)",
+      "sentence": "Его посадили в ⟦тюрьму⟧.",
+      "translation": "He was sent to ⟦prison⟧.",
+      "form": "тюрьму"
+    },
+    {
+      "n": 1046,
+      "rank": 1058,
+      "word": "звонить",
+      "pos": "verb",
+      "meaning": "to call; to ring (звони́ть)",
+      "sentence": "Тебе кто-то ⟦звонил⟧.",
+      "translation": "Someone ⟦called⟧ you.",
+      "form": "звонил"
+    },
+    {
+      "n": 1047,
+      "rank": 1059,
+      "word": "заставить",
+      "pos": "verb",
+      "meaning": "to make (someone do); to force (заста́вить, pf.)",
+      "sentence": "Мама ⟦заставила⟧ меня убрать комнату.",
+      "translation": "Mum ⟦made⟧ me tidy my room.",
+      "form": "заставила"
+    },
+    {
+      "n": 1048,
+      "rank": 1060,
+      "word": "прекрасно",
+      "pos": "adv",
+      "meaning": "perfectly; wonderful; very well (прекра́сно)",
+      "sentence": "Я ⟦прекрасно⟧ тебя понимаю.",
+      "translation": "I understand you ⟦perfectly⟧."
+    },
+    {
+      "n": 1049,
+      "rank": 1061,
+      "word": "перестать",
+      "pos": "verb",
+      "meaning": "to stop (doing) (переста́ть, pf.)",
+      "sentence": "⟦Перестань⟧ кричать!",
+      "translation": "⟦Stop⟧ shouting!",
+      "form": "Перестань"
+    },
+    {
+      "n": 1050,
+      "rank": 1063,
+      "word": "понятно",
+      "pos": "adv",
+      "meaning": "I see; clear; understandable (поня́тно)",
+      "sentence": "А, теперь ⟦понятно⟧.",
+      "translation": "Ah, now I ⟦see⟧."
     }
   ]
 }
