@@ -7130,11 +7130,6 @@
   "f": "web/js/components/homemap.js"
  },
  {
-  "id": "039122fa",
-  "k": "Needs the computer app",
-  "f": "web/js/components/homemap.js"
- },
- {
   "id": "cec9480a",
   "k": "Needs your own key",
   "f": "web/js/components/homemap.js"
@@ -19570,6 +19565,21 @@
   "f": "web/js/game/fishdata.js"
  },
  {
+  "id": "3800d93c",
+  "k": "Lantern bay",
+  "f": "web/js/game/fishdata.js"
+ },
+ {
+  "id": "a79ce0fa",
+  "k": "Clownfish",
+  "f": "web/js/game/fishdata.js"
+ },
+ {
+  "id": "a4b5eddc",
+  "k": "Seahorse",
+  "f": "web/js/game/fishdata.js"
+ },
+ {
   "id": "b5c7618d",
   "k": "Bubble guppy",
   "f": "web/js/game/fishdata.js"
@@ -27095,46 +27105,6 @@
   "f": "web/js/pages/home.js"
  },
  {
-  "id": "54acc280",
-  "k": "Start here",
-  "f": "web/js/pages/home.js"
- },
- {
-  "id": "a97a8f82",
-  "k": "Pick something to learn from, then tap any word in it to see what it means.",
-  "f": "web/js/pages/home.js"
- },
- {
-  "id": "0cf9eb7f",
-  "k": "New to the language? Start with Basics",
-  "f": "web/js/pages/home.js"
- },
- {
-  "id": "03bbbf30",
-  "k": "The first words and a little grammar, to get you ready for real content",
-  "f": "web/js/pages/home.js"
- },
- {
-  "id": "9c247426",
-  "k": "Watch a video",
-  "f": "web/js/pages/home.js"
- },
- {
-  "id": "de96e807",
-  "k": "YouTube videos with captions you can tap",
-  "f": "web/js/pages/home.js"
- },
- {
-  "id": "4e1f48bb",
-  "k": "Listen to a podcast",
-  "f": "web/js/pages/home.js"
- },
- {
-  "id": "cf12fc59",
-  "k": "Popular {0} podcasts",
-  "f": "web/js/pages/home.js"
- },
- {
   "id": "65a724ff",
   "k": "You're all caught up",
   "f": "web/js/pages/home.js"
@@ -27182,11 +27152,6 @@
  {
   "id": "afc68c61",
   "k": "Switch to another language you're learning, or add one. Each keeps its own library, words and reviews.",
-  "f": "web/js/pages/home.js"
- },
- {
-  "id": "84ed2c8b",
-  "k": "Pick a lesson, a video or a podcast. In any of them, tap a word to see what it means and hear it.",
   "f": "web/js/pages/home.js"
  },
  {
@@ -27510,6 +27475,11 @@
   "f": "web/js/pages/library.js"
  },
  {
+  "id": "36ee4756",
+  "k": "Titles you watched from Netflix. They play from Netflix, in Tamkeen on a Windows computer or in a web browser with the Tamkeen extension; their subtitles are the transcript.",
+  "f": "web/js/pages/library.js"
+ },
+ {
   "id": "f42d82ae",
   "k": "Record from the microphone until you press Stop, then transcribe it",
   "f": "web/js/pages/library.js"
@@ -27575,8 +27545,8 @@
   "f": "web/js/pages/library.js"
  },
  {
-  "id": "36ee4756",
-  "k": "Titles you watched from Netflix. They play from Netflix, in Tamkeen on a Windows computer or in a web browser with the Tamkeen extension; their subtitles are the transcript.",
+  "id": "1fb2a531",
+  "k": "Movies/TV",
   "f": "web/js/pages/library.js"
  },
  {

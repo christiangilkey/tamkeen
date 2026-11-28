@@ -154,16 +154,16 @@
   },
   "ex-hi": {
    "file": "hi-examples.json.gz",
-   "bytes": 524102,
-   "sha256": "79f79482c42584aefea1b6c93806a099574c97d19e5e081aeae72ec57b61f317",
+   "bytes": 603117,
+   "sha256": "f351935c2381d3c347b16004602ddca92439681d7668e6f08bccdc4a69deb41f",
    "title": "Hindi example sentences",
    "db": "Tatoeba + English Wiktionary (Wiktextract) + Tamkeen's Basics course",
    "license": "CC-BY-2.0-FR + CC-BY-SA-4.0",
-   "sentences": 7520,
+   "sentences": 9511,
    "wiktionary": 4413,
    "pronunciations": 17726,
-   "course": 992,
-   "forms": 2567
+   "course": 2983,
+   "forms": 2876
   },
   "ex-it": {
    "file": "it-examples.json.gz",
@@ -219,16 +219,16 @@
   },
   "ex-pt": {
    "file": "pt-examples.json.gz",
-   "bytes": 3083925,
-   "sha256": "5d88cf9212504a3c90aae41736abb3725f8438c07a5f839b02e97fae4468095e",
+   "bytes": 3149034,
+   "sha256": "98bbd91a1041b63fae44e7d0745eaf9c5c4eee1a9094b04726450d26cc4f3657",
    "title": "Portuguese example sentences",
    "db": "Tatoeba + English Wiktionary (Wiktextract) + Tamkeen's Basics course",
    "license": "CC-BY-2.0-FR + CC-BY-SA-4.0",
-   "sentences": 63078,
+   "sentences": 65064,
    "wiktionary": 4325,
    "pronunciations": 46213,
-   "course": 987,
-   "forms": 20539
+   "course": 2973,
+   "forms": 20574
   },
   "ex-ru": {
    "file": "ru-examples.json.gz",
@@ -271,15 +271,15 @@
   },
   "ex-zh": {
    "file": "zh-examples.json.gz",
-   "bytes": 4553508,
-   "sha256": "7a6814046d51037219cbcd1bb498b9e390364de39e3be665c7ce032ae86d0de8",
+   "bytes": 4619452,
+   "sha256": "7128ce2d0c6040616a4f60c0f04a7505cafddb7d9e9f496c9742ccf5d09eee31",
    "title": "Chinese example sentences",
    "db": "Tatoeba + English Wiktionary (Wiktextract) + Tamkeen's Basics course",
    "license": "CC-BY-2.0-FR + CC-BY-SA-4.0",
-   "sentences": 78721,
+   "sentences": 80676,
    "wiktionary": 17797,
    "pronunciations": 178969,
-   "course": 924,
+   "course": 2879,
    "forms": 0
   },
   "fa": {
