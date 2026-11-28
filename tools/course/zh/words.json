@@ -18235,6 +18235,4579 @@
       "meaning": "(chuánshuō) legend; it is said",
       "sentence": "这里有一个古老的⟦传说⟧。",
       "translation": "There's an old ⟦legend⟧ about this place."
+    },
+    {
+      "n": 2001,
+      "rank": 2321,
+      "word": "回忆",
+      "pos": "noun",
+      "meaning": "(huíyì) memory; to recall",
+      "sentence": "我常常⟦回忆⟧小时候的事。",
+      "translation": "I often ⟦think back on⟧ my childhood."
+    },
+    {
+      "n": 2002,
+      "rank": 2322,
+      "word": "高度",
+      "pos": "noun",
+      "meaning": "(gāodù) height; altitude",
+      "sentence": "这座山的⟦高度⟧是多少？",
+      "translation": "What's the ⟦height⟧ of this mountain?"
+    },
+    {
+      "n": 2003,
+      "rank": 2323,
+      "word": "尽量",
+      "pos": "adv",
+      "meaning": "(jǐnliàng) as much as possible; do one's best to",
+      "sentence": "我会⟦尽量⟧早点回来。",
+      "translation": "I'll ⟦try my best to⟧ come back early."
+    },
+    {
+      "n": 2004,
+      "rank": 2325,
+      "word": "摧毁",
+      "pos": "verb",
+      "meaning": "(cuīhuǐ) to destroy; to wreck",
+      "sentence": "大火⟦摧毁⟧了整个村子。",
+      "translation": "The fire ⟦destroyed⟧ the whole village."
+    },
+    {
+      "n": 2005,
+      "rank": 2328,
+      "word": "评价",
+      "pos": "noun",
+      "meaning": "(píngjià) opinion; rating; to assess",
+      "sentence": "大家对他的⟦评价⟧很高。",
+      "translation": "Everyone ⟦thinks⟧ very highly of him."
+    },
+    {
+      "n": 2006,
+      "rank": 2329,
+      "word": "帽子",
+      "pos": "noun",
+      "meaning": "(màozi) hat; cap",
+      "sentence": "外面冷，戴上⟦帽子⟧吧。",
+      "translation": "It's cold outside, put on a ⟦hat⟧."
+    },
+    {
+      "n": 2007,
+      "rank": 2330,
+      "word": "相对",
+      "pos": "adv",
+      "meaning": "(xiāngduì) relatively; comparatively",
+      "sentence": "这里的房子⟦相对⟧便宜。",
+      "translation": "Houses here are ⟦relatively⟧ cheap."
+    },
+    {
+      "n": 2008,
+      "rank": 2331,
+      "word": "停车",
+      "pos": "verb",
+      "meaning": "(tíngchē) to park; to stop (a vehicle)",
+      "sentence": "这里不能⟦停车⟧。",
+      "translation": "You can't ⟦park⟧ here."
+    },
+    {
+      "n": 2009,
+      "rank": 2334,
+      "word": "道德",
+      "pos": "noun",
+      "meaning": "(dàodé) morals; ethics",
+      "sentence": "他是一个有⟦道德⟧的人。",
+      "translation": "He's a man with ⟦morals⟧."
+    },
+    {
+      "n": 2010,
+      "rank": 2335,
+      "word": "接到",
+      "pos": "verb",
+      "meaning": "(jiēdào) to receive (a call, a letter); to pick up (someone)",
+      "sentence": "我刚⟦接到⟧他的电话。",
+      "translation": "I just ⟦got⟧ a call from him."
+    },
+    {
+      "n": 2011,
+      "rank": 2337,
+      "word": "手下",
+      "pos": "noun",
+      "meaning": "(shǒuxià) men under someone; subordinate",
+      "sentence": "他派⟦手下⟧去找人。",
+      "translation": "He sent his ⟦men⟧ to look for them."
+    },
+    {
+      "n": 2012,
+      "rank": 2339,
+      "word": "信心",
+      "pos": "noun",
+      "meaning": "(xìnxīn) confidence; faith",
+      "sentence": "我对你有⟦信心⟧。",
+      "translation": "I have ⟦faith⟧ in you."
+    },
+    {
+      "n": 2013,
+      "rank": 2340,
+      "word": "进展",
+      "pos": "noun",
+      "meaning": "(jìnzhǎn) progress; to make progress",
+      "sentence": "案子有什么⟦进展⟧吗？",
+      "translation": "Is there any ⟦progress⟧ on the case?"
+    },
+    {
+      "n": 2014,
+      "rank": 2341,
+      "word": "片",
+      "pos": "noun",
+      "meaning": "(piàn) measure word for slices and flat pieces; film",
+      "sentence": "我吃了两⟦片⟧面包。",
+      "translation": "I had two ⟦slices⟧ of bread."
+    },
+    {
+      "n": 2015,
+      "rank": 2342,
+      "word": "进攻",
+      "pos": "verb",
+      "meaning": "(jìngōng) to attack; attack",
+      "sentence": "敌人从北边⟦进攻⟧。",
+      "translation": "The enemy ⟦attacked⟧ from the north."
+    },
+    {
+      "n": 2016,
+      "rank": 2343,
+      "word": "道理",
+      "pos": "noun",
+      "meaning": "(dàoli) reason; sense; principle",
+      "sentence": "你说的很有⟦道理⟧。",
+      "translation": "What you say makes a lot of ⟦sense⟧."
+    },
+    {
+      "n": 2017,
+      "rank": 2344,
+      "word": "扩大",
+      "pos": "verb",
+      "meaning": "(kuòdà) to expand; to enlarge",
+      "sentence": "公司明年要⟦扩大⟧规模。",
+      "translation": "The company will ⟦expand⟧ next year."
+    },
+    {
+      "n": 2018,
+      "rank": 2345,
+      "word": "纪念",
+      "pos": "verb",
+      "meaning": "(jìniàn) to remember; to commemorate; souvenir",
+      "sentence": "这张照片留着做个⟦纪念⟧。",
+      "translation": "Keep this photo as a ⟦keepsake⟧."
+    },
+    {
+      "n": 2019,
+      "rank": 2346,
+      "word": "从事",
+      "pos": "verb",
+      "meaning": "(cóngshì) to work in; to be engaged in",
+      "sentence": "他⟦从事⟧教育工作。",
+      "translation": "He ⟦works in⟧ education."
+    },
+    {
+      "n": 2020,
+      "rank": 2347,
+      "word": "统计",
+      "pos": "verb",
+      "meaning": "(tǒngjì) to count up; statistics",
+      "sentence": "请⟦统计⟧一下人数。",
+      "translation": "Please ⟦count⟧ how many people there are."
+    },
+    {
+      "n": 2021,
+      "rank": 2348,
+      "word": "作战",
+      "pos": "verb",
+      "meaning": "(zuòzhàn) to fight (a battle); combat",
+      "sentence": "士兵们在前线⟦作战⟧。",
+      "translation": "The soldiers are ⟦fighting⟧ at the front."
+    },
+    {
+      "n": 2022,
+      "rank": 2349,
+      "word": "嘘",
+      "pos": "interj",
+      "meaning": "(xū) shh!",
+      "sentence": "⟦嘘⟧，宝宝在睡觉。",
+      "translation": "⟦Shh⟧, the baby's sleeping."
+    },
+    {
+      "n": 2023,
+      "rank": 2350,
+      "word": "混乱",
+      "pos": "adj",
+      "meaning": "(hùnluàn) chaotic; confused; chaos",
+      "sentence": "现场一片⟦混乱⟧。",
+      "translation": "The scene was total ⟦chaos⟧."
+    },
+    {
+      "n": 2024,
+      "rank": 2351,
+      "word": "空",
+      "pos": "adj",
+      "meaning": "(kōng) empty",
+      "sentence": "冰箱是⟦空⟧的。",
+      "translation": "The fridge is ⟦empty⟧.",
+      "say": {
+        "alphabet": "sapi",
+        "ph": "kong 1"
+      }
+    },
+    {
+      "n": 2025,
+      "rank": 2352,
+      "word": "龙",
+      "pos": "noun",
+      "meaning": "(lóng) dragon",
+      "sentence": "我属⟦龙⟧。",
+      "translation": "I was born in the Year of the ⟦Dragon⟧."
+    },
+    {
+      "n": 2026,
+      "rank": 2353,
+      "word": "追踪",
+      "pos": "verb",
+      "meaning": "(zhuīzōng) to track; to trace",
+      "sentence": "警察在⟦追踪⟧那辆车。",
+      "translation": "The police are ⟦tracking⟧ that car."
+    },
+    {
+      "n": 2027,
+      "rank": 2354,
+      "word": "说实话",
+      "pos": "verb",
+      "meaning": "(shuō shíhuà) to tell the truth; to be honest",
+      "sentence": "⟦说实话⟧，我不喜欢他。",
+      "translation": "⟦To be honest⟧, I don't like him."
+    },
+    {
+      "n": 2028,
+      "rank": 2355,
+      "word": "碰到",
+      "pos": "verb",
+      "meaning": "(pèngdào) to run into; to meet by chance; to touch",
+      "sentence": "我在超市⟦碰到⟧了老师。",
+      "translation": "I ⟦ran into⟧ my teacher at the supermarket."
+    },
+    {
+      "n": 2029,
+      "rank": 2356,
+      "word": "运用",
+      "pos": "verb",
+      "meaning": "(yùnyòng) to use; to apply",
+      "sentence": "要学会⟦运用⟧新的单词。",
+      "translation": "You need to learn to ⟦use⟧ new words."
+    },
+    {
+      "n": 2030,
+      "rank": 2357,
+      "word": "课程",
+      "pos": "noun",
+      "meaning": "(kèchéng) course; curriculum",
+      "sentence": "这门⟦课程⟧很有意思。",
+      "translation": "This ⟦course⟧ is very interesting."
+    },
+    {
+      "n": 2031,
+      "rank": 2359,
+      "word": "细节",
+      "pos": "noun",
+      "meaning": "(xìjié) detail",
+      "sentence": "我不记得那些⟦细节⟧了。",
+      "translation": "I don't remember the ⟦details⟧."
+    },
+    {
+      "n": 2032,
+      "rank": 2360,
+      "word": "竞争",
+      "pos": "noun",
+      "meaning": "(jìngzhēng) competition; to compete",
+      "sentence": "这个行业⟦竞争⟧很激烈。",
+      "translation": "⟦Competition⟧ in this industry is fierce."
+    },
+    {
+      "n": 2033,
+      "rank": 2361,
+      "word": "村",
+      "pos": "noun",
+      "meaning": "(cūn) village",
+      "sentence": "我们⟦村⟧只有一百户人家。",
+      "translation": "Our ⟦village⟧ has only a hundred families."
+    },
+    {
+      "n": 2034,
+      "rank": 2362,
+      "word": "旅馆",
+      "pos": "noun",
+      "meaning": "(lǚguǎn) hotel; inn",
+      "sentence": "我们今晚住⟦旅馆⟧。",
+      "translation": "We're staying at a ⟦hotel⟧ tonight."
+    },
+    {
+      "n": 2035,
+      "rank": 2363,
+      "word": "黄金",
+      "pos": "noun",
+      "meaning": "(huángjīn) gold",
+      "sentence": "⟦黄金⟧的价格又涨了。",
+      "translation": "The price of ⟦gold⟧ has gone up again."
+    },
+    {
+      "n": 2036,
+      "rank": 2365,
+      "word": "可恶",
+      "pos": "adj",
+      "meaning": "(kěwù) hateful; damn (it)",
+      "sentence": "真⟦可恶⟧，又被他骗了！",
+      "translation": "⟦Damn it⟧, he's fooled me again!"
+    },
+    {
+      "n": 2037,
+      "rank": 2366,
+      "word": "哼",
+      "pos": "interj",
+      "meaning": "(hēng) humph!",
+      "sentence": "⟦哼⟧，我才不信呢！",
+      "translation": "⟦Humph⟧, as if I'd believe that!"
+    },
+    {
+      "n": 2038,
+      "rank": 2368,
+      "word": "背叛",
+      "pos": "verb",
+      "meaning": "(bèipàn) to betray",
+      "sentence": "我永远不会⟦背叛⟧你。",
+      "translation": "I'll never ⟦betray⟧ you."
+    },
+    {
+      "n": 2039,
+      "rank": 2369,
+      "word": "课",
+      "pos": "noun",
+      "meaning": "(kè) class; lesson",
+      "sentence": "我下午有两节⟦课⟧。",
+      "translation": "I've got two ⟦classes⟧ this afternoon."
+    },
+    {
+      "n": 2040,
+      "rank": 2370,
+      "word": "云",
+      "pos": "noun",
+      "meaning": "(yún) cloud",
+      "sentence": "今天天上没有⟦云⟧。",
+      "translation": "There are no ⟦clouds⟧ in the sky today."
+    },
+    {
+      "n": 2041,
+      "rank": 2373,
+      "word": "尿",
+      "pos": "verb",
+      "meaning": "(niào) to pee; pee",
+      "sentence": "宝宝又⟦尿⟧裤子了。",
+      "translation": "The baby's ⟦wet⟧ his pants again."
+    },
+    {
+      "n": 2042,
+      "rank": 2374,
+      "word": "适应",
+      "pos": "verb",
+      "meaning": "(shìyìng) to get used to; to adapt",
+      "sentence": "你⟦适应⟧这里的生活了吗？",
+      "translation": "Have you ⟦got used to⟧ life here?"
+    },
+    {
+      "n": 2043,
+      "rank": 2376,
+      "word": "魔鬼",
+      "pos": "noun",
+      "meaning": "(móguǐ) devil; demon",
+      "sentence": "他简直是个⟦魔鬼⟧。",
+      "translation": "He's a real ⟦devil⟧."
+    },
+    {
+      "n": 2044,
+      "rank": 2378,
+      "word": "魔法",
+      "pos": "noun",
+      "meaning": "(mófǎ) magic",
+      "sentence": "她会用⟦魔法⟧。",
+      "translation": "She can use ⟦magic⟧."
+    },
+    {
+      "n": 2045,
+      "rank": 2379,
+      "word": "漫画",
+      "pos": "noun",
+      "meaning": "(mànhuà) comic; manga; cartoon",
+      "sentence": "我小时候很爱看⟦漫画⟧。",
+      "translation": "As a kid I loved reading ⟦comics⟧."
+    },
+    {
+      "n": 2046,
+      "rank": 2381,
+      "word": "北",
+      "pos": "noun",
+      "meaning": "(běi) north",
+      "sentence": "一直往⟦北⟧走就到了。",
+      "translation": "Keep going ⟦north⟧ and you'll be there."
+    },
+    {
+      "n": 2047,
+      "rank": 2382,
+      "word": "贡献",
+      "pos": "noun",
+      "meaning": "(gòngxiàn) contribution; to contribute",
+      "sentence": "他为公司做了很大的⟦贡献⟧。",
+      "translation": "He made a big ⟦contribution⟧ to the company."
+    },
+    {
+      "n": 2048,
+      "rank": 2383,
+      "word": "玩意",
+      "pos": "noun",
+      "meaning": "(wányì) thing; gadget (casual)",
+      "sentence": "这是什么⟦玩意⟧？",
+      "translation": "What's this ⟦thing⟧?",
+      "form": "玩意儿"
+    },
+    {
+      "n": 2049,
+      "rank": 2384,
+      "word": "烧",
+      "pos": "verb",
+      "meaning": "(shāo) to burn; to cook; to have a fever",
+      "sentence": "纸一下子就⟦烧⟧起来了。",
+      "translation": "The paper ⟦caught fire⟧ at once."
+    },
+    {
+      "n": 2050,
+      "rank": 2385,
+      "word": "荣幸",
+      "pos": "adj",
+      "meaning": "(róngxìng) honoured",
+      "sentence": "认识你很⟦荣幸⟧。",
+      "translation": "I'm ⟦honoured⟧ to meet you."
+    },
+    {
+      "n": 2051,
+      "rank": 2386,
+      "word": "之下",
+      "pos": "noun",
+      "meaning": "(zhīxià) under; below (a condition or person)",
+      "sentence": "在这种情况⟦之下⟧，我只能走。",
+      "translation": "⟦Under⟧ these circumstances, I can only leave."
+    },
+    {
+      "n": 2052,
+      "rank": 2387,
+      "word": "选手",
+      "pos": "noun",
+      "meaning": "(xuǎnshǒu) player; contestant; athlete",
+      "sentence": "这位⟦选手⟧跑得最快。",
+      "translation": "This ⟦athlete⟧ runs the fastest."
+    },
+    {
+      "n": 2053,
+      "rank": 2388,
+      "word": "鸡",
+      "pos": "noun",
+      "meaning": "(jī) chicken",
+      "sentence": "我家养了几只⟦鸡⟧。",
+      "translation": "My family keeps a few ⟦chickens⟧."
+    },
+    {
+      "n": 2054,
+      "rank": 2389,
+      "word": "因素",
+      "pos": "noun",
+      "meaning": "(yīnsù) factor; element",
+      "sentence": "天气是一个重要的⟦因素⟧。",
+      "translation": "The weather is an important ⟦factor⟧."
+    },
+    {
+      "n": 2055,
+      "rank": 2391,
+      "word": "措施",
+      "pos": "noun",
+      "meaning": "(cuòshī) measure; step (taken)",
+      "sentence": "政府采取了新的⟦措施⟧。",
+      "translation": "The government has taken new ⟦measures⟧."
+    },
+    {
+      "n": 2056,
+      "rank": 2392,
+      "word": "首次",
+      "pos": "adv",
+      "meaning": "(shǒucì) for the first time; first",
+      "sentence": "这是他⟦首次⟧来中国。",
+      "translation": "This is his ⟦first⟧ time in China."
+    },
+    {
+      "n": 2057,
+      "rank": 2393,
+      "word": "醒来",
+      "pos": "verb",
+      "meaning": "(xǐnglái) to wake up",
+      "sentence": "我⟦醒来⟧的时候天已经亮了。",
+      "translation": "When I ⟦woke up⟧ it was already light."
+    },
+    {
+      "n": 2058,
+      "rank": 2394,
+      "word": "搜索",
+      "pos": "verb",
+      "meaning": "(sōusuǒ) to search (for); to search online",
+      "sentence": "你可以在网上⟦搜索⟧一下。",
+      "translation": "You can ⟦search⟧ for it online."
+    },
+    {
+      "n": 2059,
+      "rank": 2395,
+      "word": "追求",
+      "pos": "verb",
+      "meaning": "(zhuīqiú) to pursue; to chase (a dream; someone one loves)",
+      "sentence": "他在⟦追求⟧我的同学。",
+      "translation": "He's ⟦chasing after⟧ my classmate."
+    },
+    {
+      "n": 2060,
+      "rank": 2396,
+      "word": "游泳",
+      "pos": "verb",
+      "meaning": "(yóuyǒng) to swim; swimming",
+      "sentence": "夏天我每天都去⟦游泳⟧。",
+      "translation": "In summer I go ⟦swimming⟧ every day."
+    },
+    {
+      "n": 2061,
+      "rank": 2397,
+      "word": "年纪",
+      "pos": "noun",
+      "meaning": "(niánjì) age (of a person)",
+      "sentence": "你爷爷多大⟦年纪⟧了？",
+      "translation": "How ⟦old⟧ is your grandpa?"
+    },
+    {
+      "n": 2062,
+      "rank": 2399,
+      "word": "对手",
+      "pos": "noun",
+      "meaning": "(duìshǒu) opponent; rival",
+      "sentence": "他不是我的⟦对手⟧。",
+      "translation": "He's no ⟦match⟧ for me."
+    },
+    {
+      "n": 2063,
+      "rank": 2401,
+      "word": "床",
+      "pos": "noun",
+      "meaning": "(chuáng) bed",
+      "sentence": "这张⟦床⟧太小了。",
+      "translation": "This ⟦bed⟧ is too small."
+    },
+    {
+      "n": 2064,
+      "rank": 2402,
+      "word": "遭到",
+      "pos": "verb",
+      "meaning": "(zāodào) to meet with (something bad); to suffer",
+      "sentence": "他的建议⟦遭到⟧了反对。",
+      "translation": "His suggestion ⟦met with⟧ opposition."
+    },
+    {
+      "n": 2065,
+      "rank": 2403,
+      "word": "后悔",
+      "pos": "verb",
+      "meaning": "(hòuhuǐ) to regret",
+      "sentence": "你会⟦后悔⟧的。",
+      "translation": "You'll ⟦regret⟧ it."
+    },
+    {
+      "n": 2066,
+      "rank": 2404,
+      "word": "剑",
+      "pos": "noun",
+      "meaning": "(jiàn) sword",
+      "sentence": "他手里拿着一把⟦剑⟧。",
+      "translation": "He's holding a ⟦sword⟧."
+    },
+    {
+      "n": 2067,
+      "rank": 2405,
+      "word": "记",
+      "pos": "verb",
+      "meaning": "(jì) to remember; to write down",
+      "sentence": "我⟦记⟧不住他的名字。",
+      "translation": "I can't ⟦remember⟧ his name."
+    },
+    {
+      "n": 2068,
+      "rank": 2406,
+      "word": "阳光",
+      "pos": "noun",
+      "meaning": "(yángguāng) sunshine; sunlight",
+      "sentence": "今天⟦阳光⟧很好。",
+      "translation": "The ⟦sunshine⟧ is lovely today."
+    },
+    {
+      "n": 2069,
+      "rank": 2407,
+      "word": "惊讶",
+      "pos": "adj",
+      "meaning": "(jīngyà) surprised; amazed",
+      "sentence": "听到这个消息，我很⟦惊讶⟧。",
+      "translation": "I was very ⟦surprised⟧ to hear the news."
+    },
+    {
+      "n": 2070,
+      "rank": 2408,
+      "word": "建造",
+      "pos": "verb",
+      "meaning": "(jiànzào) to build; to construct",
+      "sentence": "这座桥是去年⟦建造⟧的。",
+      "translation": "This bridge was ⟦built⟧ last year."
+    },
+    {
+      "n": 2071,
+      "rank": 2409,
+      "word": "仔细",
+      "pos": "adj",
+      "meaning": "(zǐxì) careful; carefully",
+      "sentence": "请你⟦仔细⟧看一看。",
+      "translation": "Please have a ⟦careful⟧ look."
+    },
+    {
+      "n": 2072,
+      "rank": 2410,
+      "word": "成就",
+      "pos": "noun",
+      "meaning": "(chéngjiù) achievement; success",
+      "sentence": "他在音乐上很有⟦成就⟧。",
+      "translation": "He's very ⟦accomplished⟧ in music."
+    },
+    {
+      "n": 2073,
+      "rank": 2411,
+      "word": "绿色",
+      "pos": "noun",
+      "meaning": "(lǜsè) green",
+      "sentence": "我喜欢⟦绿色⟧的衣服。",
+      "translation": "I like ⟦green⟧ clothes."
+    },
+    {
+      "n": 2074,
+      "rank": 2412,
+      "word": "赌",
+      "pos": "verb",
+      "meaning": "(dǔ) to gamble; to bet",
+      "sentence": "我跟你⟦赌⟧一百块。",
+      "translation": "I'll ⟦bet⟧ you a hundred yuan."
+    },
+    {
+      "n": 2075,
+      "rank": 2414,
+      "word": "邻居",
+      "pos": "noun",
+      "meaning": "(línjū) neighbour",
+      "sentence": "我们的⟦邻居⟧人很好。",
+      "translation": "Our ⟦neighbours⟧ are very nice."
+    },
+    {
+      "n": 2076,
+      "rank": 2415,
+      "word": "便宜",
+      "pos": "adj",
+      "meaning": "(piányi) cheap",
+      "sentence": "这件衣服很⟦便宜⟧。",
+      "translation": "This piece of clothing is very ⟦cheap⟧.",
+      "say": {
+        "alphabet": "sapi",
+        "ph": "pian 2 yi 5"
+      }
+    },
+    {
+      "n": 2077,
+      "rank": 2418,
+      "word": "疾病",
+      "pos": "noun",
+      "meaning": "(jíbìng) disease; illness",
+      "sentence": "这种⟦疾病⟧很少见。",
+      "translation": "This ⟦disease⟧ is very rare."
+    },
+    {
+      "n": 2078,
+      "rank": 2419,
+      "word": "成熟",
+      "pos": "adj",
+      "meaning": "(chéngshú) mature; ripe",
+      "sentence": "他比以前⟦成熟⟧多了。",
+      "translation": "He's much more ⟦mature⟧ than before."
+    },
+    {
+      "n": 2079,
+      "rank": 2420,
+      "word": "使得",
+      "pos": "verb",
+      "meaning": "(shǐde) to make; to cause",
+      "sentence": "大雨⟦使得⟧比赛推迟了。",
+      "translation": "The heavy rain ⟦caused⟧ the match to be postponed."
+    },
+    {
+      "n": 2080,
+      "rank": 2421,
+      "word": "假如",
+      "pos": "conj",
+      "meaning": "(jiǎrú) if; supposing",
+      "sentence": "⟦假如⟧明天下雨，我们就不去了。",
+      "translation": "⟦If⟧ it rains tomorrow, we won't go."
+    },
+    {
+      "n": 2081,
+      "rank": 2422,
+      "word": "表",
+      "pos": "noun",
+      "meaning": "(biǎo) watch; form; table",
+      "sentence": "我的⟦表⟧慢了五分钟。",
+      "translation": "My ⟦watch⟧ is five minutes slow."
+    },
+    {
+      "n": 2082,
+      "rank": 2423,
+      "word": "练习",
+      "pos": "verb",
+      "meaning": "(liànxí) to practise; exercise",
+      "sentence": "我每天都⟦练习⟧说中文。",
+      "translation": "I ⟦practise⟧ speaking Chinese every day."
+    },
+    {
+      "n": 2083,
+      "rank": 2424,
+      "word": "愤怒",
+      "pos": "adj",
+      "meaning": "(fènnù) angry; anger",
+      "sentence": "他的脸上满是⟦愤怒⟧。",
+      "translation": "His face was full of ⟦anger⟧."
+    },
+    {
+      "n": 2084,
+      "rank": 2425,
+      "word": "奇迹",
+      "pos": "noun",
+      "meaning": "(qíjì) miracle; wonder",
+      "sentence": "他活下来真是个⟦奇迹⟧。",
+      "translation": "It's a real ⟦miracle⟧ he survived."
+    },
+    {
+      "n": 2085,
+      "rank": 2426,
+      "word": "制定",
+      "pos": "verb",
+      "meaning": "(zhìdìng) to draw up; to make (a plan, a rule)",
+      "sentence": "我们先⟦制定⟧一个计划。",
+      "translation": "Let's ⟦draw up⟧ a plan first."
+    },
+    {
+      "n": 2086,
+      "rank": 2427,
+      "word": "互联网",
+      "pos": "noun",
+      "meaning": "(hùliánwǎng) the internet",
+      "sentence": "现在⟦互联网⟧很方便。",
+      "translation": "The ⟦internet⟧ is very convenient now."
+    },
+    {
+      "n": 2087,
+      "rank": 2428,
+      "word": "手里",
+      "pos": "noun",
+      "meaning": "(shǒuli) in one's hand(s)",
+      "sentence": "你⟦手里⟧拿的是什么？",
+      "translation": "What's that in your ⟦hand⟧?"
+    },
+    {
+      "n": 2088,
+      "rank": 2430,
+      "word": "聚会",
+      "pos": "noun",
+      "meaning": "(jùhuì) party; get-together",
+      "sentence": "周末有个同学⟦聚会⟧。",
+      "translation": "There's a class ⟦get-together⟧ at the weekend."
+    },
+    {
+      "n": 2089,
+      "rank": 2431,
+      "word": "保险",
+      "pos": "noun",
+      "meaning": "(bǎoxiǎn) insurance; safe",
+      "sentence": "我给车买了⟦保险⟧。",
+      "translation": "I bought ⟦insurance⟧ for the car."
+    },
+    {
+      "n": 2090,
+      "rank": 2432,
+      "word": "受不了",
+      "pos": "verb",
+      "meaning": "(shòubuliǎo) can't stand; can't bear",
+      "sentence": "这里太热了，我⟦受不了⟧。",
+      "translation": "It's too hot here, I ⟦can't stand⟧ it."
+    },
+    {
+      "n": 2091,
+      "rank": 2433,
+      "word": "主张",
+      "pos": "verb",
+      "meaning": "(zhǔzhāng) to advocate; to hold (a view); view",
+      "sentence": "我⟦主张⟧大家一起去。",
+      "translation": "I ⟦think⟧ we should all go together."
+    },
+    {
+      "n": 2092,
+      "rank": 2434,
+      "word": "下降",
+      "pos": "verb",
+      "meaning": "(xiàjiàng) to fall; to drop; to go down",
+      "sentence": "这几天气温⟦下降⟧了。",
+      "translation": "The temperature has ⟦dropped⟧ these past few days."
+    },
+    {
+      "n": 2093,
+      "rank": 2436,
+      "word": "了不起",
+      "pos": "adj",
+      "meaning": "(liǎobuqǐ) amazing; terrific",
+      "sentence": "你真⟦了不起⟧！",
+      "translation": "You're ⟦amazing⟧!",
+      "say": {
+        "alphabet": "sapi",
+        "ph": "liao 3 bu 5 qi 3"
+      }
+    },
+    {
+      "n": 2094,
+      "rank": 2437,
+      "word": "罪犯",
+      "pos": "noun",
+      "meaning": "(zuìfàn) criminal",
+      "sentence": "警察抓到了那个⟦罪犯⟧。",
+      "translation": "The police caught the ⟦criminal⟧."
+    },
+    {
+      "n": 2095,
+      "rank": 2438,
+      "word": "付",
+      "pos": "verb",
+      "meaning": "(fù) to pay",
+      "sentence": "我来⟦付⟧钱吧。",
+      "translation": "Let me ⟦pay⟧."
+    },
+    {
+      "n": 2096,
+      "rank": 2439,
+      "word": "页",
+      "pos": "noun",
+      "meaning": "(yè) page",
+      "sentence": "请翻到第十⟦页⟧。",
+      "translation": "Please turn to ⟦page⟧ ten."
+    },
+    {
+      "n": 2097,
+      "rank": 2440,
+      "word": "指控",
+      "pos": "verb",
+      "meaning": "(zhǐkòng) to accuse; to charge; charge",
+      "sentence": "他被⟦指控⟧偷了钱。",
+      "translation": "He was ⟦accused⟧ of stealing money."
+    },
+    {
+      "n": 2098,
+      "rank": 2441,
+      "word": "尽力",
+      "pos": "verb",
+      "meaning": "(jìnlì) to do one's best",
+      "sentence": "我已经⟦尽力⟧了。",
+      "translation": "I've already ⟦done my best⟧."
+    },
+    {
+      "n": 2099,
+      "rank": 2443,
+      "word": "大声",
+      "pos": "adv",
+      "meaning": "(dàshēng) loudly; aloud",
+      "sentence": "请你⟦大声⟧一点。",
+      "translation": "Please speak a bit ⟦louder⟧."
+    },
+    {
+      "n": 2100,
+      "rank": 2444,
+      "word": "说服",
+      "pos": "verb",
+      "meaning": "(shuōfú) to persuade; to convince",
+      "sentence": "我没能⟦说服⟧他。",
+      "translation": "I couldn't ⟦convince⟧ him."
+    },
+    {
+      "n": 2101,
+      "rank": 2445,
+      "word": "摸",
+      "pos": "verb",
+      "meaning": "(mō) to touch; to feel; to stroke",
+      "sentence": "别⟦摸⟧我的头发。",
+      "translation": "Don't ⟦touch⟧ my hair."
+    },
+    {
+      "n": 2102,
+      "rank": 2447,
+      "word": "教会",
+      "pos": "noun",
+      "meaning": "(jiàohuì) church (the community)",
+      "sentence": "她每个星期天都去⟦教会⟧。",
+      "translation": "She goes to ⟦church⟧ every Sunday.",
+      "say": {
+        "alphabet": "sapi",
+        "ph": "jiao 4 hui 4"
+      }
+    },
+    {
+      "n": 2103,
+      "rank": 2448,
+      "word": "早餐",
+      "pos": "noun",
+      "meaning": "(zǎocān) breakfast",
+      "sentence": "你⟦早餐⟧吃了什么？",
+      "translation": "What did you have for ⟦breakfast⟧?"
+    },
+    {
+      "n": 2104,
+      "rank": 2451,
+      "word": "无辜",
+      "pos": "adj",
+      "meaning": "(wúgū) innocent",
+      "sentence": "他是⟦无辜⟧的。",
+      "translation": "He's ⟦innocent⟧."
+    },
+    {
+      "n": 2105,
+      "rank": 2452,
+      "word": "蓝色",
+      "pos": "noun",
+      "meaning": "(lánsè) blue",
+      "sentence": "天空是⟦蓝色⟧的。",
+      "translation": "The sky is ⟦blue⟧."
+    },
+    {
+      "n": 2106,
+      "rank": 2453,
+      "word": "勇气",
+      "pos": "noun",
+      "meaning": "(yǒngqì) courage",
+      "sentence": "我没有⟦勇气⟧告诉她。",
+      "translation": "I don't have the ⟦courage⟧ to tell her."
+    },
+    {
+      "n": 2107,
+      "rank": 2454,
+      "word": "上学",
+      "pos": "verb",
+      "meaning": "(shàngxué) to go to school",
+      "sentence": "孩子们早上七点去⟦上学⟧。",
+      "translation": "The children go to ⟦school⟧ at seven in the morning."
+    },
+    {
+      "n": 2108,
+      "rank": 2455,
+      "word": "右",
+      "pos": "noun",
+      "meaning": "(yòu) right (side)",
+      "sentence": "到了路口往⟦右⟧拐。",
+      "translation": "Turn ⟦right⟧ at the junction."
+    },
+    {
+      "n": 2109,
+      "rank": 2456,
+      "word": "娱乐",
+      "pos": "noun",
+      "meaning": "(yúlè) entertainment; fun",
+      "sentence": "这个城市没什么⟦娱乐⟧。",
+      "translation": "There's not much ⟦entertainment⟧ in this city."
+    },
+    {
+      "n": 2110,
+      "rank": 2457,
+      "word": "何时",
+      "pos": "pron",
+      "meaning": "(héshí) when (formal)",
+      "sentence": "你⟦何时⟧回国？",
+      "translation": "⟦When⟧ are you going back to your country?"
+    },
+    {
+      "n": 2111,
+      "rank": 2458,
+      "word": "乐队",
+      "pos": "noun",
+      "meaning": "(yuèduì) band (music)",
+      "sentence": "我哥哥在一个⟦乐队⟧里打鼓。",
+      "translation": "My brother plays drums in a ⟦band⟧.",
+      "say": {
+        "alphabet": "sapi",
+        "ph": "yue 4 dui 4"
+      }
+    },
+    {
+      "n": 2112,
+      "rank": 2459,
+      "word": "现金",
+      "pos": "noun",
+      "meaning": "(xiànjīn) cash",
+      "sentence": "我身上没有⟦现金⟧。",
+      "translation": "I don't have any ⟦cash⟧ on me."
+    },
+    {
+      "n": 2113,
+      "rank": 2460,
+      "word": "冲突",
+      "pos": "noun",
+      "meaning": "(chōngtū) conflict; clash",
+      "sentence": "他们之间发生了⟦冲突⟧。",
+      "translation": "A ⟦conflict⟧ broke out between them."
+    },
+    {
+      "n": 2114,
+      "rank": 2461,
+      "word": "证人",
+      "pos": "noun",
+      "meaning": "(zhèngrén) witness",
+      "sentence": "他是这个案子的⟦证人⟧。",
+      "translation": "He's a ⟦witness⟧ in this case."
+    },
+    {
+      "n": 2115,
+      "rank": 2463,
+      "word": "整天",
+      "pos": "adv",
+      "meaning": "(zhěngtiān) all day long",
+      "sentence": "他⟦整天⟧玩手机。",
+      "translation": "He's on his phone ⟦all day long⟧."
+    },
+    {
+      "n": 2116,
+      "rank": 2465,
+      "word": "推进",
+      "pos": "verb",
+      "meaning": "(tuījìn) to push forward; to advance",
+      "sentence": "这个项目⟦推进⟧得很慢。",
+      "translation": "This project is ⟦moving forward⟧ very slowly."
+    },
+    {
+      "n": 2117,
+      "rank": 2466,
+      "word": "配合",
+      "pos": "verb",
+      "meaning": "(pèihé) to cooperate; to work together",
+      "sentence": "请大家⟦配合⟧一下。",
+      "translation": "Please ⟦cooperate⟧, everyone."
+    },
+    {
+      "n": 2118,
+      "rank": 2467,
+      "word": "女王",
+      "pos": "noun",
+      "meaning": "(nǚwáng) queen (ruling)",
+      "sentence": "⟦女王⟧今天发表了讲话。",
+      "translation": "The ⟦Queen⟧ gave a speech today."
+    },
+    {
+      "n": 2119,
+      "rank": 2468,
+      "word": "下车",
+      "pos": "verb",
+      "meaning": "(xiàchē) to get off or out (of a vehicle)",
+      "sentence": "我在下一站⟦下车⟧。",
+      "translation": "I'm ⟦getting off⟧ at the next stop."
+    },
+    {
+      "n": 2120,
+      "rank": 2469,
+      "word": "呵呵",
+      "pos": "interj",
+      "meaning": "(hēhē) heh heh (a laugh)",
+      "sentence": "⟦呵呵⟧，你说得对。",
+      "translation": "⟦Heh heh⟧, you're right."
+    },
+    {
+      "n": 2121,
+      "rank": 2470,
+      "word": "穿过",
+      "pos": "verb",
+      "meaning": "(chuānguò) to go through; to cross",
+      "sentence": "我们⟦穿过⟧了一片森林。",
+      "translation": "We ⟦went through⟧ a forest."
+    },
+    {
+      "n": 2122,
+      "rank": 2472,
+      "word": "斗争",
+      "pos": "noun",
+      "meaning": "(dòuzhēng) struggle; fight",
+      "sentence": "这是一场长期的⟦斗争⟧。",
+      "translation": "This is a long ⟦struggle⟧."
+    },
+    {
+      "n": 2123,
+      "rank": 2476,
+      "word": "劳动",
+      "pos": "noun",
+      "meaning": "(láodòng) work; labour",
+      "sentence": "⟦劳动⟧使人快乐。",
+      "translation": "⟦Work⟧ makes people happy."
+    },
+    {
+      "n": 2124,
+      "rank": 2477,
+      "word": "机器人",
+      "pos": "noun",
+      "meaning": "(jīqìrén) robot",
+      "sentence": "这个⟦机器人⟧会扫地。",
+      "translation": "This ⟦robot⟧ can sweep the floor."
+    },
+    {
+      "n": 2125,
+      "rank": 2478,
+      "word": "设施",
+      "pos": "noun",
+      "meaning": "(shèshī) facilities",
+      "sentence": "这家酒店的⟦设施⟧很好。",
+      "translation": "This hotel's ⟦facilities⟧ are very good."
+    },
+    {
+      "n": 2126,
+      "rank": 2480,
+      "word": "伙伴",
+      "pos": "noun",
+      "meaning": "(huǒbàn) partner; companion",
+      "sentence": "他是我最好的⟦伙伴⟧。",
+      "translation": "He's my best ⟦partner⟧."
+    },
+    {
+      "n": 2127,
+      "rank": 2481,
+      "word": "少数",
+      "pos": "noun",
+      "meaning": "(shǎoshù) minority; a few",
+      "sentence": "只有⟦少数⟧人同意。",
+      "translation": "Only ⟦a few⟧ people agreed."
+    },
+    {
+      "n": 2128,
+      "rank": 2483,
+      "word": "白色",
+      "pos": "noun",
+      "meaning": "(báisè) white",
+      "sentence": "她穿了一条⟦白色⟧的裙子。",
+      "translation": "She wore a ⟦white⟧ dress."
+    },
+    {
+      "n": 2129,
+      "rank": 2484,
+      "word": "机械",
+      "pos": "noun",
+      "meaning": "(jīxiè) machinery; mechanical",
+      "sentence": "他在工厂修⟦机械⟧。",
+      "translation": "He repairs ⟦machinery⟧ at the factory."
+    },
+    {
+      "n": 2130,
+      "rank": 2485,
+      "word": "白人",
+      "pos": "noun",
+      "meaning": "(báirén) white person",
+      "sentence": "那个⟦白人⟧会说中文。",
+      "translation": "That ⟦white man⟧ can speak Chinese."
+    },
+    {
+      "n": 2131,
+      "rank": 2486,
+      "word": "内心",
+      "pos": "noun",
+      "meaning": "(nèixīn) heart; inner self",
+      "sentence": "我⟦内心⟧很不安。",
+      "translation": "⟦Deep down⟧ I feel very uneasy."
+    },
+    {
+      "n": 2132,
+      "rank": 2487,
+      "word": "依据",
+      "pos": "noun",
+      "meaning": "(yījù) basis; grounds",
+      "sentence": "你这么说有什么⟦依据⟧？",
+      "translation": "What ⟦grounds⟧ do you have for saying that?"
+    },
+    {
+      "n": 2133,
+      "rank": 2488,
+      "word": "折磨",
+      "pos": "verb",
+      "meaning": "(zhémó) to torment; torment",
+      "sentence": "别再⟦折磨⟧自己了。",
+      "translation": "Stop ⟦tormenting⟧ yourself."
+    },
+    {
+      "n": 2134,
+      "rank": 2490,
+      "word": "找出",
+      "pos": "verb",
+      "meaning": "(zhǎochū) to find out; to dig out",
+      "sentence": "我们一定要⟦找出⟧原因。",
+      "translation": "We must ⟦find out⟧ the reason."
+    },
+    {
+      "n": 2135,
+      "rank": 2493,
+      "word": "皮肤",
+      "pos": "noun",
+      "meaning": "(pífū) skin",
+      "sentence": "她的⟦皮肤⟧很白。",
+      "translation": "Her ⟦skin⟧ is very fair."
+    },
+    {
+      "n": 2136,
+      "rank": 2495,
+      "word": "同一",
+      "pos": "adj",
+      "meaning": "(tóngyī) the same",
+      "sentence": "我们住在⟦同一⟧个小区。",
+      "translation": "We live in ⟦the same⟧ housing estate."
+    },
+    {
+      "n": 2137,
+      "rank": 2496,
+      "word": "海军",
+      "pos": "noun",
+      "meaning": "(hǎijūn) navy",
+      "sentence": "他在⟦海军⟧当兵。",
+      "translation": "He's serving in the ⟦navy⟧."
+    },
+    {
+      "n": 2138,
+      "rank": 2497,
+      "word": "故意",
+      "pos": "adv",
+      "meaning": "(gùyì) on purpose; deliberately",
+      "sentence": "他是⟦故意⟧不接我电话的。",
+      "translation": "He's ⟦deliberately⟧ not answering my calls."
+    },
+    {
+      "n": 2139,
+      "rank": 2498,
+      "word": "打败",
+      "pos": "verb",
+      "meaning": "(dǎbài) to defeat; to beat",
+      "sentence": "我们⟦打败⟧了对手。",
+      "translation": "We ⟦beat⟧ our opponents."
+    },
+    {
+      "n": 2140,
+      "rank": 2500,
+      "word": "自身",
+      "pos": "noun",
+      "meaning": "(zìshēn) oneself; itself",
+      "sentence": "你要先找⟦自身⟧的问题。",
+      "translation": "You should look at ⟦your own⟧ problems first."
+    },
+    {
+      "n": 2141,
+      "rank": 2501,
+      "word": "好奇",
+      "pos": "adj",
+      "meaning": "(hàoqí) curious",
+      "sentence": "我对这件事很⟦好奇⟧。",
+      "translation": "I'm very ⟦curious⟧ about this.",
+      "say": {
+        "alphabet": "sapi",
+        "ph": "hao 4 qi 2"
+      }
+    },
+    {
+      "n": 2142,
+      "rank": 2503,
+      "word": "感染",
+      "pos": "verb",
+      "meaning": "(gǎnrǎn) to infect; to be infected; infection",
+      "sentence": "伤口⟦感染⟧了。",
+      "translation": "The wound got ⟦infected⟧."
+    },
+    {
+      "n": 2143,
+      "rank": 2504,
+      "word": "修改",
+      "pos": "verb",
+      "meaning": "(xiūgǎi) to revise; to change; to edit",
+      "sentence": "这篇文章还要⟦修改⟧一下。",
+      "translation": "This essay still needs ⟦revising⟧."
+    },
+    {
+      "n": 2144,
+      "rank": 2506,
+      "word": "重视",
+      "pos": "verb",
+      "meaning": "(zhòngshì) to take seriously; to value",
+      "sentence": "老板很⟦重视⟧这个项目。",
+      "translation": "The boss ⟦cares a lot about⟧ this project.",
+      "say": {
+        "alphabet": "sapi",
+        "ph": "zhong 4 shi 4"
+      }
+    },
+    {
+      "n": 2145,
+      "rank": 2507,
+      "word": "装置",
+      "pos": "noun",
+      "meaning": "(zhuāngzhì) device; installation",
+      "sentence": "这是一个安全⟦装置⟧。",
+      "translation": "This is a safety ⟦device⟧."
+    },
+    {
+      "n": 2146,
+      "rank": 2508,
+      "word": "植物",
+      "pos": "noun",
+      "meaning": "(zhíwù) plant",
+      "sentence": "她在阳台上种了很多⟦植物⟧。",
+      "translation": "She grows lots of ⟦plants⟧ on the balcony."
+    },
+    {
+      "n": 2147,
+      "rank": 2510,
+      "word": "退休",
+      "pos": "verb",
+      "meaning": "(tuìxiū) to retire",
+      "sentence": "我爸爸去年⟦退休⟧了。",
+      "translation": "My dad ⟦retired⟧ last year."
+    },
+    {
+      "n": 2148,
+      "rank": 2511,
+      "word": "聊天",
+      "pos": "verb",
+      "meaning": "(liáotiān) to chat",
+      "sentence": "我们一边喝茶一边⟦聊天⟧。",
+      "translation": "We ⟦chatted⟧ over tea."
+    },
+    {
+      "n": 2149,
+      "rank": 2512,
+      "word": "神奇",
+      "pos": "adj",
+      "meaning": "(shénqí) magical; amazing",
+      "sentence": "这真是一个⟦神奇⟧的地方。",
+      "translation": "This really is a ⟦magical⟧ place."
+    },
+    {
+      "n": 2150,
+      "rank": 2514,
+      "word": "特色",
+      "pos": "noun",
+      "meaning": "(tèsè) special feature; characteristic",
+      "sentence": "这是我们店的⟦特色⟧菜。",
+      "translation": "This is our restaurant's ⟦speciality⟧."
+    },
+    {
+      "n": 2151,
+      "rank": 2515,
+      "word": "伤心",
+      "pos": "adj",
+      "meaning": "(shāngxīn) sad; heartbroken",
+      "sentence": "别⟦伤心⟧了，会好起来的。",
+      "translation": "Don't be ⟦sad⟧, it'll get better."
+    },
+    {
+      "n": 2152,
+      "rank": 2518,
+      "word": "留言",
+      "pos": "noun",
+      "meaning": "(liúyán) message (left for someone); to leave a message",
+      "sentence": "他不在，你可以给他⟦留言⟧。",
+      "translation": "He's not in, you can leave him a ⟦message⟧."
+    },
+    {
+      "n": 2153,
+      "rank": 2519,
+      "word": "文字",
+      "pos": "noun",
+      "meaning": "(wénzì) writing; written words; script",
+      "sentence": "中国的⟦文字⟧很有意思。",
+      "translation": "Chinese ⟦writing⟧ is very interesting."
+    },
+    {
+      "n": 2154,
+      "rank": 2520,
+      "word": "说出",
+      "pos": "verb",
+      "meaning": "(shuōchū) to say out loud; to speak out",
+      "sentence": "我不敢⟦说出⟧真相。",
+      "translation": "I don't dare ⟦tell⟧ the truth."
+    },
+    {
+      "n": 2155,
+      "rank": 2521,
+      "word": "巧克力",
+      "pos": "noun",
+      "meaning": "(qiǎokèlì) chocolate",
+      "sentence": "我最爱吃⟦巧克力⟧。",
+      "translation": "I love ⟦chocolate⟧ most of all."
+    },
+    {
+      "n": 2156,
+      "rank": 2522,
+      "word": "介意",
+      "pos": "verb",
+      "meaning": "(jièyì) to mind",
+      "sentence": "你⟦介意⟧我抽烟吗？",
+      "translation": "Do you ⟦mind⟧ if I smoke?"
+    },
+    {
+      "n": 2157,
+      "rank": 2523,
+      "word": "天下",
+      "pos": "noun",
+      "meaning": "(tiānxià) the world; everywhere under heaven",
+      "sentence": "⟦天下⟧没有免费的午餐。",
+      "translation": "There's no such thing as a free lunch in this ⟦world⟧."
+    },
+    {
+      "n": 2158,
+      "rank": 2524,
+      "word": "不足",
+      "pos": "adj",
+      "meaning": "(bùzú) not enough; lacking; shortcoming",
+      "sentence": "我们的经验还⟦不足⟧。",
+      "translation": "Our experience is still ⟦lacking⟧."
+    },
+    {
+      "n": 2159,
+      "rank": 2525,
+      "word": "节",
+      "pos": "noun",
+      "meaning": "(jié) festival; measure word for classes and sections",
+      "sentence": "今天是什么⟦节⟧？",
+      "translation": "What ⟦festival⟧ is it today?"
+    },
+    {
+      "n": 2160,
+      "rank": 2526,
+      "word": "感激",
+      "pos": "verb",
+      "meaning": "(gǎnjī) to be grateful; to appreciate",
+      "sentence": "我非常⟦感激⟧你的帮助。",
+      "translation": "I'm really ⟦grateful⟧ for your help."
+    },
+    {
+      "n": 2161,
+      "rank": 2527,
+      "word": "出席",
+      "pos": "verb",
+      "meaning": "(chūxí) to attend; to be present",
+      "sentence": "他没有⟦出席⟧今天的会议。",
+      "translation": "He didn't ⟦attend⟧ today's meeting."
+    },
+    {
+      "n": 2162,
+      "rank": 2528,
+      "word": "石油",
+      "pos": "noun",
+      "meaning": "(shíyóu) oil; petroleum",
+      "sentence": "这个国家出口⟦石油⟧。",
+      "translation": "This country exports ⟦oil⟧."
+    },
+    {
+      "n": 2163,
+      "rank": 2529,
+      "word": "标志",
+      "pos": "noun",
+      "meaning": "(biāozhì) sign; mark; logo",
+      "sentence": "你看见那个⟦标志⟧了吗？",
+      "translation": "Did you see that ⟦sign⟧?"
+    },
+    {
+      "n": 2164,
+      "rank": 2530,
+      "word": "话题",
+      "pos": "noun",
+      "meaning": "(huàtí) topic (of conversation)",
+      "sentence": "我们换个⟦话题⟧吧。",
+      "translation": "Let's change the ⟦subject⟧."
+    },
+    {
+      "n": 2165,
+      "rank": 2531,
+      "word": "树",
+      "pos": "noun",
+      "meaning": "(shù) tree",
+      "sentence": "院子里有一棵大⟦树⟧。",
+      "translation": "There's a big ⟦tree⟧ in the yard."
+    },
+    {
+      "n": 2166,
+      "rank": 2532,
+      "word": "被捕",
+      "pos": "verb",
+      "meaning": "(bèibǔ) to be arrested",
+      "sentence": "小偷昨天⟦被捕⟧了。",
+      "translation": "The thief ⟦was arrested⟧ yesterday."
+    },
+    {
+      "n": 2167,
+      "rank": 2534,
+      "word": "一路",
+      "pos": "adv",
+      "meaning": "(yīlù) all the way; along the way",
+      "sentence": "我们⟦一路⟧上聊了很多。",
+      "translation": "We chatted a lot ⟦along the way⟧."
+    },
+    {
+      "n": 2168,
+      "rank": 2535,
+      "word": "表明",
+      "pos": "verb",
+      "meaning": "(biǎomíng) to show; to make clear",
+      "sentence": "调查⟦表明⟧，很多人不吃早饭。",
+      "translation": "Surveys ⟦show⟧ that many people skip breakfast."
+    },
+    {
+      "n": 2169,
+      "rank": 2539,
+      "word": "发明",
+      "pos": "verb",
+      "meaning": "(fāmíng) to invent; invention",
+      "sentence": "纸是中国人⟦发明⟧的。",
+      "translation": "Paper was ⟦invented⟧ by the Chinese."
+    },
+    {
+      "n": 2170,
+      "rank": 2540,
+      "word": "少年",
+      "pos": "noun",
+      "meaning": "(shàonián) teenager; young man",
+      "sentence": "他还是个⟦少年⟧。",
+      "translation": "He's still a ⟦teenager⟧."
+    },
+    {
+      "n": 2171,
+      "rank": 2542,
+      "word": "吸血鬼",
+      "pos": "noun",
+      "meaning": "(xīxuèguǐ) vampire",
+      "sentence": "我不相信有⟦吸血鬼⟧。",
+      "translation": "I don't believe in ⟦vampires⟧."
+    },
+    {
+      "n": 2172,
+      "rank": 2544,
+      "word": "理想",
+      "pos": "noun",
+      "meaning": "(lǐxiǎng) ideal; dream; ideal (adj)",
+      "sentence": "我的⟦理想⟧是当医生。",
+      "translation": "My ⟦dream⟧ is to be a doctor."
+    },
+    {
+      "n": 2173,
+      "rank": 2546,
+      "word": "狼",
+      "pos": "noun",
+      "meaning": "(láng) wolf",
+      "sentence": "晚上山里有⟦狼⟧。",
+      "translation": "There are ⟦wolves⟧ in the mountains at night."
+    },
+    {
+      "n": 2174,
+      "rank": 2547,
+      "word": "特工",
+      "pos": "noun",
+      "meaning": "(tègōng) secret agent",
+      "sentence": "他其实是个⟦特工⟧。",
+      "translation": "He's actually a ⟦secret agent⟧."
+    },
+    {
+      "n": 2175,
+      "rank": 2548,
+      "word": "表情",
+      "pos": "noun",
+      "meaning": "(biǎoqíng) (facial) expression; emoji",
+      "sentence": "看他的⟦表情⟧就知道了。",
+      "translation": "You can tell from his ⟦expression⟧."
+    },
+    {
+      "n": 2176,
+      "rank": 2550,
+      "word": "直播",
+      "pos": "verb",
+      "meaning": "(zhíbō) to broadcast live; live stream",
+      "sentence": "今晚的比赛会⟦直播⟧。",
+      "translation": "Tonight's match will be ⟦shown live⟧."
+    },
+    {
+      "n": 2177,
+      "rank": 2552,
+      "word": "提升",
+      "pos": "verb",
+      "meaning": "(tíshēng) to raise; to improve; to promote",
+      "sentence": "我想⟦提升⟧自己的中文水平。",
+      "translation": "I want to ⟦improve⟧ my Chinese."
+    },
+    {
+      "n": 2178,
+      "rank": 2553,
+      "word": "国民",
+      "pos": "noun",
+      "meaning": "(guómín) citizens; the people (of a country)",
+      "sentence": "每个⟦国民⟧都要遵守法律。",
+      "translation": "Every ⟦citizen⟧ must obey the law."
+    },
+    {
+      "n": 2179,
+      "rank": 2555,
+      "word": "摆脱",
+      "pos": "verb",
+      "meaning": "(bǎituō) to get rid of; to break free from",
+      "sentence": "我终于⟦摆脱⟧了他。",
+      "translation": "I finally ⟦got rid of⟧ him."
+    },
+    {
+      "n": 2180,
+      "rank": 2556,
+      "word": "地下",
+      "pos": "noun",
+      "meaning": "(dìxià) underground; basement",
+      "sentence": "车停在⟦地下⟧停车场。",
+      "translation": "The car's in the ⟦underground⟧ car park."
+    },
+    {
+      "n": 2181,
+      "rank": 2557,
+      "word": "懂得",
+      "pos": "verb",
+      "meaning": "(dǒngde) to understand; to know (how)",
+      "sentence": "他很⟦懂得⟧照顾别人。",
+      "translation": "He really ⟦knows how⟧ to look after others."
+    },
+    {
+      "n": 2182,
+      "rank": 2558,
+      "word": "孤独",
+      "pos": "adj",
+      "meaning": "(gūdú) lonely; alone",
+      "sentence": "一个人住有时候很⟦孤独⟧。",
+      "translation": "Living alone is sometimes very ⟦lonely⟧."
+    },
+    {
+      "n": 2183,
+      "rank": 2560,
+      "word": "保障",
+      "pos": "verb",
+      "meaning": "(bǎozhàng) to guarantee; to protect; security",
+      "sentence": "这份工作没有什么⟦保障⟧。",
+      "translation": "This job doesn't offer much ⟦security⟧."
+    },
+    {
+      "n": 2184,
+      "rank": 2561,
+      "word": "打死",
+      "pos": "verb",
+      "meaning": "(dǎsǐ) to beat to death; to kill",
+      "sentence": "他一下就⟦打死⟧了那只蚊子。",
+      "translation": "He ⟦killed⟧ the mosquito with one slap."
+    },
+    {
+      "n": 2185,
+      "rank": 2562,
+      "word": "早安",
+      "pos": "interj",
+      "meaning": "(zǎo'ān) good morning",
+      "sentence": "⟦早安⟧，昨晚睡得好吗？",
+      "translation": "⟦Good morning⟧, did you sleep well?"
+    },
+    {
+      "n": 2186,
+      "rank": 2563,
+      "word": "太空",
+      "pos": "noun",
+      "meaning": "(tàikōng) space (outer)",
+      "sentence": "我想去⟦太空⟧看看。",
+      "translation": "I'd like to go to ⟦space⟧ and have a look."
+    },
+    {
+      "n": 2187,
+      "rank": 2564,
+      "word": "卡车",
+      "pos": "noun",
+      "meaning": "(kǎchē) lorry; truck",
+      "sentence": "路上有很多⟦卡车⟧。",
+      "translation": "There are lots of ⟦lorries⟧ on the road."
+    },
+    {
+      "n": 2188,
+      "rank": 2565,
+      "word": "演",
+      "pos": "verb",
+      "meaning": "(yǎn) to act; to play (a role); to perform",
+      "sentence": "她在电影里⟦演⟧一个老师。",
+      "translation": "She ⟦plays⟧ a teacher in the film."
+    },
+    {
+      "n": 2189,
+      "rank": 2567,
+      "word": "小时候",
+      "pos": "noun",
+      "meaning": "(xiǎoshíhou) as a child; in one's childhood",
+      "sentence": "我⟦小时候⟧住在农村。",
+      "translation": "⟦As a child⟧ I lived in the countryside."
+    },
+    {
+      "n": 2190,
+      "rank": 2569,
+      "word": "起诉",
+      "pos": "verb",
+      "meaning": "(qǐsù) to sue; to prosecute",
+      "sentence": "他要⟦起诉⟧那家公司。",
+      "translation": "He's going to ⟦sue⟧ that company."
+    },
+    {
+      "n": 2191,
+      "rank": 2572,
+      "word": "无论如何",
+      "pos": "adv",
+      "meaning": "(wúlùnrúhé) whatever happens; in any case",
+      "sentence": "⟦无论如何⟧你都要来。",
+      "translation": "⟦Whatever happens⟧, you have to come."
+    },
+    {
+      "n": 2192,
+      "rank": 2573,
+      "word": "学者",
+      "pos": "noun",
+      "meaning": "(xuézhě) scholar; academic",
+      "sentence": "他是一位有名的⟦学者⟧。",
+      "translation": "He's a well-known ⟦scholar⟧."
+    },
+    {
+      "n": 2193,
+      "rank": 2574,
+      "word": "费用",
+      "pos": "noun",
+      "meaning": "(fèiyòng) cost; expenses; fee",
+      "sentence": "这次旅行的⟦费用⟧是多少？",
+      "translation": "How much does this trip ⟦cost⟧?"
+    },
+    {
+      "n": 2194,
+      "rank": 2578,
+      "word": "护士",
+      "pos": "noun",
+      "meaning": "(hùshi) nurse",
+      "sentence": "我妈妈是⟦护士⟧。",
+      "translation": "My mum is a ⟦nurse⟧."
+    },
+    {
+      "n": 2195,
+      "rank": 2579,
+      "word": "远离",
+      "pos": "verb",
+      "meaning": "(yuǎnlí) to keep away from; far from",
+      "sentence": "⟦远离⟧那个人。",
+      "translation": "⟦Stay away from⟧ that man."
+    },
+    {
+      "n": 2196,
+      "rank": 2580,
+      "word": "链接",
+      "pos": "noun",
+      "meaning": "(liànjiē) link (online)",
+      "sentence": "我把⟦链接⟧发给你。",
+      "translation": "I'll send you the ⟦link⟧."
+    },
+    {
+      "n": 2197,
+      "rank": 2581,
+      "word": "哎呀",
+      "pos": "interj",
+      "meaning": "(āiyā) oh no; oh dear; ow",
+      "sentence": "⟦哎呀⟧，我忘带钥匙了！",
+      "translation": "⟦Oh no⟧, I forgot my keys!"
+    },
+    {
+      "n": 2198,
+      "rank": 2583,
+      "word": "老人",
+      "pos": "noun",
+      "meaning": "(lǎorén) old person; the elderly",
+      "sentence": "公交车上要给⟦老人⟧让座。",
+      "translation": "On the bus you should give your seat to ⟦old people⟧."
+    },
+    {
+      "n": 2199,
+      "rank": 2584,
+      "word": "连接",
+      "pos": "verb",
+      "meaning": "(liánjiē) to connect; to link",
+      "sentence": "我的手机⟦连接⟧不上网络。",
+      "translation": "My phone can't ⟦connect⟧ to the network."
+    },
+    {
+      "n": 2200,
+      "rank": 2585,
+      "word": "背",
+      "pos": "verb",
+      "meaning": "(bēi) to carry on one's back",
+      "sentence": "他⟦背⟧着孩子上山。",
+      "translation": "He ⟦carried⟧ the child up the hill on his back.",
+      "say": {
+        "alphabet": "sapi",
+        "ph": "bei 1"
+      }
+    },
+    {
+      "n": 2201,
+      "rank": 2586,
+      "word": "桌子",
+      "pos": "noun",
+      "meaning": "(zhuōzi) table; desk",
+      "sentence": "把碗放在⟦桌子⟧上吧。",
+      "translation": "Put the bowls on the ⟦table⟧."
+    },
+    {
+      "n": 2202,
+      "rank": 2587,
+      "word": "经理",
+      "pos": "noun",
+      "meaning": "(jīnglǐ) manager",
+      "sentence": "我想见你们的⟦经理⟧。",
+      "translation": "I'd like to see your ⟦manager⟧."
+    },
+    {
+      "n": 2203,
+      "rank": 2588,
+      "word": "好笑",
+      "pos": "adj",
+      "meaning": "(hǎoxiào) funny; laughable",
+      "sentence": "这有什么⟦好笑⟧的？",
+      "translation": "What's so ⟦funny⟧ about that?"
+    },
+    {
+      "n": 2204,
+      "rank": 2589,
+      "word": "生病",
+      "pos": "verb",
+      "meaning": "(shēngbìng) to fall ill; to be ill",
+      "sentence": "她⟦生病⟧了，今天没来。",
+      "translation": "She's ⟦ill⟧ and didn't come today."
+    },
+    {
+      "n": 2205,
+      "rank": 2593,
+      "word": "睡着",
+      "pos": "verb",
+      "meaning": "(shuìzháo) to fall asleep",
+      "sentence": "我昨晚很晚才⟦睡着⟧。",
+      "translation": "I didn't ⟦fall asleep⟧ until very late last night.",
+      "say": {
+        "alphabet": "sapi",
+        "ph": "shui 4 zhao 2"
+      }
+    },
+    {
+      "n": 2206,
+      "rank": 2594,
+      "word": "唉",
+      "pos": "interj",
+      "meaning": "(āi) sigh; oh well",
+      "sentence": "⟦唉⟧，又要加班了。",
+      "translation": "⟦Sigh⟧, overtime again."
+    },
+    {
+      "n": 2207,
+      "rank": 2595,
+      "word": "废话",
+      "pos": "noun",
+      "meaning": "(fèihuà) nonsense; rubbish (talk)",
+      "sentence": "别说⟦废话⟧了。",
+      "translation": "Stop talking ⟦nonsense⟧."
+    },
+    {
+      "n": 2208,
+      "rank": 2596,
+      "word": "团结",
+      "pos": "verb",
+      "meaning": "(tuánjié) to unite; to stick together",
+      "sentence": "我们要⟦团结⟧起来。",
+      "translation": "We need to ⟦stick together⟧."
+    },
+    {
+      "n": 2209,
+      "rank": 2598,
+      "word": "耳朵",
+      "pos": "noun",
+      "meaning": "(ěrduo) ear",
+      "sentence": "我的⟦耳朵⟧有点疼。",
+      "translation": "My ⟦ear⟧ hurts a bit."
+    },
+    {
+      "n": 2210,
+      "rank": 2599,
+      "word": "做事",
+      "pos": "verb",
+      "meaning": "(zuòshì) to do things; to work",
+      "sentence": "他⟦做事⟧很认真。",
+      "translation": "He ⟦works⟧ very conscientiously."
+    },
+    {
+      "n": 2211,
+      "rank": 2600,
+      "word": "分子",
+      "pos": "noun",
+      "meaning": "(fènzǐ) element (of a group); member; molecule (fēnzǐ)",
+      "sentence": "他们是一群犯罪⟦分子⟧。",
+      "translation": "They're a gang of criminal ⟦elements⟧.",
+      "say": {
+        "alphabet": "sapi",
+        "ph": "fen 4 zi 3"
+      }
+    },
+    {
+      "n": 2212,
+      "rank": 2601,
+      "word": "卫星",
+      "pos": "noun",
+      "meaning": "(wèixīng) satellite",
+      "sentence": "月亮是地球的⟦卫星⟧。",
+      "translation": "The moon is the earth's ⟦satellite⟧."
+    },
+    {
+      "n": 2213,
+      "rank": 2602,
+      "word": "广播",
+      "pos": "noun",
+      "meaning": "(guǎngbō) radio broadcast; announcement; to broadcast",
+      "sentence": "我每天早上听⟦广播⟧。",
+      "translation": "I listen to the ⟦radio⟧ every morning."
+    },
+    {
+      "n": 2214,
+      "rank": 2603,
+      "word": "阿姨",
+      "pos": "noun",
+      "meaning": "(āyí) auntie (a woman of one's parents' age); nanny",
+      "sentence": "⟦阿姨⟧，请问洗手间在哪儿？",
+      "translation": "Excuse me, ⟦auntie⟧, where's the toilet?"
+    },
+    {
+      "n": 2215,
+      "rank": 2605,
+      "word": "海外",
+      "pos": "noun",
+      "meaning": "(hǎiwài) overseas; abroad",
+      "sentence": "他在⟦海外⟧生活了十年。",
+      "translation": "He lived ⟦overseas⟧ for ten years."
+    },
+    {
+      "n": 2216,
+      "rank": 2607,
+      "word": "带上",
+      "pos": "verb",
+      "meaning": "(dàishàng) to take along; to bring",
+      "sentence": "出门别忘了⟦带上⟧雨伞。",
+      "translation": "Don't forget to ⟦take⟧ an umbrella when you go out."
+    },
+    {
+      "n": 2217,
+      "rank": 2608,
+      "word": "赚钱",
+      "pos": "verb",
+      "meaning": "(zhuànqián) to make money; to earn money",
+      "sentence": "他很会⟦赚钱⟧。",
+      "translation": "He's very good at ⟦making money⟧."
+    },
+    {
+      "n": 2218,
+      "rank": 2609,
+      "word": "英里",
+      "pos": "noun",
+      "meaning": "(yīnglǐ) mile",
+      "sentence": "这里离城里有十⟦英里⟧。",
+      "translation": "It's ten ⟦miles⟧ from here to town."
+    },
+    {
+      "n": 2219,
+      "rank": 2610,
+      "word": "公路",
+      "pos": "noun",
+      "meaning": "(gōnglù) road; highway",
+      "sentence": "这条⟦公路⟧通到海边。",
+      "translation": "This ⟦road⟧ goes to the seaside."
+    },
+    {
+      "n": 2220,
+      "rank": 2611,
+      "word": "货币",
+      "pos": "noun",
+      "meaning": "(huòbì) currency; money",
+      "sentence": "人民币是中国的⟦货币⟧。",
+      "translation": "The renminbi is China's ⟦currency⟧."
+    },
+    {
+      "n": 2221,
+      "rank": 2612,
+      "word": "仪式",
+      "pos": "noun",
+      "meaning": "(yíshì) ceremony",
+      "sentence": "婚礼⟦仪式⟧十点开始。",
+      "translation": "The wedding ⟦ceremony⟧ starts at ten."
+    },
+    {
+      "n": 2222,
+      "rank": 2613,
+      "word": "正如",
+      "pos": "conj",
+      "meaning": "(zhèngrú) just as",
+      "sentence": "⟦正如⟧你说的，他没来。",
+      "translation": "⟦Just as⟧ you said, he didn't come."
+    },
+    {
+      "n": 2223,
+      "rank": 2615,
+      "word": "福利",
+      "pos": "noun",
+      "meaning": "(fúlì) benefits; welfare",
+      "sentence": "这家公司的⟦福利⟧很好。",
+      "translation": "This company's ⟦benefits⟧ are very good."
+    },
+    {
+      "n": 2224,
+      "rank": 2616,
+      "word": "教训",
+      "pos": "noun",
+      "meaning": "(jiàoxun) lesson (learnt); to teach someone a lesson",
+      "sentence": "这次的⟦教训⟧我会记住的。",
+      "translation": "I'll remember this ⟦lesson⟧.",
+      "say": {
+        "alphabet": "sapi",
+        "ph": "jiao 4 xun 5"
+      }
+    },
+    {
+      "n": 2225,
+      "rank": 2617,
+      "word": "始终",
+      "pos": "adv",
+      "meaning": "(shǐzhōng) all along; always; from start to finish",
+      "sentence": "他⟦始终⟧没说一句话。",
+      "translation": "He didn't say a word ⟦the whole time⟧."
+    },
+    {
+      "n": 2226,
+      "rank": 2618,
+      "word": "整体",
+      "pos": "noun",
+      "meaning": "(zhěngtǐ) the whole; overall",
+      "sentence": "从⟦整体⟧上看，还不错。",
+      "translation": "⟦Overall⟧, it's not bad."
+    },
+    {
+      "n": 2227,
+      "rank": 2619,
+      "word": "星球",
+      "pos": "noun",
+      "meaning": "(xīngqiú) planet",
+      "sentence": "我们只有一个⟦星球⟧。",
+      "translation": "We only have one ⟦planet⟧."
+    },
+    {
+      "n": 2228,
+      "rank": 2620,
+      "word": "幻想",
+      "pos": "verb",
+      "meaning": "(huànxiǎng) to fantasise; fantasy; illusion",
+      "sentence": "别再⟦幻想⟧了，面对现实吧。",
+      "translation": "Stop ⟦fantasising⟧ and face reality."
+    },
+    {
+      "n": 2229,
+      "rank": 2621,
+      "word": "哟",
+      "pos": "interj",
+      "meaning": "(yō) oh!; hey (surprise; teasing)",
+      "sentence": "⟦哟⟧，你今天真漂亮！",
+      "translation": "⟦Oh⟧, you look lovely today!"
+    },
+    {
+      "n": 2230,
+      "rank": 2622,
+      "word": "脖子",
+      "pos": "noun",
+      "meaning": "(bózi) neck",
+      "sentence": "我⟦脖子⟧有点酸。",
+      "translation": "My ⟦neck⟧ is a bit stiff."
+    },
+    {
+      "n": 2231,
+      "rank": 2623,
+      "word": "时光",
+      "pos": "noun",
+      "meaning": "(shíguāng) time; days (of one's life)",
+      "sentence": "那是一段快乐的⟦时光⟧。",
+      "translation": "Those were happy ⟦times⟧."
+    },
+    {
+      "n": 2232,
+      "rank": 2625,
+      "word": "降低",
+      "pos": "verb",
+      "meaning": "(jiàngdī) to lower; to reduce",
+      "sentence": "我们要⟦降低⟧成本。",
+      "translation": "We need to ⟦lower⟧ costs."
+    },
+    {
+      "n": 2233,
+      "rank": 2626,
+      "word": "合理",
+      "pos": "adj",
+      "meaning": "(hélǐ) reasonable; sensible",
+      "sentence": "这个价格很⟦合理⟧。",
+      "translation": "This price is very ⟦reasonable⟧."
+    },
+    {
+      "n": 2234,
+      "rank": 2627,
+      "word": "放手",
+      "pos": "verb",
+      "meaning": "(fàngshǒu) to let go",
+      "sentence": "该⟦放手⟧的时候就要⟦放手⟧。",
+      "translation": "When it's time to ⟦let go⟧, let go."
+    },
+    {
+      "n": 2235,
+      "rank": 2628,
+      "word": "顺便",
+      "pos": "adv",
+      "meaning": "(shùnbiàn) on the way; while you're at it",
+      "sentence": "你出去的时候⟦顺便⟧买点水。",
+      "translation": "Buy some water ⟦while you're out⟧."
+    },
+    {
+      "n": 2236,
+      "rank": 2629,
+      "word": "赶",
+      "pos": "verb",
+      "meaning": "(gǎn) to rush to; to catch (a train); to drive away",
+      "sentence": "我要⟦赶⟧火车，先走了。",
+      "translation": "I've got a train to ⟦catch⟧, I'm off."
+    },
+    {
+      "n": 2237,
+      "rank": 2630,
+      "word": "好运",
+      "pos": "noun",
+      "meaning": "(hǎoyùn) good luck",
+      "sentence": "祝你⟦好运⟧！",
+      "translation": "⟦Good luck⟧!"
+    },
+    {
+      "n": 2238,
+      "rank": 2631,
+      "word": "街上",
+      "pos": "noun",
+      "meaning": "(jiēshang) in the street; out and about",
+      "sentence": "⟦街上⟧人很多。",
+      "translation": "There are lots of people ⟦in the street⟧."
+    },
+    {
+      "n": 2239,
+      "rank": 2632,
+      "word": "明明",
+      "pos": "adv",
+      "meaning": "(míngmíng) obviously; clearly (but…)",
+      "sentence": "你⟦明明⟧知道，为什么不说？",
+      "translation": "You ⟦clearly⟧ knew, so why didn't you say?"
+    },
+    {
+      "n": 2240,
+      "rank": 2634,
+      "word": "绝不",
+      "pos": "adv",
+      "meaning": "(juébù) never; absolutely not",
+      "sentence": "我⟦绝不⟧会放弃。",
+      "translation": "I'll ⟦never⟧ give up."
+    },
+    {
+      "n": 2241,
+      "rank": 2635,
+      "word": "浪漫",
+      "pos": "adj",
+      "meaning": "(làngmàn) romantic",
+      "sentence": "他是个很⟦浪漫⟧的人。",
+      "translation": "He's a very ⟦romantic⟧ person."
+    },
+    {
+      "n": 2242,
+      "rank": 2636,
+      "word": "拿来",
+      "pos": "verb",
+      "meaning": "(nálái) to bring; to fetch",
+      "sentence": "把那本书⟦拿来⟧给我看看。",
+      "translation": "⟦Bring⟧ me that book to have a look."
+    },
+    {
+      "n": 2243,
+      "rank": 2637,
+      "word": "肚子",
+      "pos": "noun",
+      "meaning": "(dùzi) belly; stomach",
+      "sentence": "我⟦肚子⟧有点不舒服。",
+      "translation": "My ⟦stomach⟧ doesn't feel too good."
+    },
+    {
+      "n": 2244,
+      "rank": 2639,
+      "word": "修",
+      "pos": "verb",
+      "meaning": "(xiū) to repair; to fix",
+      "sentence": "我的自行车坏了，得去⟦修⟧。",
+      "translation": "My bike's broken, I need to get it ⟦fixed⟧."
+    },
+    {
+      "n": 2245,
+      "rank": 2640,
+      "word": "隐藏",
+      "pos": "verb",
+      "meaning": "(yǐncáng) to hide; to conceal",
+      "sentence": "他把真实想法⟦隐藏⟧起来了。",
+      "translation": "He ⟦hid⟧ what he really thought."
+    },
+    {
+      "n": 2246,
+      "rank": 2642,
+      "word": "射",
+      "pos": "verb",
+      "meaning": "(shè) to shoot; to fire",
+      "sentence": "他一箭⟦射⟧中了目标。",
+      "translation": "He ⟦shot⟧ the target with one arrow."
+    },
+    {
+      "n": 2247,
+      "rank": 2643,
+      "word": "支援",
+      "pos": "verb",
+      "meaning": "(zhīyuán) to support; to back up; backup",
+      "sentence": "我们需要⟦支援⟧！",
+      "translation": "We need ⟦backup⟧!"
+    },
+    {
+      "n": 2248,
+      "rank": 2644,
+      "word": "严格",
+      "pos": "adj",
+      "meaning": "(yángé) strict",
+      "sentence": "我们老师很⟦严格⟧。",
+      "translation": "Our teacher is very ⟦strict⟧."
+    },
+    {
+      "n": 2249,
+      "rank": 2645,
+      "word": "驾驶",
+      "pos": "verb",
+      "meaning": "(jiàshǐ) to drive; to pilot",
+      "sentence": "酒后不能⟦驾驶⟧。",
+      "translation": "You mustn't ⟦drive⟧ after drinking."
+    },
+    {
+      "n": 2250,
+      "rank": 2646,
+      "word": "歌手",
+      "pos": "noun",
+      "meaning": "(gēshǒu) singer",
+      "sentence": "她是一位有名的⟦歌手⟧。",
+      "translation": "She's a famous ⟦singer⟧."
+    },
+    {
+      "n": 2251,
+      "rank": 2647,
+      "word": "商品",
+      "pos": "noun",
+      "meaning": "(shāngpǐn) goods; product",
+      "sentence": "这家店的⟦商品⟧都很便宜。",
+      "translation": "Everything ⟦for sale⟧ in this shop is cheap."
+    },
+    {
+      "n": 2252,
+      "rank": 2649,
+      "word": "体现",
+      "pos": "verb",
+      "meaning": "(tǐxiàn) to show; to reflect; to embody",
+      "sentence": "这件事⟦体现⟧了他的责任心。",
+      "translation": "This ⟦shows⟧ his sense of responsibility."
+    },
+    {
+      "n": 2253,
+      "rank": 2651,
+      "word": "拖",
+      "pos": "verb",
+      "meaning": "(tuō) to drag; to pull; to put off",
+      "sentence": "别再⟦拖⟧了，快做吧。",
+      "translation": "Stop ⟦putting it off⟧ and get it done."
+    },
+    {
+      "n": 2254,
+      "rank": 2653,
+      "word": "变态",
+      "pos": "adj",
+      "meaning": "(biàntài) perverted; sick; pervert",
+      "sentence": "那个人真⟦变态⟧。",
+      "translation": "That guy's a real ⟦pervert⟧."
+    },
+    {
+      "n": 2255,
+      "rank": 2654,
+      "word": "舞台",
+      "pos": "noun",
+      "meaning": "(wǔtái) stage",
+      "sentence": "她一上⟦舞台⟧就不紧张了。",
+      "translation": "Once she's on ⟦stage⟧ she isn't nervous any more."
+    },
+    {
+      "n": 2256,
+      "rank": 2656,
+      "word": "喊",
+      "pos": "verb",
+      "meaning": "(hǎn) to shout; to call (someone)",
+      "sentence": "妈妈在⟦喊⟧你吃饭。",
+      "translation": "Mum's ⟦calling⟧ you for dinner."
+    },
+    {
+      "n": 2257,
+      "rank": 2657,
+      "word": "早晨",
+      "pos": "noun",
+      "meaning": "(zǎochen) morning; early morning",
+      "sentence": "我喜欢在⟦早晨⟧跑步。",
+      "translation": "I like running in the ⟦morning⟧."
+    },
+    {
+      "n": 2258,
+      "rank": 2658,
+      "word": "热情",
+      "pos": "adj",
+      "meaning": "(rèqíng) warm; friendly; enthusiastic",
+      "sentence": "这里的人都很⟦热情⟧。",
+      "translation": "The people here are all very ⟦warm and friendly⟧."
+    },
+    {
+      "n": 2259,
+      "rank": 2660,
+      "word": "熊",
+      "pos": "noun",
+      "meaning": "(xióng) bear",
+      "sentence": "动物园里有一只大⟦熊⟧。",
+      "translation": "There's a big ⟦bear⟧ at the zoo."
+    },
+    {
+      "n": 2260,
+      "rank": 2661,
+      "word": "立场",
+      "pos": "noun",
+      "meaning": "(lìchǎng) position; stand; standpoint",
+      "sentence": "你的⟦立场⟧是什么？",
+      "translation": "What's your ⟦position⟧?"
+    },
+    {
+      "n": 2261,
+      "rank": 2662,
+      "word": "保留",
+      "pos": "verb",
+      "meaning": "(bǎoliú) to keep; to keep back; to reserve",
+      "sentence": "这张票请你⟦保留⟧好。",
+      "translation": "Please ⟦keep⟧ this ticket safe."
+    },
+    {
+      "n": 2262,
+      "rank": 2664,
+      "word": "洞",
+      "pos": "noun",
+      "meaning": "(dòng) hole; cave",
+      "sentence": "我的袜子破了一个⟦洞⟧。",
+      "translation": "There's a ⟦hole⟧ in my sock."
+    },
+    {
+      "n": 2263,
+      "rank": 2665,
+      "word": "笑话",
+      "pos": "noun",
+      "meaning": "(xiàohua) joke; to laugh at",
+      "sentence": "给我们讲个⟦笑话⟧吧。",
+      "translation": "Tell us a ⟦joke⟧."
+    },
+    {
+      "n": 2264,
+      "rank": 2667,
+      "word": "甜心",
+      "pos": "noun",
+      "meaning": "(tiánxīn) sweetheart; honey",
+      "sentence": "⟦甜心⟧，早点回家。",
+      "translation": "Come home early, ⟦sweetheart⟧."
+    },
+    {
+      "n": 2265,
+      "rank": 2668,
+      "word": "分布",
+      "pos": "verb",
+      "meaning": "(fēnbù) to be spread out; to be found (in places)",
+      "sentence": "这种鸟主要⟦分布⟧在南方。",
+      "translation": "This bird is mainly ⟦found⟧ in the south."
+    },
+    {
+      "n": 2266,
+      "rank": 2670,
+      "word": "声明",
+      "pos": "noun",
+      "meaning": "(shēngmíng) statement; announcement",
+      "sentence": "公司发表了一份⟦声明⟧。",
+      "translation": "The company put out a ⟦statement⟧."
+    },
+    {
+      "n": 2267,
+      "rank": 2672,
+      "word": "代价",
+      "pos": "noun",
+      "meaning": "(dàijià) price; cost (of doing something)",
+      "sentence": "他为此付出了很大的⟦代价⟧。",
+      "translation": "He paid a high ⟦price⟧ for it."
+    },
+    {
+      "n": 2268,
+      "rank": 2673,
+      "word": "某人",
+      "pos": "pron",
+      "meaning": "(mǒurén) someone; somebody",
+      "sentence": "⟦某人⟧又迟到了。",
+      "translation": "⟦Somebody⟧'s late again."
+    },
+    {
+      "n": 2269,
+      "rank": 2674,
+      "word": "证实",
+      "pos": "verb",
+      "meaning": "(zhèngshí) to confirm; to prove true",
+      "sentence": "这个消息还没有被⟦证实⟧。",
+      "translation": "This news hasn't been ⟦confirmed⟧ yet."
+    },
+    {
+      "n": 2270,
+      "rank": 2678,
+      "word": "千万",
+      "pos": "adv",
+      "meaning": "(qiānwàn) be sure to; by all means (in warnings)",
+      "sentence": "你⟦千万⟧别告诉他。",
+      "translation": "⟦Whatever you do⟧, don't tell him."
+    },
+    {
+      "n": 2271,
+      "rank": 2679,
+      "word": "杯",
+      "pos": "noun",
+      "meaning": "(bēi) cup; glass; measure word for drinks",
+      "sentence": "我想喝一⟦杯⟧茶。",
+      "translation": "I'd like a ⟦cup⟧ of tea."
+    },
+    {
+      "n": 2272,
+      "rank": 2680,
+      "word": "大脑",
+      "pos": "noun",
+      "meaning": "(dànǎo) brain",
+      "sentence": "我的⟦大脑⟧一片空白。",
+      "translation": "My ⟦mind⟧ went blank."
+    },
+    {
+      "n": 2273,
+      "rank": 2682,
+      "word": "部落",
+      "pos": "noun",
+      "meaning": "(bùluò) tribe",
+      "sentence": "这个⟦部落⟧住在山里。",
+      "translation": "This ⟦tribe⟧ lives in the mountains."
+    },
+    {
+      "n": 2274,
+      "rank": 2683,
+      "word": "播放",
+      "pos": "verb",
+      "meaning": "(bōfàng) to play (a video, music); to broadcast",
+      "sentence": "电视上正在⟦播放⟧新闻。",
+      "translation": "The news is ⟦on⟧ the TV."
+    },
+    {
+      "n": 2275,
+      "rank": 2684,
+      "word": "抛弃",
+      "pos": "verb",
+      "meaning": "(pāoqì) to abandon; to desert",
+      "sentence": "他⟦抛弃⟧了自己的家人。",
+      "translation": "He ⟦abandoned⟧ his family."
+    },
+    {
+      "n": 2276,
+      "rank": 2685,
+      "word": "违反",
+      "pos": "verb",
+      "meaning": "(wéifǎn) to break (a rule); to violate",
+      "sentence": "你⟦违反⟧了交通规则。",
+      "translation": "You've ⟦broken⟧ the traffic rules."
+    },
+    {
+      "n": 2277,
+      "rank": 2686,
+      "word": "引发",
+      "pos": "verb",
+      "meaning": "(yǐnfā) to trigger; to set off; to cause",
+      "sentence": "这件事⟦引发⟧了很多讨论。",
+      "translation": "This ⟦set off⟧ a lot of discussion."
+    },
+    {
+      "n": 2278,
+      "rank": 2687,
+      "word": "体验",
+      "pos": "verb",
+      "meaning": "(tǐyàn) to experience; experience",
+      "sentence": "我想⟦体验⟧一下农村生活。",
+      "translation": "I'd like to ⟦experience⟧ country life."
+    },
+    {
+      "n": 2279,
+      "rank": 2688,
+      "word": "领袖",
+      "pos": "noun",
+      "meaning": "(lǐngxiù) leader",
+      "sentence": "他是一位伟大的⟦领袖⟧。",
+      "translation": "He's a great ⟦leader⟧."
+    },
+    {
+      "n": 2280,
+      "rank": 2689,
+      "word": "地震",
+      "pos": "noun",
+      "meaning": "(dìzhèn) earthquake",
+      "sentence": "昨天晚上发生了⟦地震⟧。",
+      "translation": "There was an ⟦earthquake⟧ last night."
+    },
+    {
+      "n": 2281,
+      "rank": 2690,
+      "word": "醒",
+      "pos": "verb",
+      "meaning": "(xǐng) to wake up; to be awake",
+      "sentence": "你⟦醒⟧了吗？",
+      "translation": "Are you ⟦awake⟧?"
+    },
+    {
+      "n": 2282,
+      "rank": 2691,
+      "word": "难以置信",
+      "pos": "adj",
+      "meaning": "(nányǐzhìxìn) unbelievable; incredible",
+      "sentence": "这真是⟦难以置信⟧！",
+      "translation": "That's ⟦unbelievable⟧!"
+    },
+    {
+      "n": 2283,
+      "rank": 2692,
+      "word": "达成",
+      "pos": "verb",
+      "meaning": "(dáchéng) to reach (an agreement); to achieve",
+      "sentence": "双方⟦达成⟧了协议。",
+      "translation": "The two sides ⟦reached⟧ an agreement."
+    },
+    {
+      "n": 2284,
+      "rank": 2693,
+      "word": "骑",
+      "pos": "verb",
+      "meaning": "(qí) to ride (a bike, a horse)",
+      "sentence": "我每天⟦骑⟧自行车上班。",
+      "translation": "I ⟦ride⟧ my bike to work every day."
+    },
+    {
+      "n": 2285,
+      "rank": 2694,
+      "word": "饭",
+      "pos": "noun",
+      "meaning": "(fàn) meal; cooked rice; food",
+      "sentence": "⟦饭⟧做好了，快来吃！",
+      "translation": "⟦Dinner⟧'s ready, come and eat!"
+    },
+    {
+      "n": 2286,
+      "rank": 2695,
+      "word": "药物",
+      "pos": "noun",
+      "meaning": "(yàowù) medicine; drug",
+      "sentence": "这种⟦药物⟧不能多吃。",
+      "translation": "You mustn't take too much of this ⟦medicine⟧."
+    },
+    {
+      "n": 2287,
+      "rank": 2696,
+      "word": "小学",
+      "pos": "noun",
+      "meaning": "(xiǎoxué) primary school",
+      "sentence": "我儿子今年上⟦小学⟧。",
+      "translation": "My son starts ⟦primary school⟧ this year."
+    },
+    {
+      "n": 2288,
+      "rank": 2697,
+      "word": "万岁",
+      "pos": "interj",
+      "meaning": "(wànsuì) long live; hooray",
+      "sentence": "放假了，⟦万岁⟧！",
+      "translation": "We're on holiday, ⟦hooray⟧!"
+    },
+    {
+      "n": 2289,
+      "rank": 2698,
+      "word": "贷款",
+      "pos": "noun",
+      "meaning": "(dàikuǎn) loan; to take out a loan",
+      "sentence": "我们买房子要⟦贷款⟧。",
+      "translation": "We need a ⟦loan⟧ to buy a house."
+    },
+    {
+      "n": 2290,
+      "rank": 2699,
+      "word": "校长",
+      "pos": "noun",
+      "meaning": "(xiàozhǎng) head teacher; principal",
+      "sentence": "⟦校长⟧在开会。",
+      "translation": "The ⟦head teacher⟧ is in a meeting.",
+      "say": {
+        "alphabet": "sapi",
+        "ph": "xiao 4 zhang 3"
+      }
+    },
+    {
+      "n": 2291,
+      "rank": 2700,
+      "word": "城堡",
+      "pos": "noun",
+      "meaning": "(chéngbǎo) castle",
+      "sentence": "山上有一座老⟦城堡⟧。",
+      "translation": "There's an old ⟦castle⟧ on the hill."
+    },
+    {
+      "n": 2292,
+      "rank": 2701,
+      "word": "代理",
+      "pos": "verb",
+      "meaning": "(dàilǐ) to act for; acting; agent",
+      "sentence": "他是我们的⟦代理⟧律师。",
+      "translation": "He's the lawyer ⟦acting for⟧ us."
+    },
+    {
+      "n": 2293,
+      "rank": 2702,
+      "word": "盖",
+      "pos": "verb",
+      "meaning": "(gài) to cover; to build; lid",
+      "sentence": "晚上冷，多⟦盖⟧一条被子。",
+      "translation": "It's cold at night, ⟦cover yourself with⟧ an extra quilt."
+    },
+    {
+      "n": 2294,
+      "rank": 2703,
+      "word": "擦",
+      "pos": "verb",
+      "meaning": "(cā) to wipe; to rub; to clean",
+      "sentence": "吃完饭把桌子⟦擦⟧一下。",
+      "translation": "⟦Wipe⟧ the table after the meal."
+    },
+    {
+      "n": 2295,
+      "rank": 2704,
+      "word": "面包",
+      "pos": "noun",
+      "meaning": "(miànbāo) bread",
+      "sentence": "我早上只吃了一块⟦面包⟧。",
+      "translation": "I only had a piece of ⟦bread⟧ this morning."
+    },
+    {
+      "n": 2296,
+      "rank": 2705,
+      "word": "农场",
+      "pos": "noun",
+      "meaning": "(nóngchǎng) farm",
+      "sentence": "他家有个大⟦农场⟧。",
+      "translation": "His family has a big ⟦farm⟧."
+    },
+    {
+      "n": 2297,
+      "rank": 2707,
+      "word": "吵",
+      "pos": "adj",
+      "meaning": "(chǎo) noisy; to quarrel; to disturb",
+      "sentence": "这里太⟦吵⟧了。",
+      "translation": "It's too ⟦noisy⟧ here.",
+      "say": {
+        "alphabet": "sapi",
+        "ph": "chao 3"
+      }
+    },
+    {
+      "n": 2298,
+      "rank": 2708,
+      "word": "装备",
+      "pos": "noun",
+      "meaning": "(zhuāngbèi) equipment; gear",
+      "sentence": "爬山要带好⟦装备⟧。",
+      "translation": "You need the right ⟦gear⟧ to climb mountains."
+    },
+    {
+      "n": 2299,
+      "rank": 2710,
+      "word": "体制",
+      "pos": "noun",
+      "meaning": "(tǐzhì) system (of an organisation, of government)",
+      "sentence": "这个⟦体制⟧需要改革。",
+      "translation": "This ⟦system⟧ needs reform."
+    },
+    {
+      "n": 2300,
+      "rank": 2711,
+      "word": "整理",
+      "pos": "verb",
+      "meaning": "(zhěnglǐ) to tidy up; to sort out",
+      "sentence": "我得⟦整理⟧一下房间。",
+      "translation": "I need to ⟦tidy⟧ my room."
+    },
+    {
+      "n": 2301,
+      "rank": 2712,
+      "word": "市民",
+      "pos": "noun",
+      "meaning": "(shìmín) city residents; citizens",
+      "sentence": "这个公园对⟦市民⟧免费开放。",
+      "translation": "This park is free for ⟦residents⟧."
+    },
+    {
+      "n": 2302,
+      "rank": 2714,
+      "word": "鼻子",
+      "pos": "noun",
+      "meaning": "(bízi) nose",
+      "sentence": "我感冒了，⟦鼻子⟧不通。",
+      "translation": "I've got a cold and my ⟦nose⟧ is blocked."
+    },
+    {
+      "n": 2303,
+      "rank": 2715,
+      "word": "干部",
+      "pos": "noun",
+      "meaning": "(gànbù) official; cadre",
+      "sentence": "他是村里的⟦干部⟧。",
+      "translation": "He's a village ⟦official⟧.",
+      "say": {
+        "alphabet": "sapi",
+        "ph": "gan 4 bu 4"
+      }
+    },
+    {
+      "n": 2304,
+      "rank": 2717,
+      "word": "为止",
+      "pos": "part",
+      "meaning": "(wéizhǐ) until; up to (到…为止)",
+      "sentence": "到目前⟦为止⟧，一切都好。",
+      "translation": "⟦So far⟧, everything's fine."
+    },
+    {
+      "n": 2305,
+      "rank": 2718,
+      "word": "主动",
+      "pos": "adj",
+      "meaning": "(zhǔdòng) on one's own initiative; proactive",
+      "sentence": "他⟦主动⟧帮我搬了家。",
+      "translation": "He helped me move ⟦without being asked⟧."
+    },
+    {
+      "n": 2306,
+      "rank": 2719,
+      "word": "小伙子",
+      "pos": "noun",
+      "meaning": "(xiǎohuǒzi) young man; lad",
+      "sentence": "这个⟦小伙子⟧很能干。",
+      "translation": "This ⟦young man⟧ is very capable."
+    },
+    {
+      "n": 2307,
+      "rank": 2720,
+      "word": "书记",
+      "pos": "noun",
+      "meaning": "(shūji) (party) secretary",
+      "sentence": "他是我们县的⟦书记⟧。",
+      "translation": "He's our county's party ⟦secretary⟧."
+    },
+    {
+      "n": 2308,
+      "rank": 2721,
+      "word": "微笑",
+      "pos": "verb",
+      "meaning": "(wēixiào) to smile; smile",
+      "sentence": "她对我⟦微笑⟧了一下。",
+      "translation": "She ⟦smiled⟧ at me."
+    },
+    {
+      "n": 2309,
+      "rank": 2722,
+      "word": "玩具",
+      "pos": "noun",
+      "meaning": "(wánjù) toy",
+      "sentence": "孩子的⟦玩具⟧放得到处都是。",
+      "translation": "The kids' ⟦toys⟧ are all over the place."
+    },
+    {
+      "n": 2310,
+      "rank": 2723,
+      "word": "地面",
+      "pos": "noun",
+      "meaning": "(dìmiàn) ground; floor",
+      "sentence": "下雨了，⟦地面⟧很滑。",
+      "translation": "It's raining and the ⟦ground⟧ is slippery."
+    },
+    {
+      "n": 2311,
+      "rank": 2724,
+      "word": "抗议",
+      "pos": "verb",
+      "meaning": "(kàngyì) to protest; protest",
+      "sentence": "很多人上街⟦抗议⟧。",
+      "translation": "Lots of people took to the streets to ⟦protest⟧."
+    },
+    {
+      "n": 2312,
+      "rank": 2725,
+      "word": "老鼠",
+      "pos": "noun",
+      "meaning": "(lǎoshǔ) mouse; rat",
+      "sentence": "厨房里有⟦老鼠⟧！",
+      "translation": "There's a ⟦mouse⟧ in the kitchen!"
+    },
+    {
+      "n": 2313,
+      "rank": 2726,
+      "word": "八",
+      "pos": "num",
+      "meaning": "(bā) eight",
+      "sentence": "我每天早上⟦八⟧点上班。",
+      "translation": "I start work at ⟦eight⟧ every morning."
+    },
+    {
+      "n": 2314,
+      "rank": 2727,
+      "word": "预测",
+      "pos": "verb",
+      "meaning": "(yùcè) to predict; to forecast",
+      "sentence": "谁也不能⟦预测⟧未来。",
+      "translation": "No one can ⟦predict⟧ the future."
+    },
+    {
+      "n": 2315,
+      "rank": 2729,
+      "word": "能否",
+      "pos": "adv",
+      "meaning": "(néngfǒu) whether (one) can",
+      "sentence": "我不知道他⟦能否⟧按时来。",
+      "translation": "I don't know ⟦whether⟧ he can come on time."
+    },
+    {
+      "n": 2316,
+      "rank": 2730,
+      "word": "倍",
+      "pos": "noun",
+      "meaning": "(bèi) times (as much); -fold",
+      "sentence": "这里的房价是那里的两⟦倍⟧。",
+      "translation": "House prices here are two ⟦times⟧ what they are there."
+    },
+    {
+      "n": 2317,
+      "rank": 2731,
+      "word": "频道",
+      "pos": "noun",
+      "meaning": "(píndào) channel (TV)",
+      "sentence": "换个⟦频道⟧看看吧。",
+      "translation": "Let's try another ⟦channel⟧."
+    },
+    {
+      "n": 2318,
+      "rank": 2732,
+      "word": "违法",
+      "pos": "adj",
+      "meaning": "(wéifǎ) illegal; to break the law",
+      "sentence": "这么做是⟦违法⟧的。",
+      "translation": "Doing that is ⟦illegal⟧."
+    },
+    {
+      "n": 2319,
+      "rank": 2734,
+      "word": "窗户",
+      "pos": "noun",
+      "meaning": "(chuānghu) window",
+      "sentence": "请把⟦窗户⟧打开。",
+      "translation": "Please open the ⟦window⟧."
+    },
+    {
+      "n": 2320,
+      "rank": 2735,
+      "word": "牧师",
+      "pos": "noun",
+      "meaning": "(mùshī) priest; pastor; minister",
+      "sentence": "⟦牧师⟧为他们主持了婚礼。",
+      "translation": "The ⟦priest⟧ married them."
+    },
+    {
+      "n": 2321,
+      "rank": 2736,
+      "word": "几次",
+      "pos": "noun",
+      "meaning": "(jǐcì) a few times; how many times",
+      "sentence": "我给你打了好⟦几次⟧电话。",
+      "translation": "I called you ⟦several times⟧."
+    },
+    {
+      "n": 2322,
+      "rank": 2738,
+      "word": "裤子",
+      "pos": "noun",
+      "meaning": "(kùzi) trousers",
+      "sentence": "这条⟦裤子⟧太长了。",
+      "translation": "These ⟦trousers⟧ are too long."
+    },
+    {
+      "n": 2323,
+      "rank": 2739,
+      "word": "把手",
+      "pos": "noun",
+      "meaning": "(bǎshou) handle; knob",
+      "sentence": "门的⟦把手⟧坏了。",
+      "translation": "The door ⟦handle⟧ is broken."
+    },
+    {
+      "n": 2324,
+      "rank": 2740,
+      "word": "消灭",
+      "pos": "verb",
+      "meaning": "(xiāomiè) to wipe out; to eliminate",
+      "sentence": "我们要⟦消灭⟧这些蚊子。",
+      "translation": "We need to ⟦get rid of⟧ these mosquitoes."
+    },
+    {
+      "n": 2325,
+      "rank": 2741,
+      "word": "一致",
+      "pos": "adj",
+      "meaning": "(yīzhì) unanimous; in agreement; consistent",
+      "sentence": "大家的意见很⟦一致⟧。",
+      "translation": "Everyone's ⟦in agreement⟧."
+    },
+    {
+      "n": 2326,
+      "rank": 2742,
+      "word": "运气",
+      "pos": "noun",
+      "meaning": "(yùnqi) luck",
+      "sentence": "今天我的⟦运气⟧真好。",
+      "translation": "My ⟦luck⟧ is really good today."
+    },
+    {
+      "n": 2327,
+      "rank": 2743,
+      "word": "遇见",
+      "pos": "verb",
+      "meaning": "(yùjiàn) to meet; to come across",
+      "sentence": "我在车站⟦遇见⟧了他。",
+      "translation": "I ⟦came across⟧ him at the station."
+    },
+    {
+      "n": 2328,
+      "rank": 2744,
+      "word": "临时",
+      "pos": "adj",
+      "meaning": "(línshí) temporary; at short notice",
+      "sentence": "我找了一份⟦临时⟧工作。",
+      "translation": "I found a ⟦temporary⟧ job."
+    },
+    {
+      "n": 2329,
+      "rank": 2745,
+      "word": "艺术家",
+      "pos": "noun",
+      "meaning": "(yìshùjiā) artist",
+      "sentence": "她是一位年轻的⟦艺术家⟧。",
+      "translation": "She's a young ⟦artist⟧."
+    },
+    {
+      "n": 2330,
+      "rank": 2746,
+      "word": "特点",
+      "pos": "noun",
+      "meaning": "(tèdiǎn) characteristic; feature",
+      "sentence": "这种手机有什么⟦特点⟧？",
+      "translation": "What are this phone's ⟦features⟧?"
+    },
+    {
+      "n": 2331,
+      "rank": 2747,
+      "word": "满",
+      "pos": "adj",
+      "meaning": "(mǎn) full",
+      "sentence": "杯子里的水太⟦满⟧了。",
+      "translation": "The cup is too ⟦full⟧."
+    },
+    {
+      "n": 2332,
+      "rank": 2748,
+      "word": "戒指",
+      "pos": "noun",
+      "meaning": "(jièzhi) ring (for a finger)",
+      "sentence": "他送了她一枚⟦戒指⟧。",
+      "translation": "He gave her a ⟦ring⟧."
+    },
+    {
+      "n": 2333,
+      "rank": 2749,
+      "word": "九",
+      "pos": "num",
+      "meaning": "(jiǔ) nine",
+      "sentence": "商店⟦九⟧点关门。",
+      "translation": "The shop closes at ⟦nine⟧."
+    },
+    {
+      "n": 2334,
+      "rank": 2750,
+      "word": "要死",
+      "pos": "adv",
+      "meaning": "(yàosǐ) terribly; to death (after an adjective)",
+      "sentence": "今天热得⟦要死⟧。",
+      "translation": "It's ⟦unbearably⟧ hot today."
+    },
+    {
+      "n": 2335,
+      "rank": 2751,
+      "word": "以外",
+      "pos": "noun",
+      "meaning": "(yǐwài) apart from; beyond; outside",
+      "sentence": "除了中文⟦以外⟧，我还会说英语。",
+      "translation": "⟦Apart from⟧ Chinese, I can also speak English."
+    },
+    {
+      "n": 2336,
+      "rank": 2752,
+      "word": "从而",
+      "pos": "conj",
+      "meaning": "(cóng'ér) thus; thereby",
+      "sentence": "他每天练习，⟦从而⟧进步很快。",
+      "translation": "He practises every day and ⟦so⟧ improves quickly."
+    },
+    {
+      "n": 2337,
+      "rank": 2753,
+      "word": "脱",
+      "pos": "verb",
+      "meaning": "(tuō) to take off (clothes, shoes)",
+      "sentence": "进门请⟦脱⟧鞋。",
+      "translation": "Please ⟦take off⟧ your shoes when you come in."
+    },
+    {
+      "n": 2338,
+      "rank": 2754,
+      "word": "游行",
+      "pos": "noun",
+      "meaning": "(yóuxíng) parade; march; to march",
+      "sentence": "国庆节有大⟦游行⟧。",
+      "translation": "There's a big ⟦parade⟧ on National Day."
+    },
+    {
+      "n": 2339,
+      "rank": 2755,
+      "word": "罢了",
+      "pos": "part",
+      "meaning": "(bàle) that's all; only",
+      "sentence": "我只是开个玩笑⟦罢了⟧。",
+      "translation": "I was only joking, ⟦that's all⟧."
+    },
+    {
+      "n": 2340,
+      "rank": 2756,
+      "word": "中文",
+      "pos": "noun",
+      "meaning": "(zhōngwén) Chinese (language)",
+      "sentence": "你的⟦中文⟧说得真好！",
+      "translation": "Your ⟦Chinese⟧ is really good!"
+    },
+    {
+      "n": 2341,
+      "rank": 2757,
+      "word": "西部",
+      "pos": "noun",
+      "meaning": "(xībù) the west; western part",
+      "sentence": "他老家在中国⟦西部⟧。",
+      "translation": "His home town is in ⟦western⟧ China."
+    },
+    {
+      "n": 2342,
+      "rank": 2758,
+      "word": "渴望",
+      "pos": "verb",
+      "meaning": "(kěwàng) to long for; to yearn",
+      "sentence": "孩子们⟦渴望⟧得到爱。",
+      "translation": "Children ⟦long⟧ to be loved."
+    },
+    {
+      "n": 2343,
+      "rank": 2759,
+      "word": "涉及",
+      "pos": "verb",
+      "meaning": "(shèjí) to involve; to touch on",
+      "sentence": "这件事⟦涉及⟧很多人。",
+      "translation": "This matter ⟦involves⟧ a lot of people."
+    },
+    {
+      "n": 2344,
+      "rank": 2761,
+      "word": "街道",
+      "pos": "noun",
+      "meaning": "(jiēdào) street; neighbourhood",
+      "sentence": "这条⟦街道⟧很干净。",
+      "translation": "This ⟦street⟧ is very clean."
+    },
+    {
+      "n": 2345,
+      "rank": 2763,
+      "word": "名称",
+      "pos": "noun",
+      "meaning": "(míngchēng) name (of a thing, a company)",
+      "sentence": "这家店的⟦名称⟧很好记。",
+      "translation": "This shop's ⟦name⟧ is easy to remember."
+    },
+    {
+      "n": 2346,
+      "rank": 2764,
+      "word": "大楼",
+      "pos": "noun",
+      "meaning": "(dàlóu) (tall) building; block",
+      "sentence": "我们公司在那栋⟦大楼⟧里。",
+      "translation": "Our company is in that ⟦building⟧."
+    },
+    {
+      "n": 2347,
+      "rank": 2765,
+      "word": "工资",
+      "pos": "noun",
+      "meaning": "(gōngzī) pay; wages; salary",
+      "sentence": "这个月的⟦工资⟧还没发。",
+      "translation": "This month's ⟦pay⟧ hasn't come yet."
+    },
+    {
+      "n": 2348,
+      "rank": 2766,
+      "word": "说不定",
+      "pos": "adv",
+      "meaning": "(shuōbudìng) maybe; perhaps",
+      "sentence": "⟦说不定⟧他已经走了。",
+      "translation": "⟦Maybe⟧ he's already left."
+    },
+    {
+      "n": 2349,
+      "rank": 2767,
+      "word": "战",
+      "pos": "noun",
+      "meaning": "(zhàn) war; battle; to fight",
+      "sentence": "这是最后一⟦战⟧。",
+      "translation": "This is the last ⟦battle⟧."
+    },
+    {
+      "n": 2350,
+      "rank": 2768,
+      "word": "上尉",
+      "pos": "noun",
+      "meaning": "(shàngwèi) captain (army rank)",
+      "sentence": "⟦上尉⟧，我们准备好了。",
+      "translation": "We're ready, ⟦Captain⟧."
+    },
+    {
+      "n": 2351,
+      "rank": 2769,
+      "word": "智慧",
+      "pos": "noun",
+      "meaning": "(zhìhuì) wisdom",
+      "sentence": "老人的话很有⟦智慧⟧。",
+      "translation": "The old man's words are full of ⟦wisdom⟧."
+    },
+    {
+      "n": 2352,
+      "rank": 2770,
+      "word": "楼上",
+      "pos": "noun",
+      "meaning": "(lóushàng) upstairs",
+      "sentence": "我住在⟦楼上⟧。",
+      "translation": "I live ⟦upstairs⟧."
+    },
+    {
+      "n": 2353,
+      "rank": 2771,
+      "word": "反抗",
+      "pos": "verb",
+      "meaning": "(fǎnkàng) to resist; to fight back",
+      "sentence": "他们开始⟦反抗⟧了。",
+      "translation": "They started to ⟦fight back⟧."
+    },
+    {
+      "n": 2354,
+      "rank": 2772,
+      "word": "走向",
+      "pos": "verb",
+      "meaning": "(zǒuxiàng) to walk towards; to head for",
+      "sentence": "他慢慢⟦走向⟧门口。",
+      "translation": "He slowly ⟦walked towards⟧ the door."
+    },
+    {
+      "n": 2355,
+      "rank": 2773,
+      "word": "也好",
+      "pos": "part",
+      "meaning": "(yěhǎo) that's fine too; just as well",
+      "sentence": "不去⟦也好⟧，在家休息吧。",
+      "translation": "It's ⟦just as well⟧ not to go, rest at home."
+    },
+    {
+      "n": 2356,
+      "rank": 2774,
+      "word": "谎言",
+      "pos": "noun",
+      "meaning": "(huǎngyán) lie",
+      "sentence": "这都是⟦谎言⟧。",
+      "translation": "These are all ⟦lies⟧."
+    },
+    {
+      "n": 2357,
+      "rank": 2775,
+      "word": "运输",
+      "pos": "noun",
+      "meaning": "(yùnshū) transport; to transport",
+      "sentence": "这些货要用火车⟦运输⟧。",
+      "translation": "These goods have to be ⟦transported⟧ by train."
+    },
+    {
+      "n": 2358,
+      "rank": 2776,
+      "word": "耍",
+      "pos": "verb",
+      "meaning": "(shuǎ) to play (tricks); to fool around",
+      "sentence": "你别⟦耍⟧我了。",
+      "translation": "Stop ⟦messing me about⟧."
+    },
+    {
+      "n": 2359,
+      "rank": 2777,
+      "word": "皇帝",
+      "pos": "noun",
+      "meaning": "(huángdì) emperor",
+      "sentence": "这是古代⟦皇帝⟧住的地方。",
+      "translation": "This is where the ⟦emperors⟧ lived in ancient times."
+    },
+    {
+      "n": 2360,
+      "rank": 2778,
+      "word": "对抗",
+      "pos": "verb",
+      "meaning": "(duìkàng) to stand up to; to oppose",
+      "sentence": "我们一起⟦对抗⟧敌人。",
+      "translation": "Let's ⟦stand up to⟧ the enemy together."
+    },
+    {
+      "n": 2361,
+      "rank": 2779,
+      "word": "聊",
+      "pos": "verb",
+      "meaning": "(liáo) to chat",
+      "sentence": "有空我们再⟦聊⟧。",
+      "translation": "Let's ⟦chat⟧ again when we're free."
+    },
+    {
+      "n": 2362,
+      "rank": 2780,
+      "word": "规矩",
+      "pos": "noun",
+      "meaning": "(guīju) rules; manners",
+      "sentence": "这是我们家的⟦规矩⟧。",
+      "translation": "That's the ⟦rule⟧ in our house."
+    },
+    {
+      "n": 2363,
+      "rank": 2781,
+      "word": "事务",
+      "pos": "noun",
+      "meaning": "(shìwù) affairs; business",
+      "sentence": "他负责公司的日常⟦事务⟧。",
+      "translation": "He handles the company's day-to-day ⟦business⟧."
+    },
+    {
+      "n": 2364,
+      "rank": 2782,
+      "word": "犯人",
+      "pos": "noun",
+      "meaning": "(fànrén) prisoner; convict",
+      "sentence": "一个⟦犯人⟧逃跑了。",
+      "translation": "A ⟦prisoner⟧ has escaped."
+    },
+    {
+      "n": 2365,
+      "rank": 2784,
+      "word": "大小",
+      "pos": "noun",
+      "meaning": "(dàxiǎo) size",
+      "sentence": "这双鞋⟦大小⟧正合适。",
+      "translation": "These shoes are just the right ⟦size⟧."
+    },
+    {
+      "n": 2366,
+      "rank": 2785,
+      "word": "商店",
+      "pos": "noun",
+      "meaning": "(shāngdiàn) shop; store",
+      "sentence": "附近有⟦商店⟧吗？",
+      "translation": "Is there a ⟦shop⟧ nearby?"
+    },
+    {
+      "n": 2367,
+      "rank": 2786,
+      "word": "反映",
+      "pos": "verb",
+      "meaning": "(fǎnyìng) to reflect; to report (a problem)",
+      "sentence": "我已经向经理⟦反映⟧了这个问题。",
+      "translation": "I've already ⟦reported⟧ this problem to the manager."
+    },
+    {
+      "n": 2368,
+      "rank": 2790,
+      "word": "为此",
+      "pos": "conj",
+      "meaning": "(wèicǐ) for this reason; to this end",
+      "sentence": "他迟到了，⟦为此⟧向大家道歉。",
+      "translation": "He was late and apologised to everyone ⟦for it⟧."
+    },
+    {
+      "n": 2369,
+      "rank": 2791,
+      "word": "愿望",
+      "pos": "noun",
+      "meaning": "(yuànwàng) wish; desire",
+      "sentence": "你的生日⟦愿望⟧是什么？",
+      "translation": "What's your birthday ⟦wish⟧?"
+    },
+    {
+      "n": 2370,
+      "rank": 2792,
+      "word": "圈",
+      "pos": "noun",
+      "meaning": "(quān) circle; ring; lap",
+      "sentence": "我们绕着湖跑了一⟦圈⟧。",
+      "translation": "We ran a ⟦lap⟧ round the lake.",
+      "say": {
+        "alphabet": "sapi",
+        "ph": "quan 1"
+      }
+    },
+    {
+      "n": 2371,
+      "rank": 2793,
+      "word": "后果",
+      "pos": "noun",
+      "meaning": "(hòuguǒ) consequences",
+      "sentence": "你想过⟦后果⟧吗？",
+      "translation": "Have you thought about the ⟦consequences⟧?"
+    },
+    {
+      "n": 2372,
+      "rank": 2794,
+      "word": "吐",
+      "pos": "verb",
+      "meaning": "(tù) to vomit; to be sick; (tǔ) to spit",
+      "sentence": "我坐船就想⟦吐⟧。",
+      "translation": "I feel ⟦sick⟧ whenever I'm on a boat.",
+      "say": {
+        "alphabet": "sapi",
+        "ph": "tu 4"
+      }
+    },
+    {
+      "n": 2373,
+      "rank": 2795,
+      "word": "烟",
+      "pos": "noun",
+      "meaning": "(yān) smoke; cigarette",
+      "sentence": "厨房里都是⟦烟⟧。",
+      "translation": "The kitchen is full of ⟦smoke⟧."
+    },
+    {
+      "n": 2374,
+      "rank": 2796,
+      "word": "当初",
+      "pos": "noun",
+      "meaning": "(dāngchū) at first; originally; back then",
+      "sentence": "早知道这样，⟦当初⟧就不该来。",
+      "translation": "If I'd known, I wouldn't have come ⟦in the first place⟧."
+    },
+    {
+      "n": 2375,
+      "rank": 2797,
+      "word": "突破",
+      "pos": "noun",
+      "meaning": "(tūpò) breakthrough; to break through",
+      "sentence": "这项研究有了新的⟦突破⟧。",
+      "translation": "This research has made a new ⟦breakthrough⟧."
+    },
+    {
+      "n": 2376,
+      "rank": 2801,
+      "word": "监控",
+      "pos": "noun",
+      "meaning": "(jiānkòng) surveillance (camera); to monitor",
+      "sentence": "警察查看了⟦监控⟧录像。",
+      "translation": "The police checked the ⟦CCTV⟧ footage."
+    },
+    {
+      "n": 2377,
+      "rank": 2802,
+      "word": "资产",
+      "pos": "noun",
+      "meaning": "(zīchǎn) assets; property",
+      "sentence": "公司的⟦资产⟧有好几亿。",
+      "translation": "The company's ⟦assets⟧ are worth several hundred million."
+    },
+    {
+      "n": 2378,
+      "rank": 2803,
+      "word": "无所谓",
+      "pos": "verb",
+      "meaning": "(wúsuǒwèi) to not matter; to not care",
+      "sentence": "去哪儿吃我都⟦无所谓⟧。",
+      "translation": "I ⟦don't mind⟧ where we eat."
+    },
+    {
+      "n": 2379,
+      "rank": 2805,
+      "word": "对话",
+      "pos": "noun",
+      "meaning": "(duìhuà) conversation; dialogue",
+      "sentence": "请听下面的⟦对话⟧。",
+      "translation": "Please listen to the following ⟦dialogue⟧."
+    },
+    {
+      "n": 2380,
+      "rank": 2808,
+      "word": "硬",
+      "pos": "adj",
+      "meaning": "(yìng) hard; stiff",
+      "sentence": "这个面包太⟦硬⟧了。",
+      "translation": "This bread is too ⟦hard⟧."
+    },
+    {
+      "n": 2381,
+      "rank": 2809,
+      "word": "在意",
+      "pos": "verb",
+      "meaning": "(zàiyì) to care about; to mind",
+      "sentence": "别太⟦在意⟧别人说什么。",
+      "translation": "Don't ⟦care⟧ too much about what others say."
+    },
+    {
+      "n": 2382,
+      "rank": 2813,
+      "word": "歌曲",
+      "pos": "noun",
+      "meaning": "(gēqǔ) song",
+      "sentence": "这首⟦歌曲⟧很流行。",
+      "translation": "This ⟦song⟧ is very popular."
+    },
+    {
+      "n": 2383,
+      "rank": 2814,
+      "word": "财富",
+      "pos": "noun",
+      "meaning": "(cáifù) wealth; riches",
+      "sentence": "健康是最大的⟦财富⟧。",
+      "translation": "Health is the greatest ⟦wealth⟧."
+    },
+    {
+      "n": 2384,
+      "rank": 2815,
+      "word": "返回",
+      "pos": "verb",
+      "meaning": "(fǎnhuí) to return; to go back",
+      "sentence": "请⟦返回⟧上一页。",
+      "translation": "Please ⟦go back⟧ to the previous page."
+    },
+    {
+      "n": 2385,
+      "rank": 2816,
+      "word": "回应",
+      "pos": "verb",
+      "meaning": "(huíyìng) to respond; response",
+      "sentence": "他一直没有⟦回应⟧。",
+      "translation": "He never ⟦responded⟧."
+    },
+    {
+      "n": 2386,
+      "rank": 2817,
+      "word": "详细",
+      "pos": "adj",
+      "meaning": "(xiángxì) detailed; in detail",
+      "sentence": "请你说得⟦详细⟧一点。",
+      "translation": "Please tell me in more ⟦detail⟧."
+    },
+    {
+      "n": 2387,
+      "rank": 2819,
+      "word": "注册",
+      "pos": "verb",
+      "meaning": "(zhùcè) to register; to sign up",
+      "sentence": "我用手机号⟦注册⟧了一个账号。",
+      "translation": "I ⟦signed up⟧ for an account with my phone number."
+    },
+    {
+      "n": 2388,
+      "rank": 2820,
+      "word": "陷入",
+      "pos": "verb",
+      "meaning": "(xiànrù) to fall into; to get caught in",
+      "sentence": "公司⟦陷入⟧了困境。",
+      "translation": "The company ⟦fell into⟧ difficulties."
+    },
+    {
+      "n": 2389,
+      "rank": 2821,
+      "word": "组合",
+      "pos": "noun",
+      "meaning": "(zǔhé) combination; group (pop band)",
+      "sentence": "这是个不错的⟦组合⟧。",
+      "translation": "That's a good ⟦combination⟧."
+    },
+    {
+      "n": 2390,
+      "rank": 2822,
+      "word": "射击",
+      "pos": "verb",
+      "meaning": "(shèjī) to shoot; shooting (sport)",
+      "sentence": "他每周都去练习⟦射击⟧。",
+      "translation": "He goes ⟦shooting⟧ practice every week."
+    },
+    {
+      "n": 2391,
+      "rank": 2824,
+      "word": "培养",
+      "pos": "verb",
+      "meaning": "(péiyǎng) to train; to develop; to bring up",
+      "sentence": "我们要⟦培养⟧好习惯。",
+      "translation": "We should ⟦develop⟧ good habits."
+    },
+    {
+      "n": 2392,
+      "rank": 2825,
+      "word": "蛋",
+      "pos": "noun",
+      "meaning": "(dàn) egg",
+      "sentence": "我早上吃了两个⟦蛋⟧。",
+      "translation": "I had two ⟦eggs⟧ this morning."
+    },
+    {
+      "n": 2393,
+      "rank": 2827,
+      "word": "粮食",
+      "pos": "noun",
+      "meaning": "(liángshi) grain; food",
+      "sentence": "我们不能浪费⟦粮食⟧。",
+      "translation": "We mustn't waste ⟦food⟧."
+    },
+    {
+      "n": 2394,
+      "rank": 2828,
+      "word": "相反",
+      "pos": "adj",
+      "meaning": "(xiāngfǎn) opposite; on the contrary",
+      "sentence": "他们的看法正好⟦相反⟧。",
+      "translation": "Their views are exactly ⟦opposite⟧."
+    },
+    {
+      "n": 2395,
+      "rank": 2829,
+      "word": "包含",
+      "pos": "verb",
+      "meaning": "(bāohán) to include; to contain",
+      "sentence": "价格⟦包含⟧早餐吗？",
+      "translation": "Does the price ⟦include⟧ breakfast?"
+    },
+    {
+      "n": 2396,
+      "rank": 2830,
+      "word": "午餐",
+      "pos": "noun",
+      "meaning": "(wǔcān) lunch",
+      "sentence": "我们一起吃⟦午餐⟧吧。",
+      "translation": "Let's have ⟦lunch⟧ together."
+    },
+    {
+      "n": 2397,
+      "rank": 2831,
+      "word": "当局",
+      "pos": "noun",
+      "meaning": "(dāngjú) the authorities",
+      "sentence": "⟦当局⟧正在调查这件事。",
+      "translation": "The ⟦authorities⟧ are looking into this."
+    },
+    {
+      "n": 2398,
+      "rank": 2832,
+      "word": "不可思议",
+      "pos": "adj",
+      "meaning": "(bùkěsīyì) incredible; unimaginable",
+      "sentence": "这简直⟦不可思议⟧。",
+      "translation": "This is simply ⟦incredible⟧."
+    },
+    {
+      "n": 2399,
+      "rank": 2833,
+      "word": "座",
+      "pos": "noun",
+      "meaning": "(zuò) measure word for mountains, buildings, bridges; seat",
+      "sentence": "这⟦座⟧山很高。",
+      "translation": "This ⟦mountain⟧ is very high."
+    },
+    {
+      "n": 2400,
+      "rank": 2834,
+      "word": "消费",
+      "pos": "verb",
+      "meaning": "(xiāofèi) to spend; to consume; consumption",
+      "sentence": "年轻人很喜欢⟦消费⟧。",
+      "translation": "Young people love ⟦spending⟧."
+    },
+    {
+      "n": 2401,
+      "rank": 2835,
+      "word": "抱怨",
+      "pos": "verb",
+      "meaning": "(bàoyuàn) to complain",
+      "sentence": "他总是⟦抱怨⟧工作太累。",
+      "translation": "He's always ⟦complaining⟧ that work is too tiring."
+    },
+    {
+      "n": 2402,
+      "rank": 2837,
+      "word": "动力",
+      "pos": "noun",
+      "meaning": "(dònglì) motivation; driving force; power",
+      "sentence": "我现在没有学习的⟦动力⟧。",
+      "translation": "I've got no ⟦motivation⟧ to study right now."
+    },
+    {
+      "n": 2403,
+      "rank": 2838,
+      "word": "主演",
+      "pos": "verb",
+      "meaning": "(zhǔyǎn) to star (in a film); leading actor",
+      "sentence": "这部电影是谁⟦主演⟧的？",
+      "translation": "Who ⟦stars⟧ in this film?"
+    },
+    {
+      "n": 2404,
+      "rank": 2839,
+      "word": "养",
+      "pos": "verb",
+      "meaning": "(yǎng) to keep (a pet); to raise; to support (a family)",
+      "sentence": "我家⟦养⟧了一只猫。",
+      "translation": "We ⟦have⟧ a cat at home."
+    },
+    {
+      "n": 2405,
+      "rank": 2840,
+      "word": "培训",
+      "pos": "noun",
+      "meaning": "(péixùn) training; to train",
+      "sentence": "新员工要参加⟦培训⟧。",
+      "translation": "New staff have to go through ⟦training⟧."
+    },
+    {
+      "n": 2406,
+      "rank": 2841,
+      "word": "诗",
+      "pos": "noun",
+      "meaning": "(shī) poem; poetry",
+      "sentence": "她喜欢写⟦诗⟧。",
+      "translation": "She likes writing ⟦poems⟧."
+    },
+    {
+      "n": 2407,
+      "rank": 2843,
+      "word": "平等",
+      "pos": "adj",
+      "meaning": "(píngděng) equal; equality",
+      "sentence": "人人都是⟦平等⟧的。",
+      "translation": "Everyone is ⟦equal⟧."
+    },
+    {
+      "n": 2408,
+      "rank": 2844,
+      "word": "交往",
+      "pos": "verb",
+      "meaning": "(jiāowǎng) to have contact with; to date",
+      "sentence": "他们⟦交往⟧两年了。",
+      "translation": "They've been ⟦seeing each other⟧ for two years."
+    },
+    {
+      "n": 2409,
+      "rank": 2845,
+      "word": "挖",
+      "pos": "verb",
+      "meaning": "(wā) to dig",
+      "sentence": "狗在院子里⟦挖⟧了个洞。",
+      "translation": "The dog ⟦dug⟧ a hole in the yard."
+    },
+    {
+      "n": 2410,
+      "rank": 2846,
+      "word": "锁",
+      "pos": "noun",
+      "meaning": "(suǒ) lock; to lock",
+      "sentence": "门上的⟦锁⟧坏了。",
+      "translation": "The ⟦lock⟧ on the door is broken."
+    },
+    {
+      "n": 2411,
+      "rank": 2847,
+      "word": "眼前",
+      "pos": "noun",
+      "meaning": "(yǎnqián) before one's eyes; at present",
+      "sentence": "机会就在你⟦眼前⟧。",
+      "translation": "The chance is right ⟦in front of you⟧."
+    },
+    {
+      "n": 2412,
+      "rank": 2848,
+      "word": "头上",
+      "pos": "noun",
+      "meaning": "(tóushang) on one's head; overhead",
+      "sentence": "你⟦头上⟧有片叶子。",
+      "translation": "There's a leaf ⟦on your head⟧."
+    },
+    {
+      "n": 2413,
+      "rank": 2849,
+      "word": "起床",
+      "pos": "verb",
+      "meaning": "(qǐchuáng) to get up (out of bed)",
+      "sentence": "快⟦起床⟧，要迟到了！",
+      "translation": "⟦Get up⟧, you'll be late!"
+    },
+    {
+      "n": 2414,
+      "rank": 2851,
+      "word": "独自",
+      "pos": "adv",
+      "meaning": "(dúzì) alone; by oneself",
+      "sentence": "她⟦独自⟧一人去了北京。",
+      "translation": "She went to Beijing ⟦on her own⟧."
+    },
+    {
+      "n": 2415,
+      "rank": 2852,
+      "word": "洗澡",
+      "pos": "verb",
+      "meaning": "(xǐzǎo) to have a bath or shower",
+      "sentence": "我先去⟦洗澡⟧了。",
+      "translation": "I'm going to ⟦have a shower⟧ first."
+    },
+    {
+      "n": 2416,
+      "rank": 2853,
+      "word": "度过",
+      "pos": "verb",
+      "meaning": "(dùguò) to spend (time); to get through",
+      "sentence": "我们一起⟦度过⟧了一个愉快的周末。",
+      "translation": "We ⟦spent⟧ a lovely weekend together."
+    },
+    {
+      "n": 2417,
+      "rank": 2854,
+      "word": "直升机",
+      "pos": "noun",
+      "meaning": "(zhíshēngjī) helicopter",
+      "sentence": "天上有一架⟦直升机⟧。",
+      "translation": "There's a ⟦helicopter⟧ in the sky."
+    },
+    {
+      "n": 2418,
+      "rank": 2855,
+      "word": "反而",
+      "pos": "adv",
+      "meaning": "(fǎn'ér) instead; on the contrary",
+      "sentence": "吃了药，病⟦反而⟧更重了。",
+      "translation": "After the medicine, he got worse ⟦instead⟧."
+    },
+    {
+      "n": 2419,
+      "rank": 2858,
+      "word": "数学",
+      "pos": "noun",
+      "meaning": "(shùxué) maths",
+      "sentence": "我的⟦数学⟧一直不好。",
+      "translation": "I've never been good at ⟦maths⟧."
+    },
+    {
+      "n": 2420,
+      "rank": 2859,
+      "word": "死者",
+      "pos": "noun",
+      "meaning": "(sǐzhě) the dead; the deceased",
+      "sentence": "警方正在查⟦死者⟧的身份。",
+      "translation": "The police are trying to identify the ⟦dead man⟧."
+    },
+    {
+      "n": 2421,
+      "rank": 2861,
+      "word": "法规",
+      "pos": "noun",
+      "meaning": "(fǎguī) regulations; laws and rules",
+      "sentence": "开车要遵守交通⟦法规⟧。",
+      "translation": "Drivers must follow traffic ⟦regulations⟧."
+    },
+    {
+      "n": 2422,
+      "rank": 2862,
+      "word": "承担",
+      "pos": "verb",
+      "meaning": "(chéngdān) to take on; to bear (responsibility, costs)",
+      "sentence": "我会⟦承担⟧责任的。",
+      "translation": "I'll ⟦take⟧ responsibility."
+    },
+    {
+      "n": 2423,
+      "rank": 2863,
+      "word": "及时",
+      "pos": "adv",
+      "meaning": "(jíshí) in time; promptly",
+      "sentence": "幸好医生来得⟦及时⟧。",
+      "translation": "Luckily the doctor came ⟦in time⟧."
+    },
+    {
+      "n": 2424,
+      "rank": 2864,
+      "word": "万一",
+      "pos": "conj",
+      "meaning": "(wànyī) what if; in case",
+      "sentence": "⟦万一⟧下雨怎么办？",
+      "translation": "⟦What if⟧ it rains?"
+    },
+    {
+      "n": 2425,
+      "rank": 2866,
+      "word": "社会主义",
+      "pos": "noun",
+      "meaning": "(shèhuìzhǔyì) socialism",
+      "sentence": "中国是⟦社会主义⟧国家。",
+      "translation": "China is a ⟦socialist⟧ country."
+    },
+    {
+      "n": 2426,
+      "rank": 2867,
+      "word": "居住",
+      "pos": "verb",
+      "meaning": "(jūzhù) to live; to reside",
+      "sentence": "他一直⟦居住⟧在上海。",
+      "translation": "He has always ⟦lived⟧ in Shanghai."
+    },
+    {
+      "n": 2427,
+      "rank": 2868,
+      "word": "荣誉",
+      "pos": "noun",
+      "meaning": "(róngyù) honour",
+      "sentence": "这是我们全家的⟦荣誉⟧。",
+      "translation": "This is an ⟦honour⟧ for our whole family."
+    },
+    {
+      "n": 2428,
+      "rank": 2869,
+      "word": "完毕",
+      "pos": "verb",
+      "meaning": "(wánbì) to be finished; over (on the radio)",
+      "sentence": "检查⟦完毕⟧，没有问题。",
+      "translation": "Check ⟦complete⟧, no problems."
+    },
+    {
+      "n": 2429,
+      "rank": 2870,
+      "word": "乐意",
+      "pos": "verb",
+      "meaning": "(lèyì) to be glad to; to be willing",
+      "sentence": "我很⟦乐意⟧帮你。",
+      "translation": "I'm ⟦happy⟧ to help you."
+    },
+    {
+      "n": 2430,
+      "rank": 2871,
+      "word": "承受",
+      "pos": "verb",
+      "meaning": "(chéngshòu) to bear; to withstand",
+      "sentence": "他⟦承受⟧了很大的压力。",
+      "translation": "He's been ⟦under⟧ a lot of pressure."
+    },
+    {
+      "n": 2431,
+      "rank": 2872,
+      "word": "师父",
+      "pos": "noun",
+      "meaning": "(shīfu) master (who teaches a skill); teacher",
+      "sentence": "⟦师父⟧教我打太极拳。",
+      "translation": "My ⟦master⟧ teaches me tai chi."
+    },
+    {
+      "n": 2432,
+      "rank": 2873,
+      "word": "主义",
+      "pos": "noun",
+      "meaning": "(zhǔyì) -ism; doctrine",
+      "sentence": "我不相信什么⟦主义⟧。",
+      "translation": "I don't believe in any ⟦-isms⟧."
+    },
+    {
+      "n": 2433,
+      "rank": 2875,
+      "word": "提前",
+      "pos": "adv",
+      "meaning": "(tíqián) in advance; ahead of time; to bring forward",
+      "sentence": "请⟦提前⟧十分钟到。",
+      "translation": "Please arrive ten minutes ⟦early⟧."
+    },
+    {
+      "n": 2434,
+      "rank": 2877,
+      "word": "害",
+      "pos": "verb",
+      "meaning": "(hài) to harm; to get (someone) into trouble",
+      "sentence": "都是你⟦害⟧的！",
+      "translation": "It's all your ⟦fault⟧!"
+    },
+    {
+      "n": 2435,
+      "rank": 2879,
+      "word": "投降",
+      "pos": "verb",
+      "meaning": "(tóuxiáng) to surrender",
+      "sentence": "敌人终于⟦投降⟧了。",
+      "translation": "The enemy finally ⟦surrendered⟧."
+    },
+    {
+      "n": 2436,
+      "rank": 2880,
+      "word": "行李",
+      "pos": "noun",
+      "meaning": "(xíngli) luggage",
+      "sentence": "你的⟦行李⟧太多了。",
+      "translation": "You've got too much ⟦luggage⟧."
+    },
+    {
+      "n": 2437,
+      "rank": 2881,
+      "word": "保存",
+      "pos": "verb",
+      "meaning": "(bǎocún) to save; to keep; to preserve",
+      "sentence": "别忘了⟦保存⟧文件。",
+      "translation": "Don't forget to ⟦save⟧ the file."
+    },
+    {
+      "n": 2438,
+      "rank": 2882,
+      "word": "流行",
+      "pos": "adj",
+      "meaning": "(liúxíng) popular; fashionable; to be in fashion",
+      "sentence": "今年很⟦流行⟧这种颜色。",
+      "translation": "This colour is very ⟦in fashion⟧ this year."
+    },
+    {
+      "n": 2439,
+      "rank": 2884,
+      "word": "箱子",
+      "pos": "noun",
+      "meaning": "(xiāngzi) box; suitcase",
+      "sentence": "这个⟦箱子⟧太重了。",
+      "translation": "This ⟦suitcase⟧ is too heavy."
+    },
+    {
+      "n": 2440,
+      "rank": 2885,
+      "word": "呼叫",
+      "pos": "verb",
+      "meaning": "(hūjiào) to call (by radio); to page",
+      "sentence": "总部⟦呼叫⟧，请回答。",
+      "translation": "Headquarters ⟦calling⟧, please respond."
+    },
+    {
+      "n": 2441,
+      "rank": 2886,
+      "word": "毁灭",
+      "pos": "verb",
+      "meaning": "(huǐmiè) to destroy; to wipe out",
+      "sentence": "战争会⟦毁灭⟧一切。",
+      "translation": "War will ⟦destroy⟧ everything."
+    },
+    {
+      "n": 2442,
+      "rank": 2887,
+      "word": "假设",
+      "pos": "verb",
+      "meaning": "(jiǎshè) to suppose; to assume; hypothesis",
+      "sentence": "我们⟦假设⟧他说的是真的。",
+      "translation": "Let's ⟦suppose⟧ what he says is true."
+    },
+    {
+      "n": 2443,
+      "rank": 2888,
+      "word": "策略",
+      "pos": "noun",
+      "meaning": "(cèlüè) strategy; tactics",
+      "sentence": "我们得换个⟦策略⟧。",
+      "translation": "We need to change our ⟦strategy⟧."
+    },
+    {
+      "n": 2444,
+      "rank": 2889,
+      "word": "谈判",
+      "pos": "verb",
+      "meaning": "(tánpàn) to negotiate; talks",
+      "sentence": "两国正在⟦谈判⟧。",
+      "translation": "The two countries are ⟦negotiating⟧."
+    },
+    {
+      "n": 2445,
+      "rank": 2890,
+      "word": "东方",
+      "pos": "noun",
+      "meaning": "(dōngfāng) the east; the East",
+      "sentence": "太阳从⟦东方⟧升起。",
+      "translation": "The sun rises in the ⟦east⟧."
+    },
+    {
+      "n": 2446,
+      "rank": 2892,
+      "word": "血液",
+      "pos": "noun",
+      "meaning": "(xuèyè) blood",
+      "sentence": "医生检查了他的⟦血液⟧。",
+      "translation": "The doctor tested his ⟦blood⟧."
+    },
+    {
+      "n": 2447,
+      "rank": 2893,
+      "word": "日期",
+      "pos": "noun",
+      "meaning": "(rìqī) date",
+      "sentence": "请写上今天的⟦日期⟧。",
+      "translation": "Please write today's ⟦date⟧."
+    },
+    {
+      "n": 2448,
+      "rank": 2895,
+      "word": "全体",
+      "pos": "noun",
+      "meaning": "(quántǐ) all; the whole (group)",
+      "sentence": "⟦全体⟧同学都参加了。",
+      "translation": "⟦All⟧ the students took part."
+    },
+    {
+      "n": 2449,
+      "rank": 2896,
+      "word": "坚强",
+      "pos": "adj",
+      "meaning": "(jiānqiáng) strong; resilient",
+      "sentence": "你要⟦坚强⟧一点。",
+      "translation": "You need to be ⟦strong⟧."
+    },
+    {
+      "n": 2450,
+      "rank": 2897,
+      "word": "回头",
+      "pos": "verb",
+      "meaning": "(huítóu) to turn round; later",
+      "sentence": "我叫他，他没⟦回头⟧。",
+      "translation": "I called him but he didn't ⟦turn round⟧."
+    },
+    {
+      "n": 2451,
+      "rank": 2898,
+      "word": "秘书",
+      "pos": "noun",
+      "meaning": "(mìshū) secretary",
+      "sentence": "我的⟦秘书⟧会联系你。",
+      "translation": "My ⟦secretary⟧ will contact you."
+    },
+    {
+      "n": 2452,
+      "rank": 2901,
+      "word": "实力",
+      "pos": "noun",
+      "meaning": "(shílì) strength; ability",
+      "sentence": "这支球队很有⟦实力⟧。",
+      "translation": "This team is really ⟦strong⟧."
+    },
+    {
+      "n": 2453,
+      "rank": 2905,
+      "word": "南部",
+      "pos": "noun",
+      "meaning": "(nánbù) the south; southern part",
+      "sentence": "他住在城市的⟦南部⟧。",
+      "translation": "He lives in the ⟦south⟧ of the city."
+    },
+    {
+      "n": 2454,
+      "rank": 2906,
+      "word": "领导人",
+      "pos": "noun",
+      "meaning": "(lǐngdǎorén) leader (of a country, a party)",
+      "sentence": "两国⟦领导人⟧见了面。",
+      "translation": "The ⟦leaders⟧ of the two countries met."
+    },
+    {
+      "n": 2455,
+      "rank": 2907,
+      "word": "授权",
+      "pos": "verb",
+      "meaning": "(shòuquán) to authorise",
+      "sentence": "谁⟦授权⟧你这么做的？",
+      "translation": "Who ⟦authorised⟧ you to do this?"
+    },
+    {
+      "n": 2456,
+      "rank": 2908,
+      "word": "走进",
+      "pos": "verb",
+      "meaning": "(zǒujìn) to walk into; to enter",
+      "sentence": "他⟦走进⟧了教室。",
+      "translation": "He ⟦walked into⟧ the classroom."
+    },
+    {
+      "n": 2457,
+      "rank": 2909,
+      "word": "武装",
+      "pos": "noun",
+      "meaning": "(wǔzhuāng) arms; armed (forces); to arm",
+      "sentence": "他们都是⟦武装⟧人员。",
+      "translation": "They're all ⟦armed⟧ men."
+    },
+    {
+      "n": 2458,
+      "rank": 2910,
+      "word": "预算",
+      "pos": "noun",
+      "meaning": "(yùsuàn) budget",
+      "sentence": "我们的⟦预算⟧不够。",
+      "translation": "Our ⟦budget⟧ isn't enough."
+    },
+    {
+      "n": 2459,
+      "rank": 2911,
+      "word": "国会",
+      "pos": "noun",
+      "meaning": "(guóhuì) parliament; congress",
+      "sentence": "⟦国会⟧通过了这项法律。",
+      "translation": "⟦Parliament⟧ passed this law."
+    },
+    {
+      "n": 2460,
+      "rank": 2912,
+      "word": "表面",
+      "pos": "noun",
+      "meaning": "(biǎomiàn) surface; on the surface",
+      "sentence": "他⟦表面⟧上很平静。",
+      "translation": "⟦On the surface⟧ he's very calm."
+    },
+    {
+      "n": 2461,
+      "rank": 2914,
+      "word": "上升",
+      "pos": "verb",
+      "meaning": "(shàngshēng) to rise; to go up",
+      "sentence": "最近房价一直在⟦上升⟧。",
+      "translation": "House prices have kept ⟦rising⟧ lately."
+    },
+    {
+      "n": 2462,
+      "rank": 2916,
+      "word": "相互",
+      "pos": "adv",
+      "meaning": "(xiānghù) mutually; each other",
+      "sentence": "朋友之间要⟦相互⟧信任。",
+      "translation": "Friends should trust ⟦each other⟧."
+    },
+    {
+      "n": 2463,
+      "rank": 2917,
+      "word": "升级",
+      "pos": "verb",
+      "meaning": "(shēngjí) to upgrade; to escalate",
+      "sentence": "我的手机要⟦升级⟧了。",
+      "translation": "My phone needs an ⟦update⟧."
+    },
+    {
+      "n": 2464,
+      "rank": 2918,
+      "word": "成本",
+      "pos": "noun",
+      "meaning": "(chéngběn) cost (of making something)",
+      "sentence": "这个东西的⟦成本⟧很低。",
+      "translation": "This thing's ⟦cost⟧ is very low."
+    },
+    {
+      "n": 2465,
+      "rank": 2920,
+      "word": "哪些",
+      "pos": "pron",
+      "meaning": "(nǎxiē) which (ones); what",
+      "sentence": "你去过⟦哪些⟧地方？",
+      "translation": "⟦Which⟧ places have you been to?"
+    },
+    {
+      "n": 2466,
+      "rank": 2921,
+      "word": "指示",
+      "pos": "noun",
+      "meaning": "(zhǐshì) instructions; to instruct",
+      "sentence": "我们在等上面的⟦指示⟧。",
+      "translation": "We're waiting for ⟦instructions⟧ from above."
+    },
+    {
+      "n": 2467,
+      "rank": 2923,
+      "word": "糖",
+      "pos": "noun",
+      "meaning": "(táng) sugar; sweets",
+      "sentence": "你的咖啡要加⟦糖⟧吗？",
+      "translation": "Do you take ⟦sugar⟧ in your coffee?"
+    },
+    {
+      "n": 2468,
+      "rank": 2924,
+      "word": "抢劫",
+      "pos": "verb",
+      "meaning": "(qiǎngjié) to rob; robbery",
+      "sentence": "有人⟦抢劫⟧了这家银行。",
+      "translation": "Someone ⟦robbed⟧ this bank."
+    },
+    {
+      "n": 2469,
+      "rank": 2925,
+      "word": "解放",
+      "pos": "verb",
+      "meaning": "(jiěfàng) to liberate; to free",
+      "sentence": "放假了，终于⟦解放⟧了！",
+      "translation": "The holidays are here, I'm finally ⟦free⟧!"
+    },
+    {
+      "n": 2470,
+      "rank": 2926,
+      "word": "审查",
+      "pos": "verb",
+      "meaning": "(shěnchá) to examine; to review; to censor",
+      "sentence": "这份报告还要⟦审查⟧。",
+      "translation": "This report still needs ⟦reviewing⟧."
+    },
+    {
+      "n": 2471,
+      "rank": 2928,
+      "word": "城镇",
+      "pos": "noun",
+      "meaning": "(chéngzhèn) towns",
+      "sentence": "很多人从农村搬到了⟦城镇⟧。",
+      "translation": "Many people have moved from the countryside to the ⟦towns⟧."
+    },
+    {
+      "n": 2472,
+      "rank": 2929,
+      "word": "家长",
+      "pos": "noun",
+      "meaning": "(jiāzhǎng) parent (of a pupil)",
+      "sentence": "明天学校开⟦家长⟧会。",
+      "translation": "There's a ⟦parents'⟧ meeting at school tomorrow.",
+      "say": {
+        "alphabet": "sapi",
+        "ph": "jia 1 zhang 3"
+      }
+    },
+    {
+      "n": 2473,
+      "rank": 2930,
+      "word": "基于",
+      "pos": "prep",
+      "meaning": "(jīyú) based on",
+      "sentence": "这部电影是⟦基于⟧真实故事拍的。",
+      "translation": "This film is ⟦based on⟧ a true story."
+    },
+    {
+      "n": 2474,
+      "rank": 2931,
+      "word": "层",
+      "pos": "noun",
+      "meaning": "(céng) floor; storey; layer",
+      "sentence": "我住在五⟦层⟧。",
+      "translation": "I live on the fifth ⟦floor⟧."
+    },
+    {
+      "n": 2475,
+      "rank": 2932,
+      "word": "乡村",
+      "pos": "noun",
+      "meaning": "(xiāngcūn) countryside; village",
+      "sentence": "我喜欢⟦乡村⟧的生活。",
+      "translation": "I like life in the ⟦countryside⟧."
+    },
+    {
+      "n": 2476,
+      "rank": 2933,
+      "word": "在场",
+      "pos": "verb",
+      "meaning": "(zàichǎng) to be present; to be there",
+      "sentence": "当时你也⟦在场⟧吗？",
+      "translation": "Were you ⟦there⟧ too at the time?"
+    },
+    {
+      "n": 2477,
+      "rank": 2936,
+      "word": "墙",
+      "pos": "noun",
+      "meaning": "(qiáng) wall",
+      "sentence": "⟦墙⟧上挂着一张照片。",
+      "translation": "There's a photo hanging on the ⟦wall⟧."
+    },
+    {
+      "n": 2478,
+      "rank": 2937,
+      "word": "烂",
+      "pos": "adj",
+      "meaning": "(làn) rotten; terrible; worn out",
+      "sentence": "这个苹果⟦烂⟧了。",
+      "translation": "This apple has gone ⟦rotten⟧."
+    },
+    {
+      "n": 2479,
+      "rank": 2939,
+      "word": "特征",
+      "pos": "noun",
+      "meaning": "(tèzhēng) feature; characteristic",
+      "sentence": "他有什么外貌⟦特征⟧？",
+      "translation": "What ⟦features⟧ does he have, to look at?"
+    },
+    {
+      "n": 2480,
+      "rank": 2940,
+      "word": "轮",
+      "pos": "verb",
+      "meaning": "(lún) to take turns; turn; round",
+      "sentence": "现在⟦轮⟧到你了。",
+      "translation": "Now it's your ⟦turn⟧."
+    },
+    {
+      "n": 2481,
+      "rank": 2941,
+      "word": "大事",
+      "pos": "noun",
+      "meaning": "(dàshì) big deal; major event",
+      "sentence": "这可是件⟦大事⟧。",
+      "translation": "This is a ⟦big deal⟧."
+    },
+    {
+      "n": 2482,
+      "rank": 2942,
+      "word": "河",
+      "pos": "noun",
+      "meaning": "(hé) river",
+      "sentence": "我们去⟦河⟧边散步吧。",
+      "translation": "Let's go for a walk by the ⟦river⟧."
+    },
+    {
+      "n": 2483,
+      "rank": 2943,
+      "word": "玻璃",
+      "pos": "noun",
+      "meaning": "(bōli) glass",
+      "sentence": "小心，地上有⟦玻璃⟧。",
+      "translation": "Careful, there's ⟦glass⟧ on the floor."
+    },
+    {
+      "n": 2484,
+      "rank": 2944,
+      "word": "博物馆",
+      "pos": "noun",
+      "meaning": "(bówùguǎn) museum",
+      "sentence": "周末我们去⟦博物馆⟧吧。",
+      "translation": "Let's go to the ⟦museum⟧ at the weekend."
+    },
+    {
+      "n": 2485,
+      "rank": 2945,
+      "word": "十",
+      "pos": "num",
+      "meaning": "(shí) ten",
+      "sentence": "我们⟦十⟧点见。",
+      "translation": "See you at ⟦ten⟧."
+    },
+    {
+      "n": 2486,
+      "rank": 2946,
+      "word": "逃走",
+      "pos": "verb",
+      "meaning": "(táozǒu) to run away; to escape",
+      "sentence": "小偷从窗户⟦逃走⟧了。",
+      "translation": "The thief ⟦escaped⟧ through the window."
+    },
+    {
+      "n": 2487,
+      "rank": 2947,
+      "word": "境内",
+      "pos": "noun",
+      "meaning": "(jìngnèi) within the borders; inside the country",
+      "sentence": "这条河全部在中国⟦境内⟧。",
+      "translation": "This river is entirely ⟦within⟧ China."
+    },
+    {
+      "n": 2488,
+      "rank": 2949,
+      "word": "保安",
+      "pos": "noun",
+      "meaning": "(bǎo'ān) security guard; security",
+      "sentence": "门口有⟦保安⟧。",
+      "translation": "There's a ⟦security guard⟧ at the door."
+    },
+    {
+      "n": 2489,
+      "rank": 2950,
+      "word": "势力",
+      "pos": "noun",
+      "meaning": "(shìli) power; force; influence",
+      "sentence": "他在这里很有⟦势力⟧。",
+      "translation": "He has a lot of ⟦power⟧ here."
+    },
+    {
+      "n": 2490,
+      "rank": 2952,
+      "word": "之内",
+      "pos": "noun",
+      "meaning": "(zhīnèi) within",
+      "sentence": "我一个小时⟦之内⟧回来。",
+      "translation": "I'll be back ⟦within⟧ an hour."
+    },
+    {
+      "n": 2491,
+      "rank": 2953,
+      "word": "有权",
+      "pos": "verb",
+      "meaning": "(yǒuquán) to have the right to",
+      "sentence": "你⟦有权⟧知道真相。",
+      "translation": "You ⟦have the right to⟧ know the truth."
+    },
+    {
+      "n": 2492,
+      "rank": 2954,
+      "word": "打架",
+      "pos": "verb",
+      "meaning": "(dǎjià) to fight; to come to blows",
+      "sentence": "两个孩子在⟦打架⟧。",
+      "translation": "The two kids are ⟦fighting⟧."
+    },
+    {
+      "n": 2493,
+      "rank": 2955,
+      "word": "适当",
+      "pos": "adj",
+      "meaning": "(shìdàng) suitable; appropriate",
+      "sentence": "⟦适当⟧运动对身体好。",
+      "translation": "A ⟦reasonable amount of⟧ exercise is good for you."
+    },
+    {
+      "n": 2494,
+      "rank": 2956,
+      "word": "拿出",
+      "pos": "verb",
+      "meaning": "(náchū) to take out; to produce",
+      "sentence": "他从包里⟦拿出⟧一本书。",
+      "translation": "He ⟦pulled⟧ a book out of his bag."
+    },
+    {
+      "n": 2495,
+      "rank": 2958,
+      "word": "比例",
+      "pos": "noun",
+      "meaning": "(bǐlì) proportion; ratio",
+      "sentence": "这个班男女⟦比例⟧差不多。",
+      "translation": "The ⟦ratio⟧ of boys to girls in this class is about even."
+    },
+    {
+      "n": 2496,
+      "rank": 2959,
+      "word": "教学",
+      "pos": "noun",
+      "meaning": "(jiàoxué) teaching",
+      "sentence": "她在大学搞⟦教学⟧。",
+      "translation": "She does ⟦teaching⟧ at a university.",
+      "say": {
+        "alphabet": "sapi",
+        "ph": "jiao 4 xue 2"
+      }
+    },
+    {
+      "n": 2497,
+      "rank": 2960,
+      "word": "阁下",
+      "pos": "noun",
+      "meaning": "(géxià) Your Excellency; sir (formal)",
+      "sentence": "⟦阁下⟧，车已经准备好了。",
+      "translation": "The car is ready, ⟦sir⟧."
+    },
+    {
+      "n": 2498,
+      "rank": 2962,
+      "word": "出门",
+      "pos": "verb",
+      "meaning": "(chūmén) to go out; to leave home",
+      "sentence": "我今天不想⟦出门⟧。",
+      "translation": "I don't feel like ⟦going out⟧ today."
+    },
+    {
+      "n": 2499,
+      "rank": 2963,
+      "word": "固定",
+      "pos": "adj",
+      "meaning": "(gùdìng) fixed; regular",
+      "sentence": "我没有⟦固定⟧的工作。",
+      "translation": "I don't have a ⟦steady⟧ job."
+    },
+    {
+      "n": 2500,
+      "rank": 2964,
+      "word": "坏人",
+      "pos": "noun",
+      "meaning": "(huàirén) bad person; villain",
+      "sentence": "他不是⟦坏人⟧。",
+      "translation": "He's not a ⟦bad person⟧."
     }
   ]
 }
