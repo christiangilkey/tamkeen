@@ -22159,6 +22159,929 @@
       "meaning": "dignity",
       "sentence": "Hay que tratar a todos con ⟦dignidad⟧.",
       "translation": "Everyone should be treated with ⟦dignity⟧."
+    },
+    {
+      "n": 2401,
+      "rank": 2794,
+      "word": "probabilidad",
+      "pos": "noun",
+      "meaning": "probability, chance",
+      "sentence": "Hay mucha ⟦probabilidad⟧ de lluvia.",
+      "translation": "There's a high ⟦chance⟧ of rain."
+    },
+    {
+      "n": 2402,
+      "rank": 2795,
+      "word": "liberal",
+      "pos": "adj",
+      "meaning": "liberal",
+      "sentence": "Sus papás son muy ⟦liberales⟧.",
+      "translation": "Her parents are very ⟦liberal⟧.",
+      "form": "liberales"
+    },
+    {
+      "n": 2403,
+      "rank": 2796,
+      "word": "intercambio",
+      "pos": "noun",
+      "meaning": "exchange",
+      "sentence": "Hice un ⟦intercambio⟧ en Canadá.",
+      "translation": "I did an ⟦exchange⟧ in Canada."
+    },
+    {
+      "n": 2404,
+      "rank": 2797,
+      "word": "mecánico",
+      "pos": "noun",
+      "meaning": "mechanic; (adj) mechanical",
+      "sentence": "Llevé el coche con el ⟦mecánico⟧.",
+      "translation": "I took the car to the ⟦mechanic⟧."
+    },
+    {
+      "n": 2405,
+      "rank": 2798,
+      "word": "lata",
+      "pos": "noun",
+      "meaning": "can, tin; (dar lata) to be a pain",
+      "sentence": "Abre una ⟦lata⟧ de atún.",
+      "translation": "Open a ⟦can⟧ of tuna."
+    },
+    {
+      "n": 2406,
+      "rank": 2800,
+      "word": "contribuir",
+      "pos": "verb",
+      "meaning": "to contribute",
+      "sentence": "Todos podemos ⟦contribuir⟧.",
+      "translation": "We can all ⟦contribute⟧."
+    },
+    {
+      "n": 2407,
+      "rank": 2801,
+      "word": "consistir",
+      "pos": "verb",
+      "meaning": "to consist (consistir en: to consist of, involve)",
+      "sentence": "El trabajo ⟦consiste⟧ en atender a los clientes.",
+      "translation": "The job ⟦consists⟧ of serving customers.",
+      "form": "consiste"
+    },
+    {
+      "n": 2408,
+      "rank": 2802,
+      "word": "advertir",
+      "pos": "verb",
+      "meaning": "to warn; to notice",
+      "sentence": "Te lo ⟦advertí⟧.",
+      "translation": "I ⟦warned⟧ you.",
+      "form": "advertí"
+    },
+    {
+      "n": 2409,
+      "rank": 2803,
+      "word": "corredor",
+      "pos": "noun",
+      "meaning": "runner; corridor; broker",
+      "sentence": "Es ⟦corredor⟧ de maratones.",
+      "translation": "He's a marathon ⟦runner⟧."
+    },
+    {
+      "n": 2410,
+      "rank": 2804,
+      "word": "dominar",
+      "pos": "verb",
+      "meaning": "to master; to dominate, control",
+      "sentence": "⟦Domina⟧ tres idiomas.",
+      "translation": "She's ⟦fluent⟧ in three languages.",
+      "form": "domina"
+    },
+    {
+      "n": 2411,
+      "rank": 2805,
+      "word": "electricidad",
+      "pos": "noun",
+      "meaning": "electricity",
+      "sentence": "Se fue la ⟦electricidad⟧ en todo el barrio.",
+      "translation": "The ⟦electricity⟧ went out in the whole neighborhood."
+    },
+    {
+      "n": 2412,
+      "rank": 2806,
+      "word": "gallina",
+      "pos": "noun",
+      "meaning": "hen, chicken; (colloquial) coward",
+      "sentence": "Las ⟦gallinas⟧ ponen huevos.",
+      "translation": "⟦Hens⟧ lay eggs.",
+      "form": "gallinas"
+    },
+    {
+      "n": 2413,
+      "rank": 2807,
+      "word": "celebración",
+      "pos": "noun",
+      "meaning": "celebration",
+      "sentence": "Fue una ⟦celebración⟧ muy bonita.",
+      "translation": "It was a very nice ⟦celebration⟧."
+    },
+    {
+      "n": 2414,
+      "rank": 2808,
+      "word": "llover",
+      "pos": "verb",
+      "meaning": "to rain",
+      "sentence": "Va a ⟦llover⟧ toda la semana.",
+      "translation": "It's going to ⟦rain⟧ all week."
+    },
+    {
+      "n": 2415,
+      "rank": 2809,
+      "word": "encanto",
+      "pos": "noun",
+      "meaning": "charm; (un encanto) a delight",
+      "sentence": "Esta ciudad tiene mucho ⟦encanto⟧.",
+      "translation": "This city has a lot of ⟦charm⟧."
+    },
+    {
+      "n": 2416,
+      "rank": 2810,
+      "word": "apariencia",
+      "pos": "noun",
+      "meaning": "appearance, look",
+      "sentence": "No juzgues por las ⟦apariencias⟧.",
+      "translation": "Don't judge by ⟦appearances⟧.",
+      "form": "apariencias"
+    },
+    {
+      "n": 2417,
+      "rank": 2811,
+      "word": "destrucción",
+      "pos": "noun",
+      "meaning": "destruction",
+      "sentence": "El terremoto causó mucha ⟦destrucción⟧.",
+      "translation": "The earthquake caused a lot of ⟦destruction⟧."
+    },
+    {
+      "n": 2418,
+      "rank": 2812,
+      "word": "temor",
+      "pos": "noun",
+      "meaning": "fear",
+      "sentence": "Tengo ⟦temor⟧ de perder mi trabajo.",
+      "translation": "I'm ⟦afraid⟧ of losing my job."
+    },
+    {
+      "n": 2419,
+      "rank": 2813,
+      "word": "hamburguesa",
+      "pos": "noun",
+      "meaning": "hamburger",
+      "sentence": "Quiero una ⟦hamburguesa⟧ con queso.",
+      "translation": "I'd like a ⟦hamburger⟧ with cheese."
+    },
+    {
+      "n": 2420,
+      "rank": 2814,
+      "word": "pensión",
+      "pos": "noun",
+      "meaning": "pension; boarding house; child support",
+      "sentence": "Mi abuelo vive de su ⟦pensión⟧.",
+      "translation": "My grandfather lives on his ⟦pension⟧."
+    },
+    {
+      "n": 2421,
+      "rank": 2815,
+      "word": "ajustar",
+      "pos": "verb",
+      "meaning": "to adjust; to tighten (ajuste: adjustment)",
+      "sentence": "⟦Ajusta⟧ el asiento antes de manejar.",
+      "translation": "⟦Adjust⟧ the seat before driving.",
+      "form": "ajusta"
+    },
+    {
+      "n": 2422,
+      "rank": 2816,
+      "word": "cerebral",
+      "pos": "adj",
+      "meaning": "cerebral, brain",
+      "sentence": "Sufrió un derrame ⟦cerebral⟧.",
+      "translation": "He had a ⟦brain⟧ hemorrhage."
+    },
+    {
+      "n": 2423,
+      "rank": 2817,
+      "word": "misterioso",
+      "pos": "adj",
+      "meaning": "mysterious",
+      "sentence": "Es un hombre muy ⟦misterioso⟧.",
+      "translation": "He's a very ⟦mysterious⟧ man."
+    },
+    {
+      "n": 2424,
+      "rank": 2818,
+      "word": "tatuaje",
+      "pos": "noun",
+      "meaning": "tattoo",
+      "sentence": "Se hizo un ⟦tatuaje⟧ en el brazo.",
+      "translation": "He got a ⟦tattoo⟧ on his arm."
+    },
+    {
+      "n": 2425,
+      "rank": 2819,
+      "word": "incrementar",
+      "pos": "verb",
+      "meaning": "to increase (incremento: increase)",
+      "sentence": "Queremos ⟦incrementar⟧ las ventas.",
+      "translation": "We want to ⟦increase⟧ sales."
+    },
+    {
+      "n": 2426,
+      "rank": 2820,
+      "word": "condena",
+      "pos": "noun",
+      "meaning": "sentence (in court); condemnation",
+      "sentence": "Cumplió su ⟦condena⟧.",
+      "translation": "He served his ⟦sentence⟧."
+    },
+    {
+      "n": 2427,
+      "rank": 2821,
+      "word": "revolucionario",
+      "pos": "adj",
+      "meaning": "revolutionary; (noun) revolutionary",
+      "sentence": "Fue un invento ⟦revolucionario⟧.",
+      "translation": "It was a ⟦revolutionary⟧ invention."
+    },
+    {
+      "n": 2428,
+      "rank": 2822,
+      "word": "ejercer",
+      "pos": "verb",
+      "meaning": "to practice (a profession); to exercise, exert",
+      "sentence": "Estudió derecho, pero no ⟦ejerce⟧.",
+      "translation": "He studied law, but doesn't ⟦practice⟧.",
+      "form": "ejerce"
+    },
+    {
+      "n": 2429,
+      "rank": 2823,
+      "word": "condado",
+      "pos": "noun",
+      "meaning": "county",
+      "sentence": "Vive en el ⟦condado⟧ de Los Ángeles.",
+      "translation": "He lives in Los Angeles ⟦County⟧."
+    },
+    {
+      "n": 2430,
+      "rank": 2824,
+      "word": "quince",
+      "pos": "num",
+      "meaning": "fifteen",
+      "sentence": "Llego en ⟦quince⟧ minutos.",
+      "translation": "I'll be there in ⟦fifteen⟧ minutes."
+    },
+    {
+      "n": 2431,
+      "rank": 2825,
+      "word": "alteza",
+      "pos": "noun",
+      "meaning": "(su alteza) your highness",
+      "sentence": "Bienvenida, su ⟦alteza⟧.",
+      "translation": "Welcome, your ⟦highness⟧."
+    },
+    {
+      "n": 2432,
+      "rank": 2828,
+      "word": "posterior",
+      "pos": "adj",
+      "meaning": "later, subsequent; rear, back",
+      "sentence": "Lo discutimos en una reunión ⟦posterior⟧.",
+      "translation": "We discussed it at a ⟦later⟧ meeting."
+    },
+    {
+      "n": 2433,
+      "rank": 2829,
+      "word": "margen",
+      "pos": "noun",
+      "meaning": "margin; edge; (river) bank",
+      "sentence": "Escribe tu nombre en el ⟦margen⟧.",
+      "translation": "Write your name in the ⟦margin⟧."
+    },
+    {
+      "n": 2434,
+      "rank": 2830,
+      "word": "furioso",
+      "pos": "adj",
+      "meaning": "furious",
+      "sentence": "Mi papá está ⟦furioso⟧.",
+      "translation": "My dad is ⟦furious⟧."
+    },
+    {
+      "n": 2435,
+      "rank": 2833,
+      "word": "administrativo",
+      "pos": "adj",
+      "meaning": "administrative; (noun) office worker",
+      "sentence": "Trabaja en el área ⟦administrativa⟧.",
+      "translation": "She works in the ⟦administrative⟧ department.",
+      "form": "administrativa"
+    },
+    {
+      "n": 2436,
+      "rank": 2834,
+      "word": "estadio",
+      "pos": "noun",
+      "meaning": "stadium",
+      "sentence": "El ⟦estadio⟧ estaba lleno.",
+      "translation": "The ⟦stadium⟧ was full."
+    },
+    {
+      "n": 2437,
+      "rank": 2835,
+      "word": "rehén",
+      "pos": "noun",
+      "meaning": "hostage",
+      "sentence": "Tienen a tres ⟦rehenes⟧.",
+      "translation": "They're holding three ⟦hostages⟧.",
+      "form": "rehenes"
+    },
+    {
+      "n": 2438,
+      "rank": 2836,
+      "word": "honrar",
+      "pos": "verb",
+      "meaning": "to honor (honrado: honest; honored)",
+      "sentence": "Es un placer ⟦honrar⟧ a nuestros maestros.",
+      "translation": "It's a pleasure to ⟦honor⟧ our teachers."
+    },
+    {
+      "n": 2439,
+      "rank": 2837,
+      "word": "distribución",
+      "pos": "noun",
+      "meaning": "distribution; layout",
+      "sentence": "La ⟦distribución⟧ de la casa es muy buena.",
+      "translation": "The house's ⟦layout⟧ is very good."
+    },
+    {
+      "n": 2440,
+      "rank": 2839,
+      "word": "naturalmente",
+      "pos": "adv",
+      "meaning": "naturally, of course",
+      "sentence": "⟦Naturalmente⟧, aceptó la oferta.",
+      "translation": "⟦Naturally⟧, she accepted the offer."
+    },
+    {
+      "n": 2441,
+      "rank": 2840,
+      "word": "macho",
+      "pos": "adj",
+      "meaning": "male; (colloquial) macho, tough",
+      "sentence": "¿Tu perro es ⟦macho⟧ o hembra?",
+      "translation": "Is your dog ⟦male⟧ or female?"
+    },
+    {
+      "n": 2442,
+      "rank": 2841,
+      "word": "delicado",
+      "pos": "adj",
+      "meaning": "delicate; sensitive; fragile",
+      "sentence": "Es un tema muy ⟦delicado⟧.",
+      "translation": "It's a very ⟦sensitive⟧ subject."
+    },
+    {
+      "n": 2443,
+      "rank": 2842,
+      "word": "pirata",
+      "pos": "noun",
+      "meaning": "pirate; (adj) pirated, bootleg",
+      "sentence": "A mi hijo le encantan los ⟦piratas⟧.",
+      "translation": "My son loves ⟦pirates⟧.",
+      "form": "piratas"
+    },
+    {
+      "n": 2444,
+      "rank": 2844,
+      "word": "lentamente",
+      "pos": "adv",
+      "meaning": "slowly",
+      "sentence": "El sol se puso ⟦lentamente⟧.",
+      "translation": "The sun set ⟦slowly⟧."
+    },
+    {
+      "n": 2445,
+      "rank": 2845,
+      "word": "castigar",
+      "pos": "verb",
+      "meaning": "to punish; to ground (a child)",
+      "sentence": "Mi mamá me ⟦castigó⟧ una semana.",
+      "translation": "My mom ⟦grounded⟧ me for a week.",
+      "form": "castigó"
+    },
+    {
+      "n": 2446,
+      "rank": 2846,
+      "word": "tripulación",
+      "pos": "noun",
+      "meaning": "crew",
+      "sentence": "La ⟦tripulación⟧ del avión fue muy amable.",
+      "translation": "The ⟦crew⟧ on the plane was very kind."
+    },
+    {
+      "n": 2447,
+      "rank": 2847,
+      "word": "hilo",
+      "pos": "noun",
+      "meaning": "thread",
+      "sentence": "Necesito aguja e ⟦hilo⟧.",
+      "translation": "I need a needle and ⟦thread⟧."
+    },
+    {
+      "n": 2448,
+      "rank": 2848,
+      "word": "localizar",
+      "pos": "verb",
+      "meaning": "to locate, find; to reach (someone)",
+      "sentence": "No logro ⟦localizar⟧ a mi hermano.",
+      "translation": "I can't ⟦reach⟧ my brother."
+    },
+    {
+      "n": 2449,
+      "rank": 2849,
+      "word": "variar",
+      "pos": "verb",
+      "meaning": "to vary; to change",
+      "sentence": "Los precios ⟦varían⟧ mucho.",
+      "translation": "Prices ⟦vary⟧ a lot.",
+      "form": "varían"
+    },
+    {
+      "n": 2450,
+      "rank": 2850,
+      "word": "competir",
+      "pos": "verb",
+      "meaning": "to compete",
+      "sentence": "Van a ⟦competir⟧ en las Olimpiadas.",
+      "translation": "They're going to ⟦compete⟧ in the Olympics."
+    },
+    {
+      "n": 2451,
+      "rank": 2851,
+      "word": "educar",
+      "pos": "verb",
+      "meaning": "to educate; to raise, bring up (educado: polite)",
+      "sentence": "Es importante ⟦educar⟧ a los hijos con amor.",
+      "translation": "It's important to ⟦raise⟧ children with love."
+    },
+    {
+      "n": 2452,
+      "rank": 2853,
+      "word": "renta",
+      "pos": "noun",
+      "meaning": "rent (Mexico); income",
+      "sentence": "¿Cuánto pagas de ⟦renta⟧?",
+      "translation": "How much do you pay in ⟦rent⟧?"
+    },
+    {
+      "n": 2453,
+      "rank": 2854,
+      "word": "molestia",
+      "pos": "noun",
+      "meaning": "bother, trouble; discomfort",
+      "sentence": "Perdone la ⟦molestia⟧.",
+      "translation": "Sorry for the ⟦trouble⟧."
+    },
+    {
+      "n": 2454,
+      "rank": 2855,
+      "word": "posesión",
+      "pos": "noun",
+      "meaning": "possession",
+      "sentence": "Lo arrestaron por ⟦posesión⟧ de drogas.",
+      "translation": "He was arrested for drug ⟦possession⟧."
+    },
+    {
+      "n": 2455,
+      "rank": 2856,
+      "word": "educativo",
+      "pos": "adj",
+      "meaning": "educational",
+      "sentence": "Es un programa ⟦educativo⟧ para niños.",
+      "translation": "It's an ⟦educational⟧ program for kids."
+    },
+    {
+      "n": 2456,
+      "rank": 2857,
+      "word": "divino",
+      "pos": "adj",
+      "meaning": "divine; gorgeous, lovely",
+      "sentence": "¡Tu vestido está ⟦divino⟧!",
+      "translation": "Your dress is ⟦gorgeous⟧!"
+    },
+    {
+      "n": 2457,
+      "rank": 2858,
+      "word": "novedad",
+      "pos": "noun",
+      "meaning": "news, something new; novelty",
+      "sentence": "¿Alguna ⟦novedad⟧?",
+      "translation": "Any ⟦news⟧?"
+    },
+    {
+      "n": 2458,
+      "rank": 2859,
+      "word": "pluma",
+      "pos": "noun",
+      "meaning": "(Mexico) pen; feather",
+      "sentence": "Firma con ⟦pluma⟧ azul.",
+      "translation": "Sign with a blue ⟦pen⟧."
+    },
+    {
+      "n": 2459,
+      "rank": 2860,
+      "word": "honestamente",
+      "pos": "adv",
+      "meaning": "honestly",
+      "sentence": "⟦Honestamente⟧, no sé qué hacer.",
+      "translation": "⟦Honestly⟧, I don't know what to do."
+    },
+    {
+      "n": 2460,
+      "rank": 2861,
+      "word": "profundamente",
+      "pos": "adv",
+      "meaning": "deeply; (sleep) soundly",
+      "sentence": "Lo siento ⟦profundamente⟧.",
+      "translation": "I'm ⟦deeply⟧ sorry."
+    },
+    {
+      "n": 2461,
+      "rank": 2862,
+      "word": "secuestro",
+      "pos": "noun",
+      "meaning": "kidnapping; hijacking",
+      "sentence": "El ⟦secuestro⟧ duró tres días.",
+      "translation": "The ⟦kidnapping⟧ lasted three days."
+    },
+    {
+      "n": 2462,
+      "rank": 2863,
+      "word": "picar",
+      "pos": "verb",
+      "meaning": "to sting, bite; to chop; to be spicy",
+      "sentence": "Me ⟦picó⟧ un mosquito.",
+      "translation": "A mosquito ⟦bit⟧ me.",
+      "form": "picó"
+    },
+    {
+      "n": 2463,
+      "rank": 2864,
+      "word": "campana",
+      "pos": "noun",
+      "meaning": "bell",
+      "sentence": "Sonó la ⟦campana⟧ de la iglesia.",
+      "translation": "The church ⟦bell⟧ rang."
+    },
+    {
+      "n": 2464,
+      "rank": 2865,
+      "word": "lesión",
+      "pos": "noun",
+      "meaning": "injury; lesion",
+      "sentence": "Tiene una ⟦lesión⟧ en la rodilla.",
+      "translation": "He has a knee ⟦injury⟧."
+    },
+    {
+      "n": 2465,
+      "rank": 2867,
+      "word": "debilidad",
+      "pos": "noun",
+      "meaning": "weakness",
+      "sentence": "El chocolate es mi ⟦debilidad⟧.",
+      "translation": "Chocolate is my ⟦weakness⟧."
+    },
+    {
+      "n": 2466,
+      "rank": 2868,
+      "word": "uña",
+      "pos": "noun",
+      "meaning": "nail (fingernail, toenail); claw",
+      "sentence": "Me pinté las ⟦uñas⟧.",
+      "translation": "I painted my ⟦nails⟧.",
+      "form": "uñas"
+    },
+    {
+      "n": 2467,
+      "rank": 2869,
+      "word": "semilla",
+      "pos": "noun",
+      "meaning": "seed",
+      "sentence": "Plantamos ⟦semillas⟧ de tomate.",
+      "translation": "We planted tomato ⟦seeds⟧.",
+      "form": "semillas"
+    },
+    {
+      "n": 2468,
+      "rank": 2870,
+      "word": "aliento",
+      "pos": "noun",
+      "meaning": "breath; encouragement",
+      "sentence": "Llegué sin ⟦aliento⟧.",
+      "translation": "I arrived out of ⟦breath⟧."
+    },
+    {
+      "n": 2469,
+      "rank": 2871,
+      "word": "consejero",
+      "pos": "noun",
+      "meaning": "adviser, counselor",
+      "sentence": "Habla con tu ⟦consejero⟧ escolar.",
+      "translation": "Talk to your school ⟦counselor⟧."
+    },
+    {
+      "n": 2470,
+      "rank": 2872,
+      "word": "instinto",
+      "pos": "noun",
+      "meaning": "instinct",
+      "sentence": "Confía en tu ⟦instinto⟧.",
+      "translation": "Trust your ⟦instinct⟧."
+    },
+    {
+      "n": 2471,
+      "rank": 2873,
+      "word": "bombero",
+      "pos": "noun",
+      "meaning": "firefighter",
+      "sentence": "Mi hermano es ⟦bombero⟧.",
+      "translation": "My brother is a ⟦firefighter⟧."
+    },
+    {
+      "n": 2472,
+      "rank": 2875,
+      "word": "prever",
+      "pos": "verb",
+      "meaning": "to foresee, anticipate (previsto: planned)",
+      "sentence": "Nadie pudo ⟦prever⟧ el problema.",
+      "translation": "No one could ⟦foresee⟧ the problem."
+    },
+    {
+      "n": 2473,
+      "rank": 2877,
+      "word": "externo",
+      "pos": "adj",
+      "meaning": "external, outside",
+      "sentence": "Es de uso ⟦externo⟧.",
+      "translation": "It's for ⟦external⟧ use only."
+    },
+    {
+      "n": 2474,
+      "rank": 2878,
+      "word": "granada",
+      "pos": "noun",
+      "meaning": "grenade; pomegranate",
+      "sentence": "Lanzaron una ⟦granada⟧.",
+      "translation": "They threw a ⟦grenade⟧."
+    },
+    {
+      "n": 2475,
+      "rank": 2881,
+      "word": "factura",
+      "pos": "noun",
+      "meaning": "invoice, bill; receipt",
+      "sentence": "¿Me da ⟦factura⟧, por favor?",
+      "translation": "Can I have an ⟦invoice⟧, please?"
+    },
+    {
+      "n": 2476,
+      "rank": 2883,
+      "word": "exitoso",
+      "pos": "adj",
+      "meaning": "successful",
+      "sentence": "Fue un evento muy ⟦exitoso⟧.",
+      "translation": "It was a very ⟦successful⟧ event."
+    },
+    {
+      "n": 2477,
+      "rank": 2884,
+      "word": "tremendo",
+      "pos": "adj",
+      "meaning": "tremendous, huge; terrible",
+      "sentence": "Fue un susto ⟦tremendo⟧.",
+      "translation": "It was a ⟦huge⟧ scare."
+    },
+    {
+      "n": 2478,
+      "rank": 2885,
+      "word": "gota",
+      "pos": "noun",
+      "meaning": "drop; (illness) gout",
+      "sentence": "No queda ni una ⟦gota⟧ de agua.",
+      "translation": "There isn't a ⟦drop⟧ of water left."
+    },
+    {
+      "n": 2479,
+      "rank": 2886,
+      "word": "masivo",
+      "pos": "adj",
+      "meaning": "massive, mass",
+      "sentence": "Hubo una protesta ⟦masiva⟧.",
+      "translation": "There was a ⟦massive⟧ protest.",
+      "form": "masiva"
+    },
+    {
+      "n": 2480,
+      "rank": 2887,
+      "word": "estimar",
+      "pos": "verb",
+      "meaning": "to estimate; to esteem (estimado: dear)",
+      "sentence": "Se ⟦estima⟧ que vinieron mil personas.",
+      "translation": "It's ⟦estimated⟧ that a thousand people came.",
+      "form": "estima"
+    },
+    {
+      "n": 2481,
+      "rank": 2888,
+      "word": "urgencia",
+      "pos": "noun",
+      "meaning": "urgency, emergency; (urgencias) emergency room",
+      "sentence": "Lo llevaron a ⟦urgencias⟧.",
+      "translation": "They took him to the ⟦emergency room⟧.",
+      "form": "urgencias"
+    },
+    {
+      "n": 2482,
+      "rank": 2889,
+      "word": "rural",
+      "pos": "adj",
+      "meaning": "rural",
+      "sentence": "Creció en una zona ⟦rural⟧.",
+      "translation": "She grew up in a ⟦rural⟧ area."
+    },
+    {
+      "n": 2483,
+      "rank": 2890,
+      "word": "porno",
+      "pos": "adj",
+      "meaning": "porn, pornographic; (noun) porn",
+      "sentence": "Bloquearon las páginas ⟦porno⟧.",
+      "translation": "They blocked ⟦porn⟧ sites."
+    },
+    {
+      "n": 2484,
+      "rank": 2892,
+      "word": "escritura",
+      "pos": "noun",
+      "meaning": "writing; handwriting; (escrituras) deeds",
+      "sentence": "Su ⟦escritura⟧ es muy clara.",
+      "translation": "His ⟦handwriting⟧ is very clear."
+    },
+    {
+      "n": 2485,
+      "rank": 2893,
+      "word": "mascota",
+      "pos": "noun",
+      "meaning": "pet; mascot",
+      "sentence": "¿Tienes alguna ⟦mascota⟧?",
+      "translation": "Do you have a ⟦pet⟧?"
+    },
+    {
+      "n": 2486,
+      "rank": 2894,
+      "word": "ofender",
+      "pos": "verb",
+      "meaning": "to offend",
+      "sentence": "No te quise ⟦ofender⟧.",
+      "translation": "I didn't mean to ⟦offend⟧ you."
+    },
+    {
+      "n": 2487,
+      "rank": 2896,
+      "word": "culpar",
+      "pos": "verb",
+      "meaning": "to blame",
+      "sentence": "No me ⟦culpes⟧ a mí.",
+      "translation": "Don't ⟦blame⟧ me.",
+      "form": "culpes"
+    },
+    {
+      "n": 2488,
+      "rank": 2897,
+      "word": "caos",
+      "pos": "noun",
+      "meaning": "chaos",
+      "sentence": "La ciudad era un ⟦caos⟧.",
+      "translation": "The city was ⟦chaos⟧."
+    },
+    {
+      "n": 2489,
+      "rank": 2898,
+      "word": "descargar",
+      "pos": "verb",
+      "meaning": "to download; to unload",
+      "sentence": "⟦Descarga⟧ la aplicación.",
+      "translation": "⟦Download⟧ the app.",
+      "form": "descarga"
+    },
+    {
+      "n": 2490,
+      "rank": 2899,
+      "word": "ausencia",
+      "pos": "noun",
+      "meaning": "absence",
+      "sentence": "Nadie notó su ⟦ausencia⟧.",
+      "translation": "Nobody noticed his ⟦absence⟧."
+    },
+    {
+      "n": 2491,
+      "rank": 2900,
+      "word": "paraíso",
+      "pos": "noun",
+      "meaning": "paradise",
+      "sentence": "Esta playa es un ⟦paraíso⟧.",
+      "translation": "This beach is ⟦paradise⟧."
+    },
+    {
+      "n": 2492,
+      "rank": 2901,
+      "word": "bota",
+      "pos": "noun",
+      "meaning": "boot",
+      "sentence": "Me compré unas ⟦botas⟧ vaqueras.",
+      "translation": "I bought some cowboy ⟦boots⟧.",
+      "form": "botas"
+    },
+    {
+      "n": 2493,
+      "rank": 2903,
+      "word": "protocolo",
+      "pos": "noun",
+      "meaning": "protocol",
+      "sentence": "Hay que seguir el ⟦protocolo⟧.",
+      "translation": "We have to follow ⟦protocol⟧."
+    },
+    {
+      "n": 2494,
+      "rank": 2905,
+      "word": "emocional",
+      "pos": "adj",
+      "meaning": "emotional",
+      "sentence": "Necesita apoyo ⟦emocional⟧.",
+      "translation": "She needs ⟦emotional⟧ support."
+    },
+    {
+      "n": 2495,
+      "rank": 2906,
+      "word": "definitivo",
+      "pos": "adj",
+      "meaning": "final, definitive (en definitiva: in short)",
+      "sentence": "Es mi decisión ⟦definitiva⟧.",
+      "translation": "It's my ⟦final⟧ decision.",
+      "form": "definitiva"
+    },
+    {
+      "n": 2496,
+      "rank": 2907,
+      "word": "profundidad",
+      "pos": "noun",
+      "meaning": "depth",
+      "sentence": "¿Qué ⟦profundidad⟧ tiene la alberca?",
+      "translation": "How ⟦deep⟧ is the pool?"
+    },
+    {
+      "n": 2497,
+      "rank": 2908,
+      "word": "acero",
+      "pos": "noun",
+      "meaning": "steel",
+      "sentence": "El puente es de ⟦acero⟧.",
+      "translation": "The bridge is made of ⟦steel⟧."
+    },
+    {
+      "n": 2498,
+      "rank": 2911,
+      "word": "filosofía",
+      "pos": "noun",
+      "meaning": "philosophy",
+      "sentence": "Estudia ⟦filosofía⟧ en la UNAM.",
+      "translation": "She studies ⟦philosophy⟧ at UNAM."
+    },
+    {
+      "n": 2499,
+      "rank": 2914,
+      "word": "torneo",
+      "pos": "noun",
+      "meaning": "tournament",
+      "sentence": "Ganamos el ⟦torneo⟧.",
+      "translation": "We won the ⟦tournament⟧."
+    },
+    {
+      "n": 2500,
+      "rank": 2915,
+      "word": "multa",
+      "pos": "noun",
+      "meaning": "fine; (traffic, parking) ticket",
+      "sentence": "Me pusieron una ⟦multa⟧ por estacionarme mal.",
+      "translation": "I got a ⟦ticket⟧ for parking badly."
     }
   ]
 }
