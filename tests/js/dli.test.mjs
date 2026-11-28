@@ -314,8 +314,9 @@ test("a DLI student's Basics keeps only the Arabic dialects (prototype dli_basic
   assert.equal(PROTOTYPES.dli_basics.released, true, "released for everybody in v0.78.0");
 });
 
-test("a DLI student's Home has no Basics card either (prototype dli_basics)", () => {
+test("a DLI student's Home (the Games screen) has no Basics card either: nobody's has (the owner, 2026-11-28)", () => {
+  // (the "Start here" block with Basics, a video and a podcast went from the Games screen: "This section can be
+  // removed from games"; the Content tab is where to start, and a DLI student's has their course, not Basics)
   const home = readFileSync(new URL("../../web/js/pages/home.js", import.meta.url), "utf8");
-  assert.ok(home.includes('import { dliShown } from "../components/dlipanel.js";'));
-  assert.ok(home.includes(`if (feature("dli_basics") && dliShown(studyLanguage())) more.querySelector('a[href="#/library?show=courses"]').remove();`));
+  assert.doesNotMatch(home, /show=courses|Start with Basics|home-start/);
 });
