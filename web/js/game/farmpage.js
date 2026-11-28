@@ -17,12 +17,15 @@ import { getGame, saveGame, sfx } from "./game.js";
 import { describe, formOf } from "./genome.js";
 import { garden } from "./idle.js";
 import { artCache, composeCreature, icon } from "./render.js";
-import { answerQuestion, pickQuestion } from "./rules.js";
+import { answerQuestion, dayKey, pickQuestion } from "./rules.js";
 import { reveal } from "./reveal.js";
 import { CROPS, barnCap, barnCount, digUp, farmOf, fieldSize, harvest, inSeason, plant, plantState, seasonOf, underGlass, water, waterAround } from "./farm.js";
 import { cropIcon, farmWords, harvestLine, nextSeasonLine, openBarn, openFence, openSeasonPeek, openSeedStand, plantCard, sayAnswer, seasonTag } from "./farm-ui.js";
 import { feature } from "../prototype.js";
 import { cardsWaiting, dockReview } from "./reviewplay.js";
+import { buffsOf } from "./farmuses.js";
+import { NIGHT_DARK, darkAt, hourOf, isNight, rainyOn } from "./daylight.js";
+import { glows, nightShade, rainDrops, rainShade } from "./daylight-ui.js";
 
 const SEASON_NAME = { spring: "Spring", summer: "Summer", autumn: "Autumn", winter: "Winter", all: "All year" };
 const CELL = 26;            // a plot's square in the scene, in pixels (its soil 22 across)
@@ -172,8 +175,7 @@ export function openFarm({ changed = () => {} } = {}) {
       const wet = (s && s.watered) || (m && m.kind === "water" && t1 > 700);
       ctx.fillStyle = "#3e2414"; ctx.fillRect(p.x - 12, p.y - 12, 24, 24);
       if (soil) for (const [dx, dy] of [[-11, -11], [0, -11], [-11, 0], [0, 0]]) ctx.drawImage(soil, wet ? 16 : 0, 0, 16, 16, p.x + dx, p.y + dy, 11, 11);
-      if (flash && flash.key === key && now < flash.until) { ctx.fillStyle = "#fff8d0"; ctx.fillRect(p.x - 12, p.y - 12, 24, 1); ctx.fillRect(p.x - 12, p.y + 11, 24, 1); ctx.fillRect(p.x - 12, p.y - 12, 1, 24); ctx.fillRect(p.x + 11, p.y - 12, 1, 24); }
-      if (!s && !(m && (m.kind === "plant" || m.kind === "dig"))) { ctx.fillStyle = "rgba(255,255,255,.5)"; ctx.fillRect(p.x - 1, p.y - 4, 2, 8); ctx.fillRect(p.x - 4, p.y - 1, 8, 2); continue; }
+      if (!s && !(m && (m.kind === "plant" || m.kind === "dig"))) continue; // (an empty plot: its "+" comes after the night, below)
       // the plant at its stage (by how far it has grown): planting shows its sprout only once the seed is in; a
       // watering that moves it on a stage shows the last one first; a harvest pops it out; digging up tugs it, then it
       // comes up out of the ground
@@ -191,8 +193,6 @@ export function openFarm({ changed = () => {} } = {}) {
         ctx.drawImage(crops, stage * 16, row * 24, 16, 24, p.x - 8 + tug, p.y - 17 + lift, 16, 24);
         ctx.restore();
       }
-      if (s && s.thirsty && !m) { const bx = p.x + 7, by = p.y - 14 + Math.round(Math.sin(now / 260 + p.x) * 1.5); ctx.fillStyle = "#1e2a44"; ctx.fillRect(bx - 2, by - 1, 5, 6); ctx.fillRect(bx - 1, by - 3, 3, 2); ctx.fillStyle = "#4a9ae8"; ctx.fillRect(bx - 1, by, 3, 4); ctx.fillRect(bx, by - 2, 1, 2); ctx.fillStyle = "#c8e8ff"; ctx.fillRect(bx - 1, by, 1, 1); }
-      if (s && s.ripe && !m && Math.floor(now / 400 + p.x) % 3 === 0) { ctx.fillStyle = "#fff4b4"; for (const [dx, dy] of [[-8, -10], [8, -6], [0, -16]]) { ctx.fillRect(p.x + dx, p.y + dy, 1, 3); ctx.fillRect(p.x + dx - 1, p.y + dy + 1, 3, 1); } }
       // the job's moment over the plot (the card's frames: the plot sits at 8, 16 in each 32 x 32 frame, 16 across)
       if (m && fx) {
         const frame = (i) => ctx.drawImage(fx, i * 32, 0, 32, 32, p.x - 16, p.y - 20, 32, 32);
@@ -213,10 +213,25 @@ export function openFarm({ changed = () => {} } = {}) {
         }
       }
     }
-    for (let i = moments.length - 1; i >= 0; i--) if (now - moments[i].t0 > 2700) moments.splice(i, 1);
     // your creature, walking to the plot being tended, a little bob as it goes
     pet.x += (pet.tx - pet.x) * 0.08; pet.y += (pet.ty - pet.y) * 0.08;
     if (pet.frame) { const s = 40; ctx.drawImage(pet.frame, 0, 0, pet.frame.width, pet.frame.height, Math.round(pet.x - s / 2), Math.round(pet.y - s + 4 + Math.abs(Math.sin(now / 160)) * (Math.abs(pet.tx - pet.x) > 1 ? 1.5 : 0)), s, s); }
+    // The village's day, night and weather (daylight.js, the same clock as the village): after dark its shade over
+    // the whole field, the creature too; on a rainy day the grey sky; on a Lantern soup night the creature's glow, as
+    // in the village. Then what each plot needs on top, so it reads at night as by day, and the rain over it all.
+    const hour = hourOf(), dark = darkAt(hour), rain = rainyOn();
+    nightShade(ctx, 0, 0, sceneW(), sceneH(), dark);
+    if (rain) rainShade(ctx, 0, 0, sceneW(), sceneH());
+    if ((isNight(hour) || hour >= 18) && buffsOf(game).lantern === dayKey()) glows(ctx, [[pet.x, pet.y - 14, 34, 0.45]], NIGHT_DARK, [255, 214, 120]);
+    for (const key of keys()) {
+      const p = at(key), s = plantState(game, key), m = moments.find((x) => x.key === key);
+      if (flash && flash.key === key && now < flash.until) { ctx.fillStyle = "#fff8d0"; ctx.fillRect(p.x - 12, p.y - 12, 24, 1); ctx.fillRect(p.x - 12, p.y + 11, 24, 1); ctx.fillRect(p.x - 12, p.y - 12, 1, 24); ctx.fillRect(p.x + 11, p.y - 12, 1, 24); }
+      if (!s && !(m && (m.kind === "plant" || m.kind === "dig"))) { ctx.fillStyle = "rgba(255,255,255,.5)"; ctx.fillRect(p.x - 1, p.y - 4, 2, 8); ctx.fillRect(p.x - 4, p.y - 1, 8, 2); continue; }
+      if (s && s.thirsty && !m) { const bx = p.x + 7, by = p.y - 14 + Math.round(Math.sin(now / 260 + p.x) * 1.5); ctx.fillStyle = "#1e2a44"; ctx.fillRect(bx - 2, by - 1, 5, 6); ctx.fillRect(bx - 1, by - 3, 3, 2); ctx.fillStyle = "#4a9ae8"; ctx.fillRect(bx - 1, by, 3, 4); ctx.fillRect(bx, by - 2, 1, 2); ctx.fillStyle = "#c8e8ff"; ctx.fillRect(bx - 1, by, 1, 1); }
+      if (s && s.ripe && !m && Math.floor(now / 400 + p.x) % 3 === 0) { ctx.fillStyle = "#fff4b4"; for (const [dx, dy] of [[-8, -10], [8, -6], [0, -16]]) { ctx.fillRect(p.x + dx, p.y + dy, 1, 3); ctx.fillRect(p.x + dx - 1, p.y + dy + 1, 3, 1); } }
+    }
+    for (let i = moments.length - 1; i >= 0; i--) if (now - moments[i].t0 > 2700) moments.splice(i, 1);
+    if (rain) rainDrops(ctx, pic("habitat/rain.png"), 0, 0, sceneW(), sceneH(), now); // (still with "reduce motion")
     requestAnimationFrame(draw);
   }
 
