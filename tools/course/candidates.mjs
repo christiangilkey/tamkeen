@@ -18,7 +18,12 @@ const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "..", "..");
 const lang = process.argv[2];
 if (!lang) throw new Error("usage: node tools/course/candidates.mjs <lang>");
-const KEEP = 2600; // candidates kept: 2,000 are needed, the rest is room for the ones left out
+const KEEP_DEFAULT = 2600; // candidates kept: 2,000 are needed, the rest is room for the ones left out
+// Bisaya and Tagalog are counted from web text that is mostly English, names and pieces: their 2,600 candidates
+// hold only about 1,300-1,450 usable words, so they keep more. The extra ones only go on the end: ranks 1001-3600
+// come out the same. (Their ranked lists must reach that far: build/<lang>-ranked.json.)
+const KEEP_BY_LANG = { ceb: 4500, tl: 4500 };
+const KEEP = KEEP_BY_LANG[lang] || KEEP_DEFAULT;
 const COMPARE = 2000;
 
 // A word as the course compares it (coursedata.js wordKey): Arabic without vowel marks and with one alef, ya and ta
