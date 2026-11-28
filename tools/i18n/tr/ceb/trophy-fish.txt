@@ -1,0 +1,13 @@
+be96f512	Ikaw kana: ang pinakadakong kuha karong semanaha
+5c96b902	Nakadakop sa pinakadakong isda karong semanaha
+e2cf6f44	Ang pinakadakong kuha sa imong mga higala karong semanaha
+e5ff813e	{0} · bag-ong kuha matag Lunes
+1b4cfa21	Board sa mga higala
+c12cb32a	Isda nga wala pa niining app
+2802dc3d	Ang pinakadakong kuha karong semanaha kay klase sa isda nga wala pa mailhi niining bersyon sa Tamkeen. I-update ang app aron makita kini sa taga.
+b9bc089b	Ang poste sa tropeyo
+0c948431	Dinhi gibitay ang pinakadakong isda nga madakop ni bisan kinsa karong semanaha, para sa mga online ug naka-sign in.
+c1346369	Wala pay kuha karong semanaha
+057d384e	Dinhi gibitay ang pinakadakong isda nga madakop ni bisan kinsa karong semanaha, uban ang ngalan sa nakadakop.
+e0858790	Makita ang board kung online ka ug naka-sign in.
+ad35c732	Gibuksan ang Google…

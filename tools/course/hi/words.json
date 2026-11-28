@@ -5642,12 +5642,13 @@
     },
     {
       "n": 616,
-      "rank": 748,
-      "word": "कर्म",
-      "pos": "noun",
-      "meaning": "[karm] deeds; action; karma",
-      "sentence": "अच्छे ⟦कर्म⟧ करो।",
-      "translation": "Do good ⟦deeds⟧."
+      "rank": 1011,
+      "word": "ख़ैर",
+      "pos": "interj",
+      "meaning": "[khair] well; anyway (moving on)",
+      "sentence": "⟦ख़ैर⟧, अब चलते हैं।",
+      "translation": "⟦Anyway⟧, let's go now.",
+      "replaces": "कर्म"
     },
     {
       "n": 617,
@@ -7044,12 +7045,13 @@
     },
     {
       "n": 770,
-      "rank": 978,
-      "word": "पाप",
+      "rank": 1012,
+      "word": "बकवास",
       "pos": "noun",
-      "meaning": "[pāp] sin",
-      "sentence": "झूठ बोलना ⟦पाप⟧ है।",
-      "translation": "Lying is a ⟦sin⟧."
+      "meaning": "[bakvās] nonsense; rubbish",
+      "sentence": "यह सब ⟦बकवास⟧ है।",
+      "translation": "This is all ⟦nonsense⟧.",
+      "replaces": "पाप"
     },
     {
       "n": 771,
@@ -7071,12 +7073,13 @@
     },
     {
       "n": 773,
-      "rank": 983,
-      "word": "गुण",
-      "pos": "noun",
-      "meaning": "[guṇ] quality; virtue",
-      "sentence": "ईमानदारी उसका सबसे बड़ा ⟦गुण⟧ है।",
-      "translation": "Honesty is his greatest ⟦quality⟧."
+      "rank": 1017,
+      "word": "पागल",
+      "pos": "adj",
+      "meaning": "[pāgal] crazy, mad",
+      "sentence": "क्या तुम ⟦पागल⟧ हो?",
+      "translation": "Are you ⟦crazy⟧?",
+      "replaces": "गुण"
     },
     {
       "n": 774,
@@ -8158,12 +8161,13 @@
     },
     {
       "n": 892,
-      "rank": 1163,
-      "word": "संस्कृत",
+      "rank": 1020,
+      "word": "यक़ीन",
       "pos": "noun",
-      "meaning": "[sanskrit] Sanskrit",
-      "sentence": "⟦संस्कृत⟧ एक पुरानी भाषा है।",
-      "translation": "⟦Sanskrit⟧ is an ancient language."
+      "meaning": "[yaqīn] belief; being sure (यक़ीन करना: to believe)",
+      "sentence": "मुझे ⟦यक़ीन⟧ नहीं हो रहा।",
+      "translation": "I can't ⟦believe⟧ it.",
+      "replaces": "संस्कृत"
     },
     {
       "n": 893,
@@ -8619,12 +8623,13 @@
     },
     {
       "n": 942,
-      "rank": 1247,
-      "word": "रस",
+      "rank": 1024,
+      "word": "दरवाज़ा",
       "pos": "noun",
-      "meaning": "[ras] juice; essence",
-      "sentence": "मुझे संतरे का ⟦रस⟧ चाहिए।",
-      "translation": "I'd like some orange ⟦juice⟧."
+      "meaning": "[darvāzā] door",
+      "sentence": "⟦दरवाज़ा⟧ बंद कर दो।",
+      "translation": "Close the ⟦door⟧.",
+      "replaces": "रस"
     },
     {
       "n": 943,
@@ -8637,12 +8642,13 @@
     },
     {
       "n": 944,
-      "rank": 1250,
-      "word": "शुद्ध",
-      "pos": "adj",
-      "meaning": "[shuddh] pure",
-      "sentence": "यह ⟦शुद्ध⟧ घी है।",
-      "translation": "This is ⟦pure⟧ ghee."
+      "rank": 1032,
+      "word": "सिर",
+      "pos": "noun",
+      "meaning": "[sir] head",
+      "sentence": "मेरा ⟦सिर⟧ दुख रहा है।",
+      "translation": "My ⟦head⟧ hurts.",
+      "replaces": "शुद्ध"
     },
     {
       "n": 945,
@@ -8764,12 +8770,13 @@
     },
     {
       "n": 958,
-      "rank": 1276,
-      "word": "भक्ति",
-      "pos": "noun",
-      "meaning": "[bhakti] devotion",
-      "sentence": "उसकी भगवान में गहरी ⟦भक्ति⟧ है।",
-      "translation": "She has deep ⟦devotion⟧ to God."
+      "rank": 1044,
+      "word": "शुक्रिया",
+      "pos": "interj",
+      "meaning": "[shukriyā] thanks; thank you",
+      "sentence": "⟦शुक्रिया⟧, दोस्त!",
+      "translation": "⟦Thanks⟧, friend!",
+      "replaces": "भक्ति"
     },
     {
       "n": 959,

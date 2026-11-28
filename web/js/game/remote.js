@@ -8,7 +8,7 @@
 
 import { CATALOG, LEAGUES, MOVES, SLOTS, STAGES, TYPES, VARIANTS } from "./data.js";
 import { newGenome } from "./genome.js";
-import { FISH, TANK_SIZE, TIER_COUNT } from "./fishdata.js";
+import { FISH, TANK_SIZE, TIER_COUNT, TIER_GROWTH } from "./fishdata.js";
 import { isLanguage } from "../languages.js";
 
 const own = (table, key) => typeof key === "string" && Object.prototype.hasOwnProperty.call(table, key);
@@ -95,11 +95,15 @@ export function cleanGenome(g) {
   return out;
 }
 
-/** A fish a friend shows ({sp, t, cm}): a kind the game has, a tier it has, a sane length; null otherwise. */
+/** A fish a friend shows ({sp, t, cm}): a kind the game has, a tier it has, a length no longer than that kind grows at
+ * that tier (fishing.js lengthOf: its longest Common length, 6% more a tier); null otherwise. */
 export function cleanFish(v) {
-  if (!isObject(v) || typeof v.sp !== "string" || !FISH.some((f) => f.id === v.sp)) return null;
+  const kind = isObject(v) && typeof v.sp === "string" ? FISH.find((f) => f.id === v.sp) : null;
+  if (!kind) return null;
   if (typeof v.cm !== "number" || !Number.isFinite(v.cm)) return null;
-  return { sp: v.sp, t: clampInt(v.t, 0, TIER_COUNT - 1, 0), cm: Math.max(1, Math.min(999, Math.round(v.cm * 10) / 10)) };
+  const t = clampInt(v.t, 0, TIER_COUNT - 1, 0);
+  const longest = Math.round(kind.cm[1] * (1 + TIER_GROWTH * t) * 10) / 10;
+  return { sp: v.sp, t, cm: Math.max(1, Math.min(longest, Math.round(v.cm * 10) / 10)) };
 }
 
 /**

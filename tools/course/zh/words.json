@@ -7963,12 +7963,13 @@
     },
     {
       "n": 874,
-      "rank": 989,
-      "word": "编辑",
-      "pos": "noun",
-      "meaning": "(biānjí) editor; to edit",
-      "sentence": "她是杂志的⟦编辑⟧。",
-      "translation": "She's a magazine ⟦editor⟧."
+      "rank": 1018,
+      "word": "嗯",
+      "pos": "interj",
+      "meaning": "(èn) mm-hm; yes (I'm listening; I agree)",
+      "sentence": "⟦嗯⟧，我知道了。",
+      "translation": "⟦Mm-hm⟧, I see.",
+      "replaces": "编辑"
     },
     {
       "n": 875,
@@ -8384,12 +8385,13 @@
     },
     {
       "n": 919,
-      "rank": 1040,
-      "word": "网址",
+      "rank": 1025,
+      "word": "爸爸",
       "pos": "noun",
-      "meaning": "(wǎngzhǐ) web address; website",
-      "sentence": "请把⟦网址⟧发给我。",
-      "translation": "Please send me the ⟦web address⟧."
+      "meaning": "(bàba) dad; father",
+      "sentence": "我⟦爸爸⟧是医生。",
+      "translation": "My ⟦dad⟧ is a doctor.",
+      "replaces": "网址"
     },
     {
       "n": 920,

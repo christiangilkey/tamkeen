@@ -1,0 +1,13 @@
+be96f512	És tu: o maior peixe da semana
+5c96b902	Pescou o maior peixe da semana
+e2cf6f44	O maior peixe dos teus amigos esta semana
+e5ff813e	{0} · um novo peixe da semana às segundas
+1b4cfa21	Quadro dos amigos
+c12cb32a	Um peixe que esta app ainda não tem
+2802dc3d	O maior peixe desta semana é uma espécie que esta versão do Tamkeen não conhece. Atualiza a app para o veres no anzol.
+b9bc089b	O poste do troféu
+0c948431	Aqui fica pendurado o maior peixe que alguém pescar esta semana, para quem está online e com sessão iniciada.
+c1346369	Ainda nenhum peixe esta semana
+057d384e	Aqui fica pendurado o maior peixe que alguém pescar esta semana, com o nome de quem o pescou.
+e0858790	O quadro aparece quando estás online e com sessão iniciada.
+ad35c732	A abrir o Google…
