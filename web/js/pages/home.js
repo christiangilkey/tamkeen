@@ -39,7 +39,7 @@ export async function render(view) {
     <section class="hero">
       <div class="hero-top">
         ${greet ? `<div><div class="hero-ar ar" ${langAttrs(studyLanguage())}>${esc(ar)}</div><div class="hero-en">${en}</div></div>` : "<div></div>"}
-        <div class="hero-streak" id="hero-streak" role="img" hidden>${fireHtml(0)}<span class="hero-streak-n"></span></div>
+        <div class="hero-streak" id="hero-streak" role="img" hidden><span class="hero-streak-n"></span>${fireHtml(0)}</div>
       </div>
       <div class="hero-main" id="main"><div class="hero-loading">…</div></div>
     </section>

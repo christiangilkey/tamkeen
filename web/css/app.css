@@ -1215,17 +1215,24 @@ button:active:not(:disabled), .btn:active, .continue-btn:active, .continue-row:a
 .name-streak { display: inline-flex; align-items: center; gap: var(--s-4); margin-inline-start: var(--s-8); color: var(--ink);
   font-size: var(--fs-14); font-weight: 700; font-variant-numeric: tabular-nums; vertical-align: -2px; }
 .name-streak.cold { opacity: .45; }
-/* The streak flame (review/fire.js): six hand-drawn stages, 12x12 with 4 frames each, drawn at 2x (24px). The box
-   keeps the line's height (--sf-box) and the flame overflows it evenly, so the badge stays the size it was. Faster
-   flicker as it grows. Still under "reduce motion", paused while the page is hidden; grey and still with no streak;
-   faded and still while today's cards are still to do (the flame isn't lit yet). */
-.streak-fire { --sf-box: 20px; position: relative; display: inline-block; flex: none; width: 24px; height: var(--sf-box);
-  margin-inline-end: var(--s-4); } /* (with the badge's gap, 8px to the number: the biggest stages fill their whole width) */
+/* The streak flame (review/fire.js): six hand-drawn stages, 12x12 with 4 frames each, drawn at 2x (24px). It comes
+   after the number (the owner, 2026-11-28: "to the right of it, with appropriate spacing in the pill so it's even").
+   The box keeps the line's height (--sf-box) and the flame overflows it evenly, so the badge stays the size it was;
+   it is only as wide as the stage's drawing (--sf-w, the frame shifted by --sf-x), so the gap to the number and the
+   pill's end padding are the same at every stage. Faster flicker as it grows. Still under "reduce motion", paused
+   while the page is hidden; grey and still with no streak; faded and still while today's cards are still to do. */
+.streak-fire { --sf-box: 20px; --sf-w: 12px; --sf-x: -8px; position: relative; display: inline-block; flex: none;
+  width: var(--sf-w); height: var(--sf-box); margin-inline-start: var(--s-4); } /* (with the gap: 8px from the number) */
 .name-streak .streak-fire, .gb-flame .streak-fire { --sf-box: 16px; }
 .streak-fire::before { content: ""; position: absolute; inset-inline: 0; top: calc((var(--sf-box) - 24px) / 2); height: 24px;
-  background: url("../game-art/ui/streak/streak_1.png") 0 0 / 96px 24px no-repeat; image-rendering: pixelated;
+  background: url("../game-art/ui/streak/streak_1.png") var(--sf-x) 0 / 96px 24px no-repeat; image-rendering: pixelated;
   animation: sf-flicker 680ms steps(4) infinite; }
-@keyframes sf-flicker { to { background-position-x: -96px; } }
+@keyframes sf-flicker { from { background-position-x: var(--sf-x); } to { background-position-x: calc(var(--sf-x) - 96px); } }
+/* each stage's drawn columns across its frames (game/art-src/ui/streak/plans): 4-9, 3-9, 2-10, 2-11, 0-11, 0-11 */
+.streak-fire.s2 { --sf-w: 14px; --sf-x: -6px; }
+.streak-fire.s3 { --sf-w: 18px; --sf-x: -4px; }
+.streak-fire.s4 { --sf-w: 20px; --sf-x: -4px; }
+.streak-fire.s5, .streak-fire.s6 { --sf-w: 24px; --sf-x: 0px; }
 .streak-fire.s2::before { background-image: url("../game-art/ui/streak/streak_2.png"); animation-duration: 600ms; }
 .streak-fire.s3::before { background-image: url("../game-art/ui/streak/streak_3.png"); animation-duration: 520ms; }
 .streak-fire.s4::before { background-image: url("../game-art/ui/streak/streak_4.png"); animation-duration: 480ms; }

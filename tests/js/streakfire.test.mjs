@@ -46,12 +46,16 @@ test("the flicker stops under reduce motion and while the page is hidden; the ba
 test("the Games badge, the friends list and the friend bar all show it", () => {
   // (the number has its own slot: writing it into the badge's first <span> put it inside the flame, v0.79.3)
   const home = read("web/js/pages/home.js");
-  assert.ok(home.includes('${fireHtml(0)}<span class="hero-streak-n"></span>'), "the number's own slot");
+  // the number first, then the flame to its right (the owner, 2026-11-28), in every place
+  assert.ok(home.includes('<span class="hero-streak-n"></span>${fireHtml(0)}'), "the number first, then the flame");
   assert.ok(home.includes('el.querySelector(".hero-streak-n").textContent = String(n)'), "the number goes in its slot");
-  assert.ok(!home.includes('querySelector("span")'), "nothing picks the badge's first span (the flame)");
-  // a gap beside the flame: the biggest stages fill their whole width
-  assert.match(read("web/css/app.css"), /\.streak-fire \{[^}]*margin-inline-end: var\(--s-4\);/);
+  assert.ok(!home.includes('querySelector("span")'), "nothing picks the badge's first span");
   assert.match(read("web/js/pages/home.js"), /setFire\(el\.querySelector\("\.streak-fire"\), n, \{ still: result\.today === "open" \}\)/);
-  assert.match(read("web/js/pages/friends.js"), /class="name-streak[^`]*\$\{fireHtml\(n\)\}/);
-  assert.match(read("web/js/game/friend-bar.js"), /flame\.innerHTML = `\$\{fireHtml\(n,/);
+  assert.match(read("web/js/pages/friends.js"), /class="name-streak[^`]*<b><\/b>\$\{fireHtml\(n\)\}/);
+  assert.match(read("web/js/game/friend-bar.js"), /flame\.innerHTML = `<b><\/b>\$\{fireHtml\(n,/);
+  // an even pill: 8px from the number, and each stage's box only as wide as its drawing (no empty columns at the end)
+  const css = read("web/css/app.css");
+  assert.match(css, /\.streak-fire \{[^}]*width: var\(--sf-w\);[^}]*margin-inline-start: var\(--s-4\);/);
+  assert.match(css, /@keyframes sf-flicker \{ from \{ background-position-x: var\(--sf-x\); \} to \{ background-position-x: calc\(var\(--sf-x\) - 96px\); \} \}/);
+  for (const [s, w, x] of [[2, 14, -6], [3, 18, -4], [4, 20, -4]]) assert.match(css, new RegExp(`\\.streak-fire\\.s${s} \\{ --sf-w: ${w}px; --sf-x: ${x}px; \\}`));
 });
