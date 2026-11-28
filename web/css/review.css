@@ -707,6 +707,15 @@ body.rv-open { overflow: hidden; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .rv-docked .rv-card { border-image-source: url("../game-art/ui/panel_step_dark.png"); } }
 :root[data-theme="dark"] .rv-docked .rv-card { border-image-source: url("../game-art/ui/panel_step_dark.png"); }
 .rv-docked .rv-scroll { border-radius: 0; }
+/* The back beside a game: the word and its meaning near the top of the short card, never under its fade (the owner,
+   2026-11-28: "the word to learn on the front clear and the definition clear, and the purple text shows but faded, so
+   the user knows they can scroll down"): the fade starts after the meaning (review.js more: --clear-to). */
+.rv-docked .rv-answer { padding-top: var(--s-12); padding-bottom: var(--s-12); }
+/* (the word sized to the card's height, not the screen's width: on a short phone a long word left no room for its meaning) */
+.rv-docked .rv-scroll { container-type: size; }
+.rv-docked .rv-word { font-size: clamp(28px, 22cqh, 76px); line-height: 1.2; }
+.rv-docked .rv-scroll.more { -webkit-mask-image: linear-gradient(#000 max(calc(100% - 44px), var(--clear-to, 0px)), transparent max(100%, calc(var(--clear-to, 0px) + 44px)));
+  mask-image: linear-gradient(#000 max(calc(100% - 44px), var(--clear-to, 0px)), transparent max(100%, calc(var(--clear-to, 0px) + 44px))); }
 .rv-docked .rv-front { padding-top: 32px; }
 .rv-docked .rv-kind { top: 6px; inset-inline-start: 8px; }
 .rv-docked .rv-timer { top: 0; inset-inline: 14px; }
