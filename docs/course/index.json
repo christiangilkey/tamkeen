@@ -213,17 +213,17 @@
    "file": "ru/course.json",
    "title": "Russian basics",
    "variety": "Standard Russian",
-   "words": 1000,
-   "planned": 1000,
-   "bytes": 436748,
+   "words": 1500,
+   "planned": 3000,
+   "bytes": 561596,
    "audio_bytes": 12843463,
-   "sha256": "18c8c6537dac2695d400094eaee99fa9de34edb1e4ccf8e508ee8d2360ae16e5",
+   "sha256": "cee6965b62072c2a6a1843d0e55002c0a8ebebc2b3ffe603351395d6bc4ae7d3",
    "voice": {
     "engine": "azure",
     "name": "Svetlana (Azure, Russia)",
     "synthetic": true
    },
-   "built": "2026-10-25"
+   "built": "2026-11-27"
   },
   "th": {
    "file": "th/course.json",
