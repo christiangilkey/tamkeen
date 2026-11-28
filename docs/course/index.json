@@ -37,17 +37,17 @@
    "file": "ceb/course.json",
    "title": "Bisaya basics",
    "variety": "Bisaya (Cebuano) as spoken in Cebu",
-   "words": 1000,
-   "planned": 1000,
-   "bytes": 396540,
+   "words": 2465,
+   "planned": 2465,
+   "bytes": 690065,
    "audio_bytes": 11523014,
-   "sha256": "136948567883b3650d3eef2f9c238ad27d1ce7cf0a494b23d3cccb59090ad877",
+   "sha256": "1d0664d5861dd8e10a80440a0126f149fa5f5f25b5f58c0d3398e66e133f2ecf",
    "voice": {
     "engine": "azure",
     "name": "Blessica (Azure, Philippines; reading Bisaya)",
     "synthetic": true
    },
-   "built": "2026-10-25"
+   "built": "2026-11-28"
   },
   "de": {
    "file": "de/course.json",

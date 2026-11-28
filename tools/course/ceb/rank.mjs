@@ -77,7 +77,7 @@ const counted = process.env.RANK_FORMS ? JSON.parse(readFileSync(process.env.RAN
   e.freq += counted ? row[1] / 1000 : 1 / (i + 1); // (freq is written ×1000 below)
   e.forms.push([form, i + 1]);
 });
-const ranked = [...byRoot.values()].sort((x, y) => y.freq - x.freq).slice(0, Number(process.env.RANK_TOP) || 3000) // (RANK_TOP: deeper, for Frequency words 1001-3000)
+const ranked = [...byRoot.values()].sort((x, y) => y.freq - x.freq).slice(0, Number(process.env.RANK_TOP) || 3000) // (RANK_TOP: deeper, for Frequency words 1001-3000; Bisaya's candidates use RANK_TOP=9000 of the 13,687 roots, whose top 6,000 are unchanged)
   .map((e, i) => ({ rank: i + 1, lemma: e.lemma, freq: Number((e.freq * 1000).toPrecision(4)), forms: e.forms.slice(0, 8) }));
 mkdirSync(join(here, "..", "build"), { recursive: true });
 writeFileSync(join(here, "..", "build", "ceb-ranked.json"), JSON.stringify(ranked, null, 1));

@@ -89,16 +89,16 @@
   },
   "ex-ceb": {
    "file": "ceb-examples.json.gz",
-   "bytes": 937582,
-   "sha256": "5d6a0f87f7bf55a4f0230071976aefe3884eec34a79520217968de54501b243f",
+   "bytes": 978401,
+   "sha256": "f175f6e16f0992dec4b6ddc5bcb22ecedfbd687893ba851067ce063e1a710b6c",
    "title": "Cebuano example sentences",
    "db": "Tatoeba + English Wiktionary (Wiktextract) + Tamkeen's Basics course",
    "license": "CC-BY-2.0-FR + CC-BY-SA-4.0",
-   "sentences": 22974,
+   "sentences": 24435,
    "wiktionary": 1263,
    "pronunciations": 3535,
-   "course": 994,
-   "forms": 607
+   "course": 2455,
+   "forms": 946
   },
   "ex-de": {
    "file": "de-examples.json.gz",
