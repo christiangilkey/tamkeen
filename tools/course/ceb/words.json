@@ -20569,6 +20569,394 @@
       "meaning": "germ",
       "sentence": "Daghang ⟦kagaw⟧ ang hugaw nga kamot.",
       "translation": "Dirty hands carry lots of ⟦germs⟧."
+    },
+    {
+      "n": 2283,
+      "rank": 5211,
+      "word": "suta",
+      "pos": "verb",
+      "meaning": "to find out; to verify (nasuta)",
+      "sentence": "⟦Nasuta⟧ nako nga tinuod diay.",
+      "translation": "I ⟦found out⟧ it was true after all."
+    },
+    {
+      "n": 2284,
+      "rank": 5212,
+      "word": "ayuda",
+      "pos": "noun",
+      "meaning": "aid; relief (from the government)",
+      "sentence": "Nakadawat mi og ⟦ayuda⟧ gikan sa gobyerno.",
+      "translation": "We got ⟦aid⟧ from the government."
+    },
+    {
+      "n": 2285,
+      "rank": 5240,
+      "word": "semento",
+      "pos": "noun",
+      "meaning": "cement",
+      "sentence": "Kulang pa og ⟦semento⟧.",
+      "translation": "We still need more ⟦cement⟧."
+    },
+    {
+      "n": 2286,
+      "rank": 5246,
+      "word": "medalya",
+      "pos": "noun",
+      "meaning": "medal",
+      "sentence": "Nakadaog siya og ⟦medalya⟧.",
+      "translation": "She won a ⟦medal⟧."
+    },
+    {
+      "n": 2287,
+      "rank": 5252,
+      "word": "baliwala",
+      "pos": "verb",
+      "meaning": "to ignore; to neglect (ibaliwala)",
+      "sentence": "Ayaw ⟦ibaliwala⟧ ang imong panglawas.",
+      "translation": "Don't ⟦neglect⟧ your health."
+    },
+    {
+      "n": 2288,
+      "rank": 5260,
+      "word": "payong",
+      "pos": "noun",
+      "meaning": "umbrella",
+      "sentence": "Dad-a ang imong ⟦payong⟧, moulan.",
+      "translation": "Take your ⟦umbrella⟧, it's going to rain."
+    },
+    {
+      "n": 2289,
+      "rank": 5263,
+      "word": "goodluck",
+      "pos": "interj",
+      "meaning": "good luck",
+      "sentence": "⟦Goodluck⟧ sa imong exam!",
+      "translation": "⟦Good luck⟧ on your exam!"
+    },
+    {
+      "n": 2290,
+      "rank": 5265,
+      "word": "imahinasyon",
+      "pos": "noun",
+      "meaning": "imagination",
+      "sentence": "Lapad ang iyang ⟦imahinasyon⟧.",
+      "translation": "She has a big ⟦imagination⟧."
+    },
+    {
+      "n": 2291,
+      "rank": 5269,
+      "word": "unggoy",
+      "pos": "noun",
+      "meaning": "monkey",
+      "sentence": "Naay ⟦unggoy⟧ sa kahoy.",
+      "translation": "There's a ⟦monkey⟧ in the tree."
+    },
+    {
+      "n": 2292,
+      "rank": 5276,
+      "word": "ekstra",
+      "pos": "adj",
+      "meaning": "extra; spare",
+      "sentence": "Naa kay ⟦ekstra⟧ nga ballpen?",
+      "translation": "Do you have a ⟦spare⟧ pen?"
+    },
+    {
+      "n": 2293,
+      "rank": 5286,
+      "word": "tuba",
+      "pos": "noun",
+      "meaning": "tuba (coconut wine)",
+      "sentence": "Nag-inom sila og ⟦tuba⟧.",
+      "translation": "They're drinking ⟦coconut wine⟧."
+    },
+    {
+      "n": 2294,
+      "rank": 5290,
+      "word": "pananghid",
+      "pos": "verb",
+      "meaning": "to ask permission (mananghid)",
+      "sentence": "⟦Nananghid⟧ siya sa iyang ginikanan.",
+      "translation": "She ⟦asked permission⟧ from her parents.",
+      "form": "nananghid"
+    },
+    {
+      "n": 2295,
+      "rank": 5291,
+      "word": "eksena",
+      "pos": "noun",
+      "meaning": "scene",
+      "sentence": "Ayaw og ⟦eksena⟧ diri!",
+      "translation": "Don't make a ⟦scene⟧ here!"
+    },
+    {
+      "n": 2296,
+      "rank": 5294,
+      "word": "komplikasyon",
+      "pos": "noun",
+      "meaning": "complication",
+      "sentence": "Naay ⟦komplikasyon⟧ sa operasyon.",
+      "translation": "There were ⟦complications⟧ in the operation."
+    },
+    {
+      "n": 2297,
+      "rank": 5302,
+      "word": "bakilid",
+      "pos": "noun",
+      "meaning": "slope; steep",
+      "sentence": "Titip kaayo ang ⟦bakilid⟧.",
+      "translation": "The ⟦slope⟧ is very steep."
+    },
+    {
+      "n": 2298,
+      "rank": 5311,
+      "word": "unos",
+      "pos": "noun",
+      "meaning": "storm",
+      "sentence": "Kusog ang ⟦unos⟧ gabii.",
+      "translation": "Last night's ⟦storm⟧ was strong."
+    },
+    {
+      "n": 2299,
+      "rank": 5318,
+      "word": "larga",
+      "pos": "verb",
+      "meaning": "to set off; to leave (on a trip)",
+      "sentence": "⟦Molarga⟧ na ang barko.",
+      "translation": "The ship is about to ⟦set off⟧."
+    },
+    {
+      "n": 2300,
+      "rank": 5326,
+      "word": "shorts",
+      "pos": "noun",
+      "meaning": "shorts",
+      "sentence": "Nagsul-ob siya og ⟦shorts⟧.",
+      "translation": "He wore ⟦shorts⟧."
+    },
+    {
+      "n": 2301,
+      "rank": 5329,
+      "word": "curfew",
+      "pos": "noun",
+      "meaning": "curfew",
+      "sentence": "Alas diyes ang ⟦curfew⟧.",
+      "translation": "⟦Curfew⟧ is at ten."
+    },
+    {
+      "n": 2302,
+      "rank": 5333,
+      "word": "langub",
+      "pos": "noun",
+      "meaning": "cave",
+      "sentence": "Misulod mi sa ⟦langub⟧.",
+      "translation": "We went into the ⟦cave⟧."
+    },
+    {
+      "n": 2303,
+      "rank": 5335,
+      "word": "scam",
+      "pos": "noun",
+      "meaning": "scam",
+      "sentence": "⟦Scam⟧ ra kana!",
+      "translation": "That's just a ⟦scam⟧!"
+    },
+    {
+      "n": 2304,
+      "rank": 5352,
+      "word": "relaks",
+      "pos": "verb",
+      "meaning": "to relax",
+      "sentence": "⟦Relaks⟧ lang, ayaw kabalaka.",
+      "translation": "Just ⟦relax⟧, don't worry."
+    },
+    {
+      "n": 2305,
+      "rank": 5355,
+      "word": "istrikto",
+      "pos": "adj",
+      "meaning": "strict",
+      "sentence": "⟦Istrikto⟧ kaayo ang akong inahan.",
+      "translation": "My mother is very ⟦strict⟧."
+    },
+    {
+      "n": 2306,
+      "rank": 5360,
+      "word": "abroad",
+      "pos": "adv",
+      "meaning": "abroad; overseas",
+      "sentence": "Gusto ko motrabaho sa ⟦abroad⟧.",
+      "translation": "I want to work ⟦abroad⟧."
+    },
+    {
+      "n": 2307,
+      "rank": 5365,
+      "word": "bombero",
+      "pos": "noun",
+      "meaning": "firefighter",
+      "sentence": "⟦Bombero⟧ ang akong amahan.",
+      "translation": "My father is a ⟦firefighter⟧."
+    },
+    {
+      "n": 2308,
+      "rank": 5366,
+      "word": "tagak",
+      "pos": "verb",
+      "meaning": "to drop; to fall (natagak)",
+      "sentence": "⟦Natagak⟧ ang akong cellphone.",
+      "translation": "I ⟦dropped⟧ my cellphone."
+    },
+    {
+      "n": 2309,
+      "rank": 5374,
+      "word": "inhenyero",
+      "pos": "noun",
+      "meaning": "engineer",
+      "sentence": "⟦Inhenyero⟧ ang akong igsoon.",
+      "translation": "My brother is an ⟦engineer⟧."
+    },
+    {
+      "n": 2310,
+      "rank": 5386,
+      "word": "agwanta",
+      "pos": "verb",
+      "meaning": "to endure; to put up with",
+      "sentence": "Dili na ko ⟦makaagwanta⟧.",
+      "translation": "I can't ⟦take⟧ it anymore."
+    },
+    {
+      "n": 2311,
+      "rank": 5389,
+      "word": "bilib",
+      "pos": "adj",
+      "meaning": "impressed; to admire",
+      "sentence": "⟦Bilib⟧ kaayo ko nimo.",
+      "translation": "I really ⟦admire⟧ you."
+    },
+    {
+      "n": 2312,
+      "rank": 5403,
+      "word": "tunok",
+      "pos": "noun",
+      "meaning": "thorn",
+      "sentence": "Naay ⟦tunok⟧ ang rosas.",
+      "translation": "Roses have ⟦thorns⟧."
+    },
+    {
+      "n": 2313,
+      "rank": 5418,
+      "word": "bungot",
+      "pos": "noun",
+      "meaning": "beard",
+      "sentence": "Taas na ang iyang ⟦bungot⟧.",
+      "translation": "His ⟦beard⟧ has grown long."
+    },
+    {
+      "n": 2314,
+      "rank": 5437,
+      "word": "tugtog",
+      "pos": "verb",
+      "meaning": "to play (music, an instrument)",
+      "sentence": "⟦Gipatugtog⟧ niya ang among paborito nga kanta.",
+      "translation": "He ⟦played⟧ our favourite song."
+    },
+    {
+      "n": 2315,
+      "rank": 5443,
+      "word": "dengue",
+      "pos": "noun",
+      "meaning": "dengue (fever)",
+      "sentence": "Naigo siya sa ⟦dengue⟧.",
+      "translation": "He got ⟦dengue⟧."
+    },
+    {
+      "n": 2316,
+      "rank": 5451,
+      "word": "plete",
+      "pos": "noun",
+      "meaning": "fare",
+      "sentence": "Pila ang ⟦plete⟧ padulong sa Colon?",
+      "translation": "How much is the ⟦fare⟧ to Colon?"
+    },
+    {
+      "n": 2317,
+      "rank": 5459,
+      "word": "gwantes",
+      "pos": "noun",
+      "meaning": "gloves",
+      "sentence": "Isul-ob ang ⟦gwantes⟧.",
+      "translation": "Put on the ⟦gloves⟧."
+    },
+    {
+      "n": 2318,
+      "rank": 5464,
+      "word": "matematika",
+      "pos": "noun",
+      "meaning": "maths",
+      "sentence": "Lisud ang ⟦matematika⟧.",
+      "translation": "⟦Maths⟧ is hard."
+    },
+    {
+      "n": 2319,
+      "rank": 5465,
+      "word": "tunob",
+      "pos": "verb",
+      "meaning": "to step on; footprint",
+      "sentence": "Ayaw ⟦tunobi⟧ ang balili.",
+      "translation": "Don't ⟦step on⟧ the grass."
+    },
+    {
+      "n": 2320,
+      "rank": 5470,
+      "word": "balot",
+      "pos": "noun",
+      "meaning": "balut (boiled duck egg)",
+      "sentence": "Ganahan ka og ⟦balot⟧?",
+      "translation": "Do you like ⟦balut⟧?"
+    },
+    {
+      "n": 2321,
+      "rank": 5474,
+      "word": "undang",
+      "pos": "verb",
+      "meaning": "to stop; to quit",
+      "sentence": "⟦Miundang⟧ na siya og panigarilyo.",
+      "translation": "He ⟦quit⟧ smoking."
+    },
+    {
+      "n": 2322,
+      "rank": 5476,
+      "word": "bawal",
+      "pos": "adj",
+      "meaning": "forbidden; not allowed",
+      "sentence": "⟦Bawal⟧ manigarilyo dinhi.",
+      "translation": "Smoking is ⟦not allowed⟧ here."
+    },
+    {
+      "n": 2323,
+      "rank": 5480,
+      "word": "timpla",
+      "pos": "verb",
+      "meaning": "to mix; to make (a drink); to season",
+      "sentence": "⟦Timplahi⟧ ko og kape.",
+      "translation": "⟦Make⟧ me a coffee."
+    },
+    {
+      "n": 2324,
+      "rank": 5484,
+      "word": "palid",
+      "pos": "verb",
+      "meaning": "to be blown away (napalid)",
+      "sentence": "⟦Napalid⟧ ang atop sa bagyo.",
+      "translation": "The roof was ⟦blown away⟧ by the typhoon."
+    },
+    {
+      "n": 2325,
+      "rank": 5490,
+      "word": "tabako",
+      "pos": "noun",
+      "meaning": "tobacco",
+      "sentence": "Nagtanom sila og ⟦tabako⟧.",
+      "translation": "They grow ⟦tobacco⟧."
     }
   ]
 }
