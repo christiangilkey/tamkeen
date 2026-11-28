@@ -71,30 +71,52 @@
 }
 
 /* The game's numbers, rewards and celebrations: Pixelify Sans (SIL Open Font License, licenses/pixelify-sans.txt),
-   the owner's pick (2026-11-27), a pixel font to match the game's pixel art; weights 400-700. */
-@font-face {
-  font-family: "Pixelify Sans";
-  src: url("../fonts/PixelifySans-latin.woff2") format("woff2");
-  font-weight: 400 700;
-  font-display: swap;
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
-    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-@font-face {
-  font-family: "Pixelify Sans";
-  src: url("../fonts/PixelifySans-latin-ext.woff2") format("woff2");
-  font-weight: 400 700;
-  font-display: swap;
+   the owner's pick (2026-11-27), a pixel font to match the game's pixel art; weights 400-700. Its 2 is our own (the owner,
+   2026-11-28: "it needs a sharper corner on the bottom left to make it more distinct from other numbers"): Pixelify's 2 on
+   its own grid with that corner squared, one file a weight (tools/fonts/build-pixel-two.mjs), and Pixelify's faces leave
+   U+0032 out. Every face is given in the same four weight bands, because a browser picks a band of faces by weight before
+   it looks at which characters each has: with Pixelify as one 400-700 face, our 2s were never asked. (Each Pixelify file
+   is still downloaded once: the bands share its address, and it is variable, so each band keeps its own weights.) */
+@font-face { font-family: "Pixelify Sans"; src: url("../fonts/TamkeenPixelTwo-400.woff") format("woff"); font-weight: 400 449; font-display: swap;
+  unicode-range: U+0032; }
+@font-face { font-family: "Pixelify Sans"; src: url("../fonts/PixelifySans-latin.woff2") format("woff2"); font-weight: 400 449; font-display: swap;
+  unicode-range: U+0000-0031, U+0033-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Pixelify Sans"; src: url("../fonts/PixelifySans-latin-ext.woff2") format("woff2"); font-weight: 400 449; font-display: swap;
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF,
-    U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
-}
-@font-face {
-  font-family: "Pixelify Sans";
-  src: url("../fonts/PixelifySans-cyrillic.woff2") format("woff2");
-  font-weight: 400 700;
-  font-display: swap;
-  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
-}
+    U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Pixelify Sans"; src: url("../fonts/PixelifySans-cyrillic.woff2") format("woff2"); font-weight: 400 449; font-display: swap;
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: "Pixelify Sans"; src: url("../fonts/TamkeenPixelTwo-500.woff") format("woff"); font-weight: 450 549; font-display: swap;
+  unicode-range: U+0032; }
+@font-face { font-family: "Pixelify Sans"; src: url("../fonts/PixelifySans-latin.woff2") format("woff2"); font-weight: 450 549; font-display: swap;
+  unicode-range: U+0000-0031, U+0033-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Pixelify Sans"; src: url("../fonts/PixelifySans-latin-ext.woff2") format("woff2"); font-weight: 450 549; font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF,
+    U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Pixelify Sans"; src: url("../fonts/PixelifySans-cyrillic.woff2") format("woff2"); font-weight: 450 549; font-display: swap;
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: "Pixelify Sans"; src: url("../fonts/TamkeenPixelTwo-600.woff") format("woff"); font-weight: 550 649; font-display: swap;
+  unicode-range: U+0032; }
+@font-face { font-family: "Pixelify Sans"; src: url("../fonts/PixelifySans-latin.woff2") format("woff2"); font-weight: 550 649; font-display: swap;
+  unicode-range: U+0000-0031, U+0033-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Pixelify Sans"; src: url("../fonts/PixelifySans-latin-ext.woff2") format("woff2"); font-weight: 550 649; font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF,
+    U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Pixelify Sans"; src: url("../fonts/PixelifySans-cyrillic.woff2") format("woff2"); font-weight: 550 649; font-display: swap;
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: "Pixelify Sans"; src: url("../fonts/TamkeenPixelTwo-700.woff") format("woff"); font-weight: 650 700; font-display: swap;
+  unicode-range: U+0032; }
+@font-face { font-family: "Pixelify Sans"; src: url("../fonts/PixelifySans-latin.woff2") format("woff2"); font-weight: 650 700; font-display: swap;
+  unicode-range: U+0000-0031, U+0033-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Pixelify Sans"; src: url("../fonts/PixelifySans-latin-ext.woff2") format("woff2"); font-weight: 650 700; font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF,
+    U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Pixelify Sans"; src: url("../fonts/PixelifySans-cyrillic.woff2") format("woff2"); font-weight: 650 700; font-display: swap;
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
 
 /* The handwritten note by the Library's + button (media.css .fab-note): Caveat (SIL Open Font License,
    licenses/caveat.txt), one weight (600), cut to Latin-1 and the Russian alphabet and without its alternate
