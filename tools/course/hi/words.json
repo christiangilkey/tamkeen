@@ -25539,6 +25539,1845 @@
       "meaning": "[chain] peace of mind; rest (चैन से: in peace)",
       "sentence": "मुझे ⟦चैन⟧ से सोने दो।",
       "translation": "Let me sleep in ⟦peace⟧."
+    },
+    {
+      "n": 2799,
+      "rank": 3636,
+      "word": "रफ़्तार",
+      "pos": "noun",
+      "meaning": "[raftār] speed; pace",
+      "sentence": "गाड़ी की ⟦रफ़्तार⟧ थोड़ी कम करो।",
+      "translation": "Bring the car's ⟦speed⟧ down a little."
+    },
+    {
+      "n": 2800,
+      "rank": 3637,
+      "word": "ढाल",
+      "pos": "noun",
+      "meaning": "[ḍhāl] shield; slope",
+      "sentence": "सैनिक के हाथ में तलवार और ⟦ढाल⟧ थी।",
+      "translation": "The soldier had a sword and a ⟦shield⟧ in his hands."
+    },
+    {
+      "n": 2801,
+      "rank": 3638,
+      "word": "मालिश",
+      "pos": "noun",
+      "meaning": "[mālish] massage (मालिश करना: to massage)",
+      "sentence": "माँ ने बच्चे की तेल से ⟦मालिश⟧ की।",
+      "translation": "Mum gave the baby an oil ⟦massage⟧."
+    },
+    {
+      "n": 2802,
+      "rank": 3640,
+      "word": "नींव",
+      "pos": "noun",
+      "meaning": "[nīṽ] foundation (of a building; also figurative)",
+      "sentence": "इस घर की ⟦नींव⟧ बहुत मज़बूत है।",
+      "translation": "This house's ⟦foundation⟧ is very strong."
+    },
+    {
+      "n": 2803,
+      "rank": 3641,
+      "word": "कड़वा",
+      "pos": "adj",
+      "meaning": "[kaṛvā] bitter",
+      "sentence": "यह दवा बहुत ⟦कड़वी⟧ है।",
+      "translation": "This medicine is very ⟦bitter⟧.",
+      "form": "कड़वी"
+    },
+    {
+      "n": 2804,
+      "rank": 3644,
+      "word": "पुनर्निर्माण",
+      "pos": "noun",
+      "meaning": "[punarnirmāṇ] rebuilding; reconstruction (formal)",
+      "sentence": "बाढ़ के बाद पुल का ⟦पुनर्निर्माण⟧ होगा।",
+      "translation": "The bridge will be ⟦rebuilt⟧ after the flood."
+    },
+    {
+      "n": 2805,
+      "rank": 3646,
+      "word": "निचला",
+      "pos": "adj",
+      "meaning": "[nichlā] lower; bottom",
+      "sentence": "मैं ⟦निचली⟧ मंज़िल पर रहती हूँ।",
+      "translation": "I live on the ⟦bottom⟧ floor.",
+      "form": "निचली"
+    },
+    {
+      "n": 2806,
+      "rank": 3647,
+      "word": "सार",
+      "pos": "noun",
+      "meaning": "[sār] gist; essence; summary",
+      "sentence": "इस कहानी का ⟦सार⟧ क्या है?",
+      "translation": "What's the ⟦gist⟧ of this story?"
+    },
+    {
+      "n": 2807,
+      "rank": 3648,
+      "word": "ग्रीक",
+      "pos": "noun",
+      "meaning": "[grīk] Greek (the language); (as an adjective) Greek",
+      "sentence": "वह आजकल ⟦ग्रीक⟧ भाषा सीख रही है।",
+      "translation": "She's learning ⟦Greek⟧ these days."
+    },
+    {
+      "n": 2808,
+      "rank": 3649,
+      "word": "फ़ौज",
+      "pos": "noun",
+      "meaning": "[fauj] army",
+      "sentence": "मेरा भाई ⟦फ़ौज⟧ में है।",
+      "translation": "My brother is in the ⟦army⟧."
+    },
+    {
+      "n": 2809,
+      "rank": 3650,
+      "word": "पेच",
+      "pos": "noun",
+      "meaning": "[pech] screw; twist, complication (also spelt पेंच)",
+      "sentence": "यह ⟦पेच⟧ ढीला हो गया है।",
+      "translation": "This ⟦screw⟧ has come loose."
+    },
+    {
+      "n": 2810,
+      "rank": 3651,
+      "word": "तस्करी",
+      "pos": "noun",
+      "meaning": "[taskarī] smuggling",
+      "sentence": "वह सोने की ⟦तस्करी⟧ करते पकड़ा गया।",
+      "translation": "He was caught ⟦smuggling⟧ gold."
+    },
+    {
+      "n": 2811,
+      "rank": 3652,
+      "word": "तीव्र",
+      "pos": "adj",
+      "meaning": "[tīvra] intense; strong; rapid (formal)",
+      "sentence": "भूकंप के ⟦तीव्र⟧ झटके महसूस किए गए।",
+      "translation": "⟦Strong⟧ tremors from the earthquake were felt."
+    },
+    {
+      "n": 2812,
+      "rank": 3654,
+      "word": "विदा",
+      "pos": "noun",
+      "meaning": "[vidā] farewell; leave-taking (विदा करना: to see off; विदा होना: to depart)",
+      "sentence": "हमने मेहमानों को प्यार से ⟦विदा⟧ किया।",
+      "translation": "We warmly ⟦saw off⟧ our guests."
+    },
+    {
+      "n": 2813,
+      "rank": 3659,
+      "word": "सेठ",
+      "pos": "noun",
+      "meaning": "[seṭh] rich merchant; boss (of a shop or business)",
+      "sentence": "⟦सेठ⟧ जी अपनी दुकान पर बैठे हैं।",
+      "translation": "The ⟦merchant⟧ is sitting in his shop."
+    },
+    {
+      "n": 2814,
+      "rank": 3661,
+      "word": "वग़ैरह",
+      "pos": "adv",
+      "meaning": "[vaghairah] etc.; and so on",
+      "sentence": "बाज़ार से आलू, प्याज़ ⟦वग़ैरह⟧ ले आना।",
+      "translation": "Get potatoes, onions ⟦and so on⟧ from the market."
+    },
+    {
+      "n": 2815,
+      "rank": 3662,
+      "word": "लालची",
+      "pos": "adj",
+      "meaning": "[lālchī] greedy",
+      "sentence": "वह बहुत ⟦लालची⟧ आदमी है।",
+      "translation": "He's a very ⟦greedy⟧ man."
+    },
+    {
+      "n": 2816,
+      "rank": 3665,
+      "word": "घी",
+      "pos": "noun",
+      "meaning": "[ghī] ghee; clarified butter",
+      "sentence": "रोटी पर थोड़ा ⟦घी⟧ लगा दो।",
+      "translation": "Put a little ⟦ghee⟧ on the roti."
+    },
+    {
+      "n": 2817,
+      "rank": 3670,
+      "word": "संगत",
+      "pos": "noun",
+      "meaning": "[saṅgat] company (the people one keeps); (in music) accompaniment",
+      "sentence": "बुरी ⟦संगत⟧ से दूर रहो।",
+      "translation": "Stay away from bad ⟦company⟧."
+    },
+    {
+      "n": 2818,
+      "rank": 3672,
+      "word": "आस्था",
+      "pos": "noun",
+      "meaning": "[āsthā] faith; belief",
+      "sentence": "लोगों की भगवान में गहरी ⟦आस्था⟧ है।",
+      "translation": "People have deep ⟦faith⟧ in God."
+    },
+    {
+      "n": 2819,
+      "rank": 3673,
+      "word": "कार्यकाल",
+      "pos": "noun",
+      "meaning": "[kāryakāl] term of office; tenure (formal)",
+      "sentence": "उनका ⟦कार्यकाल⟧ अगले साल ख़त्म होगा।",
+      "translation": "His ⟦term⟧ ends next year."
+    },
+    {
+      "n": 2820,
+      "rank": 3674,
+      "word": "नीलामी",
+      "pos": "noun",
+      "meaning": "[nīlāmī] auction",
+      "sentence": "पुरानी गाड़ियों की ⟦नीलामी⟧ कल होगी।",
+      "translation": "The ⟦auction⟧ of the old cars is tomorrow."
+    },
+    {
+      "n": 2821,
+      "rank": 3676,
+      "word": "बल्लेबाज़",
+      "pos": "noun",
+      "meaning": "[ballebāz] batsman; batter",
+      "sentence": "वह टीम का सबसे अच्छा ⟦बल्लेबाज़⟧ है।",
+      "translation": "He's the team's best ⟦batsman⟧."
+    },
+    {
+      "n": 2822,
+      "rank": 3677,
+      "word": "स्तंभ",
+      "pos": "noun",
+      "meaning": "[stambh] pillar; column (also a newspaper column)",
+      "sentence": "मंदिर के ⟦स्तंभ⟧ पत्थर के बने हैं।",
+      "translation": "The temple's ⟦pillars⟧ are made of stone."
+    },
+    {
+      "n": 2823,
+      "rank": 3678,
+      "word": "छोर",
+      "pos": "noun",
+      "meaning": "[chhor] end; edge; tip",
+      "sentence": "रस्सी का दूसरा ⟦छोर⟧ पकड़ो।",
+      "translation": "Hold the other ⟦end⟧ of the rope."
+    },
+    {
+      "n": 2824,
+      "rank": 3679,
+      "word": "आठवाँ",
+      "pos": "adj",
+      "meaning": "[āṭhvā̃] eighth",
+      "sentence": "आज उसका ⟦आठवाँ⟧ जन्मदिन है।",
+      "translation": "Today is his ⟦eighth⟧ birthday."
+    },
+    {
+      "n": 2825,
+      "rank": 3680,
+      "word": "प्रतिरोध",
+      "pos": "noun",
+      "meaning": "[pratirodh] resistance (formal)",
+      "sentence": "सेना को कड़े ⟦प्रतिरोध⟧ का सामना करना पड़ा।",
+      "translation": "The army faced stiff ⟦resistance⟧."
+    },
+    {
+      "n": 2826,
+      "rank": 3681,
+      "word": "विराम",
+      "pos": "noun",
+      "meaning": "[virām] pause; stop (पूर्ण विराम: full stop; युद्ध विराम: ceasefire)",
+      "sentence": "वाक्य के अंत में पूर्ण ⟦विराम⟧ लगाओ।",
+      "translation": "Put a full ⟦stop⟧ at the end of the sentence."
+    },
+    {
+      "n": 2827,
+      "rank": 3683,
+      "word": "भौतिक",
+      "pos": "adj",
+      "meaning": "[bhautik] physical; material (भौतिक विज्ञान: physics)",
+      "sentence": "मुझे ⟦भौतिक⟧ विज्ञान बहुत पसंद है।",
+      "translation": "I really like ⟦physics⟧."
+    },
+    {
+      "n": 2828,
+      "rank": 3685,
+      "word": "हिरासत",
+      "pos": "noun",
+      "meaning": "[hirāsat] custody (हिरासत में लेना: to detain)",
+      "sentence": "पुलिस ने दो लोगों को ⟦हिरासत⟧ में लिया।",
+      "translation": "The police ⟦detained⟧ two people."
+    },
+    {
+      "n": 2829,
+      "rank": 3686,
+      "word": "अंतराल",
+      "pos": "noun",
+      "meaning": "[antarāl] interval; gap",
+      "sentence": "दो ख़ुराकों के बीच छह घंटे का ⟦अंतराल⟧ रखें।",
+      "translation": "Leave a six-hour ⟦gap⟧ between two doses."
+    },
+    {
+      "n": 2830,
+      "rank": 3687,
+      "word": "कांड",
+      "pos": "noun",
+      "meaning": "[kāṇḍ] scandal; (notorious) incident; (in the Ramayana) book, canto",
+      "sentence": "इस ⟦कांड⟧ में कई नेता शामिल हैं।",
+      "translation": "Several politicians are involved in this ⟦scandal⟧."
+    },
+    {
+      "n": 2831,
+      "rank": 3688,
+      "word": "तस्कर",
+      "pos": "noun",
+      "meaning": "[taskar] smuggler",
+      "sentence": "पुलिस ने सीमा पर दो ⟦तस्करों⟧ को पकड़ा।",
+      "translation": "The police caught two ⟦smugglers⟧ at the border.",
+      "form": "तस्करों"
+    },
+    {
+      "n": 2832,
+      "rank": 3690,
+      "word": "पारिवारिक",
+      "pos": "adj",
+      "meaning": "[pārivārik] family; domestic",
+      "sentence": "यह एक ⟦पारिवारिक⟧ फ़िल्म है।",
+      "translation": "This is a ⟦family⟧ film."
+    },
+    {
+      "n": 2833,
+      "rank": 3691,
+      "word": "मुखिया",
+      "pos": "noun",
+      "meaning": "[mukhiyā] head (of a village or family); chief",
+      "sentence": "गाँव के ⟦मुखिया⟧ ने सबको बुलाया।",
+      "translation": "The village ⟦headman⟧ called everyone together."
+    },
+    {
+      "n": 2834,
+      "rank": 3692,
+      "word": "दायरा",
+      "pos": "noun",
+      "meaning": "[dāyrā] limit; scope; circle",
+      "sentence": "अपने ⟦दायरे⟧ में रहो।",
+      "translation": "Know your ⟦limits⟧.",
+      "form": "दायरे"
+    },
+    {
+      "n": 2835,
+      "rank": 3695,
+      "word": "श्रम",
+      "pos": "noun",
+      "meaning": "[shram] labour; hard work (formal)",
+      "sentence": "⟦श्रम⟧ का फल मीठा होता है।",
+      "translation": "The fruit of ⟦labour⟧ is sweet."
+    },
+    {
+      "n": 2836,
+      "rank": 3696,
+      "word": "बेईमानी",
+      "pos": "noun",
+      "meaning": "[beīmānī] dishonesty; cheating",
+      "sentence": "खेल में ⟦बेईमानी⟧ मत करो।",
+      "translation": "Don't ⟦cheat⟧ in the game."
+    },
+    {
+      "n": 2837,
+      "rank": 3697,
+      "word": "वफ़ादारी",
+      "pos": "noun",
+      "meaning": "[vafādārī] loyalty; faithfulness",
+      "sentence": "कुत्ते अपनी ⟦वफ़ादारी⟧ के लिए जाने जाते हैं।",
+      "translation": "Dogs are known for their ⟦loyalty⟧."
+    },
+    {
+      "n": 2838,
+      "rank": 3699,
+      "word": "निष्क्रिय",
+      "pos": "adj",
+      "meaning": "[nishkriya] inactive; idle (formal)",
+      "sentence": "यह खाता छह महीने से ⟦निष्क्रिय⟧ है।",
+      "translation": "This account has been ⟦inactive⟧ for six months."
+    },
+    {
+      "n": 2839,
+      "rank": 3701,
+      "word": "नल",
+      "pos": "noun",
+      "meaning": "[nal] tap; faucet",
+      "sentence": "⟦नल⟧ बंद कर दो, पानी बह रहा है।",
+      "translation": "Turn off the ⟦tap⟧, the water's running."
+    },
+    {
+      "n": 2840,
+      "rank": 3703,
+      "word": "सकल",
+      "pos": "adj",
+      "meaning": "[sakal] gross; total (सकल घरेलू उत्पाद: GDP; formal)",
+      "sentence": "देश का ⟦सकल⟧ घरेलू उत्पाद बढ़ा है।",
+      "translation": "The country's ⟦gross⟧ domestic product has grown."
+    },
+    {
+      "n": 2841,
+      "rank": 3707,
+      "word": "तथाकथित",
+      "pos": "adj",
+      "meaning": "[tathākathit] so-called",
+      "sentence": "ये ⟦तथाकथित⟧ नेता कुछ नहीं करते।",
+      "translation": "These ⟦so-called⟧ leaders do nothing."
+    },
+    {
+      "n": 2842,
+      "rank": 3708,
+      "word": "बरामद",
+      "pos": "adj",
+      "meaning": "[barāmad] recovered; found (बरामद करना: to recover, seize; news)",
+      "sentence": "पुलिस ने चोरी का सामान ⟦बरामद⟧ कर लिया।",
+      "translation": "The police ⟦recovered⟧ the stolen goods."
+    },
+    {
+      "n": 2843,
+      "rank": 3709,
+      "word": "तबीयत",
+      "pos": "noun",
+      "meaning": "[tabīyat] health; how one feels (तबीयत ठीक होना: to feel well)",
+      "sentence": "आज मेरी ⟦तबीयत⟧ ठीक नहीं है।",
+      "translation": "I'm not ⟦feeling⟧ well today."
+    },
+    {
+      "n": 2844,
+      "rank": 3711,
+      "word": "गौ",
+      "pos": "noun",
+      "meaning": "[gau] cow (formal, religious; गौ माता: Mother Cow)",
+      "sentence": "हिंदू ⟦गौ⟧ को माता मानते हैं।",
+      "translation": "Hindus regard the ⟦cow⟧ as a mother."
+    },
+    {
+      "n": 2845,
+      "rank": 3713,
+      "word": "आदान",
+      "pos": "noun",
+      "meaning": "[ādān] taking, receiving (almost always in आदान-प्रदान: exchange)",
+      "sentence": "दोनों देशों में विचारों का ⟦आदान-प्रदान⟧ हुआ।",
+      "translation": "The two countries ⟦exchanged⟧ ideas."
+    },
+    {
+      "n": 2846,
+      "rank": 3714,
+      "word": "संतान",
+      "pos": "noun",
+      "meaning": "[santān] child; children; offspring (formal)",
+      "sentence": "उनकी कोई ⟦संतान⟧ नहीं है।",
+      "translation": "They have no ⟦children⟧."
+    },
+    {
+      "n": 2847,
+      "rank": 3715,
+      "word": "बोना",
+      "pos": "verb",
+      "meaning": "[bonā] to sow; to plant",
+      "sentence": "किसान खेत में गेहूँ ⟦बो⟧ रहा है।",
+      "translation": "The farmer is ⟦sowing⟧ wheat in the field.",
+      "form": "बो"
+    },
+    {
+      "n": 2848,
+      "rank": 3716,
+      "word": "घबराना",
+      "pos": "verb",
+      "meaning": "[ghabrānā] to panic; to get nervous; to be worried",
+      "sentence": "⟦घबराओ⟧ मत, सब ठीक हो जाएगा।",
+      "translation": "Don't ⟦panic⟧, everything will be fine.",
+      "form": "घबराओ"
+    },
+    {
+      "n": 2849,
+      "rank": 3717,
+      "word": "उपवास",
+      "pos": "noun",
+      "meaning": "[upvās] fast (religious; उपवास रखना: to fast)",
+      "sentence": "मैं सोमवार को ⟦उपवास⟧ रखती हूँ।",
+      "translation": "I ⟦fast⟧ on Mondays."
+    },
+    {
+      "n": 2850,
+      "rank": 3718,
+      "word": "पराजित",
+      "pos": "adj",
+      "meaning": "[parājit] defeated (पराजित करना: to defeat; formal)",
+      "sentence": "भारत ने फ़ाइनल में ऑस्ट्रेलिया को ⟦पराजित⟧ किया।",
+      "translation": "India ⟦defeated⟧ Australia in the final."
+    },
+    {
+      "n": 2851,
+      "rank": 3722,
+      "word": "अध्यापक",
+      "pos": "noun",
+      "meaning": "[adhyāpak] teacher",
+      "sentence": "मेरे पिताजी गाँव के स्कूल में ⟦अध्यापक⟧ हैं।",
+      "translation": "My father is a ⟦teacher⟧ at the village school."
+    },
+    {
+      "n": 2852,
+      "rank": 3723,
+      "word": "अधिकृत",
+      "pos": "adj",
+      "meaning": "[adhikṛt] authorised; official (formal)",
+      "sentence": "केवल ⟦अधिकृत⟧ व्यक्ति ही अंदर जा सकते हैं।",
+      "translation": "Only ⟦authorised⟧ persons may go inside."
+    },
+    {
+      "n": 2853,
+      "rank": 3724,
+      "word": "घोर",
+      "pos": "adj",
+      "meaning": "[ghor] utter; terrible; extreme",
+      "sentence": "यह तो ⟦घोर⟧ अन्याय है!",
+      "translation": "This is ⟦utter⟧ injustice!"
+    },
+    {
+      "n": 2854,
+      "rank": 3726,
+      "word": "सर्वोच्च",
+      "pos": "adj",
+      "meaning": "[sarvochch] highest; supreme (सर्वोच्च न्यायालय: Supreme Court)",
+      "sentence": "⟦सर्वोच्च⟧ न्यायालय ने आज फ़ैसला सुनाया।",
+      "translation": "The ⟦Supreme⟧ Court gave its verdict today."
+    },
+    {
+      "n": 2855,
+      "rank": 3727,
+      "word": "ज़िद्दी",
+      "pos": "adj",
+      "meaning": "[ziddī] stubborn",
+      "sentence": "मेरा बेटा बहुत ⟦ज़िद्दी⟧ है।",
+      "translation": "My son is very ⟦stubborn⟧."
+    },
+    {
+      "n": 2856,
+      "rank": 3728,
+      "word": "बकरा",
+      "pos": "noun",
+      "meaning": "[bakrā] (male) goat (बलि का बकरा: scapegoat)",
+      "sentence": "दादाजी ने घर में एक ⟦बकरा⟧ पाला है।",
+      "translation": "Grandpa keeps a ⟦goat⟧ at home."
+    },
+    {
+      "n": 2857,
+      "rank": 3730,
+      "word": "छाप",
+      "pos": "noun",
+      "meaning": "[chhāp] impression; mark; print",
+      "sentence": "उसने मुझ पर अच्छी ⟦छाप⟧ छोड़ी।",
+      "translation": "She left a good ⟦impression⟧ on me."
+    },
+    {
+      "n": 2858,
+      "rank": 3733,
+      "word": "उपदेश",
+      "pos": "noun",
+      "meaning": "[updesh] preaching; moral advice; sermon",
+      "sentence": "मुझे ⟦उपदेश⟧ मत दो।",
+      "translation": "Don't ⟦lecture⟧ me."
+    },
+    {
+      "n": 2859,
+      "rank": 3734,
+      "word": "प्रोत्साहन",
+      "pos": "noun",
+      "meaning": "[protsāhan] encouragement; incentive (formal)",
+      "sentence": "बच्चों को ⟦प्रोत्साहन⟧ की ज़रूरत होती है।",
+      "translation": "Children need ⟦encouragement⟧."
+    },
+    {
+      "n": 2860,
+      "rank": 3735,
+      "word": "युक्त",
+      "pos": "adj",
+      "meaning": "[yukt] equipped with; containing (formal, written; से युक्त: with)",
+      "sentence": "यह कमरा सभी सुविधाओं से ⟦युक्त⟧ है।",
+      "translation": "This room is ⟦equipped⟧ with every facility."
+    },
+    {
+      "n": 2861,
+      "rank": 3736,
+      "word": "घुमाना",
+      "pos": "verb",
+      "meaning": "[ghumānā] to turn; to spin; to take (someone) around",
+      "sentence": "चाबी बाईं ओर ⟦घुमाओ⟧।",
+      "translation": "⟦Turn⟧ the key to the left.",
+      "form": "घुमाओ"
+    },
+    {
+      "n": 2862,
+      "rank": 3737,
+      "word": "आपात",
+      "pos": "noun",
+      "meaning": "[āpāt] emergency (formal; mostly in आपात स्थिति, आपातकाल)",
+      "sentence": "⟦आपात⟧ स्थिति में यह नंबर मिलाएँ।",
+      "translation": "In an ⟦emergency⟧, dial this number."
+    },
+    {
+      "n": 2863,
+      "rank": 3739,
+      "word": "पड़ोस",
+      "pos": "noun",
+      "meaning": "[paṛos] neighbourhood",
+      "sentence": "हमारे ⟦पड़ोस⟧ में एक नया परिवार आया है।",
+      "translation": "A new family has moved into our ⟦neighbourhood⟧."
+    },
+    {
+      "n": 2864,
+      "rank": 3741,
+      "word": "संशोधित",
+      "pos": "adj",
+      "meaning": "[sanshodhit] revised; amended (formal)",
+      "sentence": "⟦संशोधित⟧ समय-सारणी जल्द जारी होगी।",
+      "translation": "The ⟦revised⟧ timetable will be out soon."
+    },
+    {
+      "n": 2865,
+      "rank": 3742,
+      "word": "विदाई",
+      "pos": "noun",
+      "meaning": "[vidāī] farewell; send-off; (at a wedding) the bride's leaving her parents' home",
+      "sentence": "बेटी की ⟦विदाई⟧ पर सब रो पड़े।",
+      "translation": "Everyone cried at our daughter's ⟦send-off⟧."
+    },
+    {
+      "n": 2866,
+      "rank": 3743,
+      "word": "ज्योति",
+      "pos": "noun",
+      "meaning": "[jyoti] flame (of a lamp); light (formal)",
+      "sentence": "मंदिर में दिन-रात अखंड ⟦ज्योति⟧ जलती है।",
+      "translation": "An eternal ⟦flame⟧ burns day and night in the temple."
+    },
+    {
+      "n": 2867,
+      "rank": 3744,
+      "word": "अनदेखा",
+      "pos": "adj",
+      "meaning": "[andekhā] unseen; ignored (अनदेखा करना: to ignore)",
+      "sentence": "उसकी बातों को ⟦अनदेखा⟧ करो।",
+      "translation": "⟦Ignore⟧ what he says."
+    },
+    {
+      "n": 2868,
+      "rank": 3745,
+      "word": "डंडा",
+      "pos": "noun",
+      "meaning": "[ḍaṇḍā] stick; club; baton",
+      "sentence": "पुलिसवाले के हाथ में ⟦डंडा⟧ था।",
+      "translation": "The policeman had a ⟦stick⟧ in his hand."
+    },
+    {
+      "n": 2869,
+      "rank": 3748,
+      "word": "इतालवी",
+      "pos": "noun",
+      "meaning": "[itālvī] Italian (the language); (as an adjective) Italian",
+      "sentence": "मैं ⟦इतालवी⟧ सीखना चाहती हूँ।",
+      "translation": "I want to learn ⟦Italian⟧."
+    },
+    {
+      "n": 2870,
+      "rank": 3749,
+      "word": "झूला",
+      "pos": "noun",
+      "meaning": "[jhūlā] swing (झूला झूलना: to swing)",
+      "sentence": "बच्चे पार्क में ⟦झूला⟧ झूल रहे हैं।",
+      "translation": "The kids are on the ⟦swings⟧ in the park."
+    },
+    {
+      "n": 2871,
+      "rank": 3750,
+      "word": "जयंती",
+      "pos": "noun",
+      "meaning": "[jayantī] birth anniversary (of a great person); jubilee",
+      "sentence": "आज गांधी ⟦जयंती⟧ है।",
+      "translation": "Today is Gandhi's ⟦birth anniversary⟧."
+    },
+    {
+      "n": 2872,
+      "rank": 3751,
+      "word": "फ़ौरन",
+      "pos": "adv",
+      "meaning": "[fauran] at once; immediately",
+      "sentence": "⟦फ़ौरन⟧ यहाँ आओ!",
+      "translation": "Come here ⟦at once⟧!"
+    },
+    {
+      "n": 2873,
+      "rank": 3752,
+      "word": "खलनायक",
+      "pos": "noun",
+      "meaning": "[khalnāyak] villain",
+      "sentence": "इस फ़िल्म का ⟦खलनायक⟧ बहुत डरावना है।",
+      "translation": "This film's ⟦villain⟧ is really scary."
+    },
+    {
+      "n": 2874,
+      "rank": 3755,
+      "word": "महासागर",
+      "pos": "noun",
+      "meaning": "[mahāsāgar] ocean",
+      "sentence": "प्रशांत ⟦महासागर⟧ सबसे बड़ा है।",
+      "translation": "The Pacific ⟦Ocean⟧ is the biggest."
+    },
+    {
+      "n": 2875,
+      "rank": 3756,
+      "word": "खुजली",
+      "pos": "noun",
+      "meaning": "[khujlī] itch; itching",
+      "sentence": "मेरे हाथ में ⟦खुजली⟧ हो रही है।",
+      "translation": "My hand is ⟦itching⟧."
+    },
+    {
+      "n": 2876,
+      "rank": 3758,
+      "word": "तिजोरी",
+      "pos": "noun",
+      "meaning": "[tijorī] safe; strongbox",
+      "sentence": "गहने ⟦तिजोरी⟧ में रखे हैं।",
+      "translation": "The jewellery is in the ⟦safe⟧."
+    },
+    {
+      "n": 2877,
+      "rank": 3760,
+      "word": "प्रदर्शित",
+      "pos": "adj",
+      "meaning": "[pradarshit] shown; displayed; (of a film) released (formal)",
+      "sentence": "नई फ़िल्म शुक्रवार को ⟦प्रदर्शित⟧ होगी।",
+      "translation": "The new film will be ⟦released⟧ on Friday."
+    },
+    {
+      "n": 2878,
+      "rank": 3764,
+      "word": "थाली",
+      "pos": "noun",
+      "meaning": "[thālī] (metal) plate; thali (a meal of many dishes)",
+      "sentence": "माँ ने ⟦थाली⟧ में खाना परोसा।",
+      "translation": "Mum served the food on a ⟦plate⟧."
+    },
+    {
+      "n": 2879,
+      "rank": 3765,
+      "word": "प्रमाणित",
+      "pos": "adj",
+      "meaning": "[pramāṇit] certified; proven (formal)",
+      "sentence": "दस्तावेज़ की ⟦प्रमाणित⟧ प्रति जमा करें।",
+      "translation": "Submit a ⟦certified⟧ copy of the document."
+    },
+    {
+      "n": 2880,
+      "rank": 3766,
+      "word": "भार",
+      "pos": "noun",
+      "meaning": "[bhār] burden; weight; load",
+      "sentence": "मैं किसी पर ⟦भार⟧ नहीं बनना चाहती।",
+      "translation": "I don't want to be a ⟦burden⟧ on anyone."
+    },
+    {
+      "n": 2881,
+      "rank": 3767,
+      "word": "मधुर",
+      "pos": "adj",
+      "meaning": "[madhur] sweet (of a voice or music); melodious",
+      "sentence": "उसकी आवाज़ बहुत ⟦मधुर⟧ है।",
+      "translation": "Her voice is very ⟦sweet⟧."
+    },
+    {
+      "n": 2882,
+      "rank": 3769,
+      "word": "नोटबंदी",
+      "pos": "noun",
+      "meaning": "[noṭbandī] demonetisation (of banknotes, India 2016)",
+      "sentence": "⟦नोटबंदी⟧ में बैंकों के बाहर भारी भीड़ थी।",
+      "translation": "During ⟦demonetisation⟧ there were huge crowds outside banks."
+    },
+    {
+      "n": 2883,
+      "rank": 3770,
+      "word": "अवधारणा",
+      "pos": "noun",
+      "meaning": "[avdhāraṇā] concept; notion (formal)",
+      "sentence": "यह ⟦अवधारणा⟧ समझना आसान नहीं है।",
+      "translation": "This ⟦concept⟧ isn't easy to understand."
+    },
+    {
+      "n": 2884,
+      "rank": 3771,
+      "word": "निधि",
+      "pos": "noun",
+      "meaning": "[nidhi] fund; treasure (formal)",
+      "sentence": "प्रधानमंत्री राहत ⟦निधि⟧ में दान करें।",
+      "translation": "Donate to the Prime Minister's Relief ⟦Fund⟧."
+    },
+    {
+      "n": 2885,
+      "rank": 3773,
+      "word": "लेखा",
+      "pos": "noun",
+      "meaning": "[lekhā] accounts; record (लेखा-जोखा: account, record)",
+      "sentence": "वह ⟦लेखा⟧ विभाग में काम करती है।",
+      "translation": "She works in the ⟦accounts⟧ department."
+    },
+    {
+      "n": 2886,
+      "rank": 3774,
+      "word": "ताल",
+      "pos": "noun",
+      "meaning": "[tāl] rhythm; beat (in music); (also) lake, pond",
+      "sentence": "सब ढोल की ⟦ताल⟧ पर नाचने लगे।",
+      "translation": "Everyone started dancing to the ⟦beat⟧ of the drum."
+    },
+    {
+      "n": 2887,
+      "rank": 3776,
+      "word": "आटा",
+      "pos": "noun",
+      "meaning": "[āṭā] (wheat) flour; dough",
+      "sentence": "रोटी के लिए ⟦आटा⟧ गूँध दो।",
+      "translation": "Please knead the ⟦dough⟧ for the rotis."
+    },
+    {
+      "n": 2888,
+      "rank": 3777,
+      "word": "सदमा",
+      "pos": "noun",
+      "meaning": "[sadmā] shock (emotional)",
+      "sentence": "पिता की मौत से उसे गहरा ⟦सदमा⟧ लगा।",
+      "translation": "Her father's death came as a terrible ⟦shock⟧ to her."
+    },
+    {
+      "n": 2889,
+      "rank": 3780,
+      "word": "चुभन",
+      "pos": "noun",
+      "meaning": "[chubhan] prick; sting; pricking pain",
+      "sentence": "पैर में काँटे की ⟦चुभन⟧ महसूस हुई।",
+      "translation": "I felt the ⟦prick⟧ of a thorn in my foot."
+    },
+    {
+      "n": 2890,
+      "rank": 3781,
+      "word": "दस्ता",
+      "pos": "noun",
+      "meaning": "[dastā] squad; unit (of police, soldiers)",
+      "sentence": "पुलिस का एक ⟦दस्ता⟧ गाँव पहुँचा।",
+      "translation": "A police ⟦squad⟧ reached the village."
+    },
+    {
+      "n": 2891,
+      "rank": 3784,
+      "word": "पुर्तगाली",
+      "pos": "noun",
+      "meaning": "[purtgālī] Portuguese (the language); (as an adjective) Portuguese",
+      "sentence": "ब्राज़ील में लोग ⟦पुर्तगाली⟧ बोलते हैं।",
+      "translation": "People in Brazil speak ⟦Portuguese⟧."
+    },
+    {
+      "n": 2892,
+      "rank": 3786,
+      "word": "उद्धार",
+      "pos": "noun",
+      "meaning": "[uddhār] uplift; rescue; salvation (formal)",
+      "sentence": "उन्होंने गरीबों के ⟦उद्धार⟧ के लिए काम किया।",
+      "translation": "He worked for the ⟦uplift⟧ of the poor."
+    },
+    {
+      "n": 2893,
+      "rank": 3787,
+      "word": "उपचुनाव",
+      "pos": "noun",
+      "meaning": "[upchunāv] by-election",
+      "sentence": "अगले महीने दो सीटों पर ⟦उपचुनाव⟧ होंगे।",
+      "translation": "There will be ⟦by-elections⟧ for two seats next month."
+    },
+    {
+      "n": 2894,
+      "rank": 3788,
+      "word": "ज़ब्त",
+      "pos": "adj",
+      "meaning": "[zabt] seized; confiscated (ज़ब्त करना: to seize)",
+      "sentence": "पुलिस ने उसकी गाड़ी ⟦ज़ब्त⟧ कर ली।",
+      "translation": "The police ⟦seized⟧ his car."
+    },
+    {
+      "n": 2895,
+      "rank": 3791,
+      "word": "विविधता",
+      "pos": "noun",
+      "meaning": "[vividhtā] diversity; variety",
+      "sentence": "भारत ⟦विविधता⟧ से भरा देश है।",
+      "translation": "India is a country full of ⟦diversity⟧."
+    },
+    {
+      "n": 2896,
+      "rank": 3792,
+      "word": "पाठक",
+      "pos": "noun",
+      "meaning": "[pāṭhak] reader",
+      "sentence": "इस अख़बार के लाखों ⟦पाठक⟧ हैं।",
+      "translation": "This newspaper has millions of ⟦readers⟧."
+    },
+    {
+      "n": 2897,
+      "rank": 3793,
+      "word": "जन्मना",
+      "pos": "verb",
+      "meaning": "[janmanā] to be born",
+      "sentence": "मैं दिल्ली में ⟦जन्मी⟧ और वहीं पली-बढ़ी।",
+      "translation": "I was ⟦born⟧ in Delhi and grew up there.",
+      "form": "जन्मी"
+    },
+    {
+      "n": 2898,
+      "rank": 3794,
+      "word": "घात",
+      "pos": "noun",
+      "meaning": "[ghāt] ambush (घात लगाना: to lie in wait)",
+      "sentence": "डाकू रास्ते में ⟦घात⟧ लगाकर बैठे थे।",
+      "translation": "The bandits were lying in ⟦ambush⟧ along the road."
+    },
+    {
+      "n": 2899,
+      "rank": 3795,
+      "word": "नाविक",
+      "pos": "noun",
+      "meaning": "[nāvik] boatman; sailor",
+      "sentence": "⟦नाविक⟧ ने हमें नदी पार कराई।",
+      "translation": "The ⟦boatman⟧ took us across the river."
+    },
+    {
+      "n": 2900,
+      "rank": 3796,
+      "word": "बत्तख",
+      "pos": "noun",
+      "meaning": "[battakh] duck",
+      "sentence": "तालाब में ⟦बत्तखें⟧ तैर रही हैं।",
+      "translation": "⟦Ducks⟧ are swimming in the pond.",
+      "form": "बत्तखें"
+    },
+    {
+      "n": 2901,
+      "rank": 3797,
+      "word": "जुदा",
+      "pos": "adj",
+      "meaning": "[judā] apart; separated (जुदा होना: to part)",
+      "sentence": "हम कभी ⟦जुदा⟧ नहीं होंगे।",
+      "translation": "We'll never be ⟦apart⟧."
+    },
+    {
+      "n": 2902,
+      "rank": 3798,
+      "word": "विनिमय",
+      "pos": "noun",
+      "meaning": "[vinimay] exchange (formal; विनिमय दर: exchange rate)",
+      "sentence": "आज डॉलर की ⟦विनिमय⟧ दर क्या है?",
+      "translation": "What's the dollar ⟦exchange⟧ rate today?"
+    },
+    {
+      "n": 2903,
+      "rank": 3799,
+      "word": "फ़ीसदी",
+      "pos": "noun",
+      "meaning": "[fīsadī] percent",
+      "sentence": "इस साल दाम दस ⟦फ़ीसदी⟧ बढ़े।",
+      "translation": "Prices went up ten ⟦percent⟧ this year."
+    },
+    {
+      "n": 2904,
+      "rank": 3800,
+      "word": "चिह्न",
+      "pos": "noun",
+      "meaning": "[chihn] symbol; sign; mark (formal)",
+      "sentence": "इस पार्टी का चुनाव ⟦चिह्न⟧ क्या है?",
+      "translation": "What is this party's election ⟦symbol⟧?"
+    },
+    {
+      "n": 2905,
+      "rank": 3801,
+      "word": "शस्त्र",
+      "pos": "noun",
+      "meaning": "[shastra] weapon (formal)",
+      "sentence": "दशहरे पर ⟦शस्त्रों⟧ की पूजा होती है।",
+      "translation": "⟦Weapons⟧ are worshipped on Dussehra.",
+      "form": "शस्त्रों"
+    },
+    {
+      "n": 2906,
+      "rank": 3803,
+      "word": "उन्नत",
+      "pos": "adj",
+      "meaning": "[unnat] improved; advanced",
+      "sentence": "किसान अब ⟦उन्नत⟧ बीजों का इस्तेमाल करते हैं।",
+      "translation": "Farmers now use ⟦improved⟧ seeds."
+    },
+    {
+      "n": 2907,
+      "rank": 3804,
+      "word": "चमकदार",
+      "pos": "adj",
+      "meaning": "[chamakdār] shiny; bright",
+      "sentence": "उसने ⟦चमकदार⟧ लाल साड़ी पहनी थी।",
+      "translation": "She was wearing a ⟦shiny⟧ red sari."
+    },
+    {
+      "n": 2908,
+      "rank": 3807,
+      "word": "सेवक",
+      "pos": "noun",
+      "meaning": "[sevak] servant; attendant",
+      "sentence": "नेता ख़ुद को जनता का ⟦सेवक⟧ कहते हैं।",
+      "translation": "Politicians call themselves ⟦servants⟧ of the people."
+    },
+    {
+      "n": 2909,
+      "rank": 3808,
+      "word": "बग़ैर",
+      "pos": "postp",
+      "meaning": "[baghair] without",
+      "sentence": "वह ⟦बग़ैर⟧ बताए चला गया।",
+      "translation": "He left ⟦without⟧ telling anyone."
+    },
+    {
+      "n": 2910,
+      "rank": 3809,
+      "word": "राजनीतिज्ञ",
+      "pos": "noun",
+      "meaning": "[rājnītigya] politician (formal)",
+      "sentence": "वह देश के बड़े ⟦राजनीतिज्ञों⟧ में गिने जाते हैं।",
+      "translation": "He's counted among the country's leading ⟦politicians⟧.",
+      "form": "राजनीतिज्ञों"
+    },
+    {
+      "n": 2911,
+      "rank": 3810,
+      "word": "दुरुपयोग",
+      "pos": "noun",
+      "meaning": "[durupyog] misuse; abuse",
+      "sentence": "उसने अपनी ताक़त का ⟦दुरुपयोग⟧ किया।",
+      "translation": "He ⟦misused⟧ his power."
+    },
+    {
+      "n": 2912,
+      "rank": 3811,
+      "word": "एकजुटता",
+      "pos": "noun",
+      "meaning": "[ekjuṭtā] unity; solidarity",
+      "sentence": "मज़दूरों ने हड़ताल में ⟦एकजुटता⟧ दिखाई।",
+      "translation": "The workers showed ⟦solidarity⟧ in the strike."
+    },
+    {
+      "n": 2913,
+      "rank": 3812,
+      "word": "ज़हरीला",
+      "pos": "adj",
+      "meaning": "[zahrīlā] poisonous; venomous; toxic",
+      "sentence": "यह साँप ⟦ज़हरीला⟧ नहीं है।",
+      "translation": "This snake isn't ⟦venomous⟧."
+    },
+    {
+      "n": 2914,
+      "rank": 3813,
+      "word": "मांसपेशी",
+      "pos": "noun",
+      "meaning": "[mā̃speshī] muscle",
+      "sentence": "दौड़ने के बाद मेरी ⟦मांसपेशियों⟧ में दर्द है।",
+      "translation": "My ⟦muscles⟧ ache after running.",
+      "form": "मांसपेशियों"
+    },
+    {
+      "n": 2915,
+      "rank": 3814,
+      "word": "समीकरण",
+      "pos": "noun",
+      "meaning": "[samīkaraṇ] equation; (in politics) calculations",
+      "sentence": "यह ⟦समीकरण⟧ हल करो।",
+      "translation": "Solve this ⟦equation⟧."
+    },
+    {
+      "n": 2916,
+      "rank": 3815,
+      "word": "वर्ण",
+      "pos": "noun",
+      "meaning": "[varṇ] letter (of the alphabet); (Hindu) caste class; colour",
+      "sentence": "हिंदी वर्णमाला में कितने ⟦वर्ण⟧ हैं?",
+      "translation": "How many ⟦letters⟧ are there in the Hindi alphabet?"
+    },
+    {
+      "n": 2917,
+      "rank": 3816,
+      "word": "संभोग",
+      "pos": "noun",
+      "meaning": "[sambhog] sexual intercourse (formal)",
+      "sentence": "डॉक्टर ने सुरक्षित ⟦संभोग⟧ की सलाह दी।",
+      "translation": "The doctor advised safe ⟦sex⟧."
+    },
+    {
+      "n": 2918,
+      "rank": 3817,
+      "word": "नवीन",
+      "pos": "adj",
+      "meaning": "[navīn] new; modern (formal)",
+      "sentence": "हम ⟦नवीन⟧ तकनीक का इस्तेमाल करते हैं।",
+      "translation": "We use ⟦new⟧ technology."
+    },
+    {
+      "n": 2919,
+      "rank": 3818,
+      "word": "पाँव",
+      "pos": "noun",
+      "meaning": "[pā̃v] foot; leg",
+      "sentence": "चलते-चलते मेरे ⟦पाँव⟧ दुखने लगे।",
+      "translation": "My ⟦feet⟧ started hurting from all the walking."
+    },
+    {
+      "n": 2920,
+      "rank": 3820,
+      "word": "अच्छाई",
+      "pos": "noun",
+      "meaning": "[achchhāī] goodness; good (in someone)",
+      "sentence": "हर इंसान में कुछ ⟦अच्छाई⟧ होती है।",
+      "translation": "There's some ⟦good⟧ in every person."
+    },
+    {
+      "n": 2921,
+      "rank": 3821,
+      "word": "अनुभवी",
+      "pos": "adj",
+      "meaning": "[anubhavī] experienced",
+      "sentence": "हमें एक ⟦अनुभवी⟧ ड्राइवर चाहिए।",
+      "translation": "We need an ⟦experienced⟧ driver."
+    },
+    {
+      "n": 2922,
+      "rank": 3822,
+      "word": "धुन",
+      "pos": "noun",
+      "meaning": "[dhun] tune; melody; (also) obsession, passion",
+      "sentence": "यह ⟦धुन⟧ मेरे दिमाग़ से नहीं जाती।",
+      "translation": "I can't get this ⟦tune⟧ out of my head."
+    },
+    {
+      "n": 2923,
+      "rank": 3823,
+      "word": "संग्रहालय",
+      "pos": "noun",
+      "meaning": "[sangrahālay] museum",
+      "sentence": "हम कल ⟦संग्रहालय⟧ देखने गए।",
+      "translation": "We went to see the ⟦museum⟧ yesterday."
+    },
+    {
+      "n": 2924,
+      "rank": 3824,
+      "word": "छापा",
+      "pos": "noun",
+      "meaning": "[chhāpā] raid (छापा मारना: to raid)",
+      "sentence": "पुलिस ने होटल पर ⟦छापा⟧ मारा।",
+      "translation": "The police ⟦raided⟧ the hotel."
+    },
+    {
+      "n": 2925,
+      "rank": 3825,
+      "word": "जुटाना",
+      "pos": "verb",
+      "meaning": "[juṭānā] to raise (money); to collect; to gather",
+      "sentence": "हम बाढ़ पीड़ितों के लिए पैसे ⟦जुटा⟧ रहे हैं।",
+      "translation": "We're ⟦raising⟧ money for the flood victims.",
+      "form": "जुटा"
+    },
+    {
+      "n": 2926,
+      "rank": 3826,
+      "word": "तेंदुआ",
+      "pos": "noun",
+      "meaning": "[tẽduā] leopard",
+      "sentence": "रात को गाँव में ⟦तेंदुआ⟧ घुस आया।",
+      "translation": "A ⟦leopard⟧ got into the village at night."
+    },
+    {
+      "n": 2927,
+      "rank": 3827,
+      "word": "साक्ष्य",
+      "pos": "noun",
+      "meaning": "[sākshya] evidence (formal, legal)",
+      "sentence": "अदालत में कोई ⟦साक्ष्य⟧ पेश नहीं किया गया।",
+      "translation": "No ⟦evidence⟧ was presented in court."
+    },
+    {
+      "n": 2928,
+      "rank": 3829,
+      "word": "अंधकार",
+      "pos": "noun",
+      "meaning": "[andhkār] darkness (formal)",
+      "sentence": "बिजली जाते ही चारों ओर ⟦अंधकार⟧ छा गया।",
+      "translation": "As soon as the power went, ⟦darkness⟧ fell all around."
+    },
+    {
+      "n": 2929,
+      "rank": 3831,
+      "word": "खिलवाड़",
+      "pos": "noun",
+      "meaning": "[khilvāṛ] trifling; playing around (के साथ खिलवाड़ करना: to play with, to toy with)",
+      "sentence": "सेहत के साथ ⟦खिलवाड़⟧ मत करो।",
+      "translation": "Don't ⟦play around⟧ with your health."
+    },
+    {
+      "n": 2930,
+      "rank": 3832,
+      "word": "अर्पित",
+      "pos": "adj",
+      "meaning": "[arpit] offered (अर्पित करना: to offer; formal)",
+      "sentence": "उसने भगवान को फूल ⟦अर्पित⟧ किए।",
+      "translation": "She ⟦offered⟧ flowers to God."
+    },
+    {
+      "n": 2931,
+      "rank": 3833,
+      "word": "शान",
+      "pos": "noun",
+      "meaning": "[shān] pride; glory; splendour",
+      "sentence": "तिरंगा हमारी ⟦शान⟧ है।",
+      "translation": "The tricolour is our ⟦pride⟧."
+    },
+    {
+      "n": 2932,
+      "rank": 3835,
+      "word": "गुलाबी",
+      "pos": "adj",
+      "meaning": "[gulābī] pink",
+      "sentence": "उसने ⟦गुलाबी⟧ सूट पहना है।",
+      "translation": "She's wearing a ⟦pink⟧ suit."
+    },
+    {
+      "n": 2933,
+      "rank": 3836,
+      "word": "तमाशा",
+      "pos": "noun",
+      "meaning": "[tamāshā] scene; spectacle; show (तमाशा करना: to make a scene)",
+      "sentence": "यहाँ ⟦तमाशा⟧ मत करो।",
+      "translation": "Don't make a ⟦scene⟧ here."
+    },
+    {
+      "n": 2934,
+      "rank": 3837,
+      "word": "व्यावसायिक",
+      "pos": "adj",
+      "meaning": "[vyāvasāyik] commercial; business; professional",
+      "sentence": "यह एक ⟦व्यावसायिक⟧ इमारत है।",
+      "translation": "This is a ⟦commercial⟧ building."
+    },
+    {
+      "n": 2935,
+      "rank": 3838,
+      "word": "प्रावधान",
+      "pos": "noun",
+      "meaning": "[prāvdhān] provision (in a law; formal)",
+      "sentence": "नए क़ानून में सख़्त सज़ा का ⟦प्रावधान⟧ है।",
+      "translation": "The new law has a ⟦provision⟧ for harsh punishment."
+    },
+    {
+      "n": 2936,
+      "rank": 3842,
+      "word": "सनातन",
+      "pos": "adj",
+      "meaning": "[sanātan] eternal; age-old (सनातन धर्म: Hinduism)",
+      "sentence": "⟦सनातन⟧ धर्म बहुत पुराना है।",
+      "translation": "⟦Sanatan⟧ Dharma is very old."
+    },
+    {
+      "n": 2937,
+      "rank": 3845,
+      "word": "सूजन",
+      "pos": "noun",
+      "meaning": "[sūjan] swelling",
+      "sentence": "मेरे पैर में ⟦सूजन⟧ आ गई है।",
+      "translation": "My foot is ⟦swollen⟧."
+    },
+    {
+      "n": 2938,
+      "rank": 3846,
+      "word": "चम्मच",
+      "pos": "noun",
+      "meaning": "[chammach] spoon; spoonful",
+      "sentence": "चाय में एक ⟦चम्मच⟧ चीनी डालो।",
+      "translation": "Put one ⟦spoon⟧ of sugar in the tea."
+    },
+    {
+      "n": 2939,
+      "rank": 3847,
+      "word": "गंतव्य",
+      "pos": "noun",
+      "meaning": "[gantavya] destination (formal)",
+      "sentence": "आप अपने ⟦गंतव्य⟧ पर पहुँच गए हैं।",
+      "translation": "You have reached your ⟦destination⟧."
+    },
+    {
+      "n": 2940,
+      "rank": 3848,
+      "word": "दाहिना",
+      "pos": "adj",
+      "meaning": "[dāhinā] right (side)",
+      "sentence": "⟦दाहिने⟧ हाथ से खाना खाओ।",
+      "translation": "Eat with your ⟦right⟧ hand.",
+      "form": "दाहिने"
+    },
+    {
+      "n": 2941,
+      "rank": 3849,
+      "word": "नामुमकिन",
+      "pos": "adj",
+      "meaning": "[nāmumkin] impossible",
+      "sentence": "यह काम ⟦नामुमकिन⟧ नहीं है।",
+      "translation": "This job isn't ⟦impossible⟧."
+    },
+    {
+      "n": 2942,
+      "rank": 3851,
+      "word": "निराशाजनक",
+      "pos": "adj",
+      "meaning": "[nirāshājanak] disappointing",
+      "sentence": "मैच का नतीजा ⟦निराशाजनक⟧ रहा।",
+      "translation": "The result of the match was ⟦disappointing⟧."
+    },
+    {
+      "n": 2943,
+      "rank": 3852,
+      "word": "मशाल",
+      "pos": "noun",
+      "meaning": "[mashāl] (flaming) torch",
+      "sentence": "लोग ⟦मशाल⟧ लेकर सड़कों पर निकले।",
+      "translation": "People came out on the streets carrying ⟦torches⟧."
+    },
+    {
+      "n": 2944,
+      "rank": 3853,
+      "word": "गाँठ",
+      "pos": "noun",
+      "meaning": "[gā̃ṭh] knot; lump",
+      "sentence": "रस्सी में एक ⟦गाँठ⟧ बाँध दो।",
+      "translation": "Tie a ⟦knot⟧ in the rope."
+    },
+    {
+      "n": 2945,
+      "rank": 3854,
+      "word": "उत्तीर्ण",
+      "pos": "adj",
+      "meaning": "[uttīrṇ] passed (an exam; formal)",
+      "sentence": "वह परीक्षा में प्रथम श्रेणी से ⟦उत्तीर्ण⟧ हुई।",
+      "translation": "She ⟦passed⟧ the exam in the first division."
+    },
+    {
+      "n": 2946,
+      "rank": 3855,
+      "word": "बुधवार",
+      "pos": "noun",
+      "meaning": "[budhvār] Wednesday",
+      "sentence": "हम ⟦बुधवार⟧ को मिलेंगे।",
+      "translation": "We'll meet on ⟦Wednesday⟧."
+    },
+    {
+      "n": 2947,
+      "rank": 3857,
+      "word": "फेरना",
+      "pos": "verb",
+      "meaning": "[phernā] to pass (a hand) over; to turn (हाथ फेरना: to stroke; मुँह फेरना: to turn away)",
+      "sentence": "माँ ने मेरे सिर पर हाथ ⟦फेरा⟧।",
+      "translation": "Mum ⟦stroked⟧ my head.",
+      "form": "फेरा"
+    },
+    {
+      "n": 2948,
+      "rank": 3859,
+      "word": "पूर्णिमा",
+      "pos": "noun",
+      "meaning": "[pūrṇimā] full moon (night)",
+      "sentence": "आज ⟦पूर्णिमा⟧ है, चाँद कितना सुंदर है!",
+      "translation": "It's ⟦full moon⟧ tonight, the moon looks so beautiful!"
+    },
+    {
+      "n": 2949,
+      "rank": 3860,
+      "word": "लैस",
+      "pos": "adj",
+      "meaning": "[lais] equipped (से लैस: equipped with)",
+      "sentence": "सैनिक आधुनिक हथियारों से ⟦लैस⟧ थे।",
+      "translation": "The soldiers were ⟦equipped⟧ with modern weapons."
+    },
+    {
+      "n": 2950,
+      "rank": 3862,
+      "word": "वस्त्र",
+      "pos": "noun",
+      "meaning": "[vastra] clothes; garment (formal)",
+      "sentence": "ठंड में गरीबों को गरम ⟦वस्त्र⟧ बाँटे गए।",
+      "translation": "Warm ⟦clothes⟧ were handed out to the poor in the cold."
+    },
+    {
+      "n": 2951,
+      "rank": 3863,
+      "word": "क़तार",
+      "pos": "noun",
+      "meaning": "[qatār] queue; line; row",
+      "sentence": "टिकट के लिए ⟦क़तार⟧ में लगो।",
+      "translation": "Stand in the ⟦queue⟧ for tickets."
+    },
+    {
+      "n": 2952,
+      "rank": 3864,
+      "word": "निकासी",
+      "pos": "noun",
+      "meaning": "[nikāsī] withdrawal (of cash); drainage; exit",
+      "sentence": "एटीएम से ⟦निकासी⟧ की सीमा बढ़ गई है।",
+      "translation": "The ATM ⟦withdrawal⟧ limit has gone up."
+    },
+    {
+      "n": 2953,
+      "rank": 3865,
+      "word": "बहरहाल",
+      "pos": "adv",
+      "meaning": "[baharhāl] anyway; however (formal, written)",
+      "sentence": "⟦बहरहाल⟧, हमें आगे बढ़ना चाहिए।",
+      "translation": "⟦Anyway⟧, we should move on."
+    },
+    {
+      "n": 2954,
+      "rank": 3866,
+      "word": "मंदी",
+      "pos": "noun",
+      "meaning": "[mandī] slump; recession",
+      "sentence": "आजकल बाज़ार में ⟦मंदी⟧ चल रही है।",
+      "translation": "There's a ⟦slump⟧ in the market these days."
+    },
+    {
+      "n": 2955,
+      "rank": 3868,
+      "word": "चकित",
+      "pos": "adj",
+      "meaning": "[chakit] astonished; amazed",
+      "sentence": "यह सुनकर मैं ⟦चकित⟧ रह गई।",
+      "translation": "I was ⟦astonished⟧ to hear this."
+    },
+    {
+      "n": 2956,
+      "rank": 3869,
+      "word": "विद्वान",
+      "pos": "noun",
+      "meaning": "[vidvān] scholar; (as an adjective) learned",
+      "sentence": "वह संस्कृत के बड़े ⟦विद्वान⟧ हैं।",
+      "translation": "He's a great Sanskrit ⟦scholar⟧."
+    },
+    {
+      "n": 2957,
+      "rank": 3873,
+      "word": "रोपण",
+      "pos": "noun",
+      "meaning": "[ropaṇ] planting (formal; वृक्षारोपण: tree-planting)",
+      "sentence": "खेतों में धान का ⟦रोपण⟧ शुरू हो गया है।",
+      "translation": "⟦Planting⟧ of paddy has begun in the fields."
+    },
+    {
+      "n": 2958,
+      "rank": 3875,
+      "word": "अनुशासन",
+      "pos": "noun",
+      "meaning": "[anushāsan] discipline",
+      "sentence": "सेना में ⟦अनुशासन⟧ बहुत ज़रूरी है।",
+      "translation": "⟦Discipline⟧ is very important in the army."
+    },
+    {
+      "n": 2959,
+      "rank": 3878,
+      "word": "क्षेत्रीय",
+      "pos": "adj",
+      "meaning": "[kshetrīya] regional; local",
+      "sentence": "यह एक ⟦क्षेत्रीय⟧ पार्टी है।",
+      "translation": "This is a ⟦regional⟧ party."
+    },
+    {
+      "n": 2960,
+      "rank": 3879,
+      "word": "तमन्ना",
+      "pos": "noun",
+      "meaning": "[tamannā] wish; longing",
+      "sentence": "मेरी ⟦तमन्ना⟧ है कि मैं पहाड़ों में रहूँ।",
+      "translation": "It's my ⟦wish⟧ to live in the mountains."
+    },
+    {
+      "n": 2961,
+      "rank": 3881,
+      "word": "बारूद",
+      "pos": "noun",
+      "meaning": "[bārūd] gunpowder; explosives",
+      "sentence": "गोदाम से भारी मात्रा में ⟦बारूद⟧ मिला।",
+      "translation": "A large amount of ⟦gunpowder⟧ was found in the warehouse."
+    },
+    {
+      "n": 2962,
+      "rank": 3882,
+      "word": "विकृत",
+      "pos": "adj",
+      "meaning": "[vikṛt] distorted; deformed (formal)",
+      "sentence": "उसने तथ्यों को ⟦विकृत⟧ करके पेश किया।",
+      "translation": "He ⟦distorted⟧ the facts."
+    },
+    {
+      "n": 2963,
+      "rank": 3883,
+      "word": "विचलित",
+      "pos": "adj",
+      "meaning": "[vichalit] upset; shaken; distracted (formal)",
+      "sentence": "इन बातों से ⟦विचलित⟧ मत होना।",
+      "translation": "Don't let these things ⟦upset⟧ you."
+    },
+    {
+      "n": 2964,
+      "rank": 3884,
+      "word": "अभिभावक",
+      "pos": "noun",
+      "meaning": "[abhibhāvak] parent; guardian (formal)",
+      "sentence": "सभी ⟦अभिभावकों⟧ को बैठक में बुलाया गया है।",
+      "translation": "All ⟦parents⟧ have been called to the meeting.",
+      "form": "अभिभावकों"
+    },
+    {
+      "n": 2965,
+      "rank": 3887,
+      "word": "मोर",
+      "pos": "noun",
+      "meaning": "[mor] peacock",
+      "sentence": "⟦मोर⟧ हमारा राष्ट्रीय पक्षी है।",
+      "translation": "The ⟦peacock⟧ is our national bird."
+    },
+    {
+      "n": 2966,
+      "rank": 3889,
+      "word": "सृष्टि",
+      "pos": "noun",
+      "meaning": "[sṛshṭi] creation; the universe",
+      "sentence": "भगवान ने इस ⟦सृष्टि⟧ की रचना की।",
+      "translation": "God created this ⟦world⟧."
+    },
+    {
+      "n": 2967,
+      "rank": 3890,
+      "word": "कोण",
+      "pos": "noun",
+      "meaning": "[koṇ] angle",
+      "sentence": "इसे दूसरे ⟦कोण⟧ से देखो।",
+      "translation": "Look at it from another ⟦angle⟧."
+    },
+    {
+      "n": 2968,
+      "rank": 3891,
+      "word": "त्रासदी",
+      "pos": "noun",
+      "meaning": "[trāsdī] tragedy",
+      "sentence": "भोपाल गैस ⟦त्रासदी⟧ कोई नहीं भूल सकता।",
+      "translation": "No one can forget the Bhopal gas ⟦tragedy⟧."
+    },
+    {
+      "n": 2969,
+      "rank": 3893,
+      "word": "बहार",
+      "pos": "noun",
+      "meaning": "[bahār] spring; blossoming; (good) times",
+      "sentence": "बाग़ में ⟦बहार⟧ आ गई है।",
+      "translation": "⟦Spring⟧ has come to the garden."
+    },
+    {
+      "n": 2970,
+      "rank": 3894,
+      "word": "अंगूठा",
+      "pos": "noun",
+      "meaning": "[aṅgūṭhā] thumb; big toe",
+      "sentence": "मेरे ⟦अंगूठे⟧ में चोट लगी है।",
+      "translation": "I've hurt my ⟦thumb⟧.",
+      "form": "अंगूठे"
+    },
+    {
+      "n": 2971,
+      "rank": 3896,
+      "word": "दुर्भाग्यपूर्ण",
+      "pos": "adj",
+      "meaning": "[durbhāgyapūrṇ] unfortunate (formal)",
+      "sentence": "यह घटना बेहद ⟦दुर्भाग्यपूर्ण⟧ है।",
+      "translation": "This incident is extremely ⟦unfortunate⟧."
+    },
+    {
+      "n": 2972,
+      "rank": 3899,
+      "word": "अंततः",
+      "pos": "adv",
+      "meaning": "[antatah] finally; in the end (formal)",
+      "sentence": "⟦अंततः⟧ उसे नौकरी मिल गई।",
+      "translation": "⟦Finally⟧ she got a job."
+    },
+    {
+      "n": 2973,
+      "rank": 3901,
+      "word": "धन्य",
+      "pos": "adj",
+      "meaning": "[dhanya] blessed; fortunate",
+      "sentence": "आपसे मिलकर मैं ⟦धन्य⟧ हो गई।",
+      "translation": "I feel ⟦blessed⟧ to have met you."
+    },
+    {
+      "n": 2974,
+      "rank": 3906,
+      "word": "पीसना",
+      "pos": "verb",
+      "meaning": "[pīsnā] to grind",
+      "sentence": "माँ सिल पर मसाले ⟦पीस⟧ रही हैं।",
+      "translation": "Mum is ⟦grinding⟧ spices on the grinding stone.",
+      "form": "पीस"
+    },
+    {
+      "n": 2975,
+      "rank": 3907,
+      "word": "नामित",
+      "pos": "adj",
+      "meaning": "[nāmit] nominated; named (formal)",
+      "sentence": "उन्हें पुरस्कार के लिए ⟦नामित⟧ किया गया है।",
+      "translation": "She has been ⟦nominated⟧ for the award."
+    },
+    {
+      "n": 2976,
+      "rank": 3909,
+      "word": "प्रत्याशी",
+      "pos": "noun",
+      "meaning": "[pratyāshī] candidate (in an election; formal)",
+      "sentence": "इस सीट पर पाँच ⟦प्रत्याशी⟧ मैदान में हैं।",
+      "translation": "Five ⟦candidates⟧ are standing for this seat."
+    },
+    {
+      "n": 2977,
+      "rank": 3910,
+      "word": "नाच",
+      "pos": "noun",
+      "meaning": "[nāch] dance; dancing",
+      "sentence": "उसका ⟦नाच⟧ देखकर सब हैरान रह गए।",
+      "translation": "Everyone was amazed by her ⟦dancing⟧."
+    },
+    {
+      "n": 2978,
+      "rank": 3911,
+      "word": "वध",
+      "pos": "noun",
+      "meaning": "[vadh] killing; slaying (formal, as of a demon in a myth)",
+      "sentence": "राम ने रावण का ⟦वध⟧ किया।",
+      "translation": "Rama ⟦slew⟧ Ravana."
+    },
+    {
+      "n": 2979,
+      "rank": 3912,
+      "word": "दीपक",
+      "pos": "noun",
+      "meaning": "[dīpak] (oil) lamp",
+      "sentence": "शाम को मंदिर में ⟦दीपक⟧ जलाओ।",
+      "translation": "Light the ⟦lamp⟧ at the shrine in the evening."
+    },
+    {
+      "n": 2980,
+      "rank": 3915,
+      "word": "गोलीबारी",
+      "pos": "noun",
+      "meaning": "[golībārī] firing; shooting",
+      "sentence": "सीमा पर फिर से ⟦गोलीबारी⟧ हुई।",
+      "translation": "There was ⟦firing⟧ on the border again."
+    },
+    {
+      "n": 2981,
+      "rank": 3916,
+      "word": "पकना",
+      "pos": "verb",
+      "meaning": "[paknā] to ripen; to be cooked",
+      "sentence": "आम अभी ⟦पके⟧ नहीं हैं।",
+      "translation": "The mangoes aren't ⟦ripe⟧ yet.",
+      "form": "पके"
+    },
+    {
+      "n": 2982,
+      "rank": 3917,
+      "word": "उपाधि",
+      "pos": "noun",
+      "meaning": "[upādhi] degree; title",
+      "sentence": "विश्वविद्यालय ने उन्हें मानद ⟦उपाधि⟧ दी।",
+      "translation": "The university gave him an honorary ⟦degree⟧."
+    },
+    {
+      "n": 2983,
+      "rank": 3918,
+      "word": "ससुर",
+      "pos": "noun",
+      "meaning": "[sasur] father-in-law",
+      "sentence": "मेरे ⟦ससुर⟧ जी बहुत अच्छे इंसान हैं।",
+      "translation": "My ⟦father-in-law⟧ is a very good man."
+    },
+    {
+      "n": 2984,
+      "rank": 3919,
+      "word": "खोपड़ी",
+      "pos": "noun",
+      "meaning": "[khopṛī] skull; (informal) head",
+      "sentence": "उसकी ⟦खोपड़ी⟧ में कुछ नहीं घुसता।",
+      "translation": "Nothing gets into his ⟦head⟧."
+    },
+    {
+      "n": 2985,
+      "rank": 3921,
+      "word": "चिकना",
+      "pos": "adj",
+      "meaning": "[chiknā] smooth; slippery; greasy",
+      "sentence": "फ़र्श ⟦चिकना⟧ है, ध्यान से चलो।",
+      "translation": "The floor is ⟦slippery⟧, walk carefully."
+    },
+    {
+      "n": 2986,
+      "rank": 3923,
+      "word": "सेर",
+      "pos": "noun",
+      "meaning": "[ser] seer (an old weight, about a kilo)",
+      "sentence": "पहले अनाज ⟦सेर⟧ के हिसाब से तौला जाता था।",
+      "translation": "Grain used to be weighed by the ⟦seer⟧."
+    },
+    {
+      "n": 2987,
+      "rank": 3928,
+      "word": "समंदर",
+      "pos": "noun",
+      "meaning": "[samandar] sea (spoken)",
+      "sentence": "हम शाम को ⟦समंदर⟧ किनारे घूमने गए।",
+      "translation": "We went for a walk by the ⟦sea⟧ in the evening."
+    },
+    {
+      "n": 2988,
+      "rank": 3929,
+      "word": "रिसाव",
+      "pos": "noun",
+      "meaning": "[risāv] leak; leakage",
+      "sentence": "छत से पानी का ⟦रिसाव⟧ हो रहा है।",
+      "translation": "Water is ⟦leaking⟧ from the roof."
+    },
+    {
+      "n": 2989,
+      "rank": 3930,
+      "word": "संप्रदाय",
+      "pos": "noun",
+      "meaning": "[sampradāy] sect; (religious) community",
+      "sentence": "यह मंदिर एक ख़ास ⟦संप्रदाय⟧ का है।",
+      "translation": "This temple belongs to a particular ⟦sect⟧."
+    },
+    {
+      "n": 2990,
+      "rank": 3932,
+      "word": "प्रेत",
+      "pos": "noun",
+      "meaning": "[pret] ghost; evil spirit (भूत-प्रेत: ghosts and spirits)",
+      "sentence": "दादी ⟦भूत-प्रेत⟧ की कहानियाँ सुनाती थीं।",
+      "translation": "Grandma used to tell ⟦ghost⟧ stories."
+    },
+    {
+      "n": 2991,
+      "rank": 3934,
+      "word": "थूक",
+      "pos": "noun",
+      "meaning": "[thūk] spit; saliva (थूकना: to spit)",
+      "sentence": "उँगली पर ⟦थूक⟧ लगाकर नोट मत गिनो।",
+      "translation": "Don't count notes with ⟦spit⟧ on your finger."
+    },
+    {
+      "n": 2992,
+      "rank": 3939,
+      "word": "नर",
+      "pos": "noun",
+      "meaning": "[nar] male; man (formal)",
+      "sentence": "⟦नर⟧ मोर मादा से ज़्यादा सुंदर होता है।",
+      "translation": "The ⟦male⟧ peacock is more beautiful than the female."
+    },
+    {
+      "n": 2993,
+      "rank": 3941,
+      "word": "विद्या",
+      "pos": "noun",
+      "meaning": "[vidyā] knowledge; learning",
+      "sentence": "⟦विद्या⟧ सबसे बड़ा धन है।",
+      "translation": "⟦Knowledge⟧ is the greatest wealth."
+    },
+    {
+      "n": 2994,
+      "rank": 3943,
+      "word": "पुराण",
+      "pos": "noun",
+      "meaning": "[purāṇ] Purana (ancient Hindu scripture)",
+      "sentence": "दादी रोज़ सुबह ⟦पुराण⟧ पढ़ती हैं।",
+      "translation": "Grandma reads the ⟦Puranas⟧ every morning."
+    },
+    {
+      "n": 2995,
+      "rank": 3945,
+      "word": "विश्वासघात",
+      "pos": "noun",
+      "meaning": "[vishvāsghāt] betrayal",
+      "sentence": "उसने मेरे साथ ⟦विश्वासघात⟧ किया।",
+      "translation": "He ⟦betrayed⟧ me."
+    },
+    {
+      "n": 2996,
+      "rank": 3948,
+      "word": "उन्नति",
+      "pos": "noun",
+      "meaning": "[unnati] progress; advancement",
+      "sentence": "मेहनत से ही ⟦उन्नति⟧ होती है।",
+      "translation": "⟦Progress⟧ comes only through hard work."
+    },
+    {
+      "n": 2997,
+      "rank": 3950,
+      "word": "पटाखा",
+      "pos": "noun",
+      "meaning": "[paṭākhā] firecracker",
+      "sentence": "बच्चे दिवाली पर ⟦पटाखे⟧ चलाते हैं।",
+      "translation": "Kids set off ⟦firecrackers⟧ at Diwali.",
+      "form": "पटाखे"
+    },
+    {
+      "n": 2998,
+      "rank": 3951,
+      "word": "राजस्व",
+      "pos": "noun",
+      "meaning": "[rājasva] revenue (formal)",
+      "sentence": "सरकार को शराब से भारी ⟦राजस्व⟧ मिलता है।",
+      "translation": "The government earns huge ⟦revenue⟧ from alcohol."
+    },
+    {
+      "n": 2999,
+      "rank": 3952,
+      "word": "नशीला",
+      "pos": "adj",
+      "meaning": "[nashīlā] intoxicating; (of drugs) narcotic; (of eyes) dreamy",
+      "sentence": "⟦नशीले⟧ पदार्थों से दूर रहो।",
+      "translation": "Stay away from ⟦drugs⟧.",
+      "form": "नशीले"
+    },
+    {
+      "n": 3000,
+      "rank": 3953,
+      "word": "अनपढ़",
+      "pos": "adj",
+      "meaning": "[anpaṛh] illiterate; uneducated",
+      "sentence": "मेरी दादी ⟦अनपढ़⟧ थीं, पर बहुत समझदार थीं।",
+      "translation": "My grandmother was ⟦illiterate⟧ but very wise."
     }
   ]
 }
