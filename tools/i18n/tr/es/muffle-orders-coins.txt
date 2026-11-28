@@ -1,0 +1,5 @@
+# Muffle orders and the feast pay coins and wake no words (the owner, 2026-11-28).
+421d4257	Completa el pedido de un Muffle con tu granero y te paga en monedas.
+f1ee8fbe	Los Muffles quieren cosechas de tu granero. Cada pedido paga monedas.
+04489c52	Tráenos lo que pedimos de tu granero. Pagamos en monedas.
+0e568b33	Solo en un día de fiesta. Los Muffles celebran un festín contigo y te pagan 15 monedas.

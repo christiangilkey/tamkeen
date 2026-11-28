@@ -1,0 +1,5 @@
+# Muffle orders and the feast pay coins and wake no words (the owner, 2026-11-28).
+421d4257	Atenda ao pedido de um Muffle com o seu celeiro e ele paga você em moedas.
+f1ee8fbe	Os Muffles querem colheitas do seu celeiro. Cada pedido paga moedas.
+04489c52	Traga o que pedimos do seu celeiro. Pagamos em moedas.
+0e568b33	Só em dia de festa. Os Muffles fazem um banquete com você e lhe pagam 15 moedas.

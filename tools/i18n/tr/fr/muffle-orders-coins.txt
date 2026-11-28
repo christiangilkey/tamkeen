@@ -1,0 +1,5 @@
+# Muffle orders and the feast pay coins and wake no words (the owner, 2026-11-28).
+421d4257	Remplis la commande d'un Muffle avec ta grange, et il te paie en pièces.
+f1ee8fbe	Les Muffles veulent des récoltes de ta grange. Chaque commande paie des pièces.
+04489c52	Apporte-nous ce qu'on demande de ta grange. On paie en pièces.
+0e568b33	Seulement un jour de fête. Les Muffles festoient avec toi et te paient 15 pièces.

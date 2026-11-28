@@ -1,0 +1,5 @@
+# Muffle orders and the feast pay coins and wake no words (the owner, 2026-11-28).
+421d4257	Tumana ang order sa usa ka Muffle gikan sa imong kamalig ug bayran ka niya og coin.
+f1ee8fbe	Gusto sa mga Muffle og ani gikan sa imong kamalig. Matag order mobayad og coin.
+04489c52	Dad-a kanamo ang among gipangayo gikan sa imong kamalig. Mobayad kami og coin.
+0e568b33	Sa adlaw lang sa pista. Nagkombira uban kanimo ang mga Muffle ug bayran ka nila og 15 ka coin.

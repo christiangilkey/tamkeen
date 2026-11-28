@@ -8,7 +8,7 @@ import { snippetPlayer } from "../snippetplayer.js";
 import { cardSayer } from "../voiceplay.js";
 import { openModal } from "../components/modal.js";
 import { t } from "../i18n.js";
-import { detectLanguage, setLang, studyLanguage } from "../languages.js";
+import { detectLanguage, setLang } from "../languages.js";
 import { plan, states } from "../review/deck.js";
 import { dayNumber as reviewDay } from "../review/fsrs.js";
 import { FEEDS_PER_DAY, garden, shrineRate, shrineTier, stardustBoost } from "./idle.js";
@@ -16,13 +16,11 @@ import { SHRINE_LINES } from "./shrinelines.js";
 import { TYPES } from "./data.js";
 import { describe, formOf } from "./genome.js";
 import { artCache, composeCreature } from "./render.js";
-import { LINES, knownKeys, readLine } from "./muffles.js";
 import { warmPorridge } from "./talents.js";
 import * as social from "../social.js";
 import { cleanName, cleanProfiles } from "./remote.js";
 import {
   FAVOURITES, GROUP_NAME, RECIPES, canCook, cook, feedCrop, festivalDay, fillOrder, have, isFavourite, makeBait, sell, sellPrice,
-  wake, wokenKeys,
 } from "./farmuses.js";
 import { answerQuestion, markDue, pickQuestion, weekNumber } from "./rules.js";
 import { pondWords } from "./fishing.js";
@@ -614,7 +612,7 @@ function recipeCard(r, { changed = () => {}, again = () => {} } = {}) {
     const res = cook(game, rr.id, { ...opts, porridge: warmPorridge });
     if (typeof res === "string") { toast(t(res), { error: true }); return false; }
     sfx("lucky");
-    if (rr.id === "feast") wakeWords(game, 3).then((w) => toast(w.length ? t("Words woke up: {0}", w.join(", ")) : t("The Muffles feast with you.")));
+    if (rr.id === "feast") toast(t("The Muffles feast with you.")); // (and pay FEAST_COINS: farmuses.cook; no word wakes)
     else toast(t("You cooked: {0}", recipeName(rr)));
     saveGame();
     changed();
@@ -664,7 +662,8 @@ export function openFruitStall({ changed = () => {} } = {}) {
   });
 }
 
-/** A Muffle's order: "5 carrots, please". Give them from the barn: glow, and one of their words wakes. */
+/** A Muffle's order: "5 carrots, please". Give them from the barn: they pay coins. No word wakes (the owner, 2026-11-28: "The word should only be woken up by the user actually learning the word, not by some
+ * reward as a game gimmick"). */
 export function openOrder(order, folkName, { changed = () => {} } = {}) {
   const game = getGame();
   details((d) => {
@@ -675,36 +674,19 @@ export function openOrder(order, folkName, { changed = () => {} } = {}) {
       pic: cropIcon(order.crop, 64),
       facts: [fact("Wants", `<span>${order.n} × ${t(order.crop.name)}</span>`), fact("You have", `<span>${fmt(have(game, order.crop.id))}</span>`),
         fact("Pays", amount("coins", order.coins))],
-      text: "Fill a Muffle's order and one of their forgotten words wakes up: it shows in their speech from now on.",
+      text: "Fill a Muffle's order from your barn and they pay you in coins.",
       note: can ? "" : t("Grow some more first: the order waits until tomorrow."),
       buttons: [{ word: "Close", run: () => d.close() }, { word: "Give", primary: true, disabled: !can, run: () => {
         const r = fillOrder(game, g, order.i);
         if (typeof r === "string") { toast(t(r), { error: true }); return; }
         sfx("lucky");
-        wakeWords(game, 1).then((w) => toast(w.length ? t("Thank you! A word woke up: {0}", w[0]) : t("Thank you!")));
+        toast(t("Thank you!"));
         saveGame();
         changed();
         d.close();
       } }],
     };
   });
-}
-
-/** Wake `n` of the Muffles' forgotten words in the language being learned: words of their lines you don't know yet,
- * which from now on show in their speech. Resolves to the words woken (as written). */
-export async function wakeWords(game, n) {
-  const lang = studyLanguage();
-  let vocab = [];
-  try { vocab = await api("/vocab"); } catch { /* none known: any word may wake */ }
-  const known = new Set([...knownKeys(vocab, new Set(), game.review, lang), ...wokenKeys(game, lang)]);
-  const pool = [];
-  for (const lines of Object.values(LINES[lang] || {})) {
-    for (const line of lines) for (const w of readLine(line, known, lang).words) if (!w.known && w.key && !pool.some((p) => p.key === w.key)) pool.push(w);
-  }
-  const picked = [];
-  while (picked.length < n && pool.length) picked.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
-  if (picked.length) { wake(game, lang, picked.map((w) => w.key)); saveGame(); }
-  return picked.map((w) => w.text.replace(/[.,!?¡¿،؛؟:;"'«»()…]/g, ""));
 }
 
 // ---------- slice 5: upgrades, decorations, the Cropdex, the friends' harvest board ----------

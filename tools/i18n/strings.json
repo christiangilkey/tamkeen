@@ -18700,11 +18700,6 @@
   "f": "web/js/game/farm-ui.js"
  },
  {
-  "id": "3bab8441",
-  "k": "Words woke up: {0}",
-  "f": "web/js/game/farm-ui.js"
- },
- {
   "id": "222b9eed",
   "k": "The Muffles feast with you.",
   "f": "web/js/game/farm-ui.js"
@@ -18760,18 +18755,13 @@
   "f": "web/js/game/farm-ui.js"
  },
  {
-  "id": "35864625",
-  "k": "Fill a Muffle's order and one of their forgotten words wakes up: it shows in their speech from now on.",
+  "id": "421d4257",
+  "k": "Fill a Muffle's order from your barn and they pay you in coins.",
   "f": "web/js/game/farm-ui.js"
  },
  {
   "id": "243a0db8",
   "k": "Grow some more first: the order waits until tomorrow.",
-  "f": "web/js/game/farm-ui.js"
- },
- {
-  "id": "f2c752a4",
-  "k": "Thank you! A word woke up: {0}",
   "f": "web/js/game/farm-ui.js"
  },
  {
@@ -19445,8 +19435,8 @@
   "f": "web/js/game/farmuses.js"
  },
  {
-  "id": "6ee60d09",
-  "k": "Only on a festival day. The Muffles feast with you, and 3 of their forgotten words wake at once.",
+  "id": "0e568b33",
+  "k": "Only on a festival day. The Muffles feast with you and pay you 15 coins.",
   "f": "web/js/game/farmuses.js"
  },
  {
@@ -23270,13 +23260,13 @@
   "f": "web/js/game/market.js"
  },
  {
-  "id": "2d402495",
-  "k": "Muffles want crops from your barn. Each order pays coins and wakes one of their forgotten words.",
+  "id": "f1ee8fbe",
+  "k": "Muffles want crops from your barn. Each order pays coins.",
   "f": "web/js/game/market.js"
  },
  {
-  "id": "a67f5ce4",
-  "k": "Bring us what we ask for from your barn. We pay in coins, and you'll hear one of our old words again.",
+  "id": "04489c52",
+  "k": "Bring us what we ask for from your barn. We pay in coins.",
   "f": "web/js/game/market.js"
  },
  {

@@ -1,0 +1,5 @@
+# Muffle orders and the feast pay coins and wake no words (the owner, 2026-11-28).
+421d4257	Erfülle die Bestellung eines Muffles aus deiner Scheune, und er bezahlt dich in Münzen.
+f1ee8fbe	Muffles wollen Ernte aus deiner Scheune. Jeder Auftrag bringt Münzen.
+04489c52	Bring uns aus deiner Scheune, was wir wünschen. Wir zahlen in Münzen.
+0e568b33	Nur an einem Festtag. Die Muffles feiern mit dir ein Festmahl und zahlen dir 15 Münzen.

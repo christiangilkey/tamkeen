@@ -1,0 +1,5 @@
+# Muffle orders and the feast pay coins and wake no words (the owner, 2026-11-28).
+421d4257	Completa l'ordine di un Muffle con il tuo fienile e ti paga in monete.
+f1ee8fbe	I Muffle vogliono raccolti dal tuo fienile. Ogni ordine paga monete.
+04489c52	Portaci quello che chiediamo dal tuo fienile. Paghiamo in monete.
+0e568b33	Solo in un giorno di festa. I Muffle banchettano con te e ti pagano 15 monete.

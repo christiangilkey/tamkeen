@@ -1,6 +1,6 @@
 // What the farm's harvests are for (prototype "farm", slice 4 of tamkeen-plans/farming-plan.md, web/js/game/farmuses.js):
-// food (a favourite crop: Well fed, +5% against the game ONLY), bait, the Cookbook's dishes, Muffle orders that wake a
-// word, selling at the fruit stall. Nothing adds strength in battles between people.
+// food (a favourite crop: Well fed, +5% against the game ONLY), bait, the Cookbook's dishes, Muffle orders that pay
+// coins (no word wakes for them since 2026-11-28), selling at the fruit stall. Nothing adds strength in battles between people.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -149,4 +149,27 @@ test("the game's own rules read the dishes: Focus tea in loot.js, the stew and t
   assert.ok(src("rules.js").includes("newGenome((rand() * 2 ** 32) >>> 0, lean || type)"));
   assert.ok(src("gyms-ui.js").includes("vsGame: true, champion }"));
   assert.ok(src("habitat.js").includes(`st.opens === "garden" && farmOn()) openFruitStall`));
+});
+
+test("orders and the feast wake no words (the owner, 2026-11-28): orders pay coins, the feast three orders' worth", async () => {
+  // "The word should only be woken up by the user actually learning the word, not by some reward as a game gimmick."
+  const { FEAST_COINS, ORDER_COINS } = await import("../../web/js/game/farmuses.js");
+  assert.equal(FEAST_COINS, 3 * ORDER_COINS);
+  const feast = RECIPES.find((r) => r.id === "feast");
+  assert.ok(feast.text.includes(`${FEAST_COINS} coins`), "its card says what it pays");
+  assert.doesNotMatch(feast.text, /wake/);
+  const s = game();
+  farmOf(s).barn = Object.fromEntries(CROPS.map((c) => [`${c.id}:0`, 5]));
+  const coins = Number(s.coins) || 0;
+  assert.deepEqual(cook(s, "feast", {}, sunday), { effect: "feast" });
+  assert.equal(s.coins, coins + FEAST_COINS, "the feast pays");
+  assert.equal(wokenKeys(s, "ar").size, 0, "and no word wakes");
+  const ui = readFileSync(new URL("../../web/js/game/farm-ui.js", import.meta.url), "utf8");
+  assert.doesNotMatch(ui, /wakeWords|\bwake\(/, "nothing on the farm's screens wakes a word");
+  assert.match(ui, /toast\(t\("Thank you!"\)\);/);
+  assert.match(ui, /if \(rr\.id === "feast"\) toast\(t\("The Muffles feast with you\."\)\);/);
+  const market = readFileSync(new URL("../../web/js/game/market.js", import.meta.url), "utf8");
+  assert.doesNotMatch(market + ui, /wakes one of their|forgotten words wakes|old words again/, "no wording promises it");
+  assert.match(readFileSync(new URL("../../web/js/game/muffles.js", import.meta.url), "utf8") + readFileSync(new URL("../../web/js/game/habitat.js", import.meta.url), "utf8"),
+    /wokenKeys\(game, lang\)/, "words woken before stay woken");
 });

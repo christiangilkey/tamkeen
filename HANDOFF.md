@@ -10284,9 +10284,10 @@ from the same chat; 4 and 5 (uses, upgrades, Cropdex screen, talents, creature c
   idle.buySupply; eggs from growing up, rewards or battles leave it waiting; another pie replaces it), gyms-ui the
   Champion's meal x1.1 for one gym fight (vsGame), Picnic basket pushes fedAt 2 days ahead, Berry tart / Moon jelly a
   hue for a day (habitat's ctx.filter, looks only), Lantern soup a glow outside at night and Muffles coming to talk, the
-  Muffle feast on Sundays wakes 3 words, Warm porridge calls talents.js warmPorridge); three Muffle orders a day
-  (`ordersToday`, the same for everyone; a "!" over the Muffle; `fillOrder` pays 1.6x selling and wakes one of their
-  words: `farm.woken[lang]`, read by habitat's muffleSpeak through muffles.readLine's new `key`); the fruit stall
+  Muffle feast on Sundays pays FEAST_COINS (15), Warm porridge calls talents.js warmPorridge); three Muffle orders a day
+  (`ordersToday`, the same for everyone; a "!" over the Muffle; `fillOrder` pays ORDER_COINS). Since 2026-11-28
+  neither wakes a Muffle word (the owner: only learning the word wakes it); words woken before stay woken
+  (`farm.woken[lang]`, read by habitat's muffleSpeak through muffles.readLine's `key`); the fruit stall
   sells harvests (`sellPrice`: half a seed's price, more for rarer). Tests: `tests/js/farmuses.test.mjs`.
 - **Slice 5** (farm.js `UPGRADES`, `DECOR`; farm-ui `openFarmShop` from the seed stand's "Upgrades"): watering can
   (`waterAround`: 1, then 2 thirsty neighbours of a right answer), greenhouse (`underGlass`: the field's top row never

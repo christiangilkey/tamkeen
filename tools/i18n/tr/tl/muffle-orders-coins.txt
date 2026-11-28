@@ -1,0 +1,5 @@
+# Muffle orders and the feast pay coins and wake no words (the owner, 2026-11-28).
+421d4257	Tuparin ang order ng isang Muffle mula sa kamalig mo at babayaran ka niya ng barya.
+f1ee8fbe	Gusto ng mga Muffle ng ani mula sa kamalig mo. Bawat order ay nagbabayad ng barya.
+04489c52	Dalhin mo sa amin ang hinihingi namin mula sa kamalig mo. Nagbabayad kami ng barya.
+0e568b33	Sa araw lang ng pista. Nakikipagpiging sa iyo ang mga Muffle at binabayaran ka nila ng 15 barya.

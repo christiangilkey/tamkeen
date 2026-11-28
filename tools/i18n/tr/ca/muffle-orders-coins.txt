@@ -1,0 +1,5 @@
+# Muffle orders and the feast pay coins and wake no words (the owner, 2026-11-28).
+421d4257	Completa la comanda d'un Muffle amb el teu graner i et paga en monedes.
+f1ee8fbe	Els Muffles volen collites del teu graner. Cada encàrrec paga monedes.
+04489c52	Porta'ns el que et demanem del teu graner. Paguem en monedes.
+0e568b33	Només en un dia de festa. Els Muffles fan un festí amb tu i et paguen 15 monedes.
