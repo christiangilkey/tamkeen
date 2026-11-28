@@ -3,8 +3,9 @@ The streak flame (web/js/review/fire.js), planned by hand on 2026-11-28: one gri
 ../streak_<stage>.aseprite with the Aseprite MCP's draw_pixels (frame 1 whole, each later frame only the pixels that
 change), then exported side by side to web/game-art/ui/streak/streak_<stage>.png and checked against these grids.
 
-Palette: O outline (dark red-brown, not black), R red, o orange, y amber, Y yellow, W cream; stage 6's core b blue,
-c pale blue, w white. Lit from the left: the lighter tones sit on the left of each tongue.
+Palette: O outline (dark red-brown, not black), R red, o orange, y amber, Y yellow, W cream; stage 6 (white-gold)
+adds H white-hot and g burnt gold, which takes the place of red. Lit from the left: the lighter tones sit on the left of each tongue.
 Stages start at 1, 3, 7, 14, 21 and 30 days. Frame times: 170, 150, 130, 120, 100 and 85 ms.
 
-The owner (2026-11-28): fine for now, but the 30+ blue stage gets a redo for the final.
+The owner (2026-11-28): the first 30+ stage had a blue core; it was redrawn as the white-gold core, picked from four
+directions (white-gold, crown of flame, rising embers, white-gold with embers).

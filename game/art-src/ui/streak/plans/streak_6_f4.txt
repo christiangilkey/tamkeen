@@ -1,23 +1,22 @@
-# streak fire, stage 6 frame 4 (planned by hand, one letter per pixel)
+# streak fire, stage 6 frame 4 (planned by hand, one letter per pixel; white-gold core, the owner's pick 2026-11-28)
 O=#5a1608
 R=#b8280e
 o=#ec5d14
 y=#ffa126
 Y=#ffdb4d
 W=#fff4c2
-b=#3a86e0
-c=#9ad6ff
-w=#f4fbff
+H=#ffffff
+g=#d9780a
 SIZE 12 12
-...R...O....
+...H...O....
 .O.....OO...
-OyO...OyOo..
-OyO..OyRO.O.
-OyoOOyYoROoO
-OyYWWbbWYoRO
-OYWbccccbyRO
-OYWbcwwcbyRO
-OYWbwwwcbyRO
-.OYWbccbYRO.
-..OYWbbYyO..
+OYO...OWOH..
+OYO..OYgO.O.
+OYyOOYWYgOyO
+OYWWWHHWYygO
+OYWHHHHWYygO
+OYWHHHHHWygO
+OYWWHHHWYygO
+.OYWWHWWYgO.
+..OYWWWYyO..
 ...OOOOOO...

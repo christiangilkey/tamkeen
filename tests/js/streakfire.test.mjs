@@ -30,6 +30,12 @@ test("each stage has its 4-frame sheet (12x12 frames side by side) and its hand-
     assert.equal(png.readUInt32BE(20), 12, `stage ${s} height`);
     readFileSync(new URL(`game/art-src/ui/streak/streak_${s}.aseprite`, root));
   }
+  // the 30+ stage is the white-gold core (the owner's pick, 2026-11-28), no longer the blue one
+  for (let f = 1; f <= 4; f++) {
+    const plan = read(`game/art-src/ui/streak/plans/streak_6_f${f}.txt`);
+    assert.match(plan, /^H=#ffffff$/m, `frame ${f} has the white-hot heart`);
+    assert.doesNotMatch(plan, /#3a86e0|#9ad6ff/i, `frame ${f} has no blue`);
+  }
 });
 
 test("the flicker stops under reduce motion and while the page is hidden; the badge keeps its size", () => {
