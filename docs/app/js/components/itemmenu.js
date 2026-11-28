@@ -2,7 +2,8 @@
 // as watched manually as well, so that way it goes down to the bottom of my list ... Maybe as a long press", and of the
 // mock-ups, "Option A, hold for a menu"). Press and hold anything in the Library, or a reel on the Reels page, and a
 // sheet rises with its picture and title, then: Mark as watched (or listened to, or read; "not" when it already is),
-// first and in teal; Add to favourites (prototype favourites); Share, where it can be sent already. Anything that doesn't
+// first and in teal; Add to favourites (prototype favourites); Share, where it can be sent already; Delete, in red and
+// last, where the list it is in allows it (it asks first, as its card's Delete does). Anything that doesn't
 // apply is left out (the Library has no folders of its own yet, so no "Move to a folder"). On a computer, right-click
 // opens it. A short tap still opens the item; holding never does. Nothing new shows on the rows themselves.
 // Shared by every version.
@@ -49,8 +50,9 @@ export function setFinished(ep, done, onChange = () => {}) {
   } } });
 }
 
-/** The menu's actions for `ep`: [{label, icon, main, run(x, y)}]; only those that apply. */
-export function itemActions(ep, onChange = () => {}) {
+/** The menu's actions for `ep`: [{label, icon, main, danger, run(x, y)}]; only those that apply. `onDelete`: how its
+ *  list deletes it (asking first), when it can be deleted there. */
+export function itemActions(ep, onChange = () => {}, onDelete = null) {
   const out = [];
   const done = isFinished(ep);
   const words = LABELS[finishWord(ep)];
@@ -60,12 +62,13 @@ export function itemActions(ep, onChange = () => {}) {
   // (not a Netflix title, whose words are Netflix's own; nor what can't be sent: mediaFromEpisode says)
   const media = !isNetflix(ep) && mediaFromEpisode(ep);
   if (media) out.push({ label: t("Share"), icon: "send", run: (x, y) => shareMedia(media, x, y) });
+  if (onDelete) out.push({ label: t("Delete"), icon: "trash", danger: true, run: () => onDelete(ep) });
   return out;
 }
 
 /** The sheet itself, for `ep` (an episode as the library lists it). `held`: opened by a finger still down, whose
  *  lifting must not count as a tap outside the sheet (it would close it at once). */
-export function openItemSheet(ep, { onChange = () => {}, held = false } = {}) {
+export function openItemSheet(ep, { onChange = () => {}, held = false, onDelete = null } = {}) {
   const box = openModal({ cls: "item-sheet-back", cross: false });
   if (held) {
     let guard = true;
@@ -85,8 +88,8 @@ export function openItemSheet(ep, { onChange = () => {}, held = false } = {}) {
   head.querySelector(".is-title").textContent = ep.title || "";
   head.querySelector(".is-sub").textContent = sub;
   const list = h(`<div class="is-acts" role="menu"></div>`);
-  for (const a of itemActions(ep, onChange)) {
-    const b = h(`<button type="button" role="menuitem" class="is-act${a.main ? " main" : ""}">${icon(a.icon, 24)}<span></span></button>`);
+  for (const a of itemActions(ep, onChange, onDelete)) {
+    const b = h(`<button type="button" role="menuitem" class="is-act${a.main ? " main" : ""}${a.danger ? " danger" : ""}">${icon(a.icon, 24)}<span></span></button>`);
     b.querySelector("span").textContent = a.label;
     b.onclick = () => {
       const r = b.getBoundingClientRect();
@@ -109,8 +112,9 @@ if (typeof document !== "undefined" && !document.getElementById("hold-style")) {
 }
 
 /** Make `el` (a Library row or card, a reel's row) open the menu when held (a finger or a pen) or right-clicked. `epOf`
- *  gives its episode at that moment. Does nothing while the prototype is off, or a second time. */
-export function holdMenu(el, epOf, { onChange = () => {} } = {}) {
+ *  gives its episode at that moment; `onDelete` deletes it (asking first) where `canDelete(ep)` says it can be. Does
+ *  nothing while the prototype is off, or a second time. */
+export function holdMenu(el, epOf, { onChange = () => {}, onDelete = null, canDelete = () => !!onDelete } = {}) {
   if (!feature("mark_watched") || !el || el.__holdMenu) return;
   el.__holdMenu = true;
   el.classList.add("hold-menu");
@@ -119,7 +123,7 @@ export function holdMenu(el, epOf, { onChange = () => {} } = {}) {
     if (Date.now() - openedAt < 800) return; // (a phone sends its own long-press as a right-click too: once)
     openedAt = Date.now();
     const ep = epOf();
-    if (ep) openItemSheet(ep, { onChange, held });
+    if (ep) openItemSheet(ep, { onChange, held, onDelete: onDelete && canDelete(ep) ? onDelete : null });
   };
   const end = () => { if (press) { clearTimeout(press.timer); press = null; } };
   el.addEventListener("pointerdown", (e) => {

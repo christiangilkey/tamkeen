@@ -157,8 +157,12 @@ const FOOT = { tree_fruit: 2, tree_round: 2, tree_poplar: 1, bush_flower: 1, bus
   stall: 2, stall_cloth: 2, stall_bread: 2, well: 2, vendor_cart_flowers: 2, bench: 2 };
 const footOf = (id) => FOOT[id] || 1;
 
-const WALKABLE = new Set(["grass", "dirt", "cobbles", "flowers", "tall_grass", "shallows", "bridge"]);
-/** The grid squares (room.js cells over YARD_WALK) the creature can't walk on: the cottage, deep water, the props'
+// (no water: the shallows were walked on until 2026-11-28, the owner: "The creature shouldn't be able to walk on the
+// water": the pond's edge, the harbour's shallows along the shore)
+const WALKABLE = new Set(["grass", "dirt", "cobbles", "flowers", "tall_grass", "bridge"]);
+/** The water tiles (the pond, the harbour): never walked on; the pier crosses them. */
+export const WATER = new Set(["shallows", "deep_water"]);
+/** The grid squares (room.js cells over YARD_WALK) the creature can't walk on: the cottage, the water, the props'
  * feet. `extra`: the squares of what else stands there (room.blockedCells with YARD_WALK). `trophy`: with the trophy
  * fish's deck and post (prototype "trophy_fish"; the post's foot is in the way, its deck walked on). `boat`: with the
  * steam boat's longer pier (prototype "boat"; the boat itself is on deep water). `trail`: with the path north and its

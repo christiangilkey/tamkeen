@@ -61,8 +61,9 @@ export function have(state, want) {
   const flour = want === "grain" ? 2 * (Number(f.flour) || 0) : 0; // (the windmill's flour: two grain each)
   return stock(f, (id) => fits(id, want)).reduce((n, [, k]) => n + k, 0) + flour;
 }
-/** Take `n` of an ingredient from the barn, commonest first (honey: jars). False (nothing taken) when there isn't enough. */
-function take(f, want, n) {
+/** Take `n` of an ingredient from the barn (`f`: farmOf(state)), commonest first (honey: jars). False (nothing taken)
+ * when there isn't enough. (Exported for the festival's order, festival.js.) */
+export function take(f, want, n) {
   if (want === "honey") { if ((Number(f.honey) || 0) < n) return false; f.honey -= n; return true; }
   const list = stock(f, (id) => fits(id, want));
   const flour = want === "grain" ? Number(f.flour) || 0 : 0;

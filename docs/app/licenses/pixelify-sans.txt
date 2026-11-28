@@ -1,8 +1,11 @@
 Pixelify Sans font (the game's numbers, rewards and celebrations), Google Fonts (https://github.com/eifetx/Pixelify-Sans)
 
 Tamkeen shows the game's numbers, rewards and celebrations in Pixelify Sans (web/fonts/PixelifySans-*.woff2): the
-variable font as Google Fonts serves it (weights 400-700), in its Latin, extended-Latin and Cyrillic parts; nothing
-else is changed. The Font Software has no Reserved Font Name.
+variable font as Google Fonts serves it (weights 400-700), in its Latin, extended-Latin and Cyrillic parts, unchanged.
+Its 2 is shown from small fonts of Tamkeen's own, web/fonts/TamkeenPixelTwo-{400,500,600,700}.woff ("Tamkeen Pixel Two"):
+Pixelify's 2 at each weight with its lower-left corner squared (made by tools/fonts/build-pixel-two.mjs). They are a
+Modified Version of the Font Software and are released under the same SIL Open Font License 1.1 below. The Font
+Software has no Reserved Font Name.
 
 Copyright 2021 The Pixelify Sans Project Authors (https://github.com/eifetx/Pixelify-Sans)
 

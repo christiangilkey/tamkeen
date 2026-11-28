@@ -768,7 +768,7 @@ body.rv-open { overflow: hidden; }
 .rp-bar[hidden] { display: none; }
 .rp-calls { flex: none; margin-inline-end: auto; display: inline-flex; align-items: center; gap: var(--s-4); min-height: 32px; padding: var(--s-4) var(--s-12); border: 0;
   border-radius: var(--r-pill); background: var(--gold); color: var(--gold-ink); font-size: var(--fs-14); font-weight: 700; }
-.rp-calls b { font-family: var(--fun-font); font-weight: 600; font-variant-numeric: tabular-nums; }
+.rp-calls { font-family: var(--fun-font); font-weight: 600; font-variant-numeric: tabular-nums; text-align: start; max-width: 100%; }
 .rp-doing { order: 3; flex: 1 1 100%; min-width: 0; font-size: var(--fs-14); text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* A spot check: a plain solid cover over the whole of the cards (the owner, 2026-11-28: "a clean cover ... It should just
    cover the whole thing"), edge to edge, the game left as it is; the word, four meanings, a 3-second bar, in the cards'
@@ -799,3 +799,51 @@ body.rv-open { overflow: hidden; }
 @media (hover: none) { .rp-key { display: none; } }
 .rp-check-verdict { margin: 0; font-size: var(--fs-14); font-weight: 700; }
 .rp-check-verdict[hidden] { display: none; }
+/* The spot check's arcade look (the owner's pick, 2026-11-28: the spot check "needs to be revamped, a little too
+   boring"), for the real check and for practice: the game panels' stepped gold-rim frame round the whole box on the
+   game's night colour, a gold "SPOT CHECK" badge with the spark, the time as eight gold blocks going out one a second,
+   raised pixel buttons with gold number keys that sink when pressed, a teal flash and a big gold verdict for a right
+   answer, a shake for a wrong one. */
+.rp-check { background: var(--game-night); color: var(--game-on); border: 12px solid transparent; image-rendering: pixelated;
+  border-image: url("../game-art/ui/panel_step_dark.png") 3 fill / 12px stretch; padding: var(--s-8) max(var(--s-12), calc((100% - 520px) / 2)); gap: var(--s-12); }
+@media (max-width: 899px) { .rp-check { padding-bottom: max(var(--s-8), env(safe-area-inset-bottom)); } }
+.rp-check-head { align-items: center; }
+.rp-check-head b { display: inline-flex; align-items: center; gap: var(--s-4); padding: var(--s-4) var(--s-8); background: var(--gold); color: var(--gold-ink);
+  font-size: var(--fs-14); letter-spacing: .06em; text-transform: uppercase; clip-path: polygon(0 4px, 4px 4px, 4px 0, calc(100% - 4px) 0, calc(100% - 4px) 4px, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) calc(100% - 4px),
+    calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 4px), 0 calc(100% - 4px)); }
+.rp-check-head b span { color: inherit; font-weight: inherit; }
+.rp-check-head b .px-icon { width: 16px; height: 16px; image-rendering: pixelated; }
+.rp-check-head span.rp-check-left { color: var(--gold); font-weight: 700; }
+.rp-check-bar { display: grid; grid-template-columns: repeat(8, 1fr); gap: var(--s-4); height: 10px; background: none; }
+.rp-check-bar i { display: block; width: auto; height: 100%; background: var(--gold); }
+.rp-check-bar i.off { background: color-mix(in srgb, var(--game-on) 14%, transparent); }
+.rp-check-word { color: var(--game-on); }
+.rp-check-ask { color: color-mix(in srgb, var(--game-on) 72%, transparent); }
+.rp-opt { justify-content: flex-start; gap: var(--s-12); text-align: start; padding: var(--s-8) var(--s-12) var(--s-12); border-radius: 0; clip-path: polygon(0 4px, 4px 4px, 4px 0, calc(100% - 4px) 0, calc(100% - 4px) 4px, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) calc(100% - 4px),
+    calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 4px), 0 calc(100% - 4px));
+  background: var(--game-night-3); color: var(--game-on); border-bottom: 5px solid color-mix(in srgb, var(--game-black) 45%, var(--game-night-3));
+  transition: transform .06s, border-bottom-width .06s; } /* (raised: a darker bottom edge; pressed, it sinks) */
+.rp-opt:disabled { opacity: 1; cursor: default; }
+.rp-opt:disabled:not(.right):not(.wrong) { opacity: .5; }
+.rp-opt:active:not(:disabled) { transform: translateY(3px); border-bottom-width: 2px; }
+.rp-key { position: static; flex: none; display: inline-grid; place-items: center; width: 22px; height: 22px; background: var(--gold); color: var(--gold-ink);
+  font-size: var(--fs-12); font-weight: 700; opacity: 1; clip-path: polygon(0 4px, 4px 4px, 4px 0, calc(100% - 4px) 0, calc(100% - 4px) 4px, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) calc(100% - 4px),
+    calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 4px), 0 calc(100% - 4px)); }
+@media (hover: none) { .rp-key { display: inline-grid; } } /* (the numbers are part of the look on a phone too) */
+.rp-opt.right { background: var(--teal); color: var(--teal-ink); border-bottom-color: color-mix(in srgb, var(--game-black) 30%, var(--teal)); }
+.rp-opt.wrong { background: color-mix(in srgb, var(--danger) 55%, var(--game-night)); color: var(--game-on); }
+.rp-check-verdict.ok { color: var(--gold); font-size: var(--fs-20); text-shadow: 0 3px 0 color-mix(in srgb, var(--game-black) 50%, transparent); }
+.rp-check-verdict.no { color: var(--game-hurt-soft); }
+.rp-ok .rp-opt.right { animation: rp-flash .45s steps(3) both; }
+.rp-ok .rp-check-verdict { animation: rp-pop .3s cubic-bezier(.3, 1.8, .5, 1) both; }
+.rp-no .rp-opt.wrong { animation: rp-shake .36s steps(6) both; }
+@keyframes rp-flash { 0%, 66% { filter: brightness(1.6); } 100% { filter: none; } }
+@keyframes rp-pop { from { transform: scale(.6); opacity: 0; } }
+@keyframes rp-shake { 0%, 100% { transform: none; } 20%, 60% { transform: translateX(-5px); } 40%, 80% { transform: translateX(5px); } }
+@media (prefers-reduced-motion: reduce) { .rp-ok .rp-opt.right, .rp-ok .rp-check-verdict, .rp-no .rp-opt.wrong, .rp-opt { animation: none; transition: none; } }
+/* Practice ("Keep playing", prototype practice_round): marked as practice in teal (plum means a new word), and a Done. */
+.rp-practice-tag { align-self: center; padding: var(--s-4) var(--s-12); border-radius: var(--r-pill); corner-shape: round; background: var(--teal); color: var(--teal-ink);
+  font-size: var(--fs-12); font-weight: 700; }
+.rp-practice-done { align-self: center; min-height: 44px; padding: 0 var(--s-24); border: 1px solid color-mix(in srgb, var(--game-on) 30%, transparent); border-radius: var(--r-s); background: none; color: var(--game-on);
+  font: inherit; font-size: var(--fs-16); font-weight: 700; }
+.rv-panel-actions .rv-practice { background: var(--teal); color: #fff; }

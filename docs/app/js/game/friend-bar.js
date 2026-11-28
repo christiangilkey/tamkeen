@@ -110,8 +110,8 @@ export function gameBar(row, { now = new Date(), game = true, me = false, name =
         me ? "The goal streak in the creature game is a different one: days of listening or reading." : "",
       ], me && today && today.today === "open" ? { label: "Review now", run: () => { location.hash = "#/vocab"; } } : null);
     });
-    // (the streak's own flame at this streak's stage, review/fire.js; mine stays still until today's cards are done)
-    flame.innerHTML = `${fireHtml(n, { still: !!(me && today && today.today === "open") })}<b></b>`;
+    // (the number, then the streak's own flame at its stage, review/fire.js; mine stays still until today's cards are done)
+    flame.innerHTML = `<b></b>${fireHtml(n, { still: !!(me && today && today.today === "open") })}`;
     flame.querySelector("b").textContent = n.toLocaleString();
     bar.append(flame);
   }

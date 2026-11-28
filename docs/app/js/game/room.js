@@ -25,7 +25,8 @@ export const ROOM = {
 export const YARD_DOOR = { x: 25, w: 38, h: 64 };
 
 // Where each decoration belongs (the owner: indoor things in the room, outdoor ones outside, plants planted).
-export const INDOOR = ["bed", "bookshelf", "radio", "food_bowl", "toy_ball", "nest", "lantern_small"];
+export const INDOOR = ["bed", "bookshelf", "radio", "food_bowl", "toy_ball", "nest", "lantern_small",
+  "blossom_lantern", "sun_lantern", "harvest_lantern", "snow_lantern"]; // (the festivals' lanterns, festival.js)
 export const PLANTED = ["flower_red", "flower_blue", "mushroom", "grass_tuft", "bush", "tree_fruit"];
 const bare = (id) => String(id || "").replace(/^decor\//, "");
 /** "indoor", "planted" or "outdoor" for a decoration id ("decor/bed" or "bed"). */
@@ -127,7 +128,9 @@ export function straighten(a, pts, blocked, A = ROOM.walk) {
 }
 
 /** The way from `a` to `b` round the furniture: a list of points ending at `b` (or at the nearest free spot to it).
- * Steps go along rows, columns and diagonals; the list is thinned to its corners. */
+ * Steps go along rows, columns and diagonals; the list is thinned to its corners. When `b` can't be reached (a corner
+ * cut off, the far side of water), the way to the nearest spot to it that can be (2026-11-28: it used to walk there in
+ * a straight line, over whatever was in the way, the water too). */
 export function findPath(a, b, blocked, A = ROOM.walk) {
   const goal = cellOf(freeSpot(b, blocked, A), A);
   const from = cellOf(a, A);
@@ -135,23 +138,30 @@ export function findPath(a, b, blocked, A = ROOM.walk) {
   const open = [{ c: from.c, r: from.r, g: 0, f: 0 }];
   const came = new Map();
   const cost = new Map([[key(from.c, from.r), 0]]);
+  /** The way to cell `cur` (reached), ending exactly at `end`. */
+  const route = (cur, end) => {
+    const cells = [cur];
+    let k = key(cur.c, cur.r);
+    while (came.has(k)) { const p = came.get(k); cells.unshift(p); k = key(p.c, p.r); }
+    // keep only where the direction changes, then the end exactly
+    const pts = [];
+    for (let i = 1; i < cells.length; i++) {
+      const prev = cells[i - 1], here = cells[i], next = cells[i + 1];
+      if (!next || next.c - here.c !== here.c - prev.c || next.r - here.r !== here.r - prev.r) pts.push(pointOf(here.c, here.r, A));
+    }
+    if (pts.length) pts[pts.length - 1] = end; else pts.push(end);
+    return straighten(a, pts, blocked, A);
+  };
+  let best = null; // (the cell reached nearest the goal, for when the goal can't be reached)
   while (open.length) {
     open.sort((x, y) => x.f - y.f);
     const cur = open.shift();
     if (cur.c === goal.c && cur.r === goal.r) {
-      const cells = [cur];
-      let k = key(cur.c, cur.r);
-      while (came.has(k)) { const p = came.get(k); cells.unshift(p); k = key(p.c, p.r); }
-      // keep only where the direction changes, then the end exactly where asked (if that spot was free)
-      const pts = [];
-      for (let i = 1; i < cells.length; i++) {
-        const prev = cells[i - 1], here = cells[i], next = cells[i + 1];
-        if (!next || next.c - here.c !== here.c - prev.c || next.r - here.r !== here.r - prev.r) pts.push(pointOf(here.c, here.r, A));
-      }
-      const end = blocked.has(key(cellOf(b, A).c, cellOf(b, A).r)) ? freeSpot(b, blocked, A) : clampToFloor(b, A);
-      if (pts.length) pts[pts.length - 1] = end; else pts.push(end);
-      return straighten(a, pts, blocked, A);
+      // the end exactly where asked (if that spot was free)
+      return route(cur, blocked.has(key(cellOf(b, A).c, cellOf(b, A).r)) ? freeSpot(b, blocked, A) : clampToFloor(b, A));
     }
+    const h = Math.hypot(goal.c - cur.c, goal.r - cur.r);
+    if (!best || h < best.h) best = { cur, h };
     for (let dc = -1; dc <= 1; dc++) {
       for (let dr = -1; dr <= 1; dr++) {
         if (!dc && !dr) continue;
@@ -166,7 +176,8 @@ export function findPath(a, b, blocked, A = ROOM.walk) {
       }
     }
   }
-  return [clampToFloor(b, A)]; // (walled in: it just goes)
+  if (came.size) return route(best.cur, pointOf(best.cur.c, best.cur.r, A)); // (the goal cut off: as near as it can get)
+  return [clampToFloor(b, A)]; // (walled in, not a step free: it just goes)
 }
 
 /** A point kept on the floor. */

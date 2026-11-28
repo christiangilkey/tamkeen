@@ -130,7 +130,7 @@ export async function render(view, { tab = "" } = {}) {
     // the owner: 0 days shows too).
     if (streak) {
       const n = game ? streakNow(game) : 0;
-      const chip = h(`<span class="name-streak${n ? "" : " cold"}" role="img">${fireHtml(n)}<b></b></span>`);
+      const chip = h(`<span class="name-streak${n ? "" : " cold"}" role="img"><b></b>${fireHtml(n)}</span>`);
       chip.querySelector("b").textContent = n.toLocaleString();
       const label = n === 1 ? "Daily streak: 1 day" : `Daily streak: ${n} days`;
       chip.title = label;

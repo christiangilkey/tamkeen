@@ -23,6 +23,9 @@ import { clipOf, packStore } from "../coursepacks.js";
 import { dictationOn, dictationPanel } from "./dictation.js";
 import { appSound } from "../appvolume.js";
 import { sayText } from "../saytext.js";
+import { feature } from "../prototype.js";
+import { t } from "../i18n.js";
+import { canMark, knownOf, openUnitCheck, setKnown } from "./courseknown.js";
 
 const url = (name) => courseUrl(name, { platform, host: typeof location !== "undefined" ? location.hostname : "" });
 const lsGet = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
@@ -65,6 +68,17 @@ export function coursePanel(box, lang, { onCards = () => {}, course: courseId = 
   player.addEventListener("timeupdate", () => { if (player.currentTime >= stopAt) player.pause(); });
   let closeDict = null; // "Type what you hear", while it is open in a unit
   let course = null, cards = [], prog = null;
+  // "Known" (prototype "course_known": courseknown.js): the course's words marked known, by number; they count in a
+  // unit's progress as words in the cards do.
+  let known = new Set();
+  const knownOn = () => feature("course_known");
+  /** A unit's words done: in the cards, or (with "Known") marked known. */
+  const doneIn = (u) => u.words.filter((w) => prog.have.has(w.n) || known.has(w.n)).length;
+  async function refreshKnown() {
+    if (!knownOn() || !course) return;
+    try { known = await knownOf(course.words || [], lang); } catch { /* as it was */ }
+    if (repaint) repaint();
+  }
   let unitsAt = null; // where the list of units was scrolled to when a unit opened: back comes to the same place
   const scroller = () => box.closest("#view");
   let underBar = null; // keeps a unit's bar just under the library's own sticky bar, whose height changes with the screen
@@ -101,6 +115,7 @@ export function coursePanel(box, lang, { onCards = () => {}, course: courseId = 
     }
     await refreshCards();
     upgradeCards(); // (in the background: nothing on screen depends on it)
+    refreshKnown(); // (in the background too: the screen is painted again once the known words are counted)
     const open = Number(lsGet(`course:${id}:unit`)) || 0;
     if (open && unitsOf(course).some((u) => u.n === open && u.ready)) drawUnit(open);
     else drawCourse();
@@ -129,7 +144,9 @@ export function coursePanel(box, lang, { onCards = () => {}, course: courseId = 
     lsSet(`course:${id}:unit`, "");
     const inCards = prog.have.size;
     const pct = Math.round((inCards / prog.planned) * 100);
-    const next = prog.next;
+    const allUnits = unitsOf(course);
+    const counted = (u) => (knownOn() ? doneIn(allUnits.find((x) => x.n === u.n) || { words: [] }) : u.have);
+    const next = knownOn() ? prog.units.find((u) => u.ready && counted(u) < u.count) || null : prog.next;
     box.innerHTML = "";
     const head = h(`<section class="course-head">
       <div class="ch-title"><h2 translate="no"></h2><span class="ch-sub"><span class="ch-variety" translate="no"></span><span>${course.dialect
@@ -145,16 +162,36 @@ export function coursePanel(box, lang, { onCards = () => {}, course: courseId = 
     box.append(head);
     const grid = h(`<div class="course-units"></div>`);
     for (const u of prog.units) {
-      const done = u.ready && u.have === u.count;
-      const tile = h(`<button type="button" class="cu-tile${u.ready ? "" : " soon"}${done ? " done" : u.have ? " started" : ""}" ${u.ready ? "" : "disabled"}>
+      const have = counted(u);
+      const done = u.ready && have === u.count;
+      const allCards = u.have === u.count;
+      const tile = h(`<button type="button" class="cu-tile${u.ready ? "" : " soon"}${done ? " done" : have ? " started" : ""}" ${u.ready ? "" : "disabled"}>
         <span class="cu-n">${u.n}</span>
         <span class="cu-range">Words ${u.from}–${u.to}</span>
-        <span class="cu-state">${!u.ready ? "Coming soon" : done ? `${icon("check", 14)} All in your cards` : `${u.have} of ${u.count}`}</span>
-        <span class="cu-meter"><span style="width:${u.count ? Math.round((u.have / u.count) * 100) : 0}%"></span></span>
+        <span class="cu-state">${!u.ready ? "Coming soon" : done ? (allCards ? `${icon("check", 14)} All in your cards` : `${icon("check", 14)} ${t("Done")}`) : `${have} of ${u.count}`}</span>
+        <span class="cu-meter"><span style="width:${u.count ? Math.round((have / u.count) * 100) : 0}%"></span></span>
       </button>`);
       if (u.ready) tile.onclick = () => drawUnit(u.n);
-      grid.append(tile);
+      if (!knownOn() || !u.ready) { grid.append(tile); continue; }
+      // The whole unit known at once, after a check on its words (courseknown.js openUnitCheck): the box in its corner.
+      const unit = allUnits.find((x) => x.n === u.n);
+      const all = unit.words.every((w) => known.has(w.n));
+      const cell = h(`<div class="cu-cell"></div>`);
+      const box2 = h(`<button type="button" class="cu-check${all ? " on" : ""}" role="checkbox" aria-checked="${all}">${icon("check", 16)}</button>`);
+      box2.title = all ? t("Every word of unit {0} is known", u.n) : t("Mark every word of unit {0} as known", u.n);
+      box2.setAttribute("aria-label", box2.title);
+      box2.onclick = async () => {
+        if (all || !(await canMark(lang))) return;
+        openUnitCheck({ unit, known, pool: course.words || [], lang, onPass: async () => {
+          await setKnown(unit.words.filter((w) => !known.has(w.n)), lang, true);
+          await refreshKnown();
+          if (box.querySelector(".course-units")) drawCourse();
+        } });
+      };
+      cell.append(tile, box2);
+      grid.append(cell);
     }
+    repaint = () => { if (grid.isConnected) drawCourse(); };
     box.append(grid);
     const s = scroller();
     if (from && s) {
@@ -194,7 +231,8 @@ export function coursePanel(box, lang, { onCards = () => {}, course: courseId = 
     const addAll = head.querySelector(".cu-addall");
     const paintHead = () => {
       const left = missing().length;
-      head.querySelector(".cu-count").textContent = `Words ${unit.from}–${unit.to} · ${unit.words.length - left} of ${unit.words.length} in your cards`;
+      head.querySelector(".cu-count").textContent = `Words ${unit.from}–${unit.to} · ${unit.words.length - left} of ${unit.words.length} in your cards`
+        + (knownOn() ? ` · ${t("{0} known", unit.words.filter((w) => known.has(w.n)).length)}` : "");
       addAll.hidden = !left;
       addAll.textContent = left === unit.words.length ? `Add all ${left} to my cards` : `Add the other ${left}`;
     };
@@ -214,6 +252,7 @@ export function coursePanel(box, lang, { onCards = () => {}, course: courseId = 
         <div class="cw-actions">
           ${sayable(w, course) ? `<button type="button" class="ghost cw-play" data-part="word">${icon("sound", 15)} Word</button>
           <button type="button" class="ghost cw-play" data-part="sentence">${icon("sound", 15)} Sentence</button>` : ""}
+          ${knownOn() ? `<button type="button" class="ghost cw-known" aria-pressed="false">${icon("check", 15)} <span>Known</span></button>` : ""}
           <span class="spacer"></span>
           <button type="button" class="cw-add"></button>
         </div>
@@ -224,6 +263,12 @@ export function coursePanel(box, lang, { onCards = () => {}, course: courseId = 
       tappable(row.querySelector(".cw-sent"), lang, { tr: String(w.translation || "").replace(/[⟦⟧]/g, ""), source: course.title });
       for (const b of row.querySelectorAll(".cw-play")) b.onclick = () => play(w, b.dataset.part);
       row.querySelector(".cw-add").onclick = (e) => add([w], e.currentTarget);
+      const kb = row.querySelector(".cw-known");
+      if (kb) kb.onclick = async () => { // (marked again: no longer known)
+        if (kb.disabled || !(await canMark(lang))) return;
+        kb.disabled = true;
+        try { await setKnown([w], lang, !known.has(w.n)); await refreshKnown(); } finally { kb.disabled = false; }
+      };
       rows.set(w.n, row);
       list.append(row);
     }
@@ -235,6 +280,8 @@ export function coursePanel(box, lang, { onCards = () => {}, course: courseId = 
         b.disabled = inCards;
         b.className = inCards ? "cw-add done" : "cw-add";
         b.innerHTML = inCards ? `${icon("check", 15)} In my cards` : `${icon("plus", 15)} Add`;
+        const kb = row.querySelector(".cw-known");
+        if (kb) { const on = known.has(num); kb.classList.toggle("on", on); kb.setAttribute("aria-pressed", String(on)); }
       }
     };
     paintRows();

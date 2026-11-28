@@ -14,6 +14,7 @@
 
 export const PROTOTYPES = {
   glyph_cave: { name: "The Wellspring Trail and the glyph cave: a path north from the village to a two-screen trail and a cave where the Wellspring Glyph counts the known words of the 3,000 most common (its card, the word wall, the coverage line, the chapters, the Arabic dialects' mini glyphs)", released: true, since: "2026-11-28" },
+  seasons_festival: { name: "The seasonal festival: on Sundays the market square dresses up for the week's season (bunting, paper lanterns, the season's table) and a Muffle asks for three of the season's crops, for 25 coins and the season's lantern for home", released: false, since: "2026-11-28" },
   review_play: { name: "Review while you play: on the fishing pond and the farm page, your flashcards docked over the game on a phone and beside it on a computer; each answer lands a fish or tends a plot, the same for either answer; spot checks on about 1 in 6 Remembered cards (four meanings) and a memory calls meter that raises the odds of rare finds; the cards are the only way to play there (no Quick play since 2026-11-28)", released: true, since: "2026-11-28" },
   games_content: { name: "Home is Games and Library is Content (the tabs' names), and Home without the greeting", released: true, since: "2026-11-27" },
   library_physics: { name: "Content's Home: drag the bubbles about, and the others make room (kept on this device)", released: true, since: "2026-11-27" },
@@ -65,6 +66,8 @@ export const PROTOTYPES = {
   meaning_first: { name: "Add words from the meaning: leave the word empty and type its meaning (or paste \"= library\"), and Tamkeen finds the word in the language you're learning, then fills in the rest", released: true, since: "2026-11-25" },
   favourites: { name: "Favourites: a heart at the top of every player and reader (podcasts, YouTube, reels, books and audiobooks, Movies/TV, webpages, your own files and lessons) and a Favourites place in Content with all of them, the one marked last first, with chips for one kind; synced to your other devices through your own Google Drive", released: false, since: "2026-11-28" },
   mark_watched: { name: "Hold for a menu: press and hold anything in Content (or a reel on the Reels page), or right-click it on a computer, for a sheet with Mark as watched (listened to, read; or not), Add to favourites and Share; marked, it goes down among the finished ones under a small Watched heading, with Undo; synced to your other devices, the un-marking too", released: false, since: "2026-11-28" },
+  course_known: { name: "Known in Basics: a Known button on every word of a course unit (it goes in the words you have met, drawn white in every text, and counts in the unit's progress) and a box in each unit's corner to mark all of it known after a check on up to 20 of its words, 80% right needed; no reward for it", released: false, since: "2026-11-28" },
+  practice_round: { name: "Keep playing: when the cards are done under a game, the summary offers practice on words already learned (the word and four meanings, the weakest and the ones just missed first, until Done); marked as practice; it changes no schedule, memory calls, goal or streak; a right answer lands a fish or tends a plot, Common or Uncommon at most", released: false, since: "2026-11-28" },
 };
 
 const KEY = "tamkeenPrototype";

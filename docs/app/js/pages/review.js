@@ -194,7 +194,7 @@ async function play(el, frames, options) {
  */
 export function openReview({ words, allWords = words, log, scope = "", playSnippet, say = null, onDelete = () => {},
   folders = () => [], setFolder = async () => false, newFolder = async () => null, onClose = () => {}, extraNew = 0,
-  dock = null, onTurn = null, onAnswer = null, hold = () => false }) {
+  dock = null, onTurn = null, onAnswer = null, hold = () => false, onPractice = null }) {
   if (document.querySelector(".rv")) return null;
   const cards = states(log);
   let perDay = newPerDay();
@@ -1341,9 +1341,13 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
       </div>
       <div class="rv-panel-actions">
         ${more ? `<button type="button" class="rv-more">Learn ${more} more new word${more === 1 ? "" : "s"}</button>` : ""}
+        ${dock && onPractice ? `<button type="button" class="rv-practice">Keep playing</button>` : ""}
         <button type="button" class="rv-done">Done</button>
       </div>`;
     panel.querySelector(".rv-done").onclick = () => close();
+    // (docked beside a game, prototype "practice_round": practice on words already learned, game/reviewplay.js)
+    const keepPlaying = panel.querySelector(".rv-practice");
+    if (keepPlaying) keepPlaying.onclick = () => onPractice();
     const found = panel.querySelector(".rv-finds");
     if (found) {
       for (let i = TIERS.length - 1; i >= 0; i--) {

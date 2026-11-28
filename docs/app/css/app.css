@@ -71,30 +71,52 @@
 }
 
 /* The game's numbers, rewards and celebrations: Pixelify Sans (SIL Open Font License, licenses/pixelify-sans.txt),
-   the owner's pick (2026-11-27), a pixel font to match the game's pixel art; weights 400-700. */
-@font-face {
-  font-family: "Pixelify Sans";
-  src: url("../fonts/PixelifySans-latin.woff2") format("woff2");
-  font-weight: 400 700;
-  font-display: swap;
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
-    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-@font-face {
-  font-family: "Pixelify Sans";
-  src: url("../fonts/PixelifySans-latin-ext.woff2") format("woff2");
-  font-weight: 400 700;
-  font-display: swap;
+   the owner's pick (2026-11-27), a pixel font to match the game's pixel art; weights 400-700. Its 2 is our own (the owner,
+   2026-11-28: "it needs a sharper corner on the bottom left to make it more distinct from other numbers"): Pixelify's 2 on
+   its own grid with that corner squared, one file a weight (tools/fonts/build-pixel-two.mjs), and Pixelify's faces leave
+   U+0032 out. Every face is given in the same four weight bands, because a browser picks a band of faces by weight before
+   it looks at which characters each has: with Pixelify as one 400-700 face, our 2s were never asked. (Each Pixelify file
+   is still downloaded once: the bands share its address, and it is variable, so each band keeps its own weights.) */
+@font-face { font-family: "Pixelify Sans"; src: url("../fonts/TamkeenPixelTwo-400.woff") format("woff"); font-weight: 400 449; font-display: swap;
+  unicode-range: U+0032; }
+@font-face { font-family: "Pixelify Sans"; src: url("../fonts/PixelifySans-latin.woff2") format("woff2"); font-weight: 400 449; font-display: swap;
+  unicode-range: U+0000-0031, U+0033-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Pixelify Sans"; src: url("../fonts/PixelifySans-latin-ext.woff2") format("woff2"); font-weight: 400 449; font-display: swap;
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF,
-    U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
-}
-@font-face {
-  font-family: "Pixelify Sans";
-  src: url("../fonts/PixelifySans-cyrillic.woff2") format("woff2");
-  font-weight: 400 700;
-  font-display: swap;
-  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
-}
+    U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Pixelify Sans"; src: url("../fonts/PixelifySans-cyrillic.woff2") format("woff2"); font-weight: 400 449; font-display: swap;
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: "Pixelify Sans"; src: url("../fonts/TamkeenPixelTwo-500.woff") format("woff"); font-weight: 450 549; font-display: swap;
+  unicode-range: U+0032; }
+@font-face { font-family: "Pixelify Sans"; src: url("../fonts/PixelifySans-latin.woff2") format("woff2"); font-weight: 450 549; font-display: swap;
+  unicode-range: U+0000-0031, U+0033-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Pixelify Sans"; src: url("../fonts/PixelifySans-latin-ext.woff2") format("woff2"); font-weight: 450 549; font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF,
+    U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Pixelify Sans"; src: url("../fonts/PixelifySans-cyrillic.woff2") format("woff2"); font-weight: 450 549; font-display: swap;
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: "Pixelify Sans"; src: url("../fonts/TamkeenPixelTwo-600.woff") format("woff"); font-weight: 550 649; font-display: swap;
+  unicode-range: U+0032; }
+@font-face { font-family: "Pixelify Sans"; src: url("../fonts/PixelifySans-latin.woff2") format("woff2"); font-weight: 550 649; font-display: swap;
+  unicode-range: U+0000-0031, U+0033-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Pixelify Sans"; src: url("../fonts/PixelifySans-latin-ext.woff2") format("woff2"); font-weight: 550 649; font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF,
+    U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Pixelify Sans"; src: url("../fonts/PixelifySans-cyrillic.woff2") format("woff2"); font-weight: 550 649; font-display: swap;
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: "Pixelify Sans"; src: url("../fonts/TamkeenPixelTwo-700.woff") format("woff"); font-weight: 650 700; font-display: swap;
+  unicode-range: U+0032; }
+@font-face { font-family: "Pixelify Sans"; src: url("../fonts/PixelifySans-latin.woff2") format("woff2"); font-weight: 650 700; font-display: swap;
+  unicode-range: U+0000-0031, U+0033-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Pixelify Sans"; src: url("../fonts/PixelifySans-latin-ext.woff2") format("woff2"); font-weight: 650 700; font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF,
+    U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Pixelify Sans"; src: url("../fonts/PixelifySans-cyrillic.woff2") format("woff2"); font-weight: 650 700; font-display: swap;
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
 
 /* The handwritten note by the Library's + button (media.css .fab-note): Caveat (SIL Open Font License,
    licenses/caveat.txt), one weight (600), cut to Latin-1 and the Russian alphabet and without its alternate
@@ -612,6 +634,7 @@ label.check input { margin-top: var(--s-4); }
 .is-act { display: flex; align-items: center; justify-content: flex-start; gap: var(--s-16); width: 100%; min-height: 48px; margin: 0; padding: var(--s-12) var(--s-24); border: 0; border-radius: 0; background: none; color: var(--ink); font-size: var(--fs-16); font-weight: 400; text-align: start; }
 .is-act:hover, .is-act:focus-visible { background: var(--surface-2); }
 .is-act.main { color: var(--teal); font-weight: 600; }
+.is-act.danger { color: var(--danger); }
 /* The Filter button (where the transcription pills were: they are in its popup now) and its popup. */
 .library.cards-kind .lib-main .lib-bar .tabs { display: none; }
 .library.cards-kind .lib-bar .filter-row { justify-content: flex-start; flex-wrap: nowrap; gap: var(--s-8); padding: var(--s-8) 0; }
@@ -1214,16 +1237,24 @@ button:active:not(:disabled), .btn:active, .continue-btn:active, .continue-row:a
 .name-streak { display: inline-flex; align-items: center; gap: var(--s-4); margin-inline-start: var(--s-8); color: var(--ink);
   font-size: var(--fs-14); font-weight: 700; font-variant-numeric: tabular-nums; vertical-align: -2px; }
 .name-streak.cold { opacity: .45; }
-/* The streak flame (review/fire.js): six hand-drawn stages, 12x12 with 4 frames each, drawn at 2x (24px). The box
-   keeps the line's height (--sf-box) and the flame overflows it evenly, so the badge stays the size it was. Faster
-   flicker as it grows. Still under "reduce motion", paused while the page is hidden; grey and still with no streak;
-   faded and still while today's cards are still to do (the flame isn't lit yet). */
-.streak-fire { --sf-box: 20px; position: relative; display: inline-block; flex: none; width: 24px; height: var(--sf-box); }
+/* The streak flame (review/fire.js): six hand-drawn stages, 12x12 with 4 frames each, drawn at 2x (24px). It comes
+   after the number (the owner, 2026-11-28: "to the right of it, with appropriate spacing in the pill so it's even").
+   The box keeps the line's height (--sf-box) and the flame overflows it evenly, so the badge stays the size it was;
+   it is only as wide as the stage's drawing (--sf-w, the frame shifted by --sf-x), so the gap to the number and the
+   pill's end padding are the same at every stage. Faster flicker as it grows. Still under "reduce motion", paused
+   while the page is hidden; grey and still with no streak; faded and still while today's cards are still to do. */
+.streak-fire { --sf-box: 20px; --sf-w: 12px; --sf-x: -8px; position: relative; display: inline-block; flex: none;
+  width: var(--sf-w); height: var(--sf-box); margin-inline-start: var(--s-4); } /* (with the gap: 8px from the number) */
 .name-streak .streak-fire, .gb-flame .streak-fire { --sf-box: 16px; }
 .streak-fire::before { content: ""; position: absolute; inset-inline: 0; top: calc((var(--sf-box) - 24px) / 2); height: 24px;
-  background: url("../game-art/ui/streak/streak_1.png") 0 0 / 96px 24px no-repeat; image-rendering: pixelated;
+  background: url("../game-art/ui/streak/streak_1.png") var(--sf-x) 0 / 96px 24px no-repeat; image-rendering: pixelated;
   animation: sf-flicker 680ms steps(4) infinite; }
-@keyframes sf-flicker { to { background-position-x: -96px; } }
+@keyframes sf-flicker { from { background-position-x: var(--sf-x); } to { background-position-x: calc(var(--sf-x) - 96px); } }
+/* each stage's drawn columns across its frames (game/art-src/ui/streak/plans): 4-9, 3-9, 2-10, 2-11, 0-11, 0-11 */
+.streak-fire.s2 { --sf-w: 14px; --sf-x: -6px; }
+.streak-fire.s3 { --sf-w: 18px; --sf-x: -4px; }
+.streak-fire.s4 { --sf-w: 20px; --sf-x: -4px; }
+.streak-fire.s5, .streak-fire.s6 { --sf-w: 24px; --sf-x: 0px; }
 .streak-fire.s2::before { background-image: url("../game-art/ui/streak/streak_2.png"); animation-duration: 600ms; }
 .streak-fire.s3::before { background-image: url("../game-art/ui/streak/streak_3.png"); animation-duration: 520ms; }
 .streak-fire.s4::before { background-image: url("../game-art/ui/streak/streak_4.png"); animation-duration: 480ms; }
@@ -2803,6 +2834,38 @@ html.sel-sheets select { pointer-events: none; }
 .cw-actions .cw-play { min-height: 34px; padding: var(--s-4) var(--s-12); font-size: var(--fs-14); }
 .cw-add { min-height: 36px; padding: var(--s-4) var(--s-12); font-size: var(--fs-14); border-radius: var(--r-s); background: var(--teal); color: var(--teal-ink); border: 1px solid var(--teal); font-weight: 600; }
 .cw-add.done { background: transparent; color: var(--teal); border: 1px solid var(--line); }
+/* Known (prototype course_known, components/courseknown.js): a word marked known, its button teal; a unit's box in its
+   tile's corner marks all of it known after a check on its words. */
+.cw-actions .cw-known { min-height: 34px; padding: var(--s-4) var(--s-12); font-size: var(--fs-14); color: var(--ink-2); }
+.cw-actions .cw-known.on { color: var(--teal); font-weight: 600; }
+.cw-actions .cw-known:not(.on) svg { display: none; } /* (the tick only once it is known) */
+.cu-cell { position: relative; display: grid; }
+.cu-check { position: absolute; top: var(--s-8); inset-inline-end: var(--s-8); display: grid; place-items: center; width: 32px; height: 32px; min-height: 0;
+  padding: 0; border: 1px solid var(--line); border-radius: var(--r-s); background: var(--surface); color: transparent; }
+.cu-check:hover:not(.on) { color: var(--ink-2); }
+.cu-check.on { background: var(--teal); border-color: var(--teal); color: var(--teal-ink); cursor: default; }
+/* the check before a unit is marked known: the word, four meanings, a time bar (as a spot check, in the study look) */
+.ck { display: flex; flex-direction: column; gap: var(--s-12); text-align: center; }
+.ck-head { display: flex; justify-content: space-between; font-size: var(--fs-14); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.ck-bar { height: 4px; background: var(--surface-2); }
+.ck-bar i { display: block; height: 100%; width: 100%; background: var(--teal); }
+.ck-word { font-family: var(--ar-font); font-size: var(--fs-34); line-height: var(--lh-head); overflow-wrap: anywhere; }
+.ck-ask { margin: 0; font-size: var(--fs-14); color: var(--ink-2); }
+.ck-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: var(--s-8); }
+.ck-opt { position: relative; min-width: 0; display: flex; align-items: center; justify-content: center; min-height: 52px; padding: var(--s-8) var(--s-24);
+  border: 0; border-radius: var(--r-s); background: var(--surface-2); color: var(--ink); font-size: var(--fs-16); font-weight: 600; }
+.ck-opt-text { min-width: 0; overflow-wrap: anywhere; }
+.ck-opt:disabled { cursor: default; }
+.ck-opt.right { background: var(--teal); color: var(--teal-ink); }
+.ck-opt.wrong { background: var(--danger-tint); color: var(--danger); }
+.ck-key { position: absolute; top: var(--s-4); inset-inline-start: var(--s-8); font-size: var(--fs-12); opacity: .6; }
+@media (hover: none) { .ck-key { display: none; } }
+.ck-verdict { margin: 0; font-size: var(--fs-14); font-weight: 700; }
+.ck-verdict[hidden] { display: none; }
+.ck-verdict.ok { color: var(--teal); }
+.ck-verdict.no { color: var(--danger); }
+.ck-score { margin: 0; font-size: var(--fs-34); font-weight: 700; font-variant-numeric: tabular-nums; }
+.ck-says { margin: 0; font-size: var(--fs-16); line-height: var(--lh-text); }
 
 /* ---------- Vocab: the grammar course (components/grammarpanel.js) ---------- */
 .vocab-tabs button[hidden] { display: none; }
@@ -4635,3 +4698,44 @@ button.cv-chip.fix { color: var(--ink); cursor: pointer; }
 .glyph-mark.picked { border-radius: var(--r-s); outline: 2px solid var(--teal); outline-offset: 2px; }
 .glyph-mark .mg { display: inline-block; width: 7px; height: 9px; opacity: .6; image-rendering: pixelated;
   background: url("../game-art/muffle/glyphs.png") calc(var(--g, 0) * -8px) 0 / 96px 9px no-repeat; }
+/* A Muffle's order on the game side (ordercard.js; the owner, 2026-11-28: "the order page should be a little bit more fun
+   and interesting"): the game panel's stepped frame, the Muffle who asked (its sprite at 2x) with its speech bubble (the
+   village's: dark, a light edge) in their forgotten script and what it wants drawn big, a pixel bar for each crop, the
+   coins as a chip, a game button. */
+.order-sheet { width: min(420px, 100%); }
+.order-body { display: flex; flex-direction: column; gap: var(--s-16); }
+.order-scene { display: flex; align-items: flex-end; gap: var(--s-8); }
+.order-folk { flex: none; width: 80px; height: 80px; image-rendering: pixelated; background: 0 0 / 1360px 80px no-repeat;
+  animation: order-breath 1.04s steps(1) infinite; }
+@keyframes order-breath { 50% { transform: translateY(-2px); } }
+.order-bubble { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--s-4) var(--s-8);
+  margin-bottom: var(--s-24); padding: var(--s-8) var(--s-12); border: 2px solid var(--game-on); border-radius: 0; color: var(--game-on);
+  background: var(--game-black); } /* (the Muffles' own bubble, as in the village: .pet-word.muffle-say) */
+.order-gw { display: inline-flex; gap: 1px; }
+.order-gw .mg { display: inline-block; width: 14px; height: 18px; image-rendering: pixelated;
+  background: url("../game-art/muffle/glyphs.png") calc(var(--g, 0) * -16px) 0 / 192px 18px no-repeat; }
+.order-asks { display: inline-flex; flex-wrap: wrap; justify-content: center; gap: var(--s-4) var(--s-12); }
+.order-ask { display: inline-flex; align-items: center; gap: var(--s-4); }
+.order-ask b { font-family: var(--fun-font); font-size: var(--fs-20); font-variant-numeric: tabular-nums; }
+.order-wants { display: flex; flex-direction: column; gap: var(--s-8); }
+.order-want { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "pic name count" "pic bar bar"; align-items: center; gap: var(--s-4) var(--s-12); }
+.order-pic { grid-area: pic; line-height: 0; }
+.order-name { grid-area: name; font-size: var(--fs-16); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.order-count { grid-area: count; font-family: var(--fun-font); font-size: var(--fs-16); font-variant-numeric: tabular-nums; }
+.order-bar { grid-area: bar; display: block; height: 16px; box-sizing: border-box; border: 4px solid transparent; border-radius: 0; overflow: visible;
+  border-image: url("../game-art/ui/bar_frame.png") 2 fill / 4px; image-rendering: pixelated; }
+.order-bar i { display: block; height: 100%; border-radius: 0; background: url("../game-art/ui/bar_fill.png") 0 0 / 8px 8px repeat-x; image-rendering: pixelated; }
+.order-want.full .order-count { color: var(--goal); }
+.order-pays { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-8); }
+.order-label { color: var(--ink-2); font-size: var(--fs-14); }
+.order-chip { display: inline-flex; align-items: center; gap: var(--s-8); min-height: 32px; padding: var(--s-4) var(--s-12); border-radius: var(--r-pill); corner-shape: round;
+  background: var(--surface-2); font-size: var(--fs-16); }
+.order-chip .gs-amount { font-family: var(--fun-font); color: var(--coin); }
+.order-gift img { image-rendering: pixelated; }
+.order-note { margin: 0; color: var(--ink-2); font-size: var(--fs-14); text-align: center; }
+.order-note[hidden] { display: none; }
+.order-give { width: 100%; min-height: 48px; font-size: var(--fs-20); border-radius: 0;
+  clip-path: polygon(0 4px, 2px 4px, 2px 2px, 4px 2px, 4px 0, calc(100% - 4px) 0, calc(100% - 4px) 2px, calc(100% - 2px) 2px,
+    calc(100% - 2px) 4px, 100% 4px, 100% calc(100% - 4px), calc(100% - 2px) calc(100% - 4px), calc(100% - 2px) calc(100% - 2px),
+    calc(100% - 4px) calc(100% - 2px), calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 2px), 2px calc(100% - 2px), 2px calc(100% - 4px), 0 calc(100% - 4px)); }
+@media (prefers-reduced-motion: reduce) { .order-folk { animation: none; } }

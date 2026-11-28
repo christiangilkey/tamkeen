@@ -27,6 +27,7 @@ import { pondWords } from "./fishing.js";
 import { TIERS } from "./loot.js";
 import { getGame, saveGame, sfx } from "./game.js";
 import { amount, block, details, fact, fmt, row } from "./screenparts.js";
+import { openOrderCard } from "./ordercard.js";
 import {
   CROPS, DECOR, DECOR_MAX, SPRINKLER_DAYS, UPGRADES, barnCap, barnCount, barnList, buyDecor, buySeeds, buyUpgrade, cropById,
   daysToNextSeason, decorById, decorOn, digUp, farmOf, fenceCost, fieldSize, grind, growFence, inSeason, level, needOf, nextSeasonOf, plant,
@@ -663,29 +664,22 @@ export function openFruitStall({ changed = () => {} } = {}) {
 }
 
 /** A Muffle's order: "5 carrots, please". Give them from the barn: they pay coins. No word wakes (the owner, 2026-11-28: "The word should only be woken up by the user actually learning the word, not by some
- * reward as a game gimmick"). */
+ * reward as a game gimmick"). On the game side (ordercard.js; the owner, 2026-11-28: "the order page should be a little
+ * bit more fun and interesting"): the Muffle who asked, what it wants drawn big, a pixel bar, the coins as a chip. */
 export function openOrder(order, folkName, { changed = () => {} } = {}) {
   const game = getGame();
-  details((d) => {
-    const g = garden(game);
-    const can = have(game, order.crop.id) >= order.n;
-    return {
-      title: t("{0}'s order", folkName),
-      pic: cropIcon(order.crop, 64),
-      facts: [fact("Wants", `<span>${order.n} × ${t(order.crop.name)}</span>`), fact("You have", `<span>${fmt(have(game, order.crop.id))}</span>`),
-        fact("Pays", amount("coins", order.coins))],
-      text: "Fill a Muffle's order from your barn and they pay you in coins.",
-      note: can ? "" : t("Grow some more first: the order waits until tomorrow."),
-      buttons: [{ word: "Close", run: () => d.close() }, { word: "Give", primary: true, disabled: !can, run: () => {
-        const r = fillOrder(game, g, order.i);
-        if (typeof r === "string") { toast(t(r), { error: true }); return; }
-        sfx("lucky");
-        toast(t("Thank you!"));
-        saveGame();
-        changed();
-        d.close();
-      } }],
-    };
+  return openOrderCard({
+    title: t("{0}'s order", folkName),
+    folk: order.folk,
+    wants: [{ key: order.crop.id, pic: (px) => cropIcon(order.crop, px), name: t(order.crop.name), n: order.n, have: have(game, order.crop.id) }],
+    coins: order.coins,
+    give: () => {
+      const r = fillOrder(game, garden(game), order.i);
+      if (typeof r === "string") return r;
+      saveGame();
+      changed();
+      return r;
+    },
   });
 }
 

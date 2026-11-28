@@ -39,7 +39,7 @@ export async function render(view) {
     <section class="hero">
       <div class="hero-top">
         ${greet ? `<div><div class="hero-ar ar" ${langAttrs(studyLanguage())}>${esc(ar)}</div><div class="hero-en">${en}</div></div>` : "<div></div>"}
-        <div class="hero-streak" id="hero-streak" role="img" hidden>${fireHtml(0)}<span></span></div>
+        <div class="hero-streak" id="hero-streak" role="img" hidden><span class="hero-streak-n"></span>${fireHtml(0)}</div>
       </div>
       <div class="hero-main" id="main"><div class="hero-loading">…</div></div>
     </section>
@@ -62,7 +62,7 @@ export async function render(view) {
     const el = view.querySelector("#hero-streak");
     if (!el || !result) return;
     const n = result.days || 0;
-    el.querySelector("span").textContent = String(n);
+    el.querySelector(".hero-streak-n").textContent = String(n); // (not the first span: that is the flame)
     el.classList.toggle("cold", n === 0);
     setFire(el.querySelector(".streak-fire"), n, { still: result.today === "open" });
     const label = n === 1 ? "Daily streak: 1 day" : `Daily streak: ${n} days`;
