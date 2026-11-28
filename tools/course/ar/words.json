@@ -9466,6 +9466,4617 @@
       "meaning": "as long as",
       "sentence": "سَأَبْقَى ⟦طَالَمَا⟧ أَنْتَ هُنَا.",
       "translation": "I'll stay ⟦as long as⟧ you're here."
+    },
+    {
+      "n": 1051,
+      "rank": 1077,
+      "word": "تَعَلَّقَ",
+      "pos": "verb",
+      "meaning": "to be about, to concern (يَتَعَلَّقُ بِـ)",
+      "sentence": "الْأَمْرُ ⟦يَتَعَلَّقُ⟧ بِالْمَالِ.",
+      "translation": "It's ⟦about⟧ money.",
+      "form": "يَتَعَلَّقُ"
+    },
+    {
+      "n": 1052,
+      "rank": 1078,
+      "word": "قِطّ",
+      "pos": "noun",
+      "meaning": "cat",
+      "sentence": "عِنْدَنَا ⟦قِطٌّ⟧ أَبْيَضُ.",
+      "translation": "We have a white ⟦cat⟧."
+    },
+    {
+      "n": 1053,
+      "rank": 1079,
+      "word": "هُجُوم",
+      "pos": "noun",
+      "meaning": "attack",
+      "sentence": "بَدَأَ الْ⟦هُجُومُ⟧ فِي اللَّيْلِ.",
+      "translation": "The ⟦attack⟧ began at night."
+    },
+    {
+      "n": 1054,
+      "rank": 1081,
+      "word": "عَشَاء",
+      "pos": "noun",
+      "meaning": "dinner",
+      "sentence": "مَاذَا نَأْكُلُ لِلْ⟦عَشَاءِ⟧؟",
+      "translation": "What are we having for ⟦dinner⟧?"
+    },
+    {
+      "n": 1055,
+      "rank": 1082,
+      "word": "ضَحِيَّة",
+      "pos": "noun",
+      "meaning": "victim",
+      "sentence": "كَانَ ⟦ضَحِيَّةَ⟧ حَادِثِ سَيَّارَةٍ.",
+      "translation": "He was the ⟦victim⟧ of a car accident."
+    },
+    {
+      "n": 1056,
+      "rank": 1083,
+      "word": "تَعَرَّضَ",
+      "pos": "verb",
+      "meaning": "to be exposed to; to suffer (تَعَرَّضَ لِـ)",
+      "sentence": "لَا ⟦تَتَعَرَّضْ⟧ لِلشَّمْسِ طَوِيلًا.",
+      "translation": "Don't ⟦stay out in⟧ the sun too long.",
+      "form": "تَتَعَرَّضْ"
+    },
+    {
+      "n": 1057,
+      "rank": 1084,
+      "word": "غَادَرَ",
+      "pos": "verb",
+      "meaning": "to leave",
+      "sentence": "⟦غَادَرَ⟧ الْقِطَارُ فِي السَّاعَةِ السَّابِعَةِ.",
+      "translation": "The train ⟦left⟧ at seven o'clock."
+    },
+    {
+      "n": 1058,
+      "rank": 1086,
+      "word": "أَسْرَع",
+      "pos": "adj",
+      "meaning": "faster; quicker (also أَسْرِعْ: hurry up!)",
+      "sentence": "سَيَّارَتُكَ ⟦أَسْرَعُ⟧ مِنْ سَيَّارَتِي.",
+      "translation": "Your car is ⟦faster⟧ than mine."
+    },
+    {
+      "n": 1059,
+      "rank": 1088,
+      "word": "قَيْد",
+      "pos": "noun",
+      "meaning": "restriction; bond (قَيْدَ: under, in the middle of)",
+      "sentence": "الْمَبْنَى ⟦قَيْدَ⟧ الْإِنْشَاءِ.",
+      "translation": "The building is ⟦under⟧ construction."
+    },
+    {
+      "n": 1060,
+      "rank": 1089,
+      "word": "فَرَنْسِيّ",
+      "pos": "adj",
+      "meaning": "French; (الْفَرَنْسِيَّة) French (language)",
+      "sentence": "أَتَعَلَّمُ اللُّغَةَ الْ⟦فَرَنْسِيَّةَ⟧ فِي الْمَسَاءِ.",
+      "translation": "I study ⟦French⟧ in the evenings.",
+      "form": "فَرَنْسِيَّة"
+    },
+    {
+      "n": 1061,
+      "rank": 1090,
+      "word": "جَاهِز",
+      "pos": "adj",
+      "meaning": "ready",
+      "sentence": "الْعَشَاءُ ⟦جَاهِزٌ⟧، تَعَالَوْا!",
+      "translation": "Dinner is ⟦ready⟧, come on!"
+    },
+    {
+      "n": 1062,
+      "rank": 1091,
+      "word": "مُفْتَرَض",
+      "pos": "adj",
+      "meaning": "supposed (مِنَ الْمُفْتَرَضِ أَنْ: (someone) is supposed to)",
+      "sentence": "مِنَ الْ⟦مُفْتَرَضِ⟧ أَنْ نَلْتَقِيَ فِي الْمَطْعَمِ.",
+      "translation": "We're ⟦supposed to⟧ meet at the restaurant."
+    },
+    {
+      "n": 1063,
+      "rank": 1092,
+      "word": "رَحَلَ",
+      "pos": "verb",
+      "meaning": "to leave, to go away",
+      "sentence": "⟦رَحَلَ⟧ الضُّيُوفُ قَبْلَ الْعَشَاءِ.",
+      "translation": "The guests ⟦left⟧ before dinner."
+    },
+    {
+      "n": 1064,
+      "rank": 1093,
+      "word": "جُثَّة",
+      "pos": "noun",
+      "meaning": "corpse, body",
+      "sentence": "وَجَدَتِ الشُّرْطَةُ ⟦جُثَّةً⟧ قُرْبَ النَّهْرِ.",
+      "translation": "The police found a ⟦body⟧ near the river."
+    },
+    {
+      "n": 1065,
+      "rank": 1094,
+      "word": "جُنْدِيّ",
+      "pos": "noun",
+      "meaning": "soldier",
+      "sentence": "أَخِي ⟦جُنْدِيٌّ⟧ فِي الْجَيْشِ.",
+      "translation": "My brother is a ⟦soldier⟧ in the army."
+    },
+    {
+      "n": 1066,
+      "rank": 1095,
+      "word": "أَدْرَكَ",
+      "pos": "verb",
+      "meaning": "to realize",
+      "sentence": "⟦أَدْرَكْتُ⟧ أَنَّنِي نَسِيتُ هَاتِفِي.",
+      "translation": "I ⟦realized⟧ I had forgotten my phone.",
+      "form": "أَدْرَكْتُ"
+    },
+    {
+      "n": 1067,
+      "rank": 1096,
+      "word": "اتَّفَقَ",
+      "pos": "verb",
+      "meaning": "to agree",
+      "sentence": "⟦اتَّفَقْنَا⟧ عَلَى مَوْعِدِ الِاجْتِمَاعِ.",
+      "translation": "We ⟦agreed⟧ on the meeting time.",
+      "form": "اتَّفَقْنَا"
+    },
+    {
+      "n": 1068,
+      "rank": 1097,
+      "word": "سَيْطَرَة",
+      "pos": "noun",
+      "meaning": "control",
+      "sentence": "الْوَضْعُ تَحْتَ ال⟦سَّيْطَرَةِ⟧ الْآنَ.",
+      "translation": "The situation is under ⟦control⟧ now."
+    },
+    {
+      "n": 1069,
+      "rank": 1098,
+      "word": "أَفْرِيقِيّ",
+      "pos": "adj",
+      "meaning": "African",
+      "sentence": "زُرْنَا عِدَّةَ دُوَلٍ ⟦أَفْرِيقِيَّةٍ⟧.",
+      "translation": "We visited several ⟦African⟧ countries.",
+      "form": "أَفْرِيقِيَّة"
+    },
+    {
+      "n": 1070,
+      "rank": 1099,
+      "word": "غَبِيّ",
+      "pos": "adj",
+      "meaning": "stupid",
+      "sentence": "لَيْسَ هُنَاكَ سُؤَالٌ ⟦غَبِيٌّ⟧.",
+      "translation": "There's no such thing as a ⟦stupid⟧ question."
+    },
+    {
+      "n": 1071,
+      "rank": 1100,
+      "word": "جِدِّيّ",
+      "pos": "adj",
+      "meaning": "serious",
+      "sentence": "هٰذَا مَوْضُوعٌ ⟦جِدِّيٌّ⟧.",
+      "translation": "This is a ⟦serious⟧ matter."
+    },
+    {
+      "n": 1072,
+      "rank": 1102,
+      "word": "بَشَرِيّ",
+      "pos": "adj",
+      "meaning": "human",
+      "sentence": "الْجِسْمُ الْ⟦بَشَرِيُّ⟧ يَحْتَاجُ إِلَى الْمَاءِ.",
+      "translation": "The ⟦human⟧ body needs water."
+    },
+    {
+      "n": 1073,
+      "rank": 1103,
+      "word": "وَثِقَ",
+      "pos": "verb",
+      "meaning": "to trust (وَثِقَ بِـ)",
+      "sentence": "⟦أَثِقُ⟧ بِكَ تَمَامًا.",
+      "translation": "I ⟦trust⟧ you completely.",
+      "form": "أَثِقُ"
+    },
+    {
+      "n": 1074,
+      "rank": 1104,
+      "word": "تُرْكِيّ",
+      "pos": "adj",
+      "meaning": "Turkish; (التُّرْكِيَّة) Turkish (language)",
+      "sentence": "أُحِبُّ الْقَهْوَةَ ال⟦تُّرْكِيَّةَ⟧.",
+      "translation": "I love ⟦Turkish⟧ coffee.",
+      "form": "تُرْكِيَّة"
+    },
+    {
+      "n": 1075,
+      "rank": 1105,
+      "word": "ضَابِط",
+      "pos": "noun",
+      "meaning": "officer",
+      "sentence": "تَحَدَّثَ ال⟦ضَّابِطُ⟧ مَعَ الْجُنُودِ.",
+      "translation": "The ⟦officer⟧ spoke with the soldiers."
+    },
+    {
+      "n": 1076,
+      "rank": 1106,
+      "word": "قَاتِل",
+      "pos": "noun",
+      "meaning": "killer",
+      "sentence": "الشُّرْطَةُ تَبْحَثُ عَنِ الْ⟦قَاتِلِ⟧.",
+      "translation": "The police are looking for the ⟦killer⟧."
+    },
+    {
+      "n": 1077,
+      "rank": 1108,
+      "word": "إِيجَاد",
+      "pos": "noun",
+      "meaning": "finding",
+      "sentence": "مِنَ الصَّعْبِ ⟦إِيجَادُ⟧ شَقَّةٍ رَخِيصَةٍ.",
+      "translation": "It's hard ⟦to find⟧ a cheap flat."
+    },
+    {
+      "n": 1078,
+      "rank": 1110,
+      "word": "اسْتَمَعَ",
+      "pos": "verb",
+      "meaning": "to listen (اسْتَمَعَ إِلَى)",
+      "sentence": "⟦أَسْتَمِعُ⟧ إِلَى الْمُوسِيقَى فِي السَّيَّارَةِ.",
+      "translation": "I ⟦listen⟧ to music in the car.",
+      "form": "أَسْتَمِعُ"
+    },
+    {
+      "n": 1079,
+      "rank": 1112,
+      "word": "مِيل",
+      "pos": "noun",
+      "meaning": "mile",
+      "sentence": "يَبْعُدُ الْبَحْرُ ⟦مِيلًا⟧ وَاحِدًا عَنْ بَيْتِنَا.",
+      "translation": "The sea is one ⟦mile⟧ from our house."
+    },
+    {
+      "n": 1080,
+      "rank": 1114,
+      "word": "هَيْئَة",
+      "pos": "noun",
+      "meaning": "authority, body (organisation); appearance",
+      "sentence": "تُشْرِفُ ⟦هَيْئَةٌ⟧ حُكُومِيَّةٌ عَلَى الْمَطَارِ.",
+      "translation": "A government ⟦body⟧ runs the airport."
+    },
+    {
+      "n": 1081,
+      "rank": 1115,
+      "word": "وَفَاة",
+      "pos": "noun",
+      "meaning": "death, passing away",
+      "sentence": "حَزِنَّا كَثِيرًا لِ⟦وَفَاةِ⟧ جَدِّي.",
+      "translation": "We were very sad at my grandfather's ⟦death⟧."
+    },
+    {
+      "n": 1082,
+      "rank": 1117,
+      "word": "مَعْرَكَة",
+      "pos": "noun",
+      "meaning": "battle",
+      "sentence": "اسْتَمَرَّتِ الْ⟦مَعْرَكَةُ⟧ ثَلَاثَةَ أَيَّامٍ.",
+      "translation": "The ⟦battle⟧ lasted three days."
+    },
+    {
+      "n": 1083,
+      "rank": 1118,
+      "word": "نَائِب",
+      "pos": "noun",
+      "meaning": "deputy; member of parliament",
+      "sentence": "⟦نَائِبُ⟧ الْمُدِيرِ فِي اجْتِمَاعٍ الْآنَ.",
+      "translation": "The ⟦deputy⟧ manager is in a meeting now."
+    },
+    {
+      "n": 1084,
+      "rank": 1120,
+      "word": "بَلْدَة",
+      "pos": "noun",
+      "meaning": "town",
+      "sentence": "وُلِدْتُ فِي ⟦بَلْدَةٍ⟧ صَغِيرَةٍ قُرْبَ الْبَحْرِ.",
+      "translation": "I was born in a small ⟦town⟧ near the sea."
+    },
+    {
+      "n": 1085,
+      "rank": 1121,
+      "word": "مُحْتَمَل",
+      "pos": "adj",
+      "meaning": "likely, possible",
+      "sentence": "مِنَ الْ⟦مُحْتَمَلِ⟧ أَنْ أَتَأَخَّرَ قَلِيلًا.",
+      "translation": "I'm ⟦likely⟧ to be a bit late."
+    },
+    {
+      "n": 1086,
+      "rank": 1122,
+      "word": "عَيْش",
+      "pos": "noun",
+      "meaning": "living, life",
+      "sentence": "الْ⟦عَيْشُ⟧ فِي الْمَدِينَةِ غَالٍ.",
+      "translation": "⟦Living⟧ in the city is expensive."
+    },
+    {
+      "n": 1087,
+      "rank": 1123,
+      "word": "هَرَبَ",
+      "pos": "verb",
+      "meaning": "to run away, to escape",
+      "sentence": "⟦هَرَبَ⟧ اللِّصُّ مِنَ الشُّرْطَةِ.",
+      "translation": "The thief ⟦ran away⟧ from the police."
+    },
+    {
+      "n": 1088,
+      "rank": 1124,
+      "word": "قَلِقَ",
+      "pos": "verb",
+      "meaning": "to worry",
+      "sentence": "لَا ⟦تَقْلَقْ⟧، كُلُّ شَيْءٍ بِخَيْرٍ.",
+      "translation": "Don't ⟦worry⟧, everything's fine.",
+      "form": "تَقْلَقْ"
+    },
+    {
+      "n": 1089,
+      "rank": 1125,
+      "word": "حَمَّام",
+      "pos": "noun",
+      "meaning": "bathroom",
+      "sentence": "أَيْنَ الْ⟦حَمَّامُ⟧ مِنْ فَضْلِكَ؟",
+      "translation": "Where's the ⟦bathroom⟧, please?"
+    },
+    {
+      "n": 1090,
+      "rank": 1127,
+      "word": "قَهْوَة",
+      "pos": "noun",
+      "meaning": "coffee",
+      "sentence": "هَلْ نَشْرَبُ ⟦قَهْوَةً⟧ بَعْدَ الْغَدَاءِ؟",
+      "translation": "Shall we have ⟦coffee⟧ after lunch?"
+    },
+    {
+      "n": 1091,
+      "rank": 1128,
+      "word": "مُمْتَاز",
+      "pos": "adj",
+      "meaning": "excellent",
+      "sentence": "كَانَ الْعَشَاءُ ⟦مُمْتَازًا⟧.",
+      "translation": "Dinner was ⟦excellent⟧."
+    },
+    {
+      "n": 1092,
+      "rank": 1129,
+      "word": "مُرَاقَبَة",
+      "pos": "noun",
+      "meaning": "watching, monitoring",
+      "sentence": "الْمَبْنَى تَحْتَ الْ⟦مُرَاقَبَةِ⟧ لَيْلًا وَنَهَارًا.",
+      "translation": "The building is under ⟦surveillance⟧ day and night."
+    },
+    {
+      "n": 1093,
+      "rank": 1130,
+      "word": "ذَاكَ",
+      "pos": "pron",
+      "meaning": "that",
+      "sentence": "هٰذَا كِتَابِي وَ⟦ذَاكَ⟧ كِتَابُكَ.",
+      "translation": "This is my book and ⟦that⟧ is yours."
+    },
+    {
+      "n": 1094,
+      "rank": 1131,
+      "word": "أَعْجَبَ",
+      "pos": "verb",
+      "meaning": "to please (أَعْجَبَنِي: I liked it)",
+      "sentence": "⟦أَعْجَبَنِي⟧ الْفِيلْمُ كَثِيرًا.",
+      "translation": "I really ⟦liked⟧ the film.",
+      "form": "أَعْجَبَنِي"
+    },
+    {
+      "n": 1095,
+      "rank": 1133,
+      "word": "هَدِيَّة",
+      "pos": "noun",
+      "meaning": "present, gift",
+      "sentence": "شُكْرًا عَلَى الْ⟦هَدِيَّةِ⟧ الْجَمِيلَةِ.",
+      "translation": "Thanks for the lovely ⟦present⟧."
+    },
+    {
+      "n": 1096,
+      "rank": 1134,
+      "word": "قِتَال",
+      "pos": "noun",
+      "meaning": "fighting",
+      "sentence": "تَوَقَّفَ الْ⟦قِتَالُ⟧ فِي الْمَدِينَةِ.",
+      "translation": "The ⟦fighting⟧ in the city has stopped."
+    },
+    {
+      "n": 1097,
+      "rank": 1135,
+      "word": "جَوِّيّ",
+      "pos": "adj",
+      "meaning": "air (adj.); by air",
+      "sentence": "أَرْسَلْتُ الرِّسَالَةَ بِالْبَرِيدِ الْ⟦جَوِّيِّ⟧.",
+      "translation": "I sent the letter by ⟦air⟧ mail."
+    },
+    {
+      "n": 1098,
+      "rank": 1136,
+      "word": "خَاطِئ",
+      "pos": "adj",
+      "meaning": "wrong, mistaken",
+      "sentence": "هٰذَا الْجَوَابُ ⟦خَاطِئٌ⟧.",
+      "translation": "This answer is ⟦wrong⟧."
+    },
+    {
+      "n": 1099,
+      "rank": 1137,
+      "word": "عَرَب",
+      "pos": "noun",
+      "meaning": "Arabs",
+      "sentence": "يَعِيشُ الْ⟦عَرَبُ⟧ فِي دُوَلٍ كَثِيرَةٍ.",
+      "translation": "⟦Arabs⟧ live in many countries."
+    },
+    {
+      "n": 1100,
+      "rank": 1138,
+      "word": "بَدْء",
+      "pos": "noun",
+      "meaning": "start, beginning",
+      "sentence": "قَبْلَ ⟦بَدْءِ⟧ الْفِيلْمِ، أَطْفِئُوا هَوَاتِفَكُمْ.",
+      "translation": "Before the film ⟦starts⟧, switch off your phones."
+    },
+    {
+      "n": 1101,
+      "rank": 1139,
+      "word": "سِرِّيّ",
+      "pos": "adj",
+      "meaning": "secret",
+      "sentence": "هٰذِهِ الْمَعْلُومَاتُ ⟦سِرِّيَّةٌ⟧.",
+      "translation": "This information is ⟦secret⟧.",
+      "form": "سِرِّيَّة"
+    },
+    {
+      "n": 1102,
+      "rank": 1140,
+      "word": "مُضْحِك",
+      "pos": "adj",
+      "meaning": "funny",
+      "sentence": "كَانَ الْفِيلْمُ ⟦مُضْحِكًا⟧ جِدًّا.",
+      "translation": "The film was very ⟦funny⟧."
+    },
+    {
+      "n": 1103,
+      "rank": 1141,
+      "word": "مَفْهُوم",
+      "pos": "noun",
+      "meaning": "concept; (adj.) understood",
+      "sentence": "الْ⟦مَفْهُومُ⟧ بَسِيطٌ لٰكِنَّ التَّطْبِيقَ صَعْبٌ.",
+      "translation": "The ⟦concept⟧ is simple, but putting it into practice is hard."
+    },
+    {
+      "n": 1104,
+      "rank": 1143,
+      "word": "حَظّ",
+      "pos": "noun",
+      "meaning": "luck",
+      "sentence": "⟦حَظًّا⟧ سَعِيدًا فِي الِامْتِحَانِ!",
+      "translation": "Good ⟦luck⟧ in the exam!"
+    },
+    {
+      "n": 1105,
+      "rank": 1144,
+      "word": "جَلَبَ",
+      "pos": "verb",
+      "meaning": "to bring",
+      "sentence": "⟦جَلَبَ⟧ صَدِيقِي كَعْكَةً لِلْحَفْلَةِ.",
+      "translation": "My friend ⟦brought⟧ a cake to the party."
+    },
+    {
+      "n": 1106,
+      "rank": 1145,
+      "word": "بَلَى",
+      "pos": "particle",
+      "meaning": "yes (to a negative question)",
+      "sentence": "أَلَمْ تَأْكُلْ؟ ⟦بَلَى⟧، أَكَلْتُ.",
+      "translation": "Didn't you eat? ⟦Yes⟧, I did."
+    },
+    {
+      "n": 1107,
+      "rank": 1146,
+      "word": "وِكَالَة",
+      "pos": "noun",
+      "meaning": "agency",
+      "sentence": "حَجَزْنَا الرِّحْلَةَ عَنْ طَرِيقِ ⟦وِكَالَةِ⟧ سَفَرٍ.",
+      "translation": "We booked the trip through a travel ⟦agency⟧."
+    },
+    {
+      "n": 1108,
+      "rank": 1147,
+      "word": "غَاضِب",
+      "pos": "adj",
+      "meaning": "angry",
+      "sentence": "لِمَاذَا أَنْتَ ⟦غَاضِبٌ⟧ مِنِّي؟",
+      "translation": "Why are you ⟦angry⟧ with me?"
+    },
+    {
+      "n": 1109,
+      "rank": 1148,
+      "word": "تَحَوَّلَ",
+      "pos": "verb",
+      "meaning": "to turn (into), to change",
+      "sentence": "⟦تَحَوَّلَ⟧ الْمَطَرُ إِلَى ثَلْجٍ.",
+      "translation": "The rain ⟦turned⟧ into snow."
+    },
+    {
+      "n": 1110,
+      "rank": 1150,
+      "word": "شَيْطَان",
+      "pos": "noun",
+      "meaning": "devil",
+      "sentence": "الْعَجَلَةُ مِنَ ال⟦شَّيْطَانِ⟧.",
+      "translation": "Haste is the ⟦devil⟧'s work."
+    },
+    {
+      "n": 1111,
+      "rank": 1151,
+      "word": "طَرَف",
+      "pos": "noun",
+      "meaning": "side; end, edge",
+      "sentence": "يَسْكُنُ أَخِي فِي ال⟦طَّرَفِ⟧ الْآخَرِ مِنَ الْمَدِينَةِ.",
+      "translation": "My brother lives at the other ⟦end⟧ of the city."
+    },
+    {
+      "n": 1112,
+      "rank": 1152,
+      "word": "عُذْر",
+      "pos": "noun",
+      "meaning": "excuse (عُذْرًا: sorry, excuse me)",
+      "sentence": "مَا ⟦عُذْرُ⟧كَ هٰذِهِ الْمَرَّةَ؟",
+      "translation": "What's your ⟦excuse⟧ this time?"
+    },
+    {
+      "n": 1113,
+      "rank": 1155,
+      "word": "بَشَر",
+      "pos": "noun",
+      "meaning": "people, human beings",
+      "sentence": "كُلُّ الْ⟦بَشَرِ⟧ يُخْطِئُونَ.",
+      "translation": "All ⟦human beings⟧ make mistakes."
+    },
+    {
+      "n": 1114,
+      "rank": 1156,
+      "word": "أَبَد",
+      "pos": "noun",
+      "meaning": "eternity (لِلْأَبَدِ: forever)",
+      "sentence": "سَأَتَذَكَّرُ هٰذَا الْيَوْمَ لِلْ⟦أَبَدِ⟧.",
+      "translation": "I'll remember this day ⟦forever⟧."
+    },
+    {
+      "n": 1115,
+      "rank": 1157,
+      "word": "قَاضٍ",
+      "pos": "noun",
+      "meaning": "judge",
+      "sentence": "حَكَمَ الْ⟦قَاضِي⟧ عَلَيْهِ بِالسِّجْنِ.",
+      "translation": "The ⟦judge⟧ sentenced him to prison."
+    },
+    {
+      "n": 1116,
+      "rank": 1158,
+      "word": "خَائِف",
+      "pos": "adj",
+      "meaning": "afraid",
+      "sentence": "الطِّفْلُ ⟦خَائِفٌ⟧ مِنَ الظَّلَامِ.",
+      "translation": "The child is ⟦afraid⟧ of the dark."
+    },
+    {
+      "n": 1117,
+      "rank": 1159,
+      "word": "مِثَالِيّ",
+      "pos": "adj",
+      "meaning": "perfect, ideal",
+      "sentence": "هٰذَا الْمَكَانُ ⟦مِثَالِيٌّ⟧ لِلنُّزْهَةِ.",
+      "translation": "This place is ⟦perfect⟧ for a picnic."
+    },
+    {
+      "n": 1118,
+      "rank": 1161,
+      "word": "إِذْ",
+      "pos": "conj",
+      "meaning": "since, as; when",
+      "sentence": "لَمْ أَخْرُجْ، ⟦إِذْ⟧ كَانَ الْجَوُّ بَارِدًا.",
+      "translation": "I didn't go out, ⟦since⟧ it was cold."
+    },
+    {
+      "n": 1119,
+      "rank": 1162,
+      "word": "مُتَأَخِّر",
+      "pos": "adj",
+      "meaning": "late",
+      "sentence": "الْوَقْتُ ⟦مُتَأَخِّرٌ⟧، يَجِبُ أَنْ أَنَامَ.",
+      "translation": "It's ⟦late⟧; I have to sleep."
+    },
+    {
+      "n": 1120,
+      "rank": 1163,
+      "word": "افْتَرَضَ",
+      "pos": "verb",
+      "meaning": "to suppose (يُفْتَرَضُ أَنْ: is supposed to)",
+      "sentence": "⟦يُفْتَرَضُ⟧ أَنْ يَبْدَأَ الدَّرْسُ الْآنَ.",
+      "translation": "The lesson ⟦is supposed to⟧ start now.",
+      "form": "يُفْتَرَضُ"
+    },
+    {
+      "n": 1121,
+      "rank": 1164,
+      "word": "أَقْسَمَ",
+      "pos": "verb",
+      "meaning": "to swear",
+      "sentence": "⟦أُقْسِمُ⟧ إِنَّنِي لَمْ آخُذْ مَالَكَ.",
+      "translation": "I ⟦swear⟧ I didn't take your money.",
+      "form": "أُقْسِمُ"
+    },
+    {
+      "n": 1122,
+      "rank": 1165,
+      "word": "جَمَاعَة",
+      "pos": "noun",
+      "meaning": "group",
+      "sentence": "خَرَجْتُ مَعَ ⟦جَمَاعَةٍ⟧ مِنْ أَصْدِقَائِي.",
+      "translation": "I went out with a ⟦group⟧ of my friends."
+    },
+    {
+      "n": 1123,
+      "rank": 1166,
+      "word": "دَوْمًا",
+      "pos": "adv",
+      "meaning": "always",
+      "sentence": "أُمِّي تَبْتَسِمُ ⟦دَوْمًا⟧.",
+      "translation": "My mother is ⟦always⟧ smiling."
+    },
+    {
+      "n": 1124,
+      "rank": 1167,
+      "word": "أَحْسَن",
+      "pos": "adj",
+      "meaning": "better; best (أَحْسَنْتَ: well done)",
+      "sentence": "أَنَا ⟦أَحْسَنُ⟧ حَالًا الْيَوْمَ.",
+      "translation": "I'm feeling ⟦better⟧ today."
+    },
+    {
+      "n": 1125,
+      "rank": 1168,
+      "word": "عَدُوّ",
+      "pos": "noun",
+      "meaning": "enemy",
+      "sentence": "الْخَوْفُ ⟦عَدُوُّ⟧ النَّجَاحِ.",
+      "translation": "Fear is the ⟦enemy⟧ of success."
+    },
+    {
+      "n": 1126,
+      "rank": 1169,
+      "word": "قَاتَلَ",
+      "pos": "verb",
+      "meaning": "to fight",
+      "sentence": "⟦قَاتَلَ⟧ جَدِّي فِي الْحَرْبِ.",
+      "translation": "My grandfather ⟦fought⟧ in the war."
+    },
+    {
+      "n": 1127,
+      "rank": 1170,
+      "word": "وَاثِق",
+      "pos": "adj",
+      "meaning": "sure, confident",
+      "sentence": "أَنَا ⟦وَاثِقٌ⟧ مِنْ نَفْسِي.",
+      "translation": "I'm ⟦confident⟧ in myself."
+    },
+    {
+      "n": 1128,
+      "rank": 1171,
+      "word": "تَعَامُل",
+      "pos": "noun",
+      "meaning": "dealing (with), handling",
+      "sentence": "ال⟦تَّعَامُلُ⟧ مَعَ الْأَطْفَالِ يَحْتَاجُ إِلَى صَبْرٍ.",
+      "translation": "⟦Dealing⟧ with children takes patience."
+    },
+    {
+      "n": 1129,
+      "rank": 1172,
+      "word": "مَدَنِيّ",
+      "pos": "adj",
+      "meaning": "civil; civilian",
+      "sentence": "قُتِلَ ثَلَاثَةُ ⟦مَدَنِيِّينَ⟧ فِي الْهُجُومِ.",
+      "translation": "Three ⟦civilians⟧ were killed in the attack.",
+      "form": "مَدَنِيِّينَ"
+    },
+    {
+      "n": 1130,
+      "rank": 1173,
+      "word": "كَنِيسَة",
+      "pos": "noun",
+      "meaning": "church",
+      "sentence": "بِجَانِبِ الْمَسْجِدِ ⟦كَنِيسَةٌ⟧ قَدِيمَةٌ.",
+      "translation": "Next to the mosque is an old ⟦church⟧."
+    },
+    {
+      "n": 1131,
+      "rank": 1175,
+      "word": "عُثُور",
+      "pos": "noun",
+      "meaning": "finding (الْعُثُورُ عَلَى)",
+      "sentence": "لَمْ أَسْتَطِعِ الْ⟦عُثُورَ⟧ عَلَى مِفْتَاحِي.",
+      "translation": "I couldn't ⟦find⟧ my key."
+    },
+    {
+      "n": 1132,
+      "rank": 1176,
+      "word": "مُفَضَّل",
+      "pos": "adj",
+      "meaning": "favourite",
+      "sentence": "مَا طَبَقُكَ الْ⟦مُفَضَّلُ⟧؟",
+      "translation": "What's your ⟦favourite⟧ dish?"
+    },
+    {
+      "n": 1133,
+      "rank": 1178,
+      "word": "كِفَايَة",
+      "pos": "noun",
+      "meaning": "enough; sufficiency",
+      "sentence": "لَمْ أَنَمْ بِمَا فِيهِ الْ⟦كِفَايَةُ⟧.",
+      "translation": "I didn't get ⟦enough⟧ sleep."
+    },
+    {
+      "n": 1134,
+      "rank": 1180,
+      "word": "سَرَقَ",
+      "pos": "verb",
+      "meaning": "to steal",
+      "sentence": "⟦سَرَقَ⟧ أَحَدُهُمْ هَاتِفِي فِي الْحَافِلَةِ.",
+      "translation": "Someone ⟦stole⟧ my phone on the bus."
+    },
+    {
+      "n": 1135,
+      "rank": 1181,
+      "word": "مُطْلَق",
+      "pos": "adj",
+      "meaning": "absolute (مُطْلَقًا: never, not at all)",
+      "sentence": "لَا أَشْرَبُ الْقَهْوَةَ ⟦مُطْلَقًا⟧.",
+      "translation": "I ⟦never⟧ drink coffee."
+    },
+    {
+      "n": 1136,
+      "rank": 1182,
+      "word": "نُقُود",
+      "pos": "noun",
+      "meaning": "money, cash",
+      "sentence": "لَيْسَ مَعِي ⟦نُقُودٌ⟧ الْآنَ.",
+      "translation": "I don't have any ⟦cash⟧ on me now."
+    },
+    {
+      "n": 1137,
+      "rank": 1183,
+      "word": "صَفْقَة",
+      "pos": "noun",
+      "meaning": "deal",
+      "sentence": "هٰذِهِ ⟦صَفْقَةٌ⟧ جَيِّدَةٌ لِلْجَمِيعِ.",
+      "translation": "This is a good ⟦deal⟧ for everyone."
+    },
+    {
+      "n": 1138,
+      "rank": 1184,
+      "word": "فِلَسْطِينِيّ",
+      "pos": "adj",
+      "meaning": "Palestinian",
+      "sentence": "وُلِدَ أَبِي فِي قَرْيَةٍ ⟦فِلَسْطِينِيَّةٍ⟧.",
+      "translation": "My father was born in a ⟦Palestinian⟧ village.",
+      "form": "فِلَسْطِينِيَّة"
+    },
+    {
+      "n": 1139,
+      "rank": 1185,
+      "word": "ثَمَّةَ",
+      "pos": "adv",
+      "meaning": "there is, there are",
+      "sentence": "⟦ثَمَّةَ⟧ مُشْكِلَةٌ صَغِيرَةٌ فِي الْخُطَّةِ.",
+      "translation": "⟦There's⟧ a small problem with the plan."
+    },
+    {
+      "n": 1140,
+      "rank": 1187,
+      "word": "إِنْقَاذ",
+      "pos": "noun",
+      "meaning": "rescue, saving",
+      "sentence": "وَصَلَ فَرِيقُ الْ⟦إِنْقَاذِ⟧ بِسُرْعَةٍ.",
+      "translation": "The ⟦rescue⟧ team arrived quickly."
+    },
+    {
+      "n": 1141,
+      "rank": 1188,
+      "word": "مُذْهِل",
+      "pos": "adj",
+      "meaning": "amazing",
+      "sentence": "الْمَنْظَرُ مِنْ هُنَا ⟦مُذْهِلٌ⟧.",
+      "translation": "The view from here is ⟦amazing⟧."
+    },
+    {
+      "n": 1142,
+      "rank": 1189,
+      "word": "قُدْرَة",
+      "pos": "noun",
+      "meaning": "ability",
+      "sentence": "عِنْدَهَا ⟦قُدْرَةٌ⟧ كَبِيرَةٌ عَلَى التَّعَلُّمِ.",
+      "translation": "She has a great ⟦ability⟧ to learn."
+    },
+    {
+      "n": 1143,
+      "rank": 1190,
+      "word": "ذَكِيّ",
+      "pos": "adj",
+      "meaning": "clever, smart",
+      "sentence": "ابْنُكَ ⟦ذَكِيٌّ⟧ جِدًّا.",
+      "translation": "Your son is very ⟦clever⟧."
+    },
+    {
+      "n": 1144,
+      "rank": 1191,
+      "word": "نَوَوِيّ",
+      "pos": "adj",
+      "meaning": "nuclear",
+      "sentence": "تَحَدَّثَتِ الْأَخْبَارُ عَنِ الطَّاقَةِ ال⟦نَّوَوِيَّةِ⟧.",
+      "translation": "The news talked about ⟦nuclear⟧ energy.",
+      "form": "نَوَوِيَّة"
+    },
+    {
+      "n": 1145,
+      "rank": 1192,
+      "word": "كَذَبَ",
+      "pos": "verb",
+      "meaning": "to lie (tell lies)",
+      "sentence": "لَا ⟦تَكْذِبْ⟧ عَلَيَّ!",
+      "translation": "Don't ⟦lie⟧ to me!",
+      "form": "تَكْذِبْ"
+    },
+    {
+      "n": 1146,
+      "rank": 1193,
+      "word": "قَابَلَ",
+      "pos": "verb",
+      "meaning": "to meet",
+      "sentence": "⟦قَابَلْتُ⟧ صَدِيقًا قَدِيمًا فِي السُّوقِ.",
+      "translation": "I ⟦met⟧ an old friend at the market.",
+      "form": "قَابَلْتُ"
+    },
+    {
+      "n": 1147,
+      "rank": 1194,
+      "word": "جُنُون",
+      "pos": "noun",
+      "meaning": "madness",
+      "sentence": "هٰذَا ⟦جُنُونٌ⟧! الْجَوُّ بَارِدٌ جِدًّا لِلسِّبَاحَةِ.",
+      "translation": "This is ⟦madness⟧! It's too cold to swim."
+    },
+    {
+      "n": 1148,
+      "rank": 1195,
+      "word": "سَمَاع",
+      "pos": "noun",
+      "meaning": "hearing",
+      "sentence": "يُسْعِدُنِي ⟦سَمَاعُ⟧ صَوْتِكِ.",
+      "translation": "It's nice ⟦to hear⟧ your voice."
+    },
+    {
+      "n": 1149,
+      "rank": 1196,
+      "word": "بَارِد",
+      "pos": "adj",
+      "meaning": "cold",
+      "sentence": "الْمَاءُ ⟦بَارِدٌ⟧ جِدًّا الْيَوْمَ.",
+      "translation": "The water is very ⟦cold⟧ today."
+    },
+    {
+      "n": 1150,
+      "rank": 1197,
+      "word": "جِهَة",
+      "pos": "noun",
+      "meaning": "side, direction; party (in a matter)",
+      "sentence": "مِنْ أَيِّ ⟦جِهَةٍ⟧ جِئْتَ؟",
+      "translation": "Which ⟦direction⟧ did you come from?"
+    },
+    {
+      "n": 1151,
+      "rank": 1198,
+      "word": "حَارِس",
+      "pos": "noun",
+      "meaning": "guard",
+      "sentence": "يَعْمَلُ أَبِي ⟦حَارِسًا⟧ لَيْلِيًّا.",
+      "translation": "My father works as a night ⟦guard⟧."
+    },
+    {
+      "n": 1152,
+      "rank": 1199,
+      "word": "حَقِيبَة",
+      "pos": "noun",
+      "meaning": "bag, suitcase",
+      "sentence": "نَسِيتُ ⟦حَقِيبَتِ⟧ي فِي التَّاكْسِي.",
+      "translation": "I left my ⟦bag⟧ in the taxi."
+    },
+    {
+      "n": 1153,
+      "rank": 1200,
+      "word": "كَيْفِيَّة",
+      "pos": "noun",
+      "meaning": "how, the way (to do something)",
+      "sentence": "عَلَّمَنِي أَبِي ⟦كَيْفِيَّةَ⟧ قِيَادَةِ السَّيَّارَةِ.",
+      "translation": "My father taught me ⟦how⟧ to drive."
+    },
+    {
+      "n": 1154,
+      "rank": 1201,
+      "word": "قِطَار",
+      "pos": "noun",
+      "meaning": "train",
+      "sentence": "يَصِلُ الْ⟦قِطَارُ⟧ بَعْدَ عَشْرِ دَقَائِقَ.",
+      "translation": "The ⟦train⟧ arrives in ten minutes."
+    },
+    {
+      "n": 1155,
+      "rank": 1202,
+      "word": "بِرِيطَانِيّ",
+      "pos": "adj",
+      "meaning": "British",
+      "sentence": "شَاهَدْتُ فِيلْمًا ⟦بِرِيطَانِيًّا⟧ قَدِيمًا.",
+      "translation": "I watched an old ⟦British⟧ film."
+    },
+    {
+      "n": 1156,
+      "rank": 1203,
+      "word": "إِسْلَام",
+      "pos": "noun",
+      "meaning": "Islam",
+      "sentence": "دَخَلَ الْ⟦إِسْلَامُ⟧ هٰذِهِ الْبِلَادَ قَبْلَ قُرُونٍ.",
+      "translation": "⟦Islam⟧ came to this country centuries ago."
+    },
+    {
+      "n": 1157,
+      "rank": 1205,
+      "word": "قُنْبُلَة",
+      "pos": "noun",
+      "meaning": "bomb",
+      "sentence": "انْفَجَرَتْ ⟦قُنْبُلَةٌ⟧ قُرْبَ الْمَحَطَّةِ.",
+      "translation": "A ⟦bomb⟧ went off near the station."
+    },
+    {
+      "n": 1158,
+      "rank": 1207,
+      "word": "شَاحِنَة",
+      "pos": "noun",
+      "meaning": "truck, lorry",
+      "sentence": "أَغْلَقَتْ ⟦شَاحِنَةٌ⟧ كَبِيرَةٌ الطَّرِيقَ.",
+      "translation": "A big ⟦truck⟧ blocked the road."
+    },
+    {
+      "n": 1159,
+      "rank": 1209,
+      "word": "دَانَ",
+      "pos": "verb",
+      "meaning": "to owe (دَانَ لِـ بِـ: to owe someone something)",
+      "sentence": "⟦تَدِينُ⟧ لِي بِاعْتِذَارٍ.",
+      "translation": "You ⟦owe⟧ me an apology.",
+      "form": "تَدِينُ"
+    },
+    {
+      "n": 1160,
+      "rank": 1210,
+      "word": "امْتَلَكَ",
+      "pos": "verb",
+      "meaning": "to own, to have",
+      "sentence": "⟦يَمْتَلِكُ⟧ عَمِّي ثَلَاثَ سَيَّارَاتٍ.",
+      "translation": "My uncle ⟦owns⟧ three cars.",
+      "form": "يَمْتَلِكُ"
+    },
+    {
+      "n": 1161,
+      "rank": 1211,
+      "word": "صَالِح",
+      "pos": "adj",
+      "meaning": "good; valid (لِصَالِحِ: in favour of, for)",
+      "sentence": "جَوَازُ سَفَرِي لَمْ يَعُدْ ⟦صَالِحًا⟧.",
+      "translation": "My passport is no longer ⟦valid⟧."
+    },
+    {
+      "n": 1162,
+      "rank": 1213,
+      "word": "رَسُول",
+      "pos": "noun",
+      "meaning": "messenger; prophet",
+      "sentence": "أَرْسَلَ الْمَلِكُ ⟦رَسُولًا⟧ إِلَى الْمَدِينَةِ.",
+      "translation": "The king sent a ⟦messenger⟧ to the city."
+    },
+    {
+      "n": 1163,
+      "rank": 1214,
+      "word": "مُصَاب",
+      "pos": "adj",
+      "meaning": "injured, hurt",
+      "sentence": "نُقِلَ الْ⟦مُصَابُونَ⟧ إِلَى الْمُسْتَشْفَى.",
+      "translation": "The ⟦injured⟧ were taken to hospital.",
+      "form": "مُصَابُونَ"
+    },
+    {
+      "n": 1164,
+      "rank": 1215,
+      "word": "أَلْمَانِيّ",
+      "pos": "adj",
+      "meaning": "German; (الْأَلْمَانِيَّة) German (language)",
+      "sentence": "سَيَّارَتِي ⟦أَلْمَانِيَّةُ⟧ الصُّنْعِ.",
+      "translation": "My car is ⟦German⟧-made.",
+      "form": "أَلْمَانِيَّة"
+    },
+    {
+      "n": 1165,
+      "rank": 1216,
+      "word": "شَرَاب",
+      "pos": "noun",
+      "meaning": "drink",
+      "sentence": "هَلْ تُرِيدُ ⟦شَرَابًا⟧ بَارِدًا؟",
+      "translation": "Would you like a cold ⟦drink⟧?"
+    },
+    {
+      "n": 1166,
+      "rank": 1218,
+      "word": "تَسَبَّبَ",
+      "pos": "verb",
+      "meaning": "to cause (تَسَبَّبَ فِي)",
+      "sentence": "⟦تَسَبَّبَ⟧ الْمَطَرُ فِي زَحْمَةٍ كَبِيرَةٍ.",
+      "translation": "The rain ⟦caused⟧ a big traffic jam."
+    },
+    {
+      "n": 1167,
+      "rank": 1219,
+      "word": "تِقْنِيَة",
+      "pos": "noun",
+      "meaning": "technology; technique",
+      "sentence": "تَتَغَيَّرُ ال⟦تِّقْنِيَةُ⟧ بِسُرْعَةٍ كَبِيرَةٍ.",
+      "translation": "⟦Technology⟧ changes very fast."
+    },
+    {
+      "n": 1168,
+      "rank": 1220,
+      "word": "وَاجَهَ",
+      "pos": "verb",
+      "meaning": "to face",
+      "sentence": "⟦وَاجَهْنَا⟧ مَشَاكِلَ كَثِيرَةً فِي الْبِدَايَةِ.",
+      "translation": "We ⟦faced⟧ many problems at the start.",
+      "form": "وَاجَهْنَا"
+    },
+    {
+      "n": 1169,
+      "rank": 1221,
+      "word": "رَائِحَة",
+      "pos": "noun",
+      "meaning": "smell",
+      "sentence": "⟦رَائِحَةُ⟧ الْخُبْزِ الطَّازَجِ رَائِعَةٌ.",
+      "translation": "The ⟦smell⟧ of fresh bread is wonderful."
+    },
+    {
+      "n": 1170,
+      "rank": 1223,
+      "word": "ثَوْرَة",
+      "pos": "noun",
+      "meaning": "revolution",
+      "sentence": "بَدَأَتِ ال⟦ثَّوْرَةُ⟧ فِي الْعَاصِمَةِ.",
+      "translation": "The ⟦revolution⟧ began in the capital."
+    },
+    {
+      "n": 1171,
+      "rank": 1225,
+      "word": "مُحِيط",
+      "pos": "noun",
+      "meaning": "ocean; surroundings",
+      "sentence": "سَافَرْنَا عَبْرَ الْ⟦مُحِيطِ⟧ بِالسَّفِينَةِ.",
+      "translation": "We crossed the ⟦ocean⟧ by ship."
+    },
+    {
+      "n": 1172,
+      "rank": 1226,
+      "word": "غَابَة",
+      "pos": "noun",
+      "meaning": "forest",
+      "sentence": "ضِعْنَا فِي الْ⟦غَابَةِ⟧ لَيْلًا.",
+      "translation": "We got lost in the ⟦forest⟧ at night."
+    },
+    {
+      "n": 1173,
+      "rank": 1227,
+      "word": "ارْتَدَى",
+      "pos": "verb",
+      "meaning": "to wear, to put on",
+      "sentence": "⟦تَرْتَدِي⟧ أُخْتِي فُسْتَانًا أَحْمَرَ.",
+      "translation": "My sister is ⟦wearing⟧ a red dress.",
+      "form": "تَرْتَدِي"
+    },
+    {
+      "n": 1174,
+      "rank": 1228,
+      "word": "كَشَفَ",
+      "pos": "verb",
+      "meaning": "to reveal, to uncover",
+      "sentence": "⟦كَشَفَ⟧ التَّحْقِيقُ الْحَقِيقَةَ.",
+      "translation": "The investigation ⟦revealed⟧ the truth."
+    },
+    {
+      "n": 1175,
+      "rank": 1230,
+      "word": "بَحْرِيَّة",
+      "pos": "noun",
+      "meaning": "navy",
+      "sentence": "يَخْدُمُ ابْنُ عَمِّي فِي الْ⟦بَحْرِيَّةِ⟧.",
+      "translation": "My cousin serves in the ⟦navy⟧."
+    },
+    {
+      "n": 1176,
+      "rank": 1231,
+      "word": "تَصَرَّفَ",
+      "pos": "verb",
+      "meaning": "to act, to behave",
+      "sentence": "⟦تَصَرَّفْ⟧ بِأَدَبٍ أَمَامَ الضُّيُوفِ.",
+      "translation": "⟦Behave⟧ politely in front of the guests.",
+      "form": "تَصَرَّفْ"
+    },
+    {
+      "n": 1177,
+      "rank": 1232,
+      "word": "مُمَارَسَة",
+      "pos": "noun",
+      "meaning": "practice, practising",
+      "sentence": "⟦مُمَارَسَةُ⟧ الرِّيَاضَةِ مُفِيدَةٌ لِلصِّحَّةِ.",
+      "translation": "⟦Doing⟧ sport is good for your health."
+    },
+    {
+      "n": 1178,
+      "rank": 1233,
+      "word": "تَبِعَ",
+      "pos": "verb",
+      "meaning": "to follow",
+      "sentence": "⟦اتْبَعْنِي⟧، أَعْرِفُ الطَّرِيقَ.",
+      "translation": "⟦Follow me⟧, I know the way.",
+      "form": "اتْبَعْنِي"
+    },
+    {
+      "n": 1179,
+      "rank": 1234,
+      "word": "مُشْتَرَك",
+      "pos": "adj",
+      "meaning": "shared, joint, common",
+      "sentence": "عِنْدَنَا أَصْدِقَاءُ ⟦مُشْتَرَكُونَ⟧.",
+      "translation": "We have ⟦mutual⟧ friends.",
+      "form": "مُشْتَرَكُونَ"
+    },
+    {
+      "n": 1180,
+      "rank": 1235,
+      "word": "صِينِيّ",
+      "pos": "adj",
+      "meaning": "Chinese; (الصِّينِيَّة) Chinese (language)",
+      "sentence": "أُحِبُّ الطَّعَامَ ال⟦صِّينِيَّ⟧.",
+      "translation": "I love ⟦Chinese⟧ food."
+    },
+    {
+      "n": 1181,
+      "rank": 1236,
+      "word": "بَرِّيّ",
+      "pos": "adj",
+      "meaning": "wild; land (adj.)",
+      "sentence": "تَنْمُو أَزْهَارٌ ⟦بَرِّيَّةٌ⟧ فِي الْجَبَلِ.",
+      "translation": "⟦Wild⟧ flowers grow on the mountain.",
+      "form": "بَرِّيَّة"
+    },
+    {
+      "n": 1182,
+      "rank": 1237,
+      "word": "قَبْض",
+      "pos": "noun",
+      "meaning": "arrest (الْقَبْضُ عَلَى)",
+      "sentence": "أَلْقَتِ الشُّرْطَةُ الْ⟦قَبْضَ⟧ عَلَى اللِّصِّ.",
+      "translation": "The police ⟦arrested⟧ the thief."
+    },
+    {
+      "n": 1183,
+      "rank": 1239,
+      "word": "سِلْسِلَة",
+      "pos": "noun",
+      "meaning": "chain; series",
+      "sentence": "أُشَاهِدُ ⟦سِلْسِلَةً⟧ وَثَائِقِيَّةً عَنِ الْبَحْرِ.",
+      "translation": "I'm watching a documentary ⟦series⟧ about the sea."
+    },
+    {
+      "n": 1184,
+      "rank": 1240,
+      "word": "اعْتَذَرَ",
+      "pos": "verb",
+      "meaning": "to apologise",
+      "sentence": "⟦اعْتَذَرَ⟧ مِنِّي عَلَى التَّأْخِيرِ.",
+      "translation": "He ⟦apologized⟧ to me for being late."
+    },
+    {
+      "n": 1185,
+      "rank": 1241,
+      "word": "أَغْلَقَ",
+      "pos": "verb",
+      "meaning": "to close, to shut",
+      "sentence": "⟦أَغْلِقِ⟧ الْبَابَ خَلْفَكَ.",
+      "translation": "⟦Close⟧ the door behind you.",
+      "form": "أَغْلِقِ"
+    },
+    {
+      "n": 1186,
+      "rank": 1242,
+      "word": "اشْتَرَى",
+      "pos": "verb",
+      "meaning": "to buy",
+      "sentence": "⟦اشْتَرَيْتُ⟧ تَذَاكِرَ الْقِطَارِ أَمْسِ.",
+      "translation": "I ⟦bought⟧ the train tickets yesterday.",
+      "form": "اشْتَرَيْتُ"
+    },
+    {
+      "n": 1187,
+      "rank": 1244,
+      "word": "سَرِقَة",
+      "pos": "noun",
+      "meaning": "theft, robbery",
+      "sentence": "أَبْلَغَ عَنْ ⟦سَرِقَةِ⟧ سَيَّارَتِهِ.",
+      "translation": "He reported the ⟦theft⟧ of his car."
+    },
+    {
+      "n": 1188,
+      "rank": 1245,
+      "word": "حَمْلَة",
+      "pos": "noun",
+      "meaning": "campaign",
+      "sentence": "بَدَأَتْ ⟦حَمْلَةٌ⟧ لِتَنْظِيفِ الشَّوَاطِئِ.",
+      "translation": "A ⟦campaign⟧ to clean the beaches has started."
+    },
+    {
+      "n": 1189,
+      "rank": 1247,
+      "word": "اعْتَرَفَ",
+      "pos": "verb",
+      "meaning": "to admit, to confess",
+      "sentence": "⟦اعْتَرَفَ⟧ الْمُتَّهَمُ بِالْجَرِيمَةِ.",
+      "translation": "The accused ⟦confessed⟧ to the crime."
+    },
+    {
+      "n": 1190,
+      "rank": 1248,
+      "word": "قَانُونِيّ",
+      "pos": "adj",
+      "meaning": "legal",
+      "sentence": "هَلْ هٰذَا ⟦قَانُونِيٌّ⟧؟",
+      "translation": "Is this ⟦legal⟧?"
+    },
+    {
+      "n": 1191,
+      "rank": 1249,
+      "word": "أَثْبَتَ",
+      "pos": "verb",
+      "meaning": "to prove",
+      "sentence": "هَلْ تَسْتَطِيعُ أَنْ ⟦تُثْبِتَ⟧ ذٰلِكَ؟",
+      "translation": "Can you ⟦prove⟧ that?",
+      "form": "تُثْبِتَ"
+    },
+    {
+      "n": 1192,
+      "rank": 1250,
+      "word": "قَوْمِيّ",
+      "pos": "adj",
+      "meaning": "national; nationalist",
+      "sentence": "عِيدُ الِاسْتِقْلَالِ عِيدٌ ⟦قَوْمِيٌّ⟧.",
+      "translation": "Independence Day is a ⟦national⟧ holiday."
+    },
+    {
+      "n": 1193,
+      "rank": 1251,
+      "word": "دَاعٍ",
+      "pos": "noun",
+      "meaning": "reason, need (لَا دَاعِيَ: there's no need)",
+      "sentence": "لَا ⟦دَاعِيَ⟧ لِأَنْ تَأْتِيَ مُبَكِّرًا.",
+      "translation": "There's ⟦no need⟧ for you to come early."
+    },
+    {
+      "n": 1194,
+      "rank": 1252,
+      "word": "إِرْسَال",
+      "pos": "noun",
+      "meaning": "sending",
+      "sentence": "نَسِيتُ ⟦إِرْسَالَ⟧ الرِّسَالَةِ.",
+      "translation": "I forgot ⟦to send⟧ the message."
+    },
+    {
+      "n": 1195,
+      "rank": 1253,
+      "word": "فَجْأَةً",
+      "pos": "adv",
+      "meaning": "suddenly",
+      "sentence": "⟦فَجْأَةً⟧ انْقَطَعَتِ الْكَهْرَبَاءُ.",
+      "translation": "⟦Suddenly⟧ the power went out."
+    },
+    {
+      "n": 1196,
+      "rank": 1254,
+      "word": "شَرِبَ",
+      "pos": "verb",
+      "meaning": "to drink",
+      "sentence": "مَاذَا ⟦تَشْرَبُ⟧؟ شَايًا أَمْ قَهْوَةً؟",
+      "translation": "What will you ⟦drink⟧? Tea or coffee?",
+      "form": "تَشْرَبُ"
+    },
+    {
+      "n": 1197,
+      "rank": 1255,
+      "word": "مَتْجَر",
+      "pos": "noun",
+      "meaning": "shop, store",
+      "sentence": "فَتَحَ أَخِي ⟦مَتْجَرًا⟧ لِلْمَلَابِسِ.",
+      "translation": "My brother opened a clothes ⟦shop⟧."
+    },
+    {
+      "n": 1198,
+      "rank": 1256,
+      "word": "سَلِيم",
+      "pos": "adj",
+      "meaning": "sound, safe, healthy",
+      "sentence": "الْعَقْلُ ال⟦سَّلِيمُ⟧ فِي الْجِسْمِ ال⟦سَّلِيمِ⟧.",
+      "translation": "A ⟦sound⟧ mind in a sound body."
+    },
+    {
+      "n": 1199,
+      "rank": 1258,
+      "word": "أَكْمَلَ",
+      "pos": "verb",
+      "meaning": "to finish; to carry on",
+      "sentence": "⟦أَكْمِلْ⟧ طَعَامَكَ أَوَّلًا.",
+      "translation": "⟦Finish⟧ your food first.",
+      "form": "أَكْمِلْ"
+    },
+    {
+      "n": 1200,
+      "rank": 1259,
+      "word": "جَمْعِيَّة",
+      "pos": "noun",
+      "meaning": "association, society",
+      "sentence": "تَعْمَلُ أُمِّي فِي ⟦جَمْعِيَّةٍ⟧ خَيْرِيَّةٍ.",
+      "translation": "My mother works for a charitable ⟦association⟧."
+    },
+    {
+      "n": 1201,
+      "rank": 1260,
+      "word": "تَخَيَّلَ",
+      "pos": "verb",
+      "meaning": "to imagine",
+      "sentence": "⟦تَخَيَّلْ⟧ حَيَاتَكَ بَعْدَ عَشْرِ سَنَوَاتٍ.",
+      "translation": "⟦Imagine⟧ your life in ten years.",
+      "form": "تَخَيَّلْ"
+    },
+    {
+      "n": 1202,
+      "rank": 1261,
+      "word": "خَشِيَ",
+      "pos": "verb",
+      "meaning": "to fear, to be afraid of",
+      "sentence": "⟦أَخْشَى⟧ أَنْ نَتَأَخَّرَ عَنِ الطَّائِرَةِ.",
+      "translation": "I ⟦fear⟧ we'll be late for the plane.",
+      "form": "أَخْشَى"
+    },
+    {
+      "n": 1203,
+      "rank": 1262,
+      "word": "رَمْز",
+      "pos": "noun",
+      "meaning": "symbol; code",
+      "sentence": "الْحَمَامَةُ ⟦رَمْزُ⟧ السَّلَامِ.",
+      "translation": "The dove is a ⟦symbol⟧ of peace."
+    },
+    {
+      "n": 1204,
+      "rank": 1263,
+      "word": "شَمَالِيّ",
+      "pos": "adj",
+      "meaning": "northern",
+      "sentence": "تَهُبُّ رِيَاحٌ ⟦شَمَالِيَّةٌ⟧ بَارِدَةٌ.",
+      "translation": "Cold ⟦north⟧ winds are blowing.",
+      "form": "شَمَالِيَّة"
+    },
+    {
+      "n": 1205,
+      "rank": 1264,
+      "word": "إِنَّمَا",
+      "pos": "particle",
+      "meaning": "but rather; only",
+      "sentence": "لَمْ أَتَأَخَّرْ، ⟦إِنَّمَا⟧ وَصَلْتَ أَنْتَ مُبَكِّرًا.",
+      "translation": "I wasn't late; ⟦rather⟧, you arrived early."
+    },
+    {
+      "n": 1206,
+      "rank": 1265,
+      "word": "مُحَقِّق",
+      "pos": "noun",
+      "meaning": "investigator, detective",
+      "sentence": "سَأَلَ الْ⟦مُحَقِّقُ⟧ الْجِيرَانَ عَنِ الْحَادِثِ.",
+      "translation": "The ⟦detective⟧ asked the neighbours about the incident."
+    },
+    {
+      "n": 1207,
+      "rank": 1266,
+      "word": "أَمْنِيّ",
+      "pos": "adj",
+      "meaning": "security (adj.)",
+      "sentence": "هُنَاكَ إِجْرَاءَاتٌ ⟦أَمْنِيَّةٌ⟧ مُشَدَّدَةٌ فِي الْمَطَارِ.",
+      "translation": "There are tight ⟦security⟧ measures at the airport.",
+      "form": "أَمْنِيَّة"
+    },
+    {
+      "n": 1208,
+      "rank": 1268,
+      "word": "عَجُوز",
+      "pos": "noun",
+      "meaning": "old man; old woman",
+      "sentence": "سَاعَدْتُ ⟦عَجُوزًا⟧ عَلَى عُبُورِ الشَّارِعِ.",
+      "translation": "I helped an ⟦old man⟧ cross the street."
+    },
+    {
+      "n": 1209,
+      "rank": 1269,
+      "word": "تَعْدِيل",
+      "pos": "noun",
+      "meaning": "change, adjustment",
+      "sentence": "أَجْرَيْتُ ⟦تَعْدِيلًا⟧ صَغِيرًا عَلَى الْخُطَّةِ.",
+      "translation": "I made a small ⟦change⟧ to the plan."
+    },
+    {
+      "n": 1210,
+      "rank": 1270,
+      "word": "إِصَابَة",
+      "pos": "noun",
+      "meaning": "injury; (a disease) case",
+      "sentence": "تَعَرَّضَ اللَّاعِبُ لِ⟦إِصَابَةٍ⟧ فِي الرُّكْبَةِ.",
+      "translation": "The player suffered an ⟦injury⟧ to his knee."
+    },
+    {
+      "n": 1211,
+      "rank": 1271,
+      "word": "نَافِذَة",
+      "pos": "noun",
+      "meaning": "window",
+      "sentence": "افْتَحِ ال⟦نَّافِذَةَ⟧، الْغُرْفَةُ حَارَّةٌ.",
+      "translation": "Open the ⟦window⟧, the room is hot."
+    },
+    {
+      "n": 1212,
+      "rank": 1272,
+      "word": "ضَرْبَة",
+      "pos": "noun",
+      "meaning": "blow, hit, strike",
+      "sentence": "سَجَّلَ اللَّاعِبُ هَدَفًا مِنْ ⟦ضَرْبَةِ⟧ جَزَاءٍ.",
+      "translation": "The player scored from a penalty ⟦kick⟧."
+    },
+    {
+      "n": 1213,
+      "rank": 1273,
+      "word": "صَدْر",
+      "pos": "noun",
+      "meaning": "chest",
+      "sentence": "أَشْعُرُ بِأَلَمٍ فِي ⟦صَدْرِ⟧ي.",
+      "translation": "I have a pain in my ⟦chest⟧."
+    },
+    {
+      "n": 1214,
+      "rank": 1274,
+      "word": "رَاحَة",
+      "pos": "noun",
+      "meaning": "rest; comfort",
+      "sentence": "أَحْتَاجُ إِلَى ⟦رَاحَةٍ⟧ بَعْدَ هٰذَا الْأُسْبُوعِ.",
+      "translation": "I need a ⟦rest⟧ after this week."
+    },
+    {
+      "n": 1215,
+      "rank": 1276,
+      "word": "غَرَض",
+      "pos": "noun",
+      "meaning": "purpose; (أَغْرَاض) things, belongings",
+      "sentence": "جَمَعْتُ ⟦أَغْرَاضِ⟧ي وَخَرَجْتُ.",
+      "translation": "I gathered my ⟦things⟧ and left.",
+      "form": "أَغْرَاض"
+    },
+    {
+      "n": 1216,
+      "rank": 1278,
+      "word": "جُمْهُورِيَّة",
+      "pos": "noun",
+      "meaning": "republic",
+      "sentence": "مِصْرُ ⟦جُمْهُورِيَّةٌ⟧ عَرَبِيَّةٌ.",
+      "translation": "Egypt is an Arab ⟦republic⟧."
+    },
+    {
+      "n": 1217,
+      "rank": 1281,
+      "word": "وَحْش",
+      "pos": "noun",
+      "meaning": "monster; wild beast",
+      "sentence": "يَخَافُ ابْنِي مِنَ الْ⟦وُحُوشِ⟧ تَحْتَ السَّرِيرِ.",
+      "translation": "My son is scared of ⟦monsters⟧ under the bed.",
+      "form": "وُحُوش"
+    },
+    {
+      "n": 1218,
+      "rank": 1282,
+      "word": "كَسَرَ",
+      "pos": "verb",
+      "meaning": "to break",
+      "sentence": "مَنْ ⟦كَسَرَ⟧ هٰذَا الْكُوبَ؟",
+      "translation": "Who ⟦broke⟧ this cup?"
+    },
+    {
+      "n": 1219,
+      "rank": 1283,
+      "word": "جَزِيل",
+      "pos": "adj",
+      "meaning": "abundant (شُكْرًا جَزِيلًا: thank you very much)",
+      "sentence": "شُكْرًا ⟦جَزِيلًا⟧ عَلَى مُسَاعَدَتِكَ.",
+      "translation": "Thank you ⟦very much⟧ for your help."
+    },
+    {
+      "n": 1220,
+      "rank": 1284,
+      "word": "خَلَقَ",
+      "pos": "verb",
+      "meaning": "to create",
+      "sentence": "⟦خَلَقَ⟧ الْمُخْرِجُ عَالَمًا جَدِيدًا فِي فِيلْمِهِ.",
+      "translation": "The director ⟦created⟧ a whole new world in his film."
+    },
+    {
+      "n": 1221,
+      "rank": 1285,
+      "word": "سَرِير",
+      "pos": "noun",
+      "meaning": "bed",
+      "sentence": "الطِّفْلُ نَائِمٌ فِي ⟦سَرِيرِ⟧هِ.",
+      "translation": "The child is asleep in his ⟦bed⟧."
+    },
+    {
+      "n": 1222,
+      "rank": 1286,
+      "word": "نَبِيّ",
+      "pos": "noun",
+      "meaning": "prophet",
+      "sentence": "قَرَأْنَا قِصَصَ الْ⟦أَنْبِيَاءِ⟧ فِي الْمَدْرَسَةِ.",
+      "translation": "We read stories of the ⟦prophets⟧ at school.",
+      "form": "أَنْبِيَاء"
+    },
+    {
+      "n": 1223,
+      "rank": 1287,
+      "word": "تَعَامَلَ",
+      "pos": "verb",
+      "meaning": "to deal (with) (تَعَامَلَ مَعَ)",
+      "sentence": "يَعْرِفُ كَيْفَ ⟦يَتَعَامَلُ⟧ مَعَ الزَّبَائِنِ.",
+      "translation": "He knows how to ⟦deal⟧ with customers.",
+      "form": "يَتَعَامَلُ"
+    },
+    {
+      "n": 1224,
+      "rank": 1288,
+      "word": "بَسَاطَة",
+      "pos": "noun",
+      "meaning": "simplicity (بِبَسَاطَةٍ: simply)",
+      "sentence": "شَرَحَ الْمُعَلِّمُ الدَّرْسَ بِ⟦بَسَاطَةٍ⟧.",
+      "translation": "The teacher explained the lesson ⟦simply⟧."
+    },
+    {
+      "n": 1225,
+      "rank": 1289,
+      "word": "مُقَاطَعَة",
+      "pos": "noun",
+      "meaning": "province; boycott; interrupting",
+      "sentence": "آسِفٌ لِلْ⟦مُقَاطَعَةِ⟧.",
+      "translation": "Sorry for the ⟦interruption⟧."
+    },
+    {
+      "n": 1226,
+      "rank": 1290,
+      "word": "لَزِمَ",
+      "pos": "verb",
+      "meaning": "to be necessary (يَلْزَمُ: (it) must, is needed)",
+      "sentence": "⟦يَلْزَمُنَا⟧ وَقْتٌ أَطْوَلُ.",
+      "translation": "We ⟦need⟧ more time.",
+      "form": "يَلْزَمُنَا"
+    },
+    {
+      "n": 1227,
+      "rank": 1291,
+      "word": "أَقَامَ",
+      "pos": "verb",
+      "meaning": "to hold (an event); to stay, to live",
+      "sentence": "⟦أَقَمْنَا⟧ حَفْلَةً بِمُنَاسَبَةِ عِيدِ مِيلَادِهِ.",
+      "translation": "We ⟦held⟧ a party for his birthday.",
+      "form": "أَقَمْنَا"
+    },
+    {
+      "n": 1228,
+      "rank": 1292,
+      "word": "فِيدِرَالِيّ",
+      "pos": "adj",
+      "meaning": "federal",
+      "sentence": "تَعْمَلُ فِي الْحُكُومَةِ الْ⟦فِيدِرَالِيَّةِ⟧.",
+      "translation": "She works for the ⟦federal⟧ government.",
+      "form": "فِيدِرَالِيَّة"
+    },
+    {
+      "n": 1229,
+      "rank": 1293,
+      "word": "خِطَاب",
+      "pos": "noun",
+      "meaning": "speech; letter",
+      "sentence": "أَلْقَى الرَّئِيسُ ⟦خِطَابًا⟧ طَوِيلًا.",
+      "translation": "The president gave a long ⟦speech⟧."
+    },
+    {
+      "n": 1230,
+      "rank": 1295,
+      "word": "إِسْبَانِيّ",
+      "pos": "adj",
+      "meaning": "Spanish; (الْإِسْبَانِيَّة) Spanish (language)",
+      "sentence": "أَتَكَلَّمُ الْ⟦إِسْبَانِيَّةَ⟧ قَلِيلًا.",
+      "translation": "I speak a little ⟦Spanish⟧.",
+      "form": "إِسْبَانِيَّة"
+    },
+    {
+      "n": 1231,
+      "rank": 1296,
+      "word": "مَفْقُود",
+      "pos": "adj",
+      "meaning": "missing, lost",
+      "sentence": "الْكَلْبُ ⟦مَفْقُودٌ⟧ مُنْذُ يَوْمَيْنِ.",
+      "translation": "The dog has been ⟦missing⟧ for two days."
+    },
+    {
+      "n": 1232,
+      "rank": 1297,
+      "word": "كَوْن",
+      "pos": "noun",
+      "meaning": "universe; being (لِكَوْنِهِ: because he is)",
+      "sentence": "الْ⟦كَوْنُ⟧ أَكْبَرُ مِمَّا نَتَخَيَّلُ.",
+      "translation": "The ⟦universe⟧ is bigger than we imagine."
+    },
+    {
+      "n": 1233,
+      "rank": 1298,
+      "word": "اخْتَفَى",
+      "pos": "verb",
+      "meaning": "to disappear",
+      "sentence": "⟦اخْتَفَتِ⟧ الشَّمْسُ خَلْفَ الْغُيُومِ.",
+      "translation": "The sun ⟦disappeared⟧ behind the clouds.",
+      "form": "اخْتَفَتِ"
+    },
+    {
+      "n": 1234,
+      "rank": 1299,
+      "word": "شَرْقِيّ",
+      "pos": "adj",
+      "meaning": "eastern",
+      "sentence": "نَسْكُنُ فِي الْجُزْءِ ال⟦شَّرْقِيِّ⟧ مِنَ الْمَدِينَةِ.",
+      "translation": "We live in the ⟦eastern⟧ part of the city."
+    },
+    {
+      "n": 1235,
+      "rank": 1300,
+      "word": "فَم",
+      "pos": "noun",
+      "meaning": "mouth",
+      "sentence": "افْتَحْ ⟦فَمَ⟧كَ مِنْ فَضْلِكَ.",
+      "translation": "Open your ⟦mouth⟧, please."
+    },
+    {
+      "n": 1236,
+      "rank": 1301,
+      "word": "دَائِرَة",
+      "pos": "noun",
+      "meaning": "circle; department",
+      "sentence": "ارْسُمْ ⟦دَائِرَةً⟧ عَلَى الْوَرَقَةِ.",
+      "translation": "Draw a ⟦circle⟧ on the paper."
+    },
+    {
+      "n": 1237,
+      "rank": 1302,
+      "word": "إِنْتَاج",
+      "pos": "noun",
+      "meaning": "production",
+      "sentence": "زَادَ ⟦إِنْتَاجُ⟧ الْمَصْنَعِ هٰذَا الْعَامَ.",
+      "translation": "The factory's ⟦production⟧ went up this year."
+    },
+    {
+      "n": 1238,
+      "rank": 1305,
+      "word": "حِيَالَ",
+      "pos": "prep",
+      "meaning": "about, regarding",
+      "sentence": "مَاذَا سَنَفْعَلُ ⟦حِيَالَ⟧ هٰذِهِ الْمُشْكِلَةِ؟",
+      "translation": "What are we going to do ⟦about⟧ this problem?"
+    },
+    {
+      "n": 1239,
+      "rank": 1306,
+      "word": "لَاحَظَ",
+      "pos": "verb",
+      "meaning": "to notice",
+      "sentence": "هَلْ ⟦لَاحَظْتَ⟧ شَيْئًا غَرِيبًا؟",
+      "translation": "Did you ⟦notice⟧ anything strange?",
+      "form": "لَاحَظْتَ"
+    },
+    {
+      "n": 1240,
+      "rank": 1307,
+      "word": "زَعِيم",
+      "pos": "noun",
+      "meaning": "leader",
+      "sentence": "اجْتَمَعَ ⟦زُعَمَاءُ⟧ الدُّوَلِ الْعَرَبِيَّةِ أَمْسِ.",
+      "translation": "Arab ⟦leaders⟧ met yesterday.",
+      "form": "زُعَمَاء"
+    },
+    {
+      "n": 1241,
+      "rank": 1308,
+      "word": "أَمِين",
+      "pos": "adj",
+      "meaning": "honest, trustworthy; (noun) secretary",
+      "sentence": "صَدِيقِي ⟦أَمِينٌ⟧، أَثِقُ بِهِ.",
+      "translation": "My friend is ⟦trustworthy⟧; I trust him."
+    },
+    {
+      "n": 1242,
+      "rank": 1309,
+      "word": "ابْتَعَدَ",
+      "pos": "verb",
+      "meaning": "to move away, to keep away (ابْتَعَدَ عَنْ)",
+      "sentence": "⟦ابْتَعِدْ⟧ عَنِ النَّارِ!",
+      "translation": "⟦Keep away⟧ from the fire!",
+      "form": "ابْتَعِدْ"
+    },
+    {
+      "n": 1243,
+      "rank": 1310,
+      "word": "مُحَافَظَة",
+      "pos": "noun",
+      "meaning": "province, governorate; keeping",
+      "sentence": "تَقَعُ الْقَرْيَةُ فِي ⟦مُحَافَظَةِ⟧ الْجِيزَةِ.",
+      "translation": "The village is in Giza ⟦Governorate⟧."
+    },
+    {
+      "n": 1244,
+      "rank": 1311,
+      "word": "عِصَابَة",
+      "pos": "noun",
+      "meaning": "gang",
+      "sentence": "سَرَقَتْ ⟦عِصَابَةٌ⟧ الْبَنْكَ لَيْلًا.",
+      "translation": "A ⟦gang⟧ robbed the bank at night."
+    },
+    {
+      "n": 1245,
+      "rank": 1312,
+      "word": "مُسَلَّح",
+      "pos": "adj",
+      "meaning": "armed",
+      "sentence": "دَخَلَ رَجُلٌ ⟦مُسَلَّحٌ⟧ إِلَى الْمَتْجَرِ.",
+      "translation": "An ⟦armed⟧ man came into the shop."
+    },
+    {
+      "n": 1246,
+      "rank": 1313,
+      "word": "شَرِيط",
+      "pos": "noun",
+      "meaning": "tape; strip, ribbon",
+      "sentence": "رَبَطْتُ الْهَدِيَّةَ بِ⟦شَرِيطٍ⟧ أَحْمَرَ.",
+      "translation": "I tied the present with a red ⟦ribbon⟧."
+    },
+    {
+      "n": 1247,
+      "rank": 1314,
+      "word": "بَيْض",
+      "pos": "noun",
+      "meaning": "eggs",
+      "sentence": "أَكَلْتُ ⟦بَيْضًا⟧ مَعَ الْخُبْزِ لِلْفُطُورِ.",
+      "translation": "I had ⟦eggs⟧ with bread for breakfast."
+    },
+    {
+      "n": 1248,
+      "rank": 1315,
+      "word": "بَوَّابَة",
+      "pos": "noun",
+      "meaning": "gate",
+      "sentence": "انْتَظِرْنِي عِنْدَ ⟦بَوَّابَةِ⟧ الْجَامِعَةِ.",
+      "translation": "Wait for me at the university ⟦gate⟧."
+    },
+    {
+      "n": 1249,
+      "rank": 1316,
+      "word": "كَوْكَب",
+      "pos": "noun",
+      "meaning": "planet",
+      "sentence": "الْأَرْضُ ⟦كَوْكَبٌ⟧ جَمِيلٌ.",
+      "translation": "The Earth is a beautiful ⟦planet⟧."
+    },
+    {
+      "n": 1250,
+      "rank": 1317,
+      "word": "حَامِل",
+      "pos": "adj",
+      "meaning": "pregnant; carrying",
+      "sentence": "زَوْجَتِي ⟦حَامِلٌ⟧ فِي الشَّهْرِ الْخَامِسِ.",
+      "translation": "My wife is five months ⟦pregnant⟧."
+    },
+    {
+      "n": 1251,
+      "rank": 1318,
+      "word": "مِينَاء",
+      "pos": "noun",
+      "meaning": "port, harbour",
+      "sentence": "وَصَلَتِ السَّفِينَةُ إِلَى الْ⟦مِينَاءِ⟧.",
+      "translation": "The ship arrived at the ⟦port⟧."
+    },
+    {
+      "n": 1252,
+      "rank": 1320,
+      "word": "سَخِيف",
+      "pos": "adj",
+      "meaning": "silly, ridiculous",
+      "sentence": "هٰذَا عُذْرٌ ⟦سَخِيفٌ⟧.",
+      "translation": "That's a ⟦silly⟧ excuse."
+    },
+    {
+      "n": 1253,
+      "rank": 1324,
+      "word": "أَثَارَ",
+      "pos": "verb",
+      "meaning": "to stir up, to raise; to excite",
+      "sentence": "⟦أَثَارَ⟧ الْخَبَرُ اهْتِمَامَ النَّاسِ.",
+      "translation": "The news ⟦caught⟧ people's attention."
+    },
+    {
+      "n": 1254,
+      "rank": 1325,
+      "word": "أُكْتُوبَر",
+      "pos": "noun",
+      "meaning": "October",
+      "sentence": "تَبْدَأُ الدِّرَاسَةُ فِي ⟦أُكْتُوبَرَ⟧.",
+      "translation": "School starts in ⟦October⟧."
+    },
+    {
+      "n": 1255,
+      "rank": 1326,
+      "word": "رِعَايَة",
+      "pos": "noun",
+      "meaning": "care; sponsorship",
+      "sentence": "تَحْتَاجُ جَدَّتِي إِلَى ⟦رِعَايَةٍ⟧ خَاصَّةٍ.",
+      "translation": "My grandmother needs special ⟦care⟧."
+    },
+    {
+      "n": 1256,
+      "rank": 1327,
+      "word": "تَنْفِيذ",
+      "pos": "noun",
+      "meaning": "carrying out, implementation",
+      "sentence": "بَدَأْنَا ⟦تَنْفِيذَ⟧ الْخُطَّةِ.",
+      "translation": "We've started ⟦carrying out⟧ the plan."
+    },
+    {
+      "n": 1257,
+      "rank": 1328,
+      "word": "نَاحِيَة",
+      "pos": "noun",
+      "meaning": "side; respect (مِنْ نَاحِيَةٍ: on one hand)",
+      "sentence": "الْمَطْعَمُ فِي ال⟦نَّاحِيَةِ⟧ الْأُخْرَى مِنَ الشَّارِعِ.",
+      "translation": "The restaurant is on the other ⟦side⟧ of the street."
+    },
+    {
+      "n": 1258,
+      "rank": 1329,
+      "word": "هُدُوء",
+      "pos": "noun",
+      "meaning": "calm, quiet (بِهُدُوءٍ: calmly, quietly)",
+      "sentence": "تَكَلَّمْ بِ⟦هُدُوءٍ⟧، الطِّفْلُ نَائِمٌ.",
+      "translation": "Speak ⟦quietly⟧, the baby's asleep."
+    },
+    {
+      "n": 1259,
+      "rank": 1331,
+      "word": "فَوْضَى",
+      "pos": "noun",
+      "meaning": "mess, chaos",
+      "sentence": "غُرْفَتُكَ فِي ⟦فَوْضَى⟧!",
+      "translation": "Your room is a ⟦mess⟧!"
+    },
+    {
+      "n": 1260,
+      "rank": 1333,
+      "word": "عُنْف",
+      "pos": "noun",
+      "meaning": "violence",
+      "sentence": "الْ⟦عُنْفُ⟧ لَيْسَ حَلًّا.",
+      "translation": "⟦Violence⟧ isn't the answer."
+    },
+    {
+      "n": 1261,
+      "rank": 1334,
+      "word": "ثَامِن",
+      "pos": "adj",
+      "meaning": "eighth",
+      "sentence": "ابْنِي فِي الصَّفِّ ال⟦ثَّامِنِ⟧.",
+      "translation": "My son is in the ⟦eighth⟧ grade."
+    },
+    {
+      "n": 1262,
+      "rank": 1335,
+      "word": "يَمَنِيّ",
+      "pos": "adj",
+      "meaning": "Yemeni",
+      "sentence": "جَرَّبْتُ الْعَسَلَ الْ⟦يَمَنِيَّ⟧ لِأَوَّلِ مَرَّةٍ.",
+      "translation": "I tried ⟦Yemeni⟧ honey for the first time."
+    },
+    {
+      "n": 1263,
+      "rank": 1336,
+      "word": "شَقَّة",
+      "pos": "noun",
+      "meaning": "flat, apartment",
+      "sentence": "اسْتَأْجَرْنَا ⟦شَقَّةً⟧ صَغِيرَةً فِي وَسَطِ الْمَدِينَةِ.",
+      "translation": "We rented a small ⟦flat⟧ in the city centre."
+    },
+    {
+      "n": 1264,
+      "rank": 1338,
+      "word": "صِنَاعَة",
+      "pos": "noun",
+      "meaning": "industry; making",
+      "sentence": "⟦صِنَاعَةُ⟧ السَّيَّارَاتِ مُهِمَّةٌ فِي أَلْمَانِيَا.",
+      "translation": "The car ⟦industry⟧ is important in Germany."
+    },
+    {
+      "n": 1265,
+      "rank": 1339,
+      "word": "حَظِيَ",
+      "pos": "verb",
+      "meaning": "to get, to enjoy (حَظِيَ بِـ)",
+      "sentence": "⟦حَظِيَ⟧ الْفِيلْمُ بِإِعْجَابِ الْجُمْهُورِ.",
+      "translation": "The film ⟦won⟧ the audience's approval."
+    },
+    {
+      "n": 1266,
+      "rank": 1340,
+      "word": "تَلَقَّى",
+      "pos": "verb",
+      "meaning": "to receive",
+      "sentence": "⟦تَلَقَّيْتُ⟧ رِسَالَةً مِنْ صَدِيقِي الْقَدِيمِ.",
+      "translation": "I ⟦received⟧ a message from my old friend.",
+      "form": "تَلَقَّيْتُ"
+    },
+    {
+      "n": 1267,
+      "rank": 1342,
+      "word": "مُقَدَّس",
+      "pos": "adj",
+      "meaning": "holy, sacred",
+      "sentence": "مَكَّةُ مَدِينَةٌ ⟦مُقَدَّسَةٌ⟧ عِنْدَ الْمُسْلِمِينَ.",
+      "translation": "Mecca is a ⟦holy⟧ city for Muslims.",
+      "form": "مُقَدَّسَة"
+    },
+    {
+      "n": 1268,
+      "rank": 1343,
+      "word": "سَحَبَ",
+      "pos": "verb",
+      "meaning": "to pull; to withdraw",
+      "sentence": "⟦سَحَبْتُ⟧ مَالًا مِنَ الْبَنْكِ.",
+      "translation": "I ⟦withdrew⟧ money from the bank.",
+      "form": "سَحَبْتُ"
+    },
+    {
+      "n": 1269,
+      "rank": 1344,
+      "word": "مُوَاجَهَة",
+      "pos": "noun",
+      "meaning": "confrontation; facing",
+      "sentence": "وَقَعَتْ ⟦مُوَاجَهَاتٌ⟧ بَيْنَ الشُّرْطَةِ وَالْمُتَظَاهِرِينَ.",
+      "translation": "⟦Clashes⟧ broke out between the police and protesters.",
+      "form": "مُوَاجَهَات"
+    },
+    {
+      "n": 1270,
+      "rank": 1345,
+      "word": "تَحْرِير",
+      "pos": "noun",
+      "meaning": "liberation; editing",
+      "sentence": "تَحَدَّثْتُ مَعَ رَئِيسِ ال⟦تَّحْرِيرِ⟧.",
+      "translation": "I spoke with the ⟦editor⟧-in-chief."
+    },
+    {
+      "n": 1271,
+      "rank": 1346,
+      "word": "مُهْتَمّ",
+      "pos": "adj",
+      "meaning": "interested (مُهْتَمّ بِـ)",
+      "sentence": "أَنَا ⟦مُهْتَمٌّ⟧ بِالتَّارِيخِ.",
+      "translation": "I'm ⟦interested⟧ in history."
+    },
+    {
+      "n": 1272,
+      "rank": 1348,
+      "word": "كَابْتِن",
+      "pos": "noun",
+      "meaning": "captain; coach",
+      "sentence": "قَالَ الْ⟦كَابْتِنُ⟧ إِنَّ الطَّائِرَةَ سَتَهْبِطُ قَرِيبًا.",
+      "translation": "The ⟦captain⟧ said the plane would land soon."
+    },
+    {
+      "n": 1273,
+      "rank": 1349,
+      "word": "تَحَكُّم",
+      "pos": "noun",
+      "meaning": "control",
+      "sentence": "فَقَدْتُ ال⟦تَّحَكُّمَ⟧ فِي أَعْصَابِي.",
+      "translation": "I lost ⟦control⟧ of my temper."
+    },
+    {
+      "n": 1274,
+      "rank": 1350,
+      "word": "هَادِئ",
+      "pos": "adj",
+      "meaning": "calm, quiet",
+      "sentence": "الْبَحْرُ ⟦هَادِئٌ⟧ الْيَوْمَ.",
+      "translation": "The sea is ⟦calm⟧ today."
+    },
+    {
+      "n": 1275,
+      "rank": 1352,
+      "word": "أَبْرِيل",
+      "pos": "noun",
+      "meaning": "April",
+      "sentence": "يَبْدَأُ الرَّبِيعُ هُنَا فِي ⟦أَبْرِيلَ⟧.",
+      "translation": "Spring starts here in ⟦April⟧."
+    },
+    {
+      "n": 1276,
+      "rank": 1353,
+      "word": "جَسَد",
+      "pos": "noun",
+      "meaning": "body",
+      "sentence": "يَحْتَاجُ الْ⟦جَسَدُ⟧ إِلَى النَّوْمِ.",
+      "translation": "The ⟦body⟧ needs sleep."
+    },
+    {
+      "n": 1277,
+      "rank": 1354,
+      "word": "جَنُوبِيّ",
+      "pos": "adj",
+      "meaning": "southern",
+      "sentence": "زُرْنَا الْأَحْيَاءَ الْ⟦جَنُوبِيَّةَ⟧ مِنَ الْمَدِينَةِ.",
+      "translation": "We visited the ⟦southern⟧ districts of the city.",
+      "form": "جَنُوبِيَّة"
+    },
+    {
+      "n": 1278,
+      "rank": 1355,
+      "word": "شَهِدَ",
+      "pos": "verb",
+      "meaning": "to witness, to see",
+      "sentence": "⟦شَهِدْتُ⟧ الْحَادِثَ بِعَيْنَيَّ.",
+      "translation": "I ⟦witnessed⟧ the accident with my own eyes.",
+      "form": "شَهِدْتُ"
+    },
+    {
+      "n": 1279,
+      "rank": 1356,
+      "word": "إِجَابَة",
+      "pos": "noun",
+      "meaning": "answer",
+      "sentence": "مَا الْ⟦إِجَابَةُ⟧ الصَّحِيحَةُ؟",
+      "translation": "What's the right ⟦answer⟧?"
+    },
+    {
+      "n": 1280,
+      "rank": 1357,
+      "word": "إِسْرَائِيلِيّ",
+      "pos": "adj",
+      "meaning": "Israeli",
+      "sentence": "أَعْلَنَ الْجَيْشُ الْ⟦إِسْرَائِيلِيُّ⟧ عَنْ هُدْنَةٍ.",
+      "translation": "The ⟦Israeli⟧ army announced a ceasefire."
+    },
+    {
+      "n": 1281,
+      "rank": 1358,
+      "word": "احْتَوَى",
+      "pos": "verb",
+      "meaning": "to contain",
+      "sentence": "⟦يَحْتَوِي⟧ هٰذَا الطَّعَامُ عَلَى سُكَّرٍ كَثِيرٍ.",
+      "translation": "This food ⟦contains⟧ a lot of sugar.",
+      "form": "يَحْتَوِي"
+    },
+    {
+      "n": 1282,
+      "rank": 1359,
+      "word": "فَرِيد",
+      "pos": "adj",
+      "meaning": "unique",
+      "sentence": "هٰذِهِ فُرْصَةٌ ⟦فَرِيدَةٌ⟧.",
+      "translation": "This is a ⟦unique⟧ opportunity.",
+      "form": "فَرِيدَة"
+    },
+    {
+      "n": 1283,
+      "rank": 1362,
+      "word": "جِنْسِيّ",
+      "pos": "adj",
+      "meaning": "sexual",
+      "sentence": "التَّحَرُّشُ الْ⟦جِنْسِيُّ⟧ جَرِيمَةٌ يُعَاقِبُ عَلَيْهَا الْقَانُونُ.",
+      "translation": "⟦Sexual⟧ harassment is a crime punishable by law."
+    },
+    {
+      "n": 1284,
+      "rank": 1363,
+      "word": "إِنْشَاء",
+      "pos": "noun",
+      "meaning": "setting up, creation",
+      "sentence": "أَعْلَنَتِ الْحُكُومَةُ عَنْ ⟦إِنْشَاءِ⟧ مُسْتَشْفًى جَدِيدٍ.",
+      "translation": "The government announced the ⟦building⟧ of a new hospital."
+    },
+    {
+      "n": 1285,
+      "rank": 1365,
+      "word": "مُحَدَّد",
+      "pos": "adj",
+      "meaning": "specific, set",
+      "sentence": "يَصِلُ الْقِطَارُ فِي الْمَوْعِدِ الْ⟦مُحَدَّدِ⟧.",
+      "translation": "The train arrives at the ⟦scheduled⟧ time."
+    },
+    {
+      "n": 1286,
+      "rank": 1366,
+      "word": "مَشْغُول",
+      "pos": "adj",
+      "meaning": "busy",
+      "sentence": "أَنَا ⟦مَشْغُولٌ⟧ الْآنَ، سَأَتَّصِلُ بِكَ لَاحِقًا.",
+      "translation": "I'm ⟦busy⟧ now; I'll call you later."
+    },
+    {
+      "n": 1287,
+      "rank": 1367,
+      "word": "حُدُوث",
+      "pos": "noun",
+      "meaning": "happening, occurrence",
+      "sentence": "مَا سَبَبُ ⟦حُدُوثِ⟧ الزِّلْزَالِ؟",
+      "translation": "Why did the earthquake ⟦happen⟧?"
+    },
+    {
+      "n": 1288,
+      "rank": 1368,
+      "word": "يُونْيُو",
+      "pos": "noun",
+      "meaning": "June",
+      "sentence": "تَنْتَهِي الْمَدْرَسَةُ فِي ⟦يُونْيُو⟧.",
+      "translation": "School ends in ⟦June⟧."
+    },
+    {
+      "n": 1289,
+      "rank": 1369,
+      "word": "فِبْرَايِر",
+      "pos": "noun",
+      "meaning": "February",
+      "sentence": "⟦فِبْرَايِرُ⟧ أَقْصَرُ شَهْرٍ فِي السَّنَةِ.",
+      "translation": "⟦February⟧ is the shortest month of the year."
+    },
+    {
+      "n": 1290,
+      "rank": 1370,
+      "word": "رَحِيل",
+      "pos": "noun",
+      "meaning": "leaving, departure",
+      "sentence": "قَبْلَ ⟦رَحِيلِ⟧هَا، وَدَّعَتْ كُلَّ أَصْدِقَائِهَا.",
+      "translation": "Before her ⟦departure⟧, she said goodbye to all her friends."
+    },
+    {
+      "n": 1291,
+      "rank": 1371,
+      "word": "زِيّ",
+      "pos": "noun",
+      "meaning": "uniform; costume, dress",
+      "sentence": "يَلْبَسُ الطُّلَّابُ ⟦زِيًّا⟧ مَدْرَسِيًّا.",
+      "translation": "The pupils wear a school ⟦uniform⟧."
+    },
+    {
+      "n": 1292,
+      "rank": 1372,
+      "word": "قِطَاع",
+      "pos": "noun",
+      "meaning": "sector",
+      "sentence": "يَعْمَلُ أَبِي فِي الْ⟦قِطَاعِ⟧ الْخَاصِّ.",
+      "translation": "My father works in the private ⟦sector⟧."
+    },
+    {
+      "n": 1293,
+      "rank": 1373,
+      "word": "هُمَا",
+      "pos": "pron",
+      "meaning": "they (two); both of them",
+      "sentence": "⟦هُمَا⟧ أَخَوَانِ تَوْأَمَانِ.",
+      "translation": "⟦They⟧ are twin brothers."
+    },
+    {
+      "n": 1294,
+      "rank": 1374,
+      "word": "ضَحِكَ",
+      "pos": "verb",
+      "meaning": "to laugh",
+      "sentence": "⟦ضَحِكْنَا⟧ كَثِيرًا فِي السِّينَمَا.",
+      "translation": "We ⟦laughed⟧ a lot at the cinema.",
+      "form": "ضَحِكْنَا"
+    },
+    {
+      "n": 1295,
+      "rank": 1375,
+      "word": "تُوُفِّيَ",
+      "pos": "verb",
+      "meaning": "to pass away, to die",
+      "sentence": "⟦تُوُفِّيَ⟧ جَدُّهُ وَهُوَ فِي الْخَارِجِ.",
+      "translation": "His grandfather ⟦passed away⟧ while he was abroad."
+    },
+    {
+      "n": 1296,
+      "rank": 1376,
+      "word": "سَرَطَان",
+      "pos": "noun",
+      "meaning": "cancer",
+      "sentence": "التَّدْخِينُ يُسَبِّبُ ال⟦سَّرَطَانَ⟧.",
+      "translation": "Smoking causes ⟦cancer⟧."
+    },
+    {
+      "n": 1297,
+      "rank": 1377,
+      "word": "حِذَاء",
+      "pos": "noun",
+      "meaning": "shoe",
+      "sentence": "هٰذَا الْ⟦حِذَاءُ⟧ ضَيِّقٌ عَلَيَّ.",
+      "translation": "These ⟦shoes⟧ are too tight for me."
+    },
+    {
+      "n": 1298,
+      "rank": 1378,
+      "word": "رَوَى",
+      "pos": "verb",
+      "meaning": "to tell (a story)",
+      "sentence": "⟦رَوَتْ⟧ لَنَا جَدَّتِي قِصَّةً جَمِيلَةً.",
+      "translation": "My grandmother ⟦told⟧ us a lovely story.",
+      "form": "رَوَتْ"
+    },
+    {
+      "n": 1299,
+      "rank": 1379,
+      "word": "طَبَّقَ",
+      "pos": "verb",
+      "meaning": "to apply, to put into practice",
+      "sentence": "يَجِبُ أَنْ ⟦نُطَبِّقَ⟧ مَا تَعَلَّمْنَاهُ.",
+      "translation": "We have to ⟦put into practice⟧ what we've learned.",
+      "form": "نُطَبِّقَ"
+    },
+    {
+      "n": 1300,
+      "rank": 1380,
+      "word": "تَهْدِيد",
+      "pos": "noun",
+      "meaning": "threat",
+      "sentence": "تَلَقَّى الْمُدِيرُ ⟦تَهْدِيدًا⟧ عَبْرَ الْهَاتِفِ.",
+      "translation": "The manager received a ⟦threat⟧ over the phone."
+    },
+    {
+      "n": 1301,
+      "rank": 1381,
+      "word": "شَاي",
+      "pos": "noun",
+      "meaning": "tea",
+      "sentence": "نَشْرَبُ ال⟦شَّايَ⟧ بِالنَّعْنَاعِ كُلَّ مَسَاءٍ.",
+      "translation": "We drink mint ⟦tea⟧ every evening."
+    },
+    {
+      "n": 1302,
+      "rank": 1382,
+      "word": "عُنْصُر",
+      "pos": "noun",
+      "meaning": "element; member",
+      "sentence": "الْمَاءُ ⟦عُنْصُرٌ⟧ أَسَاسِيٌّ لِلْحَيَاةِ.",
+      "translation": "Water is an essential ⟦element⟧ of life."
+    },
+    {
+      "n": 1303,
+      "rank": 1383,
+      "word": "أُسْلُوب",
+      "pos": "noun",
+      "meaning": "style, way",
+      "sentence": "أُحِبُّ ⟦أُسْلُوبَ⟧ هٰذَا الْكَاتِبِ.",
+      "translation": "I like this writer's ⟦style⟧."
+    },
+    {
+      "n": 1304,
+      "rank": 1385,
+      "word": "كُورِيّ",
+      "pos": "adj",
+      "meaning": "Korean; (الْكُورِيَّة) Korean (language)",
+      "sentence": "تُشَاهِدُ أُخْتِي الْمُسَلْسَلَاتِ الْ⟦كُورِيَّةَ⟧.",
+      "translation": "My sister watches ⟦Korean⟧ series.",
+      "form": "كُورِيَّة"
+    },
+    {
+      "n": 1305,
+      "rank": 1387,
+      "word": "مُتَعَلِّق",
+      "pos": "adj",
+      "meaning": "related (مُتَعَلِّق بِـ: to do with)",
+      "sentence": "عِنْدِي سُؤَالٌ ⟦مُتَعَلِّقٌ⟧ بِالْعَمَلِ.",
+      "translation": "I have a question ⟦to do with⟧ work."
+    },
+    {
+      "n": 1306,
+      "rank": 1388,
+      "word": "مُسْتَخْدِم",
+      "pos": "noun",
+      "meaning": "user",
+      "sentence": "أَدْخِلِ اسْمَ الْ⟦مُسْتَخْدِمِ⟧ وَكَلِمَةَ السِّرِّ.",
+      "translation": "Enter the ⟦user⟧name and password."
+    },
+    {
+      "n": 1307,
+      "rank": 1389,
+      "word": "أَدَاء",
+      "pos": "noun",
+      "meaning": "performance",
+      "sentence": "كَانَ ⟦أَدَاءُ⟧ الْفَرِيقِ رَائِعًا.",
+      "translation": "The team's ⟦performance⟧ was great."
+    },
+    {
+      "n": 1308,
+      "rank": 1390,
+      "word": "تَابَعَ",
+      "pos": "verb",
+      "meaning": "to follow; to keep on, to continue",
+      "sentence": "⟦أُتَابِعُ⟧ الْأَخْبَارَ كُلَّ صَبَاحٍ.",
+      "translation": "I ⟦follow⟧ the news every morning.",
+      "form": "أُتَابِعُ"
+    },
+    {
+      "n": 1309,
+      "rank": 1391,
+      "word": "اعْتِبَار",
+      "pos": "noun",
+      "meaning": "consideration (بِعَيْنِ الِاعْتِبَارِ: into account)",
+      "sentence": "سَنَأْخُذُ رَأْيَكَ بِعَيْنِ الِ⟦اعْتِبَارِ⟧.",
+      "translation": "We'll take your opinion into ⟦account⟧."
+    },
+    {
+      "n": 1310,
+      "rank": 1392,
+      "word": "إِيقَاف",
+      "pos": "noun",
+      "meaning": "stopping",
+      "sentence": "مَمْنُوعٌ ⟦إِيقَافُ⟧ السَّيَّارَاتِ هُنَا.",
+      "translation": "No ⟦parking⟧ here."
+    },
+    {
+      "n": 1311,
+      "rank": 1394,
+      "word": "تَأَخَّرَ",
+      "pos": "verb",
+      "meaning": "to be late",
+      "sentence": "آسِفٌ، ⟦تَأَخَّرْتُ⟧ بِسَبَبِ الزَّحْمَةِ.",
+      "translation": "Sorry, I'm ⟦late⟧ because of the traffic.",
+      "form": "تَأَخَّرْتُ"
+    },
+    {
+      "n": 1312,
+      "rank": 1396,
+      "word": "مَايُو",
+      "pos": "noun",
+      "meaning": "May",
+      "sentence": "تُصْبِحُ الْحَرَارَةُ عَالِيَةً فِي ⟦مَايُو⟧.",
+      "translation": "It gets hot in ⟦May⟧."
+    },
+    {
+      "n": 1313,
+      "rank": 1397,
+      "word": "طَاوِلَة",
+      "pos": "noun",
+      "meaning": "table",
+      "sentence": "ضَعِ الْأَطْبَاقَ عَلَى ال⟦طَّاوِلَةِ⟧.",
+      "translation": "Put the plates on the ⟦table⟧."
+    },
+    {
+      "n": 1314,
+      "rank": 1399,
+      "word": "عِلْمِيّ",
+      "pos": "adj",
+      "meaning": "scientific",
+      "sentence": "قَرَأْتُ مَقَالًا ⟦عِلْمِيًّا⟧ عَنِ النَّوْمِ.",
+      "translation": "I read a ⟦scientific⟧ article about sleep."
+    },
+    {
+      "n": 1315,
+      "rank": 1401,
+      "word": "أَرْجَح",
+      "pos": "adj",
+      "meaning": "more likely (عَلَى الْأَرْجَحِ: most likely)",
+      "sentence": "سَيَصِلُ عَلَى الْ⟦أَرْجَحِ⟧ بَعْدَ الظُّهْرِ.",
+      "translation": "He'll ⟦most likely⟧ arrive in the afternoon."
+    },
+    {
+      "n": 1316,
+      "rank": 1402,
+      "word": "بَارِحَة",
+      "pos": "noun",
+      "meaning": "(الْبَارِحَةَ) last night, yesterday",
+      "sentence": "لَمْ أَنَمْ جَيِّدًا الْ⟦بَارِحَةَ⟧.",
+      "translation": "I didn't sleep well ⟦last night⟧."
+    },
+    {
+      "n": 1317,
+      "rank": 1403,
+      "word": "هَامّ",
+      "pos": "adj",
+      "meaning": "important",
+      "sentence": "عِنْدِي خَبَرٌ ⟦هَامٌّ⟧ لَكَ.",
+      "translation": "I have ⟦important⟧ news for you."
+    },
+    {
+      "n": 1318,
+      "rank": 1404,
+      "word": "يَنَايِر",
+      "pos": "noun",
+      "meaning": "January",
+      "sentence": "تَتَسَاقَطُ الثُّلُوجُ هُنَا فِي ⟦يَنَايِرَ⟧.",
+      "translation": "It snows here in ⟦January⟧."
+    },
+    {
+      "n": 1319,
+      "rank": 1405,
+      "word": "مُعَدَّل",
+      "pos": "noun",
+      "meaning": "rate; average",
+      "sentence": "ارْتَفَعَ ⟦مُعَدَّلُ⟧ الْبَطَالَةِ هٰذَا الْعَامَ.",
+      "translation": "The unemployment ⟦rate⟧ rose this year."
+    },
+    {
+      "n": 1320,
+      "rank": 1406,
+      "word": "حَافِلَة",
+      "pos": "noun",
+      "meaning": "bus",
+      "sentence": "أَذْهَبُ إِلَى الْعَمَلِ بِالْ⟦حَافِلَةِ⟧.",
+      "translation": "I go to work by ⟦bus⟧."
+    },
+    {
+      "n": 1321,
+      "rank": 1407,
+      "word": "عَمِيق",
+      "pos": "adj",
+      "meaning": "deep",
+      "sentence": "لَا تَسْبَحْ هُنَا، الْمَاءُ ⟦عَمِيقٌ⟧.",
+      "translation": "Don't swim here; the water is ⟦deep⟧."
+    },
+    {
+      "n": 1322,
+      "rank": 1408,
+      "word": "زِفَاف",
+      "pos": "noun",
+      "meaning": "wedding",
+      "sentence": "دُعِينَا إِلَى حَفْلِ ⟦زِفَافِ⟧ ابْنِ عَمِّي.",
+      "translation": "We were invited to my cousin's ⟦wedding⟧."
+    },
+    {
+      "n": 1323,
+      "rank": 1409,
+      "word": "تَابِع",
+      "pos": "adj",
+      "meaning": "belonging (to), part of; (noun) follower",
+      "sentence": "هٰذَا الْمُسْتَشْفَى ⟦تَابِعٌ⟧ لِلْجَامِعَةِ.",
+      "translation": "This hospital ⟦belongs⟧ to the university."
+    },
+    {
+      "n": 1324,
+      "rank": 1410,
+      "word": "سِحْر",
+      "pos": "noun",
+      "meaning": "magic",
+      "sentence": "يُحِبُّ الْأَطْفَالُ قِصَصَ ال⟦سِّحْرِ⟧.",
+      "translation": "Children love stories about ⟦magic⟧."
+    },
+    {
+      "n": 1325,
+      "rank": 1411,
+      "word": "مَنْطِقِيّ",
+      "pos": "adj",
+      "meaning": "logical, reasonable",
+      "sentence": "كَلَامُكَ ⟦مَنْطِقِيٌّ⟧ تَمَامًا.",
+      "translation": "What you're saying is perfectly ⟦logical⟧."
+    },
+    {
+      "n": 1326,
+      "rank": 1413,
+      "word": "سِبَاق",
+      "pos": "noun",
+      "meaning": "race",
+      "sentence": "فَازَ أَخِي فِي ⟦سِبَاقِ⟧ الْجَرْيِ.",
+      "translation": "My brother won the running ⟦race⟧."
+    },
+    {
+      "n": 1327,
+      "rank": 1414,
+      "word": "سَاحِر",
+      "pos": "noun",
+      "meaning": "magician; (adj.) charming",
+      "sentence": "أَدْهَشَ ال⟦سَّاحِرُ⟧ الْأَطْفَالَ بِخُدَعِهِ.",
+      "translation": "The ⟦magician⟧ amazed the children with his tricks."
+    },
+    {
+      "n": 1328,
+      "rank": 1415,
+      "word": "جُرْح",
+      "pos": "noun",
+      "meaning": "wound, cut",
+      "sentence": "نَظَّفَتِ الْمُمَرِّضَةُ الْ⟦جُرْحَ⟧.",
+      "translation": "The nurse cleaned the ⟦wound⟧."
+    },
+    {
+      "n": 1329,
+      "rank": 1418,
+      "word": "طَابِق",
+      "pos": "noun",
+      "meaning": "floor, storey",
+      "sentence": "مَكْتَبِي فِي ال⟦طَّابِقِ⟧ الثَّالِثِ.",
+      "translation": "My office is on the third ⟦floor⟧."
+    },
+    {
+      "n": 1330,
+      "rank": 1419,
+      "word": "حَلْوَى",
+      "pos": "noun",
+      "meaning": "sweets; dessert",
+      "sentence": "مَاذَا لَدَيْكُمْ مِنَ الْ⟦حَلْوَى⟧؟",
+      "translation": "What do you have for ⟦dessert⟧?"
+    },
+    {
+      "n": 1331,
+      "rank": 1421,
+      "word": "مَرْكَزِيّ",
+      "pos": "adj",
+      "meaning": "central",
+      "sentence": "يَقَعُ الْبَنْكُ الْ⟦مَرْكَزِيُّ⟧ فِي الْعَاصِمَةِ.",
+      "translation": "The ⟦central⟧ bank is in the capital."
+    },
+    {
+      "n": 1332,
+      "rank": 1422,
+      "word": "ظَلَام",
+      "pos": "noun",
+      "meaning": "darkness",
+      "sentence": "لَا أَرَى شَيْئًا فِي هٰذَا ال⟦ظَّلَامِ⟧.",
+      "translation": "I can't see anything in this ⟦darkness⟧."
+    },
+    {
+      "n": 1333,
+      "rank": 1424,
+      "word": "أَحْمَق",
+      "pos": "adj",
+      "meaning": "stupid, foolish",
+      "sentence": "كَانَ قَرَارًا ⟦أَحْمَقَ⟧.",
+      "translation": "It was a ⟦foolish⟧ decision."
+    },
+    {
+      "n": 1334,
+      "rank": 1425,
+      "word": "عِرَاقِيّ",
+      "pos": "adj",
+      "meaning": "Iraqi",
+      "sentence": "طَبَخَتْ أُمِّي أَكْلَةً ⟦عِرَاقِيَّةً⟧.",
+      "translation": "My mother cooked an ⟦Iraqi⟧ dish.",
+      "form": "عِرَاقِيَّة"
+    },
+    {
+      "n": 1335,
+      "rank": 1426,
+      "word": "ثَلْج",
+      "pos": "noun",
+      "meaning": "snow; ice",
+      "sentence": "يَلْعَبُ الْأَطْفَالُ فِي ال⟦ثَّلْجِ⟧.",
+      "translation": "The children are playing in the ⟦snow⟧."
+    },
+    {
+      "n": 1336,
+      "rank": 1427,
+      "word": "تَاسِع",
+      "pos": "adj",
+      "meaning": "ninth",
+      "sentence": "الْيَوْمَ عِيدُ مِيلَادِ ابْنَتِي ال⟦تَّاسِعُ⟧.",
+      "translation": "Today is my daughter's ⟦ninth⟧ birthday."
+    },
+    {
+      "n": 1337,
+      "rank": 1428,
+      "word": "يَجْدُرُ",
+      "pos": "verb",
+      "meaning": "(it) is worth, (one) should (يَجْدُرُ بِكَ أَنْ)",
+      "sentence": "⟦يَجْدُرُ⟧ بِكَ أَنْ تَزُورَ الطَّبِيبَ.",
+      "translation": "You ⟦should⟧ see a doctor."
+    },
+    {
+      "n": 1338,
+      "rank": 1429,
+      "word": "أَصْدَرَ",
+      "pos": "verb",
+      "meaning": "to issue, to put out",
+      "sentence": "⟦أَصْدَرَتِ⟧ الْفِرْقَةُ أُغْنِيَةً جَدِيدَةً.",
+      "translation": "The band ⟦put out⟧ a new song.",
+      "form": "أَصْدَرَتِ"
+    },
+    {
+      "n": 1339,
+      "rank": 1430,
+      "word": "جِنِرَال",
+      "pos": "noun",
+      "meaning": "general (army)",
+      "sentence": "تَقَاعَدَ الْ⟦جِنِرَالُ⟧ بَعْدَ الْحَرْبِ.",
+      "translation": "The ⟦general⟧ retired after the war."
+    },
+    {
+      "n": 1340,
+      "rank": 1431,
+      "word": "مَقْتَل",
+      "pos": "noun",
+      "meaning": "killing, death",
+      "sentence": "أَدَّى الْحَادِثُ إِلَى ⟦مَقْتَلِ⟧ شَخْصَيْنِ.",
+      "translation": "The accident led to the ⟦deaths⟧ of two people."
+    },
+    {
+      "n": 1341,
+      "rank": 1432,
+      "word": "مُمْتِع",
+      "pos": "adj",
+      "meaning": "fun, enjoyable",
+      "sentence": "كَانَتِ الرِّحْلَةُ ⟦مُمْتِعَةً⟧ جِدًّا.",
+      "translation": "The trip was really ⟦enjoyable⟧.",
+      "form": "مُمْتِعَة"
+    },
+    {
+      "n": 1342,
+      "rank": 1433,
+      "word": "مُقْبِل",
+      "pos": "adj",
+      "meaning": "next, coming",
+      "sentence": "سَأُسَافِرُ الْأُسْبُوعَ الْ⟦مُقْبِلَ⟧.",
+      "translation": "I'm travelling ⟦next⟧ week."
+    },
+    {
+      "n": 1343,
+      "rank": 1434,
+      "word": "مَسَار",
+      "pos": "noun",
+      "meaning": "path, track, course",
+      "sentence": "نَحْنُ عَلَى الْ⟦مَسَارِ⟧ الصَّحِيحِ.",
+      "translation": "We're on the right ⟦track⟧."
+    },
+    {
+      "n": 1344,
+      "rank": 1435,
+      "word": "مَنَحَ",
+      "pos": "verb",
+      "meaning": "to give, to grant",
+      "sentence": "⟦مَنَحَتْهُ⟧ الْجَامِعَةُ مِنْحَةً دِرَاسِيَّةً.",
+      "translation": "The university ⟦gave⟧ him a scholarship.",
+      "form": "مَنَحَتْهُ"
+    },
+    {
+      "n": 1345,
+      "rank": 1437,
+      "word": "حَاكِم",
+      "pos": "noun",
+      "meaning": "ruler; governor",
+      "sentence": "زَارَ الْ⟦حَاكِمُ⟧ الْمَدِينَةَ بَعْدَ الْفَيَضَانِ.",
+      "translation": "The ⟦governor⟧ visited the city after the flood."
+    },
+    {
+      "n": 1346,
+      "rank": 1438,
+      "word": "وَجْبَة",
+      "pos": "noun",
+      "meaning": "meal",
+      "sentence": "الْفُطُورُ أَهَمُّ ⟦وَجْبَةٍ⟧ فِي الْيَوْمِ.",
+      "translation": "Breakfast is the most important ⟦meal⟧ of the day."
+    },
+    {
+      "n": 1347,
+      "rank": 1439,
+      "word": "سِبْتَمْبَر",
+      "pos": "noun",
+      "meaning": "September",
+      "sentence": "وُلِدَ ابْنِي فِي ⟦سِبْتَمْبَرَ⟧.",
+      "translation": "My son was born in ⟦September⟧."
+    },
+    {
+      "n": 1348,
+      "rank": 1440,
+      "word": "عَثَرَ",
+      "pos": "verb",
+      "meaning": "to find (عَثَرَ عَلَى)",
+      "sentence": "⟦عَثَرْتُ⟧ عَلَى مِحْفَظَتِي تَحْتَ السَّرِيرِ.",
+      "translation": "I ⟦found⟧ my wallet under the bed.",
+      "form": "عَثَرْتُ"
+    },
+    {
+      "n": 1349,
+      "rank": 1441,
+      "word": "عَدَالَة",
+      "pos": "noun",
+      "meaning": "justice",
+      "sentence": "نُرِيدُ الْ⟦عَدَالَةَ⟧ لِلْجَمِيعِ.",
+      "translation": "We want ⟦justice⟧ for everyone."
+    },
+    {
+      "n": 1350,
+      "rank": 1442,
+      "word": "حَرِيق",
+      "pos": "noun",
+      "meaning": "fire (a blaze)",
+      "sentence": "انْدَلَعَ ⟦حَرِيقٌ⟧ فِي الْغَابَةِ بِسَبَبِ الْحَرِّ.",
+      "translation": "A ⟦fire⟧ broke out in the forest because of the heat."
+    },
+    {
+      "n": 1351,
+      "rank": 1444,
+      "word": "مُحَرِّك",
+      "pos": "noun",
+      "meaning": "engine",
+      "sentence": "السَّيَّارَةُ لَا تَعْمَلُ، فِي الْ⟦مُحَرِّكِ⟧ مُشْكِلَةٌ.",
+      "translation": "The car won't start; there's a problem with the ⟦engine⟧."
+    },
+    {
+      "n": 1352,
+      "rank": 1445,
+      "word": "مُكَالَمَة",
+      "pos": "noun",
+      "meaning": "phone call",
+      "sentence": "عِنْدِي ⟦مُكَالَمَةٌ⟧ مُهِمَّةٌ بَعْدَ قَلِيلٍ.",
+      "translation": "I have an important ⟦call⟧ shortly."
+    },
+    {
+      "n": 1353,
+      "rank": 1446,
+      "word": "بَدِيل",
+      "pos": "noun",
+      "meaning": "alternative, replacement",
+      "sentence": "هَلْ عِنْدَكَ حَلٌّ ⟦بَدِيلٌ⟧؟",
+      "translation": "Do you have an ⟦alternative⟧ solution?"
+    },
+    {
+      "n": 1354,
+      "rank": 1447,
+      "word": "إِيرَانِيّ",
+      "pos": "adj",
+      "meaning": "Iranian",
+      "sentence": "أُحِبُّ السِّينَمَا الْ⟦إِيرَانِيَّةَ⟧.",
+      "translation": "I love ⟦Iranian⟧ cinema.",
+      "form": "إِيرَانِيَّة"
+    },
+    {
+      "n": 1355,
+      "rank": 1448,
+      "word": "مَلِيء",
+      "pos": "adj",
+      "meaning": "full (مَلِيء بِـ)",
+      "sentence": "الشَّارِعُ ⟦مَلِيءٌ⟧ بِالنَّاسِ الْيَوْمَ.",
+      "translation": "The street is ⟦full⟧ of people today."
+    },
+    {
+      "n": 1356,
+      "rank": 1452,
+      "word": "نَارِيّ",
+      "pos": "adj",
+      "meaning": "fire (adj.), firing (دَرَّاجَة نَارِيَّة: motorbike; أَلْعَاب نَارِيَّة: fireworks)",
+      "sentence": "شَاهَدْنَا الْأَلْعَابَ ال⟦نَّارِيَّةَ⟧ لَيْلَةَ الْعِيدِ.",
+      "translation": "We watched the ⟦fireworks⟧ on the night of the holiday.",
+      "form": "نَارِيَّة"
+    },
+    {
+      "n": 1357,
+      "rank": 1453,
+      "word": "اسْتَيْقَظَ",
+      "pos": "verb",
+      "meaning": "to wake up",
+      "sentence": "⟦أَسْتَيْقِظُ⟧ فِي السَّادِسَةِ كُلَّ يَوْمٍ.",
+      "translation": "I ⟦wake up⟧ at six every day.",
+      "form": "أَسْتَيْقِظُ"
+    },
+    {
+      "n": 1358,
+      "rank": 1454,
+      "word": "تَنْظِيف",
+      "pos": "noun",
+      "meaning": "cleaning",
+      "sentence": "يَوْمُ السَّبْتِ يَوْمُ ⟦تَنْظِيفِ⟧ الْبَيْتِ.",
+      "translation": "Saturday is house-⟦cleaning⟧ day."
+    },
+    {
+      "n": 1359,
+      "rank": 1455,
+      "word": "لُبْنَانِيّ",
+      "pos": "adj",
+      "meaning": "Lebanese",
+      "sentence": "ذَهَبْنَا إِلَى مَطْعَمٍ ⟦لُبْنَانِيٍّ⟧.",
+      "translation": "We went to a ⟦Lebanese⟧ restaurant."
+    },
+    {
+      "n": 1360,
+      "rank": 1456,
+      "word": "تَضَمَّنَ",
+      "pos": "verb",
+      "meaning": "to include, to contain",
+      "sentence": "⟦يَتَضَمَّنُ⟧ السِّعْرُ الْفُطُورَ.",
+      "translation": "The price ⟦includes⟧ breakfast.",
+      "form": "يَتَضَمَّنُ"
+    },
+    {
+      "n": 1361,
+      "rank": 1457,
+      "word": "أَوْضَحَ",
+      "pos": "verb",
+      "meaning": "to explain, to make clear",
+      "sentence": "⟦أَوْضَحَ⟧ الطَّبِيبُ خُطُورَةَ الْمَرَضِ.",
+      "translation": "The doctor ⟦explained⟧ how serious the illness was."
+    },
+    {
+      "n": 1362,
+      "rank": 1458,
+      "word": "أَصْغَر",
+      "pos": "adj",
+      "meaning": "smaller; youngest",
+      "sentence": "أَنَا ⟦أَصْغَرُ⟧ فَرْدٍ فِي عَائِلَتِي.",
+      "translation": "I'm the ⟦youngest⟧ in my family."
+    },
+    {
+      "n": 1363,
+      "rank": 1459,
+      "word": "نُوفَمْبَر",
+      "pos": "noun",
+      "meaning": "November",
+      "sentence": "يَبْدَأُ الْبَرْدُ فِي ⟦نُوفَمْبَرَ⟧.",
+      "translation": "The cold starts in ⟦November⟧."
+    },
+    {
+      "n": 1364,
+      "rank": 1460,
+      "word": "يُولْيُو",
+      "pos": "noun",
+      "meaning": "July",
+      "sentence": "نُسَافِرُ إِلَى الْبَحْرِ كُلَّ ⟦يُولْيُو⟧.",
+      "translation": "We go to the seaside every ⟦July⟧."
+    },
+    {
+      "n": 1365,
+      "rank": 1461,
+      "word": "بَالِغ",
+      "pos": "adj",
+      "meaning": "adult, grown-up; extreme (بَالِغ الْأَهَمِّيَّةِ: extremely important)",
+      "sentence": "هٰذَا الْفِيلْمُ لِلْ⟦بَالِغِينَ⟧ فَقَطْ.",
+      "translation": "This film is for ⟦adults⟧ only.",
+      "form": "بَالِغِينَ"
+    },
+    {
+      "n": 1366,
+      "rank": 1462,
+      "word": "مَغْرِبِيّ",
+      "pos": "adj",
+      "meaning": "Moroccan",
+      "sentence": "أُحِبُّ الطَّاجِينَ الْ⟦مَغْرِبِيَّ⟧.",
+      "translation": "I love ⟦Moroccan⟧ tagine."
+    },
+    {
+      "n": 1367,
+      "rank": 1463,
+      "word": "تِلْفَاز",
+      "pos": "noun",
+      "meaning": "television, TV",
+      "sentence": "أَطْفِئِ ال⟦تِّلْفَازَ⟧ وَاذْهَبْ إِلَى النَّوْمِ.",
+      "translation": "Turn off the ⟦TV⟧ and go to bed."
+    },
+    {
+      "n": 1368,
+      "rank": 1464,
+      "word": "قُرْآن",
+      "pos": "noun",
+      "meaning": "(الْقُرْآن) the Qur'an",
+      "sentence": "يَقْرَأُ جَدِّي الْ⟦قُرْآنَ⟧ كُلَّ صَبَاحٍ.",
+      "translation": "My grandfather reads the ⟦Qur'an⟧ every morning."
+    },
+    {
+      "n": 1369,
+      "rank": 1465,
+      "word": "وَثِيقَة",
+      "pos": "noun",
+      "meaning": "document",
+      "sentence": "وَقِّعْ عَلَى هٰذِهِ الْ⟦وَثِيقَةِ⟧ مِنْ فَضْلِكَ.",
+      "translation": "Please sign this ⟦document⟧."
+    },
+    {
+      "n": 1370,
+      "rank": 1466,
+      "word": "رِيح",
+      "pos": "noun",
+      "meaning": "wind",
+      "sentence": "ال⟦رِّيحُ⟧ قَوِيَّةٌ جِدًّا الْيَوْمَ.",
+      "translation": "The ⟦wind⟧ is very strong today."
+    },
+    {
+      "n": 1371,
+      "rank": 1467,
+      "word": "تَجَاوَزَ",
+      "pos": "verb",
+      "meaning": "to get past, to go beyond; to get over",
+      "sentence": "⟦تَجَاوَزْنَا⟧ الْأَزْمَةَ بِفَضْلِ أَصْدِقَائِنَا.",
+      "translation": "We ⟦got through⟧ the crisis thanks to our friends.",
+      "form": "تَجَاوَزْنَا"
+    },
+    {
+      "n": 1372,
+      "rank": 1468,
+      "word": "صَبِيّ",
+      "pos": "noun",
+      "meaning": "boy",
+      "sentence": "كَانَ ⟦صَبِيًّا⟧ صَغِيرًا عِنْدَمَا انْتَقَلْنَا.",
+      "translation": "He was a little ⟦boy⟧ when we moved."
+    },
+    {
+      "n": 1373,
+      "rank": 1469,
+      "word": "شَمِلَ",
+      "pos": "verb",
+      "meaning": "to include, to cover",
+      "sentence": "⟦تَشْمَلُ⟧ الرِّحْلَةُ زِيَارَةً لِلْمَتْحَفِ.",
+      "translation": "The trip ⟦includes⟧ a visit to the museum.",
+      "form": "تَشْمَلُ"
+    },
+    {
+      "n": 1374,
+      "rank": 1470,
+      "word": "إِرْهَاب",
+      "pos": "noun",
+      "meaning": "terrorism",
+      "sentence": "أَدَانَ الْعَالَمُ الْ⟦إِرْهَابَ⟧ بِكُلِّ أَشْكَالِهِ.",
+      "translation": "The world condemned ⟦terrorism⟧ in all its forms."
+    },
+    {
+      "n": 1375,
+      "rank": 1472,
+      "word": "اقْتَرَبَ",
+      "pos": "verb",
+      "meaning": "to come near, to approach (اقْتَرَبَ مِنْ)",
+      "sentence": "لَا ⟦تَقْتَرِبْ⟧ مِنَ الْكَلْبِ.",
+      "translation": "Don't ⟦go near⟧ the dog.",
+      "form": "تَقْتَرِبْ"
+    },
+    {
+      "n": 1376,
+      "rank": 1473,
+      "word": "غَدَاء",
+      "pos": "noun",
+      "meaning": "lunch",
+      "sentence": "مَاذَا أَكَلْتَ عَلَى الْ⟦غَدَاءِ⟧؟",
+      "translation": "What did you have for ⟦lunch⟧?"
+    },
+    {
+      "n": 1377,
+      "rank": 1474,
+      "word": "نِطَاق",
+      "pos": "noun",
+      "meaning": "range, scope",
+      "sentence": "الْقَرْيَةُ خَارِجَ ⟦نِطَاقِ⟧ التَّغْطِيَةِ.",
+      "translation": "The village is out of ⟦range⟧ of the network."
+    },
+    {
+      "n": 1378,
+      "rank": 1475,
+      "word": "دِيمُقْرَاطِيَّة",
+      "pos": "noun",
+      "meaning": "democracy",
+      "sentence": "ال⟦دِّيمُقْرَاطِيَّةُ⟧ تَعْنِي حُكْمَ الشَّعْبِ.",
+      "translation": "⟦Democracy⟧ means rule by the people."
+    },
+    {
+      "n": 1379,
+      "rank": 1477,
+      "word": "تَأْمِين",
+      "pos": "noun",
+      "meaning": "insurance; securing",
+      "sentence": "هَلْ عِنْدَكَ ⟦تَأْمِينٌ⟧ صِحِّيٌّ؟",
+      "translation": "Do you have health ⟦insurance⟧?"
+    },
+    {
+      "n": 1380,
+      "rank": 1478,
+      "word": "عُطْلَة",
+      "pos": "noun",
+      "meaning": "holiday, day off",
+      "sentence": "غَدًا ⟦عُطْلَةٌ⟧، لَا مَدْرَسَةَ.",
+      "translation": "Tomorrow is a ⟦day off⟧; no school."
+    },
+    {
+      "n": 1381,
+      "rank": 1479,
+      "word": "رَائِد",
+      "pos": "noun",
+      "meaning": "pioneer; major (army rank)",
+      "sentence": "كَانَتْ جَدَّتِي ⟦رَائِدَةً⟧ فِي تَعْلِيمِ الْبَنَاتِ.",
+      "translation": "My grandmother was a ⟦pioneer⟧ in girls' education.",
+      "form": "رَائِدَة"
+    },
+    {
+      "n": 1382,
+      "rank": 1480,
+      "word": "شَاطِئ",
+      "pos": "noun",
+      "meaning": "beach, shore",
+      "sentence": "قَضَيْنَا الْيَوْمَ عَلَى ال⟦شَّاطِئِ⟧.",
+      "translation": "We spent the day on the ⟦beach⟧."
+    },
+    {
+      "n": 1383,
+      "rank": 1481,
+      "word": "وِجْهَة",
+      "pos": "noun",
+      "meaning": "destination; (وِجْهَة نَظَر) point of view",
+      "sentence": "أَحْتَرِمُ ⟦وِجْهَةَ⟧ نَظَرِكَ.",
+      "translation": "I respect your ⟦point of view⟧."
+    },
+    {
+      "n": 1384,
+      "rank": 1482,
+      "word": "اقْتَرَحَ",
+      "pos": "verb",
+      "meaning": "to suggest",
+      "sentence": "⟦أَقْتَرِحُ⟧ أَنْ نَأْكُلَ فِي الْخَارِجِ.",
+      "translation": "I ⟦suggest⟧ we eat out.",
+      "form": "أَقْتَرِحُ"
+    },
+    {
+      "n": 1385,
+      "rank": 1483,
+      "word": "مَنْصِب",
+      "pos": "noun",
+      "meaning": "post, position (job)",
+      "sentence": "حَصَلَتْ عَلَى ⟦مَنْصِبٍ⟧ جَدِيدٍ فِي الشَّرِكَةِ.",
+      "translation": "She got a new ⟦position⟧ in the company."
+    },
+    {
+      "n": 1386,
+      "rank": 1484,
+      "word": "كَادَ",
+      "pos": "verb",
+      "meaning": "to almost (do) (كِدْتُ: I almost; بِالْكَادِ: hardly)",
+      "sentence": "⟦كِدْتُ⟧ أَنْسَى مَوْعِدَ الطَّبِيبِ.",
+      "translation": "I ⟦almost⟧ forgot the doctor's appointment.",
+      "form": "كِدْتُ"
+    },
+    {
+      "n": 1387,
+      "rank": 1485,
+      "word": "مُقَاوَمَة",
+      "pos": "noun",
+      "meaning": "resistance",
+      "sentence": "يُسَاعِدُ الطَّعَامُ الصِّحِّيُّ عَلَى ⟦مُقَاوَمَةِ⟧ الْأَمْرَاضِ.",
+      "translation": "Healthy food helps the body ⟦fight off⟧ disease."
+    },
+    {
+      "n": 1388,
+      "rank": 1486,
+      "word": "أَوْقَفَ",
+      "pos": "verb",
+      "meaning": "to stop (someone or something)",
+      "sentence": "⟦أَوْقَفَنِي⟧ شُرْطِيٌّ فِي الطَّرِيقِ.",
+      "translation": "A policeman ⟦stopped⟧ me on the road.",
+      "form": "أَوْقَفَنِي"
+    },
+    {
+      "n": 1389,
+      "rank": 1487,
+      "word": "مُغَادَرَة",
+      "pos": "noun",
+      "meaning": "leaving, departure",
+      "sentence": "يَجِبُ ⟦مُغَادَرَةُ⟧ الْغُرْفَةِ قَبْلَ الظُّهْرِ.",
+      "translation": "You must ⟦leave⟧ the room before noon."
+    },
+    {
+      "n": 1390,
+      "rank": 1488,
+      "word": "عَظْم",
+      "pos": "noun",
+      "meaning": "bone",
+      "sentence": "أَعْطَيْتُ الْكَلْبَ ⟦عَظْمَةً⟧.",
+      "translation": "I gave the dog a ⟦bone⟧.",
+      "form": "عَظْمَة"
+    },
+    {
+      "n": 1391,
+      "rank": 1489,
+      "word": "إِنْسَانِيّ",
+      "pos": "adj",
+      "meaning": "human; humane",
+      "sentence": "قَدَّمَتِ الْمُنَظَّمَةُ مُسَاعَدَاتٍ ⟦إِنْسَانِيَّةً⟧.",
+      "translation": "The organization provided ⟦humanitarian⟧ aid.",
+      "form": "إِنْسَانِيَّة"
+    },
+    {
+      "n": 1392,
+      "rank": 1490,
+      "word": "أُورُوبِّيّ",
+      "pos": "adj",
+      "meaning": "European",
+      "sentence": "يُحِبُّ أَبِي كُرَةَ الْقَدَمِ الْ⟦أُورُوبِّيَّةَ⟧.",
+      "translation": "My father loves ⟦European⟧ football.",
+      "form": "أُورُوبِّيَّة"
+    },
+    {
+      "n": 1393,
+      "rank": 1491,
+      "word": "طَيْر",
+      "pos": "noun",
+      "meaning": "bird (plural طُيُور)",
+      "sentence": "تُغَنِّي ال⟦طُّيُورُ⟧ فِي الصَّبَاحِ.",
+      "translation": "The ⟦birds⟧ sing in the morning.",
+      "form": "طُيُور"
+    },
+    {
+      "n": 1394,
+      "rank": 1493,
+      "word": "سَيْف",
+      "pos": "noun",
+      "meaning": "sword",
+      "sentence": "فِي الْمَتْحَفِ ⟦سَيْفٌ⟧ قَدِيمٌ جِدًّا.",
+      "translation": "There's a very old ⟦sword⟧ in the museum."
+    },
+    {
+      "n": 1395,
+      "rank": 1496,
+      "word": "سَاخِن",
+      "pos": "adj",
+      "meaning": "hot",
+      "sentence": "احْذَرْ، الشَّايُ ⟦سَاخِنٌ⟧!",
+      "translation": "Careful, the tea is ⟦hot⟧!"
+    },
+    {
+      "n": 1396,
+      "rank": 1498,
+      "word": "خَلِيج",
+      "pos": "noun",
+      "meaning": "gulf, bay",
+      "sentence": "سَبَحْنَا فِي مِيَاهِ الْ⟦خَلِيجِ⟧ الدَّافِئَةِ.",
+      "translation": "We swam in the warm waters of the ⟦Gulf⟧."
+    },
+    {
+      "n": 1397,
+      "rank": 1500,
+      "word": "خَلْفِيّ",
+      "pos": "adj",
+      "meaning": "back, rear",
+      "sentence": "اجْلِسْ فِي الْمَقْعَدِ الْ⟦خَلْفِيِّ⟧.",
+      "translation": "Sit in the ⟦back⟧ seat."
+    },
+    {
+      "n": 1398,
+      "rank": 1501,
+      "word": "مُسْبَقًا",
+      "pos": "adv",
+      "meaning": "in advance, beforehand",
+      "sentence": "احْجِزْ تَذْكِرَتَكَ ⟦مُسْبَقًا⟧.",
+      "translation": "Book your ticket ⟦in advance⟧."
+    },
+    {
+      "n": 1399,
+      "rank": 1502,
+      "word": "تَدْمِير",
+      "pos": "noun",
+      "meaning": "destruction",
+      "sentence": "الْحَرْبُ لَا تَجْلِبُ إِلَّا ال⟦تَّدْمِيرَ⟧.",
+      "translation": "War brings nothing but ⟦destruction⟧."
+    },
+    {
+      "n": 1400,
+      "rank": 1503,
+      "word": "تَزَوَّجَ",
+      "pos": "verb",
+      "meaning": "to get married, to marry",
+      "sentence": "⟦تَزَوَّجَ⟧ أَخِي الصَّيْفَ الْمَاضِيَ.",
+      "translation": "My brother ⟦got married⟧ last summer."
+    },
+    {
+      "n": 1401,
+      "rank": 1504,
+      "word": "ضَرَر",
+      "pos": "noun",
+      "meaning": "harm, damage",
+      "sentence": "لَا ⟦ضَرَرَ⟧ مِنَ الْمُحَاوَلَةِ.",
+      "translation": "There's no ⟦harm⟧ in trying."
+    },
+    {
+      "n": 1402,
+      "rank": 1505,
+      "word": "مِلَفّ",
+      "pos": "noun",
+      "meaning": "file",
+      "sentence": "أَرْسِلْ لِي الْ⟦مِلَفَّ⟧ بِالْبَرِيدِ الْإِلِكْتُرُونِيِّ.",
+      "translation": "Send me the ⟦file⟧ by email."
+    },
+    {
+      "n": 1403,
+      "rank": 1506,
+      "word": "ذَنْب",
+      "pos": "noun",
+      "meaning": "guilt; sin (الشُّعُورُ بِالذَّنْبِ: feeling guilty)",
+      "sentence": "أَشْعُرُ بِال⟦ذَّنْبِ⟧ لِأَنَّنِي لَمْ أَتَّصِلْ بِهَا.",
+      "translation": "I feel ⟦guilty⟧ because I didn't call her."
+    },
+    {
+      "n": 1404,
+      "rank": 1507,
+      "word": "رَقْص",
+      "pos": "noun",
+      "meaning": "dancing",
+      "sentence": "تُحِبُّ أُخْتِي ال⟦رَّقْصَ⟧ كَثِيرًا.",
+      "translation": "My sister loves ⟦dancing⟧."
+    },
+    {
+      "n": 1405,
+      "rank": 1508,
+      "word": "أَدْنَى",
+      "pos": "adj",
+      "meaning": "lowest; minimum (الْحَدّ الْأَدْنَى)",
+      "sentence": "رَفَعَتِ الْحُكُومَةُ الْحَدَّ الْ⟦أَدْنَى⟧ لِلْأُجُورِ.",
+      "translation": "The government raised the ⟦minimum⟧ wage."
+    },
+    {
+      "n": 1406,
+      "rank": 1509,
+      "word": "مُسْتَمِرّ",
+      "pos": "adj",
+      "meaning": "continuous, ongoing",
+      "sentence": "الْمَطَرُ ⟦مُسْتَمِرٌّ⟧ مُنْذُ الصَّبَاحِ.",
+      "translation": "The rain has been ⟦non-stop⟧ since morning."
+    },
+    {
+      "n": 1407,
+      "rank": 1511,
+      "word": "تَرَاجَعَ",
+      "pos": "verb",
+      "meaning": "to back down, to go back; to fall",
+      "sentence": "⟦تَرَاجَعَتْ⟧ أَسْعَارُ النَّفْطِ هٰذَا الشَّهْرَ.",
+      "translation": "Oil prices ⟦fell⟧ this month.",
+      "form": "تَرَاجَعَتْ"
+    },
+    {
+      "n": 1408,
+      "rank": 1512,
+      "word": "تَطَوُّر",
+      "pos": "noun",
+      "meaning": "development, progress",
+      "sentence": "ال⟦تَّطَوُّرُ⟧ فِي الطِّبِّ سَرِيعٌ جِدًّا.",
+      "translation": "⟦Progress⟧ in medicine is very fast."
+    },
+    {
+      "n": 1409,
+      "rank": 1513,
+      "word": "مُحَادَثَة",
+      "pos": "noun",
+      "meaning": "conversation",
+      "sentence": "كَانَتْ ⟦مُحَادَثَةً⟧ طَوِيلَةً وَمُفِيدَةً.",
+      "translation": "It was a long and useful ⟦conversation⟧."
+    },
+    {
+      "n": 1410,
+      "rank": 1514,
+      "word": "لِيبِيّ",
+      "pos": "adj",
+      "meaning": "Libyan",
+      "sentence": "تَعَرَّفْتُ عَلَى طَالِبٍ ⟦لِيبِيٍّ⟧ فِي الْجَامِعَةِ.",
+      "translation": "I got to know a ⟦Libyan⟧ student at university."
+    },
+    {
+      "n": 1411,
+      "rank": 1516,
+      "word": "ارْتِفَاع",
+      "pos": "noun",
+      "meaning": "rise; height",
+      "sentence": "يَشْتَكِي النَّاسُ مِنَ ⟦ارْتِفَاعِ⟧ الْأَسْعَارِ.",
+      "translation": "People complain about ⟦rising⟧ prices."
+    },
+    {
+      "n": 1412,
+      "rank": 1517,
+      "word": "مُجْرِم",
+      "pos": "noun",
+      "meaning": "criminal",
+      "sentence": "الْ⟦مُجْرِمُ⟧ الْآنَ فِي السِّجْنِ.",
+      "translation": "The ⟦criminal⟧ is now in prison."
+    },
+    {
+      "n": 1413,
+      "rank": 1518,
+      "word": "سِنّ",
+      "pos": "noun",
+      "meaning": "age; tooth (plural أَسْنَان)",
+      "sentence": "فِي أَيِّ ⟦سِنٍّ⟧ بَدَأْتَ الْعَمَلَ؟",
+      "translation": "At what ⟦age⟧ did you start work?"
+    },
+    {
+      "n": 1414,
+      "rank": 1520,
+      "word": "مُكَافَحَة",
+      "pos": "noun",
+      "meaning": "fight (against), combating",
+      "sentence": "أَطْلَقَتِ الْوِزَارَةُ حَمْلَةً لِ⟦مُكَافَحَةِ⟧ التَّدْخِينِ.",
+      "translation": "The ministry launched a campaign ⟦against⟧ smoking."
+    },
+    {
+      "n": 1415,
+      "rank": 1521,
+      "word": "مُفِيد",
+      "pos": "adj",
+      "meaning": "useful",
+      "sentence": "هٰذَا الْكِتَابُ ⟦مُفِيدٌ⟧ جِدًّا لِلطُّلَّابِ.",
+      "translation": "This book is very ⟦useful⟧ for students."
+    },
+    {
+      "n": 1416,
+      "rank": 1522,
+      "word": "نَفَّذَ",
+      "pos": "verb",
+      "meaning": "to carry out",
+      "sentence": "⟦نَفَّذَ⟧ الْعُمَّالُ الْمَشْرُوعَ فِي سَنَةٍ.",
+      "translation": "The workers ⟦carried out⟧ the project in a year."
+    },
+    {
+      "n": 1417,
+      "rank": 1524,
+      "word": "إِنْهَاء",
+      "pos": "noun",
+      "meaning": "ending, finishing",
+      "sentence": "يَجِبُ ⟦إِنْهَاءُ⟧ هٰذَا الْعَمَلِ الْيَوْمَ.",
+      "translation": "This work has to ⟦be finished⟧ today."
+    },
+    {
+      "n": 1418,
+      "rank": 1525,
+      "word": "عَفْوًا",
+      "pos": "interj",
+      "meaning": "sorry?; excuse me; you're welcome",
+      "sentence": "⟦عَفْوًا⟧، لَمْ أَسْمَعْكَ جَيِّدًا.",
+      "translation": "⟦Sorry⟧, I didn't hear you properly."
+    },
+    {
+      "n": 1419,
+      "rank": 1526,
+      "word": "تَجَنَّبَ",
+      "pos": "verb",
+      "meaning": "to avoid",
+      "sentence": "⟦أَتَجَنَّبُ⟧ الْأَكْلَ الْمَقْلِيَّ.",
+      "translation": "I ⟦avoid⟧ fried food.",
+      "form": "أَتَجَنَّبُ"
+    },
+    {
+      "n": 1420,
+      "rank": 1527,
+      "word": "مُتَوَسِّط",
+      "pos": "adj",
+      "meaning": "medium, average; (الْمُتَوَسِّط) the Mediterranean",
+      "sentence": "أُرِيدُ قَهْوَةً بِحَجْمٍ ⟦مُتَوَسِّطٍ⟧.",
+      "translation": "I'd like a ⟦medium⟧ coffee."
+    },
+    {
+      "n": 1421,
+      "rank": 1528,
+      "word": "مَزْرَعَة",
+      "pos": "noun",
+      "meaning": "farm",
+      "sentence": "يَعِيشُ عَمِّي فِي ⟦مَزْرَعَةٍ⟧ خَارِجَ الْمَدِينَةِ.",
+      "translation": "My uncle lives on a ⟦farm⟧ outside the city."
+    },
+    {
+      "n": 1422,
+      "rank": 1529,
+      "word": "مَوْجَة",
+      "pos": "noun",
+      "meaning": "wave",
+      "sentence": "ضَرَبَتْ ⟦مَوْجَةُ⟧ حَرٍّ الْبِلَادَ.",
+      "translation": "A heat ⟦wave⟧ hit the country."
+    },
+    {
+      "n": 1423,
+      "rank": 1530,
+      "word": "مَطْبَخ",
+      "pos": "noun",
+      "meaning": "kitchen",
+      "sentence": "أُمِّي فِي الْ⟦مَطْبَخِ⟧ تُحَضِّرُ الْعَشَاءَ.",
+      "translation": "My mother is in the ⟦kitchen⟧ making dinner."
+    },
+    {
+      "n": 1424,
+      "rank": 1532,
+      "word": "صَيْد",
+      "pos": "noun",
+      "meaning": "hunting; fishing",
+      "sentence": "يَذْهَبُ أَبِي إِلَى ال⟦صَّيْدِ⟧ كُلَّ جُمُعَةٍ.",
+      "translation": "My father goes ⟦fishing⟧ every Friday."
+    },
+    {
+      "n": 1425,
+      "rank": 1533,
+      "word": "مُخْرِج",
+      "pos": "noun",
+      "meaning": "director (of a film)",
+      "sentence": "مَنْ ⟦مُخْرِجُ⟧ هٰذَا الْفِيلْمِ؟",
+      "translation": "Who's the ⟦director⟧ of this film?"
+    },
+    {
+      "n": 1426,
+      "rank": 1535,
+      "word": "ظُهُور",
+      "pos": "noun",
+      "meaning": "appearance, appearing",
+      "sentence": "تَفَاجَأَ الْجُمْهُورُ بِ⟦ظُهُورِ⟧هِ عَلَى الْمَسْرَحِ.",
+      "translation": "The audience was surprised when he ⟦appeared⟧ on stage."
+    },
+    {
+      "n": 1427,
+      "rank": 1536,
+      "word": "سَمَك",
+      "pos": "noun",
+      "meaning": "fish",
+      "sentence": "نَأْكُلُ ال⟦سَّمَكَ⟧ مَرَّةً فِي الْأُسْبُوعِ.",
+      "translation": "We eat ⟦fish⟧ once a week."
+    },
+    {
+      "n": 1428,
+      "rank": 1537,
+      "word": "سَائِق",
+      "pos": "noun",
+      "meaning": "driver",
+      "sentence": "⟦سَائِقُ⟧ التَّاكْسِي يَعْرِفُ الْمَدِينَةَ جَيِّدًا.",
+      "translation": "The taxi ⟦driver⟧ knows the city well."
+    },
+    {
+      "n": 1429,
+      "rank": 1540,
+      "word": "قَبِيل",
+      "pos": "noun",
+      "meaning": "kind, sort (مِنْ هٰذَا الْقَبِيلِ: of this kind)",
+      "sentence": "لَمْ أَسْمَعْ شَيْئًا مِنْ هٰذَا الْ⟦قَبِيلِ⟧.",
+      "translation": "I haven't heard anything ⟦of the kind⟧."
+    },
+    {
+      "n": 1430,
+      "rank": 1541,
+      "word": "مُغْلَق",
+      "pos": "adj",
+      "meaning": "closed",
+      "sentence": "الْمَحَلُّ ⟦مُغْلَقٌ⟧ بِسَبَبِ الْعُطْلَةِ.",
+      "translation": "The shop is ⟦closed⟧ for the holiday."
+    },
+    {
+      "n": 1431,
+      "rank": 1542,
+      "word": "زَاوِيَة",
+      "pos": "noun",
+      "meaning": "corner; angle",
+      "sentence": "ضَعِ الْمِصْبَاحَ فِي ال⟦زَّاوِيَةِ⟧.",
+      "translation": "Put the lamp in the ⟦corner⟧."
+    },
+    {
+      "n": 1432,
+      "rank": 1544,
+      "word": "أَغُسْطُس",
+      "pos": "noun",
+      "meaning": "August",
+      "sentence": "الْجَوُّ حَارٌّ جِدًّا فِي ⟦أَغُسْطُسَ⟧.",
+      "translation": "It's very hot in ⟦August⟧."
+    },
+    {
+      "n": 1433,
+      "rank": 1545,
+      "word": "سُكُوت",
+      "pos": "noun",
+      "meaning": "silence, keeping quiet",
+      "sentence": "ال⟦سُّكُوتُ⟧ عَلَامَةُ الرِّضَا.",
+      "translation": "⟦Silence⟧ means consent."
+    },
+    {
+      "n": 1434,
+      "rank": 1546,
+      "word": "صِفَة",
+      "pos": "noun",
+      "meaning": "quality, trait; (بِصِفَتِي) as (in my role)",
+      "sentence": "الصَّبْرُ ⟦صِفَةٌ⟧ جَمِيلَةٌ.",
+      "translation": "Patience is a fine ⟦quality⟧."
+    },
+    {
+      "n": 1435,
+      "rank": 1547,
+      "word": "دَمَّرَ",
+      "pos": "verb",
+      "meaning": "to destroy",
+      "sentence": "⟦دَمَّرَ⟧ الْإِعْصَارُ عَشَرَاتِ الْبُيُوتِ.",
+      "translation": "The hurricane ⟦destroyed⟧ dozens of houses."
+    },
+    {
+      "n": 1436,
+      "rank": 1548,
+      "word": "تَطَلَّبَ",
+      "pos": "verb",
+      "meaning": "to require, to take",
+      "sentence": "⟦يَتَطَلَّبُ⟧ هٰذَا الْعَمَلُ صَبْرًا كَبِيرًا.",
+      "translation": "This work ⟦takes⟧ a lot of patience.",
+      "form": "يَتَطَلَّبُ"
+    },
+    {
+      "n": 1437,
+      "rank": 1549,
+      "word": "مُتَوَقَّع",
+      "pos": "adj",
+      "meaning": "expected",
+      "sentence": "كَانَتِ النَّتِيجَةُ ⟦مُتَوَقَّعَةً⟧.",
+      "translation": "The result was ⟦expected⟧.",
+      "form": "مُتَوَقَّعَة"
+    },
+    {
+      "n": 1438,
+      "rank": 1550,
+      "word": "نَمُوذَج",
+      "pos": "noun",
+      "meaning": "model; form",
+      "sentence": "امْلَأْ هٰذَا ال⟦نَّمُوذَجَ⟧ مِنْ فَضْلِكَ.",
+      "translation": "Fill in this ⟦form⟧, please."
+    },
+    {
+      "n": 1439,
+      "rank": 1551,
+      "word": "مُؤَكَّد",
+      "pos": "adj",
+      "meaning": "certain (مِنَ الْمُؤَكَّدِ: it's certain)",
+      "sentence": "مِنَ الْ⟦مُؤَكَّدِ⟧ أَنَّهُ سَيَنْجَحُ.",
+      "translation": "It's ⟦certain⟧ that he'll succeed."
+    },
+    {
+      "n": 1440,
+      "rank": 1552,
+      "word": "تُجَاهَ",
+      "pos": "prep",
+      "meaning": "towards",
+      "sentence": "نَشْعُرُ بِالْمَسْؤُولِيَّةِ ⟦تُجَاهَ⟧ أَطْفَالِنَا.",
+      "translation": "We feel responsible ⟦towards⟧ our children."
+    },
+    {
+      "n": 1441,
+      "rank": 1553,
+      "word": "دَرَّاجَة",
+      "pos": "noun",
+      "meaning": "bicycle (دَرَّاجَة نَارِيَّة: motorbike)",
+      "sentence": "عَلَّمْتُ ابْنِي رُكُوبَ ال⟦دَّرَّاجَةِ⟧.",
+      "translation": "I taught my son to ride a ⟦bike⟧."
+    },
+    {
+      "n": 1442,
+      "rank": 1555,
+      "word": "نَظَرِيَّة",
+      "pos": "noun",
+      "meaning": "theory",
+      "sentence": "هٰذِهِ مُجَرَّدُ ⟦نَظَرِيَّةٍ⟧.",
+      "translation": "That's just a ⟦theory⟧."
+    },
+    {
+      "n": 1443,
+      "rank": 1556,
+      "word": "حِصَان",
+      "pos": "noun",
+      "meaning": "horse",
+      "sentence": "يَرْكَبُ ابْنُ عَمِّي الْ⟦حِصَانَ⟧ مُنْذُ صِغَرِهِ.",
+      "translation": "My cousin has ridden ⟦horses⟧ since he was little."
+    },
+    {
+      "n": 1444,
+      "rank": 1557,
+      "word": "مَكْتُوب",
+      "pos": "adj",
+      "meaning": "written",
+      "sentence": "اسْمُكَ ⟦مَكْتُوبٌ⟧ عَلَى الْبَابِ.",
+      "translation": "Your name is ⟦written⟧ on the door."
+    },
+    {
+      "n": 1445,
+      "rank": 1558,
+      "word": "تَحْوِيل",
+      "pos": "noun",
+      "meaning": "transfer; changing",
+      "sentence": "أُرِيدُ ⟦تَحْوِيلَ⟧ مَبْلَغٍ إِلَى حِسَابِ أَخِي.",
+      "translation": "I'd like to ⟦transfer⟧ some money to my brother's account."
+    },
+    {
+      "n": 1446,
+      "rank": 1559,
+      "word": "صُحُفِيّ",
+      "pos": "noun",
+      "meaning": "journalist",
+      "sentence": "يَعْمَلُ خَالِي ⟦صُحُفِيًّا⟧ فِي جَرِيدَةٍ.",
+      "translation": "My uncle works as a ⟦journalist⟧ for a newspaper."
+    },
+    {
+      "n": 1447,
+      "rank": 1560,
+      "word": "مِلْكِيَّة",
+      "pos": "noun",
+      "meaning": "ownership",
+      "sentence": "هٰذِهِ الْأَرْضُ ⟦مِلْكِيَّةٌ⟧ خَاصَّةٌ.",
+      "translation": "This land is private ⟦property⟧."
+    },
+    {
+      "n": 1448,
+      "rank": 1561,
+      "word": "صَرَاحَة",
+      "pos": "noun",
+      "meaning": "frankness (بِصَرَاحَةٍ: honestly, to be honest)",
+      "sentence": "بِ⟦صَرَاحَةٍ⟧، لَمْ يُعْجِبْنِي الطَّعَامُ.",
+      "translation": "⟦Honestly⟧, I didn't like the food."
+    },
+    {
+      "n": 1449,
+      "rank": 1562,
+      "word": "نَبِيذ",
+      "pos": "noun",
+      "meaning": "wine",
+      "sentence": "طَلَبَ ⟦نَبِيذًا⟧ أَحْمَرَ مَعَ الْعَشَاءِ.",
+      "translation": "He ordered red ⟦wine⟧ with dinner."
+    },
+    {
+      "n": 1450,
+      "rank": 1563,
+      "word": "رَصَاص",
+      "pos": "noun",
+      "meaning": "bullets; lead (metal)",
+      "sentence": "سَمِعْنَا صَوْتَ ⟦رَصَاصٍ⟧ فِي اللَّيْلِ.",
+      "translation": "We heard ⟦gunshots⟧ in the night."
+    },
+    {
+      "n": 1451,
+      "rank": 1564,
+      "word": "تَعْبِير",
+      "pos": "noun",
+      "meaning": "expression",
+      "sentence": "هٰذَا ⟦تَعْبِيرٌ⟧ شَائِعٌ فِي الْعَرَبِيَّةِ.",
+      "translation": "This is a common ⟦expression⟧ in Arabic."
+    },
+    {
+      "n": 1452,
+      "rank": 1566,
+      "word": "جُلُوس",
+      "pos": "noun",
+      "meaning": "sitting",
+      "sentence": "الْ⟦جُلُوسُ⟧ طَوِيلًا أَمَامَ الشَّاشَةِ مُتْعِبٌ.",
+      "translation": "⟦Sitting⟧ in front of a screen for a long time is tiring."
+    },
+    {
+      "n": 1453,
+      "rank": 1567,
+      "word": "اسْتَغْرَقَ",
+      "pos": "verb",
+      "meaning": "to take (time)",
+      "sentence": "⟦اسْتَغْرَقَتِ⟧ الرِّحْلَةُ ثَلَاثَ سَاعَاتٍ.",
+      "translation": "The journey ⟦took⟧ three hours.",
+      "form": "اسْتَغْرَقَتِ"
+    },
+    {
+      "n": 1454,
+      "rank": 1569,
+      "word": "تَوَلَّى",
+      "pos": "verb",
+      "meaning": "to take charge of, to take on",
+      "sentence": "⟦تَوَلَّتْ⟧ أُخْتِي إِدَارَةَ الْمَطْعَمِ.",
+      "translation": "My sister ⟦took over⟧ running the restaurant.",
+      "form": "تَوَلَّتْ"
+    },
+    {
+      "n": 1455,
+      "rank": 1570,
+      "word": "أَغْلَب",
+      "pos": "noun",
+      "meaning": "most (أَغْلَبُ: most of)",
+      "sentence": "⟦أَغْلَبُ⟧ أَصْدِقَائِي يَسْكُنُونَ قَرِيبًا مِنِّي.",
+      "translation": "⟦Most⟧ of my friends live near me."
+    },
+    {
+      "n": 1456,
+      "rank": 1571,
+      "word": "مُلَازِم",
+      "pos": "noun",
+      "meaning": "lieutenant",
+      "sentence": "تَخَرَّجَ أَخِي ⟦مُلَازِمًا⟧ فِي الْجَيْشِ.",
+      "translation": "My brother graduated as a ⟦lieutenant⟧ in the army."
+    },
+    {
+      "n": 1457,
+      "rank": 1572,
+      "word": "مَقْطَع",
+      "pos": "noun",
+      "meaning": "clip; section",
+      "sentence": "شَاهَدْتُ ⟦مَقْطَعًا⟧ مُضْحِكًا عَلَى الْإِنْتَرْنِتِ.",
+      "translation": "I watched a funny ⟦clip⟧ online."
+    },
+    {
+      "n": 1458,
+      "rank": 1573,
+      "word": "يَمِين",
+      "pos": "noun",
+      "meaning": "right (side); oath",
+      "sentence": "انْعَطِفْ إِلَى الْ⟦يَمِينِ⟧ بَعْدَ الْبَنْكِ.",
+      "translation": "Turn ⟦right⟧ after the bank."
+    },
+    {
+      "n": 1459,
+      "rank": 1574,
+      "word": "خَرِيطَة",
+      "pos": "noun",
+      "meaning": "map",
+      "sentence": "افْتَحِ الْ⟦خَرِيطَةَ⟧ عَلَى هَاتِفِكَ.",
+      "translation": "Open the ⟦map⟧ on your phone."
+    },
+    {
+      "n": 1460,
+      "rank": 1575,
+      "word": "وَعَدَ",
+      "pos": "verb",
+      "meaning": "to promise",
+      "sentence": "⟦وَعَدْتَنِي⟧ بِأَنْ تَعُودَ مُبَكِّرًا.",
+      "translation": "You ⟦promised⟧ me you'd come back early.",
+      "form": "وَعَدْتَنِي"
+    },
+    {
+      "n": 1461,
+      "rank": 1576,
+      "word": "شَخْصِيّ",
+      "pos": "adj",
+      "meaning": "personal (شَخْصِيًّا: personally)",
+      "sentence": "هٰذَا سُؤَالٌ ⟦شَخْصِيٌّ⟧ جِدًّا.",
+      "translation": "That's a very ⟦personal⟧ question."
+    },
+    {
+      "n": 1462,
+      "rank": 1578,
+      "word": "تَوْقِيت",
+      "pos": "noun",
+      "meaning": "timing; time (as set: بِتَوْقِيتِ مَكَّةَ)",
+      "sentence": "كَانَ ⟦تَوْقِيتُ⟧ الْمُكَالَمَةِ سَيِّئًا.",
+      "translation": "The ⟦timing⟧ of the call was bad."
+    },
+    {
+      "n": 1463,
+      "rank": 1579,
+      "word": "شَرِيف",
+      "pos": "adj",
+      "meaning": "honest, honourable",
+      "sentence": "كَانَ أَبِي رَجُلًا ⟦شَرِيفًا⟧.",
+      "translation": "My father was an ⟦honest⟧ man."
+    },
+    {
+      "n": 1464,
+      "rank": 1581,
+      "word": "بُرْج",
+      "pos": "noun",
+      "meaning": "tower",
+      "sentence": "صَعِدْنَا إِلَى أَعْلَى الْ⟦بُرْجِ⟧.",
+      "translation": "We went up to the top of the ⟦tower⟧."
+    },
+    {
+      "n": 1465,
+      "rank": 1582,
+      "word": "حَزِين",
+      "pos": "adj",
+      "meaning": "sad",
+      "sentence": "لِمَاذَا أَنْتِ ⟦حَزِينَةٌ⟧ الْيَوْمَ؟",
+      "translation": "Why are you ⟦sad⟧ today?",
+      "form": "حَزِينَة"
+    },
+    {
+      "n": 1466,
+      "rank": 1583,
+      "word": "شَرّ",
+      "pos": "noun",
+      "meaning": "evil",
+      "sentence": "هٰذِهِ قِصَّةٌ عَنِ الْخَيْرِ وَال⟦شَّرِّ⟧.",
+      "translation": "This is a story about good and ⟦evil⟧."
+    },
+    {
+      "n": 1467,
+      "rank": 1584,
+      "word": "طَقْس",
+      "pos": "noun",
+      "meaning": "weather",
+      "sentence": "كَيْفَ ال⟦طَّقْسُ⟧ عِنْدَكُمُ الْيَوْمَ؟",
+      "translation": "How's the ⟦weather⟧ where you are today?"
+    },
+    {
+      "n": 1468,
+      "rank": 1586,
+      "word": "تَخَلُّص",
+      "pos": "noun",
+      "meaning": "getting rid (التَّخَلُّصُ مِنْ)",
+      "sentence": "أُرِيدُ ال⟦تَّخَلُّصَ⟧ مِنْ هٰذِهِ الْأَشْيَاءِ الْقَدِيمَةِ.",
+      "translation": "I want to ⟦get rid of⟧ these old things."
+    },
+    {
+      "n": 1469,
+      "rank": 1587,
+      "word": "انْتِهَاء",
+      "pos": "noun",
+      "meaning": "end, ending",
+      "sentence": "بَعْدَ ⟦انْتِهَاءِ⟧ الدَّرْسِ، ذَهَبْنَا إِلَى الْمَقْهَى.",
+      "translation": "After the lesson ⟦ended⟧, we went to the café."
+    },
+    {
+      "n": 1470,
+      "rank": 1588,
+      "word": "صِنَاعِيّ",
+      "pos": "adj",
+      "meaning": "industrial; artificial",
+      "sentence": "هٰذِهِ الْأَزْهَارُ ⟦صِنَاعِيَّةٌ⟧.",
+      "translation": "These flowers are ⟦artificial⟧.",
+      "form": "صِنَاعِيَّة"
+    },
+    {
+      "n": 1471,
+      "rank": 1590,
+      "word": "عَاصِفَة",
+      "pos": "noun",
+      "meaning": "storm",
+      "sentence": "أُلْغِيَتِ الرِّحْلَةُ بِسَبَبِ الْ⟦عَاصِفَةِ⟧.",
+      "translation": "The flight was cancelled because of the ⟦storm⟧."
+    },
+    {
+      "n": 1472,
+      "rank": 1592,
+      "word": "تَقْدِير",
+      "pos": "noun",
+      "meaning": "appreciation; estimate",
+      "sentence": "نُقَدِّمُ لَكَ هٰذِهِ الْهَدِيَّةَ ⟦تَقْدِيرًا⟧ لِجُهُودِكَ.",
+      "translation": "We give you this gift ⟦in appreciation⟧ of your efforts."
+    },
+    {
+      "n": 1473,
+      "rank": 1594,
+      "word": "زَمِيل",
+      "pos": "noun",
+      "meaning": "colleague, classmate",
+      "sentence": "⟦زَمِيلِ⟧ي فِي الْعَمَلِ مِنْ تُونِسَ.",
+      "translation": "My ⟦colleague⟧ at work is from Tunisia."
+    },
+    {
+      "n": 1474,
+      "rank": 1595,
+      "word": "قَاسٍ",
+      "pos": "adj",
+      "meaning": "harsh, cruel",
+      "sentence": "كَانَ الشِّتَاءُ ⟦قَاسِيًا⟧ هٰذَا الْعَامَ.",
+      "translation": "The winter was ⟦harsh⟧ this year."
+    },
+    {
+      "n": 1475,
+      "rank": 1596,
+      "word": "مُتَعَدِّد",
+      "pos": "adj",
+      "meaning": "multiple, many",
+      "sentence": "يَتَكَلَّمُ لُغَاتٍ ⟦مُتَعَدِّدَةً⟧.",
+      "translation": "He speaks ⟦several⟧ languages.",
+      "form": "مُتَعَدِّدَة"
+    },
+    {
+      "n": 1476,
+      "rank": 1599,
+      "word": "خِزَانَة",
+      "pos": "noun",
+      "meaning": "cupboard, wardrobe; treasury",
+      "sentence": "عَلِّقْ ثِيَابَكَ فِي الْ⟦خِزَانَةِ⟧.",
+      "translation": "Hang your clothes in the ⟦wardrobe⟧."
+    },
+    {
+      "n": 1477,
+      "rank": 1600,
+      "word": "خَلِيَّة",
+      "pos": "noun",
+      "meaning": "cell",
+      "sentence": "يَتَكَوَّنُ الْجِسْمُ مِنْ مَلَايِينِ الْ⟦خَلَايَا⟧.",
+      "translation": "The body is made up of millions of ⟦cells⟧.",
+      "form": "خَلَايَا"
+    },
+    {
+      "n": 1478,
+      "rank": 1602,
+      "word": "خَلْفِيَّة",
+      "pos": "noun",
+      "meaning": "background",
+      "sentence": "أَعْجَبَتْنِي ⟦خَلْفِيَّةُ⟧ الصُّورَةِ.",
+      "translation": "I liked the ⟦background⟧ of the photo."
+    },
+    {
+      "n": 1479,
+      "rank": 1603,
+      "word": "أَهْلِيّ",
+      "pos": "adj",
+      "meaning": "civil, private (الْحَرْب الْأَهْلِيَّة: civil war)",
+      "sentence": "هَرَبَتْ عَائِلَتُهُ مِنَ الْحَرْبِ الْ⟦أَهْلِيَّةِ⟧.",
+      "translation": "His family fled the ⟦civil⟧ war.",
+      "form": "أَهْلِيَّة"
+    },
+    {
+      "n": 1480,
+      "rank": 1604,
+      "word": "مَخْلُوق",
+      "pos": "noun",
+      "meaning": "creature",
+      "sentence": "الْقِطُّ ⟦مَخْلُوقٌ⟧ لَطِيفٌ.",
+      "translation": "The cat is a sweet ⟦creature⟧."
+    },
+    {
+      "n": 1481,
+      "rank": 1606,
+      "word": "هَائِل",
+      "pos": "adj",
+      "meaning": "huge, enormous",
+      "sentence": "هُنَاكَ عَدَدٌ ⟦هَائِلٌ⟧ مِنَ النَّاسِ فِي السُّوقِ.",
+      "translation": "There's a ⟦huge⟧ number of people at the market."
+    },
+    {
+      "n": 1482,
+      "rank": 1607,
+      "word": "أَجَابَ",
+      "pos": "verb",
+      "meaning": "to answer",
+      "sentence": "⟦أَجَبْتُ⟧ عَنْ كُلِّ الْأَسْئِلَةِ فِي الِامْتِحَانِ.",
+      "translation": "I ⟦answered⟧ all the questions in the exam.",
+      "form": "أَجَبْتُ"
+    },
+    {
+      "n": 1483,
+      "rank": 1608,
+      "word": "تُهْمَة",
+      "pos": "noun",
+      "meaning": "charge, accusation",
+      "sentence": "نَفَى الرَّجُلُ ال⟦تُّهْمَةَ⟧ عَنْ نَفْسِهِ.",
+      "translation": "The man denied the ⟦charge⟧."
+    },
+    {
+      "n": 1484,
+      "rank": 1609,
+      "word": "احْتَفَظَ",
+      "pos": "verb",
+      "meaning": "to keep (احْتَفَظَ بِـ)",
+      "sentence": "⟦احْتَفِظْ⟧ بِالْفَاتُورَةِ.",
+      "translation": "⟦Keep⟧ the receipt.",
+      "form": "احْتَفِظْ"
+    },
+    {
+      "n": 1485,
+      "rank": 1610,
+      "word": "زَهْرَة",
+      "pos": "noun",
+      "meaning": "flower",
+      "sentence": "قَطَفَتِ الطِّفْلَةُ ⟦زَهْرَةً⟧ لِأُمِّهَا.",
+      "translation": "The little girl picked a ⟦flower⟧ for her mother."
+    },
+    {
+      "n": 1486,
+      "rank": 1612,
+      "word": "احْتِمَال",
+      "pos": "noun",
+      "meaning": "possibility, chance",
+      "sentence": "هُنَاكَ ⟦احْتِمَالٌ⟧ كَبِيرٌ لِلْمَطَرِ غَدًا.",
+      "translation": "There's a good ⟦chance⟧ of rain tomorrow."
+    },
+    {
+      "n": 1487,
+      "rank": 1613,
+      "word": "مُفَاجَأَة",
+      "pos": "noun",
+      "meaning": "surprise",
+      "sentence": "يَا لَهَا مِنْ ⟦مُفَاجَأَةٍ⟧ جَمِيلَةٍ!",
+      "translation": "What a lovely ⟦surprise⟧!"
+    },
+    {
+      "n": 1488,
+      "rank": 1614,
+      "word": "صَحَّ",
+      "pos": "verb",
+      "meaning": "to be right, to be true",
+      "sentence": "إِنْ ⟦صَحَّ⟧ الْخَبَرُ، فَهٰذَا رَائِعٌ.",
+      "translation": "If the news ⟦is true⟧, that's great."
+    },
+    {
+      "n": 1489,
+      "rank": 1615,
+      "word": "وَزْن",
+      "pos": "noun",
+      "meaning": "weight",
+      "sentence": "خَسِرْتُ بَعْضَ الْ⟦وَزْنِ⟧ هٰذَا الشَّهْرَ.",
+      "translation": "I lost some ⟦weight⟧ this month."
+    },
+    {
+      "n": 1490,
+      "rank": 1616,
+      "word": "ذَاكِرَة",
+      "pos": "noun",
+      "meaning": "memory",
+      "sentence": "عِنْدَ جَدِّي ⟦ذَاكِرَةٌ⟧ قَوِيَّةٌ.",
+      "translation": "My grandfather has a good ⟦memory⟧."
+    },
+    {
+      "n": 1491,
+      "rank": 1617,
+      "word": "مُوَافِق",
+      "pos": "adj",
+      "meaning": "agreeing (مُوَافِق: OK, I agree)",
+      "sentence": "أَنَا ⟦مُوَافِقٌ⟧ عَلَى اقْتِرَاحِكَ.",
+      "translation": "I ⟦agree⟧ with your suggestion."
+    },
+    {
+      "n": 1492,
+      "rank": 1619,
+      "word": "قَارِب",
+      "pos": "noun",
+      "meaning": "boat",
+      "sentence": "رَكِبْنَا ⟦قَارِبًا⟧ صَغِيرًا إِلَى الْجَزِيرَةِ.",
+      "translation": "We took a small ⟦boat⟧ to the island."
+    },
+    {
+      "n": 1493,
+      "rank": 1620,
+      "word": "تَحَرُّك",
+      "pos": "noun",
+      "meaning": "move, moving",
+      "sentence": "ال⟦تَّحَرُّكُ⟧ صَعْبٌ فِي هٰذَا الزِّحَامِ.",
+      "translation": "⟦Moving⟧ around is hard in this crowd."
+    },
+    {
+      "n": 1494,
+      "rank": 1621,
+      "word": "إِيطَالِيّ",
+      "pos": "adj",
+      "meaning": "Italian; (الْإِيطَالِيَّة) Italian (language)",
+      "sentence": "أُحِبُّ الْمَطْبَخَ الْ⟦إِيطَالِيَّ⟧.",
+      "translation": "I love ⟦Italian⟧ cooking."
+    },
+    {
+      "n": 1495,
+      "rank": 1623,
+      "word": "مَقَرّ",
+      "pos": "noun",
+      "meaning": "headquarters, base",
+      "sentence": "يَقَعُ ⟦مَقَرُّ⟧ الشَّرِكَةِ فِي الْقَاهِرَةِ.",
+      "translation": "The company's ⟦headquarters⟧ is in Cairo."
+    },
+    {
+      "n": 1496,
+      "rank": 1624,
+      "word": "عَاشِر",
+      "pos": "adj",
+      "meaning": "tenth",
+      "sentence": "هٰذِهِ الْمَرَّةُ الْ⟦عَاشِرَةُ⟧ الَّتِي أُشَاهِدُ فِيهَا هٰذَا الْفِيلْمَ.",
+      "translation": "This is the ⟦tenth⟧ time I've watched this film.",
+      "form": "عَاشِرَة"
+    },
+    {
+      "n": 1497,
+      "rank": 1625,
+      "word": "كُرْسِيّ",
+      "pos": "noun",
+      "meaning": "chair",
+      "sentence": "اجْلِسْ عَلَى هٰذَا الْ⟦كُرْسِيِّ⟧.",
+      "translation": "Sit on this ⟦chair⟧."
+    },
+    {
+      "n": 1498,
+      "rank": 1627,
+      "word": "ذَاتِيّ",
+      "pos": "adj",
+      "meaning": "self- (own)",
+      "sentence": "الرِّعَايَةُ ال⟦ذَّاتِيَّةُ⟧ مُهِمَّةٌ لِلصِّحَّةِ النَّفْسِيَّةِ.",
+      "translation": "⟦Self⟧-care is important for mental health.",
+      "form": "ذَاتِيَّة"
+    },
+    {
+      "n": 1499,
+      "rank": 1628,
+      "word": "قَذِر",
+      "pos": "adj",
+      "meaning": "dirty",
+      "sentence": "هٰذَا الْقَمِيصُ ⟦قَذِرٌ⟧، اغْسِلْهُ.",
+      "translation": "This shirt is ⟦dirty⟧; wash it."
+    },
+    {
+      "n": 1500,
+      "rank": 1629,
+      "word": "سَيْر",
+      "pos": "noun",
+      "meaning": "walking; traffic",
+      "sentence": "حَرَكَةُ ال⟦سَّيْرِ⟧ بَطِيئَةٌ الْيَوْمَ.",
+      "translation": "⟦Traffic⟧ is slow today."
+    },
+    {
+      "n": 1501,
+      "rank": 1630,
+      "word": "قَاعَة",
+      "pos": "noun",
+      "meaning": "hall",
+      "sentence": "اجْتَمَعَ الطُّلَّابُ فِي ⟦قَاعَةِ⟧ الْمُحَاضَرَاتِ.",
+      "translation": "The students gathered in the lecture ⟦hall⟧."
+    },
+    {
+      "n": 1502,
+      "rank": 1631,
+      "word": "نَصِيحَة",
+      "pos": "noun",
+      "meaning": "advice",
+      "sentence": "أُرِيدُ ⟦نَصِيحَتَ⟧كَ فِي أَمْرٍ مُهِمٍّ.",
+      "translation": "I'd like your ⟦advice⟧ on something important."
+    },
+    {
+      "n": 1503,
+      "rank": 1632,
+      "word": "رَغْبَة",
+      "pos": "noun",
+      "meaning": "wish, desire",
+      "sentence": "عِنْدِي ⟦رَغْبَةٌ⟧ فِي تَعَلُّمِ الْعَزْفِ.",
+      "translation": "I have a ⟦desire⟧ to learn to play music."
+    },
+    {
+      "n": 1504,
+      "rank": 1633,
+      "word": "فَيْرُوس",
+      "pos": "noun",
+      "meaning": "virus",
+      "sentence": "أُصِيبَ حَاسُوبِي بِ⟦فَيْرُوسٍ⟧.",
+      "translation": "My computer got a ⟦virus⟧."
+    },
+    {
+      "n": 1505,
+      "rank": 1634,
+      "word": "مَصْنَع",
+      "pos": "noun",
+      "meaning": "factory",
+      "sentence": "يَعْمَلُ مِئَاتُ الْعُمَّالِ فِي هٰذَا الْ⟦مَصْنَعِ⟧.",
+      "translation": "Hundreds of workers work in this ⟦factory⟧."
+    },
+    {
+      "n": 1506,
+      "rank": 1635,
+      "word": "عَكَسَ",
+      "pos": "verb",
+      "meaning": "to reflect, to show",
+      "sentence": "⟦يَعْكِسُ⟧ الْمَاءُ لَوْنَ السَّمَاءِ.",
+      "translation": "The water ⟦reflects⟧ the colour of the sky.",
+      "form": "يَعْكِسُ"
+    },
+    {
+      "n": 1507,
+      "rank": 1636,
+      "word": "مُتْعَة",
+      "pos": "noun",
+      "meaning": "fun, pleasure",
+      "sentence": "الْقِرَاءَةُ ⟦مُتْعَةٌ⟧ حَقِيقِيَّةٌ.",
+      "translation": "Reading is a real ⟦pleasure⟧."
+    },
+    {
+      "n": 1508,
+      "rank": 1637,
+      "word": "ثَابِت",
+      "pos": "adj",
+      "meaning": "steady, fixed",
+      "sentence": "أَبْحَثُ عَنْ عَمَلٍ بِرَاتِبٍ ⟦ثَابِتٍ⟧.",
+      "translation": "I'm looking for a job with a ⟦steady⟧ salary."
+    },
+    {
+      "n": 1509,
+      "rank": 1640,
+      "word": "إِيمَان",
+      "pos": "noun",
+      "meaning": "faith, belief",
+      "sentence": "عِنْدَهَا ⟦إِيمَانٌ⟧ قَوِيٌّ بِنَفْسِهَا.",
+      "translation": "She has strong ⟦faith⟧ in herself."
+    },
+    {
+      "n": 1510,
+      "rank": 1641,
+      "word": "كُلِّيًّا",
+      "pos": "adv",
+      "meaning": "completely",
+      "sentence": "نَسِيتُ الْمَوْعِدَ ⟦كُلِّيًّا⟧.",
+      "translation": "I ⟦completely⟧ forgot the appointment."
+    },
+    {
+      "n": 1511,
+      "rank": 1642,
+      "word": "مُعَالَجَة",
+      "pos": "noun",
+      "meaning": "treatment; handling",
+      "sentence": "تَحْتَاجُ الْمُشْكِلَةُ إِلَى ⟦مُعَالَجَةٍ⟧ سَرِيعَةٍ.",
+      "translation": "The problem needs quick ⟦handling⟧."
+    },
+    {
+      "n": 1512,
+      "rank": 1644,
+      "word": "هُرُوب",
+      "pos": "noun",
+      "meaning": "escape, running away",
+      "sentence": "لَا ⟦هُرُوبَ⟧ مِنَ الْحَقِيقَةِ.",
+      "translation": "There's no ⟦escape⟧ from the truth."
+    },
+    {
+      "n": 1513,
+      "rank": 1645,
+      "word": "تَصْرِيح",
+      "pos": "noun",
+      "meaning": "statement; permit",
+      "sentence": "أَدْلَى الْوَزِيرُ بِ⟦تَصْرِيحٍ⟧ لِلصُّحُفِيِّينَ.",
+      "translation": "The minister made a ⟦statement⟧ to journalists."
+    },
+    {
+      "n": 1514,
+      "rank": 1646,
+      "word": "فَارِغ",
+      "pos": "adj",
+      "meaning": "empty",
+      "sentence": "الثَّلَّاجَةُ ⟦فَارِغَةٌ⟧، يَجِبُ أَنْ نَتَسَوَّقَ.",
+      "translation": "The fridge is ⟦empty⟧; we have to go shopping.",
+      "form": "فَارِغَة"
+    },
+    {
+      "n": 1515,
+      "rank": 1647,
+      "word": "عَاجِل",
+      "pos": "adj",
+      "meaning": "urgent (عَاجِلًا أَمْ آجِلًا: sooner or later)",
+      "sentence": "وَصَلَتْنِي رِسَالَةٌ ⟦عَاجِلَةٌ⟧ مِنَ الْمَدْرَسَةِ.",
+      "translation": "I got an ⟦urgent⟧ message from the school.",
+      "form": "عَاجِلَة"
+    },
+    {
+      "n": 1516,
+      "rank": 1648,
+      "word": "مُسَاعِد",
+      "pos": "noun",
+      "meaning": "assistant",
+      "sentence": "⟦مُسَاعِدُ⟧ الْمُدِيرِ يُرَتِّبُ الْمَوَاعِيدَ.",
+      "translation": "The manager's ⟦assistant⟧ arranges the appointments."
+    },
+    {
+      "n": 1517,
+      "rank": 1650,
+      "word": "تَوْفِير",
+      "pos": "noun",
+      "meaning": "saving; providing",
+      "sentence": "أُحَاوِلُ ⟦تَوْفِيرَ⟧ الْمَالِ لِلسَّفَرِ.",
+      "translation": "I'm trying ⟦to save⟧ money for travelling."
+    },
+    {
+      "n": 1518,
+      "rank": 1653,
+      "word": "مُرْتَبِط",
+      "pos": "adj",
+      "meaning": "linked, connected; attached (to someone)",
+      "sentence": "الصِّحَّةُ ⟦مُرْتَبِطَةٌ⟧ بِالنَّوْمِ الْجَيِّدِ.",
+      "translation": "Health is ⟦linked⟧ to good sleep.",
+      "form": "مُرْتَبِطَة"
+    },
+    {
+      "n": 1519,
+      "rank": 1655,
+      "word": "طَوَارِئ",
+      "pos": "noun",
+      "meaning": "emergency",
+      "sentence": "نَقَلُوهُ إِلَى قِسْمِ ال⟦طَّوَارِئِ⟧.",
+      "translation": "They took him to the ⟦emergency⟧ department."
+    },
+    {
+      "n": 1520,
+      "rank": 1656,
+      "word": "كِلَا",
+      "pos": "noun",
+      "meaning": "both (كِلَاهُمَا: both of them)",
+      "sentence": "⟦كِلَا⟧ الْفِيلْمَيْنِ جَمِيلٌ.",
+      "translation": "⟦Both⟧ films are good."
+    },
+    {
+      "n": 1521,
+      "rank": 1657,
+      "word": "مَشْرُوب",
+      "pos": "noun",
+      "meaning": "drink",
+      "sentence": "الْ⟦مَشْرُوبَاتُ⟧ مَجَّانِيَّةٌ فِي الْحَفْلَةِ.",
+      "translation": "The ⟦drinks⟧ are free at the party.",
+      "form": "مَشْرُوبَات"
+    },
+    {
+      "n": 1522,
+      "rank": 1658,
+      "word": "خَافَ",
+      "pos": "verb",
+      "meaning": "to be afraid, to fear",
+      "sentence": "لَا ⟦تَخَافِي⟧، الْكَلْبُ لَا يَعَضُّ.",
+      "translation": "Don't ⟦be afraid⟧, the dog doesn't bite.",
+      "form": "تَخَافِي"
+    },
+    {
+      "n": 1523,
+      "rank": 1659,
+      "word": "هِنْدِيّ",
+      "pos": "adj",
+      "meaning": "Indian; (الْهِنْدِيَّة) Hindi",
+      "sentence": "تُحِبُّ أُمِّي التَّوَابِلَ الْ⟦هِنْدِيَّةَ⟧.",
+      "translation": "My mother loves ⟦Indian⟧ spices.",
+      "form": "هِنْدِيَّة"
+    },
+    {
+      "n": 1524,
+      "rank": 1660,
+      "word": "إِلْقَاء",
+      "pos": "noun",
+      "meaning": "throwing; giving (a speech)",
+      "sentence": "أَخَافُ مِنْ ⟦إِلْقَاءِ⟧ الْخِطَابَاتِ أَمَامَ النَّاسِ.",
+      "translation": "I'm scared of ⟦giving⟧ speeches in front of people."
+    },
+    {
+      "n": 1525,
+      "rank": 1661,
+      "word": "مُدْهِش",
+      "pos": "adj",
+      "meaning": "astonishing, amazing",
+      "sentence": "كَانَ الْعَرْضُ ⟦مُدْهِشًا⟧.",
+      "translation": "The show was ⟦astonishing⟧."
+    },
+    {
+      "n": 1526,
+      "rank": 1662,
+      "word": "مُؤْمِن",
+      "pos": "noun",
+      "meaning": "believer",
+      "sentence": "جَدَّتِي امْرَأَةٌ ⟦مُؤْمِنَةٌ⟧.",
+      "translation": "My grandmother is a ⟦devout⟧ woman.",
+      "form": "مُؤْمِنَة"
+    },
+    {
+      "n": 1527,
+      "rank": 1663,
+      "word": "رَحْمَة",
+      "pos": "noun",
+      "meaning": "mercy",
+      "sentence": "لَا ⟦رَحْمَةَ⟧ فِي قَلْبِهِ.",
+      "translation": "There's no ⟦mercy⟧ in his heart."
+    },
+    {
+      "n": 1528,
+      "rank": 1664,
+      "word": "سُكَّر",
+      "pos": "noun",
+      "meaning": "sugar",
+      "sentence": "كَمْ مِلْعَقَةً مِنَ ال⟦سُّكَّرِ⟧ تُرِيدُ؟",
+      "translation": "How many spoons of ⟦sugar⟧ would you like?"
+    },
+    {
+      "n": 1529,
+      "rank": 1665,
+      "word": "تَنْمِيَة",
+      "pos": "noun",
+      "meaning": "development",
+      "sentence": "تَهْتَمُّ الْحُكُومَةُ بِ⟦تَنْمِيَةِ⟧ الرِّيفِ.",
+      "translation": "The government cares about rural ⟦development⟧."
+    },
+    {
+      "n": 1530,
+      "rank": 1666,
+      "word": "فَخُور",
+      "pos": "adj",
+      "meaning": "proud (فَخُور بِـ)",
+      "sentence": "أَنَا ⟦فَخُورٌ⟧ بِكَ يَا بُنَيَّ.",
+      "translation": "I'm ⟦proud⟧ of you, son."
+    },
+    {
+      "n": 1531,
+      "rank": 1667,
+      "word": "يَسَار",
+      "pos": "noun",
+      "meaning": "left",
+      "sentence": "الْمَطْعَمُ عَلَى الْ⟦يَسَارِ⟧.",
+      "translation": "The restaurant is on the ⟦left⟧."
+    },
+    {
+      "n": 1532,
+      "rank": 1669,
+      "word": "دِيسَمْبَر",
+      "pos": "noun",
+      "meaning": "December",
+      "sentence": "نَحْتَفِلُ بِرَأْسِ السَّنَةِ فِي آخِرِ ⟦دِيسَمْبَرَ⟧.",
+      "translation": "We celebrate New Year at the end of ⟦December⟧."
+    },
+    {
+      "n": 1533,
+      "rank": 1670,
+      "word": "يَتَوَجَّبُ",
+      "pos": "verb",
+      "meaning": "(it) is necessary, (one) must (يَتَوَجَّبُ عَلَيْكَ)",
+      "sentence": "⟦يَتَوَجَّبُ⟧ عَلَيْكَ أَنْ تَدْفَعَ الْفَاتُورَةَ الْيَوْمَ.",
+      "translation": "You ⟦have to⟧ pay the bill today."
+    },
+    {
+      "n": 1534,
+      "rank": 1672,
+      "word": "مَرْكَبَة",
+      "pos": "noun",
+      "meaning": "vehicle; craft",
+      "sentence": "هَبَطَتِ الْ⟦مَرْكَبَةُ⟧ الْفَضَائِيَّةُ عَلَى الْقَمَرِ.",
+      "translation": "The ⟦spacecraft⟧ landed on the moon."
+    },
+    {
+      "n": 1535,
+      "rank": 1673,
+      "word": "مُشْتَبَه",
+      "pos": "adj",
+      "meaning": "suspected (الْمُشْتَبَه بِهِ: the suspect)",
+      "sentence": "اعْتَقَلَتِ الشُّرْطَةُ الْ⟦مُشْتَبَهَ⟧ بِهِ.",
+      "translation": "The police arrested the ⟦suspect⟧."
+    },
+    {
+      "n": 1536,
+      "rank": 1674,
+      "word": "مُتَزَوِّج",
+      "pos": "adj",
+      "meaning": "married",
+      "sentence": "هَلْ أَنْتَ ⟦مُتَزَوِّجٌ⟧؟",
+      "translation": "Are you ⟦married⟧?"
+    },
+    {
+      "n": 1537,
+      "rank": 1675,
+      "word": "جَار",
+      "pos": "noun",
+      "meaning": "neighbour",
+      "sentence": "⟦جَارُ⟧نَا الْجَدِيدُ لَطِيفٌ جِدًّا.",
+      "translation": "Our new ⟦neighbour⟧ is very nice."
+    },
+    {
+      "n": 1538,
+      "rank": 1676,
+      "word": "مُحَاكَمَة",
+      "pos": "noun",
+      "meaning": "trial",
+      "sentence": "تَبْدَأُ الْ⟦مُحَاكَمَةُ⟧ الْأُسْبُوعَ الْقَادِمَ.",
+      "translation": "The ⟦trial⟧ starts next week."
+    },
+    {
+      "n": 1539,
+      "rank": 1677,
+      "word": "صَارُوخ",
+      "pos": "noun",
+      "meaning": "rocket, missile",
+      "sentence": "أُطْلِقَ ⟦صَارُوخٌ⟧ إِلَى الْفَضَاءِ صَبَاحَ الْيَوْمِ.",
+      "translation": "A ⟦rocket⟧ was launched into space this morning."
+    },
+    {
+      "n": 1540,
+      "rank": 1678,
+      "word": "كَاذِب",
+      "pos": "adj",
+      "meaning": "lying, false; (noun) liar",
+      "sentence": "لَا تُصَدِّقْهُ، إِنَّهُ ⟦كَاذِبٌ⟧.",
+      "translation": "Don't believe him; he's a ⟦liar⟧."
+    },
+    {
+      "n": 1541,
+      "rank": 1679,
+      "word": "مُعْجَب",
+      "pos": "noun",
+      "meaning": "fan, admirer (مُعْجَب بِـ: impressed by)",
+      "sentence": "أَنَا ⟦مُعْجَبٌ⟧ بِهٰذَا الْمُغَنِّي مُنْذُ سَنَوَاتٍ.",
+      "translation": "I've been a ⟦fan⟧ of this singer for years."
+    },
+    {
+      "n": 1542,
+      "rank": 1680,
+      "word": "ضَيْف",
+      "pos": "noun",
+      "meaning": "guest",
+      "sentence": "عِنْدَنَا ⟦ضُيُوفٌ⟧ اللَّيْلَةَ.",
+      "translation": "We have ⟦guests⟧ tonight.",
+      "form": "ضُيُوف"
+    },
+    {
+      "n": 1543,
+      "rank": 1681,
+      "word": "فِئَة",
+      "pos": "noun",
+      "meaning": "group, category",
+      "sentence": "هٰذَا الْفُنْدُقُ مِنْ ⟦فِئَةِ⟧ خَمْسِ نُجُومٍ.",
+      "translation": "This hotel is in the five-star ⟦category⟧."
+    },
+    {
+      "n": 1544,
+      "rank": 1683,
+      "word": "مُخَاطَرَة",
+      "pos": "noun",
+      "meaning": "risk, taking a risk",
+      "sentence": "هٰذِهِ ⟦مُخَاطَرَةٌ⟧ كَبِيرَةٌ.",
+      "translation": "That's a big ⟦risk⟧."
+    },
+    {
+      "n": 1545,
+      "rank": 1684,
+      "word": "رَابِطَة",
+      "pos": "noun",
+      "meaning": "league, association; bond",
+      "sentence": "بَيْنَ الْأُخْتَيْنِ ⟦رَابِطَةٌ⟧ قَوِيَّةٌ.",
+      "translation": "There's a strong ⟦bond⟧ between the two sisters."
+    },
+    {
+      "n": 1546,
+      "rank": 1686,
+      "word": "أَوْسَط",
+      "pos": "adj",
+      "meaning": "middle (الشَّرْق الْأَوْسَط: the Middle East)",
+      "sentence": "تَعِيشُ عَائِلَتِي فِي الشَّرْقِ الْ⟦أَوْسَطِ⟧.",
+      "translation": "My family lives in the ⟦Middle⟧ East."
+    },
+    {
+      "n": 1547,
+      "rank": 1687,
+      "word": "ضَمَّ",
+      "pos": "verb",
+      "meaning": "to include; to hug",
+      "sentence": "⟦ضَمَّتِ⟧ الْأُمُّ طِفْلَهَا إِلَى صَدْرِهَا.",
+      "translation": "The mother ⟦hugged⟧ her child to her chest.",
+      "form": "ضَمَّتِ"
+    },
+    {
+      "n": 1548,
+      "rank": 1688,
+      "word": "خُطْبَة",
+      "pos": "noun",
+      "meaning": "sermon; engagement (to marry)",
+      "sentence": "اسْتَمَعْنَا إِلَى ⟦خُطْبَةِ⟧ الْجُمُعَةِ.",
+      "translation": "We listened to the Friday ⟦sermon⟧."
+    },
+    {
+      "n": 1549,
+      "rank": 1689,
+      "word": "مُعَقَّد",
+      "pos": "adj",
+      "meaning": "complicated",
+      "sentence": "الْوَضْعُ ⟦مُعَقَّدٌ⟧ أَكْثَرَ مِمَّا تَظُنُّ.",
+      "translation": "The situation is more ⟦complicated⟧ than you think."
+    },
+    {
+      "n": 1550,
+      "rank": 1690,
+      "word": "جَنَاح",
+      "pos": "noun",
+      "meaning": "wing; suite",
+      "sentence": "أُصِيبَ الطَّائِرُ فِي ⟦جَنَاحِ⟧هِ.",
+      "translation": "The bird was hurt in its ⟦wing⟧."
     }
   ]
 }
