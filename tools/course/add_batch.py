@@ -29,7 +29,7 @@ def main() -> None:
         if len(extra) > 1 and extra[1]:
             w["say"] = extra[1]
         words.append(w)
-    path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    path.write_bytes((json.dumps(data, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))  # (bytes: LF on Windows too)
     print(f"{len(words)} words in {path}")
 
 
