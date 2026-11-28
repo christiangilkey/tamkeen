@@ -85,17 +85,17 @@
    "file": "es/course.json",
    "title": "Spanish basics",
    "variety": "Latin American Spanish (Mexico)",
-   "words": 1000,
-   "planned": 1000,
-   "bytes": 401970,
+   "words": 1500,
+   "planned": 3000,
+   "bytes": 506819,
    "audio_bytes": 12315147,
-   "sha256": "598d28a14e40c47e33caea2f3a0215d6bd9a0608bef995442b5e5629f06bb620",
+   "sha256": "08dfa4d0eaf890e746335f8946f6096286d00d4683eebcb94e864db4d3039ebb",
    "voice": {
     "engine": "azure",
     "name": "Dalia (Azure, Mexico)",
     "synthetic": true
    },
-   "built": "2026-10-25"
+   "built": "2026-11-27"
   },
   "fa": {
    "file": "fa/course.json",
