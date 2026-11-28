@@ -63,16 +63,16 @@
   },
   "ex-ar": {
    "file": "ar-examples.json.gz",
-   "bytes": 2774007,
-   "sha256": "c6a67a8632abe73270056dc539082add98a9c8a05003027f36b5255febd0fa2c",
+   "bytes": 2861803,
+   "sha256": "28531b6c5e357ea6a333b58937830162b5e0bf6c0a4f38ca49b824edf88f2183",
    "title": "Arabic example sentences",
    "db": "Tatoeba + English Wiktionary (Wiktextract) + Tamkeen's Basics course",
    "license": "CC-BY-2.0-FR + CC-BY-SA-4.0",
-   "sentences": 50637,
+   "sentences": 52635,
    "wiktionary": 4144,
    "pronunciations": 13029,
-   "course": 996,
-   "forms": 33414
+   "course": 2994,
+   "forms": 34006
   },
   "ex-ca": {
    "file": "ca-examples.json.gz",
