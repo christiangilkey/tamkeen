@@ -21,7 +21,8 @@ test("the docked cards do the jobs (no question panel of the page's own since 20
   // (farm.js digUp, as before); an empty or ripe plot waits for the cards.
   const p = src("farmpage.js");
   assert.doesNotMatch(p, /async function ask\(|farmp-ask|pickQuestion|answerQuestion/, "no question panel left");
-  assert.match(p, /if \(!s \|\| s\.ripe\) return;\n {4}flash = \{ key, until: performance\.now\(\) \+ 420 \};\n {4}sfx\("tick"\);\n {4}plantCard\(key, \{ dig: \(\) => digPlot\(key\) \}\);/);
+  // (and since 2026-11-28 the farm loop: an empty plot's tap, or the plant card's "Next crop", opens what grows there next)
+  assert.match(p, /if \(s && s\.ripe\) return;\n {4}flash = \{ key, until: performance\.now\(\) \+ 420 \};\n {4}sfx\("tick"\);\n {4}const plan = loopOn\(\) \? \(\) => openPlotPlan\(key, \{ changed: \(\) => paint\(\) \}\) : null;\n {4}if \(!s\) \{ if \(plan\) plan\(\); return; \}\n {4}plantCard\(key, \{ dig: \(\) => digPlot\(key\), plan \}\);/);
   assert.match(p, /const err = digUp\(game, key\);\n {4}finish\("dig", key, s\.crop, true, err \|\| \{ stage: s\.wilted \? WILTED : s\.stage \}\);/, "dug up, its moment played, the seed back");
   assert.match(src("farm-ui.js"), /buttons: \[\.\.\.\(dig && !s\.ripe \? \[\{ word: "Dig up"/, "the card's Dig up (never on a ripe plant)");
 });

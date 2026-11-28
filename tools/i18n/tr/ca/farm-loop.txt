@@ -1,0 +1,19 @@
+3bfc7130	Recarrega llavors amb brill
+e0049a66	Activat
+cdeaa61e	Quan a un lloc se li acaben les llavors del seu cultiu, les teves targetes en compren una aquí amb brill, i el camp continua creixent.
+264810ce	Quan el graner és ple
+e3f1a2e5	Ven les comunes
+9b0b0423	Deixa-les esperar
+aa0cca30	Les teves targetes venen només les collites comunes justes per a la propera collita, mai les que una comanda o la festa encara volen.
+6fdf3e5c	Les collites madures esperen a la planta fins que facis lloc.
+e0b5a076	El següent aquí
+4a22088f	Qualsevol llavor
+b8320189	Següent cultiu
+ba09a6e9	Triat
+2621b3cc	La llavor triada a la safata, o qualsevol que pugui créixer aquí.
+10c577a9	Una llavor costa {0} de brill
+195d91a8	Què hi creix
+ce1506aa	Després de cada collita, les teves targetes tornen a plantar aquest lloc amb el cultiu que triïs aquí.
+ecb851f2	No hi ha llavors per plantar.
+6fe4c422	S'han venut {0} collites comunes per {1} de brill per fer lloc al graner.
+75d6e405	Ha comprat una llavor i ha plantat {0}

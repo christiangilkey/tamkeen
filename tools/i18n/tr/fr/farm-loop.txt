@@ -1,0 +1,19 @@
+3bfc7130	Racheter des graines avec la lueur
+e0049a66	Activé
+cdeaa61e	Quand une parcelle n'a plus de graines de sa culture, tes cartes en achètent une ici avec de la lueur, et le champ continue de pousser.
+264810ce	Quand la grange est pleine
+e3f1a2e5	Vendre les communes
+9b0b0423	Les laisser attendre
+aa0cca30	Tes cartes vendent juste assez de récoltes communes pour la prochaine récolte, jamais celles qu'une commande ou la fête veut encore.
+6fdf3e5c	Les récoltes mûres attendent sur la plante jusqu'à ce que tu fasses de la place.
+e0b5a076	Ensuite ici
+4a22088f	N'importe quelle graine
+b8320189	Culture suivante
+ba09a6e9	Choisi
+2621b3cc	La graine choisie dans le plateau, ou n'importe laquelle qui pousse ici.
+10c577a9	Une graine coûte {0} de lueur
+195d91a8	Ce qui pousse ici
+ce1506aa	Après chaque récolte, tes cartes replantent cette parcelle avec la culture que tu choisis ici.
+ecb851f2	Aucune graine à planter.
+6fe4c422	{0} récoltes communes vendues pour {1} de lueur pour faire de la place dans la grange.
+75d6e405	A acheté une graine et planté {0}

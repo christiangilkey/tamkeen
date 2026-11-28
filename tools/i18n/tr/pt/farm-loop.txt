@@ -1,0 +1,19 @@
+3bfc7130	Repor sementes com brilho
+e0049a66	Ativado
+cdeaa61e	Quando um lugar fica sem sementes da sua cultura, os seus cartões compram uma aqui com brilho, e o campo continua a crescer.
+264810ce	Quando o celeiro está cheio
+e3f1a2e5	Vender as comuns
+9b0b0423	Deixá-las esperar
+aa0cca30	Os seus cartões vendem só as colheitas comuns necessárias para a próxima colheita, nunca as que um pedido ou a festa ainda querem.
+6fdf3e5c	As colheitas maduras esperam na planta até você abrir espaço.
+e0b5a076	O próximo aqui
+4a22088f	Qualquer semente
+b8320189	Próxima cultura
+ba09a6e9	Escolhido
+2621b3cc	A semente escolhida na bandeja, ou qualquer uma que cresça aqui.
+10c577a9	Uma semente custa {0} de brilho
+195d91a8	O que cresce aqui
+ce1506aa	Depois de cada colheita, os seus cartões replantam este lugar com a cultura que você escolher aqui.
+ecb851f2	Não há sementes para plantar.
+6fe4c422	Vendidas {0} colheitas comuns por {1} de brilho para abrir espaço no celeiro.
+75d6e405	Comprou uma semente e plantou {0}

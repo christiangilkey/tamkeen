@@ -26,8 +26,10 @@ import { answerQuestion, markDue, pickQuestion, weekNumber } from "./rules.js";
 import { pondWords } from "./fishing.js";
 import { TIERS } from "./loot.js";
 import { getGame, saveGame, sfx } from "./game.js";
-import { amount, block, details, fact, fmt, row } from "./screenparts.js";
+import { amount, block, details, fact, fmt, row, switcher } from "./screenparts.js";
 import { openOrderCard } from "./ordercard.js";
+import { loopOf, planOf, setLoop, setPlan } from "./farmloop.js";
+import { feature } from "../prototype.js";
 import {
   CROPS, DECOR, DECOR_MAX, SPRINKLER_DAYS, UPGRADES, barnCap, barnCount, barnList, buyDecor, buySeeds, buyUpgrade, cropById,
   daysToNextSeason, decorById, decorOn, digUp, farmOf, fenceCost, fieldSize, grind, growFence, inSeason, level, needOf, nextSeasonOf, plant,
@@ -116,6 +118,13 @@ export function openSeedStand({ changed = () => {} } = {}) {
     const rb = block("This week's rare seed");
     rb.append(seedRow(rare, f.rareWeek === weekNumber(), true));
     more.append(rb);
+    // (the farm loop, farmloop.js: when a plot's crop runs out of seeds, the cards buy one here; on unless switched off)
+    const tb = feature("farm_loop") ? block("Top up seeds with glow") : null;
+    const topSw = switcher([{ id: "on", word: t("On") }, { id: "off", word: t("Off") }], loopOf(game).topUp ? "on" : "off",
+      (id) => { setLoop(game, { topUp: id === "on" }); saveGame(); changed(); d.redraw(); });
+    topSw.style.width = "100%"; // (the block's width, its two halves even)
+    if (tb) tb.append(topSw);
+    if (tb) { tb.append(h(`<p class="gs-row-sub">${t("When a spot's crop runs out of seeds, your cards buy one here with glow, so the field keeps growing.")}</p>`)); more.append(tb); }
     return {
       title: "Seed stand",
       text: "Seeds for your field, bought with glow. Each season has its own crops; all-year ones grow any week.",
@@ -161,12 +170,23 @@ export function openBarn({ changed = () => {} } = {}) {
       more.append(cell);
     }
     if (!list.length) more.append(h(`<p class="farm-empty">${t("Nothing yet. Ripe crops you harvest wait here. The seeds you buy are in the tray under the field.")}</p>`));
+    // (the farm loop, farmloop.js: what a ripe crop does with the barn full; the owner's default, sell the Commons)
+    const rule = loopOf(game).barn;
+    const full = block("When the barn is full");
+    const barnSw = switcher([{ id: "sell", word: t("Sell the commons") }, { id: "wait", word: t("Let them wait") }], rule,
+      (id) => { setLoop(game, { barn: id }); saveGame(); changed(); d.redraw(); });
+    barnSw.style.width = "100%"; // (the block's width, its two halves even)
+    full.append(barnSw);
+    full.append(h(`<p class="gs-row-sub">${rule === "sell" ? t("Your cards sell just enough Common crops for the next harvest, never ones an order or the festival still wants.") : t("Ripe crops wait on the plant until you make room.")}</p>`));
+    const both = h(`<div class="stack"></div>`); // (under the harvests' grid, not in it)
+    both.append(more);
+    if (feature("farm_loop")) both.append(full);
     return {
       title: "Barn",
       text: "Your harvests wait here, as long as you like: nothing in the barn spoils. A coloured edge is a rarer harvest. Tap one to feed it to your creature, make bait or sell it.",
       facts: [fact("In the barn", `<span>${fmt(barnCount(game))} / ${fmt(barnCap(game))}</span>`), fact("Honey", `<span>${fmt(farmOf(game).honey || 0)}</span>`),
         fact("Bait", `<span>${fmt(farmOf(game).bait || 0)}</span>`), fact("Flour", `<span>${fmt(farmOf(game).flour || 0)}</span>`)],
-      more,
+      more: both,
       buttons: [{ word: "Cropdex", run: () => openCropdex() }, { word: "Harvest board", primary: !list.length, run: () => openHarvestBoard() },
         ...(list.length ? [{ word: "Sell", primary: true, run: () => openFruitStall({ changed: again }) }] : [])],
     };
@@ -230,11 +250,12 @@ export function pickSeed(key, { changed = () => {}, planted = () => {} } = {}) {
 
 /** A plant's card: how far it has grown ("Growing · 60%"), and what can be done: Water and Dig up (each asks a word:
  * `water()`, `dig()`), or Harvest once ripe (never Dig up: the owner, "Harvest instead?" rather than an accident). */
-export function plantCard(key, { water = null, dig = null, harvest = () => {} } = {}) {
+export function plantCard(key, { water = null, dig = null, harvest = () => {}, plan = null } = {}) {
   const game = getGame();
   details((d) => {
     const s = plantState(game, key);
     if (!s) return null;
+    const next = planOf(game, key);
     const c = s.crop;
     const text = s.ripe ? "It's ripe. Harvest it into your barn."
       : s.resting ? t("It rests out of its season and grows again when {0} comes back.", t(SEASON_NAME[c.season]))
@@ -245,12 +266,41 @@ export function plantCard(key, { water = null, dig = null, harvest = () => {} } 
     return {
       title: c.name,
       pic: cropIcon(c, 64),
-      facts: [fact("Growth", `<span>${growthLine(s)}</span>`), fact("Season", `<span>${seasonTag(c)}</span>`)],
+      facts: [fact("Growth", `<span>${growthLine(s)}</span>`), fact("Season", `<span>${seasonTag(c)}</span>`),
+        ...(plan ? [fact("Next here", `<span>${next ? t(next.name) : t("Any seed")}</span>`)] : [])],
       text,
-      buttons: [...(dig && !s.ripe ? [{ word: "Dig up", run: () => { d.close(); dig(); } }] : []), ...act],
+      buttons: [...(dig && !s.ripe ? [{ word: "Dig up", run: () => { d.close(); dig(); } }] : []), ...(plan ? [{ word: "Next crop", run: () => { d.close(); plan(); } }] : []), ...act],
     };
   });
 }
+/** What grows next in field spot `key` (the farm loop, farmloop.js; the owner's pick, "plot plans"): after each
+ * harvest the cards plant it again with this crop (a seed bought for glow if the tray has none and topping up is on);
+ * "Any seed": the seed picked in the tray, or any that can grow there. */
+export function openPlotPlan(key, { changed = () => {} } = {}) {
+  const game = getGame();
+  details((d) => {
+    const f = farmOf(game);
+    const plan = planOf(game, key);
+    const pick = (id) => { setPlan(game, key, id); saveGame(); changed(); d.close(); };
+    const chosen = `<span class="farm-plant">${t("Chosen")}</span>`;
+    const more = h(`<div class="farm-list"></div>`);
+    more.append(row({ pic: "", name: t("Any seed"), sub: t("The seed picked in the tray, or any that can grow here."), end: plan ? "" : chosen, open: () => pick(null) }));
+    const crops = CROPS.filter((c) => (!c.rare && (inSeason(c) || underGlass(game, key))) || f.seeds[c.id] > 0 || plan === c);
+    for (const c of crops) {
+      const ok = inSeason(c) || underGlass(game, key);
+      const have = f.seeds[c.id] || 0;
+      const sub = ok ? [daysLine(c), have ? t("You have {0}", have) : t("A seed costs {0} glow", fmt(seedPrice(c)))].join(" · ") : t("Its season: {0}", t(SEASON_NAME[c.season]));
+      more.append(row({ pic: cropIcon(c, 32), name: t(c.name), sub, dim: !ok, end: plan === c ? chosen : "", open: () => pick(c.id) }));
+    }
+    return {
+      title: "What grows here",
+      text: "After each harvest your cards plant this spot again with the crop you choose here.",
+      more,
+      buttons: [{ word: "Close", run: () => d.close() }],
+    };
+  });
+}
+
 /** How far a plant has grown, in words: "Growing · 60%" (the stage the field shows, and how far to ripe). */
 const STAGE_NAME = ["Seed", "Sprout", "Young plant", "Growing", "Ripe"];
 export const growthLine = (s) => (s.ripe ? t("Ripe") : `${t(STAGE_NAME[s.stage])} · ${s.pct}%`);

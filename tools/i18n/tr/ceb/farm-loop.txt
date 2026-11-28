@@ -1,0 +1,19 @@
+3bfc7130	Dugangi ang liso gamit ang sanag
+e0049a66	On
+cdeaa61e	Kon mahutdan og liso ang tanom sa usa ka luna, ang imong mga kard mopalit og usa dinhi gamit ang sanag, aron magpadayon ang pagtubo sa uma.
+264810ce	Kon puno na ang kamalig
+e3f1a2e5	Ibaligya ang kasagaran
+9b0b0423	Pahulata sila
+aa0cca30	Ang imong mga kard mobaligya og igo lang nga kasagarang ani alang sa sunod nga ani, dili gyud ang gusto pa sa usa ka order o sa pista.
+6fdf3e5c	Ang hinog nga ani maghulat sa tanom hangtod nga makahatag ka og luna.
+e0b5a076	Sunod dinhi
+4a22088f	Bisan unsang liso
+b8320189	Sunod nga tanom
+ba09a6e9	Napili
+2621b3cc	Ang liso nga gipili sa tray, o bisan unsa nga makatubo dinhi.
+10c577a9	Ang usa ka liso {0} ka sanag
+195d91a8	Unsay motubo dinhi
+ce1506aa	Human sa matag ani, itanom pag-usab sa imong mga kard kining luna gamit ang tanom nga imong pilion dinhi.
+ecb851f2	Walay liso nga itanom.
+6fe4c422	Gibaligya ang {0} ka kasagarang ani sa {1} ka sanag aron makahatag og luna sa kamalig.
+75d6e405	Mipalit og liso ug mitanom sa {0}

@@ -1,0 +1,19 @@
+3bfc7130	Reponer semillas con brillo
+e0049a66	Activado
+cdeaa61e	Cuando a un sitio se le acaban las semillas de su cultivo, tus tarjetas compran una aquí con brillo, y el campo sigue creciendo.
+264810ce	Cuando el granero está lleno
+e3f1a2e5	Vender las comunes
+9b0b0423	Dejarlas esperar
+aa0cca30	Tus tarjetas venden solo las cosechas comunes justas para la próxima cosecha, nunca las que un pedido o la fiesta aún quieren.
+6fdf3e5c	Las cosechas maduras esperan en la planta hasta que hagas sitio.
+e0b5a076	Lo siguiente aquí
+4a22088f	Cualquier semilla
+b8320189	Siguiente cultivo
+ba09a6e9	Elegido
+2621b3cc	La semilla elegida en la bandeja, o cualquiera que pueda crecer aquí.
+10c577a9	Una semilla cuesta {0} de brillo
+195d91a8	Qué crece aquí
+ce1506aa	Tras cada cosecha, tus tarjetas vuelven a plantar este sitio con el cultivo que elijas aquí.
+ecb851f2	No hay semillas para plantar.
+6fe4c422	Vendidas {0} cosechas comunes por {1} de brillo para hacer sitio en el granero.
+75d6e405	Compró una semilla y plantó {0}

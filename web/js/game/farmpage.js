@@ -21,7 +21,11 @@ import { dayKey } from "./rules.js";
 import { reveal } from "./reveal.js";
 import { EPIC } from "./loot.js";
 import { CROPS, RIPE_STAGE, WILTED, barnCap, barnCount, cropCol, digUp, farmOf, fieldSize, harvest, inSeason, plant, plantState, seasonOf, underGlass, water, waterAround } from "./farm.js";
-import { cropIcon, harvestLine, nextSeasonLine, openBarn, openFence, openSeasonPeek, openSeedStand, plantCard, seasonTag } from "./farm-ui.js";
+import { cropIcon, harvestLine, nextSeasonLine, openBarn, openFence, openPlotPlan, openSeasonPeek, openSeedStand, plantCard, seasonTag } from "./farm-ui.js";
+import { canHarvest, keepPlan, makeRoom, plantFor, seedFor } from "./farmloop.js";
+import { feature } from "../prototype.js";
+/** The farm loop (prototype "farm_loop", farmloop.js): the cards replant by plan, top up seeds, make room in the barn. */
+const loopOn = () => feature("farm_loop");
 import { dockReview } from "./reviewplay.js";
 import { PRACTICE_TOP_TIER } from "./spotcheck.js";
 import { buffsOf } from "./farmuses.js";
@@ -252,15 +256,18 @@ export function openFarm({ changed = () => {} } = {}) {
   });
 
   // A plot tapped: the cards plant, water and harvest; a growing (or resting) plant can still be dug up by hand (the
-  // owner, 2026-11-28: "add the way to dig up plants if the user selects it"): its card, how far it has grown, Dig up.
-  // An empty or ripe plot waits for the cards.
+  // owner, 2026-11-28: "add the way to dig up plants if the user selects it"): its card, how far it has grown, Dig up,
+  // and what grows there next (the farm loop's plot plan, farmloop.js). An empty plot: what grows there next. A ripe
+  // one waits for the cards.
   function tapPlot(key) {
     if (busy) return;
     const s = plantState(game, key);
-    if (!s || s.ripe) return;
+    if (s && s.ripe) return;
     flash = { key, until: performance.now() + 420 };
     sfx("tick");
-    plantCard(key, { dig: () => digPlot(key) });
+    const plan = loopOn() ? () => openPlotPlan(key, { changed: () => paint() }) : null;
+    if (!s) { if (plan) plan(); return; }
+    plantCard(key, { dig: () => digPlot(key), plan });
   }
   /** Dig a plot up: it comes up and its seed goes back in the tray (farm.js digUp, as before), no word asked. */
   function digPlot(key) {
@@ -305,19 +312,23 @@ export function openFarm({ changed = () => {} } = {}) {
     rp = r;
     fit();
   }
-  /** The next job a card does: a ripe crop (with room in the barn), else one not watered today, else an empty plot the
-   * picked seed can go in, else a growing one nearest ripe (no daily cap); the nearest your creature. Null when
-   * nothing is growing and nothing can be planted. */
+  /** The next job a card does (the farm loop, farmloop.js: so a card always has one): a ripe crop (with room in the
+   * barn, or Commons sold to make it, by the barn rule), else one not watered today, else an empty plot planted with
+   * its plan's crop (a seed bought for glow if need be), the picked seed or any that can grow there, else a growing
+   * one nearest ripe (no daily cap); the nearest your creature. Null when nothing is growing and nothing can be planted. */
   function nextJob() {
     const near = (list) => list.sort((a, b) => Math.hypot(at(a).x - pet.x, at(a).y - pet.y) - Math.hypot(at(b).x - pet.x, at(b).y - pet.y))[0];
     const all = keys().map((k) => [k, plantState(game, k)]);
-    const ripe = all.filter(([, s]) => s && s.ripe).map(([k]) => k);
-    if (ripe.length && barnCount(game) < barnCap(game)) return { kind: "harvest", key: near(ripe) };
+    const ripe = all.filter(([, s]) => s && s.ripe && (loopOn() ? canHarvest(game, s.crop) : barnCount(game) < barnCap(game))).map(([k]) => k);
+    if (ripe.length) return { kind: "harvest", key: near(ripe) };
     const dry = all.filter(([, s]) => s && s.thirsty).map(([k]) => k);
     if (dry.length) return { kind: "water", key: near(dry) };
-    const c = seed ? CROPS.find((x) => x.id === seed) : null;
-    const empty = c && farmOf(game).seeds[c.id] > 0 ? all.filter(([k, s]) => !s && (inSeason(c) || underGlass(game, k))).map(([k]) => k) : [];
-    if (empty.length) return { kind: "plant", key: near(empty), crop: c };
+    const g = garden(game);
+    const picked = seed ? CROPS.find((x) => x.id === seed) : null; // (without the loop: only the seed picked in the tray)
+    const choose = (k) => (loopOn() ? seedFor(game, g, k, seed)
+      : picked && farmOf(game).seeds[picked.id] > 0 && (inSeason(picked) || underGlass(game, k)) ? { crop: picked, buy: false, why: "picked" } : null);
+    const free = new Map(all.filter(([, s]) => !s).map(([k]) => [k, choose(k)]).filter(([, ch]) => ch));
+    if (free.size) { const key = near([...free.keys()]); return { kind: "plant", key, crop: free.get(key).crop, choice: free.get(key) }; }
     const next = waterNext();
     return next ? { kind: "water", key: next } : null;
   }
@@ -341,6 +352,9 @@ export function openFarm({ changed = () => {} } = {}) {
     const crop = job.crop || plantState(game, job.key).crop;
     const name = t(crop.name).toLowerCase();
     if (job.kind === "harvest") {
+      const room = loopOn() ? makeRoom(game, garden(game), crop) : null; // (the barn full: just enough Commons sold first, by the barn rule)
+      if (room && room.sold.length) toast(t("Sold {0} common crops for {1} glow to make room in the barn.", room.sold.reduce((n, x) => n + x.n, 0).toLocaleString(), Math.floor(room.glow).toLocaleString()));
+      if (loopOn()) keepPlan(game, job.key); // (the plot remembers what grew there: the next card replants it)
       const r = harvest(game, job.key, Math.random, new Date(), luck, topTier);
       finish("harvest", job.key, crop, true, r);
       return typeof r === "string" ? null : { text: t("Harvested the {0}", name), lucky: true };
@@ -351,9 +365,9 @@ export function openFarm({ changed = () => {} } = {}) {
       finish("water", job.key, crop, true, typeof w === "string" ? w : { ...w, from, more: waterAround(game, job.key).length });
       return typeof w === "string" ? null : { text: t("Watered the {0}", name), lucky: false };
     }
-    const err = plant(game, job.key, crop.id);
+    const err = plantFor(game, garden(game), job.key, job.choice); // (its seed bought first if need be; the plot remembers it)
     finish("plant", job.key, crop, true, err || {});
-    return err ? null : { text: t("Planted the {0}", name), lucky: false };
+    return err ? null : { text: job.choice.buy ? t("Bought a seed and planted the {0}", name) : t("Planted the {0}", name), lucky: false };
   }
 
   // ----- the buttons, the keyboard, closing -----

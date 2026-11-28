@@ -1,0 +1,19 @@
+3bfc7130	Ricompra semi con il bagliore
+e0049a66	Attivato
+cdeaa61e	Quando un posto resta senza semi della sua coltura, le tue carte ne comprano uno qui con il bagliore, e il campo continua a crescere.
+264810ce	Quando il fienile è pieno
+e3f1a2e5	Vendi le comuni
+9b0b0423	Lasciale aspettare
+aa0cca30	Le tue carte vendono solo i raccolti comuni che bastano per il prossimo raccolto, mai quelli che un ordine o la festa vogliono ancora.
+6fdf3e5c	I raccolti maturi aspettano sulla pianta finché non fai spazio.
+e0b5a076	Il prossimo qui
+4a22088f	Un seme qualsiasi
+b8320189	Prossima coltura
+ba09a6e9	Scelto
+2621b3cc	Il seme scelto nel vassoio, o uno qualsiasi che cresca qui.
+10c577a9	Un seme costa {0} di bagliore
+195d91a8	Cosa cresce qui
+ce1506aa	Dopo ogni raccolto le tue carte ripiantano questo posto con la coltura che scegli qui.
+ecb851f2	Non ci sono semi da piantare.
+6fe4c422	Venduti {0} raccolti comuni per {1} di bagliore per fare spazio nel fienile.
+75d6e405	Ha comprato un seme e piantato {0}

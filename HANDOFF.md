@@ -10506,6 +10506,33 @@ pixels as before; the rain now hangs still with "reduce motion", in the village 
 - Pictures (day, dusk, night, rain): the main chat's notes folder, `daynight-1..6`.
 - Tests: `tests/js/daylight.test.mjs`; room.test.mjs's weather-order test reads the new calls.
 
+## The farm loop: a farm that never stalls (prototype `farm_loop`, 2026-11-28, released; "Farm & habitat" side session)
+
+The owner, 2026-11-28: "I want the farming loop to ensure that the player can keep answering cards and playing while
+the farm plants keep going through their cycles and the player has management decisions"; his picks: option 2 (plot
+plans), a full barn sells the common crops, seeds topped up with glow (on unless switched off). Measured before: in
+long card sessions 60-75% of the cards did nothing on the farm once the tray ran dry or the barn filled (notes folder
+`farm-loop-design.md`).
+- **Where:** `web/js/game/farmloop.js` (pure); kept in the farm as `f.loop = {barn, topUp, plans: {plotKey: crop id or
+  "*"}}` (`loopOf` mends anything odd: barn "sell", topUp true). farmpage.js's cards use it when `feature("farm_loop")`.
+- **Plot plans:** a plot's plan is the crop it grows next: one chosen in its card, else "any seed" if that was chosen
+  (`ANY`), else whatever grows there now (`planOf`); a harvest keeps it (`keepPlan`), so the next card replants it.
+  Tap an empty plot: `farm-ui.js openPlotPlan` (Any seed, the crops that can grow there now and any you hold seeds of,
+  out-of-season ones dimmed); a growing plant's card
+  has Next crop.
+- **What a card plants** (`seedFor`): the plan's crop (from the tray, else one seed topped up for glow, `canTopUp`: on,
+  in season or under glass, not a rare one, glow enough), then the seed picked in the tray, then the commonest seed in
+  the tray that can grow there. `plantFor` buys first and refunds if planting fails; the toast says "Bought a seed and
+  planted the …".
+- **A full barn** (`canHarvest`, `roomPlan`, `makeRoom`): with "Sell the commons" the card sells just enough Common
+  crops (the most plentiful first) at the fruit stall's price to fit the crop's biggest harvest, never what today's
+  orders or the festival still want (`wanted`); if the Commons can't make room, or with "Let them wait", the crop waits
+  as before. A toast says how many were sold and for how much glow.
+- **The switches:** the seed stand's "Top up seeds with glow" (On/Off) and the barn's "When the barn is full" (Sell the
+  commons / Let them wait).
+- Tests: `tests/js/farmloop.test.mjs` (with 300-card and 600-card runs: 224 and 359 idle cards before, 0 now);
+  farm.test.mjs and farmpage.test.mjs read the new lines. 19 strings in 16 languages (`tools/i18n/tr/*/farm-loop.txt`).
+
 ## The Wellspring Trail and the glyph cave (prototype `glyph_cave`, 2026-11-28, released; "Farm & habitat" side session)
 
 The owner, 2026-11-27: the game's main plot driver, a carved glyph whose ring relights as the player learns the 3,000

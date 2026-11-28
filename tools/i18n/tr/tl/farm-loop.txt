@@ -1,0 +1,19 @@
+3bfc7130	Dagdagan ang binhi gamit ang liwanag
+e0049a66	On
+cdeaa61e	Kapag naubusan ng binhi ang pananim sa isang puwesto, bibili ang mga card mo ng isa rito gamit ang liwanag, para patuloy na lumago ang bukid.
+264810ce	Kapag puno na ang kamalig
+e3f1a2e5	Ibenta ang karaniwan
+9b0b0423	Hayaan silang maghintay
+aa0cca30	Nagbebenta ang mga card mo ng sapat lang na karaniwang ani para sa susunod na ani, hindi kailanman ang kailangan pa ng order o ng pista.
+6fdf3e5c	Naghihintay sa halaman ang hinog na ani hanggang magbigay ka ng puwang.
+e0b5a076	Susunod dito
+4a22088f	Kahit anong binhi
+b8320189	Susunod na pananim
+ba09a6e9	Napili
+2621b3cc	Ang binhing pinili sa tray, o kahit anong kayang tumubo rito.
+10c577a9	Isang binhi: {0} liwanag
+195d91a8	Ano ang tutubo rito
+ce1506aa	Pagkatapos ng bawat ani, muling itatanim ng mga card mo ang puwestong ito ng pananim na pipiliin mo rito.
+ecb851f2	Walang binhing maitatanim.
+6fe4c422	Nagbenta ng {0} karaniwang ani sa halagang {1} liwanag para magkapuwang sa kamalig.
+75d6e405	Bumili ng binhi at nagtanim ng {0}

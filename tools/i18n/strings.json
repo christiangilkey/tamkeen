@@ -18430,6 +18430,21 @@
   "f": "web/js/game/farm-ui.js"
  },
  {
+  "id": "3bfc7130",
+  "k": "Top up seeds with glow",
+  "f": "web/js/game/farm-ui.js"
+ },
+ {
+  "id": "e0049a66",
+  "k": "On",
+  "f": "web/js/game/farm-ui.js"
+ },
+ {
+  "id": "cdeaa61e",
+  "k": "When a spot's crop runs out of seeds, your cards buy one here with glow, so the field keeps growing.",
+  "f": "web/js/game/farm-ui.js"
+ },
+ {
   "id": "b5d77b6d",
   "k": "Seed stand",
   "f": "web/js/game/farm-ui.js"
@@ -18467,6 +18482,31 @@
  {
   "id": "027d7df0",
   "k": "Nothing yet. Ripe crops you harvest wait here. The seeds you buy are in the tray under the field.",
+  "f": "web/js/game/farm-ui.js"
+ },
+ {
+  "id": "264810ce",
+  "k": "When the barn is full",
+  "f": "web/js/game/farm-ui.js"
+ },
+ {
+  "id": "e3f1a2e5",
+  "k": "Sell the commons",
+  "f": "web/js/game/farm-ui.js"
+ },
+ {
+  "id": "9b0b0423",
+  "k": "Let them wait",
+  "f": "web/js/game/farm-ui.js"
+ },
+ {
+  "id": "aa0cca30",
+  "k": "Your cards sell just enough Common crops for the next harvest, never ones an order or the festival still wants.",
+  "f": "web/js/game/farm-ui.js"
+ },
+ {
+  "id": "6fdf3e5c",
+  "k": "Ripe crops wait on the plant until you make room.",
   "f": "web/js/game/farm-ui.js"
  },
  {
@@ -18605,8 +18645,48 @@
   "f": "web/js/game/farm-ui.js"
  },
  {
+  "id": "e0b5a076",
+  "k": "Next here",
+  "f": "web/js/game/farm-ui.js"
+ },
+ {
+  "id": "4a22088f",
+  "k": "Any seed",
+  "f": "web/js/game/farm-ui.js"
+ },
+ {
   "id": "22026187",
   "k": "Dig up",
+  "f": "web/js/game/farm-ui.js"
+ },
+ {
+  "id": "b8320189",
+  "k": "Next crop",
+  "f": "web/js/game/farm-ui.js"
+ },
+ {
+  "id": "ba09a6e9",
+  "k": "Chosen",
+  "f": "web/js/game/farm-ui.js"
+ },
+ {
+  "id": "2621b3cc",
+  "k": "The seed picked in the tray, or any that can grow here.",
+  "f": "web/js/game/farm-ui.js"
+ },
+ {
+  "id": "10c577a9",
+  "k": "A seed costs {0} glow",
+  "f": "web/js/game/farm-ui.js"
+ },
+ {
+  "id": "195d91a8",
+  "k": "What grows here",
+  "f": "web/js/game/farm-ui.js"
+ },
+ {
+  "id": "ce1506aa",
+  "k": "After each harvest your cards plant this spot again with the crop you choose here.",
   "f": "web/js/game/farm-ui.js"
  },
  {
@@ -19375,6 +19455,11 @@
   "f": "web/js/game/farm.js"
  },
  {
+  "id": "ecb851f2",
+  "k": "There are no seeds to plant.",
+  "f": "web/js/game/farmloop.js"
+ },
+ {
   "id": "c3215b79",
   "k": "Farm",
   "f": "web/js/game/farmpage.js"
@@ -19440,6 +19525,11 @@
   "f": "web/js/game/farmpage.js"
  },
  {
+  "id": "6fe4c422",
+  "k": "Sold {0} common crops for {1} glow to make room in the barn.",
+  "f": "web/js/game/farmpage.js"
+ },
+ {
   "id": "de502784",
   "k": "Harvested the {0}",
   "f": "web/js/game/farmpage.js"
@@ -19447,6 +19537,11 @@
  {
   "id": "611b3fad",
   "k": "Watered the {0}",
+  "f": "web/js/game/farmpage.js"
+ },
+ {
+  "id": "75d6e405",
+  "k": "Bought a seed and planted the {0}",
   "f": "web/js/game/farmpage.js"
  },
  {

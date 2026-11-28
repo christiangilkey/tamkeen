@@ -1,0 +1,19 @@
+3bfc7130	Samen mit Glimmer nachkaufen
+e0049a66	An
+cdeaa61e	Gehen einem Beet die Samen seiner Pflanze aus, kaufen deine Karten hier einen mit Glimmer nach, damit das Feld weiterwächst.
+264810ce	Wenn die Scheune voll ist
+e3f1a2e5	Gewöhnliche verkaufen
+9b0b0423	Warten lassen
+aa0cca30	Deine Karten verkaufen gerade genug gewöhnliche Ernte für die nächste Ernte, nie welche, die eine Bestellung oder das Fest noch braucht.
+6fdf3e5c	Reife Pflanzen warten am Beet, bis du Platz schaffst.
+e0b5a076	Als Nächstes hier
+4a22088f	Beliebiger Samen
+b8320189	Nächste Pflanze
+ba09a6e9	Gewählt
+2621b3cc	Der in der Schale gewählte Samen oder einer, der hier wachsen kann.
+10c577a9	Ein Samen kostet {0} Glimmer
+195d91a8	Was hier wächst
+ce1506aa	Nach jeder Ernte pflanzen deine Karten dieses Beet wieder mit der Pflanze, die du hier wählst.
+ecb851f2	Keine Samen zum Pflanzen.
+6fe4c422	{0} gewöhnliche Ernten für {1} Glimmer verkauft, um in der Scheune Platz zu schaffen.
+75d6e405	Samen gekauft und {0} gepflanzt
