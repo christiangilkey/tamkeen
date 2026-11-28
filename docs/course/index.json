@@ -245,17 +245,17 @@
    "file": "tl/course.json",
    "title": "Tagalog basics",
    "variety": "Tagalog (Filipino) as spoken in Manila",
-   "words": 1000,
-   "planned": 1000,
-   "bytes": 398878,
+   "words": 1997,
+   "planned": 3000,
+   "bytes": 615092,
    "audio_bytes": 11631363,
-   "sha256": "b83596ec7120f8f04eff0003752006e0d9d3e078bca9c90e490dbad6a53290b1",
+   "sha256": "db60fbf20b75a6b9ec4b0c0607b0d0e0c8fe738ba3f5fff5152f76ac08af159d",
    "voice": {
     "engine": "azure",
     "name": "Blessica (Azure, Philippines)",
     "synthetic": true
    },
-   "built": "2026-10-25"
+   "built": "2026-11-28"
   },
   "zh": {
    "file": "zh/course.json",
