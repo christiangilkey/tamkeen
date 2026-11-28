@@ -775,3 +775,13 @@ button.ghost.cu-dict-btn.on, button.ghost.cu-dict-btn.on:hover { background: var
 .vi-add-pair { display: inline-flex; flex-wrap: nowrap; gap: var(--s-8); max-width: 100%; }
 .vi-gen .ic { flex: none; }
 .vi-gen:disabled { opacity: 1; color: var(--ink-2); }
+
+/* Movies/TV's heading (pages/library.js; the owner, 2026-11-28: "change the Netflix tab to movies/TV"): its two
+   services, Netflix and Prime Video, side by side, each with what it needs here; one under the other on a phone. */
+.mtv-services { display: flex; flex-wrap: wrap; gap: var(--s-12) var(--s-24); margin-top: var(--s-8); }
+.mtv-svc { flex: 1 1 240px; min-width: 0; }
+.mtv-name { display: flex; align-items: center; gap: var(--s-8); margin: 0 0 var(--s-4); font-size: var(--fs-16); }
+.mtv-text { margin: 0 0 var(--s-8); }
+.lib-empty:has(> .mtv-services) { max-width: 680px; }
+.lib-empty .mtv-services { align-self: stretch; margin-top: var(--s-16); text-align: start; }
+.mtv-svc .row { justify-content: flex-start; }
