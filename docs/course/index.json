@@ -261,17 +261,17 @@
    "file": "zh/course.json",
    "title": "Chinese basics",
    "variety": "Mandarin Chinese (mainland standard, simplified characters)",
-   "words": 1000,
-   "planned": 1000,
-   "bytes": 412282,
+   "words": 3000,
+   "planned": 3000,
+   "bytes": 855446,
    "audio_bytes": 11210467,
-   "sha256": "f09cd8a49adea458fba54841e8c130f207251add0c07e05dd50b28e040de133a",
+   "sha256": "6c6b19075308c4d6018a89c8a9943a563d5ff653e7f42ba194b3ee417f9bf182",
    "voice": {
     "engine": "azure",
     "name": "Xiaoxiao (Azure, mainland China)",
     "synthetic": true
    },
-   "built": "2026-11-27"
+   "built": "2026-11-28"
   },
   "ar-lev": {
    "file": "ar-lev/course.json",
