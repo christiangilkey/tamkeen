@@ -232,16 +232,16 @@
   },
   "ex-ru": {
    "file": "ru-examples.json.gz",
-   "bytes": 6320409,
-   "sha256": "a1f0098d88ed777262631cf7cd8a10b1bf056ec05949d39cd479071a718a348b",
+   "bytes": 6390657,
+   "sha256": "8a5562ec8315650aa2047686479465761fb9c538bd5ae937c8c74876a4d0aeb0",
    "title": "Russian example sentences",
    "db": "Tatoeba + English Wiktionary (Wiktextract) + Tamkeen's Basics course",
    "license": "CC-BY-2.0-FR + CC-BY-SA-4.0",
-   "sentences": 113625,
+   "sentences": 115620,
    "wiktionary": 13897,
    "pronunciations": 51779,
-   "course": 999,
-   "forms": 56253
+   "course": 2994,
+   "forms": 56371
   },
   "ex-th": {
    "file": "th-examples.json.gz",
