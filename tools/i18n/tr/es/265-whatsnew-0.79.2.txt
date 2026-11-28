@@ -1,0 +1,6 @@
+# What is new in v0.79.2 (web/js/whatsnew.js).
+26d83d4a	El barco de vapor te lleva a los otros estanques
+d2e78fe7	El pez más grande de la semana cuelga en el muelle
+c1d3efaf	El campeón de las clasificatorias está en la sala del campeonato
+f3f9321c	Las palabras frecuentes en tagalo llegan hasta 3000
+8eb83e49	Las tarjetas bajo un juego toman su aspecto

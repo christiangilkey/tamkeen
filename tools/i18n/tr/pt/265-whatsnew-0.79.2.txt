@@ -1,0 +1,6 @@
+# What is new in v0.79.2 (web/js/whatsnew.js).
+26d83d4a	O barco a vapor leva você aos outros lagos
+d2e78fe7	O maior peixe da semana fica pendurado no cais
+c1d3efaf	O campeão das ranqueadas está no salão do campeonato
+f3f9321c	As palavras frequentes em tagalo chegam a 3.000
+8eb83e49	Os cartões sob um jogo ganham o visual do jogo

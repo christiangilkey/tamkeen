@@ -33765,6 +33765,31 @@
   "f": "web/js/vowels.js"
  },
  {
+  "id": "26d83d4a",
+  "k": "The steam boat takes you to the other ponds",
+  "f": "web/js/whatsnew.js"
+ },
+ {
+  "id": "d2e78fe7",
+  "k": "The week's biggest fish hangs at the pier",
+  "f": "web/js/whatsnew.js"
+ },
+ {
+  "id": "c1d3efaf",
+  "k": "The ranked champion stands in the championship hall",
+  "f": "web/js/whatsnew.js"
+ },
+ {
+  "id": "f3f9321c",
+  "k": "Tagalog Frequency words go up to 3,000",
+  "f": "web/js/whatsnew.js"
+ },
+ {
+  "id": "8eb83e49",
+  "k": "Cards under a game take the game's look",
+  "f": "web/js/whatsnew.js"
+ },
+ {
   "id": "9c0ffeec",
   "k": "Frequency words now go up to 3,000",
   "f": "web/js/whatsnew.js"

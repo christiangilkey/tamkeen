@@ -1,0 +1,6 @@
+# What is new in v0.79.2 (web/js/whatsnew.js).
+26d83d4a	Le bateau à vapeur t'emmène aux autres étangs
+d2e78fe7	Le plus gros poisson de la semaine est accroché au ponton
+c1d3efaf	Le champion classé se tient dans la salle du championnat
+f3f9321c	Les mots fréquents en tagalog vont jusqu'à 3 000
+8eb83e49	Les cartes sous un jeu prennent l'allure du jeu

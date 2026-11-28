@@ -15,8 +15,8 @@ const read = (f) => readFileSync(root(f), "utf8");
 const FISH_UI = read("web/js/game/fishing-ui.js");
 const HAB = read("web/js/game/habitat.js");
 
-test("a prototype, not yet released; its art four frames of 96 x 76 drawn by hand", () => {
-  assert.equal(PROTOTYPES.boat.released, false);
+test("released for everyone in v0.79.2; its art four frames of 96 x 76 drawn by hand", () => {
+  assert.equal(PROTOTYPES.boat.released, true);
   const png = readFileSync(root("web/game-art/village/boat.png"));
   assert.equal(png.readUInt32BE(16), BOAT_W * 4, "four frames side by side");
   assert.equal(png.readUInt32BE(20), BOAT_H);
@@ -143,11 +143,10 @@ test("Lantern bay: with the boat the starting pond is renamed, redrawn by hand a
   const { HABITAT } = await import("../../web/js/game/data.js");
   const fish = (id) => FISH.find((f) => f.id === id);
   const keep = { pond: { ...pondById("tide") }, clown: { ...fish("clownfish") }, horse: { ...fish("seahorse") } };
-  // Without the prototype (as here: no prototype mode) nothing changes.
-  assert.equal(pondById("tide").name, "Neon lagoon");
+  // Released (v0.79.2): loading boat.js has already put Lantern bay in place; off, it changes nothing.
+  assert.equal(pondById("tide").name, "Lantern bay");
   assert.equal(applyLanternBay(false), false);
-  assert.equal(pondById("tide").name, "Neon lagoon");
-  assert.equal(fish("clownfish").name, "Neon clownfish");
+  assert.equal(fish("clownfish").name, "Clownfish");
   try {
     assert.equal(applyLanternBay(true), true);
     const p = pondById("tide");

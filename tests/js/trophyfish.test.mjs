@@ -19,8 +19,8 @@ const SELF = read("supabase/test_rls_trophy_fish.sql");
 const UI = read("web/js/game/trophy-ui.js");
 const HAB = read("web/js/game/habitat.js");
 
-test("a prototype, not yet released, with its SQL file and a self-test that rolls itself back", () => {
-  assert.equal(PROTOTYPES.trophy_fish.released, false);
+test("released for everyone in v0.79.2, with its SQL file and a self-test that rolls itself back", () => {
+  assert.equal(PROTOTYPES.trophy_fish.released, true);
   assert.match(PROTOTYPES.trophy_fish.name, /v21-trophy-fish\.sql/);
   assert.match(SELF, /raise exception 'RESULTS ok=% bad=\[%\]'/);
   assert.match(read("CLAUDE.md"), /v21-trophy-fish\.sql/, "a row in the access matrix");

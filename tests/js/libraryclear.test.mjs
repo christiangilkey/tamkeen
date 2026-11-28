@@ -99,7 +99,7 @@ test("the page: words measured as drawn, sized to their text, lines drawn where 
   const css = readFileSync(new URL("../../web/css/libraryhome.css", import.meta.url), "utf8");
   assert.match(css, /\.lh-b\.small \.lh-n \{[^}]*width: max-content; max-width: 150px;/);
   assert.match(css, /\.lh-rl \{[^}]*width: max-content; max-width: 170px;/);
-  assert.match(readFileSync(new URL("../../web/js/prototype.js", import.meta.url), "utf8"), /library_physics: \{[^}]*released: false/);
+  assert.match(readFileSync(new URL("../../web/js/prototype.js", import.meta.url), "utf8"), /library_physics: \{[^}]*released: true/);
 });
 
 // ----- bubbles you can move (prototype library_physics): the owner, "they try to reach like a static state" -----

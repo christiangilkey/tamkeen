@@ -1,0 +1,6 @@
+# What is new in v0.79.2 (web/js/whatsnew.js).
+26d83d4a	Il battello a vapore ti porta agli altri stagni
+d2e78fe7	Il pesce più grande della settimana è appeso al molo
+c1d3efaf	Il campione delle partite classificate è nella sala del campionato
+f3f9321c	Le parole frequenti in tagalog arrivano a 3.000
+8eb83e49	Le carte sotto un gioco prendono l'aspetto del gioco

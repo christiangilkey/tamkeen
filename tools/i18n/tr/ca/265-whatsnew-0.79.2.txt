@@ -1,0 +1,6 @@
+# What is new in v0.79.2 (web/js/whatsnew.js).
+26d83d4a	El vaixell de vapor et porta als altres estanys
+d2e78fe7	El peix més gros de la setmana penja al moll
+c1d3efaf	El campió de les partides classificatòries és a la sala del campionat
+f3f9321c	Les paraules freqüents en tagal arriben fins a 3.000
+8eb83e49	Les targetes sota un joc prenen l'aspecte del joc

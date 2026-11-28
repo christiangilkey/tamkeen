@@ -14,6 +14,18 @@ The app was called **Arabic Podcast Studio** until v0.8.0.
 
 ## Unreleased
 
+## v0.79.2 — 2026-11-28
+
+- **New:** **The steam boat.** A small wooden paddle steamer is moored at the end of the village pier. Tap it and your creature goes aboard to the other ponds and fishes from its deck; changing pond, the boat steams off and comes in again. The first pond is now **Lantern bay**, hand-drawn, with the village's rooftops across the water.
+- **New:** **The trophy fish.** The week's biggest catch from anyone signed in hangs on a post at the village pier, the very fish caught. Tap it for who caught it, how long it is and how rare.
+- **New:** **The ranked champion** stands in the championship hall: the best player's name, rating and team on a dais, with a crown over the lead creature. Tap for their card. A Settings switch hides your team if you're the champion.
+- **New:** Content's home map: drag the bubbles about, and the others make room. Kept on this device.
+- **New:** Tagalog's Frequency words go up to 3,000, each with an everyday sentence (the new words are said by the app's own voice until their recordings are made, planned for February–March 2027).
+- **New:** Basics: inside a unit, an "All units" bar stays on screen while you scroll, and going back returns you to the same place in the list.
+- **Changed:** The farm and the pond: no more Quick play. The cards docked under the game are the only way to play, and the Seed stand sits under the field.
+- **Changed:** Review while you play: the cards under a game take the game's look (its pixel font and buttons, keeping the moving colours behind); at the end of a session the buttons stay in view and the numbers scroll beneath them; typing on a card takes it full screen on a phone.
+- **Fixed:** The farm's season line was cut off at both ends on a phone.
+
 ## v0.79.1 — 2026-11-28
 
 - **Fixed:** Basics: the units showed no words in v0.79.0. They're back.
