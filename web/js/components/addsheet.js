@@ -30,8 +30,9 @@ const WAYS = [
   { key: "audio", label: "Audio file", icon: "audio", text: "A recording of your own, from this device" },
 ];
 
-/** A way's name in the sheet (prototype prime_video: Netflix's way covers Prime Video too, through the extension). */
-const labelOf = (w) => (w.key === "netflix" && feature("prime_video") ? "Netflix & Prime Video" : w.label);
+/** A way's name in the sheet: Netflix's way covers Prime Video too, through the extension, so it is Movies/TV, as in the
+ *  Library (the owner, 2026-11-28: "change the Netflix tab to movies/TV"). */
+const labelOf = (w) => (w.key === "netflix" && feature("prime_video") ? "Movies/TV" : w.label);
 
 /** Ways that are a screen of their own. Podcast opens Trending, which starts loading at once, with
  *  the feed-address box there too (the owner: it "should automatically start loading the trending in the

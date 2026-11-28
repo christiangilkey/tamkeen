@@ -87,15 +87,8 @@ test("a link to one of Basics' tabs still opens Basics with Home first (the Revi
   assert.ok(library.indexOf(`["basics", "grammar"].includes(query.get("tab"))`) < library.indexOf("let kind = isKind(query.get(\"show\"))"));
 });
 
-// Prime Video's own bubble (the owner, 2026-11-28: "let's get Prime added to this new version").
-test("Prime Video: a ring where the extension is missing (the web app on a computer, the phones), never on the computer app", () => {
-  assert.deepEqual(ringOf("prime", { platform: "android", netflix: { ok: false, reason: "web-computer" } }), { why: "prime", reason: "web-computer" });
-  assert.deepEqual(ringOf("prime", { platform: "android", netflix: { ok: false, reason: "iphone" } }), { why: "prime", reason: "iphone" });
-  assert.equal(ringOf("prime", { platform: "android", netflix: { ok: true, reason: "" } }), null, "the web app with the extension");
-  assert.equal(ringOf("prime", { platform: "desktop", netflix: { ok: false, reason: "desktop-os" } }), null);
-});
-
-test("Prime Video's size: the titles words were saved from, those with a word in the last 30 days counting as recent", () => {
+// Movies/TV (the owner, 2026-11-28: "Then change the Netflix tab to movies/TV"): Netflix and Prime Video, one section.
+test("Prime Video counts towards Movies/TV: the titles words were saved from, those with a word in the last 30 days as recent", () => {
   const now = Date.UTC(2026, 10, 28), day = 86400;
   const cards = [
     { episode_title: "Prime Video · Fallout · S1:E3", created_at: now / 1000 - 2 * day },
@@ -109,22 +102,29 @@ test("Prime Video's size: the titles words were saved from, those with a word in
   assert.deepEqual(primeUse(null), { items: 0, recent: 0 });
 });
 
-test("the map draws Prime Video beside Netflix, on every version, opening the Netflix tab where its note is", () => {
-  const library = read("web/js/pages/library.js"), map = read("web/js/components/homemap.js");
-  assert.ok(library.includes('kinds.splice(nf + 1, 0, { key: "prime", label: PRIME_NAME, icon: "tv", href: kinds[nf].href });'));
-  assert.match(library, /const prime = primeUse\(cards\);/);
-  assert.match(map, /if \(ring && ring.why === "prime"\) return t\("Needs the browser extension"\);/);
-  assert.match(map, /say.textContent = primeNote\(phone\);/);
+test("Movies/TV: one name everywhere the section is meant, its old links still work, its two services side by side", () => {
+  const library = read("web/js/pages/library.js"), map = read("web/js/components/homemap.js"), sheet = read("web/js/components/addsheet.js");
+  assert.ok(library.includes('{ key: "netflix", label: "Movies/TV", icon: "film", feed: NETFLIX_FEED,'), "the kind keeps its key");
+  assert.ok(library.includes('if (query.get("show") === "movies") query.set("show", "netflix");'));
+  assert.match(library, /<h1>Movies\/TV<\/h1>/);
+  assert.match(library, /class="mtv-svc mtv-netflix"/);
+  assert.match(library, /class="mtv-svc mtv-prime"/);
+  assert.match(library, /add\(items, "netflix", prime\.items\); add\(recent, "netflix", prime\.recent\);/, "Prime Video's use is Movies/TV's");
+  assert.doesNotMatch(library, /key: "prime"/, "no bubble of its own");
+  assert.match(map, /return ring && ring\.why === "netflix" \? t\("Needs the browser extension"\) : "";/);
+  assert.match(map, /prime\.textContent = primeNote\(/);
+  assert.match(sheet, /\? "Movies\/TV" : w\.label/);
+  assert.match(read("web/css/media.css"), /\.mtv-services \{ display: flex; flex-wrap: wrap;/);
   assert.match(read("web/js/icons.js"), /^  tv: `/m);
 });
 
-test("with Prime Video's bubble too, the arranged map has nothing overlapping, phone and computer", () => {
-  const kinds = [...KINDS.slice(0, 5), { key: "prime", label: "Prime Video", icon: "tv", href: "#", note: true }, ...KINDS.slice(5)];
+test("Movies/TV's bubble, with its two-line note, leaves nothing overlapping on the arranged map, phone and computer", () => {
+  const kinds = KINDS.map((k) => (k.key === "netflix" ? { ...k, note: true } : k));
   for (const [W, H, phone] of [[358, 640, true], [980, 705, false]]) {
-    const sizes = bubbleSizes(kinds, { podcasts: 40, youtube: 22, prime: 9, books: 11, reels: 8, courses: 6 }, { phone });
+    const sizes = bubbleSizes(kinds, { podcasts: 40, youtube: 22, netflix: 9, books: 11, reels: 8, courses: 6 }, { phone });
     const { nodes, cx, cy } = layoutBubbles(sizes, W, H, { phone });
     const bodies = [{ key: "hub", hub: true, x: cx, y: cy, w: phone ? 90 : 150, h: phone ? 40 : 60 },
-      ...nodes.map((n) => ({ key: n.key, x: n.x, y: n.y, r: n.r, ...(n.below ? { lw: n.key === "prime" ? 128 : 80, lh: n.key === "prime" ? 52 : 18 } : {}) }))];
+      ...nodes.map((n) => ({ key: n.key, x: n.x, y: n.y, r: n.r, ...(n.below ? { lw: n.note ? 128 : 80, lh: n.note ? 52 : 18 } : {}) }))];
     assert.deepEqual(overlaps(arrange(bodies, { W, H }), W, H), [], `${W}`);
   }
 });
