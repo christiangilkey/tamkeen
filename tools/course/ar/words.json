@@ -2,7 +2,8 @@
   "lang": "ar",
   "title": "Arabic basics",
   "variety": "Modern Standard Arabic",
-  "about": "The most common words of written and spoken Arabic (wordfreq counts, grouped by dictionary word with tools/course/rank.mjs), most common first, 50 to a unit. Names of people and places are left out. Each word has one short everyday sentence that uses it the way native speakers do, fully vowelled, with its English translation; ⟦ ⟧ marks the part that translates the word.",
+  "about": "The 3,000 most common words of Arabic, most common first, 50 to a unit: words 1-1000 from wordfreq counts, words 1001-3000 weighted toward speech (70% film and TV subtitles, OpenSubtitles 2018, and 30% wordfreq; tools/course/ar/candidates.json), both grouped by dictionary word with tools/course/rank.mjs. Names of people and places and nationalities are left out. Each word has one short everyday sentence that uses it the way native speakers do, fully vowelled, with its English translation; ⟦ ⟧ marks the part that translates the word.",
+  "planned": 3000,
   "words": [
     {
       "n": 1,
@@ -9006,6 +9007,467 @@
       "meaning": "more beautiful; most beautiful",
       "sentence": "هٰذَا ⟦أَجْمَلُ⟧ مَكَانٍ رَأَيْتُهُ.",
       "translation": "This is the most ⟦beautiful⟧ place I've seen."
+    },
+    {
+      "n": 1001,
+      "rank": 1003,
+      "word": "كَلَّا",
+      "pos": "interj",
+      "meaning": "no! (firmly); not at all",
+      "sentence": "⟦كَلَّا⟧، هٰذَا غَيْرُ صَحِيحٍ!",
+      "translation": "⟦No⟧, that's not true!"
+    },
+    {
+      "n": 1002,
+      "rank": 1004,
+      "word": "أَيُّهَا",
+      "pos": "particle",
+      "meaning": "O … (calling someone: أَيُّهَا الْ…)",
+      "sentence": "⟦أَيُّهَا⟧ الْأَصْدِقَاءُ، شُكْرًا لَكُمْ.",
+      "translation": "⟦Dear⟧ friends, thank you."
+    },
+    {
+      "n": 1003,
+      "rank": 1005,
+      "word": "ثَانِيَة",
+      "pos": "noun",
+      "meaning": "second (of time)",
+      "sentence": "انْتَظِرْ ⟦ثَانِيَةً⟧ مِنْ فَضْلِكَ.",
+      "translation": "Wait a ⟦second⟧, please."
+    },
+    {
+      "n": 1004,
+      "rank": 1007,
+      "word": "إِلٰه",
+      "pos": "noun",
+      "meaning": "god",
+      "sentence": "كَانَ لِلْيُونَانِ ⟦إِلٰهٌ⟧ لِلْبَحْرِ.",
+      "translation": "The Greeks had a ⟦god⟧ of the sea."
+    },
+    {
+      "n": 1005,
+      "rank": 1011,
+      "word": "وَدَعَ",
+      "pos": "verb",
+      "meaning": "to let; to leave (mostly دَعْ: let!)",
+      "sentence": "⟦دَعْنِي⟧ أُسَاعِدُكَ.",
+      "translation": "⟦Let me⟧ help you.",
+      "form": "دَعْنِي"
+    },
+    {
+      "n": 1006,
+      "rank": 1012,
+      "word": "حُصُول",
+      "pos": "noun",
+      "meaning": "getting, obtaining (الْحُصُولُ عَلَى)",
+      "sentence": "أُرِيدُ الْ⟦حُصُولَ⟧ عَلَى وَظِيفَةٍ جَدِيدَةٍ.",
+      "translation": "I want ⟦to get⟧ a new job."
+    },
+    {
+      "n": 1007,
+      "rank": 1018,
+      "word": "مُتَأَكِّد",
+      "pos": "adj",
+      "meaning": "sure, certain",
+      "sentence": "هَلْ أَنْتَ ⟦مُتَأَكِّدٌ⟧ مِنْ ذٰلِكَ؟",
+      "translation": "Are you ⟦sure⟧ about that?"
+    },
+    {
+      "n": 1008,
+      "rank": 1019,
+      "word": "إِطْلَاق",
+      "pos": "noun",
+      "meaning": "launch; firing (عَلَى الْإِطْلَاقِ: at all)",
+      "sentence": "لَمْ أَنَمْ ⟦عَلَى الْإِطْلَاقِ⟧.",
+      "translation": "I didn't sleep ⟦at all⟧."
+    },
+    {
+      "n": 1009,
+      "rank": 1021,
+      "word": "لَعْنَة",
+      "pos": "noun",
+      "meaning": "curse; (اللَّعْنَةُ!) damn!",
+      "sentence": "⟦اللَّعْنَةُ⟧! نَسِيتُ مَفَاتِيحِي.",
+      "translation": "⟦Damn⟧! I forgot my keys."
+    },
+    {
+      "n": 1010,
+      "rank": 1023,
+      "word": "قَصَدَ",
+      "pos": "verb",
+      "meaning": "to mean; to intend",
+      "sentence": "مَاذَا ⟦تَقْصِدُ⟧؟",
+      "translation": "What do you ⟦mean⟧?",
+      "form": "تَقْصِدُ"
+    },
+    {
+      "n": 1011,
+      "rank": 1025,
+      "word": "مُجَدَّدًا",
+      "pos": "adv",
+      "meaning": "again",
+      "sentence": "سَأَتَّصِلُ بِكَ ⟦مُجَدَّدًا⟧ غَدًا.",
+      "translation": "I'll call you ⟦again⟧ tomorrow."
+    },
+    {
+      "n": 1012,
+      "rank": 1026,
+      "word": "قِيَام",
+      "pos": "noun",
+      "meaning": "doing, carrying out (الْقِيَامُ بِـ)",
+      "sentence": "عَلَيْنَا الْ⟦قِيَامُ⟧ بِشَيْءٍ.",
+      "translation": "We have ⟦to do⟧ something."
+    },
+    {
+      "n": 1013,
+      "rank": 1027,
+      "word": "مَيِّت",
+      "pos": "adj",
+      "meaning": "dead",
+      "sentence": "وَجَدْنَا طَائِرًا ⟦مَيِّتًا⟧ فِي الْحَدِيقَةِ.",
+      "translation": "We found a ⟦dead⟧ bird in the garden."
+    },
+    {
+      "n": 1014,
+      "rank": 1029,
+      "word": "مُتَّحِد",
+      "pos": "adj",
+      "meaning": "united",
+      "sentence": "تَعْمَلُ فِي الْأُمَمِ الْ⟦مُتَّحِدَةِ⟧.",
+      "translation": "She works at the ⟦United⟧ Nations."
+    },
+    {
+      "n": 1015,
+      "rank": 1030,
+      "word": "جَحِيم",
+      "pos": "noun",
+      "meaning": "hell",
+      "sentence": "كَانَ الْيَوْمُ ⟦جَحِيمًا⟧ فِي الْعَمَلِ.",
+      "translation": "Today was ⟦hell⟧ at work."
+    },
+    {
+      "n": 1016,
+      "rank": 1031,
+      "word": "بَأْس",
+      "pos": "noun",
+      "meaning": "harm (لَا بَأْسَ: it's all right)",
+      "sentence": "⟦لَا بَأْسَ⟧، يَحْدُثُ هٰذَا كَثِيرًا.",
+      "translation": "⟦It's all right⟧, this happens a lot."
+    },
+    {
+      "n": 1017,
+      "rank": 1033,
+      "word": "آهٍ",
+      "pos": "interj",
+      "meaning": "ah!; oh!; ouch!",
+      "sentence": "⟦آهٍ⟧! رَأْسِي يُؤْلِمُنِي.",
+      "translation": "⟦Ouch⟧! My head hurts."
+    },
+    {
+      "n": 1018,
+      "rank": 1034,
+      "word": "تَبًّا",
+      "pos": "interj",
+      "meaning": "damn!",
+      "sentence": "⟦تَبًّا⟧! تَأَخَّرْتُ عَنِ الْعَمَلِ.",
+      "translation": "⟦Damn⟧! I'm late for work."
+    },
+    {
+      "n": 1019,
+      "rank": 1037,
+      "word": "رَبّ",
+      "pos": "noun",
+      "meaning": "lord; (الرَّبُّ) the Lord",
+      "sentence": "يَا ⟦رَبِّ⟧، سَاعِدْنِي!",
+      "translation": "Oh ⟦Lord⟧, help me!"
+    },
+    {
+      "n": 1020,
+      "rank": 1038,
+      "word": "رَجَاءً",
+      "pos": "adv",
+      "meaning": "please",
+      "sentence": "⟦رَجَاءً⟧، أَغْلِقِ الْبَابَ.",
+      "translation": "⟦Please⟧ close the door."
+    },
+    {
+      "n": 1021,
+      "rank": 1042,
+      "word": "تَوّ",
+      "pos": "noun",
+      "meaning": "(لِلتَّوِّ) just, just now",
+      "sentence": "وَصَلْتُ ⟦لِلتَّوِّ⟧ مِنَ الْمَطَارِ.",
+      "translation": "I've ⟦just⟧ got back from the airport.",
+      "form": "لِلتَّوِّ"
+    },
+    {
+      "n": 1022,
+      "rank": 1044,
+      "word": "جِنْس",
+      "pos": "noun",
+      "meaning": "sex; gender; kind",
+      "sentence": "مَا ⟦جِنْسُ⟧ الطِّفْلِ، وَلَدٌ أَمْ بِنْتٌ؟",
+      "translation": "What's the baby's ⟦sex⟧, a boy or a girl?"
+    },
+    {
+      "n": 1023,
+      "rank": 1045,
+      "word": "ضَبْط",
+      "pos": "noun",
+      "meaning": "setting, adjusting (بِالضَّبْطِ: exactly)",
+      "sentence": "هٰذَا مَا أُرِيدُهُ ⟦بِالضَّبْطِ⟧.",
+      "translation": "That's ⟦exactly⟧ what I want.",
+      "form": "بِالضَّبْطِ"
+    },
+    {
+      "n": 1024,
+      "rank": 1046,
+      "word": "مُسْتَعِدّ",
+      "pos": "adj",
+      "meaning": "ready; willing",
+      "sentence": "أَنَا ⟦مُسْتَعِدٌّ⟧ لِلسَّفَرِ.",
+      "translation": "I'm ⟦ready⟧ to travel."
+    },
+    {
+      "n": 1025,
+      "rank": 1048,
+      "word": "إِعَادَة",
+      "pos": "noun",
+      "meaning": "doing again, repeating; giving back",
+      "sentence": "هَلْ يُمْكِنُكَ ⟦إِعَادَةُ⟧ السُّؤَالِ؟",
+      "translation": "Can you ⟦repeat⟧ the question?"
+    },
+    {
+      "n": 1026,
+      "rank": 1049,
+      "word": "رُوح",
+      "pos": "noun",
+      "meaning": "soul; spirit",
+      "sentence": "هِيَ ⟦رُوحُ⟧ الْبَيْتِ.",
+      "translation": "She's the ⟦soul⟧ of the house."
+    },
+    {
+      "n": 1027,
+      "rank": 1051,
+      "word": "مَجْنُون",
+      "pos": "adj",
+      "meaning": "crazy, mad",
+      "sentence": "هَلْ أَنْتَ ⟦مَجْنُونٌ⟧؟",
+      "translation": "Are you ⟦crazy⟧?"
+    },
+    {
+      "n": 1028,
+      "rank": 1053,
+      "word": "رَامَ",
+      "pos": "verb",
+      "meaning": "to wish for (عَلَى مَا يُرَامُ: fine, all right)",
+      "sentence": "كُلُّ شَيْءٍ ⟦عَلَى مَا يُرَامُ⟧.",
+      "translation": "Everything is ⟦fine⟧.",
+      "form": "يُرَامُ"
+    },
+    {
+      "n": 1029,
+      "rank": 1054,
+      "word": "حَفْلَة",
+      "pos": "noun",
+      "meaning": "party",
+      "sentence": "سَنُقِيمُ ⟦حَفْلَةً⟧ فِي الْبَيْتِ.",
+      "translation": "We're having a ⟦party⟧ at home."
+    },
+    {
+      "n": 1030,
+      "rank": 1056,
+      "word": "بَقَاء",
+      "pos": "noun",
+      "meaning": "staying; survival",
+      "sentence": "أُفَضِّلُ الْ⟦بَقَاءَ⟧ فِي الْبَيْتِ اللَّيْلَةَ.",
+      "translation": "I'd rather ⟦stay⟧ home tonight."
+    },
+    {
+      "n": 1031,
+      "rank": 1057,
+      "word": "وَاسِطَة",
+      "pos": "noun",
+      "meaning": "means; (بِوَاسِطَةِ) by, by means of",
+      "sentence": "أُرْسِلَتِ الرِّسَالَةُ ⟦بِوَاسِطَةِ⟧ الْبَرِيدِ.",
+      "translation": "The letter was sent ⟦by⟧ post."
+    },
+    {
+      "n": 1032,
+      "rank": 1058,
+      "word": "مَدَى",
+      "pos": "noun",
+      "meaning": "extent; range (عَلَى مَدَى: over)",
+      "sentence": "عَمِلْنَا مَعًا ⟦عَلَى مَدَى⟧ ثَلَاثِ سَنَوَاتٍ.",
+      "translation": "We worked together ⟦over⟧ three years."
+    },
+    {
+      "n": 1033,
+      "rank": 1060,
+      "word": "تَحَرَّكَ",
+      "pos": "verb",
+      "meaning": "to move",
+      "sentence": "لَا ⟦تَتَحَرَّكْ⟧!",
+      "translation": "Don't ⟦move⟧!",
+      "form": "تَتَحَرَّكْ"
+    },
+    {
+      "n": 1034,
+      "rank": 1062,
+      "word": "تَمَكَّنَ",
+      "pos": "verb",
+      "meaning": "to manage to; to be able to (تَمَكَّنَ مِنْ)",
+      "sentence": "لَمْ ⟦أَتَمَكَّنْ⟧ مِنَ النَّوْمِ.",
+      "translation": "I didn't ⟦manage⟧ to sleep.",
+      "form": "أَتَمَكَّنْ"
+    },
+    {
+      "n": 1035,
+      "rank": 1063,
+      "word": "هَلَّا",
+      "pos": "particle",
+      "meaning": "won't you…?; would you…? (a polite request)",
+      "sentence": "⟦هَلَّا⟧ جَلَسْتَ مَعَنَا؟",
+      "translation": "⟦Won't you⟧ sit with us?"
+    },
+    {
+      "n": 1036,
+      "rank": 1064,
+      "word": "رُوسِيّ",
+      "pos": "adj",
+      "meaning": "Russian; (الرُّوسِيَّة) Russian (language)",
+      "sentence": "أَتَعَلَّمُ اللُّغَةَ ال⟦رُّوسِيَّةَ⟧.",
+      "translation": "I'm learning ⟦Russian⟧."
+    },
+    {
+      "n": 1037,
+      "rank": 1066,
+      "word": "حَانَ",
+      "pos": "verb",
+      "meaning": "to be time (حَانَ الْوَقْتُ: it's time)",
+      "sentence": "⟦حَانَ⟧ وَقْتُ الذَّهَابِ.",
+      "translation": "⟦It's time⟧ to go."
+    },
+    {
+      "n": 1038,
+      "rank": 1067,
+      "word": "وَدَاع",
+      "pos": "noun",
+      "meaning": "farewell (وَدَاعًا: goodbye)",
+      "sentence": "⟦وَدَاعًا⟧ يَا أَصْدِقَائِي!",
+      "translation": "⟦Goodbye⟧, my friends!"
+    },
+    {
+      "n": 1039,
+      "rank": 1068,
+      "word": "عَمِيل",
+      "pos": "noun",
+      "meaning": "client, customer; agent",
+      "sentence": "هٰذَا ⟦عَمِيلٌ⟧ جَدِيدٌ لِلشَّرِكَةِ.",
+      "translation": "This is a new ⟦client⟧ of the company."
+    },
+    {
+      "n": 1040,
+      "rank": 1070,
+      "word": "مُخَدِّر",
+      "pos": "noun",
+      "meaning": "drug; (مُخَدِّرَات) drugs",
+      "sentence": "الْ⟦مُخَدِّرَاتُ⟧ تُدَمِّرُ حَيَاةَ النَّاسِ.",
+      "translation": "⟦Drugs⟧ destroy people's lives.",
+      "form": "مُخَدِّرَات"
+    },
+    {
+      "n": 1041,
+      "rank": 1071,
+      "word": "جَلَسَ",
+      "pos": "verb",
+      "meaning": "to sit (down)",
+      "sentence": "⟦اجْلِسْ⟧ هُنَا مِنْ فَضْلِكَ.",
+      "translation": "⟦Sit⟧ here, please.",
+      "form": "اجْلِسْ"
+    },
+    {
+      "n": 1042,
+      "rank": 1073,
+      "word": "أَلْقَى",
+      "pos": "verb",
+      "meaning": "to throw; (أَلْقَى نَظْرَةً) to take a look",
+      "sentence": "⟦أَلْقَى⟧ الْوَلَدُ الْكُرَةَ إِلَيَّ.",
+      "translation": "The boy ⟦threw⟧ the ball to me."
+    },
+    {
+      "n": 1043,
+      "rank": 1074,
+      "word": "طَالَمَا",
+      "pos": "conj",
+      "meaning": "as long as",
+      "sentence": "سَأَبْقَى ⟦طَالَمَا⟧ أَنْتَ هُنَا.",
+      "translation": "I'll stay ⟦as long as⟧ you're here."
+    },
+    {
+      "n": 1044,
+      "rank": 1077,
+      "word": "تَعَلَّقَ",
+      "pos": "verb",
+      "meaning": "to be about, to concern (يَتَعَلَّقُ بِـ)",
+      "sentence": "الْأَمْرُ ⟦يَتَعَلَّقُ⟧ بِالْمَالِ.",
+      "translation": "It's ⟦about⟧ money.",
+      "form": "يَتَعَلَّقُ"
+    },
+    {
+      "n": 1045,
+      "rank": 1078,
+      "word": "قِطّ",
+      "pos": "noun",
+      "meaning": "cat",
+      "sentence": "عِنْدَنَا ⟦قِطٌّ⟧ أَبْيَضُ.",
+      "translation": "We have a white ⟦cat⟧."
+    },
+    {
+      "n": 1046,
+      "rank": 1079,
+      "word": "هُجُوم",
+      "pos": "noun",
+      "meaning": "attack",
+      "sentence": "بَدَأَ الْ⟦هُجُومُ⟧ فِي اللَّيْلِ.",
+      "translation": "The ⟦attack⟧ began at night."
+    },
+    {
+      "n": 1047,
+      "rank": 1081,
+      "word": "عَشَاء",
+      "pos": "noun",
+      "meaning": "dinner",
+      "sentence": "مَاذَا نَأْكُلُ لِلْ⟦عَشَاءِ⟧؟",
+      "translation": "What are we having for ⟦dinner⟧?"
+    },
+    {
+      "n": 1048,
+      "rank": 1082,
+      "word": "ضَحِيَّة",
+      "pos": "noun",
+      "meaning": "victim",
+      "sentence": "كَانَ ⟦ضَحِيَّةَ⟧ حَادِثِ سَيَّارَةٍ.",
+      "translation": "He was the ⟦victim⟧ of a car accident."
+    },
+    {
+      "n": 1049,
+      "rank": 1083,
+      "word": "تَعَرَّضَ",
+      "pos": "verb",
+      "meaning": "to be exposed to; to suffer (تَعَرَّضَ لِـ)",
+      "sentence": "لَا ⟦تَتَعَرَّضْ⟧ لِلشَّمْسِ طَوِيلًا.",
+      "translation": "Don't ⟦stay out in⟧ the sun too long.",
+      "form": "تَتَعَرَّضْ"
+    },
+    {
+      "n": 1050,
+      "rank": 1084,
+      "word": "غَادَرَ",
+      "pos": "verb",
+      "meaning": "to leave",
+      "sentence": "⟦غَادَرَ⟧ الْقِطَارُ فِي السَّاعَةِ السَّابِعَةِ.",
+      "translation": "The train ⟦left⟧ at seven o'clock."
     }
   ]
 }
