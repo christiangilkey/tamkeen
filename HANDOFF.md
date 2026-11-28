@@ -10360,8 +10360,11 @@ and "Side by side on computer stacked on phone and four meanings only for spot c
 - **Spot checks** (`game/spotcheck.js`): about 1 "Remembered" card in 6, asked 2 cards later on a plain solid cover over the
   whole of the cards, edge to edge (`.rp-check` in `.rp-dock`, `inset: 0`, `--surface`, the cards' font; the owner,
   2026-11-28: "The spot checks should cover the card section, not the game section ... a clean cover"), the game left
-  as it is (the word, four meanings, 3 s, keys 1-4); the cards wait under it, hidden (`hold`, `.rp-held > .rv-docked`),
-  and come back when it is answered. Right: "Sharp!",
+  as it is (the word, four meanings, 8 s with a countdown bar and the seconds left, keys 1-4; it was 3 s until the
+  owner, 2026-11-28: "The spot checks should give the user more time": `CHECK_SECONDS`, one number for the pond and
+  the farm on phone and computer); the cards wait under it, hidden (`hold`, `.rp-held > .rv-docked`; the cards'
+  clock and the speed streak's countdown are held meanwhile, so the longer check costs nothing there), and come back
+  when it is answered. Right: "Sharp!",
   the next catch or harvest x1.5 luck. Wrong or out of time: `regrade` turns that answer into "Not remembered" by
   taking it back (rating 0, which both sync engines keep) and adding a "Not remembered" a moment later, and the card
   comes back a few cards on. Nothing else changes (its roll and XP stay).

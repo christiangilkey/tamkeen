@@ -135,9 +135,9 @@ test("a failed spot check regrades the card: taken back and given again as Not r
   assert.match(readFileSync(new URL("../../mobile/src/js/sync.js", import.meta.url), "utf8"), /else if \(e\[1\] === 0 && have\[1\] !== 0\) \{ have\[1\] = 0;/);
 });
 
-test("spot checks: about 1 in 6 Remembered cards, a couple of cards later, four meanings, about 3 seconds", () => {
+test("spot checks: about 1 in 6 Remembered cards, a couple of cards later, four meanings, 8 seconds", () => {
   assert.equal(CHECK_EVERY, 6);
-  assert.equal(CHECK_SECONDS, 3);
+  assert.equal(CHECK_SECONDS, 8, "the owner, 2026-11-28: \"The spot checks should give the user more time\" (was 3)");
   assert.ok(CHECK_AFTER >= 1, "never straight after its card, whose meaning has just been shown");
   const rand = rng(5);
   let n = 0;
