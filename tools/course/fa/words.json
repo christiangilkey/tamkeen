@@ -13155,6 +13155,4065 @@
       "meaning": "(tejâri) commercial; trade; business",
       "sentence": "او در یک شرکت ⟦تجاری⟧ کار می‌کند.",
       "translation": "She works for a ⟦trading⟧ company."
+    },
+    {
+      "n": 1451,
+      "rank": 1733,
+      "word": "مطرح",
+      "pos": "adj",
+      "meaning": "(matrah) raised; put forward (مطرح کردن: to raise a question or idea)",
+      "sentence": "او یک سؤال مهم ⟦مطرح⟧ کرد.",
+      "translation": "She ⟦raised⟧ an important question."
+    },
+    {
+      "n": 1452,
+      "rank": 1734,
+      "word": "جزئیات",
+      "pos": "noun",
+      "meaning": "(joz'iyât) details",
+      "sentence": "⟦جزئیات⟧ را بعداً به تو می‌گویم.",
+      "translation": "I'll tell you the ⟦details⟧ later."
+    },
+    {
+      "n": 1453,
+      "rank": 1735,
+      "word": "فرود",
+      "pos": "noun",
+      "meaning": "(forud) landing (فرود آمدن: to land)",
+      "sentence": "هواپیما ساعت ده ⟦فرود⟧ آمد.",
+      "translation": "The plane ⟦landed⟧ at ten."
+    },
+    {
+      "n": 1454,
+      "rank": 1737,
+      "word": "هوش",
+      "pos": "noun",
+      "meaning": "(hush) intelligence (به هوش آمدن: to come round)",
+      "sentence": "این بچه ⟦هوش⟧ بالایی دارد.",
+      "translation": "This child is highly ⟦intelligent⟧."
+    },
+    {
+      "n": 1455,
+      "rank": 1739,
+      "word": "موشک",
+      "pos": "noun",
+      "meaning": "(mushak) missile; rocket",
+      "sentence": "آن‌ها یک ⟦موشک⟧ به فضا فرستادند.",
+      "translation": "They sent a ⟦rocket⟧ into space."
+    },
+    {
+      "n": 1456,
+      "rank": 1740,
+      "word": "موجب",
+      "pos": "noun",
+      "meaning": "(mowjeb) cause (موجب شدن: to cause) (written)",
+      "sentence": "این خبر ⟦موجب⟧ نگرانی همه شد.",
+      "translation": "This news ⟦caused⟧ everyone worry."
+    },
+    {
+      "n": 1457,
+      "rank": 1741,
+      "word": "هویت",
+      "pos": "noun",
+      "meaning": "(hoviyyat) identity",
+      "sentence": "⟦هویت⟧ او هنوز معلوم نیست.",
+      "translation": "His ⟦identity⟧ is still unknown."
+    },
+    {
+      "n": 1458,
+      "rank": 1742,
+      "word": "جادوگر",
+      "pos": "noun",
+      "meaning": "(jâdugar) witch; wizard; magician",
+      "sentence": "این فیلم درباره‌ی یک ⟦جادوگر⟧ است.",
+      "translation": "This film is about a ⟦wizard⟧."
+    },
+    {
+      "n": 1459,
+      "rank": 1743,
+      "word": "نوار",
+      "pos": "noun",
+      "meaning": "(navâr) tape; strip; band",
+      "sentence": "یک ⟦نوار⟧ چسب لازم دارم.",
+      "translation": "I need some sticky ⟦tape⟧."
+    },
+    {
+      "n": 1460,
+      "rank": 1745,
+      "word": "غریبه",
+      "pos": "noun",
+      "meaning": "(gharibe) stranger",
+      "sentence": "با ⟦غریبه‌ها⟧ حرف نزن.",
+      "translation": "Don't talk to ⟦strangers⟧."
+    },
+    {
+      "n": 1461,
+      "rank": 1746,
+      "word": "مد",
+      "pos": "noun",
+      "meaning": "(mod) fashion",
+      "sentence": "این رنگ الان ⟦مد⟧ است.",
+      "translation": "This colour is in ⟦fashion⟧ now."
+    },
+    {
+      "n": 1462,
+      "rank": 1747,
+      "word": "چاره",
+      "pos": "noun",
+      "meaning": "(châre) remedy; way out; choice",
+      "sentence": "هیچ ⟦چاره⟧‌ای نداریم.",
+      "translation": "We have no ⟦choice⟧."
+    },
+    {
+      "n": 1463,
+      "rank": 1748,
+      "word": "مانع",
+      "pos": "noun",
+      "meaning": "(mâne') obstacle (مانع شدن: to prevent)",
+      "sentence": "باران ⟦مانع⟧ سفر ما شد.",
+      "translation": "The rain ⟦stopped⟧ our trip."
+    },
+    {
+      "n": 1464,
+      "rank": 1749,
+      "word": "شهروند",
+      "pos": "noun",
+      "meaning": "(shahrvand) citizen",
+      "sentence": "همه‌ی ⟦شهروندان⟧ حق رأی دارند.",
+      "translation": "All ⟦citizens⟧ have the right to vote."
+    },
+    {
+      "n": 1465,
+      "rank": 1751,
+      "word": "ابد",
+      "pos": "noun",
+      "meaning": "(abad) eternity (تا ابد: forever)",
+      "sentence": "تا ⟦ابد⟧ دوستت دارم.",
+      "translation": "I'll love you ⟦forever⟧."
+    },
+    {
+      "n": 1466,
+      "rank": 1752,
+      "word": "بنده",
+      "pos": "noun",
+      "meaning": "(bande) servant (of God); (humble) I",
+      "sentence": "⟦بنده⟧ در خدمت شما هستم.",
+      "translation": "⟦I⟧ am at your service."
+    },
+    {
+      "n": 1467,
+      "rank": 1754,
+      "word": "ون",
+      "pos": "noun",
+      "meaning": "(van) van",
+      "sentence": "ما با یک ⟦ون⟧ به سفر رفتیم.",
+      "translation": "We went on the trip in a ⟦van⟧."
+    },
+    {
+      "n": 1468,
+      "rank": 1755,
+      "word": "توصیه",
+      "pos": "noun",
+      "meaning": "(towsiye) advice; recommendation (توصیه کردن: to advise; to recommend)",
+      "sentence": "دکتر ⟦توصیه⟧ کرد بیشتر آب بخورم.",
+      "translation": "The doctor ⟦advised⟧ me to drink more water."
+    },
+    {
+      "n": 1469,
+      "rank": 1756,
+      "word": "وکیل",
+      "pos": "noun",
+      "meaning": "(vakil) lawyer",
+      "sentence": "باید با یک ⟦وکیل⟧ صحبت کنم.",
+      "translation": "I need to talk to a ⟦lawyer⟧."
+    },
+    {
+      "n": 1470,
+      "rank": 1757,
+      "word": "طرفدار",
+      "pos": "noun",
+      "meaning": "(tarafdâr) fan; supporter",
+      "sentence": "من ⟦طرفدار⟧ این تیم هستم.",
+      "translation": "I'm a ⟦fan⟧ of this team."
+    },
+    {
+      "n": 1471,
+      "rank": 1758,
+      "word": "جذب",
+      "pos": "noun",
+      "meaning": "(jazb) attraction; absorption (جذب کردن: to attract; جذب شدن: to be drawn to)",
+      "sentence": "این شهر توریست‌های زیادی را ⟦جذب⟧ می‌کند.",
+      "translation": "This city ⟦attracts⟧ a lot of tourists."
+    },
+    {
+      "n": 1472,
+      "rank": 1759,
+      "word": "زحمت",
+      "pos": "noun",
+      "meaning": "(zahmat) trouble; effort (زحمت کشیدن: to work hard; زحمت دادن: to put someone out)",
+      "sentence": "ببخشید، به شما ⟦زحمت⟧ دادم.",
+      "translation": "Sorry to ⟦trouble⟧ you."
+    },
+    {
+      "n": 1473,
+      "rank": 1760,
+      "word": "حاصل",
+      "pos": "noun",
+      "meaning": "(hâsel) result; product (حاصل شدن: to come about)",
+      "sentence": "این کتاب ⟦حاصل⟧ ده سال کار است.",
+      "translation": "This book is the ⟦result⟧ of ten years' work."
+    },
+    {
+      "n": 1474,
+      "rank": 1761,
+      "word": "نژاد",
+      "pos": "noun",
+      "meaning": "(nezhâd) race; breed",
+      "sentence": "این سگ چه ⟦نژادی⟧ است؟",
+      "translation": "What ⟦breed⟧ is this dog?"
+    },
+    {
+      "n": 1475,
+      "rank": 1763,
+      "word": "سکه",
+      "pos": "noun",
+      "meaning": "(sekke) coin",
+      "sentence": "یک ⟦سکه⟧ روی زمین پیدا کردم.",
+      "translation": "I found a ⟦coin⟧ on the ground."
+    },
+    {
+      "n": 1476,
+      "rank": 1764,
+      "word": "جرئت",
+      "pos": "noun",
+      "meaning": "(jor'at) courage; nerve (جرئت کردن: to dare)",
+      "sentence": "⟦جرئت⟧ نکردم به او بگویم.",
+      "translation": "I didn't ⟦dare⟧ tell him."
+    },
+    {
+      "n": 1477,
+      "rank": 1766,
+      "word": "عرضه",
+      "pos": "noun",
+      "meaning": "(arze) supply; offering for sale (عرضه شدن: to go on sale)",
+      "sentence": "این گوشی ماه بعد ⟦عرضه⟧ می‌شود.",
+      "translation": "This phone will be ⟦released⟧ next month."
+    },
+    {
+      "n": 1478,
+      "rank": 1768,
+      "word": "روایت",
+      "pos": "noun",
+      "meaning": "(revâyat) account; version; narration",
+      "sentence": "⟦روایت⟧ او با حرف تو فرق دارد.",
+      "translation": "His ⟦account⟧ is different from what you said."
+    },
+    {
+      "n": 1479,
+      "rank": 1769,
+      "word": "استخوان",
+      "pos": "noun",
+      "meaning": "(ostokhân) bone",
+      "sentence": "سگ یک ⟦استخوان⟧ پیدا کرد.",
+      "translation": "The dog found a ⟦bone⟧."
+    },
+    {
+      "n": 1480,
+      "rank": 1770,
+      "word": "واضح",
+      "pos": "adj",
+      "meaning": "(vâzeh) clear; obvious",
+      "sentence": "لطفاً ⟦واضح⟧ صحبت کنید.",
+      "translation": "Please speak ⟦clearly⟧."
+    },
+    {
+      "n": 1481,
+      "rank": 1771,
+      "word": "کاغذ",
+      "pos": "noun",
+      "meaning": "(kâghaz) paper",
+      "sentence": "یک تکه ⟦کاغذ⟧ به من بده.",
+      "translation": "Give me a piece of ⟦paper⟧."
+    },
+    {
+      "n": 1482,
+      "rank": 1774,
+      "word": "کلاً",
+      "pos": "adv",
+      "meaning": "(kollan) altogether; in general; at all",
+      "sentence": "من ⟦کلاً⟧ قهوه نمی‌خورم.",
+      "translation": "I don't drink coffee ⟦at all⟧."
+    },
+    {
+      "n": 1483,
+      "rank": 1775,
+      "word": "خر",
+      "pos": "noun",
+      "meaning": "(khar) donkey; (rude) idiot",
+      "sentence": "این ⟦خر⟧ بار سنگینی دارد.",
+      "translation": "This ⟦donkey⟧ is carrying a heavy load."
+    },
+    {
+      "n": 1484,
+      "rank": 1777,
+      "word": "طبیعت",
+      "pos": "noun",
+      "meaning": "(tabi'at) nature",
+      "sentence": "من عاشق ⟦طبیعت⟧ هستم.",
+      "translation": "I love ⟦nature⟧."
+    },
+    {
+      "n": 1485,
+      "rank": 1779,
+      "word": "وجه",
+      "pos": "noun",
+      "meaning": "(vajh) aspect; way (به هیچ وجه: by no means)",
+      "sentence": "⟦به هیچ وجه⟧ قبول نمی‌کنم.",
+      "translation": "I won't accept it ⟦under any circumstances⟧."
+    },
+    {
+      "n": 1486,
+      "rank": 1780,
+      "word": "دوش",
+      "pos": "noun",
+      "meaning": "(dush) shower; shoulder (دوش گرفتن: to take a shower)",
+      "sentence": "هر صبح ⟦دوش⟧ می‌گیرم.",
+      "translation": "I ⟦shower⟧ every morning."
+    },
+    {
+      "n": 1487,
+      "rank": 1782,
+      "word": "پله",
+      "pos": "noun",
+      "meaning": "(pelle) step; stair",
+      "sentence": "از ⟦پله‌ها⟧ بالا رفتم.",
+      "translation": "I went up the ⟦stairs⟧."
+    },
+    {
+      "n": 1488,
+      "rank": 1783,
+      "word": "محبوب",
+      "pos": "adj",
+      "meaning": "(mahbub) popular; beloved",
+      "sentence": "این خواننده خیلی ⟦محبوب⟧ است.",
+      "translation": "This singer is very ⟦popular⟧."
+    },
+    {
+      "n": 1489,
+      "rank": 1784,
+      "word": "مشاور",
+      "pos": "noun",
+      "meaning": "(moshâver) adviser; counsellor",
+      "sentence": "با ⟦مشاور⟧ مدرسه حرف زدم.",
+      "translation": "I talked to the school ⟦counsellor⟧."
+    },
+    {
+      "n": 1490,
+      "rank": 1785,
+      "word": "پرده",
+      "pos": "noun",
+      "meaning": "(parde) curtain",
+      "sentence": "لطفاً ⟦پرده⟧ را بکش.",
+      "translation": "Please draw the ⟦curtain⟧."
+    },
+    {
+      "n": 1491,
+      "rank": 1786,
+      "word": "خشونت",
+      "pos": "noun",
+      "meaning": "(khoshunat) violence",
+      "sentence": "این فیلم ⟦خشونت⟧ زیادی دارد.",
+      "translation": "This film has a lot of ⟦violence⟧."
+    },
+    {
+      "n": 1492,
+      "rank": 1787,
+      "word": "شلوار",
+      "pos": "noun",
+      "meaning": "(shalvâr) trousers",
+      "sentence": "این ⟦شلوار⟧ برایم کوتاه است.",
+      "translation": "These ⟦trousers⟧ are too short for me."
+    },
+    {
+      "n": 1493,
+      "rank": 1793,
+      "word": "چرت",
+      "pos": "noun",
+      "meaning": "(chort) nap; (spoken) nonsense (چرت زدن: to nap)",
+      "sentence": "بعد از ناهار کمی ⟦چرت⟧ زدم.",
+      "translation": "I had a little ⟦nap⟧ after lunch."
+    },
+    {
+      "n": 1494,
+      "rank": 1794,
+      "word": "دام",
+      "pos": "noun",
+      "meaning": "(dâm) trap; livestock (به دام افتادن: to be trapped)",
+      "sentence": "موش به ⟦دام⟧ افتاد.",
+      "translation": "The mouse fell into the ⟦trap⟧."
+    },
+    {
+      "n": 1495,
+      "rank": 1795,
+      "word": "صفر",
+      "pos": "num",
+      "meaning": "(sefr) zero",
+      "sentence": "دمای هوا زیر ⟦صفر⟧ است.",
+      "translation": "The temperature is below ⟦zero⟧."
+    },
+    {
+      "n": 1496,
+      "rank": 1797,
+      "word": "ایالت",
+      "pos": "noun",
+      "meaning": "(eyâlat) state (of a country)",
+      "sentence": "او در کدام ⟦ایالت⟧ آمریکا زندگی می‌کند؟",
+      "translation": "Which US ⟦state⟧ does he live in?"
+    },
+    {
+      "n": 1497,
+      "rank": 1798,
+      "word": "جفت",
+      "pos": "noun",
+      "meaning": "(joft) pair; mate; (of numbers) even",
+      "sentence": "یک ⟦جفت⟧ کفش نو خریدم.",
+      "translation": "I bought a new ⟦pair⟧ of shoes."
+    },
+    {
+      "n": 1498,
+      "rank": 1799,
+      "word": "اجاره",
+      "pos": "noun",
+      "meaning": "(ejâre) rent (اجاره کردن: to rent)",
+      "sentence": "⟦اجاره⟧‌ی این خانه خیلی بالاست.",
+      "translation": "The ⟦rent⟧ on this house is very high."
+    },
+    {
+      "n": 1499,
+      "rank": 1800,
+      "word": "بلیت",
+      "pos": "noun",
+      "meaning": "(belit) ticket",
+      "sentence": "دو ⟦بلیت⟧ برای فردا خریدم.",
+      "translation": "I bought two ⟦tickets⟧ for tomorrow."
+    },
+    {
+      "n": 1500,
+      "rank": 1801,
+      "word": "نگهداری",
+      "pos": "noun",
+      "meaning": "(negahdâri) keeping; care; upkeep (نگهداری کردن: to look after)",
+      "sentence": "چه کسی از بچه ⟦نگهداری⟧ می‌کند؟",
+      "translation": "Who ⟦looks after⟧ the baby?"
+    },
+    {
+      "n": 1501,
+      "rank": 1803,
+      "word": "معجزه",
+      "pos": "noun",
+      "meaning": "(mo'jeze) miracle",
+      "sentence": "زنده ماندن او یک ⟦معجزه⟧ بود.",
+      "translation": "His survival was a ⟦miracle⟧."
+    },
+    {
+      "n": 1502,
+      "rank": 1804,
+      "word": "ترسناک",
+      "pos": "adj",
+      "meaning": "(tarsnâk) scary; frightening",
+      "sentence": "دیشب یک فیلم ⟦ترسناک⟧ دیدیم.",
+      "translation": "We watched a ⟦scary⟧ film last night."
+    },
+    {
+      "n": 1503,
+      "rank": 1805,
+      "word": "تلف",
+      "pos": "adj",
+      "meaning": "(talaf) wasted; lost (تلف کردن: to waste; تلف شدن: to die, of many people)",
+      "sentence": "وقت مرا ⟦تلف⟧ نکن.",
+      "translation": "Don't ⟦waste⟧ my time."
+    },
+    {
+      "n": 1504,
+      "rank": 1808,
+      "word": "تروریست",
+      "pos": "noun",
+      "meaning": "(terorist) terrorist",
+      "sentence": "پلیس دو ⟦تروریست⟧ را دستگیر کرد.",
+      "translation": "The police arrested two ⟦terrorists⟧."
+    },
+    {
+      "n": 1505,
+      "rank": 1810,
+      "word": "جنبش",
+      "pos": "noun",
+      "meaning": "(jonbesh) movement (political or social)",
+      "sentence": "این ⟦جنبش⟧ از دانشگاه شروع شد.",
+      "translation": "This ⟦movement⟧ started at the university."
+    },
+    {
+      "n": 1506,
+      "rank": 1811,
+      "word": "رمز",
+      "pos": "noun",
+      "meaning": "(ramz) password; code; secret",
+      "sentence": "⟦رمز⟧ وای‌فای چیست؟",
+      "translation": "What's the Wi-Fi ⟦password⟧?"
+    },
+    {
+      "n": 1507,
+      "rank": 1813,
+      "word": "قضاوت",
+      "pos": "noun",
+      "meaning": "(ghezâvat) judgement; refereeing (قضاوت کردن: to judge)",
+      "sentence": "زود ⟦قضاوت⟧ نکن.",
+      "translation": "Don't ⟦judge⟧ too quickly."
+    },
+    {
+      "n": 1508,
+      "rank": 1814,
+      "word": "سوخت",
+      "pos": "noun",
+      "meaning": "(sukht) fuel",
+      "sentence": "قیمت ⟦سوخت⟧ دوباره بالا رفت.",
+      "translation": "The price of ⟦fuel⟧ went up again."
+    },
+    {
+      "n": 1509,
+      "rank": 1815,
+      "word": "حامله",
+      "pos": "adj",
+      "meaning": "(hâmele) pregnant",
+      "sentence": "خواهرم ⟦حامله⟧ است.",
+      "translation": "My sister is ⟦pregnant⟧."
+    },
+    {
+      "n": 1510,
+      "rank": 1816,
+      "word": "کثافت",
+      "pos": "noun",
+      "meaning": "(kesâfat) filth; dirt; (rude) scumbag",
+      "sentence": "این اتاق پر از ⟦کثافت⟧ است!",
+      "translation": "This room is full of ⟦filth⟧!"
+    },
+    {
+      "n": 1511,
+      "rank": 1817,
+      "word": "خروج",
+      "pos": "noun",
+      "meaning": "(khoruj) exit; leaving",
+      "sentence": "در ⟦خروج⟧ کجاست؟",
+      "translation": "Where's the ⟦exit⟧?"
+    },
+    {
+      "n": 1512,
+      "rank": 1818,
+      "word": "شکنجه",
+      "pos": "noun",
+      "meaning": "(shekanje) torture",
+      "sentence": "این گرما واقعاً ⟦شکنجه⟧ است!",
+      "translation": "This heat is real ⟦torture⟧!"
+    },
+    {
+      "n": 1513,
+      "rank": 1819,
+      "word": "مشهور",
+      "pos": "adj",
+      "meaning": "(mashhur) famous",
+      "sentence": "این رستوران خیلی ⟦مشهور⟧ است.",
+      "translation": "This restaurant is very ⟦famous⟧."
+    },
+    {
+      "n": 1514,
+      "rank": 1820,
+      "word": "پریدن",
+      "pos": "verb",
+      "meaning": "(paridan) to jump; to fly off",
+      "sentence": "گربه روی میز ⟦پرید⟧.",
+      "translation": "The cat ⟦jumped⟧ onto the table.",
+      "form": "پرید"
+    },
+    {
+      "n": 1515,
+      "rank": 1822,
+      "word": "مترجم",
+      "pos": "noun",
+      "meaning": "(motarjem) translator; interpreter",
+      "sentence": "ما به یک ⟦مترجم⟧ نیاز داریم.",
+      "translation": "We need an ⟦interpreter⟧."
+    },
+    {
+      "n": 1516,
+      "rank": 1824,
+      "word": "نامزد",
+      "pos": "noun",
+      "meaning": "(nâmzad) fiancé; fiancée; candidate",
+      "sentence": "⟦نامزد⟧ من پزشک است.",
+      "translation": "My ⟦fiancée⟧ is a doctor."
+    },
+    {
+      "n": 1517,
+      "rank": 1825,
+      "word": "اتهام",
+      "pos": "noun",
+      "meaning": "(ettehâm) accusation; charge",
+      "sentence": "او را به ⟦اتهام⟧ دزدی گرفتند.",
+      "translation": "They arrested him on a ⟦charge⟧ of theft."
+    },
+    {
+      "n": 1518,
+      "rank": 1827,
+      "word": "مایه",
+      "pos": "noun",
+      "meaning": "(mâye) source; cause; starter (مایه‌ی افتخار: a source of pride)",
+      "sentence": "این بچه ⟦مایه⟧‌ی افتخار ماست.",
+      "translation": "This child is a ⟦source⟧ of pride for us."
+    },
+    {
+      "n": 1519,
+      "rank": 1829,
+      "word": "ذخیره",
+      "pos": "noun",
+      "meaning": "(zakhire) store; reserve; saving (ذخیره کردن: to save)",
+      "sentence": "قبل از بستن، فایل را ⟦ذخیره⟧ کن.",
+      "translation": "⟦Save⟧ the file before closing it."
+    },
+    {
+      "n": 1520,
+      "rank": 1830,
+      "word": "کاخ",
+      "pos": "noun",
+      "meaning": "(kâkh) palace",
+      "sentence": "این ⟦کاخ⟧ خیلی قدیمی است.",
+      "translation": "This ⟦palace⟧ is very old."
+    },
+    {
+      "n": 1521,
+      "rank": 1832,
+      "word": "پنجاه",
+      "pos": "num",
+      "meaning": "(panjâh) fifty",
+      "sentence": "این کتاب ⟦پنجاه⟧ هزار تومان است.",
+      "translation": "This book is ⟦fifty⟧ thousand tomans."
+    },
+    {
+      "n": 1522,
+      "rank": 1833,
+      "word": "عوضی",
+      "pos": "adj",
+      "meaning": "(avazi) (rude) jerk; wrong (number, person)",
+      "sentence": "آن مرد خیلی ⟦عوضی⟧ است.",
+      "translation": "That guy is a real ⟦jerk⟧."
+    },
+    {
+      "n": 1523,
+      "rank": 1835,
+      "word": "طلاق",
+      "pos": "noun",
+      "meaning": "(talâgh) divorce (طلاق گرفتن: to get divorced)",
+      "sentence": "آن‌ها پارسال ⟦طلاق⟧ گرفتند.",
+      "translation": "They ⟦got divorced⟧ last year."
+    },
+    {
+      "n": 1524,
+      "rank": 1836,
+      "word": "چت",
+      "pos": "noun",
+      "meaning": "(chat) chat, online (چت کردن: to chat)",
+      "sentence": "شب‌ها با دوستانم ⟦چت⟧ می‌کنم.",
+      "translation": "I ⟦chat⟧ with my friends in the evenings."
+    },
+    {
+      "n": 1525,
+      "rank": 1837,
+      "word": "موزیک",
+      "pos": "noun",
+      "meaning": "(muzik) music",
+      "sentence": "صدای ⟦موزیک⟧ را کم کن.",
+      "translation": "Turn the ⟦music⟧ down."
+    },
+    {
+      "n": 1526,
+      "rank": 1838,
+      "word": "بیت",
+      "pos": "noun",
+      "meaning": "(beyt) couplet; line of poetry",
+      "sentence": "یک ⟦بیت⟧ شعر برایم بخوان.",
+      "translation": "Recite a ⟦couplet⟧ of poetry for me."
+    },
+    {
+      "n": 1527,
+      "rank": 1840,
+      "word": "بهانه",
+      "pos": "noun",
+      "meaning": "(bahâne) excuse (بهانه آوردن: to make excuses)",
+      "sentence": "دیگر ⟦بهانه⟧ نیاور!",
+      "translation": "No more ⟦excuses⟧!"
+    },
+    {
+      "n": 1528,
+      "rank": 1841,
+      "word": "آهن",
+      "pos": "noun",
+      "meaning": "(âhan) iron",
+      "sentence": "این در از ⟦آهن⟧ است.",
+      "translation": "This door is made of ⟦iron⟧."
+    },
+    {
+      "n": 1529,
+      "rank": 1842,
+      "word": "صحیح",
+      "pos": "adj",
+      "meaning": "(sahih) correct; right (written)",
+      "sentence": "جواب ⟦صحیح⟧ را انتخاب کنید.",
+      "translation": "Choose the ⟦correct⟧ answer."
+    },
+    {
+      "n": 1530,
+      "rank": 1844,
+      "word": "معتقد",
+      "pos": "adj",
+      "meaning": "(mo'taghed) believing (معتقد بودن: to believe)",
+      "sentence": "⟦معتقدم⟧ که او راست می‌گوید.",
+      "translation": "I ⟦believe⟧ he's telling the truth.",
+      "form": "معتقدم"
+    },
+    {
+      "n": 1531,
+      "rank": 1845,
+      "word": "موبایل",
+      "pos": "noun",
+      "meaning": "(mobâyl) mobile phone",
+      "sentence": "⟦موبایل⟧ من خاموش شد.",
+      "translation": "My ⟦phone⟧ switched off."
+    },
+    {
+      "n": 1532,
+      "rank": 1847,
+      "word": "صادق",
+      "pos": "adj",
+      "meaning": "(sâdegh) honest",
+      "sentence": "او همیشه با من ⟦صادق⟧ است.",
+      "translation": "He's always ⟦honest⟧ with me."
+    },
+    {
+      "n": 1533,
+      "rank": 1848,
+      "word": "دره",
+      "pos": "noun",
+      "meaning": "(darre) valley",
+      "sentence": "روستای ما در یک ⟦دره⟧‌ی سبز است.",
+      "translation": "Our village is in a green ⟦valley⟧."
+    },
+    {
+      "n": 1534,
+      "rank": 1852,
+      "word": "جبران",
+      "pos": "noun",
+      "meaning": "(jobrân) making up for (جبران کردن: to make up for; to repay)",
+      "sentence": "محبت شما را ⟦جبران⟧ می‌کنم.",
+      "translation": "I'll ⟦repay⟧ your kindness."
+    },
+    {
+      "n": 1535,
+      "rank": 1853,
+      "word": "عروس",
+      "pos": "noun",
+      "meaning": "(arus) bride; daughter-in-law",
+      "sentence": "⟦عروس⟧ لباس سفید پوشیده بود.",
+      "translation": "The ⟦bride⟧ was wearing a white dress."
+    },
+    {
+      "n": 1536,
+      "rank": 1854,
+      "word": "شر",
+      "pos": "noun",
+      "meaning": "(sharr) evil; trouble",
+      "sentence": "او فقط ⟦شر⟧ درست می‌کند.",
+      "translation": "He only makes ⟦trouble⟧."
+    },
+    {
+      "n": 1537,
+      "rank": 1855,
+      "word": "صنعتی",
+      "pos": "adj",
+      "meaning": "(san'ati) industrial",
+      "sentence": "اینجا یک شهر ⟦صنعتی⟧ است.",
+      "translation": "This is an ⟦industrial⟧ city."
+    },
+    {
+      "n": 1538,
+      "rank": 1856,
+      "word": "سوختن",
+      "pos": "verb",
+      "meaning": "(sukhtan) to burn",
+      "sentence": "غذا روی گاز ⟦سوخت⟧.",
+      "translation": "The food ⟦burned⟧ on the stove.",
+      "form": "سوخت"
+    },
+    {
+      "n": 1539,
+      "rank": 1857,
+      "word": "مردمی",
+      "pos": "adj",
+      "meaning": "(mardomi) of the people; popular; (of prices) affordable",
+      "sentence": "این رستوران قیمت‌های ⟦مردمی⟧ دارد.",
+      "translation": "This restaurant has ⟦affordable⟧ prices."
+    },
+    {
+      "n": 1540,
+      "rank": 1858,
+      "word": "خلاف",
+      "pos": "noun",
+      "meaning": "(khalâf) violation; the opposite (خلاف قانون: against the law)",
+      "sentence": "او هیچ کار ⟦خلافی⟧ نکرده است.",
+      "translation": "He hasn't done anything ⟦wrong⟧."
+    },
+    {
+      "n": 1541,
+      "rank": 1859,
+      "word": "شهردار",
+      "pos": "noun",
+      "meaning": "(shahrdâr) mayor",
+      "sentence": "⟦شهردار⟧ جدید پارک را باز کرد.",
+      "translation": "The new ⟦mayor⟧ opened the park."
+    },
+    {
+      "n": 1542,
+      "rank": 1860,
+      "word": "گول",
+      "pos": "noun",
+      "meaning": "(gul) trick (گول زدن: to trick; گول خوردن: to be fooled)",
+      "sentence": "مرا ⟦گول⟧ نزن!",
+      "translation": "Don't ⟦trick⟧ me!"
+    },
+    {
+      "n": 1543,
+      "rank": 1861,
+      "word": "ولایت",
+      "pos": "noun",
+      "meaning": "(velâyat) province; home region; guardianship",
+      "sentence": "او برای تعطیلات به ⟦ولایت⟧ خودش رفت.",
+      "translation": "He went back to his ⟦home region⟧ for the holidays."
+    },
+    {
+      "n": 1544,
+      "rank": 1863,
+      "word": "تصویب",
+      "pos": "noun",
+      "meaning": "(tasvib) approval; passing of a law (تصویب شدن: to be passed)",
+      "sentence": "قانون جدید ⟦تصویب⟧ شد.",
+      "translation": "The new law was ⟦passed⟧."
+    },
+    {
+      "n": 1545,
+      "rank": 1864,
+      "word": "رفع",
+      "pos": "noun",
+      "meaning": "(raf') removal; fixing (رفع کردن: to fix; to clear up)",
+      "sentence": "مشکل اینترنت ⟦رفع⟧ شد.",
+      "translation": "The internet problem was ⟦fixed⟧."
+    },
+    {
+      "n": 1546,
+      "rank": 1865,
+      "word": "خوش‌مزه",
+      "pos": "adj",
+      "meaning": "(khoshmaze) tasty; delicious",
+      "sentence": "سوپ مادرم خیلی ⟦خوش‌مزه⟧ است.",
+      "translation": "My mother's soup is very ⟦tasty⟧."
+    },
+    {
+      "n": 1547,
+      "rank": 1867,
+      "word": "بال",
+      "pos": "noun",
+      "meaning": "(bâl) wing",
+      "sentence": "⟦بال⟧ این پرنده شکسته است.",
+      "translation": "This bird's ⟦wing⟧ is broken."
+    },
+    {
+      "n": 1548,
+      "rank": 1868,
+      "word": "نصب",
+      "pos": "noun",
+      "meaning": "(nasb) installation (نصب کردن: to install; to put up)",
+      "sentence": "این برنامه را روی گوشی‌ام ⟦نصب⟧ کردم.",
+      "translation": "I ⟦installed⟧ this app on my phone."
+    },
+    {
+      "n": 1549,
+      "rank": 1869,
+      "word": "متخصص",
+      "pos": "noun",
+      "meaning": "(motakhasses) specialist; expert",
+      "sentence": "باید پیش یک ⟦متخصص⟧ بروی.",
+      "translation": "You should see a ⟦specialist⟧."
+    },
+    {
+      "n": 1550,
+      "rank": 1871,
+      "word": "پیروز",
+      "pos": "adj",
+      "meaning": "(piruz) victorious (پیروز شدن: to win)",
+      "sentence": "تیم ما ⟦پیروز⟧ شد.",
+      "translation": "Our team ⟦won⟧."
+    },
+    {
+      "n": 1551,
+      "rank": 1872,
+      "word": "وب",
+      "pos": "noun",
+      "meaning": "(veb) web",
+      "sentence": "صفحه‌ی ⟦وب⟧ باز نمی‌شود.",
+      "translation": "The ⟦web⟧ page won't open."
+    },
+    {
+      "n": 1552,
+      "rank": 1873,
+      "word": "مسلح",
+      "pos": "adj",
+      "meaning": "(mosallah) armed",
+      "sentence": "دزدها ⟦مسلح⟧ بودند.",
+      "translation": "The thieves were ⟦armed⟧."
+    },
+    {
+      "n": 1553,
+      "rank": 1874,
+      "word": "فاحشه",
+      "pos": "noun",
+      "meaning": "(fâheshe) prostitute; (vulgar) whore",
+      "sentence": "او نقش یک ⟦فاحشه⟧ را بازی کرد.",
+      "translation": "She played the part of a ⟦prostitute⟧."
+    },
+    {
+      "n": 1554,
+      "rank": 1877,
+      "word": "سقف",
+      "pos": "noun",
+      "meaning": "(saghf) ceiling; roof",
+      "sentence": "⟦سقف⟧ این اتاق خیلی بلند است.",
+      "translation": "This room's ⟦ceiling⟧ is very high."
+    },
+    {
+      "n": 1555,
+      "rank": 1878,
+      "word": "نشست",
+      "pos": "noun",
+      "meaning": "(neshast) meeting; session (in the news)",
+      "sentence": "⟦نشست⟧ وزیران فردا برگزار می‌شود.",
+      "translation": "The ministers' ⟦meeting⟧ will be held tomorrow."
+    },
+    {
+      "n": 1556,
+      "rank": 1879,
+      "word": "زیست",
+      "pos": "noun",
+      "meaning": "(zist) life (محیط زیست: the environment)",
+      "sentence": "باید از ⟦محیط زیست⟧ مراقبت کنیم.",
+      "translation": "We must look after the ⟦environment⟧."
+    },
+    {
+      "n": 1557,
+      "rank": 1882,
+      "word": "میوه",
+      "pos": "noun",
+      "meaning": "(mive) fruit",
+      "sentence": "هر روز ⟦میوه⟧ بخور.",
+      "translation": "Eat ⟦fruit⟧ every day."
+    },
+    {
+      "n": 1558,
+      "rank": 1883,
+      "word": "متولد",
+      "pos": "adj",
+      "meaning": "(motavalled) born (متولد شدن: to be born)",
+      "sentence": "من در یک روستای کوچک ⟦متولد⟧ شدم.",
+      "translation": "I was ⟦born⟧ in a small village."
+    },
+    {
+      "n": 1559,
+      "rank": 1884,
+      "word": "جنایت",
+      "pos": "noun",
+      "meaning": "(jenâyat) crime (serious)",
+      "sentence": "این یک ⟦جنایت⟧ بزرگ است.",
+      "translation": "This is a terrible ⟦crime⟧."
+    },
+    {
+      "n": 1560,
+      "rank": 1885,
+      "word": "خوک",
+      "pos": "noun",
+      "meaning": "(khuk) pig",
+      "sentence": "در این مزرعه ⟦خوک⟧ نگه می‌دارند.",
+      "translation": "They keep ⟦pigs⟧ on this farm."
+    },
+    {
+      "n": 1561,
+      "rank": 1886,
+      "word": "چهل",
+      "pos": "num",
+      "meaning": "(chehel) forty",
+      "sentence": "پدرم ⟦چهل⟧ سال دارد.",
+      "translation": "My father is ⟦forty⟧."
+    },
+    {
+      "n": 1562,
+      "rank": 1887,
+      "word": "قدیم",
+      "pos": "noun",
+      "meaning": "(ghadim) the old days; the past",
+      "sentence": "در ⟦قدیم⟧ مردم با اسب سفر می‌کردند.",
+      "translation": "In the ⟦old days⟧ people travelled by horse."
+    },
+    {
+      "n": 1563,
+      "rank": 1889,
+      "word": "قرض",
+      "pos": "noun",
+      "meaning": "(gharz) loan; debt (قرض گرفتن: to borrow; قرض دادن: to lend)",
+      "sentence": "می‌توانی کمی پول به من ⟦قرض⟧ بدهی؟",
+      "translation": "Can you ⟦lend⟧ me some money?"
+    },
+    {
+      "n": 1564,
+      "rank": 1890,
+      "word": "پروفسور",
+      "pos": "noun",
+      "meaning": "(profesor) professor",
+      "sentence": "⟦پروفسور⟧ امروز به کلاس نیامد.",
+      "translation": "The ⟦professor⟧ didn't come to class today."
+    },
+    {
+      "n": 1565,
+      "rank": 1891,
+      "word": "مشابه",
+      "pos": "adj",
+      "meaning": "(moshâbeh) similar",
+      "sentence": "من هم یک مشکل ⟦مشابه⟧ دارم.",
+      "translation": "I have a ⟦similar⟧ problem too."
+    },
+    {
+      "n": 1566,
+      "rank": 1893,
+      "word": "مخدر",
+      "pos": "adj",
+      "meaning": "(mokhadder) narcotic (مواد مخدر: drugs)",
+      "sentence": "⟦مواد مخدر⟧ زندگی او را خراب کرد.",
+      "translation": "⟦Drugs⟧ ruined his life."
+    },
+    {
+      "n": 1567,
+      "rank": 1895,
+      "word": "تله",
+      "pos": "noun",
+      "meaning": "(tale) trap",
+      "sentence": "برای موش‌ها ⟦تله⟧ گذاشتم.",
+      "translation": "I set a ⟦trap⟧ for the mice."
+    },
+    {
+      "n": 1568,
+      "rank": 1896,
+      "word": "تاج",
+      "pos": "noun",
+      "meaning": "(tâj) crown",
+      "sentence": "ملکه یک ⟦تاج⟧ طلا داشت.",
+      "translation": "The queen had a gold ⟦crown⟧."
+    },
+    {
+      "n": 1569,
+      "rank": 1899,
+      "word": "آزمون",
+      "pos": "noun",
+      "meaning": "(âzmun) test; exam",
+      "sentence": "فردا ⟦آزمون⟧ رانندگی دارم.",
+      "translation": "I have my driving ⟦test⟧ tomorrow."
+    },
+    {
+      "n": 1570,
+      "rank": 1901,
+      "word": "ارسال",
+      "pos": "noun",
+      "meaning": "(ersâl) sending; delivery (ارسال کردن: to send)",
+      "sentence": "⟦ارسال⟧ رایگان است.",
+      "translation": "⟦Delivery⟧ is free."
+    },
+    {
+      "n": 1571,
+      "rank": 1904,
+      "word": "ضرب",
+      "pos": "noun",
+      "meaning": "(zarb) multiplication; blow; beat",
+      "sentence": "بچه‌ها جدول ⟦ضرب⟧ را یاد می‌گیرند.",
+      "translation": "The children are learning their ⟦times⟧ tables."
+    },
+    {
+      "n": 1572,
+      "rank": 1905,
+      "word": "خرس",
+      "pos": "noun",
+      "meaning": "(khers) bear",
+      "sentence": "در این جنگل ⟦خرس⟧ زندگی می‌کند.",
+      "translation": "⟦Bears⟧ live in this forest."
+    },
+    {
+      "n": 1573,
+      "rank": 1906,
+      "word": "جزو",
+      "pos": "noun",
+      "meaning": "(jozv) part; among (جزو ... بودن: to be among)",
+      "sentence": "او ⟦جزو⟧ بهترین شاگردان کلاس است.",
+      "translation": "She's ⟦among⟧ the best students in the class."
+    },
+    {
+      "n": 1574,
+      "rank": 1907,
+      "word": "اثبات",
+      "pos": "noun",
+      "meaning": "(esbât) proof (اثبات کردن: to prove)",
+      "sentence": "می‌توانی این را ⟦اثبات⟧ کنی؟",
+      "translation": "Can you ⟦prove⟧ this?"
+    },
+    {
+      "n": 1575,
+      "rank": 1908,
+      "word": "صاف",
+      "pos": "adj",
+      "meaning": "(sâf) smooth; straight; clear",
+      "sentence": "آسمان امروز ⟦صاف⟧ است.",
+      "translation": "The sky is ⟦clear⟧ today."
+    },
+    {
+      "n": 1576,
+      "rank": 1909,
+      "word": "گفت‌وگو",
+      "pos": "noun",
+      "meaning": "(goft-o-gu) conversation; talk",
+      "sentence": "ما یک ⟦گفت‌وگوی⟧ طولانی داشتیم.",
+      "translation": "We had a long ⟦conversation⟧."
+    },
+    {
+      "n": 1577,
+      "rank": 1911,
+      "word": "سهم",
+      "pos": "noun",
+      "meaning": "(sahm) share; portion",
+      "sentence": "این ⟦سهم⟧ توست.",
+      "translation": "This is your ⟦share⟧."
+    },
+    {
+      "n": 1578,
+      "rank": 1912,
+      "word": "شکم",
+      "pos": "noun",
+      "meaning": "(shekam) belly; stomach",
+      "sentence": "⟦شکم⟧م درد می‌کند.",
+      "translation": "My ⟦stomach⟧ hurts.",
+      "form": "شکمم"
+    },
+    {
+      "n": 1579,
+      "rank": 1913,
+      "word": "تخصص",
+      "pos": "noun",
+      "meaning": "(takhassos) speciality; expertise",
+      "sentence": "⟦تخصص⟧ شما چیست؟",
+      "translation": "What's your ⟦speciality⟧?"
+    },
+    {
+      "n": 1580,
+      "rank": 1915,
+      "word": "دریایی",
+      "pos": "adj",
+      "meaning": "(daryâyi) sea; marine; naval (غذای دریایی: seafood)",
+      "sentence": "در شمال غذای ⟦دریایی⟧ زیاد می‌خورند.",
+      "translation": "In the north they eat a lot of ⟦seafood⟧."
+    },
+    {
+      "n": 1581,
+      "rank": 1916,
+      "word": "عمق",
+      "pos": "noun",
+      "meaning": "(omgh) depth",
+      "sentence": "⟦عمق⟧ این استخر چقدر است؟",
+      "translation": "How ⟦deep⟧ is this pool?"
+    },
+    {
+      "n": 1582,
+      "rank": 1918,
+      "word": "موافقت",
+      "pos": "noun",
+      "meaning": "(movâfeghat) agreement; consent (موافقت کردن: to agree)",
+      "sentence": "پدرم با سفر من ⟦موافقت⟧ کرد.",
+      "translation": "My father ⟦agreed⟧ to my trip."
+    },
+    {
+      "n": 1583,
+      "rank": 1919,
+      "word": "ناشی",
+      "pos": "adj",
+      "meaning": "(nâshi) resulting (ناشی از: caused by); (spoken) clumsy, inexperienced",
+      "sentence": "این بیماری ⟦ناشی⟧ از استرس است.",
+      "translation": "This illness is ⟦caused⟧ by stress."
+    },
+    {
+      "n": 1584,
+      "rank": 1920,
+      "word": "شانه",
+      "pos": "noun",
+      "meaning": "(shâne) shoulder; comb",
+      "sentence": "سرش را روی ⟦شانه⟧‌ی من گذاشت.",
+      "translation": "She put her head on my ⟦shoulder⟧."
+    },
+    {
+      "n": 1585,
+      "rank": 1921,
+      "word": "برگ",
+      "pos": "noun",
+      "meaning": "(barg) leaf; sheet (of paper)",
+      "sentence": "در پاییز ⟦برگ‌ها⟧ زرد می‌شوند.",
+      "translation": "In autumn the ⟦leaves⟧ turn yellow."
+    },
+    {
+      "n": 1586,
+      "rank": 1923,
+      "word": "اغلب",
+      "pos": "adv",
+      "meaning": "(aghlab) often; mostly",
+      "sentence": "من ⟦اغلب⟧ پیاده سر کار می‌روم.",
+      "translation": "I ⟦often⟧ walk to work."
+    },
+    {
+      "n": 1587,
+      "rank": 1926,
+      "word": "میز",
+      "pos": "noun",
+      "meaning": "(miz) table; desk",
+      "sentence": "لطفاً ⟦میز⟧ را بچین.",
+      "translation": "Please set the ⟦table⟧."
+    },
+    {
+      "n": 1588,
+      "rank": 1928,
+      "word": "تعلق",
+      "pos": "noun",
+      "meaning": "(ta'allogh) belonging (تعلق داشتن: to belong)",
+      "sentence": "این خانه به پدربزرگم ⟦تعلق⟧ دارد.",
+      "translation": "This house ⟦belongs⟧ to my grandfather."
+    },
+    {
+      "n": 1589,
+      "rank": 1931,
+      "word": "شیوه",
+      "pos": "noun",
+      "meaning": "(shive) method; way; style",
+      "sentence": "⟦شیوه⟧‌ی درس دادن او خیلی خوب است.",
+      "translation": "His ⟦way⟧ of teaching is very good."
+    },
+    {
+      "n": 1590,
+      "rank": 1933,
+      "word": "آبجو",
+      "pos": "noun",
+      "meaning": "(âbjow) beer",
+      "sentence": "او یک لیوان ⟦آبجو⟧ خواست.",
+      "translation": "He asked for a glass of ⟦beer⟧."
+    },
+    {
+      "n": 1591,
+      "rank": 1934,
+      "word": "خصوص",
+      "pos": "noun",
+      "meaning": "(khosus) regard (به‌خصوص: especially; در این خصوص: in this regard)",
+      "sentence": "من میوه، ⟦به‌خصوص⟧ سیب، دوست دارم.",
+      "translation": "I love fruit, ⟦especially⟧ apples."
+    },
+    {
+      "n": 1592,
+      "rank": 1936,
+      "word": "هرچند",
+      "pos": "conj",
+      "meaning": "(harchand) although",
+      "sentence": "⟦هرچند⟧ خسته بودم، به مهمانی رفتم.",
+      "translation": "⟦Although⟧ I was tired, I went to the party."
+    },
+    {
+      "n": 1593,
+      "rank": 1937,
+      "word": "معدن",
+      "pos": "noun",
+      "meaning": "(ma'dan) mine",
+      "sentence": "پدرش در ⟦معدن⟧ کار می‌کند.",
+      "translation": "His father works in a ⟦mine⟧."
+    },
+    {
+      "n": 1594,
+      "rank": 1939,
+      "word": "بازرس",
+      "pos": "noun",
+      "meaning": "(bâzras) inspector",
+      "sentence": "یک ⟦بازرس⟧ به کارخانه آمد.",
+      "translation": "An ⟦inspector⟧ came to the factory."
+    },
+    {
+      "n": 1595,
+      "rank": 1940,
+      "word": "دفن",
+      "pos": "noun",
+      "meaning": "(dafn) burial (دفن کردن: to bury)",
+      "sentence": "او را در روستای خودش ⟦دفن⟧ کردند.",
+      "translation": "They ⟦buried⟧ him in his own village."
+    },
+    {
+      "n": 1596,
+      "rank": 1944,
+      "word": "ناحیه",
+      "pos": "noun",
+      "meaning": "(nâhiye) area; region; district",
+      "sentence": "این ⟦ناحیه⟧ آب کافی ندارد.",
+      "translation": "This ⟦region⟧ doesn't have enough water."
+    },
+    {
+      "n": 1597,
+      "rank": 1945,
+      "word": "خرد",
+      "pos": "adj",
+      "meaning": "(khord) in small pieces (خرد کردن: to chop; پول خرد: small change)",
+      "sentence": "پیاز را ⟦خرد⟧ کن.",
+      "translation": "⟦Chop⟧ the onion."
+    },
+    {
+      "n": 1598,
+      "rank": 1946,
+      "word": "منجر",
+      "pos": "adj",
+      "meaning": "(monjar) leading (منجر شدن به: to lead to)",
+      "sentence": "این اشتباه به یک دعوا ⟦منجر⟧ شد.",
+      "translation": "This mistake ⟦led⟧ to a fight."
+    },
+    {
+      "n": 1599,
+      "rank": 1947,
+      "word": "مرتبط",
+      "pos": "adj",
+      "meaning": "(mortabet) related; connected",
+      "sentence": "این دو موضوع به هم ⟦مرتبط⟧ هستند.",
+      "translation": "These two subjects are ⟦connected⟧."
+    },
+    {
+      "n": 1600,
+      "rank": 1948,
+      "word": "مسکن",
+      "pos": "noun",
+      "meaning": "(maskan) housing; home; (mosakken) painkiller",
+      "sentence": "قیمت ⟦مسکن⟧ در شهرهای بزرگ خیلی بالاست.",
+      "translation": "⟦Housing⟧ prices in big cities are very high."
+    },
+    {
+      "n": 1601,
+      "rank": 1950,
+      "word": "نظریه",
+      "pos": "noun",
+      "meaning": "(nazariye) theory",
+      "sentence": "این فقط یک ⟦نظریه⟧ است.",
+      "translation": "This is just a ⟦theory⟧."
+    },
+    {
+      "n": 1602,
+      "rank": 1951,
+      "word": "عقیده",
+      "pos": "noun",
+      "meaning": "(aghide) opinion; belief",
+      "sentence": "به ⟦عقیده⟧‌ی من، او راست می‌گوید.",
+      "translation": "In my ⟦opinion⟧, he's telling the truth."
+    },
+    {
+      "n": 1603,
+      "rank": 1952,
+      "word": "طلب",
+      "pos": "noun",
+      "meaning": "(talab) money owed; demand (طلب داشتن: to be owed)",
+      "sentence": "من از او پول ⟦طلب⟧ دارم.",
+      "translation": "He ⟦owes⟧ me money."
+    },
+    {
+      "n": 1604,
+      "rank": 1953,
+      "word": "روند",
+      "pos": "noun",
+      "meaning": "(ravand) process; trend",
+      "sentence": "⟦روند⟧ درمان طولانی است.",
+      "translation": "The treatment ⟦process⟧ is long."
+    },
+    {
+      "n": 1605,
+      "rank": 1954,
+      "word": "قدرتمند",
+      "pos": "adj",
+      "meaning": "(ghodratmand) powerful",
+      "sentence": "این کشور خیلی ⟦قدرتمند⟧ است.",
+      "translation": "This country is very ⟦powerful⟧."
+    },
+    {
+      "n": 1606,
+      "rank": 1955,
+      "word": "شادی",
+      "pos": "noun",
+      "meaning": "(shâdi) happiness; joy",
+      "sentence": "مردم از ⟦شادی⟧ فریاد زدند.",
+      "translation": "People shouted with ⟦joy⟧."
+    },
+    {
+      "n": 1607,
+      "rank": 1956,
+      "word": "بهبود",
+      "pos": "noun",
+      "meaning": "(behbud) improvement; recovery (بهبود یافتن: to get better)",
+      "sentence": "حال پدرم رو به ⟦بهبود⟧ است.",
+      "translation": "My father's condition is ⟦improving⟧."
+    },
+    {
+      "n": 1608,
+      "rank": 1957,
+      "word": "امان",
+      "pos": "noun",
+      "meaning": "(amân) mercy; safety (امان از ...: oh, the trouble with ...)",
+      "sentence": "⟦امان⟧ از این ترافیک!",
+      "translation": "⟦Ugh⟧, this traffic!"
+    },
+    {
+      "n": 1609,
+      "rank": 1958,
+      "word": "مسافر",
+      "pos": "noun",
+      "meaning": "(mosâfer) passenger; traveller",
+      "sentence": "اتوبوس پر از ⟦مسافر⟧ بود.",
+      "translation": "The bus was full of ⟦passengers⟧."
+    },
+    {
+      "n": 1610,
+      "rank": 1959,
+      "word": "ارتفاع",
+      "pos": "noun",
+      "meaning": "(ertefâ') height; altitude",
+      "sentence": "⟦ارتفاع⟧ این کوه چقدر است؟",
+      "translation": "How ⟦high⟧ is this mountain?"
+    },
+    {
+      "n": 1611,
+      "rank": 1961,
+      "word": "قد",
+      "pos": "noun",
+      "meaning": "(ghadd) height (of a person)",
+      "sentence": "⟦قد⟧ تو چقدر است؟",
+      "translation": "How ⟦tall⟧ are you?"
+    },
+    {
+      "n": 1612,
+      "rank": 1963,
+      "word": "فریاد",
+      "pos": "noun",
+      "meaning": "(faryâd) shout; scream (فریاد زدن: to shout)",
+      "sentence": "سر من ⟦فریاد⟧ نزن.",
+      "translation": "Don't ⟦shout⟧ at me."
+    },
+    {
+      "n": 1613,
+      "rank": 1964,
+      "word": "اعتبار",
+      "pos": "noun",
+      "meaning": "(e'tebâr) credit; validity; reputation",
+      "sentence": "⟦اعتبار⟧ سیم‌کارتم تمام شد.",
+      "translation": "My SIM card ⟦credit⟧ has run out."
+    },
+    {
+      "n": 1614,
+      "rank": 1967,
+      "word": "نمایشگاه",
+      "pos": "noun",
+      "meaning": "(namâyeshgâh) exhibition; fair; showroom",
+      "sentence": "به ⟦نمایشگاه⟧ کتاب رفتیم.",
+      "translation": "We went to the book ⟦fair⟧."
+    },
+    {
+      "n": 1615,
+      "rank": 1968,
+      "word": "راهنمایی",
+      "pos": "noun",
+      "meaning": "(râhnamâyi) guidance; directions; middle school (راهنمایی کردن: to give directions; to advise)",
+      "sentence": "ببخشید، می‌توانید مرا ⟦راهنمایی⟧ کنید؟",
+      "translation": "Excuse me, could you ⟦give me directions⟧?"
+    },
+    {
+      "n": 1616,
+      "rank": 1969,
+      "word": "زرد",
+      "pos": "adj",
+      "meaning": "(zard) yellow",
+      "sentence": "او یک پیراهن ⟦زرد⟧ پوشیده است.",
+      "translation": "She's wearing a ⟦yellow⟧ shirt."
+    },
+    {
+      "n": 1617,
+      "rank": 1970,
+      "word": "بهمن",
+      "pos": "noun",
+      "meaning": "(bahman) Bahman (the eleventh month, January to February); avalanche",
+      "sentence": "تولد من در ⟦بهمن⟧ است.",
+      "translation": "My birthday is in ⟦Bahman⟧."
+    },
+    {
+      "n": 1618,
+      "rank": 1973,
+      "word": "کرم",
+      "pos": "noun",
+      "meaning": "(kerem) cream (for the skin); (kerm) worm",
+      "sentence": "این ⟦کرم⟧ برای پوست خشک است.",
+      "translation": "This ⟦cream⟧ is for dry skin."
+    },
+    {
+      "n": 1619,
+      "rank": 1974,
+      "word": "تبریک",
+      "pos": "noun",
+      "meaning": "(tabrik) congratulations (تبریک گفتن: to congratulate)",
+      "sentence": "قبولی‌ات را ⟦تبریک⟧ می‌گویم!",
+      "translation": "⟦Congratulations⟧ on passing!"
+    },
+    {
+      "n": 1620,
+      "rank": 1975,
+      "word": "تقصیر",
+      "pos": "noun",
+      "meaning": "(taghsir) fault; blame",
+      "sentence": "⟦تقصیر⟧ من نبود.",
+      "translation": "It wasn't my ⟦fault⟧."
+    },
+    {
+      "n": 1621,
+      "rank": 1977,
+      "word": "مهندس",
+      "pos": "noun",
+      "meaning": "(mohandes) engineer",
+      "sentence": "پدرم ⟦مهندس⟧ برق است.",
+      "translation": "My father is an electrical ⟦engineer⟧."
+    },
+    {
+      "n": 1622,
+      "rank": 1978,
+      "word": "صادر",
+      "pos": "adj",
+      "meaning": "(sâder) issued (صادر کردن: to issue; to export)",
+      "sentence": "ایران پسته ⟦صادر⟧ می‌کند.",
+      "translation": "Iran ⟦exports⟧ pistachios."
+    },
+    {
+      "n": 1623,
+      "rank": 1979,
+      "word": "هرزه",
+      "pos": "adj",
+      "meaning": "(harze) promiscuous; dissolute; (vulgar) slut",
+      "sentence": "او در جوانی آدم ⟦هرزه⟧‌ای بود.",
+      "translation": "He was a ⟦womaniser⟧ when he was young."
+    },
+    {
+      "n": 1624,
+      "rank": 1980,
+      "word": "چرخ",
+      "pos": "noun",
+      "meaning": "(charkh) wheel; tyre",
+      "sentence": "⟦چرخ⟧ ماشین پنچر شد.",
+      "translation": "The car ⟦tyre⟧ went flat."
+    },
+    {
+      "n": 1625,
+      "rank": 1981,
+      "word": "دانشمند",
+      "pos": "noun",
+      "meaning": "(dâneshmand) scientist",
+      "sentence": "او یک ⟦دانشمند⟧ معروف است.",
+      "translation": "He's a famous ⟦scientist⟧."
+    },
+    {
+      "n": 1626,
+      "rank": 1982,
+      "word": "مهارت",
+      "pos": "noun",
+      "meaning": "(mahârat) skill",
+      "sentence": "این کار ⟦مهارت⟧ زیادی لازم دارد.",
+      "translation": "This job needs a lot of ⟦skill⟧."
+    },
+    {
+      "n": 1627,
+      "rank": 1983,
+      "word": "تظاهر",
+      "pos": "noun",
+      "meaning": "(tazâhor) pretence; showing off (تظاهر کردن: to pretend)",
+      "sentence": "او ⟦تظاهر⟧ می‌کند که خواب است.",
+      "translation": "He's ⟦pretending⟧ to be asleep."
+    },
+    {
+      "n": 1628,
+      "rank": 1984,
+      "word": "ملک",
+      "pos": "noun",
+      "meaning": "(melk) property; land",
+      "sentence": "پدرش یک ⟦ملک⟧ بزرگ در شمال دارد.",
+      "translation": "His father owns a large ⟦property⟧ in the north."
+    },
+    {
+      "n": 1629,
+      "rank": 1985,
+      "word": "وابسته",
+      "pos": "adj",
+      "meaning": "(vâbaste) dependent; attached",
+      "sentence": "او هنوز به پدر و مادرش ⟦وابسته⟧ است.",
+      "translation": "He's still ⟦dependent⟧ on his parents."
+    },
+    {
+      "n": 1630,
+      "rank": 1987,
+      "word": "کتابخانه",
+      "pos": "noun",
+      "meaning": "(ketâbkhâne) library; bookcase",
+      "sentence": "من هر روز به ⟦کتابخانه⟧ می‌روم.",
+      "translation": "I go to the ⟦library⟧ every day."
+    },
+    {
+      "n": 1631,
+      "rank": 1988,
+      "word": "تجهیزات",
+      "pos": "noun",
+      "meaning": "(tajhizât) equipment",
+      "sentence": "این بیمارستان ⟦تجهیزات⟧ خوبی دارد.",
+      "translation": "This hospital has good ⟦equipment⟧."
+    },
+    {
+      "n": 1632,
+      "rank": 1990,
+      "word": "اظهار",
+      "pos": "noun",
+      "meaning": "(ezhâr) statement; expression (اظهار کردن: to state)",
+      "sentence": "او از این اتفاق ⟦اظهار⟧ تأسف کرد.",
+      "translation": "He ⟦expressed⟧ regret about what happened."
+    },
+    {
+      "n": 1633,
+      "rank": 1991,
+      "word": "شجاع",
+      "pos": "adj",
+      "meaning": "(shojâ') brave",
+      "sentence": "او خیلی ⟦شجاع⟧ است.",
+      "translation": "She's very ⟦brave⟧."
+    },
+    {
+      "n": 1634,
+      "rank": 1992,
+      "word": "کامپیوتر",
+      "pos": "noun",
+      "meaning": "(kâmpyuter) computer",
+      "sentence": "⟦کامپیوتر⟧ من خراب شده است.",
+      "translation": "My ⟦computer⟧ is broken."
+    },
+    {
+      "n": 1635,
+      "rank": 1993,
+      "word": "قابلیت",
+      "pos": "noun",
+      "meaning": "(ghâbeliyat) capability; feature",
+      "sentence": "این گوشی ⟦قابلیت‌ها⟧ی زیادی دارد.",
+      "translation": "This phone has a lot of ⟦features⟧."
+    },
+    {
+      "n": 1636,
+      "rank": 1994,
+      "word": "دخالت",
+      "pos": "noun",
+      "meaning": "(dekhâlat) interference (دخالت کردن: to interfere)",
+      "sentence": "در کار من ⟦دخالت⟧ نکن.",
+      "translation": "Don't ⟦interfere⟧ in my business."
+    },
+    {
+      "n": 1637,
+      "rank": 1995,
+      "word": "اتحادیه",
+      "pos": "noun",
+      "meaning": "(ettehâdiye) union",
+      "sentence": "او عضو ⟦اتحادیه⟧‌ی کارگران است.",
+      "translation": "He's a member of the workers' ⟦union⟧."
+    },
+    {
+      "n": 1638,
+      "rank": 1996,
+      "word": "آخ",
+      "pos": "interj",
+      "meaning": "(âkh) ouch",
+      "sentence": "⟦آخ⟧، دستم سوخت!",
+      "translation": "⟦Ouch⟧, I burned my hand!"
+    },
+    {
+      "n": 1639,
+      "rank": 1998,
+      "word": "ادعا",
+      "pos": "noun",
+      "meaning": "(edde'â) claim (ادعا کردن: to claim)",
+      "sentence": "او ⟦ادعا⟧ می‌کند که بی‌گناه است.",
+      "translation": "He ⟦claims⟧ he's innocent."
+    },
+    {
+      "n": 1640,
+      "rank": 1999,
+      "word": "سیر",
+      "pos": "adj",
+      "meaning": "(sir) full, not hungry (سیر شدن: to be full); (as a noun) garlic",
+      "sentence": "ممنون، ⟦سیر⟧ شدم.",
+      "translation": "Thanks, I'm ⟦full⟧."
+    },
+    {
+      "n": 1641,
+      "rank": 2001,
+      "word": "استعداد",
+      "pos": "noun",
+      "meaning": "(este'dâd) talent",
+      "sentence": "او در نقاشی ⟦استعداد⟧ زیادی دارد.",
+      "translation": "She has a lot of ⟦talent⟧ for painting."
+    },
+    {
+      "n": 1642,
+      "rank": 2002,
+      "word": "نظارت",
+      "pos": "noun",
+      "meaning": "(nezârat) supervision (نظارت کردن: to supervise)",
+      "sentence": "معلم بر کار بچه‌ها ⟦نظارت⟧ می‌کند.",
+      "translation": "The teacher ⟦supervises⟧ the children's work."
+    },
+    {
+      "n": 1643,
+      "rank": 2003,
+      "word": "فوراً",
+      "pos": "adv",
+      "meaning": "(fowran) immediately",
+      "sentence": "⟦فوراً⟧ به اینجا بیا!",
+      "translation": "Come here ⟦immediately⟧!"
+    },
+    {
+      "n": 1644,
+      "rank": 2005,
+      "word": "نزد",
+      "pos": "prep",
+      "meaning": "(nazd) with; at (someone's place) (written)",
+      "sentence": "او ⟦نزد⟧ پدربزرگش زندگی می‌کند.",
+      "translation": "He lives ⟦with⟧ his grandfather."
+    },
+    {
+      "n": 1645,
+      "rank": 2006,
+      "word": "پایتخت",
+      "pos": "noun",
+      "meaning": "(pâytakht) capital (city)",
+      "sentence": "⟦پایتخت⟧ ایران تهران است.",
+      "translation": "The ⟦capital⟧ of Iran is Tehran."
+    },
+    {
+      "n": 1646,
+      "rank": 2007,
+      "word": "بورس",
+      "pos": "noun",
+      "meaning": "(burs) stock exchange; scholarship",
+      "sentence": "او در ⟦بورس⟧ پول زیادی از دست داد.",
+      "translation": "He lost a lot of money on the ⟦stock market⟧."
+    },
+    {
+      "n": 1647,
+      "rank": 2008,
+      "word": "مجوز",
+      "pos": "noun",
+      "meaning": "(mojavvez) permit; licence",
+      "sentence": "برای این کار ⟦مجوز⟧ لازم است.",
+      "translation": "You need a ⟦permit⟧ for this."
+    },
+    {
+      "n": 1648,
+      "rank": 2009,
+      "word": "الگو",
+      "pos": "noun",
+      "meaning": "(olgu) model; pattern; role model",
+      "sentence": "پدرم ⟦الگو⟧ی من است.",
+      "translation": "My father is my ⟦role model⟧.",
+      "form": "الگوی"
+    },
+    {
+      "n": 1649,
+      "rank": 2010,
+      "word": "گردیدن",
+      "pos": "verb",
+      "meaning": "(gardidan) to become (written)",
+      "sentence": "جلسه‌ی امروز لغو ⟦گردید⟧.",
+      "translation": "Today's meeting ⟦has been⟧ cancelled.",
+      "form": "گردید"
+    },
+    {
+      "n": 1650,
+      "rank": 2011,
+      "word": "عاشقانه",
+      "pos": "adj",
+      "meaning": "(âsheghâne) romantic; loving",
+      "sentence": "او یک آهنگ ⟦عاشقانه⟧ خواند.",
+      "translation": "He sang a ⟦love⟧ song."
+    },
+    {
+      "n": 1651,
+      "rank": 2013,
+      "word": "اسباب",
+      "pos": "noun",
+      "meaning": "(asbâb) things; gear (اسباب‌کشی: moving house; اسباب‌بازی: toy)",
+      "sentence": "فردا ⟦اسباب‌کشی⟧ داریم.",
+      "translation": "We're ⟦moving house⟧ tomorrow."
+    },
+    {
+      "n": 1652,
+      "rank": 2014,
+      "word": "محافظ",
+      "pos": "noun",
+      "meaning": "(mohâfez) guard; bodyguard; protector",
+      "sentence": "او همیشه با دو ⟦محافظ⟧ بیرون می‌رود.",
+      "translation": "He always goes out with two ⟦bodyguards⟧."
+    },
+    {
+      "n": 1653,
+      "rank": 2016,
+      "word": "خاله",
+      "pos": "noun",
+      "meaning": "(khâle) aunt (mother's sister)",
+      "sentence": "⟦خاله‌ام⟧ در شیراز زندگی می‌کند.",
+      "translation": "My ⟦aunt⟧ lives in Shiraz."
+    },
+    {
+      "n": 1654,
+      "rank": 2017,
+      "word": "پرورش",
+      "pos": "noun",
+      "meaning": "(parvaresh) raising; breeding (پرورش دادن: to raise; to grow)",
+      "sentence": "آن‌ها در مزرعه مرغ ⟦پرورش⟧ می‌دهند.",
+      "translation": "They ⟦raise⟧ chickens on the farm."
+    },
+    {
+      "n": 1655,
+      "rank": 2018,
+      "word": "جنازه",
+      "pos": "noun",
+      "meaning": "(jenâze) corpse; dead body",
+      "sentence": "⟦جنازه⟧ را به روستای خودش بردند.",
+      "translation": "They took his ⟦body⟧ back to his own village."
+    },
+    {
+      "n": 1656,
+      "rank": 2019,
+      "word": "نقره",
+      "pos": "noun",
+      "meaning": "(noghre) silver",
+      "sentence": "این انگشتر از ⟦نقره⟧ است.",
+      "translation": "This ring is made of ⟦silver⟧."
+    },
+    {
+      "n": 1657,
+      "rank": 2020,
+      "word": "خوشبخت",
+      "pos": "adj",
+      "meaning": "(khoshbakht) happy; fortunate",
+      "sentence": "امیدوارم ⟦خوشبخت⟧ شوید.",
+      "translation": "I hope you'll be very ⟦happy⟧."
+    },
+    {
+      "n": 1658,
+      "rank": 2022,
+      "word": "وانمود",
+      "pos": "noun",
+      "meaning": "(vânemud) pretence (وانمود کردن: to pretend)",
+      "sentence": "⟦وانمود⟧ کرد که مرا نمی‌شناسد.",
+      "translation": "She ⟦pretended⟧ not to know me."
+    },
+    {
+      "n": 1659,
+      "rank": 2024,
+      "word": "زانو",
+      "pos": "noun",
+      "meaning": "(zânu) knee",
+      "sentence": "بچه زمین خورد و ⟦زانو⟧یش زخم شد.",
+      "translation": "The child fell and cut his ⟦knee⟧.",
+      "form": "زانویش"
+    },
+    {
+      "n": 1660,
+      "rank": 2026,
+      "word": "تربیت",
+      "pos": "noun",
+      "meaning": "(tarbiyat) upbringing; training; manners (تربیت کردن: to bring up)",
+      "sentence": "او بچه‌هایش را خوب ⟦تربیت⟧ کرده است.",
+      "translation": "She has ⟦brought up⟧ her children well."
+    },
+    {
+      "n": 1661,
+      "rank": 2027,
+      "word": "کنفرانس",
+      "pos": "noun",
+      "meaning": "(konferâns) conference; (at school) presentation",
+      "sentence": "فردا سر کلاس ⟦کنفرانس⟧ دارم.",
+      "translation": "I'm giving a ⟦presentation⟧ in class tomorrow."
+    },
+    {
+      "n": 1662,
+      "rank": 2028,
+      "word": "دانشکده",
+      "pos": "noun",
+      "meaning": "(dâneshkade) faculty; college",
+      "sentence": "⟦دانشکده⟧‌ی ما نزدیک پارک است.",
+      "translation": "Our ⟦faculty⟧ is near the park."
+    },
+    {
+      "n": 1663,
+      "rank": 2029,
+      "word": "توقف",
+      "pos": "noun",
+      "meaning": "(tavaghghof) stop; stopping (توقف کردن: to stop)",
+      "sentence": "اینجا ⟦توقف⟧ ممنوع است.",
+      "translation": "No ⟦stopping⟧ here."
+    },
+    {
+      "n": 1664,
+      "rank": 2030,
+      "word": "تعطیل",
+      "pos": "adj",
+      "meaning": "(ta'til) closed; on holiday",
+      "sentence": "مغازه جمعه‌ها ⟦تعطیل⟧ است.",
+      "translation": "The shop is ⟦closed⟧ on Fridays."
+    },
+    {
+      "n": 1665,
+      "rank": 2031,
+      "word": "بدبخت",
+      "pos": "adj",
+      "meaning": "(badbakht) miserable; unfortunate; (as an insult) wretch",
+      "sentence": "آن مرد ⟦بدبخت⟧ همه چیزش را از دست داد.",
+      "translation": "That ⟦poor⟧ man lost everything."
+    },
+    {
+      "n": 1666,
+      "rank": 2033,
+      "word": "رعایت",
+      "pos": "noun",
+      "meaning": "(re'âyat) observing (rules) (رعایت کردن: to keep to; to respect)",
+      "sentence": "لطفاً نوبت را ⟦رعایت⟧ کنید.",
+      "translation": "Please ⟦respect⟧ the queue."
+    },
+    {
+      "n": 1667,
+      "rank": 2034,
+      "word": "قصه",
+      "pos": "noun",
+      "meaning": "(ghesse) story; tale",
+      "sentence": "مادربزرگ برای ما ⟦قصه⟧ می‌گفت.",
+      "translation": "Grandma used to tell us ⟦stories⟧."
+    },
+    {
+      "n": 1668,
+      "rank": 2035,
+      "word": "گروهبان",
+      "pos": "noun",
+      "meaning": "(goruhbân) sergeant",
+      "sentence": "⟦گروهبان⟧ به سربازها دستور داد.",
+      "translation": "The ⟦sergeant⟧ gave the soldiers an order."
+    },
+    {
+      "n": 1669,
+      "rank": 2036,
+      "word": "فایل",
+      "pos": "noun",
+      "meaning": "(fâyl) file",
+      "sentence": "⟦فایل⟧ را برایم بفرست.",
+      "translation": "Send me the ⟦file⟧."
+    },
+    {
+      "n": 1670,
+      "rank": 2038,
+      "word": "مقابله",
+      "pos": "noun",
+      "meaning": "(moghâbele) confrontation; dealing with (مقابله کردن با: to tackle)",
+      "sentence": "باید با این مشکل ⟦مقابله⟧ کنیم.",
+      "translation": "We have to ⟦tackle⟧ this problem."
+    },
+    {
+      "n": 1671,
+      "rank": 2039,
+      "word": "اصرار",
+      "pos": "noun",
+      "meaning": "(esrâr) insistence (اصرار کردن: to insist)",
+      "sentence": "او ⟦اصرار⟧ کرد که برای شام بمانیم.",
+      "translation": "She ⟦insisted⟧ that we stay for dinner."
+    },
+    {
+      "n": 1672,
+      "rank": 2041,
+      "word": "دکمه",
+      "pos": "noun",
+      "meaning": "(dokme) button",
+      "sentence": "این ⟦دکمه⟧ را فشار بده.",
+      "translation": "Press this ⟦button⟧."
+    },
+    {
+      "n": 1673,
+      "rank": 2042,
+      "word": "مقصر",
+      "pos": "adj",
+      "meaning": "(moghasser) guilty; to blame",
+      "sentence": "چه کسی ⟦مقصر⟧ است؟",
+      "translation": "Who's to ⟦blame⟧?"
+    },
+    {
+      "n": 1674,
+      "rank": 2043,
+      "word": "گسترده",
+      "pos": "adj",
+      "meaning": "(gostarde) wide; widespread",
+      "sentence": "اینترنت تأثیر ⟦گسترده⟧‌ای بر زندگی ما دارد.",
+      "translation": "The internet has a ⟦wide-ranging⟧ effect on our lives."
+    },
+    {
+      "n": 1675,
+      "rank": 2044,
+      "word": "عصبانی",
+      "pos": "adj",
+      "meaning": "(asabâni) angry",
+      "sentence": "چرا این‌قدر ⟦عصبانی⟧ هستی؟",
+      "translation": "Why are you so ⟦angry⟧?"
+    },
+    {
+      "n": 1676,
+      "rank": 2045,
+      "word": "ران",
+      "pos": "noun",
+      "meaning": "(rân) thigh",
+      "sentence": "من ⟦ران⟧ مرغ را بیشتر دوست دارم.",
+      "translation": "I prefer chicken ⟦thighs⟧."
+    },
+    {
+      "n": 1677,
+      "rank": 2047,
+      "word": "درگیری",
+      "pos": "noun",
+      "meaning": "(dargiri) clash; fight; conflict",
+      "sentence": "دیشب در خیابان ⟦درگیری⟧ شد.",
+      "translation": "There was a ⟦fight⟧ in the street last night."
+    },
+    {
+      "n": 1678,
+      "rank": 2048,
+      "word": "سکوت",
+      "pos": "noun",
+      "meaning": "(sokut) silence",
+      "sentence": "لطفاً ⟦سکوت⟧ را رعایت کنید.",
+      "translation": "Please keep ⟦quiet⟧."
+    },
+    {
+      "n": 1679,
+      "rank": 2049,
+      "word": "کافه",
+      "pos": "noun",
+      "meaning": "(kâfe) café",
+      "sentence": "بیا در این ⟦کافه⟧ قهوه بخوریم.",
+      "translation": "Let's have coffee in this ⟦café⟧."
+    },
+    {
+      "n": 1680,
+      "rank": 2050,
+      "word": "اختصاص",
+      "pos": "noun",
+      "meaning": "(ekhtesâs) allocation (اختصاص دادن: to set aside; to devote)",
+      "sentence": "هر روز یک ساعت به ورزش ⟦اختصاص⟧ می‌دهم.",
+      "translation": "I ⟦set aside⟧ an hour a day for exercise."
+    },
+    {
+      "n": 1681,
+      "rank": 2051,
+      "word": "همچون",
+      "pos": "prep",
+      "meaning": "(hamchun) like; such as (written)",
+      "sentence": "او ⟦همچون⟧ یک مادر از ما مراقبت کرد.",
+      "translation": "She looked after us ⟦like⟧ a mother."
+    },
+    {
+      "n": 1682,
+      "rank": 2052,
+      "word": "ستوان",
+      "pos": "noun",
+      "meaning": "(sotvân) lieutenant",
+      "sentence": "⟦ستوان⟧ وارد اتاق شد.",
+      "translation": "The ⟦lieutenant⟧ came into the room."
+    },
+    {
+      "n": 1683,
+      "rank": 2053,
+      "word": "رمان",
+      "pos": "noun",
+      "meaning": "(român) novel",
+      "sentence": "این ⟦رمان⟧ را در یک هفته خواندم.",
+      "translation": "I read this ⟦novel⟧ in a week."
+    },
+    {
+      "n": 1684,
+      "rank": 2054,
+      "word": "کیلومتر",
+      "pos": "noun",
+      "meaning": "(kilometr) kilometre",
+      "sentence": "تا شهر ده ⟦کیلومتر⟧ راه است.",
+      "translation": "It's ten ⟦kilometres⟧ to the city."
+    },
+    {
+      "n": 1685,
+      "rank": 2055,
+      "word": "مرتب",
+      "pos": "adj",
+      "meaning": "(morattab) tidy; regular; (as an adverb) regularly",
+      "sentence": "اتاقت را ⟦مرتب⟧ کن.",
+      "translation": "⟦Tidy⟧ your room."
+    },
+    {
+      "n": 1686,
+      "rank": 2057,
+      "word": "محدوده",
+      "pos": "noun",
+      "meaning": "(mahdude) area; zone; range",
+      "sentence": "این ⟦محدوده⟧ پارکینگ ندارد.",
+      "translation": "There's no parking in this ⟦area⟧."
+    },
+    {
+      "n": 1687,
+      "rank": 2059,
+      "word": "خبرنگار",
+      "pos": "noun",
+      "meaning": "(khabarnegâr) reporter; journalist",
+      "sentence": "یک ⟦خبرنگار⟧ از من سؤال کرد.",
+      "translation": "A ⟦reporter⟧ asked me a question."
+    },
+    {
+      "n": 1688,
+      "rank": 2060,
+      "word": "فرماندار",
+      "pos": "noun",
+      "meaning": "(farmândâr) governor",
+      "sentence": "⟦فرماندار⟧ از بیمارستان جدید بازدید کرد.",
+      "translation": "The ⟦governor⟧ visited the new hospital."
+    },
+    {
+      "n": 1689,
+      "rank": 2061,
+      "word": "خویش",
+      "pos": "pron",
+      "meaning": "(khish) self; own (written)",
+      "sentence": "هر کس مسئول کار ⟦خویش⟧ است.",
+      "translation": "Everyone is responsible for their ⟦own⟧ work."
+    },
+    {
+      "n": 1690,
+      "rank": 2062,
+      "word": "توهم",
+      "pos": "noun",
+      "meaning": "(tavahhom) illusion; delusion; hallucination",
+      "sentence": "او ⟦توهم⟧ دارد که همه از او بدشان می‌آید.",
+      "translation": "He has the ⟦delusion⟧ that everyone dislikes him."
+    },
+    {
+      "n": 1691,
+      "rank": 2063,
+      "word": "عملی",
+      "pos": "adj",
+      "meaning": "(amali) practical",
+      "sentence": "این ایده ⟦عملی⟧ نیست.",
+      "translation": "This idea isn't ⟦practical⟧."
+    },
+    {
+      "n": 1692,
+      "rank": 2064,
+      "word": "حاکم",
+      "pos": "noun",
+      "meaning": "(hâkem) ruler",
+      "sentence": "⟦حاکم⟧ شهر مرد ظالمی بود.",
+      "translation": "The ⟦ruler⟧ of the city was a cruel man."
+    },
+    {
+      "n": 1693,
+      "rank": 2065,
+      "word": "پناه",
+      "pos": "noun",
+      "meaning": "(panâh) refuge; shelter (پناه بردن: to take shelter)",
+      "sentence": "از باران به یک مغازه ⟦پناه⟧ بردیم.",
+      "translation": "We ⟦took shelter⟧ from the rain in a shop."
+    },
+    {
+      "n": 1694,
+      "rank": 2066,
+      "word": "کمال",
+      "pos": "noun",
+      "meaning": "(kamâl) perfection (با کمال میل: with pleasure)",
+      "sentence": "با ⟦کمال⟧ میل!",
+      "translation": "With ⟦great⟧ pleasure!"
+    },
+    {
+      "n": 1695,
+      "rank": 2067,
+      "word": "تضمین",
+      "pos": "noun",
+      "meaning": "(tazmin) guarantee (تضمین کردن: to guarantee)",
+      "sentence": "من ⟦تضمین⟧ می‌کنم که او می‌آید.",
+      "translation": "I ⟦guarantee⟧ he'll come."
+    },
+    {
+      "n": 1696,
+      "rank": 2068,
+      "word": "سرهنگ",
+      "pos": "noun",
+      "meaning": "(sarhang) colonel",
+      "sentence": "پدربزرگم ⟦سرهنگ⟧ ارتش بود.",
+      "translation": "My grandfather was an army ⟦colonel⟧."
+    },
+    {
+      "n": 1697,
+      "rank": 2070,
+      "word": "بودجه",
+      "pos": "noun",
+      "meaning": "(budje) budget",
+      "sentence": "⟦بودجه⟧‌ی ما برای سفر کم است.",
+      "translation": "Our ⟦budget⟧ for the trip is small."
+    },
+    {
+      "n": 1698,
+      "rank": 2072,
+      "word": "محاسبه",
+      "pos": "noun",
+      "meaning": "(mohâsebe) calculation (محاسبه کردن: to calculate)",
+      "sentence": "قیمت را دوباره ⟦محاسبه⟧ کن.",
+      "translation": "⟦Work out⟧ the price again."
+    },
+    {
+      "n": 1699,
+      "rank": 2073,
+      "word": "آلوده",
+      "pos": "adj",
+      "meaning": "(âlude) polluted; dirty; infected",
+      "sentence": "هوای شهر امروز خیلی ⟦آلوده⟧ است.",
+      "translation": "The city's air is very ⟦polluted⟧ today."
+    },
+    {
+      "n": 1700,
+      "rank": 2074,
+      "word": "لخت",
+      "pos": "adj",
+      "meaning": "(lokht) naked; bare",
+      "sentence": "بچه ⟦لخت⟧ در حوض پرید.",
+      "translation": "The child jumped into the pool ⟦naked⟧."
+    },
+    {
+      "n": 1701,
+      "rank": 2075,
+      "word": "رسم",
+      "pos": "noun",
+      "meaning": "(rasm) custom; tradition; drawing (رسم کردن: to draw)",
+      "sentence": "این یک ⟦رسم⟧ قدیمی است.",
+      "translation": "This is an old ⟦custom⟧."
+    },
+    {
+      "n": 1702,
+      "rank": 2076,
+      "word": "بین‌المللی",
+      "pos": "adj",
+      "meaning": "(beynolmelali) international",
+      "sentence": "این یک فرودگاه ⟦بین‌المللی⟧ است.",
+      "translation": "This is an ⟦international⟧ airport."
+    },
+    {
+      "n": 1703,
+      "rank": 2079,
+      "word": "روان",
+      "pos": "noun",
+      "meaning": "(ravân) psyche; mind (سلامت روان: mental health); (as an adjective) fluent",
+      "sentence": "ورزش برای ⟦روان⟧ هم خوب است.",
+      "translation": "Exercise is good for the ⟦mind⟧ too."
+    },
+    {
+      "n": 1704,
+      "rank": 2080,
+      "word": "کلیه",
+      "pos": "noun",
+      "meaning": "(kolye) kidney; (kolliye) all (written)",
+      "sentence": "او یک ⟦کلیه⟧ به برادرش داد.",
+      "translation": "He gave his brother a ⟦kidney⟧."
+    },
+    {
+      "n": 1705,
+      "rank": 2081,
+      "word": "معمولی",
+      "pos": "adj",
+      "meaning": "(ma'muli) ordinary; normal",
+      "sentence": "من یک آدم ⟦معمولی⟧ هستم.",
+      "translation": "I'm an ⟦ordinary⟧ person."
+    },
+    {
+      "n": 1706,
+      "rank": 2083,
+      "word": "آشنایی",
+      "pos": "noun",
+      "meaning": "(âshnâyi) acquaintance; getting to know; familiarity",
+      "sentence": "از ⟦آشنایی⟧ با شما خوشحالم.",
+      "translation": "Nice to ⟦meet⟧ you."
+    },
+    {
+      "n": 1707,
+      "rank": 2084,
+      "word": "دهم",
+      "pos": "adj",
+      "meaning": "(dahom) tenth",
+      "sentence": "دخترم کلاس ⟦دهم⟧ است.",
+      "translation": "My daughter is in ⟦tenth⟧ grade."
+    },
+    {
+      "n": 1708,
+      "rank": 2085,
+      "word": "مالک",
+      "pos": "noun",
+      "meaning": "(mâlek) owner",
+      "sentence": "⟦مالک⟧ این خانه کیست؟",
+      "translation": "Who's the ⟦owner⟧ of this house?"
+    },
+    {
+      "n": 1709,
+      "rank": 2086,
+      "word": "نان",
+      "pos": "noun",
+      "meaning": "(nân) bread",
+      "sentence": "هر صبح ⟦نان⟧ تازه می‌خریم.",
+      "translation": "We buy fresh ⟦bread⟧ every morning."
+    },
+    {
+      "n": 1710,
+      "rank": 2087,
+      "word": "یار",
+      "pos": "noun",
+      "meaning": "(yâr) friend; companion; beloved; (in a team) player",
+      "sentence": "تیم ما یک ⟦یار⟧ کم دارد.",
+      "translation": "Our team is one ⟦player⟧ short."
+    },
+    {
+      "n": 1711,
+      "rank": 2088,
+      "word": "ماسک",
+      "pos": "noun",
+      "meaning": "(mâsk) mask",
+      "sentence": "در اتوبوس ⟦ماسک⟧ بزن.",
+      "translation": "Wear a ⟦mask⟧ on the bus."
+    },
+    {
+      "n": 1712,
+      "rank": 2089,
+      "word": "دود",
+      "pos": "noun",
+      "meaning": "(dud) smoke",
+      "sentence": "از آشپزخانه ⟦دود⟧ بیرون می‌آید.",
+      "translation": "⟦Smoke⟧ is coming out of the kitchen."
+    },
+    {
+      "n": 1713,
+      "rank": 2090,
+      "word": "پرچم",
+      "pos": "noun",
+      "meaning": "(parcham) flag",
+      "sentence": "⟦پرچم⟧ ایران سه رنگ دارد.",
+      "translation": "The Iranian ⟦flag⟧ has three colours."
+    },
+    {
+      "n": 1714,
+      "rank": 2091,
+      "word": "شلوغ",
+      "pos": "adj",
+      "meaning": "(sholugh) crowded; busy; messy",
+      "sentence": "بازار امروز خیلی ⟦شلوغ⟧ است.",
+      "translation": "The market is very ⟦busy⟧ today."
+    },
+    {
+      "n": 1715,
+      "rank": 2093,
+      "word": "سرقت",
+      "pos": "noun",
+      "meaning": "(serghat) theft; robbery",
+      "sentence": "دیشب از این بانک ⟦سرقت⟧ شد.",
+      "translation": "There was a ⟦robbery⟧ at this bank last night."
+    },
+    {
+      "n": 1716,
+      "rank": 2096,
+      "word": "ضعف",
+      "pos": "noun",
+      "meaning": "(za'f) weakness (ضعف کردن: to feel faint)",
+      "sentence": "از گرسنگی ⟦ضعف⟧ کردم.",
+      "translation": "I felt ⟦faint⟧ with hunger."
+    },
+    {
+      "n": 1717,
+      "rank": 2097,
+      "word": "خبرگزاری",
+      "pos": "noun",
+      "meaning": "(khabargozâri) news agency",
+      "sentence": "این خبر را یک ⟦خبرگزاری⟧ منتشر کرد.",
+      "translation": "A ⟦news agency⟧ published this story."
+    },
+    {
+      "n": 1718,
+      "rank": 2099,
+      "word": "کلانتر",
+      "pos": "noun",
+      "meaning": "(kalântar) sheriff; police chief",
+      "sentence": "⟦کلانتر⟧ وارد شهر شد.",
+      "translation": "The ⟦sheriff⟧ came into town."
+    },
+    {
+      "n": 1719,
+      "rank": 2100,
+      "word": "شور",
+      "pos": "adj",
+      "meaning": "(shur) salty; (showr) excitement",
+      "sentence": "این غذا خیلی ⟦شور⟧ است.",
+      "translation": "This food is very ⟦salty⟧."
+    },
+    {
+      "n": 1720,
+      "rank": 2101,
+      "word": "حیات",
+      "pos": "noun",
+      "meaning": "(hayât) life (written)",
+      "sentence": "آب برای ⟦حیات⟧ لازم است.",
+      "translation": "Water is necessary for ⟦life⟧."
+    },
+    {
+      "n": 1721,
+      "rank": 2102,
+      "word": "حاشیه",
+      "pos": "noun",
+      "meaning": "(hâshiye) edge; margin; outskirts",
+      "sentence": "آن‌ها در ⟦حاشیه⟧‌ی شهر زندگی می‌کنند.",
+      "translation": "They live on the ⟦outskirts⟧ of the city."
+    },
+    {
+      "n": 1722,
+      "rank": 2103,
+      "word": "معبد",
+      "pos": "noun",
+      "meaning": "(ma'bad) temple",
+      "sentence": "این ⟦معبد⟧ هزار سال قدمت دارد.",
+      "translation": "This ⟦temple⟧ is a thousand years old."
+    },
+    {
+      "n": 1723,
+      "rank": 2104,
+      "word": "خشم",
+      "pos": "noun",
+      "meaning": "(khashm) anger; rage",
+      "sentence": "صورتش از ⟦خشم⟧ قرمز شد.",
+      "translation": "His face went red with ⟦anger⟧."
+    },
+    {
+      "n": 1724,
+      "rank": 2105,
+      "word": "لاک",
+      "pos": "noun",
+      "meaning": "(lâk) nail polish; shell (of a turtle)",
+      "sentence": "او ⟦لاک⟧ قرمز زده است.",
+      "translation": "She's wearing red ⟦nail polish⟧."
+    },
+    {
+      "n": 1725,
+      "rank": 2106,
+      "word": "لوس",
+      "pos": "adj",
+      "meaning": "(lus) spoiled; silly",
+      "sentence": "این بچه خیلی ⟦لوس⟧ است.",
+      "translation": "This child is very ⟦spoiled⟧."
+    },
+    {
+      "n": 1726,
+      "rank": 2108,
+      "word": "مفید",
+      "pos": "adj",
+      "meaning": "(mofid) useful",
+      "sentence": "این کتاب برای مبتدی‌ها خیلی ⟦مفید⟧ است.",
+      "translation": "This book is very ⟦useful⟧ for beginners."
+    },
+    {
+      "n": 1727,
+      "rank": 2111,
+      "word": "پیوند",
+      "pos": "noun",
+      "meaning": "(peyvand) link; bond; transplant",
+      "sentence": "روی این ⟦پیوند⟧ کلیک کن.",
+      "translation": "Click on this ⟦link⟧."
+    },
+    {
+      "n": 1728,
+      "rank": 2112,
+      "word": "پولدار",
+      "pos": "adj",
+      "meaning": "(puldâr) rich",
+      "sentence": "عمویش خیلی ⟦پولدار⟧ است.",
+      "translation": "His uncle is very ⟦rich⟧."
+    },
+    {
+      "n": 1729,
+      "rank": 2113,
+      "word": "آزار",
+      "pos": "noun",
+      "meaning": "(âzâr) harm; harassment (آزار دادن: to bother; to harass)",
+      "sentence": "گربه را ⟦آزار⟧ نده.",
+      "translation": "Don't ⟦bother⟧ the cat."
+    },
+    {
+      "n": 1730,
+      "rank": 2114,
+      "word": "دینی",
+      "pos": "adj",
+      "meaning": "(dini) religious",
+      "sentence": "او کتاب‌های ⟦دینی⟧ می‌خواند.",
+      "translation": "He reads ⟦religious⟧ books."
+    },
+    {
+      "n": 1731,
+      "rank": 2115,
+      "word": "فیل",
+      "pos": "noun",
+      "meaning": "(fil) elephant",
+      "sentence": "بچه‌ها در باغ وحش ⟦فیل⟧ دیدند.",
+      "translation": "The children saw an ⟦elephant⟧ at the zoo."
+    },
+    {
+      "n": 1732,
+      "rank": 2116,
+      "word": "توهین",
+      "pos": "noun",
+      "meaning": "(towhin) insult (توهین کردن: to insult)",
+      "sentence": "به من ⟦توهین⟧ نکن.",
+      "translation": "Don't ⟦insult⟧ me."
+    },
+    {
+      "n": 1733,
+      "rank": 2117,
+      "word": "وان",
+      "pos": "noun",
+      "meaning": "(vân) bathtub",
+      "sentence": "بچه در ⟦وان⟧ بازی می‌کند.",
+      "translation": "The child is playing in the ⟦bath⟧."
+    },
+    {
+      "n": 1734,
+      "rank": 2120,
+      "word": "جدول",
+      "pos": "noun",
+      "meaning": "(jadval) table; chart; crossword; kerb",
+      "sentence": "پدربزرگم هر روز ⟦جدول⟧ حل می‌کند.",
+      "translation": "My grandfather does a ⟦crossword⟧ every day."
+    },
+    {
+      "n": 1735,
+      "rank": 2121,
+      "word": "مدال",
+      "pos": "noun",
+      "meaning": "(medâl) medal",
+      "sentence": "او ⟦مدال⟧ طلا گرفت.",
+      "translation": "She won a gold ⟦medal⟧."
+    },
+    {
+      "n": 1736,
+      "rank": 2122,
+      "word": "دوشنبه",
+      "pos": "noun",
+      "meaning": "(doshanbe) Monday",
+      "sentence": "ما ⟦دوشنبه⟧ کلاس داریم.",
+      "translation": "We have class on ⟦Monday⟧."
+    },
+    {
+      "n": 1737,
+      "rank": 2123,
+      "word": "سناتور",
+      "pos": "noun",
+      "meaning": "(senâtor) senator",
+      "sentence": "یک ⟦سناتور⟧ آمریکایی به اینجا آمد.",
+      "translation": "An American ⟦senator⟧ came here."
+    },
+    {
+      "n": 1738,
+      "rank": 2125,
+      "word": "اتحاد",
+      "pos": "noun",
+      "meaning": "(ettehâd) unity; alliance",
+      "sentence": "⟦اتحاد⟧ ما را قوی می‌کند.",
+      "translation": "⟦Unity⟧ makes us strong."
+    },
+    {
+      "n": 1739,
+      "rank": 2127,
+      "word": "فرم",
+      "pos": "noun",
+      "meaning": "(form) form; shape",
+      "sentence": "لطفاً این ⟦فرم⟧ را پر کنید.",
+      "translation": "Please fill in this ⟦form⟧."
+    },
+    {
+      "n": 1740,
+      "rank": 2128,
+      "word": "حقه",
+      "pos": "noun",
+      "meaning": "(hogghe) trick (حقه زدن: to trick)",
+      "sentence": "این یک ⟦حقه⟧ است!",
+      "translation": "It's a ⟦trick⟧!"
+    },
+    {
+      "n": 1741,
+      "rank": 2131,
+      "word": "تپه",
+      "pos": "noun",
+      "meaning": "(tappe) hill",
+      "sentence": "خانه‌ی ما بالای ⟦تپه⟧ است.",
+      "translation": "Our house is at the top of the ⟦hill⟧."
+    },
+    {
+      "n": 1742,
+      "rank": 2132,
+      "word": "شرح",
+      "pos": "noun",
+      "meaning": "(sharh) description; explanation (شرح دادن: to describe)",
+      "sentence": "لطفاً ماجرا را ⟦شرح⟧ بدهید.",
+      "translation": "Please ⟦describe⟧ what happened."
+    },
+    {
+      "n": 1743,
+      "rank": 2134,
+      "word": "طلسم",
+      "pos": "noun",
+      "meaning": "(telesm) spell; charm (طلسم کردن: to cast a spell on)",
+      "sentence": "جادوگر شاهزاده را ⟦طلسم⟧ کرد.",
+      "translation": "The witch put a ⟦spell⟧ on the prince."
+    },
+    {
+      "n": 1744,
+      "rank": 2136,
+      "word": "غول",
+      "pos": "noun",
+      "meaning": "(ghul) giant; ogre",
+      "sentence": "بچه‌ها از ⟦غول⟧ قصه می‌ترسند.",
+      "translation": "The children are scared of the ⟦giant⟧ in the story."
+    },
+    {
+      "n": 1745,
+      "rank": 2138,
+      "word": "تخریب",
+      "pos": "noun",
+      "meaning": "(takhrib) destruction; demolition (تخریب کردن: to demolish)",
+      "sentence": "ساختمان قدیمی را ⟦تخریب⟧ کردند.",
+      "translation": "They ⟦demolished⟧ the old building."
+    },
+    {
+      "n": 1746,
+      "rank": 2140,
+      "word": "نمک",
+      "pos": "noun",
+      "meaning": "(namak) salt",
+      "sentence": "⟦نمک⟧ را به من بده.",
+      "translation": "Pass me the ⟦salt⟧."
+    },
+    {
+      "n": 1747,
+      "rank": 2141,
+      "word": "کیف",
+      "pos": "noun",
+      "meaning": "(kif) bag; (keyf) enjoyment",
+      "sentence": "⟦کیف⟧ مدرسه‌ات را بردار.",
+      "translation": "Pick up your school ⟦bag⟧."
+    },
+    {
+      "n": 1748,
+      "rank": 2143,
+      "word": "روغن",
+      "pos": "noun",
+      "meaning": "(rowghan) oil",
+      "sentence": "کمی ⟦روغن⟧ در ماهیتابه بریز.",
+      "translation": "Pour a little ⟦oil⟧ into the pan."
+    },
+    {
+      "n": 1749,
+      "rank": 2144,
+      "word": "حین",
+      "pos": "noun",
+      "meaning": "(hin) time; during (در حین: while)",
+      "sentence": "در ⟦حین⟧ رانندگی با تلفن حرف نزن.",
+      "translation": "Don't talk on the phone ⟦while⟧ driving."
+    },
+    {
+      "n": 1750,
+      "rank": 2146,
+      "word": "شیمیایی",
+      "pos": "adj",
+      "meaning": "(shimiyâyi) chemical",
+      "sentence": "این کارخانه مواد ⟦شیمیایی⟧ تولید می‌کند.",
+      "translation": "This factory makes ⟦chemical⟧ products."
+    },
+    {
+      "n": 1751,
+      "rank": 2147,
+      "word": "ششم",
+      "pos": "adj",
+      "meaning": "(sheshom) sixth",
+      "sentence": "ما در طبقه‌ی ⟦ششم⟧ زندگی می‌کنیم.",
+      "translation": "We live on the ⟦sixth⟧ floor."
+    },
+    {
+      "n": 1752,
+      "rank": 2148,
+      "word": "شخصاً",
+      "pos": "adv",
+      "meaning": "(shakhsan) personally; in person",
+      "sentence": "من ⟦شخصاً⟧ با او صحبت می‌کنم.",
+      "translation": "I'll talk to him ⟦personally⟧."
+    },
+    {
+      "n": 1753,
+      "rank": 2149,
+      "word": "قایق",
+      "pos": "noun",
+      "meaning": "(ghâyegh) boat",
+      "sentence": "با ⟦قایق⟧ به جزیره رفتیم.",
+      "translation": "We went to the island by ⟦boat⟧."
+    },
+    {
+      "n": 1754,
+      "rank": 2150,
+      "word": "کنسرت",
+      "pos": "noun",
+      "meaning": "(konsert) concert",
+      "sentence": "فردا شب به ⟦کنسرت⟧ می‌رویم.",
+      "translation": "We're going to a ⟦concert⟧ tomorrow night."
+    },
+    {
+      "n": 1755,
+      "rank": 2151,
+      "word": "خلبان",
+      "pos": "noun",
+      "meaning": "(khalabân) pilot",
+      "sentence": "پسرم می‌خواهد ⟦خلبان⟧ شود.",
+      "translation": "My son wants to be a ⟦pilot⟧."
+    },
+    {
+      "n": 1756,
+      "rank": 2152,
+      "word": "حبس",
+      "pos": "noun",
+      "meaning": "(habs) imprisonment (حبس کردن: to lock up)",
+      "sentence": "او به ده سال ⟦حبس⟧ محکوم شد.",
+      "translation": "He was sentenced to ten years in ⟦prison⟧."
+    },
+    {
+      "n": 1757,
+      "rank": 2153,
+      "word": "یکهو",
+      "pos": "adv",
+      "meaning": "(yekhow) suddenly; all of a sudden (spoken)",
+      "sentence": "⟦یکهو⟧ باران گرفت.",
+      "translation": "⟦Suddenly⟧ it started to rain."
+    },
+    {
+      "n": 1758,
+      "rank": 2154,
+      "word": "قالب",
+      "pos": "noun",
+      "meaning": "(ghâleb) mould; tin; format (قالب صابون: bar of soap)",
+      "sentence": "یک ⟦قالب⟧ کیک خریدم.",
+      "translation": "I bought a cake ⟦tin⟧."
+    },
+    {
+      "n": 1759,
+      "rank": 2155,
+      "word": "راهنما",
+      "pos": "noun",
+      "meaning": "(râhnamâ) guide; (on a car) indicator",
+      "sentence": "⟦راهنما⟧ ما را به موزه برد.",
+      "translation": "The ⟦guide⟧ took us to the museum."
+    },
+    {
+      "n": 1760,
+      "rank": 2156,
+      "word": "خطا",
+      "pos": "noun",
+      "meaning": "(khatâ) error; mistake; (in sport) foul",
+      "sentence": "داور ⟦خطا⟧ گرفت.",
+      "translation": "The referee called a ⟦foul⟧."
+    },
+    {
+      "n": 1761,
+      "rank": 2158,
+      "word": "اژدها",
+      "pos": "noun",
+      "meaning": "(ezhdahâ) dragon",
+      "sentence": "این ⟦اژدها⟧ از دهانش آتش بیرون می‌دهد.",
+      "translation": "This ⟦dragon⟧ breathes fire."
+    },
+    {
+      "n": 1762,
+      "rank": 2159,
+      "word": "کابل",
+      "pos": "noun",
+      "meaning": "(kâbl) cable",
+      "sentence": "⟦کابل⟧ شارژر را کجا گذاشتی؟",
+      "translation": "Where did you put the charger ⟦cable⟧?"
+    },
+    {
+      "n": 1763,
+      "rank": 2160,
+      "word": "جوجه",
+      "pos": "noun",
+      "meaning": "(juje) chick (جوجه‌کباب: chicken kebab)",
+      "sentence": "مرغ ما پنج ⟦جوجه⟧ دارد.",
+      "translation": "Our hen has five ⟦chicks⟧."
+    },
+    {
+      "n": 1764,
+      "rank": 2162,
+      "word": "کارمند",
+      "pos": "noun",
+      "meaning": "(kârmand) employee; office worker",
+      "sentence": "مادرم ⟦کارمند⟧ بانک است.",
+      "translation": "My mother is a bank ⟦clerk⟧."
+    },
+    {
+      "n": 1765,
+      "rank": 2163,
+      "word": "عالم",
+      "pos": "noun",
+      "meaning": "(âlam) world; universe; (âlem) scholar",
+      "sentence": "او بهترین مادر ⟦عالم⟧ است.",
+      "translation": "She's the best mother in the ⟦world⟧."
+    },
+    {
+      "n": 1766,
+      "rank": 2164,
+      "word": "صف",
+      "pos": "noun",
+      "meaning": "(saf) queue; line",
+      "sentence": "در ⟦صف⟧ نانوایی ایستاده‌ام.",
+      "translation": "I'm standing in the bakery ⟦queue⟧."
+    },
+    {
+      "n": 1767,
+      "rank": 2165,
+      "word": "رقم",
+      "pos": "noun",
+      "meaning": "(ragham) figure; digit; amount",
+      "sentence": "این ⟦رقم⟧ درست نیست.",
+      "translation": "This ⟦figure⟧ isn't right."
+    },
+    {
+      "n": 1768,
+      "rank": 2166,
+      "word": "مواجه",
+      "pos": "adj",
+      "meaning": "(movâjeh) facing (مواجه شدن با: to face; to run into)",
+      "sentence": "ما با یک مشکل بزرگ ⟦مواجه⟧ شدیم.",
+      "translation": "We ⟦ran into⟧ a big problem."
+    },
+    {
+      "n": 1769,
+      "rank": 2167,
+      "word": "مربی",
+      "pos": "noun",
+      "meaning": "(morabbi) coach; trainer; instructor",
+      "sentence": "⟦مربی⟧ تیم خیلی سخت‌گیر است.",
+      "translation": "The team ⟦coach⟧ is very strict."
+    },
+    {
+      "n": 1770,
+      "rank": 2169,
+      "word": "اصطلاح",
+      "pos": "noun",
+      "meaning": "(estelâh) expression; term (به اصطلاح: so-called)",
+      "sentence": "معنی این ⟦اصطلاح⟧ چیست؟",
+      "translation": "What does this ⟦expression⟧ mean?"
+    },
+    {
+      "n": 1771,
+      "rank": 2170,
+      "word": "ماهواره",
+      "pos": "noun",
+      "meaning": "(mâhvâre) satellite; satellite TV",
+      "sentence": "آن‌ها شب‌ها ⟦ماهواره⟧ نگاه می‌کنند.",
+      "translation": "They watch ⟦satellite⟧ TV in the evenings."
+    },
+    {
+      "n": 1772,
+      "rank": 2171,
+      "word": "هیجان",
+      "pos": "noun",
+      "meaning": "(hayajân) excitement",
+      "sentence": "بچه‌ها از ⟦هیجان⟧ نمی‌توانستند بخوابند.",
+      "translation": "The kids were too ⟦excited⟧ to sleep."
+    },
+    {
+      "n": 1773,
+      "rank": 2172,
+      "word": "کنگره",
+      "pos": "noun",
+      "meaning": "(kongere) congress",
+      "sentence": "⟦کنگره⟧ این قانون را تصویب کرد.",
+      "translation": "⟦Congress⟧ passed this law."
+    },
+    {
+      "n": 1774,
+      "rank": 2173,
+      "word": "جانب",
+      "pos": "noun",
+      "meaning": "(jâneb) side; part (از جانب: on behalf of)",
+      "sentence": "از ⟦جانب⟧ همه‌ی ما تشکر می‌کنم.",
+      "translation": "I thank you ⟦on behalf⟧ of us all."
+    },
+    {
+      "n": 1775,
+      "rank": 2174,
+      "word": "نفرت",
+      "pos": "noun",
+      "meaning": "(nefrat) hatred (نفرت داشتن: to hate)",
+      "sentence": "در چشم‌هایش ⟦نفرت⟧ دیدم.",
+      "translation": "I saw ⟦hatred⟧ in his eyes."
+    },
+    {
+      "n": 1776,
+      "rank": 2176,
+      "word": "واژه",
+      "pos": "noun",
+      "meaning": "(vâzhe) word",
+      "sentence": "این ⟦واژه⟧ را در فرهنگ لغت پیدا کن.",
+      "translation": "Look this ⟦word⟧ up in the dictionary."
+    },
+    {
+      "n": 1777,
+      "rank": 2177,
+      "word": "چاق",
+      "pos": "adj",
+      "meaning": "(châgh) fat",
+      "sentence": "گربه‌ی ما خیلی ⟦چاق⟧ شده است.",
+      "translation": "Our cat has got very ⟦fat⟧."
+    },
+    {
+      "n": 1778,
+      "rank": 2178,
+      "word": "بهره",
+      "pos": "noun",
+      "meaning": "(bahre) interest (on money); benefit (بهره بردن: to benefit)",
+      "sentence": "بانک به این پول ⟦بهره⟧ می‌دهد.",
+      "translation": "The bank pays ⟦interest⟧ on this money."
+    },
+    {
+      "n": 1779,
+      "rank": 2179,
+      "word": "استرس",
+      "pos": "noun",
+      "meaning": "(esteres) stress",
+      "sentence": "قبل از امتحان ⟦استرس⟧ دارم.",
+      "translation": "I get ⟦stressed⟧ before exams."
+    },
+    {
+      "n": 1780,
+      "rank": 2181,
+      "word": "فارغ",
+      "pos": "adj",
+      "meaning": "(fâregh) free (of); done (فارغ‌التحصیل شدن: to graduate)",
+      "sentence": "برادرم پارسال ⟦فارغ‌التحصیل⟧ شد.",
+      "translation": "My brother ⟦graduated⟧ last year."
+    },
+    {
+      "n": 1781,
+      "rank": 2183,
+      "word": "اگرچه",
+      "pos": "conj",
+      "meaning": "(agarche) although",
+      "sentence": "⟦اگرچه⟧ باران می‌آمد، بیرون رفتیم.",
+      "translation": "⟦Although⟧ it was raining, we went out."
+    },
+    {
+      "n": 1782,
+      "rank": 2184,
+      "word": "اوکی",
+      "pos": "interj",
+      "meaning": "(okey) OK",
+      "sentence": "⟦اوکی⟧، فردا می‌بینمت.",
+      "translation": "⟦OK⟧, see you tomorrow."
+    },
+    {
+      "n": 1783,
+      "rank": 2187,
+      "word": "مدرن",
+      "pos": "adj",
+      "meaning": "(modern) modern",
+      "sentence": "آن‌ها یک آشپزخانه‌ی ⟦مدرن⟧ دارند.",
+      "translation": "They have a ⟦modern⟧ kitchen."
+    },
+    {
+      "n": 1784,
+      "rank": 2188,
+      "word": "نظیر",
+      "pos": "adj",
+      "meaning": "(nazir) like; such as (بی‌نظیر: unique)",
+      "sentence": "میوه‌هایی ⟦نظیر⟧ سیب و پرتقال ویتامین دارند.",
+      "translation": "Fruits ⟦like⟧ apples and oranges have vitamins."
+    },
+    {
+      "n": 1785,
+      "rank": 2189,
+      "word": "برف",
+      "pos": "noun",
+      "meaning": "(barf) snow",
+      "sentence": "دیشب خیلی ⟦برف⟧ آمد.",
+      "translation": "It ⟦snowed⟧ a lot last night."
+    },
+    {
+      "n": 1786,
+      "rank": 2192,
+      "word": "کارگردان",
+      "pos": "noun",
+      "meaning": "(kârgardân) director (of a film or play)",
+      "sentence": "⟦کارگردان⟧ این فیلم ایرانی است.",
+      "translation": "The ⟦director⟧ of this film is Iranian."
+    },
+    {
+      "n": 1787,
+      "rank": 2193,
+      "word": "توزیع",
+      "pos": "noun",
+      "meaning": "(towzi') distribution (توزیع کردن: to hand out)",
+      "sentence": "معلم برگه‌ها را ⟦توزیع⟧ کرد.",
+      "translation": "The teacher ⟦handed out⟧ the sheets."
+    },
+    {
+      "n": 1788,
+      "rank": 2194,
+      "word": "هدر",
+      "pos": "noun",
+      "meaning": "(hadar) waste (هدر دادن: to waste)",
+      "sentence": "آب را ⟦هدر⟧ نده.",
+      "translation": "Don't ⟦waste⟧ water."
+    },
+    {
+      "n": 1789,
+      "rank": 2195,
+      "word": "پیامبر",
+      "pos": "noun",
+      "meaning": "(payâmbar) prophet",
+      "sentence": "او قصه‌های ⟦پیامبران⟧ را برای بچه‌ها خواند.",
+      "translation": "She read the stories of the ⟦prophets⟧ to the children."
+    },
+    {
+      "n": 1790,
+      "rank": 2197,
+      "word": "عروسک",
+      "pos": "noun",
+      "meaning": "(arusak) doll",
+      "sentence": "دخترم با ⟦عروسک⟧ بازی می‌کند.",
+      "translation": "My daughter is playing with her ⟦doll⟧."
+    },
+    {
+      "n": 1791,
+      "rank": 2198,
+      "word": "مه",
+      "pos": "noun",
+      "meaning": "(meh) fog; mist",
+      "sentence": "صبح ⟦مه⟧ غلیظی بود.",
+      "translation": "There was thick ⟦fog⟧ this morning."
+    },
+    {
+      "n": 1792,
+      "rank": 2199,
+      "word": "ممنوع",
+      "pos": "adj",
+      "meaning": "(mamnu') forbidden; banned",
+      "sentence": "سیگار کشیدن در اینجا ⟦ممنوع⟧ است.",
+      "translation": "Smoking is ⟦forbidden⟧ here."
+    },
+    {
+      "n": 1793,
+      "rank": 2201,
+      "word": "پیمان",
+      "pos": "noun",
+      "meaning": "(peymân) treaty; pact",
+      "sentence": "دو کشور یک ⟦پیمان⟧ صلح امضا کردند.",
+      "translation": "The two countries signed a peace ⟦treaty⟧."
+    },
+    {
+      "n": 1794,
+      "rank": 2203,
+      "word": "نود",
+      "pos": "num",
+      "meaning": "(navad) ninety",
+      "sentence": "مادربزرگم ⟦نود⟧ سال دارد.",
+      "translation": "My grandmother is ⟦ninety⟧."
+    },
+    {
+      "n": 1795,
+      "rank": 2204,
+      "word": "قصر",
+      "pos": "noun",
+      "meaning": "(ghasr) palace",
+      "sentence": "پادشاه در یک ⟦قصر⟧ بزرگ زندگی می‌کرد.",
+      "translation": "The king lived in a big ⟦palace⟧."
+    },
+    {
+      "n": 1796,
+      "rank": 2206,
+      "word": "لایه",
+      "pos": "noun",
+      "meaning": "(lâye) layer",
+      "sentence": "این کیک سه ⟦لایه⟧ دارد.",
+      "translation": "This cake has three ⟦layers⟧."
+    },
+    {
+      "n": 1797,
+      "rank": 2207,
+      "word": "زمستان",
+      "pos": "noun",
+      "meaning": "(zemestân) winter",
+      "sentence": "⟦زمستان⟧ اینجا خیلی سرد است.",
+      "translation": "⟦Winter⟧ here is very cold."
+    },
+    {
+      "n": 1798,
+      "rank": 2208,
+      "word": "فدرال",
+      "pos": "adj",
+      "meaning": "(fedrâl) federal",
+      "sentence": "پلیس ⟦فدرال⟧ وارد ماجرا شد.",
+      "translation": "The ⟦federal⟧ police got involved."
+    },
+    {
+      "n": 1799,
+      "rank": 2210,
+      "word": "دوازده",
+      "pos": "num",
+      "meaning": "(davâzdah) twelve",
+      "sentence": "ساعت ⟦دوازده⟧ ناهار می‌خوریم.",
+      "translation": "We have lunch at ⟦twelve⟧."
+    },
+    {
+      "n": 1800,
+      "rank": 2213,
+      "word": "اوج",
+      "pos": "noun",
+      "meaning": "(owj) peak; height",
+      "sentence": "او در ⟦اوج⟧ شهرت بود.",
+      "translation": "She was at the ⟦height⟧ of her fame."
+    },
+    {
+      "n": 1801,
+      "rank": 2214,
+      "word": "دوچرخه",
+      "pos": "noun",
+      "meaning": "(docharkhe) bicycle",
+      "sentence": "هر روز با ⟦دوچرخه⟧ به مدرسه می‌روم.",
+      "translation": "I go to school by ⟦bike⟧ every day."
+    },
+    {
+      "n": 1802,
+      "rank": 2215,
+      "word": "استاندارد",
+      "pos": "noun",
+      "meaning": "(estândârd) standard",
+      "sentence": "کیفیت این کالا ⟦استاندارد⟧ نیست.",
+      "translation": "The quality of this product isn't up to ⟦standard⟧."
+    },
+    {
+      "n": 1803,
+      "rank": 2217,
+      "word": "حسابی",
+      "pos": "adv",
+      "meaning": "(hesâbi) really; properly; thoroughly",
+      "sentence": "دیشب ⟦حسابی⟧ خوابیدم.",
+      "translation": "I slept ⟦really well⟧ last night."
+    },
+    {
+      "n": 1804,
+      "rank": 2218,
+      "word": "نماز",
+      "pos": "noun",
+      "meaning": "(namâz) prayer, Islamic (نماز خواندن: to pray)",
+      "sentence": "پدربزرگم هر روز ⟦نماز⟧ می‌خواند.",
+      "translation": "My grandfather ⟦prays⟧ every day."
+    },
+    {
+      "n": 1805,
+      "rank": 2219,
+      "word": "کتک",
+      "pos": "noun",
+      "meaning": "(kotak) beating (کتک زدن: to beat; کتک خوردن: to get a beating)",
+      "sentence": "او از برادر بزرگش ⟦کتک⟧ خورد.",
+      "translation": "He got ⟦beaten up⟧ by his big brother."
+    },
+    {
+      "n": 1806,
+      "rank": 2221,
+      "word": "آنلاین",
+      "pos": "adj",
+      "meaning": "(ânlâyn) online",
+      "sentence": "من کتاب‌هایم را ⟦آنلاین⟧ می‌خرم.",
+      "translation": "I buy my books ⟦online⟧."
+    },
+    {
+      "n": 1807,
+      "rank": 2222,
+      "word": "عید",
+      "pos": "noun",
+      "meaning": "(eyd) festival; holiday (عید نوروز: Persian New Year)",
+      "sentence": "برای ⟦عید⟧ به خانه‌ی مادربزرگ می‌رویم.",
+      "translation": "We go to Grandma's for ⟦New Year⟧."
+    },
+    {
+      "n": 1808,
+      "rank": 2226,
+      "word": "غروب",
+      "pos": "noun",
+      "meaning": "(ghorub) sunset; early evening",
+      "sentence": "⟦غروب⟧ به ساحل رفتیم.",
+      "translation": "We went to the beach at ⟦sunset⟧."
+    },
+    {
+      "n": 1809,
+      "rank": 2228,
+      "word": "قلم",
+      "pos": "noun",
+      "meaning": "(ghalam) pen; brush",
+      "sentence": "این ⟦قلم⟧ جوهر ندارد.",
+      "translation": "This ⟦pen⟧ has no ink."
+    },
+    {
+      "n": 1810,
+      "rank": 2230,
+      "word": "عنصر",
+      "pos": "noun",
+      "meaning": "(onsor) element",
+      "sentence": "آب از دو ⟦عنصر⟧ ساخته شده است.",
+      "translation": "Water is made of two ⟦elements⟧."
+    },
+    {
+      "n": 1811,
+      "rank": 2233,
+      "word": "حرام",
+      "pos": "adj",
+      "meaning": "(harâm) forbidden (by religion); wasted",
+      "sentence": "در اسلام خوردن گوشت خوک ⟦حرام⟧ است.",
+      "translation": "In Islam eating pork is ⟦forbidden⟧."
+    },
+    {
+      "n": 1812,
+      "rank": 2234,
+      "word": "کمیته",
+      "pos": "noun",
+      "meaning": "(komite) committee",
+      "sentence": "⟦کمیته⟧ فردا جلسه دارد.",
+      "translation": "The ⟦committee⟧ meets tomorrow."
+    },
+    {
+      "n": 1813,
+      "rank": 2235,
+      "word": "قضایی",
+      "pos": "adj",
+      "meaning": "(ghazâyi) judicial; legal",
+      "sentence": "او یک پرونده‌ی ⟦قضایی⟧ دارد.",
+      "translation": "He has a ⟦court⟧ case."
+    },
+    {
+      "n": 1814,
+      "rank": 2237,
+      "word": "شکلات",
+      "pos": "noun",
+      "meaning": "(shokolât) chocolate",
+      "sentence": "بچه‌ها ⟦شکلات⟧ دوست دارند.",
+      "translation": "Kids love ⟦chocolate⟧."
+    },
+    {
+      "n": 1815,
+      "rank": 2240,
+      "word": "اخلاقی",
+      "pos": "adj",
+      "meaning": "(akhlâghi) moral; ethical",
+      "sentence": "این کار ⟦اخلاقی⟧ نیست.",
+      "translation": "This isn't ⟦ethical⟧."
+    },
+    {
+      "n": 1816,
+      "rank": 2241,
+      "word": "موزه",
+      "pos": "noun",
+      "meaning": "(muze) museum",
+      "sentence": "دیروز به ⟦موزه⟧ رفتیم.",
+      "translation": "We went to the ⟦museum⟧ yesterday."
+    },
+    {
+      "n": 1817,
+      "rank": 2242,
+      "word": "امروزه",
+      "pos": "adv",
+      "meaning": "(emruze) nowadays",
+      "sentence": "⟦امروزه⟧ همه گوشی هوشمند دارند.",
+      "translation": "⟦Nowadays⟧ everyone has a smartphone."
+    },
+    {
+      "n": 1818,
+      "rank": 2243,
+      "word": "زشت",
+      "pos": "adj",
+      "meaning": "(zesht) ugly; rude",
+      "sentence": "حرف ⟦زشت⟧ نزن.",
+      "translation": "Don't say ⟦rude⟧ things."
+    },
+    {
+      "n": 1819,
+      "rank": 2244,
+      "word": "مصنوعی",
+      "pos": "adj",
+      "meaning": "(masnu'i) artificial; fake",
+      "sentence": "این گل‌ها ⟦مصنوعی⟧ هستند.",
+      "translation": "These flowers are ⟦artificial⟧."
+    },
+    {
+      "n": 1820,
+      "rank": 2246,
+      "word": "جبهه",
+      "pos": "noun",
+      "meaning": "(jebhe) front (in a war)",
+      "sentence": "پدرم در جنگ به ⟦جبهه⟧ رفت.",
+      "translation": "My father went to the ⟦front⟧ in the war."
+    },
+    {
+      "n": 1821,
+      "rank": 2247,
+      "word": "پژوهش",
+      "pos": "noun",
+      "meaning": "(pazhuhesh) research",
+      "sentence": "او درباره‌ی این بیماری ⟦پژوهش⟧ می‌کند.",
+      "translation": "She does ⟦research⟧ on this disease."
+    },
+    {
+      "n": 1822,
+      "rank": 2251,
+      "word": "سبب",
+      "pos": "noun",
+      "meaning": "(sabab) cause; reason (به سبب: because of)",
+      "sentence": "باران ⟦سبب⟧ تأخیر پرواز شد.",
+      "translation": "The rain ⟦caused⟧ the flight delay."
+    },
+    {
+      "n": 1823,
+      "rank": 2252,
+      "word": "آینه",
+      "pos": "noun",
+      "meaning": "(âyne) mirror",
+      "sentence": "او جلوی ⟦آینه⟧ موهایش را شانه کرد.",
+      "translation": "She combed her hair in front of the ⟦mirror⟧."
+    },
+    {
+      "n": 1824,
+      "rank": 2253,
+      "word": "مخالفت",
+      "pos": "noun",
+      "meaning": "(mokhâlefat) opposition (مخالفت کردن: to oppose; to be against)",
+      "sentence": "پدرم با ازدواج ما ⟦مخالفت⟧ کرد.",
+      "translation": "My father ⟦opposed⟧ our marriage."
+    },
+    {
+      "n": 1825,
+      "rank": 2254,
+      "word": "دماغ",
+      "pos": "noun",
+      "meaning": "(damâgh) nose",
+      "sentence": "از ⟦دماغ⟧ش خون می‌آید.",
+      "translation": "His ⟦nose⟧ is bleeding.",
+      "form": "دماغش"
+    },
+    {
+      "n": 1826,
+      "rank": 2257,
+      "word": "زوج",
+      "pos": "noun",
+      "meaning": "(zowj) couple; (of numbers) even",
+      "sentence": "یک ⟦زوج⟧ جوان کنار ما زندگی می‌کنند.",
+      "translation": "A young ⟦couple⟧ lives next door to us."
+    },
+    {
+      "n": 1827,
+      "rank": 2259,
+      "word": "نرخ",
+      "pos": "noun",
+      "meaning": "(nerkh) rate",
+      "sentence": "⟦نرخ⟧ دلار امروز بالا رفت.",
+      "translation": "The dollar ⟦rate⟧ went up today."
+    },
+    {
+      "n": 1828,
+      "rank": 2260,
+      "word": "مادربزرگ",
+      "pos": "noun",
+      "meaning": "(mâdarbozorg) grandmother",
+      "sentence": "⟦مادربزرگ⟧ من بهترین آش را می‌پزد.",
+      "translation": "My ⟦grandmother⟧ makes the best soup."
+    },
+    {
+      "n": 1829,
+      "rank": 2261,
+      "word": "التماس",
+      "pos": "noun",
+      "meaning": "(eltemâs) pleading (التماس کردن: to beg)",
+      "sentence": "به او ⟦التماس⟧ کردم که نرود.",
+      "translation": "I ⟦begged⟧ him not to go."
+    },
+    {
+      "n": 1830,
+      "rank": 2262,
+      "word": "عصبی",
+      "pos": "adj",
+      "meaning": "(asabi) nervous; on edge; nerve",
+      "sentence": "قبل از مصاحبه ⟦عصبی⟧ بودم.",
+      "translation": "I was ⟦nervous⟧ before the interview."
+    },
+    {
+      "n": 1831,
+      "rank": 2266,
+      "word": "مطابق",
+      "pos": "adj",
+      "meaning": "(motâbegh) in line with (مطابق با: according to)",
+      "sentence": "همه چیز ⟦مطابق⟧ برنامه پیش رفت.",
+      "translation": "Everything went ⟦according⟧ to plan."
+    },
+    {
+      "n": 1832,
+      "rank": 2269,
+      "word": "ابر",
+      "pos": "noun",
+      "meaning": "(abr) cloud",
+      "sentence": "آسمان پر از ⟦ابر⟧ است.",
+      "translation": "The sky is full of ⟦clouds⟧."
+    },
+    {
+      "n": 1833,
+      "rank": 2270,
+      "word": "فراوان",
+      "pos": "adj",
+      "meaning": "(farâvân) plentiful; a lot of",
+      "sentence": "در این منطقه آب ⟦فراوان⟧ است.",
+      "translation": "Water is ⟦plentiful⟧ in this area."
+    },
+    {
+      "n": 1834,
+      "rank": 2272,
+      "word": "جن",
+      "pos": "noun",
+      "meaning": "(jen) jinn; genie",
+      "sentence": "مادربزرگم از ⟦جن⟧ می‌ترسد.",
+      "translation": "My grandmother is afraid of ⟦jinn⟧."
+    },
+    {
+      "n": 1835,
+      "rank": 2273,
+      "word": "کمپ",
+      "pos": "noun",
+      "meaning": "(kamp) camp",
+      "sentence": "تابستان به یک ⟦کمپ⟧ ورزشی رفتم.",
+      "translation": "I went to a sports ⟦camp⟧ in the summer."
+    },
+    {
+      "n": 1836,
+      "rank": 2275,
+      "word": "بهداشت",
+      "pos": "noun",
+      "meaning": "(behdâsht) hygiene; health",
+      "sentence": "⟦بهداشت⟧ دست‌ها خیلی مهم است.",
+      "translation": "Hand ⟦hygiene⟧ is very important."
+    },
+    {
+      "n": 1837,
+      "rank": 2276,
+      "word": "استعفا",
+      "pos": "noun",
+      "meaning": "(este'fâ) resignation (استعفا دادن: to resign)",
+      "sentence": "وزیر دیروز ⟦استعفا⟧ داد.",
+      "translation": "The minister ⟦resigned⟧ yesterday."
+    },
+    {
+      "n": 1838,
+      "rank": 2277,
+      "word": "پذیرش",
+      "pos": "noun",
+      "meaning": "(paziresh) admission; reception; acceptance",
+      "sentence": "از ⟦پذیرش⟧ بیمارستان وقت گرفتم.",
+      "translation": "I made an appointment at the hospital ⟦reception⟧."
+    },
+    {
+      "n": 1839,
+      "rank": 2278,
+      "word": "شاگرد",
+      "pos": "noun",
+      "meaning": "(shâgerd) pupil; student; apprentice",
+      "sentence": "او ⟦شاگرد⟧ اول کلاس است.",
+      "translation": "He's the top ⟦student⟧ in the class."
+    },
+    {
+      "n": 1840,
+      "rank": 2279,
+      "word": "لمس",
+      "pos": "noun",
+      "meaning": "(lams) touch (لمس کردن: to touch)",
+      "sentence": "لطفاً تابلوها را ⟦لمس⟧ نکنید.",
+      "translation": "Please don't ⟦touch⟧ the paintings."
+    },
+    {
+      "n": 1841,
+      "rank": 2280,
+      "word": "نابغه",
+      "pos": "noun",
+      "meaning": "(nâbeghe) genius",
+      "sentence": "این پسر یک ⟦نابغه⟧ است.",
+      "translation": "This boy is a ⟦genius⟧."
+    },
+    {
+      "n": 1842,
+      "rank": 2281,
+      "word": "هفتم",
+      "pos": "adj",
+      "meaning": "(haftom) seventh",
+      "sentence": "امروز روز ⟦هفتم⟧ سفر ماست.",
+      "translation": "Today is the ⟦seventh⟧ day of our trip."
+    },
+    {
+      "n": 1843,
+      "rank": 2283,
+      "word": "گره",
+      "pos": "noun",
+      "meaning": "(gereh) knot",
+      "sentence": "این ⟦گره⟧ باز نمی‌شود.",
+      "translation": "This ⟦knot⟧ won't come undone."
+    },
+    {
+      "n": 1844,
+      "rank": 2284,
+      "word": "مستقل",
+      "pos": "adj",
+      "meaning": "(mostaghel) independent",
+      "sentence": "دخترم خیلی ⟦مستقل⟧ است.",
+      "translation": "My daughter is very ⟦independent⟧."
+    },
+    {
+      "n": 1845,
+      "rank": 2285,
+      "word": "محور",
+      "pos": "noun",
+      "meaning": "(mehvar) axis; axle; focus",
+      "sentence": "زمین به دور ⟦محور⟧ خودش می‌چرخد.",
+      "translation": "The earth turns on its ⟦axis⟧."
+    },
+    {
+      "n": 1846,
+      "rank": 2286,
+      "word": "عموم",
+      "pos": "noun",
+      "meaning": "(omum) the public (عموم مردم: the general public)",
+      "sentence": "این باغ برای ⟦عموم⟧ باز است.",
+      "translation": "This garden is open to the ⟦public⟧."
+    },
+    {
+      "n": 1847,
+      "rank": 2287,
+      "word": "الکترونیک",
+      "pos": "noun",
+      "meaning": "(elektronik) electronics",
+      "sentence": "او در یک فروشگاه ⟦الکترونیک⟧ کار می‌کند.",
+      "translation": "He works in an ⟦electronics⟧ shop."
+    },
+    {
+      "n": 1848,
+      "rank": 2288,
+      "word": "آشپزخانه",
+      "pos": "noun",
+      "meaning": "(âshpazkhâne) kitchen",
+      "sentence": "مادرم در ⟦آشپزخانه⟧ است.",
+      "translation": "My mother is in the ⟦kitchen⟧."
+    },
+    {
+      "n": 1849,
+      "rank": 2289,
+      "word": "عذاب",
+      "pos": "noun",
+      "meaning": "(azâb) torment; suffering (عذاب وجدان: a guilty conscience)",
+      "sentence": "⟦عذاب وجدان⟧ دارم.",
+      "translation": "I have a ⟦guilty conscience⟧."
+    },
+    {
+      "n": 1850,
+      "rank": 2292,
+      "word": "شاعر",
+      "pos": "noun",
+      "meaning": "(shâ'er) poet",
+      "sentence": "پدرش ⟦شاعر⟧ بود.",
+      "translation": "Her father was a ⟦poet⟧."
+    },
+    {
+      "n": 1851,
+      "rank": 2293,
+      "word": "چینی",
+      "pos": "adj",
+      "meaning": "(chini) Chinese; china (porcelain)",
+      "sentence": "من غذای ⟦چینی⟧ دوست دارم.",
+      "translation": "I like ⟦Chinese⟧ food."
+    },
+    {
+      "n": 1852,
+      "rank": 2294,
+      "word": "مجرم",
+      "pos": "noun",
+      "meaning": "(mojrem) criminal; offender",
+      "sentence": "پلیس ⟦مجرم⟧ را دستگیر کرد.",
+      "translation": "The police arrested the ⟦criminal⟧."
+    },
+    {
+      "n": 1853,
+      "rank": 2295,
+      "word": "تشویق",
+      "pos": "noun",
+      "meaning": "(tashvigh) encouragement; applause (تشویق کردن: to encourage; to cheer)",
+      "sentence": "مردم بازیکنان را ⟦تشویق⟧ کردند.",
+      "translation": "The crowd ⟦cheered⟧ the players."
+    },
+    {
+      "n": 1854,
+      "rank": 2296,
+      "word": "مدار",
+      "pos": "noun",
+      "meaning": "(madâr) orbit; circuit",
+      "sentence": "ماهواره در ⟦مدار⟧ زمین است.",
+      "translation": "The satellite is in ⟦orbit⟧ around the Earth."
+    },
+    {
+      "n": 1855,
+      "rank": 2298,
+      "word": "محترم",
+      "pos": "adj",
+      "meaning": "(mohtaram) respected; respectable",
+      "sentence": "خانواده‌ی او خیلی ⟦محترم⟧ هستند.",
+      "translation": "Her family is very ⟦respectable⟧."
+    },
+    {
+      "n": 1856,
+      "rank": 2299,
+      "word": "نماد",
+      "pos": "noun",
+      "meaning": "(namâd) symbol",
+      "sentence": "کبوتر ⟦نماد⟧ صلح است.",
+      "translation": "The dove is a ⟦symbol⟧ of peace."
+    },
+    {
+      "n": 1857,
+      "rank": 2300,
+      "word": "اخلاق",
+      "pos": "noun",
+      "meaning": "(akhlâgh) morals; character; temper (خوش‌اخلاق: good-natured)",
+      "sentence": "او ⟦اخلاق⟧ خیلی خوبی دارد.",
+      "translation": "He has a really nice ⟦character⟧."
+    },
+    {
+      "n": 1858,
+      "rank": 2301,
+      "word": "طناب",
+      "pos": "noun",
+      "meaning": "(tanâb) rope",
+      "sentence": "این ⟦طناب⟧ را محکم بگیر.",
+      "translation": "Hold this ⟦rope⟧ tight."
+    },
+    {
+      "n": 1859,
+      "rank": 2302,
+      "word": "وعده",
+      "pos": "noun",
+      "meaning": "(va'de) promise; meal (وعده دادن: to promise)",
+      "sentence": "او ⟦وعده⟧ داد که کمک کند.",
+      "translation": "He ⟦promised⟧ to help."
+    },
+    {
+      "n": 1860,
+      "rank": 2303,
+      "word": "محاکمه",
+      "pos": "noun",
+      "meaning": "(mohâkeme) trial (محاکمه کردن: to try, in court)",
+      "sentence": "⟦محاکمه⟧‌ی او هفته‌ی بعد است.",
+      "translation": "His ⟦trial⟧ is next week."
+    },
+    {
+      "n": 1861,
+      "rank": 2304,
+      "word": "نفع",
+      "pos": "noun",
+      "meaning": "(naf') benefit; interest (به نفع: in favour of)",
+      "sentence": "این قانون به ⟦نفع⟧ مردم است.",
+      "translation": "This law is in the people's ⟦interest⟧."
+    },
+    {
+      "n": 1862,
+      "rank": 2306,
+      "word": "عمه",
+      "pos": "noun",
+      "meaning": "(amme) aunt (father's sister)",
+      "sentence": "⟦عمه‌ام⟧ برای ما کیک پخت.",
+      "translation": "My ⟦aunt⟧ baked us a cake."
+    },
+    {
+      "n": 1863,
+      "rank": 2308,
+      "word": "سرور",
+      "pos": "noun",
+      "meaning": "(sarvar) lord; master; (server) computer server",
+      "sentence": "بله، ⟦سرور⟧ من.",
+      "translation": "Yes, my ⟦lord⟧."
+    },
+    {
+      "n": 1864,
+      "rank": 2311,
+      "word": "ختم",
+      "pos": "noun",
+      "meaning": "(khatm) end; memorial service (ختم شدن: to end)",
+      "sentence": "فردا ⟦ختم⟧ پدربزرگش است.",
+      "translation": "His grandfather's ⟦memorial service⟧ is tomorrow."
+    },
+    {
+      "n": 1865,
+      "rank": 2312,
+      "word": "جزء",
+      "pos": "noun",
+      "meaning": "(joz') part; component",
+      "sentence": "ورزش ⟦جزء⟧ مهمی از زندگی من است.",
+      "translation": "Exercise is an important ⟦part⟧ of my life."
+    },
+    {
+      "n": 1866,
+      "rank": 2314,
+      "word": "شبانه",
+      "pos": "adj",
+      "meaning": "(shabâne) night; nightly (شبانه‌روزی: round-the-clock)",
+      "sentence": "اتوبوس ⟦شبانه⟧ ساعت دوازده حرکت می‌کند.",
+      "translation": "The ⟦night⟧ bus leaves at twelve."
+    },
+    {
+      "n": 1867,
+      "rank": 2315,
+      "word": "والدین",
+      "pos": "noun",
+      "meaning": "(vâledeyn) parents",
+      "sentence": "⟦والدین⟧ باید با بچه‌ها حرف بزنند.",
+      "translation": "⟦Parents⟧ should talk with their children."
+    },
+    {
+      "n": 1868,
+      "rank": 2316,
+      "word": "لغو",
+      "pos": "noun",
+      "meaning": "(laghv) cancellation (لغو کردن: to cancel; لغو شدن: to be cancelled)",
+      "sentence": "پرواز ما ⟦لغو⟧ شد.",
+      "translation": "Our flight was ⟦cancelled⟧."
+    },
+    {
+      "n": 1869,
+      "rank": 2321,
+      "word": "مظنون",
+      "pos": "noun",
+      "meaning": "(maznun) suspect",
+      "sentence": "⟦مظنون⟧ اصلی فرار کرد.",
+      "translation": "The main ⟦suspect⟧ escaped."
+    },
+    {
+      "n": 1870,
+      "rank": 2322,
+      "word": "سیب",
+      "pos": "noun",
+      "meaning": "(sib) apple",
+      "sentence": "هر روز یک ⟦سیب⟧ می‌خورم.",
+      "translation": "I eat an ⟦apple⟧ every day."
+    },
+    {
+      "n": 1871,
+      "rank": 2324,
+      "word": "خواهشاً",
+      "pos": "adv",
+      "meaning": "(khâheshan) please (spoken)",
+      "sentence": "⟦خواهشاً⟧ در را ببند.",
+      "translation": "⟦Please⟧ shut the door."
+    },
+    {
+      "n": 1872,
+      "rank": 2326,
+      "word": "دیدگاه",
+      "pos": "noun",
+      "meaning": "(didgâh) point of view; perspective",
+      "sentence": "من ⟦دیدگاه⟧ تو را درک می‌کنم.",
+      "translation": "I understand your ⟦point of view⟧."
+    },
+    {
+      "n": 1873,
+      "rank": 2327,
+      "word": "نمره",
+      "pos": "noun",
+      "meaning": "(nomre) mark; grade; (of clothes) size",
+      "sentence": "در امتحان ریاضی ⟦نمره⟧‌ی خوبی گرفتم.",
+      "translation": "I got a good ⟦mark⟧ in the maths exam."
+    },
+    {
+      "n": 1874,
+      "rank": 2328,
+      "word": "گرما",
+      "pos": "noun",
+      "meaning": "(garmâ) heat",
+      "sentence": "این ⟦گرما⟧ را نمی‌توانم تحمل کنم.",
+      "translation": "I can't stand this ⟦heat⟧."
+    },
+    {
+      "n": 1875,
+      "rank": 2334,
+      "word": "یخ",
+      "pos": "noun",
+      "meaning": "(yakh) ice (یخ زدن: to freeze)",
+      "sentence": "لطفاً در نوشابه‌ام ⟦یخ⟧ نریز.",
+      "translation": "Please don't put ⟦ice⟧ in my drink."
+    },
+    {
+      "n": 1876,
+      "rank": 2335,
+      "word": "تمایل",
+      "pos": "noun",
+      "meaning": "(tamâyol) wish; inclination (تمایل داشتن: to want; to be inclined)",
+      "sentence": "او ⟦تمایل⟧ ندارد با ما بیاید.",
+      "translation": "He isn't ⟦keen⟧ to come with us."
+    },
+    {
+      "n": 1877,
+      "rank": 2336,
+      "word": "گرچه",
+      "pos": "conj",
+      "meaning": "(garche) although",
+      "sentence": "⟦گرچه⟧ گران بود، آن را خریدم.",
+      "translation": "⟦Although⟧ it was expensive, I bought it."
+    },
+    {
+      "n": 1878,
+      "rank": 2337,
+      "word": "محقق",
+      "pos": "noun",
+      "meaning": "(mohaghegh) researcher",
+      "sentence": "او ⟦محقق⟧ دانشگاه است.",
+      "translation": "She's a university ⟦researcher⟧."
+    },
+    {
+      "n": 1879,
+      "rank": 2338,
+      "word": "قائل",
+      "pos": "adj",
+      "meaning": "(ghâ'el) holding (a view) (احترام قائل بودن: to have respect)",
+      "sentence": "برای او احترام زیادی ⟦قائل⟧ هستم.",
+      "translation": "I ⟦hold⟧ him in great respect."
+    },
+    {
+      "n": 1880,
+      "rank": 2339,
+      "word": "ویروس",
+      "pos": "noun",
+      "meaning": "(virus) virus",
+      "sentence": "این ⟦ویروس⟧ خیلی سریع پخش می‌شود.",
+      "translation": "This ⟦virus⟧ spreads very fast."
+    },
+    {
+      "n": 1881,
+      "rank": 2340,
+      "word": "فعلی",
+      "pos": "adj",
+      "meaning": "(fe'li) current; present",
+      "sentence": "آدرس ⟦فعلی⟧ شما چیست؟",
+      "translation": "What's your ⟦current⟧ address?"
+    },
+    {
+      "n": 1882,
+      "rank": 2341,
+      "word": "نادیده",
+      "pos": "adj",
+      "meaning": "(nâdide) unseen (نادیده گرفتن: to ignore)",
+      "sentence": "حرف‌های او را ⟦نادیده⟧ بگیر.",
+      "translation": "⟦Ignore⟧ what he says."
+    },
+    {
+      "n": 1883,
+      "rank": 2342,
+      "word": "منفعت",
+      "pos": "noun",
+      "meaning": "(manfa'at) benefit; profit; interest",
+      "sentence": "او فقط به ⟦منفعت⟧ خودش فکر می‌کند.",
+      "translation": "He only thinks about his own ⟦interests⟧."
+    },
+    {
+      "n": 1884,
+      "rank": 2343,
+      "word": "تمیز",
+      "pos": "adj",
+      "meaning": "(tamiz) clean",
+      "sentence": "اتاقت خیلی ⟦تمیز⟧ است.",
+      "translation": "Your room is very ⟦clean⟧."
+    },
+    {
+      "n": 1885,
+      "rank": 2344,
+      "word": "بافت",
+      "pos": "noun",
+      "meaning": "(bâft) texture; tissue; weave",
+      "sentence": "⟦بافت⟧ این پارچه خیلی نرم است.",
+      "translation": "This fabric has a very soft ⟦texture⟧."
+    },
+    {
+      "n": 1886,
+      "rank": 2345,
+      "word": "تعمیر",
+      "pos": "noun",
+      "meaning": "(ta'mir) repair (تعمیر کردن: to repair)",
+      "sentence": "ماشینم را برای ⟦تعمیر⟧ بردم.",
+      "translation": "I took my car in for ⟦repair⟧."
+    },
+    {
+      "n": 1887,
+      "rank": 2346,
+      "word": "قوم",
+      "pos": "noun",
+      "meaning": "(ghowm) people; ethnic group (اقوام: relatives; قوم و خویش: relatives)",
+      "sentence": "برای عید به دیدن ⟦اقوام⟧ می‌رویم.",
+      "translation": "We visit our ⟦relatives⟧ at New Year.",
+      "form": "اقوام"
+    },
+    {
+      "n": 1888,
+      "rank": 2347,
+      "word": "رایگان",
+      "pos": "adj",
+      "meaning": "(râygân) free (of charge)",
+      "sentence": "ورود به موزه ⟦رایگان⟧ است.",
+      "translation": "Entry to the museum is ⟦free⟧."
+    },
+    {
+      "n": 1889,
+      "rank": 2348,
+      "word": "فرایند",
+      "pos": "noun",
+      "meaning": "(farâyand) process",
+      "sentence": "⟦فرایند⟧ ثبت‌نام خیلی آسان است.",
+      "translation": "The registration ⟦process⟧ is very easy."
+    },
+    {
+      "n": 1890,
+      "rank": 2350,
+      "word": "محرمانه",
+      "pos": "adj",
+      "meaning": "(mahramâne) confidential; secret",
+      "sentence": "این اطلاعات ⟦محرمانه⟧ است.",
+      "translation": "This information is ⟦confidential⟧."
+    },
+    {
+      "n": 1891,
+      "rank": 2351,
+      "word": "طلایی",
+      "pos": "adj",
+      "meaning": "(talâyi) golden; gold-coloured",
+      "sentence": "او یک ساعت ⟦طلایی⟧ دارد.",
+      "translation": "He has a ⟦gold⟧ watch."
+    },
+    {
+      "n": 1892,
+      "rank": 2352,
+      "word": "اختراع",
+      "pos": "noun",
+      "meaning": "(ekhterâ') invention (اختراع کردن: to invent)",
+      "sentence": "چه کسی تلفن را ⟦اختراع⟧ کرد؟",
+      "translation": "Who ⟦invented⟧ the telephone?"
+    },
+    {
+      "n": 1893,
+      "rank": 2353,
+      "word": "کلام",
+      "pos": "noun",
+      "meaning": "(kalâm) speech; words (در یک کلام: in a word)",
+      "sentence": "در یک ⟦کلام⟧، عالی بود.",
+      "translation": "In a ⟦word⟧, it was great."
+    },
+    {
+      "n": 1894,
+      "rank": 2354,
+      "word": "کوچه",
+      "pos": "noun",
+      "meaning": "(kuche) lane; alley",
+      "sentence": "خانه‌ی ما ته این ⟦کوچه⟧ است.",
+      "translation": "Our house is at the end of this ⟦lane⟧."
+    },
+    {
+      "n": 1895,
+      "rank": 2356,
+      "word": "اشک",
+      "pos": "noun",
+      "meaning": "(ashk) tear (from the eye)",
+      "sentence": "⟦اشک⟧ در چشم‌هایش جمع شد.",
+      "translation": "⟦Tears⟧ filled her eyes."
+    },
+    {
+      "n": 1896,
+      "rank": 2357,
+      "word": "عمراً",
+      "pos": "adv",
+      "meaning": "(omran) no way; never (spoken)",
+      "sentence": "⟦عمراً⟧ با او بیرون بروم!",
+      "translation": "⟦No way⟧ am I going out with him!"
+    },
+    {
+      "n": 1897,
+      "rank": 2358,
+      "word": "شهریور",
+      "pos": "noun",
+      "meaning": "(shahrivar) Shahrivar (the sixth month, August to September)",
+      "sentence": "آخر ⟦شهریور⟧ هوا خنک‌تر می‌شود.",
+      "translation": "At the end of ⟦Shahrivar⟧ the weather gets cooler."
+    },
+    {
+      "n": 1898,
+      "rank": 2359,
+      "word": "استقبال",
+      "pos": "noun",
+      "meaning": "(esteghbâl) welcome; reception (استقبال کردن: to welcome)",
+      "sentence": "همه به ⟦استقبال⟧ ما آمدند.",
+      "translation": "Everyone came out to ⟦welcome⟧ us."
+    },
+    {
+      "n": 1899,
+      "rank": 2360,
+      "word": "تغذیه",
+      "pos": "noun",
+      "meaning": "(taghziye) nutrition; diet; feeding",
+      "sentence": "⟦تغذیه⟧‌ی سالم برای بچه‌ها مهم است.",
+      "translation": "Healthy ⟦eating⟧ is important for children."
+    },
+    {
+      "n": 1900,
+      "rank": 2361,
+      "word": "نوشیدنی",
+      "pos": "noun",
+      "meaning": "(nushidani) drink; beverage",
+      "sentence": "چه ⟦نوشیدنی⟧‌ای میل دارید؟",
+      "translation": "What would you like to ⟦drink⟧?"
     }
   ]
 }
