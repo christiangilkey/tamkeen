@@ -15,6 +15,9 @@ One record per episode uid: {kind, ts, pos, dur, frac, done, title, sub}
     title, sub  its title and where it is from (for "Continue"), at most 200 characters each
     fav, fts    a favourite (prototype "favourites", web/js/favourites.js): fav 1 if it is one, 0 if it was taken out,
                 and fts when that was last changed (ms). Both only there once it has been marked (fts > 0).
+    undone      when it was marked as not watched (ms; prototype "mark_watched", web/js/watched.js), only there once it
+                has been: it is finished only while done is later than undone. Both are kept from either copy (the
+                larger), so marking it again later, or playing it to the end, finishes it again.
 
 Two copies merge item by item: the one used last wins, but "finished" and a page's furthest point are kept from both,
 and the favourite mark changed last wins (on a tie, marked). Favourites are all kept, like finished ones.
@@ -70,11 +73,14 @@ def clean_entry(rec: Any) -> dict[str, Any] | None:
            "ts": _int(rec.get("ts")), "pos": _int(rec.get("pos")), "dur": _int(rec.get("dur")),
            "frac": _frac(rec.get("frac")), "done": _int(rec.get("done")),
            "title": _text(rec.get("title")), "sub": _text(rec.get("sub"))}
+    undone = _int(rec.get("undone"))
+    if undone:
+        out["undone"] = undone
     fts = _int(rec.get("fts"))
     if fts:
         out["fav"] = 1 if rec.get("fav") is True or (type(rec.get("fav")) in (int, float) and rec.get("fav") == 1) else 0
         out["fts"] = fts
-    if not out["ts"] and not out["done"] and not fts:
+    if not out["ts"] and not out["done"] and not fts and not undone:
         return None
     return out
 
@@ -114,6 +120,9 @@ def merge_entry(a: dict[str, Any] | None, b: dict[str, Any] | None) -> dict[str,
     out = {**win, "done": max(a["done"], b["done"]), "frac": max(a["frac"], b["frac"])}
     out.pop("fav", None)
     out.pop("fts", None)
+    out.pop("undone", None)
+    if undone := max(a.get("undone", 0), b.get("undone", 0)):  # (marked as not watched: the later)
+        out["undone"] = undone
     fa, fb = a.get("fts", 0), b.get("fts", 0)
     if fa or fb:  # the favourite mark changed last; on a tie, marked
         out["fts"] = max(fa, fb)

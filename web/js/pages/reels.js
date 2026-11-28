@@ -36,6 +36,7 @@ import { allProgress } from "../progress.js";
 import { arrowButtons, dictationButton, dictationOn, dictationPanel } from "../components/dictation.js";
 import { pieceWords, sentencesFromWords, wordNear, wordUnits } from "../dictation.js";
 import { favButton } from "../components/favbutton.js";
+import { holdMenu } from "../components/itemmenu.js";
 
 export const REEL_TYPE = "video/instagram";
 export const REELS_FEED = "local:reels";
@@ -178,6 +179,7 @@ async function renderList(view) {
       row.querySelector("button").onclick = async () => {
         try { await api(`/episodes/${ep.id}`, { method: "DELETE" }); row.remove(); } catch (e) { toast(e.message, { error: true }); }
       };
+      holdMenu(row, () => ep, { onChange: drawList }); // press and hold (or right-click): Mark as watched… (prototype mark_watched)
       list.append(row);
     }
   }

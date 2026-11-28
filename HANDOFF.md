@@ -10578,3 +10578,31 @@ favorites folder. Same with podcasts, videos, books, all that stuff, and files, 
   (`#/library?show=lessons&lesson=<id>`, lessonpanel.js `openId`). Content's Home map gets a Favourites bubble for free.
 - Tests: `tests/js/favourites.test.mjs` (two devices through the phone-style app), `tests/test_listening.py` (the route
   and `ids`), the shared cases. Pictures: the notes folder of the session that built it, `favourites/`.
+
+## Hold for a menu: Mark as watched by hand, and Mark as not watched (2026-11-28; prototype `mark_watched`, NOT released)
+
+The owner, 2026-11-28: "I want to be able to mark videos, reels, and podcasts as watched manually as well, so that way it
+goes down to the bottom of my list. Not just by watching the whole thing. Maybe as a long press." Of the Main Chat's
+mock-ups he chose "Option A, hold for a menu" and "after: it moves down, with Undo".
+
+- **The menu:** `web/js/components/itemmenu.js` `holdMenu(el, epOf, {onChange})` on every Library card and row
+  (pages/library.js card() and epRow()) and every reel on the Reels page (pages/reels.js drawList). A finger or pen held
+  500 ms (not moved 10 px) or a right-click opens `openItemSheet`: the app's own sheet (openModal, `item-sheet-back`; it
+  rises from the bottom on a phone) with the picture and title, then Mark as watched / listened to / read (by kind:
+  `finishWord`; "not" when finished), teal and first; Add to / Take out of favourites (prototype favourites); Share where
+  `mediaFromEpisode` allows it (sendmedia.js `shareMedia`). No "Move to a folder": the Library has no folders of its own.
+  Holding never opens the item (the tap that ends a hold is swallowed); a short tap still does. The finger that opened the
+  sheet lifting is not a tap outside it (`held`: before this, the sheet closed as soon as it opened).
+- **Known limit:** the YouTube card in the middle of the screen plays a silent preview in YouTube's own frame
+  (ytpreview.js), which takes touches on its picture; holding its title or channel line works.
+- **Marks and sync:** watched.js `markWatched` now also keeps `watchedAt` {id: ms}; `unmarkWatched` keeps `unwatched` {id: ms}
+  and takes it out of the list. listensync sends them as the record's `done` / `undone`; app/listening.py and
+  web/js/listening.js keep `undone` (only there once set) and merge it as the larger, like `done`: finished only while
+  done > undone, so marking again or playing to the end finishes it again. `takeWatchMarks` takes in the others' (an older
+  mark from elsewhere never undoes a newer one here). libsort.js `stateOf`: marked not watched since last played is never
+  "done" (back among the new, or in progress if left part way); `watchedIds()` carries the `undone` Map for that.
+- **The list:** setFinished redraws the list (it moves down among the finished, with the usual Watched label) and shows
+  "Marked as watched · Undo" (toast with an action, 5 s). In the usual order, a small "Watched" (or Listened to, Read)
+  heading `.lib-done-head` sits above the first finished card when some unfinished ones come before.
+- Tests: `tests/js/markwatched.test.mjs` (two devices, the order, the source of the menu), new merge cases at the end of
+  `tests/fixtures/listening_cases.json`. Pictures: the building session's notes folder, `mark-watched/`.

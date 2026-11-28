@@ -7190,6 +7190,71 @@
   "f": "web/js/components/homemap.js"
  },
  {
+  "id": "d1cc3212",
+  "k": "Mark as watched",
+  "f": "web/js/components/itemmenu.js"
+ },
+ {
+  "id": "c3f3c38a",
+  "k": "Mark as not watched",
+  "f": "web/js/components/itemmenu.js"
+ },
+ {
+  "id": "2946fd9d",
+  "k": "Marked as watched",
+  "f": "web/js/components/itemmenu.js"
+ },
+ {
+  "id": "8f9c3763",
+  "k": "Marked as not watched",
+  "f": "web/js/components/itemmenu.js"
+ },
+ {
+  "id": "91beb09a",
+  "k": "Mark as listened to",
+  "f": "web/js/components/itemmenu.js"
+ },
+ {
+  "id": "fbab459c",
+  "k": "Mark as not listened to",
+  "f": "web/js/components/itemmenu.js"
+ },
+ {
+  "id": "2c9f14b3",
+  "k": "Marked as listened to",
+  "f": "web/js/components/itemmenu.js"
+ },
+ {
+  "id": "d9a3a531",
+  "k": "Marked as not listened to",
+  "f": "web/js/components/itemmenu.js"
+ },
+ {
+  "id": "c1ee860b",
+  "k": "Mark as read",
+  "f": "web/js/components/itemmenu.js"
+ },
+ {
+  "id": "d339f1eb",
+  "k": "Mark as not read",
+  "f": "web/js/components/itemmenu.js"
+ },
+ {
+  "id": "d78217d9",
+  "k": "Marked as read",
+  "f": "web/js/components/itemmenu.js"
+ },
+ {
+  "id": "d0f18a76",
+  "k": "Marked as not read",
+  "f": "web/js/components/itemmenu.js"
+ },
+ {
+  "id": "39fc7212",
+  "k": "Undo",
+  "f": "web/js/components/itemmenu.js"
+ },
+ {
   "id": "7fab27b4",
   "k": "the Claude Console",
   "f": "web/js/components/keyhelp.js"
@@ -24917,11 +24982,6 @@
  {
   "id": "8c502727",
   "k": "“{0}” marked as known",
-  "f": "web/js/lexicon/seen.js"
- },
- {
-  "id": "39fc7212",
-  "k": "Undo",
   "f": "web/js/lexicon/seen.js"
  },
  {

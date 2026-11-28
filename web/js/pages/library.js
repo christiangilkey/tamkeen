@@ -41,6 +41,7 @@ import { dropZone } from "../filedrop.js";
 import { BOOK_DROP } from "../books.js";
 import { EVENT as FAV_EVENT, favouriteIds } from "../favourites.js";
 import { favButton } from "../components/favbutton.js";
+import { holdMenu } from "../components/itemmenu.js";
 import { LESSONS_FEED } from "../lessons.js";
 import { readState as lessonState } from "../lessonstore.js";
 
@@ -871,6 +872,7 @@ export async function render(view, { feedId: routeFeed, query }) {
       updateSelection();
     };
     row._ep = ep;
+    holdMenu(row, () => row._ep, { onChange: () => loadEpisodes() }); // (press and hold, or right-click: prototype mark_watched)
     renderStatus(row);
     return row;
   }
@@ -965,6 +967,7 @@ export async function render(view, { feedId: routeFeed, query }) {
     };
     row._ep = ep;
     row.dataset.sig = sig;
+    holdMenu(row, () => row._ep, { onChange: () => loadEpisodes() }); // (press and hold, or right-click: prototype mark_watched)
     renderStatus(row);
     return row;
   }
@@ -1340,7 +1343,18 @@ export async function render(view, { feedId: routeFeed, query }) {
       if (!arranged.length) listEl.append(h(`<div class="empty">No episodes match this filter.</div>`));
       if (!stopPreviews) stopPreviews = scrollPreviews(listEl); // (YouTube's cards only: no other card has data-video)
     }
-    for (const ep of arranged.slice(drawn, drawn + CARD_PAGE)) listEl.append(card(ep));
+    for (const ep of arranged.slice(drawn, drawn + CARD_PAGE)) {
+      const row = card(ep);
+      // Where the finished ones start, in the usual order: a small "Watched" (or Listened to, Read) heading above them
+      // (prototype mark_watched; the owner's mock-up, 2026-11-28). Not when they are all there is.
+      const before = listEl.lastElementChild; // (the card drawn last, if any)
+      if (feature("mark_watched") && row.dataset.state === "done" && before && before.classList.contains("yt-card") && before.dataset.state !== "done" && readChoice().sort === "suggested") {
+        const head = h(`<h3 class="lib-done-head"></h3>`);
+        head.textContent = doneWord(kind);
+        listEl.append(head);
+      }
+      listEl.append(row);
+    }
     drawn = Math.min(arranged.length, drawn + CARD_PAGE);
     $("#more").hidden = drawn >= arranged.length;
   }

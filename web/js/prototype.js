@@ -64,6 +64,7 @@ export const PROTOTYPES = {
   boat: { name: "The steam boat: a small wooden paddle steamer moored at the end of the village pier (one plank longer); tap it and your creature goes aboard to the other ponds and fishes from its foredeck, at the village's size; changing pond, the boat steams off and comes in again (Lantern bay is still fished from the pier's chair)", released: true, since: "2026-11-28" },
   meaning_first: { name: "Add words from the meaning: leave the word empty and type its meaning (or paste \"= library\"), and Tamkeen finds the word in the language you're learning, then fills in the rest", released: true, since: "2026-11-25" },
   favourites: { name: "Favourites: a heart at the top of every player and reader (podcasts, YouTube, reels, books and audiobooks, Movies/TV, webpages, your own files and lessons) and a Favourites place in Content with all of them, the one marked last first, with chips for one kind; synced to your other devices through your own Google Drive", released: false, since: "2026-11-28" },
+  mark_watched: { name: "Hold for a menu: press and hold anything in Content (or a reel on the Reels page), or right-click it on a computer, for a sheet with Mark as watched (listened to, read; or not), Add to favourites and Share; marked, it goes down among the finished ones under a small Watched heading, with Undo; synced to your other devices, the un-marking too", released: false, since: "2026-11-28" },
 };
 
 const KEY = "tamkeenPrototype";

@@ -1,0 +1,13 @@
+# Mark as watched (prototype mark_watched): the hold menu's first line and its Undo bar
+d1cc3212	본 것으로 표시
+c3f3c38a	안 본 것으로 표시
+2946fd9d	본 것으로 표시했습니다
+8f9c3763	안 본 것으로 표시했습니다
+91beb09a	들은 것으로 표시
+fbab459c	안 들은 것으로 표시
+2c9f14b3	들은 것으로 표시했습니다
+d9a3a531	안 들은 것으로 표시했습니다
+c1ee860b	읽은 것으로 표시
+d339f1eb	안 읽은 것으로 표시
+d78217d9	읽은 것으로 표시했습니다
+d0f18a76	안 읽은 것으로 표시했습니다

@@ -1,0 +1,13 @@
+# Mark as watched (prototype mark_watched): the hold menu's first line and its Undo bar
+d1cc3212	Marquer comme vu
+c3f3c38a	Marquer comme non vu
+2946fd9d	Marqué comme vu
+8f9c3763	Marqué comme non vu
+91beb09a	Marquer comme écouté
+fbab459c	Marquer comme non écouté
+2c9f14b3	Marqué comme écouté
+d9a3a531	Marqué comme non écouté
+c1ee860b	Marquer comme lu
+d339f1eb	Marquer comme non lu
+d78217d9	Marqué comme lu
+d0f18a76	Marqué comme non lu

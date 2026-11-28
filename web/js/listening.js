@@ -1,6 +1,7 @@
 // What has been listened to, watched and read, and how far, as the user's devices share it through the Drive sync:
 // one record per episode uid, {kind, ts, pos, dur, frac, done, title, sub}, and {fav, fts} once it has been marked a
-// favourite or taken out of them (prototype "favourites", favourites.js) (see app/listening.py, whose
+// favourite or taken out of them (prototype "favourites", favourites.js), and {undone} once marked as not watched
+// (prototype "mark_watched", watched.js: finished only while done is later) (see app/listening.py, whose
 // clean_state / merge_state these are the twins of; tests/fixtures/listening_cases.json keeps them in step).
 // Used by the phone's own app (mobile/src/js/backend.js, sync.js) and the page's go-between (listensync.js).
 
@@ -21,9 +22,11 @@ export function cleanEntry(rec) {
   if (!rec || typeof rec !== "object" || Array.isArray(rec)) return null;
   const out = { kind: KINDS.includes(rec.kind) ? rec.kind : "audio", ts: whole(rec.ts), pos: whole(rec.pos), dur: whole(rec.dur),
     frac: frac(rec.frac), done: whole(rec.done), title: text(rec.title), sub: text(rec.sub) };
+  const undone = whole(rec.undone);
+  if (undone) out.undone = undone;
   const fts = whole(rec.fts);
   if (fts) { out.fav = rec.fav === true || rec.fav === 1 ? 1 : 0; out.fts = fts; }
-  return out.ts || out.done || fts ? out : null;
+  return out.ts || out.done || fts || undone ? out : null;
 }
 
 /** When it was last used or marked. */
@@ -60,8 +63,10 @@ const rank = (a, b) => { for (const k of RANK) { const d = typeof a[k] === "stri
 export function mergeEntry(a, b) {
   if (!a || !b) return a || b || null;
   const win = rank(a, b) >= 0 ? a : b;
-  const { fav, fts, ...rest } = win; // eslint-disable-line no-unused-vars
+  const { fav, fts, undone, ...rest } = win; // eslint-disable-line no-unused-vars
   const out = { ...rest, done: Math.max(a.done, b.done), frac: Math.max(a.frac, b.frac) };
+  const un = Math.max(a.undone || 0, b.undone || 0); // (marked as not watched: the later)
+  if (un) out.undone = un;
   const fa = a.fts || 0, fb = b.fts || 0;
   if (fa || fb) {
     out.fts = Math.max(fa, fb);

@@ -21,10 +21,17 @@ export const DEFAULT_CHOICE = Object.freeze({ show: STATES, sort: "suggested" })
 
 const isBook = (ep) => (ep.audio_type || "") === "text/book";
 
-/** Where `ep` is up to: "progress", "new" or "done". `p`: its progress.js entry (or none); `watched`: watched.js ids. */
+/** Where `ep` is up to: "progress", "new" or "done". `p`: its progress.js entry (or none); `watched`: watched.js ids.
+ *  Marked as not watched (watched.undone, prototype mark_watched) since it was last played: never "done", even played to
+ *  its end; back among the new, or in progress if it was left part way. */
 export function stateOf(ep, p, watched) {
   const id = String(ep.id);
   if (watched && watched.has(id)) return "done";
+  const undone = watched && watched.undone instanceof Map ? watched.undone.get(id) || 0 : 0;
+  if (undone && (!p || undone >= (p.ts || 0))) {
+    const was = stateOf(ep, p, null);
+    return was === "done" ? "new" : was;
+  }
   if (!p) return "new";
   if (p.kind === "page") {
     const frac = Number(p.frac) || 0;

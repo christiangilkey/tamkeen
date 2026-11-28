@@ -598,6 +598,20 @@ label.check input { margin-top: var(--s-4); }
 .ep.yt-card .status .row { justify-content: flex-start; gap: var(--s-8); }
 .ep.yt-card .status .pill.done { display: none; } /* (transcribed: the usual state, so a card only says when it is not) */
 @media (max-width: 600px) { .yt-actions { padding-inline-start: 0; } }
+/* Where the finished ones start, in the Library's usual order (prototype mark_watched): "Watched" (or Listened to, Read). */
+.lib-done-head { grid-column: 1 / -1; margin: var(--s-16) 0 calc(-1 * var(--s-16)); font-size: var(--fs-14); font-weight: 600; color: var(--ink-2); line-height: var(--lh-head); }
+/* The hold menu (components/itemmenu.js, prototype mark_watched): the item's picture and title, then its actions as rows. */
+.item-sheet-back .modal-head { display: none; }
+.item-sheet-back .modal-body { padding: 0; }
+.is-head { display: flex; align-items: center; gap: var(--s-12); padding: var(--s-16) var(--s-24); border-bottom: 1px solid var(--line); }
+.is-pic { flex: none; width: 72px; aspect-ratio: 16 / 10; border-radius: var(--r-s); object-fit: cover; background: var(--surface-2); color: var(--ink-2); display: grid; place-items: center; }
+.is-text { min-width: 0; }
+.is-title { font-size: var(--fs-16); font-weight: 600; line-height: var(--lh-head); overflow-wrap: anywhere; }
+.is-sub { margin-top: var(--s-4); font-size: var(--fs-14); color: var(--ink-2); }
+.is-acts { display: flex; flex-direction: column; padding: var(--s-8) 0 var(--s-16); }
+.is-act { display: flex; align-items: center; justify-content: flex-start; gap: var(--s-16); width: 100%; min-height: 48px; margin: 0; padding: var(--s-12) var(--s-24); border: 0; border-radius: 0; background: none; color: var(--ink); font-size: var(--fs-16); font-weight: 400; text-align: start; }
+.is-act:hover, .is-act:focus-visible { background: var(--surface-2); }
+.is-act.main { color: var(--teal); font-weight: 600; }
 /* The Filter button (where the transcription pills were: they are in its popup now) and its popup. */
 .library.cards-kind .lib-main .lib-bar .tabs { display: none; }
 .library.cards-kind .lib-bar .filter-row { justify-content: flex-start; flex-wrap: nowrap; gap: var(--s-8); padding: var(--s-8) 0; }

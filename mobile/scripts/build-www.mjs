@@ -80,6 +80,7 @@ const SHARED = [
   "js/watched.js",
   "js/favourites.js",
   "js/components/favbutton.js",
+  "js/components/itemmenu.js",
   "js/folderlang.js",
   "js/playcover.js",
   "js/pages/reader.js",

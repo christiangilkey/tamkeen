@@ -1,0 +1,13 @@
+# Mark as watched (prototype mark_watched): the hold menu's first line and its Undo bar
+d1cc3212	Markahang napanood na
+c3f3c38a	Markahang hindi pa napapanood
+2946fd9d	Minarkahang napanood na
+8f9c3763	Minarkahang hindi pa napapanood
+91beb09a	Markahang napakinggan na
+fbab459c	Markahang hindi pa napapakinggan
+2c9f14b3	Minarkahang napakinggan na
+d9a3a531	Minarkahang hindi pa napapakinggan
+c1ee860b	Markahang nabasa na
+d339f1eb	Markahang hindi pa nababasa
+d78217d9	Minarkahang nabasa na
+d0f18a76	Minarkahang hindi pa nababasa
