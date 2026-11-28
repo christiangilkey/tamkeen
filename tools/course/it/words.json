@@ -20782,6 +20782,1851 @@
       "meaning": "the same to you; just as",
       "sentence": "Buona giornata! ⟦Altrettanto⟧!",
       "translation": "Have a nice day! ⟦Same to you⟧!"
+    },
+    {
+      "n": 2250,
+      "rank": 2548,
+      "word": "campionato",
+      "pos": "noun",
+      "meaning": "championship, league",
+      "sentence": "La Juve ha vinto il ⟦campionato⟧.",
+      "translation": "Juventus won the ⟦league⟧."
+    },
+    {
+      "n": 2251,
+      "rank": 2549,
+      "word": "aggiornamento",
+      "pos": "noun",
+      "meaning": "update",
+      "sentence": "Il telefono chiede un ⟦aggiornamento⟧.",
+      "translation": "The phone wants an ⟦update⟧."
+    },
+    {
+      "n": 2252,
+      "rank": 2550,
+      "word": "malapena",
+      "pos": "adv",
+      "meaning": "hardly (a malapena: barely)",
+      "sentence": "Riesco a ⟦malapena⟧ a vederti.",
+      "translation": "I can ⟦barely⟧ see you."
+    },
+    {
+      "n": 2253,
+      "rank": 2551,
+      "word": "stabile",
+      "pos": "adj",
+      "meaning": "stable, steady; (noun) building",
+      "sentence": "Le sue condizioni sono ⟦stabili⟧.",
+      "translation": "His condition is ⟦stable⟧.",
+      "form": "stabili"
+    },
+    {
+      "n": 2254,
+      "rank": 2552,
+      "word": "crudele",
+      "pos": "adj",
+      "meaning": "cruel",
+      "sentence": "Sei stato ⟦crudele⟧ con lei.",
+      "translation": "You were ⟦cruel⟧ to her."
+    },
+    {
+      "n": 2255,
+      "rank": 2554,
+      "word": "biondo",
+      "pos": "adj",
+      "meaning": "blond, fair",
+      "sentence": "Ha i capelli ⟦biondi⟧.",
+      "translation": "He has ⟦blond⟧ hair.",
+      "form": "biondi"
+    },
+    {
+      "n": 2256,
+      "rank": 2556,
+      "word": "uniforme",
+      "pos": "noun",
+      "meaning": "uniform",
+      "sentence": "I soldati portano l'⟦uniforme⟧.",
+      "translation": "The soldiers wear ⟦uniform⟧."
+    },
+    {
+      "n": 2257,
+      "rank": 2557,
+      "word": "sospendere",
+      "pos": "verb",
+      "meaning": "to suspend; to stop, call off",
+      "sentence": "Hanno ⟦sospeso⟧ la partita per la pioggia.",
+      "translation": "They ⟦stopped⟧ the match because of the rain.",
+      "form": "sospeso"
+    },
+    {
+      "n": 2258,
+      "rank": 2558,
+      "word": "definizione",
+      "pos": "noun",
+      "meaning": "definition",
+      "sentence": "Cerca la ⟦definizione⟧ sul dizionario.",
+      "translation": "Look up the ⟦definition⟧ in the dictionary."
+    },
+    {
+      "n": 2259,
+      "rank": 2559,
+      "word": "lettore",
+      "pos": "noun",
+      "meaning": "reader; player (DVD, MP3)",
+      "sentence": "È un grande ⟦lettore⟧ di gialli.",
+      "translation": "He's a great ⟦reader⟧ of crime novels."
+    },
+    {
+      "n": 2260,
+      "rank": 2561,
+      "word": "coso",
+      "pos": "noun",
+      "meaning": "thingy, whatsit",
+      "sentence": "Passami quel ⟦coso⟧ lì.",
+      "translation": "Pass me that ⟦thingy⟧ there."
+    },
+    {
+      "n": 2261,
+      "rank": 2563,
+      "word": "gratuito",
+      "pos": "adj",
+      "meaning": "free (of charge)",
+      "sentence": "Il parcheggio è ⟦gratuito⟧.",
+      "translation": "Parking is ⟦free⟧."
+    },
+    {
+      "n": 2262,
+      "rank": 2564,
+      "word": "sesto",
+      "pos": "adj",
+      "meaning": "sixth",
+      "sentence": "È arrivato ⟦sesto⟧ nella gara.",
+      "translation": "He came ⟦sixth⟧ in the race."
+    },
+    {
+      "n": 2263,
+      "rank": 2568,
+      "word": "ribelle",
+      "pos": "adj",
+      "meaning": "rebellious; (noun) rebel",
+      "sentence": "Da ragazzo ero molto ⟦ribelle⟧.",
+      "translation": "As a boy I was very ⟦rebellious⟧."
+    },
+    {
+      "n": 2264,
+      "rank": 2569,
+      "word": "fico",
+      "pos": "noun",
+      "meaning": "fig; (slang, also figo) cool",
+      "sentence": "D'estate mangiamo i ⟦fichi⟧ dall'albero.",
+      "translation": "In summer we eat ⟦figs⟧ off the tree.",
+      "form": "fichi"
+    },
+    {
+      "n": 2265,
+      "rank": 2570,
+      "word": "eterno",
+      "pos": "adj",
+      "meaning": "eternal, everlasting",
+      "sentence": "Roma è la città ⟦eterna⟧.",
+      "translation": "Rome is the ⟦Eternal⟧ City.",
+      "form": "eterna"
+    },
+    {
+      "n": 2266,
+      "rank": 2571,
+      "word": "cintura",
+      "pos": "noun",
+      "meaning": "belt (cintura di sicurezza: seat belt)",
+      "sentence": "Allacciate la ⟦cintura⟧!",
+      "translation": "Fasten your seat ⟦belt⟧!"
+    },
+    {
+      "n": 2267,
+      "rank": 2572,
+      "word": "sbattere",
+      "pos": "verb",
+      "meaning": "to bang, slam; to beat (eggs)",
+      "sentence": "Non ⟦sbattere⟧ la porta!",
+      "translation": "Don't ⟦slam⟧ the door!"
+    },
+    {
+      "n": 2268,
+      "rank": 2573,
+      "word": "escludere",
+      "pos": "verb",
+      "meaning": "to exclude, rule out",
+      "sentence": "Non posso ⟦escludere⟧ niente.",
+      "translation": "I can't ⟦rule out⟧ anything."
+    },
+    {
+      "n": 2269,
+      "rank": 2574,
+      "word": "statale",
+      "pos": "adj",
+      "meaning": "state, public; (noun) civil servant",
+      "sentence": "Mio figlio va a una scuola ⟦statale⟧.",
+      "translation": "My son goes to a ⟦state⟧ school."
+    },
+    {
+      "n": 2270,
+      "rank": 2575,
+      "word": "corona",
+      "pos": "noun",
+      "meaning": "crown",
+      "sentence": "Il re porta la ⟦corona⟧.",
+      "translation": "The king wears a ⟦crown⟧."
+    },
+    {
+      "n": 2271,
+      "rank": 2576,
+      "word": "seno",
+      "pos": "noun",
+      "meaning": "breast, bosom",
+      "sentence": "Allatta il bambino al ⟦seno⟧.",
+      "translation": "She's ⟦breast⟧feeding the baby."
+    },
+    {
+      "n": 2272,
+      "rank": 2577,
+      "word": "selvaggio",
+      "pos": "adj",
+      "meaning": "wild, savage",
+      "sentence": "Sono animali ⟦selvaggi⟧.",
+      "translation": "They're ⟦wild⟧ animals.",
+      "form": "selvaggi"
+    },
+    {
+      "n": 2273,
+      "rank": 2578,
+      "word": "consenso",
+      "pos": "noun",
+      "meaning": "consent; approval",
+      "sentence": "Serve il ⟦consenso⟧ dei genitori.",
+      "translation": "Parental ⟦consent⟧ is needed."
+    },
+    {
+      "n": 2274,
+      "rank": 2579,
+      "word": "proseguire",
+      "pos": "verb",
+      "meaning": "to continue, carry on",
+      "sentence": "⟦Prosegua⟧ dritto per due chilometri.",
+      "translation": "⟦Carry on⟧ straight for two kilometres.",
+      "form": "prosegua"
+    },
+    {
+      "n": 2275,
+      "rank": 2580,
+      "word": "eccitante",
+      "pos": "adj",
+      "meaning": "exciting",
+      "sentence": "È un'idea molto ⟦eccitante⟧.",
+      "translation": "It's a very ⟦exciting⟧ idea."
+    },
+    {
+      "n": 2276,
+      "rank": 2581,
+      "word": "sapore",
+      "pos": "noun",
+      "meaning": "taste, flavour",
+      "sentence": "Questa minestra non ha ⟦sapore⟧.",
+      "translation": "This soup has no ⟦taste⟧."
+    },
+    {
+      "n": 2277,
+      "rank": 2584,
+      "word": "patata",
+      "pos": "noun",
+      "meaning": "potato",
+      "sentence": "Faccio le ⟦patate⟧ al forno.",
+      "translation": "I'm making roast ⟦potatoes⟧.",
+      "form": "patate"
+    },
+    {
+      "n": 2278,
+      "rank": 2585,
+      "word": "durata",
+      "pos": "noun",
+      "meaning": "length, duration",
+      "sentence": "Qual è la ⟦durata⟧ del corso?",
+      "translation": "How ⟦long⟧ is the course?"
+    },
+    {
+      "n": 2279,
+      "rank": 2586,
+      "word": "somma",
+      "pos": "noun",
+      "meaning": "sum, amount",
+      "sentence": "È una bella ⟦somma⟧ di denaro.",
+      "translation": "It's a tidy ⟦sum⟧ of money."
+    },
+    {
+      "n": 2280,
+      "rank": 2587,
+      "word": "figurarsi",
+      "pos": "verb",
+      "meaning": "to imagine (figurati!: not at all, don't mention it)",
+      "sentence": "Grazie mille! – ⟦Figurati⟧!",
+      "translation": "Thanks a lot! – ⟦Don't mention it⟧!",
+      "form": "figurati"
+    },
+    {
+      "n": 2281,
+      "rank": 2589,
+      "word": "temporale",
+      "pos": "noun",
+      "meaning": "thunderstorm",
+      "sentence": "Sta arrivando un ⟦temporale⟧.",
+      "translation": "A ⟦thunderstorm⟧ is coming."
+    },
+    {
+      "n": 2282,
+      "rank": 2591,
+      "word": "connessione",
+      "pos": "noun",
+      "meaning": "connection",
+      "sentence": "La ⟦connessione⟧ è lentissima.",
+      "translation": "The ⟦connection⟧ is really slow."
+    },
+    {
+      "n": 2283,
+      "rank": 2592,
+      "word": "reagire",
+      "pos": "verb",
+      "meaning": "to react",
+      "sentence": "Come ha ⟦reagito⟧ tua madre?",
+      "translation": "How did your mother ⟦react⟧?",
+      "form": "reagito"
+    },
+    {
+      "n": 2284,
+      "rank": 2594,
+      "word": "felicità",
+      "pos": "noun",
+      "meaning": "happiness",
+      "sentence": "Ti auguro tanta ⟦felicità⟧.",
+      "translation": "I wish you much ⟦happiness⟧."
+    },
+    {
+      "n": 2285,
+      "rank": 2596,
+      "word": "app",
+      "pos": "noun",
+      "meaning": "app",
+      "sentence": "Prenoto il taxi con l'⟦app⟧.",
+      "translation": "I book the taxi with the ⟦app⟧."
+    },
+    {
+      "n": 2286,
+      "rank": 2597,
+      "word": "aggressione",
+      "pos": "noun",
+      "meaning": "attack, assault",
+      "sentence": "La polizia indaga su un'⟦aggressione⟧.",
+      "translation": "The police are investigating an ⟦assault⟧."
+    },
+    {
+      "n": 2287,
+      "rank": 2598,
+      "word": "disagio",
+      "pos": "noun",
+      "meaning": "unease, discomfort (a disagio: ill at ease)",
+      "sentence": "Mi sento a ⟦disagio⟧ qui.",
+      "translation": "I feel ⟦uncomfortable⟧ here."
+    },
+    {
+      "n": 2288,
+      "rank": 2599,
+      "word": "sintomo",
+      "pos": "noun",
+      "meaning": "symptom",
+      "sentence": "Quali sono i ⟦sintomi⟧?",
+      "translation": "What are the ⟦symptoms⟧?",
+      "form": "sintomi"
+    },
+    {
+      "n": 2289,
+      "rank": 2600,
+      "word": "immediato",
+      "pos": "adj",
+      "meaning": "immediate",
+      "sentence": "Serve un intervento ⟦immediato⟧.",
+      "translation": "⟦Immediate⟧ action is needed."
+    },
+    {
+      "n": 2290,
+      "rank": 2601,
+      "word": "competenza",
+      "pos": "noun",
+      "meaning": "skill, expertise; responsibility",
+      "sentence": "Non è di mia ⟦competenza⟧.",
+      "translation": "It's not my ⟦responsibility⟧."
+    },
+    {
+      "n": 2291,
+      "rank": 2602,
+      "word": "tunnel",
+      "pos": "noun",
+      "meaning": "tunnel",
+      "sentence": "Il treno entra nel ⟦tunnel⟧.",
+      "translation": "The train goes into the ⟦tunnel⟧."
+    },
+    {
+      "n": 2292,
+      "rank": 2603,
+      "word": "corrispondere",
+      "pos": "verb",
+      "meaning": "to correspond, match",
+      "sentence": "Il nome non ⟦corrisponde⟧ alla foto.",
+      "translation": "The name doesn't ⟦match⟧ the photo.",
+      "form": "corrisponde"
+    },
+    {
+      "n": 2293,
+      "rank": 2604,
+      "word": "analizzare",
+      "pos": "verb",
+      "meaning": "to analyse",
+      "sentence": "Dobbiamo ⟦analizzare⟧ i dati.",
+      "translation": "We need to ⟦analyse⟧ the data."
+    },
+    {
+      "n": 2294,
+      "rank": 2605,
+      "word": "cronaca",
+      "pos": "noun",
+      "meaning": "news (report); chronicle",
+      "sentence": "L'ho letto nella ⟦cronaca⟧ locale.",
+      "translation": "I read it in the local ⟦news⟧."
+    },
+    {
+      "n": 2295,
+      "rank": 2606,
+      "word": "fondare",
+      "pos": "verb",
+      "meaning": "to found, establish",
+      "sentence": "La città è stata ⟦fondata⟧ dai Romani.",
+      "translation": "The city was ⟦founded⟧ by the Romans.",
+      "form": "fondata"
+    },
+    {
+      "n": 2296,
+      "rank": 2608,
+      "word": "elegante",
+      "pos": "adj",
+      "meaning": "elegant, smart",
+      "sentence": "Stasera sei molto ⟦elegante⟧.",
+      "translation": "You look very ⟦smart⟧ tonight."
+    },
+    {
+      "n": 2297,
+      "rank": 2609,
+      "word": "decennio",
+      "pos": "noun",
+      "meaning": "decade",
+      "sentence": "Negli ultimi ⟦decenni⟧ la città è cambiata.",
+      "translation": "Over the last few ⟦decades⟧ the city has changed.",
+      "form": "decenni"
+    },
+    {
+      "n": 2298,
+      "rank": 2610,
+      "word": "tatuaggio",
+      "pos": "noun",
+      "meaning": "tattoo",
+      "sentence": "Si è fatto un ⟦tatuaggio⟧ sul braccio.",
+      "translation": "He got a ⟦tattoo⟧ on his arm."
+    },
+    {
+      "n": 2299,
+      "rank": 2613,
+      "word": "elettronico",
+      "pos": "adj",
+      "meaning": "electronic; (posta elettronica) email",
+      "sentence": "Qual è il tuo indirizzo di posta ⟦elettronica⟧?",
+      "translation": "What's your ⟦email⟧ address?",
+      "form": "elettronica"
+    },
+    {
+      "n": 2300,
+      "rank": 2614,
+      "word": "maestà",
+      "pos": "noun",
+      "meaning": "majesty (Sua Maestà: Your Majesty)",
+      "sentence": "Sì, Vostra ⟦Maestà⟧.",
+      "translation": "Yes, Your ⟦Majesty⟧."
+    },
+    {
+      "n": 2301,
+      "rank": 2615,
+      "word": "onestamente",
+      "pos": "adv",
+      "meaning": "honestly",
+      "sentence": "⟦Onestamente⟧, non mi interessa.",
+      "translation": "⟦Honestly⟧, I don't care."
+    },
+    {
+      "n": 2302,
+      "rank": 2616,
+      "word": "bugiardo",
+      "pos": "noun",
+      "meaning": "liar",
+      "sentence": "Sei un ⟦bugiardo⟧!",
+      "translation": "You're a ⟦liar⟧!"
+    },
+    {
+      "n": 2303,
+      "rank": 2617,
+      "word": "arabo",
+      "pos": "noun",
+      "meaning": "Arabic (language); Arab",
+      "sentence": "Sto imparando l'⟦arabo⟧.",
+      "translation": "I'm learning ⟦Arabic⟧."
+    },
+    {
+      "n": 2304,
+      "rank": 2618,
+      "word": "oceano",
+      "pos": "noun",
+      "meaning": "ocean",
+      "sentence": "Hanno attraversato l'⟦oceano⟧ in barca.",
+      "translation": "They crossed the ⟦ocean⟧ by boat."
+    },
+    {
+      "n": 2305,
+      "rank": 2619,
+      "word": "busta",
+      "pos": "noun",
+      "meaning": "envelope; (plastic) bag",
+      "sentence": "Metti la lettera nella ⟦busta⟧.",
+      "translation": "Put the letter in the ⟦envelope⟧."
+    },
+    {
+      "n": 2306,
+      "rank": 2620,
+      "word": "letteratura",
+      "pos": "noun",
+      "meaning": "literature",
+      "sentence": "Studio ⟦letteratura⟧ italiana all'università.",
+      "translation": "I study Italian ⟦literature⟧ at university."
+    },
+    {
+      "n": 2307,
+      "rank": 2623,
+      "word": "componente",
+      "pos": "noun",
+      "meaning": "component; member",
+      "sentence": "Mancano alcuni ⟦componenti⟧.",
+      "translation": "Some ⟦parts⟧ are missing.",
+      "form": "componenti"
+    },
+    {
+      "n": 2308,
+      "rank": 2624,
+      "word": "preoccupazione",
+      "pos": "noun",
+      "meaning": "worry, concern",
+      "sentence": "Grazie per la tua ⟦preoccupazione⟧.",
+      "translation": "Thanks for your ⟦concern⟧."
+    },
+    {
+      "n": 2309,
+      "rank": 2625,
+      "word": "cassetta",
+      "pos": "noun",
+      "meaning": "box, crate; cassette",
+      "sentence": "Ho comprato una ⟦cassetta⟧ di arance.",
+      "translation": "I bought a ⟦crate⟧ of oranges."
+    },
+    {
+      "n": 2310,
+      "rank": 2626,
+      "word": "passeggero",
+      "pos": "noun",
+      "meaning": "passenger",
+      "sentence": "I ⟦passeggeri⟧ possono salire a bordo.",
+      "translation": "⟦Passengers⟧ may now board.",
+      "form": "passeggeri"
+    },
+    {
+      "n": 2311,
+      "rank": 2627,
+      "word": "posteriore",
+      "pos": "adj",
+      "meaning": "back, rear",
+      "sentence": "Siediti sul sedile ⟦posteriore⟧.",
+      "translation": "Sit in the ⟦back⟧ seat."
+    },
+    {
+      "n": 2312,
+      "rank": 2628,
+      "word": "sereno",
+      "pos": "adj",
+      "meaning": "clear (sky); calm, peaceful",
+      "sentence": "Oggi il cielo è ⟦sereno⟧.",
+      "translation": "The sky is ⟦clear⟧ today."
+    },
+    {
+      "n": 2313,
+      "rank": 2630,
+      "word": "pulizia",
+      "pos": "noun",
+      "meaning": "cleanliness; (le pulizie) cleaning",
+      "sentence": "Il sabato faccio le ⟦pulizie⟧.",
+      "translation": "On Saturdays I do the ⟦cleaning⟧.",
+      "form": "pulizie"
+    },
+    {
+      "n": 2314,
+      "rank": 2631,
+      "word": "truppa",
+      "pos": "noun",
+      "meaning": "troop(s)",
+      "sentence": "Le ⟦truppe⟧ sono entrate in città.",
+      "translation": "The ⟦troops⟧ entered the city.",
+      "form": "truppe"
+    },
+    {
+      "n": 2315,
+      "rank": 2632,
+      "word": "adorabile",
+      "pos": "adj",
+      "meaning": "adorable",
+      "sentence": "Il tuo cane è ⟦adorabile⟧!",
+      "translation": "Your dog is ⟦adorable⟧!"
+    },
+    {
+      "n": 2316,
+      "rank": 2633,
+      "word": "prostituta",
+      "pos": "noun",
+      "meaning": "prostitute",
+      "sentence": "La polizia ha fermato una ⟦prostituta⟧.",
+      "translation": "The police stopped a ⟦prostitute⟧."
+    },
+    {
+      "n": 2317,
+      "rank": 2634,
+      "word": "trascorrere",
+      "pos": "verb",
+      "meaning": "to spend (time)",
+      "sentence": "Abbiamo ⟦trascorso⟧ una bella vacanza.",
+      "translation": "We ⟦spent⟧ a lovely holiday.",
+      "form": "trascorso"
+    },
+    {
+      "n": 2318,
+      "rank": 2635,
+      "word": "cellula",
+      "pos": "noun",
+      "meaning": "cell (biology)",
+      "sentence": "Il corpo è fatto di ⟦cellule⟧.",
+      "translation": "The body is made of ⟦cells⟧.",
+      "form": "cellule"
+    },
+    {
+      "n": 2319,
+      "rank": 2636,
+      "word": "sconvolto",
+      "pos": "adj",
+      "meaning": "upset, shocked, shaken",
+      "sentence": "Dopo l'incidente era ⟦sconvolto⟧.",
+      "translation": "After the accident he was ⟦shaken⟧."
+    },
+    {
+      "n": 2320,
+      "rank": 2638,
+      "word": "cesso",
+      "pos": "noun",
+      "meaning": "loo, bog (vulgar); dump",
+      "sentence": "Dov'è il ⟦cesso⟧?",
+      "translation": "Where's the ⟦bog⟧?"
+    },
+    {
+      "n": 2321,
+      "rank": 2640,
+      "word": "calcolare",
+      "pos": "verb",
+      "meaning": "to calculate, work out",
+      "sentence": "Devo ⟦calcolare⟧ quanto spendiamo.",
+      "translation": "I need to ⟦work out⟧ how much we're spending."
+    },
+    {
+      "n": 2322,
+      "rank": 2642,
+      "word": "valutazione",
+      "pos": "noun",
+      "meaning": "assessment, evaluation; mark",
+      "sentence": "La ⟦valutazione⟧ finale è positiva.",
+      "translation": "The final ⟦assessment⟧ is positive."
+    },
+    {
+      "n": 2323,
+      "rank": 2643,
+      "word": "scuro",
+      "pos": "adj",
+      "meaning": "dark",
+      "sentence": "Preferisco i colori ⟦scuri⟧.",
+      "translation": "I prefer ⟦dark⟧ colours.",
+      "form": "scuri"
+    },
+    {
+      "n": 2324,
+      "rank": 2644,
+      "word": "sciocchezza",
+      "pos": "noun",
+      "meaning": "nonsense; trifle",
+      "sentence": "Non dire ⟦sciocchezze⟧!",
+      "translation": "Don't talk ⟦nonsense⟧!",
+      "form": "sciocchezze"
+    },
+    {
+      "n": 2325,
+      "rank": 2645,
+      "word": "offeso",
+      "pos": "adj",
+      "meaning": "offended, hurt",
+      "sentence": "Sei ⟦offeso⟧ con me?",
+      "translation": "Are you ⟦offended⟧ with me?"
+    },
+    {
+      "n": 2326,
+      "rank": 2647,
+      "word": "vescovo",
+      "pos": "noun",
+      "meaning": "bishop",
+      "sentence": "Il ⟦vescovo⟧ ha celebrato la messa.",
+      "translation": "The ⟦bishop⟧ celebrated Mass."
+    },
+    {
+      "n": 2327,
+      "rank": 2649,
+      "word": "editore",
+      "pos": "noun",
+      "meaning": "publisher",
+      "sentence": "L'⟦editore⟧ ha accettato il mio libro.",
+      "translation": "The ⟦publisher⟧ has accepted my book."
+    },
+    {
+      "n": 2328,
+      "rank": 2650,
+      "word": "cedere",
+      "pos": "verb",
+      "meaning": "to give in, give way; to hand over",
+      "sentence": "Alla fine ha ⟦ceduto⟧.",
+      "translation": "In the end he ⟦gave in⟧.",
+      "form": "ceduto"
+    },
+    {
+      "n": 2329,
+      "rank": 2651,
+      "word": "attirare",
+      "pos": "verb",
+      "meaning": "to attract, draw",
+      "sentence": "Il festival ⟦attira⟧ molti turisti.",
+      "translation": "The festival ⟦attracts⟧ lots of tourists.",
+      "form": "attira"
+    },
+    {
+      "n": 2330,
+      "rank": 2652,
+      "word": "dose",
+      "pos": "noun",
+      "meaning": "dose, amount",
+      "sentence": "Non superare la ⟦dose⟧ consigliata.",
+      "translation": "Don't exceed the recommended ⟦dose⟧."
+    },
+    {
+      "n": 2331,
+      "rank": 2653,
+      "word": "elementare",
+      "pos": "adj",
+      "meaning": "elementary, basic (le elementari: primary school)",
+      "sentence": "Mio figlio fa la terza ⟦elementare⟧.",
+      "translation": "My son is in year three of ⟦primary⟧ school."
+    },
+    {
+      "n": 2332,
+      "rank": 2654,
+      "word": "maglia",
+      "pos": "noun",
+      "meaning": "jumper, top; shirt (sports)",
+      "sentence": "Mettiti una ⟦maglia⟧, fa fresco.",
+      "translation": "Put on a ⟦jumper⟧, it's chilly."
+    },
+    {
+      "n": 2333,
+      "rank": 2655,
+      "word": "battuta",
+      "pos": "noun",
+      "meaning": "joke, quip; line (in a play)",
+      "sentence": "Era solo una ⟦battuta⟧!",
+      "translation": "It was only a ⟦joke⟧!"
+    },
+    {
+      "n": 2334,
+      "rank": 2657,
+      "word": "gioiello",
+      "pos": "noun",
+      "meaning": "jewel; (i gioielli) jewellery",
+      "sentence": "Ha messo i ⟦gioielli⟧ nella cassaforte.",
+      "translation": "She put her ⟦jewellery⟧ in the safe.",
+      "form": "gioielli"
+    },
+    {
+      "n": 2335,
+      "rank": 2658,
+      "word": "trasferimento",
+      "pos": "noun",
+      "meaning": "transfer; move",
+      "sentence": "Il ⟦trasferimento⟧ dall'aeroporto è incluso.",
+      "translation": "The airport ⟦transfer⟧ is included."
+    },
+    {
+      "n": 2336,
+      "rank": 2659,
+      "word": "stress",
+      "pos": "noun",
+      "meaning": "stress",
+      "sentence": "Ho troppo ⟦stress⟧ al lavoro.",
+      "translation": "I've got too much ⟦stress⟧ at work."
+    },
+    {
+      "n": 2337,
+      "rank": 2660,
+      "word": "universitario",
+      "pos": "adj",
+      "meaning": "university",
+      "sentence": "Vive in una residenza ⟦universitaria⟧.",
+      "translation": "He lives in a ⟦university⟧ hall of residence.",
+      "form": "universitaria"
+    },
+    {
+      "n": 2338,
+      "rank": 2661,
+      "word": "intenso",
+      "pos": "adj",
+      "meaning": "intense; busy",
+      "sentence": "È stata una giornata ⟦intensa⟧.",
+      "translation": "It's been a ⟦busy⟧ day.",
+      "form": "intensa"
+    },
+    {
+      "n": 2339,
+      "rank": 2662,
+      "word": "traditore",
+      "pos": "noun",
+      "meaning": "traitor",
+      "sentence": "Sei un ⟦traditore⟧!",
+      "translation": "You're a ⟦traitor⟧!"
+    },
+    {
+      "n": 2340,
+      "rank": 2663,
+      "word": "rifiuto",
+      "pos": "noun",
+      "meaning": "refusal; (i rifiuti) rubbish, waste",
+      "sentence": "Dove si buttano i ⟦rifiuti⟧?",
+      "translation": "Where does the ⟦rubbish⟧ go?",
+      "form": "rifiuti"
+    },
+    {
+      "n": 2341,
+      "rank": 2664,
+      "word": "becco",
+      "pos": "noun",
+      "meaning": "beak; (non un becco di un quattrino) not a penny",
+      "sentence": "L'uccello ha un ⟦becco⟧ giallo.",
+      "translation": "The bird has a yellow ⟦beak⟧."
+    },
+    {
+      "n": 2342,
+      "rank": 2665,
+      "word": "pacco",
+      "pos": "noun",
+      "meaning": "parcel, package",
+      "sentence": "È arrivato un ⟦pacco⟧ per te.",
+      "translation": "A ⟦parcel⟧ has come for you."
+    },
+    {
+      "n": 2343,
+      "rank": 2668,
+      "word": "macchia",
+      "pos": "noun",
+      "meaning": "stain, spot; scrub (land)",
+      "sentence": "Ho una ⟦macchia⟧ sulla camicia.",
+      "translation": "I've got a ⟦stain⟧ on my shirt."
+    },
+    {
+      "n": 2344,
+      "rank": 2669,
+      "word": "bilancio",
+      "pos": "noun",
+      "meaning": "budget; balance (sheet)",
+      "sentence": "Facciamo il ⟦bilancio⟧ dell'anno.",
+      "translation": "Let's take ⟦stock⟧ of the year."
+    },
+    {
+      "n": 2345,
+      "rank": 2670,
+      "word": "testimoniare",
+      "pos": "verb",
+      "meaning": "to testify, give evidence",
+      "sentence": "Deve ⟦testimoniare⟧ in tribunale.",
+      "translation": "She has to ⟦testify⟧ in court."
+    },
+    {
+      "n": 2346,
+      "rank": 2671,
+      "word": "destro",
+      "pos": "adj",
+      "meaning": "right (hand); skilful",
+      "sentence": "Mi sono rotto il braccio ⟦destro⟧.",
+      "translation": "I've broken my ⟦right⟧ arm."
+    },
+    {
+      "n": 2347,
+      "rank": 2672,
+      "word": "misterioso",
+      "pos": "adj",
+      "meaning": "mysterious",
+      "sentence": "È un uomo ⟦misterioso⟧.",
+      "translation": "He's a ⟦mysterious⟧ man."
+    },
+    {
+      "n": 2348,
+      "rank": 2673,
+      "word": "colonna",
+      "pos": "noun",
+      "meaning": "column, pillar (colonna sonora: soundtrack)",
+      "sentence": "Mi piace la ⟦colonna⟧ sonora del film.",
+      "translation": "I like the film's ⟦soundtrack⟧."
+    },
+    {
+      "n": 2349,
+      "rank": 2675,
+      "word": "legittimo",
+      "pos": "adj",
+      "meaning": "legitimate, lawful (legittima difesa: self-defence)",
+      "sentence": "È stata ⟦legittima⟧ difesa.",
+      "translation": "It was ⟦self⟧-defence.",
+      "form": "legittima"
+    },
+    {
+      "n": 2350,
+      "rank": 2676,
+      "word": "reputazione",
+      "pos": "noun",
+      "meaning": "reputation",
+      "sentence": "Il ristorante ha un'ottima ⟦reputazione⟧.",
+      "translation": "The restaurant has an excellent ⟦reputation⟧."
+    },
+    {
+      "n": 2351,
+      "rank": 2679,
+      "word": "buffo",
+      "pos": "adj",
+      "meaning": "funny, comical",
+      "sentence": "Che cappello ⟦buffo⟧!",
+      "translation": "What a ⟦funny⟧ hat!"
+    },
+    {
+      "n": 2352,
+      "rank": 2680,
+      "word": "alcol",
+      "pos": "noun",
+      "meaning": "alcohol",
+      "sentence": "Non bevo ⟦alcol⟧.",
+      "translation": "I don't drink ⟦alcohol⟧."
+    },
+    {
+      "n": 2353,
+      "rank": 2681,
+      "word": "nuotare",
+      "pos": "verb",
+      "meaning": "to swim",
+      "sentence": "Sai ⟦nuotare⟧?",
+      "translation": "Can you ⟦swim⟧?"
+    },
+    {
+      "n": 2354,
+      "rank": 2682,
+      "word": "punire",
+      "pos": "verb",
+      "meaning": "to punish",
+      "sentence": "L'insegnante l'ha ⟦punito⟧.",
+      "translation": "The teacher ⟦punished⟧ him.",
+      "form": "punito"
+    },
+    {
+      "n": 2355,
+      "rank": 2683,
+      "word": "chiusura",
+      "pos": "noun",
+      "meaning": "closing, closure",
+      "sentence": "L'orario di ⟦chiusura⟧ è alle otto.",
+      "translation": "⟦Closing⟧ time is eight o'clock."
+    },
+    {
+      "n": 2356,
+      "rank": 2684,
+      "word": "mira",
+      "pos": "noun",
+      "meaning": "aim (prendere la mira: to take aim)",
+      "sentence": "Hai una buona ⟦mira⟧!",
+      "translation": "You've got a good ⟦aim⟧!"
+    },
+    {
+      "n": 2357,
+      "rank": 2685,
+      "word": "rimediare",
+      "pos": "verb",
+      "meaning": "to make up for, put right",
+      "sentence": "Come posso ⟦rimediare⟧?",
+      "translation": "How can I ⟦make up for⟧ it?"
+    },
+    {
+      "n": 2358,
+      "rank": 2686,
+      "word": "meccanico",
+      "pos": "noun",
+      "meaning": "mechanic; (adj) mechanical",
+      "sentence": "Porto la macchina dal ⟦meccanico⟧.",
+      "translation": "I'm taking the car to the ⟦mechanic⟧."
+    },
+    {
+      "n": 2359,
+      "rank": 2687,
+      "word": "collina",
+      "pos": "noun",
+      "meaning": "hill",
+      "sentence": "La casa è in cima alla ⟦collina⟧.",
+      "translation": "The house is on top of the ⟦hill⟧."
+    },
+    {
+      "n": 2360,
+      "rank": 2688,
+      "word": "adottare",
+      "pos": "verb",
+      "meaning": "to adopt",
+      "sentence": "Hanno ⟦adottato⟧ un bambino.",
+      "translation": "They've ⟦adopted⟧ a child.",
+      "form": "adottato"
+    },
+    {
+      "n": 2361,
+      "rank": 2689,
+      "word": "veleno",
+      "pos": "noun",
+      "meaning": "poison",
+      "sentence": "Questo fungo è pieno di ⟦veleno⟧.",
+      "translation": "This mushroom is full of ⟦poison⟧."
+    },
+    {
+      "n": 2362,
+      "rank": 2690,
+      "word": "efficace",
+      "pos": "adj",
+      "meaning": "effective",
+      "sentence": "Il farmaco è molto ⟦efficace⟧.",
+      "translation": "The medicine is very ⟦effective⟧."
+    },
+    {
+      "n": 2363,
+      "rank": 2691,
+      "word": "guerriero",
+      "pos": "noun",
+      "meaning": "warrior",
+      "sentence": "Era un ⟦guerriero⟧ coraggioso.",
+      "translation": "He was a brave ⟦warrior⟧."
+    },
+    {
+      "n": 2364,
+      "rank": 2692,
+      "word": "beneficio",
+      "pos": "noun",
+      "meaning": "benefit",
+      "sentence": "Lo sport ha molti ⟦benefici⟧.",
+      "translation": "Sport has many ⟦benefits⟧.",
+      "form": "benefici"
+    },
+    {
+      "n": 2365,
+      "rank": 2693,
+      "word": "violazione",
+      "pos": "noun",
+      "meaning": "violation, breach",
+      "sentence": "È una ⟦violazione⟧ della privacy.",
+      "translation": "It's a ⟦breach⟧ of privacy."
+    },
+    {
+      "n": 2366,
+      "rank": 2694,
+      "word": "solare",
+      "pos": "adj",
+      "meaning": "solar, sun; sunny (person)",
+      "sentence": "Non dimenticare la crema ⟦solare⟧.",
+      "translation": "Don't forget the ⟦sun⟧ cream."
+    },
+    {
+      "n": 2367,
+      "rank": 2695,
+      "word": "osservazione",
+      "pos": "noun",
+      "meaning": "observation, remark",
+      "sentence": "Posso fare un'⟦osservazione⟧?",
+      "translation": "Can I make a ⟦remark⟧?"
+    },
+    {
+      "n": 2368,
+      "rank": 2697,
+      "word": "sensibile",
+      "pos": "adj",
+      "meaning": "sensitive",
+      "sentence": "Ho i denti ⟦sensibili⟧ al freddo.",
+      "translation": "My teeth are ⟦sensitive⟧ to cold.",
+      "form": "sensibili"
+    },
+    {
+      "n": 2369,
+      "rank": 2698,
+      "word": "infanzia",
+      "pos": "noun",
+      "meaning": "childhood",
+      "sentence": "Ho passato l'⟦infanzia⟧ in campagna.",
+      "translation": "I spent my ⟦childhood⟧ in the country."
+    },
+    {
+      "n": 2370,
+      "rank": 2700,
+      "word": "galleria",
+      "pos": "noun",
+      "meaning": "gallery; tunnel; arcade",
+      "sentence": "Il treno è in ⟦galleria⟧.",
+      "translation": "The train is in a ⟦tunnel⟧."
+    },
+    {
+      "n": 2371,
+      "rank": 2702,
+      "word": "plastica",
+      "pos": "noun",
+      "meaning": "plastic",
+      "sentence": "Usiamo meno ⟦plastica⟧.",
+      "translation": "Let's use less ⟦plastic⟧."
+    },
+    {
+      "n": 2372,
+      "rank": 2704,
+      "word": "deputato",
+      "pos": "noun",
+      "meaning": "member of parliament, MP",
+      "sentence": "È stato eletto ⟦deputato⟧.",
+      "translation": "He was elected an ⟦MP⟧."
+    },
+    {
+      "n": 2373,
+      "rank": 2707,
+      "word": "chiarire",
+      "pos": "verb",
+      "meaning": "to clear up, clarify",
+      "sentence": "Vorrei ⟦chiarire⟧ una cosa.",
+      "translation": "I'd like to ⟦clear up⟧ one thing."
+    },
+    {
+      "n": 2374,
+      "rank": 2708,
+      "word": "fondazione",
+      "pos": "noun",
+      "meaning": "foundation",
+      "sentence": "La ⟦fondazione⟧ aiuta i bambini poveri.",
+      "translation": "The ⟦foundation⟧ helps poor children."
+    },
+    {
+      "n": 2375,
+      "rank": 2709,
+      "word": "ringraziamento",
+      "pos": "noun",
+      "meaning": "thanks; (Giorno del Ringraziamento) Thanksgiving",
+      "sentence": "Un ⟦ringraziamento⟧ speciale ai miei genitori.",
+      "translation": "Special ⟦thanks⟧ to my parents."
+    },
+    {
+      "n": 2376,
+      "rank": 2710,
+      "word": "apposta",
+      "pos": "adv",
+      "meaning": "on purpose; specially",
+      "sentence": "L'hai fatto ⟦apposta⟧!",
+      "translation": "You did it ⟦on purpose⟧!"
+    },
+    {
+      "n": 2377,
+      "rank": 2711,
+      "word": "diamine",
+      "pos": "interj",
+      "meaning": "heck, damn (mild)",
+      "sentence": "Che ⟦diamine⟧ succede qui?",
+      "translation": "What the ⟦heck⟧ is going on here?"
+    },
+    {
+      "n": 2378,
+      "rank": 2714,
+      "word": "febbre",
+      "pos": "noun",
+      "meaning": "fever, temperature",
+      "sentence": "Il bambino ha la ⟦febbre⟧.",
+      "translation": "The child has a ⟦temperature⟧."
+    },
+    {
+      "n": 2379,
+      "rank": 2715,
+      "word": "improvvisamente",
+      "pos": "adv",
+      "meaning": "suddenly",
+      "sentence": "⟦Improvvisamente⟧ ha cominciato a piovere.",
+      "translation": "⟦Suddenly⟧ it started to rain."
+    },
+    {
+      "n": 2380,
+      "rank": 2716,
+      "word": "tempio",
+      "pos": "noun",
+      "meaning": "temple",
+      "sentence": "Abbiamo visitato un ⟦tempio⟧ greco.",
+      "translation": "We visited a Greek ⟦temple⟧."
+    },
+    {
+      "n": 2381,
+      "rank": 2717,
+      "word": "banco",
+      "pos": "noun",
+      "meaning": "desk (school), counter, stall",
+      "sentence": "Siediti al tuo ⟦banco⟧.",
+      "translation": "Sit at your ⟦desk⟧."
+    },
+    {
+      "n": 2382,
+      "rank": 2718,
+      "word": "sorgere",
+      "pos": "verb",
+      "meaning": "to rise; to arise",
+      "sentence": "Il sole ⟦sorge⟧ alle sei.",
+      "translation": "The sun ⟦rises⟧ at six.",
+      "form": "sorge"
+    },
+    {
+      "n": 2383,
+      "rank": 2721,
+      "word": "spedizione",
+      "pos": "noun",
+      "meaning": "shipping, delivery; expedition",
+      "sentence": "La ⟦spedizione⟧ è gratuita.",
+      "translation": "⟦Shipping⟧ is free."
+    },
+    {
+      "n": 2384,
+      "rank": 2722,
+      "word": "scarso",
+      "pos": "adj",
+      "meaning": "poor, scarce, low",
+      "sentence": "La visibilità è ⟦scarsa⟧.",
+      "translation": "Visibility is ⟦poor⟧.",
+      "form": "scarsa"
+    },
+    {
+      "n": 2385,
+      "rank": 2723,
+      "word": "stufo",
+      "pos": "adj",
+      "meaning": "fed up",
+      "sentence": "Sono ⟦stufo⟧ di aspettare!",
+      "translation": "I'm ⟦fed up⟧ with waiting!"
+    },
+    {
+      "n": 2386,
+      "rank": 2724,
+      "word": "informatico",
+      "pos": "adj",
+      "meaning": "computer, IT; (l'informatica) computing",
+      "sentence": "Lavora nel settore ⟦informatico⟧.",
+      "translation": "He works in the ⟦IT⟧ sector."
+    },
+    {
+      "n": 2387,
+      "rank": 2725,
+      "word": "impatto",
+      "pos": "noun",
+      "meaning": "impact",
+      "sentence": "Il turismo ha un grande ⟦impatto⟧ sulla città.",
+      "translation": "Tourism has a big ⟦impact⟧ on the city."
+    },
+    {
+      "n": 2388,
+      "rank": 2726,
+      "word": "chat",
+      "pos": "noun",
+      "meaning": "chat (online)",
+      "sentence": "Scrivimi in ⟦chat⟧.",
+      "translation": "Message me on the ⟦chat⟧."
+    },
+    {
+      "n": 2389,
+      "rank": 2727,
+      "word": "pasta",
+      "pos": "noun",
+      "meaning": "pasta; pastry; dough",
+      "sentence": "Butto la ⟦pasta⟧?",
+      "translation": "Shall I put the ⟦pasta⟧ on?"
+    },
+    {
+      "n": 2390,
+      "rank": 2728,
+      "word": "riconoscimento",
+      "pos": "noun",
+      "meaning": "recognition; award",
+      "sentence": "Ha ricevuto un ⟦riconoscimento⟧ per il suo lavoro.",
+      "translation": "She received an ⟦award⟧ for her work."
+    },
+    {
+      "n": 2391,
+      "rank": 2729,
+      "word": "dotato",
+      "pos": "adj",
+      "meaning": "gifted; equipped (dotato di)",
+      "sentence": "È un ragazzo molto ⟦dotato⟧.",
+      "translation": "He's a very ⟦gifted⟧ boy."
+    },
+    {
+      "n": 2392,
+      "rank": 2731,
+      "word": "portale",
+      "pos": "noun",
+      "meaning": "portal; website",
+      "sentence": "Iscriviti sul ⟦portale⟧ dell'università.",
+      "translation": "Sign up on the university ⟦portal⟧."
+    },
+    {
+      "n": 2393,
+      "rank": 2732,
+      "word": "grigio",
+      "pos": "adj",
+      "meaning": "grey",
+      "sentence": "Oggi il cielo è ⟦grigio⟧.",
+      "translation": "The sky is ⟦grey⟧ today."
+    },
+    {
+      "n": 2394,
+      "rank": 2733,
+      "word": "contadino",
+      "pos": "noun",
+      "meaning": "farmer, peasant",
+      "sentence": "Il ⟦contadino⟧ vende le uova al mercato.",
+      "translation": "The ⟦farmer⟧ sells eggs at the market."
+    },
+    {
+      "n": 2395,
+      "rank": 2735,
+      "word": "peggiorare",
+      "pos": "verb",
+      "meaning": "to get worse, worsen",
+      "sentence": "Il tempo sta ⟦peggiorando⟧.",
+      "translation": "The weather is ⟦getting worse⟧.",
+      "form": "peggiorando"
+    },
+    {
+      "n": 2396,
+      "rank": 2736,
+      "word": "champagne",
+      "pos": "noun",
+      "meaning": "champagne",
+      "sentence": "Apriamo lo ⟦champagne⟧!",
+      "translation": "Let's open the ⟦champagne⟧!"
+    },
+    {
+      "n": 2397,
+      "rank": 2737,
+      "word": "regime",
+      "pos": "noun",
+      "meaning": "regime; (a regime) on a diet",
+      "sentence": "Il ⟦regime⟧ è caduto.",
+      "translation": "The ⟦regime⟧ has fallen."
+    },
+    {
+      "n": 2398,
+      "rank": 2738,
+      "word": "dominio",
+      "pos": "noun",
+      "meaning": "control, rule; domain",
+      "sentence": "Ha il pieno ⟦dominio⟧ della situazione.",
+      "translation": "He's in full ⟦control⟧ of the situation."
+    },
+    {
+      "n": 2399,
+      "rank": 2739,
+      "word": "governare",
+      "pos": "verb",
+      "meaning": "to govern, rule",
+      "sentence": "Chi ⟦governa⟧ il paese adesso?",
+      "translation": "Who ⟦governs⟧ the country now?",
+      "form": "governa"
+    },
+    {
+      "n": 2400,
+      "rank": 2740,
+      "word": "prestare",
+      "pos": "verb",
+      "meaning": "to lend",
+      "sentence": "Mi ⟦presti⟧ la macchina?",
+      "translation": "Will you ⟦lend⟧ me your car?",
+      "form": "presti"
+    },
+    {
+      "n": 2401,
+      "rank": 2741,
+      "word": "piattaforma",
+      "pos": "noun",
+      "meaning": "platform",
+      "sentence": "Il film è su una ⟦piattaforma⟧ di streaming.",
+      "translation": "The film is on a streaming ⟦platform⟧."
+    },
+    {
+      "n": 2402,
+      "rank": 2743,
+      "word": "visita",
+      "pos": "noun",
+      "meaning": "visit; check-up",
+      "sentence": "Domani ho una ⟦visita⟧ dal medico.",
+      "translation": "Tomorrow I have a ⟦check-up⟧ at the doctor's."
+    },
+    {
+      "n": 2403,
+      "rank": 2744,
+      "word": "sfortunatamente",
+      "pos": "adv",
+      "meaning": "unfortunately",
+      "sentence": "⟦Sfortunatamente⟧ il negozio era chiuso.",
+      "translation": "⟦Unfortunately⟧ the shop was closed."
+    },
+    {
+      "n": 2404,
+      "rank": 2747,
+      "word": "alleato",
+      "pos": "noun",
+      "meaning": "ally",
+      "sentence": "Siamo ⟦alleati⟧, non nemici.",
+      "translation": "We're ⟦allies⟧, not enemies.",
+      "form": "alleati"
+    },
+    {
+      "n": 2405,
+      "rank": 2749,
+      "word": "disegnare",
+      "pos": "verb",
+      "meaning": "to draw; to design",
+      "sentence": "Mio figlio ama ⟦disegnare⟧ gli animali.",
+      "translation": "My son loves ⟦drawing⟧ animals."
+    },
+    {
+      "n": 2406,
+      "rank": 2750,
+      "word": "laurea",
+      "pos": "noun",
+      "meaning": "(university) degree",
+      "sentence": "Ha preso la ⟦laurea⟧ in medicina.",
+      "translation": "She got her ⟦degree⟧ in medicine."
+    },
+    {
+      "n": 2407,
+      "rank": 2754,
+      "word": "cretino",
+      "pos": "noun",
+      "meaning": "idiot, cretin",
+      "sentence": "Smettila di fare il ⟦cretino⟧!",
+      "translation": "Stop acting the ⟦idiot⟧!"
+    },
+    {
+      "n": 2408,
+      "rank": 2755,
+      "word": "calore",
+      "pos": "noun",
+      "meaning": "heat, warmth",
+      "sentence": "Il ⟦calore⟧ del fuoco è piacevole.",
+      "translation": "The ⟦warmth⟧ of the fire is pleasant."
+    },
+    {
+      "n": 2409,
+      "rank": 2756,
+      "word": "cacciatore",
+      "pos": "noun",
+      "meaning": "hunter",
+      "sentence": "Il ⟦cacciatore⟧ è tornato dal bosco.",
+      "translation": "The ⟦hunter⟧ came back from the woods."
+    },
+    {
+      "n": 2410,
+      "rank": 2757,
+      "word": "fegato",
+      "pos": "noun",
+      "meaning": "liver; (avere fegato) guts",
+      "sentence": "Ci vuole ⟦fegato⟧ per farlo.",
+      "translation": "It takes ⟦guts⟧ to do that."
+    },
+    {
+      "n": 2411,
+      "rank": 2759,
+      "word": "garanzia",
+      "pos": "noun",
+      "meaning": "guarantee, warranty",
+      "sentence": "La lavatrice è ancora in ⟦garanzia⟧.",
+      "translation": "The washing machine is still under ⟦warranty⟧."
+    },
+    {
+      "n": 2412,
+      "rank": 2760,
+      "word": "garage",
+      "pos": "noun",
+      "meaning": "garage",
+      "sentence": "La macchina è in ⟦garage⟧.",
+      "translation": "The car is in the ⟦garage⟧."
+    },
+    {
+      "n": 2413,
+      "rank": 2762,
+      "word": "sinistro",
+      "pos": "adj",
+      "meaning": "left; sinister; (noun) accident (insurance)",
+      "sentence": "Mi fa male il piede ⟦sinistro⟧.",
+      "translation": "My ⟦left⟧ foot hurts."
+    },
+    {
+      "n": 2414,
+      "rank": 2763,
+      "word": "ritmo",
+      "pos": "noun",
+      "meaning": "rhythm, pace",
+      "sentence": "Questa canzone ha un bel ⟦ritmo⟧.",
+      "translation": "This song has a great ⟦rhythm⟧."
+    },
+    {
+      "n": 2415,
+      "rank": 2764,
+      "word": "frutta",
+      "pos": "noun",
+      "meaning": "fruit (as food)",
+      "sentence": "Mangia più ⟦frutta⟧ e verdura.",
+      "translation": "Eat more ⟦fruit⟧ and vegetables."
+    },
+    {
+      "n": 2416,
+      "rank": 2765,
+      "word": "software",
+      "pos": "noun",
+      "meaning": "software",
+      "sentence": "Devo aggiornare il ⟦software⟧.",
+      "translation": "I need to update the ⟦software⟧."
+    },
+    {
+      "n": 2417,
+      "rank": 2766,
+      "word": "regolamento",
+      "pos": "noun",
+      "meaning": "rules, regulations",
+      "sentence": "Leggi il ⟦regolamento⟧ della gara.",
+      "translation": "Read the competition ⟦rules⟧."
+    },
+    {
+      "n": 2418,
+      "rank": 2767,
+      "word": "bagaglio",
+      "pos": "noun",
+      "meaning": "luggage, bag",
+      "sentence": "Ho perso il ⟦bagaglio⟧ all'aeroporto.",
+      "translation": "I lost my ⟦luggage⟧ at the airport."
+    },
+    {
+      "n": 2419,
+      "rank": 2768,
+      "word": "complice",
+      "pos": "noun",
+      "meaning": "accomplice; (adj) knowing",
+      "sentence": "La polizia cerca il suo ⟦complice⟧.",
+      "translation": "The police are looking for his ⟦accomplice⟧."
+    },
+    {
+      "n": 2420,
+      "rank": 2769,
+      "word": "succo",
+      "pos": "noun",
+      "meaning": "juice",
+      "sentence": "Un ⟦succo⟧ d'arancia, per favore.",
+      "translation": "An orange ⟦juice⟧, please."
+    },
+    {
+      "n": 2421,
+      "rank": 2770,
+      "word": "aula",
+      "pos": "noun",
+      "meaning": "classroom; lecture hall; courtroom",
+      "sentence": "Gli studenti aspettano in ⟦aula⟧.",
+      "translation": "The students are waiting in the ⟦classroom⟧."
+    },
+    {
+      "n": 2422,
+      "rank": 2771,
+      "word": "concentrare",
+      "pos": "verb",
+      "meaning": "to concentrate (concentrarsi: to focus)",
+      "sentence": "⟦Concentrati⟧ sulla strada!",
+      "translation": "⟦Concentrate⟧ on the road!",
+      "form": "concentrati"
+    },
+    {
+      "n": 2423,
+      "rank": 2772,
+      "word": "modulo",
+      "pos": "noun",
+      "meaning": "form (to fill in); module",
+      "sentence": "Compili questo ⟦modulo⟧, per favore.",
+      "translation": "Fill in this ⟦form⟧, please."
+    },
+    {
+      "n": 2424,
+      "rank": 2773,
+      "word": "avversario",
+      "pos": "noun",
+      "meaning": "opponent",
+      "sentence": "L'⟦avversario⟧ è molto forte.",
+      "translation": "The ⟦opponent⟧ is very strong."
+    },
+    {
+      "n": 2425,
+      "rank": 2776,
+      "word": "mago",
+      "pos": "noun",
+      "meaning": "magician, wizard",
+      "sentence": "Il ⟦mago⟧ ha fatto sparire il coniglio.",
+      "translation": "The ⟦magician⟧ made the rabbit disappear."
+    },
+    {
+      "n": 2426,
+      "rank": 2777,
+      "word": "liquido",
+      "pos": "noun",
+      "meaning": "liquid; (adj) liquid",
+      "sentence": "Non portare ⟦liquidi⟧ in aereo.",
+      "translation": "Don't take ⟦liquids⟧ on the plane.",
+      "form": "liquidi"
+    },
+    {
+      "n": 2427,
+      "rank": 2778,
+      "word": "dolcezza",
+      "pos": "noun",
+      "meaning": "sweetness, gentleness",
+      "sentence": "Parla ai bambini con ⟦dolcezza⟧.",
+      "translation": "She talks to the children ⟦gently⟧."
+    },
+    {
+      "n": 2428,
+      "rank": 2780,
+      "word": "notturno",
+      "pos": "adj",
+      "meaning": "night, nocturnal",
+      "sentence": "Prendo l'autobus ⟦notturno⟧.",
+      "translation": "I take the ⟦night⟧ bus."
+    },
+    {
+      "n": 2429,
+      "rank": 2781,
+      "word": "certezza",
+      "pos": "noun",
+      "meaning": "certainty",
+      "sentence": "Non lo so con ⟦certezza⟧.",
+      "translation": "I don't know for ⟦certain⟧."
+    },
+    {
+      "n": 2430,
+      "rank": 2783,
+      "word": "caspita",
+      "pos": "interj",
+      "meaning": "wow!, gosh!",
+      "sentence": "⟦Caspita⟧, che casa grande!",
+      "translation": "⟦Wow⟧, what a big house!"
+    },
+    {
+      "n": 2431,
+      "rank": 2784,
+      "word": "imbarazzo",
+      "pos": "noun",
+      "meaning": "embarrassment",
+      "sentence": "Sono diventato rosso dall'⟦imbarazzo⟧.",
+      "translation": "I went red with ⟦embarrassment⟧."
+    },
+    {
+      "n": 2432,
+      "rank": 2785,
+      "word": "cogliere",
+      "pos": "verb",
+      "meaning": "to pick; to seize, catch",
+      "sentence": "Bisogna ⟦cogliere⟧ l'occasione.",
+      "translation": "You have to ⟦seize⟧ the opportunity."
+    },
+    {
+      "n": 2433,
+      "rank": 2786,
+      "word": "siccome",
+      "pos": "conj",
+      "meaning": "since, as",
+      "sentence": "⟦Siccome⟧ piove, restiamo a casa.",
+      "translation": "⟦Since⟧ it's raining, we're staying in."
+    },
+    {
+      "n": 2434,
+      "rank": 2787,
+      "word": "furbo",
+      "pos": "adj",
+      "meaning": "clever, cunning, smart",
+      "sentence": "Sei proprio ⟦furbo⟧!",
+      "translation": "You're really ⟦clever⟧!"
+    },
+    {
+      "n": 2435,
+      "rank": 2788,
+      "word": "orgoglio",
+      "pos": "noun",
+      "meaning": "pride",
+      "sentence": "Sei il mio ⟦orgoglio⟧.",
+      "translation": "You're my ⟦pride⟧."
+    },
+    {
+      "n": 2436,
+      "rank": 2789,
+      "word": "filosofia",
+      "pos": "noun",
+      "meaning": "philosophy",
+      "sentence": "Studia ⟦filosofia⟧ all'università.",
+      "translation": "She studies ⟦philosophy⟧ at university."
+    },
+    {
+      "n": 2437,
+      "rank": 2790,
+      "word": "riga",
+      "pos": "noun",
+      "meaning": "line; ruler; stripe",
+      "sentence": "Leggi la prima ⟦riga⟧.",
+      "translation": "Read the first ⟦line⟧."
+    },
+    {
+      "n": 2438,
+      "rank": 2791,
+      "word": "concreto",
+      "pos": "adj",
+      "meaning": "concrete, real, practical",
+      "sentence": "Facciamo un esempio ⟦concreto⟧.",
+      "translation": "Let's take a ⟦real⟧ example."
+    },
+    {
+      "n": 2439,
+      "rank": 2793,
+      "word": "principalmente",
+      "pos": "adv",
+      "meaning": "mainly",
+      "sentence": "Lavoro ⟦principalmente⟧ da casa.",
+      "translation": "I work ⟦mainly⟧ from home."
+    },
+    {
+      "n": 2440,
+      "rank": 2794,
+      "word": "tumore",
+      "pos": "noun",
+      "meaning": "tumour",
+      "sentence": "Hanno trovato un ⟦tumore⟧ benigno.",
+      "translation": "They found a benign ⟦tumour⟧."
+    },
+    {
+      "n": 2441,
+      "rank": 2795,
+      "word": "foglia",
+      "pos": "noun",
+      "meaning": "leaf",
+      "sentence": "In autunno cadono le ⟦foglie⟧.",
+      "translation": "In autumn the ⟦leaves⟧ fall.",
+      "form": "foglie"
+    },
+    {
+      "n": 2442,
+      "rank": 2796,
+      "word": "consigliare",
+      "pos": "verb",
+      "meaning": "to advise, recommend",
+      "sentence": "Cosa mi ⟦consiglia⟧ di prendere?",
+      "translation": "What do you ⟦recommend⟧?",
+      "form": "consiglia"
+    },
+    {
+      "n": 2443,
+      "rank": 2797,
+      "word": "orientale",
+      "pos": "adj",
+      "meaning": "eastern, oriental",
+      "sentence": "Vive nella parte ⟦orientale⟧ della città.",
+      "translation": "He lives in the ⟦eastern⟧ part of the city."
+    },
+    {
+      "n": 2444,
+      "rank": 2799,
+      "word": "esecuzione",
+      "pos": "noun",
+      "meaning": "execution; performance",
+      "sentence": "L'⟦esecuzione⟧ del pianista è stata perfetta.",
+      "translation": "The pianist's ⟦performance⟧ was perfect."
+    },
+    {
+      "n": 2445,
+      "rank": 2800,
+      "word": "diversamente",
+      "pos": "adv",
+      "meaning": "differently; otherwise",
+      "sentence": "Avrei fatto ⟦diversamente⟧.",
+      "translation": "I'd have done it ⟦differently⟧."
+    },
+    {
+      "n": 2446,
+      "rank": 2801,
+      "word": "senato",
+      "pos": "noun",
+      "meaning": "senate",
+      "sentence": "Il ⟦Senato⟧ ha approvato la legge.",
+      "translation": "The ⟦Senate⟧ passed the law."
+    },
+    {
+      "n": 2447,
+      "rank": 2804,
+      "word": "radice",
+      "pos": "noun",
+      "meaning": "root",
+      "sentence": "Questa pianta ha ⟦radici⟧ profonde.",
+      "translation": "This plant has deep ⟦roots⟧.",
+      "form": "radici"
+    },
+    {
+      "n": 2448,
+      "rank": 2805,
+      "word": "medaglia",
+      "pos": "noun",
+      "meaning": "medal",
+      "sentence": "Ha vinto una ⟦medaglia⟧ d'oro.",
+      "translation": "She won a gold ⟦medal⟧."
+    },
+    {
+      "n": 2449,
+      "rank": 2806,
+      "word": "turco",
+      "pos": "noun",
+      "meaning": "Turkish (language); Turk",
+      "sentence": "Parla ⟦turco⟧ e tedesco.",
+      "translation": "He speaks ⟦Turkish⟧ and German."
     }
   ]
 }
