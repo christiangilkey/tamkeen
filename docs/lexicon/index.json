@@ -233,7 +233,7 @@
   "ex-ru": {
    "file": "ru-examples.json.gz",
    "bytes": 6390657,
-   "sha256": "e71abd5cbbf0d1fdb1882a98b19279812e9dbc2bece1326d691e6131b2c3fea8",
+   "sha256": "8a5562ec8315650aa2047686479465761fb9c538bd5ae937c8c74876a4d0aeb0",
    "title": "Russian example sentences",
    "db": "Tatoeba + English Wiktionary (Wiktextract) + Tamkeen's Basics course",
    "license": "CC-BY-2.0-FR + CC-BY-SA-4.0",

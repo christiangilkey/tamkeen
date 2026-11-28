@@ -215,9 +215,9 @@
    "variety": "Standard Russian",
    "words": 3000,
    "planned": 3000,
-   "bytes": 950343,
+   "bytes": 950326,
    "audio_bytes": 12843463,
-   "sha256": "9b5b99bbe703afba73b0f82139c83203cb11a1874798c5062595c371d549ca05",
+   "sha256": "65d0c568023e9841b6f702a42e790a7f975db842142271375fc41d745558f02e",
    "voice": {
     "engine": "azure",
     "name": "Svetlana (Azure, Russia)",
