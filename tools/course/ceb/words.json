@@ -14876,6 +14876,456 @@
       "meaning": "hat",
       "sentence": "Isul-ob ang imong ⟦kalo⟧.",
       "translation": "Put on your ⟦hat⟧."
+    },
+    {
+      "n": 1651,
+      "rank": 2496,
+      "word": "kalot",
+      "pos": "verb",
+      "meaning": "to scratch; to dig",
+      "sentence": "Ayaw ⟦kaloti⟧ ang samad.",
+      "translation": "Don't ⟦scratch⟧ the wound."
+    },
+    {
+      "n": 1652,
+      "rank": 2498,
+      "word": "mansanas",
+      "pos": "noun",
+      "meaning": "apple",
+      "sentence": "Mokaon ko og ⟦mansanas⟧ matag adlaw.",
+      "translation": "I eat an ⟦apple⟧ every day."
+    },
+    {
+      "n": 1653,
+      "rank": 2501,
+      "word": "tipik",
+      "pos": "noun",
+      "meaning": "piece; fragment",
+      "sentence": "Hatagi ko og usa ka ⟦tipik⟧.",
+      "translation": "Give me a ⟦piece⟧."
+    },
+    {
+      "n": 1654,
+      "rank": 2504,
+      "word": "reply",
+      "pos": "verb",
+      "meaning": "to reply (to a message)",
+      "sentence": "Wala pa siya ⟦mo-reply⟧.",
+      "translation": "He hasn't ⟦replied⟧ yet."
+    },
+    {
+      "n": 1655,
+      "rank": 2513,
+      "word": "damha",
+      "pos": "verb",
+      "meaning": "to look forward to; to expect",
+      "sentence": "⟦Gidamha⟧ namo ang imong pag-abot.",
+      "translation": "We're ⟦looking forward⟧ to your arrival."
+    },
+    {
+      "n": 1656,
+      "rank": 2514,
+      "word": "presentasyon",
+      "pos": "noun",
+      "meaning": "presentation",
+      "sentence": "Maayo ang imong ⟦presentasyon⟧.",
+      "translation": "Your ⟦presentation⟧ was good."
+    },
+    {
+      "n": 1657,
+      "rank": 2515,
+      "word": "konstruksyon",
+      "pos": "noun",
+      "meaning": "construction",
+      "sentence": "Nagtrabaho siya sa ⟦konstruksyon⟧.",
+      "translation": "He works in ⟦construction⟧."
+    },
+    {
+      "n": 1658,
+      "rank": 2525,
+      "word": "pulbos",
+      "pos": "noun",
+      "meaning": "powder",
+      "sentence": "Butangi og ⟦pulbos⟧ ang bata.",
+      "translation": "Put some ⟦powder⟧ on the baby."
+    },
+    {
+      "n": 1659,
+      "rank": 2526,
+      "word": "bungtod",
+      "pos": "noun",
+      "meaning": "hill",
+      "sentence": "Misaka mi sa ⟦bungtod⟧.",
+      "translation": "We climbed the ⟦hill⟧."
+    },
+    {
+      "n": 1660,
+      "rank": 2528,
+      "word": "kan-on",
+      "pos": "noun",
+      "meaning": "cooked rice",
+      "sentence": "Init pa ang ⟦kan-on⟧.",
+      "translation": "The ⟦rice⟧ is still hot."
+    },
+    {
+      "n": 1661,
+      "rank": 2529,
+      "word": "mantalaan",
+      "pos": "noun",
+      "meaning": "newspaper; the press",
+      "sentence": "Nabasa nako kini sa ⟦mantalaan⟧.",
+      "translation": "I read it in the ⟦newspaper⟧."
+    },
+    {
+      "n": 1662,
+      "rank": 2530,
+      "word": "taya",
+      "pos": "verb",
+      "meaning": "to bet",
+      "sentence": "⟦Mitaya⟧ siya sa pula nga manok.",
+      "translation": "He ⟦bet⟧ on the red rooster."
+    },
+    {
+      "n": 1663,
+      "rank": 2531,
+      "word": "suplemento",
+      "pos": "noun",
+      "meaning": "supplement",
+      "sentence": "Dili tambal ang ⟦suplemento⟧.",
+      "translation": "A ⟦supplement⟧ isn't medicine."
+    },
+    {
+      "n": 1664,
+      "rank": 2532,
+      "word": "tupad",
+      "pos": "noun",
+      "meaning": "beside; next to",
+      "sentence": "Lingkod sa akong ⟦tupad⟧.",
+      "translation": "Sit ⟦next to⟧ me."
+    },
+    {
+      "n": 1665,
+      "rank": 2535,
+      "word": "pundasyon",
+      "pos": "noun",
+      "meaning": "foundation",
+      "sentence": "Gibubo na ang ⟦pundasyon⟧ sa balay.",
+      "translation": "The house's ⟦foundation⟧ has been poured."
+    },
+    {
+      "n": 1666,
+      "rank": 2536,
+      "word": "palasyo",
+      "pos": "noun",
+      "meaning": "palace",
+      "sentence": "Nindot kaayo ang ⟦palasyo⟧ sa hari.",
+      "translation": "The king's ⟦palace⟧ is beautiful."
+    },
+    {
+      "n": 1667,
+      "rank": 2538,
+      "word": "sakripisyo",
+      "pos": "noun",
+      "meaning": "sacrifice",
+      "sentence": "Dako ang ⟦sakripisyo⟧ sa akong inahan.",
+      "translation": "My mother made great ⟦sacrifices⟧."
+    },
+    {
+      "n": 1668,
+      "rank": 2543,
+      "word": "drowing",
+      "pos": "noun",
+      "meaning": "drawing",
+      "sentence": "Nindot ang imong ⟦drowing⟧.",
+      "translation": "Your ⟦drawing⟧ is nice."
+    },
+    {
+      "n": 1669,
+      "rank": 2547,
+      "word": "rosas",
+      "pos": "noun",
+      "meaning": "rose; pink",
+      "sentence": "Gihatagan ko niya og ⟦rosas⟧.",
+      "translation": "He gave me a ⟦rose⟧."
+    },
+    {
+      "n": 1670,
+      "rank": 2549,
+      "word": "gunit",
+      "pos": "verb",
+      "meaning": "to hold (in the hand)",
+      "sentence": "⟦Naggunit⟧ siya og payong.",
+      "translation": "She was ⟦holding⟧ an umbrella."
+    },
+    {
+      "n": 1671,
+      "rank": 2551,
+      "word": "hawan",
+      "pos": "verb",
+      "meaning": "to clear (a place); clear",
+      "sentence": "⟦Hawanan⟧ ang dalan.",
+      "translation": "⟦Clear⟧ the road."
+    },
+    {
+      "n": 1672,
+      "rank": 2553,
+      "word": "atleta",
+      "pos": "noun",
+      "meaning": "athlete",
+      "sentence": "⟦Atleta⟧ ang akong igsoon.",
+      "translation": "My brother is an ⟦athlete⟧."
+    },
+    {
+      "n": 1673,
+      "rank": 2559,
+      "word": "cellphone",
+      "pos": "noun",
+      "meaning": "cellphone",
+      "sentence": "Naa kay ⟦cellphone⟧?",
+      "translation": "Do you have a ⟦cellphone⟧?"
+    },
+    {
+      "n": 1674,
+      "rank": 2560,
+      "word": "masahe",
+      "pos": "noun",
+      "meaning": "massage",
+      "sentence": "Gusto ko og ⟦masahe⟧.",
+      "translation": "I'd like a ⟦massage⟧."
+    },
+    {
+      "n": 1675,
+      "rank": 2569,
+      "word": "pandemya",
+      "pos": "noun",
+      "meaning": "pandemic",
+      "sentence": "Daghang nawad-an og trabaho sa ⟦pandemya⟧.",
+      "translation": "Many lost their jobs in the ⟦pandemic⟧."
+    },
+    {
+      "n": 1676,
+      "rank": 2571,
+      "word": "bunal",
+      "pos": "verb",
+      "meaning": "to hit (with a stick); to beat",
+      "sentence": "Ayaw ⟦bunali⟧ ang iro.",
+      "translation": "Don't ⟦beat⟧ the dog."
+    },
+    {
+      "n": 1677,
+      "rank": 2572,
+      "word": "alkohol",
+      "pos": "noun",
+      "meaning": "alcohol",
+      "sentence": "Ayaw pag-inom og ⟦alkohol⟧.",
+      "translation": "Don't drink ⟦alcohol⟧."
+    },
+    {
+      "n": 1678,
+      "rank": 2573,
+      "word": "eleksyon",
+      "pos": "noun",
+      "meaning": "election",
+      "sentence": "Kanus-a ang ⟦eleksyon⟧?",
+      "translation": "When's the ⟦election⟧?"
+    },
+    {
+      "n": 1679,
+      "rank": 2575,
+      "word": "ma'am",
+      "pos": "noun",
+      "meaning": "ma'am (polite word to a woman)",
+      "sentence": "Maayong buntag, ⟦ma'am⟧.",
+      "translation": "Good morning, ⟦ma'am⟧."
+    },
+    {
+      "n": 1680,
+      "rank": 2576,
+      "word": "resolusyon",
+      "pos": "noun",
+      "meaning": "resolution",
+      "sentence": "Unsa ang imong ⟦resolusyon⟧ sa Bag-ong Tuig?",
+      "translation": "What's your New Year's ⟦resolution⟧?"
+    },
+    {
+      "n": 1681,
+      "rank": 2578,
+      "word": "abyan",
+      "pos": "noun",
+      "meaning": "friend",
+      "sentence": "Kinsa ang imong labing suod nga ⟦abyan⟧?",
+      "translation": "Who's your closest ⟦friend⟧?"
+    },
+    {
+      "n": 1682,
+      "rank": 2582,
+      "word": "balhibo",
+      "pos": "noun",
+      "meaning": "fur; feather; body hair",
+      "sentence": "Humok ang ⟦balhibo⟧ sa iring.",
+      "translation": "The cat's ⟦fur⟧ is soft."
+    },
+    {
+      "n": 1683,
+      "rank": 2586,
+      "word": "tahi",
+      "pos": "verb",
+      "meaning": "to sew",
+      "sentence": "⟦Gitahi⟧ ni Lola ang akong sinina.",
+      "translation": "Grandma ⟦sewed⟧ my dress."
+    },
+    {
+      "n": 1684,
+      "rank": 2591,
+      "word": "pilo",
+      "pos": "verb",
+      "meaning": "to fold",
+      "sentence": "⟦Pilo-a⟧ ang mga sinina.",
+      "translation": "⟦Fold⟧ the clothes."
+    },
+    {
+      "n": 1685,
+      "rank": 2596,
+      "word": "congrats",
+      "pos": "interj",
+      "meaning": "congratulations",
+      "sentence": "⟦Congrats⟧ sa imong graduation!",
+      "translation": "⟦Congratulations⟧ on your graduation!"
+    },
+    {
+      "n": 1686,
+      "rank": 2598,
+      "word": "ebidensya",
+      "pos": "noun",
+      "meaning": "evidence",
+      "sentence": "Walay ⟦ebidensya⟧.",
+      "translation": "There's no ⟦evidence⟧."
+    },
+    {
+      "n": 1687,
+      "rank": 2602,
+      "word": "pahimangno",
+      "pos": "verb",
+      "meaning": "to warn; warning",
+      "sentence": "⟦Gipahimangnoan⟧ ko niya.",
+      "translation": "He ⟦warned⟧ me."
+    },
+    {
+      "n": 1688,
+      "rank": 2603,
+      "word": "perpekto",
+      "pos": "adj",
+      "meaning": "perfect",
+      "sentence": "Walay tawo nga ⟦perpekto⟧.",
+      "translation": "Nobody's ⟦perfect⟧."
+    },
+    {
+      "n": 1689,
+      "rank": 2605,
+      "word": "buok",
+      "pos": "noun",
+      "meaning": "piece (in counting); whole",
+      "sentence": "Pila ka ⟦buok⟧ ang imong gusto?",
+      "translation": "How many ⟦pieces⟧ do you want?"
+    },
+    {
+      "n": 1690,
+      "rank": 2608,
+      "word": "tambay",
+      "pos": "verb",
+      "meaning": "to hang out; to loiter",
+      "sentence": "⟦Nagtambay⟧ lang sila sa kanto.",
+      "translation": "They're just ⟦hanging out⟧ on the corner."
+    },
+    {
+      "n": 1691,
+      "rank": 2616,
+      "word": "hikay",
+      "pos": "verb",
+      "meaning": "to arrange; to prepare",
+      "sentence": "⟦Gihikay⟧ na nila ang tanan.",
+      "translation": "They've ⟦arranged⟧ everything."
+    },
+    {
+      "n": 1692,
+      "rank": 2620,
+      "word": "lingi",
+      "pos": "verb",
+      "meaning": "to look back; to turn one's head",
+      "sentence": "Ayaw ⟦lingi⟧!",
+      "translation": "Don't ⟦look back⟧!"
+    },
+    {
+      "n": 1693,
+      "rank": 2622,
+      "word": "tribo",
+      "pos": "noun",
+      "meaning": "tribe",
+      "sentence": "Lahi ang ilang ⟦tribo⟧.",
+      "translation": "Their ⟦tribe⟧ is different."
+    },
+    {
+      "n": 1694,
+      "rank": 2624,
+      "word": "ulat",
+      "pos": "noun",
+      "meaning": "scar",
+      "sentence": "Naay ⟦ulat⟧ ang iyang nawong.",
+      "translation": "He has a ⟦scar⟧ on his face."
+    },
+    {
+      "n": 1695,
+      "rank": 2629,
+      "word": "hinagiban",
+      "pos": "noun",
+      "meaning": "weapon",
+      "sentence": "Gikuha sa pulis ang iyang ⟦hinagiban⟧.",
+      "translation": "The police took his ⟦weapon⟧."
+    },
+    {
+      "n": 1696,
+      "rank": 2630,
+      "word": "aso",
+      "pos": "noun",
+      "meaning": "smoke",
+      "sentence": "Daghang ⟦aso⟧ gikan sa kusina.",
+      "translation": "There's lots of ⟦smoke⟧ coming from the kitchen."
+    },
+    {
+      "n": 1697,
+      "rank": 2631,
+      "word": "gripo",
+      "pos": "noun",
+      "meaning": "tap; faucet",
+      "sentence": "Ablihi ang ⟦gripo⟧.",
+      "translation": "Turn on the ⟦tap⟧."
+    },
+    {
+      "n": 1698,
+      "rank": 2633,
+      "word": "tugma",
+      "pos": "verb",
+      "meaning": "to match; to rhyme",
+      "sentence": "⟦Tugma⟧ ang inyong sinina.",
+      "translation": "Your clothes ⟦match⟧."
+    },
+    {
+      "n": 1699,
+      "rank": 2634,
+      "word": "tinta",
+      "pos": "noun",
+      "meaning": "ink",
+      "sentence": "Nahutdan og ⟦tinta⟧ ang ballpen.",
+      "translation": "The pen ran out of ⟦ink⟧."
+    },
+    {
+      "n": 1700,
+      "rank": 2635,
+      "word": "sagrado",
+      "pos": "adj",
+      "meaning": "sacred",
+      "sentence": "⟦Sagrado⟧ kini nga lugar.",
+      "translation": "This is a ⟦sacred⟧ place."
     }
   ]
 }
