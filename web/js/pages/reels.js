@@ -179,7 +179,7 @@ async function renderList(view) {
       row.querySelector("button").onclick = async () => {
         try { await api(`/episodes/${ep.id}`, { method: "DELETE" }); row.remove(); } catch (e) { toast(e.message, { error: true }); }
       };
-      holdMenu(row, () => ep, { onChange: drawList }); // press and hold (or right-click): Mark as watched… (prototype mark_watched)
+      holdMenu(row, () => ep, { onChange: drawList, onDelete: () => row.querySelector("button.danger").click() }); // press and hold (or right-click): Mark as watched… (prototype mark_watched)
       list.append(row);
     }
   }

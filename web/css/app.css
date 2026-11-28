@@ -612,6 +612,7 @@ label.check input { margin-top: var(--s-4); }
 .is-act { display: flex; align-items: center; justify-content: flex-start; gap: var(--s-16); width: 100%; min-height: 48px; margin: 0; padding: var(--s-12) var(--s-24); border: 0; border-radius: 0; background: none; color: var(--ink); font-size: var(--fs-16); font-weight: 400; text-align: start; }
 .is-act:hover, .is-act:focus-visible { background: var(--surface-2); }
 .is-act.main { color: var(--teal); font-weight: 600; }
+.is-act.danger { color: var(--danger); }
 /* The Filter button (where the transcription pills were: they are in its popup now) and its popup. */
 .library.cards-kind .lib-main .lib-bar .tabs { display: none; }
 .library.cards-kind .lib-bar .filter-row { justify-content: flex-start; flex-wrap: nowrap; gap: var(--s-8); padding: var(--s-8) 0; }

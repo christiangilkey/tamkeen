@@ -39,8 +39,8 @@ import { askBookTitle } from "../components/audiobooksheet.js";
 import { canRecord, listenAndSave } from "../components/listenbox.js";
 import { dropZone } from "../filedrop.js";
 import { BOOK_DROP } from "../books.js";
-import { EVENT as FAV_EVENT, favouriteIds } from "../favourites.js";
-import { favButton } from "../components/favbutton.js";
+import { EVENT as FAV_EVENT, favouriteIds, setFavourite } from "../favourites.js";
+import { sayFavourite } from "../components/favbutton.js";
 import { holdMenu } from "../components/itemmenu.js";
 import { LESSONS_FEED } from "../lessons.js";
 import { readState as lessonState } from "../lessonstore.js";
@@ -872,7 +872,7 @@ export async function render(view, { feedId: routeFeed, query }) {
       updateSelection();
     };
     row._ep = ep;
-    holdMenu(row, () => row._ep, { onChange: () => loadEpisodes() }); // (press and hold, or right-click: prototype mark_watched)
+    holdMenu(row, () => row._ep, { onChange: () => loadEpisodes(), canDelete, onDelete: () => deleteItem(row) }); // (press and hold, or right-click: prototype mark_watched)
     renderStatus(row);
     return row;
   }
@@ -967,7 +967,7 @@ export async function render(view, { feedId: routeFeed, query }) {
     };
     row._ep = ep;
     row.dataset.sig = sig;
-    holdMenu(row, () => row._ep, { onChange: () => loadEpisodes() }); // (press and hold, or right-click: prototype mark_watched)
+    holdMenu(row, () => row._ep, { onChange: () => loadEpisodes(), canDelete, onDelete: () => deleteItem(row) }); // (press and hold, or right-click: prototype mark_watched)
     renderStatus(row);
     return row;
   }
@@ -1112,6 +1112,35 @@ export async function render(view, { feedId: routeFeed, query }) {
     m.body.after(body.querySelector(".lf-foot"));
   }
 
+  /** Can `ep` be deleted from Content here (Netflix titles and the built-in lists: not a podcast's own episodes)? */
+  const canDelete = (ep) => isNetflix(ep) || isLocalFeed(ep.feed_url);
+  /** Delete the card or row `row`'s item, after asking (what is removed, by kind). From its Delete button or the hold
+   *  menu's Delete (components/itemmenu.js). */
+  async function deleteItem(row) {
+    const ep = row._ep;
+    const ask = isNetflix(ep) ? [t("Remove “{0}” from your Netflix titles?", ep.title), "Saved vocab is kept.", "Remove"]
+      : isPage(ep) ? [t("Delete “{0}” from your webpages?", ep.title), "Saved vocab is kept.", "Delete"]
+      : isYouTube(ep) ? [t("Remove “{0}” from your YouTube videos?", ep.title), "Saved vocab is kept.", "Remove"]
+      : ep.audio_type === "video/instagram" ? [t("Remove “{0}” from your reels?", ep.title), "Saved vocab is kept.", "Remove"]
+      : [t("Delete “{0}”?", ep.title), isVideo(ep)
+        ? "The video and its transcript are removed from this device and from your Google Drive. Saved vocab is kept."
+        : "The audio and its transcript are removed from this device and from your Google Drive. Saved vocab is kept.", "Delete"];
+    if (!(await confirmBox(ask[0], ask[1], { ok: ask[2], danger: true }))) return;
+    try {
+      await api(`/episodes/${ep.id}`, { method: "DELETE" });
+      row.remove();
+      scheduleReload();
+    } catch (e) { toast(e.message, { error: true }); }
+  }
+  /** The card's last button: Delete where it can be deleted; on Favourites, "Take out of favourites" in its place, so
+   *  nobody deletes the whole thing meaning only to leave Favourites (the owner via the Main Chat, 2026-11-28). Delete is
+   *  still in the hold menu there. */
+  function removeButton(row, btn) {
+    const ep = row._ep;
+    if (kind === "favourites") btn(t("Take out of favourites"), "ghost", () => { setFavourite(ep.id, false); sayFavourite(false); });
+    else if (canDelete(ep)) btn("Delete", "ghost danger", () => deleteItem(row));
+  }
+
   function renderStatus(row) {
     const ep = row._ep;
     const card = row.classList.contains("yt-card"); // (its picture and title open it: no Watch button)
@@ -1130,14 +1159,7 @@ export async function render(view, { feedId: routeFeed, query }) {
       line.querySelector(".pill").className = "pill done";
       line.querySelector(".pill").textContent = "Netflix";
       btn("Watch", "primary", () => (location.hash = `#/episode/${ep.id}`));
-      btn("Delete", "ghost danger", async () => {
-        if (!(await confirmBox(t("Remove “{0}” from your Netflix titles?", ep.title), "Saved vocab is kept.", { ok: "Remove", danger: true }))) return;
-        try {
-          await api(`/episodes/${ep.id}`, { method: "DELETE" });
-          row.remove();
-          scheduleReload();
-        } catch (e) { toast(e.message, { error: true }); }
-      });
+      removeButton(row, btn);
       box.append(line);
       const title = row.querySelector(".title");
       if (!title.querySelector("a")) {
@@ -1167,22 +1189,7 @@ export async function render(view, { feedId: routeFeed, query }) {
     // Send to a friend: every kind. The user's own files go as their words only, so once transcribed.
     const media = mediaFromEpisode(ep);
     if (media && (media.kind !== "text" || media.ready)) line.append(sendButton(() => mediaFromEpisode(row._ep)));
-    if (isLocalFeed(ep.feed_url)) {
-      btn("Delete", "ghost danger", async () => {
-        const ask = isPage(ep) ? [t("Delete “{0}” from your webpages?", ep.title), "Saved vocab is kept.", "Delete"]
-          : isYouTube(ep) ? [t("Remove “{0}” from your YouTube videos?", ep.title), "Saved vocab is kept.", "Remove"]
-          : ep.audio_type === "video/instagram" ? [t("Remove “{0}” from your reels?", ep.title), "Saved vocab is kept.", "Remove"]
-          : [t("Delete “{0}”?", ep.title), isVideo(ep)
-            ? "The video and its transcript are removed from this device and from your Google Drive. Saved vocab is kept."
-            : "The audio and its transcript are removed from this device and from your Google Drive. Saved vocab is kept.", "Delete"];
-        if (!(await confirmBox(ask[0], ask[1], { ok: ask[2], danger: true }))) return;
-        try {
-          await api(`/episodes/${ep.id}`, { method: "DELETE" });
-          row.remove();
-          scheduleReload();
-        } catch (e) { toast(e.message, { error: true }); }
-      });
-    }
+    removeButton(row, btn);
     box.append(line);
     const bars = progressBars(st);
     if (bars) box.append(bars);
@@ -1448,11 +1455,10 @@ export async function render(view, { feedId: routeFeed, query }) {
     $("#more").hidden = drawn >= arranged.length;
     if (!stopPreviews) stopPreviews = scrollPreviews(listEl);
   }
-  /** A favourite's card: the Library's own card, with its heart; a lesson's opens the lesson (My files). */
+  /** A favourite's card: the Library's own card, with "Take out of favourites" in place of Delete (removeButton); a
+   *  lesson's opens the lesson (My files). */
   async function favCard(ep) {
     const row = card(ep);
-    const fav = favButton(ep.id);
-    if (fav && !row.querySelector(".fav-btn")) row.querySelector(".yt-actions").prepend(fav);
     if (ep.feed_url === LESSONS_FEED) {
       const rec = await lessonOf(ep);
       if (rec) for (const a of row.querySelectorAll('a[href^="#/episode/"]')) a.href = `#/library?${new URLSearchParams({ show: "lessons", lesson: rec.id })}`;

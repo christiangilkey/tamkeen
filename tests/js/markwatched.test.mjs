@@ -130,9 +130,15 @@ test("the hold menu: a prototype; held or right-clicked on Library rows and card
   assert.match(menu, /action: \{ label: t\("Undo"\)/);
   for (const w of ["Mark as watched", "Mark as not watched", "Mark as listened to", "Mark as read"]) assert.ok(menu.includes(`"${w}"`), w);
   const lib = read("web/js/pages/library.js");
-  assert.equal((lib.match(/holdMenu\(row, \(\) => row\._ep, \{ onChange: \(\) => loadEpisodes\(\) \}\)/g) || []).length, 2, "cards and rows");
+  assert.equal((lib.match(/holdMenu\(row, \(\) => row\._ep, \{ onChange: \(\) => loadEpisodes\(\), canDelete, onDelete: \(\) => deleteItem\(row\) \}\)/g) || []).length, 2, "cards and rows");
   assert.match(lib, /<h3 class="lib-done-head"><\/h3>/);
-  assert.match(read("web/js/pages/reels.js"), /holdMenu\(row, \(\) => ep, \{ onChange: drawList \}\)/);
+  assert.match(read("web/js/pages/reels.js"), /holdMenu\(row, \(\) => ep, \{ onChange: drawList, onDelete: /);
+  // Delete is in the menu, red and last, where the list allows it; it still asks first (deleteItem's confirmBox).
+  assert.match(menu, /if \(onDelete\) out\.push\(\{ label: t\("Delete"\), icon: "trash", danger: true/);
+  assert.match(lib, /async function deleteItem\(row\) \{[\s\S]{0,1200}if \(!\(await confirmBox\(ask\[0\], ask\[1\], \{ ok: ask\[2\], danger: true \}\)\)\) return;/);
+  // On Favourites, the card's Delete is "Take out of favourites" (the Main Chat, 2026-11-28: nobody deletes a whole item
+  // meaning only to leave Favourites).
+  assert.match(lib, /if \(kind === "favourites"\) btn\(t\("Take out of favourites"\), "ghost", \(\) => \{ setFavourite\(ep\.id, false\); sayFavourite\(false\); \}\);\n\s*else if \(canDelete\(ep\)\) btn\("Delete", "ghost danger", \(\) => deleteItem\(row\)\);/);
   assert.match(read("web/css/app.css"), /\.is-act\.main \{ color: var\(--teal\); font-weight: 600; \}/);
   assert.ok(read("mobile/scripts/build-www.mjs").includes('"js/components/itemmenu.js"'));
 });
