@@ -15719,6 +15719,2755 @@
       "meaning": "his, hers (le sien, la sienne)",
       "sentence": "Ce n'est pas mon vélo, c'est le ⟦sien⟧.",
       "translation": "It's not my bike, it's ⟦his⟧."
+    },
+    {
+      "n": 1701,
+      "rank": 1779,
+      "word": "marin",
+      "pos": "noun",
+      "meaning": "sailor (also the adjective: sea, marine)",
+      "sentence": "Son père était ⟦marin⟧.",
+      "translation": "His father was a ⟦sailor⟧."
+    },
+    {
+      "n": 1702,
+      "rank": 1780,
+      "word": "chrétien",
+      "pos": "adj",
+      "meaning": "Christian",
+      "sentence": "C'est une famille ⟦chrétienne⟧.",
+      "translation": "It's a ⟦Christian⟧ family."
+    },
+    {
+      "n": 1703,
+      "rank": 1781,
+      "word": "choc",
+      "pos": "noun",
+      "meaning": "shock; impact",
+      "sentence": "Il est en état de ⟦choc⟧.",
+      "translation": "He's in ⟦shock⟧."
+    },
+    {
+      "n": 1704,
+      "rank": 1783,
+      "word": "surveillance",
+      "pos": "noun",
+      "meaning": "surveillance, watch; supervision",
+      "sentence": "Le magasin est sous ⟦surveillance⟧ vidéo.",
+      "translation": "The shop is under video ⟦surveillance⟧."
+    },
+    {
+      "n": 1705,
+      "rank": 1784,
+      "word": "fac",
+      "pos": "noun",
+      "meaning": "university, uni (informal)",
+      "sentence": "Ma sœur est à la ⟦fac⟧.",
+      "translation": "My sister is at ⟦uni⟧."
+    },
+    {
+      "n": 1706,
+      "rank": 1785,
+      "word": "queue",
+      "pos": "noun",
+      "meaning": "tail; queue, line",
+      "sentence": "Il y a une longue ⟦queue⟧ devant le cinéma.",
+      "translation": "There's a long ⟦queue⟧ outside the cinema."
+    },
+    {
+      "n": 1707,
+      "rank": 1786,
+      "word": "tâche",
+      "pos": "noun",
+      "meaning": "task, job",
+      "sentence": "C'est une ⟦tâche⟧ difficile.",
+      "translation": "It's a difficult ⟦task⟧."
+    },
+    {
+      "n": 1708,
+      "rank": 1787,
+      "word": "opposer",
+      "pos": "verb",
+      "meaning": "to oppose (s'opposer à: to be against; opposé: opposite)",
+      "sentence": "Ses parents s'⟦opposent⟧ au mariage.",
+      "translation": "Her parents are ⟦against⟧ the marriage.",
+      "form": "opposent"
+    },
+    {
+      "n": 1709,
+      "rank": 1788,
+      "word": "couler",
+      "pos": "verb",
+      "meaning": "to flow, to run; to sink",
+      "sentence": "Le bateau a ⟦coulé⟧.",
+      "translation": "The boat ⟦sank⟧.",
+      "form": "coulé"
+    },
+    {
+      "n": 1710,
+      "rank": 1789,
+      "word": "chaise",
+      "pos": "noun",
+      "meaning": "chair",
+      "sentence": "Prends une ⟦chaise⟧ et assieds-toi.",
+      "translation": "Grab a ⟦chair⟧ and sit down."
+    },
+    {
+      "n": 1711,
+      "rank": 1790,
+      "word": "pantalon",
+      "pos": "noun",
+      "meaning": "trousers, pants",
+      "sentence": "Ce ⟦pantalon⟧ est trop long.",
+      "translation": "These ⟦trousers⟧ are too long."
+    },
+    {
+      "n": 1712,
+      "rank": 1791,
+      "word": "sauvage",
+      "pos": "adj",
+      "meaning": "wild; savage",
+      "sentence": "C'est un animal ⟦sauvage⟧.",
+      "translation": "It's a ⟦wild⟧ animal."
+    },
+    {
+      "n": 1713,
+      "rank": 1792,
+      "word": "gorge",
+      "pos": "noun",
+      "meaning": "throat",
+      "sentence": "J'ai mal à la ⟦gorge⟧.",
+      "translation": "I've got a sore ⟦throat⟧."
+    },
+    {
+      "n": 1714,
+      "rank": 1793,
+      "word": "vache",
+      "pos": "noun",
+      "meaning": "cow",
+      "sentence": "Les ⟦vaches⟧ sont dans le champ.",
+      "translation": "The ⟦cows⟧ are in the field."
+    },
+    {
+      "n": 1715,
+      "rank": 1794,
+      "word": "majesté",
+      "pos": "noun",
+      "meaning": "majesty",
+      "sentence": "Oui, Votre ⟦Majesté⟧.",
+      "translation": "Yes, Your ⟦Majesty⟧."
+    },
+    {
+      "n": 1716,
+      "rank": 1795,
+      "word": "rompre",
+      "pos": "verb",
+      "meaning": "to break; to break up (with)",
+      "sentence": "Elle a ⟦rompu⟧ avec son copain.",
+      "translation": "She ⟦broke up⟧ with her boyfriend.",
+      "form": "rompu"
+    },
+    {
+      "n": 1717,
+      "rank": 1797,
+      "word": "associer",
+      "pos": "verb",
+      "meaning": "to associate, to combine (un associé: a business partner)",
+      "sentence": "C'est mon ⟦associé⟧.",
+      "translation": "He's my business ⟦partner⟧.",
+      "form": "associé"
+    },
+    {
+      "n": 1718,
+      "rank": 1800,
+      "word": "paradis",
+      "pos": "noun",
+      "meaning": "paradise, heaven",
+      "sentence": "Cette plage, c'est le ⟦paradis⟧ !",
+      "translation": "This beach is ⟦paradise⟧!"
+    },
+    {
+      "n": 1719,
+      "rank": 1801,
+      "word": "comte",
+      "pos": "noun",
+      "meaning": "count, earl (comtesse: countess)",
+      "sentence": "Monsieur le ⟦comte⟧ vous attend.",
+      "translation": "The ⟦count⟧ is waiting for you."
+    },
+    {
+      "n": 1720,
+      "rank": 1804,
+      "word": "feuille",
+      "pos": "noun",
+      "meaning": "leaf; sheet (of paper)",
+      "sentence": "Les ⟦feuilles⟧ tombent en automne.",
+      "translation": "The ⟦leaves⟧ fall in autumn."
+    },
+    {
+      "n": 1721,
+      "rank": 1805,
+      "word": "briller",
+      "pos": "verb",
+      "meaning": "to shine (brillant: shiny; brilliant)",
+      "sentence": "Le soleil ⟦brille⟧ ce matin.",
+      "translation": "The sun is ⟦shining⟧ this morning.",
+      "form": "brille"
+    },
+    {
+      "n": 1722,
+      "rank": 1806,
+      "word": "kilomètre",
+      "pos": "noun",
+      "meaning": "kilometre",
+      "sentence": "C'est à deux ⟦kilomètres⟧ d'ici.",
+      "translation": "It's two ⟦kilometres⟧ from here."
+    },
+    {
+      "n": 1723,
+      "rank": 1807,
+      "word": "explication",
+      "pos": "noun",
+      "meaning": "explanation",
+      "sentence": "Je te dois une ⟦explication⟧.",
+      "translation": "I owe you an ⟦explanation⟧."
+    },
+    {
+      "n": 1724,
+      "rank": 1808,
+      "word": "sage",
+      "pos": "adj",
+      "meaning": "wise; (of a child) good, well-behaved",
+      "sentence": "Sois ⟦sage⟧ à l'école !",
+      "translation": "Be ⟦good⟧ at school!"
+    },
+    {
+      "n": 1725,
+      "rank": 1809,
+      "word": "environnement",
+      "pos": "noun",
+      "meaning": "environment; surroundings",
+      "sentence": "Ce produit est mauvais pour l'⟦environnement⟧.",
+      "translation": "This product is bad for the ⟦environment⟧."
+    },
+    {
+      "n": 1726,
+      "rank": 1810,
+      "word": "hauteur",
+      "pos": "noun",
+      "meaning": "height",
+      "sentence": "Quelle est la ⟦hauteur⟧ de ce mur ?",
+      "translation": "What's the ⟦height⟧ of this wall?"
+    },
+    {
+      "n": 1727,
+      "rank": 1811,
+      "word": "collection",
+      "pos": "noun",
+      "meaning": "collection",
+      "sentence": "Il a une belle ⟦collection⟧ de timbres.",
+      "translation": "He has a fine stamp ⟦collection⟧."
+    },
+    {
+      "n": 1728,
+      "rank": 1812,
+      "word": "accrocher",
+      "pos": "verb",
+      "meaning": "to hang (up), to hook (s'accrocher: to hold on)",
+      "sentence": "⟦Accroche⟧ ton manteau ici.",
+      "translation": "⟦Hang⟧ your coat here.",
+      "form": "Accroche"
+    },
+    {
+      "n": 1729,
+      "rank": 1813,
+      "word": "jeudi",
+      "pos": "noun",
+      "meaning": "Thursday",
+      "sentence": "Le marché, c'est le ⟦jeudi⟧.",
+      "translation": "The market is on ⟦Thursdays⟧."
+    },
+    {
+      "n": 1730,
+      "rank": 1814,
+      "word": "conduite",
+      "pos": "noun",
+      "meaning": "driving; behaviour, conduct",
+      "sentence": "Il prend des leçons de ⟦conduite⟧.",
+      "translation": "He's taking ⟦driving⟧ lessons."
+    },
+    {
+      "n": 1731,
+      "rank": 1815,
+      "word": "menacer",
+      "pos": "verb",
+      "meaning": "to threaten",
+      "sentence": "Il m'a ⟦menacé⟧ !",
+      "translation": "He ⟦threatened⟧ me!",
+      "form": "menacé"
+    },
+    {
+      "n": 1732,
+      "rank": 1817,
+      "word": "suggérer",
+      "pos": "verb",
+      "meaning": "to suggest",
+      "sentence": "Qu'est-ce que tu ⟦suggères⟧ ?",
+      "translation": "What do you ⟦suggest⟧?",
+      "form": "suggères"
+    },
+    {
+      "n": 1733,
+      "rank": 1818,
+      "word": "lèvre",
+      "pos": "noun",
+      "meaning": "lip",
+      "sentence": "Il s'est mordu la ⟦lèvre⟧.",
+      "translation": "He bit his ⟦lip⟧."
+    },
+    {
+      "n": 1734,
+      "rank": 1819,
+      "word": "désir",
+      "pos": "noun",
+      "meaning": "wish, desire",
+      "sentence": "Tes ⟦désirs⟧ sont des ordres.",
+      "translation": "Your ⟦wish⟧ is my command."
+    },
+    {
+      "n": 1735,
+      "rank": 1820,
+      "word": "émotion",
+      "pos": "noun",
+      "meaning": "emotion, feeling",
+      "sentence": "Il ne montre jamais ses ⟦émotions⟧.",
+      "translation": "He never shows his ⟦feelings⟧."
+    },
+    {
+      "n": 1736,
+      "rank": 1821,
+      "word": "ressource",
+      "pos": "noun",
+      "meaning": "resource (les ressources humaines: HR)",
+      "sentence": "On manque de ⟦ressources⟧.",
+      "translation": "We're short of ⟦resources⟧."
+    },
+    {
+      "n": 1737,
+      "rank": 1822,
+      "word": "impôt",
+      "pos": "noun",
+      "meaning": "tax",
+      "sentence": "On paie trop d'⟦impôts⟧.",
+      "translation": "We pay too much ⟦tax⟧."
+    },
+    {
+      "n": 1738,
+      "rank": 1823,
+      "word": "noter",
+      "pos": "verb",
+      "meaning": "to write down, to note; to mark, to grade",
+      "sentence": "Tu peux ⟦noter⟧ mon numéro ?",
+      "translation": "Can you ⟦write down⟧ my number?"
+    },
+    {
+      "n": 1739,
+      "rank": 1824,
+      "word": "assassin",
+      "pos": "noun",
+      "meaning": "murderer, assassin",
+      "sentence": "La police a arrêté l'⟦assassin⟧.",
+      "translation": "The police have arrested the ⟦murderer⟧."
+    },
+    {
+      "n": 1740,
+      "rank": 1825,
+      "word": "meurtrier",
+      "pos": "noun",
+      "meaning": "murderer, killer (also the adjective: deadly)",
+      "sentence": "Le ⟦meurtrier⟧ a tout avoué.",
+      "translation": "The ⟦killer⟧ has confessed everything."
+    },
+    {
+      "n": 1741,
+      "rank": 1826,
+      "word": "ADN",
+      "pos": "noun",
+      "meaning": "DNA",
+      "sentence": "On a trouvé son ⟦ADN⟧ sur le couteau.",
+      "translation": "His ⟦DNA⟧ was found on the knife."
+    },
+    {
+      "n": 1742,
+      "rank": 1827,
+      "word": "arabe",
+      "pos": "noun",
+      "meaning": "Arabic (the language; also the adjective: Arab)",
+      "sentence": "Il parle ⟦arabe⟧ et français.",
+      "translation": "He speaks ⟦Arabic⟧ and French."
+    },
+    {
+      "n": 1743,
+      "rank": 1828,
+      "word": "révolution",
+      "pos": "noun",
+      "meaning": "revolution",
+      "sentence": "C'est une vraie ⟦révolution⟧.",
+      "translation": "It's a real ⟦revolution⟧."
+    },
+    {
+      "n": 1744,
+      "rank": 1829,
+      "word": "pub",
+      "pos": "noun",
+      "meaning": "advert, advertising (informal); pub",
+      "sentence": "Il y a trop de ⟦pub⟧ à la télé.",
+      "translation": "There are too many ⟦adverts⟧ on TV."
+    },
+    {
+      "n": 1745,
+      "rank": 1830,
+      "word": "studio",
+      "pos": "noun",
+      "meaning": "studio; studio flat",
+      "sentence": "J'habite dans un petit ⟦studio⟧.",
+      "translation": "I live in a small ⟦studio flat⟧."
+    },
+    {
+      "n": 1746,
+      "rank": 1831,
+      "word": "abri",
+      "pos": "noun",
+      "meaning": "shelter (à l'abri: safe, under cover)",
+      "sentence": "On a trouvé un ⟦abri⟧ pour la nuit.",
+      "translation": "We found ⟦shelter⟧ for the night."
+    },
+    {
+      "n": 1747,
+      "rank": 1832,
+      "word": "forcément",
+      "pos": "adv",
+      "meaning": "necessarily; inevitably",
+      "sentence": "Ce n'est pas ⟦forcément⟧ vrai.",
+      "translation": "That's not ⟦necessarily⟧ true."
+    },
+    {
+      "n": 1748,
+      "rank": 1833,
+      "word": "mardi",
+      "pos": "noun",
+      "meaning": "Tuesday",
+      "sentence": "Le musée est fermé le ⟦mardi⟧.",
+      "translation": "The museum is closed on ⟦Tuesdays⟧."
+    },
+    {
+      "n": 1749,
+      "rank": 1835,
+      "word": "phrase",
+      "pos": "noun",
+      "meaning": "sentence",
+      "sentence": "Répète la ⟦phrase⟧, s'il te plaît.",
+      "translation": "Repeat the ⟦sentence⟧, please."
+    },
+    {
+      "n": 1750,
+      "rank": 1836,
+      "word": "disposer",
+      "pos": "verb",
+      "meaning": "disposer de: to have (at one's disposal)",
+      "sentence": "Nous ⟦disposons⟧ de dix minutes.",
+      "translation": "We ⟦have⟧ ten minutes.",
+      "form": "disposons"
+    },
+    {
+      "n": 1751,
+      "rank": 1837,
+      "word": "usage",
+      "pos": "noun",
+      "meaning": "use; usage",
+      "sentence": "C'est pour un ⟦usage⟧ personnel.",
+      "translation": "It's for personal ⟦use⟧."
+    },
+    {
+      "n": 1752,
+      "rank": 1838,
+      "word": "curieux",
+      "pos": "adj",
+      "meaning": "curious; nosy; odd",
+      "sentence": "Ne sois pas si ⟦curieux⟧ !",
+      "translation": "Don't be so ⟦nosy⟧!"
+    },
+    {
+      "n": 1753,
+      "rank": 1839,
+      "word": "prêtre",
+      "pos": "noun",
+      "meaning": "priest",
+      "sentence": "Le ⟦prêtre⟧ les a mariés.",
+      "translation": "The ⟦priest⟧ married them."
+    },
+    {
+      "n": 1754,
+      "rank": 1840,
+      "word": "créature",
+      "pos": "noun",
+      "meaning": "creature",
+      "sentence": "Quelle est cette ⟦créature⟧ ?",
+      "translation": "What's that ⟦creature⟧?"
+    },
+    {
+      "n": 1755,
+      "rank": 1841,
+      "word": "degré",
+      "pos": "noun",
+      "meaning": "degree",
+      "sentence": "Il fait trente ⟦degrés⟧ aujourd'hui.",
+      "translation": "It's thirty ⟦degrees⟧ today."
+    },
+    {
+      "n": 1756,
+      "rank": 1842,
+      "word": "essentiel",
+      "pos": "adj",
+      "meaning": "essential (l'essentiel: the main thing)",
+      "sentence": "L'⟦essentiel⟧, c'est d'être heureux.",
+      "translation": "The ⟦main thing⟧ is to be happy."
+    },
+    {
+      "n": 1757,
+      "rank": 1843,
+      "word": "cigarette",
+      "pos": "noun",
+      "meaning": "cigarette",
+      "sentence": "Tu as une ⟦cigarette⟧ ?",
+      "translation": "Have you got a ⟦cigarette⟧?"
+    },
+    {
+      "n": 1758,
+      "rank": 1844,
+      "word": "idéal",
+      "pos": "adj",
+      "meaning": "ideal",
+      "sentence": "C'est l'endroit ⟦idéal⟧ pour un pique-nique.",
+      "translation": "It's the ⟦ideal⟧ spot for a picnic."
+    },
+    {
+      "n": 1759,
+      "rank": 1845,
+      "word": "comparer",
+      "pos": "verb",
+      "meaning": "to compare",
+      "sentence": "Il ne faut pas ⟦comparer⟧ les enfants.",
+      "translation": "You shouldn't ⟦compare⟧ children."
+    },
+    {
+      "n": 1760,
+      "rank": 1846,
+      "word": "rechercher",
+      "pos": "verb",
+      "meaning": "to look for, to search for (recherché: wanted)",
+      "sentence": "Il est ⟦recherché⟧ par la police.",
+      "translation": "He's ⟦wanted⟧ by the police.",
+      "form": "recherché"
+    },
+    {
+      "n": 1761,
+      "rank": 1847,
+      "word": "géant",
+      "pos": "adj",
+      "meaning": "giant, huge (also the noun: a giant)",
+      "sentence": "Il y a un écran ⟦géant⟧ sur la place.",
+      "translation": "There's a ⟦giant⟧ screen in the square."
+    },
+    {
+      "n": 1762,
+      "rank": 1848,
+      "word": "corde",
+      "pos": "noun",
+      "meaning": "rope; string (of an instrument)",
+      "sentence": "Tiens bien la ⟦corde⟧ !",
+      "translation": "Hold the ⟦rope⟧ tight!"
+    },
+    {
+      "n": 1763,
+      "rank": 1852,
+      "word": "pomme",
+      "pos": "noun",
+      "meaning": "apple (pomme de terre: potato)",
+      "sentence": "Je mange une ⟦pomme⟧ tous les jours.",
+      "translation": "I eat an ⟦apple⟧ every day."
+    },
+    {
+      "n": 1764,
+      "rank": 1853,
+      "word": "shérif",
+      "pos": "noun",
+      "meaning": "sheriff",
+      "sentence": "Le ⟦shérif⟧ arrive en ville.",
+      "translation": "The ⟦sheriff⟧ is coming to town."
+    },
+    {
+      "n": 1765,
+      "rank": 1854,
+      "word": "budget",
+      "pos": "noun",
+      "meaning": "budget",
+      "sentence": "On a un petit ⟦budget⟧.",
+      "translation": "We're on a tight ⟦budget⟧."
+    },
+    {
+      "n": 1766,
+      "rank": 1855,
+      "word": "magique",
+      "pos": "adj",
+      "meaning": "magic, magical",
+      "sentence": "C'est un moment ⟦magique⟧.",
+      "translation": "It's a ⟦magical⟧ moment."
+    },
+    {
+      "n": 1767,
+      "rank": 1856,
+      "word": "négatif",
+      "pos": "adj",
+      "meaning": "negative",
+      "sentence": "Le test est ⟦négatif⟧.",
+      "translation": "The test is ⟦negative⟧."
+    },
+    {
+      "n": 1768,
+      "rank": 1857,
+      "word": "vice",
+      "pos": "noun",
+      "meaning": "vice",
+      "sentence": "Le jeu, c'est son ⟦vice⟧.",
+      "translation": "Gambling is his ⟦vice⟧."
+    },
+    {
+      "n": 1769,
+      "rank": 1858,
+      "word": "mail",
+      "pos": "noun",
+      "meaning": "email",
+      "sentence": "Je t'envoie un ⟦mail⟧.",
+      "translation": "I'll send you an ⟦email⟧."
+    },
+    {
+      "n": 1770,
+      "rank": 1859,
+      "word": "pointe",
+      "pos": "noun",
+      "meaning": "point, tip (les heures de pointe: rush hour)",
+      "sentence": "On évite les heures de ⟦pointe⟧.",
+      "translation": "We avoid the ⟦rush⟧ hour."
+    },
+    {
+      "n": 1771,
+      "rank": 1861,
+      "word": "plaque",
+      "pos": "noun",
+      "meaning": "plate, sheet (plaque d'immatriculation: number plate)",
+      "sentence": "Tu as vu sa ⟦plaque⟧ d'immatriculation ?",
+      "translation": "Did you see his number ⟦plate⟧?"
+    },
+    {
+      "n": 1772,
+      "rank": 1862,
+      "word": "fuite",
+      "pos": "noun",
+      "meaning": "leak; escape, flight (en fuite: on the run)",
+      "sentence": "Il y a une ⟦fuite⟧ d'eau dans la cuisine.",
+      "translation": "There's a water ⟦leak⟧ in the kitchen."
+    },
+    {
+      "n": 1773,
+      "rank": 1863,
+      "word": "vague",
+      "pos": "noun",
+      "meaning": "wave (also the adjective: vague)",
+      "sentence": "Les ⟦vagues⟧ sont très hautes aujourd'hui.",
+      "translation": "The ⟦waves⟧ are very high today."
+    },
+    {
+      "n": 1774,
+      "rank": 1864,
+      "word": "britannique",
+      "pos": "adj",
+      "meaning": "British",
+      "sentence": "Il a un passeport ⟦britannique⟧.",
+      "translation": "He has a ⟦British⟧ passport."
+    },
+    {
+      "n": 1775,
+      "rank": 1865,
+      "word": "épaule",
+      "pos": "noun",
+      "meaning": "shoulder",
+      "sentence": "Elle a posé la tête sur mon ⟦épaule⟧.",
+      "translation": "She rested her head on my ⟦shoulder⟧."
+    },
+    {
+      "n": 1776,
+      "rank": 1866,
+      "word": "signaler",
+      "pos": "verb",
+      "meaning": "to report; to point out, to signal",
+      "sentence": "Je voudrais ⟦signaler⟧ un vol.",
+      "translation": "I'd like to ⟦report⟧ a theft."
+    },
+    {
+      "n": 1777,
+      "rank": 1867,
+      "word": "quotidien",
+      "pos": "adj",
+      "meaning": "daily, everyday (le quotidien: daily life; a daily paper)",
+      "sentence": "C'est ma vie ⟦quotidienne⟧.",
+      "translation": "That's my ⟦everyday⟧ life."
+    },
+    {
+      "n": 1778,
+      "rank": 1868,
+      "word": "crever",
+      "pos": "verb",
+      "meaning": "to burst; (informal) to die; crevé: exhausted",
+      "sentence": "Je suis ⟦crevé⟧ !",
+      "translation": "I'm ⟦shattered⟧!",
+      "form": "crevé"
+    },
+    {
+      "n": 1779,
+      "rank": 1869,
+      "word": "rat",
+      "pos": "noun",
+      "meaning": "rat",
+      "sentence": "Il y a un ⟦rat⟧ dans la cave !",
+      "translation": "There's a ⟦rat⟧ in the cellar!"
+    },
+    {
+      "n": 1780,
+      "rank": 1870,
+      "word": "bloquer",
+      "pos": "verb",
+      "meaning": "to block (bloqué: stuck)",
+      "sentence": "La porte est ⟦bloquée⟧.",
+      "translation": "The door is ⟦stuck⟧.",
+      "form": "bloquée"
+    },
+    {
+      "n": 1781,
+      "rank": 1871,
+      "word": "chaleur",
+      "pos": "noun",
+      "meaning": "heat; warmth",
+      "sentence": "Je ne supporte pas la ⟦chaleur⟧.",
+      "translation": "I can't stand the ⟦heat⟧."
+    },
+    {
+      "n": 1782,
+      "rank": 1872,
+      "word": "décrire",
+      "pos": "verb",
+      "meaning": "to describe",
+      "sentence": "Pouvez-vous ⟦décrire⟧ l'homme ?",
+      "translation": "Can you ⟦describe⟧ the man?"
+    },
+    {
+      "n": 1783,
+      "rank": 1874,
+      "word": "réellement",
+      "pos": "adv",
+      "meaning": "really, truly",
+      "sentence": "Il est ⟦réellement⟧ malade.",
+      "translation": "He's ⟦really⟧ ill."
+    },
+    {
+      "n": 1784,
+      "rank": 1876,
+      "word": "davantage",
+      "pos": "adv",
+      "meaning": "more",
+      "sentence": "Il faut travailler ⟦davantage⟧.",
+      "translation": "We need to work ⟦more⟧."
+    },
+    {
+      "n": 1785,
+      "rank": 1877,
+      "word": "canadien",
+      "pos": "adj",
+      "meaning": "Canadian",
+      "sentence": "Sa femme est ⟦canadienne⟧.",
+      "translation": "His wife is ⟦Canadian⟧."
+    },
+    {
+      "n": 1786,
+      "rank": 1878,
+      "word": "lunette",
+      "pos": "noun",
+      "meaning": "(les lunettes) glasses; telescope",
+      "sentence": "Où sont mes ⟦lunettes⟧ ?",
+      "translation": "Where are my ⟦glasses⟧?"
+    },
+    {
+      "n": 1787,
+      "rank": 1879,
+      "word": "masse",
+      "pos": "noun",
+      "meaning": "mass; (informal) une masse de: loads of",
+      "sentence": "Il y avait une ⟦masse⟧ de gens.",
+      "translation": "There were ⟦loads⟧ of people."
+    },
+    {
+      "n": 1788,
+      "rank": 1880,
+      "word": "vélo",
+      "pos": "noun",
+      "meaning": "bike, bicycle",
+      "sentence": "Les enfants font du ⟦vélo⟧ dans le parc.",
+      "translation": "The children are riding their ⟦bikes⟧ in the park."
+    },
+    {
+      "n": 1789,
+      "rank": 1881,
+      "word": "boule",
+      "pos": "noun",
+      "meaning": "ball (les boules: boules, pétanque)",
+      "sentence": "On joue aux ⟦boules⟧ ?",
+      "translation": "Shall we play ⟦boules⟧?"
+    },
+    {
+      "n": 1790,
+      "rank": 1882,
+      "word": "aile",
+      "pos": "noun",
+      "meaning": "wing",
+      "sentence": "L'oiseau s'est cassé une ⟦aile⟧.",
+      "translation": "The bird has broken a ⟦wing⟧."
+    },
+    {
+      "n": 1791,
+      "rank": 1883,
+      "word": "bouton",
+      "pos": "noun",
+      "meaning": "button; spot, pimple",
+      "sentence": "Appuie sur le ⟦bouton⟧ rouge.",
+      "translation": "Press the red ⟦button⟧."
+    },
+    {
+      "n": 1792,
+      "rank": 1884,
+      "word": "nôtre",
+      "pos": "pron",
+      "meaning": "ours (le nôtre, la nôtre)",
+      "sentence": "Cette voiture, c'est la ⟦nôtre⟧.",
+      "translation": "This car is ⟦ours⟧."
+    },
+    {
+      "n": 1793,
+      "rank": 1885,
+      "word": "affirmer",
+      "pos": "verb",
+      "meaning": "to state, to claim, to insist",
+      "sentence": "Il ⟦affirme⟧ qu'il n'était pas là.",
+      "translation": "He ⟦insists⟧ he wasn't there.",
+      "form": "affirme"
+    },
+    {
+      "n": 1794,
+      "rank": 1886,
+      "word": "influence",
+      "pos": "noun",
+      "meaning": "influence",
+      "sentence": "Il a une mauvaise ⟦influence⟧ sur toi.",
+      "translation": "He's a bad ⟦influence⟧ on you."
+    },
+    {
+      "n": 1795,
+      "rank": 1887,
+      "word": "mobile",
+      "pos": "noun",
+      "meaning": "motive; mobile phone (also the adjective: mobile)",
+      "sentence": "Le ⟦mobile⟧ du crime, c'est l'argent.",
+      "translation": "The ⟦motive⟧ for the crime is money."
+    },
+    {
+      "n": 1796,
+      "rank": 1888,
+      "word": "enfance",
+      "pos": "noun",
+      "meaning": "childhood",
+      "sentence": "J'ai passé mon ⟦enfance⟧ à la campagne.",
+      "translation": "I spent my ⟦childhood⟧ in the country."
+    },
+    {
+      "n": 1797,
+      "rank": 1889,
+      "word": "rayon",
+      "pos": "noun",
+      "meaning": "ray; radius; (in a shop) department, aisle",
+      "sentence": "Le lait est au ⟦rayon⟧ frais.",
+      "translation": "Milk is in the chilled ⟦section⟧."
+    },
+    {
+      "n": 1798,
+      "rank": 1890,
+      "word": "outil",
+      "pos": "noun",
+      "meaning": "tool",
+      "sentence": "Passe-moi la boîte à ⟦outils⟧.",
+      "translation": "Pass me the ⟦tool⟧box."
+    },
+    {
+      "n": 1799,
+      "rank": 1891,
+      "word": "complexe",
+      "pos": "adj",
+      "meaning": "complex, complicated (also the noun: a complex)",
+      "sentence": "C'est une situation ⟦complexe⟧.",
+      "translation": "It's a ⟦complex⟧ situation."
+    },
+    {
+      "n": 1800,
+      "rank": 1892,
+      "word": "fouiller",
+      "pos": "verb",
+      "meaning": "to search, to go through",
+      "sentence": "La police a ⟦fouillé⟧ la maison.",
+      "translation": "The police ⟦searched⟧ the house.",
+      "form": "fouillé"
+    },
+    {
+      "n": 1801,
+      "rank": 1893,
+      "word": "camarade",
+      "pos": "noun",
+      "meaning": "friend, mate; comrade (camarade de classe: classmate)",
+      "sentence": "Il joue avec ses ⟦camarades⟧ de classe.",
+      "translation": "He's playing with his ⟦classmates⟧."
+    },
+    {
+      "n": 1802,
+      "rank": 1894,
+      "word": "effrayer",
+      "pos": "verb",
+      "meaning": "to frighten, to scare (effrayant: frightening)",
+      "sentence": "Tu m'as ⟦effrayé⟧ !",
+      "translation": "You ⟦scared⟧ me!",
+      "form": "effrayé"
+    },
+    {
+      "n": 1803,
+      "rank": 1895,
+      "word": "cadavre",
+      "pos": "noun",
+      "meaning": "(dead) body, corpse",
+      "sentence": "On a trouvé un ⟦cadavre⟧ dans la rivière.",
+      "translation": "A ⟦body⟧ was found in the river."
+    },
+    {
+      "n": 1804,
+      "rank": 1897,
+      "word": "rang",
+      "pos": "noun",
+      "meaning": "row, line; rank",
+      "sentence": "Mettez-vous en ⟦rang⟧ !",
+      "translation": "Get in ⟦line⟧!"
+    },
+    {
+      "n": 1805,
+      "rank": 1898,
+      "word": "bloc",
+      "pos": "noun",
+      "meaning": "block (le bloc opératoire: the operating theatre)",
+      "sentence": "Le patient est au ⟦bloc⟧ opératoire.",
+      "translation": "The patient is in the ⟦operating theatre⟧."
+    },
+    {
+      "n": 1806,
+      "rank": 1899,
+      "word": "résister",
+      "pos": "verb",
+      "meaning": "to resist",
+      "sentence": "Je n'ai pas pu ⟦résister⟧ !",
+      "translation": "I couldn't ⟦resist⟧!"
+    },
+    {
+      "n": 1807,
+      "rank": 1901,
+      "word": "serveur",
+      "pos": "noun",
+      "meaning": "waiter (serveuse: waitress); server",
+      "sentence": "Le ⟦serveur⟧ apporte la carte.",
+      "translation": "The ⟦waiter⟧ is bringing the menu."
+    },
+    {
+      "n": 1808,
+      "rank": 1902,
+      "word": "net",
+      "pos": "adj",
+      "meaning": "clean; clear, sharp; net",
+      "sentence": "L'image n'est pas très ⟦nette⟧.",
+      "translation": "The picture isn't very ⟦sharp⟧."
+    },
+    {
+      "n": 1809,
+      "rank": 1903,
+      "word": "majeur",
+      "pos": "adj",
+      "meaning": "major, main; of age (18 or over)",
+      "sentence": "Il est ⟦majeur⟧ maintenant.",
+      "translation": "He's ⟦of age⟧ now."
+    },
+    {
+      "n": 1810,
+      "rank": 1904,
+      "word": "entièrement",
+      "pos": "adv",
+      "meaning": "entirely, completely",
+      "sentence": "La maison est ⟦entièrement⟧ refaite.",
+      "translation": "The house has been ⟦completely⟧ redone."
+    },
+    {
+      "n": 1811,
+      "rank": 1905,
+      "word": "structure",
+      "pos": "noun",
+      "meaning": "structure",
+      "sentence": "La ⟦structure⟧ du bâtiment est solide.",
+      "translation": "The building's ⟦structure⟧ is sound."
+    },
+    {
+      "n": 1812,
+      "rank": 1906,
+      "word": "magazine",
+      "pos": "noun",
+      "meaning": "magazine",
+      "sentence": "Je lis un ⟦magazine⟧ dans le train.",
+      "translation": "I'm reading a ⟦magazine⟧ on the train."
+    },
+    {
+      "n": 1813,
+      "rank": 1907,
+      "word": "crétin",
+      "pos": "noun",
+      "meaning": "idiot, moron",
+      "sentence": "Ce ⟦crétin⟧ a oublié les clés.",
+      "translation": "That ⟦moron⟧ forgot the keys."
+    },
+    {
+      "n": 1814,
+      "rank": 1908,
+      "word": "sénateur",
+      "pos": "noun",
+      "meaning": "senator",
+      "sentence": "Le ⟦sénateur⟧ a voté contre.",
+      "translation": "The ⟦senator⟧ voted against."
+    },
+    {
+      "n": 1815,
+      "rank": 1909,
+      "word": "légal",
+      "pos": "adj",
+      "meaning": "legal",
+      "sentence": "Ce n'est pas ⟦légal⟧ !",
+      "translation": "That's not ⟦legal⟧!"
+    },
+    {
+      "n": 1816,
+      "rank": 1910,
+      "word": "chemise",
+      "pos": "noun",
+      "meaning": "shirt",
+      "sentence": "Il porte une ⟦chemise⟧ blanche.",
+      "translation": "He's wearing a white ⟦shirt⟧."
+    },
+    {
+      "n": 1817,
+      "rank": 1911,
+      "word": "récent",
+      "pos": "adj",
+      "meaning": "recent",
+      "sentence": "C'est une photo ⟦récente⟧.",
+      "translation": "It's a ⟦recent⟧ photo."
+    },
+    {
+      "n": 1818,
+      "rank": 1912,
+      "word": "zéro",
+      "pos": "num",
+      "meaning": "zero, nil",
+      "sentence": "On a gagné trois à ⟦zéro⟧.",
+      "translation": "We won three ⟦nil⟧."
+    },
+    {
+      "n": 1819,
+      "rank": 1913,
+      "word": "indice",
+      "pos": "noun",
+      "meaning": "clue; index, rating",
+      "sentence": "On n'a aucun ⟦indice⟧.",
+      "translation": "We haven't got a single ⟦clue⟧."
+    },
+    {
+      "n": 1820,
+      "rank": 1914,
+      "word": "fesse",
+      "pos": "noun",
+      "meaning": "buttock (les fesses: bottom, bum)",
+      "sentence": "Le bébé a les ⟦fesses⟧ rouges.",
+      "translation": "The baby's ⟦bottom⟧ is red."
+    },
+    {
+      "n": 1821,
+      "rank": 1915,
+      "word": "existence",
+      "pos": "noun",
+      "meaning": "existence",
+      "sentence": "Je ne connaissais pas son ⟦existence⟧.",
+      "translation": "I didn't know of his ⟦existence⟧."
+    },
+    {
+      "n": 1822,
+      "rank": 1917,
+      "word": "explosion",
+      "pos": "noun",
+      "meaning": "explosion",
+      "sentence": "On a entendu une ⟦explosion⟧.",
+      "translation": "We heard an ⟦explosion⟧."
+    },
+    {
+      "n": 1823,
+      "rank": 1918,
+      "word": "louer",
+      "pos": "verb",
+      "meaning": "to rent, to hire; to let; to praise",
+      "sentence": "On a ⟦loué⟧ une voiture.",
+      "translation": "We ⟦rented⟧ a car.",
+      "form": "loué"
+    },
+    {
+      "n": 1824,
+      "rank": 1919,
+      "word": "lecture",
+      "pos": "noun",
+      "meaning": "reading",
+      "sentence": "J'adore la ⟦lecture⟧.",
+      "translation": "I love ⟦reading⟧."
+    },
+    {
+      "n": 1825,
+      "rank": 1921,
+      "word": "fusil",
+      "pos": "noun",
+      "meaning": "rifle, gun",
+      "sentence": "Il a un ⟦fusil⟧ de chasse.",
+      "translation": "He has a hunting ⟦rifle⟧."
+    },
+    {
+      "n": 1826,
+      "rank": 1923,
+      "word": "armé",
+      "pos": "adj",
+      "meaning": "armed",
+      "sentence": "Attention, il est ⟦armé⟧ !",
+      "translation": "Careful, he's ⟦armed⟧!"
+    },
+    {
+      "n": 1827,
+      "rank": 1924,
+      "word": "football",
+      "pos": "noun",
+      "meaning": "football, soccer",
+      "sentence": "Il joue au ⟦football⟧ le mercredi.",
+      "translation": "He plays ⟦football⟧ on Wednesdays."
+    },
+    {
+      "n": 1828,
+      "rank": 1925,
+      "word": "intégrer",
+      "pos": "verb",
+      "meaning": "to integrate, to include; s'intégrer: to fit in",
+      "sentence": "Elle s'est bien ⟦intégrée⟧ dans l'équipe.",
+      "translation": "She's ⟦fitted in⟧ well with the team.",
+      "form": "intégrée"
+    },
+    {
+      "n": 1829,
+      "rank": 1927,
+      "word": "ventre",
+      "pos": "noun",
+      "meaning": "stomach, belly",
+      "sentence": "J'ai mal au ⟦ventre⟧.",
+      "translation": "I've got ⟦stomach⟧ ache."
+    },
+    {
+      "n": 1830,
+      "rank": 1928,
+      "word": "ligue",
+      "pos": "noun",
+      "meaning": "league",
+      "sentence": "Notre équipe est première de la ⟦ligue⟧.",
+      "translation": "Our team is top of the ⟦league⟧."
+    },
+    {
+      "n": 1831,
+      "rank": 1929,
+      "word": "alerte",
+      "pos": "noun",
+      "meaning": "alert, alarm",
+      "sentence": "C'était une fausse ⟦alerte⟧.",
+      "translation": "It was a false ⟦alarm⟧."
+    },
+    {
+      "n": 1832,
+      "rank": 1930,
+      "word": "palais",
+      "pos": "noun",
+      "meaning": "palace; palate",
+      "sentence": "On a visité le ⟦palais⟧ royal.",
+      "translation": "We visited the royal ⟦palace⟧."
+    },
+    {
+      "n": 1833,
+      "rank": 1931,
+      "word": "légende",
+      "pos": "noun",
+      "meaning": "legend; caption",
+      "sentence": "C'est une vieille ⟦légende⟧.",
+      "translation": "It's an old ⟦legend⟧."
+    },
+    {
+      "n": 1834,
+      "rank": 1932,
+      "word": "accusation",
+      "pos": "noun",
+      "meaning": "accusation; charge",
+      "sentence": "C'est une ⟦accusation⟧ grave.",
+      "translation": "It's a serious ⟦accusation⟧."
+    },
+    {
+      "n": 1835,
+      "rank": 1933,
+      "word": "fortune",
+      "pos": "noun",
+      "meaning": "fortune",
+      "sentence": "Il a fait ⟦fortune⟧ en Amérique.",
+      "translation": "He made his ⟦fortune⟧ in America."
+    },
+    {
+      "n": 1836,
+      "rank": 1934,
+      "word": "pensée",
+      "pos": "noun",
+      "meaning": "thought",
+      "sentence": "Tu es dans mes ⟦pensées⟧.",
+      "translation": "You're in my ⟦thoughts⟧."
+    },
+    {
+      "n": 1837,
+      "rank": 1935,
+      "word": "intervention",
+      "pos": "noun",
+      "meaning": "intervention; response; operation",
+      "sentence": "L'⟦intervention⟧ de la police a été rapide.",
+      "translation": "The police ⟦response⟧ was quick."
+    },
+    {
+      "n": 1838,
+      "rank": 1936,
+      "word": "âgé",
+      "pos": "adj",
+      "meaning": "old, elderly",
+      "sentence": "Mon grand-père est très ⟦âgé⟧.",
+      "translation": "My grandfather is very ⟦old⟧."
+    },
+    {
+      "n": 1839,
+      "rank": 1937,
+      "word": "bibliothèque",
+      "pos": "noun",
+      "meaning": "library; bookcase",
+      "sentence": "Je travaille à la ⟦bibliothèque⟧.",
+      "translation": "I'm working at the ⟦library⟧."
+    },
+    {
+      "n": 1840,
+      "rank": 1938,
+      "word": "horreur",
+      "pos": "noun",
+      "meaning": "horror",
+      "sentence": "C'est un film d'⟦horreur⟧.",
+      "translation": "It's a ⟦horror⟧ film."
+    },
+    {
+      "n": 1841,
+      "rank": 1939,
+      "word": "copie",
+      "pos": "noun",
+      "meaning": "copy",
+      "sentence": "Tu peux me faire une ⟦copie⟧ ?",
+      "translation": "Can you make me a ⟦copy⟧?"
+    },
+    {
+      "n": 1842,
+      "rank": 1940,
+      "word": "sommeil",
+      "pos": "noun",
+      "meaning": "sleep (avoir sommeil: to be sleepy)",
+      "sentence": "J'ai ⟦sommeil⟧, je vais me coucher.",
+      "translation": "I'm ⟦sleepy⟧, I'm going to bed."
+    },
+    {
+      "n": 1843,
+      "rank": 1941,
+      "word": "foyer",
+      "pos": "noun",
+      "meaning": "home, household; hostel; hearth",
+      "sentence": "Elle est mère au ⟦foyer⟧.",
+      "translation": "She's a stay-at-⟦home⟧ mum."
+    },
+    {
+      "n": 1844,
+      "rank": 1942,
+      "word": "alliance",
+      "pos": "noun",
+      "meaning": "wedding ring; alliance",
+      "sentence": "Il a perdu son ⟦alliance⟧.",
+      "translation": "He's lost his ⟦wedding ring⟧."
+    },
+    {
+      "n": 1845,
+      "rank": 1943,
+      "word": "labo",
+      "pos": "noun",
+      "meaning": "lab (informal)",
+      "sentence": "Les résultats du ⟦labo⟧ arrivent demain.",
+      "translation": "The ⟦lab⟧ results come tomorrow."
+    },
+    {
+      "n": 1846,
+      "rank": 1944,
+      "word": "veste",
+      "pos": "noun",
+      "meaning": "jacket",
+      "sentence": "Prends ta ⟦veste⟧, il fait frais.",
+      "translation": "Take your ⟦jacket⟧, it's chilly."
+    },
+    {
+      "n": 1847,
+      "rank": 1945,
+      "word": "convenir",
+      "pos": "verb",
+      "meaning": "to suit; to be suitable",
+      "sentence": "Demain, ça vous ⟦convient⟧ ?",
+      "translation": "Does tomorrow ⟦suit⟧ you?",
+      "form": "convient"
+    },
+    {
+      "n": 1848,
+      "rank": 1946,
+      "word": "précieux",
+      "pos": "adj",
+      "meaning": "precious, valuable",
+      "sentence": "Ton temps est ⟦précieux⟧.",
+      "translation": "Your time is ⟦precious⟧."
+    },
+    {
+      "n": 1849,
+      "rank": 1947,
+      "word": "soupe",
+      "pos": "noun",
+      "meaning": "soup",
+      "sentence": "Une bonne ⟦soupe⟧ chaude, ça fait du bien.",
+      "translation": "A nice hot ⟦soup⟧ does you good."
+    },
+    {
+      "n": 1850,
+      "rank": 1948,
+      "word": "ballon",
+      "pos": "noun",
+      "meaning": "ball; balloon",
+      "sentence": "Les enfants jouent au ⟦ballon⟧.",
+      "translation": "The children are playing ⟦ball⟧."
+    },
+    {
+      "n": 1851,
+      "rank": 1949,
+      "word": "hésiter",
+      "pos": "verb",
+      "meaning": "to hesitate",
+      "sentence": "N'⟦hésitez⟧ pas à m'appeler.",
+      "translation": "Don't ⟦hesitate⟧ to call me.",
+      "form": "hésitez"
+    },
+    {
+      "n": 1852,
+      "rank": 1950,
+      "word": "bal",
+      "pos": "noun",
+      "meaning": "dance, ball",
+      "sentence": "Ils se sont rencontrés à un ⟦bal⟧.",
+      "translation": "They met at a ⟦dance⟧."
+    },
+    {
+      "n": 1853,
+      "rank": 1951,
+      "word": "hâte",
+      "pos": "noun",
+      "meaning": "haste (avoir hâte de: to look forward to, can't wait to)",
+      "sentence": "J'ai ⟦hâte⟧ de te voir !",
+      "translation": "I ⟦can't wait⟧ to see you!"
+    },
+    {
+      "n": 1854,
+      "rank": 1952,
+      "word": "contenu",
+      "pos": "noun",
+      "meaning": "contents; content",
+      "sentence": "Videz le ⟦contenu⟧ de vos poches.",
+      "translation": "Empty the ⟦contents⟧ of your pockets."
+    },
+    {
+      "n": 1855,
+      "rank": 1953,
+      "word": "humanité",
+      "pos": "noun",
+      "meaning": "humanity, mankind",
+      "sentence": "C'est un crime contre l'⟦humanité⟧.",
+      "translation": "It's a crime against ⟦humanity⟧."
+    },
+    {
+      "n": 1856,
+      "rank": 1954,
+      "word": "liquide",
+      "pos": "noun",
+      "meaning": "liquid; (en liquide) cash",
+      "sentence": "Vous payez en ⟦liquide⟧ ?",
+      "translation": "Are you paying in ⟦cash⟧?"
+    },
+    {
+      "n": 1857,
+      "rank": 1955,
+      "word": "herbe",
+      "pos": "noun",
+      "meaning": "grass; herb",
+      "sentence": "Les enfants jouent dans l'⟦herbe⟧.",
+      "translation": "The children are playing on the ⟦grass⟧."
+    },
+    {
+      "n": 1858,
+      "rank": 1956,
+      "word": "semblant",
+      "pos": "noun",
+      "meaning": "faire semblant: to pretend",
+      "sentence": "Il fait ⟦semblant⟧ de dormir.",
+      "translation": "He's ⟦pretending⟧ to be asleep."
+    },
+    {
+      "n": 1859,
+      "rank": 1957,
+      "word": "efficace",
+      "pos": "adj",
+      "meaning": "effective, efficient",
+      "sentence": "Ce médicament est très ⟦efficace⟧.",
+      "translation": "This medicine is very ⟦effective⟧."
+    },
+    {
+      "n": 1860,
+      "rank": 1958,
+      "word": "poil",
+      "pos": "noun",
+      "meaning": "hair (on the body, of an animal)",
+      "sentence": "Il y a des ⟦poils⟧ de chat partout.",
+      "translation": "There's cat ⟦hair⟧ everywhere."
+    },
+    {
+      "n": 1861,
+      "rank": 1959,
+      "word": "température",
+      "pos": "noun",
+      "meaning": "temperature",
+      "sentence": "Il a de la ⟦température⟧.",
+      "translation": "He has a ⟦temperature⟧."
+    },
+    {
+      "n": 1862,
+      "rank": 1960,
+      "word": "boutique",
+      "pos": "noun",
+      "meaning": "shop, boutique",
+      "sentence": "Elle a ouvert une petite ⟦boutique⟧.",
+      "translation": "She's opened a little ⟦shop⟧."
+    },
+    {
+      "n": 1863,
+      "rank": 1961,
+      "word": "tradition",
+      "pos": "noun",
+      "meaning": "tradition",
+      "sentence": "C'est une ⟦tradition⟧ de famille.",
+      "translation": "It's a family ⟦tradition⟧."
+    },
+    {
+      "n": 1864,
+      "rank": 1962,
+      "word": "conflit",
+      "pos": "noun",
+      "meaning": "conflict",
+      "sentence": "Le ⟦conflit⟧ dure depuis des années.",
+      "translation": "The ⟦conflict⟧ has been going on for years."
+    },
+    {
+      "n": 1865,
+      "rank": 1963,
+      "word": "adapter",
+      "pos": "verb",
+      "meaning": "to adapt (s'adapter: to adapt, to get used to)",
+      "sentence": "Il faut s'⟦adapter⟧.",
+      "translation": "You have to ⟦adapt⟧."
+    },
+    {
+      "n": 1866,
+      "rank": 1964,
+      "word": "évolution",
+      "pos": "noun",
+      "meaning": "development, change; evolution",
+      "sentence": "On suit l'⟦évolution⟧ de la situation.",
+      "translation": "We're following ⟦developments⟧."
+    },
+    {
+      "n": 1867,
+      "rank": 1965,
+      "word": "sommet",
+      "pos": "noun",
+      "meaning": "summit, top",
+      "sentence": "On est arrivés au ⟦sommet⟧ !",
+      "translation": "We've reached the ⟦summit⟧!"
+    },
+    {
+      "n": 1868,
+      "rank": 1966,
+      "word": "nucléaire",
+      "pos": "adj",
+      "meaning": "nuclear",
+      "sentence": "Ils ont fermé la centrale ⟦nucléaire⟧.",
+      "translation": "They closed the ⟦nuclear⟧ power station."
+    },
+    {
+      "n": 1869,
+      "rank": 1967,
+      "word": "moquer",
+      "pos": "verb",
+      "meaning": "se moquer de: to make fun of; not to care about",
+      "sentence": "Tu te ⟦moques⟧ de moi ?",
+      "translation": "Are you ⟦kidding⟧ me?",
+      "form": "moques"
+    },
+    {
+      "n": 1870,
+      "rank": 1968,
+      "word": "monnaie",
+      "pos": "noun",
+      "meaning": "change (coins); currency",
+      "sentence": "Vous avez de la ⟦monnaie⟧ ?",
+      "translation": "Have you got any ⟦change⟧?"
+    },
+    {
+      "n": 1871,
+      "rank": 1969,
+      "word": "disposition",
+      "pos": "noun",
+      "meaning": "disposal; arrangement (à votre disposition: at your service)",
+      "sentence": "Je suis à votre ⟦disposition⟧.",
+      "translation": "I'm at your ⟦disposal⟧."
+    },
+    {
+      "n": 1872,
+      "rank": 1970,
+      "word": "incendie",
+      "pos": "noun",
+      "meaning": "fire (a big one)",
+      "sentence": "L'⟦incendie⟧ a détruit la forêt.",
+      "translation": "The ⟦fire⟧ destroyed the forest."
+    },
+    {
+      "n": 1873,
+      "rank": 1971,
+      "word": "individu",
+      "pos": "noun",
+      "meaning": "individual, person",
+      "sentence": "La police recherche un ⟦individu⟧ dangereux.",
+      "translation": "The police are looking for a dangerous ⟦individual⟧."
+    },
+    {
+      "n": 1874,
+      "rank": 1972,
+      "word": "durée",
+      "pos": "noun",
+      "meaning": "length (of time), duration",
+      "sentence": "La ⟦durée⟧ du voyage est de deux heures.",
+      "translation": "The ⟦length⟧ of the journey is two hours."
+    },
+    {
+      "n": 1875,
+      "rank": 1973,
+      "word": "rumeur",
+      "pos": "noun",
+      "meaning": "rumour",
+      "sentence": "Ce n'est qu'une ⟦rumeur⟧.",
+      "translation": "It's only a ⟦rumour⟧."
+    },
+    {
+      "n": 1876,
+      "rank": 1974,
+      "word": "vampire",
+      "pos": "noun",
+      "meaning": "vampire",
+      "sentence": "Les enfants ont peur des ⟦vampires⟧.",
+      "translation": "The children are scared of ⟦vampires⟧."
+    },
+    {
+      "n": 1877,
+      "rank": 1975,
+      "word": "chèque",
+      "pos": "noun",
+      "meaning": "cheque",
+      "sentence": "Je peux payer par ⟦chèque⟧ ?",
+      "translation": "Can I pay by ⟦cheque⟧?"
+    },
+    {
+      "n": 1878,
+      "rank": 1976,
+      "word": "étendre",
+      "pos": "verb",
+      "meaning": "to spread, to stretch out; to hang out (washing) (s'étendre: to lie down)",
+      "sentence": "J'⟦étends⟧ le linge dehors.",
+      "translation": "I'm ⟦hanging out⟧ the washing.",
+      "form": "étends"
+    },
+    {
+      "n": 1879,
+      "rank": 1977,
+      "word": "modifier",
+      "pos": "verb",
+      "meaning": "to change, to modify",
+      "sentence": "J'ai ⟦modifié⟧ mon mot de passe.",
+      "translation": "I've ⟦changed⟧ my password.",
+      "form": "modifié"
+    },
+    {
+      "n": 1880,
+      "rank": 1978,
+      "word": "sucre",
+      "pos": "noun",
+      "meaning": "sugar",
+      "sentence": "Tu prends du ⟦sucre⟧ ?",
+      "translation": "Do you take ⟦sugar⟧?"
+    },
+    {
+      "n": 1881,
+      "rank": 1979,
+      "word": "gouverneur",
+      "pos": "noun",
+      "meaning": "governor",
+      "sentence": "Le ⟦gouverneur⟧ a parlé à la télé.",
+      "translation": "The ⟦governor⟧ spoke on TV."
+    },
+    {
+      "n": 1882,
+      "rank": 1980,
+      "word": "repartir",
+      "pos": "verb",
+      "meaning": "to leave again, to set off again",
+      "sentence": "Il est ⟦reparti⟧ ce matin.",
+      "translation": "He ⟦left again⟧ this morning.",
+      "form": "reparti"
+    },
+    {
+      "n": 1883,
+      "rank": 1981,
+      "word": "écraser",
+      "pos": "verb",
+      "meaning": "to crush; to run over",
+      "sentence": "Il a failli se faire ⟦écraser⟧.",
+      "translation": "He nearly got ⟦run over⟧."
+    },
+    {
+      "n": 1884,
+      "rank": 1982,
+      "word": "pot",
+      "pos": "noun",
+      "meaning": "pot, jar; (informal) a drink",
+      "sentence": "On va boire un ⟦pot⟧ ?",
+      "translation": "Shall we go for a ⟦drink⟧?"
+    },
+    {
+      "n": 1885,
+      "rank": 1983,
+      "word": "échouer",
+      "pos": "verb",
+      "meaning": "to fail",
+      "sentence": "Il a ⟦échoué⟧ à son examen.",
+      "translation": "He ⟦failed⟧ his exam.",
+      "form": "échoué"
+    },
+    {
+      "n": 1886,
+      "rank": 1984,
+      "word": "prénom",
+      "pos": "noun",
+      "meaning": "first name",
+      "sentence": "Quel est votre ⟦prénom⟧ ?",
+      "translation": "What's your ⟦first name⟧?"
+    },
+    {
+      "n": 1887,
+      "rank": 1985,
+      "word": "généralement",
+      "pos": "adv",
+      "meaning": "generally, usually",
+      "sentence": "Je me lève ⟦généralement⟧ à sept heures.",
+      "translation": "I ⟦usually⟧ get up at seven."
+    },
+    {
+      "n": 1888,
+      "rank": 1986,
+      "word": "solide",
+      "pos": "adj",
+      "meaning": "solid, sturdy, strong",
+      "sentence": "Cette table est très ⟦solide⟧.",
+      "translation": "This table is very ⟦sturdy⟧."
+    },
+    {
+      "n": 1889,
+      "rank": 1987,
+      "word": "phase",
+      "pos": "noun",
+      "meaning": "phase, stage",
+      "sentence": "C'est juste une ⟦phase⟧.",
+      "translation": "It's just a ⟦phase⟧."
+    },
+    {
+      "n": 1890,
+      "rank": 1988,
+      "word": "inspirer",
+      "pos": "verb",
+      "meaning": "to inspire; to breathe in",
+      "sentence": "Ce livre m'a beaucoup ⟦inspiré⟧.",
+      "translation": "This book really ⟦inspired⟧ me.",
+      "form": "inspiré"
+    },
+    {
+      "n": 1891,
+      "rank": 1989,
+      "word": "essence",
+      "pos": "noun",
+      "meaning": "petrol, gas; essence",
+      "sentence": "Je dois mettre de l'⟦essence⟧.",
+      "translation": "I need to get some ⟦petrol⟧."
+    },
+    {
+      "n": 1892,
+      "rank": 1990,
+      "word": "processus",
+      "pos": "noun",
+      "meaning": "process",
+      "sentence": "C'est un long ⟦processus⟧.",
+      "translation": "It's a long ⟦process⟧."
+    },
+    {
+      "n": 1893,
+      "rank": 1991,
+      "word": "dépenser",
+      "pos": "verb",
+      "meaning": "to spend (money)",
+      "sentence": "Il ⟦dépense⟧ tout son argent.",
+      "translation": "He ⟦spends⟧ all his money.",
+      "form": "dépense"
+    },
+    {
+      "n": 1894,
+      "rank": 1992,
+      "word": "insister",
+      "pos": "verb",
+      "meaning": "to insist",
+      "sentence": "Bon, si tu ⟦insistes⟧.",
+      "translation": "Well, if you ⟦insist⟧.",
+      "form": "insistes"
+    },
+    {
+      "n": 1895,
+      "rank": 1993,
+      "word": "jury",
+      "pos": "noun",
+      "meaning": "jury; panel (of judges)",
+      "sentence": "Le ⟦jury⟧ l'a déclaré coupable.",
+      "translation": "The ⟦jury⟧ found him guilty."
+    },
+    {
+      "n": 1896,
+      "rank": 1994,
+      "word": "catégorie",
+      "pos": "noun",
+      "meaning": "category",
+      "sentence": "C'est dans quelle ⟦catégorie⟧ ?",
+      "translation": "Which ⟦category⟧ is it in?"
+    },
+    {
+      "n": 1897,
+      "rank": 1995,
+      "word": "rythme",
+      "pos": "noun",
+      "meaning": "rhythm; pace",
+      "sentence": "J'aime le ⟦rythme⟧ de cette chanson.",
+      "translation": "I like the ⟦rhythm⟧ of this song."
+    },
+    {
+      "n": 1898,
+      "rank": 1996,
+      "word": "foule",
+      "pos": "noun",
+      "meaning": "crowd",
+      "sentence": "Il y avait une ⟦foule⟧ énorme.",
+      "translation": "There was a huge ⟦crowd⟧."
+    },
+    {
+      "n": 1899,
+      "rank": 1997,
+      "word": "arracher",
+      "pos": "verb",
+      "meaning": "to pull out, to tear off, to snatch",
+      "sentence": "Le dentiste m'a ⟦arraché⟧ une dent.",
+      "translation": "The dentist ⟦pulled out⟧ one of my teeth.",
+      "form": "arraché"
+    },
+    {
+      "n": 1900,
+      "rank": 1998,
+      "word": "sain",
+      "pos": "adj",
+      "meaning": "healthy (sain et sauf: safe and sound)",
+      "sentence": "Elle mange très ⟦sain⟧.",
+      "translation": "She eats very ⟦healthily⟧."
+    },
+    {
+      "n": 1901,
+      "rank": 1999,
+      "word": "bague",
+      "pos": "noun",
+      "meaning": "ring",
+      "sentence": "Elle porte une jolie ⟦bague⟧.",
+      "translation": "She's wearing a pretty ⟦ring⟧."
+    },
+    {
+      "n": 1902,
+      "rank": 2000,
+      "word": "ménage",
+      "pos": "noun",
+      "meaning": "housework, cleaning; household",
+      "sentence": "Je fais le ⟦ménage⟧ le samedi.",
+      "translation": "I do the ⟦housework⟧ on Saturdays."
+    },
+    {
+      "n": 1903,
+      "rank": 2002,
+      "word": "humeur",
+      "pos": "noun",
+      "meaning": "mood",
+      "sentence": "Il est de mauvaise ⟦humeur⟧.",
+      "translation": "He's in a bad ⟦mood⟧."
+    },
+    {
+      "n": 1904,
+      "rank": 2003,
+      "word": "défaut",
+      "pos": "noun",
+      "meaning": "fault, flaw; defect",
+      "sentence": "Tout le monde a des ⟦défauts⟧.",
+      "translation": "Everyone has their ⟦faults⟧."
+    },
+    {
+      "n": 1905,
+      "rank": 2005,
+      "word": "sensible",
+      "pos": "adj",
+      "meaning": "sensitive",
+      "sentence": "Elle est très ⟦sensible⟧.",
+      "translation": "She's very ⟦sensitive⟧."
+    },
+    {
+      "n": 1906,
+      "rank": 2006,
+      "word": "médecine",
+      "pos": "noun",
+      "meaning": "medicine (the science, the studies)",
+      "sentence": "Il fait des études de ⟦médecine⟧.",
+      "translation": "He's studying ⟦medicine⟧."
+    },
+    {
+      "n": 1907,
+      "rank": 2007,
+      "word": "cauchemar",
+      "pos": "noun",
+      "meaning": "nightmare",
+      "sentence": "J'ai fait un ⟦cauchemar⟧.",
+      "translation": "I had a ⟦nightmare⟧."
+    },
+    {
+      "n": 1908,
+      "rank": 2008,
+      "word": "industriel",
+      "pos": "adj",
+      "meaning": "industrial (also the noun: industrialist)",
+      "sentence": "C'est une zone ⟦industrielle⟧.",
+      "translation": "It's an ⟦industrial⟧ estate."
+    },
+    {
+      "n": 1909,
+      "rank": 2009,
+      "word": "composer",
+      "pos": "verb",
+      "meaning": "to make up; to compose; to dial",
+      "sentence": "L'équipe est ⟦composée⟧ de dix personnes.",
+      "translation": "The team is ⟦made up⟧ of ten people.",
+      "form": "composée"
+    },
+    {
+      "n": 1910,
+      "rank": 2010,
+      "word": "télévision",
+      "pos": "noun",
+      "meaning": "television",
+      "sentence": "Il n'y a rien à la ⟦télévision⟧ ce soir.",
+      "translation": "There's nothing on ⟦television⟧ tonight."
+    },
+    {
+      "n": 1911,
+      "rank": 2012,
+      "word": "couille",
+      "pos": "noun",
+      "meaning": "ball, testicle (vulgar; avoir des couilles: to have guts)",
+      "sentence": "Il a des ⟦couilles⟧ !",
+      "translation": "He's got ⟦balls⟧!"
+    },
+    {
+      "n": 1912,
+      "rank": 2013,
+      "word": "accomplir",
+      "pos": "verb",
+      "meaning": "to accomplish, to carry out",
+      "sentence": "Il a ⟦accompli⟧ sa mission.",
+      "translation": "He ⟦accomplished⟧ his mission.",
+      "form": "accompli"
+    },
+    {
+      "n": 1913,
+      "rank": 2014,
+      "word": "épée",
+      "pos": "noun",
+      "meaning": "sword",
+      "sentence": "Le chevalier sort son ⟦épée⟧.",
+      "translation": "The knight draws his ⟦sword⟧."
+    },
+    {
+      "n": 1914,
+      "rank": 2015,
+      "word": "décevoir",
+      "pos": "verb",
+      "meaning": "to disappoint (déçu: disappointed)",
+      "sentence": "Je suis très ⟦déçu⟧.",
+      "translation": "I'm very ⟦disappointed⟧.",
+      "form": "déçu"
+    },
+    {
+      "n": 1915,
+      "rank": 2016,
+      "word": "adopter",
+      "pos": "verb",
+      "meaning": "to adopt",
+      "sentence": "Ils ont ⟦adopté⟧ un enfant.",
+      "translation": "They've ⟦adopted⟧ a child.",
+      "form": "adopté"
+    },
+    {
+      "n": 1916,
+      "rank": 2017,
+      "word": "tester",
+      "pos": "verb",
+      "meaning": "to test, to try out",
+      "sentence": "On peut ⟦tester⟧ avant d'acheter ?",
+      "translation": "Can we ⟦try it out⟧ before buying?"
+    },
+    {
+      "n": 1917,
+      "rank": 2018,
+      "word": "uniforme",
+      "pos": "noun",
+      "meaning": "uniform",
+      "sentence": "Les élèves portent un ⟦uniforme⟧.",
+      "translation": "The pupils wear a ⟦uniform⟧."
+    },
+    {
+      "n": 1918,
+      "rank": 2019,
+      "word": "personnalité",
+      "pos": "noun",
+      "meaning": "personality",
+      "sentence": "Elle a une forte ⟦personnalité⟧.",
+      "translation": "She has a strong ⟦personality⟧."
+    },
+    {
+      "n": 1919,
+      "rank": 2020,
+      "word": "vierge",
+      "pos": "adj",
+      "meaning": "virgin; blank (of paper) (la Vierge: the Virgin Mary)",
+      "sentence": "Prends une feuille ⟦vierge⟧.",
+      "translation": "Take a ⟦blank⟧ sheet."
+    },
+    {
+      "n": 1920,
+      "rank": 2021,
+      "word": "mercredi",
+      "pos": "noun",
+      "meaning": "Wednesday",
+      "sentence": "On se voit ⟦mercredi⟧ prochain.",
+      "translation": "See you next ⟦Wednesday⟧."
+    },
+    {
+      "n": 1921,
+      "rank": 2023,
+      "word": "éteindre",
+      "pos": "verb",
+      "meaning": "to switch off, to turn off; to put out",
+      "sentence": "⟦Éteins⟧ la lumière, s'il te plaît.",
+      "translation": "⟦Turn off⟧ the light, please.",
+      "form": "Éteins"
+    },
+    {
+      "n": 1922,
+      "rank": 2024,
+      "word": "indépendant",
+      "pos": "adj",
+      "meaning": "independent; self-employed",
+      "sentence": "Elle est très ⟦indépendante⟧.",
+      "translation": "She's very ⟦independent⟧."
+    },
+    {
+      "n": 1923,
+      "rank": 2025,
+      "word": "chauffeur",
+      "pos": "noun",
+      "meaning": "driver",
+      "sentence": "Le ⟦chauffeur⟧ de bus est sympa.",
+      "translation": "The bus ⟦driver⟧ is nice."
+    },
+    {
+      "n": 1924,
+      "rank": 2026,
+      "word": "romain",
+      "pos": "adj",
+      "meaning": "Roman",
+      "sentence": "On a visité un théâtre ⟦romain⟧.",
+      "translation": "We visited a ⟦Roman⟧ theatre."
+    },
+    {
+      "n": 1925,
+      "rank": 2027,
+      "word": "extrême",
+      "pos": "adj",
+      "meaning": "extreme",
+      "sentence": "C'est un cas ⟦extrême⟧.",
+      "translation": "It's an ⟦extreme⟧ case."
+    },
+    {
+      "n": 1926,
+      "rank": 2028,
+      "word": "compétition",
+      "pos": "noun",
+      "meaning": "competition",
+      "sentence": "Il participe à une ⟦compétition⟧ de natation.",
+      "translation": "He's taking part in a swimming ⟦competition⟧."
+    },
+    {
+      "n": 1927,
+      "rank": 2029,
+      "word": "escalier",
+      "pos": "noun",
+      "meaning": "stairs, staircase",
+      "sentence": "Prends l'⟦escalier⟧, l'ascenseur est en panne.",
+      "translation": "Take the ⟦stairs⟧, the lift's out of order."
+    },
+    {
+      "n": 1928,
+      "rank": 2030,
+      "word": "jeunesse",
+      "pos": "noun",
+      "meaning": "youth",
+      "sentence": "Dans ma ⟦jeunesse⟧, je faisais beaucoup de sport.",
+      "translation": "In my ⟦youth⟧, I did a lot of sport."
+    },
+    {
+      "n": 1929,
+      "rank": 2031,
+      "word": "profil",
+      "pos": "noun",
+      "meaning": "profile",
+      "sentence": "Mets une photo sur ton ⟦profil⟧.",
+      "translation": "Put a photo on your ⟦profile⟧."
+    },
+    {
+      "n": 1930,
+      "rank": 2032,
+      "word": "division",
+      "pos": "noun",
+      "meaning": "division",
+      "sentence": "Ils jouent en première ⟦division⟧.",
+      "translation": "They play in the first ⟦division⟧."
+    },
+    {
+      "n": 1931,
+      "rank": 2033,
+      "word": "tentative",
+      "pos": "noun",
+      "meaning": "attempt",
+      "sentence": "C'est sa deuxième ⟦tentative⟧.",
+      "translation": "It's his second ⟦attempt⟧."
+    },
+    {
+      "n": 1932,
+      "rank": 2034,
+      "word": "emprunter",
+      "pos": "verb",
+      "meaning": "to borrow; to take (a road)",
+      "sentence": "Je peux ⟦emprunter⟧ ton stylo ?",
+      "translation": "Can I ⟦borrow⟧ your pen?"
+    },
+    {
+      "n": 1933,
+      "rank": 2035,
+      "word": "cérémonie",
+      "pos": "noun",
+      "meaning": "ceremony",
+      "sentence": "La ⟦cérémonie⟧ commence à midi.",
+      "translation": "The ⟦ceremony⟧ starts at noon."
+    },
+    {
+      "n": 1934,
+      "rank": 2036,
+      "word": "fidèle",
+      "pos": "adj",
+      "meaning": "loyal, faithful",
+      "sentence": "Mon chien est très ⟦fidèle⟧.",
+      "translation": "My dog is very ⟦loyal⟧."
+    },
+    {
+      "n": 1935,
+      "rank": 2037,
+      "word": "entraînement",
+      "pos": "noun",
+      "meaning": "training, practice",
+      "sentence": "J'ai ⟦entraînement⟧ ce soir.",
+      "translation": "I've got ⟦training⟧ tonight."
+    },
+    {
+      "n": 1936,
+      "rank": 2038,
+      "word": "blond",
+      "pos": "adj",
+      "meaning": "blond, fair",
+      "sentence": "Elle a les cheveux ⟦blonds⟧.",
+      "translation": "She has ⟦blonde⟧ hair."
+    },
+    {
+      "n": 1937,
+      "rank": 2039,
+      "word": "piscine",
+      "pos": "noun",
+      "meaning": "swimming pool",
+      "sentence": "On va à la ⟦piscine⟧ ?",
+      "translation": "Shall we go to the ⟦pool⟧?"
+    },
+    {
+      "n": 1938,
+      "rank": 2040,
+      "word": "exposition",
+      "pos": "noun",
+      "meaning": "exhibition",
+      "sentence": "On va voir une ⟦exposition⟧ au musée.",
+      "translation": "We're going to see an ⟦exhibition⟧ at the museum."
+    },
+    {
+      "n": 1939,
+      "rank": 2041,
+      "word": "enfermer",
+      "pos": "verb",
+      "meaning": "to lock up, to shut in",
+      "sentence": "Il s'est ⟦enfermé⟧ dans sa chambre.",
+      "translation": "He's ⟦locked himself⟧ in his room.",
+      "form": "enfermé"
+    },
+    {
+      "n": 1940,
+      "rank": 2042,
+      "word": "larme",
+      "pos": "noun",
+      "meaning": "tear (crying)",
+      "sentence": "Elle avait les ⟦larmes⟧ aux yeux.",
+      "translation": "She had ⟦tears⟧ in her eyes."
+    },
+    {
+      "n": 1941,
+      "rank": 2044,
+      "word": "festival",
+      "pos": "noun",
+      "meaning": "festival",
+      "sentence": "Le ⟦festival⟧ commence demain.",
+      "translation": "The ⟦festival⟧ starts tomorrow."
+    },
+    {
+      "n": 1942,
+      "rank": 2045,
+      "word": "afficher",
+      "pos": "verb",
+      "meaning": "to put up, to display (une affiche: a poster)",
+      "sentence": "Les résultats sont ⟦affichés⟧ à l'entrée.",
+      "translation": "The results are ⟦posted⟧ at the entrance.",
+      "form": "affichés"
+    },
+    {
+      "n": 1943,
+      "rank": 2046,
+      "word": "rapprocher",
+      "pos": "verb",
+      "meaning": "to bring closer (se rapprocher: to come closer)",
+      "sentence": "⟦Rapproche⟧-toi, je ne t'entends pas.",
+      "translation": "⟦Come closer⟧, I can't hear you.",
+      "form": "Rapproche"
+    },
+    {
+      "n": 1944,
+      "rank": 2047,
+      "word": "orange",
+      "pos": "noun",
+      "meaning": "orange (also the adjective)",
+      "sentence": "Un jus d'⟦orange⟧, s'il vous plaît.",
+      "translation": "An ⟦orange⟧ juice, please."
+    },
+    {
+      "n": 1945,
+      "rank": 2048,
+      "word": "adorable",
+      "pos": "adj",
+      "meaning": "adorable, lovely",
+      "sentence": "Ton fils est ⟦adorable⟧.",
+      "translation": "Your son is ⟦adorable⟧."
+    },
+    {
+      "n": 1946,
+      "rank": 2049,
+      "word": "tension",
+      "pos": "noun",
+      "meaning": "tension; (blood) pressure",
+      "sentence": "Il y a de la ⟦tension⟧ entre eux.",
+      "translation": "There's ⟦tension⟧ between them."
+    },
+    {
+      "n": 1947,
+      "rank": 2050,
+      "word": "esclave",
+      "pos": "noun",
+      "meaning": "slave",
+      "sentence": "Je ne suis pas ton ⟦esclave⟧ !",
+      "translation": "I'm not your ⟦slave⟧!"
+    },
+    {
+      "n": 1948,
+      "rank": 2051,
+      "word": "réagir",
+      "pos": "verb",
+      "meaning": "to react",
+      "sentence": "Il n'a pas ⟦réagi⟧.",
+      "translation": "He didn't ⟦react⟧.",
+      "form": "réagi"
+    },
+    {
+      "n": 1949,
+      "rank": 2053,
+      "word": "océan",
+      "pos": "noun",
+      "meaning": "ocean",
+      "sentence": "On voit l'⟦océan⟧ de la fenêtre.",
+      "translation": "You can see the ⟦ocean⟧ from the window."
+    },
+    {
+      "n": 1950,
+      "rank": 2054,
+      "word": "délicieux",
+      "pos": "adj",
+      "meaning": "delicious",
+      "sentence": "C'est ⟦délicieux⟧ !",
+      "translation": "It's ⟦delicious⟧!"
+    },
+    {
+      "n": 1951,
+      "rank": 2055,
+      "word": "examiner",
+      "pos": "verb",
+      "meaning": "to examine",
+      "sentence": "Le médecin va vous ⟦examiner⟧.",
+      "translation": "The doctor is going to ⟦examine⟧ you."
+    },
+    {
+      "n": 1952,
+      "rank": 2056,
+      "word": "gestion",
+      "pos": "noun",
+      "meaning": "management, running",
+      "sentence": "Elle s'occupe de la ⟦gestion⟧ du magasin.",
+      "translation": "She looks after the ⟦running⟧ of the shop."
+    },
+    {
+      "n": 1953,
+      "rank": 2057,
+      "word": "illégal",
+      "pos": "adj",
+      "meaning": "illegal",
+      "sentence": "C'est complètement ⟦illégal⟧ !",
+      "translation": "That's completely ⟦illegal⟧!"
+    },
+    {
+      "n": 1954,
+      "rank": 2058,
+      "word": "commissaire",
+      "pos": "noun",
+      "meaning": "(police) superintendent; commissioner",
+      "sentence": "Le ⟦commissaire⟧ veut vous voir.",
+      "translation": "The ⟦superintendent⟧ wants to see you."
+    },
+    {
+      "n": 1955,
+      "rank": 2059,
+      "word": "romantique",
+      "pos": "adj",
+      "meaning": "romantic",
+      "sentence": "C'est un dîner ⟦romantique⟧.",
+      "translation": "It's a ⟦romantic⟧ dinner."
+    },
+    {
+      "n": 1956,
+      "rank": 2061,
+      "word": "culturel",
+      "pos": "adj",
+      "meaning": "cultural",
+      "sentence": "Il y a beaucoup d'activités ⟦culturelles⟧ ici.",
+      "translation": "There are lots of ⟦cultural⟧ activities here."
+    },
+    {
+      "n": 1957,
+      "rank": 2062,
+      "word": "cardiaque",
+      "pos": "adj",
+      "meaning": "heart, cardiac (une crise cardiaque: a heart attack)",
+      "sentence": "Il a fait une crise ⟦cardiaque⟧.",
+      "translation": "He had a ⟦heart⟧ attack."
+    },
+    {
+      "n": 1958,
+      "rank": 2064,
+      "word": "jugement",
+      "pos": "noun",
+      "meaning": "judgement; verdict",
+      "sentence": "Le ⟦jugement⟧ sera rendu lundi.",
+      "translation": "The ⟦verdict⟧ will be given on Monday."
+    },
+    {
+      "n": 1959,
+      "rank": 2065,
+      "word": "déménager",
+      "pos": "verb",
+      "meaning": "to move (house)",
+      "sentence": "On ⟦déménage⟧ le mois prochain.",
+      "translation": "We're ⟦moving⟧ next month.",
+      "form": "déménage"
+    },
+    {
+      "n": 1960,
+      "rank": 2066,
+      "word": "fromage",
+      "pos": "noun",
+      "meaning": "cheese",
+      "sentence": "Tu veux du ⟦fromage⟧ ?",
+      "translation": "Would you like some ⟦cheese⟧?"
+    },
+    {
+      "n": 1961,
+      "rank": 2067,
+      "word": "désert",
+      "pos": "noun",
+      "meaning": "desert (also the adjective: deserted)",
+      "sentence": "Il fait très chaud dans le ⟦désert⟧.",
+      "translation": "It's very hot in the ⟦desert⟧."
+    },
+    {
+      "n": 1962,
+      "rank": 2069,
+      "word": "glisser",
+      "pos": "verb",
+      "meaning": "to slip, to slide",
+      "sentence": "Attention, ça ⟦glisse⟧ !",
+      "translation": "Careful, it's ⟦slippery⟧!",
+      "form": "glisse"
+    },
+    {
+      "n": 1963,
+      "rank": 2070,
+      "word": "maudit",
+      "pos": "adj",
+      "meaning": "cursed; (before a noun) damn",
+      "sentence": "Cette ⟦maudite⟧ voiture ne démarre pas !",
+      "translation": "This ⟦damn⟧ car won't start!"
+    },
+    {
+      "n": 1964,
+      "rank": 2072,
+      "word": "scénario",
+      "pos": "noun",
+      "meaning": "script, screenplay; scenario",
+      "sentence": "Le ⟦scénario⟧ est excellent.",
+      "translation": "The ⟦script⟧ is excellent."
+    },
+    {
+      "n": 1965,
+      "rank": 2073,
+      "word": "masque",
+      "pos": "noun",
+      "meaning": "mask",
+      "sentence": "Mets ton ⟦masque⟧.",
+      "translation": "Put your ⟦mask⟧ on."
+    },
+    {
+      "n": 1966,
+      "rank": 2076,
+      "word": "lapin",
+      "pos": "noun",
+      "meaning": "rabbit (poser un lapin: to stand someone up)",
+      "sentence": "Ma fille a un petit ⟦lapin⟧ blanc.",
+      "translation": "My daughter has a little white ⟦rabbit⟧."
+    },
+    {
+      "n": 1967,
+      "rank": 2078,
+      "word": "stratégie",
+      "pos": "noun",
+      "meaning": "strategy",
+      "sentence": "Quelle est notre ⟦stratégie⟧ ?",
+      "translation": "What's our ⟦strategy⟧?"
+    },
+    {
+      "n": 1968,
+      "rank": 2079,
+      "word": "témoignage",
+      "pos": "noun",
+      "meaning": "testimony, account",
+      "sentence": "Son ⟦témoignage⟧ est très important.",
+      "translation": "Her ⟦testimony⟧ is very important."
+    },
+    {
+      "n": 1969,
+      "rank": 2080,
+      "word": "précédemment",
+      "pos": "adv",
+      "meaning": "previously, before",
+      "sentence": "Comme je l'ai dit ⟦précédemment⟧, c'est fermé.",
+      "translation": "As I said ⟦before⟧, it's closed."
+    },
+    {
+      "n": 1970,
+      "rank": 2081,
+      "word": "cercle",
+      "pos": "noun",
+      "meaning": "circle",
+      "sentence": "Dessine un ⟦cercle⟧ sur la feuille.",
+      "translation": "Draw a ⟦circle⟧ on the sheet."
+    },
+    {
+      "n": 1971,
+      "rank": 2082,
+      "word": "ruiner",
+      "pos": "verb",
+      "meaning": "to ruin",
+      "sentence": "Ce voyage m'a ⟦ruiné⟧.",
+      "translation": "This trip has ⟦ruined⟧ me.",
+      "form": "ruiné"
+    },
+    {
+      "n": 1972,
+      "rank": 2083,
+      "word": "consulter",
+      "pos": "verb",
+      "meaning": "to consult, to see (a doctor); to look at",
+      "sentence": "Vous devriez ⟦consulter⟧ un médecin.",
+      "translation": "You should ⟦see⟧ a doctor."
+    },
+    {
+      "n": 1973,
+      "rank": 2085,
+      "word": "huile",
+      "pos": "noun",
+      "meaning": "oil",
+      "sentence": "Ajoute un peu d'⟦huile⟧.",
+      "translation": "Add a little ⟦oil⟧."
+    },
+    {
+      "n": 1974,
+      "rank": 2086,
+      "word": "ennuyer",
+      "pos": "verb",
+      "meaning": "to bore; to bother (s'ennuyer: to be bored)",
+      "sentence": "Je m'⟦ennuie⟧ ici.",
+      "translation": "I'm ⟦bored⟧ here.",
+      "form": "ennuie"
+    },
+    {
+      "n": 1975,
+      "rank": 2087,
+      "word": "abattre",
+      "pos": "verb",
+      "meaning": "to shoot down; to knock down; to cut down (abattu: downcast)",
+      "sentence": "Il a été ⟦abattu⟧ par la police.",
+      "translation": "He was ⟦shot dead⟧ by the police.",
+      "form": "abattu"
+    },
+    {
+      "n": 1976,
+      "rank": 2088,
+      "word": "souffle",
+      "pos": "noun",
+      "meaning": "breath",
+      "sentence": "Je suis à bout de ⟦souffle⟧.",
+      "translation": "I'm out of ⟦breath⟧."
+    },
+    {
+      "n": 1977,
+      "rank": 2089,
+      "word": "verser",
+      "pos": "verb",
+      "meaning": "to pour; to pay (money)",
+      "sentence": "Tu peux me ⟦verser⟧ un verre d'eau ?",
+      "translation": "Can you ⟦pour⟧ me a glass of water?"
+    },
+    {
+      "n": 1978,
+      "rank": 2090,
+      "word": "exiger",
+      "pos": "verb",
+      "meaning": "to demand, to require",
+      "sentence": "J'⟦exige⟧ une explication !",
+      "translation": "I ⟦demand⟧ an explanation!",
+      "form": "exige"
+    },
+    {
+      "n": 1979,
+      "rank": 2091,
+      "word": "mineur",
+      "pos": "adj",
+      "meaning": "minor, under 18 (also the noun: a minor; a miner)",
+      "sentence": "Il est encore ⟦mineur⟧.",
+      "translation": "He's still a ⟦minor⟧."
+    },
+    {
+      "n": 1980,
+      "rank": 2092,
+      "word": "virus",
+      "pos": "noun",
+      "meaning": "virus",
+      "sentence": "Mon ordinateur a un ⟦virus⟧.",
+      "translation": "My computer has a ⟦virus⟧."
+    },
+    {
+      "n": 1981,
+      "rank": 2094,
+      "word": "éclater",
+      "pos": "verb",
+      "meaning": "to burst; to break out (éclater de rire: to burst out laughing)",
+      "sentence": "Le ballon a ⟦éclaté⟧.",
+      "translation": "The balloon ⟦burst⟧.",
+      "form": "éclaté"
+    },
+    {
+      "n": 1982,
+      "rank": 2096,
+      "word": "puce",
+      "pos": "noun",
+      "meaning": "flea; (micro)chip (le marché aux puces: the flea market)",
+      "sentence": "Le chien a des ⟦puces⟧.",
+      "translation": "The dog has ⟦fleas⟧."
+    },
+    {
+      "n": 1983,
+      "rank": 2097,
+      "word": "potentiel",
+      "pos": "adj",
+      "meaning": "potential (also the noun)",
+      "sentence": "C'est un client ⟦potentiel⟧.",
+      "translation": "He's a ⟦potential⟧ customer."
+    },
+    {
+      "n": 1984,
+      "rank": 2098,
+      "word": "exposer",
+      "pos": "verb",
+      "meaning": "to exhibit, to display; to expose; to explain",
+      "sentence": "Ses tableaux sont ⟦exposés⟧ au musée.",
+      "translation": "His paintings are ⟦on display⟧ at the museum.",
+      "form": "exposés"
+    },
+    {
+      "n": 1985,
+      "rank": 2099,
+      "word": "enterrer",
+      "pos": "verb",
+      "meaning": "to bury",
+      "sentence": "Il est ⟦enterré⟧ dans son village.",
+      "translation": "He's ⟦buried⟧ in his village.",
+      "form": "enterré"
+    },
+    {
+      "n": 1986,
+      "rank": 2102,
+      "word": "pizza",
+      "pos": "noun",
+      "meaning": "pizza",
+      "sentence": "On commande une ⟦pizza⟧ ?",
+      "translation": "Shall we order a ⟦pizza⟧?"
+    },
+    {
+      "n": 1987,
+      "rank": 2104,
+      "word": "pêche",
+      "pos": "noun",
+      "meaning": "fishing; peach",
+      "sentence": "Mon père adore la ⟦pêche⟧.",
+      "translation": "My father loves ⟦fishing⟧."
+    },
+    {
+      "n": 1988,
+      "rank": 2105,
+      "word": "gang",
+      "pos": "noun",
+      "meaning": "gang",
+      "sentence": "Il fait partie d'un ⟦gang⟧.",
+      "translation": "He's in a ⟦gang⟧."
+    },
+    {
+      "n": 1989,
+      "rank": 2106,
+      "word": "arrestation",
+      "pos": "noun",
+      "meaning": "arrest",
+      "sentence": "Vous êtes en état d'⟦arrestation⟧.",
+      "translation": "You're under ⟦arrest⟧."
+    },
+    {
+      "n": 1990,
+      "rank": 2107,
+      "word": "communiquer",
+      "pos": "verb",
+      "meaning": "to communicate",
+      "sentence": "On ⟦communique⟧ par mail.",
+      "translation": "We ⟦communicate⟧ by email.",
+      "form": "communique"
+    },
+    {
+      "n": 1991,
+      "rank": 2109,
+      "word": "collège",
+      "pos": "noun",
+      "meaning": "secondary school (ages 11 to 15)",
+      "sentence": "Mon fils entre au ⟦collège⟧ en septembre.",
+      "translation": "My son starts ⟦secondary school⟧ in September."
+    },
+    {
+      "n": 1992,
+      "rank": 2110,
+      "word": "achat",
+      "pos": "noun",
+      "meaning": "purchase (faire des achats: to go shopping)",
+      "sentence": "J'ai fait quelques ⟦achats⟧ en ville.",
+      "translation": "I did some ⟦shopping⟧ in town."
+    },
+    {
+      "n": 1993,
+      "rank": 2112,
+      "word": "veille",
+      "pos": "noun",
+      "meaning": "the day before, the eve (la veille de Noël: Christmas Eve)",
+      "sentence": "Je l'ai vu la ⟦veille⟧.",
+      "translation": "I saw him the ⟦day before⟧."
+    },
+    {
+      "n": 1994,
+      "rank": 2113,
+      "word": "réputation",
+      "pos": "noun",
+      "meaning": "reputation",
+      "sentence": "Ce restaurant a une bonne ⟦réputation⟧.",
+      "translation": "This restaurant has a good ⟦reputation⟧."
+    },
+    {
+      "n": 1995,
+      "rank": 2114,
+      "word": "effacer",
+      "pos": "verb",
+      "meaning": "to erase, to delete, to wipe",
+      "sentence": "J'ai ⟦effacé⟧ toutes les photos.",
+      "translation": "I've ⟦deleted⟧ all the photos.",
+      "form": "effacé"
+    },
+    {
+      "n": 1996,
+      "rank": 2115,
+      "word": "intervenir",
+      "pos": "verb",
+      "meaning": "to intervene, to step in",
+      "sentence": "La police est ⟦intervenue⟧ rapidement.",
+      "translation": "The police ⟦stepped in⟧ quickly.",
+      "form": "intervenue"
+    },
+    {
+      "n": 1997,
+      "rank": 2117,
+      "word": "circonstance",
+      "pos": "noun",
+      "meaning": "circumstance",
+      "sentence": "Dans ces ⟦circonstances⟧, je préfère attendre.",
+      "translation": "In these ⟦circumstances⟧, I'd rather wait."
+    },
+    {
+      "n": 1998,
+      "rank": 2118,
+      "word": "témoigner",
+      "pos": "verb",
+      "meaning": "to testify, to give evidence",
+      "sentence": "Elle a accepté de ⟦témoigner⟧.",
+      "translation": "She's agreed to ⟦testify⟧."
+    },
+    {
+      "n": 1999,
+      "rank": 2119,
+      "word": "renseignement",
+      "pos": "noun",
+      "meaning": "piece of information (les renseignements: information; intelligence)",
+      "sentence": "Je voudrais un ⟦renseignement⟧.",
+      "translation": "I'd like some ⟦information⟧."
+    },
+    {
+      "n": 2000,
+      "rank": 2120,
+      "word": "suffisant",
+      "pos": "adj",
+      "meaning": "enough, sufficient",
+      "sentence": "Ce n'est pas ⟦suffisant⟧.",
+      "translation": "It's not ⟦enough⟧."
     }
   ]
 }
