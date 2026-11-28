@@ -4523,22 +4523,6 @@ button.cv-chip.fix { color: var(--ink); cursor: pointer; }
 .rp-on .farmp-empty { font-size: var(--fs-12); }
 .rp-on .farmp-actions { flex: none; }
 .rp-on .farmp-actions button { min-height: 44px; padding: 0 var(--s-12); }
-/* the question: a game panel (stepped pixel corners), the word big, four answers */
-.px-corner { clip-path: polygon(0 8px, 4px 8px, 4px 4px, 8px 4px, 8px 0, calc(100% - 8px) 0, calc(100% - 8px) 4px, calc(100% - 4px) 4px,
-  calc(100% - 4px) 8px, 100% 8px, 100% calc(100% - 8px), calc(100% - 4px) calc(100% - 8px), calc(100% - 4px) calc(100% - 4px),
-  calc(100% - 8px) calc(100% - 4px), calc(100% - 8px) 100%, 8px 100%, 8px calc(100% - 4px), 4px calc(100% - 4px), 4px calc(100% - 8px), 0 calc(100% - 8px)); }
-.farmp-ask { display: flex; flex-direction: column; gap: var(--s-8); padding: var(--s-16); background: var(--surface); text-align: center; }
-.farmp-ask[hidden] { display: none; }
-.farmp-ask-title { font-size: var(--fs-16); font-weight: 700; }
-.farmp-ask .lbq-ask { color: var(--ink-2); }
-.farmp-ask .lbq-prompt { font-size: clamp(24px, 6.5vw, 34px); color: var(--ink); }
-.farmp-ask .lbq-opt { min-height: 56px; background: var(--surface-2); color: var(--ink); border-radius: var(--r-s); }
-.farmp-ask .lbq-opt.right { background: var(--teal); color: var(--teal-ink); }
-.farmp-ask .lbq-opt.wrong { background: var(--danger-tint); color: var(--danger); }
-.farmp-verdict { font-size: var(--fs-16); font-weight: 700; }
-.farmp-verdict.ok { color: var(--teal); }
-.farmp-verdict.no { color: var(--danger); }
-.farmp-verdict[hidden] { display: none; }
 
 /* The Market (prototype "market", market.js): every stall of the village market in one game sheet. The whole Market is a
    list of rows (each stall's keeper, its name, what it sells, what it takes), today's orders first; a stall open has its

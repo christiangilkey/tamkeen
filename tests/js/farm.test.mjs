@@ -66,7 +66,7 @@ test("the season ahead (the owner, 2026-11-28): next week's season, the seeds it
   const page = src("farmpage.js");
   assert.match(page, /\$\("\.farmp-season span"\)\.textContent = `\$\{t\(SEASON_NAME\[seasonOf\(now\)\]\)\} · \$\{nextSeasonLine\(now\)\}`/);
   assert.match(page, /\$\("\.farmp-season"\)\.onclick = \(\) => \{ sfx\("tick"\); openSeasonPeek\(\); \}/);
-  assert.match(page, /toast\(seasonTag\(c\)\)/, "planting out of season says when it's back");
+  assert.match(page, /\(inSeason\(c\) \|\| underGlass\(game, k\)\)/, "the cards plant only a seed in its season (or under glass)");
 });
 
 test("seeds for glow: out of season refused, the rare packet once a week; not enough glow refused", () => {

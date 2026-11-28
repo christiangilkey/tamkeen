@@ -224,7 +224,11 @@ export function reveal(host, result, opts = {}) {
   root.className = `loot${big ? " show" : ""}`;
   root.setAttribute("translate", "no"); // (its words are translated here, with t())
   root.setAttribute("role", "status");
-  const cornered = place(root, { ...opts, small: opts.small && !big });
+  // (a chip never wider than where it plays: its words are fitted to that, so none run off a phone's edges; the owner,
+  // 2026-11-28: "pop-ups sometimes go beyond the screen on mobile, like when crops are done")
+  const roomW = Math.floor((host ? host.getBoundingClientRect().width : window.innerWidth) - 16);
+  const maxWidth = opts.maxWidth ?? (opts.left == null && opts.right == null && roomW > 0 ? roomW : null);
+  const cornered = place(root, { ...opts, maxWidth, small: opts.small && !big });
   root.innerHTML = `<div class="loot-flash"></div><div class="loot-rays"></div>
     <div class="loot-pill"><div class="loot-tile"><div class="loot-flip">
       <div class="loot-face loot-back"></div><div class="loot-face loot-front"></div>

@@ -15,22 +15,24 @@ test("released for everybody in v0.78.0; the code still asks its switch", () => 
   assert.match(h, /if \(feature\("farm_page"\) && inPen\(x, y, fw, fh\)\) \{ sfx\("tick"\); openFarm\(/, "so does a tap anywhere in the village's farm pen");
 });
 
-test("every planting, watering, harvest and dig asks one of your words first, and a wrong answer never loses the seed or the crop", () => {
+test("the docked cards do the jobs (no question panel of the page's own since 2026-11-28); a growing plant can be dug up from its card", () => {
+  // The owner, 2026-11-28: no Quick play ("That entire option shouldn't be available"), and "Yes, add the way to dig up
+  // plants if the user selects it": a tap on a growing (or resting) plant opens its card with Dig up; its seed comes back
+  // (farm.js digUp, as before); an empty or ripe plot waits for the cards.
   const p = src("farmpage.js");
-  assert.match(p, /await ask\("plant", key, c,/);
-  assert.match(p, /await ask\("harvest", key, s\.crop, \(\) => harvest\(game, key\)\)/, "harvested right or wrong");
-  assert.match(p, /return ask\("water", key, s\.crop, \(\) => \{ const r = water\(game, key, true\)/, "right or wrong, a full watering (the owner's rule)");
-  assert.match(p, /return ask\("dig", key, s\.crop, \(\) => \{ const err = digUp\(game, key\)/, "dug up right or wrong, the seed back");
-  assert.match(p, /plantCard\(key, \{ water: s\.growing \? \(\) => waterPlot\(key\) : null, dig: \(\) => digPlot\(key\)/, "a plant's card: Water and Dig up");
-  assert.match(p, /answerQuestion\(game, q\.uid, correct\)/);
-  assert.match(p, /if \(!q\) \{ finish\(kind, key, crop, true, act\(true\)\); return; \}/, "with no word to ask it is done at once");
+  assert.doesNotMatch(p, /async function ask\(|farmp-ask|pickQuestion|answerQuestion/, "no question panel left");
+  assert.match(p, /if \(!s \|\| s\.ripe\) return;\n {4}flash = \{ key, until: performance\.now\(\) \+ 420 \};\n {4}sfx\("tick"\);\n {4}plantCard\(key, \{ dig: \(\) => digPlot\(key\) \}\);/);
+  assert.match(p, /const err = digUp\(game, key\);\n {4}finish\("dig", key, s\.crop, true, err \|\| \{ stage: s\.wilted \? 4 : s\.stage \}\);/, "dug up, its moment played, the seed back");
+  assert.match(src("farm-ui.js"), /buttons: \[\.\.\.\(dig && !s\.ripe \? \[\{ word: "Dig up"/, "the card's Dig up (never on a ripe plant)");
 });
 
 test("the watering chain is a sound, never pay; nothing pays for speed; the harvest gets its rarity reveal", () => {
   const p = src("farmpage.js");
   assert.doesNotMatch(p, /coins|gems|\.glow \+=|glow \+=/, "no pay anywhere on the page");
   assert.match(p, /sfx\(`chain\$\{Math\.min\(chain, CHAIN_MAX\)\}`\)/);
-  assert.match(p, /reveal\(\$\("\.farmp-field"\), \{ rolled: true, tier: r\.tier, reward: null \}/);
+  assert.match(p, /reveal\(r\.tier >= EPIC \? null : \$\("\.farmp-field"\), \{ rolled: true, tier: r\.tier, reward: null \}/, "a big find over the whole screen, where it fits");
+  // (a chip is never wider than where it plays: reveal.js fits its words to that, so none run off a phone's edges)
+  assert.match(src("reveal.js"), /const maxWidth = opts\.maxWidth \?\? \(opts\.left == null && opts\.right == null && roomW > 0 \? roomW : null\);/);
   assert.match(src("game.js"), /\/\^chain\[1-9\]\$\/\.test\(kind\)/, "the chain's rising note");
 });
 
@@ -80,7 +82,6 @@ test("after an answer, the right word is said (as battles and the pond say it), 
   assert.match(fn, /s\.game_sound === false\) return;/, "game sound off: not said");
   assert.match(fn, /cardSayer\(snippetPlayer\(\)\.playSnippet\)/, "the shared sayer: the card's recording, the voice settings, the device");
   assert.match(fn, /farmPlayer\.said\(v, "word"\)/);
-  assert.match(src("farmpage.js"), /answerQuestion\(game, q\.uid, correct\);\n {6}sayAnswer\(q, vocab\);/);
   assert.match(ui, /answerQuestion\(game, q\.uid, correct\);\n {6}sayAnswer\(q, vocab\);/);
 });
 

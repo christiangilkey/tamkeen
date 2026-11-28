@@ -19295,21 +19295,6 @@
   "f": "web/js/game/farmpage.js"
  },
  {
-  "id": "96fab344",
-  "k": "Pick a seed below first.",
-  "f": "web/js/game/farmpage.js"
- },
- {
-  "id": "4eb0f25a",
-  "k": "Harvest the {0}",
-  "f": "web/js/game/farmpage.js"
- },
- {
-  "id": "540a52db",
-  "k": "Not quite, but it's harvested all the same.",
-  "f": "web/js/game/farmpage.js"
- },
- {
   "id": "c50f6691",
   "k": "Off to harvest the {0}…",
   "f": "web/js/game/farmpage.js"
