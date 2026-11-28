@@ -216,14 +216,14 @@ export function coursePanel(box, lang, { onCards = () => {}, course: courseId = 
     // "Type what you hear": the unit's sentences in place of its list, each played unseen, typed, then shown.
     // It goes on from the sentence last played in this unit.
     // One word at a time: the unit's words themselves.
-    const sayable = unit.words.filter((w) => hasAudio(w) && String(w.sentence || "").trim() && Number.isFinite((w.times || {}).sent_start));
+    const saySentences = unit.words.filter((w) => hasAudio(w) && String(w.sentence || "").trim() && Number.isFinite((w.times || {}).sent_start));
     const sayWords = unit.words.filter((w) => hasAudio(w) && String(w.word || "").trim() && Number.isFinite((w.times || {}).start));
     const dictBtn = head.querySelector(".cu-dict-btn");
-    dictBtn.hidden = !dictationOn() || (!sayable.length && !sayWords.length); // (not released yet: dictation.js)
+    dictBtn.hidden = !dictationOn() || (!saySentences.length && !sayWords.length); // (not released yet: dictation.js)
     const atKey = (mode) => `course:${id}:dict:${n}${mode === "word" ? ":word" : ""}`;
     dictBtn.onclick = async () => {
       if (closeDict) { closeDict(); return; }
-      const sentences = sayable.map((w) => ({ text: String(w.sentence).replace(/[⟦⟧]/g, ""), w, part: "sentence" }));
+      const sentences = saySentences.map((w) => ({ text: String(w.sentence).replace(/[⟦⟧]/g, ""), w, part: "sentence" }));
       const words = sayWords.map((w) => ({ text: String(w.word).trim(), w, part: "word" }));
       const wrap = h(`<div class="cu-dict"></div>`);
       let stopStudy = null;
