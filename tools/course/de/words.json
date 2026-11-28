@@ -15543,8 +15543,8 @@
       "word": "der Knast",
       "pos": "noun",
       "meaning": "prison, jail (casual) (no pl.)",
-      "sentence": "Er saß drei Jahre im ⟦Knast⟧.",
-      "translation": "He spent three years in ⟦jail⟧.",
+      "sentence": "Er kommt bald aus dem ⟦Knast⟧.",
+      "translation": "He's getting out of ⟦jail⟧ soon.",
       "form": "Knast"
     },
     {
@@ -17474,8 +17474,8 @@
       "word": "der Wichser",
       "pos": "noun",
       "meaning": "wanker, jerk (vulgar) (pl. Wichser)",
-      "sentence": "Der Typ ist ein echter ⟦Wichser⟧.",
-      "translation": "That guy is a real ⟦jerk⟧.",
+      "sentence": "Was für ein ⟦Wichser⟧!",
+      "translation": "What a ⟦jerk⟧!",
       "form": "Wichser"
     },
     {
@@ -19023,8 +19023,8 @@
       "word": "klauen",
       "pos": "verb",
       "meaning": "to steal, to nick (casual)",
-      "sentence": "Jemand hat mein Fahrrad ⟦geklaut⟧.",
-      "translation": "Someone ⟦stole⟧ my bike.",
+      "sentence": "Wer hat mein Handy ⟦geklaut⟧?",
+      "translation": "Who ⟦stole⟧ my phone?",
       "form": "geklaut"
     },
     {
@@ -19789,8 +19789,8 @@
       "word": "das Mittagessen",
       "pos": "noun",
       "meaning": "lunch (pl. Mittagessen)",
-      "sentence": "Was gibt es zum ⟦Mittagessen⟧?",
-      "translation": "What's for ⟦lunch⟧?",
+      "sentence": "Nach dem ⟦Mittagessen⟧ mache ich einen Spaziergang.",
+      "translation": "After ⟦lunch⟧ I go for a walk.",
       "form": "Mittagessen"
     },
     {
@@ -19819,8 +19819,8 @@
       "word": "der Mittag",
       "pos": "noun",
       "meaning": "noon, midday (pl. Mittage)",
-      "sentence": "Wir treffen uns am ⟦Mittag⟧.",
-      "translation": "We're meeting at ⟦noon⟧.",
+      "sentence": "Zu ⟦Mittag⟧ esse ich meistens in der Kantine.",
+      "translation": "At ⟦lunchtime⟧ I usually eat in the cafeteria.",
       "form": "Mittag"
     },
     {
@@ -21836,8 +21836,8 @@
       "word": "der Sand",
       "pos": "noun",
       "meaning": "sand (no pl.)",
-      "sentence": "Die Kinder spielen im ⟦Sand⟧.",
-      "translation": "The children are playing in the ⟦sand⟧.",
+      "sentence": "Am Strand ist der ⟦Sand⟧ ganz heiß.",
+      "translation": "The ⟦sand⟧ on the beach is really hot.",
       "form": "Sand"
     },
     {
@@ -22440,8 +22440,8 @@
       "word": "die Nutte",
       "pos": "noun",
       "meaning": "hooker (vulgar) (pl. Nutten)",
-      "sentence": "Er hat sie eine ⟦Nutte⟧ genannt.",
-      "translation": "He called her a ⟦hooker⟧.",
+      "sentence": "Im Film spielt sie eine ⟦Nutte⟧.",
+      "translation": "In the movie she plays a ⟦hooker⟧.",
       "form": "Nutte"
     },
     {
@@ -24941,8 +24941,8 @@
       "word": "der Diener",
       "pos": "noun",
       "meaning": "servant (pl. Diener)",
-      "sentence": "Ich bin doch nicht dein ⟦Diener⟧!",
-      "translation": "I'm not your ⟦servant⟧!",
+      "sentence": "Der ⟦Diener⟧ öffnet die Tür.",
+      "translation": "The ⟦servant⟧ opens the door.",
       "form": "Diener"
     },
     {
@@ -25097,8 +25097,8 @@
       "word": "der Scheck",
       "pos": "noun",
       "meaning": "check (pl. Schecks)",
-      "sentence": "Kann ich mit ⟦Scheck⟧ bezahlen?",
-      "translation": "Can I pay by ⟦check⟧?",
+      "sentence": "Heute zahlt kaum noch jemand mit ⟦Scheck⟧.",
+      "translation": "Hardly anyone pays by ⟦check⟧ anymore.",
       "form": "Scheck"
     },
     {
@@ -25466,8 +25466,8 @@
       "word": "das Schaf",
       "pos": "noun",
       "meaning": "sheep (pl. Schafe)",
-      "sentence": "Auf der Wiese stehen viele ⟦Schafe⟧.",
-      "translation": "There are lots of ⟦sheep⟧ in the meadow.",
+      "sentence": "Der Hund passt auf die ⟦Schafe⟧ auf.",
+      "translation": "The dog watches over the ⟦sheep⟧.",
       "form": "Schafe"
     },
     {
@@ -26030,6 +26030,2938 @@
       "sentence": "Er ist ein ⟦anständiger⟧ Mensch.",
       "translation": "He's a ⟦decent⟧ person.",
       "form": "anständiger"
+    },
+    {
+      "n": 2701,
+      "rank": 3320,
+      "word": "der Zombie",
+      "pos": "noun",
+      "meaning": "zombie (pl. Zombies)",
+      "sentence": "Ich schaue gern Filme mit ⟦Zombies⟧.",
+      "translation": "I like watching movies with ⟦zombies⟧.",
+      "form": "Zombies"
+    },
+    {
+      "n": 2702,
+      "rank": 3322,
+      "word": "die Statistik",
+      "pos": "noun",
+      "meaning": "statistics; statistic (pl. Statistiken)",
+      "sentence": "Laut ⟦Statistik⟧ regnet es hier oft.",
+      "translation": "According to the ⟦statistics⟧, it rains here a lot.",
+      "form": "Statistik"
+    },
+    {
+      "n": 2703,
+      "rank": 3323,
+      "word": "die Sorte",
+      "pos": "noun",
+      "meaning": "kind, type, variety (pl. Sorten)",
+      "sentence": "Welche ⟦Sorte⟧ Äpfel magst du?",
+      "translation": "What ⟦kind⟧ of apples do you like?",
+      "form": "Sorte"
+    },
+    {
+      "n": 2704,
+      "rank": 3324,
+      "word": "der Zauber",
+      "pos": "noun",
+      "meaning": "magic, spell; charm (no pl.)",
+      "sentence": "Im Winter hat das Dorf einen besonderen ⟦Zauber⟧.",
+      "translation": "In winter the village has a special ⟦charm⟧.",
+      "form": "Zauber"
+    },
+    {
+      "n": 2705,
+      "rank": 3325,
+      "word": "der Abgeordnete",
+      "pos": "noun",
+      "meaning": "member of parliament, representative (pl. Abgeordnete)",
+      "sentence": "Der ⟦Abgeordnete⟧ kommt aus unserer Stadt.",
+      "translation": "The ⟦representative⟧ is from our town.",
+      "form": "Abgeordnete"
+    },
+    {
+      "n": 2706,
+      "rank": 3326,
+      "word": "künftig",
+      "pos": "adj",
+      "meaning": "future; in future",
+      "sentence": "⟦Künftig⟧ fängt der Kurs um acht an.",
+      "translation": "⟦In future⟧ the class starts at eight."
+    },
+    {
+      "n": 2707,
+      "rank": 3327,
+      "word": "anmelden",
+      "pos": "verb",
+      "meaning": "to register, to sign up; sich anmelden: to sign in",
+      "sentence": "Hast du dich schon für den Kurs ⟦angemeldet⟧?",
+      "translation": "Have you ⟦signed up⟧ for the course yet?",
+      "form": "angemeldet"
+    },
+    {
+      "n": 2708,
+      "rank": 3329,
+      "word": "die Rasse",
+      "pos": "noun",
+      "meaning": "breed; race (pl. Rassen)",
+      "sentence": "Welche ⟦Rasse⟧ ist dein Hund?",
+      "translation": "What ⟦breed⟧ is your dog?",
+      "form": "Rasse"
+    },
+    {
+      "n": 2709,
+      "rank": 3332,
+      "word": "der Haushalt",
+      "pos": "noun",
+      "meaning": "household, housework; budget (pl. Haushalte)",
+      "sentence": "Wir teilen uns die Arbeit im ⟦Haushalt⟧.",
+      "translation": "We share the ⟦housework⟧.",
+      "form": "Haushalt"
+    },
+    {
+      "n": 2710,
+      "rank": 3333,
+      "word": "die Perspektive",
+      "pos": "noun",
+      "meaning": "perspective; prospects (pl. Perspektiven)",
+      "sentence": "Aus seiner ⟦Perspektive⟧ ist das anders.",
+      "translation": "From his ⟦perspective⟧ it's different.",
+      "form": "Perspektive"
+    },
+    {
+      "n": 2711,
+      "rank": 3335,
+      "word": "sozusagen",
+      "pos": "adv",
+      "meaning": "so to speak",
+      "sentence": "Er ist ⟦sozusagen⟧ mein zweiter Vater.",
+      "translation": "He's my second father, ⟦so to speak⟧."
+    },
+    {
+      "n": 2712,
+      "rank": 3336,
+      "word": "stechen",
+      "pos": "verb",
+      "meaning": "to sting, to bite (insects); to stab",
+      "sentence": "Mich hat eine Biene ⟦gestochen⟧.",
+      "translation": "A bee ⟦stung⟧ me.",
+      "form": "gestochen"
+    },
+    {
+      "n": 2713,
+      "rank": 3337,
+      "word": "der Vorsitzende",
+      "pos": "noun",
+      "meaning": "chairman, chair (pl. Vorsitzende)",
+      "sentence": "Der ⟦Vorsitzende⟧ eröffnet die Sitzung.",
+      "translation": "The ⟦chairman⟧ opens the meeting.",
+      "form": "Vorsitzende"
+    },
+    {
+      "n": 2714,
+      "rank": 3338,
+      "word": "edel",
+      "pos": "adj",
+      "meaning": "noble; fine, elegant",
+      "sentence": "Das ist ein sehr ⟦edler⟧ Wein.",
+      "translation": "That's a very ⟦fine⟧ wine.",
+      "form": "edler"
+    },
+    {
+      "n": 2715,
+      "rank": 3339,
+      "word": "das Wohnzimmer",
+      "pos": "noun",
+      "meaning": "living room (pl. Wohnzimmer)",
+      "sentence": "Unser ⟦Wohnzimmer⟧ ist sehr hell.",
+      "translation": "Our ⟦living room⟧ is very bright.",
+      "form": "Wohnzimmer"
+    },
+    {
+      "n": 2716,
+      "rank": 3340,
+      "word": "künstlich",
+      "pos": "adj",
+      "meaning": "artificial, fake",
+      "sentence": "Die Blumen sind ⟦künstlich⟧.",
+      "translation": "The flowers are ⟦artificial⟧."
+    },
+    {
+      "n": 2717,
+      "rank": 3341,
+      "word": "der Palast",
+      "pos": "noun",
+      "meaning": "palace (pl. Paläste)",
+      "sentence": "Der König wohnt in einem ⟦Palast⟧.",
+      "translation": "The king lives in a ⟦palace⟧.",
+      "form": "Palast"
+    },
+    {
+      "n": 2718,
+      "rank": 3342,
+      "word": "die Wäsche",
+      "pos": "noun",
+      "meaning": "laundry, washing; underwear (no pl.)",
+      "sentence": "Ich muss noch ⟦Wäsche⟧ waschen.",
+      "translation": "I still have to do the ⟦laundry⟧.",
+      "form": "Wäsche"
+    },
+    {
+      "n": 2719,
+      "rank": 3343,
+      "word": "der Kämpfer",
+      "pos": "noun",
+      "meaning": "fighter (pl. Kämpfer)",
+      "sentence": "Er ist ein echter ⟦Kämpfer⟧.",
+      "translation": "He's a real ⟦fighter⟧.",
+      "form": "Kämpfer"
+    },
+    {
+      "n": 2720,
+      "rank": 3345,
+      "word": "der Abschied",
+      "pos": "noun",
+      "meaning": "goodbye, farewell (pl. Abschiede)",
+      "sentence": "Der ⟦Abschied⟧ fällt mir schwer.",
+      "translation": "Saying ⟦goodbye⟧ is hard for me.",
+      "form": "Abschied"
+    },
+    {
+      "n": 2721,
+      "rank": 3347,
+      "word": "der Bock",
+      "pos": "noun",
+      "meaning": "billy goat; Bock haben (casual): to feel like (pl. Böcke)",
+      "sentence": "Ich habe heute keinen ⟦Bock⟧.",
+      "translation": "I don't ⟦feel like⟧ it today.",
+      "form": "Bock"
+    },
+    {
+      "n": 2722,
+      "rank": 3348,
+      "word": "vertragen",
+      "pos": "verb",
+      "meaning": "to tolerate, to handle; sich vertragen: to get along",
+      "sentence": "Ich ⟦vertrage⟧ keine Milch.",
+      "translation": "I can't ⟦tolerate⟧ milk.",
+      "form": "vertrage"
+    },
+    {
+      "n": 2723,
+      "rank": 3349,
+      "word": "feucht",
+      "pos": "adj",
+      "meaning": "damp, moist; humid",
+      "sentence": "Die Handtücher sind noch ⟦feucht⟧.",
+      "translation": "The towels are still ⟦damp⟧."
+    },
+    {
+      "n": 2724,
+      "rank": 3350,
+      "word": "der Schmuck",
+      "pos": "noun",
+      "meaning": "jewelry; decorations (no pl.)",
+      "sentence": "Sie trägt nie ⟦Schmuck⟧.",
+      "translation": "She never wears ⟦jewelry⟧.",
+      "form": "Schmuck"
+    },
+    {
+      "n": 2725,
+      "rank": 3351,
+      "word": "der Leser",
+      "pos": "noun",
+      "meaning": "reader (pl. Leser)",
+      "sentence": "Die Zeitung hat viele ⟦Leser⟧.",
+      "translation": "The newspaper has many ⟦readers⟧.",
+      "form": "Leser"
+    },
+    {
+      "n": 2726,
+      "rank": 3352,
+      "word": "gesetzlich",
+      "pos": "adj",
+      "meaning": "legal, statutory",
+      "sentence": "Morgen ist ein ⟦gesetzlicher⟧ Feiertag.",
+      "translation": "Tomorrow is a ⟦public⟧ holiday.",
+      "form": "gesetzlicher"
+    },
+    {
+      "n": 2727,
+      "rank": 3353,
+      "word": "der Assistent",
+      "pos": "noun",
+      "meaning": "assistant (pl. Assistenten)",
+      "sentence": "Mein ⟦Assistent⟧ ruft Sie zurück.",
+      "translation": "My ⟦assistant⟧ will call you back.",
+      "form": "Assistent"
+    },
+    {
+      "n": 2728,
+      "rank": 3355,
+      "word": "soeben",
+      "pos": "adv",
+      "meaning": "just (now)",
+      "sentence": "Der Zug ist ⟦soeben⟧ angekommen.",
+      "translation": "The train has ⟦just⟧ arrived."
+    },
+    {
+      "n": 2729,
+      "rank": 3356,
+      "word": "zufolge",
+      "pos": "prep",
+      "meaning": "according to (after the noun)",
+      "sentence": "Dem Wetterbericht ⟦zufolge⟧ wird es warm.",
+      "translation": "⟦According to⟧ the weather report, it'll be warm."
+    },
+    {
+      "n": 2730,
+      "rank": 3357,
+      "word": "das Anzeichen",
+      "pos": "noun",
+      "meaning": "sign, indication (pl. Anzeichen)",
+      "sentence": "Das ist ein ⟦Anzeichen⟧ für Stress.",
+      "translation": "That's a ⟦sign⟧ of stress.",
+      "form": "Anzeichen"
+    },
+    {
+      "n": 2731,
+      "rank": 3358,
+      "word": "weswegen",
+      "pos": "adv",
+      "meaning": "why; which is why",
+      "sentence": "⟦Weswegen⟧ bist du hier?",
+      "translation": "⟦Why⟧ are you here?"
+    },
+    {
+      "n": 2732,
+      "rank": 3360,
+      "word": "die Initiative",
+      "pos": "noun",
+      "meaning": "initiative (pl. Initiativen)",
+      "sentence": "Sie hat die ⟦Initiative⟧ ergriffen.",
+      "translation": "She took the ⟦initiative⟧.",
+      "form": "Initiative"
+    },
+    {
+      "n": 2733,
+      "rank": 3362,
+      "word": "die Datei",
+      "pos": "noun",
+      "meaning": "file (computer) (pl. Dateien)",
+      "sentence": "Ich kann die ⟦Datei⟧ nicht öffnen.",
+      "translation": "I can't open the ⟦file⟧.",
+      "form": "Datei"
+    },
+    {
+      "n": 2734,
+      "rank": 3363,
+      "word": "überraschend",
+      "pos": "adj",
+      "meaning": "surprising; unexpectedly",
+      "sentence": "Er ist ⟦überraschend⟧ früh gekommen.",
+      "translation": "He came ⟦surprisingly⟧ early."
+    },
+    {
+      "n": 2735,
+      "rank": 3364,
+      "word": "anwesend",
+      "pos": "adj",
+      "meaning": "present (at a place)",
+      "sentence": "Alle Schüler sind heute ⟦anwesend⟧.",
+      "translation": "All the students are ⟦present⟧ today."
+    },
+    {
+      "n": 2736,
+      "rank": 3365,
+      "word": "der Appetit",
+      "pos": "noun",
+      "meaning": "appetite (no pl.)",
+      "sentence": "Guten ⟦Appetit⟧!",
+      "translation": "Enjoy your ⟦meal⟧!",
+      "form": "Appetit"
+    },
+    {
+      "n": 2737,
+      "rank": 3367,
+      "word": "die Burg",
+      "pos": "noun",
+      "meaning": "castle, fortress (pl. Burgen)",
+      "sentence": "Auf dem Berg steht eine alte ⟦Burg⟧.",
+      "translation": "There's an old ⟦castle⟧ on the mountain.",
+      "form": "Burg"
+    },
+    {
+      "n": 2738,
+      "rank": 3369,
+      "word": "der Fingerabdruck",
+      "pos": "noun",
+      "meaning": "fingerprint (pl. Fingerabdrücke)",
+      "sentence": "Die Polizei hat ⟦Fingerabdrücke⟧ gefunden.",
+      "translation": "The police found ⟦fingerprints⟧.",
+      "form": "Fingerabdrücke"
+    },
+    {
+      "n": 2739,
+      "rank": 3370,
+      "word": "die Auflage",
+      "pos": "noun",
+      "meaning": "edition; condition, requirement (pl. Auflagen)",
+      "sentence": "Das ist schon die dritte ⟦Auflage⟧.",
+      "translation": "That's already the third ⟦edition⟧.",
+      "form": "Auflage"
+    },
+    {
+      "n": 2740,
+      "rank": 3371,
+      "word": "sich ausruhen",
+      "pos": "verb",
+      "meaning": "to rest",
+      "sentence": "Ich muss ⟦mich⟧ kurz ⟦ausruhen⟧.",
+      "translation": "I need to ⟦rest⟧ for a bit.",
+      "form": "ausruhen"
+    },
+    {
+      "n": 2741,
+      "rank": 3372,
+      "word": "der Ausgang",
+      "pos": "noun",
+      "meaning": "exit, way out; outcome (pl. Ausgänge)",
+      "sentence": "Wo ist der ⟦Ausgang⟧?",
+      "translation": "Where's the ⟦exit⟧?",
+      "form": "Ausgang"
+    },
+    {
+      "n": 2742,
+      "rank": 3373,
+      "word": "der Hersteller",
+      "pos": "noun",
+      "meaning": "manufacturer, maker (pl. Hersteller)",
+      "sentence": "Der ⟦Hersteller⟧ gibt zwei Jahre Garantie.",
+      "translation": "The ⟦manufacturer⟧ gives a two-year warranty.",
+      "form": "Hersteller"
+    },
+    {
+      "n": 2743,
+      "rank": 3374,
+      "word": "ausbilden",
+      "pos": "verb",
+      "meaning": "to train, to educate",
+      "sentence": "Sie ist als Krankenschwester ⟦ausgebildet⟧.",
+      "translation": "She's ⟦trained⟧ as a nurse.",
+      "form": "ausgebildet"
+    },
+    {
+      "n": 2744,
+      "rank": 3375,
+      "word": "genügen",
+      "pos": "verb",
+      "meaning": "to be enough",
+      "sentence": "Ein Kaffee ⟦genügt⟧ mir.",
+      "translation": "One coffee ⟦is enough⟧ for me.",
+      "form": "genügt"
+    },
+    {
+      "n": 2745,
+      "rank": 3376,
+      "word": "individuell",
+      "pos": "adj",
+      "meaning": "individual; individually",
+      "sentence": "Jeder Kunde wird ⟦individuell⟧ beraten.",
+      "translation": "Every customer gets ⟦individual⟧ advice."
+    },
+    {
+      "n": 2746,
+      "rank": 3377,
+      "word": "der Kommissar",
+      "pos": "noun",
+      "meaning": "inspector (police); commissioner (pl. Kommissare)",
+      "sentence": "Der ⟦Kommissar⟧ hat den Mörder gefunden.",
+      "translation": "The ⟦inspector⟧ found the murderer.",
+      "form": "Kommissar"
+    },
+    {
+      "n": 2747,
+      "rank": 3378,
+      "word": "sich verpissen",
+      "pos": "verb",
+      "meaning": "to piss off, to get lost (vulgar)",
+      "sentence": "⟦Verpiss⟧ ⟦dich⟧!",
+      "translation": "⟦Piss off⟧!",
+      "form": "verpiss"
+    },
+    {
+      "n": 2748,
+      "rank": 3379,
+      "word": "bedeutend",
+      "pos": "adj",
+      "meaning": "important, significant; considerably",
+      "sentence": "Er war ein ⟦bedeutender⟧ Künstler.",
+      "translation": "He was an ⟦important⟧ artist.",
+      "form": "bedeutender"
+    },
+    {
+      "n": 2749,
+      "rank": 3380,
+      "word": "durchschnittlich",
+      "pos": "adj",
+      "meaning": "average; on average",
+      "sentence": "Er ist ein ⟦durchschnittlicher⟧ Schüler.",
+      "translation": "He's an ⟦average⟧ student.",
+      "form": "durchschnittlicher"
+    },
+    {
+      "n": 2750,
+      "rank": 3381,
+      "word": "zurückgeben",
+      "pos": "verb",
+      "meaning": "to give back, to return",
+      "sentence": "Kannst du mir mein Buch ⟦zurückgeben⟧?",
+      "translation": "Can you ⟦give back⟧ my book?"
+    },
+    {
+      "n": 2751,
+      "rank": 3382,
+      "word": "das Klavier",
+      "pos": "noun",
+      "meaning": "piano (pl. Klaviere)",
+      "sentence": "Meine Tochter spielt ⟦Klavier⟧.",
+      "translation": "My daughter plays the ⟦piano⟧.",
+      "form": "Klavier"
+    },
+    {
+      "n": 2752,
+      "rank": 3383,
+      "word": "der Buchstabe",
+      "pos": "noun",
+      "meaning": "letter (of the alphabet) (pl. Buchstaben)",
+      "sentence": "Das Wort hat fünf ⟦Buchstaben⟧.",
+      "translation": "The word has five ⟦letters⟧.",
+      "form": "Buchstaben"
+    },
+    {
+      "n": 2753,
+      "rank": 3384,
+      "word": "der Friedhof",
+      "pos": "noun",
+      "meaning": "cemetery (pl. Friedhöfe)",
+      "sentence": "Mein Opa liegt auf diesem ⟦Friedhof⟧.",
+      "translation": "My grandpa is buried in this ⟦cemetery⟧.",
+      "form": "Friedhof"
+    },
+    {
+      "n": 2754,
+      "rank": 3385,
+      "word": "zurzeit",
+      "pos": "adv",
+      "meaning": "at the moment, currently",
+      "sentence": "⟦Zurzeit⟧ arbeite ich von zu Hause.",
+      "translation": "⟦At the moment⟧ I'm working from home."
+    },
+    {
+      "n": 2755,
+      "rank": 3386,
+      "word": "proben",
+      "pos": "verb",
+      "meaning": "to rehearse",
+      "sentence": "Die Band ⟦probt⟧ jeden Freitag.",
+      "translation": "The band ⟦rehearses⟧ every Friday.",
+      "form": "probt"
+    },
+    {
+      "n": 2756,
+      "rank": 3387,
+      "word": "die Zustimmung",
+      "pos": "noun",
+      "meaning": "approval, agreement, consent (pl. Zustimmungen)",
+      "sentence": "Ich brauche deine ⟦Zustimmung⟧.",
+      "translation": "I need your ⟦approval⟧.",
+      "form": "Zustimmung"
+    },
+    {
+      "n": 2757,
+      "rank": 3388,
+      "word": "der Clown",
+      "pos": "noun",
+      "meaning": "clown (pl. Clowns)",
+      "sentence": "Die Kinder lachen über den ⟦Clown⟧.",
+      "translation": "The kids are laughing at the ⟦clown⟧.",
+      "form": "Clown"
+    },
+    {
+      "n": 2758,
+      "rank": 3389,
+      "word": "bremsen",
+      "pos": "verb",
+      "meaning": "to brake, to slow down",
+      "sentence": "Er konnte nicht mehr rechtzeitig ⟦bremsen⟧.",
+      "translation": "He couldn't ⟦brake⟧ in time."
+    },
+    {
+      "n": 2759,
+      "rank": 3391,
+      "word": "der Turm",
+      "pos": "noun",
+      "meaning": "tower (pl. Türme)",
+      "sentence": "Vom ⟦Turm⟧ sieht man die ganze Stadt.",
+      "translation": "You can see the whole city from the ⟦tower⟧.",
+      "form": "Turm"
+    },
+    {
+      "n": 2760,
+      "rank": 3392,
+      "word": "das Eigentum",
+      "pos": "noun",
+      "meaning": "property (no pl.)",
+      "sentence": "Das ist mein ⟦Eigentum⟧!",
+      "translation": "That's my ⟦property⟧!",
+      "form": "Eigentum"
+    },
+    {
+      "n": 2761,
+      "rank": 3393,
+      "word": "exakt",
+      "pos": "adj",
+      "meaning": "exact; exactly",
+      "sentence": "Das ist ⟦exakt⟧ das, was ich meine.",
+      "translation": "That's ⟦exactly⟧ what I mean."
+    },
+    {
+      "n": 2762,
+      "rank": 3394,
+      "word": "die Lektion",
+      "pos": "noun",
+      "meaning": "lesson (pl. Lektionen)",
+      "sentence": "Das war mir eine ⟦Lektion⟧.",
+      "translation": "That taught me a ⟦lesson⟧.",
+      "form": "Lektion"
+    },
+    {
+      "n": 2763,
+      "rank": 3395,
+      "word": "das Niveau",
+      "pos": "noun",
+      "meaning": "level, standard (pl. Niveaus)",
+      "sentence": "Der Kurs hat ein hohes ⟦Niveau⟧.",
+      "translation": "The course is at a high ⟦level⟧.",
+      "form": "Niveau"
+    },
+    {
+      "n": 2764,
+      "rank": 3396,
+      "word": "loben",
+      "pos": "verb",
+      "meaning": "to praise",
+      "sentence": "Der Lehrer hat mich heute ⟦gelobt⟧.",
+      "translation": "The teacher ⟦praised⟧ me today.",
+      "form": "gelobt"
+    },
+    {
+      "n": 2765,
+      "rank": 3397,
+      "word": "die Konkurrenz",
+      "pos": "noun",
+      "meaning": "competition; competitors (no pl.)",
+      "sentence": "Die ⟦Konkurrenz⟧ ist billiger.",
+      "translation": "The ⟦competition⟧ is cheaper.",
+      "form": "Konkurrenz"
+    },
+    {
+      "n": 2766,
+      "rank": 3398,
+      "word": "anonym",
+      "pos": "adj",
+      "meaning": "anonymous",
+      "sentence": "Der Brief war ⟦anonym⟧.",
+      "translation": "The letter was ⟦anonymous⟧."
+    },
+    {
+      "n": 2767,
+      "rank": 3399,
+      "word": "der Ausflug",
+      "pos": "noun",
+      "meaning": "trip, outing (pl. Ausflüge)",
+      "sentence": "Am Sonntag machen wir einen ⟦Ausflug⟧.",
+      "translation": "On Sunday we're going on a ⟦trip⟧.",
+      "form": "Ausflug"
+    },
+    {
+      "n": 2768,
+      "rank": 3400,
+      "word": "aussprechen",
+      "pos": "verb",
+      "meaning": "to pronounce; to express",
+      "sentence": "Wie ⟦spricht⟧ man das Wort ⟦aus⟧?",
+      "translation": "How do you ⟦pronounce⟧ the word?",
+      "form": "spricht"
+    },
+    {
+      "n": 2769,
+      "rank": 3402,
+      "word": "die Kartoffel",
+      "pos": "noun",
+      "meaning": "potato (pl. Kartoffeln)",
+      "sentence": "Heute gibt es Fisch mit ⟦Kartoffeln⟧.",
+      "translation": "Today we're having fish with ⟦potatoes⟧.",
+      "form": "Kartoffeln"
+    },
+    {
+      "n": 2770,
+      "rank": 3403,
+      "word": "die Software",
+      "pos": "noun",
+      "meaning": "software (pl. Softwares)",
+      "sentence": "Die neue ⟦Software⟧ funktioniert nicht.",
+      "translation": "The new ⟦software⟧ doesn't work.",
+      "form": "Software"
+    },
+    {
+      "n": 2771,
+      "rank": 3404,
+      "word": "die Beute",
+      "pos": "noun",
+      "meaning": "loot; prey (no pl.)",
+      "sentence": "Die Diebe teilen die ⟦Beute⟧.",
+      "translation": "The thieves split the ⟦loot⟧.",
+      "form": "Beute"
+    },
+    {
+      "n": 2772,
+      "rank": 3405,
+      "word": "der Haken",
+      "pos": "noun",
+      "meaning": "hook; catch (pl. Haken)",
+      "sentence": "Wo ist der ⟦Haken⟧?",
+      "translation": "What's the ⟦catch⟧?",
+      "form": "Haken"
+    },
+    {
+      "n": 2773,
+      "rank": 3406,
+      "word": "das Märchen",
+      "pos": "noun",
+      "meaning": "fairy tale (pl. Märchen)",
+      "sentence": "Oma liest uns ein ⟦Märchen⟧ vor.",
+      "translation": "Grandma reads us a ⟦fairy tale⟧.",
+      "form": "Märchen"
+    },
+    {
+      "n": 2774,
+      "rank": 3407,
+      "word": "die Schwäche",
+      "pos": "noun",
+      "meaning": "weakness (pl. Schwächen)",
+      "sentence": "Schokolade ist meine ⟦Schwäche⟧.",
+      "translation": "Chocolate is my ⟦weakness⟧.",
+      "form": "Schwäche"
+    },
+    {
+      "n": 2775,
+      "rank": 3408,
+      "word": "die Ausrüstung",
+      "pos": "noun",
+      "meaning": "equipment, gear (pl. Ausrüstungen)",
+      "sentence": "Wir haben die ganze ⟦Ausrüstung⟧ dabei.",
+      "translation": "We have all the ⟦gear⟧ with us.",
+      "form": "Ausrüstung"
+    },
+    {
+      "n": 2776,
+      "rank": 3410,
+      "word": "die Ferien",
+      "pos": "noun",
+      "meaning": "vacation, holidays (pl. only)",
+      "sentence": "In den ⟦Ferien⟧ schlafe ich immer lange.",
+      "translation": "During the ⟦holidays⟧ I always sleep in.",
+      "form": "Ferien"
+    },
+    {
+      "n": 2777,
+      "rank": 3412,
+      "word": "das Lebensmittel",
+      "pos": "noun",
+      "meaning": "food, groceries (usually pl. Lebensmittel)",
+      "sentence": "Ich kaufe ⟦Lebensmittel⟧ im Supermarkt.",
+      "translation": "I buy ⟦groceries⟧ at the supermarket.",
+      "form": "Lebensmittel"
+    },
+    {
+      "n": 2778,
+      "rank": 3413,
+      "word": "die Lunge",
+      "pos": "noun",
+      "meaning": "lung, lungs (pl. Lungen)",
+      "sentence": "Rauchen schadet der ⟦Lunge⟧.",
+      "translation": "Smoking damages your ⟦lungs⟧.",
+      "form": "Lunge"
+    },
+    {
+      "n": 2779,
+      "rank": 3414,
+      "word": "aufheben",
+      "pos": "verb",
+      "meaning": "to pick up; to keep; to lift (a ban)",
+      "sentence": "Kannst du den Stift ⟦aufheben⟧?",
+      "translation": "Can you ⟦pick up⟧ the pen?"
+    },
+    {
+      "n": 2780,
+      "rank": 3415,
+      "word": "der Arbeitsplatz",
+      "pos": "noun",
+      "meaning": "workplace; job (pl. Arbeitsplätze)",
+      "sentence": "Mein ⟦Arbeitsplatz⟧ ist direkt am Fenster.",
+      "translation": "My ⟦workspace⟧ is right by the window.",
+      "form": "Arbeitsplatz"
+    },
+    {
+      "n": 2781,
+      "rank": 3416,
+      "word": "der Arbeitgeber",
+      "pos": "noun",
+      "meaning": "employer (pl. Arbeitgeber)",
+      "sentence": "Mein ⟦Arbeitgeber⟧ zahlt das Ticket.",
+      "translation": "My ⟦employer⟧ pays for the ticket.",
+      "form": "Arbeitgeber"
+    },
+    {
+      "n": 2782,
+      "rank": 3418,
+      "word": "die Hausaufgabe",
+      "pos": "noun",
+      "meaning": "homework (usually pl. Hausaufgaben)",
+      "sentence": "Hast du deine ⟦Hausaufgaben⟧ gemacht?",
+      "translation": "Did you do your ⟦homework⟧?",
+      "form": "Hausaufgaben"
+    },
+    {
+      "n": 2783,
+      "rank": 3420,
+      "word": "der Leib",
+      "pos": "noun",
+      "meaning": "body (pl. Leiber)",
+      "sentence": "Er zitterte am ganzen ⟦Leib⟧.",
+      "translation": "His whole ⟦body⟧ was shaking.",
+      "form": "Leib"
+    },
+    {
+      "n": 2784,
+      "rank": 3421,
+      "word": "die Empfehlung",
+      "pos": "noun",
+      "meaning": "recommendation (pl. Empfehlungen)",
+      "sentence": "Danke für die ⟦Empfehlung⟧!",
+      "translation": "Thanks for the ⟦recommendation⟧!",
+      "form": "Empfehlung"
+    },
+    {
+      "n": 2785,
+      "rank": 3422,
+      "word": "die Rettung",
+      "pos": "noun",
+      "meaning": "rescue; ambulance (Austria) (pl. Rettungen)",
+      "sentence": "Du bist meine ⟦Rettung⟧!",
+      "translation": "You're a ⟦lifesaver⟧!",
+      "form": "Rettung"
+    },
+    {
+      "n": 2786,
+      "rank": 3423,
+      "word": "die Kleinigkeit",
+      "pos": "noun",
+      "meaning": "small thing, little something (pl. Kleinigkeiten)",
+      "sentence": "Ich habe eine ⟦Kleinigkeit⟧ für dich.",
+      "translation": "I have a ⟦little something⟧ for you.",
+      "form": "Kleinigkeit"
+    },
+    {
+      "n": 2787,
+      "rank": 3425,
+      "word": "nachsehen",
+      "pos": "verb",
+      "meaning": "to check, to look",
+      "sentence": "Ich ⟦sehe⟧ mal im Kalender ⟦nach⟧.",
+      "translation": "Let me ⟦check⟧ the calendar.",
+      "form": "sehe"
+    },
+    {
+      "n": 2788,
+      "rank": 3426,
+      "word": "die Notiz",
+      "pos": "noun",
+      "meaning": "note (pl. Notizen)",
+      "sentence": "Ich mache mir eine ⟦Notiz⟧.",
+      "translation": "I'll make a ⟦note⟧.",
+      "form": "Notiz"
+    },
+    {
+      "n": 2789,
+      "rank": 3428,
+      "word": "entschlossen",
+      "pos": "adj",
+      "meaning": "determined",
+      "sentence": "Sie ist fest ⟦entschlossen⟧ zu gewinnen.",
+      "translation": "She's ⟦determined⟧ to win."
+    },
+    {
+      "n": 2790,
+      "rank": 3429,
+      "word": "der Mangel",
+      "pos": "noun",
+      "meaning": "lack, shortage; defect (pl. Mängel)",
+      "sentence": "Es gibt einen ⟦Mangel⟧ an Lehrern.",
+      "translation": "There's a ⟦shortage⟧ of teachers.",
+      "form": "Mangel"
+    },
+    {
+      "n": 2791,
+      "rank": 3431,
+      "word": "der Hubschrauber",
+      "pos": "noun",
+      "meaning": "helicopter (pl. Hubschrauber)",
+      "sentence": "Ein ⟦Hubschrauber⟧ fliegt über die Stadt.",
+      "translation": "A ⟦helicopter⟧ is flying over the city.",
+      "form": "Hubschrauber"
+    },
+    {
+      "n": 2792,
+      "rank": 3432,
+      "word": "der Elefant",
+      "pos": "noun",
+      "meaning": "elephant (pl. Elefanten)",
+      "sentence": "Der ⟦Elefant⟧ ist riesig!",
+      "translation": "The ⟦elephant⟧ is huge!",
+      "form": "Elefant"
+    },
+    {
+      "n": 2793,
+      "rank": 3433,
+      "word": "das Tempo",
+      "pos": "noun",
+      "meaning": "speed, pace (pl. Tempos)",
+      "sentence": "Bei diesem ⟦Tempo⟧ kommen wir zu spät.",
+      "translation": "At this ⟦pace⟧ we'll be late.",
+      "form": "Tempo"
+    },
+    {
+      "n": 2794,
+      "rank": 3434,
+      "word": "der Führerschein",
+      "pos": "noun",
+      "meaning": "driver's license (pl. Führerscheine)",
+      "sentence": "Ich habe gerade meinen ⟦Führerschein⟧ gemacht.",
+      "translation": "I just got my ⟦driver's license⟧.",
+      "form": "Führerschein"
+    },
+    {
+      "n": 2795,
+      "rank": 3435,
+      "word": "die Verpflichtung",
+      "pos": "noun",
+      "meaning": "obligation, commitment (pl. Verpflichtungen)",
+      "sentence": "Ich habe viele ⟦Verpflichtungen⟧.",
+      "translation": "I have a lot of ⟦commitments⟧.",
+      "form": "Verpflichtungen"
+    },
+    {
+      "n": 2796,
+      "rank": 3436,
+      "word": "erlangen",
+      "pos": "verb",
+      "meaning": "to gain, to obtain",
+      "sentence": "So kann man schnell Ruhm ⟦erlangen⟧.",
+      "translation": "That's how you can ⟦gain⟧ fame fast."
+    },
+    {
+      "n": 2797,
+      "rank": 3437,
+      "word": "losgehen",
+      "pos": "verb",
+      "meaning": "to start; to set off",
+      "sentence": "Wann ⟦geht⟧ der Film ⟦los⟧?",
+      "translation": "When does the movie ⟦start⟧?",
+      "form": "geht"
+    },
+    {
+      "n": 2798,
+      "rank": 3439,
+      "word": "die Autobahn",
+      "pos": "noun",
+      "meaning": "freeway, highway (pl. Autobahnen)",
+      "sentence": "Auf der ⟦Autobahn⟧ gibt es einen Stau.",
+      "translation": "There's a traffic jam on the ⟦freeway⟧.",
+      "form": "Autobahn"
+    },
+    {
+      "n": 2799,
+      "rank": 3440,
+      "word": "nirgends",
+      "pos": "adv",
+      "meaning": "nowhere",
+      "sentence": "Hier gibt es ⟦nirgends⟧ einen Parkplatz.",
+      "translation": "There's no parking ⟦anywhere⟧ around here."
+    },
+    {
+      "n": 2800,
+      "rank": 3442,
+      "word": "flüchten",
+      "pos": "verb",
+      "meaning": "to flee, to escape",
+      "sentence": "Der Dieb ist zu Fuß ⟦geflüchtet⟧.",
+      "translation": "The thief ⟦fled⟧ on foot.",
+      "form": "geflüchtet"
+    },
+    {
+      "n": 2801,
+      "rank": 3443,
+      "word": "einnehmen",
+      "pos": "verb",
+      "meaning": "to take (medicine); to earn; to take up",
+      "sentence": "⟦Nehmen⟧ Sie die Tabletten nach dem Essen ⟦ein⟧.",
+      "translation": "⟦Take⟧ the pills after eating.",
+      "form": "nehmen"
+    },
+    {
+      "n": 2802,
+      "rank": 3444,
+      "word": "der Atem",
+      "pos": "noun",
+      "meaning": "breath (no pl.)",
+      "sentence": "Ich bin ganz außer ⟦Atem⟧.",
+      "translation": "I'm all out of ⟦breath⟧.",
+      "form": "Atem"
+    },
+    {
+      "n": 2803,
+      "rank": 3445,
+      "word": "das Tal",
+      "pos": "noun",
+      "meaning": "valley (pl. Täler)",
+      "sentence": "Unten im ⟦Tal⟧ liegt ein Dorf.",
+      "translation": "There's a village down in the ⟦valley⟧.",
+      "form": "Tal"
+    },
+    {
+      "n": 2804,
+      "rank": 3446,
+      "word": "beitragen",
+      "pos": "verb",
+      "meaning": "to contribute",
+      "sentence": "Jeder kann etwas ⟦beitragen⟧.",
+      "translation": "Everyone can ⟦contribute⟧ something."
+    },
+    {
+      "n": 2805,
+      "rank": 3447,
+      "word": "bescheuert",
+      "pos": "adj",
+      "meaning": "stupid, crazy (casual)",
+      "sentence": "Das ist doch total ⟦bescheuert⟧!",
+      "translation": "That's totally ⟦stupid⟧!"
+    },
+    {
+      "n": 2806,
+      "rank": 3448,
+      "word": "der Wähler",
+      "pos": "noun",
+      "meaning": "voter (pl. Wähler)",
+      "sentence": "Viele ⟦Wähler⟧ sind noch unentschlossen.",
+      "translation": "Many ⟦voters⟧ are still undecided.",
+      "form": "Wähler"
+    },
+    {
+      "n": 2807,
+      "rank": 3449,
+      "word": "die Zeichnung",
+      "pos": "noun",
+      "meaning": "drawing (pl. Zeichnungen)",
+      "sentence": "Was für eine schöne ⟦Zeichnung⟧!",
+      "translation": "What a beautiful ⟦drawing⟧!",
+      "form": "Zeichnung"
+    },
+    {
+      "n": 2808,
+      "rank": 3450,
+      "word": "das Gemüse",
+      "pos": "noun",
+      "meaning": "vegetables (no pl.)",
+      "sentence": "Kinder sollten mehr ⟦Gemüse⟧ essen.",
+      "translation": "Kids should eat more ⟦vegetables⟧.",
+      "form": "Gemüse"
+    },
+    {
+      "n": 2809,
+      "rank": 3451,
+      "word": "teils",
+      "pos": "adv",
+      "meaning": "partly",
+      "sentence": "Das Wetter war ⟦teils⟧ sonnig, ⟦teils⟧ bewölkt.",
+      "translation": "The weather was ⟦partly⟧ sunny, partly cloudy."
+    },
+    {
+      "n": 2810,
+      "rank": 3452,
+      "word": "kulturell",
+      "pos": "adj",
+      "meaning": "cultural",
+      "sentence": "Die Stadt hat ein großes ⟦kulturelles⟧ Angebot.",
+      "translation": "The city has a lot of ⟦cultural⟧ events.",
+      "form": "kulturelles"
+    },
+    {
+      "n": 2811,
+      "rank": 3453,
+      "word": "die Trennung",
+      "pos": "noun",
+      "meaning": "separation, breakup (pl. Trennungen)",
+      "sentence": "Nach der ⟦Trennung⟧ ist sie umgezogen.",
+      "translation": "After the ⟦breakup⟧ she moved.",
+      "form": "Trennung"
+    },
+    {
+      "n": 2812,
+      "rank": 3454,
+      "word": "flach",
+      "pos": "adj",
+      "meaning": "flat; shallow",
+      "sentence": "Das Land hier ist ganz ⟦flach⟧.",
+      "translation": "The land here is completely ⟦flat⟧."
+    },
+    {
+      "n": 2813,
+      "rank": 3455,
+      "word": "der Faktor",
+      "pos": "noun",
+      "meaning": "factor (pl. Faktoren)",
+      "sentence": "Zeit ist ein wichtiger ⟦Faktor⟧.",
+      "translation": "Time is an important ⟦factor⟧.",
+      "form": "Faktor"
+    },
+    {
+      "n": 2814,
+      "rank": 3456,
+      "word": "locken",
+      "pos": "verb",
+      "meaning": "to lure, to tempt",
+      "sentence": "Das schöne Wetter ⟦lockt⟧ viele Leute nach draußen.",
+      "translation": "The nice weather ⟦draws⟧ lots of people outside.",
+      "form": "lockt"
+    },
+    {
+      "n": 2815,
+      "rank": 3457,
+      "word": "das Drama",
+      "pos": "noun",
+      "meaning": "drama (pl. Dramen)",
+      "sentence": "Mach doch kein ⟦Drama⟧ daraus!",
+      "translation": "Don't make such a ⟦drama⟧ out of it!",
+      "form": "Drama"
+    },
+    {
+      "n": 2816,
+      "rank": 3460,
+      "word": "das Spielzeug",
+      "pos": "noun",
+      "meaning": "toy, toys (pl. Spielzeuge)",
+      "sentence": "Räum dein ⟦Spielzeug⟧ auf!",
+      "translation": "Put away your ⟦toys⟧!",
+      "form": "Spielzeug"
+    },
+    {
+      "n": 2817,
+      "rank": 3461,
+      "word": "die Couch",
+      "pos": "noun",
+      "meaning": "couch (pl. Couchs)",
+      "sentence": "Er schläft auf der ⟦Couch⟧.",
+      "translation": "He's sleeping on the ⟦couch⟧.",
+      "form": "Couch"
+    },
+    {
+      "n": 2818,
+      "rank": 3462,
+      "word": "der Schriftsteller",
+      "pos": "noun",
+      "meaning": "writer, author (pl. Schriftsteller)",
+      "sentence": "Sie will ⟦Schriftstellerin⟧ werden.",
+      "translation": "She wants to be a ⟦writer⟧.",
+      "form": "Schriftstellerin"
+    },
+    {
+      "n": 2819,
+      "rank": 3464,
+      "word": "der Verlauf",
+      "pos": "noun",
+      "meaning": "course; history (browser) (pl. Verläufe)",
+      "sentence": "Im ⟦Verlauf⟧ des Tages wird es wärmer.",
+      "translation": "It'll get warmer over the ⟦course⟧ of the day.",
+      "form": "Verlauf"
+    },
+    {
+      "n": 2820,
+      "rank": 3465,
+      "word": "der Bach",
+      "pos": "noun",
+      "meaning": "stream, creek (pl. Bäche)",
+      "sentence": "Hinter dem Haus fließt ein kleiner ⟦Bach⟧.",
+      "translation": "A little ⟦stream⟧ runs behind the house.",
+      "form": "Bach"
+    },
+    {
+      "n": 2821,
+      "rank": 3467,
+      "word": "der Penner",
+      "pos": "noun",
+      "meaning": "bum (casual, rude) (pl. Penner)",
+      "sentence": "Steh auf, du ⟦Penner⟧!",
+      "translation": "Get up, you ⟦bum⟧!",
+      "form": "Penner"
+    },
+    {
+      "n": 2822,
+      "rank": 3468,
+      "word": "füttern",
+      "pos": "verb",
+      "meaning": "to feed",
+      "sentence": "Hast du die Katze schon ⟦gefüttert⟧?",
+      "translation": "Have you ⟦fed⟧ the cat yet?",
+      "form": "gefüttert"
+    },
+    {
+      "n": 2823,
+      "rank": 3469,
+      "word": "die Gitarre",
+      "pos": "noun",
+      "meaning": "guitar (pl. Gitarren)",
+      "sentence": "Er spielt seit Jahren ⟦Gitarre⟧.",
+      "translation": "He's played the ⟦guitar⟧ for years.",
+      "form": "Gitarre"
+    },
+    {
+      "n": 2824,
+      "rank": 3470,
+      "word": "das Stadion",
+      "pos": "noun",
+      "meaning": "stadium (pl. Stadien)",
+      "sentence": "Das ⟦Stadion⟧ war ausverkauft.",
+      "translation": "The ⟦stadium⟧ was sold out.",
+      "form": "Stadion"
+    },
+    {
+      "n": 2825,
+      "rank": 3471,
+      "word": "intern",
+      "pos": "adj",
+      "meaning": "internal",
+      "sentence": "Das ist nur für den ⟦internen⟧ Gebrauch.",
+      "translation": "That's for ⟦internal⟧ use only.",
+      "form": "internen"
+    },
+    {
+      "n": 2826,
+      "rank": 3473,
+      "word": "vorhaben",
+      "pos": "verb",
+      "meaning": "to plan, to intend",
+      "sentence": "Was ⟦hast⟧ du am Wochenende ⟦vor⟧?",
+      "translation": "What are you ⟦planning⟧ this weekend?",
+      "form": "hast"
+    },
+    {
+      "n": 2827,
+      "rank": 3474,
+      "word": "sinnlos",
+      "pos": "adj",
+      "meaning": "pointless, senseless",
+      "sentence": "Es ist ⟦sinnlos⟧, mit ihm zu streiten.",
+      "translation": "It's ⟦pointless⟧ arguing with him."
+    },
+    {
+      "n": 2828,
+      "rank": 3476,
+      "word": "verschieben",
+      "pos": "verb",
+      "meaning": "to postpone; to move",
+      "sentence": "Können wir das Treffen ⟦verschieben⟧?",
+      "translation": "Can we ⟦postpone⟧ the meeting?"
+    },
+    {
+      "n": 2829,
+      "rank": 3479,
+      "word": "zusammenarbeiten",
+      "pos": "verb",
+      "meaning": "to work together",
+      "sentence": "Wir ⟦arbeiten⟧ gut ⟦zusammen⟧.",
+      "translation": "We ⟦work together⟧ well.",
+      "form": "arbeiten"
+    },
+    {
+      "n": 2830,
+      "rank": 3480,
+      "word": "fotografieren",
+      "pos": "verb",
+      "meaning": "to take pictures (of)",
+      "sentence": "Darf man hier ⟦fotografieren⟧?",
+      "translation": "Are you allowed to ⟦take pictures⟧ here?"
+    },
+    {
+      "n": 2831,
+      "rank": 3481,
+      "word": "nebenbei",
+      "pos": "adv",
+      "meaning": "on the side; by the way",
+      "sentence": "Er arbeitet ⟦nebenbei⟧ als Kellner.",
+      "translation": "He works as a waiter ⟦on the side⟧."
+    },
+    {
+      "n": 2832,
+      "rank": 3482,
+      "word": "das Festival",
+      "pos": "noun",
+      "meaning": "festival (pl. Festivals)",
+      "sentence": "Im Sommer fahren wir auf ein ⟦Festival⟧.",
+      "translation": "In the summer we're going to a ⟦festival⟧.",
+      "form": "Festival"
+    },
+    {
+      "n": 2833,
+      "rank": 3483,
+      "word": "knacken",
+      "pos": "verb",
+      "meaning": "to crack",
+      "sentence": "Kannst du die Nuss ⟦knacken⟧?",
+      "translation": "Can you ⟦crack⟧ the nut?"
+    },
+    {
+      "n": 2834,
+      "rank": 3484,
+      "word": "profitieren",
+      "pos": "verb",
+      "meaning": "to benefit, to profit",
+      "sentence": "Davon ⟦profitieren⟧ wir alle.",
+      "translation": "We all ⟦benefit⟧ from that."
+    },
+    {
+      "n": 2835,
+      "rank": 3485,
+      "word": "einzigartig",
+      "pos": "adj",
+      "meaning": "unique",
+      "sentence": "Die Aussicht ist ⟦einzigartig⟧.",
+      "translation": "The view is ⟦unique⟧."
+    },
+    {
+      "n": 2836,
+      "rank": 3487,
+      "word": "der Fuchs",
+      "pos": "noun",
+      "meaning": "fox (pl. Füchse)",
+      "sentence": "Im Garten war heute ein ⟦Fuchs⟧.",
+      "translation": "There was a ⟦fox⟧ in the yard today.",
+      "form": "Fuchs"
+    },
+    {
+      "n": 2837,
+      "rank": 3488,
+      "word": "zurückgehen",
+      "pos": "verb",
+      "meaning": "to go back; to go down, to decrease",
+      "sentence": "Lass uns ins Hotel ⟦zurückgehen⟧.",
+      "translation": "Let's ⟦go back⟧ to the hotel."
+    },
+    {
+      "n": 2838,
+      "rank": 3489,
+      "word": "der Gesang",
+      "pos": "noun",
+      "meaning": "singing; song (pl. Gesänge)",
+      "sentence": "Sie nimmt Unterricht in ⟦Gesang⟧.",
+      "translation": "She takes ⟦singing⟧ lessons.",
+      "form": "Gesang"
+    },
+    {
+      "n": 2839,
+      "rank": 3490,
+      "word": "die Feder",
+      "pos": "noun",
+      "meaning": "feather; spring (pl. Federn)",
+      "sentence": "Der Vogel hat bunte ⟦Federn⟧.",
+      "translation": "The bird has colorful ⟦feathers⟧.",
+      "form": "Federn"
+    },
+    {
+      "n": 2840,
+      "rank": 3491,
+      "word": "der Regisseur",
+      "pos": "noun",
+      "meaning": "director (film) (pl. Regisseure)",
+      "sentence": "Der ⟦Regisseur⟧ hat einen Preis gewonnen.",
+      "translation": "The ⟦director⟧ won an award.",
+      "form": "Regisseur"
+    },
+    {
+      "n": 2841,
+      "rank": 3492,
+      "word": "vögeln",
+      "pos": "verb",
+      "meaning": "to screw, to have sex (vulgar)",
+      "sentence": "Die beiden ⟦vögeln⟧ doch miteinander.",
+      "translation": "Those two are ⟦screwing⟧ each other."
+    },
+    {
+      "n": 2842,
+      "rank": 3493,
+      "word": "der Protest",
+      "pos": "noun",
+      "meaning": "protest (pl. Proteste)",
+      "sentence": "Es gab große ⟦Proteste⟧ in der Stadt.",
+      "translation": "There were big ⟦protests⟧ in the city.",
+      "form": "Proteste"
+    },
+    {
+      "n": 2843,
+      "rank": 3494,
+      "word": "die Munition",
+      "pos": "noun",
+      "meaning": "ammunition (no pl.)",
+      "sentence": "Uns geht die ⟦Munition⟧ aus.",
+      "translation": "We're running out of ⟦ammunition⟧.",
+      "form": "Munition"
+    },
+    {
+      "n": 2844,
+      "rank": 3495,
+      "word": "der Passagier",
+      "pos": "noun",
+      "meaning": "passenger (pl. Passagiere)",
+      "sentence": "Alle ⟦Passagiere⟧ bitte an Bord!",
+      "translation": "All ⟦passengers⟧ on board, please!",
+      "form": "Passagiere"
+    },
+    {
+      "n": 2845,
+      "rank": 3496,
+      "word": "der Stamm",
+      "pos": "noun",
+      "meaning": "trunk; tribe; stem (pl. Stämme)",
+      "sentence": "Der ⟦Stamm⟧ des Baumes ist sehr dick.",
+      "translation": "The tree's ⟦trunk⟧ is very thick.",
+      "form": "Stamm"
+    },
+    {
+      "n": 2846,
+      "rank": 3497,
+      "word": "die Herkunft",
+      "pos": "noun",
+      "meaning": "origin, background (pl. Herkünfte)",
+      "sentence": "Die ⟦Herkunft⟧ spielt keine Rolle.",
+      "translation": "Where you ⟦come from⟧ doesn't matter.",
+      "form": "Herkunft"
+    },
+    {
+      "n": 2847,
+      "rank": 3498,
+      "word": "der Schluck",
+      "pos": "noun",
+      "meaning": "sip, gulp (pl. Schlucke)",
+      "sentence": "Darf ich einen ⟦Schluck⟧ probieren?",
+      "translation": "Can I try a ⟦sip⟧?",
+      "form": "Schluck"
+    },
+    {
+      "n": 2848,
+      "rank": 3499,
+      "word": "eintreten",
+      "pos": "verb",
+      "meaning": "to enter, to come in; to occur",
+      "sentence": "Bitte ⟦treten⟧ Sie ⟦ein⟧!",
+      "translation": "Please ⟦come in⟧!",
+      "form": "treten"
+    },
+    {
+      "n": 2849,
+      "rank": 3500,
+      "word": "befragen",
+      "pos": "verb",
+      "meaning": "to question, to interview, to survey",
+      "sentence": "Die Polizei hat alle Nachbarn ⟦befragt⟧.",
+      "translation": "The police ⟦questioned⟧ all the neighbors.",
+      "form": "befragt"
+    },
+    {
+      "n": 2850,
+      "rank": 3501,
+      "word": "dreckig",
+      "pos": "adj",
+      "meaning": "dirty",
+      "sentence": "Das Badezimmer ist total ⟦dreckig⟧.",
+      "translation": "The bathroom is really ⟦dirty⟧."
+    },
+    {
+      "n": 2851,
+      "rank": 3502,
+      "word": "das Café",
+      "pos": "noun",
+      "meaning": "café, coffee shop (pl. Cafés)",
+      "sentence": "Wir treffen uns im ⟦Café⟧ am Markt.",
+      "translation": "Let's meet at the ⟦café⟧ on the square.",
+      "form": "Café"
+    },
+    {
+      "n": 2852,
+      "rank": 3503,
+      "word": "die Asche",
+      "pos": "noun",
+      "meaning": "ash, ashes (no pl.)",
+      "sentence": "Vom Haus ist nur ⟦Asche⟧ geblieben.",
+      "translation": "Only ⟦ashes⟧ are left of the house.",
+      "form": "Asche"
+    },
+    {
+      "n": 2853,
+      "rank": 3504,
+      "word": "letztendlich",
+      "pos": "adv",
+      "meaning": "in the end, ultimately",
+      "sentence": "⟦Letztendlich⟧ ist das deine Entscheidung.",
+      "translation": "⟦Ultimately⟧, it's your decision."
+    },
+    {
+      "n": 2854,
+      "rank": 3505,
+      "word": "der Segen",
+      "pos": "noun",
+      "meaning": "blessing (pl. Segen)",
+      "sentence": "Du hast meinen ⟦Segen⟧.",
+      "translation": "You have my ⟦blessing⟧.",
+      "form": "Segen"
+    },
+    {
+      "n": 2855,
+      "rank": 3506,
+      "word": "der Schütze",
+      "pos": "noun",
+      "meaning": "shooter, marksman; Sagittarius (pl. Schützen)",
+      "sentence": "Er ist ein guter ⟦Schütze⟧.",
+      "translation": "He's a good ⟦shot⟧.",
+      "form": "Schütze"
+    },
+    {
+      "n": 2856,
+      "rank": 3507,
+      "word": "die Hochschule",
+      "pos": "noun",
+      "meaning": "college, university (pl. Hochschulen)",
+      "sentence": "Sie studiert an einer ⟦Hochschule⟧ in Köln.",
+      "translation": "She studies at a ⟦college⟧ in Cologne.",
+      "form": "Hochschule"
+    },
+    {
+      "n": 2857,
+      "rank": 3508,
+      "word": "der Liter",
+      "pos": "noun",
+      "meaning": "liter (pl. Liter)",
+      "sentence": "Ich trinke zwei ⟦Liter⟧ Wasser am Tag.",
+      "translation": "I drink two ⟦liters⟧ of water a day.",
+      "form": "Liter"
+    },
+    {
+      "n": 2858,
+      "rank": 3509,
+      "word": "vorsehen",
+      "pos": "verb",
+      "meaning": "to plan, to provide for",
+      "sentence": "Das ist so nicht ⟦vorgesehen⟧.",
+      "translation": "That's not how it was ⟦planned⟧.",
+      "form": "vorgesehen"
+    },
+    {
+      "n": 2859,
+      "rank": 3510,
+      "word": "der Kram",
+      "pos": "noun",
+      "meaning": "stuff, junk (casual) (no pl.)",
+      "sentence": "Der ganze ⟦Kram⟧ muss in den Keller.",
+      "translation": "All this ⟦stuff⟧ has to go in the basement.",
+      "form": "Kram"
+    },
+    {
+      "n": 2860,
+      "rank": 3511,
+      "word": "duschen",
+      "pos": "verb",
+      "meaning": "to shower, to take a shower",
+      "sentence": "Ich ⟦dusche⟧ lieber abends.",
+      "translation": "I prefer to ⟦shower⟧ in the evening.",
+      "form": "dusche"
+    },
+    {
+      "n": 2861,
+      "rank": 3513,
+      "word": "der Knopf",
+      "pos": "noun",
+      "meaning": "button (pl. Knöpfe)",
+      "sentence": "An meiner Jacke fehlt ein ⟦Knopf⟧.",
+      "translation": "There's a ⟦button⟧ missing on my jacket.",
+      "form": "Knopf"
+    },
+    {
+      "n": 2862,
+      "rank": 3514,
+      "word": "der Daumen",
+      "pos": "noun",
+      "meaning": "thumb (pl. Daumen)",
+      "sentence": "Ich drücke dir die ⟦Daumen⟧!",
+      "translation": "I'll keep my ⟦fingers⟧ crossed for you!",
+      "form": "Daumen"
+    },
+    {
+      "n": 2863,
+      "rank": 3515,
+      "word": "die Batterie",
+      "pos": "noun",
+      "meaning": "battery (pl. Batterien)",
+      "sentence": "Die ⟦Batterie⟧ ist leer.",
+      "translation": "The ⟦battery⟧ is dead.",
+      "form": "Batterie"
+    },
+    {
+      "n": 2864,
+      "rank": 3516,
+      "word": "die Planung",
+      "pos": "noun",
+      "meaning": "planning (pl. Planungen)",
+      "sentence": "Die ⟦Planung⟧ hat lange gedauert.",
+      "translation": "The ⟦planning⟧ took a long time.",
+      "form": "Planung"
+    },
+    {
+      "n": 2865,
+      "rank": 3517,
+      "word": "die Lehre",
+      "pos": "noun",
+      "meaning": "apprenticeship; lesson; teaching (pl. Lehren)",
+      "sentence": "Er macht eine ⟦Lehre⟧ als Koch.",
+      "translation": "He's doing an ⟦apprenticeship⟧ as a cook.",
+      "form": "Lehre"
+    },
+    {
+      "n": 2866,
+      "rank": 3519,
+      "word": "der Dichter",
+      "pos": "noun",
+      "meaning": "poet (pl. Dichter)",
+      "sentence": "Sie liest gern alte ⟦Dichter⟧.",
+      "translation": "She likes reading old ⟦poets⟧.",
+      "form": "Dichter"
+    },
+    {
+      "n": 2867,
+      "rank": 3520,
+      "word": "das Missverständnis",
+      "pos": "noun",
+      "meaning": "misunderstanding (pl. Missverständnisse)",
+      "sentence": "Das war ein ⟦Missverständnis⟧.",
+      "translation": "That was a ⟦misunderstanding⟧.",
+      "form": "Missverständnis"
+    },
+    {
+      "n": 2868,
+      "rank": 3521,
+      "word": "das Kabel",
+      "pos": "noun",
+      "meaning": "cable, cord, wire (pl. Kabel)",
+      "sentence": "Hast du ein ⟦Kabel⟧ für mein Handy?",
+      "translation": "Do you have a ⟦cable⟧ for my phone?",
+      "form": "Kabel"
+    },
+    {
+      "n": 2869,
+      "rank": 3522,
+      "word": "das Seil",
+      "pos": "noun",
+      "meaning": "rope (pl. Seile)",
+      "sentence": "Halt dich am ⟦Seil⟧ fest!",
+      "translation": "Hold on to the ⟦rope⟧!",
+      "form": "Seil"
+    },
+    {
+      "n": 2870,
+      "rank": 3523,
+      "word": "lenken",
+      "pos": "verb",
+      "meaning": "to steer; to direct",
+      "sentence": "Wer ⟦lenkt⟧ das Boot?",
+      "translation": "Who's ⟦steering⟧ the boat?",
+      "form": "lenkt"
+    },
+    {
+      "n": 2871,
+      "rank": 3525,
+      "word": "ermitteln",
+      "pos": "verb",
+      "meaning": "to investigate; to determine",
+      "sentence": "Die Polizei ⟦ermittelt⟧ noch.",
+      "translation": "The police are still ⟦investigating⟧.",
+      "form": "ermittelt"
+    },
+    {
+      "n": 2872,
+      "rank": 3526,
+      "word": "die Klage",
+      "pos": "noun",
+      "meaning": "lawsuit; complaint (pl. Klagen)",
+      "sentence": "Er hat ⟦Klage⟧ gegen die Firma erhoben.",
+      "translation": "He filed a ⟦lawsuit⟧ against the company.",
+      "form": "Klage"
+    },
+    {
+      "n": 2873,
+      "rank": 3527,
+      "word": "spontan",
+      "pos": "adj",
+      "meaning": "spontaneous; spontaneously",
+      "sentence": "Wir sind ganz ⟦spontan⟧ ans Meer gefahren.",
+      "translation": "We went to the ocean on the ⟦spur of the moment⟧."
+    },
+    {
+      "n": 2874,
+      "rank": 3528,
+      "word": "verbieten",
+      "pos": "verb",
+      "meaning": "to forbid, to ban",
+      "sentence": "Meine Eltern haben es mir ⟦verboten⟧.",
+      "translation": "My parents ⟦forbade⟧ me to do it.",
+      "form": "verboten"
+    },
+    {
+      "n": 2875,
+      "rank": 3529,
+      "word": "die Begegnung",
+      "pos": "noun",
+      "meaning": "encounter, meeting (pl. Begegnungen)",
+      "sentence": "Das war eine schöne ⟦Begegnung⟧.",
+      "translation": "That was a nice ⟦encounter⟧.",
+      "form": "Begegnung"
+    },
+    {
+      "n": 2876,
+      "rank": 3530,
+      "word": "das Hobby",
+      "pos": "noun",
+      "meaning": "hobby (pl. Hobbys)",
+      "sentence": "Was sind deine ⟦Hobbys⟧?",
+      "translation": "What are your ⟦hobbies⟧?",
+      "form": "Hobbys"
+    },
+    {
+      "n": 2877,
+      "rank": 3533,
+      "word": "die Kreditkarte",
+      "pos": "noun",
+      "meaning": "credit card (pl. Kreditkarten)",
+      "sentence": "Kann ich mit ⟦Kreditkarte⟧ zahlen?",
+      "translation": "Can I pay by ⟦credit card⟧?",
+      "form": "Kreditkarte"
+    },
+    {
+      "n": 2878,
+      "rank": 3534,
+      "word": "ausländisch",
+      "pos": "adj",
+      "meaning": "foreign",
+      "sentence": "Hier gibt es viele ⟦ausländische⟧ Studenten.",
+      "translation": "There are lots of ⟦foreign⟧ students here.",
+      "form": "ausländische"
+    },
+    {
+      "n": 2879,
+      "rank": 3535,
+      "word": "die Kopfschmerzen",
+      "pos": "noun",
+      "meaning": "headache (pl. only)",
+      "sentence": "Ich habe ⟦Kopfschmerzen⟧.",
+      "translation": "I have a ⟦headache⟧.",
+      "form": "Kopfschmerzen"
+    },
+    {
+      "n": 2880,
+      "rank": 3537,
+      "word": "entscheidend",
+      "pos": "adj",
+      "meaning": "decisive, crucial",
+      "sentence": "Das ist der ⟦entscheidende⟧ Punkt.",
+      "translation": "That's the ⟦crucial⟧ point.",
+      "form": "entscheidende"
+    },
+    {
+      "n": 2881,
+      "rank": 3539,
+      "word": "abschalten",
+      "pos": "verb",
+      "meaning": "to switch off; to unwind",
+      "sentence": "Im Urlaub kann ich richtig ⟦abschalten⟧.",
+      "translation": "On vacation I can really ⟦unwind⟧."
+    },
+    {
+      "n": 2882,
+      "rank": 3540,
+      "word": "der Drache",
+      "pos": "noun",
+      "meaning": "dragon (pl. Drachen); der Drachen: kite",
+      "sentence": "Im Märchen gibt es einen ⟦Drachen⟧.",
+      "translation": "There's a ⟦dragon⟧ in the fairy tale.",
+      "form": "Drachen"
+    },
+    {
+      "n": 2883,
+      "rank": 3542,
+      "word": "nahezu",
+      "pos": "adv",
+      "meaning": "almost, nearly",
+      "sentence": "Das ist ⟦nahezu⟧ unmöglich.",
+      "translation": "That's ⟦almost⟧ impossible."
+    },
+    {
+      "n": 2884,
+      "rank": 3544,
+      "word": "der Berater",
+      "pos": "noun",
+      "meaning": "adviser, consultant (pl. Berater)",
+      "sentence": "Er arbeitet als ⟦Berater⟧ für Banken.",
+      "translation": "He works as a ⟦consultant⟧ for banks.",
+      "form": "Berater"
+    },
+    {
+      "n": 2885,
+      "rank": 3545,
+      "word": "der Entwurf",
+      "pos": "noun",
+      "meaning": "draft; design (pl. Entwürfe)",
+      "sentence": "Das ist nur ein erster ⟦Entwurf⟧.",
+      "translation": "That's just a first ⟦draft⟧.",
+      "form": "Entwurf"
+    },
+    {
+      "n": 2886,
+      "rank": 3546,
+      "word": "die Vereinbarung",
+      "pos": "noun",
+      "meaning": "agreement, arrangement (pl. Vereinbarungen)",
+      "sentence": "Wir haben eine ⟦Vereinbarung⟧ getroffen.",
+      "translation": "We made an ⟦agreement⟧.",
+      "form": "Vereinbarung"
+    },
+    {
+      "n": 2887,
+      "rank": 3548,
+      "word": "bedienen",
+      "pos": "verb",
+      "meaning": "to serve, to wait on; to operate",
+      "sentence": "Werden Sie schon ⟦bedient⟧?",
+      "translation": "Are you being ⟦served⟧?",
+      "form": "bedient"
+    },
+    {
+      "n": 2888,
+      "rank": 3549,
+      "word": "beurteilen",
+      "pos": "verb",
+      "meaning": "to judge, to assess",
+      "sentence": "Das kann ich nicht ⟦beurteilen⟧.",
+      "translation": "I can't ⟦judge⟧ that."
+    },
+    {
+      "n": 2889,
+      "rank": 3551,
+      "word": "ermöglichen",
+      "pos": "verb",
+      "meaning": "to make possible, to enable",
+      "sentence": "Das Stipendium ⟦ermöglicht⟧ mir das Studium.",
+      "translation": "The scholarship ⟦enables⟧ me to study.",
+      "form": "ermöglicht"
+    },
+    {
+      "n": 2890,
+      "rank": 3552,
+      "word": "theoretisch",
+      "pos": "adj",
+      "meaning": "theoretical; in theory",
+      "sentence": "⟦Theoretisch⟧ geht das, praktisch nicht.",
+      "translation": "⟦In theory⟧ it works, in practice it doesn't."
+    },
+    {
+      "n": 2891,
+      "rank": 3553,
+      "word": "das Tagebuch",
+      "pos": "noun",
+      "meaning": "diary (pl. Tagebücher)",
+      "sentence": "Sie schreibt jeden Abend ⟦Tagebuch⟧.",
+      "translation": "She writes in her ⟦diary⟧ every evening.",
+      "form": "Tagebuch"
+    },
+    {
+      "n": 2892,
+      "rank": 3554,
+      "word": "das Golf",
+      "pos": "noun",
+      "meaning": "golf (no pl.); der Golf: gulf",
+      "sentence": "Mein Vater spielt am Wochenende ⟦Golf⟧.",
+      "translation": "My dad plays ⟦golf⟧ on the weekend.",
+      "form": "Golf"
+    },
+    {
+      "n": 2893,
+      "rank": 3555,
+      "word": "die Branche",
+      "pos": "noun",
+      "meaning": "industry, sector (pl. Branchen)",
+      "sentence": "In welcher ⟦Branche⟧ arbeiten Sie?",
+      "translation": "What ⟦industry⟧ do you work in?",
+      "form": "Branche"
+    },
+    {
+      "n": 2894,
+      "rank": 3556,
+      "word": "scheißegal",
+      "pos": "adj",
+      "meaning": "don't give a damn (vulgar)",
+      "sentence": "Das ist mir ⟦scheißegal⟧.",
+      "translation": "I ⟦don't give a damn⟧."
+    },
+    {
+      "n": 2895,
+      "rank": 3557,
+      "word": "die Aufregung",
+      "pos": "noun",
+      "meaning": "excitement; fuss (pl. Aufregungen)",
+      "sentence": "Wozu die ganze ⟦Aufregung⟧?",
+      "translation": "What's all the ⟦fuss⟧ about?",
+      "form": "Aufregung"
+    },
+    {
+      "n": 2896,
+      "rank": 3558,
+      "word": "die Agentur",
+      "pos": "noun",
+      "meaning": "agency (pl. Agenturen)",
+      "sentence": "Sie arbeitet bei einer ⟦Agentur⟧ für Werbung.",
+      "translation": "She works at an advertising ⟦agency⟧.",
+      "form": "Agentur"
+    },
+    {
+      "n": 2897,
+      "rank": 3562,
+      "word": "die Erwartung",
+      "pos": "noun",
+      "meaning": "expectation (pl. Erwartungen)",
+      "sentence": "Der Film hat meine ⟦Erwartungen⟧ übertroffen.",
+      "translation": "The movie exceeded my ⟦expectations⟧.",
+      "form": "Erwartungen"
+    },
+    {
+      "n": 2898,
+      "rank": 3563,
+      "word": "vergewaltigen",
+      "pos": "verb",
+      "meaning": "to rape",
+      "sentence": "Der Täter hat eine Frau ⟦vergewaltigt⟧.",
+      "translation": "The offender ⟦raped⟧ a woman.",
+      "form": "vergewaltigt"
+    },
+    {
+      "n": 2899,
+      "rank": 3564,
+      "word": "die Nahrung",
+      "pos": "noun",
+      "meaning": "food, nourishment (no pl.)",
+      "sentence": "Tiere brauchen ⟦Nahrung⟧ und Wasser.",
+      "translation": "Animals need ⟦food⟧ and water.",
+      "form": "Nahrung"
+    },
+    {
+      "n": 2900,
+      "rank": 3565,
+      "word": "verschlossen",
+      "pos": "adj",
+      "meaning": "locked, closed; reserved (person)",
+      "sentence": "Die Tür war ⟦verschlossen⟧.",
+      "translation": "The door was ⟦locked⟧."
+    },
+    {
+      "n": 2901,
+      "rank": 3566,
+      "word": "die Narbe",
+      "pos": "noun",
+      "meaning": "scar (pl. Narben)",
+      "sentence": "Er hat eine ⟦Narbe⟧ am Kinn.",
+      "translation": "He has a ⟦scar⟧ on his chin.",
+      "form": "Narbe"
+    },
+    {
+      "n": 2902,
+      "rank": 3567,
+      "word": "erschöpft",
+      "pos": "adj",
+      "meaning": "exhausted",
+      "sentence": "Nach der Arbeit bin ich total ⟦erschöpft⟧.",
+      "translation": "After work I'm completely ⟦exhausted⟧."
+    },
+    {
+      "n": 2903,
+      "rank": 3568,
+      "word": "moralisch",
+      "pos": "adj",
+      "meaning": "moral; morally",
+      "sentence": "Das ist ⟦moralisch⟧ nicht in Ordnung.",
+      "translation": "That's not ⟦morally⟧ right."
+    },
+    {
+      "n": 2904,
+      "rank": 3571,
+      "word": "das Paradies",
+      "pos": "noun",
+      "meaning": "paradise (pl. Paradiese)",
+      "sentence": "Diese Insel ist ein ⟦Paradies⟧.",
+      "translation": "This island is a ⟦paradise⟧.",
+      "form": "Paradies"
+    },
+    {
+      "n": 2905,
+      "rank": 3572,
+      "word": "der Anblick",
+      "pos": "noun",
+      "meaning": "sight, view (pl. Anblicke)",
+      "sentence": "Was für ein schöner ⟦Anblick⟧!",
+      "translation": "What a beautiful ⟦sight⟧!",
+      "form": "Anblick"
+    },
+    {
+      "n": 2906,
+      "rank": 3575,
+      "word": "das Forum",
+      "pos": "noun",
+      "meaning": "forum (pl. Foren)",
+      "sentence": "Ich habe die Frage in einem ⟦Forum⟧ gestellt.",
+      "translation": "I asked the question in a ⟦forum⟧.",
+      "form": "Forum"
+    },
+    {
+      "n": 2907,
+      "rank": 3578,
+      "word": "ausgesprochen",
+      "pos": "adv",
+      "meaning": "really, extremely; decidedly",
+      "sentence": "Sie ist ⟦ausgesprochen⟧ nett.",
+      "translation": "She's ⟦really⟧ nice."
+    },
+    {
+      "n": 2908,
+      "rank": 3579,
+      "word": "die Oper",
+      "pos": "noun",
+      "meaning": "opera; opera house (pl. Opern)",
+      "sentence": "Hast du schon mal eine ⟦Oper⟧ gesehen?",
+      "translation": "Have you ever seen an ⟦opera⟧?",
+      "form": "Oper"
+    },
+    {
+      "n": 2909,
+      "rank": 3580,
+      "word": "der Teppich",
+      "pos": "noun",
+      "meaning": "carpet, rug (pl. Teppiche)",
+      "sentence": "Der ⟦Teppich⟧ ist ganz weich.",
+      "translation": "The ⟦rug⟧ is really soft.",
+      "form": "Teppich"
+    },
+    {
+      "n": 2910,
+      "rank": 3581,
+      "word": "der Hase",
+      "pos": "noun",
+      "meaning": "hare; bunny (pl. Hasen)",
+      "sentence": "Ein ⟦Hase⟧ läuft über das Feld.",
+      "translation": "A ⟦hare⟧ is running across the field.",
+      "form": "Hase"
+    },
+    {
+      "n": 2911,
+      "rank": 3582,
+      "word": "der Überfall",
+      "pos": "noun",
+      "meaning": "robbery, holdup; attack (pl. Überfälle)",
+      "sentence": "Der ⟦Überfall⟧ auf die Bank dauerte nur fünf Minuten.",
+      "translation": "The bank ⟦robbery⟧ took only five minutes.",
+      "form": "Überfall"
+    },
+    {
+      "n": 2912,
+      "rank": 3583,
+      "word": "der Schneider",
+      "pos": "noun",
+      "meaning": "tailor (pl. Schneider)",
+      "sentence": "Der ⟦Schneider⟧ kürzt meine Hose.",
+      "translation": "The ⟦tailor⟧ is shortening my pants.",
+      "form": "Schneider"
+    },
+    {
+      "n": 2913,
+      "rank": 3584,
+      "word": "der Liebhaber",
+      "pos": "noun",
+      "meaning": "lover; enthusiast (pl. Liebhaber)",
+      "sentence": "Er ist ein ⟦Liebhaber⟧ von gutem Wein.",
+      "translation": "He's a ⟦lover⟧ of good wine.",
+      "form": "Liebhaber"
+    },
+    {
+      "n": 2914,
+      "rank": 3585,
+      "word": "der Pop",
+      "pos": "noun",
+      "meaning": "pop (music) (no pl.)",
+      "sentence": "Ich höre am liebsten ⟦Pop⟧.",
+      "translation": "I like listening to ⟦pop⟧ best.",
+      "form": "Pop"
+    },
+    {
+      "n": 2915,
+      "rank": 3586,
+      "word": "die Dose",
+      "pos": "noun",
+      "meaning": "can, tin; box (pl. Dosen)",
+      "sentence": "Mach mal die ⟦Dose⟧ auf.",
+      "translation": "Open the ⟦can⟧, would you?",
+      "form": "Dose"
+    },
+    {
+      "n": 2916,
+      "rank": 3587,
+      "word": "der Überlebende",
+      "pos": "noun",
+      "meaning": "survivor (pl. Überlebende)",
+      "sentence": "Es gab nur einen ⟦Überlebenden⟧.",
+      "translation": "There was only one ⟦survivor⟧.",
+      "form": "Überlebenden"
+    },
+    {
+      "n": 2917,
+      "rank": 3588,
+      "word": "der Nachfolger",
+      "pos": "noun",
+      "meaning": "successor (pl. Nachfolger)",
+      "sentence": "Wer wird sein ⟦Nachfolger⟧?",
+      "translation": "Who will be his ⟦successor⟧?",
+      "form": "Nachfolger"
+    },
+    {
+      "n": 2918,
+      "rank": 3589,
+      "word": "das Badezimmer",
+      "pos": "noun",
+      "meaning": "bathroom (pl. Badezimmer)",
+      "sentence": "Das ⟦Badezimmer⟧ ist oben links.",
+      "translation": "The ⟦bathroom⟧ is upstairs on the left.",
+      "form": "Badezimmer"
+    },
+    {
+      "n": 2919,
+      "rank": 3590,
+      "word": "die Konferenz",
+      "pos": "noun",
+      "meaning": "conference (pl. Konferenzen)",
+      "sentence": "Sie ist diese Woche auf einer ⟦Konferenz⟧.",
+      "translation": "She's at a ⟦conference⟧ this week.",
+      "form": "Konferenz"
+    },
+    {
+      "n": 2920,
+      "rank": 3591,
+      "word": "der Herd",
+      "pos": "noun",
+      "meaning": "stove (pl. Herde)",
+      "sentence": "Das Essen steht noch auf dem ⟦Herd⟧.",
+      "translation": "The food is still on the ⟦stove⟧.",
+      "form": "Herd"
+    },
+    {
+      "n": 2921,
+      "rank": 3592,
+      "word": "der Ersatz",
+      "pos": "noun",
+      "meaning": "replacement, substitute (no pl.)",
+      "sentence": "Wir brauchen schnell einen ⟦Ersatz⟧.",
+      "translation": "We need a ⟦replacement⟧ fast.",
+      "form": "Ersatz"
+    },
+    {
+      "n": 2922,
+      "rank": 3593,
+      "word": "der Angeklagte",
+      "pos": "noun",
+      "meaning": "defendant, the accused (pl. Angeklagte)",
+      "sentence": "Der ⟦Angeklagte⟧ schweigt.",
+      "translation": "The ⟦defendant⟧ remains silent.",
+      "form": "Angeklagte"
+    },
+    {
+      "n": 2923,
+      "rank": 3594,
+      "word": "der Trend",
+      "pos": "noun",
+      "meaning": "trend (pl. Trends)",
+      "sentence": "Das ist gerade der neue ⟦Trend⟧.",
+      "translation": "That's the new ⟦trend⟧ right now.",
+      "form": "Trend"
+    },
+    {
+      "n": 2924,
+      "rank": 3595,
+      "word": "angebracht",
+      "pos": "adj",
+      "meaning": "appropriate, called for",
+      "sentence": "Ein Witz ist jetzt nicht ⟦angebracht⟧.",
+      "translation": "A joke isn't ⟦appropriate⟧ right now."
+    },
+    {
+      "n": 2925,
+      "rank": 3596,
+      "word": "der Diamant",
+      "pos": "noun",
+      "meaning": "diamond (pl. Diamanten)",
+      "sentence": "Der Ring hat einen kleinen ⟦Diamanten⟧.",
+      "translation": "The ring has a small ⟦diamond⟧.",
+      "form": "Diamanten"
+    },
+    {
+      "n": 2926,
+      "rank": 3597,
+      "word": "der Abschnitt",
+      "pos": "noun",
+      "meaning": "section, part; stage (pl. Abschnitte)",
+      "sentence": "Lies bitte den ersten ⟦Abschnitt⟧.",
+      "translation": "Please read the first ⟦section⟧.",
+      "form": "Abschnitt"
+    },
+    {
+      "n": 2927,
+      "rank": 3598,
+      "word": "saugen",
+      "pos": "verb",
+      "meaning": "to suck; to vacuum",
+      "sentence": "Ich muss noch Staub ⟦saugen⟧.",
+      "translation": "I still have to ⟦vacuum⟧."
+    },
+    {
+      "n": 2928,
+      "rank": 3599,
+      "word": "die Ladung",
+      "pos": "noun",
+      "meaning": "load, cargo; charge (pl. Ladungen)",
+      "sentence": "Der Lkw hat seine ⟦Ladung⟧ verloren.",
+      "translation": "The truck lost its ⟦load⟧.",
+      "form": "Ladung"
+    },
+    {
+      "n": 2929,
+      "rank": 3601,
+      "word": "rausholen",
+      "pos": "verb",
+      "meaning": "to get out, to take out (casual)",
+      "sentence": "Ich ⟦hole⟧ dich da ⟦raus⟧!",
+      "translation": "I'll ⟦get you out⟧ of there!",
+      "form": "hole"
+    },
+    {
+      "n": 2930,
+      "rank": 3602,
+      "word": "taub",
+      "pos": "adj",
+      "meaning": "deaf; numb",
+      "sentence": "Mein Opa ist auf einem Ohr ⟦taub⟧.",
+      "translation": "My grandpa is ⟦deaf⟧ in one ear."
+    },
+    {
+      "n": 2931,
+      "rank": 3603,
+      "word": "die Hinsicht",
+      "pos": "noun",
+      "meaning": "respect, regard (in dieser Hinsicht: in this respect) (no pl.)",
+      "sentence": "In dieser ⟦Hinsicht⟧ hast du recht.",
+      "translation": "In that ⟦respect⟧ you're right.",
+      "form": "Hinsicht"
+    },
+    {
+      "n": 2932,
+      "rank": 3604,
+      "word": "die Bundesregierung",
+      "pos": "noun",
+      "meaning": "federal government (pl. Bundesregierungen)",
+      "sentence": "Die ⟦Bundesregierung⟧ plant ein neues Gesetz.",
+      "translation": "The ⟦federal government⟧ is planning a new law.",
+      "form": "Bundesregierung"
+    },
+    {
+      "n": 2933,
+      "rank": 3605,
+      "word": "überwinden",
+      "pos": "verb",
+      "meaning": "to overcome",
+      "sentence": "Sie hat ihre Angst ⟦überwunden⟧.",
+      "translation": "She ⟦overcame⟧ her fear.",
+      "form": "überwunden"
+    },
+    {
+      "n": 2934,
+      "rank": 3607,
+      "word": "bevorzugen",
+      "pos": "verb",
+      "meaning": "to prefer",
+      "sentence": "Ich ⟦bevorzuge⟧ Tee.",
+      "translation": "I ⟦prefer⟧ tea.",
+      "form": "bevorzuge"
+    },
+    {
+      "n": 2935,
+      "rank": 3608,
+      "word": "die Treue",
+      "pos": "noun",
+      "meaning": "loyalty, faithfulness (no pl.)",
+      "sentence": "⟦Treue⟧ ist ihr sehr wichtig.",
+      "translation": "⟦Faithfulness⟧ is very important to her.",
+      "form": "Treue"
+    },
+    {
+      "n": 2936,
+      "rank": 3609,
+      "word": "der Lohn",
+      "pos": "noun",
+      "meaning": "wage, pay; reward (pl. Löhne)",
+      "sentence": "Der ⟦Lohn⟧ kommt jeden Freitag.",
+      "translation": "The ⟦pay⟧ comes every Friday.",
+      "form": "Lohn"
+    },
+    {
+      "n": 2937,
+      "rank": 3610,
+      "word": "das Archiv",
+      "pos": "noun",
+      "meaning": "archive (pl. Archive)",
+      "sentence": "Die alten Fotos liegen im ⟦Archiv⟧.",
+      "translation": "The old photos are in the ⟦archive⟧.",
+      "form": "Archiv"
+    },
+    {
+      "n": 2938,
+      "rank": 3611,
+      "word": "spätestens",
+      "pos": "adv",
+      "meaning": "at the latest",
+      "sentence": "Ich bin ⟦spätestens⟧ um sechs zu Hause.",
+      "translation": "I'll be home by six ⟦at the latest⟧."
+    },
+    {
+      "n": 2939,
+      "rank": 3612,
+      "word": "aufstellen",
+      "pos": "verb",
+      "meaning": "to set up, to put up; to draw up",
+      "sentence": "Wir ⟦stellen⟧ den Weihnachtsbaum ⟦auf⟧.",
+      "translation": "We're ⟦putting up⟧ the Christmas tree.",
+      "form": "stellen"
+    },
+    {
+      "n": 2940,
+      "rank": 3613,
+      "word": "wund",
+      "pos": "adj",
+      "meaning": "sore, raw",
+      "sentence": "Meine Füße sind ganz ⟦wund⟧.",
+      "translation": "My feet are really ⟦sore⟧."
+    },
+    {
+      "n": 2941,
+      "rank": 3615,
+      "word": "inklusive",
+      "pos": "prep",
+      "meaning": "including, included",
+      "sentence": "Das Frühstück ist ⟦inklusive⟧.",
+      "translation": "Breakfast is ⟦included⟧."
+    },
+    {
+      "n": 2942,
+      "rank": 3617,
+      "word": "der Stift",
+      "pos": "noun",
+      "meaning": "pen, pencil (pl. Stifte)",
+      "sentence": "Hast du einen ⟦Stift⟧ für mich?",
+      "translation": "Do you have a ⟦pen⟧ for me?",
+      "form": "Stift"
+    },
+    {
+      "n": 2943,
+      "rank": 3620,
+      "word": "der Ansatz",
+      "pos": "noun",
+      "meaning": "approach; start (pl. Ansätze)",
+      "sentence": "Das ist ein guter ⟦Ansatz⟧.",
+      "translation": "That's a good ⟦approach⟧.",
+      "form": "Ansatz"
+    },
+    {
+      "n": 2944,
+      "rank": 3621,
+      "word": "produzieren",
+      "pos": "verb",
+      "meaning": "to produce, to make",
+      "sentence": "Die Firma ⟦produziert⟧ Autoteile.",
+      "translation": "The company ⟦makes⟧ car parts.",
+      "form": "produziert"
+    },
+    {
+      "n": 2945,
+      "rank": 3622,
+      "word": "letztlich",
+      "pos": "adv",
+      "meaning": "in the end, ultimately",
+      "sentence": "⟦Letztlich⟧ hat es doch geklappt.",
+      "translation": "⟦In the end⟧ it worked out."
+    },
+    {
+      "n": 2946,
+      "rank": 3624,
+      "word": "der Flur",
+      "pos": "noun",
+      "meaning": "hall, hallway, corridor (pl. Flure)",
+      "sentence": "Die Schuhe stehen im ⟦Flur⟧.",
+      "translation": "The shoes are in the ⟦hallway⟧.",
+      "form": "Flur"
+    },
+    {
+      "n": 2947,
+      "rank": 3625,
+      "word": "sofern",
+      "pos": "conj",
+      "meaning": "provided that, as long as",
+      "sentence": "Wir kommen, ⟦sofern⟧ es nicht regnet.",
+      "translation": "We'll come, ⟦provided⟧ it doesn't rain."
+    },
+    {
+      "n": 2948,
+      "rank": 3627,
+      "word": "zack",
+      "pos": "interj",
+      "meaning": "bang, just like that (casual)",
+      "sentence": "Und ⟦zack⟧, war das Handy kaputt.",
+      "translation": "And ⟦bang⟧, the phone was broken."
+    },
+    {
+      "n": 2949,
+      "rank": 3629,
+      "word": "erben",
+      "pos": "verb",
+      "meaning": "to inherit",
+      "sentence": "Sie hat das Haus von ihrer Oma ⟦geerbt⟧.",
+      "translation": "She ⟦inherited⟧ the house from her grandma.",
+      "form": "geerbt"
+    },
+    {
+      "n": 2950,
+      "rank": 3630,
+      "word": "die Partie",
+      "pos": "noun",
+      "meaning": "game, match (pl. Partien)",
+      "sentence": "Spielen wir noch eine ⟦Partie⟧ Schach?",
+      "translation": "Shall we play another ⟦game⟧ of chess?",
+      "form": "Partie"
+    },
+    {
+      "n": 2951,
+      "rank": 3631,
+      "word": "der Muskel",
+      "pos": "noun",
+      "meaning": "muscle (pl. Muskeln)",
+      "sentence": "Nach dem Sport tun mir alle ⟦Muskeln⟧ weh.",
+      "translation": "After working out, all my ⟦muscles⟧ hurt.",
+      "form": "Muskeln"
+    },
+    {
+      "n": 2952,
+      "rank": 3632,
+      "word": "sprengen",
+      "pos": "verb",
+      "meaning": "to blow up; to break up (a party)",
+      "sentence": "Die alte Brücke wird ⟦gesprengt⟧.",
+      "translation": "The old bridge is being ⟦blown up⟧.",
+      "form": "gesprengt"
+    },
+    {
+      "n": 2953,
+      "rank": 3633,
+      "word": "die Trauer",
+      "pos": "noun",
+      "meaning": "grief, mourning (no pl.)",
+      "sentence": "Die ⟦Trauer⟧ um ihn ist groß.",
+      "translation": "The ⟦grief⟧ over him is great.",
+      "form": "Trauer"
+    },
+    {
+      "n": 2954,
+      "rank": 3634,
+      "word": "der Enkel",
+      "pos": "noun",
+      "meaning": "grandson; grandchild (pl. Enkel)",
+      "sentence": "Meine Eltern haben drei ⟦Enkel⟧.",
+      "translation": "My parents have three ⟦grandchildren⟧.",
+      "form": "Enkel"
+    },
+    {
+      "n": 2955,
+      "rank": 3636,
+      "word": "psychisch",
+      "pos": "adj",
+      "meaning": "mental, psychological",
+      "sentence": "Die Arbeit ist ⟦psychisch⟧ sehr anstrengend.",
+      "translation": "The work is ⟦mentally⟧ very demanding."
+    },
+    {
+      "n": 2956,
+      "rank": 3637,
+      "word": "einschließlich",
+      "pos": "prep",
+      "meaning": "including",
+      "sentence": "Der Preis ist ⟦einschließlich⟧ Steuern.",
+      "translation": "The price is ⟦including⟧ taxes."
+    },
+    {
+      "n": 2957,
+      "rank": 3638,
+      "word": "einrichten",
+      "pos": "verb",
+      "meaning": "to furnish; to set up",
+      "sentence": "Wir haben die Wohnung neu ⟦eingerichtet⟧.",
+      "translation": "We ⟦refurnished⟧ the apartment.",
+      "form": "eingerichtet"
+    },
+    {
+      "n": 2958,
+      "rank": 3639,
+      "word": "befehlen",
+      "pos": "verb",
+      "meaning": "to order, to command",
+      "sentence": "Du hast mir gar nichts zu ⟦befehlen⟧!",
+      "translation": "You can't ⟦order⟧ me around!"
+    },
+    {
+      "n": 2959,
+      "rank": 3640,
+      "word": "festnehmen",
+      "pos": "verb",
+      "meaning": "to arrest",
+      "sentence": "Die Polizei hat zwei Männer ⟦festgenommen⟧.",
+      "translation": "The police ⟦arrested⟧ two men.",
+      "form": "festgenommen"
+    },
+    {
+      "n": 2960,
+      "rank": 3641,
+      "word": "der Käfig",
+      "pos": "noun",
+      "meaning": "cage (pl. Käfige)",
+      "sentence": "Der Vogel sitzt im ⟦Käfig⟧.",
+      "translation": "The bird is in the ⟦cage⟧.",
+      "form": "Käfig"
+    },
+    {
+      "n": 2961,
+      "rank": 3643,
+      "word": "musikalisch",
+      "pos": "adj",
+      "meaning": "musical",
+      "sentence": "Unsere ganze Familie ist ⟦musikalisch⟧.",
+      "translation": "Our whole family is ⟦musical⟧."
+    },
+    {
+      "n": 2962,
+      "rank": 3644,
+      "word": "der Islam",
+      "pos": "noun",
+      "meaning": "Islam (no pl.)",
+      "sentence": "Sie interessiert sich für den ⟦Islam⟧.",
+      "translation": "She's interested in ⟦Islam⟧.",
+      "form": "Islam"
+    },
+    {
+      "n": 2963,
+      "rank": 3645,
+      "word": "hindern",
+      "pos": "verb",
+      "meaning": "to prevent, to stop (from: an)",
+      "sentence": "Niemand kann dich daran ⟦hindern⟧.",
+      "translation": "No one can ⟦stop⟧ you."
+    },
+    {
+      "n": 2964,
+      "rank": 3646,
+      "word": "das Gemälde",
+      "pos": "noun",
+      "meaning": "painting (pl. Gemälde)",
+      "sentence": "Das ⟦Gemälde⟧ hängt im Museum.",
+      "translation": "The ⟦painting⟧ hangs in the museum.",
+      "form": "Gemälde"
+    },
+    {
+      "n": 2965,
+      "rank": 3647,
+      "word": "der Tropfen",
+      "pos": "noun",
+      "meaning": "drop (pl. Tropfen)",
+      "sentence": "Es fallen die ersten ⟦Tropfen⟧.",
+      "translation": "The first ⟦drops⟧ are falling.",
+      "form": "Tropfen"
+    },
+    {
+      "n": 2966,
+      "rank": 3648,
+      "word": "restlich",
+      "pos": "adj",
+      "meaning": "remaining, the rest of",
+      "sentence": "Was machen wir mit dem ⟦restlichen⟧ Kuchen?",
+      "translation": "What do we do with the ⟦rest of the⟧ cake?",
+      "form": "restlichen"
+    },
+    {
+      "n": 2967,
+      "rank": 3649,
+      "word": "die Kampagne",
+      "pos": "noun",
+      "meaning": "campaign (pl. Kampagnen)",
+      "sentence": "Die ⟦Kampagne⟧ war sehr erfolgreich.",
+      "translation": "The ⟦campaign⟧ was very successful.",
+      "form": "Kampagne"
+    },
+    {
+      "n": 2968,
+      "rank": 3650,
+      "word": "demnach",
+      "pos": "adv",
+      "meaning": "accordingly, so, according to that",
+      "sentence": "⟦Demnach⟧ hast du gar nichts gewusst?",
+      "translation": "⟦So⟧ you didn't know anything?"
+    },
+    {
+      "n": 2969,
+      "rank": 3652,
+      "word": "die Verspätung",
+      "pos": "noun",
+      "meaning": "delay (pl. Verspätungen)",
+      "sentence": "Der Zug hat zehn Minuten ⟦Verspätung⟧.",
+      "translation": "The train is ten minutes ⟦late⟧.",
+      "form": "Verspätung"
+    },
+    {
+      "n": 2970,
+      "rank": 3653,
+      "word": "sich begeben",
+      "pos": "verb",
+      "meaning": "to go, to proceed (formal)",
+      "sentence": "Bitte ⟦begeben⟧ Sie ⟦sich⟧ zum Ausgang.",
+      "translation": "Please ⟦proceed⟧ to the exit.",
+      "form": "begeben"
+    },
+    {
+      "n": 2971,
+      "rank": 3654,
+      "word": "das Königreich",
+      "pos": "noun",
+      "meaning": "kingdom (pl. Königreiche)",
+      "sentence": "Das ⟦Königreich⟧ war sehr groß.",
+      "translation": "The ⟦kingdom⟧ was very large.",
+      "form": "Königreich"
+    },
+    {
+      "n": 2972,
+      "rank": 3656,
+      "word": "umgekehrt",
+      "pos": "adv",
+      "meaning": "the other way around; vice versa",
+      "sentence": "Nein, es ist genau ⟦umgekehrt⟧.",
+      "translation": "No, it's exactly ⟦the other way around⟧."
+    },
+    {
+      "n": 2973,
+      "rank": 3661,
+      "word": "auslösen",
+      "pos": "verb",
+      "meaning": "to trigger, to set off",
+      "sentence": "Der Rauch hat den Alarm ⟦ausgelöst⟧.",
+      "translation": "The smoke ⟦set off⟧ the alarm.",
+      "form": "ausgelöst"
+    },
+    {
+      "n": 2974,
+      "rank": 3662,
+      "word": "sich rächen",
+      "pos": "verb",
+      "meaning": "to take revenge, to get back at",
+      "sentence": "Er will ⟦sich⟧ an ihr ⟦rächen⟧.",
+      "translation": "He wants to ⟦get back at⟧ her.",
+      "form": "rächen"
+    },
+    {
+      "n": 2975,
+      "rank": 3663,
+      "word": "die Messe",
+      "pos": "noun",
+      "meaning": "trade fair; Mass (pl. Messen)",
+      "sentence": "Nächste Woche sind wir auf der ⟦Messe⟧.",
+      "translation": "Next week we're at the ⟦trade fair⟧.",
+      "form": "Messe"
+    },
+    {
+      "n": 2976,
+      "rank": 3664,
+      "word": "segeln",
+      "pos": "verb",
+      "meaning": "to sail",
+      "sentence": "Im Sommer gehen wir ⟦segeln⟧.",
+      "translation": "In the summer we go ⟦sailing⟧."
+    },
+    {
+      "n": 2977,
+      "rank": 3665,
+      "word": "verleihen",
+      "pos": "verb",
+      "meaning": "to lend; to award",
+      "sentence": "Ich ⟦verleihe⟧ meine Bücher nicht gern.",
+      "translation": "I don't like ⟦lending⟧ my books.",
+      "form": "verleihe"
+    },
+    {
+      "n": 2978,
+      "rank": 3666,
+      "word": "das Ticket",
+      "pos": "noun",
+      "meaning": "ticket (pl. Tickets)",
+      "sentence": "Ich habe die ⟦Tickets⟧ online gekauft.",
+      "translation": "I bought the ⟦tickets⟧ online.",
+      "form": "Tickets"
+    },
+    {
+      "n": 2979,
+      "rank": 3667,
+      "word": "erfassen",
+      "pos": "verb",
+      "meaning": "to record, to register; to grasp",
+      "sentence": "Alle Daten werden ⟦erfasst⟧.",
+      "translation": "All the data is ⟦recorded⟧.",
+      "form": "erfasst"
+    },
+    {
+      "n": 2980,
+      "rank": 3668,
+      "word": "die Mode",
+      "pos": "noun",
+      "meaning": "fashion (pl. Moden)",
+      "sentence": "Die ⟦Mode⟧ ändert sich jedes Jahr.",
+      "translation": "⟦Fashion⟧ changes every year.",
+      "form": "Mode"
+    },
+    {
+      "n": 2981,
+      "rank": 3669,
+      "word": "das Erbe",
+      "pos": "noun",
+      "meaning": "inheritance; heritage (no pl.); der Erbe: heir",
+      "sentence": "Er hat sein ganzes ⟦Erbe⟧ ausgegeben.",
+      "translation": "He spent his whole ⟦inheritance⟧.",
+      "form": "Erbe"
+    },
+    {
+      "n": 2982,
+      "rank": 3670,
+      "word": "der Frühling",
+      "pos": "noun",
+      "meaning": "spring (pl. Frühlinge)",
+      "sentence": "Im ⟦Frühling⟧ blühen die Bäume.",
+      "translation": "In ⟦spring⟧ the trees blossom.",
+      "form": "Frühling"
+    },
+    {
+      "n": 2983,
+      "rank": 3673,
+      "word": "die Nadel",
+      "pos": "noun",
+      "meaning": "needle; pin (pl. Nadeln)",
+      "sentence": "Hast du ⟦Nadel⟧ und Faden?",
+      "translation": "Do you have a ⟦needle⟧ and thread?",
+      "form": "Nadel"
+    },
+    {
+      "n": 2984,
+      "rank": 3674,
+      "word": "parken",
+      "pos": "verb",
+      "meaning": "to park",
+      "sentence": "Wo kann ich hier ⟦parken⟧?",
+      "translation": "Where can I ⟦park⟧ around here?"
+    },
+    {
+      "n": 2985,
+      "rank": 3676,
+      "word": "die Drohung",
+      "pos": "noun",
+      "meaning": "threat (pl. Drohungen)",
+      "sentence": "Ist das eine ⟦Drohung⟧?",
+      "translation": "Is that a ⟦threat⟧?",
+      "form": "Drohung"
+    },
+    {
+      "n": 2986,
+      "rank": 3677,
+      "word": "vorliegen",
+      "pos": "verb",
+      "meaning": "to be available, to exist",
+      "sentence": "Die Ergebnisse ⟦liegen⟧ noch nicht ⟦vor⟧.",
+      "translation": "The results ⟦aren't in⟧ yet.",
+      "form": "liegen"
+    },
+    {
+      "n": 2987,
+      "rank": 3681,
+      "word": "belegen",
+      "pos": "verb",
+      "meaning": "to prove; to take (a course); to cover (bread)",
+      "sentence": "Ich habe einen Kurs in Spanisch ⟦belegt⟧.",
+      "translation": "I ⟦signed up⟧ for a Spanish course.",
+      "form": "belegt"
+    },
+    {
+      "n": 2988,
+      "rank": 3682,
+      "word": "der Hügel",
+      "pos": "noun",
+      "meaning": "hill (pl. Hügel)",
+      "sentence": "Das Haus steht auf einem ⟦Hügel⟧.",
+      "translation": "The house is on a ⟦hill⟧.",
+      "form": "Hügel"
+    },
+    {
+      "n": 2989,
+      "rank": 3683,
+      "word": "der Alltag",
+      "pos": "noun",
+      "meaning": "everyday life, daily routine (no pl.)",
+      "sentence": "Im ⟦Alltag⟧ habe ich wenig Zeit.",
+      "translation": "In my ⟦daily life⟧ I have little time.",
+      "form": "Alltag"
+    },
+    {
+      "n": 2990,
+      "rank": 3684,
+      "word": "anschließen",
+      "pos": "verb",
+      "meaning": "to connect, to plug in; sich anschließen: to join",
+      "sentence": "Wo kann ich den Drucker ⟦anschließen⟧?",
+      "translation": "Where can I ⟦connect⟧ the printer?"
+    },
+    {
+      "n": 2991,
+      "rank": 3685,
+      "word": "daraufhin",
+      "pos": "adv",
+      "meaning": "after that, as a result",
+      "sentence": "⟦Daraufhin⟧ hat er gekündigt.",
+      "translation": "⟦After that⟧ he quit."
+    },
+    {
+      "n": 2992,
+      "rank": 3686,
+      "word": "verdanken",
+      "pos": "verb",
+      "meaning": "to owe (something to someone)",
+      "sentence": "Ich ⟦verdanke⟧ dir mein Leben.",
+      "translation": "I ⟦owe⟧ you my life.",
+      "form": "verdanke"
+    },
+    {
+      "n": 2993,
+      "rank": 3687,
+      "word": "schriftlich",
+      "pos": "adj",
+      "meaning": "written; in writing",
+      "sentence": "Bitte geben Sie mir das ⟦schriftlich⟧.",
+      "translation": "Please give me that ⟦in writing⟧."
+    },
+    {
+      "n": 2994,
+      "rank": 3688,
+      "word": "die Versammlung",
+      "pos": "noun",
+      "meaning": "meeting, assembly (pl. Versammlungen)",
+      "sentence": "Heute Abend ist eine ⟦Versammlung⟧ im Rathaus.",
+      "translation": "There's a ⟦meeting⟧ at city hall tonight.",
+      "form": "Versammlung"
+    },
+    {
+      "n": 2995,
+      "rank": 3689,
+      "word": "tanken",
+      "pos": "verb",
+      "meaning": "to get gas, to fill up",
+      "sentence": "Wir müssen noch ⟦tanken⟧.",
+      "translation": "We still need to ⟦get gas⟧."
+    },
+    {
+      "n": 2996,
+      "rank": 3690,
+      "word": "der Aufbau",
+      "pos": "noun",
+      "meaning": "setup, construction; structure (no pl.)",
+      "sentence": "Der ⟦Aufbau⟧ der Bühne dauert drei Stunden.",
+      "translation": "⟦Setting up⟧ the stage takes three hours.",
+      "form": "Aufbau"
+    },
+    {
+      "n": 2997,
+      "rank": 3692,
+      "word": "der Eintritt",
+      "pos": "noun",
+      "meaning": "admission, entry; entrance fee (pl. Eintritte)",
+      "sentence": "Der ⟦Eintritt⟧ ist nur mit Ticket möglich.",
+      "translation": "⟦Entry⟧ is by ticket only.",
+      "form": "Eintritt"
+    },
+    {
+      "n": 2998,
+      "rank": 3693,
+      "word": "der Baron",
+      "pos": "noun",
+      "meaning": "baron (pl. Barone)",
+      "sentence": "Der alte ⟦Baron⟧ wohnt allein in der Villa.",
+      "translation": "The old ⟦baron⟧ lives alone in the mansion.",
+      "form": "Baron"
+    },
+    {
+      "n": 2999,
+      "rank": 3694,
+      "word": "aktivieren",
+      "pos": "verb",
+      "meaning": "to activate, to turn on",
+      "sentence": "Du musst dein Konto noch ⟦aktivieren⟧.",
+      "translation": "You still need to ⟦activate⟧ your account."
+    },
+    {
+      "n": 3000,
+      "rank": 3695,
+      "word": "ey",
+      "pos": "interj",
+      "meaning": "hey (casual)",
+      "sentence": "⟦Ey⟧, was soll das?",
+      "translation": "⟦Hey⟧, what's that about?"
     }
   ]
 }
