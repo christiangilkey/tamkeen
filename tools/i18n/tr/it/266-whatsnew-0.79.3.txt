@@ -1,0 +1,5 @@
+# What is new in v0.79.3 (web/js/whatsnew.js).
+d2eb3df7	Il Sentiero della Fonte e la grotta del glifo
+05901694	I controlli lampo stanno su ogni telefono
+cd8b858c	Estirpa una pianta che cresce nella fattoria
+bf367927	La fiamma della serie cresce con la tua serie

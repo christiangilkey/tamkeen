@@ -1,0 +1,5 @@
+# What is new in v0.79.3 (web/js/whatsnew.js).
+d2eb3df7	Le Sentier de la Source et la grotte du glyphe
+05901694	Les vérifications éclair tiennent sur tous les téléphones
+cd8b858c	Déterre une plante qui pousse à la ferme
+bf367927	La flamme de série grandit avec ta série

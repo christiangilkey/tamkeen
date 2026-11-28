@@ -1,0 +1,5 @@
+# What is new in v0.79.3 (web/js/whatsnew.js).
+d2eb3df7	Der Quellpfad und die Glyphenhöhle
+05901694	Stichproben passen auf jedes Handy
+cd8b858c	Grabe eine wachsende Pflanze auf dem Hof aus
+bf367927	Die Serienflamme wächst mit deiner Serie

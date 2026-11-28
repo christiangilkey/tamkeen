@@ -1,0 +1,5 @@
+# What is new in v0.79.3 (web/js/whatsnew.js).
+d2eb3df7	A Trilha da Nascente e a caverna do glifo
+05901694	As verificações rápidas cabem em qualquer celular
+cd8b858c	Arranque uma planta que está crescendo na fazenda
+bf367927	A chama da sequência cresce com a sua sequência

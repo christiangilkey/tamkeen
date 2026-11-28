@@ -1,0 +1,5 @@
+# What is new in v0.79.3 (web/js/whatsnew.js).
+d2eb3df7	El Sendero del Manantial y la cueva del glifo
+05901694	Las comprobaciones rápidas caben en cualquier móvil
+cd8b858c	Arranca una planta que crece en la granja
+bf367927	La llama de la racha crece con tu racha

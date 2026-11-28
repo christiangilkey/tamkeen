@@ -1,0 +1,5 @@
+# What is new in v0.79.3 (web/js/whatsnew.js).
+d2eb3df7	El camí de la Font i la cova del glif
+05901694	Les comprovacions ràpides caben a qualsevol telèfon
+cd8b858c	Arrenca una planta que creix a la granja
+bf367927	La flama de la ratxa creix amb la teva ratxa

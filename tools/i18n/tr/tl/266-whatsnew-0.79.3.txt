@@ -1,0 +1,5 @@
+# What is new in v0.79.3 (web/js/whatsnew.js).
+d2eb3df7	Ang Landas ng Bukal at ang kuweba ng glyph
+05901694	Kasya na ang spot check sa bawat telepono
+cd8b858c	Bunutin ang halamang tumutubo sa bukid
+bf367927	Lumalaki ang apoy ng streak kasabay ng iyong streak
