@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { AGAIN, GOOD } from "../../web/js/review/fsrs.js";
 import { cleanGoals, cleanSetting, goalOf, mergeGoals, migrateGoal, settingWins, withGoal } from "../../web/js/review/goalsetting.js";
-import { DAYS_PER, rateFrom, rateTotal } from "../../web/js/review/longgoal.js";
+import { DAYS_PER, goalDates, rateFrom, rateTotal } from "../../web/js/review/longgoal.js";
 import { checkIn, dailyAmounts, friendly, goalNewWords, langLog, monday, newMilestone, niceTarget, progress, suggestTarget, sumDays } from "../../web/js/review/longgoal.js";
 import { dailyCounts, stepper, streaks, weekday, yearEnd, yearOf, yearStart, yearStats, yearWeeks, years } from "../../web/js/review/heatmap.js";
 
@@ -285,4 +285,27 @@ test("a rate a day, week or month comes to a total over the goal's whole time, a
   assert.equal(rateFrom(5, "day", 90), 1);
   // A new end date scales a goal typed as a rate: 20 a day for 2 months instead of 3
   assert.equal(rateTotal(20, "day", 61), 1220);
+});
+
+test("changing a goal and picking a length runs that length from today, so 3 a day is 3 a day", () => {
+  // The owner, 2026-11-27: a goal set two weeks ago, changed to "2 months" and "3 a day", said "about 4 new words a
+  // day": two months counted from the old first day left 46 days for 180 words.
+  const today = D;
+  const old = { measure: "learned", target: 180, start: today - 14, end: today + 45, made: 1, rate: { per: "day", n: 3 } };
+  const picked = goalDates({ today, length: 60, goal: old });
+  assert.deepEqual(picked, { start: today, end: today + 59 });
+  const days = picked.end - picked.start + 1;
+  const total = rateTotal(3, "day", days);
+  assert.equal(total, 180);
+  assert.equal(total / days, 3);                             // the pace is exactly what was typed
+  const p = progress({ ...old, target: total, ...picked }, new Map(), today);
+  assert.equal(p.todayTarget, 3);                            // and the goal card asks for 3 today
+  assert.equal(rateTotal(10, "week", days), 86);             // the same for a week or a month
+  assert.equal(rateTotal(90, "month", days), 177);
+  // No length picked: the goal keeps its own days (and an end already past moves to today)
+  assert.deepEqual(goalDates({ today, goal: old }), { start: today - 14, end: today + 45 });
+  assert.deepEqual(goalDates({ today, goal: { ...old, end: today - 3 } }), { start: today - 14, end: today });
+  // A new goal: a month from today, or the length picked
+  assert.deepEqual(goalDates({ today }), { start: today, end: today + 29 });
+  assert.deepEqual(goalDates({ today, length: 14 }), { start: today, end: today + 13 });
 });

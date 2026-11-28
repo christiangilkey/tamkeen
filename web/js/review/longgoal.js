@@ -203,6 +203,19 @@ export function rateTotal(n, per, days, most = 1000000) {
   return Math.min(most, Math.max(1, total));
 }
 
+/**
+ * The first and last day of a goal being set or changed on day `today`. A length picked (days) runs from today, so
+ * changing a goal and picking "2 months" means two months from now, the goal starting again today; with no length
+ * picked a goal being changed keeps its own days (its end never before today); a new goal with none runs a month.
+ * (Before 2026-11-27 a picked length counted from the old goal's first day: a goal set two weeks earlier, changed to
+ * "2 months, 3 a day", ended six weeks out and asked "about 4 a day".)
+ */
+export function goalDates({ today, length = null, goal = null }) {
+  if (length) return { start: today, end: today + length - 1 };
+  if (goal) return { start: goal.start, end: Math.max(goal.end, today) };
+  return { start: today, end: today + 29 };
+}
+
 /** The other way: about how many a `per` a `total` over `days` days is (whole, at least 1): the number the goal box
  * shows when the unit is switched, so the total stays about the same. */
 export const rateFrom = (total, per, days) => Math.max(1, Math.round((Math.max(0, total) * (DAYS_PER[per] || 1)) / Math.max(1, days)));
