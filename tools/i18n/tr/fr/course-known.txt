@@ -1,0 +1,10 @@
+# "Known" in Basics: a word's Known button and a unit's check (prototype course_known, 2026-11-28).
+28d7146c	Je connais
+3c2bbf67	{0} connus
+fe5ceb32	Marquer tous les mots de l'unité {0} comme connus
+418befa9	Tous les mots de l'unité {0} sont connus
+cb89acdc	Vérifier l'unité {0}
+8bc9f0fc	Quel est le sens ?
+0f30f57e	{0} sur {1} justes
+9ba5f075	Tous les mots de l'unité {0} sont maintenant marqués comme connus.
+1c866328	Il te faut {0} sur {1} justes pour marquer l'unité comme connue. Réessaie avec d'autres mots de l'unité.

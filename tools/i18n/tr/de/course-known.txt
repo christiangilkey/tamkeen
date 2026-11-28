@@ -1,0 +1,10 @@
+# "Known" in Basics: a word's Known button and a unit's check (prototype course_known, 2026-11-28).
+28d7146c	Kann ich
+3c2bbf67	{0} gekonnt
+fe5ceb32	Alle Wörter von Lektion {0} als gekonnt markieren
+418befa9	Alle Wörter von Lektion {0} sind gekonnt
+cb89acdc	Lektion {0} prüfen
+8bc9f0fc	Welche Bedeutung ist es?
+0f30f57e	{0} von {1} richtig
+9ba5f075	Alle Wörter von Lektion {0} sind jetzt als gekonnt markiert.
+1c866328	Du brauchst {0} von {1} richtig, um die Lektion als gekonnt zu markieren. Versuch es noch einmal mit anderen Wörtern daraus.

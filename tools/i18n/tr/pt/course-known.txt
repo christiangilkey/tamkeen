@@ -1,0 +1,10 @@
+# "Known" in Basics: a word's Known button and a unit's check (prototype course_known, 2026-11-28).
+28d7146c	Já sei
+3c2bbf67	{0} sabidas
+fe5ceb32	Marcar todas as palavras da unidade {0} como sabidas
+418befa9	Todas as palavras da unidade {0} estão sabidas
+cb89acdc	Verificar a unidade {0}
+8bc9f0fc	Qual é o significado?
+0f30f57e	{0} de {1} certas
+9ba5f075	Todas as palavras da unidade {0} agora estão marcadas como sabidas.
+1c866328	Você precisa acertar {0} de {1} para marcar a unidade como sabida. Tente de novo com outro grupo das palavras dela.

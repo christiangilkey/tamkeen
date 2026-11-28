@@ -4390,6 +4390,46 @@
   "f": "web/js/components/conversepanel.js"
  },
  {
+  "id": "cb89acdc",
+  "k": "Check unit {0}",
+  "f": "web/js/components/courseknown.js"
+ },
+ {
+  "id": "8bc9f0fc",
+  "k": "Which meaning is it?",
+  "f": "web/js/components/courseknown.js"
+ },
+ {
+  "id": "879fee0d",
+  "k": "Right!",
+  "f": "web/js/components/courseknown.js"
+ },
+ {
+  "id": "756c7660",
+  "k": "Not quite",
+  "f": "web/js/components/courseknown.js"
+ },
+ {
+  "id": "0f30f57e",
+  "k": "{0} of {1} right",
+  "f": "web/js/components/courseknown.js"
+ },
+ {
+  "id": "9ba5f075",
+  "k": "Every word in unit {0} is now marked as known.",
+  "f": "web/js/components/courseknown.js"
+ },
+ {
+  "id": "1c866328",
+  "k": "You need {0} of {1} right to mark the unit as known. Try again with another set of its words.",
+  "f": "web/js/components/courseknown.js"
+ },
+ {
+  "id": "e9b450d1",
+  "k": "Done",
+  "f": "web/js/components/courseknown.js"
+ },
+ {
   "id": "15bf6e8a",
   "k": "Basics for {0} is on its way. Until then, add words with “Add words” on the Vocab page.",
   "f": "web/js/components/coursepanel.js"
@@ -4440,6 +4480,16 @@
   "f": "web/js/components/coursepanel.js"
  },
  {
+  "id": "418befa9",
+  "k": "Every word of unit {0} is known",
+  "f": "web/js/components/coursepanel.js"
+ },
+ {
+  "id": "fe5ceb32",
+  "k": "Mark every word of unit {0} as known",
+  "f": "web/js/components/coursepanel.js"
+ },
+ {
   "id": "920a5ea0",
   "k": "text to speech",
   "f": "web/js/components/coursepanel.js"
@@ -4480,6 +4530,11 @@
   "f": "web/js/components/coursepanel.js"
  },
  {
+  "id": "3c2bbf67",
+  "k": "{0} known",
+  "f": "web/js/components/coursepanel.js"
+ },
+ {
   "id": "9b5def44",
   "k": "Add all {0} to my cards",
   "f": "web/js/components/coursepanel.js"
@@ -4497,6 +4552,11 @@
  {
   "id": "1bb1f30e",
   "k": "Sentence",
+  "f": "web/js/components/coursepanel.js"
+ },
+ {
+  "id": "28d7146c",
+  "k": "Known",
   "f": "web/js/components/coursepanel.js"
  },
  {
@@ -6730,11 +6790,6 @@
   "f": "web/js/components/grammarpanel.js"
  },
  {
-  "id": "879fee0d",
-  "k": "Right!",
-  "f": "web/js/components/grammarpanel.js"
- },
- {
   "id": "651b1933",
   "k": "Not quite.",
   "f": "web/js/components/grammarpanel.js"
@@ -6757,11 +6812,6 @@
  {
   "id": "5397e058",
   "k": "Yes",
-  "f": "web/js/components/grammarpanel.js"
- },
- {
-  "id": "756c7660",
-  "k": "Not quite",
   "f": "web/js/components/grammarpanel.js"
  },
  {
@@ -10362,11 +10412,6 @@
  {
   "id": "3da47453",
   "k": "Skip",
-  "f": "web/js/components/tour.js"
- },
- {
-  "id": "e9b450d1",
-  "k": "Done",
   "f": "web/js/components/tour.js"
  },
  {
@@ -27930,11 +27975,6 @@
   "f": "web/js/pages/library.js"
  },
  {
-  "id": "d91ebf58",
-  "k": "Watch",
-  "f": "web/js/pages/library.js"
- },
- {
   "id": "6136a137",
   "k": "Remove “{0}” from your Netflix titles?",
   "f": "web/js/pages/library.js"
@@ -27942,11 +27982,6 @@
  {
   "id": "2fa412d0",
   "k": "Saved vocab is kept.",
-  "f": "web/js/pages/library.js"
- },
- {
-  "id": "9f5cd8a2",
-  "k": "Retry",
   "f": "web/js/pages/library.js"
  },
  {
@@ -27977,6 +28012,16 @@
  {
   "id": "0be6f71d",
   "k": "The audio and its transcript are removed from this device and from your Google Drive. Saved vocab is kept.",
+  "f": "web/js/pages/library.js"
+ },
+ {
+  "id": "d91ebf58",
+  "k": "Watch",
+  "f": "web/js/pages/library.js"
+ },
+ {
+  "id": "9f5cd8a2",
+  "k": "Retry",
   "f": "web/js/pages/library.js"
  },
  {

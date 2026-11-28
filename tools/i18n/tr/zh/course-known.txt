@@ -1,0 +1,10 @@
+# "Known" in Basics: a word's Known button and a unit's check (prototype course_known, 2026-11-28).
+28d7146c	已掌握
+3c2bbf67	已掌握 {0} 个
+fe5ceb32	把第 {0} 单元的所有词标为已掌握
+418befa9	第 {0} 单元的词都已掌握
+cb89acdc	检测第 {0} 单元
+8bc9f0fc	是哪个意思？
+0f30f57e	答对 {0}/{1}
+9ba5f075	第 {0} 单元的所有词现已标为已掌握。
+1c866328	答对 {1} 题中的 {0} 题才能把这个单元标为已掌握。换一组这个单元的词再试一次。

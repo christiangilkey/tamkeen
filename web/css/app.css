@@ -2804,6 +2804,38 @@ html.sel-sheets select { pointer-events: none; }
 .cw-actions .cw-play { min-height: 34px; padding: var(--s-4) var(--s-12); font-size: var(--fs-14); }
 .cw-add { min-height: 36px; padding: var(--s-4) var(--s-12); font-size: var(--fs-14); border-radius: var(--r-s); background: var(--teal); color: var(--teal-ink); border: 1px solid var(--teal); font-weight: 600; }
 .cw-add.done { background: transparent; color: var(--teal); border: 1px solid var(--line); }
+/* Known (prototype course_known, components/courseknown.js): a word marked known, its button teal; a unit's box in its
+   tile's corner marks all of it known after a check on its words. */
+.cw-actions .cw-known { min-height: 34px; padding: var(--s-4) var(--s-12); font-size: var(--fs-14); color: var(--ink-2); }
+.cw-actions .cw-known.on { color: var(--teal); font-weight: 600; }
+.cw-actions .cw-known:not(.on) svg { display: none; } /* (the tick only once it is known) */
+.cu-cell { position: relative; display: grid; }
+.cu-check { position: absolute; top: var(--s-8); inset-inline-end: var(--s-8); display: grid; place-items: center; width: 32px; height: 32px; min-height: 0;
+  padding: 0; border: 1px solid var(--line); border-radius: var(--r-s); background: var(--surface); color: transparent; }
+.cu-check:hover:not(.on) { color: var(--ink-2); }
+.cu-check.on { background: var(--teal); border-color: var(--teal); color: var(--teal-ink); cursor: default; }
+/* the check before a unit is marked known: the word, four meanings, a time bar (as a spot check, in the study look) */
+.ck { display: flex; flex-direction: column; gap: var(--s-12); text-align: center; }
+.ck-head { display: flex; justify-content: space-between; font-size: var(--fs-14); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.ck-bar { height: 4px; background: var(--surface-2); }
+.ck-bar i { display: block; height: 100%; width: 100%; background: var(--teal); }
+.ck-word { font-family: var(--ar-font); font-size: var(--fs-34); line-height: var(--lh-head); overflow-wrap: anywhere; }
+.ck-ask { margin: 0; font-size: var(--fs-14); color: var(--ink-2); }
+.ck-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: var(--s-8); }
+.ck-opt { position: relative; min-width: 0; display: flex; align-items: center; justify-content: center; min-height: 52px; padding: var(--s-8) var(--s-24);
+  border: 0; border-radius: var(--r-s); background: var(--surface-2); color: var(--ink); font-size: var(--fs-16); font-weight: 600; }
+.ck-opt-text { min-width: 0; overflow-wrap: anywhere; }
+.ck-opt:disabled { cursor: default; }
+.ck-opt.right { background: var(--teal); color: var(--teal-ink); }
+.ck-opt.wrong { background: var(--danger-tint); color: var(--danger); }
+.ck-key { position: absolute; top: var(--s-4); inset-inline-start: var(--s-8); font-size: var(--fs-12); opacity: .6; }
+@media (hover: none) { .ck-key { display: none; } }
+.ck-verdict { margin: 0; font-size: var(--fs-14); font-weight: 700; }
+.ck-verdict[hidden] { display: none; }
+.ck-verdict.ok { color: var(--teal); }
+.ck-verdict.no { color: var(--danger); }
+.ck-score { margin: 0; font-size: var(--fs-34); font-weight: 700; font-variant-numeric: tabular-nums; }
+.ck-says { margin: 0; font-size: var(--fs-16); line-height: var(--lh-text); }
 
 /* ---------- Vocab: the grammar course (components/grammarpanel.js) ---------- */
 .vocab-tabs button[hidden] { display: none; }

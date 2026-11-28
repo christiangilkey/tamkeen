@@ -65,6 +65,7 @@ export const PROTOTYPES = {
   meaning_first: { name: "Add words from the meaning: leave the word empty and type its meaning (or paste \"= library\"), and Tamkeen finds the word in the language you're learning, then fills in the rest", released: true, since: "2026-11-25" },
   favourites: { name: "Favourites: a heart at the top of every player and reader (podcasts, YouTube, reels, books and audiobooks, Movies/TV, webpages, your own files and lessons) and a Favourites place in Content with all of them, the one marked last first, with chips for one kind; synced to your other devices through your own Google Drive", released: false, since: "2026-11-28" },
   mark_watched: { name: "Hold for a menu: press and hold anything in Content (or a reel on the Reels page), or right-click it on a computer, for a sheet with Mark as watched (listened to, read; or not), Add to favourites and Share; marked, it goes down among the finished ones under a small Watched heading, with Undo; synced to your other devices, the un-marking too", released: false, since: "2026-11-28" },
+  course_known: { name: "Known in Basics: a Known button on every word of a course unit (it goes in the words you have met, drawn white in every text, and counts in the unit's progress) and a box in each unit's corner to mark all of it known after a check on up to 20 of its words, 80% right needed; no reward for it", released: false, since: "2026-11-28" },
 };
 
 const KEY = "tamkeenPrototype";
