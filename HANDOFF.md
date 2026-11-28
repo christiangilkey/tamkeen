@@ -10360,8 +10360,11 @@ and "Side by side on computer stacked on phone and four meanings only for spot c
 - **Spot checks** (`game/spotcheck.js`): about 1 "Remembered" card in 6, asked 2 cards later on a plain solid cover over the
   whole of the cards, edge to edge (`.rp-check` in `.rp-dock`, `inset: 0`, `--surface`, the cards' font; the owner,
   2026-11-28: "The spot checks should cover the card section, not the game section ... a clean cover"), the game left
-  as it is (the word, four meanings, 3 s, keys 1-4); the cards wait under it, hidden (`hold`, `.rp-held > .rv-docked`),
-  and come back when it is answered. Right: "Sharp!",
+  as it is (the word, four meanings, 8 s with a countdown bar and the seconds left, keys 1-4; it was 3 s until the
+  owner, 2026-11-28: "The spot checks should give the user more time": `CHECK_SECONDS`, one number for the pond and
+  the farm on phone and computer); the cards wait under it, hidden (`hold`, `.rp-held > .rv-docked`; the cards'
+  clock and the speed streak's countdown are held meanwhile, so the longer check costs nothing there), and come back
+  when it is answered. Right: "Sharp!",
   the next catch or harvest x1.5 luck. Wrong or out of time: `regrade` turns that answer into "Not remembered" by
   taking it back (rating 0, which both sync engines keep) and adding a "Not remembered" a moment later, and the card
   comes back a few cards on. Nothing else changes (its roll and XP stay).
@@ -10457,4 +10460,15 @@ away as suggested, one dock only. Approved as drawn.
   it comes in from the left (`TRIP_IN` 1.6 s); from the dock it only comes in; back to Lantern bay it only steams off.
   No casting while it is under way; a card answered beside the pond (review_play) waits for it to come in, then lands
   its fish as usual (`tripDone`). Without the prototype every drawing call is the old one.
-- Tests: `tests/js/boat.test.mjs`. No new words to translate, nothing online.
+- **Lantern bay** (the owner, 2026-11-28: the default pond "remade and renamed to fit the new village"; he picked the
+  name, plain fish names, the village sea's blue, the night sky kept). With the prototype, the starting pond "Neon
+  lagoon" (id `tide`, unchanged, so saves and catches keep working) becomes "Lantern bay": the village across the bay
+  at dusk behind a stone quay, a lighthouse, lamps and their reflections (`web/game-art/habitat/harbour/`: `sky` is the
+  shore's; `far`, `mid` and `ground` hand-drawn in Aseprite through the MCP from per-pixel plans,
+  `game/art-src/habitat/harbour/plans/lantern_bay.py` writes the `.txt` grids, each export matches its plan exactly).
+  Its water is `#0e2b58 #13396e #205b96 #a2cee6`, and "Neon clownfish" / "Neon seahorse" are "Clownfish" / "Seahorse".
+  All of it is one object, fishdata.js `LANTERN_BAY`, put in place by boat.js `applyLanternBay()` as boat.js loads
+  (fishing.js imports it), so every screen naming the pond or a fish agrees; without the prototype nothing changes.
+  data.js `artFiles` lists the harbour layers (not a habitat theme to live in). Released with the boat, as one.
+- Tests: `tests/js/boat.test.mjs`. Three new words, in all 16 languages (`tools/i18n/tr/*/lantern-bay.txt`). Nothing
+  online.
