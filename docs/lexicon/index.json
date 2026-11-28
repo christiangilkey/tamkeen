@@ -180,15 +180,15 @@
   },
   "ex-ja": {
    "file": "ja-examples.json.gz",
-   "bytes": 2775981,
-   "sha256": "5de67b962dfc5baa46e6ad99613aa8065acad5b06f138f4558d58994f8934bc4",
+   "bytes": 2843537,
+   "sha256": "ae74770b747e0e2350d54eb16eb7e53e1fb731949f789a261b5c8cd697e4a72f",
    "title": "Japanese example sentences",
    "db": "Tatoeba + English Wiktionary (Wiktextract) + Tamkeen's Basics course",
    "license": "CC-BY-2.0-FR + CC-BY-SA-4.0",
-   "sentences": 72501,
+   "sentences": 74461,
    "wiktionary": 11554,
    "pronunciations": 51659,
-   "course": 947,
+   "course": 2907,
    "forms": 0
   },
   "ex-ko": {
