@@ -227,7 +227,7 @@ test("a spot check covers the whole of the cards, not the game: a plain solid co
   assert.doesNotMatch(js, /bar\.hidden = /, "the game's half is left as it is while a check is open");
   const css = src("css/review.css");
   const rule = css.match(/\n\.rp-check \{[^}]*\}/)[0];
-  for (const bit of ["position: absolute; inset: 0;", "background: var(--surface);", "font-family: var(--ui-font);"]) assert.ok(rule.includes(bit), bit);
+  for (const bit of ["position: absolute; inset: 0;", "background: var(--surface);", "font-family: var(--fun-font);"]) assert.ok(rule.includes(bit), bit);
   assert.doesNotMatch(rule, /border-radius|box-shadow|opacity/, "plain and solid, edge to edge");
   assert.match(css, /\.rp-held > \.rv-docked \{ visibility: hidden; \}/, "the waiting cards can't show through or round it");
   assert.doesNotMatch(css, /\.rp-held \.rv-stage/, "no longer faded behind it");
@@ -241,6 +241,10 @@ test("docked under a game the reviewer wears the game look; the full-screen one 
   assert.match(css, /\.rv-docked \.rv-card \{[^}]*border-image: url\("\.\.\/game-art\/ui\/panel_step\.png"\) 3 fill \/ 12px stretch;/, "the game panels' frame");
   assert.match(css, /\.live-wrap \.rv-docked :is\(input, textarea, select, \[contenteditable="true"\]\) \{ font-family: var\(--ui-font\); \}/, "typing in the plain font");
   assert.doesNotMatch(css, /\.rv-docked \.rv-bg/, "the moving colours behind stay as they are");
+  // every number it shows too (the owner, 2026-11-28: "a few numbers in this ... are still not using the pixel sans"):
+  // the study-number rule in app.css (Commissioner) is overridden beside a game, and so is the spot check
+  assert.match(css, /\.live-wrap \.rv-docked :is\(\.rv-ring b, \.rv-stats b, \.rv-left, \.rv-streak, \.rv-clock,[^)]*\) \{\n {2}font-family: var\(--fun-font\);/);
+  assert.match(css, /\.rp-check \{[^}]*font-family: var\(--fun-font\); \}/);
   // every game-look rule is scoped to the docked reviewer
   for (const rule of css.match(/^[^\n{}]*(fun-font|panel_step)[^\n{}]*\{/gm) || []) if (/\.rv\b|\.rv-/.test(rule)) assert.match(rule, /rv-docked/, rule);
 });
