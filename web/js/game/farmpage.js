@@ -218,12 +218,16 @@ export function openFarm({ changed = () => {} } = {}) {
     nightShade(ctx, 0, 0, sceneW(), sceneH(), dark);
     if (rain) rainShade(ctx, 0, 0, sceneW(), sceneH());
     if ((isNight(hour) || hour >= 18) && buffsOf(game).lantern === dayKey()) glows(ctx, [[pet.x, pet.y - 14, 34, 0.45]], NIGHT_DARK, [255, 214, 120]);
+    const ripeNow = keys().filter((key) => { const s = plantState(game, key); return s && s.ripe; }); // (their sparkle takes turns: below)
+    const twinkling = ripeNow.length && now % 2800 < 800 ? ripeNow[Math.floor(now / 2800) % ripeNow.length] : null;
     for (const key of keys()) {
       const p = at(key), s = plantState(game, key), m = moments.find((x) => x.key === key);
       if (flash && flash.key === key && now < flash.until) { ctx.fillStyle = "#fff8d0"; ctx.fillRect(p.x - 12, p.y - 12, 24, 1); ctx.fillRect(p.x - 12, p.y + 11, 24, 1); ctx.fillRect(p.x - 12, p.y - 12, 1, 24); ctx.fillRect(p.x + 11, p.y - 12, 1, 24); }
       if (!s && !(m && (m.kind === "plant" || m.kind === "dig"))) { ctx.fillStyle = "rgba(255,255,255,.5)"; ctx.fillRect(p.x - 1, p.y - 4, 2, 8); ctx.fillRect(p.x - 4, p.y - 1, 8, 2); continue; }
       if (s && s.thirsty && !m) { const bx = p.x + 7, by = p.y - 14 + Math.round(Math.sin(now / 260 + p.x) * 1.5); ctx.fillStyle = "#1e2a44"; ctx.fillRect(bx - 2, by - 1, 5, 6); ctx.fillRect(bx - 1, by - 3, 3, 2); ctx.fillStyle = "#4a9ae8"; ctx.fillRect(bx - 1, by, 3, 4); ctx.fillRect(bx, by - 2, 1, 2); ctx.fillStyle = "#c8e8ff"; ctx.fillRect(bx - 1, by, 1, 1); }
-      if (s && s.ripe && !m && Math.floor(now / 400 + p.x) % 3 === 0) { ctx.fillStyle = "#fff4b4"; for (const [dx, dy] of [[-8, -10], [8, -6], [0, -16]]) { ctx.fillRect(p.x + dx, p.y + dy, 1, 3); ctx.fillRect(p.x + dx - 1, p.y + dy + 1, 3, 1); } }
+      // (a ripe plot's sparkle: one at a time, taking turns slowly, as on the yard's farm; the owner, 2026-11-28: "way too
+      // much sparkling happening here with all the plants")
+      if (s && s.ripe && !m && twinkling === key) { ctx.fillStyle = "#fff4b4"; for (const [dx, dy] of [[-8, -10], [8, -6], [0, -16]]) { ctx.fillRect(p.x + dx, p.y + dy, 1, 3); ctx.fillRect(p.x + dx - 1, p.y + dy + 1, 3, 1); } }
     }
     for (let i = moments.length - 1; i >= 0; i--) if (now - moments[i].t0 > 2700) moments.splice(i, 1);
     if (rain) rainDrops(ctx, pic("habitat/rain.png"), 0, 0, sceneW(), sceneH(), now); // (still with "reduce motion")

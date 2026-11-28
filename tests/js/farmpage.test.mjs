@@ -90,3 +90,16 @@ test("watering plays the splash the owner picked (farm/splash.png, with its Asep
   assert.ok(readFileSync(new URL("../../game/art-src/terrain/aseprite/farm_splash.aseprite", import.meta.url)).length > 0);
   assert.ok(readFileSync(new URL("../../web/game-art/farm/splash.png", import.meta.url)).length > 0);
 });
+
+test("ripe crops sparkle one at a time, taking turns slowly, on the yard's farm and the farm page (the owner, 2026-11-28)", () => {
+  // "I feel like there's way too much sparkling happening here with all the plants"
+  const h = src("habitat.js");
+  assert.match(h, /const TWINKLE_MS = 4 \* 170, TWINKLE_EVERY = TWINKLE_MS \+ 2000;/, "a twinkle, then about 2 s of quiet");
+  assert.match(h, /const twinkling = due\.length && phase < TWINKLE_MS \? due\[Math\.floor\(now \/ TWINKLE_EVERY\) % due\.length\] : null;/);
+  assert.match(h, /if \(st\.ripe && art\.ready && twinkling === sp\.key\) drawSheet/, "a ripe crop only in its turn");
+  assert.match(h, /if \(art\.ready && twinkling === `b\$\{b\.i\}`\) drawSheet/, "and a building with glow waiting shares the turns");
+  const p = src("farmpage.js");
+  assert.match(p, /const twinkling = ripeNow\.length && now % 2800 < 800 \? ripeNow\[Math\.floor\(now \/ 2800\) % ripeNow\.length\] : null;/);
+  assert.match(p, /if \(s && s\.ripe && !m && twinkling === key\)/);
+  assert.doesNotMatch(p, /Math\.floor\(now \/ 400 \+ p\.x\) % 3 === 0/, "no longer a third of them at once");
+});

@@ -71,6 +71,8 @@ const RING_FILL = ["#5cf2b0", "#2fbf86"]; // outer and inner pixels as it fills 
 const RING_DONE = ["#c9ffe6", "#5cf2b0"];
 const RING_TRACK = ["rgba(6, 10, 22, .62)", "rgba(6, 10, 22, .38)"];
 const HOLD_MS = 550;                      // a press this long opens the explanation instead
+/** The farm's "ready" twinkle (farmScene): one plays (its 4 frames at 170 ms), then quiet until TWINKLE_EVERY is up. */
+const TWINKLE_MS = 4 * 170, TWINKLE_EVERY = TWINKLE_MS + 2000;
 const OVERLAYS = ".game-sheet-wrap, .live-wrap, .modal-back, .battle-wrap";
 const SEEN_KEY = "tamkeen.game.homeSeen";  // what the card showed last time, on this device (what came in meanwhile flies in)
 
@@ -1508,7 +1510,18 @@ export function habitat() {
    * missed), a drop over a thirsty one, a twinkle over a ripe one; the seed stand and the gate back. */
   function farmScene(out, now, sparkle) {
     const soil = yimg("farm/soil.png"), crops = yimg("farm/crops.png");
-    for (const sp of fieldSpots(game)) {
+    // One twinkle at a time over the farm, taking turns slowly (the owner, 2026-11-28: "I feel like there's way too much
+    // sparkling happening here with all the plants"): a ripe crop, or a building with glow waiting, plays the "ready"
+    // twinkle once, then about 2 s of quiet, then the next one does. Nothing ready: nothing twinkles. (A harvest's burst,
+    // feedback for a tap, is left as it is.)
+    const auto = automated(game);
+    const spots = fieldSpots(game);
+    const due = [...spots.filter((sp) => { const st = plantState(game, sp.key); return st && st.ripe; }).map((sp) => sp.key),
+      ...buildingsOn(game).filter((b) => { const p = garden(game).plots[b.i]; return !auto && p && p.stored >= 1; }).map((b) => `b${b.i}`)];
+    const phase = now % TWINKLE_EVERY;
+    const twinkling = due.length && phase < TWINKLE_MS ? due[Math.floor(now / TWINKLE_EVERY) % due.length] : null;
+    const tFrame = Math.floor(phase / 170) % FX_FRAMES.ready;
+    for (const sp of spots) {
       const at = spotXY(sp.c, sp.r);
       const st = plantState(game, sp.key);
       if (soil) out.push({ y: at.y - 9, draw: () => {
@@ -1527,7 +1540,7 @@ export function habitat() {
         if (st.resting) ctx.globalAlpha = 0.6;
         ctx.drawImage(crops, frame * 16, row * 24, 16, 24, at.x - 8, at.y + 5 - 21, 16, 24);
         ctx.globalAlpha = 1;
-        if (st.ripe && art.ready) drawSheet(ctx, art.ready, FX_FRAMES.ready, sparkle, at.x, at.y - 8);
+        if (st.ripe && art.ready && twinkling === sp.key) drawSheet(ctx, art.ready, FX_FRAMES.ready, tFrame, at.x, at.y - 8);
         if (st.thirsty) { // a drop of water over it, bobbing: it wants its word today
           const by = at.y - 20 + Math.round(Math.sin(now / 260 + sp.c + sp.r) * 1.5);
           ctx.fillStyle = "#1e2a44";
@@ -1538,8 +1551,7 @@ export function habitat() {
         }
       } });
     }
-    // the garden's buildings where they stand (slice 2): glow waiting glows and twinkles; bees round the hive
-    const auto = automated(game);
+    // the garden's buildings where they stand (slice 2): glow waiting glows (and twinkles in its turn); bees round the hive
     for (const b of buildingsOn(game)) {
       const a = structureArt(b.id, b.tier);
       const img = yimg(a.file);
@@ -1556,7 +1568,7 @@ export function habitat() {
           ctx.globalAlpha = 0.22 + 0.16 * Math.sin(now / 320 + b.i);
           ctx.drawImage(img, x, y);
           ctx.restore();
-          if (art.ready) drawSheet(ctx, art.ready, FX_FRAMES.ready, (sparkle + b.i) % FX_FRAMES.ready, b.x, y + img.height / 2);
+          if (art.ready && twinkling === `b${b.i}`) drawSheet(ctx, art.ready, FX_FRAMES.ready, tFrame, b.x, y + img.height / 2);
           if (art.glowIcon) ctx.drawImage(art.glowIcon, b.x - 8, y - 14 + Math.round(Math.sin(now / 300 + b.i) * 2));
         }
         if (b.kind === "hive") { // a bee for each word saved today (three a tier at most), buzzing round it
