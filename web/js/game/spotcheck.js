@@ -2,7 +2,8 @@
 // "memory calls" meter. Rules only, no page code (the tests run it without a browser).
 //
 // The owner, 2026-11-27: about 1 in 6 cards marked "Remembered" gets a quick check in the game's panel, the word with
-// four meanings to pick from ("four meanings only for spot checks"), about 3 seconds. Right: "Sharp!", and the next
+// four meanings to pick from ("four meanings only for spot checks"), 8 seconds (3 at first; then, 2026-11-28: "The
+// spot checks should give the user more time"; 8 is enough to read four meanings calmly). Right: "Sharp!", and the next
 // catch or harvest is luckier. Wrong, or no answer in time: the card is regraded "Not remembered", with no other
 // penalty. How often "Remembered" holds up is the memory calls meter; a high one raises the odds of rare fish and golden
 // crops. A check comes a couple of cards after its card, not straight away: the card's back, with its meaning, has
@@ -12,7 +13,7 @@ import { prompt, reviewable, uidOf } from "../review/deck.js";
 
 export const CHECK_EVERY = 6;      // about one "Remembered" card in this many is checked
 export const CHECK_AFTER = 2;      // ...this many cards later
-export const CHECK_SECONDS = 3;    // the time to pick its meaning
+export const CHECK_SECONDS = 8;    // the time to pick its meaning (the cards' own clock and streak wait meanwhile)
 export const CALLS_KEPT = 40;      // the checks the meter remembers (the latest)
 export const CALLS_MIN = 5;        // checks before the meter changes any luck
 export const CALLS_FLOOR = 0.6;    // a share of right checks at or under this adds no luck...

@@ -136,3 +136,43 @@ test("the village: the boat drawn, lit and tapped only with the prototype; the c
   assert.match(HAB, /openPond\(\{ \.\.\.\(boatOn\(\) \? \{ pond: HOME_POND \} : \{\}\)/);
   assert.match(HAB, /cameraFor\(pet\.x, boatOn\(\)\)/);
 });
+
+test("Lantern bay: with the boat the starting pond is renamed, redrawn by hand and its two fish named plainly", async () => {
+  const { FISH, LANTERN_BAY, pondById } = await import("../../web/js/game/fishdata.js");
+  const { applyLanternBay } = await import("../../web/js/game/boat.js");
+  const { HABITAT } = await import("../../web/js/game/data.js");
+  const fish = (id) => FISH.find((f) => f.id === id);
+  const keep = { pond: { ...pondById("tide") }, clown: { ...fish("clownfish") }, horse: { ...fish("seahorse") } };
+  // Without the prototype (as here: no prototype mode) nothing changes.
+  assert.equal(pondById("tide").name, "Neon lagoon");
+  assert.equal(applyLanternBay(false), false);
+  assert.equal(pondById("tide").name, "Neon lagoon");
+  assert.equal(fish("clownfish").name, "Neon clownfish");
+  try {
+    assert.equal(applyLanternBay(true), true);
+    const p = pondById("tide");
+    assert.equal(p.name, "Lantern bay");
+    assert.equal(p.scene, "harbour");
+    assert.deepEqual(p.water, LANTERN_BAY.pond.water);
+    assert.equal(p.open, keep.pond.open, "it opens just as before");
+    assert.equal(fish("clownfish").name, "Clownfish");
+    assert.equal(fish("seahorse").name, "Seahorse");
+    assert.deepEqual([fish("clownfish").pond, fish("clownfish").cm], [keep.clown.pond, keep.clown.cm], "the fish themselves are unchanged");
+  } finally {
+    Object.assign(pondById("tide"), keep.pond);
+    Object.assign(fish("clownfish"), keep.clown);
+    Object.assign(fish("seahorse"), keep.horse);
+  }
+  // Fishing loads boat.js, so the swap is in place wherever a pond or fish is named.
+  assert.match(read("web/js/game/fishing.js"), /^import "\.\/boat\.js";/m);
+  // Its backdrop: the habitat's four layers at the habitat's size; far, mid and ground drawn in Aseprite from plans.
+  for (const layer of HABITAT.layers) {
+    const png = readFileSync(root(`web/game-art/habitat/harbour/${layer}.png`));
+    assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], HABITAT.size, layer);
+  }
+  for (const layer of ["far", "mid", "ground"]) {
+    assert.ok(readFileSync(root(`game/art-src/habitat/harbour/${layer}.aseprite`)).length > 100, layer);
+    assert.ok(read(`game/art-src/habitat/harbour/plans/${layer}.txt`).length > 1000, layer);
+  }
+  assert.match(read("web/js/game/data.js"), /add\(`habitat\/harbour\/\$\{layer\}\.png`/);
+});
