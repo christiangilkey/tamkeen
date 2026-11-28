@@ -102,16 +102,16 @@
   },
   "ex-de": {
    "file": "de-examples.json.gz",
-   "bytes": 4939521,
-   "sha256": "a969f33ba0b7d52f3783b52c64134a2c4da6a2f5331334881607b73b4e3d8db6",
+   "bytes": 5005823,
+   "sha256": "1d3263c9403a2b8818cddee42ed915a93a13c9b593449f3792309cddc98572be",
    "title": "German example sentences",
    "db": "Tatoeba + English Wiktionary (Wiktextract) + Tamkeen's Basics course",
    "license": "CC-BY-2.0-FR + CC-BY-SA-4.0",
-   "sentences": 93801,
+   "sentences": 95781,
    "wiktionary": 11420,
    "pronunciations": 52489,
-   "course": 982,
-   "forms": 30154
+   "course": 2962,
+   "forms": 30176
   },
   "ex-es": {
    "file": "es-examples.json.gz",
