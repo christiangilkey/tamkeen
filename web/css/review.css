@@ -702,15 +702,15 @@ body.rv-open { overflow: hidden; }
    philosophy"): the game's pixel font for the reviewer's own words (the studied words keep their script's font, and
    typing is in the plain one), stepped pixel corners on the card (the game panels' frame), the buttons and the tiles.
    The moving colours behind stay. The full-screen reviewer (from the Vocab page) is unchanged. */
-.live-wrap .rv-docked { font-family: var(--fun-font); -webkit-user-select: auto; user-select: auto; -webkit-touch-callout: default; }
-.live-wrap .rv-docked :is(h1, h2, h3, h4) { font-family: var(--fun-font); }
+.live-wrap .rv-docked { font-family: var(--fun-font); font-variant-ligatures: none; -webkit-user-select: auto; user-select: auto; -webkit-touch-callout: default; }
+.live-wrap .rv-docked :is(h1, h2, h3, h4) { font-family: var(--fun-font); font-variant-ligatures: none; }
 .live-wrap .rv-docked .display-font { font-family: var(--display-font); }
 .live-wrap .rv-docked :is(input, textarea, select, [contenteditable="true"]) { font-family: var(--ui-font); }
 /* (and every number it shows: the ring, the tiles, the cards left, the streak chip are study numbers in Commissioner
    elsewhere (app.css); beside a game they are the game's, the owner, 2026-11-28: "a few numbers in this ... are still
    not using the pixel sans") */
 .live-wrap .rv-docked :is(.rv-ring b, .rv-stats b, .rv-left, .rv-streak, .rv-clock, .rv-speed, .rv-best, .rv-boost, .rv-forecast, .caught-up-mark, .goal-counts) {
-  font-family: var(--fun-font); font-variation-settings: normal; }
+  font-family: var(--fun-font); font-variant-ligatures: none; font-variation-settings: normal; }
 .rv-docked .rv-card { border-radius: 0; background: transparent; border: 12px solid transparent; image-rendering: pixelated;
   border-image: url("../game-art/ui/panel_step.png") 3 fill / 12px stretch; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .rv-docked .rv-card { border-image-source: url("../game-art/ui/panel_step_dark.png"); } }
@@ -777,14 +777,14 @@ body.rv-open { overflow: hidden; }
 .rp-bar[hidden] { display: none; }
 .rp-calls { flex: none; margin-inline-end: auto; display: inline-flex; align-items: center; gap: var(--s-4); min-height: 32px; padding: var(--s-4) var(--s-12); border: 0;
   border-radius: var(--r-pill); background: var(--gold); color: var(--gold-ink); font-size: var(--fs-14); font-weight: 700; }
-.rp-calls { font-family: var(--fun-font); font-weight: 600; font-variant-numeric: tabular-nums; text-align: start; max-width: 100%; }
+.rp-calls { font-family: var(--fun-font); font-variant-ligatures: none; font-weight: 600; font-variant-numeric: tabular-nums; text-align: start; max-width: 100%; }
 .rp-doing { order: 3; flex: 1 1 100%; min-width: 0; font-size: var(--fs-14); text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* A spot check: a plain solid cover over the whole of the cards (the owner, 2026-11-28: "a clean cover ... It should just
    cover the whole thing"), edge to edge, the game left as it is; the word, four meanings, a 3-second bar, in the cards'
    font. It goes when the check is answered and the cards come back. */
 .rp-check { position: absolute; inset: 0; z-index: 3; box-sizing: border-box; display: flex; flex-direction: column; justify-content: flex-start; justify-content: safe center;
   gap: var(--s-12); padding: var(--s-16) max(var(--s-16), calc((100% - 520px) / 2)); overflow-y: auto; text-align: center;
-  background: var(--surface); color: var(--ink); font-family: var(--fun-font); } /* (the cards' font beside a game: the pixel one) */
+  background: var(--surface); color: var(--ink); font-family: var(--fun-font); font-variant-ligatures: none; } /* (the cards' font beside a game: the pixel one) */
 @media (max-width: 899px) { .rp-check { padding-bottom: max(var(--s-16), env(safe-area-inset-bottom)); } }
 .rp-check[hidden] { display: none; }
 .rp-check-head { display: flex; align-items: baseline; justify-content: space-between; font-size: var(--fs-16); font-weight: 700; }
@@ -869,12 +869,12 @@ body.rv-open { overflow: hidden; }
    reviewer too (the owner, 2026-11-29: "I want the popup it brings up to fit our games styling, specifically the styling
    of the continue playing screen"): the stepped gold-rim panel on the night colour, the pixel font, its title as the gold
    badge, its close a raised pixel button like Done, its two ways the raised meaning buttons (.rp-opt) with gold keys. */
-.mw-back .modal-box { width: min(520px, 100%); background: var(--game-night); color: var(--game-on); font-family: var(--fun-font);
+.mw-back .modal-box { width: min(520px, 100%); background: var(--game-night); color: var(--game-on); font-family: var(--fun-font); font-variant-ligatures: none;
   border: 12px solid transparent; border-radius: 0; box-shadow: none; image-rendering: pixelated;
   border-image: url("../game-art/ui/panel_step_dark.png") 3 fill / 12px stretch; }
 .mw-back .modal-head { padding: var(--s-8) var(--s-12) 0; }
 .mw-back .modal-head h2 { flex: none; display: inline-flex; align-items: center; gap: var(--s-4); padding: var(--s-4) var(--s-8);
-  background: var(--gold); color: var(--gold-ink); font-family: var(--fun-font); font-size: var(--fs-14); font-weight: 700; line-height: var(--lh-head);
+  background: var(--gold); color: var(--gold-ink); font-family: var(--fun-font); font-variant-ligatures: none; font-size: var(--fs-14); font-weight: 700; line-height: var(--lh-head);
   letter-spacing: .06em; text-transform: uppercase; clip-path: polygon(0 4px, 4px 4px, 4px 0, calc(100% - 4px) 0, calc(100% - 4px) 4px, 100% 4px,
     100% calc(100% - 4px), calc(100% - 4px) calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 4px), 0 calc(100% - 4px)); }
 .mw-back .modal-head h2 .px-icon { width: 16px; height: 16px; image-rendering: pixelated; }

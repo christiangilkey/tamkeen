@@ -244,7 +244,7 @@ test("docked under a game the reviewer wears the game look; the full-screen one 
   // every number it shows too (the owner, 2026-11-28: "a few numbers in this ... are still not using the pixel sans"):
   // the study-number rule in app.css (Commissioner) is overridden beside a game, and so is the spot check
   assert.match(css, /\.live-wrap \.rv-docked :is\(\.rv-ring b, \.rv-stats b, \.rv-left, \.rv-streak, \.rv-clock,[^)]*\) \{\n {2}font-family: var\(--fun-font\);/);
-  assert.match(css, /\.rp-check \{[^}]*font-family: var\(--fun-font\); \}/);
+  assert.match(css, /\.rp-check \{[^}]*font-family: var\(--fun-font\);[^}]*\}/);
   // every game-look rule is scoped to the docked reviewer
   for (const rule of css.match(/^[^\n{}]*(fun-font|panel_step)[^\n{}]*\{/gm) || []) if (/\.rv\b|\.rv-/.test(rule)) assert.match(rule, /rv-docked/, rule);
 });

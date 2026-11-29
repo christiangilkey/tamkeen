@@ -203,6 +203,8 @@
     Roboto, "Helvetica Neue", Arial, sans-serif;
   --display-font: "Literata", Georgia, "Times New Roman", serif;
   --fun-font: "Pixelify Sans", var(--ui-font);
+  /* (every rule that sets --fun-font also sets font-variant-ligatures: none: Pixelify Sans joins "fi" and "fl" into one
+     glyph that reads as a wrong letter, "first" as "Arst"; the owner's screenshot, 2026-11-29) */
   --ar-size: 26px;
   --ar-font: "Literata", Georgia, "Times New Roman", serif;
 
@@ -289,7 +291,7 @@ h1, h2, .display-font, .review-banner strong, .caught-up-title { font-family: va
    fixed width so a changing count doesn't jiggle. */
 .fun-font, .hud-lv-n, .hero-streak, .name-streak, .hud-xp, .gb-xp b, .xp-num, .xp-pop-ring b, .xp-pop-total,
 .game-sheet-head .info-title, .loot-rank, .loot-title {
-  font-family: var(--fun-font); font-variant-numeric: tabular-nums;
+  font-family: var(--fun-font); font-variant-ligatures: none; font-variant-numeric: tabular-nums;
 }
 /* Numbers on the study side (the flashcards, the day's goal, the tab bar's counts) stay in the app's font at full
    flair: the pixel font is for the game only, and the flashcards keep their look (the owner's exception). */
@@ -302,7 +304,7 @@ h1, h2, .display-font, .review-banner strong, .caught-up-title { font-family: va
    pond's catch, the tavern, raids and old games. Headings too. A studied word keeps its own script's font (.ar). */
 .habitat, .game-sheet-wrap, .live-wrap, .fish-catch, .home-tavern, .home-raid, .home-oldgame, .modal-back.gs-game,
 :is(.habitat, .game-sheet-wrap, .live-wrap, .fish-catch, .home-tavern, .home-raid, .home-oldgame, .modal-back.gs-game) :is(h1, h2, h3, h4, .display-font) {
-  font-family: var(--fun-font);
+  font-family: var(--fun-font); font-variant-ligatures: none;
 }
 h1, h2 { font-weight: 600; letter-spacing: -.005em; }
 h1 { font-size: var(--fs-26); }
@@ -1809,7 +1811,7 @@ html[dir="rtl"] .continue-bar > i { margin-inline-start: 0; } /* (fills from the
 .lb-cd { display: inline-flex; align-items: center; gap: var(--s-4); min-width: 0; overflow: hidden; font-size: var(--fs-14); font-weight: 700;
   font-variant-numeric: tabular-nums; white-space: nowrap; text-overflow: ellipsis; }
 .lb-cd:empty { display: none; }
-.lb-tagline { margin-top: var(--s-4); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--fun-font); font-size: var(--fs-12); font-weight: 400; line-height: var(--lh-head); } /* the move's label (prototype move_labels) */
+.lb-tagline { margin-top: var(--s-4); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--fun-font); font-variant-ligatures: none; font-size: var(--fs-12); font-weight: 400; line-height: var(--lh-head); } /* the move's label (prototype move_labels) */
 .lb-cd img { width: 14px; height: 14px; filter: drop-shadow(0 1px 0 var(--game-night)); }
 .lb-move.far .lb-cd { color: var(--game-hurt-soft); }
 .lb-key { flex: none; display: inline-flex; }
@@ -3235,7 +3237,7 @@ html.sel-sheets select { pointer-events: none; }
 /* Coins, gems and the goal streak: a pixel icon and its number on one line (the icon carries the colour). */
 .hud-wallet { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--s-8) var(--s-32); } /* (centred: the owner, 2026-11-27) */
 .hud-count { gap: var(--s-8); min-height: 36px; padding: 0 var(--s-8); margin-inline: calc(-1 * var(--s-8)); border: 0; background: transparent;
-  font-family: var(--fun-font); font-size: var(--fs-20); font-weight: 700; font-variant-numeric: tabular-nums; -webkit-touch-callout: none; user-select: none; }
+  font-family: var(--fun-font); font-variant-ligatures: none; font-size: var(--fs-20); font-weight: 700; font-variant-numeric: tabular-nums; -webkit-touch-callout: none; user-select: none; }
 .hud-count:hover:not(:disabled) { background: var(--surface-2); }
 .hud-count b { font-weight: 700; }
 .hud-count.cur-coin, .hud-count.cur-gem, .hud-count.cur-streak { color: var(--ink); }
@@ -3288,7 +3290,7 @@ html.sel-sheets select { pointer-events: none; }
   background: url("../game-art/muffle/glyphs.png") calc(var(--g, 0) * -16px) 0 / 192px 18px no-repeat; }
 /* (the count of words you know: whole, wrapping onto a second line rather than cut off with "…") */
 .muffle-say span:not(.mw):not(.mw-lost) { display: block; overflow: visible; -webkit-line-clamp: unset; line-clamp: none; text-wrap: balance;
-  font-family: var(--fun-font); font-size: var(--fs-14); font-weight: 500; } /* (in the pixel font, as the game panels) */
+  font-family: var(--fun-font); font-variant-ligatures: none; font-size: var(--fs-14); font-weight: 500; } /* (in the pixel font, as the game panels) */
 .muffle-say span[hidden] { display: none; }
 /* On a phone: the forgotten script at its own size (7 x 9), the words smaller still. */
 @media (max-width: 600px) {
@@ -3649,7 +3651,7 @@ button.vf-tick:hover:not(:disabled) { background: var(--surface-2); }
   background: color-mix(in srgb, var(--el) 22%, var(--surface)); }
 .cr-stage .cr-egg { align-self: center; }
 .cr-name { display: flex; flex-direction: column; align-items: center; }
-.cr-name strong { font-family: var(--fun-font); font-size: var(--fs-26); line-height: var(--lh-head); max-width: 100%; overflow-wrap: anywhere; }
+.cr-name strong { font-family: var(--fun-font); font-variant-ligatures: none; font-size: var(--fs-26); line-height: var(--lh-head); max-width: 100%; overflow-wrap: anywhere; }
 .cr-no { font-variant-numeric: tabular-nums; }
 .cr-tags { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--s-8); }
 .cr-tag { padding: var(--s-4) var(--s-12); border-radius: var(--r-pill); corner-shape: round; background: var(--surface); font-size: var(--fs-12); font-weight: 600; line-height: var(--lh-text); }
@@ -3731,7 +3733,7 @@ button.vf-tick:hover:not(:disabled) { background: var(--surface-2); }
 .mv-txt strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-16); line-height: var(--lh-head); }
 .mv-line { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: var(--fs-12); line-height: var(--lh-head); color: var(--ink-2); }
 /* a move's label (prototype move_labels): what it is for, its shape and its range, in the game's pixel font; then how it works */
-.mv-tag { font-family: var(--fun-font); color: var(--ink); }
+.mv-tag { font-family: var(--fun-font); font-variant-ligatures: none; color: var(--ink); }
 .mv-tag-big { margin: 0; font-size: var(--fs-16); line-height: var(--lh-head); }
 .mv-slots.mv-labelled .mv-slot { height: auto; min-height: 76px; }
 .mv-desc { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: var(--fs-12); line-height: var(--lh-head); color: var(--ink-2); }
@@ -4586,7 +4588,7 @@ button.cv-chip.fix { color: var(--ink); cursor: pointer; }
     calc(100% - 4px) calc(100% - 2px), calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 2px), 2px calc(100% - 2px), 2px calc(100% - 4px), 0 calc(100% - 4px)); }
 /* The seed stand (farm-ui.js openSeedStand): the crops at 3x (the rare one at 4x), the glow price in the pixel font on
    the buy button, the rare packet's gold ribbon (the owner's ask) with notched ends, and its weekly stock as pips. */
-.ss-stand .gs-amount { font-family: var(--fun-font); font-weight: 400; font-size: var(--fs-16); }
+.ss-stand .gs-amount { font-family: var(--fun-font); font-variant-ligatures: none; font-weight: 400; font-size: var(--fs-16); }
 .ss-buy { min-height: 44px; }
 .ss-stand .gs-row { border-radius: 0;
   clip-path: polygon(0 4px, 2px 4px, 2px 2px, 4px 2px, 4px 0, calc(100% - 4px) 0, calc(100% - 4px) 2px, calc(100% - 2px) 2px,
@@ -4594,10 +4596,10 @@ button.cv-chip.fix { color: var(--ink); cursor: pointer; }
     calc(100% - 4px) calc(100% - 2px), calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 2px), 2px calc(100% - 2px), 2px calc(100% - 4px), 0 calc(100% - 4px)); }
 .ss-rare .gs-row { grid-template-columns: 68px minmax(0, 1fr) auto; }
 .ss-rare .gs-row-pic { width: 68px; height: 68px; }
-.ss-ribbon { text-align: center; padding: var(--s-4) var(--s-24); background: var(--gold); color: var(--gold-ink); font-family: var(--fun-font); font-size: var(--fs-14);
+.ss-ribbon { text-align: center; padding: var(--s-4) var(--s-24); background: var(--gold); color: var(--gold-ink); font-family: var(--fun-font); font-variant-ligatures: none; font-size: var(--fs-14);
   clip-path: polygon(0 0, 100% 0, calc(100% - 8px) 50%, 100% 100%, 0 100%, 8px 50%); }
 .ss-stock { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--s-4) var(--s-12); }
-.ss-stock-n { font-family: var(--fun-font); font-size: var(--fs-16); font-weight: 400; font-variant-numeric: tabular-nums; }
+.ss-stock-n { font-family: var(--fun-font); font-variant-ligatures: none; font-size: var(--fs-16); font-weight: 400; font-variant-numeric: tabular-nums; }
 .ss-pips { display: inline-flex; gap: var(--s-4); }
 .ss-pips i { display: block; width: 12px; height: 12px; background: var(--line);
   clip-path: polygon(0 2px, 2px 2px, 2px 0, calc(100% - 2px) 0, calc(100% - 2px) 2px, 100% 2px, 100% calc(100% - 2px), calc(100% - 2px) calc(100% - 2px), calc(100% - 2px) 100%, 2px 100%, 2px calc(100% - 2px), 0 calc(100% - 2px)); }
@@ -4695,22 +4697,22 @@ button.cv-chip.fix { color: var(--ink); cursor: pointer; }
   padding: var(--s-12) 0; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: none; color: var(--ink); text-align: start; white-space: normal; }
 .mk-row:hover:not(:disabled) { background: none; }
 .mk-row-text { display: flex; flex-direction: column; gap: var(--s-4); min-width: 0; }
-.mk-row-name { font-family: var(--fun-font); font-size: var(--fs-16); line-height: var(--lh-head); }
+.mk-row-name { font-family: var(--fun-font); font-variant-ligatures: none; font-size: var(--fs-16); line-height: var(--lh-head); }
 .mk-row-sub { font-size: var(--fs-14); color: var(--ink-2); line-height: var(--lh-head); }
 .mk-row-end { display: flex; align-items: center; gap: var(--s-4); }
 .mk-count { margin: 0; }
-.mk-heading { margin: var(--s-24) 0 0; font-family: var(--fun-font); font-size: var(--fs-14); color: var(--ink-2); }
+.mk-heading { margin: var(--s-24) 0 0; font-family: var(--fun-font); font-variant-ligatures: none; font-size: var(--fs-14); color: var(--ink-2); }
 .mk-tabs { display: flex; gap: var(--s-4); margin: calc(-1 * var(--s-16)) calc(-1 * var(--s-16)) var(--s-12); padding: 0 var(--s-12); overflow-x: auto;
   border-bottom: 1px solid var(--line); scrollbar-width: none; }
 .mk-tabs::-webkit-scrollbar { display: none; }
 .mk-tab { flex: none; flex-direction: column; gap: var(--s-4); width: 64px; min-height: 0; padding: var(--s-8) 0; border: 0; border-bottom: 4px solid transparent;
-  border-radius: 0; background: none; color: var(--ink-2); font-family: var(--fun-font); font-size: var(--fs-12); }
+  border-radius: 0; background: none; color: var(--ink-2); font-family: var(--fun-font); font-variant-ligatures: none; font-size: var(--fs-12); }
 .mk-tab:hover:not(:disabled) { background: none; color: var(--ink); }
 .mk-tab.on, .mk-tab.on:hover:not(:disabled) { color: var(--ink); border-bottom-color: var(--teal); }
 .mk-back { margin-top: 0; }
 .mk-head { display: grid; grid-template-columns: 88px minmax(0, 1fr); align-items: end; gap: var(--s-12); }
 .mk-who { display: flex; flex-direction: column; gap: var(--s-8); padding-bottom: var(--s-12); }
-.mk-name { font-family: var(--fun-font); font-size: var(--fs-20); line-height: var(--lh-head); }
+.mk-name { font-family: var(--fun-font); font-variant-ligatures: none; font-size: var(--fs-20); line-height: var(--lh-head); }
 .mk-say { position: relative; margin: 0; padding: var(--s-8) var(--s-12); border-radius: var(--r-s); background: var(--surface-2); font-size: var(--fs-14); line-height: var(--lh-text); }
 .mk-pay { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-8); margin: var(--s-8) 0 var(--s-16);
   padding-bottom: var(--s-12); border-bottom: 1px solid var(--line); font-size: var(--fs-14); color: var(--ink-2); }
@@ -4723,19 +4725,19 @@ button.cv-chip.fix { color: var(--ink); cursor: pointer; }
 /* The ranked champion in the championship hall (game/champion-ui.js, prototype ranked_champion): the name plate in
    front of the dais (gold: the top place is earned), and the card a tap opens. */
 .champ-plate { position: absolute; transform: translate(-50%, 0); display: grid; justify-items: center; padding: 0 var(--s-4);
-  background: var(--gold); color: var(--gold-ink); font-family: var(--fun-font); font-size: var(--fs-12); line-height: var(--lh-head);
+  background: var(--gold); color: var(--gold-ink); font-family: var(--fun-font); font-variant-ligatures: none; font-size: var(--fs-12); line-height: var(--lh-head);
   white-space: nowrap; pointer-events: none; z-index: 1; }
 .champ-plate b { font-weight: 700; }
 .champ-card { display: grid; justify-items: center; gap: var(--s-8); text-align: center; }
-.champ-name { margin: 0; font-family: var(--fun-font); font-size: var(--fs-26); line-height: var(--lh-head); overflow-wrap: anywhere; }
+.champ-name { margin: 0; font-family: var(--fun-font); font-variant-ligatures: none; font-size: var(--fs-26); line-height: var(--lh-head); overflow-wrap: anywhere; }
 .champ-crown { width: 44px; height: 32px; background: url("../game-art/hall/champion_crown.png") 0 0 / 88px 32px no-repeat; image-rendering: pixelated; }
 .champ-best { margin: 0; color: var(--ink-2); font-size: var(--fs-14); }
 .champ-record { margin: 0; color: var(--ink-2); font-size: var(--fs-14); }
 .champ-team { display: flex; justify-content: center; flex-wrap: wrap; gap: var(--s-16); margin-top: var(--s-8); }
-.champ-one { margin: 0; display: grid; justify-items: center; gap: var(--s-4); font-family: var(--fun-font); font-size: var(--fs-14); }
+.champ-one { margin: 0; display: grid; justify-items: center; gap: var(--s-4); font-family: var(--fun-font); font-variant-ligatures: none; font-size: var(--fs-14); }
 .champ-one.champ-hidden { font-family: var(--ui-font); color: var(--ink-2); }
 .champ-hidden img { image-rendering: pixelated; }
-.champ-rating { display: flex; align-items: center; gap: var(--s-8); margin: 0; font-family: var(--fun-font); font-size: var(--fs-20); }
+.champ-rating { display: flex; align-items: center; gap: var(--s-8); margin: 0; font-family: var(--fun-font); font-variant-ligatures: none; font-size: var(--fs-20); }
 .champ-rating span { color: var(--ink-2); font-size: var(--fs-14); }
 /* The trophy fish's card (prototype trophy_fish, trophy-ui.js): the champion card's shape, the fish caught at 4x. */
 .trophy-fish { margin-top: var(--s-8); }
@@ -4743,7 +4745,7 @@ button.cv-chip.fix { color: var(--ink); cursor: pointer; }
    game's bar, the coverage line, the chapters as rows; the word wall's marks: the words you know in their own script, the
    rest in the Muffles' forgotten script (game-art/muffle/glyphs.png, as their speech shows them). */
 .glyph-card { display: grid; gap: var(--s-8); }
-.glyph-count { display: flex; justify-content: center; align-items: baseline; gap: var(--s-8); margin: 0; font-family: var(--fun-font); }
+.glyph-count { display: flex; justify-content: center; align-items: baseline; gap: var(--s-8); margin: 0; font-family: var(--fun-font); font-variant-ligatures: none; }
 .glyph-count b { font-size: var(--fs-34); line-height: var(--lh-head); font-weight: 700; }
 .glyph-count span { color: var(--ink-2); font-size: var(--fs-20); }
 .glyph-bar { width: 100%; }
@@ -4787,12 +4789,12 @@ button.cv-chip.fix { color: var(--ink); cursor: pointer; }
   background: url("../game-art/muffle/glyphs.png") calc(var(--g, 0) * -16px) 0 / 192px 18px no-repeat; }
 .order-asks { display: inline-flex; flex-wrap: wrap; justify-content: center; gap: var(--s-4) var(--s-12); }
 .order-ask { display: inline-flex; align-items: center; gap: var(--s-4); }
-.order-ask b { font-family: var(--fun-font); font-size: var(--fs-20); font-variant-numeric: tabular-nums; }
+.order-ask b { font-family: var(--fun-font); font-variant-ligatures: none; font-size: var(--fs-20); font-variant-numeric: tabular-nums; }
 .order-wants { display: flex; flex-direction: column; gap: var(--s-8); }
 .order-want { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "pic name count" "pic bar bar"; align-items: center; gap: var(--s-4) var(--s-12); }
 .order-pic { grid-area: pic; line-height: 0; }
 .order-name { grid-area: name; font-size: var(--fs-16); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.order-count { grid-area: count; font-family: var(--fun-font); font-size: var(--fs-16); font-variant-numeric: tabular-nums; }
+.order-count { grid-area: count; font-family: var(--fun-font); font-variant-ligatures: none; font-size: var(--fs-16); font-variant-numeric: tabular-nums; }
 .order-bar { grid-area: bar; display: block; height: 16px; box-sizing: border-box; border: 4px solid transparent; border-radius: 0; overflow: visible;
   border-image: url("../game-art/ui/bar_frame.png") 2 fill / 4px; image-rendering: pixelated; }
 .order-bar i { display: block; height: 100%; border-radius: 0; background: url("../game-art/ui/bar_fill.png") 0 0 / 8px 8px repeat-x; image-rendering: pixelated; }
@@ -4801,7 +4803,7 @@ button.cv-chip.fix { color: var(--ink); cursor: pointer; }
 .order-label { color: var(--ink-2); font-size: var(--fs-14); }
 .order-chip { display: inline-flex; align-items: center; gap: var(--s-8); min-height: 32px; padding: var(--s-4) var(--s-12); border-radius: var(--r-pill); corner-shape: round;
   background: var(--surface-2); font-size: var(--fs-16); }
-.order-chip .gs-amount { font-family: var(--fun-font); color: var(--coin); }
+.order-chip .gs-amount { font-family: var(--fun-font); font-variant-ligatures: none; color: var(--coin); }
 .order-gift img { image-rendering: pixelated; }
 .order-note { margin: 0; color: var(--ink-2); font-size: var(--fs-14); text-align: center; }
 .order-note[hidden] { display: none; }
@@ -4812,7 +4814,7 @@ button.cv-chip.fix { color: var(--ink); cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { .order-folk { animation: none; } }
 /* A Muffle's quest (prototype muffle_quests, quests-ui.js): the order card's look, with the quest's step in the head and
    the Muffle's line in its bubble (the words you know in their script's font, the rest in the forgotten script). */
-.q-step { font-family: var(--fun-font); font-size: var(--fs-14); color: var(--ink-2); white-space: nowrap; }
+.q-step { font-family: var(--fun-font); font-variant-ligatures: none; font-size: var(--fs-14); color: var(--ink-2); white-space: nowrap; }
 .q-bubble { flex-direction: column; gap: var(--s-8); }
 .q-said { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--s-4) var(--s-8); }
 .q-said.unspaced { gap: var(--s-4); }
