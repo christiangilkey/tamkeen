@@ -153,7 +153,14 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended, practiceA
     const fitBox = () => { // (again once it has laid out and its fonts are in: it measures its words)
       if (box.hidden) return;
       const over = box.scrollHeight - box.clientHeight;
-      if (over > 0) box.style.top = `${-Math.round(Math.min(over + 8 - (parseFloat(box.style.top) || 0), Math.max(0, box.getBoundingClientRect().top - (parseFloat(box.style.top) || 0))))}px`;
+      if (over <= 0) return;
+      const lifted = parseFloat(box.style.top) || 0;
+      const home = box.getBoundingClientRect().top - lifted; // (where its top is when not lifted)
+      // Stacked on a phone, it never rises over the game's line above it (the owner, 2026-11-28: half hidden behind
+      // it); beside the game on a computer, up to the top of the screen. What still doesn't fit scrolls.
+      const line = bar.getBoundingClientRect();
+      const room = line.height && line.bottom <= home + 1 ? home - line.bottom - 4 : home;
+      box.style.top = `${-Math.round(Math.min(over + 8 - lifted, Math.max(0, room)))}px`;
     };
     fitBox();
     requestAnimationFrame(fitBox);

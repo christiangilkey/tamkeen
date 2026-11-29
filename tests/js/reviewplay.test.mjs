@@ -280,13 +280,18 @@ test("the spot check fits a phone: the word near the top, four meanings never wi
   // "it only showed me 2 things ... neither seemed to be correct": a long meaning had stretched the two columns far wider
   // than the screen, and the box (centred) lost its top and left, the word and the right answer with them.
   const css = src("css/review.css");
-  assert.match(css, /\.rp-check-options \{ display: grid; grid-template-columns: repeat\(auto-fit, minmax\(min\(100%, 220px\), 1fr\)\);/, "one a row on a phone");
+  assert.match(css, /\.rp-check-options \{ display: grid; grid-template-columns: repeat\(auto-fit, minmax\(min\(100%, 220px\), 1fr\)\);/, "never wider than the box");
+  // on a phone two across, each column held to half the box (minmax(0, …): a long meaning wraps, never stretches it)
+  assert.match(css, /@media \(max-width: 899px\) \{\n {2}\.rp-check \{ gap: var\(--s-8\); \}\n {2}\.rp-check-options \{ grid-template-columns: repeat\(2, minmax\(0, 1fr\)\); \}/);
   assert.match(css, /\.rp-opt-text \{ min-width: 0; white-space: normal; overflow-wrap: anywhere; \}/, "a long meaning wraps in its button");
   assert.match(css, /\.rp-opt \{ position: relative; min-width: 0;/);
   assert.match(css, /justify-content: flex-start; justify-content: safe center;/, "centred only when it all fits: never cut off at the top");
   const js = src("js/game/reviewplay.js");
   assert.ok(js.indexOf('<div class="rp-check-word"') < js.indexOf('<p class="rp-check-ask">'), "the word before the question");
-  assert.match(js, /const over = box\.scrollHeight - box\.clientHeight;/, "too tall: it grows upward over the game");
+  assert.match(js, /const over = box\.scrollHeight - box\.clientHeight;/, "too tall: it grows upward");
+  // ... but stacked on a phone never over the game's line (what it is doing, the meter): the owner, 2026-11-28
+  assert.match(js, /const room = line\.height && line\.bottom <= home \+ 1 \? home - line\.bottom - 4 : home;/);
+  assert.match(css, /@media \(max-width: 899px\) and \(max-height: 700px\) \{\n {2}\.rp-check \{ gap: var\(--s-4\); \}/, "tighter on a short phone, so Done shows");
   assert.match(js, /document\.fonts\.ready\.then\(fitBox\)/, "measured again once its fonts are in");
 });
 

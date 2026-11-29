@@ -14,6 +14,7 @@ The app was called **Arabic Podcast Studio** until v0.8.0.
 
 ## Unreleased
 
+- **Fixed:** **The pond's status line stays in view during spot checks and Keep playing.** On a phone the question box slid up over the line under the game ("The line flies out…", the spot-check meter); it now fits underneath, with the four answers two across, and on a short phone it scrolls instead of covering the game.
 - **Changed:** **Keep playing at the pond takes turns.** One answer casts the line and the next reels it in: a right answer lands the fish (Common or Uncommon, as before), a wrong one lets it get away and the next answer casts again. Practice still changes no schedule, memory calls, goal or streak.
 - **Fixed:** **Friends' streak numbers are sharp.** The small streak number beside a friend's name was blurry on phones (a 3 could look like an 8); it is now drawn at a size whose pixels land on the screen's own.
 - **Improved:** **The fishing dock is the village pier.** At the pond your creature now fishes from the end of the same wooden pier as in the village: its planks, posts and edge trim, the village's iron lamp post (glowing warm at night instead of pink) and the pier's chair and bucket behind it. Hand-drawn in Aseprite.
