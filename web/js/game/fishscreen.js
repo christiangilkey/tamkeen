@@ -329,7 +329,7 @@ export function basketPanel(body, game, changed, go, close, reopen) {
   body.append(bag);
 }
 
-/** "Sell all", asked once before anything is sold: how many fish, for how many coins, and what stays. */
+/** "Sell all", asked once before anything is sold: how many fish, for how many coins, and that the aquarium's stay. */
 function sellAllBox(game, again) {
   details((d) => {
     const plan = sellAllPlan(game);
@@ -337,8 +337,7 @@ function sellAllBox(game, again) {
     return {
       title: t("Sell all"), pic: icon("basket", 96),
       facts: [fact("Fish", `<span translate="no">${fmt(plan.n)}</span>`), fact("Coins", amount("coins", plan.coins))],
-      text: plan.kept ? "The fish in your aquarium stay, and so does your biggest catch this week: it stays in the basket."
-        : "The fish in your aquarium stay. Everything in the basket is sold.",
+      text: "The fish in your aquarium stay. Everything in the basket is sold.",
       note: plan.rare ? t("{0} of these fish are Epic or rarer.", fmt(plan.rare)) : "",
       buttons: [
         { word: "Cancel", run: () => d.close() },

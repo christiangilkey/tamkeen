@@ -824,31 +824,27 @@ test("the pond's basket button says Upgrades, shows the dot, and the Basket scre
 
 // ---------- Sell all in the basket (2026-11-28) ----------
 
-test("Sell all sells every fish in the basket but the week's biggest catch, and never the aquarium's", async () => {
+test("Sell all sells every fish in the basket, Legendary and rarer and the week's biggest catch too, never the aquarium's", async () => {
   const { sellAll, sellAllPlan } = await import("../../web/js/game/fishing.js");
   const s = hatched();
   const f = fishingOf(s);
-  for (const [sp, tier] of [["guppy", 0], ["clownfish", 1], ["ray", 3], ["guppy", 5], ["marlin", 2]]) land(s, { pond: "tide", sp, tier }, () => 0.5, T0);
+  for (const [sp, tier] of [["guppy", 0], ["clownfish", 1], ["ray", 3], ["guppy", 5], ["marlin", 2], ["leviathan", 9], ["ray", 4]]) land(s, { pond: "tide", sp, tier }, () => 0.5, T0);
   assert.equal(toTank(s, 1), "");                       // the clownfish goes in the aquarium
-  const best = f.week.best;                              // the longest this week: the marlin
-  assert.equal(best.sp, "marlin");
+  assert.equal(toTank(s, f.bag.findIndex((x) => x.t === 4)), ""); // and so does a Legendary ray
+  const best = structuredClone(f.week.best);            // the week's biggest catch is still in the basket
+  assert.ok(f.bag.some((x) => x.sp === best.sp && x.cm === best.cm));
+  assert.deepEqual(f.bag.map((x) => x.t), [0, 3, 5, 2, 9], "Common up to Eternal in the basket");
   const coins = s.coins;
-  const worth = f.bag.filter((x) => x.sp !== "marlin").reduce((n, x) => n + x.w, 0);
-  assert.deepEqual(sellAllPlan(s, T0), { indexes: [0, 1, 2], n: 3, coins: worth, kept: 1, rare: 2 });
+  const worth = f.bag.reduce((n, x) => n + x.w, 0);
+  assert.deepEqual(sellAllPlan(s), { indexes: [0, 1, 2, 3, 4], n: 5, coins: worth, rare: 3 });
   assert.equal(s.coins, coins, "looking at the plan sells nothing");
-  assert.deepEqual(sellAll(s, T0), { n: 3, coins: worth, kept: 1 });
+  assert.deepEqual(sellAll(s), { n: 5, coins: worth });
   assert.equal(s.coins, coins + worth);
-  assert.deepEqual(f.bag.map((x) => x.sp), ["marlin"], "the week's biggest catch stays in the basket");
-  assert.deepEqual(f.tank.map((x) => x.sp), ["clownfish"], "the aquarium is untouched");
+  assert.deepEqual(f.bag, [], "nothing is held back: not the rarest fish, not the week's biggest catch");
+  assert.deepEqual(f.tank.map((x) => [x.sp, x.t]), [["clownfish", 1], ["ray", 4]], "the fish placed in the aquarium are untouched, Legendary or not");
   assert.deepEqual(f.week.best, best, "and the week's record is as it was");
-  assert.deepEqual(sellAll(s, T0), { n: 0, coins: 0, kept: 1 }, "nothing left to sell: nothing happens");
+  assert.deepEqual(sellAll(s), { n: 0, coins: 0 }, "nothing left to sell: nothing happens");
   assert.equal(s.coins, coins + worth);
-  // next week that fish is an ordinary one again
-  const later = new Date(T0.getTime() + 8 * 86400000);
-  assert.equal(sellAllPlan(s, later).n, 1);
-  const last = f.bag[0].w;
-  assert.deepEqual(sellAll(s, later), { n: 1, coins: last, kept: 0 });
-  assert.equal(f.bag.length, 0);
 });
 
 test("Sell all asks once first, in the app's own popup, with the count and the coins", () => {
