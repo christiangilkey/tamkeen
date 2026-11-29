@@ -18,9 +18,10 @@ function part(text, head, next) {
   return text.slice(i, j < 0 ? undefined : j);
 }
 
-test("a prototype, not yet released", () => {
+test("a row in PROTOTYPES, and the button asks feature(\"more_words\")", () => {
+  // (released or not: the owner switches it on for everyone in v0.80.0)
   assert.ok(PROTOTYPES.more_words, "a row in PROTOTYPES");
-  assert.equal(PROTOTYPES.more_words.released, false);
+  assert.equal(typeof PROTOTYPES.more_words.released, "boolean");
   assert.match(review, /moreWordsShown\(feature\("more_words"\), studied\)/, "the button asks feature(\"more_words\")");
 });
 
