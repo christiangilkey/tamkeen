@@ -1,0 +1,17 @@
+da1a6075	Schaffe die heutigen Karteikarten, damit es schlüpft, und komm dann zum Kämpfen zurück.
+9795230e	Die Karteikarten des Tages schaffen (10), Kämpfe gewinnen und Wörter speichern.
+ca17c532	Die Karteikarten des Tages zu schaffen und die Würfe der Karteikarten bringen mehr auf einmal.
+e0776449	An 2 Tagen deine Karteikarten schaffen
+336fdc62	An 3 Tagen deine Karteikarten schaffen
+c90192c2	Zehn volle Tage
+1ead6e4e	An 10 Tagen deine Karteikarten schaffen
+110bafb5	Diese Woche bisher: {0} Tag(e) mit geschafften Karteikarten.
+f4c2d67a	Gereiht nach dem Anteil der Tage dieser Woche, an denen ihr jeweils die Karteikarten des Tages geschafft habt. Fünf oder mehr Tage in einer Woche bringen dich eine Liga hinauf; einer oder keiner eine hinunter.
+ffa8f148	Sammelt sich nach einem weiteren Tag mit geschafften Karteikarten von selbst
+71f70b60	Sammelt sich nach {0} weiteren Tagen mit geschafften Karteikarten von selbst
+fd2f7c92	Tippe auf ein Gebäude, über dem ein Licht schwebt, um seinen Glimmer einzusammeln. Nach {0} Tagen mit geschafften Karteikarten sammelt er sich von selbst.
+0d60003a	Schaffe die Karteikarten des Tages: Jedes Gebäude macht für den Rest des Tages die Hälfte mehr, und zwei Stunden Glimmer kommen auf einmal.
+a6c19af5	Eine Liga aufsteigen (an 5 Tagen einer Woche deine Karteikarten schaffen): 2.
+03f1b7b6	An {0} Tagen deine Karteikarten schaffen
+bcbeff03	Jeder Tag, an dem du deine Karteikarten schaffst, zählt.
+01d09502	Es teilt Tamkeen mit, wie deine Wiederholungen laufen, damit sie für dein Wesen zählen: ein wenig für die Wiederholungen jedes Tages und einen Bonus für Karten, die reifen. Dafür werden nur Zahlen gesendet. Mit dem Schalter oben hält es außerdem diesen einen Stapel und deine gespeicherten Wörter abgeglichen. Alles bleibt auf diesem Computer. Wenn du das Add-on installiert hast, bevor es die Synchronisierung gab, lade es herunter und installiere es erneut.

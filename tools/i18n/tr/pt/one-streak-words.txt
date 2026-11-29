@@ -1,0 +1,17 @@
+da1a6075	Termine os cartões de hoje para ele chocar, depois volte para a batalha.
+9795230e	Terminar os cartões do dia (10), vencer batalhas e salvar palavras.
+ca17c532	Terminar os cartões do dia e as rolagens dos cartões mandam mais de uma vez.
+e0776449	Terminar os cartões do dia 2 vezes
+336fdc62	Terminar os cartões do dia 3 vezes
+c90192c2	Dez dias completos
+1ead6e4e	Terminar os cartões do dia 10 vezes
+110bafb5	Nesta semana até agora: {0} dia{1} com os cartões terminados.
+f4c2d67a	Classificados pela parte dos dias desta semana em que cada um terminou os cartões do dia. Cinco dias ou mais numa semana fazem você subir uma liga; um ou nenhum, descer.
+ffa8f148	Passa a ser coletado sozinho depois de mais um dia com os cartões terminados
+71f70b60	Passa a ser coletado sozinho depois de mais {0} dias com os cartões terminados
+fd2f7c92	Toque em uma construção com uma luz flutuando em cima para coletar o brilho dela. Depois de {0} dias com os cartões terminados, ele se coleta sozinho.
+0d60003a	Termine os cartões do dia: cada construção produz metade a mais pelo resto do dia, e chegam de uma vez duas horas de brilho.
+a6c19af5	Subir de liga (terminar seus cartões em 5 dias de uma semana): 2.
+03f1b7b6	Terminar os cartões do dia {0} vezes
+bcbeff03	Conta cada dia em que você termina seus cartões.
+01d09502	Ele conta ao Tamkeen como estão indo suas revisões, para que elas contem para sua criatura: um pouco pelas revisões de cada dia, e um bônus pelos cartões que amadurecem. Para isso, só números são enviados. Com o botão acima ativado, ele também mantém esse baralho e suas palavras salvas sincronizados. Tudo fica neste computador. Se você instalou o complemento antes de a sincronização existir, baixe e instale de novo.

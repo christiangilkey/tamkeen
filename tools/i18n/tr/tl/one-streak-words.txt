@@ -1,0 +1,17 @@
+da1a6075	Tapusin ang mga flashcard ngayong araw para mapisa ito, saka bumalik sa laban.
+9795230e	Tapusin ang mga flashcard ng araw (10), manalo sa mga laban, at mag-save ng mga salita.
+ca17c532	Ang pagtatapos ng mga flashcard ng araw at ang mga roll ng flashcard ay nagpapadala ng mas marami nang sabay.
+e0776449	Tapusin ang mga flashcard ng araw nang 2 beses
+336fdc62	Tapusin ang mga flashcard ng araw nang 3 beses
+c90192c2	Sampung buong araw
+1ead6e4e	Tapusin ang mga flashcard ng araw nang 10 beses
+110bafb5	Ngayong linggo sa ngayon: {0} araw na natapos ang mga flashcard.
+f4c2d67a	Niraranggo ayon sa bahagi ng mga araw ngayong linggo na natapos ng bawat isa sa inyo ang mga flashcard ng araw. Lima o higit pang araw sa isang linggo ang nagpapaakyat sa iyo ng isang liga; isa o wala ang nagpapababa.
+ffa8f148	Kusang maiipon pagkatapos ng isa pang araw na natapos ang mga flashcard
+71f70b60	Kusang maiipon pagkatapos ng {0} pang araw na natapos ang mga flashcard
+fd2f7c92	Pindutin ang gusaling may ilaw na lumulutang sa ibabaw para ipunin ang liwanag nito. Pagkatapos ng {0} araw na natapos ang mga flashcard, kusa na itong naiipon.
+0d60003a	Tapusin ang mga flashcard ng araw: gumagawa ang bawat gusali ng kalahati pa sa natitirang bahagi ng araw, at sabay na dumarating ang dalawang oras na liwanag.
+a6c19af5	Umakyat ng liga (tapusin ang mga flashcard mo sa 5 araw ng isang linggo): 2.
+03f1b7b6	Tapusin ang mga flashcard ng araw nang {0} beses
+bcbeff03	Nabibilang ang bawat araw na natapos mo ang mga flashcard mo.
+01d09502	Sinasabi nito sa Tamkeen kung kumusta ang mga review mo, para mabilang sila para sa nilalang mo: kaunti para sa mga review ng bawat araw, at bonus para sa mga card na nag-mature. Para dito, mga numero lang ang ipinapadala. Kapag naka-on ang switch sa itaas, pinapanatili rin nitong magkatugma ang deck na iyon at ang mga naka-save mong salita. Lahat ay nananatili sa computer na ito. Kung na-install mo ang add-on bago nagkaroon ng sync, i-download at i-install ulit ito.

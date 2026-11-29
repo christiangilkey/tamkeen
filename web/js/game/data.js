@@ -10,6 +10,11 @@ import { PROPS as ARENA_PROPS, TERRAIN as ARENA_GROUND, terrainArtFiles as arena
 import { FISH, FISH_ART, RODS } from "./fishdata.js";
 import { feature } from "../prototype.js";
 
+/** A line's words as they stand now: with one streak (prototype "one_streak", the owner, 2026-11-29: no daily minutes
+ * goal; finishing the day's flashcards is what counts) its `one` wording where it has one, else its own. `key`: "text"
+ * or "name". */
+export const said = (x, key = "text") => (x && feature("one_streak") && x.one && x.one[key]) || (x && x[key]) || "";
+
 // ---------- colours ----------
 // Parts are drawn in these exact "key" colours; the app swaps them for each creature's own.
 export const KEY = {
@@ -559,7 +564,7 @@ export const BATTLE_UNLOCK_WORDS = 20; // saved vocab words needed before battle
 export const STRUCTURES = [
   { id: "word_sprout", name: "Word Sprout", rate: 12, cost: 40, trait: "curious", text: "A plant that grows glowing letters. Does best for the curious: looking words up." },
   { id: "echo_shell", name: "Echo Shell", rate: 20, cost: 150, trait: "listener", text: "A shell that hums with what it has heard. Does best for listeners.",
-    need: { stat: "goals", n: 2, text: "Reach your daily goal twice" } },
+    need: { stat: "goals", n: 2, text: "Reach your daily goal twice", one: { text: "Finish your flashcards on 2 days" } } },
   { id: "page_lantern", name: "Page Lantern", rate: 20, cost: 150, trait: "reader", text: "A lantern folded from pages. Does best for readers.",
     need: { stat: "lookups", n: 30, text: "Look up 30 words" } },
   { id: "ink_well", name: "Ink Well", rate: 34, cost: 500, trait: "collector", text: "A small well of ink. Does best for collectors of words.",
@@ -574,7 +579,7 @@ export const TIER_COST = [0, 1, 5, 22];    // how much more each tier costs (tie
 // Six plots across the habitat. `x` is where each stands in the scene; `need` opens it (or a key does).
 export const PLOTS = [
   { x: 28, need: { hatched: true, text: "Hatch your first creature" } },
-  { x: 292, need: { stat: "goals", n: 3, text: "Reach your daily goal 3 times" } },
+  { x: 292, need: { stat: "goals", n: 3, text: "Reach your daily goal 3 times", one: { text: "Finish your flashcards on 3 days" } } },
   { x: 80, need: { stat: "words", n: 30, text: "Save 30 words" } },
   { x: 240, need: { streak: 5, text: "Keep a 5-day streak" } },
   { x: 132, need: { mature: 10, text: "Know 10 words well (through battles)" } },
@@ -610,7 +615,7 @@ export const LEAGUES = ["Bronze", "Silver", "Gold", "Diamond"];
 export const BADGES = [
   { id: "first_word", name: "First word", text: "Look up a word" },
   { id: "first_hatch", name: "First hatch", text: "Hatch an egg" },
-  { id: "goal_10", name: "Ten goals", text: "Reach your daily goal 10 times" },
+  { id: "goal_10", name: "Ten goals", text: "Reach your daily goal 10 times", one: { name: "Ten full days", text: "Finish your flashcards on 10 days" } },
   { id: "streak_7", name: "One week", text: "A 7-day streak" },
   { id: "streak_30", name: "One month", text: "A 30-day streak" },
   { id: "streak_100", name: "Hundred days", text: "A 100-day streak" },

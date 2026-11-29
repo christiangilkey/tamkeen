@@ -62,7 +62,7 @@ export function taskName(step) {
   if (step.kind === "cards") return t("Review {0} cards", fmt(n));
   if (step.kind === "pages") return t("Read {0} pages", fmt(n));
   if (step.kind === "adds") return n === 1 ? t("Add a new thing to your Library") : t("Add {0} new things to your Library", fmt(n));
-  if (step.kind === "goal") return t("Reach your daily goal on {0} days", fmt(n));
+  if (step.kind === "goal") return feature("one_streak") ? t("Finish your flashcards on {0} days", fmt(n)) : t("Reach your daily goal on {0} days", fmt(n));
   if (step.kind === "fish") return n === 1 ? t("Catch a fish") : t("Catch {0} fish", fmt(n));
   if (step.kind === "crops") return t("Bring {0} × {1}", fmt(n), t(GROUP_NAME[step.want] || (cropById(step.want) || {}).name || step.want));
   return "";
@@ -75,7 +75,7 @@ function countsText(kind) {
     cards: "Every card you answer in your flashcards counts.",
     pages: "Pages you read in Books and the reader count.",
     adds: "Things you add to your Library yourself count: a podcast, a book, a page, a file of your own.",
-    goal: "Each day you reach your daily goal counts.",
+    goal: feature("one_streak") ? "Each day you finish your flashcards counts." : "Each day you reach your daily goal counts.",
     fish: "Fish you catch at the pond count.",
     crops: "Grow them on your farm and bring them here.",
   }[kind] || "";

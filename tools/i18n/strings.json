@@ -15025,6 +15025,11 @@
   "f": "web/js/game/battle-ui.js"
  },
  {
+  "id": "da1a6075",
+  "k": "Finish today's flashcards to hatch it, then come back to battle.",
+  "f": "web/js/game/battle-ui.js"
+ },
+ {
   "id": "50c5f1c3",
   "k": "Reach today's goal to hatch it, then come back to battle.",
   "f": "web/js/game/battle-ui.js"
@@ -16085,6 +16090,11 @@
   "f": "web/js/game/currencies.js"
  },
  {
+  "id": "9795230e",
+  "k": "Finish the day's flashcards (10), win battles, and save words.",
+  "f": "web/js/game/currencies.js"
+ },
+ {
   "id": "82f6dc31",
   "k": "Sell the fish you catch, and fill the Muffles' orders in the market ({0} each, three a day).",
   "f": "web/js/game/currencies.js"
@@ -16147,6 +16157,11 @@
  {
   "id": "7f960d9d",
   "k": "Clearing the day's flashcards, reaching your daily goal and flashcard rolls send more at once.",
+  "f": "web/js/game/currencies.js"
+ },
+ {
+  "id": "ca17c532",
+  "k": "Finishing the day's flashcards and flashcard rolls send more at once.",
   "f": "web/js/game/currencies.js"
  },
  {
@@ -18015,6 +18030,11 @@
   "f": "web/js/game/data.js"
  },
  {
+  "id": "e0776449",
+  "k": "Finish your flashcards on 2 days",
+  "f": "web/js/game/data.js"
+ },
+ {
   "id": "8a51e70b",
   "k": "Page Lantern",
   "f": "web/js/game/data.js"
@@ -18082,6 +18102,11 @@
  {
   "id": "ea9f375d",
   "k": "Reach your daily goal 3 times",
+  "f": "web/js/game/data.js"
+ },
+ {
+  "id": "336fdc62",
+  "k": "Finish your flashcards on 3 days",
   "f": "web/js/game/data.js"
  },
  {
@@ -18267,6 +18292,16 @@
  {
   "id": "d5913b18",
   "k": "Reach your daily goal 10 times",
+  "f": "web/js/game/data.js"
+ },
+ {
+  "id": "c90192c2",
+  "k": "Ten full days",
+  "f": "web/js/game/data.js"
+ },
+ {
+  "id": "1ead6e4e",
+  "k": "Finish your flashcards on 10 days",
   "f": "web/js/game/data.js"
  },
  {
@@ -20925,6 +20960,11 @@
   "f": "web/js/game/friend-bar.js"
  },
  {
+  "id": "110bafb5",
+  "k": "This week so far: {0} day{1} with the flashcards finished.",
+  "f": "web/js/game/friend-bar.js"
+ },
+ {
   "id": "ed598046",
   "k": "This week so far: {0} day{1} with the goal reached.",
   "f": "web/js/game/friend-bar.js"
@@ -21275,6 +21315,11 @@
   "f": "web/js/game/friends-game.js"
  },
  {
+  "id": "f4c2d67a",
+  "k": "Ranked by the share of days this week each of you finished the day's flashcards. Five or more days in a week moves you up a league; one or none moves you down.",
+  "f": "web/js/game/friends-game.js"
+ },
+ {
   "id": "75a9d140",
   "k": "Ranked by the share of days this week each of you reached your own daily goal, whatever its size. Five or more days in a week moves you up a league; one or none moves you down.",
   "f": "web/js/game/friends-game.js"
@@ -21367,6 +21412,16 @@
  {
   "id": "84466168",
   "k": "Nothing to collect yet",
+  "f": "web/js/game/garden.js"
+ },
+ {
+  "id": "ffa8f148",
+  "k": "Collects itself after one more day of finished flashcards",
+  "f": "web/js/game/garden.js"
+ },
+ {
+  "id": "71f70b60",
+  "k": "Collects itself after {0} more days of finished flashcards",
   "f": "web/js/game/garden.js"
  },
  {
@@ -22805,8 +22860,18 @@
   "f": "web/js/game/info.js"
  },
  {
+  "id": "fd2f7c92",
+  "k": "Tap a building with a light bobbing over it to gather its glow. After {0} days of finished flashcards it gathers itself.",
+  "f": "web/js/game/info.js"
+ },
+ {
   "id": "5aafc95b",
   "k": "Tap a building with a light bobbing over it to gather its glow. After {0} daily goals it gathers itself.",
+  "f": "web/js/game/info.js"
+ },
+ {
+  "id": "0d60003a",
+  "k": "Finish the day's flashcards: every building makes half as much again for the rest of the day, and two hours of glow arrive at once.",
   "f": "web/js/game/info.js"
  },
  {
@@ -22857,6 +22922,11 @@
  {
   "id": "4254141b",
   "k": "Your guild beats the weekly raid boss: 3.",
+  "f": "web/js/game/info.js"
+ },
+ {
+  "id": "a6c19af5",
+  "k": "Rise a league (finish your flashcards on 5 days of a week): 2.",
   "f": "web/js/game/info.js"
  },
  {
@@ -24260,6 +24330,11 @@
   "f": "web/js/game/quests-ui.js"
  },
  {
+  "id": "03f1b7b6",
+  "k": "Finish your flashcards on {0} days",
+  "f": "web/js/game/quests-ui.js"
+ },
+ {
   "id": "266b333c",
   "k": "Reach your daily goal on {0} days",
   "f": "web/js/game/quests-ui.js"
@@ -24302,6 +24377,11 @@
  {
   "id": "65c13b68",
   "k": "Things you add to your Library yourself count: a podcast, a book, a page, a file of your own.",
+  "f": "web/js/game/quests-ui.js"
+ },
+ {
+  "id": "bcbeff03",
+  "k": "Each day you finish your flashcards counts.",
   "f": "web/js/game/quests-ui.js"
  },
  {
@@ -28040,6 +28120,11 @@
   "f": "web/js/pages/home.js"
  },
  {
+  "id": "1862828e",
+  "k": "It grows with the XP you earn while studying.",
+  "f": "web/js/pages/home.js"
+ },
+ {
   "id": "f7c5032d",
   "k": "It grows with the XP you earn while studying, and the ring round it fills toward today's goal.",
   "f": "web/js/pages/home.js"
@@ -30535,6 +30620,16 @@
   "f": "web/js/pages/settings.js"
  },
  {
+  "id": "01d09502",
+  "k": "It tells Tamkeen how your reviews are going, so they count toward your creature: a little for each day's reviews, and a bonus for cards that become mature. For that, only numbers are sent. With the switch above on, it also keeps that one deck and your saved words in step. Everything stays on this computer. If you installed the add-on before the sync existed, download and install it again.",
+  "f": "web/js/pages/settings.js"
+ },
+ {
+  "id": "cccca32e",
+  "k": "It tells Tamkeen how your reviews are going, so they count toward your creature: clearing what is due is the day's goal (whatever the number of cards), and cards that become mature earn a bonus. For that, only numbers are sent. With the switch above on, it also keeps that one deck and your saved words in step. Everything stays on this computer. If you installed the add-on before the sync existed, download and install it again.",
+  "f": "web/js/pages/settings.js"
+ },
+ {
   "id": "0ca0b563",
   "k": "Anki (optional)",
   "f": "web/js/pages/settings.js"
@@ -30572,11 +30667,6 @@
  {
   "id": "346217cc",
   "k": "What the add-on does",
-  "f": "web/js/pages/settings.js"
- },
- {
-  "id": "cccca32e",
-  "k": "It tells Tamkeen how your reviews are going, so they count toward your creature: clearing what is due is the day's goal (whatever the number of cards), and cards that become mature earn a bonus. For that, only numbers are sent. With the switch above on, it also keeps that one deck and your saved words in step. Everything stays on this computer. If you installed the add-on before the sync existed, download and install it again.",
   "f": "web/js/pages/settings.js"
  },
  {

@@ -154,3 +154,30 @@ test("the screens: one streak in the game's bar, no minutes goal, no ring, no se
   const info = read("web/js/game/info.js");
   assert.match(info, /title: "Daily streak"/);
 });
+
+test("the goal's old wording says what counts now: the day's flashcards (plots, the badge, quests, the league, the garden)", async () => {
+  const { BADGES, PLOTS, STRUCTURES, said } = await import("../../web/js/game/data.js");
+  const { CURRENCIES } = await import("../../web/js/game/currencies.js");
+  const goal10 = BADGES.find((b) => b.id === "goal_10");
+  assert.equal(said(goal10), "Finish your flashcards on 10 days");
+  assert.equal(said(goal10, "name"), "Ten full days");
+  assert.equal(said(STRUCTURES.find((s) => s.id === "echo_shell").need), "Finish your flashcards on 2 days");
+  assert.equal(said(PLOTS[1].need), "Finish your flashcards on 3 days");
+  assert.equal(said(BADGES.find((b) => b.id === "streak_7")), "A 7-day streak", "a line with nothing new keeps its words");
+  assert.match(said(CURRENCIES.coins.get[0]), /^Finish the day's flashcards \(10\)/);
+  assert.doesNotMatch(said(CURRENCIES.glow.get[1]), /daily goal/);
+  for (const [file, re] of [
+    ["web/js/game/quests-ui.js", /feature\("one_streak"\) \? t\("Finish your flashcards on \{0\} days"/],
+    ["web/js/game/quests-ui.js", /feature\("one_streak"\) \? "Each day you finish your flashcards counts\."/],
+    ["web/js/game/garden.js", /t\("Collects itself after \{0\} more days of finished flashcards", f\.goalsLeft\)/],
+    ["web/js/game/friends-game.js", /feature\("one_streak"\) \? "Ranked by the share of days this week each of you finished the day's flashcards\./],
+    ["web/js/game/friend-bar.js", /with the flashcards finished\./],
+    ["web/js/game/battle-ui.js", /Finish today's flashcards to hatch it/],
+    ["web/js/game/info.js", /days of finished flashcards it gathers itself/],
+    ["web/js/game/info.js", /Rise a league \(finish your flashcards on 5 days of a week\)/],
+    ["web/js/pages/home.js", /feature\("one_streak"\) \? "It grows with the XP you earn while studying\."/],
+    ["web/js/pages/settings.js", /a little for each day's reviews, and a bonus for cards that become/],
+    ["web/js/game/creatures.js", /infoBox\(said\(b, "name"\)/],
+    ["web/js/game/idle.js", /Not yet: \$\{said\(s\.need\)\}/],
+  ]) assert.match(read(file), re, file);
+});

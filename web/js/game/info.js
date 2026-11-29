@@ -4,7 +4,7 @@
 
 import { esc, h } from "../app.js";
 import { icon as lineIcon } from "../icons.js";
-import { CATALOG, FOODS, GROWN, SHOP_MOVES, STAGES, SUPPLIES, TRAITS, TYPES, VARIANTS, beastById } from "./data.js";
+import { CATALOG, FOODS, GROWN, SHOP_MOVES, STAGES, SUPPLIES, TRAITS, TYPES, VARIANTS, beastById, said } from "./data.js";
 import { describe, isGrown, stageOf } from "./genome.js";
 import { AUTO_GOALS, CARDS_GLOW_MIN, FEEDS_PER_DAY, OFFLINE_HOURS, garden, hearts, totalRate } from "./idle.js";
 import { ADULT_XP, BASICS_DAY_CAP, BASICS_XP, BATTLE_XP_FLOOR, BOTH_COINS, BOTH_XP, DAILY_COMPLETE_XP, FULLY_GROWN_COINS, HABIT_XP, MOVE_SHOP_SIZE, REVIEW_CLEAR_CARDS, SHOP_SIZE, WELL_KNOWN_XP, flameOf, levelOf, variantOptions } from "./rules.js";
@@ -181,8 +181,10 @@ const EARNED = {
       now: `You have ${fmt(g.glow)} glow${waiting >= 1 ? `, and ${fmt(waiting)} more is waiting in your buildings` : ""}. Your buildings make ${fmt(totalRate(game))} an hour.`,
       get: [
         `Buildings in your garden make it all day, even while the app is closed (up to ${OFFLINE_HOURS} hours' worth waits for you).`,
-        `Tap a building with a light bobbing over it to gather its glow. After ${AUTO_GOALS} daily goals it gathers itself.`,
-        "Reach your daily goal: every building makes half as much again for the rest of the day, and two hours of glow arrive at once.",
+        feature("one_streak") ? `Tap a building with a light bobbing over it to gather its glow. After ${AUTO_GOALS} days of finished flashcards it gathers itself.`
+          : `Tap a building with a light bobbing over it to gather its glow. After ${AUTO_GOALS} daily goals it gathers itself.`,
+        feature("one_streak") ? "Finish the day's flashcards: every building makes half as much again for the rest of the day, and two hours of glow arrive at once."
+          : "Reach your daily goal: every building makes half as much again for the rest of the day, and two hours of glow arrive at once.",
         `Clear the day's flashcards in the vocab reviewer (${REVIEW_CLEAR_CARDS} cards or more, with none left due): an hour of your garden's glow at once, and never less than ${CARDS_GLOW_MIN}. Battles pay coins instead.`,
         "Remember a card in the vocab reviewer: each one rolls for a reward, most often glow. The rarer the roll, the more of your garden's glow it brings, from a minute's worth to half a day's, so a bigger garden makes every card worth more. Tap the luck chip in the reviewer to see your chances.",
         "Each kind of building makes more for one study habit, and each heart on your creature adds a little.",
@@ -203,7 +205,7 @@ const EARNED = {
       get: [
         "Earn a badge: 2 each.",
         "Your guild beats the weekly raid boss: 3.",
-        "Rise a league (reach your daily goal on 5 days of a week): 2.",
+        feature("one_streak") ? "Rise a league (finish your flashcards on 5 days of a week): 2." : "Rise a league (reach your daily goal on 5 days of a week): 2.",
         "Full bloom, when every garden plot holds a fully grown building: 10.",
         "A rare roll in the vocab reviewer: a card you remember now and then finds a gem or more (a Legendary roll or better).",
         "Gems only come from things you do. They are never sold for money.",
@@ -263,8 +265,8 @@ export function openCurrency(kind, game, go = null, { here = null } = {}) {
   const { body, close } = sheet(c.name, c.icon, { over: true });
   body.closest(".game-sheet").classList.add("cur-sheet");
   const shown = (l) => !l.prototype || feature(l.prototype); // (a prototype's line only while it is on)
-  body.append(h(`<div><strong>How to get it</strong>${list(c.get.filter(shown).map((l) => esc(l.text)))}</div>`));
-  body.append(h(`<div><strong>What it's for</strong>${list(c.use.filter(shown).map((l) => esc(l.text)))}</div>`));
+  body.append(h(`<div><strong>How to get it</strong>${list(c.get.filter(shown).map((l) => esc(said(l))))}</div>`));
+  body.append(h(`<div><strong>What it's for</strong>${list(c.use.filter(shown).map((l) => esc(said(l))))}</div>`));
   const more = [];
   if (c.open && go && c.open.tab !== here) more.push({ label: c.open.word, pic: c.icon, run: () => go(c.open.tab) });
   if (c.more && EARNED[c.more]) more.push({ label: "Tell me more", pic: lineIcon("question", 18), run: () => openEarned(c.more, game, go || (() => {}), { over: true }) });

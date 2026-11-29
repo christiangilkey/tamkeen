@@ -1,0 +1,17 @@
+da1a6075	Finis les cartes du jour pour qu'il éclose, puis reviens combattre.
+9795230e	Finir les cartes du jour (10), gagner des combats et enregistrer des mots.
+ca17c532	Finir les cartes du jour et les tirages des cartes en envoient davantage d'un coup.
+e0776449	Finir les cartes du jour 2 fois
+336fdc62	Finir les cartes du jour 3 fois
+c90192c2	Dix jours complets
+1ead6e4e	Finir les cartes du jour 10 fois
+110bafb5	Cette semaine pour l'instant : {0} jour{1} avec les cartes finies.
+f4c2d67a	Classés selon la part des jours de cette semaine où chacun a fini les cartes du jour. Cinq jours ou plus dans la semaine vous font monter d'une ligue ; un ou aucun vous font descendre.
+ffa8f148	Se récolte tout seul après un jour de plus avec les cartes finies
+71f70b60	Se récolte tout seul après {0} jours de plus avec les cartes finies
+fd2f7c92	Touchez un bâtiment surmonté d'une lumière qui flotte pour récolter sa lueur. Après {0} jours avec les cartes finies, elle se récolte toute seule.
+0d60003a	Finis les cartes du jour : chaque bâtiment produit moitié plus pour le reste de la journée, et deux heures de lueur arrivent d'un coup.
+a6c19af5	Monter d'une ligue (finir vos cartes 5 jours dans la semaine) : 2.
+03f1b7b6	Finir les cartes du jour {0} fois
+bcbeff03	Chaque jour où vous finissez vos cartes compte.
+01d09502	Il indique à Tamkeen comment se passent vos révisions, pour qu'elles comptent pour votre créature : un peu pour les révisions de chaque jour, et un bonus pour les cartes qui deviennent matures. Pour cela, seuls des chiffres sont envoyés. Avec l'interrupteur ci-dessus activé, il garde aussi ce paquet et vos mots enregistrés synchronisés. Tout reste sur cet ordinateur. Si vous avez installé le module avant l'arrivée de la synchronisation, téléchargez-le et installez-le à nouveau.

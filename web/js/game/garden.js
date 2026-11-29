@@ -67,7 +67,9 @@ export function gardenPanel(body, game, changed, go = () => {}) {
     all.querySelector("span").textContent = f.waiting >= 1 ? t("Collect {0} glow", fmt(f.waiting)) : t("Nothing to collect yet");
     all.onclick = () => { collect(game); act(""); };
     top.append(all);
-    top.append(h(`<p class="gs-state muted">${f.goalsLeft === 1 ? t("Collects itself after one more daily goal")
+    top.append(h(`<p class="gs-state muted">${feature("one_streak") // (one streak: days of finished flashcards)
+      ? (f.goalsLeft === 1 ? t("Collects itself after one more day of finished flashcards") : t("Collects itself after {0} more days of finished flashcards", f.goalsLeft))
+      : f.goalsLeft === 1 ? t("Collects itself after one more daily goal")
       : t("Collects itself after {0} more daily goals", f.goalsLeft)}</p>`));
   }
   if (f.bloom) top.append(h(`<p class="gs-state">${icon("trophy")}<span>Full bloom: every plot holds a fully grown building.</span></p>`));

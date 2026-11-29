@@ -1,0 +1,17 @@
+da1a6075	Humana ang mga flashcard karong adlawa aron mapusa kini, unya balik sa away.
+9795230e	Humana ang mga flashcard sa adlaw (10), pagdaog sa mga away, ug pag-save og mga pulong.
+ca17c532	Ang paghuman sa mga flashcard sa adlaw ug ang mga roll sa flashcard mopadala og dugang dungan.
+e0776449	Humana ang mga flashcard sa adlaw sa 2 ka higayon
+336fdc62	Humana ang mga flashcard sa adlaw sa 3 ka higayon
+c90192c2	Napulo ka tibuok adlaw
+1ead6e4e	Humana ang mga flashcard sa adlaw sa 10 ka higayon
+110bafb5	Karong semanaha hangtod karon: {0} ka adlaw nga nahuman ang mga flashcard.
+f4c2d67a	Gihan-ay sumala sa bahin sa mga adlaw karong semanaha nga ang matag usa kaninyo nakahuman sa mga flashcard sa adlaw. Lima ka adlaw o labaw sa usa ka semana mopasaka nimo og usa ka liga; usa o wala mopanaog nimo.
+ffa8f148	Kusang makuha human sa usa pa ka adlaw nga nahuman ang mga flashcard
+71f70b60	Kusang makuha human sa {0} pa ka adlaw nga nahuman ang mga flashcard
+fd2f7c92	I-tap ang building nga naay suga nga naglutaw-lutaw sa ibabaw aron makuha ang sanag niini. Human sa {0} ka adlaw nga nahuman ang mga flashcard, kini na ang motigom sa kaugalingon.
+0d60003a	Humana ang mga flashcard sa adlaw: ang matag building mohimo og katunga pa sa nahabilin nga adlaw, ug moabot dungan ang duha ka oras nga sanag.
+a6c19af5	Mosaka og liga (humana ang imong mga flashcard sa 5 ka adlaw sa usa ka semana): 2.
+03f1b7b6	Humana ang mga flashcard sa adlaw sa {0} ka higayon
+bcbeff03	Maihap ang matag adlaw nga mahuman nimo ang imong mga flashcard.
+01d09502	Isulti niini sa Tamkeen kung unsa ang dagan sa imong mga review, aron maihap kini para sa imong linalang: gamay para sa mga review sa matag adlaw, ug bonus para sa mga card nga mahamtong. Para niana, mga numero ra ang ipadala. Kung naka-on ang switch sa ibabaw, ipadayon usab niini nga parehas ang maong deck ug ang imong gi-save nga mga pulong. Ang tanan magpabilin niini nga computer. Kung imong gi-install ang add-on sa wala pa ang sync, i-download ug i-install kini pag-usab.

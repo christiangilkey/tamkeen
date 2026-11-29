@@ -391,7 +391,8 @@ export function friendsHelp(game, go, opts = {}) {
       "Each week has its own rule for friend battles: it is under This week's rule.",
       "Friend battles count for your skill rating, and your record against each friend is kept."),
     helpPart("The league",
-      "Ranked by the share of days this week each of you reached your own daily goal, whatever its size. Five or more days in a week moves you up a league; one or none moves you down."),
+      feature("one_streak") ? "Ranked by the share of days this week each of you finished the day's flashcards. Five or more days in a week moves you up a league; one or none moves you down."
+        : "Ranked by the share of days this week each of you reached your own daily goal, whatever its size. Five or more days in a week moves you up a league; one or none moves you down."),
     helpPart("Guild raid",
       "Every right answer in a battle this week, by anyone in the guild, takes one off.",
       "Beat the boss together for 150 XP and 20 coins each. A new boss arrives on Monday."),

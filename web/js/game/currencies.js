@@ -20,7 +20,7 @@ export const CURRENCIES = {
   coins: {
     name: "Coins", icon: "coin",
     get: [
-      { text: "Reach your daily goal (10), win battles, and save words.", from: [["rules.js", "reachGoal"], ["rules.js", "finishBattle"], ["rules.js", "earn"]] },
+      { text: "Reach your daily goal (10), win battles, and save words.", one: { text: "Finish the day's flashcards (10), win battles, and save words." }, from: [["rules.js", "reachGoal"], ["rules.js", "finishBattle"], ["rules.js", "earn"]] },
       { text: `Sell the fish you catch, and fill the Muffles' orders in the market (${ORDER_COINS} each, three a day).`, from: [["fishing.js", "sell"], ["farmuses.js", "fillOrder"]] },
       { text: `Extras: a new level, your guild's raid win, a fully grown creature (${FULLY_GROWN_COINS}), and a battle plus your flashcards on one day (${BOTH_COINS}).`,
         from: [["rules.js", "claimRaid"], ["rules.js", "grow"], ["rules.js", "payBoth"]] },
@@ -49,7 +49,7 @@ export const CURRENCIES = {
     name: "Glow", icon: "glow",
     get: [
       { text: "The buildings in your garden make it, even while the app is closed.", from: [["idle.js", "tick"], ["idle.js", "collect"]] },
-      { text: "Clearing the day's flashcards, reaching your daily goal and flashcard rolls send more at once.", from: [["idle.js", "cardsGlow"], ["loot.js", "payReward"]] },
+      { text: "Clearing the day's flashcards, reaching your daily goal and flashcard rolls send more at once.", one: { text: "Finishing the day's flashcards and flashcard rolls send more at once." }, from: [["idle.js", "cardsGlow"], ["loot.js", "payReward"]] },
     ],
     use: [
       { text: "New buildings, and growing them so they make more.", from: [["idle.js", "build"], ["idle.js", "upgrade"]] },

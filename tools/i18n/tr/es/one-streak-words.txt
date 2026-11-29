@@ -1,0 +1,17 @@
+da1a6075	Termina las tarjetas de hoy para que salga del huevo, y luego vuelve a la batalla.
+9795230e	Terminar las tarjetas del día (10), ganar batallas y guardar palabras.
+ca17c532	Terminar las tarjetas del día y las tiradas de las tarjetas envían más de golpe.
+e0776449	Terminar las tarjetas del día 2 veces
+336fdc62	Terminar las tarjetas del día 3 veces
+c90192c2	Diez días completos
+1ead6e4e	Terminar las tarjetas del día 10 veces
+110bafb5	Esta semana, hasta ahora: {0} día{1} con las tarjetas terminadas.
+f4c2d67a	Clasificados según la parte de los días de esta semana en que cada uno terminó las tarjetas del día. Cinco días o más en una semana te suben una liga; uno o ninguno te bajan.
+ffa8f148	Se recoge solo tras un día más con las tarjetas terminadas
+71f70b60	Se recoge solo tras {0} días más con las tarjetas terminadas
+fd2f7c92	Toca un edificio con una luz flotando encima para recoger su brillo. Después de {0} días con las tarjetas terminadas, se recoge solo.
+0d60003a	Termina las tarjetas del día: cada edificio produce la mitad más durante el resto del día, y llegan de golpe dos horas de brillo.
+a6c19af5	Subir de liga (terminar tus tarjetas 5 días de una semana): 2.
+03f1b7b6	Terminar las tarjetas del día {0} veces
+bcbeff03	Cuenta cada día que terminas tus tarjetas.
+01d09502	Le cuenta a Tamkeen cómo van tus repasos para que cuenten para tu criatura: un poco por los repasos de cada día, y una bonificación por las tarjetas que maduran. Para eso solo se envían números. Con el interruptor de arriba activado, también mantiene ese mazo y tus palabras guardadas sincronizados. Todo se queda en este ordenador. Si instalaste el complemento antes de que existiera la sincronización, descárgalo e instálalo de nuevo.

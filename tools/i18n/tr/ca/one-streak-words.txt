@@ -1,0 +1,17 @@
+da1a6075	Acaba les targetes d'avui perquè surti de l'ou, i després torna a la batalla.
+9795230e	Acaba les targetes del dia (10), guanya batalles i desa paraules.
+ca17c532	Acabar les targetes del dia i les tirades de les targetes n'envien més de cop.
+e0776449	Acabar les targetes del dia 2 vegades
+336fdc62	Acabar les targetes del dia 3 vegades
+c90192c2	Deu dies complets
+1ead6e4e	Acabar les targetes del dia 10 vegades
+110bafb5	Aquesta setmana, de moment: {0} dies amb les targetes acabades.
+f4c2d67a	Classificats segons la part dels dies d'aquesta setmana que cadascú ha acabat les targetes del dia. Cinc dies o més en una setmana et fan pujar una lliga; un o cap te'n fan baixar.
+ffa8f148	Es recull sol després d'un dia més amb les targetes acabades
+71f70b60	Es recull sol després de {0} dies més amb les targetes acabades
+fd2f7c92	Toca un edifici amb una llum que hi suri a sobre per recollir-ne el brill. Després de {0} dies amb les targetes acabades, es recull tot sol.
+0d60003a	Acaba les targetes del dia: cada edifici fa la meitat més durant la resta del dia, i arriben de cop dues hores de brill.
+a6c19af5	Pujar de lliga (acabar les targetes 5 dies d'una setmana): 2.
+03f1b7b6	Acabar les targetes del dia {0} vegades
+bcbeff03	Compta cada dia que acabes les targetes.
+01d09502	Explica a Tamkeen com van els teus repassos perquè comptin per a la teva criatura: una mica pels repassos de cada dia, i una bonificació per les targetes que maduren. Per a això només s'envien números. Amb l'interruptor de dalt activat, també manté sincronitzades aquella baralla i les teves paraules desades. Tot es queda en aquest ordinador. Si vas instal·lar el complement abans que existís la sincronització, torna'l a baixar i instal·la'l de nou.

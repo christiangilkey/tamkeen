@@ -1,0 +1,17 @@
+da1a6075	Finisci le carte di oggi per farlo schiudere, poi torna a combattere.
+9795230e	Finire le carte del giorno (10), vincere battaglie e salvare parole.
+ca17c532	Finire le carte del giorno e i tiri delle carte ne mandano di più in una volta.
+e0776449	Finire le carte del giorno 2 volte
+336fdc62	Finire le carte del giorno 3 volte
+c90192c2	Dieci giorni pieni
+1ead6e4e	Finire le carte del giorno 10 volte
+110bafb5	Questa settimana finora: {0} giorni con le carte finite.
+f4c2d67a	In classifica secondo la quota di giorni di questa settimana in cui ognuno ha finito le carte del giorno. Cinque o più giorni in una settimana ti fanno salire di una lega; uno o nessuno scendere.
+ffa8f148	Si raccoglie da solo dopo un altro giorno con le carte finite
+71f70b60	Si raccoglie da solo dopo altri {0} giorni con le carte finite
+fd2f7c92	Tocca un edificio con una luce che fluttua sopra per raccoglierne il bagliore. Dopo {0} giorni con le carte finite si raccoglie da solo.
+0d60003a	Finisci le carte del giorno: ogni edificio produce la metà in più per il resto della giornata, e arrivano in una volta due ore di bagliore.
+a6c19af5	Salire di lega (finire le carte 5 giorni su 7): 2.
+03f1b7b6	Finire le carte del giorno {0} volte
+bcbeff03	Conta ogni giorno in cui finisci le carte.
+01d09502	Dice a Tamkeen come vanno i tuoi ripassi, così contano per la tua creatura: un po' per i ripassi di ogni giorno, e un bonus per le carte che maturano. Per questo vengono inviati solo numeri. Con l'interruttore qui sopra attivo, tiene anche allineati quel mazzo e le tue parole salvate. Tutto resta su questo computer. Se hai installato il componente prima che esistesse la sincronizzazione, scaricalo e installalo di nuovo.

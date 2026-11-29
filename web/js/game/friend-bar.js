@@ -80,7 +80,7 @@ export function gameBar(row, { now = new Date(), game = true, me = false, name =
         : "Their league in the creature game. There are four: Bronze, Silver, Gold and Diamond.",
       feature("one_streak") ? "Finishing the day's flashcards on 5 days or more of a week moves a player up a league the week after. 1 day or none moves them down." // (one streak: rules.js flameDay)
         : "Reaching the daily goal (minutes of listening or reading, not counting YouTube) on 5 days or more of a week moves a player up a league the week after. 1 day or none moves them down.",
-      `This week so far: ${days} day${days === 1 ? "" : "s"} with the goal reached.`,
+      feature("one_streak") ? `This week so far: ${days} day${days === 1 ? "" : "s"} with the flashcards finished.` : `This week so far: ${days} day${days === 1 ? "" : "s"} with the goal reached.`,
     ]));
     chip.innerHTML = icon(`league_${league.toLowerCase()}`, 24, `${league} league`);
     bar.append(chip);

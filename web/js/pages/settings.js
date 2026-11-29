@@ -31,7 +31,7 @@ import { resetSection } from "../components/resetapp.js";
 import { licensesFold } from "../components/licenses.js";
 import { langAttrs, langInfo, studyLanguage } from "../languages.js";
 import { applyPageSize, pageSize, pageSizeLabel, PAGE_SIZE_MAX, PAGE_SIZE_MIN } from "../textsize.js";
-import { prototypeTaps } from "../prototype.js";
+import { feature, prototypeTaps } from "../prototype.js";
 import { dropZone } from "../filedrop.js";
 import { TARGET_NAMES, taskTarget } from "../review/sendtask.js";
 import { resetTours } from "../components/tour.js";
@@ -376,11 +376,15 @@ function apps(body) {
             and <em>Tools → Sync Tamkeen now</em> syncs the deck at once.</li>
         </ol>
         <div class="row"><button type="button" id="anki-get">Download the Anki add-on</button><span class="small muted" id="anki-status"></span></div>
-        <details class="set-info"><summary>What the add-on does</summary>It tells Tamkeen how your
+        <details class="set-info"><summary>What the add-on does</summary>${feature("one_streak") ? `It tells Tamkeen how your
+          reviews are going, so they count toward your creature: a little for each day's reviews, and a bonus for cards that become
+          mature. For that, only numbers are sent. With the switch above on, it also keeps that one
+          deck and your saved words in step. Everything stays on this computer. If you installed the add-on before the sync existed,
+          download and install it again.` : `It tells Tamkeen how your
           reviews are going, so they count toward your creature: clearing what is due is the day's goal (whatever the number of cards),
           and cards that become mature earn a bonus. For that, only numbers are sent. With the switch above on, it also keeps that one
           deck and your saved words in step. Everything stays on this computer. If you installed the add-on before the sync existed,
-          download and install it again.</details>
+          download and install it again.`}</details>
       </div>
     </section>
     <section class="card" id="task-target" data-find="tasks"></section>
