@@ -22,7 +22,7 @@ import { chosenCountry, handmadeOnly, youtubeHome } from "./youtube-home.js";
 import { startTranslating } from "./i18n.js";
 import { applyTabNames } from "./tabnames.js";
 import { startListenSync } from "./listensync.js";
-import { applyPageSize, isAbsurdPageSize, PAGE_SIZE_DEFAULT } from "./textsize.js";
+import { applyPageSize, applyPixelNumberSize, isAbsurdPageSize, PAGE_SIZE_DEFAULT } from "./textsize.js";
 import { initScrollHints } from "./scrollhint.js";
 import { installSelectSheets } from "./components/selectsheet.js";
 import { blockStrayDrops } from "./filedrop.js";
@@ -743,6 +743,7 @@ function setupLater() { try { return !!localStorage.getItem(SETUP_LATER); } catc
 async function boot() {
   installSelectSheets(); // drop-down menus open Tamkeen's own list on a touch screen (components/selectsheet.js)
   blockStrayDrops(); // a file dropped outside a place that takes files never replaces the app (filedrop.js)
+  applyPixelNumberSize(); // small pixel-font numbers sized so their pixels land on the screen's own (textsize.js)
   connectEvents();
   if (EMBED) return bootEmbed();
   try {

@@ -163,6 +163,9 @@
   --fs-26: 26px;  /* a page title */
   --fs-34: 34px;  /* the hero word or number */
   --fs-48: 48px;  /* a celebrated number: level up, streak */
+  /* The pixel font's small numbers (a friend's streak), near --fs-14 but set by textsize.js so each of the font's
+     pixels covers whole screen pixels (the owner wanted them sharp, 2026-11-28); this is a 2x screen's. */
+  --pixel-num-size: 16.5px;
   --lh-text: 1.5;
   --lh-head: 1.2;
   /* Commissioner's flair axis: 0 for small text, about 50 for headings, 100 for celebrated numbers. */
@@ -1233,9 +1236,13 @@ button:active:not(:disabled), .btn:active, .continue-btn:active, .continue-row:a
   font-size: var(--fs-20); font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; flex: none; }
 .hero-streak.cold { background: var(--surface-2); color: var(--ink-2); }
 .hero-streak[hidden] { display: none; }
-/* The same streak beside each friend's name (pages/friends.js itemRow). */
+/* The same streak beside each friend's name (pages/friends.js itemRow). Its number is the pixel font at a size whose
+   pixels land on the screen's own (--pixel-num-size, set by textsize.js: 16.5px on a 2x phone), and at the font's plain
+   weight: the bold one thickens every stroke past the font's grid, which filled the gaps in a 3 until it read as an 8
+   (the owner, 2026-11-28: blurry). */
 .name-streak { display: inline-flex; align-items: center; gap: var(--s-4); margin-inline-start: var(--s-8); color: var(--ink);
-  font-size: var(--fs-14); font-weight: 700; font-variant-numeric: tabular-nums; vertical-align: -2px; }
+  font-size: var(--pixel-num-size); font-weight: 400; font-variant-numeric: tabular-nums; vertical-align: -2px; }
+.name-streak b { font-weight: 400; }
 .name-streak.cold { opacity: .45; }
 /* The streak flame (review/fire.js): six hand-drawn stages, 12x12 with 4 frames each, drawn at 2x (24px). It comes
    after the number (the owner, 2026-11-28: "to the right of it, with appropriate spacing in the pill so it's even").
@@ -1247,8 +1254,10 @@ button:active:not(:disabled), .btn:active, .continue-btn:active, .continue-row:a
    middle meets the middle of the number's digits (the owner, 2026-11-28: "too low. It's not centred"). */
 .streak-fire { --sf-box: 20px; --sf-w: 12px; --sf-x: -8px; --sf-y: 5px; position: relative; display: inline-block; flex: none;
   width: var(--sf-w); height: var(--sf-box); margin-inline-start: var(--s-4); } /* (with the gap: 8px from the number) */
-/* (in the smaller friend chip and game bar the digits' middle sits 1px below the line's middle: --sf-dy follows it) */
-.name-streak .streak-fire, .gb-flame .streak-fire { --sf-box: 16px; --sf-dy: 1px; }
+/* (in the game bar the digits' middle sits 1px below the line's middle: --sf-dy follows it; in the friend chip, whose
+   pixel digits are sized to the screen, it is the line's middle) */
+.name-streak .streak-fire, .gb-flame .streak-fire { --sf-box: 16px; }
+.gb-flame .streak-fire { --sf-dy: 1px; }
 .streak-fire::before { content: ""; position: absolute; inset-inline: 0; height: 24px;
   top: calc((var(--sf-box) - 24px) / 2 - var(--sf-y) + var(--sf-dy, 0px));
   background: url("../game-art/ui/streak/streak_1.png") var(--sf-x) 0 / 96px 24px no-repeat; image-rendering: pixelated;

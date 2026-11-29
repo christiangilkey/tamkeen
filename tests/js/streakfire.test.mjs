@@ -72,6 +72,23 @@ test("each flame is centred on the number's digits, not sitting low (the owner, 
   assert.match(css, /\.streak-fire \{[^}]*--sf-y: 5px;/);
   assert.match(css, /\.streak-fire::before \{[^}]*top: calc\(\(var\(--sf-box\) - 24px\) \/ 2 - var\(--sf-y\) \+ var\(--sf-dy, 0px\)\);/);
   assert.match(css, /\.streak-fire\.s5, \.streak-fire\.s6 \{[^}]*--sf-y: 0px; \}/);
-  // the friend chip and the game bar follow their digits' middle, 1px below the line's
-  assert.match(css, /\.name-streak \.streak-fire, \.gb-flame \.streak-fire \{ --sf-box: 16px; --sf-dy: 1px; \}/);
+  // the game bar follows its digits' middle, 1px below the line's; the friend chip's screen-sized pixel digits sit on the line's
+  assert.match(css, /\.name-streak \.streak-fire, \.gb-flame \.streak-fire \{ --sf-box: 16px; \}/);
+  assert.match(css, /\.gb-flame \.streak-fire \{ --sf-dy: 1px; \}/);
+});
+
+test("a friend's streak number is sharp: the pixel font's plain weight, sized to the screen (the owner, 2026-11-28)", async () => {
+  const { pixelNumberSize } = await import("../../web/js/textsize.js");
+  // each of the font's pixels (11 to the em) covers a whole number of screen pixels, near 15 css px
+  for (const [dpr, size] of [[1, 11], [1.5, 44 / 3], [2, 16.5], [2.625, 44 / 2.625], [3, 44 / 3], [3.5, 55 / 3.5]]) {
+    assert.ok(Math.abs(pixelNumberSize(dpr) - size) < 1e-9, `${dpr}x`);
+    const per = (pixelNumberSize(dpr) / 11) * dpr;
+    assert.ok(Math.abs(per - Math.round(per)) < 1e-9, `${dpr}x: whole screen pixels`);
+  }
+  assert.equal(pixelNumberSize(undefined), 11);
+  const css = read("web/css/app.css");
+  assert.match(css, /\.name-streak \{[^}]*font-size: var\(--pixel-num-size\); font-weight: 400;/);
+  assert.match(css, /:root \{[^}]*--pixel-num-size: 16\.5px;/); // (a 2x screen's size until the script sets it)
+  assert.match(css, /\.name-streak b \{ font-weight: 400; \}/); // (a <b> is bold by default)
+  assert.match(read("web/js/app.js"), /applyPixelNumberSize\(\);/);
 });

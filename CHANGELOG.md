@@ -14,6 +14,8 @@ The app was called **Arabic Podcast Studio** until v0.8.0.
 
 ## Unreleased
 
+- **Fixed:** **Friends' streak numbers are sharp.** The small streak number beside a friend's name was blurry on phones (a 3 could look like an 8); it is now drawn at a size whose pixels land on the screen's own.
+
 ## v0.79.5 — 2026-11-28
 
 - **Changed:** Back to the previous logo for now: the gold calligraphy is the app icon, the logo beside "Tamkeen" and the browser tab icon again, in place of the purple-hooded Muffle from v0.79.4.
