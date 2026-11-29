@@ -98,7 +98,8 @@ export function newState(seed = (Math.random() * 2 ** 32) >>> 0) {
     scene: "meadow", // which habitat the creature lives in (data.HABITAT.themes)
     tags: [],    // earned by how and when the owner studies and fights
     review: {},  // vocab word -> [box, day it is next due, times right, times wrong]
-    stats: { lookups: 0, goals: 0, reviews: 0, right: 0, battles: 0, wins: 0, friend_battles: 0, raids: 0, words: 0, cards: 0, grammar: 0, heard: 0, basics: 0 },
+    stats: { lookups: 0, goals: 0, reviews: 0, right: 0, battles: 0, wins: 0, friend_battles: 0, raids: 0, words: 0, cards: 0, grammar: 0, heard: 0, basics: 0,
+      listenSecs: 0, newCards: 0, pages: 0 }, // (the last three: what the Muffles' quests count, quests.js)
     week: { n: 0, right: 0, total: 0, paid: false },
     league: 0,                    // 0 bronze .. 3 diamond: moved by how many days a week the goal is reached
     goalWeek: { n: 0, days: 0 },  // this week's goal days
@@ -432,7 +433,7 @@ function payBoth(state) {
  *         {type: "save"}                 a word was saved to vocab
  *         {type: "study", seconds, mode, source} time spent listening ("listen") or reading ("read");
  *                                        `source` "youtube" earns nothing (UNPAID_TIME)
- *         {type: "review", cleared}      a card was answered in the vocab reviewer (`cleared`: none is left due)
+ *         {type: "review", cleared, fresh} a card was answered in the vocab reviewer (`cleared`: none is left due; `fresh`: its first answer ever)
  *         {type: "grammar", key, right, of, first}  a grammar lesson's practice was finished (`first`: never
  *                                        done before), or a mixed review (key "review:<day>")
  *         {type: "hear", key}            a grammar example was tapped to hear it (key: its language and text)
@@ -483,6 +484,7 @@ export function earn(state, event, ctx = {}) {
     const before = day.seconds;
     day.seconds += seconds;
     if (event.mode === "listen" || event.mode === "read") day[event.mode] = (Number(day[event.mode]) || 0) + seconds; // (the farm's Echo Shell and Page Lantern)
+    if (event.mode === "listen") state.stats.listenSecs = (Number(state.stats.listenSecs) || 0) + seconds; // (the Muffles' listening quests)
     if (now.getHours() >= 22) grant(state, "night_owl");
     if (now.getHours() < 7 && now.getHours() >= 4) grant(state, "early_bird");
     const goal = state.goal * 60;
@@ -506,6 +508,7 @@ export function earn(state, event, ctx = {}) {
     out.xp = Math.round(out.base * fade(day.cards, 50, 150) * boost(state, now));
     day.cards++;
     state.stats.cards++;
+    if (event.fresh) state.stats.newCards = (Number(state.stats.newCards) || 0) + 1; // (a new word's first answer: the Muffles' quests)
     out.colouring = featUp(state, "cards", 1); // toward the Holofoil colouring
     // Nothing left due after a real sitting: the day's cards are cleared (what that is worth is
     // decided where the garden and the battles are paid, not here).
@@ -732,6 +735,7 @@ export function readPage(state, key, { from, to, total }, now = new Date()) {
   const before = rangeSize(book.r);
   book.r = mergeRanges([...book.r, [unit(a), unit(b)]]);
   const fresh = rangeSize(book.r) - before; // the part of the book read for the first time just now
+  if (fresh > 0 && state.stats) state.stats.pages = (Number(state.stats.pages) || 0) + 1; // (a page read for the first time: the Muffles' quests)
   const main = state.creature;
   if (fresh > 0 && main) book.by[String(main.seed >>> 0)] = (Number(book.by[String(main.seed >>> 0)]) || 0) + fresh;
   const read = rangeSize(book.r);

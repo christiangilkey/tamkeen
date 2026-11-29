@@ -1,0 +1,43 @@
+141f58c6	Pips Festbrot
+260b44ee	Tucks Geschichtenglas
+2e8d0139	Nells geschnitztes Boot
+9c203b36	Hör {0} Minuten zu
+6bbb0bc4	Lerne {0} neue Wörter
+6c68fcf2	Wiederhole {0} Karten
+61b1b3d0	Lies {0} Seiten
+51c5c76a	Füge etwas Neues zu deiner Bibliothek hinzu
+590fbce3	Füge {0} neue Dinge zu deiner Bibliothek hinzu
+266b333c	Erreiche an {0} Tagen dein Tagesziel
+e08b70eb	Fang einen Fisch
+247a2012	Fang {0} Fische
+d2e6f713	Bring {0} × {1}
+ce27d33f	Zuhören in deiner Bibliothek zählt: Podcasts, eigene Audios und Videos, Reels und Hörbücher (nicht YouTube).
+93ba5e17	Wörter, die du zum ersten Mal in deinen Karteikarten beantwortest, zählen.
+8ac993f2	Jede Karte, die du beantwortest, zählt.
+2dc13bf7	Seiten, die du in Bücher und im Reader liest, zählen.
+65c13b68	Was du selbst zu deiner Bibliothek hinzufügst, zählt: ein Podcast, ein Buch, eine Seite, eine eigene Datei.
+3b2f5aad	Jeder Tag, an dem du dein Tagesziel erreichst, zählt.
+980fb375	Fische, die du am Teich fängst, zählen.
+45829ade	Bau sie auf deinem Hof an und bring sie her.
+93780ba8	Schritt {0} von {1}
+64720f98	Ab dem Moment, in dem du Ja sagst.
+4a85e800	Noch {0}.
+2d50f874	Geschafft! Sammle deine Münzen und dein Andenken ein.
+ca49929b	Geschafft! Sammle deine Münzen ein.
+bc18d163	Ja, mach ich
+b756a657	Quest begonnen: {0}
+258f5a05	{0} ist jetzt bei dir zu Hause.
+465f2249	Danke! Die Geschichte ist erzählt.
+3320d017	Danke! Komm morgen wieder, dann geht die Geschichte weiter.
+eca701b5	Quests
+4f4bfd79	Neue Quest
+87090803	Geschafft! Sammle sie ein.
+b04d2b69	Gerade keine Quests. Die Muffles haben morgen mehr.
+d53df9a1	Die stille Singhalle
+bf10a711	Die Laterne jenseits der Bucht
+4ba63a48	Zeig mir etwas Neues
+41ab95fb	Diese Quest ist gerade nicht offen.
+79e86d06	Dazu hast du schon Ja gesagt.
+becbae87	Öffne zuerst deine Bibliothek und versuch es dann noch einmal.
+55611985	Sag zuerst Ja zu dieser Quest.
+d0ed2ab8	Diese Quest ist noch nicht geschafft.

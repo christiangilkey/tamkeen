@@ -1,0 +1,43 @@
+141f58c6	O pão de festa do Pip
+260b44ee	O pote de histórias do Tuck
+2e8d0139	O barco entalhado da Nell
+9c203b36	Ouça por {0} minutos
+6bbb0bc4	Aprenda {0} palavras novas
+6c68fcf2	Revise {0} cartões
+61b1b3d0	Leia {0} páginas
+51c5c76a	Adicione algo novo à sua Biblioteca
+590fbce3	Adicione {0} coisas novas à sua Biblioteca
+266b333c	Alcance sua meta diária em {0} dias
+e08b70eb	Pesque um peixe
+247a2012	Pesque {0} peixes
+d2e6f713	Traga {0} × {1}
+ce27d33f	Conta o que você ouve na sua Biblioteca: podcasts, seus próprios áudios e vídeos, reels e audiolivros (não o YouTube).
+93ba5e17	Contam as palavras que você responde pela primeira vez nos seus cartões.
+8ac993f2	Conta cada cartão que você responde.
+2dc13bf7	Contam as páginas que você lê em Livros e no leitor.
+65c13b68	Conta o que você mesmo adiciona à sua Biblioteca: um podcast, um livro, uma página, um arquivo seu.
+3b2f5aad	Conta cada dia em que você alcança sua meta diária.
+980fb375	Contam os peixes que você pesca no lago.
+45829ade	Cultive-os na sua fazenda e traga-os aqui.
+93780ba8	Passo {0} de {1}
+64720f98	A partir de quando você diz sim.
+4a85e800	Faltam {0}.
+2d50f874	Pronto! Colete suas moedas e sua lembrança.
+ca49929b	Pronto! Colete suas moedas.
+bc18d163	Sim, eu faço
+b756a657	Missão começada: {0}
+258f5a05	{0} já está na sua casa.
+465f2249	Obrigado! A história foi contada.
+3320d017	Obrigado! Volte amanhã para mais da história.
+eca701b5	Missões
+4f4bfd79	Missão nova
+87090803	Pronto! Colete-a.
+b04d2b69	Nenhuma missão agora. Os Muffles terão mais amanhã.
+d53df9a1	O salão do canto em silêncio
+bf10a711	A lanterna do outro lado da baía
+4ba63a48	Me mostre algo novo
+41ab95fb	Essa missão não está aberta agora.
+79e86d06	Você já disse sim a essa.
+becbae87	Abra sua Biblioteca primeiro e tente de novo.
+55611985	Diga sim a essa missão primeiro.
+d0ed2ab8	Essa missão ainda não terminou.

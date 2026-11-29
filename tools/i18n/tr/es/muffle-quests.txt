@@ -1,0 +1,43 @@
+141f58c6	El pan de fiesta de Pip
+260b44ee	El tarro de historias de Tuck
+2e8d0139	El barco tallado de Nell
+9c203b36	Escucha durante {0} minutos
+6bbb0bc4	Aprende {0} palabras nuevas
+6c68fcf2	Repasa {0} tarjetas
+61b1b3d0	Lee {0} páginas
+51c5c76a	Añade algo nuevo a tu Biblioteca
+590fbce3	Añade {0} cosas nuevas a tu Biblioteca
+266b333c	Alcanza tu meta diaria {0} días
+e08b70eb	Pesca un pez
+247a2012	Pesca {0} peces
+d2e6f713	Trae {0} × {1}
+ce27d33f	Cuenta lo que escuchas en tu Biblioteca: pódcasts, tus propios audios y vídeos, reels y audiolibros (no YouTube).
+93ba5e17	Cuentan las palabras que respondes por primera vez en tus tarjetas.
+8ac993f2	Cuenta cada tarjeta que respondes.
+2dc13bf7	Cuentan las páginas que lees en Libros y en el lector.
+65c13b68	Cuenta lo que añades tú a tu Biblioteca: un pódcast, un libro, una página, un archivo tuyo.
+3b2f5aad	Cuenta cada día que alcanzas tu meta diaria.
+980fb375	Cuentan los peces que pescas en el estanque.
+45829ade	Cultívalos en tu granja y tráelos aquí.
+93780ba8	Paso {0} de {1}
+64720f98	Desde que dices que sí.
+4a85e800	Faltan {0}.
+2d50f874	¡Hecho! Recoge tus monedas y tu recuerdo.
+ca49929b	¡Hecho! Recoge tus monedas.
+bc18d163	Sí, lo haré
+b756a657	Misión empezada: {0}
+258f5a05	{0} ya está en tu casa.
+465f2249	¡Gracias! La historia está contada.
+3320d017	¡Gracias! Vuelve mañana para más de la historia.
+eca701b5	Misiones
+4f4bfd79	Misión nueva
+87090803	¡Hecho! Recógela.
+b04d2b69	No hay misiones ahora. Los Muffles tendrán más mañana.
+d53df9a1	La sala del canto en silencio
+bf10a711	La linterna al otro lado de la bahía
+4ba63a48	Enséñame algo nuevo
+41ab95fb	Esa misión no está abierta ahora.
+79e86d06	Ya le dijiste que sí a esa.
+becbae87	Abre primero tu Biblioteca y vuelve a intentarlo.
+55611985	Primero dile que sí a esa misión.
+d0ed2ab8	Esa misión aún no está hecha.

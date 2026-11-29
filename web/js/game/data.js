@@ -231,6 +231,10 @@ export const DECOR = [
   // hand-drawn: game/art-src/festival/plans/seasons_festival.py)
   decor("blossom_lantern", "Blossom lantern", 60, 32, { prize: "festival" }), decor("sun_lantern", "Sun lantern", 60, 32, { prize: "festival" }),
   decor("harvest_lantern", "Harvest lantern", 60, 32, { prize: "festival" }), decor("snow_lantern", "Snow lantern", 60, 32, { prize: "festival" }),
+  // the Muffles' story arcs' keepsakes (quests.js: a story's last step gives its own; never sold, hand-drawn in Aseprite:
+  // game/art-src/quest-decor/)
+  decor("festival_loaf", "Pip's festival loaf", 60, 32, { prize: "quest" }), decor("story_jar", "Tuck's story jar", 60, 32, { prize: "quest" }),
+  decor("carved_boat", "Nell's carved boat", 60, 32, { prize: "quest" }),
 ];
 export const CATALOG = [...ITEMS, ...DECOR];
 export const itemById = (id) => CATALOG.find((x) => x.id === id) || null;

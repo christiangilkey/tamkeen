@@ -1,0 +1,43 @@
+141f58c6	Il pane della festa di Pip
+260b44ee	Il barattolo delle storie di Tuck
+2e8d0139	La barca intagliata di Nell
+9c203b36	Ascolta per {0} minuti
+6bbb0bc4	Impara {0} parole nuove
+6c68fcf2	Ripassa {0} schede
+61b1b3d0	Leggi {0} pagine
+51c5c76a	Aggiungi qualcosa di nuovo alla tua Libreria
+590fbce3	Aggiungi {0} cose nuove alla tua Libreria
+266b333c	Raggiungi il tuo obiettivo giornaliero per {0} giorni
+e08b70eb	Pesca un pesce
+247a2012	Pesca {0} pesci
+d2e6f713	Porta {0} × {1}
+ce27d33f	Conta l'ascolto nella tua Libreria: podcast, i tuoi audio e video, reel e audiolibri (non YouTube).
+93ba5e17	Contano le parole a cui rispondi per la prima volta nelle tue schede.
+8ac993f2	Conta ogni scheda a cui rispondi.
+2dc13bf7	Contano le pagine che leggi in Libri e nel lettore.
+65c13b68	Conta ciò che aggiungi tu alla tua Libreria: un podcast, un libro, una pagina, un tuo file.
+3b2f5aad	Conta ogni giorno in cui raggiungi il tuo obiettivo giornaliero.
+980fb375	Contano i pesci che peschi allo stagno.
+45829ade	Coltivali nella tua fattoria e portali qui.
+93780ba8	Passo {0} di {1}
+64720f98	Da quando dici di sì.
+4a85e800	Ne mancano {0}.
+2d50f874	Fatto! Raccogli le tue monete e il tuo ricordo.
+ca49929b	Fatto! Raccogli le tue monete.
+bc18d163	Sì, lo faccio
+b756a657	Missione iniziata: {0}
+258f5a05	{0} è a casa tua ora.
+465f2249	Grazie! La storia è raccontata.
+3320d017	Grazie! Torna domani per il seguito della storia.
+eca701b5	Missioni
+4f4bfd79	Nuova missione
+87090803	Fatto! Raccoglila.
+b04d2b69	Nessuna missione per ora. I Muffle ne avranno altre domani.
+d53df9a1	La sala del canto silenziosa
+bf10a711	La lanterna oltre la baia
+4ba63a48	Mostrami qualcosa di nuovo
+41ab95fb	Quella missione non è aperta ora.
+79e86d06	Hai già detto di sì a quella.
+becbae87	Apri prima la tua Libreria, poi riprova.
+55611985	Prima di' di sì a quella missione.
+d0ed2ab8	Quella missione non è ancora finita.

@@ -168,6 +168,35 @@ def _join_rounds(x: Any, y: Any) -> Any:
     return {"day": dx, "n": _clean(max(_num(x.get("n")), _num(y.get("n")))), "done": done, "miss": list(miss.values())}
 
 
+def _join_quests(x: Any, y: Any) -> Any:
+    """The Muffles' quests (quests.js): of each arc, the copy further along (more steps collected; the same, the later
+    day), and a quest on the go only if it is that arc's next step (said yes on both: the one said yes to first), as
+    merge.js joinQuests."""
+    x, y = _obj(x), _obj(y)
+    if x is None or y is None:
+        return x if x is not None else y
+
+    def further(p: Any, q: Any) -> Any:
+        if not isinstance(p, list):
+            return q
+        if not isinstance(q, list):
+            return p
+        p0, q0 = _num(p[0]) if p else 0, _num(q[0]) if q else 0
+        p1, q1 = _num(p[1]) if len(p) > 1 else 0, _num(q[1]) if len(q) > 1 else 0
+        return q if q0 > p0 or (q0 == p0 and q1 > p1) else p
+
+    done = _each(_obj(x.get("done")), _obj(y.get("done")), further)
+    on_x, on_y = _obj(x.get("on")) or {}, _obj(y.get("on")) or {}
+    on: dict[str, Any] = {}
+    for k in list(on_x) + [k for k in on_y if k not in on_x]:
+        d = done.get(k)
+        nxt = _num(d[0]) if isinstance(d, list) and d else 0
+        picks = [o for o in (_obj(on_x.get(k)), _obj(on_y.get(k))) if o is not None and _num(o.get("s")) == nxt]
+        if picks:
+            on[k] = min(picks, key=lambda o: _num(o.get("at")))
+    return {"done": done, "on": on}
+
+
 def _join_home(x: Any, y: Any) -> Any:
     """The home's layout (home.js: where the creature has put the decorations): the one changed later, whole (as
     merge.js joinHome)."""
@@ -353,6 +382,9 @@ def combine(mine: dict[str, Any], theirs: dict[str, Any]) -> dict[str, Any]:
     home = _join_home(a.get("home"), b.get("home"))
     if home is not None:
         out["home"] = home
+    quests = _join_quests(a.get("quests"), b.get("quests"))
+    if quests is not None:
+        out["quests"] = quests
     farm = _join_farm(a.get("farm"), b.get("farm"))
     if farm is not None:
         out["farm"] = farm

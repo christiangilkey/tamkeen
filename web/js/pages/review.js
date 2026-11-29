@@ -1026,7 +1026,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
       todo = requeue(todo.slice(1), word);
     }
     const cleared = remembered && !plan(allWords, cards, dayNumber(), 0).due.length;  // nothing left due anywhere
-    const earned = reward({ type: "review", quiet: true, cleared });
+    const earned = reward({ type: "review", quiet: true, cleared, fresh: !before }); // (fresh: a new word's first answer)
     if (earned) session.xp += earned.xp;
     // A remembered card rolls for a reward; a missed one ends the run of right answers (game/loot.js).
     const lucky = rollCard({ correct: remembered, ms: entry[3] + carryMs, uid, due: !extras.has(uid), extra: extras.has(uid) });

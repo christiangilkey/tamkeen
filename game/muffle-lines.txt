@@ -1,0 +1,207 @@
+# Every line the Muffles say: one line a row, what it's about on the same row.
+#
+#   [who | where | when | what they're doing] "the line in English"  #its id
+#
+#   who      a Muffle's name (Pip, Hazel, Nell...), or "any market Muffle" (every Muffle there says it, in turn)
+#   where    the place (market, tavern, hall, pier, square, story circle, quest card), then the spot if it has one
+#   when     any, day (6 to 18), morning, afternoon, evening, night, a season (spring...), festival (Sundays),
+#            "words 200" (knows 200 words), "after pip-loaf" (that quest story is done); with commas, all must hold
+#   doing    what they're doing then (for you to read; the game doesn't check it)
+#
+# To take a line out of the game: delete its row, save, and tell a Tamkeen chat "sync the Muffle lines".
+# To change when a line is said, or who says it: change it in the brackets, the same way.
+# To add a line: add a row with no #id at the end (or change a line's English); the chat writes it in the other 17
+# languages, gives it an id and puts it in the game. Rows starting with # are notes, never said.
+# The game's own copy, in every language: web/js/game/muffle-script.js (tools/muffles/lines.mjs keeps them in step).
+
+## Market: any Muffle there
+[any market Muffle | market | any | working at the market] "Hello! I have fresh fruit today."  #market-1
+[any market Muffle | market | any | working at the market] "The apple is red and the banana is yellow."  #market-2
+[any market Muffle | market | any | working at the market] "Do you want bread? The bread is warm."  #market-3
+[any market Muffle | market | any | working at the market] "This shirt is pretty and not expensive."  #market-4
+[any market Muffle | market | any | working at the market] "The market is busy in the morning."  #market-5
+[any market Muffle | market | any | working at the market] "Thank you, come again!"  #market-6
+[any market Muffle | market | any | working at the market] "These flowers are for your house."  #market-7
+[any market Muffle | market | any | working at the market] "How many words did you learn today?"  #market-8
+
+## Market: Marlo
+[Marlo | market, fruit stall | morning | setting out the fruit] "Good morning! The apples are awake. Are you?"  #market-11
+[Marlo | market, fruit stall | day | selling fruit] "Why is the banana happy? It is yellow! Ha!"  #market-12
+[Marlo | market, fruit stall | night | packing up the stall] "Good night, little pears. Sleep well."  #market-13
+[Marlo | market, fruit stall | festival | at the festival] "My pumpkin is the biggest! Well, almost."  #market-14
+
+## Market: Suri
+[Suri | market, cloth stall | day | sewing at the cloth stall] "Hold still. Your hood is crooked."  #market-15
+[Suri | market, cloth stall | evening | finishing a hood] "One more stitch. Then one more. Perfect!"  #market-16
+[Suri | market, cloth stall | night | closing the cloth stall] "Too dark to sew. Not too dark to see your hood."  #market-17
+[Suri | market, cloth stall | festival | at the festival] "Everyone needs a new hood today. Everyone!"  #market-18
+
+## Market: Pip
+[Pip | market, bread stall | after pip-loaf | telling their story, once its quests are done] "I burned the festival bread once. Everyone laughed."  #market-9
+[Pip | market, bread stall | after pip-loaf | telling their story, once its quests are done] "This year my loaf is on the festival table!"  #market-10
+[Pip | market, bread stall | morning | taking bread out of the oven] "The bread is hot! Is it too hot? Sorry!"  #market-19
+[Pip | market, bread stall | afternoon | at the bread stall] "Is the bread OK? Too big? Too small?"  #market-20
+[Pip | market, bread stall | night | closing the bread stall] "Is the oven off? I think so. I hope so."  #market-21
+[Pip | market, bread stall | festival | baking for the festival] "The festival bread! Please don't burn, please."  #market-22
+
+## Market: Wren
+[Wren | market, flower stall | morning | watering the flowers] "Oh. The flowers are open. Shh."  #market-23
+[Wren | market, flower stall | day | at the flower stall] "Flowers? For you."  #market-24
+[Wren | market, flower stall | night | covering the flowers] "Good night, flowers. Good night, moon."  #market-25
+[Wren | market, flower stall | spring | at the flower stall] "Spring! Look... new flowers."  #market-26
+
+## Market: Hazel
+[Hazel | market, big pot | day | stirring the big pot] "Eat. Sit. More soup?"  #market-27
+[Hazel | market, big pot | evening | serving supper] "Hungry? Of course you are. Sit."  #market-28
+[Hazel | market, big pot | night | cleaning the big pot] "The pot is cold. Come back tomorrow."  #market-29
+[Hazel | market, big pot | winter | stirring the big pot] "Cold? Soup. Now."  #market-30
+
+## Market: Bix
+[Bix | market, the bench | day | eating on the market bench] "Tasty. More, please."  #market-31
+[Bix | market, the bench | afternoon | napping on the bench] "Soup, then a nap. Then soup."  #market-32
+[Bix | market, the bench | night | dozing on the bench] "Night already? Good. Sleep time."  #market-33
+[Bix | market, the bench | festival | at the festival feast] "A feast! Wake me for the cake."  #market-34
+
+## Tavern: any Muffle there
+[any tavern Muffle | tavern | any | behind the bar] "Welcome! Sit down and have some tea."  #tavern-1
+[any tavern Muffle | tavern | any | behind the bar] "The tea is hot and the coffee is strong."  #tavern-2
+[any tavern Muffle | tavern | any | behind the bar] "Your friends are here every evening."  #tavern-3
+[any tavern Muffle | tavern | any | behind the bar] "Are you hungry? We have soup."  #tavern-4
+[any tavern Muffle | tavern | any | behind the bar] "The music is lovely tonight."  #tavern-5
+[any tavern Muffle | tavern | any | behind the bar] "Tell me a story from your journey."  #tavern-6
+
+## Tavern: Tuck
+[Tuck | tavern | after tuck-hall | telling their story, once its quests are done] "This was the singing hall. Every night, we sang."  #tavern-7
+[Tuck | tavern | after tuck-hall | telling their story, once its quests are done] "Then the Forgetting came. Our songs were lost. My children left."  #tavern-8
+[Tuck | tavern | day | wiping the tables] "Tea? And a secret? Don't tell anyone!"  #tavern-9
+[Tuck | tavern | evening | pouring drinks] "Did you hear? No? Sit down, sit down!"  #tavern-10
+[Tuck | tavern | night | keeping the lamp in the window] "Late, late! But one more story?"  #tavern-11
+[Tuck | tavern | festival | watching the festival] "Who is dancing with who? I must know!"  #tavern-12
+[Tuck | tavern | any | leaning over the bar with a secret] "They say the Word Collector keeps words in jars! Shh!"  #tavern-13
+
+## Hall: any Muffle there
+[any hall Muffle | hall | any | at the hall] "This is the hall of champions."  #hall-1
+[any hall Muffle | hall | any | at the hall] "Are you ready for the battle?"  #hall-2
+[any hall Muffle | hall | any | at the hall] "Every champion started with one word."  #hall-3
+[any hall Muffle | hall | any | at the hall] "The leader of the hall is very strong."  #hall-4
+[any hall Muffle | hall | any | at the hall] "Train every day and you will win."  #hall-5
+[any hall Muffle | hall | any | at the hall] "Courage matters more than strength."  #hall-6
+
+## Hall: Bo
+[Bo | hall, the hall's door | morning | opening the hall's door] "Today is a big day! Every day is a big day!"  #hall-7
+[Bo | hall, the hall's door | day | standing at the hall's door] "Listen! The great hall is open! Come in!"  #hall-8
+[Bo | hall, the hall's door | night | closing the hall's door] "The hall is closed. Even heroes sleep. Me too."  #hall-9
+[Bo | hall, the hall's door | festival | at the festival] "Me? The best dancer? Yes. Of course."  #hall-10
+
+## Hall: Odo
+[Odo | hall, the counter | morning | opening the register] "You are early. Good."  #hall-11
+[Odo | hall, the counter | day | keeping the register at the counter] "Name, please. One. Two. Three. Thank you."  #hall-12
+[Odo | hall, the counter | evening | counting the keys] "We close soon. Please be quick."  #hall-13
+[Odo | hall, the counter | night | locking the register] "It is very late. The book is closed."  #hall-14
+[Odo | hall, the counter | any | turning the register's blank pages] "The fog took every name here. We start again. One. Two."  #hall-15
+
+## Pier: any Muffle there
+[any pier Muffle | pier | any | on the pier] "The sea is calm today."  #pier-1
+[any pier Muffle | pier | any | on the pier] "There are many fish in the morning."  #pier-2
+[any pier Muffle | pier | any | on the pier] "Look! A big fish!"  #pier-3
+[any pier Muffle | pier | any | on the pier] "The water is cold but beautiful."  #pier-4
+[any pier Muffle | pier | any | on the pier] "I like the sound of the waves."  #pier-5
+[any pier Muffle | pier | any | on the pier] "Be patient, the fish will come."  #pier-6
+
+## Pier: Nell
+[Nell | pier | after nell-lantern | telling their story, once its quests are done] "My grandmother's grandmother kept the lantern."  #pier-7
+[Nell | pier | after nell-lantern | telling their story, once its quests are done] "Look. The dark tower, across the bay. One day it will shine."  #pier-8
+[Nell | pier | morning | fishing off the pier] "Calm. Good fish today."  #pier-9
+[Nell | pier | day | waiting for a bite] "Hm. Wait. Big fish."  #pier-10
+[Nell | pier | evening | fishing at sunset] "The sun is low. The fish come up."  #pier-11
+[Nell | pier | night | watching the dark tower] "Look. The tower. Still dark."  #pier-12
+[Nell | pier | under 1000 | looking at the dark tower] "Purple wisps by the tower. The fog is still there."  #pier-13
+
+## Square: any Muffle there
+[any square Muffle | square | any | about the square] "Good morning, my friend!"  #square-1
+[any square Muffle | square | any | about the square] "The weather is nice today."  #square-2
+[any square Muffle | square | any | about the square] "Where do you live? I live here."  #square-3
+[any square Muffle | square | any | about the square] "We had many words. Help us!"  #square-4
+[any square Muffle | square | any | about the square] "Every word you learn wakes one of ours."  #square-5
+[any square Muffle | square | any | about the square] "Your creature is very cute!"  #square-6
+
+## Square: Kip
+[Kip | square | morning | hunting for lost things] "I found a feather! And a stone! And a shoe!"  #square-7
+[Kip | square | day | walking about the square] "What is this? Can I see? Why?"  #square-8
+[Kip | square | evening | drawing a map] "Where does the North Road go? Do you know?"  #square-9
+[Kip | square | night | out late] "I can't sleep. The stars are too big!"  #square-10
+[Kip | square | under 2000 | drawing a map] "Grandpa says the fog still hides the old steps. I'll find them!"  #square-32
+
+## Square: Mae
+[Mae | square | morning | bustling about the square] "Come here! Did you eat? Eat something!"  #square-11
+[Mae | square | day | knitting as she walks] "Wear a scarf! It is cold. Is it cold?"  #square-12
+[Mae | square | evening | calling her family home] "Kip! Time to come home!"  #square-13
+[Mae | square | festival | running the festival] "The table here, the lanterns there. Go, go!"  #square-14
+[Mae | square | under 2000 | keeping an eye on everyone] "Don't go near the purple wisps! Well... not alone."  #square-33
+
+## Square: Lou
+[Lou | square, bench by the well | day | feeding the birds by the well] "Ah. The birds come every day."  #square-15
+[Lou | square, bench by the well | afternoon | resting on the bench by the well] "Long ago, I fished every day."  #square-16
+[Lou | square, bench by the well | evening | looking toward the sea] "The sea... I miss it. Ah."  #square-17
+[Lou | square, bench by the well | night | by the well at night] "Good night, old well. Good night, birds."  #square-18
+
+## Square: Fen
+[Fen | square | day | playing his lute] "Listen! La la... wait, what was I saying?"  #square-19
+[Fen | square | evening | playing at sunset] "This song is for the sunset."  #square-20
+[Fen | square | night | playing under the stars] "The stars are a song too, you know."  #square-21
+[Fen | square | festival | playing at the festival] "Again! One more song! Everyone, dance!"  #square-22
+
+## Square: Lune
+[Lune | square | day | dancing in the square] "Jump! Faster! Again!"  #square-23
+[Lune | square | afternoon | racing about the square] "Race you to the well! I win!"  #square-24
+[Lune | square | night | dancing in the dark] "Dancing in the dark! Even better!"  #square-25
+
+## Square: Sol
+[Sol | square | day | dancing in the square] "Slowly. Together. Beautiful."  #square-26
+[Sol | square | evening | resting after the dance] "It's OK. Lune always wins. Almost."  #square-27
+[Sol | square | night | walking home under the stars] "Shh. The village is sleeping."  #square-28
+
+## Square: Oro
+[Oro | square, by the fire | night | by the Story Circle's fire] "Sit by the fire. Long ago..."  #square-29
+[Oro | square, by the fire | day | by the Story Circle's fire] "A fish THIS big! It's true!"  #square-30
+[Oro | square, by the fire | afternoon | dozing by the fire] "Zzz... Work? I'm asleep. Zzz."  #square-31
+[Oro | square, by the fire | evening | wondering aloud by the fire] "The Word Collector... where is he now? Who knows?"  #square-34
+
+## Story circle: Oro
+[Oro | story circle, by the fire | any | telling story 1, line 1 of 6] "Long ago, our village sang every evening."  #story1-1
+[Oro | story circle, by the fire | any | telling story 1, line 2 of 6] "We had a word for every song and every star."  #story1-2
+[Oro | story circle, by the fire | any | telling story 1, line 3 of 6] "One night, a purple fog came over the hills."  #story1-3
+[Oro | story circle, by the fire | any | telling story 1, line 4 of 6] "It was the Forgetting, sent by the Word Collector. When it passed, our words were gone."  #story1-4
+[Oro | story circle, by the fire | any | telling story 1, line 5 of 6] "He took them, but they only sleep. The small words wake first, then the big ones."  #story1-5
+[Oro | story circle, by the fire | any | telling story 1, line 6 of 6] "But every word you learn wakes one of ours."  #story1-6
+[Oro | story circle, by the fire | any | telling story 2, line 1 of 6] "Once, the sea was dark and the boats were lost."  #story2-1
+[Oro | story circle, by the fire | any | telling story 2, line 2 of 6] "A young girl from our village carried a lantern to the rocks."  #story2-2
+[Oro | story circle, by the fire | any | telling story 2, line 3 of 6] "She waited all night in the cold wind."  #story2-3
+[Oro | story circle, by the fire | any | telling story 2, line 4 of 6] "In the morning, every boat came home."  #story2-4
+[Oro | story circle, by the fire | any | telling story 2, line 5 of 6] "We built a tower where she stood."  #story2-5
+[Oro | story circle, by the fire | any | telling story 2, line 6 of 6] "The night the fog came, its light went out. One day it will shine again."  #story2-6
+[Oro | story circle, by the fire | any | telling story 3, line 1 of 6] "Behind the old pillars, there are steps up the hill."  #story3-1
+[Oro | story circle, by the fire | any | telling story 3, line 2 of 6] "Our grandparents climbed them to see the sea."  #story3-2
+[Oro | story circle, by the fire | any | telling story 3, line 3 of 6] "From the top, you can see the whole village."  #story3-3
+[Oro | story circle, by the fire | any | telling story 3, line 4 of 6] "Up there, the wind brings words from far away."  #story3-4
+[Oro | story circle, by the fire | any | telling story 3, line 5 of 6] "When the Forgetting came, its last wisps hid the steps."  #story3-5
+[Oro | story circle, by the fire | any | telling story 3, line 6 of 6] "Maybe one day a friend will find them again."  #story3-6
+
+## Quest card: Pip
+[Pip | quest card | any | Pip's festival loaf, step 1 of 3: asks you to reach the daily goal on 3 days] "The oven is cold. Will you study with me every morning?"  #quest-pip-loaf-1
+[Pip | quest card | any | Pip's festival loaf, step 2 of 3: asks you to bring 5 grain] "I need grain for the dough. Sorry! Is that OK?"  #quest-pip-loaf-2
+[Pip | quest card | any | Pip's festival loaf, step 3 of 3: asks you to learn 10 new words] "Every new word is a pinch of flour. Please help me!"  #quest-pip-loaf-3
+
+## Quest card: Tuck
+[Tuck | quest card | any | The quiet singing hall, step 1 of 4: asks you to listen for 15 minutes] "Welcome! Did you hear? I want a good story tonight."  #quest-tuck-hall-1
+[Tuck | quest card | any | The quiet singing hall, step 2 of 4: asks you to add a new thing to the Library] "Bring me a new story. Don't tell anyone!"  #quest-tuck-hall-2
+[Tuck | quest card | any | The quiet singing hall, step 3 of 4: asks you to listen for 30 minutes] "Longer stories, please! Who? Where? When?"  #quest-tuck-hall-3
+[Tuck | quest card | any | The quiet singing hall, step 4 of 4: asks you to read 10 pages] "Read me something. A book, a page, anything!"  #quest-tuck-hall-4
+
+## Quest card: Nell
+[Nell | quest card | any | The lantern across the bay, step 1 of 3: asks you to catch 3 fish] "Calm today. Catch a fish with me."  #quest-nell-lantern-1
+[Nell | quest card | any | The lantern across the bay, step 2 of 3: asks you to listen for 20 minutes] "The sea talks, if you listen."  #quest-nell-lantern-2
+[Nell | quest card | any | The lantern across the bay, step 3 of 3: asks you to review 100 cards] "My family kept the light. Hm. Help me remember."  #quest-nell-lantern-3
+
+## Quest card: Kip
+[Kip | quest card | any | Show me something new, step 1 of 1: asks you to add 2 new things to the Library] "What is this? Show me something new!"  #quest-kip-new-1

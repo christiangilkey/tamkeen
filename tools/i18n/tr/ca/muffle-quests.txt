@@ -1,0 +1,43 @@
+141f58c6	El pa de festa d'en Pip
+260b44ee	El pot d'històries d'en Tuck
+2e8d0139	La barca tallada de la Nell
+9c203b36	Escolta durant {0} minuts
+6bbb0bc4	Aprèn {0} paraules noves
+6c68fcf2	Repassa {0} targetes
+61b1b3d0	Llegeix {0} pàgines
+51c5c76a	Afegeix alguna cosa nova a la teva Biblioteca
+590fbce3	Afegeix {0} coses noves a la teva Biblioteca
+266b333c	Arriba al teu objectiu diari {0} dies
+e08b70eb	Pesca un peix
+247a2012	Pesca {0} peixos
+d2e6f713	Porta {0} × {1}
+ce27d33f	Compta el que escoltes a la teva Biblioteca: pòdcasts, els teus àudios i vídeos, reels i audiollibres (no YouTube).
+93ba5e17	Compten les paraules que respons per primera vegada a les teves targetes.
+8ac993f2	Compta cada targeta que respons.
+2dc13bf7	Compten les pàgines que llegeixes a Llibres i al lector.
+65c13b68	Compta el que afegeixes tu a la teva Biblioteca: un pòdcast, un llibre, una pàgina, un fitxer teu.
+3b2f5aad	Compta cada dia que arribes al teu objectiu diari.
+980fb375	Compten els peixos que pesques a l'estany.
+45829ade	Conrea'ls a la teva granja i porta'ls aquí.
+93780ba8	Pas {0} de {1}
+64720f98	Des que dius que sí.
+4a85e800	En falten {0}.
+2d50f874	Fet! Recull les teves monedes i el teu record.
+ca49929b	Fet! Recull les teves monedes.
+bc18d163	Sí, ho faré
+b756a657	Missió començada: {0}
+258f5a05	{0} ja és a casa teva.
+465f2249	Gràcies! La història està explicada.
+3320d017	Gràcies! Torna demà per a més història.
+eca701b5	Missions
+4f4bfd79	Missió nova
+87090803	Fet! Recull-la.
+b04d2b69	Ara no hi ha missions. Els Muffles en tindran més demà.
+d53df9a1	La sala del cant en silenci
+bf10a711	La llanterna a l'altra banda de la badia
+4ba63a48	Ensenya'm alguna cosa nova
+41ab95fb	Aquesta missió no està oberta ara.
+79e86d06	Ja li has dit que sí a aquesta.
+becbae87	Obre primer la teva Biblioteca i torna-ho a provar.
+55611985	Primer digues que sí a aquesta missió.
+d0ed2ab8	Aquesta missió encara no està feta.

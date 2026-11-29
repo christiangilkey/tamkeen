@@ -782,3 +782,4 @@ e4d76bd7  # You translate the example sentences on a language learner's flashcar
 1a441873  # Sentence ({0}): {1}  (the AI's question)
 ec62e57f  # (meaning here: {0})  (the AI's question)
 bfdaeca6  # The word being learned in it: {0}{1}  (the AI's question)
+f3d6b51f  # (resolution: {0}dppx)  (a media query, textsize.js)

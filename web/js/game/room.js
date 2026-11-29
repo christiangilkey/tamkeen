@@ -26,7 +26,8 @@ export const YARD_DOOR = { x: 25, w: 38, h: 64 };
 
 // Where each decoration belongs (the owner: indoor things in the room, outdoor ones outside, plants planted).
 export const INDOOR = ["bed", "bookshelf", "radio", "food_bowl", "toy_ball", "nest", "lantern_small",
-  "blossom_lantern", "sun_lantern", "harvest_lantern", "snow_lantern"]; // (the festivals' lanterns, festival.js)
+  "blossom_lantern", "sun_lantern", "harvest_lantern", "snow_lantern", // (the festivals' lanterns, festival.js)
+  "festival_loaf", "story_jar", "carved_boat"]; // (the Muffles' stories' keepsakes, quests.js)
 export const PLANTED = ["flower_red", "flower_blue", "mushroom", "grass_tuft", "bush", "tree_fruit"];
 const bare = (id) => String(id || "").replace(/^decor\//, "");
 /** "indoor", "planted" or "outdoor" for a decoration id ("decor/bed" or "bed"). */

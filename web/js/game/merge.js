@@ -168,6 +168,28 @@ function joinFarm(x, y) {
   return { ...win, plots: out };
 }
 
+/** The Muffles' quests (quests.js: {done: {arc: [steps collected, day]}, on: {arc: {s, b, at, best}}}): of each arc,
+ * the copy further along (more steps collected; the same, the later day), and a quest on the go only if it is that
+ * arc's next step (said yes on both: the one said yes to first). So a quest collected on either is never paid twice. */
+function joinQuests(x, y) {
+  x = obj(x);
+  y = obj(y);
+  if (!x || !y) return x || y;
+  const done = eachKey(obj(x.done), obj(y.done), (p, q) => {
+    if (!Array.isArray(p)) return q;
+    if (!Array.isArray(q)) return p;
+    return num(q[0]) > num(p[0]) || (num(q[0]) === num(p[0]) && num(q[1]) > num(p[1])) ? q : p;
+  });
+  const onX = obj(x.on) || {}, onY = obj(y.on) || {};
+  const on = {};
+  for (const k of new Set([...Object.keys(onX), ...Object.keys(onY)])) {
+    const next = Array.isArray(done[k]) ? num(done[k][0]) : 0;
+    const picks = [obj(onX[k]), obj(onY[k])].filter((o) => o && num(o.s) === next);
+    if (picks.length) on[k] = picks.reduce((p, q) => (num(q.at) < num(p.at) ? q : p));
+  }
+  return { done, on };
+}
+
 /** The home's layout (home.js: where the creature has put the decorations): the one changed later, whole. */
 function joinHome(x, y) {
   x = obj(x);
@@ -323,6 +345,8 @@ export function combine(mine, theirs) {
   }
   const home = joinHome(a.home, b.home);
   if (home) out.home = home;
+  const quests = joinQuests(a.quests, b.quests);
+  if (quests) out.quests = quests;
   const farm = joinFarm(a.farm, b.farm);
   if (farm) out.farm = farm;
   // The memory calls record after its one-time reset (rules.normalize, callsReset): a copy from before the reset never

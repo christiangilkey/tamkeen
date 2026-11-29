@@ -1,0 +1,43 @@
+141f58c6	Le pain de fête de Pip
+260b44ee	Le bocal à histoires de Tuck
+2e8d0139	Le bateau sculpté de Nell
+9c203b36	Écoutez pendant {0} minutes
+6bbb0bc4	Apprenez {0} nouveaux mots
+6c68fcf2	Révisez {0} cartes
+61b1b3d0	Lisez {0} pages
+51c5c76a	Ajoutez quelque chose de nouveau à votre Bibliothèque
+590fbce3	Ajoutez {0} nouvelles choses à votre Bibliothèque
+266b333c	Atteignez votre objectif du jour {0} jours
+e08b70eb	Pêchez un poisson
+247a2012	Pêchez {0} poissons
+d2e6f713	Apportez {0} × {1}
+ce27d33f	L'écoute dans votre Bibliothèque compte : podcasts, vos propres audios et vidéos, reels et livres audio (pas YouTube).
+93ba5e17	Les mots auxquels vous répondez pour la première fois dans vos cartes comptent.
+8ac993f2	Chaque carte à laquelle vous répondez compte.
+2dc13bf7	Les pages que vous lisez dans Livres et dans le lecteur comptent.
+65c13b68	Ce que vous ajoutez vous-même à votre Bibliothèque compte : un podcast, un livre, une page, un fichier à vous.
+3b2f5aad	Chaque jour où vous atteignez votre objectif du jour compte.
+980fb375	Les poissons que vous pêchez à l'étang comptent.
+45829ade	Cultivez-les dans votre ferme et apportez-les ici.
+93780ba8	Étape {0} sur {1}
+64720f98	À partir du moment où vous dites oui.
+4a85e800	Encore {0}.
+2d50f874	Fini ! Récoltez vos pièces et votre souvenir.
+ca49929b	Fini ! Récoltez vos pièces.
+bc18d163	Oui, je m'en occupe
+b756a657	Quête commencée : {0}
+258f5a05	{0} est chez vous maintenant.
+465f2249	Merci ! L'histoire est racontée.
+3320d017	Merci ! Revenez demain pour la suite de l'histoire.
+eca701b5	Quêtes
+4f4bfd79	Nouvelle quête
+87090803	Fini ! Récoltez-la.
+b04d2b69	Pas de quête pour l'instant. Les Muffles en auront d'autres demain.
+d53df9a1	La salle des chants silencieuse
+bf10a711	La lanterne de l'autre côté de la baie
+4ba63a48	Montre-moi quelque chose de nouveau
+41ab95fb	Cette quête n'est pas ouverte pour l'instant.
+79e86d06	Vous avez déjà dit oui à celle-ci.
+becbae87	Ouvrez d'abord votre Bibliothèque, puis réessayez.
+55611985	Dites d'abord oui à cette quête.
+d0ed2ab8	Cette quête n'est pas encore finie.

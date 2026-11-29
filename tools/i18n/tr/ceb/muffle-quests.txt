@@ -1,0 +1,43 @@
+141f58c6	Ang pan sa pista ni Pip
+260b44ee	Ang garapon sa istorya ni Tuck
+2e8d0139	Ang kinulit nga sakayan ni Nell
+9c203b36	Paminaw og {0} ka minuto
+6bbb0bc4	Pagkat-on og {0} ka bag-ong pulong
+6c68fcf2	Balikan ang {0} ka card
+61b1b3d0	Basaha ang {0} ka panid
+51c5c76a	Pagdugang og bag-o sa imong Library
+590fbce3	Pagdugang og {0} ka bag-ong butang sa imong Library
+266b333c	Abta ang imong adlaw-adlaw nga tumong sulod sa {0} ka adlaw
+e08b70eb	Pangisda og usa ka isda
+247a2012	Pangisda og {0} ka isda
+d2e6f713	Pagdala og {0} × {1}
+ce27d33f	Maihap ang pagpaminaw sa imong Library: mga podcast, imong kaugalingong audio ug video, reels ug audiobook (dili ang YouTube).
+93ba5e17	Maihap ang mga pulong nga imong tubagon sa unang higayon sa imong mga flashcard.
+8ac993f2	Maihap ang matag card nga imong tubagon.
+2dc13bf7	Maihap ang mga panid nga imong basahon sa Books ug sa reader.
+65c13b68	Maihap ang imong kaugalingong idugang sa imong Library: podcast, libro, panid, imong kaugalingong file.
+3b2f5aad	Maihap ang matag adlaw nga maabot nimo ang imong adlaw-adlaw nga tumong.
+980fb375	Maihap ang mga isda nga imong makuha sa linaw.
+45829ade	Itanom kini sa imong uma ug dad-a dinhi.
+93780ba8	Lakang {0} sa {1}
+64720f98	Sukad sa imong pag-uyon.
+4a85e800	{0} pa.
+2d50f874	Nahuman! Kuhaa ang imong mga sensilyo ug handumanan.
+ca49929b	Nahuman! Kuhaa ang imong mga sensilyo.
+bc18d163	Oo, buhaton nako
+b756a657	Nagsugod ang quest: {0}
+258f5a05	Naa na sa imong balay ang {0}.
+465f2249	Salamat! Nasulti na ang istorya.
+3320d017	Salamat! Balik ugma para sa sunod nga bahin sa istorya.
+eca701b5	Mga quest
+4f4bfd79	Bag-ong quest
+87090803	Nahuman! Kuhaa na.
+b04d2b69	Walay quest karon. Daghan pa ugma ang mga Muffle.
+d53df9a1	Ang hilom nga hawanan sa awit
+bf10a711	Ang parol tabok sa luok
+4ba63a48	Ipakita nako ang bag-o
+41ab95fb	Dili pa abli ang maong quest karon.
+79e86d06	Miuyon na ka niana.
+becbae87	Ablihi una ang imong Library, unya sulayi pag-usab.
+55611985	Uyoni una ang maong quest.
+d0ed2ab8	Wala pa mahuman ang maong quest.

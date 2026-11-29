@@ -1,0 +1,43 @@
+141f58c6	Ang tinapay ng pista ni Pip
+260b44ee	Ang garapon ng kuwento ni Tuck
+2e8d0139	Ang inukit na bangka ni Nell
+9c203b36	Makinig nang {0} minuto
+6bbb0bc4	Matuto ng {0} bagong salita
+6c68fcf2	Mag-review ng {0} card
+61b1b3d0	Magbasa ng {0} pahina
+51c5c76a	Magdagdag ng bago sa iyong Library
+590fbce3	Magdagdag ng {0} bagong bagay sa iyong Library
+266b333c	Abutin ang iyong daily goal sa {0} araw
+e08b70eb	Manghuli ng isang isda
+247a2012	Manghuli ng {0} isda
+d2e6f713	Magdala ng {0} × {1}
+ce27d33f	Bilang ang pakikinig sa iyong Library: mga podcast, sarili mong audio at video, reels at audiobook (hindi ang YouTube).
+93ba5e17	Bilang ang mga salitang sinasagot mo sa unang pagkakataon sa iyong mga flashcard.
+8ac993f2	Bilang ang bawat card na sinasagot mo.
+2dc13bf7	Bilang ang mga pahinang binabasa mo sa Books at sa reader.
+65c13b68	Bilang ang idinadagdag mo mismo sa iyong Library: podcast, libro, pahina, sarili mong file.
+3b2f5aad	Bilang ang bawat araw na naaabot mo ang iyong daily goal.
+980fb375	Bilang ang mga isdang nahuhuli mo sa lawa.
+45829ade	Itanim ang mga ito sa iyong bukid at dalhin dito.
+93780ba8	Hakbang {0} sa {1}
+64720f98	Mula nang pumayag ka.
+4a85e800	{0} pa.
+2d50f874	Tapos na! Kunin ang iyong mga barya at alaala.
+ca49929b	Tapos na! Kunin ang iyong mga barya.
+bc18d163	Oo, gagawin ko
+b756a657	Nagsimula ang quest: {0}
+258f5a05	Nasa bahay mo na ang {0}.
+465f2249	Salamat! Naikuwento na.
+3320d017	Salamat! Bumalik ka bukas para sa karugtong ng kuwento.
+eca701b5	Mga quest
+4f4bfd79	Bagong quest
+87090803	Tapos na! Kunin na.
+b04d2b69	Walang quest ngayon. Mas marami pa bukas ang mga Muffle.
+d53df9a1	Ang tahimik na bulwagan ng awit
+bf10a711	Ang parol sa kabila ng look
+4ba63a48	Ipakita mo sa akin ang bago
+41ab95fb	Hindi bukas ang quest na iyan ngayon.
+79e86d06	Pumayag ka na riyan.
+becbae87	Buksan muna ang iyong Library, saka subukan ulit.
+55611985	Pumayag ka muna sa quest na iyan.
+d0ed2ab8	Hindi pa tapos ang quest na iyan.

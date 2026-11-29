@@ -85,14 +85,16 @@ test("a word SEEN in a text counts as known in a Muffle's line, not only a saved
 
 test("the Muffle script: one entry a line, each with an id, a place, who and when, short, in every language unless it says which", async () => {
   const { SCRIPT, SCRIPT_LANGS, fits } = await import("../../web/js/game/muffle-script.js");
+  const { ARCS } = await import("../../web/js/game/quests.js");
+  const arcs = new Set(ARCS.map((a) => a.id)); // ("after <arc>": a story arc of the Muffles' quests)
   const ids = new Set();
   const folk = new Set([...FOLK.map((f) => f.id), "elder"]);
   for (const e of SCRIPT) {
     assert.ok(/^[a-z0-9]+(-[a-z0-9]+)*-\d+$/.test(e.id) && !ids.has(e.id), `${e.id}: a new id`);
     ids.add(e.id);
-    assert.ok(["market", "tavern", "hall", "pier", "square", "story"].includes(e.place), `${e.id}: a place the village has`);
+    assert.ok(["market", "tavern", "hall", "pier", "square", "story", "quest"].includes(e.place), `${e.id}: a place the village has`);
     assert.ok(e.who === "anyone" || folk.has(e.who), `${e.id}: said by anyone there, or a Muffle who lives here`);
-    assert.ok(fits(e.when, {}), `${e.id}: "${e.when}" is a when the script knows`);
+    assert.ok(fits(e.when, { arcs }), `${e.id}: "${e.when}" is a when the script knows`);
     const langs = e.langs || SCRIPT_LANGS;
     const most = e.place === "story" ? 140 : 80; // (a story line may run longer: the elder tells it a line at a time, when tapped)
     for (const l of langs) assert.ok(typeof e[l] === "string" && e[l].length > 3 && e[l].length <= most, `${e.id} in ${l}`);
@@ -101,17 +103,40 @@ test("the Muffle script: one entry a line, each with an id, a place, who and whe
   assert.ok(!fits("at teatime", {}), "a when it doesn't know is never said");
   assert.ok(fits("evening, winter", { hour: 19, season: "winter" }) && !fits("evening, winter", { hour: 9, season: "winter" }));
   assert.ok(fits("words 200", { known: 250 }) && !fits("words 200", { known: 20 }) && fits("festival", { festival: true }));
+  assert.ok(fits("after pip-loaf", { arcs: new Set(["pip-loaf"]) }) && !fits("after pip-loaf", { arcs: new Set() }) && !fits("after pip-loaf", {}),
+    "a story's lines only once it's told (and never when it isn't known)");
 });
 
 test("a Muffle's own lines and timed lines join its place's, only when they fit", async () => {
   const { SCRIPT } = await import("../../web/js/game/muffle-script.js");
   const { linesFor } = await import("../../web/js/game/muffles.js");
   const baker = FOLK.find((f) => f.id === "baker");
-  const before = linesFor(baker, "es").length;
+  const grocer = FOLK.find((f) => f.id === "grocer");
+  const n = (folk, hour) => linesFor(folk, "es", { hour }).length;
+  const [b8, b20, g8] = [n(baker, 8), n(baker, 20), n(grocer, 8)];
   SCRIPT.push({ id: "market-99", place: "market", who: "baker", when: "morning", en: "The bread is ready!", es: "¡El pan está listo!" });
   try {
-    assert.equal(linesFor(baker, "es", { hour: 8 }).length, before + 1, "the baker's own, in the morning");
-    assert.equal(linesFor(baker, "es", { hour: 20 }).length, before, "not in the evening");
-    assert.equal(linesFor(FOLK.find((f) => f.id === "grocer"), "es", { hour: 8 }).length, before, "nor by the grocer");
+    assert.equal(n(baker, 8), b8 + 1, "the baker's own, in the morning");
+    assert.equal(n(baker, 20), b20, "not in the evening");
+    assert.equal(n(grocer, 8), g8, "nor by the grocer");
+    assert.ok(linesFor(baker, "es", { hour: 23 }).includes("¿Está apagado el horno? Creo que sí. Espero que sí."), "at night, Pip wonders about his oven");
+    assert.ok(!linesFor(baker, "es", { hour: 9 }).includes("¿Está apagado el horno? Creo que sí. Espero que sí."), "not in the morning");
   } finally { SCRIPT.pop(); }
+});
+
+test("the owner's file game/muffle-lines.txt and the game's muffle-script.js say the same (run node tools/muffles/lines.mjs sync)", async () => {
+  const { readFileSync } = await import("node:fs");
+  const { SCRIPT, NAMES } = await import("../../web/js/game/muffle-script.js");
+  const { TXT, parse, merge } = await import("../../tools/muffles/lines.mjs");
+  const { rows, bad } = parse(readFileSync(TXT, "utf8"), NAMES);
+  assert.deepEqual(bad, [], "every row can be read");
+  const m = merge(SCRIPT, rows);
+  assert.deepEqual(m.news.map((n) => `line ${n.row}: ${n.why}`), [], "rows waiting for their translations");
+  assert.deepEqual(m.gone, [], "lines deleted from the file are still in the game: sync");
+  assert.deepEqual(m.script, SCRIPT, "who, where, when and what they're doing as the file says, in its order: sync");
+  for (const id of Object.keys(NAMES)) assert.ok(FOLK.some((f) => f.id === id), `${id}: a Muffle`);
+  const day = SCRIPT.filter((e) => /\bday\b/.test(e.when));
+  assert.ok(day.length > 0);
+  const { fits } = await import("../../web/js/game/muffle-script.js");
+  assert.ok(fits("day", { hour: 10 }) && !fits("day", { hour: 21 }), "day: 6 to 18");
 });

@@ -10768,6 +10768,32 @@ the season's crops and pays 25 coins and the season's home decoration; no words 
   and points `apple-touch-icon` at the new full-square picture.
 - Not changed: the Android `splash.png` files (plain white Capacitor placeholders with no logo on them).
 
+## Lore: The Forgetting (canon, the owner's picks of 2026-11-28)
+
+Why the Muffles lost their words, for every chat that writes lines, art or chapters:
+- **What happened.** One night a magical purple fog, **the Forgetting**, came over the hills and filled the village
+  until morning. It was cast on purpose by **the Word Collector**, a powerful, proud wizard who wanted the words for
+  himself. When it passed, nobody could remember their words. The songs stopped (Tuck's children and Fen left to find
+  music elsewhere), the lantern tower's light went out the same night, and the fog's last wisps hid the North Road steps.
+- **The words are asleep, not destroyed.** They wake only when the learner really learns them ("every word you learn
+  wakes one of ours"; the owner's rule: never through a game reward). The small words wake first, then the big ones.
+- **Purple on purpose.** The fog is plum, Tamkeen's colour for new, not-yet-known words: a plum word is still in the fog.
+- **Wisps still linger** (the owner: "that's a good idea"; the Glyph chapters chat draws and builds them) over places
+  not yet opened: by the dark lantern tower until The Lantern Tower (1,000 known words), over the hidden steps until The
+  North Road (2,000), in the cave's dark corners. They thin as you learn and clear when the chapter opens. Lines may
+  mention them with `when: "under 1000"` / `"under 2000"` (muffle-script.js `fits`).
+- **The chapters.** Songs Return (500): the first songs wake and the musicians come home. The Lantern Tower (1,000): the
+  lantern girl's light once kept fog off the sea; lit again, it pushes the fog back from the southern village. The Story
+  Circle (1,500): the elder tells it all (his three stories, `story1-*`... in game/muffle-lines.txt). The North Road
+  (2,000): the steps come out of the fog. The Glyph Awakens (3,000): the Wellspring Glyph, the village's word-stone, which
+  the fog put to sleep too, rises and blows the last of the fog away.
+- **The Word Collector does not appear in the game** (the owner wants an adventure campaign around him later): only
+  hints and mentions. Keep his motive and whereabouts open-ended (rumours are fine: Tuck says he keeps the words in
+  jars; the elder wonders where he went). No showdown, boss, chapter or gym for him until the owner says.
+- Written into the Muffles' lines (game/muffle-lines.txt): story 1 lines 3-5, story 2 line 6, story 3 line 5, Tuck's
+  after-story (tavern-8), and new lines tavern-13, hall-15, pier-13, square-32, square-33, square-34. The outline the
+  owner chose from: the main chat's notes folder, forgetting-lore-outline.md (option B).
+
 ## The Muffle script (2026-11-28; "Muffle script" side session of the main chat)
 
 The owner: "a list of all the dialogue lines for the Muffles and which ones say what and when ... I want to be able to
@@ -10782,19 +10808,24 @@ edit it myself to add new things they can say, as well as keep a record of what 
   `habitat.js muffleSpeak` passes the moment (`hourOf`, `seasonOf`, `festivalDay`, how many words are known). Every
   existing line has `when: ""` and `who: "anyone"`, so the village speaks exactly as before (checked line for line).
   The market's two Arabic/Spanish-only lines carry `langs: ["ar", "es"]`. `tools/i18n/extract.mjs` leaves the file out.
-- **The owner's copy**: the "Muffle Script" spreadsheet (a Sheets artifact: https://claude.ai/artifact/S2QohzsBrkqhVMF31dq783).
-  Tab **Lines**: Who / Where / When / Line (English) / Status / Line id / Languages / Notes, a row a line, grouped by
-  Muffle and place; the elder's three stories (`muffle-stories.js`, the "Glyph cave chapter rewards" chat's) are there
-  too, "Waiting for its chapter". Tab **How to add a line**: his steps. Status is a dropdown: In the game, Waiting for
-  its chapter, New: sync me, Change: sync me, Remove: sync me.
-- **"Sync the Muffle script"** (any chat, when the owner says it): read the sheet through the Claude Docs connector
-  (`guide` topic.sheets; node from `read` of the project), and for each row marked New/Change/Remove: write the
-  English line (keep it short and elementary: the known-words rule, muffles.js readLine, shows only words the learner
-  knows), translate it into the 17 other study languages (natural, simple, the same meaning; no word the learner
-  couldn't know in their first months), add/change/remove its `SCRIPT` entry (a new id: its place and the next
-  number), map the sheet's words to the file's ("Any market Muffle" is who "anyone", place "market"; "The baker" is
-  who "baker"; "Any time" is when ""), run `node --test tests/js/muffles.test.mjs`, then write the new Line id back
-  and set the row to "In the game". A new place (not market/tavern/hall/pier/square) needs code to place a Muffle
+- **The owner's file, the source: `game/muffle-lines.txt`** (the owner, 2026-11-28: every line in a plain text file he can
+  audit quickly, deleting the ones he doesn't like, each with who / where / when / what they're doing on its row).
+  One row a line: `[Pip | market, bread stall | night | closing the bread stall] "Is the oven off? ..."  #market-21`;
+  `## Market: Pip` headings group them by place, then Muffle (the Cast's names: `NAMES` in muffle-script.js). The game
+  still reads `muffle-script.js`; `node tools/muffles/lines.mjs sync` rewrites its SCRIPT list from the text file (rows
+  deleted there leave the game; who/where/when/spot/doing as the file says; the file's order), refusing while a row
+  has no `#id` or a changed English (it lists them: write that line in all 18 languages as a SCRIPT entry with a new
+  id, put the id on the row, sync again). `export` writes the text file from the script (after adding lines in code);
+  `check`, and `tests/js/muffles.test.mjs`, fail while the two differ. **"Sync the Muffle lines"** = run sync (and
+  translate any new rows first). Lines are situational since 2026-11-28 (the owner: "I don't want them to be just like
+  super generic things"): each Muffle has its own lines for morning / day / evening / night, what it's doing then, the
+  festival, a season (`when` gained "day", 6 to 18); the generic "any market Muffle" lines remain for him to delete.
+- **The spreadsheet (record only now)**: the "Muffle Script" Sheets artifact (https://claude.ai/artifact/S2QohzsBrkqhVMF31dq783);
+  its Cast and Quests tabs are still the cast bible and quest list; its Lines tab is no longer kept in step (the text
+  file replaced it).
+- **Writing a new line** (any chat): keep it short and elementary (the known-words rule, muffles.js readLine, shows only
+  words the learner knows), translate it into the 17 other study languages (natural, simple, the same meaning), give it
+  an id (its place and the next number). A new place (not market/tavern/hall/pier/square) needs code to place a Muffle
   there first: say so to the owner rather than adding a line nobody can say.
 - **The elder's stories are in the script too** (2026-11-28, after the "Glyph cave chapter rewards" chat committed them in
   c6d63a29f): 18 entries, place "story", who "elder", ids story1-1 ... story3-6 (lines may run to 140 letters).
@@ -10802,3 +10833,19 @@ edit it myself to add new things they can say, as well as keep a record of what 
   equal), which `glyphrewards.js storyFor` reads. "story" is no Muffle's place, so `lineFor` never says them in passing.
 - **The southern village** (the Glyph cave chat's, not built yet): its Muffles' lines go in as place "cove" once the owner
   OKs that plan; add "cove" to the places in `tests/js/muffles.test.mjs`.
+- **The Muffles' quests** (prototype `muffle_quests`, released: false; the owner's "Yes to all" to the plan, 2026-11-28):
+  `web/js/game/quests.js` (rules, pure) and `quests-ui.js` (the quest card in the order card's look, and the Quests part
+  of the market's Orders stall). `ARCS`: story arcs of steps, each a quest from one Muffle (Pip's festival loaf, Tuck's
+  quiet singing hall, Nell's lantern across the bay, Kip's something new). A quest counts only what is studied after the
+  yes, from counters in `game.stats` (kept at their best when games merge): `listenSecs` (paid listening time, never
+  YouTube: rules.earn "study"), `newCards` (a card's first answer: review.js passes `fresh: !before`), `cards`,
+  `pages` (a page read for the first time: rules.readPage), `goals`; plus `fishing.caught`, the barn (crops, taken on
+  collect), and the Library's own things (`libraryCount` of GET /feeds: own lists' items, each podcast and audiobook
+  once; never YouTube nor a feed's new episodes). 3 on the go, a story's next step the day after, 10-30 coins a step,
+  a keepsake at a story's end (data.js DECOR `prize: "quest"`, indoor: room.js INDOOR; art in game/art-src/quest-decor/).
+  `game.quests` = {done: {arc: [steps, day]}, on: {arc: {s, b, at, best}}}; merge.js/gamemerge.py `joinQuests` keeps each
+  arc as far as either copy got, so nothing is paid twice. The village: a scroll over a quest-giver's head (habitat.js
+  `questMark`), a tap opens its card (an order comes first unless the quest is done). Each step's bubble line is a script
+  entry `quest-<arc>-<step>` (place "quest"); a story's lines after it is told use `when: "after <arc>"`
+  (`fits` needs `ctx.arcs`: habitat passes quests.arcsDone). The sheet has a **Quests** tab (Muffle / Story / Step /
+  Quest / Pays / Keepsake / Line id / Status / Notes); syncing a new arc means a new `ARCS` entry plus its lines.

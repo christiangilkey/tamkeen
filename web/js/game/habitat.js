@@ -49,6 +49,7 @@ import { aquariumView, drawTinyFish } from "./aquarium.js";
 import { TANK_SIZE } from "./fishdata.js";
 import { TIERS } from "./loot.js";
 import { feature } from "../prototype.js";
+import { arcsDone, questsNow } from "./quests.js";
 import { ROOM, blockedCells, cellKey, clampToFloor, depthScale, findPath, isIndoor, roomLayout, savedView, saveView, tapIn } from "./room.js";
 import { SHRINE } from "./yard.js";
 import { BOAT_YARD, COTTAGE, PIER_CHAIR, PIER_RIPPLES, TROPHY_POST, YARD_DOOR_SPOT, YARD_EGG, boatAt, cameraFor, decorSpot, plotSpot, stationAt, stationById, tankSpot, tapYard, thingSpot, yardBlocked, yardMap, yardWalk } from "./yard.js";
@@ -468,6 +469,18 @@ export function habitat() {
   const inHall = () => roomOn() && view === "hall";
   // (prototype "farm", farm.js and farmmap.js: the fenced farm west of the cottage, through the gate at the yard's edge)
   const farmOn = () => roomOn() && feature("farm");
+  // ----- the Muffles' quests (prototype muffle_quests, quests.js): who has one now, worked out once a second -----
+  let questMarks = null, questMarksAt = 0;
+  const questMark = (id) => {
+    if (!feature("muffle_quests")) return null;
+    const nowMs = performance.now();
+    if (!questMarks || nowMs - questMarksAt > 1000) {
+      questMarks = new Map(questsNow(game, { farm: feature("farm") }).map((x) => [x.arc.folk, x]));
+      questMarksAt = nowMs;
+    }
+    return questMarks.get(id) || null;
+  };
+  if (feature("muffle_quests")) import("./quests-ui.js").then((m) => m.readLibrary()).catch(() => {}); // (the "add things" quests' count)
   const inFarm = () => farmOn() && view === "farm";
   if (view === "farm" && !farmOn()) view = "yard";
   // (prototype "seasons_festival", festival.js: on Sundays the market square dresses up for the season, with an order)
@@ -827,6 +840,16 @@ export function habitat() {
         ctx.fillStyle = "#fff4c0"; ctx.fillRect(bx - 3, by - 6, 7, 8);
         ctx.fillStyle = "#c86010"; ctx.fillRect(bx, by - 5, 1, 4); ctx.fillRect(bx, by, 1, 1);
       } });
+      const quest = questMark(f.id); // (prototype muffle_quests: a scroll over a quest-giver's head; with a tick once it's done)
+      if (quest && quest.state !== "on") out.push({ y: f.y + 0.5, draw: () => {
+        const order = farmOn() && ordersToday(game).some((o) => o.folk === f.id && !o.done);
+        const bx = Math.round(f.x) + (order ? 9 : 0), by = Math.round(f.y - 30 + Math.sin(now / 300 + 1) * 1.5);
+        ctx.fillStyle = "#1e1a2c"; ctx.fillRect(bx - 5, by - 6, 11, 9); // (its outline)
+        ctx.fillStyle = "#efe0b4"; ctx.fillRect(bx - 3, by - 5, 7, 7); // (the paper)
+        ctx.fillStyle = "#b08850"; ctx.fillRect(bx - 4, by - 5, 1, 7); ctx.fillRect(bx + 4, by - 5, 1, 7); // (its rolled ends)
+        ctx.fillStyle = "#8a6a8e"; ctx.fillRect(bx - 2, by - 3, 5, 1); ctx.fillRect(bx - 2, by - 1, 4, 1); // (writing)
+        if (quest.state === "ready") { ctx.fillStyle = "#e8c050"; ctx.fillRect(bx + 3, by - 9, 3, 3); ctx.fillStyle = "#fff4c0"; ctx.fillRect(bx + 4, by - 8, 1, 1); } // (done: a gold spark)
+      } });
       if (f.act === "cook") { // her pot over its fire, the steam curling (muffle/pot.png: 2 frames of 24 x 24)
         const pot = yimg("muffle/pot.png");
         if (pot) out.push({ y: f.y + 1, draw: () => {
@@ -970,7 +993,8 @@ export function habitat() {
     speaking = true;
     const lang = studyLanguage();
     // (the moment, for lines the script keeps to a time, a season, a festival or a number of known words)
-    const ctx = { hour: hourOf(), season: seasonOf(), festival: festivalDay(), known: learned ? knownKeys(vocab || [], learned, game.review, lang).size : undefined };
+    const ctx = { hour: hourOf(), season: seasonOf(), festival: festivalDay(), known: learned ? knownKeys(vocab || [], learned, game.review, lang).size : undefined,
+      arcs: feature("muffle_quests") ? arcsDone(game) : undefined }; // (arcs: the quests' stories told, for their "after" lines)
     const line = given || lineFor(f, lang, f.said++, ctx);
     f.spoke = performance.now();
     // which of its words you know: saved and remembered, well known from battles, woken by orders, or SEEN in a text
@@ -1938,6 +1962,13 @@ export function habitat() {
     if (inYard() && festOn() && !pressed && ((mf && mf.id === FEST_HOST.id) || festivalTap(x, y))) { sfx("tick"); openFestival({ changed: () => paintHud() }); return; } // (the festival's table)
     if (mf && farmOn() && mf.id === "cook") { sfx("tick"); openCookbook({ changed: () => paintHud() }); return; } // (slice 4: the Cookbook)
     const order = mf && farmOn() ? ordersToday(game).find((o) => o.folk === mf.id && !o.done) : null;
+    // (prototype muffle_quests: a Muffle's new or finished quest opens its card; an order comes first unless the quest is done)
+    const quest = mf ? questMark(mf.id) : null;
+    if (quest && quest.state !== "on" && (quest.state === "ready" || !order)) {
+      sfx("tick");
+      import("./quests-ui.js").then((m) => m.openQuestCard(game, quest, { changed: () => { questMarks = null; paintHud(); } }));
+      return;
+    }
     if (order) { sfx("tick"); openOrder(order, t(MUFFLE_NAMES[mf.id] || "Muffle"), { changed: () => paintHud() }); return; }
     if (mf && mf.id === "elder") { sfx("tick"); tellStory(); return; } // (the Story Circle: a story)
     if (mf && mf.id === "musician") { sfx("lute"); muffleSpeak(mf); return; } // (Songs Return: his tune, out loud)

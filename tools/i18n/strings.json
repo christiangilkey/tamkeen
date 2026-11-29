@@ -17135,6 +17135,21 @@
   "f": "web/js/game/data.js"
  },
  {
+  "id": "141f58c6",
+  "k": "Pip's festival loaf",
+  "f": "web/js/game/data.js"
+ },
+ {
+  "id": "260b44ee",
+  "k": "Tuck's story jar",
+  "f": "web/js/game/data.js"
+ },
+ {
+  "id": "2e8d0139",
+  "k": "Nell's carved boat",
+  "f": "web/js/game/data.js"
+ },
+ {
   "id": "7a115bb8",
   "k": "Night owl: studied after 10 at night",
   "f": "web/js/game/data.js"
@@ -20635,11 +20650,6 @@
   "f": "web/js/game/fishscreen.js"
  },
  {
-  "id": "31996693",
-  "k": "The fish in your aquarium stay, and so does your biggest catch this week: it stays in the basket.",
-  "f": "web/js/game/fishscreen.js"
- },
- {
   "id": "6167bc9a",
   "k": "The fish in your aquarium stay. Everything in the basket is sold.",
   "f": "web/js/game/fishscreen.js"
@@ -24113,6 +24123,206 @@
   "id": "a7419509",
   "k": "Filled",
   "f": "web/js/game/ordercard.js"
+ },
+ {
+  "id": "9c203b36",
+  "k": "Listen for {0} minutes",
+  "f": "web/js/game/quests-ui.js"
+ },
+ {
+  "id": "6bbb0bc4",
+  "k": "Learn {0} new words",
+  "f": "web/js/game/quests-ui.js"
+ },
+ {
+  "id": "6c68fcf2",
+  "k": "Review {0} cards",
+  "f": "web/js/game/quests-ui.js"
+ },
+ {
+  "id": "61b1b3d0",
+  "k": "Read {0} pages",
+  "f": "web/js/game/quests-ui.js"
+ },
+ {
+  "id": "51c5c76a",
+  "k": "Add a new thing to your Library",
+  "f": "web/js/game/quests-ui.js"
+ },
+ {
+  "id": "590fbce3",
+  "k": "Add {0} new things to your Library",
+  "f": "web/js/game/quests-ui.js"
+ },
+ {
+  "id": "266b333c",
+  "k": "Reach your daily goal on {0} days",
+  "f": "web/js/game/quests-ui.js"
+ },
+ {
+  "id": "e08b70eb",
+  "k": "Catch a fish",
+  "f": "web/js/game/quests-ui.js"
+ },
+ {
+  "id": "247a2012",
+  "k": "Catch {0} fish",
+  "f": "web/js/game/quests-ui.js"
+ },
+ {
+  "id": "d2e6f713",
+  "k": "Bring {0} × {1}",
+  "f": "web/js/game/quests-ui.js"
+ },
+ {
+  "id": "ce27d33f",
+  "k": "Listening in your Library counts: podcasts, your own audio and video, reels and audiobooks (not YouTube).",
+  "f": "web/js/game/quests-ui.js"
+ },
+ {
+  "id": "93ba5e17",
+  "k": "Words you answer for the first time in your flashcards count.",
+  "f": "web/js/game/quests-ui.js"
+ },
+ {
+  "id": "8ac993f2",
+  "k": "Every card you answer in your flashcards counts.",
+  "f": "web/js/game/quests-ui.js"
+ },
+ {
+  "id": "2dc13bf7",
+  "k": "Pages you read in Books and the reader count.",
+  "f": "web/js/game/quests-ui.js"
+ },
+ {
+  "id": "65c13b68",
+  "k": "Things you add to your Library yourself count: a podcast, a book, a page, a file of your own.",
+  "f": "web/js/game/quests-ui.js"
+ },
+ {
+  "id": "3b2f5aad",
+  "k": "Each day you reach your daily goal counts.",
+  "f": "web/js/game/quests-ui.js"
+ },
+ {
+  "id": "980fb375",
+  "k": "Fish you catch at the pond count.",
+  "f": "web/js/game/quests-ui.js"
+ },
+ {
+  "id": "45829ade",
+  "k": "Grow them on your farm and bring them here.",
+  "f": "web/js/game/quests-ui.js"
+ },
+ {
+  "id": "93780ba8",
+  "k": "Step {0} of {1}",
+  "f": "web/js/game/quests-ui.js"
+ },
+ {
+  "id": "64720f98",
+  "k": "From when you say yes.",
+  "f": "web/js/game/quests-ui.js"
+ },
+ {
+  "id": "4a85e800",
+  "k": "{0} more to go.",
+  "f": "web/js/game/quests-ui.js"
+ },
+ {
+  "id": "2d50f874",
+  "k": "Done! Collect your coins and your keepsake.",
+  "f": "web/js/game/quests-ui.js"
+ },
+ {
+  "id": "ca49929b",
+  "k": "Done! Collect your coins.",
+  "f": "web/js/game/quests-ui.js"
+ },
+ {
+  "id": "bc18d163",
+  "k": "Yes, I'll do it",
+  "f": "web/js/game/quests-ui.js"
+ },
+ {
+  "id": "b756a657",
+  "k": "Quest started: {0}",
+  "f": "web/js/game/quests-ui.js"
+ },
+ {
+  "id": "258f5a05",
+  "k": "{0} is in your home now.",
+  "f": "web/js/game/quests-ui.js"
+ },
+ {
+  "id": "465f2249",
+  "k": "Thank you! The story is told.",
+  "f": "web/js/game/quests-ui.js"
+ },
+ {
+  "id": "3320d017",
+  "k": "Thank you! Come back tomorrow for more of the story.",
+  "f": "web/js/game/quests-ui.js"
+ },
+ {
+  "id": "eca701b5",
+  "k": "Quests",
+  "f": "web/js/game/quests-ui.js"
+ },
+ {
+  "id": "4f4bfd79",
+  "k": "New quest",
+  "f": "web/js/game/quests-ui.js"
+ },
+ {
+  "id": "87090803",
+  "k": "Done! Collect it.",
+  "f": "web/js/game/quests-ui.js"
+ },
+ {
+  "id": "b04d2b69",
+  "k": "No quests just now. The Muffles will have more tomorrow.",
+  "f": "web/js/game/quests-ui.js"
+ },
+ {
+  "id": "d53df9a1",
+  "k": "The quiet singing hall",
+  "f": "web/js/game/quests.js"
+ },
+ {
+  "id": "bf10a711",
+  "k": "The lantern across the bay",
+  "f": "web/js/game/quests.js"
+ },
+ {
+  "id": "4ba63a48",
+  "k": "Show me something new",
+  "f": "web/js/game/quests.js"
+ },
+ {
+  "id": "41ab95fb",
+  "k": "That quest isn't open now.",
+  "f": "web/js/game/quests.js"
+ },
+ {
+  "id": "79e86d06",
+  "k": "You've said yes to that one.",
+  "f": "web/js/game/quests.js"
+ },
+ {
+  "id": "becbae87",
+  "k": "Open your Library first, then try again.",
+  "f": "web/js/game/quests.js"
+ },
+ {
+  "id": "55611985",
+  "k": "Say yes to that quest first.",
+  "f": "web/js/game/quests.js"
+ },
+ {
+  "id": "d0ed2ab8",
+  "k": "That quest isn't done yet.",
+  "f": "web/js/game/quests.js"
  },
  {
   "id": "28f05b16",
