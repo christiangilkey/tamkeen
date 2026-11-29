@@ -43,12 +43,14 @@ const VILLAGE = [
   "gggggggggggggHHHHHHgLSSSSSSLaaswwwww",
   "ggccccccccccgHooooHgLSSSSSSLaaswwwww",
   "ggccccccccccgHHoHHHgLLLSSLLLaaswwwww",
-  "ggccccccccccgggcgggggggccgggaaswwwww",
+  "ggccccccccccgggcgggggggccgaaaaswwwww",
   "ggccccccccccdddcdddddddccdddddbbbbbw",
   "ddccccccccccddddddddddddddddddbbbbbw",
-  "ggccccccccccggggggggggggggggaaswwwww",
-  "ggggggggggggggggggggggggggggaaswwwww",
+  "ggccccccccccgggggggggggggggaaaswwwww",
+  "gggggggggggggggggggggggggaaaaaswwwww",
 ];
+// (the beach's edge wanders into the grass, as the cove's does: the owner, 2026-11-29, "The sand doesn't merge into the
+// grass here like it does in the other part of the village")
 const LAYOUT = YARD.map((row, i) => row + VILLAGE[i]);
 const LETTERS = { g: "grass", d: "dirt", c: "cobbles", f: "flowers", t: "tall_grass", F: "fence", s: "shallows", w: "deep_water", b: "bridge",
   H: "house_wall", o: "wood_floor", L: "hall_wall", S: "stone_floor", a: "sand" };
@@ -69,6 +71,9 @@ const DECALS_HERE = [
   { id: "flowers", v: 1, x: 120, y: 92 }, { id: "flowers", v: 3, x: 214, y: 120 }, { id: "pebbles", v: 0, x: 92, y: 74 },
   { id: "tuft", v: 2, x: 34, y: 108 }, { id: "tuft", v: 0, x: 262, y: 84 }, { id: "pebbles", v: 2, x: 170, y: 104 },
   { id: "flowers", v: 5, x: 300, y: 112 },
+  // the beach: grass tufts where it meets the grass, shells by the water, a few pebbles
+  { id: "tuft", v: 0, x: 736, y: 62 }, { id: "tuft", v: 1, x: 744, y: 114 }, { id: "tuft", v: 2, x: 716, y: 130 },
+  { id: "shells", v: 0, x: 784, y: 16 }, { id: "shells", v: 1, x: 782, y: 120 }, { id: "pebbles", v: 1, x: 772, y: 40 },
 ];
 /** The cottage: its footprint (walls included) under a thatched roof with a chimney, and its door in the front wall. */
 export const COTTAGE = { x0: 1, y0: 1, w: 6, h: 3, door: { tx: 3, ty: 3 } };
@@ -148,27 +153,30 @@ export function yardMap(trophy = false, boat = false, trail = false) {
   for (const p of props) for (let k = 0; k < p.w; k++) if (p.x + k < cols) propTiles[at(p.x + k, p.y)] = p.id;
   made[key] = {
     seed: "yard", seedNum: 20261125, theme: "village", cols, rows: YARD_ROWS, width: cols * TILE, height: H, base: "grass",
-    light: "day", tiles, propTiles, under: beachUnder(tiles, cols), props: props.sort((a, b) => a.y - b.y || a.x - b.x),
+    light: "day", tiles, propTiles, under: groundUnder(tiles, cols), props: props.sort((a, b) => a.y - b.y || a.x - b.x),
     decals: DECALS_HERE, ornaments: [], hazards: [], secrets: [],
     roofs: BUILDINGS.map((b) => ({ x0: b.x0, y0: b.y0, w: b.w, h: b.h, style: b.style, extras: b.extras, alpha: 1 })),
   };
   return made[key];
 }
-/** What lies under the tiles beside the beach (battlemap chainAt's `under`): sand. Every tile sits on the map's grass,
- * so without it grass showed as a rim between the sand and the water, and between the sand and the path (the owner,
- * 2026-11-29: "it looks like the sand has a grass outline ... it should just be sand that goes into the water"). The
- * water and the pier touching the sand (corners too, for the dual grid) keep their own layers on it (deep water on
- * shallows); the path's dirt beside it lies on it. */
-function beachUnder(tiles, cols) {
+/** What lies under a tile where two grounds meet (battlemap chainAt's `under`). Every tile sits on the map's grass, so
+ * where two other grounds touched, grass showed as a thin rim between them. Beside the beach, sand: the water and the
+ * pier touching it (corners too, for the dual grid) keep their own layers on it (deep water on shallows), and the
+ * path's dirt beside it lies on it (the owner, 2026-11-29: "it looks like the sand has a grass outline ... it should
+ * just be sand that goes into the water"). And the cobbles touching the dirt path (the market square, the tavern's
+ * step, the hall's) lie on dirt ("the cobble coming out of the buildings still having a grass outline where it's
+ * meeting the dirt path"). */
+function groundUnder(tiles, cols) {
   const rows = tiles.length / cols;
-  const sandAt = (x, y) => x >= 0 && y >= 0 && x < cols && y < rows && tiles[y * cols + x] === "sand";
-  const near = (x, y, corners) => [[0, -1], [1, 0], [0, 1], [-1, 0], ...(corners ? [[-1, -1], [1, -1], [-1, 1], [1, 1]] : [])]
-    .some(([dx, dy]) => sandAt(x + dx, y + dy));
+  const is = (x, y, id) => x >= 0 && y >= 0 && x < cols && y < rows && tiles[y * cols + x] === id;
+  const near = (x, y, id, corners) => [[0, -1], [1, 0], [0, 1], [-1, 0], ...(corners ? [[-1, -1], [1, -1], [-1, 1], [1, 1]] : [])]
+    .some(([dx, dy]) => is(x + dx, y + dy, id));
   const ON_SAND = { shallows: ["sand"], deep_water: ["sand", "shallows"], bridge: ["sand", "shallows", "deep_water"] };
   return tiles.map((t, k) => {
     const x = k % cols, y = Math.floor(k / cols);
-    if (ON_SAND[t] && near(x, y, true)) return ON_SAND[t];
-    if (t === "dirt" && near(x, y, false)) return ["sand"];
+    if (ON_SAND[t] && near(x, y, "sand", true)) return ON_SAND[t];
+    if (t === "dirt" && near(x, y, "sand", false)) return ["sand"];
+    if (t === "cobbles" && near(x, y, "dirt", false)) return ["dirt"];
     return null;
   });
 }

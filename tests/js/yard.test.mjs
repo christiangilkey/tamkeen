@@ -106,7 +106,10 @@ test("a sand beach runs along the pier's shore and straight into the water, with
     const at = (x, y) => m.tiles[y * m.cols + x];
     // the two columns before the water are sand, except where the path (or the trophy deck) meets the pier
     for (let y = 0; y < m.rows; y++) for (const x of [48, 49]) assert.ok(["sand", "dirt", "bridge"].includes(at(x, y)), `${x},${y}: ${at(x, y)}`);
-    assert.equal(m.tiles.filter((t) => t === "sand").length, trophy ? 12 : 14); // (the trophy deck covers row 4)
+    assert.equal(m.tiles.filter((t) => t === "sand").length, trophy ? 17 : 20); // (the trophy deck covers row 4 from column 47)
+    // its edge wanders into the grass, as the cove's does (the owner: "The sand doesn't merge into the grass here"): not a
+    // straight cut down one column
+    assert.ok(new Set(m.tiles.map((t, k) => (t === "sand" ? k % m.cols : -1)).filter((x) => x >= 0)).size >= 4);
     // where sand meets the water or the path, the sand lies under them, so no grass shows between (every tile sits on
     // the map's grass: battlemap chainAt)
     for (let cy = 0; cy <= m.rows; cy++) for (let cx = 0; cx <= m.cols; cx++) {
@@ -127,4 +130,22 @@ test("a sand beach runs along the pier's shore and straight into the water, with
   // the creature walks on the beach
   const blocked = yardBlocked(key);
   assert.ok(!blocked.has(key({ x: 49 * 16 + 8, y: 2 * 16 + 8 })));
+});
+
+test("the cobbles meet the dirt path with no grass outline: where they touch, the cobbles lie on dirt (the owner, 2026-11-29)", () => {
+  for (const [trophy, boat, trail] of [[false, false, false], [true, true, true]]) {
+    const m = yardMap(trophy, boat, trail);
+    const at = (x, y) => m.tiles[Math.max(0, Math.min(m.rows - 1, y)) * m.cols + Math.max(0, Math.min(m.cols - 1, x))];
+    let meets = 0;
+    for (let cy = 0; cy <= m.rows; cy++) for (let cx = 0; cx <= m.cols; cx++) {
+      const corners = [[cx - 1, cy - 1], [cx, cy - 1], [cx - 1, cy], [cx, cy]].map(([x, y]) => at(x, y));
+      if (!corners.includes("cobbles") || !corners.includes("dirt") || !corners.every((t) => t === "cobbles" || t === "dirt")) continue;
+      meets++;
+      const layers = drawCorners(m, cx, cy);
+      const dirt = layers.find((l) => l.terrain === "dirt");
+      assert.equal(dirt.mask, 15, `cell ${cx},${cy}: the dirt fills it under the cobbles (${corners.join(",")})`);
+      assert.ok(layers.findIndex((l) => l.terrain === "cobbles") > layers.indexOf(dirt), `cell ${cx},${cy}: the cobbles on the dirt`);
+    }
+    assert.ok(meets >= 6, `the square's two ends, the tavern's step and the hall's (${meets} cells)`);
+  }
 });

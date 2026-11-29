@@ -10176,9 +10176,13 @@ Chat's side-session notes, `habitat-revamp-plan.md`.
   merge.js and app/sync/gamemerge.py). Everything is drawn and walked in `habitat.js`.
 - The beach (the owner, 2026-11-29, of the cove's sand: "it should just be sand that goes into the water. The same
   should be done in the main dock"): two columns of sand (yard.js letter `a`, columns 48-49) along the shore by the
-  pier, walked on. Every tile sits on the map's grass (battlemap `chainAt`), so sand beside water showed a grass rim;
-  `beachUnder` lays sand under the water, the pier and the path where they touch it (the map's `under`). The same
-  rim appears anywhere sand meets water on a grass map: fix it the same way.
+  pier, walked on, its edge wandering into the grass with a few tufts (the owner: "The sand doesn't merge into
+  the grass here like it does in the other part of the village"; the cove's way: extra sand tiles along the edge,
+  tuft decals). Every tile sits on the map's grass (battlemap `chainAt`), so sand beside water showed a grass rim;
+  `groundUnder` lays sand under the water, the pier and the path where they touch it (the map's `under`), and dirt
+  under the cobbles where they touch the path (the square's ends, the tavern's and the hall's steps; the owner: "the
+  cobble coming out of the buildings still having a grass outline where it's meeting the dirt path"). The same rim
+  appears anywhere two grounds other than the base meet on a grass map: fix it the same way.
 - The Muffles (the owner's villagers; one is a Muffle): `web/js/game/muffles.js`, art `tools/game_art/muffles.py`
   (three hooded bodies, job outfits, the forgotten-script glyphs). What they say: `web/js/game/muffle-script.js` (was
   `muffle-lines.js` until 2026-11-28; see "The Muffle script" below), 6-8
