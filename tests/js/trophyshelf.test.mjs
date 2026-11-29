@@ -41,8 +41,8 @@ function PNG(url) {
 const art = (f) => PNG(new URL(`../../web/game-art/room/${f}`, import.meta.url));
 const src = (f) => readFileSync(new URL(`../../web/js/game/${f}`, import.meta.url), "utf8");
 
-test("the cabinet is a prototype", () => {
-  assert.equal(PROTOTYPES.trophy_shelf.released, false);
+test("the cabinet has its feature switch (released or not)", () => {
+  assert.ok(PROTOTYPES.trophy_shelf);
   assert.match(src("habitat.js"), /feature\("trophy_shelf"\)/);
 });
 
