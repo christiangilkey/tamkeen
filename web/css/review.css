@@ -862,6 +862,32 @@ body.rv-open { overflow: hidden; }
   font: inherit; font-size: var(--fs-14); font-weight: 700; transition: transform .06s, border-bottom-width .06s; }
 .rp-practice-done:active { transform: translateY(3px); border-bottom-width: 2px; }
 @media (prefers-reduced-motion: reduce) { .rp-practice-done { transition: none; } }
+/* The Get more words box (review/morewords.js, prototype "more_words") in this box's arcade look, over the plain
+   reviewer too (the owner, 2026-11-29: "I want the popup it brings up to fit our games styling, specifically the styling
+   of the continue playing screen"): the stepped gold-rim panel on the night colour, the pixel font, its title as the gold
+   badge, its close a raised pixel button like Done, its two ways the raised meaning buttons (.rp-opt) with gold keys. */
+.mw-back .modal-box { width: min(520px, 100%); background: var(--game-night); color: var(--game-on); font-family: var(--fun-font);
+  border: 12px solid transparent; border-radius: 0; box-shadow: none; image-rendering: pixelated;
+  border-image: url("../game-art/ui/panel_step_dark.png") 3 fill / 12px stretch; }
+.mw-back .modal-head { padding: var(--s-8) var(--s-12) 0; }
+.mw-back .modal-head h2 { flex: none; display: inline-flex; align-items: center; gap: var(--s-4); padding: var(--s-4) var(--s-8);
+  background: var(--gold); color: var(--gold-ink); font-family: var(--fun-font); font-size: var(--fs-14); font-weight: 700; line-height: var(--lh-head);
+  letter-spacing: .06em; text-transform: uppercase; clip-path: polygon(0 4px, 4px 4px, 4px 0, calc(100% - 4px) 0, calc(100% - 4px) 4px, 100% 4px,
+    100% calc(100% - 4px), calc(100% - 4px) calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 4px), 0 calc(100% - 4px)); }
+.mw-back .modal-head h2 .px-icon { width: 16px; height: 16px; image-rendering: pixelated; }
+.mw-back .modal-head [data-close] { margin-inline-start: auto; min-width: 36px; min-height: 36px; padding: 0 var(--s-12); border: 0; border-radius: 0;
+  background: var(--game-night-3); color: var(--game-on); border-bottom: 5px solid color-mix(in srgb, var(--game-black) 45%, var(--game-night-3));
+  font-size: var(--fs-14); font-weight: 700; clip-path: polygon(0 4px, 4px 4px, 4px 0, calc(100% - 4px) 0, calc(100% - 4px) 4px, 100% 4px,
+    100% calc(100% - 4px), calc(100% - 4px) calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 4px), 0 calc(100% - 4px)); }
+.mw-back .modal-head [data-close]:hover:not(:disabled) { background: var(--game-night-3); filter: brightness(1.2); }
+.mw-back .modal-head [data-close]:active { transform: translateY(3px); border-bottom-width: 2px; }
+.mw-back .modal-body { padding: var(--s-12); }
+.mw { display: flex; flex-direction: column; gap: var(--s-8); }
+.mw .mw-opt { width: 100%; min-height: 52px; white-space: normal; }
+.mw .mw-opt:hover:not(:disabled) { background: var(--game-night-3); filter: brightness(1.2); }
+.mw-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--s-4); }
+.mw-text strong { font-size: var(--fs-16); font-weight: 700; }
+.mw-text span { font-size: var(--fs-14); font-weight: 400; line-height: var(--lh-text); color: color-mix(in srgb, var(--game-on) 72%, transparent); }
 /* On a phone the box fits under the game, so the game's own line (what it is doing, the meter) stays in view over it
    (the owner, 2026-11-28: it was half hidden behind the box's top): the four meanings two across, a long one wrapping
    in its button, and a little less room between the parts. Taller than that still (a short phone), the box rises only

@@ -10,11 +10,15 @@
 //                           openWordChoice: the words battles and fishing ask)
 //   Find words in Content   the reviewer goes (and the game page under it), and Content opens on Words, the study
 //                           language's Frequency words, at the next unit to learn, ready to add words from
+// The box wears the Keep playing box's arcade look, over the plain reviewer too (the owner, the same day: "I want the
+// popup it brings up to fit our games styling, specifically the styling of the continue playing screen"): the pixel
+// font, the stepped gold-rim panel on the game's night colour, a gold badge for its title, and the practice box's own
+// raised pixel buttons (.rp-opt) with gold number keys (.rp-key); 1 and 2 on the keyboard choose.
 
 import { h } from "../app.js";
 import { openModal } from "../components/modal.js";
 import { t } from "../i18n.js";
-import { icon } from "../icons.js";
+import { icon as gameIcon } from "../game/render.js";
 
 /** Where "Find words in Content" goes: Content's Words (the Frequency words), on the next unit (coursepanel.js openNext). */
 export const CONTENT_WORDS = "#/library?show=courses&unit=next";
@@ -28,23 +32,33 @@ export const moreWordsShown = (on, studied) => Boolean(on) && !studied;
  * Returns the modal.
  */
 export function openMoreWords({ chooseFolder = null, inGame = false, findWords }) {
-  const m = openModal({ title: t("Get more words"), cls: "gw-back mw-back" });
-  m.body.append(h(`<div class="gw">
-    ${chooseFolder ? `<button type="button" class="gw-opt" data-go="folder">
-      <span class="gw-text"><strong>Choose another folder</strong>
+  const onKey = (e) => {  // (the number keys, as in the Keep playing box; only while this box is the one on top)
+    const open = document.querySelectorAll(".modal-back");
+    if (open[open.length - 1] !== m.el || e.ctrlKey || e.metaKey || e.altKey) return;
+    const b = m.body.querySelector(`.mw-opt[data-key="${e.key}"]`);
+    if (!b) return;
+    e.preventDefault();
+    e.stopPropagation();
+    b.click();
+  };
+  const m = openModal({ title: t("Get more words"), cls: "mw-back", onClose: () => document.removeEventListener("keydown", onKey, true) });
+  m.el.querySelector(".modal-head h2").insertAdjacentHTML("afterbegin", gameIcon("type_spark", 16)); // (the badge's spark)
+  const n = chooseFolder ? 2 : 1;
+  m.body.append(h(`<div class="mw">
+    ${chooseFolder ? `<button type="button" class="rp-opt mw-opt" data-go="folder" data-key="1"><span class="rp-key" translate="no">1</span>
+      <span class="mw-text"><strong>Choose another folder</strong>
         ${inGame ? `<span>Pick the words the games ask: a folder, your newest words or the ones due.</span>`
           : `<span>Review the words in a different folder.</span>`}</span>
-      ${icon("chevron", 20)}
     </button>` : ""}
-    <button type="button" class="gw-opt" data-go="content">
-      <span class="gw-text"><strong>Find words in Content</strong>
+    <button type="button" class="rp-opt mw-opt" data-go="content" data-key="${n}"><span class="rp-key" translate="no">${n}</span>
+      <span class="mw-text"><strong>Find words in Content</strong>
         <span>Opens Frequency words, the words you'll meet most, on your next unit. Add the ones you want to learn.</span></span>
-      ${icon("chevron", 20)}
     </button>
   </div>`));
   const folder = m.body.querySelector('[data-go="folder"]');
   if (folder) folder.onclick = () => { m.close(); chooseFolder(); };
   m.body.querySelector('[data-go="content"]').onclick = () => { m.close(); findWords(); };
-  m.body.querySelector(".gw-opt").focus({ preventScroll: true }); // (for the keyboard and the controller)
+  document.addEventListener("keydown", onKey, true);
+  m.body.querySelector(".mw-opt").focus({ preventScroll: true }); // (for the keyboard and the controller)
   return m;
 }

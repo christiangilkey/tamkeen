@@ -55,7 +55,8 @@ test("the box: Choose another folder and Find words in Content", () => {
   assert.match(more, /openModal\(\{ title: t\("Get more words"\)/);
   assert.match(more, /<strong>Choose another folder<\/strong>/);
   assert.match(more, /<strong>Find words in Content<\/strong>/);
-  assert.match(more, /\$\{chooseFolder \? `<button type="button" class="gw-opt" data-go="folder">/, "no folder row without a picker");
+  assert.match(more, /\$\{chooseFolder \? `<button type="button" class="rp-opt mw-opt" data-go="folder" data-key="1">/, "no folder row without a picker");
+  assert.match(more, /data-go="content" data-key="\$\{n\}"><span class="rp-key" translate="no">\$\{n\}<\/span>/, "numbered 2, or 1 when alone");
   assert.match(more, /if \(folder\) folder\.onclick = \(\) => \{ m\.close\(\); chooseFolder\(\); \};/);
   assert.match(more, /\.onclick = \(\) => \{ m\.close\(\); findWords\(\); \};/);
   // Content opens on Words (the Frequency words of the study language), at the next unit to learn
@@ -99,6 +100,25 @@ test("its look: the brand's purple with white text, pixel corners under a game",
   assert.match(css, /\.rv-panel-body \.rv-get \{ margin: 0 0 18px; \}/);
   assert.match(css, /\.rv-panel-actions \.rv-get \{ min-height: 48px; \}/, "as tall as Keep playing and Done beside them");
   assert.match(css, /\.rv-docked :is\([^)]*\.rv-panel \.rv-get/);
+});
+
+test("the box wears the Keep playing box's arcade look, and its number keys choose", () => {
+  // (the owner, 2026-11-29: "I want the popup it brings up to fit our games styling, specifically the styling of the
+  // continue playing screen")
+  const css = read("web/css/review.css");
+  const practice = read("web/js/game/reviewplay.js");
+  assert.match(practice, /<span class="rp-key" translate="no">/, "the practice box's own number keys");
+  assert.match(more, /openModal\(\{ title: t\("Get more words"\), cls: "mw-back"/);
+  assert.match(css, /\.mw-back \.modal-box \{[^}]*background: var\(--game-night\); color: var\(--game-on\); font-family: var\(--fun-font\);[^}]*border-image: url\("\.\.\/game-art\/ui\/panel_step_dark\.png"\) 3 fill \/ 12px stretch;/,
+    "the stepped gold-rim panel on the night colour, in the pixel font (as .rp-check)");
+  assert.match(css, /\.rp-check \{ background: var\(--game-night\);[^}]*border-image: url\("\.\.\/game-art\/ui\/panel_step_dark\.png"\) 3 fill \/ 12px stretch;/);
+  assert.match(css, /\.mw-back \.modal-head h2 \{[^}]*background: var\(--gold\); color: var\(--gold-ink\);[^}]*text-transform: uppercase;/, "the title as the gold badge");
+  assert.match(more, /gameIcon\("type_spark", 16\)/, "with the badge's spark");
+  assert.match(css, /\.mw-back \.modal-head \[data-close\] \{[^}]*background: var\(--game-night-3\);[^}]*border-bottom: 5px solid/, "close: a raised pixel button like Done");
+  // 1 and 2 choose, only while this box is on top, and the listener goes with the box
+  assert.match(more, /if \(open\[open\.length - 1\] !== m\.el/);
+  assert.match(more, /onClose: \(\) => document\.removeEventListener\("keydown", onKey, true\)/);
+  assert.match(more, /document\.addEventListener\("keydown", onKey, true\);/);
 });
 
 test("its words are translated in every app language", () => {

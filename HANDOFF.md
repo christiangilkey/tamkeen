@@ -11033,7 +11033,7 @@ Which could, you know, open up by default the frequency word list."
   "today's new words are done"): full screen it sits under the line it answers; docked under the pond or the farm it
   is in the buttons' row after Keep playing / Done (on a phone a row of its own), because there only the buttons stay
   in view and the rest scrolls: under the line it was below the fold at 360 x 740. The pond's picture keeps its size.
-- **The box** (`review/morewords.js openMoreWords`, the `.gw` rows of the Vocab banner's Get words): *Choose another
+- **The box** (`review/morewords.js openMoreWords`; in the Keep playing box's arcade look at the owner's word, the button in the brand purple `--plum-900`: the stepped gold-rim panel, pixel font, gold title badge, the practice box's `.rp-opt` buttons with gold keys, 1 and 2 choose): *Choose another
   folder*: on the Vocab page the reviewer closes and the page's own folder sheet opens (its open folder is what the
   cards ask); under a game the games' word choice (`battle-ui.js openWordChoice`) opens over the game, which stays.
   *Find words in Content*: the reviewer closes (docked, its `ended()` closes the pond or farm page), then
