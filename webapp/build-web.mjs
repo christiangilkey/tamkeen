@@ -41,7 +41,9 @@ const head = `
   <script>window.TAMKEEN_WEB = true; window.TAMKEEN_PROXY = ${JSON.stringify(proxy)}; document.documentElement.dataset.theme = "dark";</script>
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#111318">
-  <link rel="apple-touch-icon" href="icons/icon-256.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="apple-touch-icon" sizes="152x152" href="icons/apple-touch-icon-152.png">
+  <link rel="apple-touch-icon" sizes="167x167" href="icons/apple-touch-icon-167.png">
   <script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 `;
 if (!html.includes("</head>")) throw new Error("index.html has no </head>");
@@ -50,7 +52,11 @@ html = html.replace("</head>", `${head}</head>`);
 html = html.replace('<meta name="color-scheme" content="light dark">', '<meta name="color-scheme" content="dark">');
 writeFileSync(index, html);
 
-const icons = ["icon-256.png", "icon-64.png"].filter((f) => existsSync(join(out, "icons", f)));
+// The home-screen icons (made by packaging/make_icons.py): "any" ones, shown as they are (rounded corners, for
+// computers), and "maskable" ones, where the gradient fills the whole square and the wordmark sits inside the middle
+// 80% circle, so a phone cuts them to its own shape (circle, squircle, teardrop, rounded square) and they fill it.
+const icons = [["icon-64.png", "any"], ["icon-192.png", "any"], ["icon-256.png", "any"], ["icon-512.png", "any"],
+  ["maskable-192.png", "maskable"], ["maskable-512.png", "maskable"]].filter(([f]) => existsSync(join(out, "icons", f)));
 writeFileSync(join(out, "manifest.webmanifest"), JSON.stringify({
   name: "Tamkeen",
   short_name: "Tamkeen",
@@ -60,7 +66,10 @@ writeFileSync(join(out, "manifest.webmanifest"), JSON.stringify({
   display: "standalone",
   background_color: "#111318",
   theme_color: "#111318",
-  icons: (icons.length ? icons : ["icon-64.png"]).map((f) => ({ src: `icons/${f}`, sizes: f.match(/(\d+)/)[1] + "x" + f.match(/(\d+)/)[1], type: "image/png" })),
+  icons: (icons.length ? icons : [["icon-64.png", "any"]]).map(([f, purpose]) => {
+    const n = f.match(/(\d+)/)[1];
+    return { src: `icons/${f}`, sizes: `${n}x${n}`, type: "image/png", purpose };
+  }),
   // "Share → Tamkeen": once installed (Android, Chrome), the web app is in the phone's Share menu.
   // Sharing a page opens ./?share_url=…&share_text=…&share_title=…, which mobile/src/js/web-import.js
   // imports. (iPhones and computers don't offer web apps in their Share menus.)

@@ -89,6 +89,19 @@ def main() -> None:
     icon.resize((256, 256), Image.LANCZOS).save(WEB / "icon-256.png")
     icon.resize((64, 64), Image.LANCZOS).save(WEB / "icon-64.png")
     icon.resize((256, 256), Image.LANCZOS).save(DOCS / "icon.png")
+    # The web app's home-screen icons (webapp/build-web.mjs lists them in its manifest and page head).
+    # "maskable": the gradient fills the whole square edge to edge, nothing see-through, with the wordmark inside
+    # the middle 80% circle, so a phone can cut it to a circle, squircle, teardrop or rounded square and it still
+    # fills the shape. The rounded icon above stays the "any" one (computers, which show the picture as it is).
+    # Apple touch icons: the same full square (iOS rounds the corners itself).
+    full = compose(S, 0.62, rounded=False).convert("RGB")
+    for n in (192, 512):
+        full.resize((n, n), Image.LANCZOS).save(WEB / f"maskable-{n}.png")
+        icon.resize((n, n), Image.LANCZOS).save(WEB / f"icon-{n}.png")
+    for n, name in ((180, "apple-touch-icon.png"), (167, "apple-touch-icon-167.png"), (152, "apple-touch-icon-152.png")):
+        full.resize((n, n), Image.LANCZOS).save(WEB / name)
+    for n in (16, 32):
+        icon.resize((n, n), Image.LANCZOS).save(WEB / f"favicon-{n}.png")
     # The browser extension "Tamkeen for Netflix" (extension/): the sizes Chrome, Edge and Firefox ask for.
     EXTENSION.mkdir(parents=True, exist_ok=True)
     for n in (16, 32, 48, 128):
@@ -116,7 +129,7 @@ def main() -> None:
     # iPhone: one full square with no see-through parts (the phone rounds the corners itself),
     # and the opening screen: the wordmark alone on the app's dark background.
     if IOS.exists():
-        compose(S, 0.62, rounded=False).convert("RGB").save(IOS / "AppIcon.appiconset" / "AppIcon-512@2x.png")
+        full.save(IOS / "AppIcon.appiconset" / "AppIcon-512@2x.png")
         side = 2732
         splash = Image.new("RGBA", (side, side), (19, 17, 22, 255))
         splash.alpha_composite(compose(side, 0.24, background=False))
