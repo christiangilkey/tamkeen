@@ -1,0 +1,5 @@
+af3575d7 Pumili ng ibang folder
+5f1d8843 Balikan ang mga salita sa ibang folder.
+5c4f4bac Piliin ang mga salitang itatanong ng mga laro: isang folder, ang pinakabago mong mga salita, o ang mga dapat nang balikan.
+55748f1d Maghanap ng salita sa Nilalaman
+1351e573 Binubuksan ang Mga madalas na salita, ang mga salitang pinakamadalas mong makikita, sa susunod mong unit. Idagdag ang mga gusto mong matutunan.

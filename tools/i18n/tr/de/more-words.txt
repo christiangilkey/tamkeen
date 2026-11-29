@@ -1,0 +1,5 @@
+af3575d7 Anderen Ordner wählen
+5f1d8843 Wiederhole die Wörter eines anderen Ordners.
+5c4f4bac Wähle die Wörter, die die Spiele abfragen: einen Ordner, deine neuesten Wörter oder die fälligen.
+55748f1d Wörter in Inhalte finden
+1351e573 Öffnet „Häufige Wörter“, die Wörter, die dir am häufigsten begegnen, bei deiner nächsten Einheit. Füge die hinzu, die du lernen willst.

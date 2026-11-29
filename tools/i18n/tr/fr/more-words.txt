@@ -1,0 +1,5 @@
+af3575d7 Choisir un autre dossier
+5f1d8843 Révisez les mots d’un autre dossier.
+5c4f4bac Choisissez les mots que posent les jeux : un dossier, vos mots les plus récents ou ceux à réviser.
+55748f1d Trouver des mots dans Contenu
+1351e573 Ouvre Mots fréquents, les mots que vous rencontrerez le plus, sur votre prochaine unité. Ajoutez ceux que vous voulez apprendre.

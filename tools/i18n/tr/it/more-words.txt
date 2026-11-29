@@ -1,0 +1,5 @@
+af3575d7 Scegli un'altra cartella
+5f1d8843 Ripassa le parole di un'altra cartella.
+5c4f4bac Scegli le parole che chiedono i giochi: una cartella, le tue parole più nuove o quelle da ripassare.
+55748f1d Trova parole in Contenuti
+1351e573 Apre Parole frequenti, le parole che incontrerai di più, sulla tua prossima unità. Aggiungi quelle che vuoi imparare.

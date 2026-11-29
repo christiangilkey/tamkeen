@@ -433,6 +433,9 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended, practiceA
     onAnswer: answered,
     hold: () => !!checking || !!practice,
     onPractice: feature("practice_round") ? () => startPractice() : null, // ("Keep playing" on the summary)
+    // ("Get more words" on "All caught up", prototype "more_words": the games' word choice opens over the game, which
+    // stays; battle-ui.js loaded when asked for, so this file doesn't pull in the battle screens)
+    chooseFolder: () => { import("./battle-ui.js").then((m) => { if (!closed) m.openWordChoice(); }).catch(() => {}); },
   });
   if (!handle) { end(true); return null; }
   paintCalls();

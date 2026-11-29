@@ -11011,3 +11011,24 @@ minigame." The box took over half the screen and, with long meanings, rose over 
   360 x 740, with the cards (no Keep playing) at both, a field grown by 8 fence sections (scrolled 43 px), and
   1200 x 800. On the pond the catch card sits centred over the scene (checked after 39b561b1e at both phone sizes).
 - No new strings. Tests in `tests/js/reviewplay.test.mjs`.
+
+## Get more words on "All caught up" (2026-11-29; prototype "more_words")
+
+The owner (a phone picture of the pond's review sheet): "on the screen for the all caught up, there should be an option,
+a button to get more words. So like it would ask them to choose another folder or to find words in the content tab.
+Which could, you know, open up by default the frequency word list."
+
+- **The button** (`pages/review.js finish`, only when nothing was answered this time: "All caught up", including
+  "today's new words are done"): full screen it sits under the line it answers; docked under the pond or the farm it
+  is in the buttons' row after Keep playing / Done (on a phone a row of its own), because there only the buttons stay
+  in view and the rest scrolls: under the line it was below the fold at 360 x 740. The pond's picture keeps its size.
+- **The box** (`review/morewords.js openMoreWords`, the `.gw` rows of the Vocab banner's Get words): *Choose another
+  folder*: on the Vocab page the reviewer closes and the page's own folder sheet opens (its open folder is what the
+  cards ask); under a game the games' word choice (`battle-ui.js openWordChoice`) opens over the game, which stays.
+  *Find words in Content*: the reviewer closes (docked, its `ended()` closes the pond or farm page), then
+  `#/library?show=courses&unit=next` (Words, the study language's Frequency words, on the next unit). Full screen its
+  history step is replaced (`location.replace`), so Back from Content returns to the Vocab page.
+- **Never adds words by itself** (the owner rejected auto-refill). Open question for the owner: under a game the cards
+  already ask every word, so the games' word choice there changes battles and the pond's fish words, not the cards.
+- Checked in a headless phone build: 390 x 844, 360 x 740, 1280 x 800, plain and pond. Not looked at on the farm page
+  (same reviewer and box), on a real phone, or right to left. Tests: `tests/js/morewords.test.mjs`.

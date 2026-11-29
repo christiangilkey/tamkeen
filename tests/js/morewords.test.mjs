@@ -1,0 +1,111 @@
+// "Get more words" on the flashcards' "All caught up" (prototype "more_words", web/js/review/morewords.js). The owner,
+// 2026-11-29, with a phone picture of the pond's review sheet: "there should be an option, a button to get more words.
+// So like it would ask them to choose another folder or to find words in the content tab. Which could, you know, open
+// up by default the frequency word list." He said no earlier to adding words by themselves when the queue runs dry.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { PROTOTYPES } from "../../web/js/prototype.js";
+
+const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), "utf8");
+const more = read("web/js/review/morewords.js");
+const review = read("web/js/pages/review.js");
+/** The text of the function that starts with `head`, up to `next`. */
+function part(text, head, next) {
+  const i = text.indexOf(head);
+  assert.ok(i >= 0, head);
+  const j = text.indexOf(next, i + head.length);
+  return text.slice(i, j < 0 ? undefined : j);
+}
+
+test("a prototype, not yet released", () => {
+  assert.ok(PROTOTYPES.more_words, "a row in PROTOTYPES");
+  assert.equal(PROTOTYPES.more_words.released, false);
+  assert.match(review, /moreWordsShown\(feature\("more_words"\), studied\)/, "the button asks feature(\"more_words\")");
+});
+
+test("the button: on All caught up only; full screen under the line it answers, docked with the buttons that stay in view", () => {
+  // (the pure rule, as written in morewords.js: on with the prototype and nothing answered this time)
+  assert.match(more, /export const moreWordsShown = \(on, studied\) => Boolean\(on\) && !studied;/);
+  const finish = part(review, "function finish()", "// ----- dragging the card");
+  assert.match(finish, /const getMoreShown = moreWordsShown\(feature\("more_words"\), studied\);/);
+  const line = finish.indexOf("Nothing is due right now. Your words are resting.");
+  const full = finish.indexOf('${getMoreShown && !dock ? `<button type="button" class="rv-get">Get more words</button>` : ""}');
+  const actions = finish.indexOf('<div class="rv-panel-actions">');
+  const done = finish.indexOf('<button type="button" class="rv-done">Done</button>');
+  const docked = finish.indexOf('${getMoreShown && dock ? `<button type="button" class="rv-get">Get more words</button>` : ""}');
+  assert.ok(line > 0 && full > line && actions > full, "full screen: after the All caught up line, before the buttons");
+  // (docked, the summary scrolls and only its buttons stay in view: the owner, 2026-11-28, "the buttons stay visible";
+  // at 360 x 740 under the pond the button under the line was below the fold)
+  assert.ok(done > actions && docked > done, "docked: in the buttons' row, after Keep playing and Done");
+  assert.match(finish, /<h2>\$\{studied \? "Session complete" : "All caught up"\}<\/h2>/, "All caught up is the not-studied screen the button shows on");
+  assert.match(finish, /getMore\.onclick = \(\) => openMoreWords\(\{/);
+  assert.match(finish, /inGame: Boolean\(dock\)/);
+  assert.match(finish, /findWords: \(\) => leaveFor\(CONTENT_WORDS\)/);
+});
+
+test("it never adds words by itself: the button only opens the box (no auto-refill)", () => {
+  // (the owner rejected topping the queue up with new words when it is empty)
+  assert.doesNotMatch(more, /api\(|\/vocab|bonus|begin\(|addWords|POST/, "the box neither saves words nor starts cards");
+  const handler = part(review, "const getMore = panel.querySelector", "const found = panel.querySelector");
+  assert.doesNotMatch(handler, /bonus|begin\(|api\(/);
+});
+
+test("the box: Choose another folder and Find words in Content", () => {
+  assert.match(more, /openModal\(\{ title: t\("Get more words"\)/);
+  assert.match(more, /<strong>Choose another folder<\/strong>/);
+  assert.match(more, /<strong>Find words in Content<\/strong>/);
+  assert.match(more, /\$\{chooseFolder \? `<button type="button" class="gw-opt" data-go="folder">/, "no folder row without a picker");
+  assert.match(more, /if \(folder\) folder\.onclick = \(\) => \{ m\.close\(\); chooseFolder\(\); \};/);
+  assert.match(more, /\.onclick = \(\) => \{ m\.close\(\); findWords\(\); \};/);
+  // Content opens on Words (the Frequency words of the study language), at the next unit to learn
+  assert.match(more, /export const CONTENT_WORDS = "#\/library\?show=courses&unit=next";/);
+  const library = read("web/js/pages/library.js");
+  assert.match(library, /\{ key: "courses", label: "Words", icon: "words", href: "#\/library\?show=courses"/);
+  assert.match(library, /const courseLang = studyLanguage\(\);/, "the Words are the study language's");
+  assert.match(library, /openNext: query\.get\("unit"\) === "next"/);
+});
+
+test("leaving: the reviewer closes first (and the game page under it), its own history step becomes Content", () => {
+  const leave = part(review, "function leaveFor(hash)", "$(\".rv-x\").onclick");
+  assert.match(leave, /const replace = inHistory;\s+inHistory = false;/, "no history.back() racing the new page");
+  assert.ok(leave.indexOf("close();") < leave.indexOf("location"), "closed before the page changes");
+  assert.match(leave, /if \(replace\) location\.replace\(hash\); else location\.hash = hash;/);
+  // docked, close() ends the dock, whose ended() closes the pond and the farm page
+  const dock = read("web/js/game/reviewplay.js");
+  assert.match(dock, /onClose: \(\) => end\(\),/);
+  assert.match(read("web/js/game/fishing-ui.js"), /ended: \(\) => \{ rp = null; close\(\); \}/);
+  assert.match(read("web/js/game/farmpage.js"), /ended: \(\) => \{ rp = null; close\(\); \}/);
+});
+
+test("the folder picker for where the reviewer is", () => {
+  // the Vocab page: the reviewer goes and the page's own folders open (its open folder is what the cards ask)
+  const vocab = read("web/js/pages/vocab.js");
+  assert.match(vocab, /chooseFolder: \(\{ close \}\) => \{ close\(\); if \(view\.isConnected\) folderSheet\(\); \},/);
+  // under a game: the games' word choice, over the game, which stays
+  const dock = read("web/js/game/reviewplay.js");
+  assert.match(dock, /chooseFolder: \(\) => \{ import\("\.\/battle-ui\.js"\)\.then\(\(m\) => \{ if \(!closed\) m\.openWordChoice\(\); \}\)/);
+  assert.match(read("web/js/game/battle-ui.js"), /export function openWordChoice\(/);
+  assert.match(review, /onPractice = null, chooseFolder = null \}\) \{/);
+  assert.match(review, /chooseFolder: chooseFolder \? \(\) => chooseFolder\(\{ close: \(\) => close\(\) \}\) : null,/);
+});
+
+test("its look: the reviewer's own see-through button, pixel corners under a game", () => {
+  const css = read("web/css/review.css");
+  assert.match(css, /\.rv-panel \.rv-get \{ min-height: 44px;[^}]*background: rgba\(255, 255, 255, \.14\); color: #fff;/);
+  assert.match(css, /\.rv-panel-body \.rv-get \{ margin: 0 0 18px; \}/);
+  assert.match(css, /\.rv-panel-actions \.rv-get \{ min-height: 48px; \}/, "as tall as Keep playing and Done beside them");
+  assert.match(css, /\.rv-docked :is\([^)]*\.rv-panel \.rv-get/);
+});
+
+test("its words are translated in every app language", () => {
+  const strings = JSON.parse(read("tools/i18n/strings.json"));
+  const keys = ["Get more words", "Choose another folder", "Find words in Content", "Review the words in a different folder.",
+    "Pick the words the games ask: a folder, your newest words or the ones due.",
+    "Opens Frequency words, the words you'll meet most, on your next unit. Add the ones you want to learn."];
+  for (const k of keys) assert.ok(strings.some((s) => s.k === k), `extracted: ${k}`);
+  for (const code of ["ar", "ca", "ceb", "de", "es", "fa", "fr", "hi", "it", "ja", "ko", "pt", "ru", "th", "tl", "zh"]) {
+    const dict = JSON.parse(read(`web/i18n/${code}.json`));
+    for (const k of keys) assert.ok(dict[k], `${code}: ${k}`);
+  }
+});

@@ -30160,6 +30160,11 @@
   "f": "web/js/pages/review.js"
  },
  {
+  "id": "9f32ce37",
+  "k": "Get more words",
+  "f": "web/js/pages/review.js"
+ },
+ {
   "id": "d7d2a049",
   "k": "known for 3 weeks +",
   "f": "web/js/pages/review.js"
@@ -30788,11 +30793,6 @@
   "id": "b901ec82",
   "k": "You're up to date ({0}).",
   "f": "web/js/pages/settings.js"
- },
- {
-  "id": "9f32ce37",
-  "k": "Get more words",
-  "f": "web/js/pages/vocab.js"
  },
  {
   "id": "82e77f98",
@@ -33198,6 +33198,31 @@
   "id": "d4928a6e",
   "k": "No sound-alikes came back. Try again.",
   "f": "web/js/review/mnemonic.js"
+ },
+ {
+  "id": "5c4f4bac",
+  "k": "Pick the words the games ask: a folder, your newest words or the ones due.",
+  "f": "web/js/review/morewords.js"
+ },
+ {
+  "id": "5f1d8843",
+  "k": "Review the words in a different folder.",
+  "f": "web/js/review/morewords.js"
+ },
+ {
+  "id": "af3575d7",
+  "k": "Choose another folder",
+  "f": "web/js/review/morewords.js"
+ },
+ {
+  "id": "55748f1d",
+  "k": "Find words in Content",
+  "f": "web/js/review/morewords.js"
+ },
+ {
+  "id": "1351e573",
+  "k": "Opens Frequency words, the words you'll meet most, on your next unit. Add the ones you want to learn.",
+  "f": "web/js/review/morewords.js"
  },
  {
   "id": "4fc6e7f7",

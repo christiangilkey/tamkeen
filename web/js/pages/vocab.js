@@ -869,6 +869,8 @@ export async function render(view) {
       setFolder: (w, uid, on) => applyFolder([w], uid, on, { redraw: false }),
       newFolder,
       onClose: () => { audio.pause(); stopDevice(); if (view.isConnected) renderAll(); },  // meanings and notes may have been edited on a card
+      // ("Get more words" on "All caught up", prototype "more_words": the reviewer goes, and this page's folders open)
+      chooseFolder: ({ close }) => { close(); if (view.isConnected) folderSheet(); },
     });
   }
 
