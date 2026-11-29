@@ -173,36 +173,38 @@ test("try again later: cards stopped by the sites being down wait, and are done 
   assert.match(read("web/js/pages/vocab.js"), /m\.resumeWaiting\(\)/, "the Vocab page tries the waiting cards when it opens");
 });
 
-test("Commons and trying again later wait in prototype mode (card_pictures_commons); Openverse alone works as released", async () => {
+test("Commons and trying again later follow card_pictures_commons (released or in prototype mode); Openverse alone works without it", async () => {
+  // (passes with the row released or not: the owner switched it on for everyone in v0.80.0)
   const { PROTOTYPES } = await import("../../web/js/prototype.js");
-  assert.equal(PROTOTYPES.card_pictures_commons.released, false);
-  assert.equal(PROTOTYPES.card_pictures_openverse.released, true, "Openverse itself stays released (v0.76.0)");
+  assert.ok(PROTOTYPES.card_pictures_commons, "the row exists");
+  assert.equal(PROTOTYPES.card_pictures_openverse.released, true, "Openverse itself is released (v0.76.0)");
+  // Without Commons (useCommons false, as on a device without it): Openverse alone, nothing asked of Commons.
+  let asked = false;
+  const commons = async () => { asked = true; return { results: [{ id: "9" }], pages: 1 }; };
+  const found = await pic.findPictures("dog", { openverse: async () => ({ results: [], pages: 0 }), commons, useCommons: false });
+  assert.equal(found.from, "openverse");
+  await assert.rejects(pic.findPictures("dog", { openverse: async () => { throw Object.assign(new Error("504"), { down: true }); }, commons,
+                                                 useCommons: false }), (e) => e.down === true);
+  assert.equal(asked, false, "nothing is asked of Commons");
+  // Out of prototype mode, Commons is on exactly when its row is released.
   localStorage.removeItem("tamkeenPrototype");
   try {
-    assert.equal(pic.commonsOn(), false);
-    assert.equal(pic.noticeText(), pic.NOTICE, "the notice names Openverse alone");
-    let asked = false;
-    const commons = async () => { asked = true; return { results: [{ id: "9" }], pages: 1 }; };
-    const found = await pic.findPictures("dog", { openverse: async () => ({ results: [], pages: 0 }), commons });
-    assert.equal(found.from, "openverse");
-    assert.equal(asked, false, "nothing is asked of Commons");
-    await assert.rejects(pic.findPictures("dog", { openverse: async () => { throw Object.assign(new Error("504"), { down: true }); }, commons }),
-      (e) => e.down === true);
-    assert.equal(asked, false);
-    // a stop by an outage keeps nothing waiting
+    const released = PROTOTYPES.card_pictures_commons.released === true;
+    assert.equal(pic.commonsOn(), released);
+    assert.equal(pic.noticeText(), released ? pic.NOTICE_BOTH : pic.NOTICE, "the notice names the sites used");
     batch._reset();
     let scheduled = false;
     batch._useDeps({ search: async () => { throw Object.assign(new Error("down"), { down: true }); }, use: async () => ({}), wait: async () => {},
                      room: () => true, count: () => {}, later: () => { scheduled = true; } });
     batch.addPictures([{ id: 1, uid: "a", meaning: "dog" }]);
     await batch.run();
-    assert.deepEqual(batch.waiting(), []);
-    assert.equal(scheduled, false);
-    assert.equal(await batch.resumeWaiting({ list: async () => [] }), 0);
+    assert.deepEqual(batch.waiting().map((x) => x.uid), released ? ["a"] : [], "kept for later only with Commons on");
+    assert.equal(scheduled, released);
   } finally {
     batch._reset();
     batch._useDeps({});
     localStorage.setItem("tamkeenPrototype", "1");
   }
+  assert.equal(pic.commonsOn(), true, "prototype mode turns it on whatever the row says");
   assert.equal(pic.noticeText(), pic.NOTICE_BOTH);
 });
