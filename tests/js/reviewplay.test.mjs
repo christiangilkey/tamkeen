@@ -410,3 +410,23 @@ test("the spot check's arcade look, for the real check and practice (the owner's
   assert.match(js, /<b>\$\{icon\("type_spark", 16\)\}<span>Spot check<\/span><\/b>/, "the badge with the game's spark");
   assert.equal((js.match(/placeBox\(false\); \/\/ \(the verdict under the meanings: still on screen\)/g) || []).length, 2, "the verdict stays on screen, check and practice");
 });
+
+test("Keep playing on a phone is compact: one slim top row with Done, and the game gets at least half the screen (the owner, 2026-11-29)", () => {
+  const js = src("js/game/reviewplay.js");
+  const ask = js.slice(js.indexOf("function practiceAsk("), js.indexOf("function practiceChoose("));
+  // the badge, the time left and Done share the top row; the practice note comes last, after the verdict
+  assert.match(ask, /<div class="rp-check-head"><b>\$\{icon\("type_spark", 16\)\}<span>Keep playing<\/span><\/b><span class="rp-check-left" translate="no"><\/span><button type="button" class="rp-practice-done">Done<\/button><\/div>/);
+  assert.ok(ask.indexOf('<p class="rp-check-verdict"') < ask.indexOf('<div class="rp-practice-tag">'), "the note under the meanings");
+  assert.match(ask, /t\("Practice · doesn't change your schedule"\)/, "still marked as practice");
+  assert.match(js, /wrap\.classList\.add\("rp-practising"\);/);
+  assert.equal(js.match(/wrap\.classList\.remove\("rp-practising"\);/g).length, 2, "gone at Done and when the game closes");
+  assert.match(js, /if \(getComputedStyle\(box\)\.position !== "absolute"\) \{ box\.style\.top = ""; return; \}/, "in the page on a phone: it never rises over the game");
+  const css = src("css/review.css");
+  const at = css.indexOf(".live-wrap.rp-practising > .rp-dock");
+  const block = css.slice(css.lastIndexOf("@media", at), css.indexOf("\n}\n", at));
+  assert.match(block, /^@media \(max-width: 899px\) \{/, "phones only: beside the game on a computer it is as before");
+  assert.match(block, /\.live-wrap\.rp-practising > \.rp-dock \{ flex: 0 1 auto; display: flex; flex-direction: column; max-height: 50%; \}/, "never over half the screen");
+  assert.match(block, /\.rp-practising \.rp-check \{ position: relative; inset: auto; flex: 0 1 auto; min-height: 0;/, "as tall as it needs; more than half scrolls");
+  assert.match(block, /\.rp-practising \.rp-check-verdict:not\(\[hidden\]\) \+ \.rp-practice-tag \{ display: none; \}/, "the verdict takes the note's place: nothing moves");
+  assert.match(css, /\.rp-opt-text \{ min-width: 0; white-space: normal; overflow-wrap: anywhere; \}/, "a long meaning still wraps");
+});

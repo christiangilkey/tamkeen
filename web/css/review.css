@@ -807,7 +807,8 @@ body.rv-open { overflow: hidden; }
 .rp-check { background: var(--game-night); color: var(--game-on); border: 12px solid transparent; image-rendering: pixelated;
   border-image: url("../game-art/ui/panel_step_dark.png") 3 fill / 12px stretch; padding: var(--s-8) max(var(--s-12), calc((100% - 520px) / 2)); gap: var(--s-12); }
 @media (max-width: 899px) { .rp-check { padding-bottom: max(var(--s-8), env(safe-area-inset-bottom)); } }
-.rp-check-head { align-items: center; }
+.rp-check-head { align-items: center; gap: var(--s-8); }
+.rp-check-head .rp-check-left { margin-inline-start: auto; }
 .rp-check-head b { display: inline-flex; align-items: center; gap: var(--s-4); padding: var(--s-4) var(--s-8); background: var(--gold); color: var(--gold-ink);
   font-size: var(--fs-14); letter-spacing: .06em; text-transform: uppercase; clip-path: polygon(0 4px, 4px 4px, 4px 0, calc(100% - 4px) 0, calc(100% - 4px) 4px, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) calc(100% - 4px),
     calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 4px), 0 calc(100% - 4px)); }
@@ -844,11 +845,12 @@ body.rv-open { overflow: hidden; }
 /* Practice ("Keep playing", prototype practice_round): marked as practice in teal (plum means a new word), and a Done. */
 .rp-practice-tag { align-self: center; padding: var(--s-4) var(--s-12); border-radius: var(--r-pill); corner-shape: round; background: var(--teal); color: var(--teal-ink);
   font-size: var(--fs-12); font-weight: 700; }
-/* Done: a raised pixel button like the meanings (the owner, 2026-11-28: it was a plain outlined button) */
-.rp-practice-done { align-self: center; min-height: 44px; padding: 0 var(--s-24); border: 0; border-radius: 0; clip-path: polygon(0 4px, 4px 4px, 4px 0, calc(100% - 4px) 0, calc(100% - 4px) 4px, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) calc(100% - 4px),
+/* Done: a raised pixel button like the meanings (the owner, 2026-11-28: it was a plain outlined button), small, at the
+   end of the top row beside the time left (the owner, 2026-11-29: the box covered a lot of the game) */
+.rp-practice-done { flex: none; align-self: center; min-height: 36px; padding: 0 var(--s-12); border: 0; border-radius: 0; clip-path: polygon(0 4px, 4px 4px, 4px 0, calc(100% - 4px) 0, calc(100% - 4px) 4px, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) calc(100% - 4px),
     calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 4px), 0 calc(100% - 4px));
   background: var(--game-night-3); color: var(--game-on); border-bottom: 5px solid color-mix(in srgb, var(--game-black) 45%, var(--game-night-3));
-  font: inherit; font-size: var(--fs-16); font-weight: 700; transition: transform .06s, border-bottom-width .06s; }
+  font: inherit; font-size: var(--fs-14); font-weight: 700; transition: transform .06s, border-bottom-width .06s; }
 .rp-practice-done:active { transform: translateY(3px); border-bottom-width: 2px; }
 @media (prefers-reduced-motion: reduce) { .rp-practice-done { transition: none; } }
 /* On a phone the box fits under the game, so the game's own line (what it is doing, the meter) stays in view over it
@@ -865,6 +867,30 @@ body.rv-open { overflow: hidden; }
   .rp-check { gap: var(--s-4); }
   .rp-check-word { font-size: var(--fs-26); }
   .rp-opt { min-height: 44px; }
+}
+/* Keep playing on a phone, compact (the owner, 2026-11-29: "Right now in the keep playing, it covers a lot of the
+   minigame"; the box took over half the screen and squeezed the pond): the box sits in the page under the game, only
+   as tall as it needs and never over half the screen (more than that scrolls), and the game gets all the rest. One
+   slim top row (badge, time, Done), a smaller word, no "Which meaning is it?" line, the four meanings two across in
+   shorter buttons (a long one still wraps in its button), and the verdict takes the practice note's place, so
+   nothing moves when it shows. Beside the game on a computer it is as before. */
+@media (max-width: 899px) {
+  .live-wrap.rp-practising > .rp-dock { flex: 0 1 auto; display: flex; flex-direction: column; max-height: 50%; }
+  .live-wrap.rp-practising > .fish, .live-wrap.rp-practising > .farmp { flex: 1 1 0; }
+  .rp-practising .rp-check { position: relative; inset: auto; flex: 0 1 auto; min-height: 0; justify-content: flex-start; gap: var(--s-8);
+    padding-top: var(--s-4); padding-bottom: max(var(--s-4), env(safe-area-inset-bottom)); }
+  .rp-practising .rp-check-bar { height: 6px; }
+  .rp-practising .rp-check-word { font-size: var(--fs-26); }
+  .rp-practising .rp-check-ask { display: none; }
+  .rp-practising .rp-opt { min-height: 44px; gap: var(--s-8); padding: var(--s-4) var(--s-8) var(--s-8); font-size: var(--fs-14); }
+  .rp-practising .rp-practice-tag { padding-block: 0; line-height: 24px; }
+  .rp-practising .rp-check-verdict:not([hidden]) { font-size: var(--fs-16); line-height: 24px; }
+  .rp-practising .rp-check-verdict:not([hidden]) + .rp-practice-tag { display: none; }
+  /* (the pond in the middle of the room it gets, as big as fits there, its line just over the box: no empty band
+     between them, and on a short phone with two long meanings it shrinks rather than slide under its line) */
+  .rp-practising .fish-stage { flex: 1 1 0; min-height: 0; container-type: size; }
+  .rp-practising .fish-stage canvas { width: min(100cqw, calc(100cqh * 320 / 180)); }
+  .rp-practising .fish-foot { flex: none; }
 }
 /* "Get words" on the Review banner (pages/vocab.js openGetWords): two ways to get more words, as full-width rows */
 .gw { display: flex; flex-direction: column; margin: 0 calc(-1 * var(--s-24)); }

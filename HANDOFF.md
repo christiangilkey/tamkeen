@@ -10898,3 +10898,26 @@ will then go away. Then the muffle will run away, and then the user can move aro
   15 x 15), dust.png (3 of 8 x 6); `muffle/villager1_run.png` (3 of
   40 x 40, played A B C B: the walk frames a pixel forward with new legs and a flying bobble, `plans/compose_run.py`).
   Sounds (game.js sfx, synthesized): "knock", "huh", "babble". Tests: `tests/js/intro.test.mjs`.
+
+## Keep playing on a phone: the compact box (2026-11-29; the fishing chat; live)
+
+The owner (a phone screenshot of the pond in Keep playing): "Right now in the keep playing, it covers a lot of the
+minigame." The box took over half the screen and, with long meanings, rose over the game.
+
+- **Markup** (`game/reviewplay.js practiceAsk`): the top row is now the badge, the time left and **Done** (a small
+  pixel button, 36 px); the practice note ("Practice · doesn't change your schedule") comes last, under the verdict.
+  The spot check's own markup is unchanged.
+- **Class** `rp-practising` on the game's wrap while practice runs (`startPractice`; removed in `endPractice` and when
+  the game closes).
+- **Phones** (`review.css`, up to 899px, under `.rp-practising` only): the dock is `flex: 0 1 auto; max-height: 50%`
+  and the box sits in the page (`position: relative`), so it is only as tall as it needs and never over half the
+  screen; more than that scrolls inside the box (seen only at 360 x 700 with two long meanings on screen). `placeBox`
+  no longer lifts a box that is not `position: absolute`. Word 26 px, no "Which meaning is it?" line, meanings 14 px
+  in 44 px buttons two across, the verdict takes the note's place (same height: nothing moves). The pond's stage takes
+  the room left (`flex: 1 1 0; container-type: size`) with the scene as big as fits (`100cqw` / `100cqh`), centred,
+  and its line (`.fish-foot`) just over the box.
+- **Measured** in a real window, fresh data folder: 390 x 844 the box is 257 px (short answers) or 335 px (a long
+  one), the game gets 70% / 60%; 360 x 700 gets 63% / 52%, 50% at worst. At 1200 x 800, side by side, as before
+  except Done in the top row. Not looked at on the farm page (the same box; its game part only gains room), on a real
+  phone, or in Arabic (right to left).
+- No new strings. Test in `tests/js/reviewplay.test.mjs`.

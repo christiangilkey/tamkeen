@@ -152,6 +152,9 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended, practiceA
     if (fresh) box.style.top = "";
     const fitBox = () => { // (again once it has laid out and its fonts are in: it measures its words)
       if (box.hidden) return;
+      // (Keep playing on a phone: the box sits in the page under the game, as tall as it needs and never over half
+      // the screen; it never rises over the game)
+      if (getComputedStyle(box).position !== "absolute") { box.style.top = ""; return; }
       const over = box.scrollHeight - box.clientHeight;
       if (over <= 0) return;
       const lifted = parseFloat(box.style.top) || 0;
@@ -251,6 +254,7 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended, practiceA
   function startPractice() {
     if (closed || practice || checking) return;
     practice = { asked: new Map(), last: "", q: null, buttons: [], done: true, timer: 0 };
+    wrap.classList.add("rp-practising"); // (on a phone the box is only as tall as it needs: the game gets the rest)
     sfx("tick");
     practiceAsk();
   }
@@ -262,14 +266,15 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended, practiceA
     practice.v = v;
     practice.last = q.uid;
     practice.asked.set(q.uid, (practice.asked.get(q.uid) || 0) + 1);
-    box.innerHTML = `<div class="rp-practice-tag"></div>
-      <div class="rp-check-head"><b>${icon("type_spark", 16)}<span>Keep playing</span></b><span class="rp-check-left" translate="no"></span></div>
+    // One slim top row: the badge, the time left and Done; the practice note last, under the meanings (the owner,
+    // 2026-11-29: "Right now in the keep playing, it covers a lot of the minigame").
+    box.innerHTML = `<div class="rp-check-head"><b>${icon("type_spark", 16)}<span>Keep playing</span></b><span class="rp-check-left" translate="no"></span><button type="button" class="rp-practice-done">Done</button></div>
       <div class="rp-check-bar">${TIME_BLOCKS}</div>
       <div class="rp-check-word" translate="no"></div>
       <p class="rp-check-ask">Which meaning is it?</p>
       <div class="rp-check-options"></div>
       <p class="rp-check-verdict" role="status" hidden></p>
-      <button type="button" class="rp-practice-done">Done</button>`;
+      <div class="rp-practice-tag"></div>`;
     box.querySelector(".rp-practice-tag").textContent = t("Practice · doesn't change your schedule");
     const shown = box.querySelector(".rp-check-word");
     shown.textContent = q.word;
@@ -329,6 +334,7 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended, practiceA
     if (!p) return;
     clearInterval(p.timer);
     practice = null;
+    wrap.classList.remove("rp-practising");
     box.hidden = true;
     box.style.top = "";
     dock.classList.remove("rp-held");
@@ -409,6 +415,7 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended, practiceA
     document.removeEventListener("keydown", onKey, true);
     document.removeEventListener("keydown", onPracticeKey, true);
     if (practice) { clearInterval(practice.timer); practice = null; }
+    wrap.classList.remove("rp-practising");
     if (window.visualViewport) { window.visualViewport.removeEventListener("resize", sizeFull); window.visualViewport.removeEventListener("scroll", sizeFull); }
     try { player.stop(); } catch { /* nothing playing */ }
     stopDevice();
