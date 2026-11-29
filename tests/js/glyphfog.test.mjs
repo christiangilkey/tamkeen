@@ -14,8 +14,8 @@ const root = (f) => new URL(`../../${f}`, import.meta.url);
 const read = (f) => readFileSync(root(f), "utf8");
 const HAB = read("web/js/game/habitat.js");
 
-test("a prototype, drawn last in its view, only where the chapter isn't reached", () => {
-  assert.equal(PROTOTYPES.fog_wisps.released, false);
+test("a prototype row (released by the owner's flip), drawn last in its view, only where the chapter isn't reached", () => {
+  assert.equal(typeof PROTOTYPES.fog_wisps.released, "boolean");
   assert.match(HAB, /const fogOn = \(\) => rewardsOn\(\) && feature\("fog_wisps"\);/);
   assert.match(HAB, /fogStrength\(glyphHere\(\)\.known, p\.at, hasChapter\(game, p\.chapter\)\)/);
   assert.match(HAB, /if \(fogOn\(\)\) \{ const fp = fogPlace\(view\);/);

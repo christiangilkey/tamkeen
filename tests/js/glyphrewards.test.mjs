@@ -11,7 +11,7 @@ import { FIRE, FIRE_FRONT, HUT, LISTENERS, LOGS, MOMENT_MS, OVERLOOK_IN, OVERLOO
   SONG_FOLK, STEPS, STEPS_FOOT, TELESCOPE, TELESCOPE_FRONT, arriving, evening, flyers, onCircle, onSteps, overlookBlocked, overlookMap,
   perchFrame, ringAt, storyFor, tapOverlook } from "../../web/js/game/glyphrewards.js";
 import { STORIES } from "../../web/js/game/muffle-stories.js";
-import { PROTOTYPES } from "../../web/js/prototype.js";
+import { PROTOTYPES, feature } from "../../web/js/prototype.js";
 import { FOLK, POSE, ACT_MS, readLine } from "../../web/js/game/muffles.js";
 import { TRAIL_PILLARS, TRAIL_WALK, footSpot, trailMap } from "../../web/js/game/glyphcave.js";
 import { cellKey, findPath, saveView, savedView } from "../../web/js/game/room.js";
@@ -22,6 +22,9 @@ import { combine } from "../../web/js/game/merge.js";
 const root = (f) => new URL(`../../${f}`, import.meta.url);
 const read = (f) => readFileSync(root(f), "utf8");
 const pngSize = (f) => { const b = readFileSync(root(f)); return [b.readUInt32BE(16), b.readUInt32BE(20)]; };
+// The lighthouse (1,000) is built with Lantern Cove: "coming soon" while that is a prototype, a reward once released
+// (these tests pass either way: the owner releases it with a flip of lantern_cove).
+const COVE = feature("lantern_cove");
 const LANGS = ["ar", "es", "fr", "it", "pt", "ca", "de", "ru", "tl", "ceb", "fa", "hi", "ko", "ja", "zh", "th", "la", "en"];
 
 test("its prototype row, released for everyone (the owner: \"Released to everyone when done\")", () => {
@@ -29,9 +32,9 @@ test("its prototype row, released for everyone (the owner: \"Released to everyon
   assert.match(read("web/js/game/habitat.js"), /const rewardsOn = \(\) => feature\("glyph_rewards"\);/);
 });
 
-test("each chapter says what it brings; the two not built yet say so, and a reward is never coins or battle strength", () => {
+test("each chapter says what it brings; those not built yet say so, and a reward is never coins or battle strength", () => {
   assert.deepEqual(CHAPTERS.map((c) => c.id), ["songs", "lighthouse", "stories", "north", "elders", "awaken"]);
-  assert.deepEqual(CHAPTERS.filter((c) => c.soon).map((c) => c.id), ["lighthouse", "elders"]);
+  assert.deepEqual(CHAPTERS.filter((c) => c.soon).map((c) => c.id), COVE ? ["elders"] : ["lighthouse", "elders"]);
   for (const c of CHAPTERS.filter((x) => !x.soon)) {
     assert.ok(c.reward.length > 20, c.id);
     assert.doesNotMatch(c.reward, /coin|gem|stronger|attack|battle|XP/i, c.id);
@@ -43,10 +46,11 @@ test("a chapter once reached is kept in the save, even if a word is forgotten la
   const g = normalize(null);
   assert.equal(keptChapters(g), 0);
   assert.deepEqual(takeChapters(g, 499), []);
-  assert.deepEqual(takeChapters(g, 1600).map((c) => c.id), ["songs", "stories"], "the lighthouse is still being built: no card for it");
+  assert.deepEqual(takeChapters(g, 1600).map((c) => c.id), COVE ? ["songs", "lighthouse", "stories"] : ["songs", "stories"], "a lighthouse still being built: no card for it");
   assert.equal(g.glyphReached, 3);
   assert.equal(hasChapter(g, "songs"), true);
-  assert.equal(hasChapter(g, "lighthouse"), false, "reached, but its reward is coming soon");
+  assert.equal(hasChapter(g, "lighthouse"), COVE, "reached; while it is being built its reward is coming soon");
+  assert.equal(hasChapter(g, "elders"), false);
   assert.equal(hasChapter(g, "stories"), true);
   assert.equal(hasChapter(g, "north"), false);
   takeChapters(g, 10); // (words forgotten: the count falls)
@@ -58,7 +62,7 @@ test("a chapter once reached is kept in the save, even if a word is forgotten la
 test("each celebration plays once per game, whichever device sees it first, and the save keeps both copies' chapters", () => {
   const g = normalize(null);
   for (const c of takeChapters(g, 2100)) markSeen(g, c.id);
-  assert.deepEqual(g.glyphSeen, ["songs", "stories", "north"]);
+  assert.deepEqual(g.glyphSeen, COVE ? ["songs", "lighthouse", "stories", "north"] : ["songs", "stories", "north"]);
   assert.deepEqual(takeChapters(g, 2100), [], "nothing left to celebrate");
   // another device that had seen the 500 one only, with a bigger count: it keeps the most reached and every one seen
   const a = { ...normalize(null), xp: 50, glyphReached: 4, glyphSeen: ["songs", "stories", "north"], clock: { a: 3 } };

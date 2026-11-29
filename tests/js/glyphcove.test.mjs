@@ -19,8 +19,8 @@ const TILE = 16;
 const at = (m, x, y) => m.tiles[y * m.cols + x];
 const tileOf = (m, px, py) => at(m, Math.floor(px / TILE), Math.floor(py / TILE));
 
-test("a prototype: hidden from everyone but the owner, and the lighthouse chapter 'soon' until it is on", () => {
-  assert.equal(PROTOTYPES.lantern_cove.released, false);
+test("a prototype row (released by the owner's flip), and the lighthouse chapter 'soon' until it is on", () => {
+  assert.equal(typeof PROTOTYPES.lantern_cove.released, "boolean");
   assert.match(HAB, /const coveOn = \(\) => trailOn\(\) && rewardsOn\(\) && feature\("lantern_cove"\);/);
   assert.match(HAB, /if \(view === "cove" && !coveOn\(\)\) view = "yard";/, "never left in the cove when it is off");
   const ch = CHAPTERS.find((c) => c.id === "lighthouse");
