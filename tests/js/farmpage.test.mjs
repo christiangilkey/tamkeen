@@ -31,7 +31,7 @@ test("the watering chain is a sound, never pay; nothing pays for speed; the harv
   const p = src("farmpage.js");
   assert.doesNotMatch(p, /coins|gems|\.glow \+=|glow \+=/, "no pay anywhere on the page");
   assert.match(p, /sfx\(`chain\$\{Math\.min\(chain, CHAIN_MAX\)\}`\)/);
-  assert.match(p, /reveal\(r\.tier >= EPIC \? null : \$\("\.farmp-field"\), \{ rolled: true, tier: r\.tier, reward: null \}/, "a big find over the whole screen, where it fits");
+  assert.match(p, /const field = \$\("\.farmp-field"\);\n\s+const shown = reveal\(r\.tier >= EPIC \? null : field, \{ rolled: true, tier: r\.tier, reward: null \}/, "a big find over the whole screen, where it fits");
   // (a chip is never wider than where it plays: reveal.js fits its words to that, so none run off a phone's edges)
   assert.match(src("reveal.js"), /const maxWidth = opts\.maxWidth \?\? \(opts\.left == null && opts\.right == null && roomW > 0 \? roomW : null\);/);
   assert.match(src("game.js"), /\/\^chain\[1-9\]\$\/\.test\(kind\)/, "the chain's rising note");
@@ -103,4 +103,15 @@ test("ripe crops sparkle one at a time, taking turns slowly, on the yard's farm 
   assert.match(p, /const twinkling = ripeNow\.length && now % 2800 < 800 \? ripeNow\[Math\.floor\(now \/ 2800\) % ripeNow\.length\] : null;/);
   assert.match(p, /if \(s && s\.ripe && !m && twinkling === key\)/);
   assert.doesNotMatch(p, /Math\.floor\(now \/ 400 \+ p\.x\) % 3 === 0/, "no longer a third of them at once");
+});
+
+test("the harvest card sits over the field, not at the top of the page over the title (the owner, 2026-11-29)", async () => {
+  const { readFileSync } = await import("node:fs");
+  const read = (f) => readFileSync(new URL(`../../web/${f}`, import.meta.url), "utf8");
+  // the shared reveal sits at the top of its host, which must be positioned: the field was not, so the card went to
+  // the top of the page
+  assert.match(read("css/app.css"), /\n\.farmp-field \{ position: relative; flex: none; overflow-x: auto;/);
+  const js = read("js/game/farmpage.js");
+  assert.match(js, /reveal\(r\.tier >= EPIC \? null : field, \{ rolled: true, tier: r\.tier, reward: null \}/, "a big find still takes the whole screen");
+  assert.match(js, /card\.style\.left = `\$\{Math\.round\(field\.scrollLeft \+ field\.clientWidth \/ 2\)\}px`;/, "in the middle of what is on screen, however far a wide field is scrolled");
 });

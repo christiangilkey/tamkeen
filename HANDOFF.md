@@ -10993,8 +10993,11 @@ minigame." The box took over half the screen and, with long meanings, rose over 
   `.rp-practising .farmp-field { margin-block: auto }`, `.farmp-foot { flex: none }`. Measured over 9 questions
   each: the field at the same place on every one (1 px on the first), the page never scrolls or overflows, long
   meanings fit. Side by side on a computer as before.
-- **Seen, not changed**: on the farm the harvest card ("Radish x 8 to the barn") shows at the top of the page, over
-  the "Farm" title, for a moment (`reveal($(".farmp-field"), ...)`, and `.farmp-field` is not a positioning box). It
-  is the same with or without Keep playing. On the pond the catch card sits centred over the scene (checked after
-  39b561b1e at both phone sizes).
+- **The farm's harvest card over the field** (the owner agreed, 2026-11-29): "Radish x 8 to the barn" showed at the
+  top of the page, over the "Farm" title and by the X, because the shared reveal sits at the top of its host and
+  `.farmp-field` was not positioned. Now `.farmp-field { position: relative }` (app.css), and `farmpage.js` sets the
+  card's `left` to `scrollLeft + clientWidth / 2`, so on a wide field scrolled sideways it is in the middle of what
+  is on screen. Epic and rarer still take the whole screen. Seen in a real window: Keep playing at 390 x 844 and
+  360 x 740, with the cards (no Keep playing) at both, a field grown by 8 fence sections (scrolled 43 px), and
+  1200 x 800. On the pond the catch card sits centred over the scene (checked after 39b561b1e at both phone sizes).
 - No new strings. Tests in `tests/js/reviewplay.test.mjs`.

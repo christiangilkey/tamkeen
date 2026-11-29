@@ -291,7 +291,11 @@ export function openFarm({ changed = () => {} } = {}) {
     else if (kind === "harvest") {
       moments.push({ kind: "harvest", key, t0: now, crop: crop.id });
       // (a chip over the field; a big find (Epic and up) over the whole screen, where all its words fit on any phone)
-      const shown = reveal(r.tier >= EPIC ? null : $(".farmp-field"), { rolled: true, tier: r.tier, reward: null }, { art: h(cropIcon(crop, 32)), title: t(crop.name), text: harvestLine(r), top: 10 });
+      const field = $(".farmp-field");
+      const shown = reveal(r.tier >= EPIC ? null : field, { rolled: true, tier: r.tier, reward: null }, { art: h(cropIcon(crop, 32)), title: t(crop.name), text: harvestLine(r), top: 10 });
+      // (in the middle of the part of the field on screen: a wide field scrolls sideways, and the card with it)
+      const card = r.tier >= EPIC ? null : field.querySelector(":scope > .loot:last-of-type");
+      if (card) card.style.left = `${Math.round(field.scrollLeft + field.clientWidth / 2)}px`;
       shown.then(() => {}).catch(() => {});
     }
     paint();

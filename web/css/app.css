@@ -4652,7 +4652,9 @@ button.cv-chip.fix { color: var(--ink); cursor: pointer; }
 .farmp-today { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s-8); flex: none; }
 .farmp-tag { display: inline-flex; align-items: center; gap: var(--s-4); font-size: var(--fs-14); font-weight: 600; color: var(--ink-2); }
 .farmp-tag.water, .farmp-tag.ripe { color: var(--ink); }
-.farmp-field { flex: none; overflow-x: auto; overflow-y: hidden; display: flex; scrollbar-width: thin; }
+/* (positioned: the harvest card sits over the field, by the crops it is about; the owner, 2026-11-29: it showed at the
+   top of the page, over the "Farm" title and by the X) */
+.farmp-field { position: relative; flex: none; overflow-x: auto; overflow-y: hidden; display: flex; scrollbar-width: thin; }
 .farmp-field canvas { display: block; flex: none; margin-inline: auto; /* (centred when it fits; a wider field scrolls to every column, both ways) */ image-rendering: pixelated; image-rendering: crisp-edges; cursor: pointer; touch-action: pan-x; }
 .farmp-chain { display: flex; align-items: center; justify-content: center; gap: var(--s-4); flex: none; font-size: var(--fs-14); font-weight: 700; color: var(--ink-2); }
 .farmp-chain span { margin-inline-end: var(--s-4); }
