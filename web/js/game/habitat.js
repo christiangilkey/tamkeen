@@ -49,7 +49,7 @@ import { aquariumView, drawTinyFish } from "./aquarium.js";
 import { TANK_SIZE } from "./fishdata.js";
 import { TIERS } from "./loot.js";
 import { feature, waiting } from "../prototype.js";
-import { BEATS, KNOCK, KNOCK_SOUNDS, knockDue, markScene } from "./intro.js";
+import { BEATS, KNOCK, KNOCK_SOUNDS, introSpots, knockDue, markScene } from "./intro.js";
 import { doorScene, drawKnock, knockLook } from "./intro-ui.js";
 import { arcsDone, questsNow } from "./quests.js";
 import { ROOM, blockedCells, cellKey, clampToFloor, depthScale, findPath, isIndoor, roomLayout, savedView, saveView, tapIn } from "./room.js";
@@ -524,7 +524,7 @@ export function habitat() {
     if (markScene(game, KNOCK)) saveGame(); // (kept from the start: leaving half-way never plays it twice)
     knockAgain = false;
     pet.x = YARD_DOOR_SPOT.x; pet.y = YARD_DOOR_SPOT.y; pet.wait = 99; pet.napUntil = 0;
-    if (!isEgg()) walkTo({ x: YARD_DOOR_SPOT.x + 4, y: YARD_DOOR_SPOT.y + 16 }); // (a few steps out of the door)
+    if (!isEgg()) walkTo(introSpots(YARD_DOOR_SPOT).pet); // (out of the door and down onto the path, where the owner circled it)
     keysHeld.clear();
     skipBtn.hidden = false;
     intro = doorScene({

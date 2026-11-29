@@ -3,7 +3,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { BEATS, KNOCK, KNOCK_ROUND, beatAt, beenOutside, hadScene, knockAt, knockDue, lostLine, markScene } from "../../web/js/game/intro.js";
+import { BEATS, KNOCK, KNOCK_ROUND, beatAt, beenOutside, hadScene, introSpots, knockAt, knockDue, lostLine, markScene } from "../../web/js/game/intro.js";
+import { YARD_DOOR_SPOT } from "../../web/js/game/yard.js";
 import { knockLook } from "../../web/js/game/intro-ui.js";
 import { GLYPH_COUNT } from "../../web/js/game/muffles.js";
 import { combine } from "../../web/js/game/merge.js";
@@ -84,8 +85,15 @@ test("a scene had on one device is never played on the other (merge)", () => {
   assert.deepEqual(combine(b, a).scenes, [KNOCK]);
 });
 
+test("the two stand face to face on the path in front of the door (the owner's circles, 2026-11-29)", () => {
+  const { pet, muffle } = introSpots(YARD_DOOR_SPOT);
+  assert.equal(pet.y, muffle.y, "on one line: the Muffle directly in front of the creature");
+  assert.ok(pet.y > YARD_DOOR_SPOT.y + 16, "the creature further out than it used to stop");
+  assert.ok(muffle.x - pet.x >= 40 && muffle.x - pet.x <= 64, "about a creature's width apart");
+});
+
 test("the hand-drawn art is there at its sizes", () => {
-  assert.deepEqual(size("../../web/game-art/intro/knock.png"), [42, 15]);
+  assert.deepEqual(size("../../web/game-art/intro/knock.png"), [60, 21]); // (3 frames of 20 x 21: made bigger 2026-11-29)
   assert.deepEqual(size("../../web/game-art/intro/ask.png"), [45, 15]);
   assert.deepEqual(size("../../web/game-art/intro/dust.png"), [24, 6]);
   assert.deepEqual(size("../../web/game-art/muffle/villager1_run.png"), [120, 40]);

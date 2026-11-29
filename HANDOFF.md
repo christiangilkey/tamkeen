@@ -10875,14 +10875,17 @@ will then go away. Then the muffle will run away, and then the user can move aro
   for the first `KNOCK_SOUNDS` = 5 rounds a visit). `lostLine()`: the Muffle's line as glyphs only (keys that are no
   word in any taught language, so the known-words rule can never show one; the lore: The Forgetting took their words).
 - **Screen** `web/js/game/intro-ui.js`: `knockLook`/`drawKnock` (the leaf nudged a pixel, marks either side of the
-  door's arch); `doorScene` (the Muffle villager1 waits on the path below the mailbox, turns, talks, startles and runs
-  east with dust; the creature's "?" box at the world's pixel size). habitat.js: `startIntro` from `goThrough` (room to
+  door's arch); `doorScene` (the Muffle villager1 waits on the path, turns, talks, startles and runs east with dust;
+  where the two stand is `introSpots(door)`, intro.js: the owner circled the spots, 2026-11-29: the creature down on
+  the dirt path in front of the door, the Muffle on the same line a creature's width to its right, face to face; the
+  creature's "?" box at the world's pixel size). habitat.js: `startIntro` from `goThrough` (room to
   yard while `knocking()`), the scene's drawables in `yardScene`, taps (click, hold, right-click) and keys held while it
   plays, a small Skip (`.intro-skip`, the name button's look, top right; reachable by the controller's focus), the
   hearts hidden meanwhile, `pet.head` kept for the box. Marked as had at its start (leaving half-way never replays it).
   While unreleased, holding or right-clicking the room's door knocks again (`knockAgain`), for the owner to watch it.
   Teleporting outside with a big tile does not count as walking out (the door keeps knocking until it is opened).
 - **Art** hand-drawn in Aseprite (`game/art-src/intro/`, plans in `plans/`, exports 0 px off): `web/game-art/intro/`
-  knock.png (3 frames of 14 x 15), ask.png (3 of 15 x 15), dust.png (3 of 8 x 6); `muffle/villager1_run.png` (3 of
+  knock.png (3 frames of 20 x 21, 2 px lines: made bigger 2026-11-29 at the owner's word), ask.png (3 of
+  15 x 15), dust.png (3 of 8 x 6); `muffle/villager1_run.png` (3 of
   40 x 40, played A B C B: the walk frames a pixel forward with new legs and a flying bobble, `plans/compose_run.py`).
   Sounds (game.js sfx, synthesized): "knock", "huh", "babble". Tests: `tests/js/intro.test.mjs`.

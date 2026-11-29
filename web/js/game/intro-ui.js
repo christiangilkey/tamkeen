@@ -2,9 +2,9 @@
 // In the cottage the door rattles a pixel with each knock and little marks fly off it; outside, the first time, the
 // scene: a Muffle waiting by the door turns, talks in its forgotten glyphs, the creature's "?" box pops up and fades,
 // the Muffle startles and runs off out of sight. Art (hand-drawn in Aseprite, game/art-src/intro/): intro/knock.png
-// (3 frames of 14 x 15), intro/ask.png (3 of 15 x 15), intro/dust.png (3 of 8 x 6), muffle/villager1_run.png (3 of 40 x 40).
+// (3 frames of 20 x 21), intro/ask.png (3 of 15 x 15), intro/dust.png (3 of 8 x 6), muffle/villager1_run.png (3 of 40 x 40).
 
-import { BEATS, KNOCK_MS, beatAt, knockAt, lostLine } from "./intro.js";
+import { BEATS, KNOCK_MS, beatAt, introSpots, knockAt, lostLine } from "./intro.js";
 
 /** The door's leaf this moment: how far it is nudged (0 or 1 px) and which knock mark shows ({frame, at} or null).
  * `ms`: since the room was shown. */
@@ -18,14 +18,14 @@ export function knockLook(ms) {
 /** The knock marks beside the door (drawn after the door's leaf; `door`: room.js ROOM.door). */
 export function drawKnock(ctx, img, look, door) {
   if (!img || !look.mark) return;
-  const y = door.y0 + 24 + (look.mark.knock === 1 ? -3 : look.mark.knock === 2 ? 3 : 0); // (each knock a little apart)
-  const sx = look.mark.frame * 14;
+  const y = door.y0 + 21 + (look.mark.knock === 1 ? -3 : look.mark.knock === 2 ? 3 : 0); // (each knock a little apart)
+  const sx = look.mark.frame * 20; // (20 x 21 since 2026-11-29: the owner asked for them a little bigger)
   // on the plaster either side of the door's stone arch (on the dark stone they were lost), the right side mirrored
-  ctx.drawImage(img, sx, 0, 14, 15, door.x0 - 18, y, 14, 15);
+  ctx.drawImage(img, sx, 0, 20, 21, door.x0 - 24, y, 20, 21);
   ctx.save();
-  ctx.translate(door.x1 + 18, y);
+  ctx.translate(door.x1 + 21, y); // (3 px nearer than on the left: the room ends 21 px past the doorway)
   ctx.scale(-1, 1);
-  ctx.drawImage(img, sx, 0, 14, 15, 0, 0, 14, 15);
+  ctx.drawImage(img, sx, 0, 20, 21, 0, 0, 20, 21);
   ctx.restore();
 }
 
@@ -33,8 +33,8 @@ export function drawKnock(ctx, img, look, door) {
  * shows the Muffle's bubble of glyphs over `actor` ({x, y}), unsay(), sfx(kind), camRight(): the right edge of the view
  * (world px), done(): control back}. Returns {tick(dt), scene(out, d), t, over}. */
 export function doorScene(o) {
-  const at = { x: o.door.x + 34, y: o.door.y + 27 }; // (on the path below the mailbox, clear of it)
-  const m = { x: at.x, y: at.y, dir: -1, lift: 0 }; // the Muffle (its feet), just outside the door, to its lower right
+  const at = introSpots(o.door).muffle; // (on the path, facing the creature: where the owner circled it)
+  const m = { x: at.x, y: at.y, dir: -1, lift: 0 }; // the Muffle (its feet), on the path to the right of the door
   const s = { t: 0, over: false, said: false, asked: false, ran: false, hopped: false, startled: false, puffs: [], nextPuff: 0 };
   function finish() {
     if (s.over) return;

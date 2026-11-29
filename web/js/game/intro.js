@@ -43,6 +43,14 @@ export function beenOutside(game) {
 /** Whether the door should knock (and opening it play the scene): not had yet, and not a game already out before. */
 export const knockDue = (game) => !!game && !hadScene(game, KNOCK) && !beenOutside(game);
 
+/** Where the two stand in the scene, from the spot the creature comes out of the door (yard.js YARD_DOOR_SPOT): the
+ * creature down on the dirt path in front of the door, the Muffle facing it on the same path, a creature's width or
+ * so to its right (the owner circled both spots on a screenshot, 2026-11-29: "the muffle stands directly in front of
+ * them"). World px, feet. */
+export function introSpots(door) {
+  return { pet: { x: door.x + 6, y: door.y + 22 }, muffle: { x: door.x + 57, y: door.y + 22 } };
+}
+
 // ---------- the scene's timing (ms from the moment the door opens) ----------
 /** When each beat starts. The creature steps out, the Muffle turns to it and talks (its glyphs in a bubble), the
  * creature's "?" pops up and fades, the Muffle startles and runs off out of sight, then the player has control. */
