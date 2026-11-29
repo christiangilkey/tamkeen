@@ -10,9 +10,9 @@ const ui = read("web/js/game/dressfeed-ui.js");
 const habitat = read("web/js/game/habitat.js");
 const css = read("web/css/app.css");
 
-test("a prototype, off for everyone else", async () => {
+test("a prototype row (released for everyone in v0.80.0, the owner's say-so), checked by feature()", async () => {
   const { PROTOTYPES } = await import("../../web/js/prototype.js");
-  assert.equal(PROTOTYPES.dress_feed.released, false);
+  assert.ok(PROTOTYPES.dress_feed, "the row is there, released or not");
   assert.match(ui, /export const dressFeedOn = \(\) => feature\("dress_feed"\);/);
 });
 
