@@ -49,6 +49,17 @@ test("no knock while it is an egg (the owner, 2026-11-29): it waits for the hatc
   assert.match(src, /from === "room" && to === "yard" && knockOn\(\) && isEgg\(\) && markScene\(game, KNOCK\)/, "an egg carried outside keeps it as had");
 });
 
+test("the owner's three conditions: a creature has hatched, the one out is no egg, never out of the door", () => {
+  const game = normalize({ roster: [{ seed: 1, growth: 0.5 }, { seed: 2, growth: 0 }], active: 0 });
+  assert.equal(knockDue(game), true, "first creature hatched and out, never outside: it knocks");
+  game.active = 1;
+  assert.equal(knockDue(game), false, "switched to an egg: the knock pauses");
+  game.active = 0;
+  assert.equal(knockDue(game), true, "switched back: it knocks again");
+  markScene(game, KNOCK);
+  assert.equal(knockDue(game), false, "out of the door once (the scene, or as an egg): never again");
+});
+
 test("a player who has been outside before the knock existed never sees it", () => {
   assert.equal(beenOutside(normalize({})), false);
   assert.equal(beenOutside({ farm: { fence: 0, plots: {} } }), false, "a farm not yet touched is no sign");

@@ -42,7 +42,9 @@ export function beenOutside(game) {
 }
 
 /** Whether the creature out in the habitat (`game.creature`, else the roster's active one) has hatched: no knock for an
- * egg (the owner, 2026-11-29: "the knocking doesn't happen until the creature is actually a creature and not an egg"). */
+ * egg (the owner, 2026-11-29: "Once the first creature hatches and as long as the player has a creature out and they
+ * have never walked outside the door before, then there should be a knocking animation on it"). Asked of the one out
+ * now, so switching to an egg pauses the knock and switching back resumes it; one out hatched means a first has. */
 export function hatched(game) {
   const roster = game && Array.isArray(game.roster) ? game.roster : [];
   const c = (game && game.creature) || roster[game && game.active] || roster[0];
