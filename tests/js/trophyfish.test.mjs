@@ -108,7 +108,7 @@ test("the pier reaches inland only with the prototype: a deck of planks, the pos
   assert.ok(!blocked.has(key(TROPHY_POST.front)), "where the creature stands to look");
   assert.ok(!yardBlocked(key).has(key({ x: TROPHY_POST.tile.x * 16 + 8, y: TROPHY_POST.tile.y * 16 + 8 })) || at(plain, 49, 4) !== "bridge");
   assert.match(HAB, /yardMap\(trophyOn\(\), boatOn\(\)(, trailOn\(\))?\)/); // (and the steam boat's pier, prototype "boat": boat.test.mjs)
-  assert.match(HAB, /yardBlocked\(\(p\) => cellKey\(p, YARD_WALK_NOW\(\)\), blockedCells\(yardStanding\(\), standWidth, YARD_WALK_NOW\(\)\), trophyOn\(\), boatOn\(\)(, trailOn\(\))?\)/);
+  assert.match(HAB, /yardBlocked\(\(p\) => cellKey\(p, YARD_WALK_NOW\(\)\), blockedCells\((\[\.\.\.)?yardStanding\(\)(, \.\.\.circlePieces\(\)\])?, standWidth, YARD_WALK_NOW\(\)\), trophyOn\(\), boatOn\(\)(, trailOn\(\))?\)/);
   assert.match(HAB, /if \(trophyOn\(\)\) trophyScene\(out, \{ ctx, img: yimg \}\);/);
   assert.match(HAB, /else if \(inYard\(\) && trophyOn\(\) && trophyAt\(x, y\)\) \{/);
   assert.match(HAB, /if \(what === "trophy"\) \{ sfx\("tick"\); openTrophy\(\); return; \}/);

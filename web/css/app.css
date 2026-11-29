@@ -4710,7 +4710,11 @@ button.cv-chip.fix { color: var(--ink); cursor: pointer; }
 .glyph-cover { margin: var(--s-4) 0 0; font-size: var(--fs-16); line-height: var(--lh-text); }
 .glyph-note { margin: 0; color: var(--ink-2); font-size: var(--fs-14); line-height: var(--lh-text); }
 .glyph-chapters { margin: var(--s-8) 0 0; padding: 0; list-style: none; }
-.glyph-chapters li { display: flex; justify-content: space-between; gap: var(--s-12); padding: var(--s-8) 0; border-top: 1px solid var(--line); color: var(--ink-2); font-size: var(--fs-14); }
+.glyph-chapters li { display: grid; grid-template-columns: 1fr auto; gap: var(--s-4) var(--s-12); padding: var(--s-8) 0; border-top: 1px solid var(--line); color: var(--ink-2); font-size: var(--fs-14); }
+.glyph-chapters .glyph-ch-reward { grid-column: 1 / -1; color: var(--ink-2); font-size: var(--fs-12); font-weight: 400; line-height: var(--lh-text); }
+.glyph-reached-row { display: grid; gap: var(--s-4); margin: 0 0 var(--s-12); }
+.glyph-reached-row b { color: var(--ink); font-size: var(--fs-16); }
+.glyph-reached-row span { color: var(--ink-2); font-size: var(--fs-14); line-height: var(--lh-text); }
 .glyph-chapters li.reached { color: var(--ink); }
 .glyph-chapters li.next { color: var(--ink); font-weight: 700; }
 .glyph-wall { display: grid; gap: var(--s-12); }

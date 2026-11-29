@@ -13,6 +13,7 @@
 // No screen code here (the game's rules import it, and the tests run it without a browser).
 
 export const PROTOTYPES = {
+  glyph_rewards: { name: "The Wellspring Glyph's chapter rewards: songbirds and the Muffles' music back in the village at 500 known words, the Story Circle and the elder's stories at 1,500, the North Road's steps up to the Overlook at 2,000, the glyph's ring risen at 3,000 (each kept once reached, a card once)", released: true, since: "2026-11-29" },
   glyph_cave: { name: "The Wellspring Trail and the glyph cave: a path north from the village to a two-screen trail and a cave where the Wellspring Glyph counts the known words of the 3,000 most common (its card, the word wall, the coverage line, the chapters, the Arabic dialects' mini glyphs)", released: true, since: "2026-11-28" },
   farm_loop: { name: "A farm that never stalls: each plot remembers what to replant (or a crop you choose), seeds topped up with glow, and a full barn sells just enough common crops for the next harvest, so every card has a farm job", released: true, since: "2026-11-28" },
   seasons_festival: { name: "The seasonal festival: on Sundays the market square dresses up for the week's season (bunting, paper lanterns, the season's table) and a Muffle asks for three of the season's crops, for 25 coins and the season's lantern for home", released: false, since: "2026-11-28" },

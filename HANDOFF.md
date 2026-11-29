@@ -10563,8 +10563,7 @@ go out". Built as the approved mockups (notes folder `glyph-cave-1..11`, `glyph-
   word exactly as `coursedata.js courseCount` (tested equal). Known = remembered once in the flashcards (the reviewer's
   `known`) or game.review box >= `MATURE_BOX` (`knownRule`). Chapters 500 Songs Return, 1,000 The Lantern Tower, 1,500 The
   Story Circle, 2,000 The North Road, 2,500 The Elders' Words, 3,000 The Glyph Awakens: the stone's six notches light as
-  they're reached (`NOTCHES`, the stone's own cyan per pulse frame). **The chapters' rewards (festival, lit tower, longer
-  Muffle stories, the bridge to a new area, riddles, Wordkeeper look) are NOT built**: the card lists them by name only.
+  they're reached (`NOTCHES`, the stone's own cyan per pulse frame). **The chapters' rewards** are built since 2026-11-29: see "The Wellspring Glyph's chapter rewards" below.
   Nothing is ever locked behind the glyph. Counts load when the creature goes up the trail or into the cave
   (`glyph-ui.js refreshGlyph`: /vocab, /reviews, the course index and course, fetched once a visit).
 - **The wall:** twelve tablets, 250 words each (`tabletShares`): dark (tiles 7/9) while none is known, part lit (5/6), lit
@@ -10597,6 +10596,36 @@ go out". Built as the approved mockups (notes folder `glyph-cave-1..11`, `glyph-
   cottage's door) changes screen when it reaches the opening.
 - Tests: `tests/js/glyphcave.test.mjs`; boat, trophyfish, room and hall tests read the lines that gained `trailOn()` /
   `!inCave()`.
+
+## The Wellspring Glyph's chapter rewards (prototype `glyph_rewards`, 2026-11-29, released; "Glyph rewards" side session)
+The owner, 2026-11-28: "The Glyph Cave's chapter rewards, get those built"; his picks from the plan (side-session notes
+`glyph-rewards-plan.md`, sketches `glyph-reward-*.png`): the bard and dancers absent until Songs Return; the Lantern Tower
+becomes a lighthouse in a new southern Muffle village (its plan `glyph-rewards-south-village-plan.md` is with him); the
+Elders' Words and the 3,000 reward (beyond the ring) are being redesigned with him.
+- **Kept in the save** (glyph.js): `game.glyphReached` (chapters reached, 0-6, never lowered: `takeChapters`) and
+  `game.glyphSeen` (chapters whose card has played); merge.js and app/sync/gamemerge.py keep the larger / the union (case in
+  tests/fixtures/game_merge.json). `hasChapter(game, id)` is false for a chapter still `soon` (the lighthouse, the Elders'
+  Words). Counting is the glyph's own (`knownRule`, the Basics matching); habitat.js now counts once as Home opens.
+- **The card** (glyph-ui.js): each chapter's reward under its name, "Unlocked" / "N to go" / "Coming soon".
+  `celebrateChapters`: one card for every newly reached chapter, "Go and see" (habitat.js `goSee`) walks the creature there.
+- **500 Songs Return**: `SONG_FOLK` (musician, dancer1, dancer2) hidden by folkHere until then; songbirds on `PERCHES`
+  (roofs, stalls, tree, well), a pair crossing every 14 s, a flock flying in on the first visit (`momentOf`, once per device:
+  localStorage `glyphMoment:<id>`); notes rising from the musician; tap him: game.js sfx "lute".
+- **1,500 the Story Circle**: `FIRE`/`LOGS` in the yard under the path (walked round: habitat.js `circlePieces`), lit
+  18:00-06:00 (`evening`), the elder (muffles.js FOLK `elder`, `glyph: "stories"`, strip muffle/elder.png, act `tell`); in
+  the evening the grocer and the tailor sit by it (`LISTENERS`; not on festival days). Tap the elder or the fire: a story
+  from muffle-stories.js (3 × 6 lines, 18 languages, taking turns: localStorage `glyphStoryN`), a line every 7 s or per tap,
+  through muffleSpeak's bubble (`given` line, `note` "2 / 6").
+- **2,000 the North Road**: `STEPS` (glyph/steps.png) between the trail's pillars; tap them (or press up at their foot):
+  view `"overlook"` (room.js VIEWS), one window built from battle tiles (`overlookMap`), the elder's hut, the telescope, the
+  bench (battle prop), a lit waystone; down the path at the bottom: back to the steps' foot. Hut windows and waystone glow
+  at night.
+- **3,000 the Glyph Awakens**: glyph/ring.png (4 frames) rising from the stone's carved ring to hover above it
+  (`ringAt`), `awakenLight` over the cave's light.
+- **Art**, hand-drawn through the Aseprite MCP, every export 0 pixels off its plan: `game/art-src/glyph/*.aseprite`, plans
+  `plans/rewards_art.py` (writes the .txt plans), `plans/mcp_batches.py` (plan -> MCP calls). Exports in
+  `web/game-art/glyph/` (songbird, notes, campfire, log, steps, telescope, hut, ring) and `web/game-art/muffle/elder.png`.
+- Tests: `tests/js/glyphrewards.test.mjs`. Pictures: the Main Chat's notes folder, `glyph-rewards-built-*`.
 
 ## Favourites: a heart on everything, and a Favourites place in Content (2026-11-28; prototype `favourites`, NOT released)
 

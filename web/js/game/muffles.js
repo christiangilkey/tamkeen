@@ -35,15 +35,19 @@ export const FOLK = [
   { id: "dancer2", x: 29 * 16, y: 106, place: "square", act: "dance", phase: 0.5 },
   // Inside the championship hall (hall.js): the custodian behind the counter, who keeps the gym register.
   { id: "custodian", x: 9 * 16 + 8, y: 44, place: "hall", scene: "hall" },
+  // The village elder by the Story Circle's fire (the Wellspring Glyph's chapter at 1,500 known words, glyphrewards.js
+  // FIRE): only there once that chapter is reached (`glyph`); tap him for a story (muffle-stories.js).
+  { id: "elder", x: 248, y: 111, place: "square", glyph: "stories", frames: 3 }, // (his own strip: standing, telling x 2)
 ];
 
 /** Which frame of a Muffle's strip (tools/game_art/muffles.py POSES, 40 x 40 each) shows what. */
 export const POSE = {
   front: 0, frontWalk: [1, 2], side: 3, sideWalk: [4, 5], back: 6, backWalk: [7, 8],
   eat: [9, 10], cook: [11, 12], lute: [13, 14], dance: [15, 16],
+  tell: [1, 2], // (the elder's own strip, muffle/elder.png: 0 standing, 1-2 telling a story with his staff and mitten)
 };
 /** How long each frame of a busy Muffle lasts (ms). */
-export const ACT_MS = { eat: 900, cook: 380, lute: 320, dance: 420 };
+export const ACT_MS = { eat: 900, cook: 380, lute: 320, dance: 420, tell: 650 };
 /** The frame a Muffle shows at time `now` (ms) and which way it faces (1 right, -1 left): busy with its `act`; walking
  * (`move`: {dx, dy}, the way it is going) side on, away or towards you, a step every 180 ms; else standing, facing you. */
 export function poseOf(f, now, move = null) {

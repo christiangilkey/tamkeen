@@ -21585,6 +21585,21 @@
   "f": "web/js/game/glyph-ui.js"
  },
  {
+  "id": "d8c03c95",
+  "k": "Go and see",
+  "f": "web/js/game/glyph-ui.js"
+ },
+ {
+  "id": "dd2072f5",
+  "k": "New chapters of the glyph",
+  "f": "web/js/game/glyph-ui.js"
+ },
+ {
+  "id": "817ee771",
+  "k": "A new chapter of the glyph",
+  "f": "web/js/game/glyph-ui.js"
+ },
+ {
   "id": "afb91971",
   "k": "This stone lit when you knew {0} of the 3,000 words: {1}.",
   "f": "web/js/game/glyph-ui.js"
@@ -21642,6 +21657,16 @@
  {
   "id": "83d88a52",
   "k": "{0} to go",
+  "f": "web/js/game/glyph-ui.js"
+ },
+ {
+  "id": "72db3c16",
+  "k": "Reached: its reward is coming soon",
+  "f": "web/js/game/glyph-ui.js"
+ },
+ {
+  "id": "a9433099",
+  "k": "Its reward is coming soon",
   "f": "web/js/game/glyph-ui.js"
  },
  {
@@ -21732,6 +21757,31 @@
  {
   "id": "64f4300d",
   "k": "The Glyph Awakens",
+  "f": "web/js/game/glyph-ui.js"
+ },
+ {
+  "id": "7d6bd67c",
+  "k": "Songbirds come back to the village, and the Muffles' musician and dancers return to the square",
+  "f": "web/js/game/glyph-ui.js"
+ },
+ {
+  "id": "4abd46c0",
+  "k": "The lighthouse in the Muffles' village is lit",
+  "f": "web/js/game/glyph-ui.js"
+ },
+ {
+  "id": "75b69948",
+  "k": "A campfire by your cottage, where the village elder tells stories",
+  "f": "web/js/game/glyph-ui.js"
+ },
+ {
+  "id": "815f2978",
+  "k": "Old steps behind the trail's ruins lead up to the Overlook, a new place above the sea",
+  "f": "web/js/game/glyph-ui.js"
+ },
+ {
+  "id": "2237f637",
+  "k": "The glyph's ring rises from the stone and the whole cave shines",
   "f": "web/js/game/glyph-ui.js"
  },
  {
@@ -22092,6 +22142,21 @@
  {
   "id": "30bdc332",
   "k": "It hatched! Bring it out on the Creatures page.",
+  "f": "web/js/game/habitat.js"
+ },
+ {
+  "id": "ae109c53",
+  "k": "Through the telescope: the sea, a boat far out, and the village's roofs below.",
+  "f": "web/js/game/habitat.js"
+ },
+ {
+  "id": "26fe403e",
+  "k": "The elder's hut. In the evenings he's down at the Story Circle by your cottage.",
+  "f": "web/js/game/habitat.js"
+ },
+ {
+  "id": "146f082e",
+  "k": "This stone lit when you knew 2,000 of the 3,000 words: The North Road.",
   "f": "web/js/game/habitat.js"
  },
  {

@@ -43,7 +43,7 @@ test("a tap inside: the door goes out, the counter (or the custodian over it) si
 
 test("every Muffle's picture is a strip of all its frames: walking three ways, eating, cooking, playing, dancing", () => {
   const frames = Math.max(...Object.values(POSE).flat()) + 1;
-  for (const f of FOLK) assert.deepEqual(sizeOf(art(`muffle/${f.id}.png`)), [40 * frames, 40], f.id);
+  for (const f of FOLK) assert.deepEqual(sizeOf(art(`muffle/${f.id}.png`)), [40 * (f.frames || frames), 40], f.id); // (the elder has his own 3)
   assert.deepEqual(sizeOf(art("muffle/pot.png")), [48, 24], "the cook's pot, two frames");
   for (const act of ["eat", "cook", "lute", "dance"]) assert.ok(FOLK.some((f) => f.act === act), act);
 });

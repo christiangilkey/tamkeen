@@ -1,0 +1,11 @@
+# notes (planned by hand: game/art-src/glyph/plans/rewards_art.py)
+SIZE 12 7
+Y=#ffe9a0
+O=#c89a40
+..Y....YYYYY
+..YY...Y...Y
+..Y.Y..Y...Y
+..Y..O.Y...Y
+YYY...YY..YY
+YYO...YO.YYO
+.O.......O..

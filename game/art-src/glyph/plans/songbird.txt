@@ -1,0 +1,17 @@
+# songbird (planned by hand: game/art-src/glyph/plans/rewards_art.py)
+SIZE 32 8
+K=#120c18
+D=#5a3a26
+B=#8a5c3a
+L=#b88a5c
+E=#e0683e
+I=#f6a272
+J=#f0c040
+................................
+....KKK.....KKK..K....K.........
+...KLBBK...KLBBJKLK..KLK..KKKK..
+...KBKBJ...KBKB.KBLKKLBK.KBBBKBJ
+KK.KIEEKKK.KIEEK.KBBBKBJKDDIEEK.
+KDKBIEEKKDKBIEEKKDDIEEK..KLKKLK.
+.KDBBEK..KDBBEK..KKKKK..KLK..KLK
+..KKJKJ...KKJKJ..........K....K.

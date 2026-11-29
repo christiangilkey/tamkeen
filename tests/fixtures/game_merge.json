@@ -235,6 +235,13 @@
       "theirs": {"xp": 30, "updated_at": 30, "clock": {"b": 2}, "roster": [{"seed": 1, "growth": 0.5}], "farm": {"at": 400, "fence": 0, "plots": {"0,0": {"crop": "tomato", "m": 55, "days": 2, "last": 5, "planted": 5}, "1,0": {"crop": "basil", "m": 40, "days": 1, "last": 2, "planted": 2}}, "seeds": {}, "barn": {}}},
       "keep": "merged",
       "expect": {"farm.at": 500, "farm.barn.basil:0": 2, "farm.plots.0,0.m": 55, "farm.plots.0,0.days": 2, "farm.plots.1,0.m": 3, "farm.plots.1,0.planted": 6}
+    },
+    {
+      "name": "the Wellspring Glyph's chapters (2026-11-28): the most chapters reached on either copy are kept, and a celebration played on either is never played again",
+      "mine": {"xp": 90, "updated_at": 90, "clock": {"a": 4}, "roster": [{"seed": 1, "growth": 0.5}], "glyphReached": 3, "glyphSeen": ["songs", "stories"]},
+      "theirs": {"xp": 30, "updated_at": 30, "clock": {"b": 2}, "roster": [{"seed": 1, "growth": 0.5}], "glyphReached": 4, "glyphSeen": ["songs", "north"]},
+      "keep": "merged",
+      "expect": {"glyphReached": 4, "glyphSeen": ["songs", "stories", "north"]}
     }
   ]
 }

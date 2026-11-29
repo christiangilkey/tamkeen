@@ -1,0 +1,17 @@
+# log (planned by hand: game/art-src/glyph/plans/rewards_art.py)
+SIZE 16 8
+K=#120c18
+8=#d6c8c0
+M=#4a7c34
+N=#6a9a40
+r=#3e2820
+R=#6e4a30
+s=#140a266e
+................
+.KKKKKKKKKKKKK..
+KR8RRRMNRRRRRRK.
+K8r8RRRRRRRRRRRK
+K8r8rRRrRRRRrRRK
+KR8RrrrrrrrrrrrK
+.KKKKKKKKKKKKKK.
+..ssssssssssss..
