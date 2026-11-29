@@ -390,6 +390,31 @@
   "f": "tools/i18n/extra.txt"
  },
  {
+  "id": "1fa86c7d",
+  "k": "ATK",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "6dae29c0",
+  "k": "DEF",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "b7b907a1",
+  "k": "BUFF",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "cb9cfdf2",
+  "k": "GROUND",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "1d3b9330",
+  "k": "Speed-up",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
   "id": "ce6bd09c",
   "k": "Friends, chat and guilds open when you turn {0}{1}. Everything else in Tamkeen works as usual.",
   "f": "web/js/agegate.js"
@@ -23817,6 +23842,41 @@
  {
   "id": "bc6f4bc6",
   "k": "Heals",
+  "f": "web/js/game/movepick.js"
+ },
+ {
+  "id": "d545502c",
+  "k": "Short range",
+  "f": "web/js/game/movepick.js"
+ },
+ {
+  "id": "0fe7d82f",
+  "k": "Short",
+  "f": "web/js/game/movepick.js"
+ },
+ {
+  "id": "c0fa47ac",
+  "k": "Medium range",
+  "f": "web/js/game/movepick.js"
+ },
+ {
+  "id": "9a6af7cd",
+  "k": "Mid",
+  "f": "web/js/game/movepick.js"
+ },
+ {
+  "id": "ff50a2f4",
+  "k": "Long range",
+  "f": "web/js/game/movepick.js"
+ },
+ {
+  "id": "11eda67f",
+  "k": "Long",
+  "f": "web/js/game/movepick.js"
+ },
+ {
+  "id": "2da2851f",
+  "k": "Boost",
   "f": "web/js/game/movepick.js"
  },
  {

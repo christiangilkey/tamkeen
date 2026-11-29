@@ -1,0 +1,13 @@
+# Move labels in battles and move lists (prototype move_labels), 2026-11-28
+1fa86c7d	攻
+6dae29c0	防
+b7b907a1	增益
+cb9cfdf2	地形
+1d3b9330	加速
+d545502c	近程
+0fe7d82f	近
+c0fa47ac	中程
+9a6af7cd	中
+ff50a2f4	远程
+11eda67f	远
+2da2851f	增益

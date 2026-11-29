@@ -1,0 +1,13 @@
+# Move labels in battles and move lists (prototype move_labels), 2026-11-28
+1fa86c7d	हमला
+6dae29c0	बचाव
+b7b907a1	बढ़त
+cb9cfdf2	ज़मीन
+1d3b9330	रफ़्तार बढ़ाना
+d545502c	कम दूरी
+0fe7d82f	कम
+c0fa47ac	मध्यम दूरी
+9a6af7cd	मध्यम
+ff50a2f4	लंबी दूरी
+11eda67f	लंबी
+2da2851f	बढ़त

@@ -487,6 +487,11 @@ export const LIVE_FORM_STATS = {
   cone: { range: 112, half: 0.55, warn: 0.3 },
   ring: { range: 0, r: 64, warn: 0.35 },
 };
+// How fast a live battle runs next to the numbers above (the owner, 2026-11-28: creatures "move too fast in battles ...
+// the speed should be a little slower"). Creatures walk (livebattle.js speedOf), shots fly and rushes run at this share
+// of their speed, and warnings and dives last 1 / LIVE_PACE as long: the same distances and the same dodging, at a
+// calmer pace (slowing only the walking made attacks easier to land and the last gym leaders much easier).
+export const LIVE_PACE = 0.78;
 // Moves that work differently from their aim's usual form, or with other numbers.
 export const LIVE_TUNING = {
   pounce: { form: "dash", range: 110 },
@@ -521,6 +526,8 @@ export function liveMove(m) {
   const tuned = { ...(LIVE_TUNING[m.id] || {}), ...(LIVE_RESHAPE[m.id] && feature("move_variety") ? LIVE_RESHAPE[m.id] : {}) };
   const form = tuned.form || (m.kind === "terrain" ? "terrain" : m.kind === "attack" ? LIVE_AIM_FORM[m.aim] || "shot" : "self");
   const stats = { ...LIVE_FORM_STATS[form], ...tuned };
+  if (stats.speed) stats.speed *= LIVE_PACE; // (the battle's pace)
+  for (const k of ["warn", "rise", "fall"]) if (stats[k]) stats[k] /= LIVE_PACE;
   const rush = form === "dash" || form === "slam"; // (a lunge winds up quicker: harder to dodge)
   return {
     id: m.id, cooldown: LIVE_COOLDOWN[m.style] || 2,

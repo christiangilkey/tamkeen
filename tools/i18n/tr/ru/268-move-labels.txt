@@ -1,0 +1,13 @@
+# Move labels in battles and move lists (prototype move_labels), 2026-11-28
+1fa86c7d	АТК
+6dae29c0	ЗАЩ
+b7b907a1	БАФФ
+cb9cfdf2	МЕСТНОСТЬ
+1d3b9330	Ускорение
+d545502c	Малая дальность
+0fe7d82f	Близко
+c0fa47ac	Средняя дальность
+9a6af7cd	Средне
+ff50a2f4	Большая дальность
+11eda67f	Далеко
+2da2851f	Бафф

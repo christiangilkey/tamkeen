@@ -35,6 +35,7 @@ import { sheet as helpSheet } from "./info.js";
 import { feedFirst, hungryButton, hungrySignHtml } from "./hunger-ui.js";
 import { isHungry } from "./idle.js";
 import { elementBadge } from "./movesui.js";
+import { ROLES, moveTag } from "./movepick.js";
 import { gymsBlock } from "./gyms-ui.js";
 import { rankedBlock, startRankedBattle } from "./ranked-ui.js";
 import { block, details, fact, fmt, switcher, tile } from "./screenparts.js";
@@ -49,6 +50,13 @@ export function moveLine(m, extra = null) {
   const form = liveMove(m).form;
   const what = m.kind === "attack" ? t("Power {0}", m.power) : extra || "";
   return [t(MOVE_STYLES[m.style].name), what, form === "self" ? "" : t(LIVE_FORMS[form].name)].filter(Boolean).join(" · ");
+}
+/** A move's label (prototype "move_labels"), each piece translated: "ATK · Beam · Long" (`short`, for the battle's
+ * buttons and the narrow slots) or "Attack · Beam · Long range"; a move on the user itself has no range. */
+export function moveTagText(m, short = false) {
+  const g = moveTag(m);
+  const role = ROLES[g.role];
+  return [t(short ? role.tag : role.name), t(g.shape), g.range ? t(short ? g.range.tag : g.range.name) : ""].filter(Boolean).join(" · ");
 }
 /** What a move does and how it reaches, in full (for a tooltip). */
 export const moveHelp = (m) => {

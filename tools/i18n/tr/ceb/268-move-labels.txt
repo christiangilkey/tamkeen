@@ -1,0 +1,13 @@
+# Move labels in battles and move lists (prototype move_labels), 2026-11-28
+1fa86c7d	ATAKE
+6dae29c0	DEPENSA
+b7b907a1	DUGANG
+cb9cfdf2	YUTA
+1d3b9330	Pampaspas
+d545502c	Duol nga abot
+0fe7d82f	Duol
+c0fa47ac	Tunga-tunga nga abot
+9a6af7cd	Tunga-tunga
+ff50a2f4	Layo nga abot
+11eda67f	Layo
+2da2851f	Dugang kusog

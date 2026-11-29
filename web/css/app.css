@@ -1792,7 +1792,7 @@ html[dir="rtl"] .continue-bar > i { margin-inline-start: 0; } /* (fills from the
 .lb-move.el-dusk { --c1: color-mix(in srgb, var(--el-dusk) 45%, var(--game-on)); --c2: var(--el-dusk); --c3: color-mix(in srgb, var(--el-dusk) 50%, var(--game-black)); }
 .lb-mi { flex: none; width: 32px; height: 32px; filter: drop-shadow(0 2px 0 color-mix(in srgb, var(--game-black) 55%, transparent)); }
 .lb-mt { display: flex; flex-direction: column; flex: 1; min-width: 0; }
-.lb-move strong, .lb-pill, .lb-cd { text-shadow: -1px 0 var(--game-night), 1px 0 var(--game-night), 0 -1px var(--game-night), 0 1px var(--game-night), 1px 1px var(--game-night), 0 2px var(--game-night); }
+.lb-move strong, .lb-pill, .lb-cd, .lb-tagline { text-shadow: -1px 0 var(--game-night), 1px 0 var(--game-night), 0 -1px var(--game-night), 0 1px var(--game-night), 1px 1px var(--game-night), 0 2px var(--game-night); }
 .lb-move strong { font-size: var(--fs-20); font-weight: 700; line-height: var(--lh-head); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lb-sub { display: flex; align-items: center; gap: var(--s-8); min-width: 0; margin-top: var(--s-4); }
 .lb-pill { flex: none; padding: 0 var(--s-8); border: 2px solid var(--game-night); border-radius: var(--r-pill); corner-shape: round; background: var(--c3); font-size: var(--fs-12); font-weight: 700;
@@ -1800,6 +1800,7 @@ html[dir="rtl"] .continue-bar > i { margin-inline-start: 0; } /* (fills from the
 .lb-cd { display: inline-flex; align-items: center; gap: var(--s-4); min-width: 0; overflow: hidden; font-size: var(--fs-14); font-weight: 700;
   font-variant-numeric: tabular-nums; white-space: nowrap; text-overflow: ellipsis; }
 .lb-cd:empty { display: none; }
+.lb-tagline { margin-top: var(--s-4); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--fun-font); font-size: var(--fs-12); font-weight: 400; line-height: var(--lh-head); } /* the move's label (prototype move_labels) */
 .lb-cd img { width: 14px; height: 14px; filter: drop-shadow(0 1px 0 var(--game-night)); }
 .lb-move.far .lb-cd { color: var(--game-hurt-soft); }
 .lb-key { flex: none; display: inline-flex; }
@@ -3716,6 +3717,11 @@ button.vf-tick:hover:not(:disabled) { background: var(--surface-2); }
 .mv-txt { display: flex; flex-direction: column; gap: var(--s-4); min-width: 0; }
 .mv-txt strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-16); line-height: var(--lh-head); }
 .mv-line { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: var(--fs-12); line-height: var(--lh-head); color: var(--ink-2); }
+/* a move's label (prototype move_labels): what it is for, its shape and its range, in the game's pixel font; then how it works */
+.mv-tag { font-family: var(--fun-font); color: var(--ink); }
+.mv-tag-big { margin: 0; font-size: var(--fs-16); line-height: var(--lh-head); }
+.mv-slots.mv-labelled .mv-slot { height: auto; min-height: 76px; }
+.mv-desc { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: var(--fs-12); line-height: var(--lh-head); color: var(--ink-2); }
 /* in a slot a long name may take two lines, and the short line under it one */
 .mv-slot .mv-txt strong { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; white-space: normal; font-size: var(--fs-16); line-height: var(--lh-head);
   overflow-wrap: anywhere; }

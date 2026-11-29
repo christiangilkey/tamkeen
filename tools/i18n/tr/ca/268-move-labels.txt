@@ -1,0 +1,13 @@
+# Move labels in battles and move lists (prototype move_labels), 2026-11-28
+1fa86c7d	ATC
+6dae29c0	DEF
+b7b907a1	MILLORA
+cb9cfdf2	TERRENY
+1d3b9330	Més velocitat
+d545502c	Curt abast
+0fe7d82f	Curt
+c0fa47ac	Abast mitjà
+9a6af7cd	Mitjà
+ff50a2f4	Llarg abast
+11eda67f	Llarg
+2da2851f	Millora

@@ -1,0 +1,13 @@
+# Move labels in battles and move lists (prototype move_labels), 2026-11-28
+1fa86c7d	ANGR
+6dae29c0	VERT
+b7b907a1	BUFF
+cb9cfdf2	GELÄNDE
+1d3b9330	Beschleunigung
+d545502c	Kurze Reichweite
+0fe7d82f	Kurz
+c0fa47ac	Mittlere Reichweite
+9a6af7cd	Mittel
+ff50a2f4	Große Reichweite
+11eda67f	Weit
+2da2851f	Stärkung

@@ -6,11 +6,12 @@
 import { h } from "../app.js";
 import { MOVE_STYLES, SHOP_MOVES, TYPES, moveById, moveIcon } from "./data.js";
 import { knownMoves, loadout } from "./battle.js";
-import { moveHelp, moveLine } from "./battle-ui.js";
+import { moveHelp, moveLine, moveTagText } from "./battle-ui.js";
+import { feature } from "../prototype.js";
 import { icon } from "./render.js";
 import { openModal } from "../components/modal.js";
 import { t } from "../i18n.js";
-import { SLOT_ORDER, benched, moveElement, moveFacts, onlyAttack, slotsOf, useMove, whyNot } from "./movepick.js";
+import { SLOT_ORDER, benched, moveElement, moveFacts, moveTag, onlyAttack, slotsOf, useMove, whyNot } from "./movepick.js";
 
 /** A small pill with an element's picture and name. */
 export function elementBadge(type) {
@@ -31,13 +32,24 @@ const lineOf = (m) => moveLine(m, m.kind === "attack" ? null : effectOf(m));
 /** A slot's line, its number and kind only, so a long name has room for two lines; the number first, so a narrow
  * slot never cuts it off: "Power 55 · Strike". */
 const shortLine = (m) => `${effectOf(m)} · ${t(MOVE_STYLES[m.style].name)}`;
+// Move labels (prototype "move_labels"): what a move is for, its shape and its range, in the game's pixel font.
+const LABELS = () => feature("move_labels");
+/** A line of a move's label and then what it does in one number: "ATK · Beam · Long · Power 55". Its pieces are
+ * translated already. */
+function labelLine(el, m, short) {
+  const tag = h(`<span class="mv-tag"></span>`);
+  tag.textContent = moveTagText(m, short);
+  el.replaceChildren(tag, ` · ${effectOf(m)}`);
+  el.setAttribute("translate", "no");
+}
 
 /** One of the four slots: the move's picture, its name and one short line (or a note saying why it can't be picked). */
 function slotTile(m, g, note = "") {
   const b = h(`<button type="button" class="mv-slot ${tintOf(m, g)}"><span class="mv-pic">${icon(moveIcon(m), 32)}</span>
     <span class="mv-txt"><strong></strong><span class="mv-line"></span></span></button>`);
   b.querySelector("strong").textContent = m.name;
-  b.querySelector(".mv-line").textContent = note || shortLine(m);
+  if (LABELS() && !note) labelLine(b.querySelector(".mv-line"), m, true);
+  else b.querySelector(".mv-line").textContent = note || shortLine(m);
   return b;
 }
 const emptyTile = () => h(`<button type="button" class="mv-slot empty"><span>Empty</span></button>`);
@@ -48,7 +60,12 @@ export function moveRow(m, g, note = "") {
   const b = h(`<button type="button" class="mv-row"><span class="mv-pic ${tintOf(m, g)}">${icon(moveIcon(m), 32)}</span>
     <span class="mv-txt"><strong></strong><span class="mv-line"></span></span></button>`);
   b.querySelector("strong").textContent = m.name;
-  b.querySelector(".mv-line").textContent = note || lineOf(m);
+  if (LABELS()) { // its label, then how it works in a line (or the note saying why it can't be picked)
+    labelLine(b.querySelector(".mv-line"), m, false);
+    const desc = h(`<span class="mv-desc"></span>`);
+    desc.textContent = note || moveTag(m).text;
+    b.querySelector(".mv-txt").append(desc);
+  } else b.querySelector(".mv-line").textContent = note || lineOf(m);
   const el = moveElement(m, g);
   if (el) b.append(elementBadge(el));
   return b;
@@ -57,6 +74,7 @@ export function moveRow(m, g, note = "") {
 /** The four slots laid out like the battle's buttons (X Y over A B). `tile(id, slot)` makes each. */
 function slotGrid(slots, tile) {
   const grid = h(`<div class="mv-slots"></div>`);
+  if (LABELS()) grid.classList.add("mv-labelled"); // (each tile as tall as its name and label need)
   for (const at of SLOT_ORDER) grid.append(tile(slots[at] || null, at));
   return grid;
 }
@@ -119,6 +137,11 @@ export function moveView(m, g) {
   if (!facts.effect.name) effect.querySelector("b").setAttribute("translate", "no"); // a number
   wait.querySelector("b").textContent = t("{0} s", String(facts.wait));
   view.querySelector(".mv-help").textContent = moveHelp(m);
+  if (LABELS()) { // its label over what it does: "Attack · Beam · Long range"
+    const tag = h(`<p class="mv-tag mv-tag-big" translate="no"></p>`);
+    tag.textContent = moveTagText(m, false);
+    view.querySelector(".mv-help").before(tag);
+  }
   return view;
 }
 

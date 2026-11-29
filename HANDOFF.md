@@ -6585,6 +6585,22 @@ shown when wrong or too slow. This is the screen; the rules are livebattle.js, t
   screen draws the card bobbing on the ground, a yellow square on the minimap, "Hint card!" when picked up, and a
   counter over the arena's bottom corner. The saved `items.hint` is no longer given (lookup surprises are streak
   freezes only) nor used; it stays in saves so old ones load.
+- **Pace, camera and move labels** (owner, 2026-11-28: "zoomed out farther than it used to be", "creatures move too fast
+  in battles", "each move should be annotated with its range ... attack or defence, and also the type of attack"):
+  - **Camera**: `small_battlers` (released 2026-11-25) drew creatures at ~2/3 of the zoom while the framing stayed, so
+    on a phone they came out at 1 screen pixel per art pixel. `fit()` now raises the zoom with it until a creature is
+    as big as before (round(zoom x 2/3) >= the old zoom), never below a 220 x 160 window: a 390 px phone went from a
+    537 x 663 world-px view (creature at 1) to 358 x 442 (creature at 2). Still picked once a fight.
+  - **Pace**: `data.js LIVE_PACE` 0.78. `speedOf` (both sides, every kind of battle, ranked too) and `liveMove` scale
+    with it: speeds x pace, `warn`/`rise`/`fall` / pace; ranges, cooldowns and wind-ups stay. Slowing only the walking
+    made attacks easier to land: the gym trials' champion went from ~44% to ~63% beaten. Paced as a whole, 72 trials a
+    leader give 1.00 1.00 1.00 1.00 0.96 0.88 0.79 0.67 0.53 0.38 (gyms.test.mjs now runs 72 a leader: 24 was too noisy).
+  - **Move labels** (prototype `move_labels`): `movepick.js moveTag(m)` gives the role (attack, defence = guard/heal,
+    boost, ground = terrain), the shape (`LIVE_FORMS` name; Shield, Heal, Power-up, Speed-up; a terrain move's ground)
+    and the range band from `reachOf` straight across (`RANGES`: short <= 130 px, medium <= 210, long beyond; a move on
+    the user has none). `battle-ui.js moveTagText(m, short)` joins the translated pieces: "ATK · Beam · Long" on the
+    battle buttons (`.lb-tagline`) and the slot tiles, "Attack · Beam · Long range" in move rows (with the how-it-works
+    line `.mv-desc`) and the move popup (`.mv-tag-big`). Short tags are in `tools/i18n/extra.txt`.
 - **Controls**: controller screen **"battle"** in padmap.js (Settings → Controller lists "Creature battles"; also in
   app/controller.py AREAS): A B X Y the four moves / answers, D-pad walks (remappable), LB hint, RB potion, View how to
   play, Menu pause; the button guide names each move. `gamepad.js padSteer()` reads the left stick as far as it is

@@ -10,8 +10,10 @@ import { newState } from "../../web/js/game/rules.js";
 import { knownMoves, loadout, publicProfile } from "../../web/js/game/battle.js";
 import { cleanGenome } from "../../web/js/game/remote.js";
 import {
-  HASTE_UP, SLOTS, SLOT_ORDER, benched, moveElement, moveFacts, onlyAttack, slotsOf, useMove, whyNot,
+  HASTE_UP, RANGES, ROLES, SLOTS, SLOT_ORDER, benched, moveElement, moveFacts, moveTag, onlyAttack, slotsOf, useMove, whyNot,
 } from "../../web/js/game/movepick.js";
+import { LIVE_FORMS, LIVE_FORM_STATS, LIVE_PACE, moveById } from "../../web/js/game/data.js";
+import { reachOf } from "../../web/js/game/livebattle.js";
 
 const kind = (id) => MOVES.find((m) => m.id === id).kind;
 const hasAttack = (slots) => slots.some((id) => kind(id) === "attack");
@@ -127,4 +129,39 @@ test("the card lays the slots out like the battle's buttons (X Y over A B)", () 
   const places = [...read("web/js/game/livebattle-ui.js").matchAll(/\{ slot: (\d), action: "move\d"/g)].map((m) => Number(m[1]));
   assert.deepEqual(SLOT_ORDER, places);
   assert.deepEqual([...SLOT_ORDER].sort(), [0, 1, 2, 3]);
+});
+
+test("every move has a label: what it is for, its shape, and its range from how far it really lands", () => {
+  // the owner: "each move should be annotated with its range ... and a description if it's a beam or whatever"
+  for (const m of MOVES) {
+    const g = moveTag(m);
+    assert.ok(ROLES[g.role], `${m.id} has a role`);
+    assert.equal(g.role === "attack", m.kind === "attack", `${m.id}: attack or not`);
+    assert.ok(g.shape && typeof g.shape === "string", `${m.id} has a shape`);
+    assert.ok(g.text && g.text.length > 10, `${m.id} says how it works`);
+    if (g.range) {
+      assert.equal(g.reach, Math.round(reachOf(liveMove(m), 1, 0)), `${m.id}: its reach is the engine's`);
+      assert.equal(g.range, RANGES.find((r) => g.reach <= r.upTo), `${m.id}: the band its reach falls in`);
+    } else assert.ok(m.kind !== "attack" && g.reach === 0, `${m.id}: only a move on the user itself has no range`);
+  }
+  const of = (id) => moveTag(moveById(id));
+  assert.deepEqual([of("tackle").role, of("tackle").shape, of("tackle").range.id], ["attack", LIVE_FORMS.shot.name, "long"]);
+  assert.deepEqual([of("dawn_ray").shape, of("dawn_ray").range.id], [LIVE_FORMS.beam.name, "long"]);
+  assert.equal(of("shockwave").range.id, "short", "a ring wave is short range");
+  assert.equal(of("charge").range.id, "medium", "a rush is medium range");
+  assert.deepEqual([of("guard").role, of("guard").shape, of("guard").range], ["defence", "Shield", null]);
+  assert.deepEqual([of("mend").role, of("mend").shape], ["defence", "Heal"]);
+  assert.deepEqual([of("haste").role, of("haste").shape], ["boost", "Speed-up"]);
+  assert.deepEqual([of("war_cry").role, of("war_cry").shape], ["boost", "Power-up"]);
+  assert.equal(of("scorch").role, "ground");
+  // each band has moves in it
+  for (const r of RANGES) assert.ok(MOVES.some((m) => moveTag(m).range === r), `some moves are ${r.name.toLowerCase()}`);
+});
+
+test("battles run at a calmer pace: creatures walk, shots fly and rushes run slower, warnings last longer", () => {
+  // the owner: "creatures move too fast in battles ... in battles the speed should be a little slower"
+  assert.ok(LIVE_PACE > 0.7 && LIVE_PACE < 0.85);
+  assert.ok(Math.abs(liveMove(moveById("tackle")).speed - LIVE_FORM_STATS.shot.speed * LIVE_PACE) < 1e-9);
+  assert.ok(Math.abs(liveMove(moveById("rockslide")).warn - LIVE_FORM_STATS.drop.warn / LIVE_PACE) < 1e-9);
+  assert.equal(liveMove(moveById("rockslide")).range, LIVE_FORM_STATS.drop.range, "the distances stay the same");
 });

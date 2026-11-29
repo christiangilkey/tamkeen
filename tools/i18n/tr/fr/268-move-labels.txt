@@ -1,0 +1,13 @@
+# Move labels in battles and move lists (prototype move_labels), 2026-11-28
+1fa86c7d	ATQ
+6dae29c0	DÉF
+b7b907a1	BONUS
+cb9cfdf2	TERRAIN
+1d3b9330	Accélération
+d545502c	Courte portée
+0fe7d82f	Courte
+c0fa47ac	Moyenne portée
+9a6af7cd	Moyenne
+ff50a2f4	Longue portée
+11eda67f	Longue
+2da2851f	Bonus

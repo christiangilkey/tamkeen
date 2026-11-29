@@ -114,9 +114,10 @@ test("leaders open one at a time; the first win pays the reward once; progress i
 });
 
 test("trials: the computer playing the player wins less against each leader in turn", () => {
-  // 24 battles a leader at 80% right answers (tools/game_sim/gym-trials.mjs runs more); the halves and the
-  // ends must be clearly apart, and every battle must end.
-  const rows = gymTrials(24, { right: 0.8 });
+  // 72 battles a leader at 80% right answers (tools/game_sim/gym-trials.mjs runs more); the halves and the
+  // ends must be clearly apart, and every battle must end. (24 a leader was too few: a win rate from 24 battles is
+  // only good to about 10 points either way, so the champion's real ~40% passed or failed by luck of the dice.)
+  const rows = gymTrials(72, { right: 0.8 });
   const rate = rows.map((r) => r.rate);
   assert.ok(rows.every((r) => r.stuck === 0), "every battle ended");
   assert.ok(rate[0] >= 0.9, `the first gym is easy (${rate[0]})`);

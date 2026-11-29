@@ -24,6 +24,8 @@ The app was called **Arabic Podcast Studio** until v0.8.0.
 - **Changed:** **The 30-day streak flame now burns white-gold.** From 30 days in a row the flame on the Games badge (and beside friends' names) has a white-hot heart and gold edges, with white sparks, in place of the blue core it had; still hand-drawn, still the same size.
 - **Fixed:** **The streak flame sits level with its number.** The smaller flames (1 to 13 days) sat low in the Games badge, the friends list and the game bar; each one is now centred on the number's digits.
 - **Fixed:** **Farm buildings no longer overlap.** Fully grown buildings stood edge to edge (the Memory Stone right against the Echo Shell), and a building or decoration from an older farm layout could be left standing on something else when no spot near it was free. Every building and decoration now keeps a strip of grass round it, the six building spots are spaced for fully grown buildings, each decoration takes the room of its real picture (the lamp post is taller than the rest), and anything that has to move goes to the nearest open grass on the whole farm.
+- **Fixed:** Live battles no longer look zoomed out. Since creatures were drawn smaller in battles, the camera now comes closer to match, so your creature is as big on the screen as before (on a phone it had shrunk to half), while it still looks small next to the houses and trees.
+- **Changed:** Live battles run at a calmer pace: creatures walk about a fifth slower, and shots, rushes and warning circles slow down to match, so dodging is as hard as before, only less hectic. Walking around the habitat, village and farm is unchanged.
 
 ## v0.79.4 — 2026-11-28
 

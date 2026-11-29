@@ -1,0 +1,13 @@
+# Move labels in battles and move lists (prototype move_labels), 2026-11-28
+1fa86c7d	โจมตี
+6dae29c0	ป้องกัน
+b7b907a1	บัฟ
+cb9cfdf2	พื้น
+1d3b9330	เพิ่มความเร็ว
+d545502c	ระยะใกล้
+0fe7d82f	ใกล้
+c0fa47ac	ระยะกลาง
+9a6af7cd	กลาง
+ff50a2f4	ระยะไกล
+11eda67f	ไกล
+2da2851f	เสริมพลัง

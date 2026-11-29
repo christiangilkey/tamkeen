@@ -1,0 +1,13 @@
+# Move labels in battles and move lists (prototype move_labels), 2026-11-28
+1fa86c7d	공격
+6dae29c0	방어
+b7b907a1	버프
+cb9cfdf2	지형
+1d3b9330	스피드업
+d545502c	근거리
+0fe7d82f	근거리
+c0fa47ac	중거리
+9a6af7cd	중거리
+ff50a2f4	원거리
+11eda67f	원거리
+2da2851f	강화

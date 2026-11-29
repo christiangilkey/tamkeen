@@ -1,0 +1,13 @@
+# Move labels in battles and move lists (prototype move_labels), 2026-11-28
+1fa86c7d	هجوم
+6dae29c0	دفاع
+b7b907a1	دعم
+cb9cfdf2	أرض
+1d3b9330	تسريع
+d545502c	مدى قصير
+0fe7d82f	قصير
+c0fa47ac	مدى متوسط
+9a6af7cd	متوسط
+ff50a2f4	مدى بعيد
+11eda67f	بعيد
+2da2851f	دعم

@@ -1,0 +1,13 @@
+# Move labels in battles and move lists (prototype move_labels), 2026-11-28
+1fa86c7d	ATAKE
+6dae29c0	DEPENSA
+b7b907a1	DAGDAG
+cb9cfdf2	LUPA
+1d3b9330	Pampabilis
+d545502c	Malapit na abot
+0fe7d82f	Malapit
+c0fa47ac	Katamtamang abot
+9a6af7cd	Katamtaman
+ff50a2f4	Malayong abot
+11eda67f	Malayo
+2da2851f	Dagdag-lakas

@@ -63,3 +63,10 @@ every time
 Warm-up
 Wind-down
 A role-play that goes wrong
+# game/movepick.js, move labels (prototype move_labels): the short tags on a battle's move buttons (all capitals is
+# taken for code) and a boost's shape (a word with a hyphen is not taken for interface).
+ATK
+DEF
+BUFF
+GROUND
+Speed-up
