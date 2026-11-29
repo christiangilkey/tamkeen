@@ -29,7 +29,7 @@ const HEAD = `# Every line the Muffles say: one line a row, what it's about on t
 #   [who | where | when | what they're doing] "the line in English"  #its id
 #
 #   who      a Muffle's name (Pip, Hazel, Nell...), or "any market Muffle" (every Muffle there says it, in turn)
-#   where    the place (market, tavern, hall, pier, square, story circle, quest card), then the spot if it has one
+#   where    the place (market, tavern, hall, pier, square, story circle, quest card, cove), then the spot if it has one
 #   when     any, day (6 to 18), morning, afternoon, evening, night, a season (spring...), festival (Sundays),
 #            "words 200" (knows 200 words), "after pip-loaf" (that quest story is done); with commas, all must hold
 #   doing    what they're doing then (for you to read; the game doesn't check it)

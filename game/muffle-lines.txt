@@ -3,7 +3,7 @@
 #   [who | where | when | what they're doing] "the line in English"  #its id
 #
 #   who      a Muffle's name (Pip, Hazel, Nell...), or "any market Muffle" (every Muffle there says it, in turn)
-#   where    the place (market, tavern, hall, pier, square, story circle, quest card), then the spot if it has one
+#   where    the place (market, tavern, hall, pier, square, story circle, quest card, cove), then the spot if it has one
 #   when     any, day (6 to 18), morning, afternoon, evening, night, a season (spring...), festival (Sundays),
 #            "words 200" (knows 200 words), "after pip-loaf" (that quest story is done); with commas, all must hold
 #   doing    what they're doing then (for you to read; the game doesn't check it)
@@ -188,7 +188,7 @@
 [Oro | story circle, by the fire | any | telling story 3, line 6 of 6] "Maybe one day a friend will find them again."  #story3-6
 
 ## Quest card: Pip
-[Pip | quest card | any | Pip's festival loaf, step 1 of 3: asks you to reach the daily goal on 3 days] "The oven is cold. Will you study with me every morning?"  #quest-pip-loaf-1
+[Pip | quest card | any | Pip's festival loaf, step 1 of 3: asks you to finish the day's flashcards on 3 days] "The oven is cold. Will you study with me every morning?"  #quest-pip-loaf-1
 [Pip | quest card | any | Pip's festival loaf, step 2 of 3: asks you to bring 5 grain] "I need grain for the dough. Sorry! Is that OK?"  #quest-pip-loaf-2
 [Pip | quest card | any | Pip's festival loaf, step 3 of 3: asks you to learn 10 new words] "Every new word is a pinch of flour. Please help me!"  #quest-pip-loaf-3
 
@@ -205,3 +205,43 @@
 
 ## Quest card: Kip
 [Kip | quest card | any | Show me something new, step 1 of 1: asks you to add 2 new things to the Library] "What is this? Show me something new!"  #quest-kip-new-1
+
+## Cove: any Muffle there
+[any cove Muffle | cove | any | about the cove] "Welcome to the cove! Mind the sand."  #cove-1
+[any cove Muffle | cove | any | about the cove] "The sea is blue and the boats are red."  #cove-2
+[any cove Muffle | cove | morning | about the cove] "The sea smells good in the morning."  #cove-3
+[any cove Muffle | cove | under 1000 | looking at the dark lighthouse] "The light went out the night of the fog."  #cove-4
+[any cove Muffle | cove | words 1000 | looking at the lighthouse] "The light is back! The fog stays far away now."  #cove-5
+
+## Cove: Ebb
+[Ebb | cove, lighthouse rock | any | by the lighthouse door] "Hm. You lit my tower. Thank you."  #cove-6
+[Ebb | cove, lighthouse rock | any | polishing her lantern] "Every night I keep the light. Every night."  #cove-7
+[Ebb | cove, lighthouse rock | day | cleaning the big glass] "Clean glass, bright light. That is the rule."  #cove-8
+[Ebb | cove, lighthouse rock | evening | lighting the lamp] "The sun goes down. The light goes up."  #cove-9
+[Ebb | cove, lighthouse rock | night | watching the sea] "Look at the sea. No fog tonight."  #cove-10
+[Ebb | cove, lighthouse rock | after nell-lantern | about Nell] "Nell is my sister's granddaughter. She remembers."  #cove-11
+[Ebb | cove, lighthouse rock | any | thinking of the old days] "A girl once held a lantern here. Brave girl."  #cove-12
+
+## Cove: Dory
+[Dory | cove, by the boathouse | morning | starting work] "Good morning! Today I make a new boat."  #cove-13
+[Dory | cove, by the boathouse | day | hammering] "Tap, tap, tap! One more board."  #cove-14
+[Dory | cove, by the boathouse | afternoon | measuring a board] "This board is long. That board is short."  #cove-15
+[Dory | cove, by the boathouse | evening | putting the tools away] "Tools in the box. Boat on the sand. Good night!"  #cove-16
+[Dory | cove, by the boathouse | under 1000 | building] "My boat will go to the tower. One day!"  #cove-17
+[Dory | cove, by the boathouse | words 1000 | building] "Now the light is on, I can sail at night!"  #cove-18
+
+## Cove: Clem
+[Clem | cove, in the flowers | morning | watering the flowers] "Good morning, flowers. Drink, drink."  #cove-19
+[Clem | cove, in the flowers | day | talking to a flower] "This one is pink. Its name is... I will remember."  #cove-20
+[Clem | cove, in the flowers | any | planting seeds] "Small seeds, big flowers. Slowly, slowly."  #cove-21
+[Clem | cove, in the flowers | evening | smelling the flowers] "The flowers close their eyes in the evening."  #cove-22
+[Clem | cove, in the flowers | spring | in the spring flowers] "Spring! Everything is green again."  #cove-23
+[Clem | cove, in the flowers | any | about words] "Every flower has a name. You help me find them."  #cove-24
+
+## Cove: Tolly
+[Tolly | cove, by the long house | morning | ringing the hand bell] "Ding! Ding! Good morning, cove!"  #cove-25
+[Tolly | cove, by the long house | day | calling everyone] "Come, come! News, news!"  #cove-26
+[Tolly | cove, by the long house | any | holding up the bell] "This bell is small. One day, a big bell!"  #cove-27
+[Tolly | cove, by the long house | evening | ringing softly] "Ding... The day is done. Go home!"  #cove-28
+[Tolly | cove, by the long house | festival | ringing for the festival] "Ding, ding, ding! Today is the festival!"  #cove-29
+[Tolly | cove, by the long house | night | whispering] "Shh. No bell at night. Everyone is sleeping."  #cove-30

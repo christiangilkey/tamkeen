@@ -1,0 +1,51 @@
+# Ebb (lampkeeper) strip colour key: one character per pixel, '.' = transparent.
+# Same colours as the approved look (plans-cove/ebb.txt), plus the strip props shared with today's strips
+# (boot shade, food, spoon, lute: the same colours as in Bo's strip).
+A #221a34 outline
+F #86d0c4 teal hood lightest
+G #4ea0a0 teal hood light
+D #2e7078 teal hood body
+E #1e4a52 teal hood shade
+I #0e0c26 face
+K #8a86c8 face star
+M #f4f0ff face star white
+Y #ffe680 eye / glow
+Z #fff8c8 eye light
+L #c08a28 eye gold / mouth / brass dark
+N #ff8ab0 blush
+R #ecf0ff mitten
+S #b8c0e0 mitten shade
+T #4a3448 boot
+U #6a4c62 boot light
+a #fff2b0 oilskin shine
+b #f2cc50 oilskin light
+c #d8a830 oilskin body
+d #a87824 oilskin shade
+e #6e4c22 oilskin crease
+h #e8e8f0 grey hair light
+j #b4b4c4 grey hair
+k #7c7c90 grey hair dark
+p #f4ecd8 wool light
+q #d8ccb0 wool
+r #b0a088 wool rib
+s #7e7064 wool shade
+t #8a6448 patch
+u #5a3e2c patch dark stitch
+v #b08860 patch light
+g #fff0b8 brass glint
+i #e8c060 brass light
+m #8a5a22 brass shade / bail wire
+n #4a2e1e brass deep
+w #fffbe0 glass glow white
+x #ffb840 glass glow amber
+z #ff7a2a flame
+1 #fff0d0 mitten warmed by lantern
+2 #ffe68055 lantern halo (see-through)
+H #2a1e2e boot deep shade
+X #e8b070 food light
+J #c88a4a food
+W #8a5a2a spoon / lute dark
+V #6a4a2a spoon bowl / lute shade
+O #a8743a lute body
+P #c8904a lute light
+Q #4a3020 lute neck

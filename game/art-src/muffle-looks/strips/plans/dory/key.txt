@@ -1,0 +1,49 @@
+# Dory (boatbuilder) strip colour key: one character per pixel, '.' = transparent.
+# Same colours as the approved look (plans-cove/dory.txt), plus the strip props shared with today's strips
+# (boot shade, food, spoon, lute: the same colours as in Mae's strip).
+A #221a34 outline
+F #d898b8 rose hood lightest
+G #b0648e rose hood light
+D #84406c rose hood body
+E #5a2a4a rose hood shade
+I #0e0c26 face
+K #8a86c8 face star
+M #f4f0ff face star white
+Y #ffe680 eye / pom
+Z #fff8c8 eye light / pom light
+L #c08a28 gold dark / mouth
+N #ff8ab0 blush / tongue
+R #ecf0ff mitten
+S #b8c0e0 mitten shade
+T #4a3448 boot
+U #6a4c62 boot light
+a #2a1a1e leather deep
+b #4a2c26 leather dark
+c #6a3e2c leather shade
+d #8a5634 leather
+e #a8703e leather light
+f #c48c52 leather lit
+g #dcac72 leather shine / stitch
+h #e2bc84 wood lightest / shaving / sawdust
+i #cc9e62 wood light
+j #b28048 wood
+k #966636 wood shade
+l #7a4e2c wood dark
+m #5e3a22 wood deep
+w #f0dcb0 rule / pencil cone light
+x #c8a878 rule / pencil cone shade
+y #f4c04a pencil yellow
+z #c8862a pencil yellow shade
+8 #3a3446 pencil lead
+9 #d0d4e4 pencil ferrule
+0 #8890a8 pencil ferrule shade
+5 #ff9ab8 eraser
+6 #d8607e eraser shade
+B #2a1e2e boot shade (side and back views)
+C #c88a4a food
+H #e8b070 food light
+J #8a5a2a spoon
+O #6a4a2a spoon / lute dark
+P #4a3020 lute deep
+Q #a8743a lute
+V #c8904a lute light
