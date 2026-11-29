@@ -10477,10 +10477,21 @@ their whole party. And something indicating that they're like the best."
   **Until v22 is run** the app falls back to `ranked_top(1)`: just the name and rating, with the shadow.
 - **Settings → Game features**: "Show my team if I'm the ranked champion" (the setting `ranked_show_team`, on unless
   switched off; `gameswitch.js`), sent to the server at once and at every ranked battle.
-- **Art**: hand-drawn in Aseprite through the MCP from per-pixel plans (`game/art-src/hall/plans/champion_dais.mjs`,
+- **Art**: hand-drawn in Aseprite through the MCP from per-pixel plans (`game/art-src/hall/plans/champion_stand.py`,
   `champion_extras.mjs`, which write the `.txt` plans; sources `game/art-src/hall/*.aseprite`). The hall props' own ramps
   (statue stone, banner and counter gold) plus a royal purple; dark violet outlines (#120c18); light from the upper left.
   Every export matched its plan exactly (0 differences).
+- **The stand remade** (the owner, 2026-11-29: "The champion stand needs to be remade"; OK'd "All the sprites you redrew
+  are good"): `champion_stand.py`, to game/ART-STYLE.md. The tops are the hall floor's grey flagstone (a carved ring on
+  the upper one), the faces the walls' sandstone (a fluted band, a course of blocks, each under a lit cornice), gold only
+  on the upper rim, the plaque's frame (the crown on purple, hanging a row onto the lower tier), two studs and a laurel;
+  one outline round the outside only, the upper tier's shadow on the lower top, a ground shadow. Same 80 x 30 and the
+  same standing spots, so `STANDS` and the name plate didn't move. (The old generator `champion_dais.mjs` is gone.)
+- **The braziers' fire moves** (same day, same OK): `prop_brazier.png` is a strip of 4 frames (16 x 32 each; the bowl
+  as before, the fire redrawn by hand in each: `game/art-src/hall/plans/brazier_flames.py`, `brazier.aseprite`).
+  `PROPS.brazier.frames = 4`; `battlemap.propFrame(p, ms, still)` picks the frame (140 ms each, neighbours out of step,
+  frame 0 with "reduce motion"), used by habitat.js (the hall) and livebattle-ui.js (dungeon and fortress arenas).
+  Building `props_more.py brazier` would put a still picture over it.
 - Tests: `tests/js/champion.test.mjs` (the answer's checks, the dais's place, the fallback, the SQL file's rules).
 - Open: a real check with two accounts once v22 is run (the champion's team appears for the other; the switch hides it).
 

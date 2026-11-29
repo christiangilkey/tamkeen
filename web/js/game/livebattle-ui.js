@@ -20,7 +20,8 @@ import { HUNGRY_PERCENT, wantedFood } from "./hunger-ui.js";
 import * as social from "../social.js";
 import { badgeToast, battleDictionary, moveHelp, moveLine, moveTagText, openBattleMenu } from "./battle-ui.js";
 import * as arena from "./battlemap.js";
-import { HAZARDS, ORNAMENTS, PROPS, ROOFS, ROOF_EXTRAS, TERRAIN, drawLayers, generateMap, roofRows } from "./battlemap.js";
+import { HAZARDS, ORNAMENTS, PROPS, ROOFS, ROOF_EXTRAS, TERRAIN, drawLayers, generateMap, propFrame, roofRows } from "./battlemap.js";
+import { calm } from "./daylight-ui.js";
 import { AIM_S, COMBO, answer, axeAngle, battleResult, crackAt, fire, input, newLiveBattle, spendHint, spikeFrame, step, usePotion, view } from "./livebattle.js";
 import { leaderById } from "./gyms.js";
 import { isChallengeWord } from "./challenge.js";
@@ -629,7 +630,7 @@ export function runLiveBattle(setup, vocab) {
       const px = p.x * TILE, py = (p.y + 1) * TILE;
       if (px > ox + viewport.w + 32 || px + p.w * TILE < ox - 32 || py < oy || py - 80 > oy + viewport.h) continue; // out of the window
       if (secrets.some((sc) => !secretOpen(sc) && p.x >= sc.x0 && p.x < sc.x0 + sc.w && p.y >= sc.y0 && p.y < sc.y0 + sc.h)) continue; // (a tall one would peek over the rock)
-      things.push({ y: py, draw: () => drawProp(p) });
+      things.push({ y: py, draw: () => drawProp(p, now) });
     }
     for (const p of v.pickups || []) if (seen(p.x - 12, p.y - 32, p.x + 12, p.y + 4)) things.push({ y: p.y, draw: () => drawPickup(p, now) });
     for (const side of ["me", "foe"]) things.push({ y: v[side].y, draw: () => drawCreature(side, now) });
@@ -810,17 +811,18 @@ export function runLiveBattle(setup, vocab) {
     }
   }
 
-  function drawProp(p) {
+  function drawProp(p, now) {
     const info = PROPS[p.id];
     const img = info && want(info.art);
     const footW = p.w * TILE;
     const cx = p.x * TILE + footW / 2;
     const bottom = (p.y + 1) * TILE;
     if (img) {
+      const fw = img.width / (info.frames || 1); // (a moving prop's picture is a strip of frames: the brazier's fire; still with "reduce motion")
       ctx.save();
       ctx.translate(Math.round(cx), bottom);
       if (p.flip) ctx.scale(-1, 1);
-      ctx.drawImage(img, -Math.round(img.width / 2), -img.height);
+      ctx.drawImage(img, propFrame(p, now, calm()) * fw, 0, fw, img.height, -Math.round(fw / 2), -img.height, fw, img.height);
       ctx.restore();
       return;
     }

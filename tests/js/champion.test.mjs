@@ -146,3 +146,9 @@ test("the hall: as before without the champion; with it, the dais on the right, 
   assert.ok(!Hall.hallBlocked(key).has(`${C.DAIS.x + 40},${C.DAIS.y + 10}`));
   assert.ok(!Hall.hallBlocked(key, undefined, true).has(key({ x: C.DAIS_FRONT.x, y: C.DAIS_FRONT.y })), "where it stands to look is free");
 });
+
+test("the remade stand (2026-11-29) is still 80 x 30, so the party stands and the name plate hangs where they did", () => {
+  const png = readFileSync(new URL("../../web/game-art/hall/champion_dais.png", import.meta.url));
+  assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [C.DAIS.w, C.DAIS.h]);
+  assert.deepEqual([C.DAIS.w, C.DAIS.h], [80, 30]);
+});

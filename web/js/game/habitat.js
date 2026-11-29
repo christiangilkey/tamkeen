@@ -75,8 +75,8 @@ import { coveLights, coveScene } from "./glyphcove-ui.js";
 import { fogPlace, fogStrength } from "./glyphfog.js";
 import { fogScene } from "./glyphfog-ui.js";
 import { darkAt, hourOf, isNight, rainyOn } from "./daylight.js";
-import { glows, nightShade, rainDrops, rainShade } from "./daylight-ui.js";
-import { DECALS, PROPS, ROOFS, ROOF_EXTRAS, SHEETS, TILE, drawCorners, roofRows } from "./battlemap.js";
+import { calm, glows, nightShade, rainDrops, rainShade } from "./daylight-ui.js";
+import { DECALS, PROPS, ROOFS, ROOF_EXTRAS, SHEETS, TILE, drawCorners, propFrame, roofRows } from "./battlemap.js";
 import { marketStall } from "./market.js";
 
 const [W, H] = HABITAT.size;
@@ -860,11 +860,12 @@ export function habitat() {
       const img = PROPS[p.id] && yimg(PROPS[p.id].art);
       if (!img) continue;
       const cx = p.x * TILE + (p.w * TILE) / 2, bottom = (p.y + 1) * TILE;
+      const fw = img.width / (PROPS[p.id].frames || 1); // (a moving prop's picture is a strip of frames: the hall's braziers)
       out.push({ y: bottom - 1, draw: () => {
         ctx.save();
         ctx.translate(Math.round(cx), bottom);
         if (p.flip) ctx.scale(-1, 1);
-        ctx.drawImage(img, -Math.round(img.width / 2), -img.height);
+        ctx.drawImage(img, propFrame(p, now, calm()) * fw, 0, fw, img.height, -Math.round(fw / 2), -img.height, fw, img.height); // (still with "reduce motion")
         ctx.restore();
       } });
     }

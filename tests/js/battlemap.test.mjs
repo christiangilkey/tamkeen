@@ -4,10 +4,11 @@
 // finding a way and a safe place to put a creature. Big maps (90 x 54, the default) and small ones (30 x 18).
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import {
-  DECALS, HAZARDS, ORNAMENTS, PROPS, PROP_IDS, ROOFS, ROOF_EXTRAS, TERRAIN, TERRAIN_IDS, THEMES, THEME_IDS, TILE, blocksShot, canEnter, canRepaint, canStand,
+  DECALS, HAZARDS, ORNAMENTS, PROPS, PROP_FRAME_MS, PROP_IDS, ROOFS, ROOF_EXTRAS, TERRAIN, TERRAIN_IDS, THEMES, THEME_IDS, TILE, blocksShot, canEnter, canRepaint, canStand,
   SHEETS, drawCorners, drawLayers, edgeIndex, effectsAt, effectsFor, fairness, fillIndex, findPath, generateMap, safeSpotNear, terrainArtFiles, terrainAt,
-  tileCenter,
+  propFrame, tileCenter,
 } from "../../web/js/game/battlemap.js";
 
 const BIG = Array.from({ length: 8 }, (_, i) => i * 7919 + 13);
@@ -564,4 +565,20 @@ test("built places: roofs over the buildings, the village's square and landmarks
     assert.ok(m.props.some((p) => p.id === "throne") && m.tiles.includes("carpet"), "a throne at the end of a carpet");
     assert.ok(m.props.some((p) => PROPS[p.id].kind === "weapon_rack") && m.props.some((p) => PROPS[p.id].kind === "armor_stand"), "armouries");
   }
+});
+
+test("the brazier's fire moves: a strip of 4 frames, braziers out of step, still with reduce motion (the owner, 2026-11-29)", () => {
+  assert.equal(PROPS.brazier.frames, 4);
+  for (const p of Object.values(PROPS)) if (p.id !== "brazier") assert.equal(p.frames, 1, `${p.id} is one picture`);
+  const png = readFileSync(new URL("../../web/game-art/battle/terrain/prop_brazier.png", import.meta.url));
+  assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [16 * 4, 32], "four 16 x 32 frames side by side");
+  const a = { id: "brazier", x: 3, y: 6 }, b = { id: "brazier", x: 18, y: 4 }; // (the championship hall's two)
+  const seen = new Set();
+  for (let ms = 0; ms < 8 * PROP_FRAME_MS; ms += PROP_FRAME_MS) {
+    seen.add(propFrame(a, ms));
+    assert.notEqual(propFrame(a, ms), propFrame(b, ms), "the two never flicker as one");
+  }
+  assert.deepEqual([...seen].sort(), [0, 1, 2, 3], "every frame comes round");
+  assert.equal(propFrame(a, PROP_FRAME_MS * 5 + 3, true), 0, "reduce motion: the first frame, held");
+  assert.equal(propFrame({ id: "barrel", x: 2, y: 5 }, 9999), 0, "a still prop");
 });

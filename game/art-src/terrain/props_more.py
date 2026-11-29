@@ -829,7 +829,10 @@ def well():
 
 def brazier():
     """An iron fire bowl on three splayed legs, glowing coals inside and bright flames licking up (the flames
-    have a deep red edge instead of the dark outline, and a few sparks)."""
+    have a deep red edge instead of the dark outline, and a few sparks).
+    (Since 2026-11-29 the game's prop_brazier.png is a strip of 4 frames, this bowl with its fire redrawn by hand in
+    each (game/art-src/hall/brazier.aseprite, plan: game/art-src/hall/plans/brazier_flames.py); building this one
+    would put a still picture over it.)"""
     sp = Sprite(16, 32, "brazier")
     sp.ground_shadow(9.5, 30.3, 6.2, 1.6)
     cx = 8.0
