@@ -1,0 +1,3 @@
+# Lantern Cove (prototype lantern_cove), 2026-11-29
+4e2f9ad3	Il faro si è acceso quando conoscevi 1.000 delle 3.000 parole: La torre della lanterna.
+9dc5aa93	Il faro si accende quando conosci 1.000 delle 3.000 parole.

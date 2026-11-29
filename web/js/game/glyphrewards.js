@@ -174,4 +174,4 @@ export function ringAt(now, k = 1) {
 // ---------- the moments (a reward's first showing, once per device) ----------
 /** How long each chapter's moment lasts (ms): the birds flying in, the fire catching, the steps uncovered, the ring
  * rising. */
-export const MOMENT_MS = { songs: 4200, stories: 2600, north: 2600, awaken: 4000 };
+export const MOMENT_MS = { songs: 4200, stories: 2600, north: 2600, awaken: 4000, lighthouse: 4200 };

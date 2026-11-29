@@ -22215,6 +22215,16 @@
   "f": "web/js/game/habitat.js"
  },
  {
+  "id": "4e2f9ad3",
+  "k": "The lighthouse lit when you knew 1,000 of the 3,000 words: The Lantern Tower.",
+  "f": "web/js/game/habitat.js"
+ },
+ {
+  "id": "9dc5aa93",
+  "k": "The lighthouse lights when you know 1,000 of the 3,000 words.",
+  "f": "web/js/game/habitat.js"
+ },
+ {
   "id": "fc37a7ab",
   "k": "No mail today.",
   "f": "web/js/game/habitat.js"

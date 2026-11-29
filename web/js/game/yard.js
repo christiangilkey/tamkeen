@@ -15,6 +15,7 @@
 import { TILE } from "./battlemap.js";
 import { HABITAT } from "./data.js";
 import { NORTH_PATH, NORTH_WAYSTONE } from "./glyphcave.js";
+import { SOUTH_PATH } from "./glyphcove.js";
 
 const [W, H] = HABITAT.size;
 export const YARD_COLS = W / TILE;   // 20: the yard, one window wide
@@ -134,9 +135,10 @@ const made = {};
 /** The yard as a battle-map object (battlemap.js format: tiles, props, decals, roofs), so the arena's drawing works on it.
  * `trophy`: with the trophy fish's deck at the pier (prototype "trophy_fish"). `boat`: with the steam boat's longer
  * pier and the deep water east of it (prototype "boat"). `trail`: with the path north to the Wellspring Trail
- * (prototype "glyph_cave", glyphcave.js NORTH_PATH: dirt up column 13 from the path to the window's top). */
-export function yardMap(trophy = false, boat = false, trail = false) {
-  const key = `${trophy ? "trophy" : "plain"}${boat ? "+boat" : ""}${trail ? "+trail" : ""}`;
+ * (prototype "glyph_cave", glyphcave.js NORTH_PATH: dirt up column 13 from the path to the window's top). `cove`: with
+ * the path south to Lantern Cove (prototype "lantern_cove", glyphcove.js SOUTH_PATH: dirt down column 33 off the road). */
+export function yardMap(trophy = false, boat = false, trail = false, cove = false) {
+  const key = `${trophy ? "trophy" : "plain"}${boat ? "+boat" : ""}${trail ? "+trail" : ""}${cove ? "+cove" : ""}`;
   if (made[key]) return made[key];
   const cols = worldCols(boat);
   const tiles = [];
@@ -148,6 +150,7 @@ export function yardMap(trophy = false, boat = false, trail = false) {
   if (trophy) for (let y = TROPHY_DECK.y0; y <= TROPHY_DECK.y1; y++) for (let x = TROPHY_DECK.x0; x <= TROPHY_DECK.x1; x++) tiles[at(x, y)] = "bridge";
   if (boat) { tiles[at(55, 5)] = "bridge"; tiles[at(55, 6)] = "bridge"; } // (the pier's end, where the boat is moored)
   if (trail) for (let y = NORTH_PATH.y0; y <= NORTH_PATH.y1; y++) tiles[at(NORTH_PATH.x, y)] = "dirt"; // (the path north)
+  if (cove) for (let y = SOUTH_PATH.y0; y <= SOUTH_PATH.y1; y++) tiles[at(SOUTH_PATH.x, y)] = "dirt"; // (the path south)
   const propTiles = tiles.map(() => null);
   const props = PROPS_HERE.map((p) => ({ ...p, w: footOf(p.id) }));
   for (const p of props) for (let k = 0; k < p.w; k++) if (p.x + k < cols) propTiles[at(p.x + k, p.y)] = p.id;
@@ -201,9 +204,9 @@ export const WATER = new Set(["shallows", "deep_water"]);
  * fish's deck and post (prototype "trophy_fish"; the post's foot is in the way, its deck walked on). `boat`: with the
  * steam boat's longer pier (prototype "boat"; the boat itself is on deep water). `trail`: with the path north and its
  * waystone (prototype "glyph_cave"; the waystone's foot is in the way). */
-export function yardBlocked(cellKeyOf, extra = new Set(), trophy = false, boat = false, trail = false) {
+export function yardBlocked(cellKeyOf, extra = new Set(), trophy = false, boat = false, trail = false, cove = false) {
   const out = new Set(extra);
-  const m = yardMap(trophy, boat, trail);
+  const m = yardMap(trophy, boat, trail, cove);
   const walk = yardWalk(boat);
   for (let y = walk.y0; y <= walk.y1; y += 2) {
     for (let x = walk.x0; x <= walk.x1; x += 2) {

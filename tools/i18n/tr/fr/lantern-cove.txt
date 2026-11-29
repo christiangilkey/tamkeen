@@ -1,0 +1,3 @@
+# Lantern Cove (prototype lantern_cove), 2026-11-29
+4e2f9ad3	Le phare s'est allumé quand tu connaissais 1 000 des 3 000 mots : La tour à la lanterne.
+9dc5aa93	Le phare s'allume quand tu connais 1 000 des 3 000 mots.

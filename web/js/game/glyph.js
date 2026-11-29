@@ -20,17 +20,18 @@
 
 import { ARABIC_VARIETIES, vowelledKey, wordKey } from "../coursedata.js";
 import { MATURE_BOX } from "./rules.js";
+import { feature } from "../prototype.js";
 
 /** The goal: the 3,000 most common words. */
 export const GOAL = 3000;
 /** The chapters, his choice (2026-11-27), each a number of known words, and what each brings (the owner, 2026-11-28:
  * "The Glyph Cave's chapter rewards, get those built"; his picks from the plan in the Main Chat). Each reward is
  * something to see in the village or the game, never coins or battle strength, and comes only from known words.
- * `reward`: what the card says it brings; `soon`: not built yet (the card says "coming soon"): the lighthouse in the
- * Muffles' village (waiting for his OK of its plan) and the Elders' Words (being redesigned with him). */
+ * `reward`: what the card says it brings; `soon`: not built yet (the card says "coming soon"): the Elders' Words (being
+ * redesigned with him); the lighthouse in Lantern Cove only where the cove is on (prototype "lantern_cove"). */
 export const CHAPTERS = [
   { at: 500, id: "songs", name: "Songs Return", reward: "Songbirds come back to the village, and the Muffles' musician and dancers return to the square" },
-  { at: 1000, id: "lighthouse", name: "The Lantern Tower", reward: "The lighthouse in the Muffles' village is lit", soon: true },
+  { at: 1000, id: "lighthouse", name: "The Lantern Tower", reward: "The lighthouse in the Muffles' village is lit", get soon() { return !feature("lantern_cove"); } },
   { at: 1500, id: "stories", name: "The Story Circle", reward: "A campfire by your cottage, where the village elder tells stories" },
   { at: 2000, id: "north", name: "The North Road", reward: "Old steps behind the trail's ruins lead up to the Overlook, a new place above the sea" },
   { at: 2500, id: "elders", name: "The Elders' Words", reward: "", soon: true },

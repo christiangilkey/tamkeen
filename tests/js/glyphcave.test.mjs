@@ -31,7 +31,7 @@ const card = (text, uid) => ({ text, uid, meaning: "x" });
 test("its prototype row, released for everyone (the owner, 2026-11-28: \"I want everything to go out\")", () => {
   assert.equal(PROTOTYPES.glyph_cave.released, true);
   assert.match(HAB, /const trailOn = \(\) => roomOn\(\) && feature\("glyph_cave"\);/, "the trail and cave only with the feature on");
-  assert.match(HAB, /yardMap\(trophyOn\(\), boatOn\(\), trailOn\(\)\)/, "the village's path north only with it");
+  assert.match(HAB, /yardMap\(trophyOn\(\), boatOn\(\), trailOn\(\)(, coveOn\(\))?\)/, "the village's path north only with it");
   saveView("trail"); assert.equal(savedView(), "trail");
   saveView("cave"); assert.equal(savedView(), "cave");
   saveView("room");

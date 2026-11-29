@@ -129,7 +129,7 @@ test("the fishing screen: only with the prototype does it change, and then the c
 });
 
 test("the village: the boat drawn, lit and tapped only with the prototype; the chair is Lantern bay's", () => {
-  assert.match(HAB, /yardMap\(trophyOn\(\), boatOn\(\)(, trailOn\(\))?\)/); // (and the path north, prototype "glyph_cave")
+  assert.match(HAB, /yardMap\(trophyOn\(\), boatOn\(\)(, trailOn\(\)(, coveOn\(\))?)?\)/); // (and the path north, prototype "glyph_cave"; south, "lantern_cove")
   assert.match(HAB, /if \(boatOn\(\)\) boatScene\(out, \{ ctx, img: yimg, now \}\);/);
   assert.match(HAB, /if \(inYard\(\) && boatOn\(\)\) for \(const \[x, y, r, a\] of boatGlows\(/);
   assert.match(HAB, /else if \(inYard\(\) && boatOn\(\) && boatAt\(x, y\)\)/);

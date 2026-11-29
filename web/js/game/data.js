@@ -716,6 +716,11 @@ export function artFiles() {
   // The Wellspring Trail and its cave (prototype "glyph_cave", glyphcave-ui.js; hand-drawn: game/art-src/cave/)
   for (const [id, size] of [["cave_wall", [176, 16]], ["wellspring", [288, 64]], ["waystone", [32, 32]], ["pillar", [20, 52]],
     ["cave_mouth", [64, 56]], ["hill_rocks", [32, 24]], ["pool", [96, 24]], ["mini_glyph", [28, 20]]]) extra(`cave/${id}.png`, size);
+  // Lantern Cove (prototype "lantern_cove", glyphcove-ui.js; hand-drawn: game/art-src/cove/): the houses with windows in
+  // two frames (by day; lit from inside), the lighthouse dark and lit (glyphcove.js COVE_PIECES, LIGHTHOUSE)
+  for (const [id, size] of [["tall_house", [96, 61]], ["laundry", [46, 26]], ["cottage", [112, 44]], ["long_house", [156, 56]],
+    ["hill_house", [50, 44]], ["fish_rack", [40, 30]], ["boathouse", [88, 56]], ["tiny_hut", [60, 36]], ["round_house", [88, 46]],
+    ["balcony_house", [104, 70]], ["boat", [40, 18]], ["stilt_house", [92, 62]], ["lighthouse", [144, 120]]]) extra(`cove/${id}.png`, size);
   // The seasonal festival (prototype "seasons_festival", festival-ui.js; hand-drawn: game/art-src/festival/)
   for (const s of ["spring", "summer", "autumn", "winter"]) { extra(`festival/bunting_${s}.png`, [48, 12]); extra(`festival/${s}_table.png`, [36, 26]); }
   extra("festival/lantern.png", [10, 16]);

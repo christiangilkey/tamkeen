@@ -1,0 +1,3 @@
+# Lantern Cove (prototype lantern_cove), 2026-11-29
+4e2f9ad3	O farol acendeu quando você sabia 1.000 das 3.000 palavras: A torre da lanterna.
+9dc5aa93	O farol acende quando você sabe 1.000 das 3.000 palavras.
