@@ -1,0 +1,5 @@
+# Fishing: Sell all in the basket, and its confirm popup (web/js/game/fishscreen.js).
+beb1a435	すべて売る
+31996693	水槽の魚はそのまま残ります。今週いちばんの大物も売らずに、かごに残ります。
+6167bc9a	水槽の魚はそのまま残ります。かごの中身はすべて売られます。
+369c54e7	このうち{0}匹はエピック以上のレア度です。

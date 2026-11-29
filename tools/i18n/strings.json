@@ -20605,6 +20605,26 @@
   "f": "web/js/game/fishscreen.js"
  },
  {
+  "id": "beb1a435",
+  "k": "Sell all",
+  "f": "web/js/game/fishscreen.js"
+ },
+ {
+  "id": "31996693",
+  "k": "The fish in your aquarium stay, and so does your biggest catch this week: it stays in the basket.",
+  "f": "web/js/game/fishscreen.js"
+ },
+ {
+  "id": "6167bc9a",
+  "k": "The fish in your aquarium stay. Everything in the basket is sold.",
+  "f": "web/js/game/fishscreen.js"
+ },
+ {
+  "id": "369c54e7",
+  "k": "{0} of these fish are Epic or rarer.",
+  "f": "web/js/game/fishscreen.js"
+ },
+ {
   "id": "3bade34e",
   "k": "Length",
   "f": "web/js/game/fishscreen.js"

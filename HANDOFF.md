@@ -9931,6 +9931,23 @@ on it for progression."
   German and Russian: one row, nothing outside the screen, no word broken.
 - No new strings. Tests in `tests/js/fishing.test.mjs`.
 
+## Fishing: Sell all in the basket (2026-11-28; the fishing chat; live)
+
+The owner: "There should be a sell all button in the basket for fish too."
+
+- **Rule** (`fishing.js`): `sellAllPlan(state, now)` says what would be sold ({indexes, n, coins, kept, rare}) and
+  `sellAll(state, now)` sells it through the existing `sell()`. Everything in the basket goes except the week's
+  biggest catch if it is still there (the fish matching `week.best` of this week: the Biggest catch board's and the
+  trophy fish's candidate), so it can still go in the aquarium. The record itself (`week.best`) never depended on the
+  fish being kept. The aquarium's fish are in `tank`, not the basket, so they cannot be sold by it.
+- **Nothing else holds basket fish**: there is no "keep" mark on a fish, and no quest, order or market stall takes fish
+  from the basket (checked 2026-11-28: only fishing.js, fishscreen.js and fishing-ui.js read `fishing.bag`). If one is
+  added later, leave its fish out in `sellAllPlan`.
+- **Screen** (`fishscreen.js` `basketPanel`): the button sits under "Sell the N Common and Uncommon fish" and opens
+  `sellAllBox`, the app's own popup (`details`): Fish, Coins, what stays, a note when some are Epic or rarer, Cancel
+  and Sell. Only the popup's Sell button sells.
+- Translations: `tools/i18n/tr/<code>/fish-sell-all.txt`. Tests in `tests/js/fishing.test.mjs`.
+
 ## DLI Class tab (2026-11-24; "Teachers" chat; prototype `class_tab`; database NOT applied)
 
 The owner's words: teachers add students under them, students are placed in a class, the teacher shares finished

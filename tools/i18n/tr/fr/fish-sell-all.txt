@@ -1,0 +1,5 @@
+# Fishing: Sell all in the basket, and its confirm popup (web/js/game/fishscreen.js).
+beb1a435	Tout vendre
+31996693	Les poissons de votre aquarium restent, tout comme votre plus grosse prise de la semaine : elle reste dans le panier.
+6167bc9a	Les poissons de votre aquarium restent. Tout le contenu du panier est vendu.
+369c54e7	{0} de ces poissons sont Épiques ou plus rares.

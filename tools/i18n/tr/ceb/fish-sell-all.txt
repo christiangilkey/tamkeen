@@ -1,0 +1,5 @@
+# Fishing: Sell all in the basket, and its confirm popup (web/js/game/fishscreen.js).
+beb1a435	Ibaligya tanan
+31996693	Magpabilin ang mga isda sa imong aquarium, ug ingon man ang imong pinakadakong kuha karong semanaha: magpabilin kini sa basket.
+6167bc9a	Magpabilin ang mga isda sa imong aquarium. Ibaligya ang tanan nga anaa sa basket.
+369c54e7	{0} niining mga isda kay Epiko o mas talagsaon pa.

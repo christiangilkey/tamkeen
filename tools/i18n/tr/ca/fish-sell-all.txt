@@ -1,0 +1,5 @@
+# Fishing: Sell all in the basket, and its confirm popup (web/js/game/fishscreen.js).
+beb1a435	Ven-ho tot
+31996693	Els peixos del teu aquari es queden, i també la teva captura més grossa de la setmana: es queda al cistell.
+6167bc9a	Els peixos del teu aquari es queden. Tot el que hi ha al cistell es ven.
+369c54e7	{0} d'aquests peixos són Èpics o més rars.

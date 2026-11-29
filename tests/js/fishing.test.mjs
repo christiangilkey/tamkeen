@@ -821,3 +821,44 @@ test("the pond's basket button says Upgrades, shows the dot, and the Basket scre
   assert.ok(at('block("Upgrades"') < at('block("Aquarium"') && at('block("Aquarium"') < at('block("Basket"'), "upgrades, then the aquarium, then the basket");
   assert.ok(tank < at('block("Aquarium"'), "the bigger aquarium is offered among the upgrades, not under the aquarium");
 });
+
+// ---------- Sell all in the basket (2026-11-28) ----------
+
+test("Sell all sells every fish in the basket but the week's biggest catch, and never the aquarium's", async () => {
+  const { sellAll, sellAllPlan } = await import("../../web/js/game/fishing.js");
+  const s = hatched();
+  const f = fishingOf(s);
+  for (const [sp, tier] of [["guppy", 0], ["clownfish", 1], ["ray", 3], ["guppy", 5], ["marlin", 2]]) land(s, { pond: "tide", sp, tier }, () => 0.5, T0);
+  assert.equal(toTank(s, 1), "");                       // the clownfish goes in the aquarium
+  const best = f.week.best;                              // the longest this week: the marlin
+  assert.equal(best.sp, "marlin");
+  const coins = s.coins;
+  const worth = f.bag.filter((x) => x.sp !== "marlin").reduce((n, x) => n + x.w, 0);
+  assert.deepEqual(sellAllPlan(s, T0), { indexes: [0, 1, 2], n: 3, coins: worth, kept: 1, rare: 2 });
+  assert.equal(s.coins, coins, "looking at the plan sells nothing");
+  assert.deepEqual(sellAll(s, T0), { n: 3, coins: worth, kept: 1 });
+  assert.equal(s.coins, coins + worth);
+  assert.deepEqual(f.bag.map((x) => x.sp), ["marlin"], "the week's biggest catch stays in the basket");
+  assert.deepEqual(f.tank.map((x) => x.sp), ["clownfish"], "the aquarium is untouched");
+  assert.deepEqual(f.week.best, best, "and the week's record is as it was");
+  assert.deepEqual(sellAll(s, T0), { n: 0, coins: 0, kept: 1 }, "nothing left to sell: nothing happens");
+  assert.equal(s.coins, coins + worth);
+  // next week that fish is an ordinary one again
+  const later = new Date(T0.getTime() + 8 * 86400000);
+  assert.equal(sellAllPlan(s, later).n, 1);
+  const last = f.bag[0].w;
+  assert.deepEqual(sellAll(s, later), { n: 1, coins: last, kept: 0 });
+  assert.equal(f.bag.length, 0);
+});
+
+test("Sell all asks once first, in the app's own popup, with the count and the coins", () => {
+  const src = readFileSync(new URL("../../web/js/game/fishscreen.js", import.meta.url), "utf8");
+  assert.match(src, /every\.onclick = \(\) => sellAllBox\(game, again\);/, "the button opens the popup; it sells nothing itself");
+  const box = src.slice(src.indexOf("function sellAllBox"), src.indexOf("/** A fish in the basket"));
+  assert.match(box, /details\(\(d\) =>/);
+  assert.match(box, /fact\("Fish", [^)]*plan\.n/);
+  assert.match(box, /fact\("Coins", amount\("coins", plan\.coins\)\)/);
+  assert.match(box, /word: "Cancel"/);
+  assert.equal(box.match(/sellAll\(game\)/g).length, 1, "sold only by the popup's Sell button");
+  assert.doesNotMatch(src, /\bconfirm\(/, "never the browser's own confirm box");
+});

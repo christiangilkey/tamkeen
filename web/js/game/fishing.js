@@ -22,7 +22,7 @@ import { answerQuestion, battleWordsFor, checkBadges, dayKey, dayNumber, fade, p
 import { rng } from "./genome.js";
 import { hideAnswer } from "../review/deck.js";
 import { feed } from "./idle.js";
-import { LEGENDARY, TIERS, rollAnswer } from "./loot.js";
+import { EPIC, LEGENDARY, TIERS, rollAnswer } from "./loot.js";
 import "./boat.js"; // (with the steam boat, prototype "boat", the starting pond is Lantern bay: boat.js applyLanternBay)
 
 export { FISH, PONDS, RODS, TANKS, TANK_SIZE, fishById, fishOf, pondById };
@@ -450,6 +450,27 @@ export function sellCommon(state) {
   const f = fishingOf(state);
   const idx = f.bag.map((x, i) => (x.t <= 1 ? i : -1)).filter((i) => i >= 0);
   return { n: idx.length, coins: sell(state, idx) };
+}
+
+/**
+ * What "Sell all" would sell (the owner, 2026-11-28: "There should be a sell all button in the basket for fish too"):
+ * every fish in the basket but the week's biggest catch, if it is still there (the one on the Biggest catch board, the
+ * trophy fish's candidate: `week.best`), which stays so it can still go in the aquarium. The aquarium's fish are not
+ * in the basket, so they are never touched. Returns {indexes, n, coins, kept: fish held back (0 or 1), rare: how many
+ * of those to sell are Epic or rarer (the popup says so before anything is sold)}.
+ */
+export function sellAllPlan(state, now = new Date()) {
+  const f = fishingOf(state);
+  const best = f.week.n === weekNumber(now) ? f.week.best : null;
+  const keep = best ? f.bag.findIndex((x) => x.sp === best.sp && x.t === best.t && x.cm === best.cm) : -1;
+  const indexes = f.bag.map((_, i) => i).filter((i) => i !== keep);
+  return { indexes, n: indexes.length, coins: indexes.reduce((n, i) => n + f.bag[i].w, 0), kept: keep >= 0 ? 1 : 0,
+    rare: indexes.filter((i) => f.bag[i].t >= EPIC).length };
+}
+/** Sell everything "Sell all" may sell (sellAllPlan): returns {n, coins, kept}. */
+export function sellAll(state, now = new Date()) {
+  const plan = sellAllPlan(state, now);
+  return { n: plan.n, coins: sell(state, plan.indexes), kept: plan.kept };
 }
 
 /** Feed the basket's fish at `index` to the creature out in the habitat (a meal: up to idle.FEEDS_PER_DAY a day, and

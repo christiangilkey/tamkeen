@@ -1,0 +1,5 @@
+# Fishing: Sell all in the basket, and its confirm popup (web/js/game/fishscreen.js).
+beb1a435	Ibenta lahat
+31996693	Mananatili ang mga isda sa aquarium mo, pati na ang pinakamalaking huli mo ngayong linggo: mananatili ito sa basket.
+6167bc9a	Mananatili ang mga isda sa aquarium mo. Ibebenta ang lahat ng nasa basket.
+369c54e7	{0} sa mga isdang ito ay Epiko o mas bihira pa.

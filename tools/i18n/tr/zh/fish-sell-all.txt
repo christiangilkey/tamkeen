@@ -1,0 +1,5 @@
+# Fishing: Sell all in the basket, and its confirm popup (web/js/game/fishscreen.js).
+beb1a435	全部出售
+31996693	水族箱里的鱼会留下，你本周最大的鱼也会留下：它会留在鱼篓里。
+6167bc9a	水族箱里的鱼会留下。鱼篓里的鱼会全部卖掉。
+369c54e7	这些鱼中有 {0} 条是史诗或更稀有的。

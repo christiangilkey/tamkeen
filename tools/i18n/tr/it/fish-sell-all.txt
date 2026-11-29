@@ -1,0 +1,5 @@
+# Fishing: Sell all in the basket, and its confirm popup (web/js/game/fishscreen.js).
+beb1a435	Vendi tutto
+31996693	I pesci nel tuo acquario restano, e anche la tua cattura più grossa della settimana: resta nel cesto.
+6167bc9a	I pesci nel tuo acquario restano. Tutto quello che c'è nel cesto viene venduto.
+369c54e7	{0} di questi pesci sono Epici o più rari.

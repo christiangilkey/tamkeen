@@ -1,0 +1,5 @@
+# Fishing: Sell all in the basket, and its confirm popup (web/js/game/fishscreen.js).
+beb1a435	Alle verkaufen
+31996693	Die Fische in deinem Aquarium bleiben, und dein größter Fang der Woche auch: Er bleibt im Korb.
+6167bc9a	Die Fische in deinem Aquarium bleiben. Alles im Korb wird verkauft.
+369c54e7	{0} dieser Fische sind Episch oder seltener.
