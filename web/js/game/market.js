@@ -33,7 +33,7 @@ const ART = new URL("../../game-art/", import.meta.url).href;
 export const STALLS = [
   { id: "orders", job: "baker", name: "Today's orders", tab: "Orders", pay: ["coins"], farm: true,
     about: "Muffles want crops from your barn. Each order pays coins.",
-    say: "Bring us what we ask for from your barn. We pay in coins." },
+    say: "We need your help to keep the village fed. We pay in coins." },
   { id: "tailor", job: "tailor", name: "The tailor", tab: "Tailor", pay: ["coins"],
     about: "Things to wear and decorations", say: "Fresh things to wear every day, and things for your home. Pick one and your creature tries it on." },
   { id: "herald", job: "herald", name: "The herald", tab: "Moves", pay: ["coins"],
