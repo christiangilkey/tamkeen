@@ -115,7 +115,9 @@ test("released (the owner: \"I want everything to go out\"), and the village sho
   assert.match(hab, /festivalScene\(out/);
   assert.match(hab, /festivalLights\(\)/);
   assert.match(hab, /openFestival\(/);
-  assert.match(hab, /f\.id === FEST_HOST\.id && festOn\(\)\) \{ f\.x = FEST_HOST\.x/, "its Muffle keeps the table");
+  // its Muffle keeps the table: the host's own line, or (the busier festival day, festival-ui.js festivalSpot) one block
+  // that keeps the host at the table and the day's guests in the square
+  assert.match(hab, /f\.id === FEST_HOST\.id && festOn\(\)\) \{ f\.x = FEST_HOST\.x|const spot = festOn\(\) \? festivalSpot\(f\.id\) : null;[^\n]*\n\s*if \(spot\) \{ f\.x = spot\.x; f\.y = spot\.y;/, "its Muffle keeps the table");
 });
 
 test("the order card is the game side's: the market's orders use it too, kind when you're short", () => {
