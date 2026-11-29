@@ -135,7 +135,8 @@ test("an old save's building or decoration standing where the new layout puts th
 });
 
 test("nothing on the farm overlaps: six fully grown buildings in their spots, the upgrades, the seed stand, the barn, the pen as big as it grows", async () => {
-  const { BUILD_SPOTS: SPOTS, FIXED, UPGRADE_SPOTS, boxOf, buildingSize, overlaps } = await import("../../web/js/game/farmmap.js");
+  const { BUILD_SPOTS: SPOTS, FIXED, GAP, UPGRADE_SPOTS, boxOf, buildingSize, overlaps } = await import("../../web/js/game/farmmap.js");
+  const near = (a, b) => overlaps({ x0: a.x0 - GAP, x1: a.x1 + GAP, y0: a.y0 - GAP, y1: a.y1 + GAP }, b); // (closer than GAP)
   const things = [
     ...SPOTS.map((p, i) => ({ id: `building${i}`, ...boxOf(p.x, p.y, buildingSize(3).w, buildingSize(3).h) })),
     ...UPGRADE_SPOTS.map((u, i) => ({ id: `upgrade${i}`, ...boxOf(u.x, u.y, u.w, u.h) })),
@@ -144,8 +145,51 @@ test("nothing on the farm overlaps: six fully grown buildings in their spots, th
   for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) {
     if (i >= things.length && j >= things.length) continue; // (the fixed ones are laid out together: the stand at the pen's gap)
     assert.ok(!overlaps(all[i], all[j]), `${all[i].id} and ${all[j].id} overlap`);
+    if (i < SPOTS.length) assert.ok(!near(all[i], all[j]), `${all[i].id} and ${all[j].id} touch: GAP of grass between them`);
   }
   const s = game([slot("word_sprout", 3), slot("echo_shell", 3), slot("page_lantern", 3), slot("ink_well", 3), slot("memory_stone", 3), slot("word_sprout", 2)]);
   const on = buildingsOn(s);
   assert.deepEqual(on.map((b) => [b.x, b.y]), SPOTS.map((p) => [p.x, p.y]), "a farm of grown buildings stands in its spots as laid out");
+});
+
+// (the owner, 2026-11-28: "Some of the buildings are overlapping in the farm": the Memory Stone over the Echo Shell)
+test("no two buildings' footprints overlap or touch at any tier, in their spots or wherever an old save put them; nor decorations", async () => {
+  const { FIXED, GAP, UPGRADE_SPOTS, boxOf, overlaps } = await import("../../web/js/game/farmmap.js");
+  const { DECOR, decorOn } = await import("../../web/js/game/farm.js");
+  const near = (a, b) => overlaps({ x0: a.x0 - GAP, x1: a.x1 + GAP, y0: a.y0 - GAP, y1: a.y1 + GAP }, b);
+  const IDS = ["word_sprout", "echo_shell", "page_lantern", "ink_well", "memory_stone", "word_sprout"];
+  const check = (s, what) => {
+    const things = [...buildingsOn(s).map((b) => ({ id: b.id, box: boxOf(b.x, b.y, b.w, b.h) })),
+      ...decorOn(s).map((d) => ({ id: `decor:${d.id}`, box: boxOf(d.x, d.y, d.w, d.h) }))];
+    for (let i = 0; i < things.length; i++) {
+      for (let j = i + 1; j < things.length; j++) assert.ok(!near(things[i].box, things[j].box), `${what}: ${things[i].id} and ${things[j].id}`);
+      for (const f of [...FIXED, ...UPGRADE_SPOTS.map((u) => ({ id: "upgrade", ...boxOf(u.x, u.y, u.w, u.h) }))]) assert.ok(!overlaps(things[i].box, f), `${what}: ${things[i].id} on ${f.id}`);
+    }
+  };
+  // every mix of tiers (none, 1, 2, fully grown) in the six slots, at their own spots
+  for (let n = 0; n < 4 ** 6; n++) {
+    const tiers = Array.from({ length: 6 }, (_, k) => Math.floor(n / 4 ** k) % 4);
+    check(game(IDS.map((id, k) => (tiers[k] ? slot(id, tiers[k]) : { open: true, id: null, tier: 0, stored: 0 }))), `tiers ${tiers}`);
+  }
+  // old saves: buildings moved anywhere (in the pen, on the barn, off the farm), then grown; decorations anywhere
+  let seed = 20261128;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let run = 0; run < 1500; run++) {
+    const s = game(IDS.slice(0, 5).map((id) => slot(id, 1 + Math.floor(rnd() * 3), rnd() < 0.6 ? { x: Math.round(rnd() * 600) - 12, y: Math.round(rnd() * 160) - 8 } : null)));
+    s.farm = { decor: Array.from({ length: Math.floor(rnd() * 10) }, () => ({ id: DECOR[Math.floor(rnd() * DECOR.length)].id, x: Math.round(rnd() * 576), y: Math.round(rnd() * 144) })) };
+    check(s, `save ${run}`);
+  }
+  // the Memory Stone fully grown beside the Echo Shell, as on the owner's farm
+  const owner = game([slot("memory_stone", 3), slot("echo_shell", 3)]);
+  const [stone, shell] = buildingsOn(owner);
+  assert.ok(shell.x - shell.w / 2 - (stone.x + stone.w / 2) >= GAP, "grass between the stone and the shrine");
+});
+
+test("each decoration takes the room of its picture (the lamp post is 48 tall)", async () => {
+  const { DECOR } = await import("../../web/js/game/farm.js");
+  const { PROPS } = await import("../../web/js/game/battlemap.js");
+  for (const d of DECOR) {
+    const b = readFileSync(new URL(`../../web/game-art/${d.art || PROPS[d.prop].art}`, import.meta.url));
+    assert.deepEqual([d.w, d.h], [b.readUInt32BE(16), b.readUInt32BE(20)], d.id);
+  }
 });

@@ -35,6 +35,12 @@ export const spotXY = (c, r) => ({ x: (FIELD.right - c) * TILE + TILE / 2, y: (F
 /** The middle column of a field `w` wide (where the sprinkler stands, below it). */
 export const gapCol = (w) => FIELD.right - Math.floor(w / 2);
 
+/** The farm's own props (tiles): a barrel by the gate, two flower bushes along the top, a bush west of the pen. */
+export const FARM_PROPS = [
+  { id: "barrel", x: 34, y: 7, w: 1 },
+  { id: "bush_flower", x: 26, y: 0, w: 1 }, { id: "bush_flower", x: 33, y: 0, w: 1 }, { id: "bush", x: 5, y: 5, w: 1 },
+];
+
 const made = new Map();
 /** The farm as a battle map for a field `w` x `h` (battlemap.drawCorners draws its ground). */
 export function farmMap(w, h) {
@@ -53,10 +59,7 @@ export function farmMap(w, h) {
   set(x1, GAP_ROW, "dirt");
   set(x1 + 1, GAP_ROW, "dirt");
   for (let x = BARN.x0; x < BARN.x0 + BARN.w; x++) for (let y = BARN.y0; y < BARN.y0 + BARN.h; y++) set(x, y, "house_wall");
-  const props = [
-    { id: "barrel", x: 34, y: 7, w: 1 },
-    { id: "bush_flower", x: 26, y: 0, w: 1 }, { id: "bush_flower", x: 33, y: 0, w: 1 }, { id: "bush", x: 5, y: 5, w: 1 },
-  ].filter((p) => p.x > x1 || p.y > y1 || p.x + p.w <= x0 || p.y < y0); // (never inside the fence, however big)
+  const props = FARM_PROPS.filter((p) => p.x > x1 || p.y > y1 || p.x + p.w <= x0 || p.y < y0); // (never inside the fence, however big)
   const propTiles = tiles.map(() => null);
   for (const p of props) for (let k = 0; k < p.w; k++) propTiles[p.y * FARM_COLS + p.x + k] = p.id;
   const m = {
@@ -130,44 +133,70 @@ export const sprinklerAt = (w, h) => ({ x: gapCol(w) * TILE + 30, y: (FIELD.y + 
 export const UPGRADE_SPOTS = Object.values(UPGRADE_AT);
 
 // ---------- the garden's buildings on the farm (slice 2) ----------
+/** The grass kept clear between any two things on the farm, and between a thing and what is fixed (the owner,
+ * 2026-11-28: "Some of the buildings are overlapping in the farm": fully grown buildings stood edge to edge, their
+ * pictures touching, and a save's building or decoration whose spot nothing near could take was left where it stood). */
+export const GAP = 4;
 /** Where each of the six building slots stands until it is moved: east of the pen, two rows of three, each spot room
- * enough for a fully grown building (48 px). */
+ * enough for a fully grown building (48 px) with GAP all round (52 px apart; the rows 54 px apart). */
 export const BUILD_SPOTS = [
-  { x: 394, y: 5 * TILE }, { x: 442, y: 5 * TILE }, { x: 490, y: 5 * TILE },
-  { x: 394, y: 8 * TILE }, { x: 442, y: 8 * TILE }, { x: 490, y: 8 * TILE },
+  { x: 398, y: 76 }, { x: 450, y: 76 }, { x: 502, y: 76 },
+  { x: 398, y: 130 }, { x: 450, y: 130 }, { x: 502, y: 130 },
 ];
 /** How big a thing's picture is: a building (48 fully grown, else 32), a decoration, an upgrade: {w, h}. */
 export const buildingSize = (tier) => (tier >= 3 ? { w: 48, h: 48 } : { w: 32, h: 32 });
 /** The box a thing's picture covers, standing with its foot's middle at (x, y). */
 export const boxOf = (x, y, w = 32, h = 32) => ({ x0: x - w / 2, x1: x + w / 2, y0: y - h, y1: y });
 export const overlaps = (a, b) => a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1;
+/** A box grown by `m` on every side. */
+const grown = (b, m) => ({ x0: b.x0 - m, x1: b.x1 + m, y0: b.y0 - m, y1: b.y1 + m });
 /** What already stands on the farm and nothing may cover: the pen as big as it can grow (its fence too), the barn, the
- * seed stand, the gate and the fence line along the edge with the yard. */
+ * seed stand, the gate, the fence line along the edge with the yard, and the farm's own props (FARM_PROPS). */
 export const FIXED = [
   { id: "pen", x0: (fieldLeft(12) - 1) * TILE - 8, x1: (FIELD.right + 2) * TILE + 8, y0: 0, y1: (FIELD.y + 6 + 1) * TILE + 8 },
   { id: "barn", x0: BARN.x0 * TILE, x1: (BARN.x0 + BARN.w) * TILE + 4, y0: 0, y1: (BARN.y0 + BARN.h) * TILE + 8 },
   { id: "seeds", ...boxOf(SEED_STAND.x, SEED_STAND.y + 2, 34, 36) },
   { id: "gate", x0: FARM_GATE.x - 30, x1: FARM_W, y0: FARM_GATE.y - 26, y1: H },
   { id: "edge", x0: (FARM_COLS - 1) * TILE - 4, x1: FARM_W, y0: 0, y1: H },
+  ...FARM_PROPS.map((p) => ({ id: `prop:${p.id}`, x0: p.x * TILE, x1: (p.x + p.w) * TILE, y0: p.y * TILE, y1: (p.y + 1) * TILE })),
 ];
-/** Can a thing `w` x `h` stand with its foot's middle at (x, y)? Inside the farm, its picture clear of everything fixed
- * (FIXED) and of `others` ([{x, y, w, h}], 32 x 32 when not said). */
+/** Can a thing `w` x `h` stand with its foot's middle at (x, y)? Inside the farm, its picture GAP clear of everything
+ * fixed (FIXED) and of `others` ([{x, y, w, h}], 32 x 32 when not said). */
 export function canPlace(x, y, others = [], w = 32, h = 32) {
   const b = boxOf(x, y, w, h);
   if (b.x0 < 2 || b.x1 > FARM_W - 2 || b.y0 < 0 || y > H - 14) return false;
-  if (FIXED.some((f) => overlaps(b, f))) return false;
-  return others.every((o) => !overlaps(b, boxOf(o.x, o.y, o.w || 32, o.h || 32)));
+  const room = grown(b, GAP);
+  if (FIXED.some((f) => overlaps(room, f))) return false;
+  return others.every((o) => !overlaps(room, boxOf(o.x, o.y, o.w || 32, o.h || 32)));
 }
-/** The nearest spot to `at` where a thing can stand (canPlace), searching outward; `at` itself when it can. For a save
- * whose building or decoration stood where the farm's layout has since put something else. */
+/** Every foot the farm could have (a 4 px grid inside it), for nearestFree's last look. */
+const FEET = [];
+for (let y = 0; y <= H - 14; y += 4) for (let x = 2; x <= FARM_W - 2; x += 4) FEET.push({ x, y });
+const freeMemo = new Map();
+/** The nearest spot to `at` where a thing can stand (canPlace): `at` itself when it can; else searching outward; else
+ * the nearest of every open spot on the farm (so nothing is ever left standing on something else); null only when the
+ * farm has no room left for it. For a save whose building or decoration stood where the farm's layout has since put
+ * something else, or where a building grew into it. */
 export function nearestFree(at, others = [], w = 32, h = 32) {
   if (canPlace(at.x, at.y, others, w, h)) return { x: at.x, y: at.y };
-  for (let d = 8; d <= FARM_W; d += 8) {
+  const key = `${at.x},${at.y},${w},${h}|${others.map((o) => `${o.x},${o.y},${o.w || 32},${o.h || 32}`).join(";")}`;
+  if (freeMemo.has(key)) return freeMemo.get(key);
+  let found = null;
+  for (let d = 8; d <= FARM_W && !found; d += 8) {
     for (let k = 0; k < 16; k++) {
       const a = (k / 16) * Math.PI * 2;
       const x = Math.round(at.x + Math.cos(a) * d), y = Math.round(at.y + Math.sin(a) * d * 0.6);
-      if (canPlace(x, y, others, w, h)) return { x, y };
+      if (canPlace(x, y, others, w, h)) { found = { x, y }; break; }
     }
   }
-  return { x: at.x, y: at.y };
+  if (!found) { // (the ring search can miss a gap a little off its rays: look at every spot)
+    let best = Infinity;
+    for (const p of FEET) {
+      const dd = Math.hypot(p.x - at.x, (p.y - at.y) / 0.6);
+      if (dd < best && canPlace(p.x, p.y, others, w, h)) { best = dd; found = { x: p.x, y: p.y }; }
+    }
+  }
+  if (freeMemo.size > 400) freeMemo.clear();
+  freeMemo.set(key, found);
+  return found;
 }
