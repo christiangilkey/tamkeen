@@ -10920,4 +10920,14 @@ minigame." The box took over half the screen and, with long meanings, rose over 
   one), the game gets 70% / 60%; 360 x 700 gets 63% / 52%, 50% at worst. At 1200 x 800, side by side, as before
   except Done in the top row. Not looked at on the farm page (the same box; its game part only gains room), on a real
   phone, or in Arabic (right to left).
-- No new strings. Test in `tests/js/reviewplay.test.mjs`.
+- **One height for every question** (the owner the same day, with a second screenshot: "It also seems to change
+  height with some of the different words"; long Spanish meanings grew the box until the pond was hidden). On a phone
+  in practice the word has one place 40 px tall and every meaning a button 72 px tall (`grid-auto-rows`), so the box
+  is 322 px whatever is asked (measured over 11 questions each at 390 x 844 and 360 x 740: one height; before, 257 to
+  422 px). Text that doesn't fit its place steps down (`reviewplay.js fitText` sets `data-fit` 1, 2, 3 after each
+  question is drawn and again once the fonts are in): the word 26, 20, 16, 14 px (then two lines, cut); a meaning
+  14 px, 12 px, 12 px in the plain UI font, then without its number key, and only what still doesn't fit is cut with
+  "…" (4 lines; the whole text is its `title`). At 360 px wide: 64 characters fit at step 1, 68 at step 2, 75 and 85
+  at step 3, none cut. `.rp-doing` keeps its line's place so the pond doesn't shift. The game gets 56% of the screen
+  at 360 x 740 and 62% at 390 x 844. Side by side on a computer nothing is fitted (the box has the whole height).
+- No new strings. Tests in `tests/js/reviewplay.test.mjs`.

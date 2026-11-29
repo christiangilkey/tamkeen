@@ -430,3 +430,23 @@ test("Keep playing on a phone is compact: one slim top row with Done, and the ga
   assert.match(block, /\.rp-practising \.rp-check-verdict:not\(\[hidden\]\) \+ \.rp-practice-tag \{ display: none; \}/, "the verdict takes the note's place: nothing moves");
   assert.match(css, /\.rp-opt-text \{ min-width: 0; white-space: normal; overflow-wrap: anywhere; \}/, "a long meaning still wraps");
 });
+
+test("Keep playing on a phone is one height for every question: long text steps down a size, the box never grows (the owner, 2026-11-29)", () => {
+  const js = src("js/game/reviewplay.js");
+  const fit = js.slice(js.indexOf("function fitText("), js.indexOf("/** A spot check on `word`"));
+  assert.match(fit, /const compact = getComputedStyle\(box\)\.position !== "absolute";/, "only where the box sits in the page: a phone, in practice");
+  assert.match(fit, /for \(const step of \["1", "2", "3"\]\) \{ if \(!over\(\)\) return; el\.dataset\.fit = step; \}/, "a size down at a time, only while it doesn't fit");
+  assert.match(fit, /text\.title = text\.textContent;/, "the whole meaning stays readable");
+  const ask = js.slice(js.indexOf("function practiceAsk("), js.indexOf("function practiceChoose("));
+  assert.match(ask, /placeBox\(\);\n {4}fitText\(\);/);
+  assert.match(ask, /document\.fonts\.ready\.then\(\(\) => \{ if \(practice === p && !p\.done\) fitText\(\); \}\)/, "again once the fonts are in");
+  const css = src("css/review.css");
+  assert.match(css, /\.rp-practising \.rp-check-word \{ height: 40px; display: grid; place-items: center; overflow: hidden;/, "the word's place is one height");
+  assert.match(css, /\.rp-practising \.rp-check-options \{ grid-auto-rows: 72px; \}/, "every meaning's button is one height");
+  assert.match(css, /\.rp-practising \.rp-opt \{ min-height: 0;[^}]*overflow: hidden; \}/);
+  for (const n of [1, 2, 3]) {
+    assert.match(css, new RegExp(`\\.rp-practising \\.rp-check-word\\[data-fit="${n}"\\]`), `word step ${n}`);
+    assert.match(css, new RegExp(`\\.rp-practising \\.rp-opt-text\\[data-fit="${n}"\\]`), `meaning step ${n}`);
+  }
+  assert.match(css, /\.rp-practising \.rp-opt-text\[data-fit="3"\] \{[^}]*-webkit-line-clamp: 4;/, "cut only as the last step");
+});

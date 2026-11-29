@@ -171,6 +171,31 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended, practiceA
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitBox).catch(() => {});
   }
 
+  /**
+   * Keep playing on a phone: the box is the same height for every question (the owner, 2026-11-29: "It also seems to
+   * change height with some of the different words"), so a long word or a long meaning steps its text down a size
+   * until it fits its place (`data-fit` 1, 2, 3: review.css), never growing the box over the game. The last step
+   * cuts what still doesn't fit with "…" (the whole text is its title). Beside the game on a computer: nothing.
+   */
+  function fitText() {
+    if (box.hidden) return;
+    const compact = getComputedStyle(box).position !== "absolute";
+    const word = box.querySelector(".rp-check-word");
+    const fit = (el, over) => {
+      el.dataset.fit = "";
+      if (!compact) return;
+      for (const step of ["1", "2", "3"]) { if (!over()) return; el.dataset.fit = step; }
+    };
+    if (word) fit(word, () => word.scrollHeight > word.clientHeight + 1 || word.scrollWidth > word.clientWidth + 1);
+    for (const b of box.querySelectorAll(".rp-opt")) {
+      const text = b.querySelector(".rp-opt-text");
+      const cs = getComputedStyle(b);
+      const room = b.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+      text.title = text.textContent;
+      fit(text, () => text.scrollHeight > room + 1);
+    }
+  }
+
   /** A spot check on `word`: its four meanings over the cards; the cards wait for it under it (openReview's `hold`). */
   function ask(word) {
     const q = closed || checking ? null : checkFor(word, vocab);
@@ -293,6 +318,8 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended, practiceA
     box.classList.remove("rp-ok", "rp-no");
     box.hidden = false;
     placeBox();
+    fitText();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (practice === p && !p.done) fitText(); }).catch(() => {});
     dock.classList.add("rp-held");
     const shownAt = performance.now();
     clearInterval(p.timer);
