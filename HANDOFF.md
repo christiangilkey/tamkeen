@@ -10139,7 +10139,8 @@ Chat's side-session notes, `habitat-revamp-plan.md`.
   STATIONS: stalls, tavern, hall, pier). Where decorations stand: `home.js` (`state.home`, later layout wins in
   merge.js and app/sync/gamemerge.py). Everything is drawn and walked in `habitat.js`.
 - The Muffles (the owner's villagers; one is a Muffle): `web/js/game/muffles.js`, art `tools/game_art/muffles.py`
-  (three hooded bodies, job outfits, the forgotten-script glyphs). What they say: `web/js/game/muffle-lines.js`, 6-8
+  (three hooded bodies, job outfits, the forgotten-script glyphs). What they say: `web/js/game/muffle-script.js` (was
+  `muffle-lines.js` until 2026-11-28; see "The Muffle script" below), 6-8
   lines a place in every language Tamkeen teaches. **All of them are machine-made (written by Claude, Arabic and
   Spanish on 2026-11-25, the other 16 languages on 2026-11-26)**: the same meanings, simple sentences; worth a native
   speaker's look before release.
@@ -10696,3 +10697,32 @@ the season's crops and pays 25 coins and the season's home decoration; no words 
   Tabs use `favicon-32.png`/`favicon-16.png`. `webapp/build-web.mjs` lists icon-512/256/64 in the web app's manifest
   and points `apple-touch-icon` at the new full-square picture.
 - Not changed: the Android `splash.png` files (plain white Capacitor placeholders with no logo on them).
+
+## The Muffle script (2026-11-28; "Muffle script" side session of the main chat)
+
+The owner: "a list of all the dialogue lines for the Muffles and which ones say what and when ... I want to be able to
+edit it myself to add new things they can say, as well as keep a record of what we currently have".
+
+- **One data file**: `web/js/game/muffle-script.js` (`SCRIPT`): one entry a line, `{id, place, who, when, langs?, en,
+  ar, es, ...}` in all 18 study languages (`SCRIPT_LANGS`). Its header says what each field means. `who` is "anyone"
+  (every Muffle at the place, each in turn) or one Muffle's id (muffles.js FOLK); `when` is "" or a comma list of
+  morning/afternoon/evening/night, spring/summer/autumn/winter, festival, "words N" (`fits`; a word it doesn't know
+  means the line is never said). `muffles.js` builds `LINES` from it (lines for anyone, any time: exactly what
+  `muffle-lines.js` held, which is gone) and `linesFor`/`lineFor(folk, lang, n, ctx)` pick a Muffle's next line;
+  `habitat.js muffleSpeak` passes the moment (`hourOf`, `seasonOf`, `festivalDay`, how many words are known). Every
+  existing line has `when: ""` and `who: "anyone"`, so the village speaks exactly as before (checked line for line).
+  The market's two Arabic/Spanish-only lines carry `langs: ["ar", "es"]`. `tools/i18n/extract.mjs` leaves the file out.
+- **The owner's copy**: the "Muffle Script" spreadsheet (a Sheets artifact: https://claude.ai/artifact/S2QohzsBrkqhVMF31dq783).
+  Tab **Lines**: Who / Where / When / Line (English) / Status / Line id / Languages / Notes, a row a line, grouped by
+  Muffle and place; the elder's three stories (`muffle-stories.js`, the "Glyph cave chapter rewards" chat's) are there
+  too, "Waiting for its chapter". Tab **How to add a line**: his steps. Status is a dropdown: In the game, Waiting for
+  its chapter, New: sync me, Change: sync me, Remove: sync me.
+- **"Sync the Muffle script"** (any chat, when the owner says it): read the sheet through the Claude Docs connector
+  (`guide` topic.sheets; node from `read` of the project), and for each row marked New/Change/Remove: write the
+  English line (keep it short and elementary: the known-words rule, muffles.js readLine, shows only words the learner
+  knows), translate it into the 17 other study languages (natural, simple, the same meaning; no word the learner
+  couldn't know in their first months), add/change/remove its `SCRIPT` entry (a new id: its place and the next
+  number), map the sheet's words to the file's ("Any market Muffle" is who "anyone", place "market"; "The baker" is
+  who "baker"; "Any time" is when ""), run `node --test tests/js/muffles.test.mjs`, then write the new Line id back
+  and set the row to "In the game". A new place (not market/tavern/hall/pier/square) needs code to place a Muffle
+  there first: say so to the owner rather than adding a line nobody can say.

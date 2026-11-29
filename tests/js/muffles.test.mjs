@@ -82,3 +82,35 @@ test("a word SEEN in a text counts as known in a Muffle's line, not only a saved
   assert.match(s, /export async function seenOf\(words, lang\)/);
   assert.match(s.slice(s.indexOf("export async function seenOf")), /lexemesFor\(words, lang, dicts\)/, "matched as the texts match words (other forms count)");
 });
+
+test("the Muffle script: one entry a line, each with an id, a place, who and when, short, in every language unless it says which", async () => {
+  const { SCRIPT, SCRIPT_LANGS, fits } = await import("../../web/js/game/muffle-script.js");
+  const ids = new Set();
+  const folk = new Set([...FOLK.map((f) => f.id), "elder"]);
+  for (const e of SCRIPT) {
+    assert.ok(/^[a-z0-9]+(-[a-z0-9]+)*-\d+$/.test(e.id) && !ids.has(e.id), `${e.id}: a new id`);
+    ids.add(e.id);
+    assert.ok(["market", "tavern", "hall", "pier", "square"].includes(e.place), `${e.id}: a place the village has`);
+    assert.ok(e.who === "anyone" || folk.has(e.who), `${e.id}: said by anyone there, or a Muffle who lives here`);
+    assert.ok(fits(e.when, {}), `${e.id}: "${e.when}" is a when the script knows`);
+    const langs = e.langs || SCRIPT_LANGS;
+    for (const l of langs) assert.ok(typeof e[l] === "string" && e[l].length > 3 && e[l].length <= 80, `${e.id} in ${l}`);
+    assert.ok(typeof e.en === "string", `${e.id}: its English meaning`);
+  }
+  assert.ok(!fits("at teatime", {}), "a when it doesn't know is never said");
+  assert.ok(fits("evening, winter", { hour: 19, season: "winter" }) && !fits("evening, winter", { hour: 9, season: "winter" }));
+  assert.ok(fits("words 200", { known: 250 }) && !fits("words 200", { known: 20 }) && fits("festival", { festival: true }));
+});
+
+test("a Muffle's own lines and timed lines join its place's, only when they fit", async () => {
+  const { SCRIPT } = await import("../../web/js/game/muffle-script.js");
+  const { linesFor } = await import("../../web/js/game/muffles.js");
+  const baker = FOLK.find((f) => f.id === "baker");
+  const before = linesFor(baker, "es").length;
+  SCRIPT.push({ id: "market-99", place: "market", who: "baker", when: "morning", en: "The bread is ready!", es: "¡El pan está listo!" });
+  try {
+    assert.equal(linesFor(baker, "es", { hour: 8 }).length, before + 1, "the baker's own, in the morning");
+    assert.equal(linesFor(baker, "es", { hour: 20 }).length, before, "not in the evening");
+    assert.equal(linesFor(FOLK.find((f) => f.id === "grocer"), "es", { hour: 8 }).length, before, "nor by the grocer");
+  } finally { SCRIPT.pop(); }
+});

@@ -11,7 +11,7 @@
 
 import { wordKey } from "../coursedata.js";
 import { wordRanges } from "../languages.js";
-import { LINES } from "./muffle-lines.js";
+import { SCRIPT, SCRIPT_LANGS, fits } from "./muffle-script.js";
 
 /** Who lives where: each keeps its station (yard.js STATIONS) or walks about. x, y: where it stands (its feet, world
  * px); `walk`: the box it wanders in instead. `place`: what it talks about. */
@@ -61,9 +61,19 @@ export function poseOf(f, now, move = null) {
   return { frame: POSE.front, dir: 1 };
 }
 
-// What they say, by place and by the language being learned: muffle-lines.js (every language Tamkeen teaches). A
-// language with none: the Muffles speak only their own forgotten words (the whole line in glyphs).
-export { LINES };
+// What they say: the Muffle script (muffle-script.js: every line, who says it, where and when, in every language
+// Tamkeen teaches). A language with none: the Muffles speak only their own forgotten words (the whole line in glyphs).
+/** The script's lines by language and place, said by anyone there at any time: {ar: {market: [...]}} (as muffle-lines.js
+ * kept them before the script, 2026-11-28). */
+export const LINES = {};
+for (const e of SCRIPT) {
+  if (e.who !== "anyone" || e.when) continue;
+  for (const lang of SCRIPT_LANGS) {
+    const text = e[lang];
+    if (typeof text !== "string" || (e.langs && !e.langs.includes(lang))) continue;
+    ((LINES[lang] ||= {})[e.place] ||= []).push(text);
+  }
+}
 
 /** How many letters the forgotten script has (glyphs.png, 7 x 9 each, 1 apart). */
 export const GLYPH_COUNT = 12;
@@ -128,9 +138,22 @@ export function readLine(line, known, lang, seen = null) {
 /** A line's words, as readLine cuts them (for seen.seenOf, whose indexes readLine's `seen` takes). */
 export const lineWords = (line, lang) => wordRanges(String(line), lang).map(([from, to]) => String(line).slice(from, to));
 
-/** A Muffle's next line for this language (by place), or null when there are none in it yet. `n`: how many it has said. */
-export function lineFor(folk, lang, n = 0) {
-  const lines = LINES[lang] && LINES[lang][folk.place];
-  if (!lines || !lines.length) return null;
+/** The script's lines a Muffle may say now in this language: its place's (anyone's) and its own, that fit the moment
+ * (`ctx`: muffle-script.js fits), in the script's order. */
+export function linesFor(folk, lang, ctx = {}) {
+  const out = [];
+  for (const e of SCRIPT) {
+    if (e.place !== folk.place || (e.who !== "anyone" && e.who !== folk.id)) continue;
+    if (typeof e[lang] !== "string" || (e.langs && !e.langs.includes(lang)) || !fits(e.when, ctx)) continue;
+    out.push(e[lang]);
+  }
+  return out;
+}
+
+/** A Muffle's next line for this language, or null when there are none in it yet. `n`: how many it has said; `ctx`:
+ * the moment ({hour, season, festival, known}: muffle-script.js fits). Each Muffle starts from a different line. */
+export function lineFor(folk, lang, n = 0, ctx = {}) {
+  const lines = linesFor(folk, lang, ctx);
+  if (!lines.length) return null;
   return lines[(hash(folk.id) + n) % lines.length];
 }

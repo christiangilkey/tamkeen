@@ -21,7 +21,7 @@ import { structureArt } from "./sections.js";
 import { BARN, FARM_GATE, FARM_IN, FARM_W, FARM_WALK, SEED_STAND, UPGRADE_AT, farmBlocked, farmCamera, farmMap, inPen, plotAt, spotXY, sprinklerAt, tapFarm } from "./farmmap.js";
 import { openFarm } from "./farmpage.js";
 import { askToDig, askToWater, decorCard, harvestLine, openBarn, openCookbook, openFence, openFruitStall, openOrder, openSeedStand, openShrine, pickSeed, plantCard, upgradeCard, windmillCard } from "./farm-ui.js";
-import { buffsOf, ordersToday, wokenKeys } from "./farmuses.js";
+import { buffsOf, festivalDay, ordersToday, wokenKeys } from "./farmuses.js";
 import { shrineTier } from "./idle.js";
 import { states as reviewStates } from "../review/deck.js";
 import { openModal } from "../components/modal.js";
@@ -934,7 +934,9 @@ export function habitat() {
     if (speaking) return;
     speaking = true;
     const lang = studyLanguage();
-    const line = lineFor(f, lang, f.said++);
+    // (the moment, for lines the script keeps to a time, a season, a festival or a number of known words)
+    const ctx = { hour: hourOf(), season: seasonOf(), festival: festivalDay(), known: learned ? knownKeys(vocab || [], learned, game.review, lang).size : undefined };
+    const line = lineFor(f, lang, f.said++, ctx);
     f.spoke = performance.now();
     // which of its words you know: saved and remembered, well known from battles, woken by orders, or SEEN in a text
     // (white, not purple, in the player and reader: the owner's rule); waited for, so the first line knows them too
