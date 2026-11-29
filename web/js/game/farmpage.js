@@ -305,7 +305,8 @@ export function openFarm({ changed = () => {} } = {}) {
   // Done at the end of the cards (or on "All caught up") closes the farm.
   async function startReview() {
     if (rp !== PENDING || !alive) return;
-    const r = await dockReview({ wrap, foot: $(".farmp-foot"), kind: "farm", turn: () => reviewWalk(), act: (a, luck) => reviewTend(luck, a.practice ? PRACTICE_TOP_TIER : Infinity),
+    // (`relaid`: Keep playing's compact box on a phone leaves the farm more room, or takes it back: the field is fitted again)
+    const r = await dockReview({ wrap, foot: $(".farmp-foot"), kind: "farm", turn: () => reviewWalk(), act: (a, luck) => reviewTend(luck, a.practice ? PRACTICE_TOP_TIER : Infinity), relaid: () => { if (alive) fit(); },
       ended: () => { rp = null; close(); } });
     if (!r) { fit(); return; } // (the words couldn't be loaded: the field shows, with nothing to tap)
     if (!alive) { r.close(); return; }

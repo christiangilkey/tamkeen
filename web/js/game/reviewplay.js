@@ -62,9 +62,11 @@ export async function cardsWaiting() {
  *   practiceAct({right, late})  optional: hears every "Keep playing" answer, right or wrong (`late`: none in time), and
  *                       plays the game's step for it, resolving like act; without it a right answer is act(answer, 1)
  *                       and a wrong one is nothing (the farm). The pond takes turns with it: cast, then reel in.
+ *   relaid()            optional: the game's part of the page has a new size (Keep playing's compact box on a phone
+ *                       has come or gone), for a game that sizes its picture itself (the farm's field)
  * Resolves to {close, reviewing}, or to null when the words couldn't be loaded.
  */
-export async function dockReview({ wrap, foot, kind, turn, act, ended, practiceAct = null }) {
+export async function dockReview({ wrap, foot, kind, turn, act, ended, practiceAct = null, relaid = null }) {
   let vocab, log, fl;
   try { [vocab, log, fl] = await Promise.all([api("/vocab"), loadLog(), api("/vocab/folders").catch(() => [])]); } catch { return null; }
   const p = plan(vocab, states(log), dayNumber(), newPerDay());
@@ -282,6 +284,7 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended, practiceA
     wrap.classList.add("rp-practising"); // (on a phone the box is only as tall as it needs: the game gets the rest)
     sfx("tick");
     practiceAsk();
+    if (relaid) requestAnimationFrame(() => { if (!closed) relaid(); });
   }
   function practiceAsk() {
     if (closed || !practice) return;
@@ -365,6 +368,7 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended, practiceA
     box.hidden = true;
     box.style.top = "";
     dock.classList.remove("rp-held");
+    if (relaid) requestAnimationFrame(() => { if (!closed) relaid(); });
   }
   const onPracticeKey = (e) => {
     if (!practice || practice.done || e.ctrlKey || e.metaKey || e.altKey) return;

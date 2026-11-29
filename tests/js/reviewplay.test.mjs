@@ -450,3 +450,13 @@ test("Keep playing on a phone is one height for every question: long text steps 
   }
   assert.match(css, /\.rp-practising \.rp-opt-text\[data-fit="3"\] \{[^}]*-webkit-line-clamp: 4;/, "cut only as the last step");
 });
+
+test("Keep playing's compact box on the farm page: the field is fitted again to the room it gets (the owner, 2026-11-29)", () => {
+  const js = src("js/game/reviewplay.js");
+  assert.match(js, /export async function dockReview\(\{ wrap, foot, kind, turn, act, ended, practiceAct = null, relaid = null \}\)/);
+  assert.equal(js.match(/if \(relaid\) requestAnimationFrame\(\(\) => \{ if \(!closed\) relaid\(\); \}\);/g).length, 2, "when practice starts and when it ends");
+  assert.match(src("js/game/farmpage.js"), /relaid: \(\) => \{ if \(alive\) fit\(\); \},/);
+  const css = src("css/review.css");
+  assert.match(css, /\.rp-practising \.farmp-field \{ margin-block: auto; \}\n {2}\.rp-practising \.farmp-foot \{ flex: none; \}/);
+  assert.match(css, /\.live-wrap\.rp-practising > \.fish, \.live-wrap\.rp-practising > \.farmp \{ flex: 1 1 0; \}/, "the farm gets the rest, as the pond does");
+});

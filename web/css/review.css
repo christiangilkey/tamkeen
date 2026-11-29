@@ -905,6 +905,10 @@ body.rv-open { overflow: hidden; }
   .rp-practising .fish-stage { margin-block: auto; }
   .rp-practising .fish-stage canvas { width: min(100%, max(220px, calc((100dvh - 540px) * 320 / 180))); }
   .rp-practising .fish-foot { flex: none; }
+  /* (the farm the same: its field, fitted again to the room it now has by farmpage.js, in the middle of what is left,
+     its seeds and line just over the box) */
+  .rp-practising .farmp-field { margin-block: auto; }
+  .rp-practising .farmp-foot { flex: none; }
   .rp-practising .rp-doing { min-height: 18px; } /* (its place kept while it says nothing: the pond doesn't shift) */
 }
 /* "Get words" on the Review banner (pages/vocab.js openGetWords): two ways to get more words, as full-width rows */

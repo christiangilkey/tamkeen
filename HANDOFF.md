@@ -10211,6 +10211,15 @@ Chat's side-session notes, `habitat-revamp-plan.md`.
   `poseOf` picks the frame: a walker faces the way it goes (side on, away, towards you), a busy one loops its two
   frames (`ACT_MS`). New in the market: two eating on a bench (a battle `bench` prop at 22, 6), a cook at her pot
   (`muffle/pot.png`, 2 frames), a musician by the well (gold notes, no sound: "not audible to player"), two dancers.
+- **Every Muffle wears its own look** (the owner, 2026-11-29: "they're all good", then "go ahead with the animated
+  strips for all of them"). Each of the 17 has a name (`muffle-script.js` NAMES) and its own approved look
+  (`game/art-src/muffle-looks/<name>.png`), and `web/game-art/muffle/<job>.png` is now that look's strip, in the same
+  17 frames and placement as before (Oro the elder 3, Kip's run 3): Marlo grocer, Suri tailor, Pip baker, Wren florist,
+  Hazel cook, Bix diner1, Tuck barkeep, Bo herald, Odo custodian, Nell fisher, Kip villager1 (and villager1_run), Mae
+  villager2, Lou diner2, Fen musician, Lune dancer1, Sol dancer2, Oro elder. Hand-drawn in Aseprite through the MCP:
+  sources `game/art-src/muffle-looks/strips/<name>.aseprite`, a hand plan per frame in `strips/plans/<name>/` (each
+  export 0 px off its plans). The old generated bodies (`tools/game_art/muffles.py`, `game/art-src/muffle/`) are no
+  longer what the game shows; don't rebuild over the strips. A new Muffle or a change to one is drawn the same way.
 - **Inside the championship hall** (`web/js/game/hall.js`, view `"hall"`, saved like "room" and "yard"): a 20 x 9 map
   drawn as the yard is (stone floor, the hall's walls, a carpet from the door to the counter; banners, knights,
   braziers, an armour stand, a weapon rack, a bookshelf, a chest). Tapping the hall in the village walks the creature to
@@ -10932,4 +10941,16 @@ minigame." The box took over half the screen and, with long meanings, rose over 
   "…" (4 lines; the whole text is its `title`). At 360 px wide: 64 characters fit at step 1, 68 at step 2, 75 and 85
   at step 3, none cut. `.rp-doing` keeps its line's place so the pond doesn't shift. The game gets 56% of the screen
   at 360 x 740 and 62% at 390 x 844. Side by side on a computer nothing is fitted (the box has the whole height).
+- **The farm page** (the owner: "ensure the mini game fix works on farming too"). The box was already the same there
+  (322 px on every question at 390 x 844 and 360 x 740), but the field kept the small size it was fitted to for the
+  half-and-half split, with an empty band under it. `dockReview` takes an optional `relaid()` and calls it (next
+  frame) when practice starts and ends; `farmpage.js` passes `() => fit()`, so the field is fitted again to the room
+  it has (its picture 178 px tall before, 266 px after at 390 x 844; 127 to 164 px at 360 x 740). `review.css`:
+  `.rp-practising .farmp-field { margin-block: auto }`, `.farmp-foot { flex: none }`. Measured over 9 questions
+  each: the field at the same place on every one (1 px on the first), the page never scrolls or overflows, long
+  meanings fit. Side by side on a computer as before.
+- **Seen, not changed**: on the farm the harvest card ("Radish x 8 to the barn") shows at the top of the page, over
+  the "Farm" title, for a moment (`reveal($(".farmp-field"), ...)`, and `.farmp-field` is not a positioning box). It
+  is the same with or without Keep playing. On the pond the catch card sits centred over the scene (checked after
+  39b561b1e at both phone sizes).
 - No new strings. Tests in `tests/js/reviewplay.test.mjs`.
