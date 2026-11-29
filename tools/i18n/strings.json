@@ -4430,8 +4430,8 @@
   "f": "web/js/components/courseknown.js"
  },
  {
-  "id": "15bf6e8a",
-  "k": "Basics for {0} is on its way. Until then, add words with “Add words” on the Vocab page.",
+  "id": "37d230eb",
+  "k": "A word list for {0} is on its way. Until then, add words with “Add words” on the Vocab page.",
   "f": "web/js/components/coursepanel.js"
  },
  {
@@ -6100,8 +6100,8 @@
   "f": "web/js/components/freehelpers.js"
  },
  {
-  "id": "acf55a49",
-  "k": "Learning Arabic with a dialect chosen in Content → Basics, the sentences come from that dialect where there are any.",
+  "id": "0995fb1f",
+  "k": "Learning Arabic with a dialect chosen in Content → Words, the sentences come from that dialect where there are any.",
   "f": "web/js/components/freehelpers.js"
  },
  {
@@ -10895,8 +10895,8 @@
   "f": "web/js/components/voicesetup.js"
  },
  {
-  "id": "41fd6aee",
-  "k": "Arabic dialect words are read by a voice from that dialect: Levantine words from Basics by Amany (Syria), Egyptian by Salma (Egypt), Iraqi by Bassel (Iraq), who says the Iraqi g and ch, and Gulf by Hamed (Saudi Arabia). Other words follow the dialect chosen in Content → Basics, or the voice below for Standard Arabic. Moroccan words keep the voice below: no Azure voice says Moroccan Arabic well yet.",
+  "id": "327d5f8f",
+  "k": "Arabic dialect words are read by a voice from that dialect: Levantine words from Words by Amany (Syria), Egyptian by Salma (Egypt), Iraqi by Bassel (Iraq), who says the Iraqi g and ch, and Gulf by Hamed (Saudi Arabia). Other words follow the dialect chosen in Content → Words, or the voice below for Standard Arabic. Moroccan words keep the voice below: no Azure voice says Moroccan Arabic well yet.",
   "f": "web/js/components/voicesetup.js"
  },
  {
@@ -27730,11 +27730,6 @@
   "f": "web/js/pages/library.js"
  },
  {
-  "id": "5fcebeef",
-  "k": "Basics",
-  "f": "web/js/pages/library.js"
- },
- {
   "id": "4019c5e2",
   "k": "Add podcasts with the + button below.",
   "f": "web/js/pages/library.js"
@@ -28345,8 +28340,13 @@
   "f": "web/js/pages/library.js"
  },
  {
-  "id": "41e62198",
-  "k": "There is nothing in Basics for this language yet.",
+  "id": "a19f5dfc",
+  "k": "There are no grammar lessons for this language yet.",
+  "f": "web/js/pages/library.js"
+ },
+ {
+  "id": "6aace519",
+  "k": "There is no word list for this language yet.",
   "f": "web/js/pages/library.js"
  },
  {
@@ -28460,18 +28460,18 @@
   "f": "web/js/pages/library.js"
  },
  {
-  "id": "e27e6d2d",
-  "k": "Switch between Basics, podcasts, YouTube videos, webpages, books, audiobooks, reels and your own videos.",
+  "id": "2e014028",
+  "k": "Switch between Words, Grammar, podcasts, YouTube videos, webpages, books, audiobooks, reels and your own videos.",
   "f": "web/js/pages/library.js"
  },
  {
-  "id": "59bb7f18",
-  "k": "Basics, for a start",
+  "id": "78a4fd72",
+  "k": "Words and Grammar, for a start",
   "f": "web/js/pages/library.js"
  },
  {
-  "id": "3e597abb",
-  "k": "New to the language? Frequency words teaches the most common words, 50 at a time, and Grammar has short lessons for making sentences of your own: enough to start on real podcasts, videos and books.",
+  "id": "fe31e600",
+  "k": "New to the language? Words teaches the most common words, 50 at a time, and Grammar has short lessons for making sentences of your own: enough to start on real podcasts, videos and books.",
   "f": "web/js/pages/library.js"
  },
  {
@@ -30323,6 +30323,36 @@
   "id": "b901ec82",
   "k": "You're up to date ({0}).",
   "f": "web/js/pages/settings.js"
+ },
+ {
+  "id": "9f32ce37",
+  "k": "Get more words",
+  "f": "web/js/pages/vocab.js"
+ },
+ {
+  "id": "82e77f98",
+  "k": "Learn from what you watch and read",
+  "f": "web/js/pages/vocab.js"
+ },
+ {
+  "id": "e4ad1f32",
+  "k": "Open a video, podcast, reel or book in Content. Tap any word you don't know, then add it to your cards with the sentence it was in.",
+  "f": "web/js/pages/vocab.js"
+ },
+ {
+  "id": "0202f46d",
+  "k": "Nothing in Content yet? Add something with the + button there.",
+  "f": "web/js/pages/vocab.js"
+ },
+ {
+  "id": "df976f3b",
+  "k": "Learn the most common words",
+  "f": "web/js/pages/vocab.js"
+ },
+ {
+  "id": "1557c0f1",
+  "k": "The words you'll meet most, 50 at a time. Opens Words on your next unit.",
+  "f": "web/js/pages/vocab.js"
  },
  {
   "id": "f5ec7772",
@@ -36865,8 +36895,8 @@
   "f": "mobile/src/js/pages/welcome.js"
  },
  {
-  "id": "ea563131",
-  "k": "<0>Find something to learn from.</0> In Content, start with Basics if you're new to the language, or press <1>+</1> for YouTube videos, podcasts, web pages and books.",
+  "id": "b5e91ad7",
+  "k": "<0>Find something to learn from.</0> In Content, start with Words and Grammar if you're new to the language, or press <1>+</1> for YouTube videos, podcasts, web pages and books.",
   "f": "mobile/src/js/pages/welcome.js"
  },
  {

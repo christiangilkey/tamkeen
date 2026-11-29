@@ -1,0 +1,16 @@
+# Content's Words and Grammar (split from Basics) and the Review banner's Get words choice (2026-11-28).
+37d230eb	Paparating na ang listahan ng mga salita para sa {0}. Habang wala pa, magdagdag ng mga salita gamit ang “Magdagdag ng mga salita” sa Vocab na pahina.
+0995fb1f	Kung nag-aaral ka ng Arabic na may diyalektong pinili sa Nilalaman → Mga salita, galing sa diyalektong iyon ang mga pangungusap kung mayroon.
+327d5f8f	Ang mga salita sa mga diyalekto ng Arabic ay binabasa ng boses mula sa diyalektong iyon: ang Levantine na salita mula sa Mga salita ni Amany (Syria), ang Egyptian ni Salma (Egypt), ang Iraqi ni Bassel (Iraq), na bumibigkas ng Iraqi na g at ch, at ang Gulf ni Hamed (Saudi Arabia). Ang ibang salita ay sumusunod sa diyalektong pinili sa Nilalaman → Mga salita, o sa boses sa ibaba para sa Standard Arabic. Nananatili sa boses sa ibaba ang Moroccan na salita: wala pang Azure na boses na mahusay bumigkas ng Moroccan Arabic.
+a19f5dfc	Wala pang mga aralin sa grammar para sa wikang ito.
+6aace519	Wala pang listahan ng mga salita para sa wikang ito.
+2e014028	Lumipat sa pagitan ng Mga salita, Grammar, mga podcast, video sa YouTube, web page, libro, audiobook, reels at sarili mong mga video.
+78a4fd72	Mga salita at Grammar, para sa simula
+fe31e600	Bago sa wika? Itinuturo ng Mga salita ang pinakakaraniwang mga salita, 50 bawat pagkakataon, at may maiikling aralin ang Grammar para makabuo ka ng sarili mong pangungusap: sapat na para magsimula sa totoong mga podcast, video at libro.
+9f32ce37	Kumuha ng higit pang salita
+82e77f98	Matuto mula sa pinapanood at binabasa mo
+e4ad1f32	Magbukas ng video, podcast, reel o libro sa Nilalaman. I-tap ang anumang salitang hindi mo alam, saka idagdag ito sa iyong mga card kasama ang pangungusap na pinanggalingan nito.
+0202f46d	Wala pang laman ang Nilalaman? Magdagdag gamit ang + na button doon.
+df976f3b	Matutunan ang pinakakaraniwang mga salita
+1557c0f1	Ang mga salitang pinakamadalas mong makikita, 50 bawat pagkakataon. Binubuksan ang Mga salita sa susunod mong unit.
+b5e91ad7	<0>Humanap ng pag-aaralan.</0> Sa Nilalaman, magsimula sa Mga salita at Grammar kung bago ka sa wika, o pindutin ang <1>+</1> para sa mga video sa YouTube, podcast, web page at libro.

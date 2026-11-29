@@ -7,12 +7,20 @@ import { readFileSync } from "node:fs";
 
 const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), "utf8");
 
-test("no new words left for the goal: the Review banner with a Get words button to the Library", () => {
+test("no new words left for the goal: the Review banner's Get words asks which way (Content, or Words on the next unit)", () => {
   const vocab = read("web/js/pages/vocab.js");
   assert.match(vocab, /getWords = !ready && o\.askable && noneLeft;/);
   assert.match(vocab, /banner\.classList\.toggle\("out", getWords\)/);
   assert.match(vocab, /getWords \? "Get words"/);
-  assert.match(vocab, /if \(getWords\) location\.hash = "#\/library\?tab=basics"; else startReview\(\);/);
+  assert.match(vocab, /if \(getWords\) openGetWords\(\); else startReview\(\);/);
+  // (the owner, 2026-11-28: "ask if you want to find content to sentence mine ... or send you to the Words tab in Content")
+  assert.match(vocab, /<strong>Learn from what you watch and read<\/strong>/);
+  assert.match(vocab, /<strong>Learn the most common words<\/strong>/);
+  assert.match(vocab, /location\.hash = empty \? "#\/library\?show=youtube" : "#\/library";/, "with nothing in Content, a kind that points at the + button");
+  assert.match(vocab, /location\.hash = "#\/library\?show=courses&unit=next";/);
+  const panel = read("web/js/components/coursepanel.js");
+  assert.match(panel, /if \(openNext\) \{/);
+  assert.match(panel, /if \(next\) \{ drawUnit\(next\.n\); return; \}/);
   const css = read("web/css/review.css");
   // (DESIGN.md, 2026-11-27: no purple banner; the same plain surface, its Get words button the screen's main, teal button)
   assert.match(css, /\.review-banner\.out[^{]*\{ border-color: var\(--line\); \}/);

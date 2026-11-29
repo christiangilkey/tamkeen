@@ -1,0 +1,16 @@
+# Content's Words and Grammar (split from Basics) and the Review banner's Get words choice (2026-11-28).
+37d230eb	Una lista di parole per {0} è in arrivo. Nel frattempo, aggiungi parole con «Aggiungi parole» nella pagina Vocabolario.
+0995fb1f	Se impari l’arabo con un dialetto scelto in Contenuti → Parole, le frasi vengono da quel dialetto quando ce ne sono.
+327d5f8f	Le parole dei dialetti arabi sono lette da una voce di quel dialetto: quelle levantine di Parole da Amany (Siria), le egiziane da Salma (Egitto), le irachene da Bassel (Iraq), che pronuncia la g e la ch irachene, e quelle del Golfo da Hamed (Arabia Saudita). Le altre parole seguono il dialetto scelto in Contenuti → Parole, o la voce qui sotto per l’arabo standard. Le parole marocchine restano con la voce qui sotto: nessuna voce Azure pronuncia ancora bene l’arabo marocchino.
+a19f5dfc	Non ci sono ancora lezioni di grammatica per questa lingua.
+6aace519	Non c’è ancora una lista di parole per questa lingua.
+2e014028	Passa tra Parole, Grammatica, podcast, video di YouTube, pagine web, libri, audiolibri, reel e i tuoi video.
+78a4fd72	Parole e Grammatica, per cominciare
+fe31e600	Nuovo alla lingua? Parole insegna le parole più comuni, 50 alla volta, e Grammatica ha brevi lezioni per costruire frasi tue: abbastanza per iniziare con podcast, video e libri veri.
+9f32ce37	Trova altre parole
+82e77f98	Impara da ciò che guardi e leggi
+e4ad1f32	Apri un video, un podcast, un reel o un libro in Contenuti. Tocca una parola che non conosci, poi aggiungila alle tue schede con la frase in cui si trovava.
+0202f46d	Ancora niente in Contenuti? Aggiungi qualcosa con il pulsante + lì.
+df976f3b	Impara le parole più comuni
+1557c0f1	Le parole che incontrerai di più, 50 alla volta. Apre Parole sulla tua prossima unità.
+b5e91ad7	<0>Trova qualcosa da cui imparare.</0> In Contenuti, comincia da Parole e Grammatica se la lingua è nuova per te, o premi <1>+</1> per video di YouTube, podcast, pagine web e libri.

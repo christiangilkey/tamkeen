@@ -81,10 +81,11 @@ test("the map follows DESIGN.md: circles, no tinted backing, the dark stage only
   assert.match(css, /prefers-reduced-motion: reduce/);
 });
 
-test("a link to one of Basics' tabs still opens Basics with Home first (the Review banner's Get words: #/library?tab=basics)", () => {
+test("a link to one of Basics' old tabs opens its own kind with Home first: ?tab=basics Words, ?tab=grammar Grammar", () => {
   const library = read("web/js/pages/library.js");
-  assert.ok(library.includes(`if (!query.get("show") && ["basics", "grammar"].includes(query.get("tab")) && isKind("courses")) query.set("show", "courses");`));
-  assert.ok(library.indexOf(`["basics", "grammar"].includes(query.get("tab"))`) < library.indexOf("let kind = isKind(query.get(\"show\"))"));
+  assert.ok(library.includes(`if ((!query.get("show") || query.get("show") === "courses") && query.get("tab") === "grammar" && isKind("grammar")) query.set("show", "grammar");`));
+  assert.ok(library.includes(`if (!query.get("show") && query.get("tab") === "basics" && isKind("courses")) query.set("show", "courses");`));
+  assert.ok(library.indexOf(`query.get("tab") === "basics"`) < library.indexOf("let kind = isKind(query.get(\"show\"))"));
 });
 
 // Movies/TV (the owner, 2026-11-28: "Then change the Netflix tab to movies/TV"): Netflix and Prime Video, one section.

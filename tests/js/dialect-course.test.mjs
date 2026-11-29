@@ -195,7 +195,7 @@ test("the Library's Courses has the picker, and opens the chosen kind's courses 
   const library = readFileSync(at("web/js/pages/library.js"), "utf8");
   assert.match(library, /<select id="variety-pick"/);
   assert.match(library, /varietiesOffered\(courseLang, courses, grammar\)/);
-  assert.match(library, /coursePanel\(\$\("#course"\), courseLang, \{ course: basicsCourse \}\)/);
+  assert.match(library, /coursePanel\(\$\("#course"\), courseLang, \{ course: basicsCourse, openNext: query\.get\("unit"\) === "next" \}\)/);
   assert.match(library, /grammarFor\(courseLang, variety, grammar\)/);
   assert.match(library, /localStorage\.setItem\(VARIETY_KEY, variety\)/);
 });

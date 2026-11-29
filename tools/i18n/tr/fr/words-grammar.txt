@@ -1,0 +1,16 @@
+# Content's Words and Grammar (split from Basics) and the Review banner's Get words choice (2026-11-28).
+37d230eb	Une liste de mots pour le {0} arrive bientôt. D’ici là, ajoutez des mots avec « Ajouter des mots » sur la page Vocabulaire.
+0995fb1f	Si vous apprenez l’arabe avec un dialecte choisi dans Contenu → Mots, les phrases viennent de ce dialecte quand il y en a.
+327d5f8f	Les mots des dialectes arabes sont lus par une voix de ce dialecte : les mots levantins de Mots par Amany (Syrie), les égyptiens par Salma (Égypte), les irakiens par Bassel (Irak), qui prononce le g et le tch irakiens, et ceux du Golfe par Hamed (Arabie saoudite). Les autres mots suivent le dialecte choisi dans Contenu → Mots, ou la voix ci-dessous pour l’arabe standard. Les mots marocains gardent la voix ci-dessous : aucune voix Azure ne prononce encore bien l’arabe marocain.
+a19f5dfc	Il n’y a pas encore de leçons de grammaire pour cette langue.
+6aace519	Il n’y a pas encore de liste de mots pour cette langue.
+2e014028	Passez des Mots à la Grammaire, aux podcasts, vidéos YouTube, pages web, livres, livres audio, reels et à vos propres vidéos.
+78a4fd72	Mots et Grammaire, pour commencer
+fe31e600	Débutant dans la langue ? Mots vous apprend les mots les plus courants, 50 à la fois, et Grammaire propose de courtes leçons pour former vos propres phrases : assez pour commencer avec de vrais podcasts, vidéos et livres.
+9f32ce37	Trouver d’autres mots
+82e77f98	Apprenez de ce que vous regardez et lisez
+e4ad1f32	Ouvrez une vidéo, un podcast, un reel ou un livre dans Contenu. Touchez un mot que vous ne connaissez pas, puis ajoutez-le à vos cartes avec la phrase où il se trouvait.
+0202f46d	Rien dans Contenu pour l’instant ? Ajoutez quelque chose avec le bouton + là-bas.
+df976f3b	Apprenez les mots les plus courants
+1557c0f1	Les mots que vous rencontrerez le plus, 50 à la fois. Ouvre Mots sur votre prochaine unité.
+b5e91ad7	<0>Trouvez de quoi apprendre.</0> Dans Contenu, commencez par Mots et Grammaire si la langue est nouvelle pour vous, ou appuyez sur <1>+</1> pour des vidéos YouTube, des podcasts, des pages web et des livres.

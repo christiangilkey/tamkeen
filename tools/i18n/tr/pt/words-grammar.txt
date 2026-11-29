@@ -1,0 +1,16 @@
+# Content's Words and Grammar (split from Basics) and the Review banner's Get words choice (2026-11-28).
+37d230eb	Uma lista de palavras de {0} está a caminho. Enquanto isso, adicione palavras com “Adicionar palavras” na página Vocabulário.
+0995fb1f	Se você aprende árabe com um dialeto escolhido em Conteúdo → Palavras, as frases vêm desse dialeto quando houver.
+327d5f8f	Palavras de dialetos árabes são lidas por uma voz daquele dialeto: as levantinas de Palavras pela Amany (Síria), as egípcias pela Salma (Egito), as iraquianas pelo Bassel (Iraque), que diz o g e o ch iraquianos, e as do Golfo pelo Hamed (Arábia Saudita). As outras palavras seguem o dialeto escolhido em Conteúdo → Palavras, ou a voz abaixo para o árabe padrão. As palavras marroquinas ficam com a voz abaixo: nenhuma voz do Azure fala bem o árabe marroquino ainda.
+a19f5dfc	Ainda não há lições de gramática para este idioma.
+6aace519	Ainda não há uma lista de palavras para este idioma.
+2e014028	Alterne entre Palavras, Gramática, podcasts, vídeos do YouTube, páginas da web, livros, audiolivros, reels e seus próprios vídeos.
+78a4fd72	Palavras e Gramática, para começar
+fe31e600	Novo no idioma? Palavras ensina as palavras mais comuns, 50 por vez, e Gramática tem lições curtas para você montar suas próprias frases: o bastante para começar com podcasts, vídeos e livros de verdade.
+9f32ce37	Consiga mais palavras
+82e77f98	Aprenda com o que você assiste e lê
+e4ad1f32	Abra um vídeo, podcast, reel ou livro em Conteúdo. Toque em qualquer palavra que você não conhece e adicione-a aos seus cartões com a frase em que estava.
+0202f46d	Ainda nada em Conteúdo? Adicione algo com o botão + de lá.
+df976f3b	Aprenda as palavras mais comuns
+1557c0f1	As palavras que você mais vai encontrar, 50 por vez. Abre Palavras na sua próxima unidade.
+b5e91ad7	<0>Encontre algo para aprender.</0> Em Conteúdo, comece por Palavras e Gramática se o idioma for novo para você, ou aperte <1>+</1> para vídeos do YouTube, podcasts, páginas da web e livros.

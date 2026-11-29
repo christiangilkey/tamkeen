@@ -1,0 +1,16 @@
+# Content's Words and Grammar (split from Basics) and the Review banner's Get words choice (2026-11-28).
+37d230eb	Ang lista sa mga pulong para sa {0} padulong na. Samtang wala pa, pagdugang og mga pulong gamit ang “Pagdugang og mga pulong” sa Vocab nga panid.
+0995fb1f	Kung nagtuon ka og Arabic nga may diyalekto nga gipili sa Sulod → Mga pulong, gikan sa maong diyalekto ang mga sentence kon aduna.
+327d5f8f	Ang mga pulong sa diyalekto sa Arabic gibasa sa tingog gikan sa maong diyalekto: ang Levantine nga mga pulong gikan sa Mga pulong ni Amany (Syria), ang Egyptian ni Salma (Egypt), ang Iraqi ni Bassel (Iraq), nga moingon sa Iraqi nga g ug ch, ug ang Gulf ni Hamed (Saudi Arabia). Ang ubang mga pulong mosunod sa diyalekto nga gipili sa Sulod → Mga pulong, o sa tingog sa ubos para sa Standard Arabic. Ang Moroccan nga mga pulong magpabilin sa tingog sa ubos: wala pay Azure nga tingog nga maayong moingon og Moroccan Arabic.
+a19f5dfc	Wala pay mga leksyon sa grammar para niini nga pinulongan.
+6aace519	Wala pay lista sa mga pulong para niini nga pinulongan.
+2e014028	Ilisan tali sa Mga pulong, Grammar, mga podcast, YouTube video, web page, libro, audiobook, reels ug imong kaugalingong mga video.
+78a4fd72	Mga pulong ug Grammar, para sa sinugdanan
+fe31e600	Bag-o pa sa pinulongan? Ang Mga pulong nagtudlo sa labing komon nga mga pulong, 50 matag higayon, ug ang Grammar adunay mubo nga mga leksyon aron makahimo ka og kaugalingong sentence: igo na aron magsugod sa tinuod nga mga podcast, video ug libro.
+9f32ce37	Pagkuha og dugang mga pulong
+82e77f98	Tun-i gikan sa imong gitan-aw ug gibasa
+e4ad1f32	Ablihi ang usa ka video, podcast, reel o libro sa Sulod. Pindota ang bisan unsang pulong nga wala nimo kahibalo, unya idugang kini sa imong mga card uban sa sentence nga nahimutangan niini.
+0202f46d	Wala pay sulod sa Sulod? Pagdugang og usa gamit ang + nga button didto.
+df976f3b	Tun-i ang labing komon nga mga pulong
+1557c0f1	Ang mga pulong nga kanunay nimong makit-an, 50 matag higayon. Ablihan ang Mga pulong sa imong sunod nga unit.
+b5e91ad7	<0>Pangitag butang nga tun-an.</0> Sa Sulod, sugdi sa Mga pulong ug Grammar kon bag-o ka pa sa pinulongan, o pindota ang <1>+</1> para sa YouTube video, podcast, web page ug libro.

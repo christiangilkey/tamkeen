@@ -1,0 +1,16 @@
+# Content's Words and Grammar (split from Basics) and the Review banner's Get words choice (2026-11-28).
+37d230eb	Una llista de paraules de {0} és en camí. Mentrestant, afegeix paraules amb «Afegeix paraules» a la pàgina de Vocabulari.
+0995fb1f	Si aprens àrab amb un dialecte triat a Contingut → Paraules, les frases surten d’aquell dialecte quan n’hi ha.
+327d5f8f	Les paraules dels dialectes àrabs les llegeix una veu d’aquell dialecte: les llevantines de Paraules, l’Amany (Síria); les egípcies, la Salma (Egipte); les iraquianes, en Bassel (Iraq), que diu la g i la ch iraquianes; i les del Golf, en Hamed (Aràbia Saudita). Les altres paraules segueixen el dialecte triat a Contingut → Paraules, o la veu de sota per a l’àrab estàndard. Les paraules marroquines es queden amb la veu de sota: encara cap veu d’Azure no diu bé l’àrab marroquí.
+a19f5dfc	Encara no hi ha lliçons de gramàtica per a aquest idioma.
+6aace519	Encara no hi ha cap llista de paraules per a aquest idioma.
+2e014028	Canvia entre Paraules, Gramàtica, pòdcasts, vídeos de YouTube, pàgines web, llibres, audiollibres, reels i els teus propis vídeos.
+78a4fd72	Paraules i Gramàtica, per començar
+fe31e600	Nou en l’idioma? Paraules ensenya les paraules més corrents, de 50 en 50, i Gramàtica té lliçons curtes per fer frases teves: prou per començar amb pòdcasts, vídeos i llibres de debò.
+9f32ce37	Aconsegueix més paraules
+82e77f98	Aprèn del que mires i llegeixes
+e4ad1f32	Obre un vídeo, un pòdcast, un reel o un llibre a Contingut. Toca qualsevol paraula que no coneguis i afegeix-la a les teves targetes amb la frase on era.
+0202f46d	Encara no tens res a Contingut? Afegeix-hi alguna cosa amb el botó + d’allà.
+df976f3b	Aprèn les paraules més corrents
+1557c0f1	Les paraules que trobaràs més sovint, de 50 en 50. Obre Paraules a la teva propera unitat.
+b5e91ad7	<0>Troba alguna cosa per aprendre.</0> A Contingut, comença per Paraules i Gramàtica si ets nou en l’idioma, o prem <1>+</1> per a vídeos de YouTube, pòdcasts, pàgines web i llibres.

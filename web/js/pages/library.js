@@ -21,7 +21,7 @@ import { troubleshootButton } from "../components/troubleshoot.js";
 import { firstVisitTour } from "../components/tour.js";
 import { courseIndex, coursePanel } from "../components/coursepanel.js";
 import { grammarFor, grammarIndex, grammarPanel } from "../components/grammarpanel.js";
-import { VARIETY_KEY, basicsId, courseTabChoice, dialectsOnly, varietiesOffered, varietyChoice } from "../coursedata.js";
+import { VARIETY_KEY, basicsId, dialectsOnly, varietiesOffered, varietyChoice } from "../coursedata.js";
 import { dliPanel, dliShown } from "../components/dlipanel.js";
 import { conversePanel } from "../components/conversepanel.js";
 import { lessonPanel } from "../components/lessonpanel.js";
@@ -124,13 +124,15 @@ const BOOKS_FEED = "local:books";
 // (or channels, or books). An audiobook is a podcast whose address is a LibriVox chapter feed, or a list
 // of the learner's own audiobook files (audiobooks.js), so "Podcasts" leaves those out and "Audiobooks" has
 // only them.
-// "Basics" (key "courses", kept so links and saved choices still work) comes first, and the Library opens on it until another kind
-// is chosen (lastKind): a total beginner's first step before native content, never "the app's course" (the owner, 2026-11-27):
-// the language's first 1000 words (components/coursepanel.js) and short grammar lessons (grammarpanel.js).
+// "Words" and "Grammar" come first (they were one "Basics" until the owner split them, 2026-11-28: "one for words and
+// another for basic grammar"), and the Library opens on Words until another kind is chosen (lastKind): a total beginner's
+// first step before native content, never "the app's course" (the owner, 2026-11-27). Words is the language's most common
+// words (components/coursepanel.js; key "courses", kept so links and saved choices still work), Grammar short lessons
+// (grammarpanel.js). Both share one panel (#lib-courses) and its Dialect picker.
 // "Conversation" is next: speaking practice with the learner's AI (components/conversepanel.js). Like
-// Basics it has no episodes: its own panel takes the place of the list.
+// Words and Grammar it has no episodes: its own panel takes the place of the list.
 // `empty`: what a kind with nothing in it says under "Nothing here yet" (emptyState), with an arrow to the
-// + button. Basics and Conversation are never empty.
+// + button. Words, Grammar and Conversation are never empty.
 const KINDS = [
   // Home: everything in the Library at a glance, as a bubble map (prototype "library_home", components/homemap.js). Its
   // own entry, first; the Library still reopens on the kind used last (the owner, 2026-11-27: "Last section used").
@@ -139,7 +141,8 @@ const KINDS = [
   // marked with the heart, of every kind together, the one marked last first, with chips for one kind at a time.
   // Its list is drawn by loadFavourites; it has no feed of its own and nothing to add (the heart marks things).
   { key: "favourites", label: "Favourites", icon: "heart", href: "#/library?show=favourites", when: () => feature("favourites") },
-  { key: "courses", label: "Basics", icon: "learn", href: "#/library?show=courses", when: () => !noBasics() },
+  { key: "courses", label: "Words", icon: "words", href: "#/library?show=courses", when: () => !noBasics() },
+  { key: "grammar", label: "Grammar", icon: "grammar", href: "#/library?show=grammar", when: () => !noBasics() },
   { key: "conversation", label: "Conversation", icon: "speak", href: "#/library?show=conversation" },
   { key: "podcasts", label: "Podcasts", icon: "podcast", href: "#/library?show=podcasts",
     empty: "Add podcasts with the + button below." },
@@ -193,7 +196,7 @@ function keyNote(kind) {
 }
 
 /** Kinds with a panel of their own instead of a list of episodes. */
-const panelKind = (k) => k === "home" || k === "courses" || k === "conversation" || k === "lessons" || k === "classroom" || k === "dli";
+const panelKind = (k) => k === "home" || k === "courses" || k === "grammar" || k === "conversation" || k === "lessons" || k === "classroom" || k === "dli";
 /** A DLI student has their DLI course for the language itself, so Basics goes (prototype "dli_basics"), except that a
  *  DLI Arabic student keeps it for the dialects (showCourses: dialectsOnly). */
 const dliStudent = () => feature("dli_basics") && dliShown(studyLanguage());
@@ -284,8 +287,10 @@ export async function render(view, { feedId: routeFeed, query }) {
   // (DLI was a tab of Basics until 2026-11-27: its old address, ?show=courses&tab=dli, opens the DLI entry.)
   if (query.get("show") === "courses" && query.get("tab") === "dli" && isKind("dli")) query.set("show", "dli");
   if (query.get("show") === "movies") query.set("show", "netflix"); // (Movies/TV's own address; its key is "netflix")
-  // A link to one of Basics' tabs (#/library?tab=basics: the Review banner's "Get words") opens Basics, even with Home first.
-  if (!query.get("show") && ["basics", "grammar"].includes(query.get("tab")) && isKind("courses")) query.set("show", "courses");
+  // A link to one of Basics' old tabs opens its own kind now, even with Home first: #/library?tab=basics Words,
+  // ?tab=grammar (also ?show=courses&tab=grammar) Grammar.
+  if ((!query.get("show") || query.get("show") === "courses") && query.get("tab") === "grammar" && isKind("grammar")) query.set("show", "grammar");
+  if (!query.get("show") && query.get("tab") === "basics" && isKind("courses")) query.set("show", "courses");
   let kind = isKind(query.get("show")) ? query.get("show") : feedId ? "podcasts"
     : [...query.keys()].length ? firstKind() : lastKind();
   const filter = query.get("status") || "";
@@ -609,7 +614,7 @@ export async function render(view, { feedId: routeFeed, query }) {
     markEmpty("head", !!emptyKind);
     root.classList.toggle("favourites-kind", kind === "favourites");
     $("#add-fab").style.display = kind === "favourites" ? "none" : ""; // (nothing is added to Favourites: the heart marks things)
-    if (kind === "courses") { showCourses(); return; }
+    if (kind === "courses" || kind === "grammar") { showCourses(); return; }
     if (kind === "conversation") { showConversation(); return; }
     if (kind === "lessons") { showLessons(); return; }
     if (kind === "classroom") { showClassroom(); return; }
@@ -1475,11 +1480,9 @@ export async function render(view, { feedId: routeFeed, query }) {
     markEmpty("list", on);
   }
 
-  // ----- courses: Grammar | Basics, for the language being learned -----
-  // A tab shows only when there is that course for the language. Grammar opens first (the owner's
-  // choice), unless a link asks for Basics (#/library?tab=basics) or the learner picked a tab earlier in
-  // this visit (kept for this visit only: sessionStorage). coursedata.js courseTabChoice decides. Each
-  // panel is built the first time it shows.
+  // ----- courses: Words or Grammar, for the language being learned -----
+  // The kind says which (they were two tabs of Basics until 2026-11-28; the tab row is no longer shown). Each panel is
+  // built the first time it shows.
   // Learning Arabic, with a dialect course published: a drop-down above the tabs picks Standard Arabic
   // (MSA, the default) or a dialect (coursedata.js varietiesOffered; the choice is kept on this device).
   // Each kind has its own Grammar and Basics courses ("ar-lev", "en-ar-lev"), in the same panels.
@@ -1494,7 +1497,7 @@ export async function render(view, { feedId: routeFeed, query }) {
     }
     $("#course").hidden = tab !== "basics";
     $("#grammar").hidden = tab !== "grammar";
-    if (tab === "basics" && !closeCourse) closeCourse = coursePanel($("#course"), courseLang, { course: basicsCourse });
+    if (tab === "basics" && !closeCourse) closeCourse = coursePanel($("#course"), courseLang, { course: basicsCourse, openNext: query.get("unit") === "next" });
     if (tab === "grammar" && !closeGrammar && grammarChoice) closeGrammar = grammarPanel($("#grammar"), courseLang, grammarChoice);
   };
   for (const b of root.querySelectorAll("#course-tabs [data-tab]")) {
@@ -1564,7 +1567,7 @@ export async function render(view, { feedId: routeFeed, query }) {
       const f = feeds.find((x) => x.title === p.sub);
       add(recent, f ? kindOfFeed(f) : p.kind === "page" ? "pages" : "");
     }
-    try { add(recent, "courses", Object.keys(cleanProgress((state.status && state.status.settings || {}).grammar_progress)).length); } catch { /* none */ }
+    try { add(recent, "grammar", Object.keys(cleanProgress((state.status && state.status.settings || {}).grammar_progress)).length); } catch { /* none */ }
     try {
       const done = JSON.parse(localStorage.getItem("converseDone") || "{}");
       add(recent, "conversation", Object.values(done).reduce((s, d) => s + (Number(d && d.times) || 1), 0));
@@ -1598,10 +1601,10 @@ export async function render(view, { feedId: routeFeed, query }) {
       if (!root.isConnected) return;
       const all = varietiesOffered(courseLang, courses, grammar);
       const offered = dliStudent() ? dialectsOnly(all) : all;
-      if (dliStudent() && !offered.length) { // (no dialect published: nothing in Basics for a DLI student)
+      if (dliStudent() && !offered.length) { // (no dialect published: nothing in Words or Grammar for a DLI student)
         const note = $("#no-courses");
         note.hidden = false;
-        note.textContent = "There is nothing in Basics for this language yet.";
+        note.textContent = kind === "grammar" ? "There are no grammar lessons for this language yet." : "There is no word list for this language yet.";
         return;
       }
       const pick = $("#variety-pick");
@@ -1619,7 +1622,7 @@ export async function render(view, { feedId: routeFeed, query }) {
       openCourses(courses, grammar);
     });
   }
-  /** The Grammar and Basics tabs of the kind of Arabic chosen (or of the language learned). */
+  /** Words or Grammar (the kind showing) for the kind of Arabic chosen (or the language learned). */
   async function openCourses(courses, grammar) {
     if (closeCourse) closeCourse();
     if (closeGrammar) closeGrammar();
@@ -1637,16 +1640,21 @@ export async function render(view, { feedId: routeFeed, query }) {
     note.hidden = !!(basics || choice);
     if (!basics && !choice) {
       $("#course-tabs").hidden = true;
-      note.textContent = "There is nothing in Basics for this language yet.";
+      note.textContent = kind === "grammar" ? "There are no grammar lessons for this language yet." : "There is no word list for this language yet.";
       return;
     }
     root.querySelector('#course-tabs [data-tab="basics"]').hidden = !basics;
     // (its name is "Frequency words" whatever the list's length, a dialect's 300 too: the owner, 2026-11-27)
     root.querySelector('#course-tabs [data-tab="grammar"]').hidden = !choice;
     $("#course-tabs").hidden = false;
-    let chosen = "";
-    try { chosen = sessionStorage.getItem("courseTab") || ""; } catch { /* storage off */ }
-    showCourseTab(courseTabChoice({ basics, grammar: !!choice, asked: query.get("tab") || "", chosen }));
+    const tab = kind === "grammar" ? "grammar" : "basics";
+    $("#course-tabs").hidden = true; // (Words and Grammar are kinds of their own now)
+    if (tab === "grammar" ? !choice : !basics) {
+      note.hidden = false;
+      note.textContent = tab === "grammar" ? "There are no grammar lessons for this language yet." : "There is no word list for this language yet.";
+      return;
+    }
+    showCourseTab(tab);
   }
 
   // ----- wiring -----
@@ -1886,9 +1894,9 @@ export async function render(view, { feedId: routeFeed, query }) {
   }
   firstVisitTour("library", root, [
     { target: "#feed-list", title: "What to show",
-      text: "Switch between Basics, podcasts, YouTube videos, webpages, books, audiobooks, reels and your own videos." },
-    { target: "#course-tabs", title: "Basics, for a start",
-      text: "New to the language? Frequency words teaches the most common words, 50 at a time, and Grammar has short lessons for making sentences of your own: enough to start on real podcasts, videos and books." },
+      text: "Switch between Words, Grammar, podcasts, YouTube videos, webpages, books, audiobooks, reels and your own videos." },
+    { target: "#lib-courses", title: "Words and Grammar, for a start",
+      text: "New to the language? Words teaches the most common words, 50 at a time, and Grammar has short lessons for making sentences of your own: enough to start on real podcasts, videos and books." },
     { target: "#podcast-list", title: "Your podcasts and channels", text: "Tap one to see only its episodes or videos." },
     { target: "#tabs", title: "Filter by progress",
       text: "Show everything, or only what's not started, waiting, being transcribed, done or failed. The numbers count each." },

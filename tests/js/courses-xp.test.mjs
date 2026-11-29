@@ -176,28 +176,27 @@ test("Basics opens on the Frequency words, unless a link asks for Grammar or the
   assert.equal(courseTabChoice({}), "");
 });
 
-test("the Library puts the Frequency words first and keeps a chosen tab for this visit only", () => {
+test("Words and Grammar are two kinds of Content, the words first; the kind says which course shows (no tab row)", () => {
   const library = read("web/js/pages/library.js");
-  // (first in the row: on the left, or on the right in a right-to-left language, as the row follows the page)
-  assert.ok(library.indexOf('data-tab="basics"') < library.indexOf('data-tab="grammar"'), "the words first");
-  assert.ok(library.includes('<span class="words-label">Frequency words</span>'));
+  // (the owner, 2026-11-28: "Basics should be split into two separate sections in Content: one for words and another for basic grammar")
+  assert.ok(library.indexOf('{ key: "courses", label: "Words"') < library.indexOf('{ key: "grammar", label: "Grammar"'), "the words first");
   assert.ok(!library.includes("First {0} words"));
-  assert.match(library, /sessionStorage\.setItem\("courseTab", b\.dataset\.tab\)/);
-  // (DLI was a third tab here until 2026-11-27; it is the Library's own DLI entry now: dli.test.mjs)
-  assert.match(library, /courseTabChoice\(\{ basics, grammar: !!choice, asked: query\.get\("tab"\) \|\| "", chosen \}\)/);
+  assert.match(library, /const tab = kind === "grammar" \? "grammar" : "basics";\n\s*\$\("#course-tabs"\)\.hidden = true;/);
+  assert.match(library, /showCourseTab\(tab\);/);
+  assert.doesNotMatch(library, /courseTabChoice\(/, "no tab is chosen any more: the kind is");
   assert.doesNotMatch(library, /localStorage\.(get|set)Item\("courseTab"/);
 });
 
 // ---------- the Library's empty kinds ----------
 
-test("every Library kind but Basics, Conversation, Lessons and DLI says how to add things with the + button", () => {
+test("every Library kind but Words, Grammar, Conversation, Lessons and DLI says how to add things with the + button", () => {
   const library = read("web/js/pages/library.js");
   const kinds = library.slice(library.indexOf("const KINDS = ["), library.indexOf("];", library.indexOf("const KINDS = [")));
   const entries = kinds.split(/\n\s*\{ key: /).slice(1);
-  assert.equal(entries.length, 15); // (Favourites, prototype favourites, the fifteenth: the heart marks things, nothing is added there) (Home, the bubble map, a fourteenth: nothing to add there either) (Audiobooks was the tenth; Conversation, which has nothing to add, the eleventh; Lessons, with its own Add button, the twelfth; DLI, a DLI student's own material, the thirteenth)
+  assert.equal(entries.length, 16); // (Grammar, split from Basics on 2026-11-28, the sixteenth) (Favourites, prototype favourites, the fifteenth: the heart marks things, nothing is added there) (Home, the bubble map, a fourteenth: nothing to add there either) (Audiobooks was the tenth; Conversation, which has nothing to add, the eleventh; Lessons, with its own Add button, the twelfth; DLI, a DLI student's own material, the thirteenth)
   for (const e of entries) {
     const key = /^"(\w+)"/.exec(e)[1];
-    if (key === "home" || key === "favourites" || key === "courses" || key === "conversation" || key === "lessons" || key === "dli") { assert.doesNotMatch(e, /empty:/); continue; }
+    if (key === "home" || key === "favourites" || key === "courses" || key === "grammar" || key === "conversation" || key === "lessons" || key === "dli") { assert.doesNotMatch(e, /empty:/); continue; }
     assert.match(e, /empty: "Add [^"]+ with the \+ button below[^"]*"/, key);
   }
   assert.match(library, /<h2 class="le-title">Nothing here yet<\/h2>/);

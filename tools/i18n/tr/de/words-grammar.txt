@@ -1,0 +1,16 @@
+# Content's Words and Grammar (split from Basics) and the Review banner's Get words choice (2026-11-28).
+37d230eb	Eine Wortliste für {0} ist unterwegs. Bis dahin kannst du auf der Vokabelseite mit „Wörter hinzufügen“ Wörter hinzufügen.
+0995fb1f	Lernst du Arabisch mit einem Dialekt, der unter Inhalte → Wörter gewählt ist, kommen die Sätze aus diesem Dialekt, wo es welche gibt.
+327d5f8f	Wörter aus arabischen Dialekten liest eine Stimme aus diesem Dialekt: levantinische Wörter aus „Wörter“ Amany (Syrien), ägyptische Salma (Ägypten), irakische Bassel (Irak), der das irakische g und tsch spricht, und Golf-Wörter Hamed (Saudi-Arabien). Andere Wörter folgen dem Dialekt, der unter Inhalte → Wörter gewählt ist, oder der Stimme unten für Hocharabisch. Marokkanische Wörter behalten die Stimme unten: Noch spricht keine Azure-Stimme marokkanisches Arabisch gut.
+a19f5dfc	Für diese Sprache gibt es noch keine Grammatiklektionen.
+6aace519	Für diese Sprache gibt es noch keine Wortliste.
+2e014028	Wechsle zwischen Wörtern, Grammatik, Podcasts, YouTube-Videos, Webseiten, Büchern, Hörbüchern, Reels und deinen eigenen Videos.
+78a4fd72	Wörter und Grammatik, für den Anfang
+fe31e600	Neu in der Sprache? Wörter bringt dir die häufigsten Wörter bei, 50 auf einmal, und Grammatik hat kurze Lektionen, mit denen du eigene Sätze bildest: genug, um mit echten Podcasts, Videos und Büchern anzufangen.
+9f32ce37	Mehr Wörter holen
+82e77f98	Lerne aus dem, was du schaust und liest
+e4ad1f32	Öffne unter Inhalte ein Video, einen Podcast, ein Reel oder ein Buch. Tippe auf ein Wort, das du nicht kennst, und füge es mit seinem Satz zu deinen Karten hinzu.
+0202f46d	Noch nichts unter Inhalte? Füge dort etwas mit der Taste + hinzu.
+df976f3b	Lerne die häufigsten Wörter
+1557c0f1	Die Wörter, die dir am häufigsten begegnen, 50 auf einmal. Öffnet „Wörter“ bei deiner nächsten Einheit.
+b5e91ad7	<0>Finde etwas zum Lernen.</0> Fang unter Inhalte mit Wörtern und Grammatik an, wenn die Sprache neu für dich ist, oder tippe auf <1>+</1> für YouTube-Videos, Podcasts, Webseiten und Bücher.

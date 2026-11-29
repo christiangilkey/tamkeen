@@ -10,7 +10,7 @@ const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), "utf8")
 const library = read("web/js/pages/library.js");
 const vocab = read("web/js/pages/vocab.js");
 
-test("Courses is the Library's first kind", () => {
+test("Words and Grammar are the Library's first kinds", () => {
   const kinds = library.slice(library.indexOf("const KINDS = ["), library.indexOf("];", library.indexOf("const KINDS = [")));
   const every = [...kinds.matchAll(/key: "(\w+)"/g)].map((m) => m[1]);
   // (Favourites, prototype "favourites", sits right after Home: favourites.test.mjs)
@@ -18,9 +18,10 @@ test("Courses is the Library's first kind", () => {
   const keys = every.filter((k) => k !== "favourites");
   // (Home, the bubble map, comes first for the owner's devices: prototype "library_home", libraryhome.test.mjs)
   assert.equal(keys[0], "home");
-  assert.equal(keys[1], "courses");
-  assert.equal(keys[2], "conversation"); // speaking practice, a panel of its own like Courses (conversepanel.js)
-  assert.equal(keys[3], "podcasts");
+  assert.equal(keys[1], "courses"); // Words (its key kept from Courses, then Basics, so old links and saved choices still work)
+  assert.equal(keys[2], "grammar"); // (split from Basics: the owner, 2026-11-28)
+  assert.equal(keys[3], "conversation"); // speaking practice, a panel of its own like Words (conversepanel.js)
+  assert.equal(keys[4], "podcasts");
   // Lesson bundles (a panel of its own too, lessonpanel.js) are "My files", the last kind, after My videos and My audio
   // (the owner, 2026-11-17: "Lessons should be My Files and should be at the far right with my videos and my audios").
   // (After them, for DLI teachers and students only, the Classroom they share: prototype "classroom".)
@@ -52,10 +53,11 @@ test("links meant for the podcasts say so (plain #/library is now Courses)", () 
   }
 });
 
-test("Courses shows the basics and grammar panels, and no episodes", () => {
+test("Words and Grammar show the basics and grammar panels, and no episodes", () => {
   assert.match(library, /import \{ courseIndex, coursePanel \} from "\.\.\/components\/coursepanel\.js";/);
   assert.match(library, /import \{ grammarFor, grammarIndex, grammarPanel \} from "\.\.\/components\/grammarpanel\.js";/);
-  assert.match(library, /const panelKind = \(k\) => k === "home" \|\| k === "courses" \|\| k === "conversation" \|\| k === "lessons" \|\| k === "classroom" \|\| k === "dli";/);
+  assert.match(library, /const panelKind = \(k\) => k === "home" \|\| k === "courses" \|\| k === "grammar" \|\| k === "conversation" \|\| k === "lessons" \|\| k === "classroom" \|\| k === "dli";/);
+  assert.match(library, /if \(kind === "courses" \|\| kind === "grammar"\) \{ showCourses\(\); return; \}/);
   assert.match(library, /if \(panelKind\(kind\)\) return; \/\/ no episodes/);
   assert.match(library, /root\.classList\.toggle\("courses-kind", panelKind\(kind\)\)/, "no list and no + button for either");
   assert.match(library, /if \(kind === "conversation"\) \{ showConversation\(\); return; \}/);
@@ -68,18 +70,20 @@ test("the Vocab page no longer hosts the courses", () => {
   assert.doesNotMatch(vocab, /coursepanel|grammarpanel|id="vtabs"|data-tab="basics"/);
 });
 
-test("the kind is called Basics, never Courses (the owner: \"I don't want people thinking this is a 'course' app\")", () => {
-  assert.match(library, /{ key: "courses", label: "Basics", icon: "learn"/);
-  assert.doesNotMatch(library, /label: "Courses"|"Your courses"|There are no courses/);
-  // (the word list's tab is "Frequency words", whatever its length: the owner, 2026-11-27)
-  assert.ok(library.includes('<span class="words-label">Frequency words</span>'));
+test("the kinds are called Words and Grammar, never Courses (the owner: \"I don't want people thinking this is a 'course' app\")", () => {
+  assert.match(library, /{ key: "courses", label: "Words", icon: "words"/);
+  assert.match(library, /{ key: "grammar", label: "Grammar", icon: "grammar"/);
+  assert.doesNotMatch(library, /label: "Courses"|label: "Basics"|"Your courses"|There are no courses|nothing in Basics/);
+  const icons = read("web/js/icons.js");
+  assert.match(icons, /\n  words: `/);
+  assert.match(icons, /\n  grammar: `/);
 });
 
-test("Basics and its tab names are translated into every language the app speaks", () => {
+test("Words and Grammar are translated into every language the app speaks", () => {
   const strings = JSON.parse(read("tools/i18n/strings.json"));
-  for (const k of ["Basics", "Frequency words"]) assert.ok(strings.some((s) => s.k === k), `extracted: ${k}`);
+  for (const k of ["Words", "Grammar"]) assert.ok(strings.some((s) => s.k === k), `extracted: ${k}`);
   for (const code of ["ar", "ca", "ceb", "de", "es", "fa", "fr", "hi", "it", "ja", "ko", "pt", "ru", "th", "tl", "zh"]) {
     const dict = JSON.parse(read(`web/i18n/${code}.json`));
-    for (const k of ["Basics", "Frequency words"]) assert.ok(dict[k], `${code}: ${k}`);
+    for (const k of ["Words", "Grammar"]) assert.ok(dict[k], `${code}: ${k}`);
   }
 });
