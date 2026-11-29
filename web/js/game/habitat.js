@@ -631,7 +631,6 @@ export function habitat() {
   }
   function goThrough(to) {
     closeActs();
-    closeActs();
     if (intro) intro.skip(); // (sent somewhere else mid-scene: the scene ends)
     const knockScene = to === "yard" && view === "room" && knocking(); // (out of the door the first time: the knock's scene)
     // whatever it was carrying is put down where it stood, on this side of the door
