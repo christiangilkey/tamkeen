@@ -460,3 +460,11 @@ test("Keep playing's compact box on the farm page: the field is fitted again to 
   assert.match(css, /\.rp-practising \.farmp-field \{ margin-block: auto; \}\n {2}\.rp-practising \.farmp-foot \{ flex: none; \}/);
   assert.match(css, /\.live-wrap\.rp-practising > \.fish, \.live-wrap\.rp-practising > \.farmp \{ flex: 1 1 0; \}/, "the farm gets the rest, as the pond does");
 });
+
+test("a mouse over a spot check's or Keep playing's buttons keeps their pixel colour (app.css's button:hover lost)", () => {
+  // (the meanings and Done turned the light --surface-2 under a mouse: button:hover:not(:disabled) is 0,2,1; these 0,3,0)
+  const css = src("css/review.css");
+  assert.match(css, /\n\.rp-opt:hover:not\(:disabled\) \{ background: var\(--game-night-3\); filter: brightness\(1\.2\); \}/);
+  assert.match(css, /\n\.rp-practice-done:hover:not\(:disabled\) \{ background: var\(--game-night-3\); filter: brightness\(1\.2\); \}/);
+  assert.match(src("css/app.css"), /button:hover:not\(:disabled\), \.btn:hover \{ background: var\(--surface-2\);/, "the rule they beat");
+});

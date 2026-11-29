@@ -836,6 +836,8 @@ body.rv-open { overflow: hidden; }
 .rp-opt:disabled { opacity: 1; cursor: default; }
 .rp-opt:disabled:not(.right):not(.wrong) { opacity: .5; }
 .rp-opt:active:not(:disabled) { transform: translateY(3px); border-bottom-width: 2px; }
+/* (a mouse over one: a little brighter, its own colour kept; app.css's button:hover would turn it the light --surface-2) */
+.rp-opt:hover:not(:disabled) { background: var(--game-night-3); filter: brightness(1.2); }
 .rp-key { position: static; flex: none; display: inline-grid; place-items: center; width: 22px; height: 22px; background: var(--gold); color: var(--gold-ink);
   font-size: var(--fs-12); font-weight: 700; opacity: 1; clip-path: polygon(0 4px, 4px 4px, 4px 0, calc(100% - 4px) 0, calc(100% - 4px) 4px, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) calc(100% - 4px),
     calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 4px), 0 calc(100% - 4px)); }
@@ -861,6 +863,7 @@ body.rv-open { overflow: hidden; }
   background: var(--game-night-3); color: var(--game-on); border-bottom: 5px solid color-mix(in srgb, var(--game-black) 45%, var(--game-night-3));
   font: inherit; font-size: var(--fs-14); font-weight: 700; transition: transform .06s, border-bottom-width .06s; }
 .rp-practice-done:active { transform: translateY(3px); border-bottom-width: 2px; }
+.rp-practice-done:hover:not(:disabled) { background: var(--game-night-3); filter: brightness(1.2); } /* (as the meanings' hover) */
 @media (prefers-reduced-motion: reduce) { .rp-practice-done { transition: none; } }
 /* The Get more words box (review/morewords.js, prototype "more_words") in this box's arcade look, over the plain
    reviewer too (the owner, 2026-11-29: "I want the popup it brings up to fit our games styling, specifically the styling
@@ -884,7 +887,6 @@ body.rv-open { overflow: hidden; }
 .mw-back .modal-body { padding: var(--s-12); }
 .mw { display: flex; flex-direction: column; gap: var(--s-8); }
 .mw .mw-opt { width: 100%; min-height: 52px; white-space: normal; }
-.mw .mw-opt:hover:not(:disabled) { background: var(--game-night-3); filter: brightness(1.2); }
 .mw-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--s-4); }
 .mw-text strong { font-size: var(--fs-16); font-weight: 700; }
 .mw-text span { font-size: var(--fs-14); font-weight: 400; line-height: var(--lh-text); color: color-mix(in srgb, var(--game-on) 72%, transparent); }
