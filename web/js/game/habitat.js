@@ -563,7 +563,7 @@ export function habitat() {
   let intro = null;        // the scene playing outside (intro-ui.js doorScene), or null
   let knockAgain = false;  // (prototype only: the owner held the door to see it again)
   let knockT0 = performance.now(), knockSounded = -1;
-  const knocking = () => knockOn() && (knockAgain || knockDue(game));
+  const knocking = () => knockOn() && !isEgg() && (knockAgain || knockDue(game)); // (never for an egg: knockDue)
   const skipBtn = $(".intro-skip");
   skipBtn.addEventListener("click", (e) => { e.stopPropagation(); if (intro) intro.skip(); });
   function startIntro() {
@@ -683,6 +683,7 @@ export function habitat() {
     else if (to === "yard") { pet.x = YARD_DOOR_SPOT.x; pet.y = YARD_DOOR_SPOT.y; walkTo({ x: YARD_DOOR_SPOT.x + 40, y: YARD_DOOR_SPOT.y + 30 }); }
     else { pet.x = ROOM.doorSpot.x; pet.y = ROOM.doorSpot.y; walkTo({ x: ROOM.doorSpot.x - 50, y: 116 }); }
     if (knockScene) startIntro();
+    else if (from === "room" && to === "yard" && knockOn() && isEgg() && markScene(game, KNOCK)) saveGame(); // (an egg carried out: it has been outside, so no knock once it hatches)
   }
   /** Straight to a place, no walking (the big tiles): "room" (the middle of its room), or a village station's spot. */
   function teleportTo(where) {

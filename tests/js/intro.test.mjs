@@ -3,25 +3,29 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { BEATS, KNOCK, KNOCK_ROUND, beatAt, beenOutside, hadScene, introSpots, knockAt, knockDue, lostLine, markScene } from "../../web/js/game/intro.js";
+import { BEATS, KNOCK, KNOCK_ROUND, beatAt, beenOutside, hadScene, hatched, introSpots, knockAt, knockDue, lostLine, markScene } from "../../web/js/game/intro.js";
 import { YARD_DOOR_SPOT } from "../../web/js/game/yard.js";
 import { knockLook } from "../../web/js/game/intro-ui.js";
 import { GLYPH_COUNT } from "../../web/js/game/muffles.js";
 import { combine } from "../../web/js/game/merge.js";
 import { normalize } from "../../web/js/game/rules.js";
 import { PROTOTYPES } from "../../web/js/prototype.js";
+import { STAGES } from "../../web/js/game/data.js";
 
 const read = (p) => readFileSync(new URL(p, import.meta.url));
 /** A PNG's width and height (from its header). */
 const size = (p) => { const b = read(p); return [b.readUInt32BE(16), b.readUInt32BE(20)]; };
 
-test("it starts as a prototype, not released", () => {
+test("a row in PROTOTYPES (released or not: the owner switches it on for everyone in v0.80.0)", () => {
   assert.ok(PROTOTYPES.door_knock);
-  assert.equal(PROTOTYPES.door_knock.released, false);
+  assert.equal(typeof PROTOTYPES.door_knock.released, "boolean");
 });
 
-test("a new player's door knocks; once the scene has played it never does again", () => {
-  const game = normalize({});
+/** A new game whose creature has hatched (just past the egg stage). */
+const hatchedGame = (s = {}) => { const g = normalize(s); g.creature.growth = STAGES[1].from; return g; };
+
+test("a new player's door knocks once the creature hatches; once the scene has played it never does again", () => {
+  const game = hatchedGame();
   assert.deepEqual(game.scenes, []);
   assert.equal(knockDue(game), true);
   assert.equal(markScene(game, KNOCK), true);
@@ -29,6 +33,20 @@ test("a new player's door knocks; once the scene has played it never does again"
   assert.equal(knockDue(game), false);
   assert.equal(markScene(game, KNOCK), false, "kept once");
   assert.deepEqual(game.scenes, [KNOCK]);
+});
+
+test("no knock while it is an egg (the owner, 2026-11-29): it waits for the hatching", () => {
+  const egg = normalize({});
+  assert.equal(hatched(egg), false, "a new game starts with an egg");
+  assert.equal(knockDue(egg), false);
+  egg.creature.growth = STAGES[1].from;
+  assert.equal(hatched(egg), true);
+  assert.equal(knockDue(egg), true, "hatched and never outside: it knocks");
+  assert.equal(hatched({ roster: [{ seed: 1, growth: 0 }, { seed: 2, growth: 0.5 }], active: 1 }), true, "the active one counts");
+  assert.equal(hatched({ roster: [{ seed: 1, growth: 0.5 }, { seed: 2, growth: 0 }], active: 1 }), false, "a new egg out in the habitat: no knock");
+  const src = read("../../web/js/game/habitat.js").toString();
+  assert.match(src, /const knocking = \(\) => knockOn\(\) && !isEgg\(\)/, "not even the prototype's knock-again for an egg");
+  assert.match(src, /from === "room" && to === "yard" && knockOn\(\) && isEgg\(\) && markScene\(game, KNOCK\)/, "an egg carried outside keeps it as had");
 });
 
 test("a player who has been outside before the knock existed never sees it", () => {
@@ -39,7 +57,7 @@ test("a player who has been outside before the knock existed never sees it", () 
   assert.equal(beenOutside({ quests: { done: {}, on: { "pip-loaf": { s: 0 } } } }), true, "took a Muffle's quest");
   assert.equal(beenOutside({ home: { spots: { "decor/bed": { x: 1, y: 2 } } } }), false, "moved a bed indoors");
   assert.equal(beenOutside({ home: { spots: { "decor/flower_red": { x: 1, y: 2 } } } }), true, "set a flower down outside");
-  assert.equal(knockDue({ farm: { fence: 1, plots: {} }, scenes: [] }), false);
+  assert.equal(knockDue({ farm: { fence: 1, plots: {} }, scenes: [], roster: [{ seed: 1, growth: 0.5 }] }), false);
 });
 
 test("the scene's beats come in the owner's order, and it hands control back", () => {

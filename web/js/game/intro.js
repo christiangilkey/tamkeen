@@ -10,6 +10,7 @@
 // Why only symbols (the owner's canon, 2026-11-28): the Muffles' words were taken by The Forgetting, the purple fog the
 // Word Collector cast; so this Muffle, the first one met, can say nothing yet. No story text beyond its glyphs.
 
+import { stageOf } from "./genome.js";
 import { glyphsFor } from "./muffles.js";
 import { isIndoor } from "./room.js";
 
@@ -40,8 +41,17 @@ export function beenOutside(game) {
   return !!spots && Object.keys(spots).some((id) => !isIndoor(id)); // (set down outside by the creature)
 }
 
-/** Whether the door should knock (and opening it play the scene): not had yet, and not a game already out before. */
-export const knockDue = (game) => !!game && !hadScene(game, KNOCK) && !beenOutside(game);
+/** Whether the creature out in the habitat (`game.creature`, else the roster's active one) has hatched: no knock for an
+ * egg (the owner, 2026-11-29: "the knocking doesn't happen until the creature is actually a creature and not an egg"). */
+export function hatched(game) {
+  const roster = game && Array.isArray(game.roster) ? game.roster : [];
+  const c = (game && game.creature) || roster[game && game.active] || roster[0];
+  return !!c && stageOf(Number(c.growth) || 0).id !== "egg";
+}
+
+/** Whether the door should knock (and opening it play the scene): hatched, not had yet, and not a game already out
+ * before. (An egg carried out of the door keeps the scene as had: habitat.js goThrough.) */
+export const knockDue = (game) => !!game && hatched(game) && !hadScene(game, KNOCK) && !beenOutside(game);
 
 /** Where the two stand in the scene, from the spot the creature comes out of the door (yard.js YARD_DOOR_SPOT): the
  * creature down on the dirt path in front of the door, the Muffle facing it on the same path, a creature's width or
