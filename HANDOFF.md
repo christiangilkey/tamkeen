@@ -10713,6 +10713,20 @@ folder, `glyph-reward-2*` (2l the plan v4, 2m the beach/boathouse/cobble fixes, 
   pictures (the owner chose method B for those).
 - Tests: `tests/js/glyphcove.test.mjs`. Toasts translated in `tools/i18n/tr/*/lantern-cove.txt`.
 
+## The Forgetting's last wisps (prototype `fog_wisps`, 2026-11-29, NOT released; "Glyph rewards" side session)
+The lore's part 4 (side-session notes `forgetting-lore-outline.md`; mock-ups `fog-wisps-1..3`; the owner: "those are
+good"). Faint plum mist hangs over the places not opened yet. The North Road steps on the trail (until 2,000 known
+words), the cave's dark corners (until the glyph awakens, 3,000), the dark lighthouse in Lantern Cove (until 1,000).
+- **Where:** `web/js/game/glyphfog.js` (pure: `FOG_PLACES`, each with its view, chapter, word count and wisps;
+  `fogStrength(known, at, reached)` 1 far off or before the count is in, thinning to 0 at the count, 0 once the chapter
+  is reached; `wispCount` fewer, `wispAlpha` fainter) and `glyphfog-ui.js fogScene` (drifts, bobs, breathes, ripples
+  through 3 frames; still with "reduce motion"). habitat.js `fogOn()` = rewardsOn() && feature("fog_wisps"), drawn
+  last in the view (over the night and the lights), with the glyph's own count (`glyphHere().known`). Only drawn:
+  nothing is blocked, taps go through.
+- **Art:** `web/game-art/glyph/fog_wisps.png` (3 shapes x 3 frames of 48 x 16, see-through), drawn with draw_pixels
+  from `game/art-src/glyph/plans/fog_art.py` (fog_wisps.txt) into `game/art-src/glyph/fog_wisps.aseprite`, 0 px off.
+- Tests: `tests/js/glyphfog.test.mjs`.
+
 ## Favourites: a heart on everything, and a Favourites place in Content (2026-11-28; prototype `favourites`, NOT released)
 
 The owner, 2026-11-28: "I should be able to mark some of the reels as my favorites as well and have those in a separate

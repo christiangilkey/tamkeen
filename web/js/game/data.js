@@ -721,6 +721,7 @@ export function artFiles() {
   for (const [id, size] of [["tall_house", [96, 61]], ["laundry", [46, 26]], ["cottage", [112, 44]], ["long_house", [156, 56]],
     ["hill_house", [50, 44]], ["fish_rack", [40, 30]], ["boathouse", [88, 56]], ["tiny_hut", [60, 36]], ["round_house", [88, 46]],
     ["balcony_house", [104, 70]], ["boat", [40, 18]], ["stilt_house", [92, 62]], ["lighthouse", [144, 120]]]) extra(`cove/${id}.png`, size);
+  extra("glyph/fog_wisps.png", [144, 48]); // (prototype "fog_wisps", glyphfog-ui.js: the Forgetting's last wisps, 3 shapes x 3 frames)
   // The seasonal festival (prototype "seasons_festival", festival-ui.js; hand-drawn: game/art-src/festival/)
   for (const s of ["spring", "summer", "autumn", "winter"]) { extra(`festival/bunting_${s}.png`, [48, 12]); extra(`festival/${s}_table.png`, [36, 26]); }
   extra("festival/lantern.png", [10, 16]);

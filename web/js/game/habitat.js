@@ -70,6 +70,8 @@ import { FIRE, FIRE_FRONT, LISTENERS, LOGS, OVERLOOK_IN, OVERLOOK_UP, OVERLOOK_W
 import { awakenLight, circleScene, fireLight, momentOf, overlookLights, overlookScene, ringScene, songScene, stepsScene } from "./glyphrewards-ui.js";
 import { COVE_DOWN, COVE_IN, COVE_WALK, SOUTH_BOTTOM, coveBlocked, coveCamera, coveMap, onSouthPath, tapCove } from "./glyphcove.js";
 import { coveLights, coveScene } from "./glyphcove-ui.js";
+import { fogPlace, fogStrength } from "./glyphfog.js";
+import { fogScene } from "./glyphfog-ui.js";
 import { darkAt, hourOf, isNight, rainyOn } from "./daylight.js";
 import { glows, nightShade, rainDrops, rainShade } from "./daylight-ui.js";
 import { DECALS, PROPS, ROOFS, ROOF_EXTRAS, SHEETS, TILE, drawCorners, roofRows } from "./battlemap.js";
@@ -507,6 +509,10 @@ export function habitat() {
   const lighthouseOn = () => coveOn() && hasChapter(game, "lighthouse");
   if (view === "overlook" && !northOn()) view = trailOn() ? "trail" : "yard";
   if (view === "cove" && !coveOn()) view = "yard";
+  // (prototype "fog_wisps", glyphfog.js: the Forgetting's last wisps over what isn't open yet, thinning as words are learnt)
+  const fogOn = () => rewardsOn() && feature("fog_wisps");
+  const fogHere = (p) => ((p.view === "trail" ? inTrail() : p.view === "cave" ? inCave() : p.view === "cove" ? inCove() : false)
+    ? fogStrength(glyphHere().known, p.at, hasChapter(game, p.chapter)) : 0);
   if ((view === "trail" || view === "cave") && !trailOn()) view = "yard";
   const glyphHere = () => glyphNow() || {}; // (glyph-ui.js: the counts, once they are in)
   const caveBurst = {}; // (a mini glyph newly lit: its slot -> when its sparks began)
@@ -1507,6 +1513,7 @@ export function habitat() {
     if (inYard() && festOn()) festivalOverlay(ctx, { img: yimg, cam: cam(), w: W, h: H, dark, t: now }); // (the festival's snow or petals, its fireworks after dark)
     if (inCave()) caveLight(ctx, { now, w: W, h: H, known: glyphHere().known || 0, tablets: glyphHere().tablets, minis: glyphHere().mini || [] }); // (always dark in there: its own light)
     if (inCave() && awakeOn()) awakenLight(ctx, now); // (the glyph awake: its ring's light, the cave brighter)
+    if (fogOn()) { const fp = fogPlace(view); const fs = fp ? fogHere(fp) : 0; if (fs > 0) fogScene(ctx, { img: yimg, place: fp, strength: fs, now }); } // (last: over the night and the lights)
     if (lanternNight()) { // (Lantern soup: the glow, and now and then a Muffle comes to say a word)
       const g2 = ctx.createRadialGradient(pet.x, feet - 10, 2, pet.x, feet - 10, 34);
       g2.addColorStop(0, "rgba(255, 214, 120, 0.45)"); g2.addColorStop(1, "rgba(255, 214, 120, 0)");
