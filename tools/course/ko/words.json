@@ -1,6 +1,6 @@
 {
   "lang": "ko",
-  "title": "Korean basics",
+  "title": "Korean words",
   "variety": "Standard Korean (Seoul), polite 요 style",
   "planned": 3000,
   "about": "The 3,000 most common words of Korean, most common first, 50 to a unit: words 1-1000 from wordfreq counts, words 1001-3000 weighted toward speech (70% film and TV subtitles, OpenSubtitles 2018, and 30% wordfreq; tools/course/ko/candidates.json), both grouped by dictionary word with tools/course/ko/rank_ko.mjs. Names of people and places, brand names and nationalities are left out. Particles (은/는, 을/를, 에 ...) count as words, as they do in Korean grammar; verb endings don't. Verbs and adjectives are given in their dictionary form (가다), and the sentence uses the form people say (가요). Each word has one short everyday sentence that uses it the way native speakers do, mostly in the polite 요 style, with its English translation; ⟦ ⟧ marks the part that translates the word.",

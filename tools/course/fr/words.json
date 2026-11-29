@@ -1,6 +1,6 @@
 {
   "lang": "fr",
-  "title": "French basics",
+  "title": "French words",
   "variety": "French (France)",
   "about": "The most common words of spoken and written French, most common first, 50 to a unit: words 1-1000 by wordfreq counts, words 1001-3000 by a blend weighted toward speech (70% film and TV subtitles, 30% wordfreq), both grouped by dictionary word with tools/course/fr/rank.mjs. Names of people and places are left out. Each word has one short everyday sentence that uses it the way native speakers in France do, with its English translation; ⟦ ⟧ marks the part that translates the word.",
   "planned": 3000,

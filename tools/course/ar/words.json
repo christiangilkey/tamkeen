@@ -1,6 +1,6 @@
 {
   "lang": "ar",
-  "title": "Arabic basics",
+  "title": "Arabic words",
   "variety": "Modern Standard Arabic",
   "about": "The 3,000 most common words of Arabic, most common first, 50 to a unit: words 1-1000 from wordfreq counts, words 1001-3000 weighted toward speech (70% film and TV subtitles, OpenSubtitles 2018, and 30% wordfreq; tools/course/ar/candidates.json), both grouped by dictionary word with tools/course/rank.mjs. Names of people and places and nationalities are left out. Each word has one short everyday sentence that uses it the way native speakers do, fully vowelled, with its English translation; ⟦ ⟧ marks the part that translates the word.",
   "planned": 3000,

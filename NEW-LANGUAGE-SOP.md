@@ -493,7 +493,7 @@ words.json has its own `voice` or `audio:false`) and `cardvoice.js AZURE_VOICES`
    the same rank; `rank` must rise. Swear words in, group slurs out (Part A rule 11).
 5. Write batches of 100 in `tools/course/build/batch-<code>-NNN.json` as rows `[rank, word, pos, meaning,
    sentence, translation, form?, say?]` and add each with `.venv/Scripts/python.exe tools/course/add_batch.py
-   <code> <batch>`. Header of `tools/course/<code>/words.json`: `{lang, title "<Language> basics", variety,
+   <code> <batch>`. Header of `tools/course/<code>/words.json`: `{lang, title "<Language> words", variety,
    planned, about, words}` (+ optional `voice`, `audio:false`). **The title is permanent** (card folder names and
    dialect voices use it).
 6. Mark ⟦ ⟧ around each part of the sentence that carries the word (the build refuses otherwise; `5dbea791b`) and

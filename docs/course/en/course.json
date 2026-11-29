@@ -1,7 +1,7 @@
 {
  "format": 1,
  "lang": "en",
- "title": "English basics",
+ "title": "English words",
  "variety": "American English",
  "about": "The 3,000 most common words of English, most common first, 50 to a unit: words 1-1000 from wordfreq counts, words 1001-3000 weighted toward speech (70% film and TV subtitles, OpenSubtitles 2018, and 30% wordfreq; tools/course/en/candidates.json), both grouped by dictionary word with tools/course/en/rank_en.py. Names of people and places, nationalities and abbreviations are left out. Each word has a short, simple meaning in English and one short everyday sentence in American English that uses it the way native speakers do; ⟦ ⟧ marks the word in the sentence.",
  "planned": 3000,

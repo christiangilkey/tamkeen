@@ -1,7 +1,7 @@
 {
  "format": 1,
  "lang": "zh",
- "title": "Chinese basics",
+ "title": "Chinese words",
  "variety": "Mandarin Chinese (mainland standard, simplified characters)",
  "about": "The 3,000 most common words of Mandarin, most common first, 50 to a unit: words 1-1000 from wordfreq counts of written and spoken Mandarin, words 1001-3000 weighted toward speech (70% film and TV subtitles, OpenSubtitles 2018, and 30% wordfreq; tools/course/zh/candidates.json). Chinese words don't change form, so nothing needs grouping. Names of people and places are left out, and so are two words of the list put together (一个, 不是). Each word has its pinyin and a short English meaning, and one short everyday sentence in simplified characters that uses it the way native speakers do, with its English translation; ⟦ ⟧ marks the part that translates the word.",
  "planned": 3000,

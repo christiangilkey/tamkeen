@@ -1,7 +1,7 @@
 {
  "format": 1,
  "lang": "pt",
- "title": "Portuguese basics",
+ "title": "Portuguese words",
  "variety": "Brazilian Portuguese",
  "about": "The most common words of written and spoken Portuguese (wordfreq counts, grouped by dictionary word with tools/course/pt/rank.py), most common first, 50 to a unit. Names of people and places are left out. Each word has one short everyday sentence in Brazilian Portuguese (você for 'you') that uses it the way native speakers do, with its English translation; ⟦ ⟧ marks the part that translates the word.",
  "planned": 3000,

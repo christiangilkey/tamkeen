@@ -1,7 +1,7 @@
 {
  "format": 1,
  "lang": "ru",
- "title": "Russian basics",
+ "title": "Russian words",
  "variety": "Standard Russian",
  "about": "The 3,000 most common words of spoken and written Russian, most common first, 50 to a unit: words 1-1000 from wordfreq counts, words 1001-3000 weighted toward speech (70% film and TV subtitles, OpenSubtitles 2018, and 30% wordfreq; tools/course/ru/candidates.json), both grouped by dictionary word with tools/course/ru/rank.py and the OpenRussian.org dictionary; the two verbs of an aspect pair count as two words. Names of people and places are left out. Each word has one short everyday sentence that uses it the way native speakers do, written with ё and without stress marks, and its English translation; ⟦ ⟧ marks the part that translates the word. The meaning shows where the word's stress falls (до́ма), except in words of one vowel and words with ё, which is always stressed.",
  "planned": 3000,

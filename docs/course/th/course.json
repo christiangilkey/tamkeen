@@ -1,7 +1,7 @@
 {
  "format": 1,
  "lang": "th",
- "title": "Thai basics",
+ "title": "Thai words",
  "variety": "Central Thai (standard Thai, as spoken in Bangkok)",
  "about": "The most common words of Thai (the Thai National Corpus counts as PyThaiNLP publishes them, the same counts as the app's Thai word list; see tools/course/th/rank.py), most common first, 50 to a unit. Names of people, places and nationalities are left out, and so are pairs of words the corpus counts together (ก็คือ, หรือไม่). Each word has one short everyday sentence in central Thai that uses it the way native speakers do, with its English translation; ⟦ ⟧ marks the part that translates the word. Each meaning starts with the word's reading in brackets, in the Paiboon romanisation the app uses for Thai. Words 1001–3000 come from the shared Frequency words candidates (tools/course/th/candidates.json: 70% film and TV subtitles, 30% wordfreq; see tools/course/FREQUENCY-3000.md), in their order; from word 1001 on, the names of languages (ไทย, จีน, อังกฤษ …) are kept, as in the other languages' lists.",
  "planned": 3000,

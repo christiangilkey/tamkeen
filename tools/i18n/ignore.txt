@@ -695,6 +695,13 @@ b90d6e31  # Egyptian basics
 394a7a5c  # Gulf Arabic basics
 11b463eb  # Moroccan basics
 164bff8f  # Iraqi basics
+# ... and their titles since 2026-11-29 ("<Language> words"), the same data.
+6aec7c7c  # Arabic words
+2d4d8a05  # Levantine words
+d048e86f  # Egyptian words
+a07c4ca6  # Gulf Arabic words
+2d89a60e  # Moroccan words
+1c30420f  # Iraqi words
 b4cfe1f4  # a key's name (game/reveal.js), never on screen
 90ae822a  # This is only a part of the card's word… (mnemonic.js: told to the AI, not interface)
 f37f0591  # Week starting (dliweeks.js: a spreadsheet heading for the owner, never on screen)
