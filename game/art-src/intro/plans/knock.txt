@@ -1,0 +1,23 @@
+# knock: the marks beside the cottage door while a Muffle knocks (3 frames of 14 x 15: the hit, the marks flying out,
+# fading), planned by hand. Drawn just left of the door's leaf, the door rattling a pixel with each knock.
+# Frames start at x 0, 14 and 28.
+SIZE 42 15
+O=#120c18
+l=#fffaf2
+k=#f2ece2
+j=#dcd4cc
+@19 O @32 O
+@18 O k O @31 O j O
+@8 O @19 O l O @32 O k O
+@7 O l O @20 O l O @33 O
+@8 O l O @21 O
+@9 O
+@7 3O @17 4O @29 2O
+@6 O 3l O @16 O k 3l O @28 O j k O
+@7 3O @17 4O @29 2O
+@9 O
+@8 O l O @21 O
+@7 O l O @20 O l O @33 O
+@8 O @19 O l O @32 O k O
+@18 O k O @31 O j O
+@19 O @32 O

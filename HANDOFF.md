@@ -10849,3 +10849,29 @@ edit it myself to add new things they can say, as well as keep a record of what 
   entry `quest-<arc>-<step>` (place "quest"); a story's lines after it is told use `when: "after <arc>"`
   (`fits` needs `ctx.arcs`: habitat passes quests.arcsDone). The sheet has a **Quests** tab (Muffle / Story / Step /
   Quest / Pays / Keepsake / Line id / Status / Notes); syncing a new arc means a new `ARCS` entry plus its lines.
+
+## The knock at the door (prototype `door_knock`, 2026-11-28, NOT released; "Door-knock cutscene" side session)
+
+The owner: "if a player has never walked outside their house before, I want there to be a knocking animation on the
+door. And when the user opens the door, there will be a muffle waiting outside for them ... the muffle will try to speak
+to them, but it will only show the symbols. And then the creature will have a question mark box over their head, which
+will then go away. Then the muffle will run away, and then the user can move around after that."
+- **Rules** `web/js/game/intro.js` (pure): `knockDue(game)` = not had (`game.scenes` has no "knock") and not
+  `beenOutside` (a farm planted or fenced, a quest taken, a decoration set down outside: such players never see it).
+  `game.scenes` is a list of one-time scenes had (rules.js default and clean-up; merge.js and app/sync/gamemerge.py
+  keep the union, a fixture case). `BEATS` times the scene (step, turn, talk, ask, askFade, startle, run, end: control
+  back within 10.5 s, sooner once the Muffle is out of view); `knockAt` the knocks (3 in a round of 3.6 s; sound only
+  for the first `KNOCK_SOUNDS` = 5 rounds a visit). `lostLine()`: the Muffle's line as glyphs only (keys that are no
+  word in any taught language, so the known-words rule can never show one; the lore: The Forgetting took their words).
+- **Screen** `web/js/game/intro-ui.js`: `knockLook`/`drawKnock` (the leaf nudged a pixel, marks either side of the
+  door's arch); `doorScene` (the Muffle villager1 waits on the path below the mailbox, turns, talks, startles and runs
+  east with dust; the creature's "?" box at the world's pixel size). habitat.js: `startIntro` from `goThrough` (room to
+  yard while `knocking()`), the scene's drawables in `yardScene`, taps (click, hold, right-click) and keys held while it
+  plays, a small Skip (`.intro-skip`, the name button's look, top right; reachable by the controller's focus), the
+  hearts hidden meanwhile, `pet.head` kept for the box. Marked as had at its start (leaving half-way never replays it).
+  While unreleased, holding or right-clicking the room's door knocks again (`knockAgain`), for the owner to watch it.
+  Teleporting outside with a big tile does not count as walking out (the door keeps knocking until it is opened).
+- **Art** hand-drawn in Aseprite (`game/art-src/intro/`, plans in `plans/`, exports 0 px off): `web/game-art/intro/`
+  knock.png (3 frames of 14 x 15), ask.png (3 of 15 x 15), dust.png (3 of 8 x 6); `muffle/villager1_run.png` (3 of
+  40 x 40, played A B C B: the walk frames a pixel forward with new legs and a flying bobble, `plans/compose_run.py`).
+  Sounds (game.js sfx, synthesized): "knock", "huh", "babble". Tests: `tests/js/intro.test.mjs`.

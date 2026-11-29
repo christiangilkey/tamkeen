@@ -1,0 +1,26 @@
+# ask: the "?" box over the creature's head when the Muffle speaks only glyphs (3 frames of 15 x 15: popping up small,
+# then the box, then the box with its "?" a pixel higher; the game swaps the last two as a little wobble), planned by
+# hand. Paper lit from the top left, a 1 px shade beside the "?", the Muffles' own hood purple for the mark.
+SIZE 45 15
+O=#120c18
+l=#fffaf2
+k=#f2ece2
+j=#dcd4cc
+i=#bcb2b2
+B=#5e4ea0
+C=#3e2e6e
+................OOOOOOOOOOOOO..OOOOOOOOOOOOO.
+...............OllllllllllllkOOllllllllllllkO
+...............OlkkkkkkkkkkkjOOlkkkkBCCkkkkjO
+...............OlkkkkBCCkkkkjOOlkkkCkkkCjkkjO
+...............OlkkkCkkkCjkkjOOlkkkkkkkCjkkjO
+...............OlkkkkkkkCjkkjOOlkkkkkkCjkkkjO
+....OOOOOOO....OlkkkkkkCjkkkjOOlkkkkkCjkkkkjO
+...OllllllkO...OlkkkkkCjkkkkjOOlkkkkkkkkkkkjO
+...OlkCCCkjO...OlkkkkkkkkkkkjOOlkkkkkCjkkkkjO
+...OlkkkCkjO...OlkkkkkCjkkkkjOOlkkkkkkkkkkkjO
+...OlkkCkkjO...OlkkkkkkkkkkkjOOlkkkkkkkkkkkjO
+...OjjjjjjiO...OjjjjjjjjjjjjiOOjjjjjjjjjjjjiO
+....OjjOOOO.....OOOjjOOOOOOOO..OOOjjOOOOOOOO.
+....OjO...........OjO............OjO.........
+....OO............OO.............OO..........

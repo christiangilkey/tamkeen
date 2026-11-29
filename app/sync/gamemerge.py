@@ -344,7 +344,7 @@ def combine(mine: dict[str, Any], theirs: dict[str, Any]) -> dict[str, Any]:
     if party_b is not None and (party_a is None or _num(party_b.get("at")) > _num(party_a.get("at"))):
         out["party"] = party_b
 
-    for k in ("owned", "attacks", "badges", "tags", "glyphSeen"):
+    for k in ("owned", "attacks", "badges", "tags", "glyphSeen", "scenes"):  # (scenes: intro.js, each plays once)
         out[k] = _union(a.get(k), b.get(k))
     out["stats"] = _max_numbers(a.get("stats"), b.get("stats"))
     for k in ("best_streak", "known", "glyphReached"):

@@ -1,0 +1,13 @@
+# dust: the little puff kicked up behind the running Muffle (3 frames of 8 x 6: a puff, bigger, breaking up), planned
+# by hand in the dirt ramp's light end (ART-STYLE.md DIRT), soft like the ground (no outline), its lower right darker.
+SIZE 24 6
+6=#a4724a
+7=#bf8f5e
+8=#d8ae7a
+k=#f2ece2
+.................8....8.
+..........88.8..........
+...88....8kk887.8..8k..7
+..8k87...8k8877.........
+..7876...77876...7....6.
+...66.....666...........

@@ -117,6 +117,7 @@ export function newState(seed = (Math.random() * 2 ** 32) >>> 0) {
     gifts: {},   // gifts from Tamkeen's creator this game has had: gift id -> the glow it added (gifts.js)
     glyphReached: 0, // the Wellspring Glyph's chapters reached (glyph.js CHAPTERS, 0-6): kept, so their rewards stay
     glyphSeen: [],   // the chapters whose celebration has played (ids), so each plays once on any device
+    scenes: [],      // one-time scenes had (ids, intro.js: "knock", the Muffle at the door), so each plays once on any device
     updated_at: 0,
   });
 }
@@ -200,6 +201,7 @@ export function normalize(state) {
   s.reading = cleanReading(s.reading);
   s.glyphReached = Math.max(0, Math.min(6, Math.floor(Number(s.glyphReached) || 0)));
   s.glyphSeen = Array.isArray(s.glyphSeen) ? [...new Set(s.glyphSeen.filter((x) => typeof x === "string" && x.length <= 16))].slice(0, 12) : [];
+  s.scenes = Array.isArray(s.scenes) ? [...new Set(s.scenes.filter((x) => typeof x === "string" && x.length <= 24))].slice(0, 40) : [];
   s.loot = cleanLoot(s.loot); // the review rolls: streak, pity, finds (loot.js); older saves have none
   const done = s.finished && typeof s.finished === "object" ? s.finished : {};
   s.finished = Object.fromEntries(["netflix", "podcast"].map((k) =>

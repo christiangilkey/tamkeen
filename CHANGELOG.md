@@ -14,6 +14,7 @@ The app was called **Arabic Podcast Studio** until v0.8.0.
 
 ## Unreleased
 
+- **New (prototype, not yet for everyone):** **A knock at the door.** Until your creature has walked out of its cottage once, a Muffle knocks on the door: it rattles, little knock marks fly off it and you hear a soft knock. Open it and a short scene plays: the Muffle waiting outside tries to speak but only its forgotten glyphs come out, a "?" pops up over your creature and fades, and the Muffle runs off. About ten seconds, with a small Skip; it plays once per player, on any of your devices. Hand-drawn in Aseprite.
 - **Fixed:** **The pond's status line stays in view during spot checks and Keep playing.** On a phone the question box slid up over the line under the game ("The line flies out…", the spot-check meter); it now fits underneath, with the four answers two across, and on a short phone it scrolls instead of covering the game.
 - **Changed:** **Keep playing at the pond takes turns.** One answer casts the line and the next reels it in: a right answer lands the fish (Common or Uncommon, as before), a wrong one lets it get away and the next answer casts again. Practice still changes no schedule, memory calls, goal or streak.
 - **Fixed:** **Friends' streak numbers are sharp.** The small streak number beside a friend's name was blurry on phones (a 3 could look like an 8); it is now drawn at a size whose pixels land on the screen's own.

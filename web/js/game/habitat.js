@@ -48,7 +48,9 @@ import { PONDS, fishingOf, pondNeed } from "./fishing.js";
 import { aquariumView, drawTinyFish } from "./aquarium.js";
 import { TANK_SIZE } from "./fishdata.js";
 import { TIERS } from "./loot.js";
-import { feature } from "../prototype.js";
+import { feature, waiting } from "../prototype.js";
+import { BEATS, KNOCK, KNOCK_SOUNDS, knockDue, markScene } from "./intro.js";
+import { doorScene, drawKnock, knockLook } from "./intro-ui.js";
 import { arcsDone, questsNow } from "./quests.js";
 import { ROOM, blockedCells, cellKey, clampToFloor, depthScale, findPath, isIndoor, roomLayout, savedView, saveView, tapIn } from "./room.js";
 import { SHRINE } from "./yard.js";
@@ -127,6 +129,7 @@ export function habitat() {
     <div class="habitat-scene"><canvas width="${W * RES}" height="${H * RES}" aria-label="Your creature's habitat" role="button" tabindex="0"></canvas>
       <button type="button" class="habitat-name" title="Its name and how it grows"></button>
       <span class="habitat-about" hidden></span>
+      <button type="button" class="habitat-name intro-skip" style="left: auto; right: 8px" hidden>${t("Skip")}</button>
       <div class="pet-word" hidden><b></b><span></span></div><div class="pet-word muffle-say" hidden><b></b><span></span></div><span class="hab-hungry" hidden></span></div>
     <div class="habitat-hud">
       <div class="hud-top"><button type="button" class="hud-lv" id="g-lv" title="Your level: tap to see how XP works"><span class="hud-lv-n">Lv <b id="g-level"></b></span>
@@ -508,6 +511,31 @@ export function habitat() {
   const shownMinis = () => (glyphHere().mini || []).map((m) => m.slot);
   if (roomOn()) refreshGlyph(glyphChanged); // (counted once as Home opens, wherever the creature is: the village's rewards need it too)
   const inYard = () => roomOn() && view === "yard";
+  // ----- the knock at the door (prototype "door_knock", intro.js): until it has once gone outside, a Muffle knocks;
+  // opening the door plays a short scene (input held, a small Skip) -----
+  const knockOn = () => roomOn() && feature("door_knock");
+  let intro = null;        // the scene playing outside (intro-ui.js doorScene), or null
+  let knockAgain = false;  // (prototype only: the owner held the door to see it again)
+  let knockT0 = performance.now(), knockSounded = -1;
+  const knocking = () => knockOn() && (knockAgain || knockDue(game));
+  const skipBtn = $(".intro-skip");
+  skipBtn.addEventListener("click", (e) => { e.stopPropagation(); if (intro) intro.skip(); });
+  function startIntro() {
+    if (markScene(game, KNOCK)) saveGame(); // (kept from the start: leaving half-way never plays it twice)
+    knockAgain = false;
+    pet.x = YARD_DOOR_SPOT.x; pet.y = YARD_DOOR_SPOT.y; pet.wait = 99; pet.napUntil = 0;
+    if (!isEgg()) walkTo({ x: YARD_DOOR_SPOT.x + 4, y: YARD_DOOR_SPOT.y + 16 }); // (a few steps out of the door)
+    keysHeld.clear();
+    skipBtn.hidden = false;
+    intro = doorScene({
+      door: YARD_DOOR_SPOT,
+      say: glyphSay,
+      unsay: () => { msay.hidden = true; msayFor = null; },
+      sfx,
+      camRight: () => cam() + W,
+      done: () => { intro = null; skipBtn.hidden = true; pet.wait = 1; pet.path = []; pet.after = null; },
+    });
+  }
   // (prototype "boat", boat.js: the steam boat moored at the pier, whose end is a plank longer, with water east of it)
   const YARD_WALK_NOW = () => yardWalk(boatOn());
   const walkArea = () => (inRoom() ? ROOM.walk : inHall() ? HALL_WALK : inFarm() ? FARM_WALK : inTrail() ? TRAIL_WALK : inCave() ? CAVE_WALK : inOverlook() ? OVERLOOK_WALK : YARD_WALK_NOW());
@@ -573,6 +601,9 @@ export function habitat() {
     pet.moodT = Math.max(pet.moodT, 4); // (a tap wakes it: it was asked to come)
   }
   function goThrough(to) {
+    closeActs();
+    if (intro) intro.skip(); // (sent somewhere else mid-scene: the scene ends)
+    const knockScene = to === "yard" && view === "room" && knocking(); // (out of the door the first time: the knock's scene)
     // whatever it was carrying is put down where it stood, on this side of the door
     if (carry) { if (carry.held) { setSpot(game, carry.id, { x: pet.x, y: pet.y }); saveGame(); } carry = null; }
     const from = view;
@@ -597,10 +628,12 @@ export function habitat() {
     else if (to === "yard" && from === "trail") { pet.x = NORTH_TOP.x; pet.y = NORTH_TOP.y; walkTo({ x: NORTH_TOP.x, y: NORTH_TOP.y + 46 }); }
     else if (to === "yard") { pet.x = YARD_DOOR_SPOT.x; pet.y = YARD_DOOR_SPOT.y; walkTo({ x: YARD_DOOR_SPOT.x + 40, y: YARD_DOOR_SPOT.y + 30 }); }
     else { pet.x = ROOM.doorSpot.x; pet.y = ROOM.doorSpot.y; walkTo({ x: ROOM.doorSpot.x - 50, y: 116 }); }
+    if (knockScene) startIntro();
   }
   /** Straight to a place, no walking (the big tiles): "room" (the middle of its room), or a village station's spot. */
   function teleportTo(where) {
     if (!roomOn()) return;
+    if (intro) intro.skip();
     if (carry) { if (carry.held) { setSpot(game, carry.id, { x: pet.x, y: pet.y }); saveGame(); } carry = null; }
     const st = where === "room" || where === "hall" || where === "farm" ? null : stationById(where);
     if (where !== "room" && where !== "hall" && where !== "farm" && !st) return;
@@ -862,6 +895,7 @@ export function habitat() {
         } });
       }
     }
+    if (intro && inYard()) intro.scene(out, { ctx, now, img: yimg, k: creatureScale(), shadow: art.shadow_m, pet: { x: isEgg() ? YARD_EGG.x : pet.x, head: pet.head || feetNow() - 30 } }); // (the knock's scene)
     if (inFarm()) farmScene(out, now, sparkle);
     if (inHall() && championOn()) championScene(out, { ctx, now, img: yimg, k: creatureScale() }); // (the ranked champion's dais)
     if (inYard() && trailOn()) northScene(out, { ctx, img: yimg }); // (the waystone at the path north)
@@ -1031,6 +1065,27 @@ export function habitat() {
     msayUntil = performance.now() + 6000;
     sfx("tick");
   }
+  /** The knock's Muffle talks (prototype "door_knock"): its bubble holds only its forgotten script, never a word, even
+   * one the learner knows (`words`: each word's glyphs, intro.js lostLine). */
+  function glyphSay(actor, words) {
+    const [b, small] = msay.children;
+    b.replaceChildren();
+    for (const gl of words) {
+      const lost = h(`<span class="mw-lost" aria-hidden="true"></span>`);
+      for (const g of gl) lost.append(h(`<i class="mg" style="--g:${g}"></i>`));
+      b.append(lost);
+    }
+    b.dir = "ltr";
+    b.classList.remove("unspaced");
+    small.textContent = "";
+    small.hidden = true;
+    msay.hidden = false;
+    msay.classList.remove("show");
+    void msay.offsetWidth; // (restarts its fade)
+    msay.classList.add("show");
+    msayFor = actor;
+    msayUntil = performance.now() + (BEATS.ask - BEATS.talk);
+  }
   // ----- the Story Circle (1,500 known words): the elder tells a story, a line at a time in his bubble -----
   let story = null; // {f: the elder, lines, i: the next line}
   const lsGet = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
@@ -1081,7 +1136,7 @@ export function habitat() {
     }
     const nowMs = performance.now();
     if (!isEgg() && msay.hidden) {
-      const near = !story && folkHere().find((f) => f.id !== "elder" && Math.hypot(f.x - pet.x, (f.y - pet.y) * 1.5) < 30 && nowMs - f.spoke > 25000);
+      const near = !story && !intro && folkHere().find((f) => f.id !== "elder" && Math.hypot(f.x - pet.x, (f.y - pet.y) * 1.5) < 30 && nowMs - f.spoke > 25000);
       if (near) muffleSpeak(near);
     }
     if (msayFor) {
@@ -1234,7 +1289,9 @@ export function habitat() {
     const asleep = (night && !pet.moodT) || pet.napUntil > performance.now(); // (or napping on its bed: slice 4)
     if (rolling && (rolling.t += dt / 0.7) >= 1) rolling = null;
     // Wander: walk to a spot, wait, pick another. Eggs just wobble. (In the room it walks round the furniture.)
-    if ((inRoom() || outside()) && !keyWalk(dt, look)) roomWalk(dt, look, asleep);
+    if (intro) { intro.tick(dt); if (intro) { pet.wait = 99; pet.idleT = 10; pet.emoteT = 0; pet.moodT = Math.max(pet.moodT, 1); } } // (the knock's scene: it stays put, awake)
+    if ((inRoom() || outside()) && !keyWalk(dt, look)) roomWalk(dt, look, asleep); // (no keys are held in the knock's scene: onKeyDown)
+    if (intro && !pet.path.length && !isEgg()) pet.dir = intro.muffle.x >= pet.x ? 1 : -1; // (it looks at the Muffle)
     if (outside()) folkTick(dt); else if (msayFor) { msay.hidden = true; msayFor = null; }
     const lieMs = riseMs(look);
     if (pet.stand > 0 && lieMs && (pet.wait > 0 || asleep)) pet.stand = Math.max(0, pet.stand - (dt * 1000) / lieMs); // lying back down
@@ -1285,7 +1342,14 @@ export function habitat() {
       }
       const open = doorT > 0 || (pet.after === "out" && Math.hypot(pet.x - ROOM.doorSpot.x, pet.y - ROOM.doorSpot.y) < 26);
       const leaf = open ? art.doorOpen : art.door;
-      if (leaf) ctx.drawImage(leaf, ROOM.door.x0, ROOM.door.y0);
+      // (prototype "door_knock": until it has been outside, a Muffle knocks: the leaf rattles, marks fly off it, a soft knock)
+      const kl = !open && knocking() ? knockLook(now - knockT0) : null;
+      if (leaf) ctx.drawImage(leaf, ROOM.door.x0 + (kl ? kl.dx : 0), ROOM.door.y0);
+      if (kl) {
+        drawKnock(ctx, yimg("intro/knock.png"), kl, ROOM.door);
+        const n = kl.round * 3 + kl.knock;
+        if (kl.start && kl.round < KNOCK_SOUNDS && n !== knockSounded && !document.hidden) { knockSounded = n; sfx("knock"); }
+      }
       if (dark) nightShade(ctx, 0, 0, W, H, dark * 0.45); // (indoors, lamps: less dark)
     }
 
@@ -1345,6 +1409,7 @@ export function habitat() {
         if (n >= 0 && cracks[n]) ctx.drawImage(cracks[n], -16, -32 - Math.round(pet.hop));
         ctx.restore();
         if (near && art.ready) drawSheet(ctx, art.ready, FX_FRAMES.ready, sparkle, cx, feet - 18);
+        pet.head = feet - 34 * k; // (the knock scene's "?" box, over the egg)
       }
     } else {
       // Its frame: flying (taking off and landing too), walking, or still (breathing, now and then a blink;
@@ -1375,6 +1440,7 @@ export function habitat() {
       }
       // (higher while it stands up to walk; a flight rises by its own reckoning: FLY_UP)
       let top = feet - Math.round(beastHeight(look, pose.anim === "fly" ? null : pose.anim) * scale) - Math.round(pet.hop) - Math.round(pet.air * FLY_UP);
+      pet.head = feet - (feet - top) * k; // (the top of its head on the field: the knock scene's "?" box sits there)
       const held = carry && carry.held && decorArt[carry.id];
       if (held) { // carried over its head (slice 2), a little bob with each step
         const s = Math.min(1, 26 / Math.max(held.width, held.height));
@@ -1385,6 +1451,7 @@ export function habitat() {
       const bubble = pet.emoteT > 0 && art[`emote_${pet.emote}`];
       if (bubble) ctx.drawImage(bubble, Math.round(pet.x + pet.dir * 12 - 6), top);
       else if (asleep && art.zzz && Math.floor(now / 900) % 2) ctx.drawImage(art.zzz, Math.round(pet.x + 10), top + 4 - (Math.floor(now / 300) % 3));
+      else if (intro) { /* (the knock's scene: nothing over its head but the "?" box) */ }
       else if (say.hidden && isHungry(game.creature)) {
         // Hungry (prototype "hunger"): a thought bubble with its favourite food, bobbing, in place of its hearts.
         const food = wantedFood(game.creature).id;
@@ -1847,6 +1914,7 @@ export function habitat() {
   };
   const onKeyDown = (e) => {
     if (!e.isTrusted || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (intro) { if (keysOnScene() && (KEY_DIR[e.code] || e.code === "KeyE" || e.key === "Enter")) e.preventDefault(); return; } // (the knock's scene: no walking off; its Skip button takes Enter)
     if (KEY_DIR[e.code]) {
       if (!keysOnScene() || isEgg()) return;
       e.preventDefault();
@@ -1923,12 +1991,23 @@ export function habitat() {
     const p = scenePoint(e);
     pressedMuffle = outside() ? (muffleAt(p.x, p.y) || {}).id || null : null;
     clearTimeout(holdTimer);
+    if (intro) return; // (the knock's scene: taps wait)
+    // (while the knock is a prototype: holding the cottage door brings the knock back, so the owner can watch it again)
+    if (inRoom() && knockOn() && tapIn(p.x, p.y) === "door" && waiting().some((f) => f.id === "door_knock")) {
+      holdTimer = setTimeout(() => { heldDown = true; knockAgain = true; knockT0 = performance.now(); knockSounded = -1; }, HOLD_MS);
+      return;
+    }
     if (onCreature(p.x, p.y)) holdTimer = setTimeout(() => { heldDown = true; openEvolution(game, go); }, HOLD_MS);
   });
   for (const ev of ["pointerup", "pointerleave", "pointercancel"]) canvas.addEventListener(ev, () => clearTimeout(holdTimer));
-  canvas.addEventListener("contextmenu", (e) => { const p = scenePoint(e); if (onCreature(p.x, p.y)) { e.preventDefault(); clearTimeout(holdTimer); if (!heldDown) openEvolution(game, go); heldDown = true; } });
+  canvas.addEventListener("contextmenu", (e) => { const p = scenePoint(e); if (intro) { e.preventDefault(); return; }
+    if (inRoom() && knockOn() && tapIn(p.x, p.y) === "door" && waiting().some((f) => f.id === "door_knock")) { // (the knock again: a right-click on the door)
+      e.preventDefault(); clearTimeout(holdTimer); heldDown = false; knockAgain = true; knockT0 = performance.now(); knockSounded = -1; return;
+    }
+    if (onCreature(p.x, p.y)) { e.preventDefault(); clearTimeout(holdTimer); if (!heldDown) openEvolution(game, go); heldDown = true; } });
   canvas.addEventListener("click", (e) => {
     if (heldDown) { heldDown = false; return; }
+    if (intro) return; // (the knock's scene: a tap can't cut it short; the Skip button can)
     const pressed = e.detail === 0 && !e.clientX && !e.clientY;
     const p = pressed ? { x: isEgg() ? (inRoom() ? ROOM.egg.x : W / 2) : pet.x, y: 0 } : scenePoint(e);
     const { x, y } = p;
