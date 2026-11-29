@@ -115,9 +115,46 @@ test("released (the owner: \"I want everything to go out\"), and the village sho
   assert.match(hab, /festivalScene\(out/);
   assert.match(hab, /festivalLights\(\)/);
   assert.match(hab, /openFestival\(/);
-  // its Muffle keeps the table: the host's own line, or (the busier festival day, festival-ui.js festivalSpot) one block
-  // that keeps the host at the table and the day's guests in the square
-  assert.match(hab, /f\.id === FEST_HOST\.id && festOn\(\)\) \{ f\.x = FEST_HOST\.x|const spot = festOn\(\) \? festivalSpot\(f\.id\) : null;[^\n]*\n\s*if \(spot\) \{ f\.x = spot\.x; f\.y = spot\.y;/, "its Muffle keeps the table");
+  // its Muffle keeps the table and the day's guests come to the square (festival-ui.js festivalSpot)
+  assert.match(hab, /const spot = festOn\(\) \? festivalSpot\(f\.id\) : null;[^\n]*\n\s*if \(spot\) \{ f\.x = spot\.x; f\.y = spot\.y;/, "its Muffle keeps the table");
+  assert.match(hab, /festivalExtras\(out/);
+  assert.match(hab, /festivalOverlay\(ctx/);
+});
+
+test("a busier festival day (the owner: \"more going on\"): each season's falling things, decoration, guests' things, fireworks and treat cart, drawn in Aseprite", () => {
+  const ui = read("web/js/game/festival-ui.js");
+  for (const s of Object.keys(FESTIVALS)) {
+    for (const name of [`fall_${s}`, `held_${s}`, `firework_${s}`, `treats_${s}`, `pole_${s}`]) {
+      assert.ok(existsSync(root(`web/game-art/festival/${name}.png`)), name);
+      assert.ok(existsSync(root(`game/art-src/festival/${name}.aseprite`)), `${name}'s Aseprite source`);
+    }
+    assert.deepEqual(pngSize(`web/game-art/festival/firework_${s}.png`), [105, 21], "five frames of 21 x 21");
+    assert.deepEqual(pngSize(`web/game-art/festival/pole_${s}.png`), [12, 48]);
+    const [fw, fh] = pngSize(`web/game-art/festival/fall_${s}.png`);
+    assert.ok(fw % 7 === 0 && fw >= 21 && fh === 7, `fall_${s}: 7 x 7 each`);
+    const [tw, th] = pngSize(`web/game-art/festival/treats_${s}.png`);
+    assert.ok(tw % 32 === 0 && th === 30, `treats_${s}: frames of 32 x 30`);
+  }
+  // what the guests hold: each picture is its frames side by side, as HELD says
+  const held = [...ui.matchAll(/(\w+): \{ w: (\d+), h: (\d+), seq: \[([\d, ]+)\]/g)];
+  assert.equal(held.length, 4);
+  for (const [, s, w, h, seq] of held) {
+    const frames = Math.max(...seq.split(",").map(Number)) + 1;
+    assert.deepEqual(pngSize(`web/game-art/festival/held_${s}.png`), [Number(w) * frames, Number(h)], s);
+  }
+  // the season's decoration on the grass
+  const decos = [...ui.slice(ui.indexOf("export const DECO_ART")).split(";")[0].matchAll(/name: "(\w+)"/g)].map((m) => m[1]);
+  assert.deepEqual(decos, ["flower_ring", "sun_mosaic", "pumpkins", "snowman"]);
+  for (const name of decos) assert.ok(existsSync(root(`game/art-src/festival/${name}.aseprite`)) && existsSync(root(`web/game-art/festival/${name}.png`)), name);
+  // the guests: the herald and the fisher, never the musician or the dancers (they come back with the glyph's first chapter)
+  const guests = [...ui.slice(ui.indexOf("export const GUESTS")).split("\n")[0].matchAll(/id: "(\w+)"/g)].map((m) => m[1]);
+  assert.deepEqual(guests, ["herald", "fisher"]);
+  for (const id of ["musician", "dancer1", "dancer2"]) assert.ok(!guests.includes(id), id);
+  // nothing moves with "reduce motion"; fireworks only after dark
+  assert.match(ui, /if \(!fest \|\| still\) return;/);
+  assert.match(ui, /const fw = dark > 0\.3 && img\(/);
+  // the plans: hand-designed, every piece drawn in Aseprite from them
+  for (const plan of ["festival_busy.py", "snowman.txt", "pumpkins.txt", "held_spring.txt", "pole_winter.txt"]) assert.ok(existsSync(root(`game/art-src/festival/plans/${plan}`)), plan);
 });
 
 test("the order card is the game side's: the market's orders use it too, kind when you're short", () => {

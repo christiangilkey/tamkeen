@@ -1,0 +1,26 @@
+# held_autumn (planned by hand: game/art-src/festival/plans/festival_busy.py)
+SIZE 27 12
+O=#120c18
+2=#84340c
+3=#c25812
+4=#ea8020
+5=#ffaa3c
+y=#ffb83a
+g=#ffe88a
+G=#fffbe0
+k=#3e2820
+l=#563828
+m=#6e4a30
+e=#46291a
+...mmm......mmm......mmm...
+..m...l....m...l....m...l..
+..m...e....m...e....m...e..
+..l..OOO...l..OOO...l..OOO.
+..m.O543O..m.O543O..m.O543O
+..l.O5g3O..l.O5G3O..l.O5y3O
+..m.O4y3O..m.O4g3O..m.O4g3O
+..l.O432O..l.O432O..l.O432O
+..m..OOO...m..OOO...m..OOO.
+..l........l........l......
+..m........m........m......
+..k........k........k......

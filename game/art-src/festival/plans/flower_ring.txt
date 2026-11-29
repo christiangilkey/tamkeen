@@ -1,0 +1,29 @@
+# flower_ring (planned by hand: game/art-src/festival/plans/festival_busy.py)
+SIZE 28 14
+E=#1a4a30
+G=#246236
+D=#317c3c
+M=#469644
+F=#66b04e
+L=#92ca62
+1=#fcd0dc
+2=#f08cac
+h=#f2ece2
+k=#dcd4cc
+6=#fce47c
+7=#d8aa30
+8=#b48420
+............................
+.......EEEE1FMMMhEEEE.......
+....EEM6MM161MLh7hMM1MEE....
+...EMM686ML2GMMFkGM161FME...
+..EMhML7GMEEEEEEEEMM2GM6ME..
+.ELh7hMEE..........EEM686FE.
+.MF1kGME............EMM7G1M.
+.D161DDE............EGDh2GD.
+.ED2G6GEE..........EEDh7hDE.
+..EG7GD1DGEEEEEEEEDD6GDkGE..
+...EDD161DDhGDDD1DG686DDE...
+....EED2GGh7hDD161DD7GEE....
+.......EEEEkGDDD2GEEE.......
+............................

@@ -10726,10 +10726,21 @@ the season's crops and pays 25 coins and the season's home decoration; no words 
   orders), the lantern owned and placed (rules.placeDecor) the first time.
 - **The lanterns** (data.js DECOR, `prize: "festival"` so shopStock and rewards never offer them; room.js INDOOR):
   blossom, sun, harvest, snow (32 x 32, `web/game-art/decor/`).
-- **The village** (`festival-ui.js`, habitat.js `festOn()` = farm on + the prototype + a Sunday): the season's bunting (4
-  strips of 48 x 12 from x 344, top 6) with a paper lantern at each join (warm glow at night, `festivalLights`), the
-  season's table (36 x 26, foot middle 337, 84), villager1 held behind it at (337, 72) with the order note, a tap on the
-  table or on it opens the card (`openFestival`).
+- **The village** (`festival-ui.js`, habitat.js `festOn()` = farm on + the prototype + a Sunday): four festival poles
+  (`POLES`, pole_<season>.png 12 x 48, the pennant in the season's colours) just behind the market's three stalls, the
+  season's bunting strung between them over the roofs (the owner, of the first placement from the tree: "It doesn't make
+  any sense"), a paper lantern on the table's pole (`TABLE_POLE`) and under each pole's pennant (warm glow at night,
+  `festivalLights`), the season's table (36 x 26, foot middle 337, 84), villager1 held behind it at (337, 72) with the
+  order note, a tap on the table or on it opens the card (`openFestival`).
+- **The busier day** (the owner, 2026-11-28: "more going on"; `festivalExtras`, `festivalOverlay`): a treat cart left of
+  the table (`TREAT_CART`; treats_<season>.png 32 x 30: winter the guide's redraw, game/art-src/style-test/treat_cart, the
+  others the same cart with the season's canopy and treats, plans/treat_carts.py), the season's decoration south of the
+  west path (`DECO_ART`: flower ring and sun mosaic laid flat, pumpkins, snowman), the herald and the fisher come to the
+  square holding the season's thing (`GUESTS`, `festivalSpot`, habitat.js keeps them there and sends them home after;
+  `HELD`: balloon, pinwheel, lantern on a stick, sparkler; the musician and dancers are never guests: they return with
+  the glyph's first chapter), the season falling over the square all day (`FALL`: petals, dandelion fluff and fireflies
+  after dark in summer, leaves, snowflakes) and fireworks over the roofs after dark (`firework_<season>.png`, 5 frames of
+  21 x 21, two streams). Nothing moves with "reduce motion". Plans: `plans/festival_busy.py`, drawn to game/ART-STYLE.md.
 - **The order card** (`ordercard.js`, the market's orders too, farm-ui.js openOrder; the owner: "the order page should be
   a little bit more fun"): the game panel's stepped frame, the Muffle's sprite (frame 0 at 2x) and the village's dark
   speech bubble with glyphs (muffles.glyphsFor: no real word, so the known-words rule holds) and the crops at 4x (3x for

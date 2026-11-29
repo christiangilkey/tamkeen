@@ -38,6 +38,7 @@ PAL.update({
     "T": "#6a3a22", "Z": "#f4e8d8",                          # cocoa, steam
     "L": "#e8ea7a", "H": "#b8c83a", "J": "#6a7a1a",          # winter pears
     "W": "#ffffff", "X": "#fff2a8",                          # snow, a lit window
+    "@": "#120c18",                                          # game/ART-STYLE.md's one outline (the poles)
 })
 
 
@@ -292,5 +293,38 @@ sn.rows(9, 24, [
 ])
 sn.rows(8, 29, ["EEEEEEEEEEEEEEEE"])
 sn.write("snow_lantern")
+
+
+# ---------------------------------------------------------------- the festival poles (12 x 48)
+# (the owner, 2026-11-28, of the first placement: "It's like connecting from a tree to the house. It doesn't make any
+# sense": the bunting now hangs between these poles, standing just behind the stalls and rising above their roofs, a
+# paper lantern hung on each.) A thin wooden pole with a gold ball on top, a small pennant in the season's colours
+# flying from it, the rope's knot where the bunting is tied (row 6), a block of wood at its foot.
+def pole(name, lt, bd, dk):
+    # (game/ART-STYLE.md, 2026-11-28: one #120c18 outline round the outside only, at least four shades, flecked grain)
+    g = Grid(12, 48)
+    g.rows(1, 0, [".@@@@.", "@6678@", "@7789@", ".@@@@."])          # the gold ball: lit at the top left
+    for y in range(4, 44):                                        # the pole: its lit side and its shaded side, the
+        lit = "q" if y % 7 == 3 else "w" if y % 11 == 6 else "a"  # grain flecked lighter and darker by turns
+        shade = "p" if y % 5 == 1 else "e" if y % 13 == 9 else "r"
+        g.rows(2, y, ["@" + lit + shade + "@"])
+    g.rows(2, 4, ["@w"])                                          # (its lit top)
+    g.rows(5, 5, ["@@@@@@"])                                      # the pennant: its top edge,
+    g.rows(5, 6, ["@" + lt + bd + bd + bd + "@"])                 # its cloth narrowing to a point,
+    g.rows(5, 7, ["@" + lt + bd + bd + "@"])
+    g.rows(5, 8, ["@" + bd + dk + "@"])
+    g.rows(5, 9, ["@" + dk + "@"])
+    g.rows(5, 10, ["@@"])
+    g.rows(1, 6, ["e"]); g.put(4, 6, "e")                         # the rope's knot round the pole
+    g.rows(2, 7, ["@e"])
+    g.put(4, 31, "e")                                             # a nick
+    g.rows(0, 44, [".@@@@@@.", "@qwqqar@", "@arrrpp@", ".@EEEE@."])  # its foot: a block of wood
+    g.write(name)
+
+
+pole("pole_spring", "1", "2", "3")
+pole("pole_summer", "A", "B", "D")
+pole("pole_autumn", "c", "C", "o")
+pole("pole_winter", "i", "I", "l")
 
 print("ok")

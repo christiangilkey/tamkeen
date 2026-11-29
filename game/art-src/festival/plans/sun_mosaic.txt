@@ -1,0 +1,27 @@
+# sun_mosaic (planned by hand: game/art-src/festival/plans/festival_busy.py)
+SIZE 28 14
+v=#d2d0dc
+V=#aaa8b8
+Z=#868298
+z=#625e78
+s=#b0d0f8
+S=#7eaae8
+T=#5488d4
+6=#fce47c
+7=#f0cc4a
+8=#d8aa30
+9=#b48420
+............................
+.......zvVvvvzzvvvvVz.......
+....zvvzsssSs66sSssszvvz....
+...vvzsssSsss66ssssSsszvv...
+..vvsssS66ssS66ssS66ssSsvv..
+.zvssSssss86666668ssSssssVz.
+.vv66sssS8666666778ssss66vv.
+.ZV77STSS9666677779SSTS77ZV.
+.zVSTSSSST96777779STSSSSTVz.
+..VZSSST77SST77SST77SSTSVV..
+...VVzSSSSTSS77TSSSSTSzVV...
+....zZVzTSSSS77SSSTSzZVz....
+.......zZVVVZzzVZVVVz.......
+............................

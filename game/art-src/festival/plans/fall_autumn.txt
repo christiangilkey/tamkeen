@@ -1,0 +1,18 @@
+# fall_autumn (planned by hand: game/art-src/festival/plans/festival_busy.py)
+SIZE 21 7
+r=#7a4e2c
+c=#e08e58
+C=#cc6e40
+o=#b45430
+O=#9a3e26
+6=#fce47c
+7=#d8aa30
+8=#b48420
+9=#8a5c16
+...c.................
+c.ccC.C...c..........
+cccCCCC..ccC.....67..
+.cCCCo...cCC....678..
+..CoO.....CO....78...
+...O.......O...9.....
+...r........r........
