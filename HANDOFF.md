@@ -10683,6 +10683,36 @@ Elders' Words and the 3,000 reward (beyond the ring) are being redesigned with h
   `web/game-art/glyph/` (songbird, notes, campfire, log, steps, telescope, hut, ring) and `web/game-art/muffle/elder.png`.
 - Tests: `tests/js/glyphrewards.test.mjs`. Pictures: the Main Chat's notes folder, `glyph-rewards-built-*`.
 
+## Lantern Cove and its lighthouse (prototype `lantern_cove`, 2026-11-29, NOT released; "Glyph rewards" side session)
+The glyph's chapter 2, The Lantern Tower (1,000 known words). The owner approved the village plan v4 on 2026-11-29
+("Everything looks good"), then: the boathouse "closer to the actual beach and the boat"; the sand "should just be sand
+that goes into the water" (no grass rim); no grass line where the cobbles meet the dirt path. Pictures: Main Chat's notes
+folder, `glyph-reward-2*` (2l the plan v4, 2m the beach/boathouse/cobble fixes, 2n in the game by day and night).
+- **Where:** `web/js/game/glyphcove.js` (pure: the map, 40 x 9 tiles, two windows wide; the 12 pieces and the lighthouse
+  with their feet and footprints `COVE_PIECES` / `LIGHTHOUSE`; `COVE_WALK`, `coveBlocked`, `tapCove`, `coveCamera`) and
+  `glyphcove-ui.js` (drawing). habitat.js view `"cove"` (room.js VIEWS); `coveOn()` = trailOn() && rewardsOn() &&
+  feature("lantern_cove"). The way in: the village's path south (`SOUTH_PATH`, dirt down column 33 at rows 7-8; yard.js
+  `yardMap(..., cove)` / `yardBlocked(..., cove)` add it only with the prototype). The way back: the top of the cove.
+- **No grass rims:** every battle-map tile sits on the map's grass base (battlemap chainAt), so where two other grounds
+  touch, grass showed between them. `glyphcove.js groundUnder` sets the map's `under` instead (battlemap.js unchanged):
+  water by the sand lies on sand (deep water on shallows too), the path's dirt by the sand on sand, water by the dirt on
+  dirt, cobbles by the dirt on dirt. yard.js has its own `groundUnder` (the dock chat's) for the village.
+- **The lighthouse:** dark until the chapter (`hasChapter(game, "lighthouse")`; glyph.js makes the chapter `soon` only
+  where the cove is off, a getter, so prototype mode switches it). Lit: frame 2 of lighthouse.png, the lamp glows by day,
+  and after dark its beam sweeps the bay (`coveLights`, a "lighter" triangle, `beamAngle`: one turn in 9 s; still with
+  "reduce motion"). The first visit after the chapter: a spark climbs the tower, the lamp catches at 55%, the beam sweeps
+  once round (`momentOf("lighthouse")`, `MOMENT_MS.lighthouse` 4.2 s). Tap it: a toast (lit / lights at 1,000 words).
+- **Houses:** windows lit after dark (frame 2 when darkAt >= 0.2), window glows from each plan's `_glows.json` (copied
+  into `COVE_PIECES[].glows`). No Muffles in the cove yet (`folkHere` returns [] there): the Muffles chat has the ids
+  (lampkeeper on the lighthouse rock, only after the chapter; boatbuilder; gardener; bellringer; place "cove").
+- **Art**, every export 0 px off its plan: `game/art-src/cove/*.aseprite` -> `web/game-art/cove/` (data.js lists the 13
+  with their sizes: glyphcove.js imports data.js, so the sizes are written out there). Plans:
+  `game/art-src/glyph/plans/cove_houses.py` (the cove2_* houses, lit plans and glows) and `cove_art.py` (the lighthouse,
+  cove_lighthouse*.txt). Tall house, round house, cottage, boathouse (plan `cove2_net_loft`), boat, fish rack, laundry and
+  tiny hut drawn with draw_pixels; hill, stilt, balcony and long houses and the lighthouse imported from their plan
+  pictures (the owner chose method B for those).
+- Tests: `tests/js/glyphcove.test.mjs`. Toasts translated in `tools/i18n/tr/*/lantern-cove.txt`.
+
 ## Favourites: a heart on everything, and a Favourites place in Content (2026-11-28; prototype `favourites`, NOT released)
 
 The owner, 2026-11-28: "I should be able to mark some of the reels as my favorites as well and have those in a separate
