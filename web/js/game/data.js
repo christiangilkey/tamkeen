@@ -738,7 +738,7 @@ export function artFiles() {
   for (const pr of Object.values(ARENA_PROPS)) extra(pr.art, pr.size);
   // Fishing (fishdata.js): each fish, the pond's pieces, the habitat's aquarium, and the icons of its screens.
   for (const f of FISH) extra(`fish/${f.id}.png`, FISH_ART);
-  extra("fish/dock.png", [64, 28]);
+  extra("fish/dock.png", [78, 52]);
   extra("fish/bobber.png", [8, 8]);
   extra("fish/tank.png", [32, 24]);
   for (const id of ["fishing", "fish_shadow", "luck", "pearl", "basket", "fishdex", "aquarium", ...RODS.map((r) => `rod_${r.id}`)]) extra(`icon/${id}.png`, [16, 16]);
