@@ -1,0 +1,36 @@
+// Pip (baker): one character per pixel; "." is transparent
+o #221a34 outline
+W #ffffff chef hat
+w #f4f0e6 chef hat shade
+c #d8d0c0 hat band / apron crease
+p #5e4ea0 hood body
+l #b4a8ec hood light
+m #8a7ad0 hood mid light
+d #3e2e6e hood shade
+f #ece6da flour
+k #0e0c26 face (dark)
+i #8a86c8 face rim / brows
+I #f4f0ff face sparkle
+e #ffe680 eye
+E #fff8c8 eye light
+g #c08a28 eye edge / mouth
+b #ff8ab0 blush
+a #e8e2d4 apron
+A #fffaf2 apron light
+r #b8b0a0 apron shade
+M #ecf0ff mitten
+n #b8c0e0 mitten shade
+s #8a6440 spoon
+S #6a4a30 spoon shade
+t #3a2a24 spoon dark
+B #4a3448 boots
+// item colours from today's strip (food, spoon, lute)
+U #6a4c62 boot light
+T #2a1e2e boot dark
+1 #c88a4a wood
+2 #e8b070 wood light
+3 #8a5a2a wood shade
+4 #6a4a2a wood dark
+5 #4a3020 wood darkest
+6 #a8743a wood mid
+7 #c8904a wood warm

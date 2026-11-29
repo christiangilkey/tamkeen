@@ -1,0 +1,36 @@
+// Suri (tailor): one character per pixel; "." is transparent
+o #221a34 outline
+p #84406c hood body
+d #5a2a4a hood shade
+l #d898b8 hood light
+m #b0648e hood mid light
+s #b8a060 gold stitching
+e #ffe680 eye / bell
+E #fff8c8 eye light
+k #0e0c26 face (dark)
+i #8a86c8 face rim
+g #c08a28 eye edge / mouth / bell shade
+I #f4f0ff face sparkle
+G #c8c0b0 grey light
+H #a89c8c grey shade
+b #ff8ab0 blush
+t #d8cca0 tape
+u #8a7a50 tape shade
+M #ecf0ff mitten
+n #b8c0e0 mitten shade
+x #1a1a1a black
+c #a85a5a pincushion
+z #c0c0c0 pin
+B #4a3448 boots
+U #6a4c62 boot light
+D #2a1e2e boot dark
+// item colours from today's strip (food, spoon, lute)
+y #f0d060 gold light
+r #ff6060 red
+1 #c88a4a wood
+2 #e8b070 wood light
+3 #8a5a2a wood shade
+4 #6a4a2a wood dark
+5 #4a3020 wood darkest
+6 #a8743a wood mid
+7 #c8904a wood warm

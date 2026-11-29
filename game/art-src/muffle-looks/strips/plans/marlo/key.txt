@@ -1,0 +1,52 @@
+// Marlo (grocer): one character per pixel; "." is transparent
+o #221a34 outline
+H #e6d4a8 straw light
+j #d2b88c straw
+s #b89a70 straw mid
+S #9c7c58 straw shade
+x #7e6044 straw dark
+X #604630 straw darker
+z #44301e straw darkest
+r #a8605a hat band
+R #8a4a4c hat band shade
+q #6e3a3e hat band dark
+p #4ea0a0 hood body
+d #2e7078 hood shade
+D #1e4a52 hood dark
+l #86d0c4 hood light
+k #0e0c26 face (dark)
+e #ffe680 eye / bell
+E #fff8c8 eye light
+g #c08a28 eye edge / mouth
+i #8a86c8 face rim
+I #f4f0ff face sparkle
+b #ff8ab0 blush
+O #f0a030 orange
+t #e04848 tomato
+v #7ac050 leaf
+V #5e7a4a leaf shade
+c #c0703a carrot shade
+A #d6c8aa apron light
+a #c4b494 apron
+y #b4a484 apron shade
+Y #a8987a apron dark
+n #8a7a5e apron crease
+M #ecf0ff mitten
+m #b8c0e0 mitten shade
+w #b07a3a basket
+W #8a5a2a basket shade
+u #4a3020 basket dark
+P #6a4a30 pouch
+Q #b08a5e pouch light
+f #a07a50 pouch mid
+F #8a6440 pouch shade
+C #3a2418 pouch dark
+B #4a3448 boots
+U #6a4c62 boot light
+// item colours from today's strip (food, spoon, lute)
+T #2a1e2e boot dark
+1 #c88a4a wood
+2 #e8b070 wood light
+4 #6a4a2a wood dark
+6 #a8743a wood mid
+7 #c8904a wood warm
