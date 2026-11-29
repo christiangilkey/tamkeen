@@ -42,7 +42,7 @@ export const FOLK = [
   // px): Ebb the lighthouse keeper on its rock by the door, only once the lighthouse is lit (The Lantern Tower, 1,000
   // known words); Dory by the boathouse, Clem in the flowers by the balcony house, Tolly by the long house with her
   // hand bell. Shown only in the cove (habitat.js folkHere, scene "cove").
-  { id: "lampkeeper", x: 588, y: 140, place: "cove", scene: "cove", glyph: "lighthouse" },
+  { id: "lampkeeper", x: 578, y: 134, place: "cove", scene: "cove", glyph: "lighthouse" }, // (on the rock left of the steps, in front: glyphcove-ui.js sorts the lighthouse by its plinth)
   { id: "boatbuilder", x: 464, y: 118, place: "cove", scene: "cove" },
   { id: "gardener", x: 270, y: 128, place: "cove", scene: "cove" },
   { id: "bellringer", x: 300, y: 80, place: "cove", scene: "cove" },

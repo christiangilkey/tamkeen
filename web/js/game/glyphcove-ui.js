@@ -30,7 +30,7 @@ export function coveScene(out, { ctx, img, dark = 0, lit = false, k = 1, now = 0
   if (tower) {
     const on = lit && k >= CATCH;
     const L = LIGHTHOUSE;
-    out.push({ y: L.y - 1, draw: () => {
+    out.push({ y: L.y - 24, draw: () => { // (sorted by its plinth's foot, not the rock's: the keeper on the rock stands in front)
       ctx.drawImage(tower, on ? L.w : 0, 0, L.w, L.h, Math.round(L.x - L.w / 2), L.y - L.h, L.w, L.h);
       if (lit && k < CATCH && !calm()) { // the moment: a spark climbs the tower to the lamp
         const t = k / CATCH, y = Math.round(L.y - 18 - t * (L.y - 18 - L.lamp.y));

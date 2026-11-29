@@ -10227,7 +10227,8 @@ Chat's side-session notes, `habitat-revamp-plan.md`.
   **Lantern Cove's four** (the owner, 2026-11-29: "new muffles look good"): Ebb the lighthouse keeper (lampkeeper; Nell's
   great-aunt; on the lighthouse rock, only once The Lantern Tower is reached), Dory the boatbuilder, Clem the gardener
   and Tolly the bellringer, drawn and animated the same way, in muffles.js FOLK with scene "cove" (habitat.js
-  folkHere shows them in the cove: the Lantern Cove chat wires that); their 30 lines are place "cove" in
+  folkHere shows them in the cove, picking scene "cove"; Ebb stands at 578,134 on the rock left of the steps, drawn in
+  front because glyphcove-ui.js sorts the lighthouse by its plinth, L.y - 24); their 30 lines are place "cove" in
   game/muffle-lines.txt.
 - **Inside the championship hall** (`web/js/game/hall.js`, view `"hall"`, saved like "room" and "yard"): a 20 x 9 map
   drawn as the yard is (stone floor, the hall's walls, a carpet from the door to the counter; banners, knights,

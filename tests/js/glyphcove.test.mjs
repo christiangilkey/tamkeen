@@ -101,3 +101,17 @@ test("every piece is hand-drawn at its size, with its Aseprite source, and liste
     assert.ok(DATA.includes(`["${p.id}", [${p.w * (p.frames || 1)}, ${p.h}]]`), `data.js lists cove/${p.id}.png at its size`);
   }
 });
+
+test("the cove's four Muffles show in the cove (folkHere), the keeper on the rock in front of the lighthouse", async () => {
+  const HAB = readFileSync(new URL("../../web/js/game/habitat.js", import.meta.url), "utf8");
+  assert.match(HAB, /const folkHere = \(\) => \(inTrail\(\) \|\| inCave\(\) \|\| inOverlook\(\) \? \[\] : folk\.filter\(\(f\) => \(f\.scene \|\| "yard"\) === \(inCove\(\) \? "cove" :/);
+  const { FOLK } = await import("../../web/js/game/muffles.js");
+  const cove = FOLK.filter((f) => f.scene === "cove");
+  assert.deepEqual(cove.map((f) => f.id).sort(), ["bellringer", "boatbuilder", "gardener", "lampkeeper"]);
+  const keeper = cove.find((f) => f.id === "lampkeeper");
+  assert.equal(keeper.glyph, "lighthouse");
+  const UI = readFileSync(new URL("../../web/js/game/glyphcove-ui.js", import.meta.url), "utf8");
+  const sortY = LIGHTHOUSE.y - Number(UI.match(/out\.push\(\{ y: L\.y - (\d+), draw/)[1]);
+  assert.ok(keeper.y > sortY, "drawn after (in front of) the lighthouse");
+  assert.ok(keeper.x >= LIGHTHOUSE.x - LIGHTHOUSE.w / 2 && keeper.x <= LIGHTHOUSE.x, "on its rock, left of the door");
+});

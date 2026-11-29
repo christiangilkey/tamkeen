@@ -1053,7 +1053,8 @@ export function habitat() {
   for (const f of folk) f.home = { x: f.x, y: f.y }; // (where each stands on other days: the festival's guests go back there)
   /** The Muffles where the creature is: the village's, or the hall's custodian. */
   // (the glyph's chapters: the musician and the dancers only once Songs Return is reached, the elder once the Story Circle is)
-  const folkHere = () => (inTrail() || inCave() || inOverlook() || inCove() ? [] : folk.filter((f) => (f.scene || "yard") === (inHall() ? "hall" : inFarm() ? "farm" : "yard")
+  // (Lantern Cove's four, scene "cove": the lighthouse keeper only once The Lantern Tower is reached)
+  const folkHere = () => (inTrail() || inCave() || inOverlook() ? [] : folk.filter((f) => (f.scene || "yard") === (inCove() ? "cove" : inHall() ? "hall" : inFarm() ? "farm" : "yard")
     && (!SONG_FOLK.has(f.id) || !rewardsOn() || songsOn()) && (!f.glyph || (rewardsOn() && hasChapter(game, f.glyph)))));
   let learned = null, learnedReady = null; // the uids of the words remembered in the flashcards (for which of a Muffle's words show)
   const loadLearned = () => {
