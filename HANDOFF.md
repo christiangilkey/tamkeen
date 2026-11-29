@@ -10913,9 +10913,9 @@ minigame." The box took over half the screen and, with long meanings, rose over 
   and the box sits in the page (`position: relative`), so it is only as tall as it needs and never over half the
   screen; more than that scrolls inside the box (seen only at 360 x 700 with two long meanings on screen). `placeBox`
   no longer lifts a box that is not `position: absolute`. Word 26 px, no "Which meaning is it?" line, meanings 14 px
-  in 44 px buttons two across, the verdict takes the note's place (same height: nothing moves). The pond's stage takes
-  the room left (`flex: 1 1 0; container-type: size`) with the scene as big as fits (`100cqw` / `100cqh`), centred,
-  and its line (`.fish-foot`) just over the box.
+  in 44 px buttons two across, the verdict takes the note's place (same height: nothing moves). The pond's stage keeps its
+  own size, centred in the room left (`margin-block: auto`; NOT a size container: that made it the catch card's
+  containing block and the card sat shifted), and its line (`.fish-foot`) just over the box.
 - **Measured** in a real window, fresh data folder: 390 x 844 the box is 257 px (short answers) or 335 px (a long
   one), the game gets 70% / 60%; 360 x 700 gets 63% / 52%, 50% at worst. At 1200 x 800, side by side, as before
   except Done in the top row. Not looked at on the farm page (the same box; its game part only gains room), on a real
