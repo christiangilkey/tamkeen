@@ -910,10 +910,10 @@ export function habitat() {
     if (inHall() && championOn()) championScene(out, { ctx, now, img: yimg, k: creatureScale() }); // (the ranked champion's dais)
     if (inYard() && trailOn()) northScene(out, { ctx, img: yimg }); // (the waystone at the path north)
     if (inYard() && festOn()) festivalScene(out, { ctx, img: yimg }); // (Sundays: the season's table, the bunting and its lanterns)
+    if (inYard() && festOn()) festivalExtras(out, { ctx, img: yimg, t: now }); // (and the busier day: the treat cart, the decoration, the guests' sparklers)
     if (inTrail()) trailScene(out, { ctx, img: yimg, lit: glyphHere().waystones || 0 }); // (the waystones, the ruins' pillars, the cave mouth)
     if (inCave()) caveScene(out, { ctx, img: yimg, now, notches: glyphHere().notches || 0, minis: glyphHere().mini || [], burst: caveBurst, awake: awakeOn() });
     // the glyph's chapter rewards (glyphrewards-ui.js)
-    if (inYard() && festOn()) festivalExtras(out, { ctx, img: yimg, t: now }); // (and the busier day: the treat cart, the decoration, the guests' sparklers)
     if (inYard() && songsOn()) songScene(out, { ctx, img: yimg, now, width: sceneMap().width, musician: folk.find((f) => f.id === "musician") });
     if (inYard() && storiesOn()) circleScene(out, { ctx, img: yimg, now, lit: evening(hourOf()) });
     if (inTrail() && northOn()) stepsScene(out, { ctx, img: yimg, now });
@@ -1016,10 +1016,10 @@ export function habitat() {
   const folk = FOLK.map((f, i) => ({ ...f, home: { x: f.x, y: f.y }, dir: 1, phase: f.phase ?? i * 0.37, said: 0, spoke: 0, to: null, mv: null, rest: 2 + i }));
   // (prototype "boat": the fisher keeps to the pier's far planks, clear of the boat moored along its end)
   if (boatOn()) { const fisher = folk.find((f) => f.id === "fisher"); if (fisher) { fisher.x = 862; fisher.y = 86; } }
+  for (const f of folk) f.home = { x: f.x, y: f.y }; // (where each stands on other days: the festival's guests go back there)
   /** The Muffles where the creature is: the village's, or the hall's custodian. */
   // (the glyph's chapters: the musician and the dancers only once Songs Return is reached, the elder once the Story Circle is)
   const folkHere = () => (inTrail() || inCave() || inOverlook() || inCove() ? [] : folk.filter((f) => (f.scene || "yard") === (inHall() ? "hall" : inFarm() ? "farm" : "yard")
-  for (const f of folk) f.home = { x: f.x, y: f.y }; // (where each stands on other days: the festival's guests go back there)
     && (!SONG_FOLK.has(f.id) || !rewardsOn() || songsOn()) && (!f.glyph || (rewardsOn() && hasChapter(game, f.glyph)))));
   let learned = null, learnedReady = null; // the uids of the words remembered in the flashcards (for which of a Muffle's words show)
   const loadLearned = () => {
@@ -1504,6 +1504,7 @@ export function habitat() {
     if (dark && outside() && !inHall() && !inCave()) nightLights(dark); // (then the lights on top, so they stay bright)
     if (outside() && !inHall() && !inCave() && rainy() && art.rain) rainDrops(ctx, art.rain, cam(), 0, W, H, now); // (still with "reduce motion")
     if (outside() && !inHall() && !inCave() && farmOn()) { ctx.save(); ctx.translate(cam(), 0); seasonOverlay(now); ctx.restore(); } // (prototype "farm")
+    if (inYard() && festOn()) festivalOverlay(ctx, { img: yimg, cam: cam(), w: W, h: H, dark, t: now }); // (the festival's snow or petals, its fireworks after dark)
     if (inCave()) caveLight(ctx, { now, w: W, h: H, known: glyphHere().known || 0, tablets: glyphHere().tablets, minis: glyphHere().mini || [] }); // (always dark in there: its own light)
     if (inCave() && awakeOn()) awakenLight(ctx, now); // (the glyph awake: its ring's light, the cave brighter)
     if (lanternNight()) { // (Lantern soup: the glow, and now and then a Muffle comes to say a word)
@@ -1549,7 +1550,6 @@ export function habitat() {
     const now = performance.now();
     // The next frame is booked first: a frame that fails to draw is skipped, and the scene carries on
     // (it used to stop for good: the Home card looked frozen). The first failure is logged, for finding it.
-    if (inYard() && festOn()) festivalOverlay(ctx, { img: yimg, cam: cam(), w: W, h: H, dark, t: now }); // (the festival's snow or petals, its fireworks after dark)
     raf = requestAnimationFrame(loop);
     try { tick(Math.min(0.1, (now - last0) / 1000), now); }
     catch (err) { if (!loopFailed) { loopFailed = true; console.error("Habitat frame failed:", err); } }
