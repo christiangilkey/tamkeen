@@ -7,6 +7,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { UNPAID_TIME, earn, newState } from "../../web/js/game/rules.js";
+import { oneStreak } from "./fixtures/one-streak.mjs";
 
 const now = new Date("2026-11-06T10:00:00");
 /** Report `minutes` of listening, as the player's 5-second ticks. */
@@ -32,8 +33,9 @@ test("podcasts, Netflix, reels and your own files keep their listening XP", () =
   const s = newState(4);
   const results = listen(s, 30);
   assert.ok(results.some((r) => r && r.xp > 0), "listening still pays a trickle");
-  assert.ok(results.some((r) => r && r.goalDone), "and reaches the daily goal");
-  assert.equal(s.day.done, true);
+  // Before one streak it also reached the daily minutes goal; with one streak only the day's flashcards keep the day.
+  assert.equal(results.some((r) => r && r.goalDone), !oneStreak(), "the daily goal: reached by listening only before one streak");
+  assert.equal(s.day.done, !oneStreak());
   assert.ok(s.xp > 0);
 });
 

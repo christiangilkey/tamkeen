@@ -135,8 +135,8 @@ test("two copies of the game keep the days covered on either, and the higher bes
   assert.match(py, /out\["flame"\] = \{"days"/, "the desktop server's merge keeps it too");
 });
 
-test("the screens: one streak in the game's bar, no minutes goal, no ring, no second pill; a prototype", () => {
-  assert.equal(PROTOTYPES.one_streak.released, false);
+test("the screens: one streak in the game's bar, no minutes goal, no ring, no second pill; a prototype row", () => {
+  assert.ok(PROTOTYPES.one_streak, "its row in prototype.js (released or not)");
   const hab = read("web/js/game/habitat.js");
   assert.match(hab, /id="g-goal" title="Today's goal: tap to change it"\$\{oneStreak \? " hidden" : ""\}/);
   assert.match(hab, /<b><\/b><span class="streak-pic">\$\{fireHtml\(0\)\}<span class="freeze-badge" hidden>/, "the number, then the flame with its snowflake");

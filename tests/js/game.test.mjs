@@ -6,6 +6,7 @@ import { existsSync } from "node:fs";
 import { BEASTS, SPECIES_IDS, TYPE_IDS, artFiles, beastLayers, beastsOf } from "../../web/js/game/data.js";
 import { describe, isGrown, newGenome, rng, stageOf, weightedPick } from "../../web/js/game/genome.js";
 import { ADULT_XP, DAILY_COMPLETE_XP, HABIT_XP, earn, fade, levelOf, newState, normalize, rollDay, rollReward, wordMultiplier } from "../../web/js/game/rules.js";
+import { keepDay, oldGoal } from "./fixtures/one-streak.mjs";
 
 const at = (iso) => new Date(iso);
 const seq = (...values) => { let i = 0; return () => values[i++ % values.length]; };
@@ -121,7 +122,8 @@ test("grinding fades fast; a surprise gives an item instead of XP", () => {
   assert.equal(before, 1);
 });
 
-test("the daily goal is the big payout, the same whatever its size", () => {
+// The old daily minutes goal and its streak (one streak's payout and freezes: onestreak.test.mjs).
+test("the daily goal is the big payout, the same whatever its size", oldGoal(() => {
   for (const goal of [5, 20]) {
     const s = newState(8);
     s.goal = goal;
@@ -141,9 +143,9 @@ test("the daily goal is the big payout, the same whatever its size", () => {
     assert.ok(s.xp - xpAtGoal < xpAtGoal, "three more hours earn less than reaching the goal did");
     assert.ok(s.creature.traits.listener > s.creature.traits.reader);
   }
-});
+}));
 
-test("streaks: a freeze covers a missed day; without one the streak restarts quietly", () => {
+test("streaks: a freeze covers a missed day; without one the streak restarts quietly", oldGoal(() => {
   const s = newState(9);
   const study = (day) => { for (let i = 0; i < 120; i++) earn(s, { type: "study", seconds: 5, mode: "read" }, { now: at(`2026-10-${day}T10:00:00`) }); };
   study("10");
@@ -156,17 +158,13 @@ test("streaks: a freeze covers a missed day; without one the streak restarts qui
   assert.equal(s.streak, 1);
   assert.equal(s.best_streak, 3);
   assert.ok(s.xp > xp, "nothing else is lost");
-});
+}));
 
-test("an egg hatches on the first day's goal, and growth reaches fully grown (still a juvenile)", () => {
+test("an egg hatches on the first day kept (the day's flashcards; before one streak, the day's goal), and growth reaches fully grown (still a juvenile)", () => {
   const s = newState(10);
   assert.equal(stageOf(s.creature.growth).id, "egg");
-  let hatched = false;
-  for (let i = 0; i < 120; i++) {
-    const r = earn(s, { type: "study", seconds: 5, mode: "listen" }, { now: at("2026-10-10T10:00:00") });
-    if (r && r.stage === "hatchling") hatched = true;
-  }
-  assert.ok(hatched);
+  const r0 = keepDay(s, at("2026-10-10T10:00:00"));
+  assert.equal(r0 && r0.stage, "hatchling");
   s.creature.growth = 0.699;
   s.creature.traits.reader = 0.9;
   const r = earn(s, { type: "save" }, { now: at("2026-10-10T11:00:00") });

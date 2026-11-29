@@ -9,9 +9,11 @@ import {
   weekNumber, weeklyBoss,
 } from "../../web/js/game/rules.js";
 import { fighter, fits, publicProfile } from "../../web/js/game/battle.js";
+import { keepDay, oneStreak } from "./fixtures/one-streak.mjs";
 
 const at = (iso) => new Date(iso);
-const studyDay = (s, iso) => { for (let i = 0; i < 120; i++) earn(s, { type: "study", seconds: 5, mode: "read" }, { now: at(iso) }); };
+/** A day kept: the day's flashcards finished (one streak), or ten minutes of reading (the old goal). */
+const studyDay = (s, iso) => keepDay(s, at(iso), { mode: "read" });
 
 test("what friends see: a team and a few numbers, never words", () => {
   const s = newState(41);
@@ -51,7 +53,7 @@ test("a friend's published team is checked before it fights", () => {
   assert.equal(strong.max, fighter(null, { ...good, growth: 0.1, loadout: ["cinder"] }).max, "claiming to be older gains nothing");
 });
 
-test("the league counts days you kept your own goal, and moves a step a week", () => {
+test("the league counts the days you kept (the day's flashcards finished; before one streak, your own goal), and moves a step a week", () => {
   const s = newState(42);
   s.goal = 5;
   for (const day of ["12", "13", "14", "15", "16"]) studyDay(s, `2026-10-${day}T10:00:00`); // Monday to Friday
@@ -71,6 +73,7 @@ test("the league counts days you kept your own goal, and moves a step a week", (
   assert.equal(s.league, 0, "a week with none moves down");
   rollLeague(s, at("2026-11-30T08:00:00"));
   assert.equal(s.league, 0, "never below bronze");
+  if (oneStreak()) return; // (no minutes goal any more)
   const big = newState(43);
   big.goal = 20;
   studyDay(big, "2026-10-12T10:00:00");

@@ -3,7 +3,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
-import { FOODS, PLOTS, STRUCTURES, SUPPLIES, TIER_COST, TIER_RATE } from "../../web/js/game/data.js";
+import { FOODS, PLOTS, STRUCTURES, SUPPLIES, TIER_COST, TIER_RATE, said } from "../../web/js/game/data.js";
+import { keepDay, oneStreak } from "./fixtures/one-streak.mjs";
 import { newGenome } from "../../web/js/game/genome.js";
 import { TICKET_GEMS, answerQuestion, earn, finishBattle, newState, normalize } from "../../web/js/game/rules.js";
 import {
@@ -34,7 +35,9 @@ test("buildings open with their own study milestones; a key skips one building's
   const s = hatched();
   tick(s, T0);
   assert.equal(garden(s).plots.length, PLOTS.length, "six building slots");
-  assert.match(build(s, 3, "echo_shell"), /Reach your daily goal twice/);
+  const twice = said(STRUCTURES.find((x) => x.id === "echo_shell").need);
+  assert.equal(twice, oneStreak() ? "Finish your flashcards on 2 days" : "Reach your daily goal twice");
+  assert.equal(build(s, 3, "echo_shell"), `Not yet: ${twice}.`);
   assert.match(useKey(s, "echo_shell"), /no key/);
   s.items.key = 1;
   assert.match(useKey(s, "star_loom"), /Choose a building/, "the Star Loom isn't built any more (the Star Shrine makes its glow)");
@@ -54,7 +57,7 @@ test("building and growing: costs rise faster than output, and a second of a kin
   tick(s, T0);
   const g = garden(s);
   assert.equal(g.glow, 40, "enough to plant the first building");
-  assert.match(build(s, 0, "echo_shell"), /Reach your daily goal twice/);
+  assert.match(build(s, 0, "echo_shell"), oneStreak() ? /Finish your flashcards on 2 days/ : /Reach your daily goal twice/);
   assert.equal(build(s, 0, "word_sprout"), "");
   assert.equal(g.glow, 0);
   assert.match(build(s, 0, "word_sprout"), /already built/);
@@ -69,7 +72,7 @@ test("building and growing: costs rise faster than output, and a second of a kin
   assert.equal(costOf(s, 1, "word_sprout"), Math.round(40 * 1.6), "a second sprout costs more than the first did");
 });
 
-test("glow builds up while away, for eight hours at most; reaching the goal and good habits speed it up", () => {
+test("glow builds up while away, for eight hours at most; keeping the day and good habits speed it up", () => {
   const s = hatched();
   tick(s, T0);
   build(s, 0, "word_sprout");
@@ -91,8 +94,8 @@ test("glow builds up while away, for eight hours at most; reaching the goal and 
   s.creature.bond = 0;
   s.creature.traits.curious = 0;
   const day = at("2026-10-20T10:00:00");
-  for (let i = 0; i < 120; i++) earn(s, { type: "study", seconds: 5, mode: "listen" }, { now: day });
-  assert.equal(rateOf(s, g.plots[0], day), 18, "today's goal reached: half as much again");
+  keepDay(s, day); // the day's flashcards finished (before one streak: today's goal reached)
+  assert.equal(rateOf(s, g.plots[0], day), 18, "the day kept: half as much again");
   const before = g.glow;
   const r = tick(s, day);
   assert.equal(r.burst, Math.round(totalRate(s, day) * 2), "and two hours of glow arrive at once");

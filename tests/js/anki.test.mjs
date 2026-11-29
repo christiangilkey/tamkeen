@@ -3,12 +3,14 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { DAILY_COMPLETE_XP, earn, earnAnki, newState } from "../../web/js/game/rules.js";
+import { oldGoal } from "./fixtures/one-streak.mjs";
 
 const at = (iso) => new Date(iso);
 const NOW = at("2026-10-11T18:00:00");
 const day = (reviews, extra = {}) => ({ day: "2026-10-11", reviews, again: 0, matured: 0, due_left: 30, ...extra });
 
-test("clearing what was due is the day's goal, the same for 20 cards or 300", () => {
+// The old daily goal (with one streak Anki's cleared day no longer pays the day: onestreak.test.mjs).
+test("clearing what was due is the day's goal, the same for 20 cards or 300", oldGoal(() => {
   for (const count of [20, 300]) {
     const s = newState(51);
     const part = earnAnki(s, [day(count - 1, { due_left: 1 })], NOW);
@@ -21,7 +23,7 @@ test("clearing what was due is the day's goal, the same for 20 cards or 300", ()
   }
   const none = newState(52);
   assert.equal(earnAnki(none, [day(0, { due_left: 0 })], NOW), null, "nothing due and nothing reviewed is not a goal reached");
-});
+}));
 
 test("volume barely pays: 1000 reviews earn little more than 60", () => {
   const few = newState(53);
@@ -49,7 +51,7 @@ test("cards becoming mature pay a bonus, up to ten a day", () => {
   assert.ok(s.creature.traits.collector > 0);
 });
 
-test("the goal is paid once a day, whichever way it is reached; old days give no goal", () => {
+test("the goal is paid once a day, whichever way it is reached; old days give no goal", oldGoal(() => {
   const s = newState(55);
   for (let i = 0; i < 120; i++) earn(s, { type: "study", seconds: 5, mode: "listen" }, { now: NOW }); // ten minutes of listening
   assert.equal(s.day.done, true);
@@ -64,7 +66,7 @@ test("the goal is paid once a day, whichever way it is reached; old days give no
   assert.equal(old.goalDone, false, "a day that has passed can't be today's goal");
   assert.equal(old.xp, 30 + 15, "but its reviews and matured cards still count");
   assert.equal(late.streak, 0);
-});
+}));
 
 test("bad or old reports are ignored, and only two weeks are remembered", () => {
   const s = newState(57);
