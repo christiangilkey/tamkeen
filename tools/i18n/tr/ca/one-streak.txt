@@ -1,0 +1,11 @@
+24ba68ff	Acabar les targetes del dia 5 dies o més en una setmana fa pujar el jugador una lliga la setmana següent. 1 dia o cap el fa baixar.
+b8b95595	Targetes d'avui acabades: +{0} XP
+58e8a60d	Ratxa diària (dies): {0}; protectors de ratxa: {2}
+eb479a15	Ratxa diària (dies): {0}
+6f2037c6	Acaba les targetes del dia: {0}, la recompensa més gran del dia.
+caaa5a4e	Escoltar o llegir: un degoteig lent mentre estudies, que s'esgota al cap d'una mitja hora al dia. Mirar YouTube no en dona cap, perquè les normes de YouTube no permeten recompensar el fet de mirar vídeos, però buscar i desar paraules mentre mires sí que en dona.
+5eddd7a1	Acaba les targetes del dia, les paraules noves i els repassos: {0}. Aquesta és la grossa.
+8d7277f5	Ratxa diària
+62b03e8c	Acaba les targetes del dia: cada paraula nova que el dia deixa entrar, apresa, i cada paraula pendent, recordada. Cada dia que ho fas en suma un.
+0943a300	Acabar les targetes del dia: 10.
+15862c2e	Cada setè dia seguit que acabes les targetes te'n dona un (fins a 3 guardats d'aquesta manera).

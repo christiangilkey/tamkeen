@@ -16,7 +16,7 @@
 
 import { FOODS, PLOTS, STRUCTURES, SUPPLIES, TIER_COST, TIER_RATE } from "./data.js";
 import { formOf, isGrown } from "./genome.js";
-import { MATURE_BOX, MAX_CREATURES, dayKey, layEgg } from "./rules.js";
+import { MATURE_BOX, MAX_CREATURES, bestStreak, dayKey, layEgg } from "./rules.js";
 import { feature } from "../prototype.js";
 import { liftEggs, releaseRecord } from "./talents.js";
 
@@ -63,7 +63,7 @@ export function meets(state, need) {
   if (!need) return true;
   if (need.hatched) return state.roster.some((c) => formOf(c).id !== "egg");
   if (need.stat) return (state.stats[need.stat] || 0) >= need.n;
-  if (need.streak) return state.best_streak >= need.streak;
+  if (need.streak) return bestStreak(state) >= need.streak; // (with one streak, the flashcard streak's best)
   if (need.stardust) return garden(state).stardust >= need.stardust;
   if (need.mature) return Object.values(state.review || {}).filter((r) => r[0] >= MATURE_BOX).length >= need.mature;
   return false;

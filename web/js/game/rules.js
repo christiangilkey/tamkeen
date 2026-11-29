@@ -203,6 +203,7 @@ export function normalize(state) {
   s.glyphSeen = Array.isArray(s.glyphSeen) ? [...new Set(s.glyphSeen.filter((x) => typeof x === "string" && x.length <= 16))].slice(0, 12) : [];
   s.scenes = Array.isArray(s.scenes) ? [...new Set(s.scenes.filter((x) => typeof x === "string" && x.length <= 24))].slice(0, 40) : [];
   s.loot = cleanLoot(s.loot); // the review rolls: streak, pity, finds (loot.js); older saves have none
+  if (s.flame !== undefined) s.flame = cleanFlame(s.flame); // (the flashcard streak as the game keeps it: prototype "one_streak")
   const done = s.finished && typeof s.finished === "object" ? s.finished : {};
   s.finished = Object.fromEntries(["netflix", "podcast"].map((k) =>
     [k, (Array.isArray(done[k]) ? done[k] : []).filter((id) => typeof id === "string" && id.length <= 80).slice(-FINISHED_KEPT)]));
@@ -229,11 +230,12 @@ export function levelOf(xp) {
 }
 
 /** Start a new day if the date has changed. A missed day spends a streak freeze if there is
- * one; otherwise the streak quietly starts again (nothing else is lost). */
+ * one; otherwise the streak quietly starts again (nothing else is lost). With one streak (prototype "one_streak")
+ * the freezes guard the flashcard streak instead (flameFreeze), and the old goal streak is left as it is. */
 export function rollDay(state, now = new Date()) {
   const key = dayKey(now);
   if (state.day.key === key) return state;
-  if (state.last_complete && state.streak) {
+  if (state.last_complete && state.streak && !feature("one_streak")) {
     const last = new Date(`${state.last_complete}T12:00:00`);
     const missed = Math.round((new Date(`${key}T12:00:00`) - last) / 86400000) - 1;
     if (missed > 0) {
@@ -356,6 +358,19 @@ function grow(state, xp, trait) {
 /** The day's goal has been reached (by study minutes, or by clearing what was due in Anki): the
  * big payout, the same whatever the goal's size, and the streak and league day that go with it. */
 function reachGoal(state, now, out) {
+  payDay(state, now, out);
+  const yesterday = new Date(now);
+  yesterday.setDate(yesterday.getDate() - 1);
+  state.streak = state.last_complete === dayKey(yesterday) ? state.streak + 1 : 1;
+  state.best_streak = Math.max(state.best_streak, state.streak);
+  state.last_complete = dayKey(now);
+  if (state.streak % 7 === 0) state.items.freeze = Math.min(3, state.items.freeze + 1); // a rest day earned
+  if (state.streak >= 7) grant(state, "streak_7");
+}
+
+/** The day's big payout, once a day: XP, coins, a day toward the goals count (the garden's automation, the
+ * badges, the quests) and the league's week. Paid by reachGoal, or with one streak by flameDay. */
+function payDay(state, now, out) {
   state.day.done = true;
   out.goalDone = true;
   out.tier = "jackpot";
@@ -364,14 +379,69 @@ function reachGoal(state, now, out) {
   state.stats.goals++;
   rollLeague(state, now);
   state.goalWeek.days = Math.min(7, state.goalWeek.days + 1);
-  const yesterday = new Date(now);
-  yesterday.setDate(yesterday.getDate() - 1);
-  state.streak = state.last_complete === dayKey(yesterday) ? state.streak + 1 : 1;
-  state.best_streak = Math.max(state.best_streak, state.streak);
-  state.last_complete = dayKey(now);
-  if (state.streak % 7 === 0) state.items.freeze = Math.min(3, state.items.freeze + 1); // a rest day earned
-  if (state.streak >= 7) grant(state, "streak_7");
   out.stage = grow(state, DAILY_COMPLETE_XP, null) || out.stage;
+}
+
+// ---------- one streak (prototype "one_streak"; the owner, 2026-11-29) ----------
+// The game's own goal streak and its daily minutes goal are gone: the one streak is the flashcard streak
+// (review/streak.js, worked out from the answer log), shown in the game's bar. The game keeps a little about it in
+// `state.flame` (synced with the game): the days it last saw, the best, and the days streak freezes covered. The
+// day's big payout is finishing the day's flashcards, and the freezes, the 7-day prizes, the badges and the garden's
+// streak plot follow this streak. The old `streak`, `best_streak`, `last_complete` and `goal` stay in saves, unused.
+
+const FROZEN_KEPT = 120; // days a freeze covered, kept (more than any gap freezes could still matter for)
+
+/** A save's flame, cleaned: {days, best, frozen: [day numbers]}. */
+export function cleanFlame(f) {
+  const o = f && typeof f === "object" && !Array.isArray(f) ? f : {};
+  const n = (x) => (Number.isFinite(Number(x)) && Number(x) > 0 ? Math.min(36500, Math.floor(Number(x))) : 0);
+  const frozen = Array.isArray(o.frozen) ? [...new Set(o.frozen.filter((d) => Number.isInteger(d) && d > 0 && d < 1e6))].sort((a, b) => a - b) : [];
+  return { days: n(o.days), best: Math.max(n(o.best), n(o.days)), frozen: frozen.slice(-FROZEN_KEPT) };
+}
+
+/** The game's flame, made when first needed. */
+export function flameOf(state) {
+  if (!state.flame || typeof state.flame !== "object") state.flame = cleanFlame(null);
+  return state.flame;
+}
+
+/** The best streak the badges, the prizes and the garden's streak plot go by: the flashcard streak's with one
+ * streak, else the goal streak's. */
+export const bestStreak = (state) => (feature("one_streak") ? flameOf(state).best : Number(state.best_streak) || 0);
+
+/** Streak freezes cover the missed days `gap` (review/streak.js freezeGap): one each. Returns how many were spent. */
+export function flameFreeze(state, gap) {
+  const days = (Array.isArray(gap) ? gap : []).filter((d) => Number.isInteger(d) && d > 0);
+  const f = flameOf(state);
+  const fresh = days.filter((d) => !f.frozen.includes(d));
+  if (!fresh.length || (state.items.freeze || 0) < fresh.length) return 0;
+  state.items.freeze -= fresh.length;
+  f.frozen = cleanFlame({ ...f, frozen: [...f.frozen, ...fresh] }).frozen;
+  return fresh.length;
+}
+
+/**
+ * The flashcard streak as just worked out (review/flame.js): `days` in a row, `met` when today's flashcards are done.
+ * The game keeps the days and the best; the first time today is done it pays the day (payDay), and on every 7th
+ * day in a row a streak freeze (3 at most) and the 7-day prizes. Returns a result like earn()'s when it paid, else
+ * null (the flame may still have changed: the caller saves).
+ */
+export function flameDay(state, { days = 0, met = false } = {}, now = new Date()) {
+  rollDay(state, now);
+  const f = flameOf(state);
+  f.days = Math.max(0, Math.floor(Number(days) || 0));
+  f.best = Math.max(f.best, f.days);
+  if (!met || state.day.done) return null;
+  const levelBefore = levelOf(state.xp).level;
+  const out = { type: "flame", xp: 0, tier: "common", item: null, combo: 1, stage: null, levelUp: false, goalDone: false, badges: [] };
+  payDay(state, now, out);
+  if (f.days > 0 && f.days % 7 === 0) state.items.freeze = Math.min(3, (state.items.freeze || 0) + 1); // a rest day earned
+  if (f.days >= 7) grant(state, "streak_7");
+  out.levelUp = levelOf(state.xp).level > levelBefore;
+  if (out.levelUp) state.coins += 5;
+  out.badges = checkBadges(state);
+  state.updated_at = now.getTime() / 1000;
+  return out;
 }
 
 /**
@@ -404,7 +474,7 @@ export function earnAnki(state, days, now = new Date()) {
     out.reviews += Math.max(0, total - seen.reviews);
     out.matured += newlyMature;
     const cleared = d.due_left === 0 && total > 0;
-    if (cleared && !seen.cleared && d.day === today && !state.day.done) reachGoal(state, now, out);
+    if (cleared && !seen.cleared && d.day === today && !state.day.done && !feature("one_streak")) reachGoal(state, now, out);
     state.anki[d.day] = { reviews: Math.max(seen.reviews, total), matured: Math.max(seen.matured, mature), cleared: seen.cleared || cleared };
   }
   for (const key of Object.keys(state.anki).sort().slice(0, -14)) delete state.anki[key];
@@ -489,12 +559,12 @@ export function earn(state, event, ctx = {}) {
     if (event.mode === "listen") state.stats.listenSecs = (Number(state.stats.listenSecs) || 0) + seconds; // (the Muffles' listening quests)
     if (now.getHours() >= 22) grant(state, "night_owl");
     if (now.getHours() < 7 && now.getHours() >= 4) grant(state, "early_bird");
-    const goal = state.goal * 60;
-    // A trickle while studying, which dries up well past the goal.
+    // A trickle while studying, which dries up well past the goal (with one streak, past 10 minutes: no goal to set).
+    const goal = (feature("one_streak") ? 10 : state.goal) * 60;
     const rate = before < goal ? 0.25 : before < goal * 3 ? 0.08 : 0;
     out.xp = Math.round(seconds * rate);
     out.stage = grow(state, out.xp, event.mode === "read" ? "reader" : "listener");
-    if (!day.done && day.seconds >= goal) {
+    if (!day.done && day.seconds >= goal && !feature("one_streak")) { // (one streak: finishing the flashcards pays the day, flameDay)
       reachGoal(state, now, out);
     }
     if (!out.xp) return onlyColouring(state, out, now);
@@ -1222,7 +1292,7 @@ export function checkBadges(state, extra = {}) {
   const anyTrait = (t) => state.roster.some((g) => (g.traits[t] || 0) >= 0.99);
   const earned = {
     first_word: s.lookups > 0, first_hatch: state.roster.some((g) => stageOf(g.growth).id !== "egg"), goal_10: s.goals >= 10,
-    streak_7: state.best_streak >= 7, streak_30: state.best_streak >= 30, streak_100: state.best_streak >= 100,
+    streak_7: bestStreak(state) >= 7, streak_30: bestStreak(state) >= 30, streak_100: bestStreak(state) >= 100,
     words_100: s.words >= 100, words_1000: s.words >= 1000,
     listener: anyTrait("listener"), reader: anyTrait("reader"), collector: anyTrait("collector"),
     grown: state.roster.some((g) => g.grown) || ((state.idle && state.idle.released) || []).length > 0,

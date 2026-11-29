@@ -48,7 +48,8 @@ test("the lines match what the code pays and sells", () => {
   assert.match(idle, /leaguePaid/);
   assert.match(idle, /out\.gems \+= 10/, "full bloom pays 10 gems, as the popup says");
   // coins: the daily goal pays 10
-  assert.match(src("rules.js"), /function reachGoal[\s\S]{0,200}state\.coins \+= 10;/, "the daily goal pays 10 coins, as the popup says");
+  // (payDay: the day's payout, by the minutes goal or, with one streak, by finishing the flashcards)
+  assert.match(src("rules.js"), /function payDay[\s\S]{0,200}state\.coins \+= 10;/, "the daily goal pays 10 coins, as the popup says");
   // pearls buy rods and aquariums, and come from catches
   assert.match(src("fishing.js"), /f\.pearls \+= pearls/);
 });

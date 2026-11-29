@@ -68,7 +68,8 @@ export async function render(view) {
     const label = n === 1 ? "Daily streak: 1 day" : `Daily streak: ${n} days`;
     el.title = `${label}. Each day you meet your flashcard goal, new words and reviews, adds a day.${result.today === "open" ? " Today's cards are still to do." : ""}`;
     el.setAttribute("aria-label", label);
-    el.hidden = false;
+    // (one streak, prototype "one_streak": it sits in the game's bar instead, beside coins and gems: game/habitat.js)
+    el.hidden = feature("one_streak") && gameOn();
   }).catch(() => {});
   // The creature's habitat lives at the bottom of Home (unless the game is switched off in Settings).
   if (gameOn()) view.querySelector("#habitat").append(habitat().el);

@@ -1,0 +1,11 @@
+24ba68ff	Wer an 5 oder mehr Tagen einer Woche die Karteikarten des Tages schafft, steigt in der Woche darauf eine Liga auf. Bei 1 Tag oder keinem geht es eine Liga abwärts.
+b8b95595	Karteikarten für heute geschafft: +{0} EP
+58e8a60d	Tagesserie in Tagen: {0}; Serienschutz: {2}
+eb479a15	Tagesserie in Tagen: {0}
+6f2037c6	Schaffe die Karteikarten des Tages: {0}, die größte Belohnung des Tages.
+caaa5a4e	Hören oder lesen: ein langsames Rinnsal, während du lernst, das nach etwa einer halben Stunde am Tag versiegt. YouTube-Schauen bringt nichts, weil die Regeln von YouTube keine Belohnung fürs Zuschauen erlauben, aber Wörter nachschlagen und speichern, während du schaust, bringt weiterhin EP.
+5eddd7a1	Schaffe die Karteikarten des Tages, deine neuen Wörter und deine Wiederholungen: {0}. Das ist die große Belohnung.
+8d7277f5	Tagesserie
+62b03e8c	Schaffe die Karteikarten des Tages: jedes neue Wort, das der Tag hereinlässt, gelernt, und jedes fällige Wort gewusst. Jeder Tag, an dem du das tust, zählt eins dazu.
+0943a300	Die Karteikarten des Tages schaffen: 10.
+15862c2e	Jeder 7. Tag in Folge, an dem du deine Karteikarten schaffst, bringt einen (bis zu 3 auf diesem Weg).

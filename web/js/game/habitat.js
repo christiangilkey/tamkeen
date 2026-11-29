@@ -49,6 +49,8 @@ import { aquariumView, drawTinyFish } from "./aquarium.js";
 import { TANK_SIZE } from "./fishdata.js";
 import { TIERS } from "./loot.js";
 import { feature, waiting } from "../prototype.js";
+import { fireHtml, setFire } from "../review/fire.js";
+import { lastStreak } from "../review/flame.js";
 import { BEATS, KNOCK, KNOCK_SOUNDS, introSpots, knockDue, markScene } from "./intro.js";
 import { doorScene, drawKnock, knockLook } from "./intro-ui.js";
 import { arcsDone, questsNow } from "./quests.js";
@@ -129,6 +131,10 @@ export function habitat() {
   // smaller outside and still crisp: 2 per pixel there, two thirds of its size (the owner: "our creatures should be a bit
   // smaller compared to the over world, it seems like they are huge compared to houses"). Without it, as before.
   const RES = feature("habitat_room") ? 3 : 1;
+  // One streak (prototype "one_streak"; the owner, 2026-11-29: "the animated one should go where the other one is ... the
+  // 20 minutes a day thing for game streak should be removed"): the bar's streak is the flashcard streak with its flame
+  // (review/flame.js), with no minutes goal beside the level and no goal ring round the creature's feet.
+  const oneStreak = feature("one_streak");
   const el = h(`<section class="habitat">
     <div class="habitat-scene"><canvas width="${W * RES}" height="${H * RES}" aria-label="Your creature's habitat" role="button" tabindex="0"></canvas>
       <button type="button" class="habitat-name" title="Its name and how it grows"></button>
@@ -138,12 +144,14 @@ export function habitat() {
     <div class="habitat-hud">
       <div class="hud-top"><button type="button" class="hud-lv" id="g-lv" title="Your level: tap to see how XP works"><span class="hud-lv-n">Lv <b id="g-level"></b></span>
         <span class="hud-bar thin"><i id="g-xpbar"></i></span></button>
-        <button type="button" class="goal-ring" id="g-goal" title="Today's goal: tap to change it"></button></div>
+        <button type="button" class="goal-ring" id="g-goal" title="Today's goal: tap to change it"${oneStreak ? " hidden" : ""}></button></div>
       <div class="hud-wallet">
         <button type="button" class="hud-count cur-coin" id="g-coins" title="Coins: tap to see how to get them, hold to learn more">${icon("coin")}<b></b></button>
         <button type="button" class="hud-count cur-gem" id="g-gems" title="Gems: tap to see how to get them, hold to learn more">${icon("gem")}<b></b></button>
-        <button type="button" class="hud-count cur-streak" id="g-streak" title="Goal streak: days in a row you reached your daily goal">
-          <span class="streak-pic">${icon("streak")}<span class="freeze-badge" hidden>${icon("freeze_badge", 9)}</span></span><b></b></button>
+        ${oneStreak ? `<button type="button" class="hud-count cur-streak hud-flame" id="g-streak">
+          <b></b><span class="streak-pic">${fireHtml(0)}<span class="freeze-badge" hidden>${icon("freeze_badge", 9)}</span></span></button>`
+    : `<button type="button" class="hud-count cur-streak" id="g-streak" title="Goal streak: days in a row you reached your daily goal">
+          <span class="streak-pic">${icon("streak")}<span class="freeze-badge" hidden>${icon("freeze_badge", 9)}</span></span><b></b></button>`}
       </div>
       <div class="hud-actions hud-tiles">
         ${tile("battle", "battle", "Battle")}${tile("creatures", "nav_roster", "Creatures")}
@@ -256,10 +264,12 @@ export function habitat() {
     if (game.creature.hatchedAway) { delete game.creature.hatchedAway; saveGame(); }
     const ring = goalRing(game);
     const label = $("#g-goal");
-    label.classList.toggle("done", ring.done);
-    if (ring.done) { label.innerHTML = lineIcon("check", 12); label.append(` ${t("{0} min", ring.goal)}`); }
-    else label.textContent = t("{0} / {1} min", ring.mins, ring.goal);
-    label.setAttribute("aria-label", ring.done ? t("Daily goal reached: {0} minutes", ring.goal) : t("Daily goal: {0} of {1} minutes", ring.mins, ring.goal));
+    if (!oneStreak) { // (one streak: no minutes goal, its chip stays hidden)
+      label.classList.toggle("done", ring.done);
+      if (ring.done) { label.innerHTML = lineIcon("check", 12); label.append(` ${t("{0} min", ring.goal)}`); }
+      else label.textContent = t("{0} / {1} min", ring.mins, ring.goal);
+      label.setAttribute("aria-label", ring.done ? t("Daily goal reached: {0} minutes", ring.goal) : t("Daily goal: {0} of {1} minutes", ring.mins, ring.goal));
+    }
     // Hungry (prototype "hunger"): a tag in the scene that says so and feeds it; the bubble over its head is drawn.
     const hungryNow = isHungry(game.creature);
     const hungryTag = $(".hab-hungry");
@@ -274,19 +284,37 @@ export function habitat() {
     name.textContent = game.creature.name || (stage.id === "egg" ? "Your egg" : "Name me ");
     if (!game.creature.name && stage.id !== "egg") name.append(h(icon("edit")));
     const streak = $("#g-streak");
-    streak.querySelector("b").textContent = game.streak.toLocaleString();
-    streak.classList.toggle("cold", game.streak === 0);
     const freezes = game.items.freeze || 0;
     streak.querySelector(".freeze-badge").hidden = freezes < 1;
     const s = (n) => (n === 1 ? "" : "s"); // (an English plural; other languages leave it out)
-    streak.setAttribute("aria-label", freezes ? t("Goal streak: {0} day{1}, {2} streak freeze{3}", game.streak, s(game.streak), freezes, s(freezes))
-      : t("Goal streak: {0} day{1}", game.streak, s(game.streak)));
+    if (oneStreak) paintFlame(streak, freezes, s);
+    else {
+      streak.querySelector("b").textContent = game.streak.toLocaleString();
+      streak.classList.toggle("cold", game.streak === 0);
+      streak.setAttribute("aria-label", freezes ? t("Goal streak: {0} day{1}, {2} streak freeze{3}", game.streak, s(game.streak), freezes, s(freezes))
+        : t("Goal streak: {0} day{1}", game.streak, s(game.streak)));
+    }
     things = collectables(game, { gifts: online.gifts });
     const dots = tileDots(game, { online: { gifts: online.gifts.length, battles: online.battles }, seen: store.get(SHOP_SEEN_KEY) });
     for (const [id, on] of Object.entries(dots)) $(`#g-${id} .tile-dot`).hidden = !on;
     paintAquarium();
     settle();
   }
+  /** The bar's streak with one streak: the flashcard streak (its number, then its flame, as beside friends' names), the
+   * flame still until today's cards are done. Worked out by review/flame.js: its last result, and again on its event. */
+  function paintFlame(btn, freezes, s) {
+    const r = lastStreak() && lastStreak().result;
+    const n = r ? r.days || 0 : 0;
+    btn.querySelector("b").textContent = n.toLocaleString();
+    btn.classList.toggle("cold", n === 0);
+    setFire(btn.querySelector(".streak-fire"), n, { still: !r || r.today === "open" });
+    btn.title = freezes ? t("Daily streak: {0} day{1}, {2} streak freeze{3}", n, s(n), freezes, s(freezes)) : t("Daily streak: {0} day{1}", n, s(n));
+    btn.setAttribute("aria-label", btn.title);
+  }
+  // (the streak today's work would keep: the creature frets about it in the evening)
+  const streakToGuard = () => (oneStreak ? (lastStreak() && lastStreak().result.days) || 0 : game.streak);
+  const onFlame = () => { if (!disposed) paintHud(); };
+  if (oneStreak) window.addEventListener("tamkeen:flame", onFlame);
   // The garden keeps time: glow builds up, and what studying earned here is paid out.
   function gardenBeat() {
     const r = gardenTick(game);
@@ -1326,7 +1354,7 @@ export function habitat() {
       pet.idleT = 7 + Math.random() * 8;
       if (look.stage !== "egg") {
         emote(asleep ? "sleepy" : !game.day.seconds && hour >= 12 ? "hungry"
-          : !game.day.done && game.streak > 0 && hour >= 18 ? "sweat" : Math.random() < 0.3 ? "question" : "");
+          : !game.day.done && streakToGuard() > 0 && hour >= 18 ? "sweat" : Math.random() < 0.3 ? "question" : "");
       }
     }
 
@@ -1415,7 +1443,7 @@ export function habitat() {
     const k = creatureScale(); // the creature and everything on it (ring, shadow, things worn, bubbles, hearts) at its size
     ctx.save();
     if (k !== 1) { ctx.translate(Math.round(cx), feet); ctx.scale(k, k); ctx.translate(-Math.round(cx), -feet); }
-    ctx.drawImage(ringPic.back, rx0, ry0);
+    if (!oneStreak) ctx.drawImage(ringPic.back, rx0, ry0); // (one streak: no goal, so no ring)
 
     if (look.stage === "egg") {
       // Near hatching it shakes harder and twinkles: something is about to happen.
@@ -1495,7 +1523,7 @@ export function habitat() {
         ctx.globalAlpha = 1;
       }
     }
-    ctx.drawImage(ringPic.front, rx0, ry0);
+    if (!oneStreak) ctx.drawImage(ringPic.front, rx0, ry0);
     ctx.restore();
     for (const d of pieces) if (d.y > feet) drawPiece(d); // (the furniture in front of it)
     for (const it of yardItems) if (it.y > feet) it.draw(); // (and on the field)
@@ -1523,7 +1551,7 @@ export function habitat() {
         if (near && Math.abs(near.x - pet.x) < 200) { lanternTalk = now; muffleSpeak(near); }
       }
     }
-    if (ring.done && art.ready && ringShown >= 0.999 && Math.floor(now / 2400) % 3 === 0) drawSheet(ctx, art.ready, FX_FRAMES.ready, sparkle, cx, feet + 2);
+    if (!oneStreak && ring.done && art.ready && ringShown >= 0.999 && Math.floor(now / 2400) % 3 === 0) drawSheet(ctx, art.ready, FX_FRAMES.ready, sparkle, cx, feet + 2);
     // (the ring's "4 / 10 min" is a chip in the bar below the window, beside the level: nothing in the scene under
     // its feet takes a tap; the owner, "the 0/10 min thing under my creature ... I accidentally click on it all the time")
 
@@ -2256,6 +2284,7 @@ export function habitat() {
     document.removeEventListener("keyup", onKeyUp);
     window.removeEventListener("blur", keysLetGo);
     window.removeEventListener("tamkeen-farm-move", onMove);
+    window.removeEventListener("tamkeen:flame", onFlame);
     cancelAnimationFrame(raf);
     clearInterval(timer);
     clearInterval(gardenTimer);

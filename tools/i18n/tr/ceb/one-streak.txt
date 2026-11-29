@@ -1,0 +1,11 @@
+24ba68ff	Kung mahuman ang mga flashcard sa adlaw sulod sa 5 ka adlaw o labaw sa usa ka semana, mosaka og usa ka liga ang magdudula sa sunod nga semana. Kung 1 ka adlaw o wala, manaog sila.
+b8b95595	Nahuman ang mga flashcard karong adlawa: +{0} XP
+58e8a60d	Sunod-sunod nga adlaw: {0} ka adlaw, streak freeze: {2}
+eb479a15	Sunod-sunod nga adlaw: {0} ka adlaw
+6f2037c6	Humana ang mga flashcard sa adlaw: {0}, ang pinakadakong ganti sa adlaw.
+caaa5a4e	Paminaw o basa: hinay nga tulo samtang nagtuon ka, nga mohubas human sa mga tunga sa oras matag adlaw. Ang pagtan-aw og YouTube walay XP, kay ang mga lagda sa YouTube dili motugot og ganti sa pagtan-aw, apan ang pagpangita ug pag-save og mga pulong samtang nagtan-aw adunay XP gihapon.
+5eddd7a1	Humana ang mga flashcard sa adlaw, ang imong bag-ong mga pulong ug mga review: {0}. Mao kini ang dako.
+8d7277f5	Sunod-sunod nga adlaw
+62b03e8c	Humana ang mga flashcard sa adlaw: ang matag bag-ong pulong nga gitugot sa adlaw nakat-onan, ug ang matag pulong nga takna na nahinumdoman. Ang matag adlaw nga imong buhaton modugang og usa.
+0943a300	Humana ang mga flashcard sa adlaw: 10.
+15862c2e	Ang matag ika-7 nga sunod-sunod nga adlaw sa paghuman sa imong mga flashcard mohatag og usa (hangtod 3 ang mahuptan sa ingon niini nga paagi).

@@ -1,0 +1,11 @@
+24ba68ff	Finire le carte del giorno in 5 o più giorni della settimana fa salire il giocatore di una lega la settimana dopo. 1 giorno o nessuno lo fa scendere.
+b8b95595	Carte di oggi finite: +{0} XP
+58e8a60d	Serie giornaliera (giorni): {0}; salva-serie: {2}
+eb479a15	Serie giornaliera (giorni): {0}
+6f2037c6	Finisci le carte del giorno: {0}, la ricompensa più grande della giornata.
+caaa5a4e	Ascoltare o leggere: un rivolo lento mentre studi, che si esaurisce dopo circa mezz'ora al giorno. Guardare YouTube non dà niente, perché le regole di YouTube non permettono premi per la visione, ma cercare e salvare parole mentre guardi dà ancora XP.
+5eddd7a1	Finisci le carte del giorno, le parole nuove e i ripassi: {0}. È la ricompensa grande.
+8d7277f5	Serie giornaliera
+62b03e8c	Finisci le carte del giorno: ogni parola nuova che il giorno lascia entrare, imparata, e ogni parola in scadenza, ricordata. Ogni giorno in cui lo fai ne aggiunge uno.
+0943a300	Finire le carte del giorno: 10.
+15862c2e	Ogni 7° giorno di fila in cui finisci le carte ne dà uno (fino a 3 tenuti così).

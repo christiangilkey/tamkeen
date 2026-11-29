@@ -1,0 +1,11 @@
+24ba68ff	Terminar las tarjetas del día 5 días o más en una semana sube al jugador una liga la semana siguiente. 1 día o ninguno lo baja.
+b8b95595	Tarjetas de hoy terminadas: +{0} XP
+58e8a60d	Racha diaria: {0} día{1}; protectores de racha: {2}
+eb479a15	Racha diaria: {0} día{1}
+6f2037c6	Termina las tarjetas del día: {0}, la mayor recompensa del día.
+caaa5a4e	Escuchar o leer: un goteo lento mientras estudias, que se agota tras una media hora al día. Ver YouTube no da nada, porque las normas de YouTube no permiten recompensar por ver vídeos, pero buscar y guardar palabras mientras ves sí que da XP.
+5eddd7a1	Termina las tarjetas del día, tus palabras nuevas y tus repasos: {0}. Esta es la grande.
+8d7277f5	Racha diaria
+62b03e8c	Termina las tarjetas del día: cada palabra nueva que el día deja entrar, aprendida, y cada palabra pendiente, recordada. Cada día que lo haces suma uno.
+0943a300	Terminar las tarjetas del día: 10.
+15862c2e	Cada séptimo día seguido que terminas tus tarjetas te da uno (hasta 3 guardados de esta forma).

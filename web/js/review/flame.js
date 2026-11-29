@@ -6,7 +6,8 @@
 import { api } from "../app.js";
 import { hasStudyLanguage, studyLanguage } from "../languages.js";
 import { dayNumber } from "./fsrs.js";
-import { keepDays, keptDays, streak, streakUntil } from "./streak.js";
+import { freezeGap, keepDays, keptDays, streak, streakUntil } from "./streak.js";
+import { feature } from "../prototype.js";
 
 let last = null;
 
@@ -19,9 +20,24 @@ export async function myStreak() {
   ]);
   const lang = hasStudyLanguage() ? studyLanguage() : "";
   const today = dayNumber();
-  const result = streak(Array.isArray(words) ? words : [], log, { today, goal: review.newPerDay(), kept: keptDays(lang) });
+  const list = Array.isArray(words) ? words : [];
+  const goal = review.newPerDay();
+  const kept = keptDays(lang);
+  // One streak (prototype "one_streak"): this is the game's streak too, so the game's streak freezes guard it. Missed
+  // days just before today are covered first if there are freezes enough (game.js coverFlame), then passed over.
+  const game = feature("one_streak") ? await import("../game/game.js").catch(() => null) : null;
+  let frozen = game ? game.frozenDays() : new Set();
+  if (game) {
+    const gap = freezeGap(list, log, { today, goal, kept, frozen, freezes: game.coverable() });
+    if (gap.length && game.coverFlame(gap)) frozen = game.frozenDays();
+  }
+  const result = streak(list, log, { today, goal, kept, frozen });
   keepDays(lang, result, today);
-  last = { row: { streak: result.days, streak_until: streakUntil(result.through) }, result };
+  last = { row: { streak: result.days, streak_until: streakUntil(result.alive ?? result.through) }, result };
+  if (game) {
+    game.syncFlame(result); // (the game keeps the days; today's flashcards done pays the day: rules.js flameDay)
+    if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent("tamkeen:flame", { detail: last })); // (the game's bar)
+  }
   return last;
 }
 

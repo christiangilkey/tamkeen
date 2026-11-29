@@ -256,6 +256,13 @@
       "theirs": {"xp": 30, "updated_at": 30, "clock": {"b": 2}, "roster": [{"seed": 1, "growth": 0.5}], "quests": {"done": {"pip-loaf": [2, 20001], "nell-lantern": [1, 19990]}, "on": {"pip-loaf": {"s": 1, "b": 0, "at": 100, "best": 0}, "tuck-hall": {"s": 0, "b": 20, "at": 120, "best": 9}, "nell-lantern": {"s": 1, "b": 5, "at": 300, "best": 2}}}},
       "keep": "merged",
       "expect": {"quests.done": {"pip-loaf": [2, 20001], "nell-lantern": [1, 19990]}, "quests.on": {"tuck-hall": {"s": 0, "b": 20, "at": 120, "best": 9}, "nell-lantern": {"s": 1, "b": 5, "at": 300, "best": 2}}}
+    },
+    {
+      "name": "one streak (prototype one_streak): the days streak freezes covered on either copy are kept, a freeze spent once stays spent, and the higher best",
+      "mine": {"xp": 40, "updated_at": 40, "clock": {"a": 3}, "roster": [{"seed": 1, "growth": 0.5}], "flame": {"days": 3, "best": 9, "frozen": [20001, 20005]}},
+      "theirs": {"xp": 30, "updated_at": 30, "clock": {"b": 2}, "roster": [{"seed": 1, "growth": 0.5}], "flame": {"days": 4, "best": 5, "frozen": [20003, 20005]}},
+      "keep": "merged",
+      "expect": {"flame": {"days": 4, "best": 9, "frozen": [20001, 20003, 20005]}}
     }
   ]
 }

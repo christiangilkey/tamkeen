@@ -1,0 +1,11 @@
+24ba68ff	Kapag natapos ang mga flashcard ng araw nang 5 araw o higit pa sa isang linggo, aakyat ng isang liga ang player sa susunod na linggo. Kapag 1 araw o wala, bababa sila.
+b8b95595	Tapos na ang mga flashcard ngayong araw: +{0} XP
+58e8a60d	Sunod-sunod na araw: {0} araw, streak freeze: {2}
+eb479a15	Sunod-sunod na araw: {0} araw
+6f2037c6	Tapusin ang mga flashcard ng araw: {0}, ang pinakamalaking gantimpala sa araw.
+caaa5a4e	Makinig o magbasa: dahan-dahang patak habang nag-aaral ka, na natutuyo pagkalipas ng mga kalahating oras bawat araw. Walang XP ang panonood ng YouTube, dahil hindi pinapayagan ng mga patakaran ng YouTube ang gantimpala sa panonood, pero may XP pa rin ang paghahanap at pag-save ng mga salita habang nanonood ka.
+5eddd7a1	Tapusin ang mga flashcard ng araw, ang mga bagong salita mo at ang mga review mo: {0}. Ito ang malaki.
+8d7277f5	Sunod-sunod na araw
+62b03e8c	Tapusin ang mga flashcard ng araw: bawat bagong salitang pinapapasok ng araw ay natutunan, at bawat salitang due ay naalala. Bawat araw na gawin mo ito ay nagdadagdag ng isa.
+0943a300	Tapusin ang mga flashcard ng araw: 10.
+15862c2e	Bawat ika-7 sunod-sunod na araw ng pagtatapos ng mga flashcard mo ay nagbibigay ng isa (hanggang 3 ang mahahawakan sa ganitong paraan).

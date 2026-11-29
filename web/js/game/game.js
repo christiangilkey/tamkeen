@@ -3,7 +3,7 @@
 
 import { api, on, saveSettings, state as app, toast } from "../app.js";
 import { gameOn } from "../components/gameswitch.js";
-import { SESSION_GAP_MS, UNPAID_TIME, earn, earnAnki, finishedEpisode, hearMultiplier, normalize, newState, readPage, rollDay, wordMultiplier } from "./rules.js";
+import { SESSION_GAP_MS, UNPAID_TIME, earn, earnAnki, finishedEpisode, flameDay, flameFreeze, flameOf, hearMultiplier, normalize, newState, readPage, rollDay, wordMultiplier } from "./rules.js";
 import { VARIANTS, prizeOf } from "./data.js";
 import { t } from "../i18n.js";
 import { cardsGlow } from "./idle.js";
@@ -15,6 +15,7 @@ import { deviceId, noteStudy } from "../dlitime.js";
 import { resolve, sameGame, stamp } from "./merge.js";
 import { badgePoint, landXp, paintBadge } from "./xpbadge.js";
 import { appOut } from "../appvolume.js";
+import { feature } from "../prototype.js";
 
 let game = null;
 let saveTimer = 0;
@@ -126,6 +127,7 @@ export function onGame(fn) {
  */
 export function reward(event, anchor = null) {
   if (!gameOn()) return null;  // the game is switched off in Settings
+  if (event.type === "review") flameSoon(); // (one streak: a card answered may have finished today's flashcards)
   const g = getGame();
   rollDay(g);
   const coins0 = g.coins;
@@ -181,7 +183,8 @@ export function rollCard(ctx) {
 /** The rare big moments get a few words too (the app's own short note at the bottom): the day's goal, a new
  * level, cards matured in Anki. Everything else shows in the popup or the level badge. */
 function tell(result) {
-  const said = result.goalDone ? `Daily goal reached: +${result.xp} XP`
+  const said = result.type === "flame" ? `Flashcards done for today: +${result.xp} XP` // (one streak: rules.js flameDay)
+    : result.goalDone ? `Daily goal reached: +${result.xp} XP`
     : result.type === "anki" && result.matured ? `Anki: ${result.matured} card${result.matured === 1 ? "" : "s"} matured · +${result.xp} XP`
     : "";
   const level = result.levelUp ? "Level up! +5 coins" : "";
@@ -207,6 +210,54 @@ export async function checkAnki() {
   for (const fn of listeners) { try { fn(result, g); } catch { /* ignore */ } }
   return result;
 }
+// ---------- one streak (prototype "one_streak": rules.js flameDay; review/flame.js works the streak out) ----------
+
+/** Streak freezes cover the missed days `gap` (review/streak.js freezeGap). Returns how many were spent. */
+export function coverFlame(gap) {
+  if (!gameOn() || !feature("one_streak")) return 0;
+  const spent = flameFreeze(getGame(), gap);
+  if (spent) saveGame();
+  return spent;
+}
+
+/** The streak freezes there are to cover missed days with (0 without one streak or the game). */
+export function coverable() {
+  return gameOn() && feature("one_streak") ? Math.max(0, Number(getGame().items.freeze) || 0) : 0;
+}
+
+/** The days covered by streak freezes, as a Set of day numbers (empty without one streak or the game). */
+export function frozenDays() {
+  return gameOn() && feature("one_streak") ? new Set(flameOf(getGame()).frozen) : new Set();
+}
+
+/** The flashcard streak as review/flame.js has just worked it out (its `streak` result): the game keeps it, and the
+ * first time today's flashcards are done the day's payout plays, as reaching the daily goal did. */
+export function syncFlame(streak) {
+  if (!gameOn() || !feature("one_streak") || !streak) return null;
+  const g = getGame();
+  const before = JSON.stringify(flameOf(g));
+  const result = flameDay(g, { days: streak.days, met: streak.today === "met" });
+  if (!result) {
+    if (JSON.stringify(flameOf(g)) !== before) saveGame();
+    return null;
+  }
+  saveGame();
+  celebrate(result, null);
+  const home = !!document.querySelector(".habitat");
+  landXp(result, { loud: !home });
+  if (!home) tell(result);
+  for (const fn of listeners) { try { fn(result, g); } catch { /* ignore */ } }
+  return result;
+}
+
+let flameTimer = 0;
+/** Work the flashcard streak out again soon (after the answers stop for a moment), with one streak. */
+function flameSoon() {
+  if (!feature("one_streak") || typeof setTimeout === "undefined") return;
+  clearTimeout(flameTimer);
+  flameTimer = setTimeout(() => { import("../review/flame.js").then((m) => m.myStreak()).catch(() => {}); }, 1500);
+}
+
 // (Listening starts on first use rather than here: this file loads while the app shell is still
 // starting up, before its event list exists.)
 let listening = false;

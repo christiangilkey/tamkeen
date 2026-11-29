@@ -3244,6 +3244,10 @@ html.sel-sheets select { pointer-events: none; }
 .streak-pic { position: relative; display: inline-flex; line-height: 0; }
 .freeze-badge { position: absolute; inset-inline-end: -5px; bottom: -4px; line-height: 0; }
 .freeze-badge[hidden] { display: none; }
+/* One streak (prototype "one_streak", game/habitat.js): the flashcard streak in the game's bar, its number then its
+   flame as everywhere else; the snowflake sits at the flame's foot while a streak freeze is held. */
+.hud-flame .streak-fire { margin-inline-start: 0; }
+.hud-flame .freeze-badge { inset-inline-end: -6px; bottom: -6px; }
 /* The game's places: pixel icons with one word each, in a row; no box behind them. A red dot when something waits. */
 .habitat .hud-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-8); }
 @media (min-width: 600px) { .habitat .hud-tiles { grid-template-columns: repeat(6, minmax(0, 1fr)); } }

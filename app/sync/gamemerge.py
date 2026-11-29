@@ -353,6 +353,18 @@ def combine(mine: dict[str, Any], theirs: dict[str, Any]) -> dict[str, Any]:
     if isinstance(lb, str) and (not isinstance(la, str) or lb > la or (lb == la and _num(b.get("streak")) > _num(a.get("streak")))):
         out["last_complete"] = lb
         out["streak"] = _clean(_num(b.get("streak")))
+    # The flashcard streak as the game keeps it (one streak, web/js/game/rules.js cleanFlame): the days streak
+    # freezes covered on either copy, and the higher of the days and of the best.
+    flame_a, flame_b = _obj(a.get("flame")), _obj(b.get("flame"))
+    if flame_a is not None or flame_b is not None:
+        fa_, fb_ = flame_a or {}, flame_b or {}
+        frozen: set[int] = set()
+        for f in (fa_, fb_):
+            if isinstance(f.get("frozen"), list):
+                frozen.update(d for d in f["frozen"] if isinstance(d, int) and not isinstance(d, bool) and d > 0)
+        out["flame"] = {"days": _clean(max(_num(fa_.get("days")), _num(fb_.get("days")))),
+                        "best": _clean(max(_num(fa_.get("best")), _num(fb_.get("best")))),
+                        "frozen": sorted(frozen)[-120:]}
 
     def answered(e: Any) -> float:
         if not isinstance(e, list):

@@ -319,6 +319,15 @@ export function combine(mine, theirs) {
     out.last_complete = b.last_complete;
     out.streak = num(b.streak);
   }
+  // The flashcard streak as the game keeps it (one streak, rules.js cleanFlame): the days streak freezes covered on
+  // either copy (a freeze spent on one device stays spent), and the higher of the days and of the best.
+  const flameA = obj(a.flame);
+  const flameB = obj(b.flame);
+  if (flameA || flameB) {
+    const frozen = [...new Set([...(Array.isArray(flameA && flameA.frozen) ? flameA.frozen : []), ...(Array.isArray(flameB && flameB.frozen) ? flameB.frozen : [])]
+      .filter((d) => Number.isInteger(d) && d > 0))].sort((x, y) => x - y).slice(-120);
+    out.flame = { days: Math.max(num(flameA && flameA.days), num(flameB && flameB.days)), best: Math.max(num(flameA && flameA.best), num(flameB && flameB.best)), frozen };
+  }
   // Each word's place in the battles' review: the copy that has been answered more.
   const answered = (e) => (Array.isArray(e) ? num(e[2]) + num(e[3]) : -1);
   out.review = eachKey(a.review, b.review, (x, y) => (answered(y) > answered(x) ? y : x));

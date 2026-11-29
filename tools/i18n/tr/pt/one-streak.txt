@@ -1,0 +1,11 @@
+24ba68ff	Terminar os cartões do dia em 5 dias ou mais de uma semana faz o jogador subir uma liga na semana seguinte. 1 dia ou nenhum faz descer.
+b8b95595	Cartões de hoje terminados: +{0} XP
+58e8a60d	Sequência diária: {0} dia{1}; protetores de sequência: {2}
+eb479a15	Sequência diária: {0} dia{1}
+6f2037c6	Termine os cartões do dia: {0}, a maior recompensa do dia.
+caaa5a4e	Ouvir ou ler: um pinga-pinga lento enquanto você estuda, que seca depois de uma meia hora por dia. Assistir ao YouTube não rende nada, porque as regras do YouTube não permitem recompensas por assistir, mas procurar e salvar palavras enquanto você assiste continua rendendo XP.
+5eddd7a1	Termine os cartões do dia, suas palavras novas e suas revisões: {0}. Esta é a grande.
+8d7277f5	Sequência diária
+62b03e8c	Termine os cartões do dia: cada palavra nova que o dia deixa entrar, aprendida, e cada palavra pendente, lembrada. Cada dia em que você faz isso soma um.
+0943a300	Terminar os cartões do dia: 10.
+15862c2e	Cada 7º dia seguido em que você termina seus cartões rende um (até 3 guardados assim).

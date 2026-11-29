@@ -1,0 +1,11 @@
+24ba68ff	Finir les cartes du jour 5 jours ou plus dans la semaine fait monter le joueur d'une ligue la semaine suivante. 1 jour ou aucun le fait descendre.
+b8b95595	Cartes du jour finies : +{0} XP
+58e8a60d	Série quotidienne : {0} jour{1} ; gels de série : {2}
+eb479a15	Série quotidienne : {0} jour{1}
+6f2037c6	Finis les cartes du jour : {0}, la plus grosse récompense de la journée.
+caaa5a4e	Écouter ou lire : un petit filet pendant que vous étudiez, qui se tarit après une demi-heure environ par jour. Regarder YouTube ne rapporte rien, car les règles de YouTube n'autorisent pas les récompenses pour le visionnage, mais chercher et enregistrer des mots pendant que vous regardez rapporte toujours des XP.
+5eddd7a1	Finis les cartes du jour, tes nouveaux mots et tes révisions : {0}. C'est la grosse récompense.
+8d7277f5	Série quotidienne
+62b03e8c	Finis les cartes du jour : chaque nouveau mot que la journée laisse entrer, appris, et chaque mot prévu, retenu. Chaque jour où tu le fais en ajoute un.
+0943a300	Finir les cartes du jour : 10.
+15862c2e	Chaque 7e jour d'affilée où vous finissez vos cartes en rapporte un (jusqu'à 3 gardés de cette façon).

@@ -4015,6 +4015,46 @@
   "f": "web/js/components/conversepanel.js"
  },
  {
+  "id": "13289035",
+  "k": "That couldn't be copied here.",
+  "f": "web/js/components/conversepanel.js"
+ },
+ {
+  "id": "0faee32d",
+  "k": "Prompt copied. Paste it into any AI chat.",
+  "f": "web/js/components/conversepanel.js"
+ },
+ {
+  "id": "8e3df45a",
+  "k": "Copied",
+  "f": "web/js/components/conversepanel.js"
+ },
+ {
+  "id": "dcf5b41b",
+  "k": "Copy prompt",
+  "f": "web/js/components/conversepanel.js"
+ },
+ {
+  "id": "82ef95be",
+  "k": "Copy prompt, to paste into any AI chat",
+  "f": "web/js/components/conversepanel.js"
+ },
+ {
+  "id": "db18f205",
+  "k": "Mock OPI",
+  "f": "web/js/components/conversepanel.js"
+ },
+ {
+  "id": "4f6f438e",
+  "k": "Or add an AI key and talk here",
+  "f": "web/js/components/conversepanel.js"
+ },
+ {
+  "id": "06acc1c3",
+  "k": "Paste it into ChatGPT, Claude, Gemini or any AI chat you use, and reply there in {0}. Send “?” when you're stuck, and “end” for your feedback.",
+  "f": "web/js/components/conversepanel.js"
+ },
+ {
   "id": "bca66680",
   "k": "Conversation needs an AI key",
   "f": "web/js/components/conversepanel.js"
@@ -4035,33 +4075,13 @@
   "f": "web/js/components/conversepanel.js"
  },
  {
-  "id": "db18f205",
-  "k": "Mock OPI",
+  "id": "7ec6ca65",
+  "k": "A whole practice interview, in the order the real one goes: a warm-up, level checks, probes, a role-play and a wind-down. It takes about 15 minutes and ends with an estimated level and what to work on.",
   "f": "web/js/components/conversepanel.js"
  },
  {
-  "id": "0faee32d",
-  "k": "Prompt copied. Paste it into any AI chat.",
-  "f": "web/js/components/conversepanel.js"
- },
- {
-  "id": "dcf5b41b",
-  "k": "Copy prompt",
-  "f": "web/js/components/conversepanel.js"
- },
- {
-  "id": "82ef95be",
-  "k": "Copy prompt, to paste into any AI chat",
-  "f": "web/js/components/conversepanel.js"
- },
- {
-  "id": "4f6f438e",
-  "k": "Or add an AI key and talk here",
-  "f": "web/js/components/conversepanel.js"
- },
- {
-  "id": "06acc1c3",
-  "k": "Paste it into ChatGPT, Claude, Gemini or any AI chat you use, and reply there in {0}. Send “?” when you're stuck, and “end” for your feedback.",
+  "id": "e2dcf3ff",
+  "k": "Test conditions: no hints, no meanings and no corrections until the end.",
   "f": "web/js/components/conversepanel.js"
  },
  {
@@ -4072,16 +4092,6 @@
  {
   "id": "1495a6e3",
   "k": "Tap a conversation to copy its prompt, then paste it into ChatGPT, Claude, Gemini or any AI chat. To talk right here instead, add your own AI key.",
-  "f": "web/js/components/conversepanel.js"
- },
- {
-  "id": "7ec6ca65",
-  "k": "A whole practice interview, in the order the real one goes: a warm-up, level checks, probes, a role-play and a wind-down. It takes about 15 minutes and ends with an estimated level and what to work on.",
-  "f": "web/js/components/conversepanel.js"
- },
- {
-  "id": "e2dcf3ff",
-  "k": "Test conditions: no hints, no meanings and no corrections until the end.",
   "f": "web/js/components/conversepanel.js"
  },
  {
@@ -8622,11 +8632,6 @@
  {
   "id": "010f9005",
   "k": "⧉ Copy",
-  "f": "web/js/components/lessonwords.js"
- },
- {
-  "id": "8e3df45a",
-  "k": "Copied",
   "f": "web/js/components/lessonwords.js"
  },
  {
@@ -20910,6 +20915,11 @@
   "f": "web/js/game/friend-bar.js"
  },
  {
+  "id": "24ba68ff",
+  "k": "Finishing the day's flashcards on 5 days or more of a week moves a player up a league the week after. 1 day or none moves them down.",
+  "f": "web/js/game/friend-bar.js"
+ },
+ {
   "id": "89b44529",
   "k": "Reaching the daily goal (minutes of listening or reading, not counting YouTube) on 5 days or more of a week moves a player up a league the week after. 1 day or none moves them down.",
   "f": "web/js/game/friend-bar.js"
@@ -21298,6 +21308,11 @@
   "id": "2c3fe469",
   "k": "Your words and study material are never sent: only your team of creatures, how accurately you answer, and this week's totals.",
   "f": "web/js/game/friends-game.js"
+ },
+ {
+  "id": "b8b95595",
+  "k": "Flashcards done for today: +{0} XP",
+  "f": "web/js/game/game.js"
  },
  {
   "id": "74537dbb",
@@ -22030,6 +22045,11 @@
   "f": "web/js/game/gyms.js"
  },
  {
+  "id": "98f011af",
+  "k": "Goal streak: days in a row you reached your daily goal",
+  "f": "web/js/game/habitat.js"
+ },
+ {
   "id": "f5552713",
   "k": "Battle",
   "f": "web/js/game/habitat.js"
@@ -22095,11 +22115,6 @@
   "f": "web/js/game/habitat.js"
  },
  {
-  "id": "98f011af",
-  "k": "Goal streak: days in a row you reached your daily goal",
-  "f": "web/js/game/habitat.js"
- },
- {
   "id": "72ce9e1e",
   "k": "· {0}% to {1}",
   "f": "web/js/game/habitat.js"
@@ -22142,6 +22157,16 @@
  {
   "id": "28ac170c",
   "k": "Goal streak: {0} day{1}",
+  "f": "web/js/game/habitat.js"
+ },
+ {
+  "id": "58e8a60d",
+  "k": "Daily streak: {0} day{1}, {2} streak freeze{3}",
+  "f": "web/js/game/habitat.js"
+ },
+ {
+  "id": "eb479a15",
+  "k": "Daily streak: {0} day{1}",
   "f": "web/js/game/habitat.js"
  },
  {
@@ -22485,6 +22510,11 @@
   "f": "web/js/game/info.js"
  },
  {
+  "id": "6f2037c6",
+  "k": "Finish the day's flashcards: {0}, the biggest reward of the day.",
+  "f": "web/js/game/info.js"
+ },
+ {
   "id": "6b90a445",
   "k": "Reach your daily goal: {0}, the biggest reward of the day.",
   "f": "web/js/game/info.js"
@@ -22530,8 +22560,18 @@
   "f": "web/js/game/info.js"
  },
  {
+  "id": "caaa5a4e",
+  "k": "Listen or read: a slow trickle while you study, which dries up after about half an hour a day. Watching YouTube earns none, because YouTube's rules don't allow rewards for watching, but looking words up and saving them while you watch still does.",
+  "f": "web/js/game/info.js"
+ },
+ {
   "id": "af2a6a9b",
   "k": "Listen or read: a slow trickle while you study, which dries up well past your daily goal. Watching YouTube earns none, because YouTube's rules don't allow rewards for watching, but looking words up and saving them while you watch still does.",
+  "f": "web/js/game/info.js"
+ },
+ {
+  "id": "5eddd7a1",
+  "k": "Finish the day's flashcards, your new words and your reviews: {0}. This is the big one.",
   "f": "web/js/game/info.js"
  },
  {
@@ -22570,8 +22610,8 @@
   "f": "web/js/game/info.js"
  },
  {
-  "id": "a301c97f",
-  "k": "Goal streak",
+  "id": "8d7277f5",
+  "k": "Daily streak",
   "f": "web/js/game/info.js"
  },
  {
@@ -22580,23 +22620,13 @@
   "f": "web/js/game/info.js"
  },
  {
-  "id": "ceae120c",
-  "k": "Reach your daily goal ({0} minutes of listening or reading; time on YouTube doesn't count). Each day you do adds one.",
-  "f": "web/js/game/info.js"
- },
- {
-  "id": "31fb81dc",
-  "k": "With the Anki companion, clearing everything due in Anki also counts as the day's goal.",
+  "id": "62b03e8c",
+  "k": "Finish the day's flashcards: every new word the day lets in learned, and every word that was due remembered. Each day you do adds one.",
   "f": "web/js/game/info.js"
  },
  {
   "id": "3e2a59d1",
   "k": "Miss a day and a streak freeze covers it if you have one. Without one the streak starts again from zero. Nothing else is lost.",
-  "f": "web/js/game/info.js"
- },
- {
-  "id": "c57ee3a3",
-  "k": "The flame next to your name on the Friends tab is a different streak: days in a row you finished your flashcards.",
   "f": "web/js/game/info.js"
  },
  {
@@ -22630,8 +22660,33 @@
   "f": "web/js/game/info.js"
  },
  {
+  "id": "a301c97f",
+  "k": "Goal streak",
+  "f": "web/js/game/info.js"
+ },
+ {
+  "id": "ceae120c",
+  "k": "Reach your daily goal ({0} minutes of listening or reading; time on YouTube doesn't count). Each day you do adds one.",
+  "f": "web/js/game/info.js"
+ },
+ {
+  "id": "31fb81dc",
+  "k": "With the Anki companion, clearing everything due in Anki also counts as the day's goal.",
+  "f": "web/js/game/info.js"
+ },
+ {
+  "id": "c57ee3a3",
+  "k": "The flame next to your name on the Friends tab is a different streak: days in a row you finished your flashcards.",
+  "f": "web/js/game/info.js"
+ },
+ {
   "id": "647952d2",
   "k": "You have {0}.",
+  "f": "web/js/game/info.js"
+ },
+ {
+  "id": "0943a300",
+  "k": "Finish the day's flashcards: 10.",
   "f": "web/js/game/info.js"
  },
  {
@@ -22702,6 +22757,11 @@
  {
   "id": "b72da5f2",
   "k": "Streak freeze",
+  "f": "web/js/game/info.js"
+ },
+ {
+  "id": "15862c2e",
+  "k": "Every 7th day in a row of finishing your flashcards gives one (up to 3 held this way).",
   "f": "web/js/game/info.js"
  },
  {
@@ -32227,11 +32287,6 @@
  {
   "id": "e09f4012",
   "k": "Edit the memorization notes",
-  "f": "web/js/review/cardtools.js"
- },
- {
-  "id": "13289035",
-  "k": "That couldn't be copied here.",
   "f": "web/js/review/cardtools.js"
  },
  {

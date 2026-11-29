@@ -101,12 +101,15 @@ export function dayCheck(prepared, day, goal) {
 }
 
 /**
- * The streak on `today`: {days, through, today}. `days` = days met in a row, ending today if today
+ * The streak on `today`: {days, through, alive, today}. `days` = days met in a row, ending today if today
  * is done, else yesterday (rest days in between are passed over); `through` = the last day counted
  * (null for none); `today` = "met" | "open" | "rest". `kept` is a Set of past days already counted
- * (see keptDays): one stays counted even if the goal has since been raised.
+ * (see keptDays): one stays counted even if the goal has since been raised. `frozen` is a Set of past days a
+ * streak freeze covered (prototype "one_streak": the game's freezes protect this streak), passed over like a
+ * rest day, so the streak carries on without them adding. `alive` = the latest day counted or covered, what a
+ * friend's view of the streak runs out from (streakUntil); null with no streak.
  */
-export function streak(words, log, { today, goal, kept = new Set(), limit = 3660 } = {}) {
+export function streak(words, log, { today, goal, kept = new Set(), frozen = new Set(), limit = 3660 } = {}) {
   const prepared = prepare(words, log);
   let last = -Infinity, firstDay = Infinity;
   for (const w of prepared.list) {
@@ -118,17 +121,38 @@ export function streak(words, log, { today, goal, kept = new Set(), limit = 3660
   const top = Math.max(today, last);
   const now = dayCheck(prepared, top, goal);
   const todayKind = now.kind === "missed" ? "open" : now.kind;
-  let days = 0, through = null;
+  let days = 0, through = null, alive = null;
   const met = [];
   for (let d = top; d >= firstDay && d > top - limit; d--) {
-    const kind = d === top ? todayKind : kept.has(d) ? "met" : dayCheck(prepared, d, goal).kind;
-    if (kind === "open" || kind === "rest") continue;
+    const kind = d === top ? todayKind : kept.has(d) ? "met" : frozen.has(d) ? "frozen" : dayCheck(prepared, d, goal).kind;
+    if (kind === "frozen" && alive === null) alive = d;
+    if (kind === "open" || kind === "rest" || kind === "frozen") continue;
     if (kind === "missed") break;
     days++;
     if (through === null) through = d;
+    if (alive === null) alive = d;
     met.push(d);
   }
-  return { days, through, today: todayKind, check: now, met };
+  if (!days) alive = null;
+  return { days, through, alive, today: todayKind, check: now, met };
+}
+
+/**
+ * The missed days just before today that streak freezes should cover (prototype "one_streak"), or [] for none.
+ * As the game's goal streak did (rules.js rollDay), freezes are spent only when there are enough for the whole
+ * gap and there is a streak before it to keep. `freezes` = how many the player holds.
+ */
+export function freezeGap(words, log, { today, goal, kept = new Set(), frozen = new Set(), freezes = 0 } = {}) {
+  if (!(freezes > 0)) return [];
+  const prepared = prepare(words, log);
+  const gap = [];
+  for (let d = today - 1; gap.length <= freezes; d--) {
+    if (kept.has(d) || frozen.has(d) || dayCheck(prepared, d, goal).kind !== "missed") break;
+    gap.push(d);
+  }
+  if (!gap.length || gap.length > freezes) return [];
+  const covered = streak(words, log, { today, goal, kept, frozen: new Set([...frozen, ...gap]) });
+  return covered.days - (covered.today === "met" ? 1 : 0) > 0 ? gap : [];
 }
 
 /**
