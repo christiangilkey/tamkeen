@@ -36,6 +36,7 @@ const SHARED = [
   "js/phrase.js",
   "js/components/phrasepick.js",
   "js/whatsnew.js",
+  "js/versionbanner.js",
   "js/components/changelog.js",
   "changelog.md",
   "js/components/whatis.js",

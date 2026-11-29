@@ -34850,6 +34850,21 @@
   "f": "web/js/updatenotice.js"
  },
  {
+  "id": "4d8dc5fe",
+  "k": "What's new",
+  "f": "web/js/versionbanner.js"
+ },
+ {
+  "id": "02a6891f",
+  "k": "Updated to version {0}",
+  "f": "web/js/versionbanner.js"
+ },
+ {
+  "id": "07779a67",
+  "k": "Read the release notes",
+  "f": "web/js/versionbanner.js"
+ },
+ {
   "id": "4e6639b9",
   "k": "The word is saved, but its voice couldn't be made now: {0} It's tried again when you play the card.",
   "f": "web/js/voiceplay.js"
@@ -36937,16 +36952,6 @@
  {
   "id": "cfb6ce14",
   "k": "Unknown export.",
-  "f": "mobile/src/js/app.js"
- },
- {
-  "id": "4d8dc5fe",
-  "k": "What's new",
-  "f": "mobile/src/js/app.js"
- },
- {
-  "id": "02a6891f",
-  "k": "Updated to version {0}",
   "f": "mobile/src/js/app.js"
  },
  {

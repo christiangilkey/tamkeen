@@ -4887,3 +4887,28 @@ button.cv-chip.fix { color: var(--ink); cursor: pointer; }
 .df-hungry { display: flex; align-items: center; gap: var(--s-8); margin: 0; font-size: var(--fs-14); font-weight: 700; }
 .df-star { position: absolute; top: var(--s-4); inset-inline-start: var(--s-4); line-height: 0; }
 .df-grid .fish-pic { margin: 0 auto; }
+/* "Updated to version …" (web/js/versionbanner.js; the owner, 2026-11-29: it was too fleeting). Collapsed: a toast
+   at the top, one line; a tap anywhere opens the notes. Open: a popup with the list and its close × in the corner. */
+.version-banner { position: fixed; inset-inline-start: var(--s-12); z-index: 75; display: flex; align-items: flex-start; gap: var(--s-4);
+  max-width: min(400px, calc(100vw - 2 * var(--s-12))); padding: var(--s-4); border-radius: var(--r-pill); corner-shape: round;
+  background: var(--ink); color: var(--paper); box-shadow: var(--shadow-float); font-size: var(--fs-14); font-weight: 600; cursor: pointer;
+  animation: version-in .2s ease-out both; }
+.version-banner.open { flex-wrap: wrap; border-radius: var(--r-l); corner-shape: squircle; cursor: default; }
+.version-banner-head { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; column-gap: var(--s-8); row-gap: 0;
+  min-height: 36px; padding: var(--s-4) var(--s-12); background: transparent; border: 0; color: inherit; font: inherit; text-align: start; cursor: inherit; }
+.version-banner-more { display: inline-flex; align-items: center; gap: var(--s-4); text-decoration: underline; white-space: nowrap; }
+.version-banner-more .ic { transform: rotate(90deg); transition: transform .15s; }
+.version-banner.open .version-banner-more { text-decoration: none; }
+.version-banner.open .version-banner-more .ic { transform: rotate(-90deg); }
+.version-banner-close { flex: none; display: grid; place-items: center; width: 36px; height: 36px; min-height: 0; padding: 0; border: 0;
+  border-radius: 50%; corner-shape: round; background: transparent; color: inherit; cursor: pointer; }
+.version-banner-close[hidden] { display: none; }
+.version-banner-close:hover:not(:disabled) { background: color-mix(in srgb, var(--paper) 18%, transparent); }
+.version-banner-list { flex-basis: 100%; margin: 0; padding: 0 var(--s-12) var(--s-12) var(--s-32); font-size: var(--fs-14); font-weight: 400;
+  line-height: var(--lh-text); }
+p.version-banner-list { padding-inline-start: var(--s-12); }
+.version-banner-list li { margin: var(--s-4) 0; }
+.version-banner-list a { color: inherit; font-weight: 600; }
+.version-banner.leaving { opacity: 0; transition: opacity .2s; }
+@keyframes version-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .version-banner { animation: none; } .version-banner.leaving { transition: none; } }

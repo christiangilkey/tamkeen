@@ -1,0 +1,2 @@
+# "Updated to version …" (web/js/versionbanner.js, 2026-11-29): the link when a version has no list of what's new.
+07779a67	اقرأ ملاحظات الإصدار

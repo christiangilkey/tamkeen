@@ -748,6 +748,7 @@ async function boot() {
   if (EMBED) return bootEmbed();
   try {
     const s = await loadStatus();
+    import("./versionbanner.js").then((m) => m.versionBanner(s.version)).catch(() => {}); // "Updated to version …"
     await startTranslating(s.settings.ui_language); // the app's own words in the user's language
     if (!s.settings.welcome_seen || !s.settings.study_language) { // first run: choose a language first
       if (!location.hash.startsWith("#/welcome") && !location.hash.startsWith("#/setup")) location.hash = "#/welcome";
