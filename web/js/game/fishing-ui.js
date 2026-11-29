@@ -40,7 +40,7 @@ import {
 import { SPRITE, fishPicture, fishSprite, fishTile } from "./fishart.js";
 import { rollTier } from "./farm.js";
 import { dockReview } from "./reviewplay.js";
-import { PRACTICE_TOP_TIER } from "./spotcheck.js";
+import { PRACTICE_TOP_TIER, practiceTurn } from "./spotcheck.js";
 import { BOAT_ART, BOAT_DECK, BOAT_LINE, boatBob, boatOn, byBoat, tripAt, tripKind } from "./boat.js";
 import { boatLightsAt, drawBoat } from "./boat-ui.js";
 import { SCENE_LIGHTS, darkAt, hourOf, lookMix, nightShare, paintedAs, rainyOn, relightHex } from "./daylight.js";
@@ -985,7 +985,7 @@ export function openPond(opts = {}) {
   async function startReview() {
     if (rp !== PENDING || closed) return;
     const r = await dockReview({ wrap, foot: $(".fish-foot"), kind: "fish", turn: () => reviewCast(), act: (a, luck) => reviewCatch(luck, a.practice ? PRACTICE_TOP_TIER : Infinity),
-      ended: () => { rp = null; close(); } });
+      practiceAct: ({ right, late }) => practiceStep(right, late), ended: () => { rp = null; close(); } });
     if (!r) return; // (the words couldn't be loaded: the pond shows, with nothing to cast)
     if (closed) { r.close(); return; }
     rp = r;
@@ -1041,6 +1041,21 @@ export function openPond(opts = {}) {
       busy = false;
       if (!closed) { setMode("idle"); refresh(); }
     }
+  }
+
+  /** "Keep playing" at the pond (the owner, 2026-11-28: one answer should not do both the cast and the catch): the
+   * answers take turns, cast, reel in, cast, reel in. With the line in, an answer casts it, right or wrong; with it out,
+   * a right answer reels the fish in (Common or Uncommon at most: PRACTICE_TOP_TIER) and a wrong one, or none in time,
+   * lets it get away: the line comes back empty and the next answer casts again. Nothing is recorded either way. */
+  async function practiceStep(right, late) {
+    const step = practiceTurn(!!sc.bob, right);
+    if (step === "cast") return { text: reviewCast() };
+    if (step === "land") return reviewCatch(1, PRACTICE_TOP_TIER);
+    if (closed || busy) return null;
+    splash(sc.bob.x, sc.bob.y, 4);
+    reelIn();
+    if (sc.bob) { sc.bob = null; sc.target = null; setMode("idle"); } // (whatever it was doing, the line is in)
+    return { text: late ? t("Too slow: it got away") : t("Wrong answer: it got away") };
   }
 
   // ----- changing pond, the luck explained -----

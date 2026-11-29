@@ -59,9 +59,12 @@ export async function cardsWaiting() {
  *   act(answer, luck)   an answer (onAnswer's, below): one game moment at `luck` (the meter's, and a passed check's);
  *                       resolves to {text: what it did, lucky: whether `luck` was used}
  *   ended()             the reviewer has gone (Done at the end of the cards, or "All caught up"): the page closes
+ *   practiceAct({right, late})  optional: hears every "Keep playing" answer, right or wrong (`late`: none in time), and
+ *                       plays the game's step for it, resolving like act; without it a right answer is act(answer, 1)
+ *                       and a wrong one is nothing (the farm). The pond takes turns with it: cast, then reel in.
  * Resolves to {close, reviewing}, or to null when the words couldn't be loaded.
  */
-export async function dockReview({ wrap, foot, kind, turn, act, ended }) {
+export async function dockReview({ wrap, foot, kind, turn, act, ended, practiceAct = null }) {
   let vocab, log, fl;
   try { [vocab, log, fl] = await Promise.all([api("/vocab"), loadLog(), api("/vocab/folders").catch(() => [])]); } catch { return null; }
   const p = plan(vocab, states(log), dayNumber(), newPerDay());
@@ -235,7 +238,8 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended }) {
   // spot-check style, the weakest and the ones just missed first (spotcheck.js nextPractice), never the same twice in a
   // row, until Done. Marked as practice at the top of each question, in teal (plum means a new word). It records
   // nothing: no review, no memory call, nothing toward the day's goal or the streak. A right answer is one game moment,
-  // a smaller one (Common or Uncommon at most: the games' PRACTICE_TOP_TIER); a wrong one, nothing.
+  // a smaller one (Common or Uncommon at most: the games' PRACTICE_TOP_TIER); a wrong one, nothing. At the pond the
+  // answers take turns (practiceAct): one casts, the next reels in (the owner, 2026-11-28).
   let practice = null; // {asked: uid -> times, last: uid, q, buttons, done, timer}
   function startPractice() {
     if (closed || practice || checking) return;
@@ -304,9 +308,11 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended }) {
     box.classList.add(ok ? "rp-ok" : "rp-no");
     placeBox(false); // (the verdict under the meanings: still on screen)
     sfx(ok ? "common" : "surprise");
-    if (ok) {
-      const a = { practice: true, remembered: true, word: p.q.word, uid: p.q.uid };
-      moments = moments.then(() => (closed ? null : act(a, 1))).then((r) => { if (r && r.text) doing(r.text); })
+    // (the pond hears every answer, to take turns casting and reeling in; otherwise only a right one is a moment)
+    const a = { practice: true, remembered: true, word: p.q.word, uid: p.q.uid };
+    const step = practiceAct ? () => practiceAct({ right: ok, late: i === null }) : ok ? () => act(a, 1) : null;
+    if (step) {
+      moments = moments.then(() => (closed ? null : step())).then((r) => { if (r && r.text) doing(r.text); })
         .catch(() => { /* a moment that went wrong never stops practice */ });
     }
     afterAnswer(sayAnswer(p.v), ok ? 900 : 1700, () => { if (practice === p && p.done) practiceAsk(); });

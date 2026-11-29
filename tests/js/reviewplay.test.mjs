@@ -354,11 +354,33 @@ test("practice (Keep playing, prototype practice_round): learned words, the weak
   const js = src("js/game/reviewplay.js");
   const fnText = js.slice(js.indexOf("function practiceChoose("), js.indexOf("function endPractice("));
   assert.doesNotMatch(fnText, /noteCall|regrade|saveGame|recordAnswer/, "no memory call, no schedule");
-  assert.match(fnText, /if \(ok\) \{\n {6}const a = \{ practice: true,/, "only a right answer is a game moment");
+  assert.match(fnText, /const step = practiceAct \? \(\) => practiceAct\(\{ right: ok, late: i === null \}\) : ok \? \(\) => act\(a, 1\) : null;/,
+    "without the pond's turns (the farm), only a right answer is a game moment");
   assert.match(js, /onPractice: feature\("practice_round"\) \? \(\) => startPractice\(\) : null,/);
   assert.match(src("js/pages/review.js"), /\$\{dock && onPractice \? `<button type="button" class="rv-practice">Keep playing<\/button>` : ""\}/, "on the summary, docked only");
   for (const f of ["js/game/fishing-ui.js", "js/game/farmpage.js"]) assert.match(src(f), /a\.practice \? PRACTICE_TOP_TIER : Infinity/, f);
   assert.match(src("js/game/farm.js"), /const tier = Math\.min\(topTier, rollTier\(/);
+});
+
+test("Keep playing at the pond: one answer casts, the next reels in (the owner, 2026-11-28)", async () => {
+  const { practiceTurn } = await import("../../web/js/game/spotcheck.js");
+  // the line in: any answer casts; the line out: right lands it, wrong (or none in time) loses it
+  assert.equal(practiceTurn(false, true), "cast");
+  assert.equal(practiceTurn(false, false), "cast");
+  assert.equal(practiceTurn(true, true), "land");
+  assert.equal(practiceTurn(true, false), "lose");
+  // a run of answers: right, right, wrong, wrong, right, right goes cast, land, cast, lose, cast, land
+  let out = false;
+  const steps = [true, true, false, false, true, true].map((right) => { const s = practiceTurn(out, right); out = s === "cast"; return s; });
+  assert.deepEqual(steps, ["cast", "land", "cast", "lose", "cast", "land"], "never a cast and a catch on one answer");
+  const pond = src("js/game/fishing-ui.js");
+  assert.match(pond, /practiceAct: \(\{ right, late \}\) => practiceStep\(right, late\)/, "the pond takes every practice answer");
+  const fn = pond.slice(pond.indexOf("async function practiceStep("), pond.indexOf("// ----- changing pond"));
+  assert.match(fn, /const step = practiceTurn\(!!sc\.bob, right\);/);
+  assert.match(fn, /if \(step === "land"\) return reviewCatch\(1, PRACTICE_TOP_TIER\);/, "a practice catch: Common or Uncommon at most");
+  assert.match(fn, /late \? t\("Too slow: it got away"\) : t\("Wrong answer: it got away"\)/);
+  assert.doesNotMatch(fn, /noteCall|regrade|recordAnswer|noteAnswer/, "nothing recorded: no schedule, memory call, goal or streak");
+  assert.doesNotMatch(src("js/game/farmpage.js"), /practiceAct/, "the farm is as it was: a right answer tends a plot");
 });
 
 test("the spot checks' meter says what it is and what it gives (the owner, 2026-11-28)", () => {
