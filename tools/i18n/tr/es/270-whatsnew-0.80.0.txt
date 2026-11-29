@@ -1,0 +1,6 @@
+# What is new in v0.80.0 (web/js/whatsnew.js).
+d9e138cd	La Cala de los Faroles, su faro y cuatro Muffles nuevos
+ac7803f3	Misiones de los Muffles y una llamada a la puerta
+55c56f0c	Una sola racha: termina tus tarjetas cada día
+dbbadde2	Copia la instrucción de una conversación en cualquier IA
+037f7256	Una vitrina de trofeos y alimenta a tu criatura

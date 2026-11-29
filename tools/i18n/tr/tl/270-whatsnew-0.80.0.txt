@@ -1,0 +1,6 @@
+# What is new in v0.80.0 (web/js/whatsnew.js).
+d9e138cd	Ang Lantern Cove, ang parola nito at apat na bagong Muffle
+ac7803f3	Mga quest ng Muffle at isang katok sa pinto
+55c56f0c	Isang streak lang: tapusin ang mga card mo araw-araw
+dbbadde2	Kopyahin ang prompt ng usapan sa kahit anong AI
+037f7256	Isang estante ng tropeo at pagpapakain sa nilalang mo

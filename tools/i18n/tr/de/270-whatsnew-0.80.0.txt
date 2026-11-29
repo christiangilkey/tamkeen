@@ -1,0 +1,6 @@
+# What is new in v0.80.0 (web/js/whatsnew.js).
+d9e138cd	Die Laternenbucht, ihr Leuchtturm und vier neue Muffles
+ac7803f3	Muffle-Aufgaben und ein Klopfen an der Tür
+55c56f0c	Eine einzige Serie: Mach jeden Tag deine Karten fertig
+dbbadde2	Kopiere den Gesprächs-Prompt in jede KI
+037f7256	Ein Pokalregal und dein Wesen füttern

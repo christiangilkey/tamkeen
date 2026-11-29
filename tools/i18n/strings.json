@@ -34950,6 +34950,31 @@
   "f": "web/js/vowels.js"
  },
  {
+  "id": "d9e138cd",
+  "k": "Lantern Cove, its lighthouse and four new Muffles",
+  "f": "web/js/whatsnew.js"
+ },
+ {
+  "id": "ac7803f3",
+  "k": "Muffle quests and a knock at the door",
+  "f": "web/js/whatsnew.js"
+ },
+ {
+  "id": "55c56f0c",
+  "k": "One streak: finish your flashcards each day",
+  "f": "web/js/whatsnew.js"
+ },
+ {
+  "id": "dbbadde2",
+  "k": "Copy a conversation prompt into any AI",
+  "f": "web/js/whatsnew.js"
+ },
+ {
+  "id": "037f7256",
+  "k": "A trophy shelf and feeding your creature",
+  "f": "web/js/whatsnew.js"
+ },
+ {
   "id": "f421162d",
   "k": "The seasonal festival every Sunday",
   "f": "web/js/whatsnew.js"

@@ -1,0 +1,6 @@
+# What is new in v0.80.0 (web/js/whatsnew.js).
+d9e138cd	L'Anse aux Lanternes, son phare et quatre nouveaux Muffles
+ac7803f3	Les quêtes des Muffles et un coup à la porte
+55c56f0c	Une seule série : finis tes cartes chaque jour
+dbbadde2	Copie l'invite d'une conversation dans n'importe quelle IA
+037f7256	Une étagère à trophées et nourrir ta créature

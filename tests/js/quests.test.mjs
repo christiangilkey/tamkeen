@@ -16,7 +16,7 @@ const fresh = () => { const s = newState(7); s.stats.listenSecs = 600; s.stats.c
 const of = (s, id, ctx = {}, now = day(0)) => questsNow(s, ctx, now).find((x) => x.arc.id === id);
 
 test("a prototype, not released", () => {
-  assert.equal(PROTOTYPES.muffle_quests.released, false);
+  assert.equal(PROTOTYPES.muffle_quests.released, true);
 });
 
 test("every arc's Muffle lives in the village, every step has its line in every language, and every keepsake is a decoration never sold", () => {

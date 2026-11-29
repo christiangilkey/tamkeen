@@ -1,0 +1,6 @@
+# What is new in v0.80.0 (web/js/whatsnew.js).
+d9e138cd	A Enseada das Lanternas, o seu farol e quatro Muffles novos
+ac7803f3	Missões dos Muffles e uma batida na porta
+55c56f0c	Uma só sequência: termine seus cartões todo dia
+dbbadde2	Copie o prompt de uma conversa para qualquer IA
+037f7256	Uma estante de troféus e alimente sua criatura

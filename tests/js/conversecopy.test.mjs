@@ -127,5 +127,5 @@ test("the mock interview's level rule in the prompt is the app's own (mockLevel)
 });
 
 test("Copy prompt waits in prototype mode", () => {
-  assert.equal(PROTOTYPES.converse_copy && PROTOTYPES.converse_copy.released, false);
+  assert.equal(PROTOTYPES.converse_copy && PROTOTYPES.converse_copy.released, true);
 });

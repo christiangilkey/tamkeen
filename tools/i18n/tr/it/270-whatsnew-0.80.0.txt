@@ -1,0 +1,6 @@
+# What is new in v0.80.0 (web/js/whatsnew.js).
+d9e138cd	La Cala delle Lanterne, il suo faro e quattro nuovi Muffle
+ac7803f3	Missioni dei Muffle e un bussare alla porta
+55c56f0c	Una sola serie: finisci le tue carte ogni giorno
+dbbadde2	Copia il prompt di una conversazione in qualsiasi IA
+037f7256	Una vetrina dei trofei e nutri la tua creatura
