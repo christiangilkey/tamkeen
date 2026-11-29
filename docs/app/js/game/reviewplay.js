@@ -59,9 +59,14 @@ export async function cardsWaiting() {
  *   act(answer, luck)   an answer (onAnswer's, below): one game moment at `luck` (the meter's, and a passed check's);
  *                       resolves to {text: what it did, lucky: whether `luck` was used}
  *   ended()             the reviewer has gone (Done at the end of the cards, or "All caught up"): the page closes
+ *   practiceAct({right, late})  optional: hears every "Keep playing" answer, right or wrong (`late`: none in time), and
+ *                       plays the game's step for it, resolving like act; without it a right answer is act(answer, 1)
+ *                       and a wrong one is nothing (the farm). The pond takes turns with it: cast, then reel in.
+ *   relaid()            optional: the game's part of the page has a new size (Keep playing's compact box on a phone
+ *                       has come or gone), for a game that sizes its picture itself (the farm's field)
  * Resolves to {close, reviewing}, or to null when the words couldn't be loaded.
  */
-export async function dockReview({ wrap, foot, kind, turn, act, ended }) {
+export async function dockReview({ wrap, foot, kind, turn, act, ended, practiceAct = null, relaid = null }) {
   let vocab, log, fl;
   try { [vocab, log, fl] = await Promise.all([api("/vocab"), loadLog(), api("/vocab/folders").catch(() => [])]); } catch { return null; }
   const p = plan(vocab, states(log), dayNumber(), newPerDay());
@@ -149,13 +154,48 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended }) {
     if (fresh) box.style.top = "";
     const fitBox = () => { // (again once it has laid out and its fonts are in: it measures its words)
       if (box.hidden) return;
+      // (Keep playing on a phone: the box sits in the page under the game, as tall as it needs and never over half
+      // the screen; it never rises over the game)
+      if (getComputedStyle(box).position !== "absolute") { box.style.top = ""; return; }
       const over = box.scrollHeight - box.clientHeight;
-      if (over > 0) box.style.top = `${-Math.round(Math.min(over + 8 - (parseFloat(box.style.top) || 0), Math.max(0, box.getBoundingClientRect().top - (parseFloat(box.style.top) || 0))))}px`;
+      if (over <= 0) return;
+      const lifted = parseFloat(box.style.top) || 0;
+      const home = box.getBoundingClientRect().top - lifted; // (where its top is when not lifted)
+      // Stacked on a phone, it never rises over the game's line above it (the owner, 2026-11-28: half hidden behind
+      // it); beside the game on a computer, up to the top of the screen. What still doesn't fit scrolls.
+      const line = bar.getBoundingClientRect();
+      const room = line.height && line.bottom <= home + 1 ? home - line.bottom - 4 : home;
+      box.style.top = `${-Math.round(Math.min(over + 8 - lifted, Math.max(0, room)))}px`;
     };
     fitBox();
     requestAnimationFrame(fitBox);
     setTimeout(fitBox, 250);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitBox).catch(() => {});
+  }
+
+  /**
+   * Keep playing on a phone: the box is the same height for every question (the owner, 2026-11-29: "It also seems to
+   * change height with some of the different words"), so a long word or a long meaning steps its text down a size
+   * until it fits its place (`data-fit` 1, 2, 3: review.css), never growing the box over the game. The last step
+   * cuts what still doesn't fit with "…" (the whole text is its title). Beside the game on a computer: nothing.
+   */
+  function fitText() {
+    if (box.hidden) return;
+    const compact = getComputedStyle(box).position !== "absolute";
+    const word = box.querySelector(".rp-check-word");
+    const fit = (el, over) => {
+      el.dataset.fit = "";
+      if (!compact) return;
+      for (const step of ["1", "2", "3"]) { if (!over()) return; el.dataset.fit = step; }
+    };
+    if (word) fit(word, () => word.scrollHeight > word.clientHeight + 1 || word.scrollWidth > word.clientWidth + 1);
+    for (const b of box.querySelectorAll(".rp-opt")) {
+      const text = b.querySelector(".rp-opt-text");
+      const cs = getComputedStyle(b);
+      const room = b.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+      text.title = text.textContent;
+      fit(text, () => text.scrollHeight > room + 1);
+    }
   }
 
   /** A spot check on `word`: its four meanings over the cards; the cards wait for it under it (openReview's `hold`). */
@@ -235,13 +275,16 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended }) {
   // spot-check style, the weakest and the ones just missed first (spotcheck.js nextPractice), never the same twice in a
   // row, until Done. Marked as practice at the top of each question, in teal (plum means a new word). It records
   // nothing: no review, no memory call, nothing toward the day's goal or the streak. A right answer is one game moment,
-  // a smaller one (Common or Uncommon at most: the games' PRACTICE_TOP_TIER); a wrong one, nothing.
+  // a smaller one (Common or Uncommon at most: the games' PRACTICE_TOP_TIER); a wrong one, nothing. At the pond the
+  // answers take turns (practiceAct): one casts, the next reels in (the owner, 2026-11-28).
   let practice = null; // {asked: uid -> times, last: uid, q, buttons, done, timer}
   function startPractice() {
     if (closed || practice || checking) return;
     practice = { asked: new Map(), last: "", q: null, buttons: [], done: true, timer: 0 };
+    wrap.classList.add("rp-practising"); // (on a phone the box is only as tall as it needs: the game gets the rest)
     sfx("tick");
     practiceAsk();
+    if (relaid) requestAnimationFrame(() => { if (!closed) relaid(); });
   }
   function practiceAsk() {
     if (closed || !practice) return;
@@ -251,14 +294,15 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended }) {
     practice.v = v;
     practice.last = q.uid;
     practice.asked.set(q.uid, (practice.asked.get(q.uid) || 0) + 1);
-    box.innerHTML = `<div class="rp-practice-tag"></div>
-      <div class="rp-check-head"><b>${icon("type_spark", 16)}<span>Keep playing</span></b><span class="rp-check-left" translate="no"></span></div>
+    // One slim top row: the badge, the time left and Done; the practice note last, under the meanings (the owner,
+    // 2026-11-29: "Right now in the keep playing, it covers a lot of the minigame").
+    box.innerHTML = `<div class="rp-check-head"><b>${icon("type_spark", 16)}<span>Keep playing</span></b><span class="rp-check-left" translate="no"></span><button type="button" class="rp-practice-done">Done</button></div>
       <div class="rp-check-bar">${TIME_BLOCKS}</div>
       <div class="rp-check-word" translate="no"></div>
       <p class="rp-check-ask">Which meaning is it?</p>
       <div class="rp-check-options"></div>
       <p class="rp-check-verdict" role="status" hidden></p>
-      <button type="button" class="rp-practice-done">Done</button>`;
+      <div class="rp-practice-tag"></div>`;
     box.querySelector(".rp-practice-tag").textContent = t("Practice · doesn't change your schedule");
     const shown = box.querySelector(".rp-check-word");
     shown.textContent = q.word;
@@ -277,6 +321,8 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended }) {
     box.classList.remove("rp-ok", "rp-no");
     box.hidden = false;
     placeBox();
+    fitText();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (practice === p && !p.done) fitText(); }).catch(() => {});
     dock.classList.add("rp-held");
     const shownAt = performance.now();
     clearInterval(p.timer);
@@ -304,9 +350,11 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended }) {
     box.classList.add(ok ? "rp-ok" : "rp-no");
     placeBox(false); // (the verdict under the meanings: still on screen)
     sfx(ok ? "common" : "surprise");
-    if (ok) {
-      const a = { practice: true, remembered: true, word: p.q.word, uid: p.q.uid };
-      moments = moments.then(() => (closed ? null : act(a, 1))).then((r) => { if (r && r.text) doing(r.text); })
+    // (the pond hears every answer, to take turns casting and reeling in; otherwise only a right one is a moment)
+    const a = { practice: true, remembered: true, word: p.q.word, uid: p.q.uid };
+    const step = practiceAct ? () => practiceAct({ right: ok, late: i === null }) : ok ? () => act(a, 1) : null;
+    if (step) {
+      moments = moments.then(() => (closed ? null : step())).then((r) => { if (r && r.text) doing(r.text); })
         .catch(() => { /* a moment that went wrong never stops practice */ });
     }
     afterAnswer(sayAnswer(p.v), ok ? 900 : 1700, () => { if (practice === p && p.done) practiceAsk(); });
@@ -316,9 +364,11 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended }) {
     if (!p) return;
     clearInterval(p.timer);
     practice = null;
+    wrap.classList.remove("rp-practising");
     box.hidden = true;
     box.style.top = "";
     dock.classList.remove("rp-held");
+    if (relaid) requestAnimationFrame(() => { if (!closed) relaid(); });
   }
   const onPracticeKey = (e) => {
     if (!practice || practice.done || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -383,6 +433,9 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended }) {
     onAnswer: answered,
     hold: () => !!checking || !!practice,
     onPractice: feature("practice_round") ? () => startPractice() : null, // ("Keep playing" on the summary)
+    // ("Get more words" on "All caught up", prototype "more_words": the games' word choice opens over the game, which
+    // stays; battle-ui.js loaded when asked for, so this file doesn't pull in the battle screens)
+    chooseFolder: () => { import("./battle-ui.js").then((m) => { if (!closed) m.openWordChoice(); }).catch(() => {}); },
   });
   if (!handle) { end(true); return null; }
   paintCalls();
@@ -396,6 +449,7 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended }) {
     document.removeEventListener("keydown", onKey, true);
     document.removeEventListener("keydown", onPracticeKey, true);
     if (practice) { clearInterval(practice.timer); practice = null; }
+    wrap.classList.remove("rp-practising");
     if (window.visualViewport) { window.visualViewport.removeEventListener("resize", sizeFull); window.visualViewport.removeEventListener("scroll", sizeFull); }
     try { player.stop(); } catch { /* nothing playing */ }
     stopDevice();

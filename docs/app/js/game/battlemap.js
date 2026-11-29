@@ -119,8 +119,10 @@ export const TERRAIN_IDS = Object.keys(TERRAIN);
 // the picture stands on the bottom edge of that row, centred on it, and the top of a tall one overlaps the
 // tiles behind (draw order by y). `size` is the picture in px (the art's own size wins if it differs). `kind`:
 // the obstacle it is a variety of (a birch is a kind of tree); the themes say which varieties grow where, and the
-// map picks them by region, so a stretch of woods is birches and another oaks.
-const prop = (id, name, w, h, foot, kind = id) => ({ id, name, kind, size: [w, h], foot, walk: false, shots: false, art: `battle/terrain/prop_${id}.png` });
+// map picks them by region, so a stretch of woods is birches and another oaks. `frames` > 1: the picture is a strip of
+// that many frames side by side, played in a loop (propFrame), as the brazier's fire.
+const prop = (id, name, w, h, foot, kind = id, frames = 1) =>
+  ({ id, name, kind, size: [w, h], foot, frames, walk: false, shots: false, art: `battle/terrain/prop_${id}.png` });
 const BASE_PROPS = [
   prop("boulder", "Boulder", 16, 16, 1),
   prop("rock_big", "Big rock", 32, 32, 2),
@@ -138,7 +140,7 @@ const BASE_PROPS = [
   prop("barrel", "Barrel", 16, 32, 1),
   prop("crate", "Crate", 16, 16, 1),
   prop("well", "Well", 32, 32, 2),
-  prop("brazier", "Brazier", 16, 32, 1),
+  prop("brazier", "Brazier", 16, 32, 1, "brazier", 4), // (its fire moves: 4 frames, the owner 2026-11-29)
   prop("haystack", "Haystack", 32, 32, 2),
   prop("statue", "Statue", 16, 48, 1),
   prop("cart", "Cart", 32, 32, 2),
@@ -173,6 +175,15 @@ const named = Object.fromEntries(BASE_PROPS.map((p) => [p.id, p.name]));
 const variety = (id, kind, w, h, foot) => prop(id, named[kind], w, h, foot, kind);
 export const PROPS = Object.fromEntries([...BASE_PROPS, ...VARIETIES()].map((p) => [p.id, p]));
 export const PROP_IDS = Object.keys(PROPS);
+/** How long one frame of a moving prop shows (the wall torches' pace). */
+export const PROP_FRAME_MS = 140;
+/** Which frame of prop `p` ({id, x, y}) shows `ms` into the scene: a loop, each prop a step or two out of time with its
+ * neighbours (by where it stands), so two braziers don't flicker as one. 0 for a still prop, and with "reduce motion"
+ * (`still`). */
+export function propFrame(p, ms, still = false) {
+  const n = (PROPS[p.id] && PROPS[p.id].frames) || 1;
+  return n > 1 && !still ? (Math.floor(ms / PROP_FRAME_MS) + (p.x | 0) + (p.y | 0)) % n : 0;
+}
 function VARIETIES() {
   return [
     variety("tree_birch", "tree", 32, 64, 1), variety("tree_autumn", "tree", 48, 64, 2), variety("tree_fruit", "tree", 48, 64, 2),

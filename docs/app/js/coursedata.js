@@ -73,6 +73,14 @@ export function progress(course, cards) {
   return { have, total: ((course && course.words) || []).length, planned: (course && course.planned) || 1000, units, next };
 }
 
+/** A course's titles, the one it has now first. The courses were "<Language> basics" until 2026-11-29 (the owner:
+ * "Spanish basics" becomes "Spanish words", and every language to match); cards and folders made before keep the old
+ * title ("Spanish basics · word 12", the "Spanish basics" folder), so both count as this course's. */
+export function courseTitles(course) {
+  const now = String((course && course.title) || "");
+  return / words$/.test(now) ? [now, now.replace(/ words$/, " basics")] : [now];
+}
+
 /** The card a course word becomes (POST /vocab/batch). Its audio is added after it (saveVoice). */
 export function cardOf(word, course, folder = "") {
   const clean = (s, n) => String(s ?? "").trim().slice(0, n);
@@ -95,11 +103,12 @@ export function cardOf(word, course, folder = "") {
  */
 export function markUpdates(course, cards) {
   const byN = new Map(((course && course.words) || []).map((w) => [w.n, w]));
-  const prefix = `${(course && course.title) || ""} · word `;
+  const prefixes = courseTitles(course).map((t) => `${t} · word `); // (the old title too: courseTitles)
   const out = [];
   for (const c of cards || []) {
     const src = String(c.episode_title || c.source || "");
-    if (!course || !src.startsWith(prefix) || c.deleted) continue;
+    const prefix = prefixes.find((p) => src.startsWith(p));
+    if (!course || !prefix || c.deleted) continue;
     const w = byN.get(Number(src.slice(prefix.length)));
     const have = String(c.sentence || "");
     if (!w || !/[⟦⟧]/u.test(w.sentence) || have === w.sentence || /[⟦⟧]/u.test(have)) continue;

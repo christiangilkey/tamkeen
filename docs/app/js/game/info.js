@@ -4,14 +4,16 @@
 
 import { esc, h } from "../app.js";
 import { icon as lineIcon } from "../icons.js";
-import { CATALOG, FOODS, GROWN, SHOP_MOVES, STAGES, SUPPLIES, TRAITS, TYPES, VARIANTS, beastById } from "./data.js";
+import { CATALOG, FOODS, GROWN, SHOP_MOVES, STAGES, SUPPLIES, TRAITS, TYPES, VARIANTS, beastById, said } from "./data.js";
 import { describe, isGrown, stageOf } from "./genome.js";
 import { AUTO_GOALS, CARDS_GLOW_MIN, FEEDS_PER_DAY, OFFLINE_HOURS, garden, hearts, totalRate } from "./idle.js";
-import { ADULT_XP, BASICS_DAY_CAP, BASICS_XP, BATTLE_XP_FLOOR, BOTH_COINS, BOTH_XP, DAILY_COMPLETE_XP, FULLY_GROWN_COINS, HABIT_XP, MOVE_SHOP_SIZE, REVIEW_CLEAR_CARDS, SHOP_SIZE, WELL_KNOWN_XP, levelOf, variantOptions } from "./rules.js";
+import { ADULT_XP, BASICS_DAY_CAP, BASICS_XP, BATTLE_XP_FLOOR, BOTH_COINS, BOTH_XP, DAILY_COMPLETE_XP, FULLY_GROWN_COINS, HABIT_XP, MOVE_SHOP_SIZE, REVIEW_CLEAR_CARDS, SHOP_SIZE, WELL_KNOWN_XP, flameOf, levelOf, variantOptions } from "./rules.js";
 import { icon } from "./render.js";
 import { progressText } from "./screenparts.js";
 import { currencyOf } from "./currencies.js";
 import { feature } from "../prototype.js";
+import { fireHtml } from "../review/fire.js";
+import { lastStreak } from "../review/flame.js";
 
 const fmt = (n) => Math.floor(n).toLocaleString();
 const plural = (n, word) => `${fmt(n)} ${word}${n === 1 ? "" : "s"}`;
@@ -64,7 +66,7 @@ const EARNED = {
       // (the owner, 2026-11-26: "waaaay too long": a few lines first, every amount behind "All the numbers")
       get: [
         "Look up and save words, review your flashcards, and do grammar lessons.",
-        `Reach your daily goal: ${DAILY_COMPLETE_XP}, the biggest reward of the day.`,
+        feature("one_streak") ? `Finish the day's flashcards: ${DAILY_COMPLETE_XP}, the biggest reward of the day.` : `Reach your daily goal: ${DAILY_COMPLETE_XP}, the biggest reward of the day.`,
         "Battles: right answers, and a win.",
         "A little every day pays more than one long session.",
       ],
@@ -76,8 +78,10 @@ const EARNED = {
         "Finish a grammar lesson: 40 to 80 the first time, more for more right answers, and 15 to 30 when you do it again (each lesson pays once a day).",
         "Tap an example in a grammar lesson to hear it: a quarter of what looking up a word pays, once a day for each example. It keeps your combo going too.",
         `Add a word from a basics course to your cards: ${BASICS_XP} each, the same whether you add them one by one or all at once, for up to ${BASICS_DAY_CAP} words a day.`,
-        "Listen or read: a slow trickle while you study, which dries up well past your daily goal. Watching YouTube earns none, because YouTube's rules don't allow rewards for watching, but looking words up and saving them while you watch still does.",
-        `Reach your daily goal: ${DAILY_COMPLETE_XP}. This is the big one, and it pays the same whether your goal is 5 minutes or 20.`,
+        feature("one_streak") ? "Listen or read: a slow trickle while you study, which dries up after about half an hour a day. Watching YouTube earns none, because YouTube's rules don't allow rewards for watching, but looking words up and saving them while you watch still does."
+          : "Listen or read: a slow trickle while you study, which dries up well past your daily goal. Watching YouTube earns none, because YouTube's rules don't allow rewards for watching, but looking words up and saving them while you watch still does.",
+        feature("one_streak") ? `Finish the day's flashcards, your new words and your reviews: ${DAILY_COMPLETE_XP}. This is the big one.`
+          : `Reach your daily goal: ${DAILY_COMPLETE_XP}. This is the big one, and it pays the same whether your goal is 5 minutes or 20.`,
         `Battles: 3 for each right answer, ${WELL_KNOWN_XP} for each word that becomes well known, and ${BATTLE_XP_FLOOR.won} more for a win or ${BATTLE_XP_FLOOR.lost} for a loss.`,
         "Vocab reviewer: each card you answer pays a quarter of what looking up a word pays (usually 1 to 4, sometimes 8 to 12, now and then 25 to 50), the same whether you remembered it or not, so there is nothing to gain by fibbing.",
         `Finish a battle and clear your flashcards on the same day: ${BOTH_XP} more, once a day.`,
@@ -89,6 +93,26 @@ const EARNED = {
   },
   streak(game) {
     const prizes = CATALOG.filter((it) => (it.requires || []).includes("streak_7")).map((it) => it.name);
+    if (feature("one_streak")) { // (one streak: the flashcard streak, which the freezes guard: review/flame.js)
+      const r = lastStreak() && lastStreak().result;
+      const days = r ? r.days || 0 : flameOf(game).days;
+      return {
+        title: "Daily streak", pic: fireHtml(days, { still: !r || r.today === "open" }),
+        now: `${plural(days, "day")} in a row. Your best is ${plural(Math.max(days, flameOf(game).best), "day")}.`,
+        get: [
+          "Finish the day's flashcards: every new word the day lets in learned, and every word that was due remembered. Each day you do adds one.",
+          "A day with nothing to study doesn't break it. It lasts until the end of the next day, so there is all of today to keep it going.",
+          "Miss a day and a streak freeze covers it if you have one. Without one the streak starts again from zero. Nothing else is lost.",
+        ],
+        use: [
+          "Every 7th day in a row earns a streak freeze.",
+          `Reaching 7 days opens new things in the shop for good (${prizes.join(", ")}) and the battle move Steady Heart.`,
+          "A 5-day streak opens a building plot in the garden.",
+          "Badges at 7, 30 and 100 days, and each badge pays 2 gems.",
+        ],
+        go: [{ label: "Streak freezes", pic: icon("freeze_badge", 18), info: "freeze" }, { label: "See your badges", pic: "nav_badges", tab: "badges" }],
+      };
+    }
     return {
       title: "Goal streak", pic: "streak",
       now: `${plural(game.streak, "day")} in a row. Your best is ${plural(game.best_streak, "day")}.`,
@@ -113,7 +137,7 @@ const EARNED = {
       title: "Coins", pic: "coin",
       now: `You have ${plural(game.coins, "coin")}.`,
       get: [
-        "Reach your daily goal: 10.",
+        feature("one_streak") ? "Finish the day's flashcards: 10." : "Reach your daily goal: 10.",
         "Save a word to your vocab: 1 each.",
         "Go up a level: 5.",
         "Win a battle: 4 for each of the day's first three wins, less after that.",
@@ -137,7 +161,8 @@ const EARNED = {
       title: "Streak freeze", pic: icon("freeze_badge", 27), // (the snowflake on the streak flame; 9px art at 3x)
       now: `You have ${plural(game.items.freeze || 0, "streak freeze")}.`,
       get: [
-        "Every 7th day in a row of reaching your daily goal gives one (up to 3 held this way).",
+        feature("one_streak") ? "Every 7th day in a row of finishing your flashcards gives one (up to 3 held this way)."
+          : "Every 7th day in a row of reaching your daily goal gives one (up to 3 held this way).",
         "Now and then one drops as a surprise when you look up a word.",
         "You started with one.",
       ],
@@ -156,8 +181,10 @@ const EARNED = {
       now: `You have ${fmt(g.glow)} glow${waiting >= 1 ? `, and ${fmt(waiting)} more is waiting in your buildings` : ""}. Your buildings make ${fmt(totalRate(game))} an hour.`,
       get: [
         `Buildings in your garden make it all day, even while the app is closed (up to ${OFFLINE_HOURS} hours' worth waits for you).`,
-        `Tap a building with a light bobbing over it to gather its glow. After ${AUTO_GOALS} daily goals it gathers itself.`,
-        "Reach your daily goal: every building makes half as much again for the rest of the day, and two hours of glow arrive at once.",
+        feature("one_streak") ? `Tap a building with a light bobbing over it to gather its glow. After ${AUTO_GOALS} days of finished flashcards it gathers itself.`
+          : `Tap a building with a light bobbing over it to gather its glow. After ${AUTO_GOALS} daily goals it gathers itself.`,
+        feature("one_streak") ? "Finish the day's flashcards: every building makes half as much again for the rest of the day, and two hours of glow arrive at once."
+          : "Reach your daily goal: every building makes half as much again for the rest of the day, and two hours of glow arrive at once.",
         `Clear the day's flashcards in the vocab reviewer (${REVIEW_CLEAR_CARDS} cards or more, with none left due): an hour of your garden's glow at once, and never less than ${CARDS_GLOW_MIN}. Battles pay coins instead.`,
         "Remember a card in the vocab reviewer: each one rolls for a reward, most often glow. The rarer the roll, the more of your garden's glow it brings, from a minute's worth to half a day's, so a bigger garden makes every card worth more. Tap the luck chip in the reviewer to see your chances.",
         "Each kind of building makes more for one study habit, and each heart on your creature adds a little.",
@@ -178,7 +205,7 @@ const EARNED = {
       get: [
         "Earn a badge: 2 each.",
         "Your guild beats the weekly raid boss: 3.",
-        "Rise a league (reach your daily goal on 5 days of a week): 2.",
+        feature("one_streak") ? "Rise a league (finish your flashcards on 5 days of a week): 2." : "Rise a league (reach your daily goal on 5 days of a week): 2.",
         "Full bloom, when every garden plot holds a fully grown building: 10.",
         "A rare roll in the vocab reviewer: a card you remember now and then finds a gem or more (a Legendary roll or better).",
         "Gems only come from things you do. They are never sold for money.",
@@ -238,8 +265,8 @@ export function openCurrency(kind, game, go = null, { here = null } = {}) {
   const { body, close } = sheet(c.name, c.icon, { over: true });
   body.closest(".game-sheet").classList.add("cur-sheet");
   const shown = (l) => !l.prototype || feature(l.prototype); // (a prototype's line only while it is on)
-  body.append(h(`<div><strong>How to get it</strong>${list(c.get.filter(shown).map((l) => esc(l.text)))}</div>`));
-  body.append(h(`<div><strong>What it's for</strong>${list(c.use.filter(shown).map((l) => esc(l.text)))}</div>`));
+  body.append(h(`<div><strong>How to get it</strong>${list(c.get.filter(shown).map((l) => esc(said(l))))}</div>`));
+  body.append(h(`<div><strong>What it's for</strong>${list(c.use.filter(shown).map((l) => esc(said(l))))}</div>`));
   const more = [];
   if (c.open && go && c.open.tab !== here) more.push({ label: c.open.word, pic: c.icon, run: () => go(c.open.tab) });
   if (c.more && EARNED[c.more]) more.push({ label: "Tell me more", pic: lineIcon("question", 18), run: () => openEarned(c.more, game, go || (() => {}), { over: true }) });

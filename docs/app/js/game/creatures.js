@@ -4,7 +4,7 @@
 // behind the sheet's "?" (info.js), not on the pages. The blocks use the shared .gs-block / .gs-label look.
 
 import { h } from "../app.js";
-import { BADGES, BASE_STATS, GROWN, STAGES, TRAITS, TYPES, beastById, prizeOf } from "./data.js";
+import { BADGES, BASE_STATS, GROWN, STAGES, TRAITS, TYPES, beastById, prizeOf, said } from "./data.js";
 import { progressText } from "./screenparts.js";
 import { describe, formOf, isGrown, stageOf } from "./genome.js";
 import { reshape, setActive, setShowcase, showcaseOf, variantOptions } from "./rules.js";
@@ -262,6 +262,8 @@ function infoBox(title, pic, text, earned, status) {
 /** The badge case: every badge in its slot, earned ones in colour and the rest as dim outlines. A tap says what it is for. */
 export function badgesPanel(body, game) {
   body.innerHTML = "";
+  // (opened: every badge earned is seen, so its trophy on the cottage's shelf stops twinkling: trophyshelf.js)
+  if (game.badges.some((id) => !(game.trophySeen || []).includes(id))) { game.trophySeen = [...game.badges]; saveGame(); }
   // (a badge still in prototype is in the case only where its prototype is on, or once it has been earned)
   const shown = BADGES.filter((b) => !b.proto || feature(b.proto) || game.badges.includes(b.id));
   const got = shown.filter((b) => game.badges.includes(b.id)).length;
@@ -272,8 +274,8 @@ export function badgesPanel(body, game) {
     const src = `${ART}badge/${b.art || b.id}.png`;
     const slot = h(`<button type="button" class="badge-slot${have ? " got" : ""}"><span class="badge-pic"><img alt="" width="48" height="48" src="${src}"></span>
       <span class="badge-name"></span></button>`);
-    slot.querySelector(".badge-name").textContent = b.name;
-    slot.onclick = () => infoBox(b.name, h(`<img alt="" width="96" height="96" src="${src}">`), b.text, have, have ? "Earned" : "Not earned yet");
+    slot.querySelector(".badge-name").textContent = said(b, "name");
+    slot.onclick = () => infoBox(said(b, "name"), h(`<img alt="" width="96" height="96" src="${src}">`), said(b), have, have ? "Earned" : "Not earned yet");
     block.querySelector(".badge-case").append(slot);
   }
   body.append(block);

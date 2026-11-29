@@ -3,7 +3,7 @@
 
 import { api, on, saveSettings, state as app, toast } from "../app.js";
 import { gameOn } from "../components/gameswitch.js";
-import { SESSION_GAP_MS, UNPAID_TIME, earn, earnAnki, finishedEpisode, hearMultiplier, normalize, newState, readPage, rollDay, wordMultiplier } from "./rules.js";
+import { SESSION_GAP_MS, UNPAID_TIME, earn, earnAnki, finishedEpisode, flameDay, flameFreeze, flameOf, hearMultiplier, normalize, newState, readPage, rollDay, wordMultiplier } from "./rules.js";
 import { VARIANTS, prizeOf } from "./data.js";
 import { t } from "../i18n.js";
 import { cardsGlow } from "./idle.js";
@@ -15,6 +15,7 @@ import { deviceId, noteStudy } from "../dlitime.js";
 import { resolve, sameGame, stamp } from "./merge.js";
 import { badgePoint, landXp, paintBadge } from "./xpbadge.js";
 import { appOut } from "../appvolume.js";
+import { feature } from "../prototype.js";
 
 let game = null;
 let saveTimer = 0;
@@ -126,6 +127,7 @@ export function onGame(fn) {
  */
 export function reward(event, anchor = null) {
   if (!gameOn()) return null;  // the game is switched off in Settings
+  if (event.type === "review") flameSoon(); // (one streak: a card answered may have finished today's flashcards)
   const g = getGame();
   rollDay(g);
   const coins0 = g.coins;
@@ -181,7 +183,8 @@ export function rollCard(ctx) {
 /** The rare big moments get a few words too (the app's own short note at the bottom): the day's goal, a new
  * level, cards matured in Anki. Everything else shows in the popup or the level badge. */
 function tell(result) {
-  const said = result.goalDone ? `Daily goal reached: +${result.xp} XP`
+  const said = result.type === "flame" ? `Flashcards done for today: +${result.xp} XP` // (one streak: rules.js flameDay)
+    : result.goalDone ? `Daily goal reached: +${result.xp} XP`
     : result.type === "anki" && result.matured ? `Anki: ${result.matured} card${result.matured === 1 ? "" : "s"} matured · +${result.xp} XP`
     : "";
   const level = result.levelUp ? "Level up! +5 coins" : "";
@@ -207,6 +210,54 @@ export async function checkAnki() {
   for (const fn of listeners) { try { fn(result, g); } catch { /* ignore */ } }
   return result;
 }
+// ---------- one streak (prototype "one_streak": rules.js flameDay; review/flame.js works the streak out) ----------
+
+/** Streak freezes cover the missed days `gap` (review/streak.js freezeGap). Returns how many were spent. */
+export function coverFlame(gap) {
+  if (!gameOn() || !feature("one_streak")) return 0;
+  const spent = flameFreeze(getGame(), gap);
+  if (spent) saveGame();
+  return spent;
+}
+
+/** The streak freezes there are to cover missed days with (0 without one streak or the game). */
+export function coverable() {
+  return gameOn() && feature("one_streak") ? Math.max(0, Number(getGame().items.freeze) || 0) : 0;
+}
+
+/** The days covered by streak freezes, as a Set of day numbers (empty without one streak or the game). */
+export function frozenDays() {
+  return gameOn() && feature("one_streak") ? new Set(flameOf(getGame()).frozen) : new Set();
+}
+
+/** The flashcard streak as review/flame.js has just worked it out (its `streak` result): the game keeps it, and the
+ * first time today's flashcards are done the day's payout plays, as reaching the daily goal did. */
+export function syncFlame(streak) {
+  if (!gameOn() || !feature("one_streak") || !streak) return null;
+  const g = getGame();
+  const before = JSON.stringify(flameOf(g));
+  const result = flameDay(g, { days: streak.days, met: streak.today === "met" });
+  if (!result) {
+    if (JSON.stringify(flameOf(g)) !== before) saveGame();
+    return null;
+  }
+  saveGame();
+  celebrate(result, null);
+  const home = !!document.querySelector(".habitat");
+  landXp(result, { loud: !home });
+  if (!home) tell(result);
+  for (const fn of listeners) { try { fn(result, g); } catch { /* ignore */ } }
+  return result;
+}
+
+let flameTimer = 0;
+/** Work the flashcard streak out again soon (after the answers stop for a moment), with one streak. */
+function flameSoon() {
+  if (!feature("one_streak") || typeof setTimeout === "undefined") return;
+  clearTimeout(flameTimer);
+  flameTimer = setTimeout(() => { import("../review/flame.js").then((m) => m.myStreak()).catch(() => {}); }, 1500);
+}
+
 // (Listening starts on first use rather than here: this file loads while the app shell is still
 // starting up, before its event list exists.)
 let listening = false;
@@ -298,6 +349,9 @@ export function sfx(kind) {
   else if (kind === "pet") { tone(700, 0, 0.08); tone(940, 0.07, 0.12); }
   else if (kind === "plant") { tone(196, 0, 0.09, "triangle"); tone(523, 0.1, 0.12, "sine", 0.05); } // (the farm: a seed in, a sprout up)
   else if (kind === "water") [1175, 988, 880, 784, 698].forEach((f, i) => tone(f, i * 0.07, 0.09, "sine", 0.035)); // (the can poured)
+  else if (kind === "knock") { tone(150, 0, 0.07, "triangle", 0.07); tone(95, 0, 0.09, "sine", 0.06); } // (a soft knock on the cottage door: intro-ui.js)
+  else if (kind === "huh") { tone(392, 0, 0.09, "triangle", 0.045); tone(587, 0.1, 0.14, "triangle", 0.045); } // (the creature puzzled: its "?" box)
+  else if (kind === "babble") [523, 466, 587, 440, 554, 494].forEach((f, i) => tone(f, i * 0.13, 0.08, "sine", 0.03)); // (a Muffle talking in its lost words)
   else if (kind === "lute") [392, 440, 523, 587, 523, 440, 392, 330, 392, 523].forEach((f, i) => { tone(f, i * 0.22, 0.34, "triangle", 0.05); tone(f / 2, i * 0.22, 0.2, "sine", 0.025); }); // (the Muffles' musician's tune when tapped: Songs Return, glyphrewards.js)
   else if (/^chain[1-9]$/.test(kind)) { // (the farm page's watering chain: the can poured, a note higher for each plot in a row; a sound, never pay)
     const n = Number(kind.slice(5));

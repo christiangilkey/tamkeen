@@ -168,6 +168,28 @@ function joinFarm(x, y) {
   return { ...win, plots: out };
 }
 
+/** The Muffles' quests (quests.js: {done: {arc: [steps collected, day]}, on: {arc: {s, b, at, best}}}): of each arc,
+ * the copy further along (more steps collected; the same, the later day), and a quest on the go only if it is that
+ * arc's next step (said yes on both: the one said yes to first). So a quest collected on either is never paid twice. */
+function joinQuests(x, y) {
+  x = obj(x);
+  y = obj(y);
+  if (!x || !y) return x || y;
+  const done = eachKey(obj(x.done), obj(y.done), (p, q) => {
+    if (!Array.isArray(p)) return q;
+    if (!Array.isArray(q)) return p;
+    return num(q[0]) > num(p[0]) || (num(q[0]) === num(p[0]) && num(q[1]) > num(p[1])) ? q : p;
+  });
+  const onX = obj(x.on) || {}, onY = obj(y.on) || {};
+  const on = {};
+  for (const k of new Set([...Object.keys(onX), ...Object.keys(onY)])) {
+    const next = Array.isArray(done[k]) ? num(done[k][0]) : 0;
+    const picks = [obj(onX[k]), obj(onY[k])].filter((o) => o && num(o.s) === next);
+    if (picks.length) on[k] = picks.reduce((p, q) => (num(q.at) < num(p.at) ? q : p));
+  }
+  return { done, on };
+}
+
 /** The home's layout (home.js: where the creature has put the decorations): the one changed later, whole. */
 function joinHome(x, y) {
   x = obj(x);
@@ -289,13 +311,22 @@ export function combine(mine, theirs) {
   if (partyB && (!partyA || num(partyB.at) > num(partyA.at))) out.party = partyB;
 
   // Things owned or earned once: kept from both.
-  for (const k of ["owned", "attacks", "badges", "tags", "glyphSeen"]) out[k] = union(a[k], b[k]);
+  for (const k of ["owned", "attacks", "badges", "tags", "glyphSeen", "scenes", "trophySeen"]) out[k] = union(a[k], b[k]); // (scenes: intro.js, each plays once; trophySeen: the badge case, trophyshelf.js)
   out.stats = maxNumbers(a.stats, b.stats);
   for (const k of ["best_streak", "known", "glyphReached"]) out[k] = Math.max(num(a[k]), num(b[k])); // (glyphReached: the glyph's chapters, kept)
   if (typeof b.last_complete === "string" && (typeof a.last_complete !== "string" || b.last_complete > a.last_complete
       || (b.last_complete === a.last_complete && num(b.streak) > num(a.streak)))) {
     out.last_complete = b.last_complete;
     out.streak = num(b.streak);
+  }
+  // The flashcard streak as the game keeps it (one streak, rules.js cleanFlame): the days streak freezes covered on
+  // either copy (a freeze spent on one device stays spent), and the higher of the days and of the best.
+  const flameA = obj(a.flame);
+  const flameB = obj(b.flame);
+  if (flameA || flameB) {
+    const frozen = [...new Set([...(Array.isArray(flameA && flameA.frozen) ? flameA.frozen : []), ...(Array.isArray(flameB && flameB.frozen) ? flameB.frozen : [])]
+      .filter((d) => Number.isInteger(d) && d > 0))].sort((x, y) => x - y).slice(-120);
+    out.flame = { days: Math.max(num(flameA && flameA.days), num(flameB && flameB.days)), best: Math.max(num(flameA && flameA.best), num(flameB && flameB.best)), frozen };
   }
   // Each word's place in the battles' review: the copy that has been answered more.
   const answered = (e) => (Array.isArray(e) ? num(e[2]) + num(e[3]) : -1);
@@ -323,6 +354,8 @@ export function combine(mine, theirs) {
   }
   const home = joinHome(a.home, b.home);
   if (home) out.home = home;
+  const quests = joinQuests(a.quests, b.quests);
+  if (quests) out.quests = quests;
   const farm = joinFarm(a.farm, b.farm);
   if (farm) out.farm = farm;
   // The memory calls record after its one-time reset (rules.normalize, callsReset): a copy from before the reset never

@@ -30,3 +30,25 @@ export const pageSizeLabel = (v) => `${Math.round(pageScale(v) * 100)}%`;
 export function applyPageSize(v, root = document.documentElement) {
   root.style.setProperty("--page-scale", pageScale(v).toFixed(4));
 }
+
+// The pixel font's small numbers (a friend's streak beside their name; the owner, 2026-11-28: blurry, a 3 looked like
+// an 8). Pixelify Sans is drawn on a grid of 11 pixels to the em, so its pixels are sharp only when each one covers a
+// whole number of the screen's own pixels. At a fixed 14 px a font pixel was 2.5 screen pixels on a 2x phone and every
+// edge was smeared. This picks the size nearest 15 px at which a font pixel is a whole number of screen pixels: 16.5 px
+// on a 2x screen (3 each), 14.67 px on a 3x one (4 each), 16.76 px at 2.625x (4 each).
+const PIXEL_GRID = 11;
+const PIXEL_NUM_TARGET = 15;
+
+/** The small pixel-number size for a screen's pixel ratio, in CSS px. */
+export function pixelNumberSize(dpr) {
+  const d = Number(dpr) > 0 ? Number(dpr) : 1;
+  const screenPx = Math.max(1, Math.round((d * PIXEL_NUM_TARGET) / PIXEL_GRID)); // screen pixels per font pixel
+  return (PIXEL_GRID * screenPx) / d;
+}
+
+/** Put it on the page as --pixel-num-size, and again whenever the pixel ratio changes (zoom, another screen). */
+export function applyPixelNumberSize(win = window, root = document.documentElement) {
+  const dpr = win.devicePixelRatio || 1;
+  root.style.setProperty("--pixel-num-size", `${pixelNumberSize(dpr).toFixed(3)}px`);
+  win.matchMedia?.(`(resolution: ${dpr}dppx)`).addEventListener?.("change", () => applyPixelNumberSize(win, root), { once: true });
+}

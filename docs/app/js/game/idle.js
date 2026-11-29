@@ -14,9 +14,9 @@
 //   - there is an end: every slot holding a fully grown building is "full bloom".
 // Nothing here is sold for money, and nothing here adds strength in battles between people.
 
-import { FOODS, PLOTS, STRUCTURES, SUPPLIES, TIER_COST, TIER_RATE } from "./data.js";
+import { FOODS, PLOTS, STRUCTURES, SUPPLIES, TIER_COST, TIER_RATE, said } from "./data.js";
 import { formOf, isGrown } from "./genome.js";
-import { MATURE_BOX, MAX_CREATURES, dayKey, layEgg } from "./rules.js";
+import { MATURE_BOX, MAX_CREATURES, bestStreak, dayKey, layEgg } from "./rules.js";
 import { feature } from "../prototype.js";
 import { liftEggs, releaseRecord } from "./talents.js";
 
@@ -63,7 +63,7 @@ export function meets(state, need) {
   if (!need) return true;
   if (need.hatched) return state.roster.some((c) => formOf(c).id !== "egg");
   if (need.stat) return (state.stats[need.stat] || 0) >= need.n;
-  if (need.streak) return state.best_streak >= need.streak;
+  if (need.streak) return bestStreak(state) >= need.streak; // (with one streak, the flashcard streak's best)
   if (need.stardust) return garden(state).stardust >= need.stardust;
   if (need.mature) return Object.values(state.review || {}).filter((r) => r[0] >= MATURE_BOX).length >= need.mature;
   return false;
@@ -193,7 +193,7 @@ export function build(state, index, id) {
   if (!p) return "There's no room for that.";
   if (p.tier) return "Something is already built there.";
   if (!s || !FARM_KINDS.includes(id)) return "That building doesn't exist.";
-  if (!buildingOpen(state, s)) return `Not yet: ${s.need.text}.`;
+  if (!buildingOpen(state, s)) return `Not yet: ${said(s.need)}.`;
   const cost = costOf(state, index, id);
   if (g.glow < cost) return `You need ${Math.ceil(cost - g.glow)} more glow.`;
   g.glow -= cost;

@@ -373,7 +373,7 @@ export function harvest(state, key, rand = Math.random, now = new Date(), bonus 
   if (!s.ripe) return "It isn't ripe yet.";
   if (barnCount(state) >= barnCap(state)) return "Your barn is full. Sell, cook or feed some first, or build a bigger barn: the crop waits, ripe.";
   const c = s.crop;
-  const tier = Math.min(topTier, rollTier((1 + c.days / 10) * stoneLuck(state) * (level(state, "scarecrow") ? 1.25 : 1) * Math.max(1, Math.min(2, Number(bonus) || 1)), rand)); // (the Memory Stone, the scarecrow: luck; `topTier`: practice's smaller harvests, spotcheck.js PRACTICE_TOP_TIER)
+  const tier = Math.min(topTier, rollTier((1 + c.days / 10) * stoneLuck(state) * (level(state, "scarecrow") ? 1.25 : 1) * Math.max(1, Math.min(2, Number(bonus) || 1)), rand)); // (the Owl Roost, the scarecrow: luck; `topTier`: practice's smaller harvests, spotcheck.js PRACTICE_TOP_TIER)
   const [lo, hi] = c.give;
   const bees = beesToday(state, now) ? nearTier(state, "hive", key) : 0; // (bees about: one more, two near a big hive)
   const n = lo + Math.floor(rand() * (hi - lo + 1)) + (bees ? (bees >= 3 ? 2 : 1) : 0) + (level(state, "compost") && rand() < 0.5 ? 1 : 0); // (the compost bin)
@@ -399,7 +399,7 @@ export function harvest(state, key, rand = Math.random, now = new Date(), bonus 
 //     waterings.
 //   Spelling Bee Hive (saving words; the Ink Well's place): each word saved today brings a bee (3 a tier at most);
 //     with bees about, crops near it give one more (two near a big hive); every few words saved make honey (recipes).
-//   Memory Stone (knowing words well): well-known words make better harvests everywhere (more luck on the roll).
+//   Owl Roost (id memory_stone; knowing words well): well-known words make better harvests everywhere (more luck on the roll).
 // Minutes and saved words count, taps don't (the owner's rule); nothing here is bought.
 export const SPROUT_EVERY = [0, 10, 7, 5];
 export const ECHO_EVERY = [0, 600, 480, 360];
@@ -447,7 +447,7 @@ const isToday = (state, now) => !!(state.day && state.day.key === dayKeyOf(now))
 /** Bees out today around the Spelling Bee Hive: one a word saved today, three a tier at most. */
 export const beesToday = (state, now = new Date()) => { const t = tierOf(state, "hive"); return t && isToday(state, now) ? Math.min(3 * t, Number(state.day.saves) || 0) : 0; };
 const matureCount = (state) => Object.values(state.review || {}).filter((r) => Array.isArray(r) && r[0] >= MATURE).length;
-/** The harvest luck the Memory Stone gives: 1 without one; with one, more for its tier and for words known well. */
+/** The harvest luck the Owl Roost (id memory_stone) gives: 1 without one; with one, more for its tier and for words known well. */
 export const stoneLuck = (state) => { const t = tierOf(state, "stone"); return t ? 1 + 0.2 * t + Math.min(0.9, matureCount(state) / 200) : 1; };
 /** Is today a reading day for the Page Lantern? */
 export const lanternLit = (state, now = new Date()) => isToday(state, now) && (Number(state.day.read) || 0) >= LANTERN_READ;

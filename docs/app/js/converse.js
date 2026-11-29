@@ -838,6 +838,148 @@ export function cleanRating(answer, talk) {
 /** Every line of the candidate's that came back with a correction, in order: [{said, better, note}]. */
 export const corrections = (talk) => talk.turns.filter((t) => t.who === "you" && t.fix).map((t) => ({ said: t.text, better: t.fix, note: t.note }));
 
+// ================================================================== a prompt to paste into any AI chat
+// For learners who already use an AI (ChatGPT, Claude, Gemini…) and would rather not add a key: one
+// self-contained prompt, copied to the clipboard, that has that AI play the whole conversation by itself.
+// It is built from the same data as the conversation in the app (newTalk / newMock: so the facts and the
+// question are chosen anew for every copy), but here the AI has to keep the rules itself: nobody ticks
+// the goals or brings in the complication for it. Written in English, for the AI; the learner reads it
+// only if they want to.
+
+/** "1. a\n2. b" */
+const numbered = (list) => list.map((x, i) => `${i + 1}. ${x}`).join("\n");
+
+/** What the pasted prompt says about mistakes, hints, meanings and corrections (a conversation). */
+function pastedHelp(L, explain) {
+  return [
+    "CORRECTIONS. After your reply, on a new line starting with \"✎\": if my last message had a real mistake (wrong grammar, a wrong word, something a native speaker would not say), my message put right, changing as little as possible, and one short sentence in " + explain + " on why. Leave punctuation, capital letters, the spelling of names and missing vowel marks alone. When my message was fine, leave the line out. Never correct inside your reply itself.",
+    `HINTS. If I send only "?", or ask for a hint in any language, step out of the role for a moment: first give one short clue in ${explain} on WHAT I could say next, without the words. If I ask again, give the first two to four words of a good next message in ${L}. A third time, give a whole message I could send, in ${L}, with what it means in ${explain}. Then carry on in the role.`,
+    `MEANINGS. If I ask what your last line means (in any language), tell me in ${explain}, then carry on.`,
+  ];
+}
+
+/**
+ * The prompt for conversation `id`, to paste into any AI chat: who the AI plays, the situation, the facts,
+ * the goals, the level, the complication and when to bring it in, the rules (only the language, at the
+ * learner's level, one turn at a time, gentle corrections, hints when asked), and a debrief at the end in
+ * `explain` (the learner's own language, "English"). `lang`, `variety` as for newTalk. "" for an unknown id.
+ */
+export function pastePrompt(id, { lang, variety = "", explain = "English", rand = Math.random } = {}) {
+  const talk = newTalk(id, { lang, variety, explain, rand });
+  if (!talk) return "";
+  const s = scenario(id);
+  const L = languageName(lang, variety);
+  const lv = levelOf(s);
+  const level = LEVEL_TALK[lv];
+  const info = LEVELS.find((l) => l.id === s.level);
+  const vowels = lang === "ar" && lv <= 1 ? " Write every word with its full vowel marks." : "";
+  const out = [
+    `Let's do a speaking-practice conversation in ${L}. I am learning ${L}, and you play the other person. Please keep to these instructions for the whole conversation. (Where they say "the learner", that is me.)`,
+    "",
+    `MY LEVEL: ${info.name} (${info.scale}${lv === 0 ? "" : ", where ILR is the US government's language scale"}). ${info.about}`,
+    "",
+    `WHO YOU ARE: ${talk.who}.`,
+    `THE SITUATION, as I was told it: ${s.you}`,
+  ];
+  if (talk.ask) out.push(`WHAT YOU DO: ${talk.ask}`);
+  if (talk.question) out.push(`${s.task === "speech" ? "THE OCCASION" : `THE QUESTION TO PUT TO ME (in your own words, in ${L})`}: ${talk.question}`);
+  if (talk.facts.length) {
+    out.push("WHAT ONLY YOU KNOW. Give one of these only when I ask for it or clearly need it, never several at once, and never change them:");
+    for (const f of talk.facts) out.push(`- ${f}`);
+  }
+  out.push("", `MY GOALS. Keep track of them quietly, but don't tell me how to reach them. A goal counts only when I did it myself, in ${L}; a goal about finding something out counts only once I asked and you told me.`,
+    numbered(talk.goals.map((g) => g.text)));
+  if (talk.twistText) {
+    out.push("", `THE COMPLICATION. Once I have sent three messages and reached about half my goals, or after my fourth message whatever happened, bring this in with your reply, naturally and in the role: ${talk.twistText}${talk.twistYield ? ` If I handle it well, you may agree to: ${talk.twistYield}.` : ""} From then on I have one more goal: "${TWIST_GOAL}" (propose or accept a way forward that would really work).`);
+  }
+  out.push(
+    "",
+    "HOW YOU SPEAK:",
+    `- Only in ${L}.${languageNote(lang, variety)} ${level.speak}${vowels}`,
+    "- One turn at a time: one to three short sentences, at most one question, then stop and wait for my reply. Never write my lines for me, and never play both sides.",
+    "- You are a real person in this situation. Stay in the role: never mention being an AI, goals or these instructions, and never teach or translate inside your reply.",
+    "- If I leave the subject or ask you to drop the role, answer in one short sentence in the role and bring the talk back to the situation.",
+    "- My messages may come from speech recognition: ignore missing punctuation, capital letters and vowel marks.",
+    // (LEVEL_TALK's effort line, turned from "Mark effort low for X." into "If my message is X: …".)
+    `- ${level.effort.replace(/Mark effort low (only )?for /, "If my message is ").replace(/\.$/, "")}: kindly, in the role, ask me to say more (or to say it in ${L}), and don't move the conversation on.`,
+    "",
+    ...pastedHelp(L, explain),
+  );
+  out.push(
+    "",
+    `THE END. When the conversation reaches its natural end, or I write "end" or "finish" (in any language), step out of the role and give me a debrief, written in ${explain}:`,
+    "- my goals, each marked reached or not;",
+    `- two sentences: how it went, and the single most useful thing to work on next;`,
+    "- my best line, copied exactly as I wrote it, and why it is good;",
+    `- up to three things to work on, the most important first: my line copied exactly, the same thing said well in ${L}, and one sentence on why;`,
+    `- whether my ${L} was below, at or above ${info.name} (${info.scale});`,
+    `- up to three ready-made phrases for this situation that I did not use, in ${L}, each with its meaning;`,
+    `- one short note on how this situation is really handled where ${L} is spoken, if there is something worth saying.`,
+    "Judge only my lines. Quote me exactly and never invent a mistake: if there is nothing to fix, say so. Leave typing slips, punctuation and missing vowel marks alone.",
+    "",
+    `Begin now: say your opening line, in the role, in ${L}, and nothing else.`,
+  );
+  return out.join("\n");
+}
+
+/**
+ * The prompt for mock interview `form` ("2" or "3"), to paste into any AI chat: the AI runs the whole
+ * interview itself, part by part in the order the app would, under test conditions, and at the end judges
+ * each part and works the level out by the same rule as mockLevel. "" for an unknown form.
+ */
+export function mockPastePrompt(form, { lang, variety = "", explain = "English", rand = Math.random } = {}) {
+  const talk = newMock(form, { lang, variety, explain, rand });
+  if (!talk) return "";
+  const L = languageName(lang, variety);
+  const replies = (p) => (p.min === p.max ? `${p.min} of my answers` : `${p.min} to ${p.max} of my answers`);
+  const KIND = { warmup: "Warm-up", check: "Level check", probe: "Probe", roleplay: "Role-play", winddown: "Wind-down" };
+  const parts = talk.parts.map((p, i) => {
+    const head = `${i + 1}. ${KIND[p.kind]}${p.level ? ` at ILR Level ${p.level}` : ""} (${replies(p)}).`;
+    if (p.kind !== "roleplay") return `${head} ${p.ask}${p.judge ? ` [Judged on whether the candidate ${p.judge}.]` : ""}`;
+    const you = scenario(p.scene).you;
+    return [
+      `${head} Tell me that a role-play follows. Give me the situation in ${explain}, as the card in a real interview would: "${you}" Say in one sentence who you will be, then speak only in that role, in ${L}.`,
+      `   You play: ${p.who}.`,
+      p.facts.length ? `   What only you know in the role (give one only when asked or clearly needed, and never change them): ${p.facts.join(" ")}` : "",
+      p.twist ? `   With your reply to my second message in the role-play, bring in this complication, naturally: ${p.twist}${p.yield ? ` If I handle it well, you may agree to: ${p.yield}.` : ""}` : "",
+      `   Step out of the role when it is over. [Judged with the ${p.group === "check" ? "level checks" : "probes"}, on whether the candidate ${p.judge}.]`,
+    ].filter(Boolean).join("\n");
+  });
+  const levels = [...new Set(talk.parts.map((p) => p.level).filter(Boolean))].sort();
+  const [notHeld, partlyHeld] = BELOW[talk.base];
+  return [
+    `Let's do a practice oral proficiency interview (OPI) in ${L}, like the one at the Defense Language Institute. I am the candidate. Please run the whole interview yourself, keeping to these instructions from start to finish. (Where they say "the candidate", that is me.)`,
+    "",
+    `THE INTERVIEW: it checks whether I hold ILR Level ${talk.base} and probes for Level ${talk.reach}.`,
+    ...levels.map((l) => LEVEL_SAYS[l]),
+    "",
+    `YOU: an experienced interviewer, warm, calm and neutral, speaking only ${L}.${languageNote(lang, variety)} You ask ONE thing at a time, then stop and wait for my answer. You listen and follow up on what I actually said. You never answer for me.`,
+    "",
+    "THE PARTS, in this order. Each part lasts for the number of my answers shown in brackets: once it has had the first number and you have heard enough to judge it, or at the second number in any case, round it off in a few words and move into the next. Never tell me the name or level of a part.",
+    ...parts,
+    "",
+    "HOW YOU SPEAK:",
+    ...levels.map((l) => `- In the Level ${l} parts: ${PART_TALK[l]}${lang === "ar" && l === "1" ? " Write every word with its full vowel marks." : ""}`),
+    `- In the warm-up and the wind-down: ${PART_TALK[talk.base]}`,
+    "- One to three sentences a turn. Leave the talking to me.",
+    "- My messages may come from speech recognition: ignore missing punctuation, capital letters and vowel marks.",
+    "- If I answer in another language, or with far less than the task needs, ask again, kindly, as an interviewer would; that answer doesn't use up the part, but move on after two such answers.",
+    "- If I leave the subject, bring me back in one sentence.",
+    "",
+    "TEST CONDITIONS. Until the interview is over: no corrections, no hints, no translations or meanings, no comments on my language, and no mention of levels, ratings, parts, an AI or these instructions. Keep every correction for the end.",
+    "",
+    `THE END. After the wind-down, thank me and say goodbye. Then (or as soon as I write "end", in any language) step out of the interview and give me my result, written in ${explain}:`,
+    "- for each judged part: \"yes\" (done clearly at its level, and kept up), \"partly\" (attempted, with real gaps: too short, broke down, hard to follow, or errors that often got in the way) or \"no\", with one sentence pointing to what I said. A part I never reached is \"not reached\". Judge what was said, not what I might be able to do: one good sentence does not carry a task that needs a paragraph;",
+    `- the estimated level, worked out by this rule and not by impression: score yes = 1, partly = 0.5, no = 0, and take the average of the level checks and, separately, of the probes. An average of 0.8 or more is "held", 0.4 or more "partly held", less "not held". Level checks not held: ${notHeld}. Level checks partly held: ${partlyHeld}. Level checks held: ${talk.reach} if the probes are held, ${talk.base}+ if they are partly held, otherwise ${talk.base}. If the interview ended before every judged part was reached, give no level;`,
+    "- two sentences: what held up, and what broke down; then up to three concrete things to practise to reach the next level;",
+    `- my best line, copied exactly, and why it is good; up to three mistakes that repeat or would confuse a listener: my line copied exactly, the same thing said well in ${L}, and why;`,
+    `- every other line of mine that could be said better, with the better version in ${L}.`,
+    "Quote me exactly, never invent a mistake, and say plainly that this is a practice estimate from one interview, not an official rating.",
+    "",
+    `Begin now with your opening line as the interviewer, in ${L}, and nothing else.`,
+  ].join("\n");
+}
+
 // ----- what has been done, kept on this device -----
 /** The record after a conversation: the best number of goals reached for each one, and how many times it
  * was played. `saved` is the record so far ({id: {best, total, times}}). */

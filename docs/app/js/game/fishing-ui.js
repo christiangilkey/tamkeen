@@ -40,7 +40,7 @@ import {
 import { SPRITE, fishPicture, fishSprite, fishTile } from "./fishart.js";
 import { rollTier } from "./farm.js";
 import { dockReview } from "./reviewplay.js";
-import { PRACTICE_TOP_TIER } from "./spotcheck.js";
+import { PRACTICE_TOP_TIER, practiceTurn } from "./spotcheck.js";
 import { BOAT_ART, BOAT_DECK, BOAT_LINE, boatBob, boatOn, byBoat, tripAt, tripKind } from "./boat.js";
 import { boatLightsAt, drawBoat } from "./boat-ui.js";
 import { SCENE_LIGHTS, darkAt, hourOf, lookMix, nightShare, paintedAs, rainyOn, relightHex } from "./daylight.js";
@@ -52,7 +52,11 @@ const LIFT = HABITAT.ground - 100;   // the habitat's backdrop is drawn this muc
 const WATER_Y = 104;                 // where the water starts
 const CX = 50;                       // the creature stands here, on the dock...
 const FEET_Y = 111;                  // ...with its feet on this line
-const DOCK = [14, 99];               // where the dock's picture goes (its top-left)
+// The dock is the village pier's end (fish/dock.png, 78 x 52: its planks, posts, lamp post and chair; the owner,
+// 2026-11-28: "this dock doesn't really represent the dock in the overworld"), coming in from the left edge.
+const DOCK = [0, 76];                // where the dock's picture goes (its top-left)
+const DOCK_END = 78;                 // its end over the water
+const DOCK_LAMP = [7, 10];           // its lamp's flame, in the picture
 const SWIM = { x0: 104, x1: 306, y0: 124, y1: 170 }; // where shadows swim
 // (prototype "boat", boat.js: at a pond reached by boat the creature fishes from the steam boat's foredeck. The boat rests
 // with its left edge here and its waterline on BOAT_WATER, and the fish swim clear of its bow.)
@@ -545,7 +549,7 @@ export function openPond(opts = {}) {
       stand.y = top + BOAT_DECK.y;
       lights.push(...boatLightsAt(bx, top).slice(0, 2)); // (its cabin's windows, as in the village; the bow lantern is behind the creature here)
     } else if (art.dock) ctx.drawImage(art.dock, DOCK[0], DOCK[1]);
-    else { ctx.fillStyle = "#5a3d2e"; ctx.fillRect(DOCK[0], FEET_Y - 3, 62, 6); ctx.fillStyle = "#2c1c18"; ctx.fillRect(DOCK[0], FEET_Y + 3, 62, 2); ctx.fillRect(DOCK[0] + 6, FEET_Y + 5, 3, 9); ctx.fillRect(DOCK[0] + 53, FEET_Y + 5, 3, 9); }
+    else { ctx.fillStyle = "#5a3d2e"; ctx.fillRect(DOCK_END - 64, FEET_Y - 3, 62, 6); ctx.fillStyle = "#2c1c18"; ctx.fillRect(DOCK_END - 64, FEET_Y + 3, 62, 2); ctx.fillRect(DOCK_END - 58, FEET_Y + 5, 3, 9); ctx.fillRect(DOCK_END - 11, FEET_Y + 5, 3, 9); }
 
     // the creature (or the egg), with what it is doing
     const p = (now - sc.t0) / 1000;
@@ -589,7 +593,7 @@ export function openPond(opts = {}) {
       ctx.setTransform(S, 0, 0, S, 0, 0);
     }
     glows(ctx, lights, dark);
-    if (!aboard()) glows(ctx, [[DOCK[0] + 4, DOCK[1] + 4, 10, 0.4]], dark, [255, 90, 170]); // (the dock's pink lamp)
+    if (!aboard()) glows(ctx, [[DOCK[0] + DOCK_LAMP[0], DOCK[1] + DOCK_LAMP[1], 24, 0.55]], dark); // (the dock's lamp post, warm as the village's)
     // the line and the bobber
     if (sc.mode === "cast" && sc.bob) {
       const q = clamp((p - 0.36) / 0.5, 0, 1);
@@ -904,7 +908,7 @@ export function openPond(opts = {}) {
     const k = fast ? 0.55 : 1;
     setMode("reel");
     const from = { ...sc.bob };
-    const to = aboard() ? { x: stand.x + 22, y: BOAT_WATER - 2 } : { x: DOCK[0] + 66, y: FEET_Y + 8 }; // (to the bow, or the dock's end)
+    const to = aboard() ? { x: stand.x + 22, y: BOAT_WATER - 2 } : { x: DOCK_END + 2, y: FEET_Y + 8 }; // (to the bow, or the dock's end)
     const t0 = performance.now();
     while (!closed && performance.now() - t0 < 900 * k) {
       const q = ease((performance.now() - t0) / (900 * k));
@@ -985,7 +989,7 @@ export function openPond(opts = {}) {
   async function startReview() {
     if (rp !== PENDING || closed) return;
     const r = await dockReview({ wrap, foot: $(".fish-foot"), kind: "fish", turn: () => reviewCast(), act: (a, luck) => reviewCatch(luck, a.practice ? PRACTICE_TOP_TIER : Infinity),
-      ended: () => { rp = null; close(); } });
+      practiceAct: ({ right, late }) => practiceStep(right, late), ended: () => { rp = null; close(); } });
     if (!r) return; // (the words couldn't be loaded: the pond shows, with nothing to cast)
     if (closed) { r.close(); return; }
     rp = r;
@@ -1041,6 +1045,21 @@ export function openPond(opts = {}) {
       busy = false;
       if (!closed) { setMode("idle"); refresh(); }
     }
+  }
+
+  /** "Keep playing" at the pond (the owner, 2026-11-28: one answer should not do both the cast and the catch): the
+   * answers take turns, cast, reel in, cast, reel in. With the line in, an answer casts it, right or wrong; with it out,
+   * a right answer reels the fish in (Common or Uncommon at most: PRACTICE_TOP_TIER) and a wrong one, or none in time,
+   * lets it get away: the line comes back empty and the next answer casts again. Nothing is recorded either way. */
+  async function practiceStep(right, late) {
+    const step = practiceTurn(!!sc.bob, right);
+    if (step === "cast") return { text: reviewCast() };
+    if (step === "land") return reviewCatch(1, PRACTICE_TOP_TIER);
+    if (closed || busy) return null;
+    splash(sc.bob.x, sc.bob.y, 4);
+    reelIn();
+    if (sc.bob) { sc.bob = null; sc.target = null; setMode("idle"); } // (whatever it was doing, the line is in)
+    return { text: late ? t("Too slow: it got away") : t("Wrong answer: it got away") };
   }
 
   // ----- changing pond, the luck explained -----

@@ -114,3 +114,14 @@ export function nextPractice(words, cards, asked = new Map(), last = "") {
   });
   return list[0];
 }
+
+/**
+ * Keep playing at the pond (the owner, 2026-11-28: "one answer should not do both the cast and the catch"): what an
+ * answer does there. The answers take turns: with the line in (`lineOut` false) an answer casts, right or wrong; with it
+ * out, a right answer lands the fish and a wrong one (or none in time) loses it, so the line comes back empty and the
+ * next answer casts again. "cast" | "land" | "lose".
+ */
+export function practiceTurn(lineOut, right) {
+  if (!lineOut) return "cast";
+  return right ? "land" : "lose";
+}

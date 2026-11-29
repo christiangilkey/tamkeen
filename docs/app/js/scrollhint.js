@@ -118,12 +118,53 @@ function attach(row) {
   refresh();
 }
 
-/** Watch the page for sideways rows (once, when the app starts). */
+// ---------------------------------------------------------------- areas that scroll up and down
+// The owner, 2026-11-29, of the Session complete screen, whose numbers were cut off above its Keep playing and Done
+// buttons: "where it cuts off the UI that's scrollable, it should show like a fading, so that way the user knows it's
+// scrollable". So a column that scrolls fades out at the bottom while there is more below, and at the top once scrolled
+// (media.css .vs-more / .vs-back), as the rows above do sideways; at the end, the fade goes. Only the columns below
+// (sheets, popups and lists, mostly above buttons that stay put), or any element with the class "vscroll"; never one
+// with a background of its own, which would fade too.
+
+const COLUMNS = ".vscroll, .rv-docked .rv-panel-body, .rv-panel, .game-sheet-body, .modal-body, .sel-sheet-list, .sp-list, "
+  + ".bt-folder-list, .se-results, .cb-have-list";
+
+/** True when the column really scrolls up and down and has more than fits. */
+const overflowsY = (col) => /auto|scroll/.test(getComputedStyle(col).overflowY) && col.scrollHeight > col.clientHeight + 2;
+
+/** Fade whichever end has more beyond it: the bottom while there is more below, the top once scrolled down. */
+export function shadeColumn(col) {
+  const more = overflowsY(col);
+  col.classList.toggle("vs-back", more && col.scrollTop > FADE_EDGE);
+  col.classList.toggle("vs-more", more && col.scrollTop + col.clientHeight < col.scrollHeight - FADE_EDGE);
+}
+
+const knownCols = new WeakSet();
+function attachColumn(col) {
+  if (knownCols.has(col)) return;
+  knownCols.add(col);
+  let timer = 0;
+  const sizes = new ResizeObserver(() => refresh());
+  // (its own size, and its children's: what is in it can grow without the column changing size, a picture loading)
+  const watch = () => { sizes.disconnect(); sizes.observe(col); for (const c of col.children) sizes.observe(c); };
+  function refresh() {
+    clearTimeout(timer);
+    timer = setTimeout(() => { if (col.isConnected) shadeColumn(col); }, 30);
+  }
+  col.addEventListener("scroll", () => shadeColumn(col), { passive: true });
+  new MutationObserver(() => { watch(); refresh(); }).observe(col, { childList: true, subtree: true });
+  watch();
+  refresh();
+}
+
+/** Watch the page for sideways rows and up-and-down columns (once, when the app starts). */
 export function initScrollHints(root = document.body) {
   const scan = (node) => {
     if (!(node instanceof Element)) return;
     if (node.matches(ROWS)) attach(node);
     for (const row of node.querySelectorAll(ROWS)) attach(row);
+    if (node.matches(COLUMNS)) attachColumn(node);
+    for (const col of node.querySelectorAll(COLUMNS)) attachColumn(col);
   };
   scan(root);
   new MutationObserver((changes) => {

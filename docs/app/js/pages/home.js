@@ -68,7 +68,8 @@ export async function render(view) {
     const label = n === 1 ? "Daily streak: 1 day" : `Daily streak: ${n} days`;
     el.title = `${label}. Each day you meet your flashcard goal, new words and reviews, adds a day.${result.today === "open" ? " Today's cards are still to do." : ""}`;
     el.setAttribute("aria-label", label);
-    el.hidden = false;
+    // (one streak, prototype "one_streak": it sits in the game's bar instead, beside coins and gems: game/habitat.js)
+    el.hidden = feature("one_streak") && gameOn();
   }).catch(() => {});
   // The creature's habitat lives at the bottom of Home (unless the game is switched off in Settings).
   if (gameOn()) view.querySelector("#habitat").append(habitat().el);
@@ -113,7 +114,8 @@ export async function render(view) {
       text: "Switch to another language you're learning, or add one. Each keeps its own library, words and reviews." },
     { target: ".continue-btn", title: "Carry on",
       text: "Picks up your latest episode, video or page where you stopped." },
-    { target: ".habitat-scene", title: "Your creature", text: "It grows with the XP you earn while studying, and the ring round it fills toward today's goal." },
+    { target: ".habitat-scene", title: "Your creature", text: feature("one_streak") ? "It grows with the XP you earn while studying." // (one streak: no goal ring)
+      : "It grows with the XP you earn while studying, and the ring round it fills toward today's goal." },
     { target: ".hud-actions", title: "Play",
       text: "Battle and challenge friends, raise creatures, and spend what you earn in the shop and garden. A red dot means something is waiting." },
     { target: ".top-search", anywhere: true, title: "Search",

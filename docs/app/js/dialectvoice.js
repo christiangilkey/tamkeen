@@ -45,9 +45,12 @@ export function dialectVoice(dialect, { picked = "", country = "", byCountry = {
   return d.voice;
 }
 
-/** The basics courses' titles (docs/course/<id>/course.json "title"), which start a course card's source
- * ("Levantine basics · word 13": coursedata.js cardOf), and the kind of Arabic each teaches ("" = Standard). */
+/** The frequency-word courses' titles (docs/course/<id>/course.json "title"), which start a course card's source
+ * ("Levantine words · word 13": coursedata.js cardOf), and the kind of Arabic each teaches ("" = Standard). Their
+ * titles until 2026-11-29 ("Levantine basics") stay, for the cards made before. */
 export const COURSE_TITLES = {
+  "Arabic words": "", "Levantine words": "lev", "Egyptian words": "egy", "Gulf Arabic words": "glf",
+  "Moroccan words": "mor", "Iraqi words": "irq",
   "Arabic basics": "", "Levantine basics": "lev", "Egyptian basics": "egy", "Gulf Arabic basics": "glf",
   "Moroccan basics": "mor", "Iraqi basics": "irq",
 };

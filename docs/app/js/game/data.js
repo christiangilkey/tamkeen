@@ -10,6 +10,11 @@ import { PROPS as ARENA_PROPS, TERRAIN as ARENA_GROUND, terrainArtFiles as arena
 import { FISH, FISH_ART, RODS } from "./fishdata.js";
 import { feature } from "../prototype.js";
 
+/** A line's words as they stand now: with one streak (prototype "one_streak", the owner, 2026-11-29: no daily minutes
+ * goal; finishing the day's flashcards is what counts) its `one` wording where it has one, else its own. `key`: "text"
+ * or "name". */
+export const said = (x, key = "text") => (x && feature("one_streak") && x.one && x.one[key]) || (x && x[key]) || "";
+
 // ---------- colours ----------
 // Parts are drawn in these exact "key" colours; the app swaps them for each creature's own.
 export const KEY = {
@@ -231,6 +236,10 @@ export const DECOR = [
   // hand-drawn: game/art-src/festival/plans/seasons_festival.py)
   decor("blossom_lantern", "Blossom lantern", 60, 32, { prize: "festival" }), decor("sun_lantern", "Sun lantern", 60, 32, { prize: "festival" }),
   decor("harvest_lantern", "Harvest lantern", 60, 32, { prize: "festival" }), decor("snow_lantern", "Snow lantern", 60, 32, { prize: "festival" }),
+  // the Muffles' story arcs' keepsakes (quests.js: a story's last step gives its own; never sold, hand-drawn in Aseprite:
+  // game/art-src/quest-decor/)
+  decor("festival_loaf", "Pip's festival loaf", 60, 32, { prize: "quest" }), decor("story_jar", "Tuck's story jar", 60, 32, { prize: "quest" }),
+  decor("carved_boat", "Nell's carved boat", 60, 32, { prize: "quest" }),
 ];
 export const CATALOG = [...ITEMS, ...DECOR];
 export const itemById = (id) => CATALOG.find((x) => x.id === id) || null;
@@ -555,12 +564,12 @@ export const BATTLE_UNLOCK_WORDS = 20; // saved vocab words needed before battle
 export const STRUCTURES = [
   { id: "word_sprout", name: "Word Sprout", rate: 12, cost: 40, trait: "curious", text: "A plant that grows glowing letters. Does best for the curious: looking words up." },
   { id: "echo_shell", name: "Echo Shell", rate: 20, cost: 150, trait: "listener", text: "A shell that hums with what it has heard. Does best for listeners.",
-    need: { stat: "goals", n: 2, text: "Reach your daily goal twice" } },
+    need: { stat: "goals", n: 2, text: "Reach your daily goal twice", one: { text: "Finish your flashcards on 2 days" } } },
   { id: "page_lantern", name: "Page Lantern", rate: 20, cost: 150, trait: "reader", text: "A lantern folded from pages. Does best for readers.",
     need: { stat: "lookups", n: 30, text: "Look up 30 words" } },
   { id: "ink_well", name: "Ink Well", rate: 34, cost: 500, trait: "collector", text: "A small well of ink. Does best for collectors of words.",
     need: { stat: "words", n: 50, text: "Save 50 words" } },
-  { id: "memory_stone", name: "Memory Stone", rate: 55, cost: 1600, trait: "collector", text: "A carved stone that keeps what you know. Does best for collectors.",
+  { id: "memory_stone", name: "Owl Roost", rate: 55, cost: 1600, trait: "collector", text: "A perch for wise owls who never forget. Does best for collectors.",
     need: { mature: 5, text: "Know 5 words well (through battles)" } },
   { id: "star_loom", name: "Star Loom", rate: 90, cost: 5000, trait: null, text: "A loom that weaves starlight. Steady for everyone.",
     need: { stardust: 1, text: "Release a grown creature once" } },
@@ -570,7 +579,7 @@ export const TIER_COST = [0, 1, 5, 22];    // how much more each tier costs (tie
 // Six plots across the habitat. `x` is where each stands in the scene; `need` opens it (or a key does).
 export const PLOTS = [
   { x: 28, need: { hatched: true, text: "Hatch your first creature" } },
-  { x: 292, need: { stat: "goals", n: 3, text: "Reach your daily goal 3 times" } },
+  { x: 292, need: { stat: "goals", n: 3, text: "Reach your daily goal 3 times", one: { text: "Finish your flashcards on 3 days" } } },
   { x: 80, need: { stat: "words", n: 30, text: "Save 30 words" } },
   { x: 240, need: { streak: 5, text: "Keep a 5-day streak" } },
   { x: 132, need: { mature: 10, text: "Know 10 words well (through battles)" } },
@@ -606,7 +615,7 @@ export const LEAGUES = ["Bronze", "Silver", "Gold", "Diamond"];
 export const BADGES = [
   { id: "first_word", name: "First word", text: "Look up a word" },
   { id: "first_hatch", name: "First hatch", text: "Hatch an egg" },
-  { id: "goal_10", name: "Ten goals", text: "Reach your daily goal 10 times" },
+  { id: "goal_10", name: "Ten goals", text: "Reach your daily goal 10 times", one: { name: "Ten full days", text: "Finish your flashcards on 10 days" } },
   { id: "streak_7", name: "One week", text: "A 7-day streak" },
   { id: "streak_30", name: "One month", text: "A 30-day streak" },
   { id: "streak_100", name: "Hundred days", text: "A 100-day streak" },
@@ -710,8 +719,14 @@ export function artFiles() {
   for (const size of Object.keys(SHADOW)) extra(`fx/shadow_${size}.png`, SHADOW[size]);
   extra("habitat/rain.png", [32, 32]);
   // The Wellspring Trail and its cave (prototype "glyph_cave", glyphcave-ui.js; hand-drawn: game/art-src/cave/)
-  for (const [id, size] of [["cave_wall", [176, 16]], ["wellspring", [144, 64]], ["waystone", [32, 32]], ["pillar", [20, 52]],
+  for (const [id, size] of [["cave_wall", [176, 16]], ["wellspring", [288, 64]], ["waystone", [32, 32]], ["pillar", [20, 52]],
     ["cave_mouth", [64, 56]], ["hill_rocks", [32, 24]], ["pool", [96, 24]], ["mini_glyph", [28, 20]]]) extra(`cave/${id}.png`, size);
+  // Lantern Cove (prototype "lantern_cove", glyphcove-ui.js; hand-drawn: game/art-src/cove/): the houses with windows in
+  // two frames (by day; lit from inside), the lighthouse dark and lit (glyphcove.js COVE_PIECES, LIGHTHOUSE)
+  for (const [id, size] of [["tall_house", [96, 61]], ["laundry", [46, 26]], ["cottage", [112, 44]], ["long_house", [156, 56]],
+    ["hill_house", [50, 44]], ["fish_rack", [40, 30]], ["boathouse", [88, 56]], ["tiny_hut", [60, 36]], ["round_house", [88, 46]],
+    ["balcony_house", [104, 70]], ["boat", [40, 18]], ["stilt_house", [92, 62]], ["lighthouse", [144, 120]]]) extra(`cove/${id}.png`, size);
+  extra("glyph/fog_wisps.png", [144, 48]); // (prototype "fog_wisps", glyphfog-ui.js: the Forgetting's last wisps, 3 shapes x 3 frames)
   // The seasonal festival (prototype "seasons_festival", festival-ui.js; hand-drawn: game/art-src/festival/)
   for (const s of ["spring", "summer", "autumn", "winter"]) { extra(`festival/bunting_${s}.png`, [48, 12]); extra(`festival/${s}_table.png`, [36, 26]); }
   extra("festival/lantern.png", [10, 16]);
@@ -738,7 +753,7 @@ export function artFiles() {
   for (const pr of Object.values(ARENA_PROPS)) extra(pr.art, pr.size);
   // Fishing (fishdata.js): each fish, the pond's pieces, the habitat's aquarium, and the icons of its screens.
   for (const f of FISH) extra(`fish/${f.id}.png`, FISH_ART);
-  extra("fish/dock.png", [64, 28]);
+  extra("fish/dock.png", [78, 52]);
   extra("fish/bobber.png", [8, 8]);
   extra("fish/tank.png", [32, 24]);
   for (const id of ["fishing", "fish_shadow", "luck", "pearl", "basket", "fishdex", "aquarium", ...RODS.map((r) => `rod_${r.id}`)]) extra(`icon/${id}.png`, [16, 16]);

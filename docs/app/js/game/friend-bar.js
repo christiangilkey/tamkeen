@@ -15,6 +15,7 @@ import { portrait } from "./battle-ui.js";
 import { sheet } from "./info.js";
 import { weekNumber } from "./rules.js";
 import { icon } from "./render.js";
+import { feature } from "../prototype.js";
 import { cleanProfile } from "./remote.js";
 
 const STAGE_NAME = { hatchling: "Hatchling", juvenile: "Juvenile" };
@@ -77,8 +78,9 @@ export function gameBar(row, { now = new Date(), game = true, me = false, name =
     const chip = part("gb-league", `${league} league: tap for more`, () => explain(`${league} league`, `league_${league.toLowerCase()}`, [
       me ? "Your league in the creature game. There are four: Bronze, Silver, Gold and Diamond."
         : "Their league in the creature game. There are four: Bronze, Silver, Gold and Diamond.",
-      "Reaching the daily goal (minutes of listening or reading, not counting YouTube) on 5 days or more of a week moves a player up a league the week after. 1 day or none moves them down.",
-      `This week so far: ${days} day${days === 1 ? "" : "s"} with the goal reached.`,
+      feature("one_streak") ? "Finishing the day's flashcards on 5 days or more of a week moves a player up a league the week after. 1 day or none moves them down." // (one streak: rules.js flameDay)
+        : "Reaching the daily goal (minutes of listening or reading, not counting YouTube) on 5 days or more of a week moves a player up a league the week after. 1 day or none moves them down.",
+      feature("one_streak") ? `This week so far: ${days} day${days === 1 ? "" : "s"} with the flashcards finished.` : `This week so far: ${days} day${days === 1 ? "" : "s"} with the goal reached.`,
     ]));
     chip.innerHTML = icon(`league_${league.toLowerCase()}`, 24, `${league} league`);
     bar.append(chip);
@@ -107,7 +109,7 @@ export function gameBar(row, { now = new Date(), game = true, me = false, name =
           : `Days in a row ${who} finished their flashcards: the day's new words and every review that was due.`,
         status,
         "A day with nothing to study doesn't break it. It lasts until the end of the next day, so there is all of today to keep it going.",
-        me ? "The goal streak in the creature game is a different one: days of listening or reading." : "",
+        me && !feature("one_streak") ? "The goal streak in the creature game is a different one: days of listening or reading." : "", // (one streak: it is this one)
       ], me && today && today.today === "open" ? { label: "Review now", run: () => { location.hash = "#/vocab"; } } : null);
     });
     // (the number, then the streak's own flame at its stage, review/fire.js; mine stays still until today's cards are done)

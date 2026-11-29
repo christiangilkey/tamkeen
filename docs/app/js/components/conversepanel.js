@@ -18,11 +18,17 @@
 // mock interview: a whole practice interview in the order the real one goes, under test conditions (no
 // hints, no meanings, no corrections until the end), then the level the app works out from how each part
 // went, and every correction at once. Everyone, DLI students included, can pick conversations as before.
+//
+// Copy prompt (prototype "converse_copy"): every conversation, and each mock interview, can also be copied as
+// one prompt to paste into an AI chat the learner already uses, with no key in Tamkeen. With no key, tapping a
+// conversation opens a sheet with Copy prompt as its main button (instead of saying a key is needed).
 
 import { api, buzz, esc, h, state, toast } from "../app.js";
 import { icon } from "../icons.js";
-import { t } from "../i18n.js";
-import { langAttrs, setLang, vocabFromDefinition, wordRanges } from "../languages.js";
+import { UI_LANGUAGES, t, uiLanguage } from "../i18n.js";
+import { langAttrs, langInfo, setLang, vocabFromDefinition, wordRanges } from "../languages.js";
+import { feature } from "../prototype.js";
+import { copyText } from "../review/cardtools.js";
 import { wordHtml } from "../wordface.js";
 import { DefinerError, markWord } from "../definer.js";
 import { askAi, definerConfig, getDefinition, noAi } from "../define-service.js";
@@ -39,8 +45,8 @@ import { decodeToMono, RATE as MIC_RATE, trimToSpeech } from "../cardaudio.js";
 import { scorer, scoreView } from "./pronresult.js";
 import { LEVELS, MOCK_FORMS, MOCK_PARTS, MOCK_PHASES, TASKS, levelInfo, scenario, scenariosOf } from "../conversedata.js";
 import { LONG_TALK, allDone, applyMockOpening, applyMockTurn, applyOpening, applyTurn, cleanDebrief, cleanHint, cleanRating, closeness,
-  corrections, debriefPrompt, hintPrompt, mockNext, mockOpeningPrompt, mockPart, mockTurnPrompt, newMock, newTalk, openingPrompt,
-  ratingPrompt, said, score, turnPrompt, twistDue, withResult } from "../converse.js";
+  corrections, debriefPrompt, hintPrompt, mockNext, mockOpeningPrompt, mockPart, mockPastePrompt, mockTurnPrompt, newMock, newTalk, openingPrompt,
+  pastePrompt, ratingPrompt, said, score, turnPrompt, twistDue, withResult } from "../converse.js";
 
 const DONE_KEY = "converseDone";       // {id: {best, total, times}} (converse.js withResult)
 const LEVEL_KEY = "converseLevel";
@@ -232,12 +238,79 @@ export function conversePanel(box, lang) {
     bubble.hide();
   }
 
+  // ================================================================== Copy prompt (prototype "converse_copy")
+  // For learners who already have an AI chat (ChatGPT, Claude, Gemini…) and no key in Tamkeen: one prompt
+  // that has that AI play the whole conversation (converse.js pastePrompt / mockPastePrompt), copied to the
+  // clipboard. Each copy chooses its facts and questions anew, as a new conversation in the app does.
+  // With a key the conversation still starts here when its card is tapped; the copy button sits beside it.
+  const copyOn = () => feature("converse_copy");
+  /** Copy the prompt for a conversation (`kind` "talk") or a mock interview ("mock"), and say so on `btn`. */
+  async function copyPrompt(kind, id, btn) {
+    const opts = { lang, variety, explain: (UI_LANGUAGES[uiLanguage()] || UI_LANGUAGES.en).name };
+    const text = kind === "mock" ? mockPastePrompt(id, opts) : pastePrompt(id, opts);
+    if (!text) return;
+    if (!(await copyText(text))) { toast(t("That couldn't be copied here."), { error: true }); return; }
+    buzz("tick");
+    toast(t("Prompt copied. Paste it into any AI chat."), { timeout: 2500 });
+    const label = btn && btn.querySelector(".cv-copy-label");
+    if (!label) return;
+    label.textContent = t("Copied");
+    clearTimeout(btn.copiedTimer);
+    btn.copiedTimer = setTimeout(() => { label.textContent = t("Copy prompt"); }, 2000);
+  }
+  /** The small copy button beside a conversation's card (or an interview's). */
+  function copyButton(kind, id) {
+    const b = h(`<button type="button" class="ghost icon cv-copy" title="Copy prompt, to paste into any AI chat" aria-label="Copy prompt">${icon("copy", 19)}</button>`);
+    b.onclick = () => copyPrompt(kind, id, null);
+    return b;
+  }
+  /** A card with its copy button at its end (a row: two buttons side by side, never one inside the other). */
+  function withCopy(card, kind, id) {
+    const row = h(`<div class="cv-row"></div>`);
+    row.append(card, copyButton(kind, id));
+    return row;
+  }
+  /** With no key: what a conversation is, and Copy prompt as its main button. */
+  function copySheet(kind, id) {
+    const s = kind === "mock" ? null : scenario(id);
+    const form = kind === "mock" ? MOCK_FORMS.find((f) => f.id === id) : null;
+    const m = openModal({ title: s ? t(s.title) : `${t("Mock OPI")} · ${t(form.name)}` });
+    const body = h(`<div class="stack cv-copysheet">
+      <p class="cv-card-task"></p>
+      <p class="cv-copy-you"></p>
+      <ul class="cv-goals"></ul>
+      <button type="button" class="primary cv-copy-main">${icon("copy", 18)} <span class="cv-copy-label">Copy prompt</span></button>
+      <p class="small muted cv-copy-how"></p>
+      <a class="linkish" href="#/settings?s=words&amp;show=key">Or add an AI key and talk here</a>
+    </div>`);
+    const task = body.querySelector(".cv-card-task"), you = body.querySelector(".cv-copy-you"), goals = body.querySelector(".cv-goals");
+    if (s) {
+      task.textContent = `${t(levelInfo(s.level).name)} · ${t(TASKS[s.task].name)}`;
+      you.textContent = t(s.you);
+      for (const g of s.goals) {
+        const li = h(`<li><span class="cv-tick"></span><span></span></li>`);
+        li.lastElementChild.textContent = t(g);
+        goals.append(li);
+      }
+    } else {
+      task.textContent = t("Defense Language Institute");
+      you.textContent = t(form.about);
+      goals.remove();
+    }
+    body.querySelector(".cv-copy-how").textContent = t("Paste it into ChatGPT, Claude, Gemini or any AI chat you use, and reply there in {0}. Send “?” when you're stuck, and “end” for your feedback.", t(langInfo(lang).name));
+    const main = body.querySelector(".cv-copy-main");
+    main.onclick = () => copyPrompt(kind, id, main);
+    body.querySelector("a").onclick = () => m.close();
+    m.body.append(body);
+  }
+
   // ================================================================================== the list
   function showList() {
     stopAll();
     talk = null;
     busy = false;
     const done = results();
+    const copying = copyOn(), keyless = !aiReady();
     box.innerHTML = "";
     box.append(bubble.el);
     const page = h(`<div class="cv-list">
@@ -260,6 +333,12 @@ export function conversePanel(box, lang) {
       <div class="cv-cards"></div>
     </div>`);
     page.querySelector(".cv-need").hidden = aiReady();
+    if (copying && keyless) { // (no key is no problem: the AI the learner already uses can play it)
+      const need = page.querySelector(".cv-need");
+      need.querySelector(".kn-ico").innerHTML = icon("copy", 18);
+      need.querySelector(".kn-text").replaceChildren(h(`<strong>Practise with the AI you already use</strong>`),
+        h(`<span>Tap a conversation to copy its prompt, then paste it into ChatGPT, Claude, Gemini or any AI chat. To talk right here instead, add your own AI key.</span>`));
+    }
     if (lang === "ar") {
       const label = page.querySelector(".course-variety"), pick = label.querySelector("select");
       label.hidden = false;
@@ -276,8 +355,8 @@ export function conversePanel(box, lang) {
         b.querySelector(".cv-card-task").textContent = t(f.about);
         const was = last[f.id];
         b.querySelector(".cv-mock-last").textContent = was && was.level ? t("Last time: {0}", was.level) : "";
-        b.onclick = () => startMock(f.id);
-        card.querySelector(".cv-mock-forms").append(b);
+        b.onclick = () => (copying && keyless ? copySheet("mock", f.id) : startMock(f.id));
+        card.querySelector(".cv-mock-forms").append(copying ? withCopy(b, "mock", f.id) : b);
       }
     }
     const tabs = page.querySelector(".cv-levels"), about = page.querySelector(".cv-about"), cards = page.querySelector(".cv-cards");
@@ -301,8 +380,8 @@ export function conversePanel(box, lang) {
         const mark = card.querySelector(".cv-card-mark");
         if (whole) mark.innerHTML = icon("check", 18);
         else if (r) mark.textContent = `${r.best}/${r.total}`;
-        card.onclick = () => start(s.id);
-        cards.append(card);
+        card.onclick = () => (copying && keyless ? copySheet("talk", s.id) : start(s.id));
+        cards.append(copying ? withCopy(card, "talk", s.id) : card);
       }
     };
     for (const l of LEVELS) {

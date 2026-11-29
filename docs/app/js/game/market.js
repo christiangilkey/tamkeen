@@ -20,6 +20,7 @@ import { openCurrency } from "./info.js";
 import { icon } from "./render.js";
 import { icon as lineIcon } from "../icons.js";
 import { ordersToday } from "./farmuses.js";
+import { questsNow } from "./quests.js";
 import { saveGame } from "./game.js";
 
 const ART = new URL("../../game-art/", import.meta.url).href;
@@ -32,7 +33,7 @@ const ART = new URL("../../game-art/", import.meta.url).href;
 export const STALLS = [
   { id: "orders", job: "baker", name: "Today's orders", tab: "Orders", pay: ["coins"], farm: true,
     about: "Muffles want crops from your barn. Each order pays coins.",
-    say: "Bring us what we ask for from your barn. We pay in coins." },
+    say: "We need your help to keep the village fed. We pay in coins." },
   { id: "tailor", job: "tailor", name: "The tailor", tab: "Tailor", pay: ["coins"],
     about: "Things to wear and decorations", say: "Fresh things to wear every day, and things for your home. Pick one and your creature tries it on." },
   { id: "herald", job: "herald", name: "The herald", tab: "Moves", pay: ["coins"],
@@ -54,8 +55,9 @@ const PAYS_WORD = { coins: "Pays coins", glow: "Pays glow" };
 const FOLK_NAME = { grocer: "The grocer", baker: "The baker", barkeep: "The barkeep", florist: "The florist", tailor: "The tailor", fisher: "The fisher",
   cook: "The cook", herald: "The herald" };
 
-/** The stalls open now (the farm's only with the farm). */
-export const stallsOpen = (on = feature("farm")) => STALLS.filter((s) => !s.farm || on);
+/** The stalls open now (the farm's only with the farm; the Orders stall also for the Muffles' quests, prototype
+ * muffle_quests, which need no farm). */
+export const stallsOpen = (on = feature("farm")) => STALLS.filter((s) => !s.farm || on || (s.id === "orders" && feature("muffle_quests")));
 
 let stall = null; // the stall open (null: the whole Market), for as long as the app is open
 /** Open the Market on a stall next time it is drawn (the village's stalls: habitat.js openStation). */
@@ -140,7 +142,17 @@ export function marketPanel(body, game, { changed, go, repaint, shelf, supplies 
     });
   } else if (s.id === "grocer") farm().then((m) => inline(at, () => m.openFruitStall({ changed: done })));
   else if (s.id === "cook") farm().then((m) => inline(at, () => m.openCookbook({ changed: done })));
-  else if (s.id === "orders") orders(at, game, done, repaint);
+  else if (s.id === "orders") {
+    if (feature("farm")) orders(at, game, done, repaint);
+    // (the Muffles' quests, prototype muffle_quests: a second part, under the orders)
+    if (feature("muffle_quests")) import("./quests-ui.js").then((m) => m.questList(at, game, { keeper, row, block, repaint: () => { changed(); repaint(); } }));
+  }
+}
+
+/** How many of the Muffles' quests want you (new or done, to collect): 0 without the prototype. */
+function questsWaiting(game) {
+  if (!feature("muffle_quests")) return 0;
+  return questsNow(game, { farm: feature("farm") }).filter((x) => x.state !== "on").length;
 }
 
 /** The keepers along the top: a tap opens their stall. */
@@ -162,7 +174,7 @@ function overview(body, game, open, go, repaint) {
   body.append(pills(game, ["coins", "gems", "glow", "pearls"], go));
   const list = h(`<div class="mk-list"></div>`);
   for (const s of open) {
-    const waiting = s.id === "orders" ? ordersToday(game).filter((o) => !o.done).length : 0;
+    const waiting = s.id === "orders" ? (feature("farm") ? ordersToday(game).filter((o) => !o.done).length : 0) + questsWaiting(game) : 0;
     if (s.id === "orders" && !waiting) continue; // (no orders left today: nothing to show)
     const r = h(`<button type="button" class="mk-row${s.id === "orders" ? " mk-lead" : ""}"><span class="mk-row-text"><span class="mk-row-name"></span>
       <span class="mk-row-sub"></span></span><span class="mk-row-end"></span></button>`);

@@ -3,7 +3,7 @@
 // screen are sorted into blocks. Pure, so tests/js/sections.test.mjs can check it.
 
 import {
-  CATALOG, DECOR, ITEMS, MOVES, SLOTS, STRUCTURES, SUPPLIES, TAGS, itemById, moveIcon,
+  CATALOG, DECOR, ITEMS, MOVES, SLOTS, STRUCTURES, SUPPLIES, TAGS, itemById, moveIcon, said,
 } from "./data.js";
 import { AUTO_GOALS, FARM_KINDS, automated, buildingOpen, costOf, garden, rateOf, totalRate } from "./idle.js";
 import { feature } from "../prototype.js";
@@ -222,7 +222,7 @@ export function buildOptions(state, i) {
   return STRUCTURES.filter((s) => FARM_KINDS.includes(s.id)).map((s) => {
     const cost = costOf(state, i, s.id);
     const open = buildingOpen(state, s);
-    return { id: s.id, name: buildingName(s), text: s.text, trait: s.trait, rate: s.rate, cost, open, need: s.need ? s.need.text : "",
+    return { id: s.id, name: buildingName(s), text: s.text, trait: s.trait, rate: s.rate, cost, open, need: s.need ? said(s.need) : "",
       can: open && cost !== null && glow >= cost, key: !open && keys > 0 };
   });
 }

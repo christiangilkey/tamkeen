@@ -38,6 +38,14 @@ export const FOLK = [
   // The village elder by the Story Circle's fire (the Wellspring Glyph's chapter at 1,500 known words, glyphrewards.js
   // FIRE): only there once that chapter is reached (`glyph`); tap him for a story (muffle-stories.js).
   { id: "elder", x: 248, y: 111, place: "square", glyph: "stories", frames: 3 }, // (his own strip: standing, telling x 2)
+  // Lantern Cove's folk (the owner, 2026-11-29: "new muffles look good"; spots from the cove's plan, glyphcove.js world
+  // px): Ebb the lighthouse keeper on its rock by the door, only once the lighthouse is lit (The Lantern Tower, 1,000
+  // known words); Dory by the boathouse, Clem in the flowers by the balcony house, Tolly by the long house with her
+  // hand bell. Shown only in the cove (habitat.js folkHere, scene "cove").
+  { id: "lampkeeper", x: 578, y: 134, place: "cove", scene: "cove", glyph: "lighthouse" }, // (on the rock left of the steps, in front: glyphcove-ui.js sorts the lighthouse by its plinth)
+  { id: "boatbuilder", x: 464, y: 118, place: "cove", scene: "cove" },
+  { id: "gardener", x: 270, y: 128, place: "cove", scene: "cove" },
+  { id: "bellringer", x: 300, y: 80, place: "cove", scene: "cove" },
 ];
 
 /** Which frame of a Muffle's strip (tools/game_art/muffles.py POSES, 40 x 40 each) shows what. */

@@ -26,7 +26,8 @@ export const YARD_DOOR = { x: 25, w: 38, h: 64 };
 
 // Where each decoration belongs (the owner: indoor things in the room, outdoor ones outside, plants planted).
 export const INDOOR = ["bed", "bookshelf", "radio", "food_bowl", "toy_ball", "nest", "lantern_small",
-  "blossom_lantern", "sun_lantern", "harvest_lantern", "snow_lantern"]; // (the festivals' lanterns, festival.js)
+  "blossom_lantern", "sun_lantern", "harvest_lantern", "snow_lantern", // (the festivals' lanterns, festival.js)
+  "festival_loaf", "story_jar", "carved_boat"]; // (the Muffles' stories' keepsakes, quests.js)
 export const PLANTED = ["flower_red", "flower_blue", "mushroom", "grass_tuft", "bush", "tree_fruit"];
 const bare = (id) => String(id || "").replace(/^decor\//, "");
 /** "indoor", "planted" or "outdoor" for a decoration id ("decor/bed" or "bed"). */
@@ -47,13 +48,20 @@ const SLOTS = [
   { x: 196, y: 120 }, { x: 88, y: 116 },
 ];
 
-/** The indoor decorations out in the habitat, each with its spot: [{id, x, y}] (`y` is where it stands: its base). */
-export function roomLayout(decor, spots = {}) {
+// (with the trophy cabinet against the wall there, x 82-110, prototype "trophy_shelf": the first spot moves right of it)
+const SHELF_SLOT = { x: 130, y: 95 };
+
+/**
+ * The indoor decorations out in the habitat, each with its spot: [{id, x, y}] (`y` is where it stands: its base).
+ * `shelf`: the trophy cabinet stands in the room (trophyshelf.js), so the first spot is beside it.
+ */
+export function roomLayout(decor, spots = {}, shelf = false) {
   const inside = (Array.isArray(decor) ? decor : []).filter((d) => d && isIndoor(d.id));
-  return inside.slice(0, SLOTS.length).map((d, i) => {
+  const slots = shelf ? [SHELF_SLOT, ...SLOTS.slice(1)] : SLOTS;
+  return inside.slice(0, slots.length).map((d, i) => {
     // where the creature put it down (home.js), kept on the floor; or its own spot
     const s = spots && spots[d.id];
-    const at = s && Number.isFinite(s.x) && Number.isFinite(s.y) ? clampToFloor(s) : SLOTS[i];
+    const at = s && Number.isFinite(s.x) && Number.isFinite(s.y) ? clampToFloor(s) : slots[i];
     return { id: d.id, x: at.x, y: at.y };
   });
 }
@@ -194,12 +202,12 @@ export function tapIn(x, y) {
 }
 
 // ---------- where the creature is (this visit only: which side of its door) ----------
-const VIEWS = ["room", "yard", "hall", "farm", "trail", "cave", "overlook"];
+const VIEWS = ["room", "yard", "hall", "farm", "trail", "cave", "overlook", "cove"];
 let here = "room"; // (every launch starts in its room, in the cottage: the owner, "When starting the game the creature
 // should always start inside the cottage"; going back to Home in the same visit finds it where it was)
 /** "room", "yard" (outside), "hall" (inside the championship hall, hall.js), "farm" (farmmap.js), or "trail" / "cave" (the
- * Wellspring Trail and its cave, glyphcave.js), or "overlook" (the hilltop up the North Road's steps, glyphrewards.js), for this
- * visit. */
+ * Wellspring Trail and its cave, glyphcave.js), or "overlook" (the hilltop up the North Road's steps, glyphrewards.js), or "cove"
+ * (Lantern Cove down the path south, glyphcove.js), for this visit. */
 export function savedView() {
   return here;
 }

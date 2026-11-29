@@ -10,6 +10,15 @@
   -webkit-mask-image: linear-gradient(to right, transparent, #000 32px, #000 calc(100% - 44px), transparent);
   mask-image: linear-gradient(to right, transparent, #000 32px, #000 calc(100% - 44px), transparent);
 }
+/* The same up and down (scrollhint.js COLUMNS: sheets, popups and lists that scroll, the Session complete screen above
+   its buttons): the bottom fades while there is more below, the top once scrolled; nothing at the ends (the owner,
+   2026-11-29: "it should show like a fading, so that way the user knows it's scrollable"). */
+.vs-more { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 48px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 48px), transparent); }
+.vs-back { -webkit-mask-image: linear-gradient(to bottom, transparent, #000 32px); mask-image: linear-gradient(to bottom, transparent, #000 32px); }
+.vs-back.vs-more {
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 32px, #000 calc(100% - 48px), transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 32px, #000 calc(100% - 48px), transparent);
+}
 
 /* ---------- library ---------- */
 .feed-list[hidden] { display: none; } /* the podcast / channel list, only under Podcasts and YouTube */

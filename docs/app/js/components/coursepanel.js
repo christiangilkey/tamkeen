@@ -17,7 +17,7 @@ import { api, esc, h, platform, saveVoice, toast } from "../app.js";
 import { icon } from "../icons.js";
 import { langAttrs, langInfo } from "../languages.js";
 import { markedSentenceHtml } from "../cardtext.js";
-import { cardOf, courseIdOf, courseUrl, markUpdates, markedHtml, progress, unitsOf } from "../coursedata.js";
+import { cardOf, courseIdOf, courseTitles, courseUrl, markUpdates, markedHtml, progress, unitsOf } from "../coursedata.js";
 import { courseWords, tappable } from "./coursewords.js";
 import { clipOf, packStore } from "../coursepacks.js";
 import { dictationOn, dictationPanel } from "./dictation.js";
@@ -408,11 +408,11 @@ export function coursePanel(box, lang, { onCards = () => {}, course: courseId = 
     return made.length;
   }
 
-  /** The folder the course's words go in (made the first time). */
+  /** The folder the course's words go in (made the first time; one made under the course's old title is still it). */
   async function courseFolder() {
     try {
       const folders = await api("/vocab/folders");
-      const have = folders.find((f) => f.name === course.title);
+      const have = courseTitles(course).map((name) => folders.find((f) => f.name === name)).find(Boolean);
       if (have) return have.uid;
       return (await api("/vocab/folders", { method: "POST", body: { name: course.title } })).uid;
     } catch { return ""; }

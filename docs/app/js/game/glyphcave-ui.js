@@ -70,15 +70,16 @@ export function caveWall(ctx, img, tablets = null) {
   }));
 }
 
-/** Everything standing in the cave: the glyph on its dais (its pulse; `notches` chapters lit), the pillars, the pool,
+/** Everything standing in the cave: the glyph on its dais (its pulse; `notches` chapters lit; `awake`: the Glyph Awakens
+ * reached, its ring risen out of the stone and every letter on it lit: frames 4-6), the pillars, the pool,
  * the mini glyphs (`minis`: glyph.js miniGlyphs, each at its slot; `burst`: slot -> when a newly lit one's sparkle
  * began). */
-export function caveScene(out, { ctx, img, now, notches = 0, minis = [], burst = {} }) {
+export function caveScene(out, { ctx, img, now, notches = 0, minis = [], burst = {}, awake = false }) {
   const stone = img("cave/wellspring.png");
   if (stone) {
     const f = pulseAt(now), x0 = GLYPH_STONE.x - GLYPH_STONE.w / 2, y0 = GLYPH_STONE.y - GLYPH_STONE.h;
     out.push({ y: GLYPH_STONE.y - 1, draw: () => {
-      ctx.drawImage(stone, f * GLYPH_STONE.w, 0, GLYPH_STONE.w, GLYPH_STONE.h, x0, y0, GLYPH_STONE.w, GLYPH_STONE.h);
+      ctx.drawImage(stone, (f + (awake ? 3 : 0)) * GLYPH_STONE.w, 0, GLYPH_STONE.w, GLYPH_STONE.h, x0, y0, GLYPH_STONE.w, GLYPH_STONE.h);
       ctx.fillStyle = NOTCH_LIT[f];
       for (const [nx, ny] of NOTCHES.slice(0, notches)) ctx.fillRect(x0 + nx, y0 + ny, 2, 1);
     } });

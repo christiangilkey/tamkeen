@@ -1363,54 +1363,13 @@ async function route() {
   }
 }
 
-// ---------- the web app's "Updated to version …" ----------
-/** The web app is updated by simply being opened. The first time this browser opens a new version, a
- *  small banner at the top left says which, for a few seconds, with a link to what's new. Not on the
- *  very first visit (nothing was updated), nor for test builds. */
+// ---------- "Updated to version …" ----------
+/** The first time this device opens a new version, a notice says which; a tap opens what's new, and only its ×
+ *  closes it (web/js/versionbanner.js, shared with the computer). Not on the very first run, nor for test builds. */
 export async function versionBanner() {
   const { APP_VERSION } = await import("./version.js");
-  if (!APP_VERSION || APP_VERSION.startsWith("0.0.0") || /-/.test(APP_VERSION)) return; // a test build
-  let last = null;
-  try {
-    last = localStorage.getItem("tamkeenWebVersion");
-    localStorage.setItem("tamkeenWebVersion", APP_VERSION);
-  } catch { return; } // storage off: no way to tell what is new
-  if (!last || last === APP_VERSION) return;
-  const bar = document.querySelector(".topbar");
-  // "What's new" opens a short list of the new features (web/js/whatsnew.js) under the banner, which
-  // then stays until closed; a version with no list there still links to its release page.
-  const { whatsNew } = await import("./whatsnew.js");
-  const lines = whatsNew(last, APP_VERSION);
-  const el = h(`<div class="version-banner" role="status"><div class="version-banner-row"><span></span>
-    ${lines.length ? `<button type="button" class="version-banner-more" aria-expanded="false">What's new ${icon("chevron", 12)}</button>`
-      : `<a target="_blank" rel="noopener">What's new</a>`}
-    <button type="button" class="version-banner-close" aria-label="Close">${icon("close", 14)}</button></div></div>`);
-  el.querySelector("span").textContent = `Updated to version ${APP_VERSION}`;
-  const link = el.querySelector("a");
-  if (link) link.href = `https://github.com/christiangilkey/tamkeen/releases/tag/v${encodeURIComponent(APP_VERSION)}`;
-  el.style.top = `${(bar ? bar.getBoundingClientRect().bottom : 0) + 8}px`;
-  const go = () => { el.classList.add("leaving"); setTimeout(() => el.remove(), 400); };
-  el.querySelector(".version-banner-close").onclick = go;
-  const timer = setTimeout(go, 7000);
-  const more = el.querySelector(".version-banner-more");
-  if (more) {
-    more.onclick = () => {
-      clearTimeout(timer); // reading the list: the banner stays until closed
-      let list = el.querySelector(".version-banner-list");
-      if (!list) {
-        list = document.createElement("ul");
-        list.className = "version-banner-list";
-        for (const line of lines) {
-          const li = document.createElement("li");
-          li.textContent = line;
-          list.append(li);
-        }
-        el.append(list);
-      } else list.hidden = !list.hidden;
-      more.setAttribute("aria-expanded", String(!list.hidden));
-    };
-  }
-  document.body.append(el);
+  const { versionBanner: show } = await import("./versionbanner.js");
+  show(APP_VERSION);
 }
 
 // ---------- chat notifications ----------
@@ -1593,7 +1552,7 @@ async function boot() {
   route();
   mountLanguageSwitch(document.querySelector(".topbar .brand")); // "which language am I learning now"
   mountInstallButton(document.querySelector(".topbar")); // the web app: how to add it to the home screen
-  if (isWeb) versionBanner(); // the web app updates itself: say so, once per new version
+  versionBanner(); // a new version: say so, once per device (the phones too, since 2026-11-29)
   // The Tamkeen browser extension (a computer): its settings, and the words and titles from Netflix.
   if (isWeb) startExtensionBridge({ api, toast, refresh: () => emit("feeds", { refreshed: true }) });
   // The web app opened by "Share → Tamkeen" from another app (Android, once installed): import that page.

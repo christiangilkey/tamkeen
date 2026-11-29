@@ -31,9 +31,10 @@ import { EMOTES, FX_FRAMES, GROWN, HABITAT, SHADOW, STAGES, TYPES, beastById, it
 import { homeOf, isSmall, putAway, setSpot, spotOf } from "./home.js";
 import { automated, collect, garden, hearts, isHungry, tick as gardenTick } from "./idle.js";
 import { feedBest, hungryButton, wantedFood } from "./hunger-ui.js";
+import { actionsFor, dressFeedOn, openDressUp, openFeed } from "./dressfeed-ui.js";
 import { describe, formOf, isGrown, stageOf } from "./genome.js";
 import { t, uiLanguage } from "../i18n.js";
-import { badgeToast, openBattleMenu, openWordChoice, wordChoiceLine } from "./battle-ui.js";
+import { badgeToast, openBattleMenu, openWordChoice } from "./battle-ui.js";
 import { publishNow } from "./friends-game.js";
 import { FULLY_GROWN_COINS, GOALS, checkBadges, dayKey, levelOf, receiveGift } from "./rules.js";
 import { FRAME, animAt, artCache, beastHeight, composeCreature, drawLiving, drawSheet, drawingOf, dressEgg, icon, loadImage } from "./render.js";
@@ -43,13 +44,19 @@ import { currencyTaps, openCurrency, openEarned, openEvolution } from "./info.js
 import { cleanName } from "./remote.js";
 import { KINDS, SHOP_SEEN_KEY, collectables, gains, goalRing, ringPixels, tileDots, wallet } from "./homecard.js";
 import { fly } from "./fly.js";
-import { fishWaiting, openPond } from "./fishing-ui.js";
+import { openPond } from "./fishing-ui.js";
 import { PONDS, fishingOf, pondNeed } from "./fishing.js";
 import { aquariumView, drawTinyFish } from "./aquarium.js";
 import { TANK_SIZE } from "./fishdata.js";
 import { TIERS } from "./loot.js";
-import { feature } from "../prototype.js";
+import { feature, waiting } from "../prototype.js";
+import { fireHtml, setFire } from "../review/fire.js";
+import { lastStreak } from "../review/flame.js";
+import { BEATS, KNOCK, KNOCK_SOUNDS, introSpots, knockDue, markScene } from "./intro.js";
+import { doorScene, drawKnock, knockLook } from "./intro-ui.js";
+import { arcsDone, questsNow } from "./quests.js";
 import { ROOM, blockedCells, cellKey, clampToFloor, depthScale, findPath, isIndoor, roomLayout, savedView, saveView, tapIn } from "./room.js";
+import { SHELF, TROPHY, onShelf, shelfOf } from "./trophyshelf.js";
 import { SHRINE } from "./yard.js";
 import { BOAT_YARD, COTTAGE, PIER_CHAIR, PIER_RIPPLES, TROPHY_POST, YARD_DOOR_SPOT, YARD_EGG, boatAt, cameraFor, decorSpot, plotSpot, stationAt, stationById, tankSpot, tapYard, thingSpot, yardBlocked, yardMap, yardWalk } from "./yard.js";
 import { openTrophy, trophyAt, trophyOn, trophyScene } from "./trophy-ui.js";
@@ -59,15 +66,19 @@ import { CAVE_IN, CAVE_UP, CAVE_WALK, GLYPH_FRONT, MOUTH_SPOT, NORTH_TOP, TRAIL_
   tapCave, tapTrail, trailBlocked, trailCamera, trailMap } from "./glyphcave.js";
 import { caveLight, caveScene, caveWall, northScene, trailLights, trailScene } from "./glyphcave-ui.js";
 import { festivalNow, festivalOrder } from "./festival.js";
-import { FEST_HOST, festivalLights, festivalScene, festivalTap, openFestival } from "./festival-ui.js";
+import { FEST_HOST, festivalExtras, festivalLights, festivalOverlay, festivalScene, festivalSpot, festivalTap, openFestival } from "./festival-ui.js";
 import { celebrate, celebrateChapters, chaptersDue, glyphNow, newlyDone, openGlyph, openMini, openWall, refreshGlyph, waystoneNote } from "./glyph-ui.js";
 import { hasChapter } from "./glyph.js";
 import { FIRE, FIRE_FRONT, LISTENERS, LOGS, OVERLOOK_IN, OVERLOOK_UP, OVERLOOK_WALK, SONG_FOLK, STEPS_FOOT, TELESCOPE_FRONT, evening,
   onCircle, onSteps, overlookBlocked, overlookMap, storyFor, tapOverlook } from "./glyphrewards.js";
-import { awakenLight, circleScene, fireLight, overlookLights, overlookScene, ringScene, songScene, stepsScene } from "./glyphrewards-ui.js";
+import { awakenLight, circleScene, fireLight, momentOf, overlookLights, overlookScene, ringScene, songScene, stepsScene } from "./glyphrewards-ui.js";
+import { COVE_DOWN, COVE_IN, COVE_WALK, SOUTH_BOTTOM, coveBlocked, coveCamera, coveMap, onSouthPath, tapCove } from "./glyphcove.js";
+import { coveLights, coveScene } from "./glyphcove-ui.js";
+import { fogPlace, fogStrength } from "./glyphfog.js";
+import { fogScene } from "./glyphfog-ui.js";
 import { darkAt, hourOf, isNight, rainyOn } from "./daylight.js";
-import { glows, nightShade, rainDrops, rainShade } from "./daylight-ui.js";
-import { DECALS, PROPS, ROOFS, ROOF_EXTRAS, SHEETS, TILE, drawCorners, roofRows } from "./battlemap.js";
+import { calm, glows, nightShade, rainDrops, rainShade } from "./daylight-ui.js";
+import { DECALS, PROPS, ROOFS, ROOF_EXTRAS, SHEETS, TILE, drawCorners, propFrame, roofRows } from "./battlemap.js";
 import { marketStall } from "./market.js";
 
 const [W, H] = HABITAT.size;
@@ -105,9 +116,6 @@ function holdable(btn, onTap, onHold) {
 const tile = (id, pic, word) => `<button type="button" class="hud-tile" id="g-${id}">${icon(pic, 32)}<span class="tile-word">${word}</span>`
   + `<span class="tile-dot" hidden></span><span class="tile-plus" hidden></span></button>`;
 
-/** A tile the same size as those, with a short line under its word (how many fish wait; which words the games ask). */
-const subTile = (id, pic, word) => `<button type="button" class="hud-tile has-sub" id="g-${id}">${icon(pic, 32)}<span class="tile-text">`
-  + `<span class="tile-word">${word}</span><span class="tile-sub" hidden></span></span></button>`;
 
 /** How much faster than at first the creature walks, and its walk plays with it so its feet don't skate (the owner:
  * "the creature moves too slow through the world"). */
@@ -122,25 +130,32 @@ export function habitat() {
   // smaller outside and still crisp: 2 per pixel there, two thirds of its size (the owner: "our creatures should be a bit
   // smaller compared to the over world, it seems like they are huge compared to houses"). Without it, as before.
   const RES = feature("habitat_room") ? 3 : 1;
+  // One streak (prototype "one_streak"; the owner, 2026-11-29: "the animated one should go where the other one is ... the
+  // 20 minutes a day thing for game streak should be removed"): the bar's streak is the flashcard streak with its flame
+  // (review/flame.js), with no minutes goal beside the level and no goal ring round the creature's feet.
+  const oneStreak = feature("one_streak");
   const el = h(`<section class="habitat">
     <div class="habitat-scene"><canvas width="${W * RES}" height="${H * RES}" aria-label="Your creature's habitat" role="button" tabindex="0"></canvas>
       <button type="button" class="habitat-name" title="Its name and how it grows"></button>
       <span class="habitat-about" hidden></span>
-      <div class="pet-word" hidden><b></b><span></span></div><div class="pet-word muffle-say" hidden><b></b><span></span></div><span class="hab-hungry" hidden></span></div>
+      <button type="button" class="habitat-name intro-skip" style="left: auto; right: 8px" hidden>${t("Skip")}</button>
+      <div class="pet-word" hidden><b></b><span></span></div><div class="pet-word muffle-say" hidden><b></b><span></span></div><span class="hab-hungry" hidden></span><div class="hab-acts" role="menu" hidden></div></div>
     <div class="habitat-hud">
       <div class="hud-top"><button type="button" class="hud-lv" id="g-lv" title="Your level: tap to see how XP works"><span class="hud-lv-n">Lv <b id="g-level"></b></span>
         <span class="hud-bar thin"><i id="g-xpbar"></i></span></button>
-        <button type="button" class="goal-ring" id="g-goal" title="Today's goal: tap to change it"></button></div>
+        <button type="button" class="goal-ring" id="g-goal" title="Today's goal: tap to change it"${oneStreak ? " hidden" : ""}></button></div>
       <div class="hud-wallet">
         <button type="button" class="hud-count cur-coin" id="g-coins" title="Coins: tap to see how to get them, hold to learn more">${icon("coin")}<b></b></button>
         <button type="button" class="hud-count cur-gem" id="g-gems" title="Gems: tap to see how to get them, hold to learn more">${icon("gem")}<b></b></button>
-        <button type="button" class="hud-count cur-streak" id="g-streak" title="Goal streak: days in a row you reached your daily goal">
-          <span class="streak-pic">${icon("streak")}<span class="freeze-badge" hidden>${icon("freeze_badge", 9)}</span></span><b></b></button>
+        ${oneStreak ? `<button type="button" class="hud-count cur-streak hud-flame" id="g-streak">
+          <b></b><span class="streak-pic">${fireHtml(0)}<span class="freeze-badge" hidden>${icon("freeze_badge", 9)}</span></span></button>`
+    : `<button type="button" class="hud-count cur-streak" id="g-streak" title="Goal streak: days in a row you reached your daily goal">
+          <span class="streak-pic">${icon("streak")}<span class="freeze-badge" hidden>${icon("freeze_badge", 9)}</span></span><b></b></button>`}
       </div>
       <div class="hud-actions hud-tiles">
         ${tile("battle", "battle", "Battle")}${tile("creatures", "nav_roster", "Creatures")}
         ${feature("market") ? tile("shop", "market", "Market") : tile("shop", "nav_shop", "Shop")}${feature("farm_page") ? tile("garden", "farm/seedstand", "Farming") : tile("garden", "structure/word_sprout_2", "Garden")}
-        ${subTile("fishing", "fishing", "Fishing")}${subTile("words", "words", "Words")}
+        ${tile("fishing", "fishing", "Fishing")}${tile("words", "words", "Words")}
         <button type="button" class="hud-aq" id="g-aquarium" hidden>
           <span class="hud-aq-head"><span class="hud-aq-word">Aquarium</span><span class="hud-aq-n" translate="no"></span></span>
           <span class="hud-aq-tank"></span>
@@ -248,10 +263,12 @@ export function habitat() {
     if (game.creature.hatchedAway) { delete game.creature.hatchedAway; saveGame(); }
     const ring = goalRing(game);
     const label = $("#g-goal");
-    label.classList.toggle("done", ring.done);
-    if (ring.done) { label.innerHTML = lineIcon("check", 12); label.append(` ${t("{0} min", ring.goal)}`); }
-    else label.textContent = t("{0} / {1} min", ring.mins, ring.goal);
-    label.setAttribute("aria-label", ring.done ? t("Daily goal reached: {0} minutes", ring.goal) : t("Daily goal: {0} of {1} minutes", ring.mins, ring.goal));
+    if (!oneStreak) { // (one streak: no minutes goal, its chip stays hidden)
+      label.classList.toggle("done", ring.done);
+      if (ring.done) { label.innerHTML = lineIcon("check", 12); label.append(` ${t("{0} min", ring.goal)}`); }
+      else label.textContent = t("{0} / {1} min", ring.mins, ring.goal);
+      label.setAttribute("aria-label", ring.done ? t("Daily goal reached: {0} minutes", ring.goal) : t("Daily goal: {0} of {1} minutes", ring.mins, ring.goal));
+    }
     // Hungry (prototype "hunger"): a tag in the scene that says so and feeds it; the bubble over its head is drawn.
     const hungryNow = isHungry(game.creature);
     const hungryTag = $(".hab-hungry");
@@ -259,6 +276,8 @@ export function habitat() {
       hungryTag.hidden = !hungryNow;
       hungryTag.dataset.seed = String(game.creature.seed);
       hungryTag.replaceChildren(...(hungryNow ? [hungryButton(game, game.creature, () => paintHud(), {})] : []));
+      // (prototype "dress_feed": the tag opens the Feed sheet, with every food there is and the baker's for more)
+      if (hungryNow && dressFeedOn()) hungryTag.firstElementChild.onclick = (e) => { e.stopPropagation(); e.preventDefault(); feedSheet(); };
     }
     const stage = formOf(game.creature);
     const name = $(".habitat-name");
@@ -266,19 +285,37 @@ export function habitat() {
     name.textContent = game.creature.name || (stage.id === "egg" ? "Your egg" : "Name me ");
     if (!game.creature.name && stage.id !== "egg") name.append(h(icon("edit")));
     const streak = $("#g-streak");
-    streak.querySelector("b").textContent = game.streak.toLocaleString();
-    streak.classList.toggle("cold", game.streak === 0);
     const freezes = game.items.freeze || 0;
     streak.querySelector(".freeze-badge").hidden = freezes < 1;
     const s = (n) => (n === 1 ? "" : "s"); // (an English plural; other languages leave it out)
-    streak.setAttribute("aria-label", freezes ? t("Goal streak: {0} day{1}, {2} streak freeze{3}", game.streak, s(game.streak), freezes, s(freezes))
-      : t("Goal streak: {0} day{1}", game.streak, s(game.streak)));
+    if (oneStreak) paintFlame(streak, freezes, s);
+    else {
+      streak.querySelector("b").textContent = game.streak.toLocaleString();
+      streak.classList.toggle("cold", game.streak === 0);
+      streak.setAttribute("aria-label", freezes ? t("Goal streak: {0} day{1}, {2} streak freeze{3}", game.streak, s(game.streak), freezes, s(freezes))
+        : t("Goal streak: {0} day{1}", game.streak, s(game.streak)));
+    }
     things = collectables(game, { gifts: online.gifts });
     const dots = tileDots(game, { online: { gifts: online.gifts.length, battles: online.battles }, seen: store.get(SHOP_SEEN_KEY) });
     for (const [id, on] of Object.entries(dots)) $(`#g-${id} .tile-dot`).hidden = !on;
     paintAquarium();
     settle();
   }
+  /** The bar's streak with one streak: the flashcard streak (its number, then its flame, as beside friends' names), the
+   * flame still until today's cards are done. Worked out by review/flame.js: its last result, and again on its event. */
+  function paintFlame(btn, freezes, s) {
+    const r = lastStreak() && lastStreak().result;
+    const n = r ? r.days || 0 : 0;
+    btn.querySelector("b").textContent = n.toLocaleString();
+    btn.classList.toggle("cold", n === 0);
+    setFire(btn.querySelector(".streak-fire"), n, { still: !r || r.today === "open" });
+    btn.title = freezes ? t("Daily streak: {0} day{1}, {2} streak freeze{3}", n, s(n), freezes, s(freezes)) : t("Daily streak: {0} day{1}", n, s(n));
+    btn.setAttribute("aria-label", btn.title);
+  }
+  // (the streak today's work would keep: the creature frets about it in the evening)
+  const streakToGuard = () => (oneStreak ? (lastStreak() && lastStreak().result.days) || 0 : game.streak);
+  const onFlame = () => { if (!disposed) paintHud(); };
+  if (oneStreak) window.addEventListener("tamkeen:flame", onFlame);
   // The garden keeps time: glow builds up, and what studying earned here is paid out.
   function gardenBeat() {
     const r = gardenTick(game);
@@ -337,30 +374,11 @@ export function habitat() {
     box.querySelector(".hud-aq-empty").hidden = F.tank.length > 0;
   }
   $("#g-aquarium").onclick = () => go("basket");
-  // Fishing: straight to the pond. Its tile says how many fish are waiting (the words due for review).
-  function paintFishing() {
-    fishWaiting(game).then((n) => {
-      if (disposed) return;
-      const sub = $("#g-fishing .tile-sub");
-      sub.hidden = !n;
-      sub.textContent = n === 1 ? t("1 fish waiting") : t("{0} fish waiting", n > 99 ? "99+" : String(n));
-    }).catch(() => {});
-  }
-  $("#g-fishing").onclick = () => teleportTo("pier") || openPond({ changed: () => paintHud(), closed: () => paintFishing(), sheet: go });
-  setTimeout(paintFishing, 600);
-  // Words: the one choice of words for battles and fishing (the newest, all, the ones due, or folders). Its tile says
-  // what is chosen now; a change there changes how many fish are waiting too.
-  function paintWords() {
-    wordChoiceLine(game).then((line) => {
-      if (disposed || !line) return;
-      const sub = $("#g-words .tile-sub");
-      sub.textContent = line.text;
-      if (line.own) sub.setAttribute("translate", "no"); else sub.removeAttribute("translate");
-      sub.hidden = !line.text;
-    }).catch(() => {});
-  }
-  $("#g-words").onclick = () => openWordChoice({ changed: () => { paintWords(); paintFishing(); } });
-  setTimeout(paintWords, 700);
+  // Fishing: straight to the pond. Words: the one choice of words for battles and fishing (the newest, all, the ones
+  // due, or folders). Neither tile has a line under its word any more (the owner, 2026-11-29: "I don't think any of
+  // these icons need subtext, especially because they tend to clip"); the pond and the choice say it themselves.
+  $("#g-fishing").onclick = () => teleportTo("pier") || openPond({ changed: () => paintHud(), sheet: go });
+  $("#g-words").onclick = () => openWordChoice();
   $("#g-goal").onclick = () => goalBox();
   $(".habitat-name").onclick = () => nameBox();
 
@@ -435,6 +453,7 @@ export function habitat() {
   files.gift = "icon/gift.png";
   files.tank = "fish/tank.png";
   files.dresser = "room/dresser.png"; files.table = "room/table.png"; // (prototype "market": My things' dresser, the aquarium's table)
+  files.trophyCase = "room/trophy_case.png"; files.trophies = "room/trophies.png"; // (prototype "trophy_shelf": the cabinet, the trophies)
   files.room = "room/room.png"; files.door = "room/door.png"; files.doorOpen = "room/door_open.png"; files.fire = "room/fire.png";
   // the room's own sky, seen through its window and doorway: a plain sun and moon and white clouds (the owner: "normal
   // clouds and sun", not the old neon ones, which the other scenes keep)
@@ -468,6 +487,18 @@ export function habitat() {
   const inHall = () => roomOn() && view === "hall";
   // (prototype "farm", farm.js and farmmap.js: the fenced farm west of the cottage, through the gate at the yard's edge)
   const farmOn = () => roomOn() && feature("farm");
+  // ----- the Muffles' quests (prototype muffle_quests, quests.js): who has one now, worked out once a second -----
+  let questMarks = null, questMarksAt = 0;
+  const questMark = (id) => {
+    if (!feature("muffle_quests")) return null;
+    const nowMs = performance.now();
+    if (!questMarks || nowMs - questMarksAt > 1000) {
+      questMarks = new Map(questsNow(game, { farm: feature("farm") }).map((x) => [x.arc.folk, x]));
+      questMarksAt = nowMs;
+    }
+    return questMarks.get(id) || null;
+  };
+  if (feature("muffle_quests")) import("./quests-ui.js").then((m) => m.readLibrary()).catch(() => {}); // (the "add things" quests' count)
   const inFarm = () => farmOn() && view === "farm";
   if (view === "farm" && !farmOn()) view = "yard";
   // (prototype "seasons_festival", festival.js: on Sundays the market square dresses up for the season, with an order)
@@ -483,7 +514,16 @@ export function habitat() {
   const northOn = () => trailOn() && rewardsOn() && hasChapter(game, "north");    // 2,000: the steps up to the Overlook
   const awakeOn = () => trailOn() && rewardsOn() && hasChapter(game, "awaken");   // 3,000: the ring risen over the glyph
   const inOverlook = () => northOn() && view === "overlook";
+  // (prototype "lantern_cove", glyphcove.js: Lantern Cove down the path south, its lighthouse lit at 1,000 known words)
+  const coveOn = () => trailOn() && rewardsOn() && feature("lantern_cove");
+  const inCove = () => coveOn() && view === "cove";
+  const lighthouseOn = () => coveOn() && hasChapter(game, "lighthouse");
   if (view === "overlook" && !northOn()) view = trailOn() ? "trail" : "yard";
+  if (view === "cove" && !coveOn()) view = "yard";
+  // (prototype "fog_wisps", glyphfog.js: the Forgetting's last wisps over what isn't open yet, thinning as words are learnt)
+  const fogOn = () => rewardsOn() && feature("fog_wisps");
+  const fogHere = (p) => ((p.view === "trail" ? inTrail() : p.view === "cave" ? inCave() : p.view === "cove" ? inCove() : false)
+    ? fogStrength(glyphHere().known, p.at, hasChapter(game, p.chapter)) : 0);
   if ((view === "trail" || view === "cave") && !trailOn()) view = "yard";
   const glyphHere = () => glyphNow() || {}; // (glyph-ui.js: the counts, once they are in)
   const caveBurst = {}; // (a mini glyph newly lit: its slot -> when its sparks began)
@@ -495,11 +535,36 @@ export function habitat() {
   const shownMinis = () => (glyphHere().mini || []).map((m) => m.slot);
   if (roomOn()) refreshGlyph(glyphChanged); // (counted once as Home opens, wherever the creature is: the village's rewards need it too)
   const inYard = () => roomOn() && view === "yard";
+  // ----- the knock at the door (prototype "door_knock", intro.js): until it has once gone outside, a Muffle knocks;
+  // opening the door plays a short scene (input held, a small Skip) -----
+  const knockOn = () => roomOn() && feature("door_knock");
+  let intro = null;        // the scene playing outside (intro-ui.js doorScene), or null
+  let knockAgain = false;  // (prototype only: the owner held the door to see it again)
+  let knockT0 = performance.now(), knockSounded = -1;
+  const knocking = () => knockOn() && !isEgg() && (knockAgain || knockDue(game)); // (never for an egg: knockDue)
+  const skipBtn = $(".intro-skip");
+  skipBtn.addEventListener("click", (e) => { e.stopPropagation(); if (intro) intro.skip(); });
+  function startIntro() {
+    if (markScene(game, KNOCK)) saveGame(); // (kept from the start: leaving half-way never plays it twice)
+    knockAgain = false;
+    pet.x = YARD_DOOR_SPOT.x; pet.y = YARD_DOOR_SPOT.y; pet.wait = 99; pet.napUntil = 0;
+    if (!isEgg()) walkTo(introSpots(YARD_DOOR_SPOT).pet); // (out of the door and down onto the path, where the owner circled it)
+    keysHeld.clear();
+    skipBtn.hidden = false;
+    intro = doorScene({
+      door: YARD_DOOR_SPOT,
+      say: glyphSay,
+      unsay: () => { msay.hidden = true; msayFor = null; },
+      sfx,
+      camRight: () => cam() + W,
+      done: () => { intro = null; skipBtn.hidden = true; pet.wait = 1; pet.path = []; pet.after = null; },
+    });
+  }
   // (prototype "boat", boat.js: the steam boat moored at the pier, whose end is a plank longer, with water east of it)
   const YARD_WALK_NOW = () => yardWalk(boatOn());
-  const walkArea = () => (inRoom() ? ROOM.walk : inHall() ? HALL_WALK : inFarm() ? FARM_WALK : inTrail() ? TRAIL_WALK : inCave() ? CAVE_WALK : inOverlook() ? OVERLOOK_WALK : YARD_WALK_NOW());
+  const walkArea = () => (inRoom() ? ROOM.walk : inHall() ? HALL_WALK : inFarm() ? FARM_WALK : inTrail() ? TRAIL_WALK : inCave() ? CAVE_WALK : inOverlook() ? OVERLOOK_WALK : inCove() ? COVE_WALK : YARD_WALK_NOW());
   /** The map of the place outside it is in: the yard and village, the hall's inside, or the farm. */
-  const sceneMap = () => (inHall() ? hallMap(championOn()) : inFarm() ? farmMap(...fieldSize(game)) : inTrail() ? trailMap() : inCave() ? caveMap() : inOverlook() ? overlookMap() : yardMap(trophyOn(), boatOn(), trailOn()));
+  const sceneMap = () => (inHall() ? hallMap(championOn()) : inFarm() ? farmMap(...fieldSize(game)) : inTrail() ? trailMap() : inCave() ? caveMap() : inOverlook() ? overlookMap() : inCove() ? coveMap() : yardMap(trophyOn(), boatOn(), trailOn(), coveOn()));
   /** The yard's gate to the farm (at its left edge, on the path): where it stands. */
   const FARM_DOOR = { x: 18, y: 94 };
   /** How near the yard's left edge (and the farm's right edge) a tap carries on into the other (the owner: "if the
@@ -530,16 +595,21 @@ export function habitat() {
   const marketOn = () => feature("market");
   const DRESSER = { x: 242, y: 92 };
   const roomDresser = () => (marketOn() ? [{ id: "dresser", x: DRESSER.x, y: DRESSER.y }] : []);
+  // (prototype "trophy_shelf", the owner: "a trophy shelf in the cottage that fills up as you get trophies/achievements": the
+  // cabinet against the back wall between the hearth and the window, a trophy per badge, a shelf more every four: trophyshelf.js)
+  const shelfOn = () => feature("trophy_shelf");
+  const SHELF_MID = SHELF.x0 + Math.floor(SHELF.w / 2);
+  const roomShelf = () => (shelfOn() ? [{ id: "trophy_shelf", x: SHELF_MID, y: SHELF.foot }] : []);
   /** How far up the aquarium stands: on its table with the Market, else on the floor. */
   const tankLift = () => (marketOn() && art.table ? art.table.height - 2 : 0);
   let rolling = null; // the ball, kicked: {id, from, to, t}
-  const furniture = () => [...roomLayout(game.decor, homeOf(game).spots).filter((d) => !(carry && carry.held && carry.id === d.id)), ...roomTank(), ...roomDresser()];
+  const furniture = () => [...roomLayout(game.decor, homeOf(game).spots, shelfOn()).filter((d) => !(carry && carry.held && carry.id === d.id)), ...roomTank(), ...roomDresser(), ...roomShelf()];
   const blocked = () => (inRoom() ? blockedCells(furniture(), (id) => (decorArt[id] && decorArt[id].width) || 32)
     : inHall() ? hallBlocked((p) => cellKey(p, HALL_WALK), undefined, championOn())
     : inFarm() ? farmBlocked(...fieldSize(game), (p) => cellKey(p, FARM_WALK), blockedCells([...buildingsOn(game).map((b) => ({ id: b.id, x: b.x, y: b.y })), ...farmStanding().map(([id, at]) => ({ id, x: at.x, y: at.y }))], () => 26, FARM_WALK))
     : inTrail() ? trailBlocked((p) => cellKey(p, TRAIL_WALK)) : inCave() ? caveBlocked((p) => cellKey(p, CAVE_WALK), shownMinis())
-    : inOverlook() ? overlookBlocked((p) => cellKey(p, OVERLOOK_WALK))
-    : yardBlocked((p) => cellKey(p, YARD_WALK_NOW()), blockedCells([...yardStanding(), ...circlePieces()], standWidth, YARD_WALK_NOW()), trophyOn(), boatOn(), trailOn()));
+    : inOverlook() ? overlookBlocked((p) => cellKey(p, OVERLOOK_WALK)) : inCove() ? coveBlocked((p) => cellKey(p, COVE_WALK))
+    : yardBlocked((p) => cellKey(p, YARD_WALK_NOW()), blockedCells([...yardStanding(), ...circlePieces()], standWidth, YARD_WALK_NOW()), trophyOn(), boatOn(), trailOn(), coveOn()));
   /** The Story Circle's fire and logs, walked round (1,500 known words). */
   function circlePieces() {
     return inYard() && storiesOn() ? [{ id: "glyph/campfire", x: FIRE.x, y: FIRE.y }, ...LOGS.map((l) => ({ id: "glyph/log", x: l.x, y: l.y }))] : [];
@@ -560,6 +630,9 @@ export function habitat() {
     pet.moodT = Math.max(pet.moodT, 4); // (a tap wakes it: it was asked to come)
   }
   function goThrough(to) {
+    closeActs();
+    if (intro) intro.skip(); // (sent somewhere else mid-scene: the scene ends)
+    const knockScene = to === "yard" && view === "room" && knocking(); // (out of the door the first time: the knock's scene)
     // whatever it was carrying is put down where it stood, on this side of the door
     if (carry) { if (carry.held) { setSpot(game, carry.id, { x: pet.x, y: pet.y }); saveGame(); } carry = null; }
     const from = view;
@@ -582,12 +655,17 @@ export function habitat() {
     else if (to === "trail") { pet.x = TRAIL_IN.x; pet.y = TRAIL_IN.y; walkTo(TRAIL_UP); }
     else if (to === "cave") { pet.x = CAVE_IN.x; pet.y = CAVE_IN.y; walkTo(CAVE_UP); }
     else if (to === "yard" && from === "trail") { pet.x = NORTH_TOP.x; pet.y = NORTH_TOP.y; walkTo({ x: NORTH_TOP.x, y: NORTH_TOP.y + 46 }); }
+    else if (to === "cove") { pet.x = COVE_IN.x; pet.y = COVE_IN.y; walkTo(COVE_DOWN); } // (down the path south into the cove)
+    else if (to === "yard" && from === "cove") { pet.x = SOUTH_BOTTOM.x; pet.y = SOUTH_BOTTOM.y; walkTo({ x: SOUTH_BOTTOM.x, y: SOUTH_BOTTOM.y - 30 }); } // (back up it)
     else if (to === "yard") { pet.x = YARD_DOOR_SPOT.x; pet.y = YARD_DOOR_SPOT.y; walkTo({ x: YARD_DOOR_SPOT.x + 40, y: YARD_DOOR_SPOT.y + 30 }); }
     else { pet.x = ROOM.doorSpot.x; pet.y = ROOM.doorSpot.y; walkTo({ x: ROOM.doorSpot.x - 50, y: 116 }); }
+    if (knockScene) startIntro();
+    else if (from === "room" && to === "yard" && knockOn() && isEgg() && markScene(game, KNOCK)) saveGame(); // (an egg carried out: it has been outside, so no knock once it hatches)
   }
   /** Straight to a place, no walking (the big tiles): "room" (the middle of its room), or a village station's spot. */
   function teleportTo(where) {
     if (!roomOn()) return;
+    if (intro) intro.skip();
     if (carry) { if (carry.held) { setSpot(game, carry.id, { x: pet.x, y: pet.y }); saveGame(); } carry = null; }
     const st = where === "room" || where === "hall" || where === "farm" ? null : stationById(where);
     if (where !== "room" && where !== "hall" && where !== "farm" && !st) return;
@@ -686,7 +764,7 @@ export function habitat() {
    * every frame, only where the window shows. */
   let groundOf = "";
   function drawYard(now = performance.now()) {
-    const which = inHall() ? "hall" : inFarm() ? `farm${fieldSize(game).join("x")}` : inTrail() ? "trail" : inCave() ? "cave" : inOverlook() ? "overlook" : `${boatOn() ? "yard+boat" : "yard"}${trailOn() ? "+trail" : ""}`;
+    const which = inHall() ? "hall" : inFarm() ? `farm${fieldSize(game).join("x")}` : inTrail() ? "trail" : inCave() ? "cave" : inOverlook() ? "overlook" : inCove() ? "cove" : `${boatOn() ? "yard+boat" : "yard"}${trailOn() ? "+trail" : ""}${coveOn() ? "+cove" : ""}`;
     if (which !== groundOf) { groundOf = which; yardDirty = true; yardGround = null; }
     if (yardDirty) {
       yardDirty = false;
@@ -761,6 +839,7 @@ export function habitat() {
     glows(ctx, lights, dark); // (daylight-ui.js: the same glow as the farm page's and the pond's)
     if (inTrail() || (inYard() && trailOn())) glows(ctx, trailLights({ village: inYard(), lit: glyphHere().waystones || 0 }), dark, [110, 230, 255]); // (the waystones' blue, the cave mouth's)
     if (inOverlook()) overlookLights(ctx, dark); // (the elder's hut's windows, the waystone)
+    if (inCove()) coveLights(ctx, { dark, lit: lighthouseOn(), k: momentOf("lighthouse", performance.now()), now: performance.now() }); // (the windows, the lighthouse's lamp and beam)
   }
   /** Everything standing on the yard's field, each with its depth (the y of its foot) and how to draw it. */
   function yardScene(now, sparkle) {
@@ -770,11 +849,12 @@ export function habitat() {
       const img = PROPS[p.id] && yimg(PROPS[p.id].art);
       if (!img) continue;
       const cx = p.x * TILE + (p.w * TILE) / 2, bottom = (p.y + 1) * TILE;
+      const fw = img.width / (PROPS[p.id].frames || 1); // (a moving prop's picture is a strip of frames: the hall's braziers)
       out.push({ y: bottom - 1, draw: () => {
         ctx.save();
         ctx.translate(Math.round(cx), bottom);
         if (p.flip) ctx.scale(-1, 1);
-        ctx.drawImage(img, -Math.round(img.width / 2), -img.height);
+        ctx.drawImage(img, propFrame(p, now, calm()) * fw, 0, fw, img.height, -Math.round(fw / 2), -img.height, fw, img.height); // (still with "reduce motion")
         ctx.restore();
       } });
     }
@@ -827,6 +907,16 @@ export function habitat() {
         ctx.fillStyle = "#fff4c0"; ctx.fillRect(bx - 3, by - 6, 7, 8);
         ctx.fillStyle = "#c86010"; ctx.fillRect(bx, by - 5, 1, 4); ctx.fillRect(bx, by, 1, 1);
       } });
+      const quest = questMark(f.id); // (prototype muffle_quests: a scroll over a quest-giver's head; with a tick once it's done)
+      if (quest && quest.state !== "on") out.push({ y: f.y + 0.5, draw: () => {
+        const order = farmOn() && ordersToday(game).some((o) => o.folk === f.id && !o.done);
+        const bx = Math.round(f.x) + (order ? 9 : 0), by = Math.round(f.y - 30 + Math.sin(now / 300 + 1) * 1.5);
+        ctx.fillStyle = "#1e1a2c"; ctx.fillRect(bx - 5, by - 6, 11, 9); // (its outline)
+        ctx.fillStyle = "#efe0b4"; ctx.fillRect(bx - 3, by - 5, 7, 7); // (the paper)
+        ctx.fillStyle = "#b08850"; ctx.fillRect(bx - 4, by - 5, 1, 7); ctx.fillRect(bx + 4, by - 5, 1, 7); // (its rolled ends)
+        ctx.fillStyle = "#8a6a8e"; ctx.fillRect(bx - 2, by - 3, 5, 1); ctx.fillRect(bx - 2, by - 1, 4, 1); // (writing)
+        if (quest.state === "ready") { ctx.fillStyle = "#e8c050"; ctx.fillRect(bx + 3, by - 9, 3, 3); ctx.fillStyle = "#fff4c0"; ctx.fillRect(bx + 4, by - 8, 1, 1); } // (done: a gold spark)
+      } });
       if (f.act === "cook") { // her pot over its fire, the steam curling (muffle/pot.png: 2 frames of 24 x 24)
         const pot = yimg("muffle/pot.png");
         if (pot) out.push({ y: f.y + 1, draw: () => {
@@ -839,17 +929,20 @@ export function habitat() {
         } });
       }
     }
+    if (intro && inYard()) intro.scene(out, { ctx, now, img: yimg, k: creatureScale(), shadow: art.shadow_m, pet: { x: isEgg() ? YARD_EGG.x : pet.x, head: pet.head || feetNow() - 30 } }); // (the knock's scene)
     if (inFarm()) farmScene(out, now, sparkle);
     if (inHall() && championOn()) championScene(out, { ctx, now, img: yimg, k: creatureScale() }); // (the ranked champion's dais)
     if (inYard() && trailOn()) northScene(out, { ctx, img: yimg }); // (the waystone at the path north)
     if (inYard() && festOn()) festivalScene(out, { ctx, img: yimg }); // (Sundays: the season's table, the bunting and its lanterns)
+    if (inYard() && festOn()) festivalExtras(out, { ctx, img: yimg, t: now }); // (and the busier day: the treat cart, the decoration, the guests' sparklers)
     if (inTrail()) trailScene(out, { ctx, img: yimg, lit: glyphHere().waystones || 0 }); // (the waystones, the ruins' pillars, the cave mouth)
-    if (inCave()) caveScene(out, { ctx, img: yimg, now, notches: glyphHere().notches || 0, minis: glyphHere().mini || [], burst: caveBurst });
+    if (inCave()) caveScene(out, { ctx, img: yimg, now, notches: glyphHere().notches || 0, minis: glyphHere().mini || [], burst: caveBurst, awake: awakeOn() });
     // the glyph's chapter rewards (glyphrewards-ui.js)
     if (inYard() && songsOn()) songScene(out, { ctx, img: yimg, now, width: sceneMap().width, musician: folk.find((f) => f.id === "musician") });
     if (inYard() && storiesOn()) circleScene(out, { ctx, img: yimg, now, lit: evening(hourOf()) });
     if (inTrail() && northOn()) stepsScene(out, { ctx, img: yimg, now });
     if (inOverlook()) overlookScene(out, { ctx, img: yimg });
+    if (inCove()) coveScene(out, { ctx, img: yimg, dark: darkAt(hourOf()), lit: lighthouseOn(), k: lighthouseOn() ? momentOf("lighthouse", now) : 1, now }); // (the houses, the lighthouse)
     if (inCave() && awakeOn()) ringScene(out, { ctx, img: yimg, now });
     if (inYard() && shrineTier(game)) { // the Star Shrine (slice 3), once there is stardust
       const pic = yimg(`farm/shrine_${shrineTier(game)}.png`);
@@ -947,9 +1040,11 @@ export function habitat() {
   const folk = FOLK.map((f, i) => ({ ...f, home: { x: f.x, y: f.y }, dir: 1, phase: f.phase ?? i * 0.37, said: 0, spoke: 0, to: null, mv: null, rest: 2 + i }));
   // (prototype "boat": the fisher keeps to the pier's far planks, clear of the boat moored along its end)
   if (boatOn()) { const fisher = folk.find((f) => f.id === "fisher"); if (fisher) { fisher.x = 862; fisher.y = 86; } }
+  for (const f of folk) f.home = { x: f.x, y: f.y }; // (where each stands on other days: the festival's guests go back there)
   /** The Muffles where the creature is: the village's, or the hall's custodian. */
   // (the glyph's chapters: the musician and the dancers only once Songs Return is reached, the elder once the Story Circle is)
-  const folkHere = () => (inTrail() || inCave() || inOverlook() ? [] : folk.filter((f) => (f.scene || "yard") === (inHall() ? "hall" : inFarm() ? "farm" : "yard")
+  // (Lantern Cove's four, scene "cove": the lighthouse keeper only once The Lantern Tower is reached)
+  const folkHere = () => (inTrail() || inCave() || inOverlook() ? [] : folk.filter((f) => (f.scene || "yard") === (inCove() ? "cove" : inHall() ? "hall" : inFarm() ? "farm" : "yard")
     && (!SONG_FOLK.has(f.id) || !rewardsOn() || songsOn()) && (!f.glyph || (rewardsOn() && hasChapter(game, f.glyph)))));
   let learned = null, learnedReady = null; // the uids of the words remembered in the flashcards (for which of a Muffle's words show)
   const loadLearned = () => {
@@ -970,7 +1065,8 @@ export function habitat() {
     speaking = true;
     const lang = studyLanguage();
     // (the moment, for lines the script keeps to a time, a season, a festival or a number of known words)
-    const ctx = { hour: hourOf(), season: seasonOf(), festival: festivalDay(), known: learned ? knownKeys(vocab || [], learned, game.review, lang).size : undefined };
+    const ctx = { hour: hourOf(), season: seasonOf(), festival: festivalDay(), known: learned ? knownKeys(vocab || [], learned, game.review, lang).size : undefined,
+      arcs: feature("muffle_quests") ? arcsDone(game) : undefined }; // (arcs: the quests' stories told, for their "after" lines)
     const line = given || lineFor(f, lang, f.said++, ctx);
     f.spoke = performance.now();
     // which of its words you know: saved and remembered, well known from battles, woken by orders, or SEEN in a text
@@ -1006,6 +1102,27 @@ export function habitat() {
     msayFor = f;
     msayUntil = performance.now() + 6000;
     sfx("tick");
+  }
+  /** The knock's Muffle talks (prototype "door_knock"): its bubble holds only its forgotten script, never a word, even
+   * one the learner knows (`words`: each word's glyphs, intro.js lostLine). */
+  function glyphSay(actor, words) {
+    const [b, small] = msay.children;
+    b.replaceChildren();
+    for (const gl of words) {
+      const lost = h(`<span class="mw-lost" aria-hidden="true"></span>`);
+      for (const g of gl) lost.append(h(`<i class="mg" style="--g:${g}"></i>`));
+      b.append(lost);
+    }
+    b.dir = "ltr";
+    b.classList.remove("unspaced");
+    small.textContent = "";
+    small.hidden = true;
+    msay.hidden = false;
+    msay.classList.remove("show");
+    void msay.offsetWidth; // (restarts its fade)
+    msay.classList.add("show");
+    msayFor = actor;
+    msayUntil = performance.now() + (BEATS.ask - BEATS.talk);
   }
   // ----- the Story Circle (1,500 known words): the elder tells a story, a line at a time in his bubble -----
   let story = null; // {f: the elder, lines, i: the next line}
@@ -1045,7 +1162,9 @@ export function habitat() {
     for (const f of folkHere()) {
       if (LISTENERS[f.id] && circle) { const at = LISTENERS[f.id]; f.x = at.x; f.y = at.y; f.dir = at.dir; f.to = null; f.mv = null; continue; }
       if (LISTENERS[f.id] && f.home && !festOn()) { f.x = f.home.x; f.y = f.home.y; f.dir = 1; } // (back at the stall)
-      if (f.id === FEST_HOST.id && festOn()) { f.x = FEST_HOST.x; f.y = FEST_HOST.y; f.to = null; f.mv = null; f.dir = 1; continue; } // (it keeps the festival's table)
+      const spot = festOn() ? festivalSpot(f.id) : null; // (on a festival day the host keeps the table and the guests come to the square)
+      if (spot) { f.x = spot.x; f.y = spot.y; f.to = null; f.mv = null; f.dir = 1; continue; }
+      if (!f.walk && f.home && (f.x !== f.home.x || f.y !== f.home.y)) { f.x = f.home.x; f.y = f.home.y; } // (the day after, back home)
       if (!f.walk) continue;
       if (!f.to) { f.mv = null; if ((f.rest -= dt) > 0) continue; const [x0, y0, x1, y1] = f.walk; f.to = { x: x0 + Math.random() * (x1 - x0), y: y0 + Math.random() * (y1 - y0) }; }
       const dx = f.to.x - f.x, dy = f.to.y - f.y, d = Math.hypot(dx, dy);
@@ -1057,7 +1176,7 @@ export function habitat() {
     }
     const nowMs = performance.now();
     if (!isEgg() && msay.hidden) {
-      const near = !story && folkHere().find((f) => f.id !== "elder" && Math.hypot(f.x - pet.x, (f.y - pet.y) * 1.5) < 30 && nowMs - f.spoke > 25000);
+      const near = !story && !intro && folkHere().find((f) => f.id !== "elder" && Math.hypot(f.x - pet.x, (f.y - pet.y) * 1.5) < 30 && nowMs - f.spoke > 25000);
       if (near) muffleSpeak(near);
     }
     if (msayFor) {
@@ -1147,6 +1266,48 @@ export function habitat() {
     aboutTimer = setTimeout(() => { about.hidden = true; }, SAY_MS);
   }
 
+  // The three boxes beside the creature (prototype "dress_feed"; the owner, 2026-11-28: "tapping the creature shows
+  // three boxes to the right of it showing Feed, Dress up and Pat"): on its right, or on its left where the scene ends
+  // there. An egg has two (eggs don't eat). A tap anywhere else, Escape or going through a door puts them away.
+  const acts = $(".hab-acts");
+  function feedSheet() { closeActs(); openFeed(game, { changed: () => paintHud(), go }); }
+  function dressSheet() { closeActs(); openDressUp(game, { changed: () => paintHud(), go }); }
+  function patNow() { // (a pat: in the cottage it says a word as before; outside it only shows it is pleased, the owner:
+    // "clicking the creature shouldnt give you word popup boxes once it leaves the house")
+    pet.napUntil = 0;
+    cheer("pet");
+    sfx("pet");
+    if (outside()) emote("love", 1.6);
+    else { sayWord(); showAbout(); }
+  }
+  function openActs(byKey = false) {
+    acts.replaceChildren();
+    for (const a of actionsFor(game.creature)) {
+      const b = h(`<button type="button" class="hab-act" role="menuitem">${icon(a.pic, 16)}<span></span></button>`);
+      b.querySelector("span").textContent = t(a.word);
+      b.onclick = (e) => { e.stopPropagation(); closeActs(); if (a.id === "feed") feedSheet(); else if (a.id === "dress") dressSheet(); else patNow(); };
+      acts.append(b);
+    }
+    acts.hidden = false;
+    pet.path = []; pet.after = null; pet.wait = Math.max(pet.wait, 8); // (it stays put beside its boxes)
+    sfx("tick");
+    placeActs();
+    if (byKey) acts.querySelector("button")?.focus();
+  }
+  function closeActs() { if (acts) acts.hidden = true; }
+  function placeActs() {
+    const px = canvas.clientWidth ? W / canvas.clientWidth : 1; // scene pixels per screen pixel
+    const w = acts.offsetWidth * px, tall = acts.offsetHeight * px;
+    const egg = isEgg();
+    const x = (egg ? (inRoom() ? ROOM.egg.x : W / 2) : pet.x) - cam();
+    const half = egg ? 14 : (beastHeight(describe(game.creature)) * creatureScale()) / 2;
+    const gap = Math.max(28, half * 1.8); // (clear of its wings, its tail and its hat)
+    const left = x + gap + w <= W - 2 ? x + gap : Math.max(2, x - gap - w);
+    const top = Math.max(2, Math.min(H - tall - 2, feetNow() - half - tall / 2));
+    acts.style.left = `${(left / W) * 100}%`;
+    acts.style.top = `${(top / H) * 100}%`;
+  }
+
   function refreshLook() {
     const look = describe(game.creature);
     const key = JSON.stringify([game.creature.seed, look.stage, look.variant, look.size, look.equipped]);
@@ -1210,7 +1371,9 @@ export function habitat() {
     const asleep = (night && !pet.moodT) || pet.napUntil > performance.now(); // (or napping on its bed: slice 4)
     if (rolling && (rolling.t += dt / 0.7) >= 1) rolling = null;
     // Wander: walk to a spot, wait, pick another. Eggs just wobble. (In the room it walks round the furniture.)
-    if ((inRoom() || outside()) && !keyWalk(dt, look)) roomWalk(dt, look, asleep);
+    if (intro) { intro.tick(dt); if (intro) { pet.wait = 99; pet.idleT = 10; pet.emoteT = 0; pet.moodT = Math.max(pet.moodT, 1); } } // (the knock's scene: it stays put, awake)
+    if ((inRoom() || outside()) && !keyWalk(dt, look)) roomWalk(dt, look, asleep); // (no keys are held in the knock's scene: onKeyDown)
+    if (intro && !pet.path.length && !isEgg()) pet.dir = intro.muffle.x >= pet.x ? 1 : -1; // (it looks at the Muffle)
     if (outside()) folkTick(dt); else if (msayFor) { msay.hidden = true; msayFor = null; }
     const lieMs = riseMs(look);
     if (pet.stand > 0 && lieMs && (pet.wait > 0 || asleep)) pet.stand = Math.max(0, pet.stand - (dt * 1000) / lieMs); // lying back down
@@ -1224,14 +1387,14 @@ export function habitat() {
       pet.idleT = 7 + Math.random() * 8;
       if (look.stage !== "egg") {
         emote(asleep ? "sleepy" : !game.day.seconds && hour >= 12 ? "hungry"
-          : !game.day.done && game.streak > 0 && hour >= 18 ? "sweat" : Math.random() < 0.3 ? "question" : "");
+          : !game.day.done && streakToGuard() > 0 && hour >= 18 ? "sweat" : Math.random() < 0.3 ? "question" : "");
       }
     }
 
     // Sky: day and night, with a little dusk.
     const dark = darkAt(hour);
     if (outside()) { // the camera glides after the creature (straight onto it when it comes out)
-      const want = inHall() || inCave() || inOverlook() ? 0 : inTrail() ? trailCamera(pet.x) : inFarm() ? farmCamera(pet.x) : cameraFor(pet.x, boatOn());
+      const want = inHall() || inCave() || inOverlook() ? 0 : inTrail() ? trailCamera(pet.x) : inCove() ? coveCamera(pet.x) : inFarm() ? farmCamera(pet.x) : cameraFor(pet.x, boatOn());
       camX = camReady ? camX + (want - camX) * Math.min(1, dt * 5) : want;
       camReady = true;
     } else camReady = false;
@@ -1261,7 +1424,14 @@ export function habitat() {
       }
       const open = doorT > 0 || (pet.after === "out" && Math.hypot(pet.x - ROOM.doorSpot.x, pet.y - ROOM.doorSpot.y) < 26);
       const leaf = open ? art.doorOpen : art.door;
-      if (leaf) ctx.drawImage(leaf, ROOM.door.x0, ROOM.door.y0);
+      // (prototype "door_knock": until it has been outside, a Muffle knocks: the leaf rattles, marks fly off it, a soft knock)
+      const kl = !open && knocking() ? knockLook(now - knockT0) : null;
+      if (leaf) ctx.drawImage(leaf, ROOM.door.x0 + (kl ? kl.dx : 0), ROOM.door.y0);
+      if (kl) {
+        drawKnock(ctx, yimg("intro/knock.png"), kl, ROOM.door);
+        const n = kl.round * 3 + kl.knock;
+        if (kl.start && kl.round < KNOCK_SOUNDS && n !== knockSounded && !document.hidden) { knockSounded = n; sfx("knock"); }
+      }
       if (dark) nightShade(ctx, 0, 0, W, H, dark * 0.45); // (indoors, lamps: less dark)
     }
 
@@ -1274,6 +1444,18 @@ export function habitat() {
     const pieces = inRoom() ? furniture() : [];
     const drawPiece = (d) => {
       if (d.id === "dresser") { if (art.dresser) ctx.drawImage(art.dresser, Math.round(d.x - art.dresser.width / 2), d.y - art.dresser.height + 2); return; }
+      if (d.id === "trophy_shelf") { // the trophy cabinet: the cornice on as many shelves as it needs, a trophy per badge
+        const c = art.trophyCase, sh = shelfOf(game);
+        if (!c) return;
+        ctx.drawImage(c, 0, 0, SHELF.w, SHELF.cornice, sh.x, sh.y, SHELF.w, SHELF.cornice);
+        ctx.drawImage(c, 0, sh.src, SHELF.w, c.height - sh.src, sh.x, sh.y + SHELF.cornice, SHELF.w, c.height - sh.src);
+        sh.trophies.forEach((tr, k) => {
+          if (art.trophies) ctx.drawImage(art.trophies, tr.frame * TROPHY.w, 0, TROPHY.w, TROPHY.h, tr.x, tr.y, TROPHY.w, TROPHY.h);
+          // (earned since the badge case was last opened: it twinkles now and then until it is)
+          if (tr.fresh && art.sparkle && Math.floor(now / 700 + k) % 3 === 0) drawSheet(ctx, art.sparkle, FX_FRAMES.sparkle, sparkle, tr.x + 3, tr.y + 2);
+        });
+        return;
+      }
       if (d.id === "tank") { // the aquarium, its fish swimming (very small)
         if (!art.tank) return;
         const lift = tankLift(); // (on its table: prototype "market")
@@ -1306,7 +1488,7 @@ export function habitat() {
     const k = creatureScale(); // the creature and everything on it (ring, shadow, things worn, bubbles, hearts) at its size
     ctx.save();
     if (k !== 1) { ctx.translate(Math.round(cx), feet); ctx.scale(k, k); ctx.translate(-Math.round(cx), -feet); }
-    ctx.drawImage(ringPic.back, rx0, ry0);
+    if (!oneStreak) ctx.drawImage(ringPic.back, rx0, ry0); // (one streak: no goal, so no ring)
 
     if (look.stage === "egg") {
       // Near hatching it shakes harder and twinkles: something is about to happen.
@@ -1321,6 +1503,7 @@ export function habitat() {
         if (n >= 0 && cracks[n]) ctx.drawImage(cracks[n], -16, -32 - Math.round(pet.hop));
         ctx.restore();
         if (near && art.ready) drawSheet(ctx, art.ready, FX_FRAMES.ready, sparkle, cx, feet - 18);
+        pet.head = feet - 34 * k; // (the knock scene's "?" box, over the egg)
       }
     } else {
       // Its frame: flying (taking off and landing too), walking, or still (breathing, now and then a blink;
@@ -1351,6 +1534,7 @@ export function habitat() {
       }
       // (higher while it stands up to walk; a flight rises by its own reckoning: FLY_UP)
       let top = feet - Math.round(beastHeight(look, pose.anim === "fly" ? null : pose.anim) * scale) - Math.round(pet.hop) - Math.round(pet.air * FLY_UP);
+      pet.head = feet - (feet - top) * k; // (the top of its head on the field: the knock scene's "?" box sits there)
       const held = carry && carry.held && decorArt[carry.id];
       if (held) { // carried over its head (slice 2), a little bob with each step
         const s = Math.min(1, 26 / Math.max(held.width, held.height));
@@ -1361,6 +1545,7 @@ export function habitat() {
       const bubble = pet.emoteT > 0 && art[`emote_${pet.emote}`];
       if (bubble) ctx.drawImage(bubble, Math.round(pet.x + pet.dir * 12 - 6), top);
       else if (asleep && art.zzz && Math.floor(now / 900) % 2) ctx.drawImage(art.zzz, Math.round(pet.x + 10), top + 4 - (Math.floor(now / 300) % 3));
+      else if (intro) { /* (the knock's scene: nothing over its head but the "?" box) */ }
       else if (say.hidden && isHungry(game.creature)) {
         // Hungry (prototype "hunger"): a thought bubble with its favourite food, bobbing, in place of its hearts.
         const food = wantedFood(game.creature).id;
@@ -1383,7 +1568,7 @@ export function habitat() {
         ctx.globalAlpha = 1;
       }
     }
-    ctx.drawImage(ringPic.front, rx0, ry0);
+    if (!oneStreak) ctx.drawImage(ringPic.front, rx0, ry0);
     ctx.restore();
     for (const d of pieces) if (d.y > feet) drawPiece(d); // (the furniture in front of it)
     for (const it of yardItems) if (it.y > feet) it.draw(); // (and on the field)
@@ -1398,8 +1583,10 @@ export function habitat() {
     if (dark && outside() && !inHall() && !inCave()) nightLights(dark); // (then the lights on top, so they stay bright)
     if (outside() && !inHall() && !inCave() && rainy() && art.rain) rainDrops(ctx, art.rain, cam(), 0, W, H, now); // (still with "reduce motion")
     if (outside() && !inHall() && !inCave() && farmOn()) { ctx.save(); ctx.translate(cam(), 0); seasonOverlay(now); ctx.restore(); } // (prototype "farm")
+    if (inYard() && festOn()) festivalOverlay(ctx, { img: yimg, cam: cam(), w: W, h: H, dark, t: now }); // (the festival's snow or petals, its fireworks after dark)
     if (inCave()) caveLight(ctx, { now, w: W, h: H, known: glyphHere().known || 0, tablets: glyphHere().tablets, minis: glyphHere().mini || [] }); // (always dark in there: its own light)
     if (inCave() && awakeOn()) awakenLight(ctx, now); // (the glyph awake: its ring's light, the cave brighter)
+    if (fogOn()) { const fp = fogPlace(view); const fs = fp ? fogHere(fp) : 0; if (fs > 0) fogScene(ctx, { img: yimg, place: fp, strength: fs, now }); } // (last: over the night and the lights)
     if (lanternNight()) { // (Lantern soup: the glow, and now and then a Muffle comes to say a word)
       const g2 = ctx.createRadialGradient(pet.x, feet - 10, 2, pet.x, feet - 10, 34);
       g2.addColorStop(0, "rgba(255, 214, 120, 0.45)"); g2.addColorStop(1, "rgba(255, 214, 120, 0)");
@@ -1409,11 +1596,12 @@ export function habitat() {
         if (near && Math.abs(near.x - pet.x) < 200) { lanternTalk = now; muffleSpeak(near); }
       }
     }
-    if (ring.done && art.ready && ringShown >= 0.999 && Math.floor(now / 2400) % 3 === 0) drawSheet(ctx, art.ready, FX_FRAMES.ready, sparkle, cx, feet + 2);
+    if (!oneStreak && ring.done && art.ready && ringShown >= 0.999 && Math.floor(now / 2400) % 3 === 0) drawSheet(ctx, art.ready, FX_FRAMES.ready, sparkle, cx, feet + 2);
     // (the ring's "4 / 10 min" is a chip in the bar below the window, beside the level: nothing in the scene under
     // its feet takes a tap; the owner, "the 0/10 min thing under my creature ... I accidentally click on it all the time")
 
     if (!say.hidden) placeSay(look);
+    if (!acts.hidden) placeActs(); // (the boxes stay beside it: prototype "dress_feed")
     for (let i = floats.length - 1; i >= 0; i--) {
       const f = floats[i];
       f.t += dt;
@@ -1498,7 +1686,7 @@ export function habitat() {
    * open), and the pond opens with the boat coming in. */
   function openBoat() {
     const to = boatPond(fishingOf(game).pond, (id) => pondNeed(game, id).open, PONDS);
-    openPond({ pond: to || undefined, arrive: !!to, changed: () => paintHud(), closed: () => paintFishing(), sheet: go });
+    openPond({ pond: to || undefined, arrive: !!to, changed: () => paintHud(), sheet: go });
   }
   /** The creature uses something it has walked to (slice 4). Nothing here pays anything: it is for fun and for
    * looking after it (the owner's rules: no money, no battle strength, no pay for tapping). */
@@ -1521,6 +1709,9 @@ export function habitat() {
     if (what === "telescope") { sfx("tick"); toast(t("Through the telescope: the sea, a boat far out, and the village's roofs below.")); return; }
     if (what === "hut") { sfx("tick"); toast(t("The elder's hut. In the evenings he's down at the Story Circle by your cottage.")); return; }
     if (what === "overlookstone") { sfx("tick"); toast(t("This stone lit when you knew 2,000 of the 3,000 words: The North Road.")); return; }
+    if (what === "cove") { sfx("tick"); goThrough("cove"); return; } // (down the path south)
+    if (what === "coveout") { sfx("tick"); goThrough("yard"); return; } // (back up to the village)
+    if (what === "lighthouse") { sfx("tick"); toast(lighthouseOn() ? t("The lighthouse lit when you knew 1,000 of the 3,000 words: The Lantern Tower.") : t("The lighthouse lights when you know 1,000 of the 3,000 words.")); return; }
     if (what === "glyph") { openGlyph(); return; }
     if (what.startsWith("tablet")) { openWall(Number(what.slice(6)) || 0); return; }
     if (what === "register") { // at the hall's counter: the custodian says something, and the gym register opens
@@ -1553,13 +1744,16 @@ export function habitat() {
       setTimeout(() => { if (!disposed && inRoom()) walkTo({ x: to.x + 14, y: to.y }); }, 650);
     } else if (what === "dresser") { // it opens a drawer: My things (prototype "market")
       emote("idea", 1);
-      setTimeout(() => { if (!disposed) go("mine"); }, 500);
+      setTimeout(() => { if (!disposed) { if (dressFeedOn()) dressSheet(); else go("mine"); } }, 500); // (prototype "dress_feed": the Dress up sheet)
     } else if (what === "tank") { // it watches the fish a moment, then your basket opens
       emote("love", 1.2);
       setTimeout(() => { if (!disposed) go("basket"); }, 700);
     } else if (what === "mail") { // a friend's gift from the mailbox, or nothing today
       const gift = things.find((it) => it.kind === "gift");
       if (gift) openGift(gift.gift, MAILBOX.x); else { toast(t("No mail today.")); emote("question", 1.4); }
+    } else if (what === "shelf") { // it looks up at its trophies, then the badge case opens (prototype "trophy_shelf")
+      emote("love", 1);
+      setTimeout(() => { if (!disposed) go("badges"); }, 600);
     }
   }
   /** What a station in the village opens (yard.js STATIONS): a page of the game sheet, the pond, the gyms, the tavern. */
@@ -1568,7 +1762,7 @@ export function habitat() {
     // (prototype "market": the market's stalls open their own stall of the Market sheet)
     const stallOf = { cloth: "tailor", bread: "baker", flowers: "florist", fruit: "grocer" }[st.id];
     if (feature("market") && stallOf) { marketStall(stallOf); go("market"); return; }
-    if (st.opens === "pond") openPond({ ...(boatOn() ? { pond: HOME_POND } : {}), changed: () => paintHud(), closed: () => paintFishing(), sheet: go }); // (with the boat, the chair is Lantern bay's)
+    if (st.opens === "pond") openPond({ ...(boatOn() ? { pond: HOME_POND } : {}), changed: () => paintHud(), sheet: go }); // (with the boat, the chair is Lantern bay's)
     else if (st.opens === "garden" && farmOn()) openFruitStall({ changed: () => paintHud() }); // (slice 4: selling harvests)
     else if (st.opens === "gyms" && roomOn()) goThrough("hall"); // (in through its door: the custodian keeps the register)
     else if (st.opens === "gyms") import("./gyms-ui.js").then((m) => m.openGyms()).catch(() => {});
@@ -1804,6 +1998,8 @@ export function habitat() {
     else if (inCave() && sy > 0 && pet.y > H - 24 && Math.abs(pet.x - CAVE_IN.x) < 28) walkTo(CAVE_IN, "use:trailout"); // (out of the cave)
     else if (inTrail() && northOn() && sy < 0 && pet.y < STEPS_FOOT.y + 14 && Math.abs(pet.x - STEPS_FOOT.x) < 18) walkTo(STEPS_FOOT, "use:overlook"); // (up the steps)
     else if (inOverlook() && sy > 0 && pet.y > H - 24 && Math.abs(pet.x - OVERLOOK_IN.x) < 22) walkTo(OVERLOOK_IN, "use:overlookout"); // (back down to the trail)
+    else if (inYard() && coveOn() && sy > 0 && pet.y > H - 24 && Math.abs(pet.x - SOUTH_BOTTOM.x) < 14) walkTo(SOUTH_BOTTOM, "use:cove"); // (on down the path south: the cove)
+    else if (inCove() && sy < 0 && pet.y < COVE_WALK.y0 + 12 && Math.abs(pet.x - COVE_IN.x) < 18) walkTo({ x: COVE_IN.x, y: COVE_WALK.y0 }, "use:coveout"); // (back up: the village)
     else return false;
     return true;
   }
@@ -1823,6 +2019,9 @@ export function habitat() {
   };
   const onKeyDown = (e) => {
     if (!e.isTrusted || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (!acts.hidden && e.key === "Escape") { closeActs(); return; }
+    if (e.target && e.target.closest && e.target.closest(".hab-acts")) return;
+    if (intro) { if (keysOnScene() && (KEY_DIR[e.code] || e.code === "KeyE" || e.key === "Enter")) e.preventDefault(); return; } // (the knock's scene: no walking off; its Skip button takes Enter)
     if (KEY_DIR[e.code]) {
       if (!keysOnScene() || isEgg()) return;
       e.preventDefault();
@@ -1890,6 +2089,8 @@ export function habitat() {
     return { x: ((e.clientX - r.left) / r.width) * W + cam(), y: ((e.clientY - r.top) / r.height) * H };
   };
   const onCreature = (x, y) => Math.abs(x - (isEgg() ? (inRoom() ? ROOM.egg.x : W / 2) : pet.x)) < 30 && y <= feetNow() + 2 && (!inRoom() || y >= feetNow() - 70);
+  // (just its body: outside, a tap high above it is for whatever is up there)
+  const onBody = (x, y) => onCreature(x, y) && y >= feetNow() - (isEgg() ? 40 : beastHeight(describe(game.creature)) * creatureScale() + 6);
   // Held on the creature: how it grows (the evolution page).
   let holdTimer = 0;
   let heldDown = false;
@@ -1899,12 +2100,24 @@ export function habitat() {
     const p = scenePoint(e);
     pressedMuffle = outside() ? (muffleAt(p.x, p.y) || {}).id || null : null;
     clearTimeout(holdTimer);
+    if (intro) return; // (the knock's scene: taps wait)
+    // (while the knock is a prototype: holding the cottage door brings the knock back, so the owner can watch it again)
+    if (inRoom() && knockOn() && tapIn(p.x, p.y) === "door" && waiting().some((f) => f.id === "door_knock")) {
+      holdTimer = setTimeout(() => { heldDown = true; knockAgain = true; knockT0 = performance.now(); knockSounded = -1; }, HOLD_MS);
+      return;
+    }
     if (onCreature(p.x, p.y)) holdTimer = setTimeout(() => { heldDown = true; openEvolution(game, go); }, HOLD_MS);
   });
   for (const ev of ["pointerup", "pointerleave", "pointercancel"]) canvas.addEventListener(ev, () => clearTimeout(holdTimer));
-  canvas.addEventListener("contextmenu", (e) => { const p = scenePoint(e); if (onCreature(p.x, p.y)) { e.preventDefault(); clearTimeout(holdTimer); if (!heldDown) openEvolution(game, go); heldDown = true; } });
+  canvas.addEventListener("contextmenu", (e) => { const p = scenePoint(e); if (intro) { e.preventDefault(); return; }
+    if (inRoom() && knockOn() && tapIn(p.x, p.y) === "door" && waiting().some((f) => f.id === "door_knock")) { // (the knock again: a right-click on the door)
+      e.preventDefault(); clearTimeout(holdTimer); heldDown = false; knockAgain = true; knockT0 = performance.now(); knockSounded = -1; return;
+    }
+    if (onCreature(p.x, p.y)) { e.preventDefault(); clearTimeout(holdTimer); if (!heldDown) openEvolution(game, go); heldDown = true; } });
   canvas.addEventListener("click", (e) => {
     if (heldDown) { heldDown = false; return; }
+    if (intro) return; // (the knock's scene: a tap can't cut it short; the Skip button can)
+    if (!acts.hidden) { closeActs(); return; } // (a tap anywhere else puts the boxes away: prototype "dress_feed")
     const pressed = e.detail === 0 && !e.clientX && !e.clientY;
     const p = pressed ? { x: isEgg() ? (inRoom() ? ROOM.egg.x : W / 2) : pet.x, y: 0 } : scenePoint(e);
     const { x, y } = p;
@@ -1916,6 +2129,13 @@ export function habitat() {
       if (isEgg()) { setSpot(game, carry.id, to); saveGame(); carry = null; return; } // (an egg can't carry: it just goes there)
       const from = (inRoom() ? furniture() : yardDecor()).find((d) => d.id === carry.id);
       if (from) walkTo({ x: from.x, y: from.y }, "pickup"); else carry = null;
+      return;
+    }
+    // A tap on the creature (prototype "dress_feed"): the boxes beside it, in every scene. A door still wins (the owner:
+    // straight through it, "even with the creature standing in front of it"), and so does the farm's pen (the farm page).
+    if (dressFeedOn() && (pressed || onBody(x, y)) && !(inRoom() && !pressed && tapIn(x, y) === "door")
+      && !(inYard() && !pressed && tapYard(x, y) === "door") && !(inFarm() && !pressed && feature("farm_page") && inPen(x, y, ...fieldSize(game)))) {
+      openActs(pressed);
       return;
     }
     // On the farm, the field comes first: a tap in it (or a near miss) is for its nearest spot, whatever wanders or
@@ -1938,6 +2158,13 @@ export function habitat() {
     if (inYard() && festOn() && !pressed && ((mf && mf.id === FEST_HOST.id) || festivalTap(x, y))) { sfx("tick"); openFestival({ changed: () => paintHud() }); return; } // (the festival's table)
     if (mf && farmOn() && mf.id === "cook") { sfx("tick"); openCookbook({ changed: () => paintHud() }); return; } // (slice 4: the Cookbook)
     const order = mf && farmOn() ? ordersToday(game).find((o) => o.folk === mf.id && !o.done) : null;
+    // (prototype muffle_quests: a Muffle's new or finished quest opens its card; an order comes first unless the quest is done)
+    const quest = mf ? questMark(mf.id) : null;
+    if (quest && quest.state !== "on" && (quest.state === "ready" || !order)) {
+      sfx("tick");
+      import("./quests-ui.js").then((m) => m.openQuestCard(game, quest, { changed: () => { questMarks = null; paintHud(); } }));
+      return;
+    }
     if (order) { sfx("tick"); openOrder(order, t(MUFFLE_NAMES[mf.id] || "Muffle"), { changed: () => paintHud() }); return; }
     if (mf && mf.id === "elder") { sfx("tick"); tellStory(); return; } // (the Story Circle: a story)
     if (mf && mf.id === "musician") { sfx("lute"); muffleSpeak(mf); return; } // (Songs Return: his tune, out loud)
@@ -2007,6 +2234,14 @@ export function habitat() {
       if (!isEgg()) walkTo(clampToFloor({ x, y }, TRAIL_WALK));
       return;
     }
+    // Lantern Cove (glyphcove.js): back up to the village, the lighthouse (its chapter), the ground.
+    if (inCove() && !pressed) {
+      const w = tapCove(x, y);
+      if (w.kind === "up") { if (isEgg()) useThing("coveout"); else walkTo({ x: COVE_IN.x, y: COVE_WALK.y0 }, "use:coveout"); return; }
+      if (w.kind === "lighthouse") { useThing("lighthouse"); return; }
+      if (!isEgg()) walkTo(clampToFloor({ x, y }, COVE_WALK));
+      return;
+    }
     // The cave: the way out, the glyph (its card), a word tablet (the word wall), a dialect's mini glyph, the floor.
     if (inCave() && !pressed) {
       const w = tapCave(x, y, shownMinis());
@@ -2029,6 +2264,11 @@ export function habitat() {
     // The room (prototype "habitat_room"): a tap on the floor walks it there, on the door takes it out; on it, a pet.
     if (inRoom() && !pressed && tapIn(x, y) === "door") { sfx("tick"); goThrough("yard"); return; } // (even with the creature in front of it)
     if (inRoom() && !pressed && !onCreature(x, y)) {
+      // the trophy cabinet (prototype "trophy_shelf"): it walks over to it, and the badge case opens
+      if (roomShelf().length && onShelf(game, x, y)) {
+        if (isEgg()) go("badges"); else walkTo({ x: SHELF_MID, y: ROOM.walk.y0 }, "use:shelf");
+        return;
+      }
       // the aquarium: it walks over and watches the fish, then your basket opens
       if (roomTank().length && Math.abs(x - TANK_IN.x) < 18 && y < TANK_IN.y + 3 && y > TANK_IN.y - 30 - tankLift()) {
         if (isEgg()) go("basket"); else walkTo({ x: TANK_IN.x, y: TANK_IN.y + 8 }, "use:tank");
@@ -2036,7 +2276,7 @@ export function habitat() {
       }
       // the dresser (prototype "market"): it walks over, and My things opens
       if (roomDresser().length && Math.abs(x - DRESSER.x) < 14 && y < DRESSER.y + 3 && y > DRESSER.y - 30) {
-        if (isEgg()) go("mine"); else walkTo({ x: DRESSER.x, y: DRESSER.y + 8 }, "use:dresser");
+        if (isEgg()) { if (dressFeedOn()) dressSheet(); else go("mine"); } else walkTo({ x: DRESSER.x, y: DRESSER.y + 8 }, "use:dresser");
         return;
       }
       // (the door, above: straight out from anywhere in the room, the owner: "Clicking on the door once should just
@@ -2052,6 +2292,7 @@ export function habitat() {
     }
     if (inYard() && storiesOn() && !pressed && onCircle(x, y)) { if (isEgg()) useThing("story"); else walkTo(FIRE_FRONT, "use:story"); return; } // (the Story Circle: a story)
     if (inYard() && trailOn() && !pressed && onNorthPath(x, y)) { if (isEgg()) useThing("trail"); else walkTo(NORTH_TOP, "use:trail"); return; } // the path north (or its waystone): up to the trail
+    if (inYard() && coveOn() && !pressed && onSouthPath(x, y)) { if (isEgg()) useThing("cove"); else walkTo(SOUTH_BOTTOM, "use:cove"); return; } // the path south: down to Lantern Cove
     if (inYard() && farmOn() && !pressed && (x < FARM_EDGE || (Math.abs(x - FARM_DOOR.x) < 18 && y > FARM_DOOR.y - 38 && y < FARM_DOOR.y + 6))) { // the farm: its gate, or anywhere along the yard's left edge
       if (isEgg()) useThing("farmgate"); else walkTo(FARM_DOOR, "use:farmgate");
       return;
@@ -2109,6 +2350,7 @@ export function habitat() {
     document.removeEventListener("keyup", onKeyUp);
     window.removeEventListener("blur", keysLetGo);
     window.removeEventListener("tamkeen-farm-move", onMove);
+    window.removeEventListener("tamkeen:flame", onFlame);
     cancelAnimationFrame(raf);
     clearInterval(timer);
     clearInterval(gardenTimer);

@@ -15,6 +15,7 @@
 import { TILE } from "./battlemap.js";
 import { HABITAT } from "./data.js";
 import { NORTH_PATH, NORTH_WAYSTONE } from "./glyphcave.js";
+import { SOUTH_PATH } from "./glyphcove.js";
 
 const [W, H] = HABITAT.size;
 export const YARD_COLS = W / TILE;   // 20: the yard, one window wide
@@ -24,7 +25,8 @@ export const WORLD_W = WORLD_COLS * TILE;
 
 // One letter per tile. g grass, d dirt, c cobbles, f flowers, t tall grass, s shallows, w deep water, b bridge (the
 // pier), H house wall, o wooden floor (inside; a doorway in a front wall), L the hall's stone wall, S stone floor,
-// F fence (the line along the farm's edge, its gap on the path: the owner, "A) Fence with a gate").
+// F fence (the line along the farm's edge, its gap on the path: the owner, "A) Fence with a gate"), a sand (the beach
+// along the pier's shore: the owner, 2026-11-29, "it should just be sand that goes into the water").
 const YARD = [
   "Ftggggggggfggttgsssg",
   "FHHHHHHgggfggggswwsg",
@@ -38,19 +40,21 @@ const YARD = [
 ];
 // the village, columns 20-55
 const VILLAGE = [
-  "ggggggggggggggggggggLLLLLLLLggswwwww",
-  "gggggggggggggHHHHHHgLSSSSSSLggswwwww",
-  "ggccccccccccgHooooHgLSSSSSSLggswwwww",
-  "ggccccccccccgHHoHHHgLLLSSLLLggswwwww",
-  "ggccccccccccgggcgggggggccgggggswwwww",
+  "ggggggggggggggggggggLLLLLLLLaaswwwww",
+  "gggggggggggggHHHHHHgLSSSSSSLaaswwwww",
+  "ggccccccccccgHooooHgLSSSSSSLaaswwwww",
+  "ggccccccccccgHHoHHHgLLLSSLLLaaswwwww",
+  "ggccccccccccgggcgggggggccgaaaaswwwww",
   "ggccccccccccdddcdddddddccdddddbbbbbw",
   "ddccccccccccddddddddddddddddddbbbbbw",
-  "ggccccccccccggggggggggggggggggswwwww",
-  "ggggggggggggggggggggggggggggggswwwww",
+  "ggccccccccccgggggggggggggggaaaswwwww",
+  "gggggggggggggggggggggggggaaaaaswwwww",
 ];
+// (the beach's edge wanders into the grass, as the cove's does: the owner, 2026-11-29, "The sand doesn't merge into the
+// grass here like it does in the other part of the village")
 const LAYOUT = YARD.map((row, i) => row + VILLAGE[i]);
 const LETTERS = { g: "grass", d: "dirt", c: "cobbles", f: "flowers", t: "tall_grass", F: "fence", s: "shallows", w: "deep_water", b: "bridge",
-  H: "house_wall", o: "wood_floor", L: "hall_wall", S: "stone_floor" };
+  H: "house_wall", o: "wood_floor", L: "hall_wall", S: "stone_floor", a: "sand" };
 
 // What stands on the field (battlemap.PROPS ids): x, y = the left tile of its foot and its row.
 const PROPS_HERE = [
@@ -68,6 +72,9 @@ const DECALS_HERE = [
   { id: "flowers", v: 1, x: 120, y: 92 }, { id: "flowers", v: 3, x: 214, y: 120 }, { id: "pebbles", v: 0, x: 92, y: 74 },
   { id: "tuft", v: 2, x: 34, y: 108 }, { id: "tuft", v: 0, x: 262, y: 84 }, { id: "pebbles", v: 2, x: 170, y: 104 },
   { id: "flowers", v: 5, x: 300, y: 112 },
+  // the beach: grass tufts where it meets the grass, shells by the water, a few pebbles
+  { id: "tuft", v: 0, x: 736, y: 62 }, { id: "tuft", v: 1, x: 744, y: 114 }, { id: "tuft", v: 2, x: 716, y: 130 },
+  { id: "shells", v: 0, x: 784, y: 16 }, { id: "shells", v: 1, x: 782, y: 120 }, { id: "pebbles", v: 1, x: 772, y: 40 },
 ];
 /** The cottage: its footprint (walls included) under a thatched roof with a chimney, and its door in the front wall. */
 export const COTTAGE = { x0: 1, y0: 1, w: 6, h: 3, door: { tx: 3, ty: 3 } };
@@ -128,9 +135,10 @@ const made = {};
 /** The yard as a battle-map object (battlemap.js format: tiles, props, decals, roofs), so the arena's drawing works on it.
  * `trophy`: with the trophy fish's deck at the pier (prototype "trophy_fish"). `boat`: with the steam boat's longer
  * pier and the deep water east of it (prototype "boat"). `trail`: with the path north to the Wellspring Trail
- * (prototype "glyph_cave", glyphcave.js NORTH_PATH: dirt up column 13 from the path to the window's top). */
-export function yardMap(trophy = false, boat = false, trail = false) {
-  const key = `${trophy ? "trophy" : "plain"}${boat ? "+boat" : ""}${trail ? "+trail" : ""}`;
+ * (prototype "glyph_cave", glyphcave.js NORTH_PATH: dirt up column 13 from the path to the window's top). `cove`: with
+ * the path south to Lantern Cove (prototype "lantern_cove", glyphcove.js SOUTH_PATH: dirt down column 33 off the road). */
+export function yardMap(trophy = false, boat = false, trail = false, cove = false) {
+  const key = `${trophy ? "trophy" : "plain"}${boat ? "+boat" : ""}${trail ? "+trail" : ""}${cove ? "+cove" : ""}`;
   if (made[key]) return made[key];
   const cols = worldCols(boat);
   const tiles = [];
@@ -142,16 +150,45 @@ export function yardMap(trophy = false, boat = false, trail = false) {
   if (trophy) for (let y = TROPHY_DECK.y0; y <= TROPHY_DECK.y1; y++) for (let x = TROPHY_DECK.x0; x <= TROPHY_DECK.x1; x++) tiles[at(x, y)] = "bridge";
   if (boat) { tiles[at(55, 5)] = "bridge"; tiles[at(55, 6)] = "bridge"; } // (the pier's end, where the boat is moored)
   if (trail) for (let y = NORTH_PATH.y0; y <= NORTH_PATH.y1; y++) tiles[at(NORTH_PATH.x, y)] = "dirt"; // (the path north)
+  if (cove) for (let y = SOUTH_PATH.y0; y <= SOUTH_PATH.y1; y++) tiles[at(SOUTH_PATH.x, y)] = "dirt"; // (the path south)
   const propTiles = tiles.map(() => null);
   const props = PROPS_HERE.map((p) => ({ ...p, w: footOf(p.id) }));
   for (const p of props) for (let k = 0; k < p.w; k++) if (p.x + k < cols) propTiles[at(p.x + k, p.y)] = p.id;
   made[key] = {
     seed: "yard", seedNum: 20261125, theme: "village", cols, rows: YARD_ROWS, width: cols * TILE, height: H, base: "grass",
-    light: "day", tiles, propTiles, under: tiles.map(() => null), props: props.sort((a, b) => a.y - b.y || a.x - b.x),
+    light: "day", tiles, propTiles, under: groundUnder(tiles, cols), props: props.sort((a, b) => a.y - b.y || a.x - b.x),
     decals: DECALS_HERE, ornaments: [], hazards: [], secrets: [],
     roofs: BUILDINGS.map((b) => ({ x0: b.x0, y0: b.y0, w: b.w, h: b.h, style: b.style, extras: b.extras, alpha: 1 })),
   };
   return made[key];
+}
+/** What lies under a tile where two grounds meet (battlemap chainAt's `under`). Every tile sits on the map's grass, so
+ * where two other grounds touched, grass showed as a thin rim between them. Beside the beach, sand: the water and the
+ * pier touching it (corners too, for the dual grid) keep their own layers on it (deep water on shallows), and the
+ * path's dirt beside it lies on it (the owner, 2026-11-29: "it looks like the sand has a grass outline ... it should
+ * just be sand that goes into the water"). And the cobbles touching the dirt path (the market square, the tavern's
+ * step, the hall's) lie on dirt ("the cobble coming out of the buildings still having a grass outline where it's
+ * meeting the dirt path"). And planks laid on land (the trophy fish's deck) lie on the ground that was there, not on
+ * water (a bridge's own `under` is deep water, which showed as a blue rim round the deck's landward edges). */
+function groundUnder(tiles, cols) {
+  const rows = tiles.length / cols;
+  const is = (x, y, id) => x >= 0 && y >= 0 && x < cols && y < rows && tiles[y * cols + x] === id;
+  const laid = (x, y) => (x < WORLD_COLS ? LETTERS[LAYOUT[y][x]] || "grass" : "deep_water"); // (the field before any planks)
+  const SAND = "sand", DIRT = "dirt";
+  const ground = (x, y, id) => is(x, y, id) || (id === SAND && is(x, y, "bridge") && laid(x, y) === SAND); // (planks on the sand count)
+  const near = (x, y, id, corners) => [[0, -1], [1, 0], [0, 1], [-1, 0], ...(corners ? [[-1, -1], [1, -1], [-1, 1], [1, 1]] : [])]
+    .some(([dx, dy]) => ground(x + dx, y + dy, id));
+  const ON_SAND = { shallows: [SAND], deep_water: [SAND, "shallows"], bridge: [SAND, "shallows", "deep_water"] };
+  return tiles.map((t, k) => {
+    const x = k % cols, y = Math.floor(k / cols);
+    if (t === "bridge" && !["shallows", "deep_water", "bridge"].includes(laid(x, y))) {
+      return laid(x, y) === DIRT && near(x, y, SAND, true) ? [SAND, DIRT] : [laid(x, y)]; // (the path, on the beach's sand)
+    }
+    if (ON_SAND[t] && near(x, y, SAND, true)) return ON_SAND[t];
+    if (t === DIRT && near(x, y, SAND, false)) return [SAND];
+    if (t === "cobbles" && near(x, y, DIRT, false)) return [DIRT];
+    return null;
+  });
 }
 const FOOT = { tree_fruit: 2, tree_round: 2, tree_poplar: 1, bush_flower: 1, bush: 1, stump: 1, boulder_mossy: 1,
   stall: 2, stall_cloth: 2, stall_bread: 2, well: 2, vendor_cart_flowers: 2, bench: 2 };
@@ -159,7 +196,7 @@ const footOf = (id) => FOOT[id] || 1;
 
 // (no water: the shallows were walked on until 2026-11-28, the owner: "The creature shouldn't be able to walk on the
 // water": the pond's edge, the harbour's shallows along the shore)
-const WALKABLE = new Set(["grass", "dirt", "cobbles", "flowers", "tall_grass", "bridge"]);
+const WALKABLE = new Set(["grass", "dirt", "cobbles", "flowers", "tall_grass", "bridge", "sand"]);
 /** The water tiles (the pond, the harbour): never walked on; the pier crosses them. */
 export const WATER = new Set(["shallows", "deep_water"]);
 /** The grid squares (room.js cells over YARD_WALK) the creature can't walk on: the cottage, the water, the props'
@@ -167,9 +204,9 @@ export const WATER = new Set(["shallows", "deep_water"]);
  * fish's deck and post (prototype "trophy_fish"; the post's foot is in the way, its deck walked on). `boat`: with the
  * steam boat's longer pier (prototype "boat"; the boat itself is on deep water). `trail`: with the path north and its
  * waystone (prototype "glyph_cave"; the waystone's foot is in the way). */
-export function yardBlocked(cellKeyOf, extra = new Set(), trophy = false, boat = false, trail = false) {
+export function yardBlocked(cellKeyOf, extra = new Set(), trophy = false, boat = false, trail = false, cove = false) {
   const out = new Set(extra);
-  const m = yardMap(trophy, boat, trail);
+  const m = yardMap(trophy, boat, trail, cove);
   const walk = yardWalk(boat);
   for (let y = walk.y0; y <= walk.y1; y += 2) {
     for (let x = walk.x0; x <= walk.x1; x += 2) {

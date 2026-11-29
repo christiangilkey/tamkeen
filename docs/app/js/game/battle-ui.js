@@ -16,7 +16,7 @@ import { dayNumber } from "../review/fsrs.js";
 import { sortFolders } from "../review/vocabedit.js";
 import { NONE, livePicks, pickList, picksName } from "../review/folderpicks.js";
 import { openModal } from "../components/modal.js";
-import { BADGES, BATTLE_UNLOCK_WORDS, LIVE_FORMS, LIVE_STYLE_TEXT, MOVE_STYLES, TYPES, beastById, liveMove } from "./data.js";
+import { BADGES, BATTLE_UNLOCK_WORDS, LIVE_FORMS, LIVE_STYLE_TEXT, MOVE_STYLES, TYPES, beastById, liveMove, said } from "./data.js";
 import { describe, stageOf } from "./genome.js";
 import { t } from "../i18n.js";
 import {
@@ -28,6 +28,7 @@ import { cardScale } from "./livebattle.js";
 import { CHALLENGE_MIN, challengeWords, folderWords } from "./challenge.js";
 import { LIMITS, cleanName, cleanProfile } from "./remote.js";
 import { FRAME, animatePortrait, composeCreature, icon } from "./render.js";
+import { feature } from "../prototype.js";
 import { icon as lineIcon } from "../icons.js";
 import { getGame, saveGame } from "./game.js";
 import { runLiveBattle } from "./livebattle-ui.js";
@@ -374,7 +375,7 @@ function gateBlock(game, gate) {
   } else {
     pic.innerHTML = `<img class="cr-egg" alt="" width="64" height="64" src="${ART}egg/${TYPES[game.creature.type] ? game.creature.type : "ember"}.png">`;
     title.textContent = t("Your egg hasn't hatched yet");
-    box.append(h(`<span>Reach today's goal to hatch it, then come back to battle.</span>`));
+    box.append(h(`<span>${feature("one_streak") ? "Finish today's flashcards to hatch it, then come back to battle." : "Reach today's goal to hatch it, then come back to battle."}</span>`));
   }
   b.append(box);
   return b;
@@ -616,7 +617,7 @@ export async function startFriendBattle(friend, row, { words = null, folder = nu
 
 export function badgeToast(id) {
   const b = BADGES.find((x) => x.id === id);
-  if (b) toast(`Badge earned: ${b.name}`).prepend(h(icon("badge")));
+  if (b) toast(`Badge earned: ${said(b, "name")}`).prepend(h(icon("badge")));
 }
 
 // ---------- the questions' wrong answers ----------

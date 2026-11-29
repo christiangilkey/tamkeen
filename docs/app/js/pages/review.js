@@ -52,6 +52,8 @@ import { BACK_CHOICES, BACK_MAX, BACK_MIN, BOOST, answered as speedAnswered, bar
 import { icon } from "../icons.js";
 import { appOut } from "../appvolume.js";
 import { cardPicture } from "../components/cardpic.js";
+import { feature } from "../prototype.js";
+import { CONTENT_WORDS, moreWordsShown, openMoreWords } from "../review/morewords.js";
 
 const MORE_NEW = 10;      // "Learn 10 more new words" at the end of a session
 const KEY_GUARD_MS = 250; // a key held down while the card turns must not answer it too
@@ -183,6 +185,9 @@ async function play(el, frames, options) {
  *   setFolder    (word, uid, on) => Promise, puts a word in a folder or takes it out
  *   newFolder    () => Promise<folder | null>, makes a folder (its name asked)
  *   onClose      called when the reviewer is put away
+ *   chooseFolder ({close}) => void, "Choose another folder" in "Get more words" on "All caught up" (prototype
+ *                "more_words", review/morewords.js): the folder picker for where the reviewer is; `close()` puts the
+ *                reviewer away first, for a picker on the page under it (null: no folder row)
  * Docked beside a game (prototype "review_play", game/reviewplay.js), the same reviewer with every card answered the
  * same way (the one `grade` below), drawn in a box of the game's page instead of over the whole screen:
  *   dock         the box to draw it in (null: over the whole screen, as from the Vocab page)
@@ -197,7 +202,7 @@ async function play(el, frames, options) {
  */
 export function openReview({ words, allWords = words, log, scope = "", playSnippet, say = null, onDelete = () => {},
   folders = () => [], setFolder = async () => false, newFolder = async () => null, onClose = () => {}, extraNew = 0,
-  dock = null, onTurn = null, onAnswer = null, hold = () => false, onPractice = null }) {
+  dock = null, onTurn = null, onAnswer = null, hold = () => false, onPractice = null, chooseFolder = null }) {
   if (document.querySelector(".rv")) return null;
   const cards = states(log);
   let perDay = newPerDay();
@@ -1026,7 +1031,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
       todo = requeue(todo.slice(1), word);
     }
     const cleared = remembered && !plan(allWords, cards, dayNumber(), 0).due.length;  // nothing left due anywhere
-    const earned = reward({ type: "review", quiet: true, cleared });
+    const earned = reward({ type: "review", quiet: true, cleared, fresh: !before }); // (fresh: a new word's first answer)
     if (earned) session.xp += earned.xp;
     // A remembered card rolls for a reward; a missed one ends the run of right answers (game/loot.js).
     const lucky = rollCard({ correct: remembered, ms: entry[3] + carryMs, uid, due: !extras.has(uid), extra: extras.has(uid) });
@@ -1320,6 +1325,9 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
     const minutes = Math.max(1, Math.round(sessionWatch.ms() / 60000));
     const dayName = (n) => (n === 1 ? "Tmrw" : new Date(Date.now() + n * 86400000).toLocaleDateString(undefined, { weekday: "short" }));
     const more = Math.min(MORE_NEW, p.waiting);
+    // "Get more words" (prototype "more_words"): over the whole screen under the line it answers; docked beside a game,
+    // with the buttons, which stay in view while the rest of the summary scrolls
+    const getMoreShown = moreWordsShown(feature("more_words"), studied);
     $(".rv-wrap").hidden = true;
     actions.hidden = true;
     lean(0);
@@ -1332,6 +1340,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
       <p>${studied
         ? `${session.answered} card${session.answered === 1 ? "" : "s"} in about ${minutes} minute${minutes === 1 ? "" : "s"}${scope ? ` · ${esc(scope)}` : ""}.`
         : p.waiting ? "Nothing is due, and today's new words are done." : mem.learned ? "Nothing is due right now. Your words are resting." : "Save some words with a meaning and they will turn up here."}</p>
+      ${getMoreShown && !dock ? `<button type="button" class="rv-get">Get more words</button>` : ""}
       <div class="rv-stats">
         <div><b>${studied ? tried.size : mem.learned}</b><span>${studied ? "words reviewed" : "words learned"}</span></div>
         <div><b>${studied ? session.started : mem.strong}</b><span>${studied ? "new words started" : "known for 3 weeks +"}</span></div>
@@ -1346,11 +1355,19 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
         ${more ? `<button type="button" class="rv-more">Learn ${more} more new word${more === 1 ? "" : "s"}</button>` : ""}
         ${dock && onPractice ? `<button type="button" class="rv-practice">Keep playing</button>` : ""}
         <button type="button" class="rv-done">Done</button>
+        ${getMoreShown && dock ? `<button type="button" class="rv-get">Get more words</button>` : ""}
       </div>`;
     panel.querySelector(".rv-done").onclick = () => close();
     // (docked beside a game, prototype "practice_round": practice on words already learned, game/reviewplay.js)
     const keepPlaying = panel.querySelector(".rv-practice");
     if (keepPlaying) keepPlaying.onclick = () => onPractice();
+    // "Get more words" (prototype "more_words"): only a box of two ways; it never adds a word itself
+    const getMore = panel.querySelector(".rv-get");
+    if (getMore) getMore.onclick = () => openMoreWords({
+      chooseFolder: chooseFolder ? () => chooseFolder({ close: () => close() }) : null,
+      inGame: Boolean(dock),
+      findWords: () => leaveFor(CONTENT_WORDS),
+    });
     const found = panel.querySelector(".rv-finds");
     if (found) {
       for (let i = TIERS.length - 1; i >= 0; i--) {
@@ -1684,6 +1701,14 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
     if (inHistory && !byHistory) history.back();
     onClose();
     window.dispatchEvent(new Event("tamkeen:review-closed")); // the session's answers go to the other devices now (app.js)
+  }
+  /** Put the reviewer away (docked: the game page under it closes with it) and open another page. Over the whole
+   * screen its own history step becomes that page, so Back from there comes back to the page under the reviewer. */
+  function leaveFor(hash) {
+    const replace = inHistory;
+    inHistory = false;  // (no history.back() as it closes: the step is replaced instead)
+    close();
+    if (replace) location.replace(hash); else location.hash = hash;
   }
   $(".rv-x").onclick = () => close();
   $(".rv-undo").onclick = takeBack;
