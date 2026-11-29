@@ -7,14 +7,10 @@ written here; nothing is random. Writes the plans the checks read (a letter may 
 - pillar.txt (20 x 52): a weathered carved column for the ruins (and the cave): a capital with a top slab and a
   rounded moulding, a fluted shaft with a crack and a chipped edge, the carved glyph (a groove round a cyan inlay, 26
   px above the foot, where the cave's light falls on it), moss creeping up from a stepped base;
-- cave_mouth.txt (64 x 56): the cave's way in, cut into the hill's own rock: layered slabs, a brow of moss and grass,
-  the opening going down into the dark (steps fading away, a faint cyan glow deep inside), roots and moss hanging from
-  its lip, a carved keystone glyph, stones and pebbles at its foot;
 - waystone.txt, waystone_unlit.txt (16 x 32): a standing stone with a weathered top, lichen, a carved ring that glows
   cyan when lit, moss and stones at its foot;
-- hill_rocks.txt (32 x 24): two mossy rocks half sunk in the hilltop above the cave (in place of the battle props'
-  little boulder there).
-(They replace trail_props.py's cave_mouth and waystones and cave_props.py's pillar.)
+(They replace trail_props.py's waystones and cave_props.py's pillar. The cave mouth and the rocks on the hill above it
+were drawn here first, as smooth boulders; the owner didn't like them, and they are cave_granite.py's now.)
 """
 from pathlib import Path
 
@@ -150,134 +146,6 @@ def pillar():
     return p
 
 
-# ---------------------------------------------------------------- shared: a rock slab in the village rocks' ramp
-def slab(g, x0, y0, x1, y1, cut=2, top=2):
-    """A slab of the hill's rock filling x0..x1, y0..y1 (its outline included), its corners cut `cut` px round: its top
-    face (the first `top` rows inside, pale), its front lit from the left and in shade on the right, its underside dark."""
-    w = x1 - x0
-    for y in range(y0, y1 + 1):
-        c = max(0, cut - (y - y0), cut - (y1 - y))  # (how far in this row's ends are, at the corners)
-        a, b = x0 + c, x1 - c
-        for x in range(a, b + 1):
-            edge = x in (a, b) or y in (y0, y1)
-            if edge:
-                g.put(x, y, "K"); continue
-            t = (x - x0) / w
-            if y <= y0 + top:
-                ch = "h" if t < 0.55 else "g"
-            elif y >= y1 - 1:
-                ch = "b"
-            elif y == y0 + top + 1:
-                ch = "g" if t < 0.3 else "f" if t < 0.7 else "e"  # (the top face's front edge catches the light)
-            else:
-                ch = "g" if t < 0.12 else "f" if t < 0.38 else "e" if t < 0.66 else "d" if t < 0.86 else "c"
-            g.put(x, y, ch)
-
-
-def boulder(g, cx, cy, rx, ry, dark=0):
-    """A rounded rock of the village rocks' ramp centred on (cx, cy), rx by ry: shaded in bands as the village rocks are,
-    pale on its upper left where the light comes from, dark on its lower right, the outline round it. `dark`: a step
-    darker all over (a rock further back, or in another's shade)."""
-    ramp = "hgfedcb"
-    for y in range(int(cy - ry) - 1, int(cy + ry) + 2):
-        for x in range(int(cx - rx) - 1, int(cx + rx) + 2):
-            u, v = (x - cx) / rx, (y - cy) / ry
-            if u * u + v * v > 1:
-                continue
-            outside = lambda X, Y: ((X - cx) / rx) ** 2 + ((Y - cy) / ry) ** 2 > 1
-            if any(outside(x + dx, y + dy) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))):
-                g.put(x, y, "K"); continue
-            t = 0.55 * u + 0.75 * v  # (away from the light: higher)
-            k = 0 if t < -0.45 else 1 if t < -0.15 else 2 if t < 0.15 else 3 if t < 0.4 else 4 if t < 0.65 else 5 if t < 0.85 else 6
-            g.put(x, y, ramp[min(6, k + dark)])
-
-
-# ---------------------------------------------------------------- the cave mouth (64 x 56)
-def cave_mouth():
-    g = Grid(64, 56)
-    # the rocks piled round it, back to front: two capping the top, the big ones either side, the one over the way in
-    boulder(g, 24, 11, 11, 8, dark=1)
-    boulder(g, 42, 12, 10, 7, dark=1)
-    boulder(g, 12, 34, 12, 18)
-    boulder(g, 52, 33, 11, 19)
-    boulder(g, 32, 20, 17, 10)
-    # the way in: an arch cut into them (its top a half circle round (32, 37), r 11), going down into the dark
-    def inside(x, y):
-        if y < 26 or y > 52 or x < 21 or x > 43:
-            return False
-        return y >= 37 or (x - 32) ** 2 + (y - 37) ** 2 <= 11 ** 2
-    for y in range(24, 53):
-        for x in range(19, 46):
-            if not inside(x, y):
-                continue
-            d = min([k for k in range(1, 5) if not all(inside(x + dx * k, y + dy * k) for dx, dy in ((1, 0), (-1, 0), (0, -1)))] or [5])
-            g.put(x, y, "z" if d == 1 else "y" if d <= 3 else "x")
-    # its rim: the rock's edge turned to the dark, in shade on the left side (it faces away from the light), lit on the
-    # right side (it faces the light), the arch's top edge dark
-    for y in range(24, 53):
-        row = [x for x in range(19, 46) if inside(x, y)]
-        if not row:
-            continue
-        a, b = row[0], row[-1]
-        g.put(a - 1, y, "K"); g.put(a - 2, y, "b")
-        g.put(b + 1, y, "K"); g.put(b + 2, y, "f")
-    for x in range(21, 44):
-        top = min(y for y in range(24, 53) if inside(x, y))
-        g.put(x, top - 1, "K")
-        g.put(x, top - 2, "c" if abs(x - 32) > 6 else "d")
-    # steps going down, faint (rows 45 and 49), and a cyan glow from deep inside where they end (row 41)
-    for y, x0, x1 in ((45, 26, 38), (49, 24, 40)):
-        for x in range(x0, x1 + 1):
-            g.put(x, y, "z")
-    g.pts("G", [(29, 41), (30, 41), (34, 41), (35, 41), (31, 40), (33, 40)])
-    g.pts("C", [(31, 41), (32, 41), (33, 41), (32, 40)])
-    # the glyph carved over the way in (40 px above the foot, where its light falls): a groove round a cyan diamond
-    g.pts("G", [(32, 13), (31, 14), (33, 14), (30, 15), (34, 15), (31, 16), (33, 16), (32, 17)])
-    g.pts("C", [(32, 14), (31, 15), (33, 15), (32, 16)])
-    g.put(32, 15, "a")
-    # cracks in the rocks, a pale lip above each
-    g.pts("a", [(6, 27), (7, 28), (8, 28), (9, 29), (10, 30), (4, 40), (5, 41), (6, 41), (7, 42)])
-    g.pts("h", [(6, 26), (7, 27), (9, 28), (4, 39), (5, 40)])
-    g.pts("a", [(55, 24), (56, 25), (57, 25), (58, 26), (54, 38), (55, 39), (56, 39), (57, 40)])
-    g.pts("g", [(55, 23), (57, 24), (54, 37), (56, 38)])
-    g.pts("a", [(22, 22), (23, 23), (24, 23), (41, 21), (42, 22), (43, 22)])
-    g.pts("g", [(22, 21), (23, 22), (41, 20), (42, 21)])
-    # weathering pits and lichen
-    g.pts("c", [(8, 35), (16, 46), (56, 33), (50, 44), (25, 8), (44, 9)])
-    g.pts("h", [(7, 34), (55, 32), (24, 7)])
-    g.pts("N", [(13, 37), (58, 42), (47, 19)])
-    # moss and grass on the rocks' tops
-    g.pts("M", [(19, 4), (20, 4), (21, 4), (22, 4), (18, 5), (19, 5), (23, 5), (24, 4), (39, 6), (40, 6), (41, 6), (42, 5),
-                (17, 13), (18, 13), (19, 12), (45, 12), (46, 12), (5, 18), (6, 18), (7, 17), (47, 15), (48, 15), (49, 15)])
-    g.pts("N", [(20, 3), (21, 3), (22, 3), (25, 4), (40, 5), (43, 5), (19, 11), (46, 11), (6, 17), (48, 14)])
-    g.pts("P", [(21, 2), (23, 3), (41, 4), (7, 16), (47, 14)])
-    g.pts("m", [(18, 6), (20, 5), (22, 5), (43, 7), (16, 14), (47, 13), (4, 19), (8, 18), (46, 16), (50, 16)])
-    g.pts("n", [(17, 6), (15, 15), (51, 17)])
-    g.pts("N", [(26, 2), (27, 1), (28, 2), (37, 4), (38, 3), (31, 2), (32, 1)])
-    g.pts("M", [(27, 2), (38, 4), (32, 2)])
-    # roots and moss hanging from the arch's top into the dark
-    g.pts("r", [(25, 28), (25, 29), (26, 30), (26, 31), (26, 32), (38, 28), (38, 29), (39, 30), (39, 31), (31, 26), (31, 27)])
-    g.pts("R", [(25, 30), (38, 30), (31, 28)])
-    g.pts("M", [(28, 27), (28, 28), (29, 29), (35, 27), (35, 28), (35, 29), (34, 26)])
-    g.pts("m", [(28, 29), (29, 30), (35, 30), (36, 31), (34, 27)])
-    g.pts("N", [(27, 27), (36, 27), (33, 26)])
-    # stones at its foot: a round one at the left, a flatter one at the right, pebbles
-    boulder(g, 5, 49, 5, 4)
-    boulder(g, 58, 50, 5, 3)
-    g.pts("M", [(3, 46), (4, 46), (5, 45), (57, 47)])
-    g.pts("N", [(4, 45), (58, 47)])
-    g.pts("K", [(14, 52), (15, 51), (16, 52), (15, 52), (47, 52), (48, 51), (49, 52), (48, 52)])
-    g.pts("g", [(15, 52)])
-    g.pts("f", [(48, 52)])
-    # the threshold, worn where feet step, and the foot of it all
-    g.run(52, 20, "KbccccccccccccccccccccccbK")
-    g.run(53, 1, "K" * 62)
-    # the shadow along its foot
-    g.run(54, 3, "s" * 58)
-    g.run(55, 8, "s" * 48)
-    return g
-
-
 # ---------------------------------------------------------------- the waystones (16 x 32), lit and unlit
 def waystone(lit):
     w = Grid(16, 32)
@@ -321,33 +189,8 @@ def waystone(lit):
     return w
 
 
-# ---------------------------------------------------------------- the rocks on the hill above the cave (32 x 24)
-def hill_rocks():
-    g = Grid(32, 24)
-    boulder(g, 20, 13, 10, 8, dark=1)
-    boulder(g, 10, 15, 8, 6)
-    # half sunk in the hill: grass and moss round their feet
-    g.run(20, 2, "mMNMmmMNMmmMNMMmmNMMmmMNMmmMm"[:28])
-    g.run(21, 1, "nmMmnnmMmnnmMmmnnmMmnnmMmnnmn"[:30])
-    g.pts("N", [(4, 19), (13, 19), (24, 19), (29, 19), (8, 18)])
-    g.pts("P", [(5, 18), (25, 18)])
-    # moss and lichen on their tops, a crack
-    g.pts("M", [(7, 10), (8, 10), (9, 9), (10, 9), (16, 6), (17, 6), (18, 5), (19, 5), (20, 5), (21, 6)])
-    g.pts("N", [(8, 9), (18, 4), (19, 4), (11, 9)])
-    g.pts("m", [(7, 11), (16, 7), (22, 6)])
-    g.pts("a", [(22, 10), (23, 11), (24, 11), (25, 12)])
-    g.pts("g", [(22, 9), (24, 10)])
-    g.pts("c", [(6, 14), (27, 9)])
-    # the shadow
-    g.run(22, 3, "s" * 26)
-    g.run(23, 7, "s" * 18)
-    return g
-
-
 if __name__ == "__main__":
     pillar().write("pillar")
-    cave_mouth().write("cave_mouth")
     waystone(True).write("waystone")
     waystone(False).write("waystone_unlit")
-    hill_rocks().write("hill_rocks")
     print("written")
