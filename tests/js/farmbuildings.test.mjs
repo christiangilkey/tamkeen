@@ -89,7 +89,7 @@ test("Echo Shell: on a listening day every word grows every plant more (growth, 
   assert.deepEqual(farmJobs(s, Math.random, day(3)).watered, [], "the shell waters nothing itself");
 });
 
-test("Page Lantern: on a reading day plants near it grow twice as much from words and waterings; Memory Stone: better harvest luck", () => {
+test("Page Lantern: on a reading day plants near it grow twice as much from words and waterings; Owl Roost: better harvest luck", () => {
   const s = game([slot("page_lantern", 1, BUILD_SPOTS[0])]); // (its first spot by the entrance: beside the field's east columns)
   buySeeds(s, s.idle, "wheat", 1, day(0));
   plant(s, "0,2", "wheat", day(0));
@@ -152,7 +152,7 @@ test("nothing on the farm overlaps: six fully grown buildings in their spots, th
   assert.deepEqual(on.map((b) => [b.x, b.y]), SPOTS.map((p) => [p.x, p.y]), "a farm of grown buildings stands in its spots as laid out");
 });
 
-// (the owner, 2026-11-28: "Some of the buildings are overlapping in the farm": the Memory Stone over the Echo Shell)
+// (the owner, 2026-11-28: "Some of the buildings are overlapping in the farm": the Memory Stone (now the Owl Roost) over the Echo Shell)
 test("no two buildings' footprints overlap or touch at any tier, in their spots or wherever an old save put them; nor decorations", async () => {
   const { FIXED, GAP, UPGRADE_SPOTS, boxOf, overlaps } = await import("../../web/js/game/farmmap.js");
   const { DECOR, decorOn } = await import("../../web/js/game/farm.js");
@@ -179,7 +179,7 @@ test("no two buildings' footprints overlap or touch at any tier, in their spots 
     s.farm = { decor: Array.from({ length: Math.floor(rnd() * 10) }, () => ({ id: DECOR[Math.floor(rnd() * DECOR.length)].id, x: Math.round(rnd() * 576), y: Math.round(rnd() * 144) })) };
     check(s, `save ${run}`);
   }
-  // the Memory Stone fully grown beside the Echo Shell, as on the owner's farm
+  // the Owl Roost fully grown beside the Echo Shell, as on the owner's farm
   const owner = game([slot("memory_stone", 3), slot("echo_shell", 3)]);
   const [stone, shell] = buildingsOn(owner);
   assert.ok(shell.x - shell.w / 2 - (stone.x + stone.w / 2) >= GAP, "grass between the stone and the shrine");

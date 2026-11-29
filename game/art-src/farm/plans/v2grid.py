@@ -26,14 +26,15 @@ class Grid:
             for i, ch in enumerate(row):
                 self.put(x0 + i, y0 + j, ch)
 
-    def write(self, name):
+    def write(self, name, where=None):
         used = sorted({c for r in self.g for c in r} - {"."})
         missing = [c for c in used if c not in self.pal]
         assert not missing, f"no colour for {missing}"
-        lines = [f"# {name} (planned by hand: game/art-src/farm/plans/{name}.py)", f"SIZE {self.w} {self.h}"]
+        home = f"game/art-src/{Path(where).parent.name}/plans" if where else "game/art-src/farm/plans"
+        lines = [f"# {name} (planned by hand in {home})", f"SIZE {self.w} {self.h}"]
         lines += [f"{k}={self.pal[k]}" for k in used]
         lines += ["".join(r) for r in self.g]
-        Path(__file__).with_name(f"{name}.txt").write_bytes(("\n".join(lines) + "\n").encode("utf-8"))
+        (Path(where) / f"{name}.txt" if where else Path(__file__).with_name(f"{name}.txt")).write_bytes(("\n".join(lines) + "\n").encode("utf-8"))
         print("wrote", name, self.w, "x", self.h, len(used), "letters")
 
 

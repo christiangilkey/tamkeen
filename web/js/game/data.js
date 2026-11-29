@@ -564,7 +564,7 @@ export const STRUCTURES = [
     need: { stat: "lookups", n: 30, text: "Look up 30 words" } },
   { id: "ink_well", name: "Ink Well", rate: 34, cost: 500, trait: "collector", text: "A small well of ink. Does best for collectors of words.",
     need: { stat: "words", n: 50, text: "Save 50 words" } },
-  { id: "memory_stone", name: "Memory Stone", rate: 55, cost: 1600, trait: "collector", text: "A carved stone that keeps what you know. Does best for collectors.",
+  { id: "memory_stone", name: "Owl Roost", rate: 55, cost: 1600, trait: "collector", text: "A perch for wise owls who never forget. Does best for collectors.",
     need: { mature: 5, text: "Know 5 words well (through battles)" } },
   { id: "star_loom", name: "Star Loom", rate: 90, cost: 5000, trait: null, text: "A loom that weaves starlight. Steady for everyone.",
     need: { stardust: 1, text: "Release a grown creature once" } },
