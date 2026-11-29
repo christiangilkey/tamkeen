@@ -63,5 +63,15 @@ test("the Games badge, the friends list and the friend bar all show it", () => {
   const css = read("web/css/app.css");
   assert.match(css, /\.streak-fire \{[^}]*width: var\(--sf-w\);[^}]*margin-inline-start: var\(--s-4\);/);
   assert.match(css, /@keyframes sf-flicker \{ from \{ background-position-x: var\(--sf-x\); \} to \{ background-position-x: calc\(var\(--sf-x\) - 96px\); \} \}/);
-  for (const [s, w, x] of [[2, 14, -6], [3, 18, -4], [4, 20, -4]]) assert.match(css, new RegExp(`\\.streak-fire\\.s${s} \\{ --sf-w: ${w}px; --sf-x: ${x}px; \\}`));
+  for (const [s, w, x, y] of [[2, 14, -6, 3], [3, 18, -4, 1], [4, 20, -4, 0]]) assert.match(css, new RegExp(`\\.streak-fire\\.s${s} \\{ --sf-w: ${w}px; --sf-x: ${x}px; --sf-y: ${y}px; \\}`));
+});
+
+test("each flame is centred on the number's digits, not sitting low (the owner, 2026-11-28)", () => {
+  const css = read("web/css/app.css");
+  // the small flames are drawn at the foot of their frame: each stage is lifted by --sf-y (stage 1 by 5px, the default)
+  assert.match(css, /\.streak-fire \{[^}]*--sf-y: 5px;/);
+  assert.match(css, /\.streak-fire::before \{[^}]*top: calc\(\(var\(--sf-box\) - 24px\) \/ 2 - var\(--sf-y\) \+ var\(--sf-dy, 0px\)\);/);
+  assert.match(css, /\.streak-fire\.s5, \.streak-fire\.s6 \{[^}]*--sf-y: 0px; \}/);
+  // the friend chip and the game bar follow their digits' middle, 1px below the line's
+  assert.match(css, /\.name-streak \.streak-fire, \.gb-flame \.streak-fire \{ --sf-box: 16px; --sf-dy: 1px; \}/);
 });

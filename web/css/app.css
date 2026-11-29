@@ -1242,19 +1242,25 @@ button:active:not(:disabled), .btn:active, .continue-btn:active, .continue-row:a
    The box keeps the line's height (--sf-box) and the flame overflows it evenly, so the badge stays the size it was;
    it is only as wide as the stage's drawing (--sf-w, the frame shifted by --sf-x), so the gap to the number and the
    pill's end padding are the same at every stage. Faster flicker as it grows. Still under "reduce motion", paused
-   while the page is hidden; grey and still with no streak; faded and still while today's cards are still to do. */
-.streak-fire { --sf-box: 20px; --sf-w: 12px; --sf-x: -8px; position: relative; display: inline-block; flex: none;
+   while the page is hidden; grey and still with no streak; faded and still while today's cards are still to do.
+   The small flames are drawn at the foot of their 12px frame, so each stage is lifted (--sf-y) until its drawing's
+   middle meets the middle of the number's digits (the owner, 2026-11-28: "too low. It's not centred"). */
+.streak-fire { --sf-box: 20px; --sf-w: 12px; --sf-x: -8px; --sf-y: 5px; position: relative; display: inline-block; flex: none;
   width: var(--sf-w); height: var(--sf-box); margin-inline-start: var(--s-4); } /* (with the gap: 8px from the number) */
-.name-streak .streak-fire, .gb-flame .streak-fire { --sf-box: 16px; }
-.streak-fire::before { content: ""; position: absolute; inset-inline: 0; top: calc((var(--sf-box) - 24px) / 2); height: 24px;
+/* (in the smaller friend chip and game bar the digits' middle sits 1px below the line's middle: --sf-dy follows it) */
+.name-streak .streak-fire, .gb-flame .streak-fire { --sf-box: 16px; --sf-dy: 1px; }
+.streak-fire::before { content: ""; position: absolute; inset-inline: 0; height: 24px;
+  top: calc((var(--sf-box) - 24px) / 2 - var(--sf-y) + var(--sf-dy, 0px));
   background: url("../game-art/ui/streak/streak_1.png") var(--sf-x) 0 / 96px 24px no-repeat; image-rendering: pixelated;
   animation: sf-flicker 680ms steps(4) infinite; }
 @keyframes sf-flicker { from { background-position-x: var(--sf-x); } to { background-position-x: calc(var(--sf-x) - 96px); } }
-/* each stage's drawn columns across its frames (game/art-src/ui/streak/plans): 4-9, 3-9, 2-10, 2-11, 0-11, 0-11 */
-.streak-fire.s2 { --sf-w: 14px; --sf-x: -6px; }
-.streak-fire.s3 { --sf-w: 18px; --sf-x: -4px; }
-.streak-fire.s4 { --sf-w: 20px; --sf-x: -4px; }
-.streak-fire.s5, .streak-fire.s6 { --sf-w: 24px; --sf-x: 0px; }
+/* each stage's drawn columns across its frames (game/art-src/ui/streak/plans): 4-9, 3-9, 2-10, 2-11, 0-11, 0-11;
+   its drawn rows (the tip's top on average over the 4 frames, down to row 11): 4.75, 2.75, 1, 0.5, 0.25, 0, so the
+   lift is that many px at 2x (rounded): 5, 3, 1, 0, 0, 0 */
+.streak-fire.s2 { --sf-w: 14px; --sf-x: -6px; --sf-y: 3px; }
+.streak-fire.s3 { --sf-w: 18px; --sf-x: -4px; --sf-y: 1px; }
+.streak-fire.s4 { --sf-w: 20px; --sf-x: -4px; --sf-y: 0px; }
+.streak-fire.s5, .streak-fire.s6 { --sf-w: 24px; --sf-x: 0px; --sf-y: 0px; }
 .streak-fire.s2::before { background-image: url("../game-art/ui/streak/streak_2.png"); animation-duration: 600ms; }
 .streak-fire.s3::before { background-image: url("../game-art/ui/streak/streak_3.png"); animation-duration: 520ms; }
 .streak-fire.s4::before { background-image: url("../game-art/ui/streak/streak_4.png"); animation-duration: 480ms; }
