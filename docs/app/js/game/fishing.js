@@ -22,7 +22,7 @@ import { answerQuestion, battleWordsFor, checkBadges, dayKey, dayNumber, fade, p
 import { rng } from "./genome.js";
 import { hideAnswer } from "../review/deck.js";
 import { feed } from "./idle.js";
-import { LEGENDARY, TIERS, rollAnswer } from "./loot.js";
+import { EPIC, LEGENDARY, TIERS, rollAnswer } from "./loot.js";
 import "./boat.js"; // (with the steam boat, prototype "boat", the starting pond is Lantern bay: boat.js applyLanternBay)
 
 export { FISH, PONDS, RODS, TANKS, TANK_SIZE, fishById, fishOf, pondById };
@@ -450,6 +450,25 @@ export function sellCommon(state) {
   const f = fishingOf(state);
   const idx = f.bag.map((x, i) => (x.t <= 1 ? i : -1)).filter((i) => i >= 0);
   return { n: idx.length, coins: sell(state, idx) };
+}
+
+/**
+ * What "Sell all" would sell (the owner, 2026-11-28: "There should be a sell all button in the basket for fish too"):
+ * EVERY fish in the basket, whatever its rarity, the week's biggest catch too (the owner's answer the same day: "Sell
+ * all should sell everything in the basket, Legendary and up too, except fish that are placed in the aquarium"). The
+ * aquarium's fish are in `tank`, not the basket, so they are never touched; the week's record (`week.best`) is a
+ * record of the catch and stays. Returns {indexes, n, coins, rare: how many of the fish are Epic or rarer (the popup
+ * says so before anything is sold)}.
+ */
+export function sellAllPlan(state) {
+  const f = fishingOf(state);
+  const indexes = f.bag.map((_, i) => i);
+  return { indexes, n: indexes.length, coins: f.bag.reduce((n, x) => n + x.w, 0), rare: f.bag.filter((x) => x.t >= EPIC).length };
+}
+/** Sell everything in the basket (sellAllPlan): returns {n, coins}. */
+export function sellAll(state) {
+  const plan = sellAllPlan(state);
+  return { n: plan.n, coins: sell(state, plan.indexes) };
 }
 
 /** Feed the basket's fish at `index` to the creature out in the habitat (a meal: up to idle.FEEDS_PER_DAY a day, and

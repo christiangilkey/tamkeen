@@ -844,6 +844,23 @@ body.rv-open { overflow: hidden; }
 /* Practice ("Keep playing", prototype practice_round): marked as practice in teal (plum means a new word), and a Done. */
 .rp-practice-tag { align-self: center; padding: var(--s-4) var(--s-12); border-radius: var(--r-pill); corner-shape: round; background: var(--teal); color: var(--teal-ink);
   font-size: var(--fs-12); font-weight: 700; }
-.rp-practice-done { align-self: center; min-height: 44px; padding: 0 var(--s-24); border: 1px solid color-mix(in srgb, var(--game-on) 30%, transparent); border-radius: var(--r-s); background: none; color: var(--game-on);
-  font: inherit; font-size: var(--fs-16); font-weight: 700; }
+/* Done: a raised pixel button like the meanings (the owner, 2026-11-28: it was a plain outlined button) */
+.rp-practice-done { align-self: center; min-height: 44px; padding: 0 var(--s-24); border: 0; border-radius: 0; clip-path: polygon(0 4px, 4px 4px, 4px 0, calc(100% - 4px) 0, calc(100% - 4px) 4px, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) calc(100% - 4px),
+    calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 4px), 0 calc(100% - 4px));
+  background: var(--game-night-3); color: var(--game-on); border-bottom: 5px solid color-mix(in srgb, var(--game-black) 45%, var(--game-night-3));
+  font: inherit; font-size: var(--fs-16); font-weight: 700; transition: transform .06s, border-bottom-width .06s; }
+.rp-practice-done:active { transform: translateY(3px); border-bottom-width: 2px; }
+@media (prefers-reduced-motion: reduce) { .rp-practice-done { transition: none; } }
+/* "Get words" on the Review banner (pages/vocab.js openGetWords): two ways to get more words, as full-width rows */
+.gw { display: flex; flex-direction: column; margin: 0 calc(-1 * var(--s-24)); }
+.gw-opt { display: flex; align-items: center; gap: var(--s-12); width: 100%; min-height: 0; padding: var(--s-16) var(--s-24); border: 0; border-radius: 0;
+  background: none; color: var(--ink); text-align: start; white-space: normal; }
+.gw-opt + .gw-opt { border-top: 1px solid var(--line); }
+.gw-opt svg { flex: none; color: var(--ink-2); }
+:dir(rtl) .gw-opt svg { transform: scaleX(-1); }
+.gw-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--s-4); }
+.gw-text strong { font-size: var(--fs-16); font-weight: 600; }
+.gw-text span { font-size: var(--fs-14); font-weight: 400; line-height: var(--lh-text); color: var(--ink-2); }
+.gw-text .gw-empty { color: var(--teal); font-weight: 600; }
+.gw-text .gw-empty[hidden] { display: none; }
 .rv-panel-actions .rv-practice { background: var(--teal); color: #fff; }

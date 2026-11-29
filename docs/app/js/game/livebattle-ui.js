@@ -18,7 +18,7 @@ import { isType } from "./remote.js";
 import { announce, getGame, saveGame, sfx } from "./game.js";
 import { HUNGRY_PERCENT, wantedFood } from "./hunger-ui.js";
 import * as social from "../social.js";
-import { badgeToast, battleDictionary, moveHelp, moveLine, openBattleMenu } from "./battle-ui.js";
+import { badgeToast, battleDictionary, moveHelp, moveLine, moveTagText, openBattleMenu } from "./battle-ui.js";
 import * as arena from "./battlemap.js";
 import { HAZARDS, ORNAMENTS, PROPS, ROOFS, ROOF_EXTRAS, TERRAIN, drawLayers, generateMap, roofRows } from "./battlemap.js";
 import { AIM_S, COMBO, answer, axeAngle, battleResult, crackAt, fire, input, newLiveBattle, spendHint, spikeFrame, step, usePotion, view } from "./livebattle.js";
@@ -1127,6 +1127,11 @@ export function runLiveBattle(setup, vocab) {
       // the pill: the element's name (a move of no element: its style, "Guard", "Strike"...)
       btn.querySelector(".lb-pill").textContent = element ? TYPES[element].name : MOVE_STYLES[m.style].name;
       btn.title = `${moveLine(m)}. ${moveHelp(m)}`;
+      if (feature("move_labels")) { // what it is for, its shape and its range (prototype "move_labels"): "ATK · Beam · Long"
+        const tag = h(`<span class="lb-tagline" translate="no"></span>`);
+        tag.textContent = moveTagText(m, true);
+        btn.querySelector(".lb-mt").append(tag);
+      }
       btn.addEventListener("click", () => use(place.slot));
       box.append(btn);
       return { btn, id, place, last: "" };
@@ -1737,6 +1742,15 @@ export function runLiveBattle(setup, vocab) {
         if (!best || off < best.off) best = { px, off };
       }
       zoom = best.px;
+      // Smaller creatures (small_battlers) are drawn at about two thirds of the zoom, which made the battle look
+      // zoomed out (the owner, 2026-11-28: "now it seems zoomed out farther than it used to be"). The camera comes
+      // closer to match: a creature is as big on the screen as before, still small next to the houses and trees.
+      if (SMALL) {
+        for (let px = zoom + 1; px <= 12 && Math.round((zoom * 2) / 3) < best.px; px++) {
+          if (Math.floor(dw / px) < 220 || Math.floor(dh / px) < 160) break; // (never too small a window on the world)
+          zoom = px;
+        }
+      }
     }
     const fullW = Math.floor(dw / zoom), fullH = Math.floor(dh / zoom);
     // never more than the arena (and the strip above it): then it all shows, centred

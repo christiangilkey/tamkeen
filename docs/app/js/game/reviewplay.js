@@ -22,7 +22,7 @@ import { askName } from "../components/modal.js";
 import { detectLanguage, setLang } from "../languages.js";
 import { snippetPlayer } from "../snippetplayer.js";
 import { cardSayer, stopDevice } from "../voiceplay.js";
-import { loadLog, newPerDay, openReview } from "../pages/review.js";
+import { loadLog, newPerDay, openReview, reviewAutoplay } from "../pages/review.js";
 import { plan, states } from "../review/deck.js";
 import { dayNumber } from "../review/fsrs.js";
 import { sortFolders } from "../review/vocabedit.js";
@@ -34,6 +34,9 @@ import { icon } from "./render.js";
 
 /** A box the keyboard types in (as review.js TYPED): one on a docked card takes the cards full screen on a phone. */
 const TYPING = "input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=range]), textarea, select, [contenteditable]:not([contenteditable=false])";
+
+/** The longest the next question waits for an answer's word to be said (a long recording is cut short by it). */
+const AUDIO_WAIT_MS = 4000;
 
 /** The spot check's time as 8 gold blocks that go out one by one (the owner's pick of the arcade look, 2026-11-28). */
 const TIME_BLOCKS = "<i></i>".repeat(8);
@@ -67,6 +70,17 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended }) {
   const folders = sortFolders(Array.isArray(fl) ? fl : []);
   const player = snippetPlayer();
   const say = cardSayer(player.playSnippet);
+  /** Once a spot check (or a practice question) is answered, right, wrong or out of time, the word is said as its card
+   * says it: its own recording, or the voice for cards without one (the owner, 2026-11-28: "the audio should still play
+   * the correct answer's audio in this screen after an answer is selected"). Never while the time is running, and not
+   * when the reviewer's "Play audio automatically" is off. Resolves when it has been said (at most AUDIO_WAIT_MS on). */
+  const sayAnswer = (v) => {
+    if (!v || closed || !reviewAutoplay()) return Promise.resolve();
+    const said = Promise.resolve().then(() => say(v, "word")).then((playing) => (playing && playing.ended) || null).catch(() => null);
+    return Promise.race([said, new Promise((r) => setTimeout(r, AUDIO_WAIT_MS))]);
+  };
+  /** The next question, or the cards, after an answer: once `ms` have passed and the word has been said. */
+  const afterAnswer = (heard, ms, then) => Promise.all([heard, new Promise((r) => setTimeout(r, ms))]).then(then);
 
   const dock = h(`<div class="rp-dock"></div>`);
   const bar = h(`<div class="rp-bar">
@@ -200,7 +214,7 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended }) {
       : i === null ? t("Out of time: that card comes back for another look.") : t("Not quite: that card comes back for another look.");
     sfx(ok ? "common" : "surprise");
     paintCalls();
-    setTimeout(() => {
+    afterAnswer(sayAnswer(c.word), ok ? 900 : 1700, () => {
       if (checking !== c) return;
       checking = null;
       dock.classList.remove("rp-held");
@@ -208,7 +222,7 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended }) {
       box.hidden = true;
       const next = dueCheck(checks, answers);
       if (next) setTimeout(() => ask(next.word), 300);
-    }, ok ? 900 : 1700);
+    });
   }
   const onKey = (e) => {
     if (!checking || checking.done || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -234,6 +248,7 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended }) {
     const v = nextPractice(vocab, states(log), practice.asked, practice.last);
     const q = v ? checkFor(v, vocab) : null;
     if (!q) { endPractice(); toast(t("Nothing to practise yet: learn a few words first.")); return; }
+    practice.v = v;
     practice.last = q.uid;
     practice.asked.set(q.uid, (practice.asked.get(q.uid) || 0) + 1);
     box.innerHTML = `<div class="rp-practice-tag"></div>
@@ -294,7 +309,7 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended }) {
       moments = moments.then(() => (closed ? null : act(a, 1))).then((r) => { if (r && r.text) doing(r.text); })
         .catch(() => { /* a moment that went wrong never stops practice */ });
     }
-    setTimeout(() => { if (practice === p) practiceAsk(); }, ok ? 900 : 1700);
+    afterAnswer(sayAnswer(p.v), ok ? 900 : 1700, () => { if (practice === p && p.done) practiceAsk(); });
   }
   function endPractice() {
     const p = practice;

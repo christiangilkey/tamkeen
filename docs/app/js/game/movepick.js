@@ -6,8 +6,9 @@
 // The four are kept in `g.moves` as move ids (the same list battle.js `loadout` reads and friends receive, checked
 // by remote.js): slot 0 is the battle's A button, 1 B, 2 X and 3 Y (livebattle-ui.js PLACES).
 
-import { LIVE_STYLE_TEXT, MOVES, MOVE_STYLES, liveMove } from "./data.js";
+import { LIVE_FORMS, LIVE_STYLE_TEXT, MOVES, MOVE_STYLES, liveMove } from "./data.js";
 import { TERRAIN as GROUND } from "./battlemap.js";
+import { reachOf } from "./livebattle.js";
 
 export const SLOTS = 4;
 // How the slots are laid out on the card, row by row: the battle screen's X Y over A B, so a move sits where its
@@ -81,3 +82,39 @@ export function moveFacts(m) {
 
 /** The element a move takes in battle: its own, the creature's for a move of "its own element", or null for a plain one. */
 export const moveElement = (m, g) => (m.own ? g.type : m.element || null);
+
+// ---------- a move's label (prototype "move_labels") ----------
+// The owner (2026-11-28): "each move should be annotated with its range: long range, medium range, short range, and a
+// description if it's a beam or whatever ... it should tell you attack or defence, and also the type of attack".
+// The range comes from how far the move really lands (livebattle.js reachOf, straight across, on a rival standing
+// still): ring waves reach 70-76 px, cone waves 124, rushes and the quick jab 136-196, everything else 240 or more.
+export const RANGES = [
+  { id: "short", upTo: 130, name: "Short range", tag: "Short" },
+  { id: "medium", upTo: 210, name: "Medium range", tag: "Mid" },
+  { id: "long", upTo: Infinity, name: "Long range", tag: "Long" },
+];
+// What a move is for: an attack, a defence (a guard or a heal), a boost (a power-up) or ground (a terrain move).
+export const ROLES = {
+  attack: { name: "Attack", tag: "ATK" },
+  defence: { name: "Defence", tag: "DEF" },
+  boost: { name: "Boost", tag: "BUFF" },
+  ground: { name: "Ground", tag: "GROUND" },
+};
+
+/**
+ * A move's label, in English (the screen translates each piece): what it is for, its shape and how far it reaches.
+ * { role: "attack", shape: "Beam", range: RANGES[2] (null for a move on the user itself), reach: 277 (px), text: one
+ *   line on how it works }
+ */
+export function moveTag(m) {
+  const live = liveMove(m);
+  const role = m.kind === "attack" ? "attack" : m.kind === "guard" || m.kind === "heal" ? "defence" : m.kind === "boost" ? "boost" : "ground";
+  const shape = m.kind === "attack" ? LIVE_FORMS[live.form].name
+    : m.kind === "guard" ? "Shield" : m.kind === "heal" ? "Heal"
+      : m.kind === "boost" ? (m.buff === "spd" ? "Speed-up" : "Power-up")
+        : (GROUND[live.terrain] || {}).name || "Ground";
+  const onSelf = live.form === "self" || (live.form === "terrain" && live.where === "self");
+  const reach = onSelf ? 0 : Math.round(reachOf(live, 1, 0));
+  const text = m.kind === "attack" ? LIVE_FORMS[live.form].text : LIVE_STYLE_TEXT[m.style] || MOVE_STYLES[m.style].text;
+  return { role, shape, range: onSelf ? null : RANGES.find((r) => reach <= r.upTo), reach, text };
+}

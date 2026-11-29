@@ -12,11 +12,12 @@ import { t } from "../i18n.js";
 import { langInfo, setLang, studyLanguage } from "../languages.js";
 import { courseUrl } from "../coursedata.js";
 import { states as reviewStates } from "../review/deck.js";
-import { getGame, sfx } from "./game.js";
+import { getGame, saveGame, sfx } from "./game.js";
+import { feature } from "../prototype.js";
 import { details } from "./screenparts.js";
 import { glyphsFor } from "./muffles.js";
-import { CHAPTERS, GOAL, TABLET, TABLETS, chapterList, chaptersReached, coverage, coveragePercent, glyphCount, knownRule,
-  miniGlyphs, tabletShares, waystonesLit } from "./glyph.js";
+import { CHAPTERS, GOAL, TABLET, TABLETS, chapterList, chaptersReached, coverage, coveragePercent, glyphCount, keptChapters, knownRule,
+  markSeen, miniGlyphs, tabletShares, takeChapters, waystonesLit } from "./glyph.js";
 
 const url = (name) => courseUrl(name, { platform, host: typeof location !== "undefined" ? location.hostname : "" });
 const fmt = (n) => Number(n || 0).toLocaleString();
@@ -94,6 +95,37 @@ export function celebrate(m) {
   toast(t("The {0} stone is lit: you know every word of it.", t(m.name)));
 }
 
+/** The chapters newly reached with this count (kept in the game) whose celebration is due; null when none or the
+ * count isn't in. Saves the game when a chapter is newly kept. */
+export function chaptersDue(v) {
+  if (!v || v.state !== "ready") return null;
+  const game = getGame();
+  const was = keptChapters(game);
+  const due = takeChapters(game, v.known);
+  if (keptChapters(game) !== was) saveGame();
+  return due.length ? due : null;
+}
+/** A chapter's celebration (once per game: `markSeen`, saved): its name, what it brings, and "Go and see" (`go(id)`,
+ * the place its reward is). With several at once (a learner who knew many words before the glyph): one card for all. */
+export function celebrateChapters(due, go) {
+  const game = getGame();
+  for (const c of due) markSeen(game, c.id);
+  saveGame();
+  sfx("jackpot");
+  const last = due[due.length - 1];
+  details((d) => {
+    const more = h(`<div class="glyph-card glyph-reached"></div>`);
+    for (const c of due) {
+      const p = h(`<p class="glyph-reached-row"><b></b><span></span></p>`);
+      p.firstChild.textContent = `${fmt(c.at)} · ${t(c.name)}`;
+      p.lastChild.textContent = t(c.reward);
+      more.append(p);
+    }
+    const buttons = [{ word: t("Go and see"), primary: true, run: () => { d.close(); go(last.id); } }, { word: "Close", run: () => d.close() }];
+    return { title: due.length > 1 ? t("New chapters of the glyph") : t("A new chapter of the glyph"), more, buttons };
+  });
+}
+
 /** A waystone on the trail tapped: which chapter lights it (`k`: 0-3, the path's order). */
 export function waystoneNote(k) {
   sfx("tick");
@@ -126,10 +158,16 @@ export function openGlyph() {
     line(t("Only the 3,000 most common words count: the ones that carry a conversation. A word counts once you've remembered it in your flashcards, or know it well from battles. Tap a tablet on the wall to see its words."));
     if (v.total < GOAL) line(t("Basics has {0} of them for {1} so far.", fmt(v.total), langName(v.lang)));
     const list = h(`<ol class="glyph-chapters"></ol>`);
-    for (const c of chapterList(v.known)) {
-      const row = h(`<li class="${c.reached ? "reached" : c.next ? "next" : "later"}"><span></span><span></span></li>`);
-      row.firstChild.textContent = `${fmt(c.at)} · ${t(c.name)}`;
-      row.lastChild.textContent = c.reached ? t("Reached") : c.next ? t("{0} to go", fmt(c.toGo)) : "";
+    for (const c of chapterList(v.known, keptChapters(getGame()))) {
+      // each chapter's reward under its name: unlocked once reached, "coming soon" while it is still being built
+      const row = h(`<li class="${c.reached ? "reached" : c.next ? "next" : "later"}"><span class="glyph-ch-name"></span><span class="glyph-ch-state"></span><span class="glyph-ch-reward"></span></li>`);
+      const [name, state, reward] = row.children;
+      name.textContent = `${fmt(c.at)} · ${t(c.name)}`;
+      const rewards = feature("glyph_rewards"); // (prototype "glyph_rewards": without it, as before: reached, or how many to go)
+      state.textContent = !rewards ? (c.reached ? t("Reached") : c.next ? t("{0} to go", fmt(c.toGo)) : "")
+        : c.soon ? t("Coming soon") : c.reached ? t("Unlocked") : c.next ? t("{0} to go", fmt(c.toGo)) : "";
+      reward.textContent = !rewards ? "" : c.soon ? (c.reached ? t("Reached: its reward is coming soon") : t("Its reward is coming soon")) : t(c.reward);
+      reward.hidden = !reward.textContent;
       list.append(row);
     }
     more.append(list);
@@ -209,4 +247,8 @@ export function openMini(m) {
 }
 
 // (the chapters' names, for the language files: glyph.js holds them)
-void [t("Songs Return"), t("The Lantern Tower"), t("The Story Circle"), t("The North Road"), t("The Elders' Words"), t("The Glyph Awakens")];
+void [t("Songs Return"), t("The Lantern Tower"), t("The Story Circle"), t("The North Road"), t("The Elders' Words"), t("The Glyph Awakens"),
+  t("Songbirds come back to the village, and the Muffles' musician and dancers return to the square"),
+  t("The lighthouse in the Muffles' village is lit"), t("A campfire by your cottage, where the village elder tells stories"),
+  t("Old steps behind the trail's ruins lead up to the Overlook, a new place above the sea"),
+  t("The glyph's ring rises from the stone and the whole cave shines")];

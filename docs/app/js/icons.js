@@ -74,6 +74,11 @@ const PATHS = {
   target: `<circle class="fill" cx="10.5" cy="13.5" r="7.5"/><path d="M14.6 7.2a7.5 7.5 0 1 0 2.2 2.2"/><path d="M12.3 10.4a3.6 3.6 0 1 0 1.3 1.3"/>
     <path d="M10.5 13.5 17.6 6.4"/><path d="M17.6 6.4V3.5l2.9 2.9z"/>`,
   // Tap words (components/tapswitch.js): a word in its box with the pointer on it; off, the same struck through.
+  // Content's Words (two word cards, one behind the other) and Grammar ("Aa").
+  words: `<rect class="fill" x="4" y="9" width="13" height="10.5" rx="2.2"/><rect x="4" y="9" width="13" height="10.5" rx="2.2"/>
+    <path d="M7.5 6.2A2.2 2.2 0 0 1 9.7 4h8.1A2.2 2.2 0 0 1 20 6.2v6.6a2.2 2.2 0 0 1-2.2 2.2H17"/><path d="M7.5 14.2h6"/>`,
+  grammar: `<circle class="fill" cx="16.6" cy="14.8" r="3.3"/><path d="M3 18.5 7.4 5.5l4.4 13"/><path d="M4.6 14h5.6"/>
+    <circle cx="16.6" cy="14.8" r="3.3"/><path d="M19.9 11.2v7.3"/>`,
   tapword: `<rect class="fill" x="3" y="4.5" width="13.5" height="8" rx="2.4"/><rect x="3" y="4.5" width="13.5" height="8" rx="2.4"/>
     <path d="M6.6 8.5h6.3"/><path d="M13.2 11.2l7 2.6-3 1.2-1.2 3z"/><path d="M17.2 15l2.8 2.8"/>`,
   tapwordoff: `<rect x="3" y="4.5" width="13.5" height="8" rx="2.4"/>

@@ -1,4 +1,4 @@
-// The Library's Courses → "Basics" tab (pages/library.js): the basics course of the language being learned (coursedata.js says
+// Content's "Words" (pages/library.js; it was the Frequency words tab of Basics until 2026-11-28): the basics course of the language being learned (coursedata.js says
 // what a course is). Every version has it.
 //
 //   - The course: how many of its 1000 words are in the learner's cards (a bar), "Continue" to the
@@ -59,9 +59,10 @@ export async function hasCourse(lang) {
 /**
  * Draw the basics course of `lang` into `box`: the language's own, or the one named by `course` (an Arabic
  * dialect's, "ar-lev"). `onCards` runs after words were added (the page reloads its list and the Review
- * counts). Returns a function that tidies up (stops the audio).
+ * counts). `openNext`: open on the next unit to learn (the Review banner's "Get words": #/library?show=courses&unit=next).
+ * Returns a function that tidies up (stops the audio).
  */
-export function coursePanel(box, lang, { onCards = () => {}, course: courseId = "" } = {}) {
+export function coursePanel(box, lang, { onCards = () => {}, course: courseId = "", openNext = false } = {}) {
   const id = courseId || lang; // the course's folder ("ar", "ar-lev")
   const player = appSound(new Audio());
   let stopAt = Infinity;
@@ -109,13 +110,19 @@ export function coursePanel(box, lang, { onCards = () => {}, course: courseId = 
     } catch (e) {
       box.innerHTML = `<div class="course-note"></div>`;
       box.firstChild.textContent = e.message === "none"
-        ? `Basics for ${name} is on its way. Until then, add words with “Add words” on the Vocab page.`
+        ? `A word list for ${name} is on its way. Until then, add words with “Add words” on the Vocab page.`
         : "This couldn't be loaded. Check your connection and try again.";
       return;
     }
     await refreshCards();
     upgradeCards(); // (in the background: nothing on screen depends on it)
-    refreshKnown(); // (in the background too: the screen is painted again once the known words are counted)
+    const knownReady = refreshKnown(); // (in the background too: the screen is painted again once the known words are counted)
+    if (openNext) { // the next unit to learn, as "Continue" picks it
+      if (knownOn()) await knownReady;
+      const units = unitsOf(course);
+      const next = knownOn() ? prog.units.find((u) => u.ready && doneIn(units.find((x) => x.n === u.n) || { words: [] }) < u.count) : prog.next;
+      if (next) { drawUnit(next.n); return; }
+    }
     const open = Number(lsGet(`course:${id}:unit`)) || 0;
     if (open && unitsOf(course).some((u) => u.n === open && u.ready)) drawUnit(open);
     else drawCourse();
@@ -182,7 +189,7 @@ export function coursePanel(box, lang, { onCards = () => {}, course: courseId = 
       box2.setAttribute("aria-label", box2.title);
       box2.onclick = async () => {
         if (all || !(await canMark(lang))) return;
-        openUnitCheck({ unit, known, pool: course.words || [], lang, onPass: async () => {
+        openUnitCheck({ unit, known, pool: course.words || [], lang, say: (w) => (sayable(w, course) ? play(w, "word") : null), onPass: async () => {
           await setKnown(unit.words.filter((w) => !known.has(w.n)), lang, true);
           await refreshKnown();
           if (box.querySelector(".course-units")) drawCourse();

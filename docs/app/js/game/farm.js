@@ -111,8 +111,18 @@ function setMaturity(p, c, m) {
 }
 /** What a crop's seeds cost in glow (one seed, one plant). */
 export const seedPrice = (c) => (c.rare ? 60 : 8) * c.days;
-/** This week's rare seed packet (one may be bought a week). */
+/** This week's rare seed packet (a weekly stock of RARE_STOCK each player, rareLeft). */
 export const rareSeedOf = (now = new Date()) => RARE_CROPS[weekNumber(now) % RARE_CROPS.length];
+/** The rare seed packets each player can buy a week (the owner, 2026-11-28: "Maybe a stock for it"; in place of one a
+ * week). The stock comes back on Monday, with the next season and its packet (daysToNextSeason). */
+export const RARE_STOCK = 5;
+/** How many of this week's rare packets are left to buy (`f.rareStock` = {week, bought}; another week's, or none, as
+ * older saves have: none bought yet. The old one-a-week mark, `f.rareWeek`, no longer limits anything). */
+export function rareLeft(f, now = new Date()) {
+  const s = f.rareStock;
+  const bought = s && typeof s === "object" && s.week === weekNumber(now) ? Math.max(0, Math.floor(Number(s.bought) || 0)) : 0;
+  return Math.max(0, RARE_STOCK - bought);
+}
 /** Is a crop in season (and so growing) now? */
 export const inSeason = (c, now = new Date()) => !!c && (c.season === "all" || c.season === seasonOf(now));
 /** The seeds sold this week: the season's and the all-year ones (the rare packet is apart). */
@@ -180,21 +190,27 @@ export function growFence(state, glow, now = new Date()) {
   return "";
 }
 
-/** Buy seeds with glow (`glow`: the garden, idle.garden(state)). The rare packet: one a week. Returns an error, or "". */
+/** Buy seeds with glow (`glow`: the garden, idle.garden(state)). The rare packet: from the week's stock (rareLeft).
+ * Returns an error, or "". */
 export function buySeeds(state, glow, id, n = 1, now = new Date()) {
   const f = farmOf(state);
   const c = cropById(id);
   if (!c) return "Those seeds aren't for sale.";
+  n = Math.max(1, Math.floor(n) || 1);
   if (c.rare) {
     if (rareSeedOf(now).id !== id) return "That rare seed isn't on sale this week.";
-    if (f.rareWeek === weekNumber(now)) return "You've had this week's rare seed packet.";
-    n = 1;
+    const left = rareLeft(f, now);
+    if (!left) return "This week's rare packets are sold out. More come on Monday.";
+    if (n > left) return "There aren't that many rare packets left this week.";
   } else if (!inSeason(c, now)) return "Those seeds are out of season.";
   const cost = seedPrice(c) * n;
   if (glow.glow < cost) return `You need ${Math.ceil(cost - glow.glow)} more glow.`;
   glow.glow -= cost;
   f.seeds[id] = (f.seeds[id] || 0) + n;
-  if (c.rare) f.rareWeek = weekNumber(now);
+  if (c.rare) {
+    f.rareStock = { week: weekNumber(now), bought: RARE_STOCK - rareLeft(f, now) + n };
+    f.rareWeek = weekNumber(now); // (still kept: older copies of the app read it and sell no more that week)
+  }
   touch(f, now);
   return "";
 }
@@ -395,16 +411,26 @@ export const FARM_KIND = { word_sprout: "sprout", echo_shell: "echo", page_lante
 /** The garden's buildings standing on the farm: [{i (its slot), id, kind, tier, x, y}] (not the Star Loom). */
 export function buildingsOn(state) {
   const plots = state.idle && Array.isArray(state.idle.plots) ? state.idle.plots : [];
-  const out = [];
-  plots.forEach((p, i) => {
-    if (!p || !p.tier || !FARM_KIND[p.id]) return;
-    const saved = p.at && Number.isFinite(p.at.x) && Number.isFinite(p.at.y) ? p.at : BUILD_SPOTS[i] || BUILD_SPOTS[0];
-    // (where the farm's layout now has the field, the barn or another building: the nearest open spot instead)
-    const { w, h } = buildingSize(p.tier);
-    const at = nearestFree(saved, [...out, ...UPGRADE_SPOTS], w, h);
-    out.push({ i, id: p.id, kind: FARM_KIND[p.id], tier: p.tier, x: at.x, y: at.y, w, h });
-  });
-  return out;
+  const list = plots.map((p, i) => ({ p, i })).filter(({ p }) => p && p.tier && FARM_KIND[p.id]);
+  // Each stands where it was put (or its slot's spot); where the farm's layout now has the field, the barn or another
+  // building (one grew into it), on the nearest open grass. The farm holds six fully grown buildings only in its spots'
+  // grid, so if moved ones leave a building no room anywhere, they all go back to their spots (always room for six)
+  // rather than one standing on another.
+  const place = (useSaved, force = false) => {
+    const out = [];
+    for (const { p, i } of list) {
+      const { w, h } = buildingSize(p.tier);
+      const home = BUILD_SPOTS[i] || BUILD_SPOTS[0];
+      const saved = useSaved && p.at && Number.isFinite(p.at.x) && Number.isFinite(p.at.y) ? p.at : home;
+      const others = [...out, ...UPGRADE_SPOTS];
+      const fits = (s) => canPlace(s.x, s.y, others, w, h);
+      const at = (fits(saved) ? saved : useSaved ? nearestFree(saved, others, w, h) : [home, ...BUILD_SPOTS].find(fits)) || (force ? home : null);
+      if (!at) return null;
+      out.push({ i, id: p.id, kind: FARM_KIND[p.id], tier: p.tier, x: at.x, y: at.y, w, h });
+    }
+    return out;
+  };
+  return place(true) || place(false) || place(false, true);
 }
 /** The best tier of a farm job's building (0: none built). */
 const tierOf = (state, kind) => buildingsOn(state).filter((b) => b.kind === kind).reduce((m, b) => Math.max(m, b.tier), 0);
@@ -563,33 +589,35 @@ export function grind(state, n = 1, now = new Date()) {
 }
 
 // Decorations with no power at all (the owner's plan): bought with glow, placed anywhere on the farm, moved, put away.
+// `w`, `h`: its picture's size, the room it takes on the farm (the lamp post is 48 tall: farmmap.canPlace keeps GAP round it).
 export const DECOR = [
-  { id: "flowerbed", name: "Flower bed", cost: 120, prop: "bush_flower" },
-  { id: "stones", name: "Stepping stones", cost: 60, art: "farm/stones.png" },
-  { id: "bench", name: "Bench", cost: 150, prop: "bench" },
-  { id: "picnic", name: "Picnic table", cost: 250, prop: "table" },
-  { id: "lamp", name: "Lamp post", cost: 200, prop: "lamp_post" },
-  { id: "weathervane", name: "Weathervane", cost: 300, art: "farm/weathervane.png" },
-  { id: "haystack", name: "Haystack", cost: 100, prop: "haystack" },
-  { id: "cart", name: "Cart", cost: 250, prop: "cart" },
+  { id: "flowerbed", name: "Flower bed", cost: 120, prop: "bush_flower", w: 16, h: 16 },
+  { id: "stones", name: "Stepping stones", cost: 60, art: "farm/stones.png", w: 32, h: 16 },
+  { id: "bench", name: "Bench", cost: 150, prop: "bench", w: 32, h: 16 },
+  { id: "picnic", name: "Picnic table", cost: 250, prop: "table", w: 32, h: 32 },
+  { id: "lamp", name: "Lamp post", cost: 200, prop: "lamp_post", w: 16, h: 48 },
+  { id: "weathervane", name: "Weathervane", cost: 300, art: "farm/weathervane.png", w: 16, h: 32 },
+  { id: "haystack", name: "Haystack", cost: 100, prop: "haystack", w: 32, h: 32 },
+  { id: "cart", name: "Cart", cost: 250, prop: "cart", w: 32, h: 32 },
 ];
 export const DECOR_MAX = 24;
 export const decorById = (id) => DECOR.find((d) => d.id === id) || null;
-/** The farm's decorations: [{i, id, x, y}]. */
+/** The farm's decorations: [{i, id, x, y, w, h}] (one the farm has no room left for waits, unseen, until there is). */
 export function decorOn(state) {
   const f = farmOf(state);
   const out = [];
   const others = [...buildingsOn(state), ...UPGRADE_SPOTS];
   (Array.isArray(f.decor) ? f.decor : []).forEach((d, i) => {
-    if (!decorById(d.id)) return;
-    const at = nearestFree({ x: Number(d.x) || 0, y: Number(d.y) || 0 }, [...others, ...out]); // (as buildingsOn: after a layout change)
-    out.push({ ...d, i, x: at.x, y: at.y });
+    const kind = decorById(d.id);
+    if (!kind) return;
+    const at = nearestFree({ x: Number(d.x) || 0, y: Number(d.y) || 0 }, [...others, ...out], kind.w, kind.h); // (as buildingsOn: after a layout change)
+    if (at) out.push({ ...d, i, x: at.x, y: at.y, w: kind.w, h: kind.h });
   });
   return out;
 }
 /** Everything standing on the farm a new thing mustn't stand on: buildings, decorations, the upgrades. */
 const standing = (state, skip = null) => [...buildingsOn(state),
-  ...decorOn(state).filter((d) => d.i !== skip).map((d) => ({ x: d.x, y: d.y })), ...UPGRADE_SPOTS];
+  ...decorOn(state).filter((d) => d.i !== skip).map((d) => ({ x: d.x, y: d.y, w: d.w, h: d.h })), ...UPGRADE_SPOTS];
 /** Buy a decoration: it stands on the first open patch of grass (move it after). Returns an error message, or "". */
 export function buyDecor(state, glow, id, now = new Date()) {
   const d = decorById(id);
@@ -599,7 +627,7 @@ export function buyDecor(state, glow, id, now = new Date()) {
   if (glow.glow < d.cost) return `You need ${Math.ceil(d.cost - glow.glow)} more glow.`;
   const others = standing(state);
   let at = null;
-  for (let x = 560; x >= 24 && !at; x -= 16) for (let y = 136; y >= 40 && !at; y -= 12) if (canPlace(x, y, others)) at = { x, y }; // (nearest the entrance first)
+  for (let x = 560; x >= 24 && !at; x -= 16) for (let y = 136; y >= 40 && !at; y -= 12) if (canPlace(x, y, others, d.w, d.h)) at = { x, y }; // (nearest the entrance first)
   if (!at) return "There's no open patch of grass left. Move something first.";
   glow.glow -= d.cost;
   if (!Array.isArray(f.decor)) f.decor = [];
@@ -611,7 +639,8 @@ export function buyDecor(state, glow, id, now = new Date()) {
 export function placeDecor(state, i, x, y, now = new Date()) {
   const f = farmOf(state);
   if (!Array.isArray(f.decor) || !f.decor[i]) return "There's no decoration there.";
-  if (!canPlace(x, y, standing(state, i))) return "It can't stand there. Try an open patch of grass.";
+  const kind = decorById(f.decor[i].id) || { w: 32, h: 32 };
+  if (!canPlace(x, y, standing(state, i), kind.w, kind.h)) return "It can't stand there. Try an open patch of grass.";
   f.decor[i] = { ...f.decor[i], x: Math.round(x), y: Math.round(y) };
   touch(f, now);
   return "";

@@ -17,7 +17,7 @@ import { RODS, SELL, fishOf, isGuardian } from "./fishdata.js";
 import { feature } from "../prototype.js";
 import {
   BAG_SIZE, DEX_TOTAL, PONDS, TANK_SIZE, bestRod, buyRod, nextRod, buyTank, catchBoard, dexCount, dexRow, feedFish, fishById, fishingOf, fromTank, luckOf, nextTank,
-  pondById, pondNeed, publicAquarium, sell, sellCommon, swapTank, tankSize, toTank,
+  pondById, pondNeed, publicAquarium, sell, sellAll, sellAllPlan, sellCommon, swapTank, tankSize, toTank,
 } from "./fishing.js";
 import { fishPicture, fishShape } from "./fishart.js";
 import { aquariumView } from "./aquarium.js";
@@ -311,6 +311,13 @@ export function basketPanel(body, game, changed, go, close, reopen) {
       all.onclick = () => { const r = sellCommon(game); if (r.n) { sfx("common"); toast(t("Sold {0} fish: +{1} coins", r.n, r.coins)); } again(); };
       bag.append(all);
     }
+    // Sell all: every fish in the basket at once, after one popup that says how many and for how much.
+    const plan = sellAllPlan(game);
+    if (plan.n) {
+      const every = h(`<button type="button" class="gs-wide fish-sell-all fish-sell-every">${icon("coin")}<span>Sell all</span></button>`);
+      every.onclick = () => sellAllBox(game, again);
+      bag.append(every);
+    }
     const g = grid();
     for (const fish of [...F.bag].sort((a, b) => b.t - a.t || b.cm - a.cm)) {
       const b = tile({ pic: "", name: fishById(fish.sp).name, sub: tierMark(fish.t), open: () => fishBox(game, fish, again) });
@@ -320,6 +327,30 @@ export function basketPanel(body, game, changed, go, close, reopen) {
     bag.append(g);
   }
   body.append(bag);
+}
+
+/** "Sell all", asked once before anything is sold: how many fish, for how many coins, and that the aquarium's stay. */
+function sellAllBox(game, again) {
+  details((d) => {
+    const plan = sellAllPlan(game);
+    if (!plan.n) return null;
+    return {
+      title: t("Sell all"), pic: icon("basket", 96),
+      facts: [fact("Fish", `<span translate="no">${fmt(plan.n)}</span>`), fact("Coins", amount("coins", plan.coins))],
+      text: "The fish in your aquarium stay. Everything in the basket is sold.",
+      note: plan.rare ? t("{0} of these fish are Epic or rarer.", fmt(plan.rare)) : "",
+      buttons: [
+        { word: "Cancel", run: () => d.close() },
+        { word: "Sell", primary: true, extra: amount("coins", plan.coins),
+          run: () => {
+            const r = sellAll(game);
+            if (r.n) { sfx("common"); toast(t("Sold {0} fish: +{1} coins", r.n, r.coins)); }
+            d.close();
+            again();
+          } },
+      ],
+    };
+  });
 }
 
 /** A fish in the basket: sell it, feed it to the creature, or put it in the aquarium. */

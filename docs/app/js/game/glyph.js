@@ -12,7 +12,8 @@
 //
 // What it changes is only what it shows: the glyph's six chapter notches light as chapters are reached, the trail's four
 // waystones light at the first four, and the wall's twelve tablets (250 words each) light as their words are known.
-// Nothing that exists is ever locked behind it (the owner: "I want the user to be able to actually use everything").
+// Nothing that exists is ever locked behind it (the owner: "I want the user to be able to actually use everything"). Each
+// chapter brings something new to see (CHAPTERS `reward`, glyphrewards.js), kept once reached (`takeChapters`).
 // The Arabic dialect courses never count toward the 3,000 (the owner, 2026-11-27); each has its own MINI GLYPH in a
 // stone circle round the Wellspring's dais, shown once the learner has its words in their cards, lit when every word
 // of it is known.
@@ -22,15 +23,45 @@ import { MATURE_BOX } from "./rules.js";
 
 /** The goal: the 3,000 most common words. */
 export const GOAL = 3000;
-/** The chapters, his choice (2026-11-27), each a number of known words. */
+/** The chapters, his choice (2026-11-27), each a number of known words, and what each brings (the owner, 2026-11-28:
+ * "The Glyph Cave's chapter rewards, get those built"; his picks from the plan in the Main Chat). Each reward is
+ * something to see in the village or the game, never coins or battle strength, and comes only from known words.
+ * `reward`: what the card says it brings; `soon`: not built yet (the card says "coming soon"): the lighthouse in the
+ * Muffles' village (waiting for his OK of its plan) and the Elders' Words (being redesigned with him). */
 export const CHAPTERS = [
-  { at: 500, name: "Songs Return" },
-  { at: 1000, name: "The Lantern Tower" },
-  { at: 1500, name: "The Story Circle" },
-  { at: 2000, name: "The North Road" },
-  { at: 2500, name: "The Elders' Words" },
-  { at: 3000, name: "The Glyph Awakens" },
+  { at: 500, id: "songs", name: "Songs Return", reward: "Songbirds come back to the village, and the Muffles' musician and dancers return to the square" },
+  { at: 1000, id: "lighthouse", name: "The Lantern Tower", reward: "The lighthouse in the Muffles' village is lit", soon: true },
+  { at: 1500, id: "stories", name: "The Story Circle", reward: "A campfire by your cottage, where the village elder tells stories" },
+  { at: 2000, id: "north", name: "The North Road", reward: "Old steps behind the trail's ruins lead up to the Overlook, a new place above the sea" },
+  { at: 2500, id: "elders", name: "The Elders' Words", reward: "", soon: true },
+  { at: 3000, id: "awaken", name: "The Glyph Awakens", reward: "The glyph's ring rises from the stone and the whole cave shines" },
 ];
+/** A chapter by its id. */
+export const chapterById = (id) => CHAPTERS.find((c) => c.id === id) || null;
+/** How many chapters are kept as reached in the game save (`game.glyphReached`, 0-6): a chapter once reached stays
+ * reached, even if a word is later forgotten (its reward never goes away). */
+export const keptChapters = (game) => Math.max(0, Math.min(CHAPTERS.length, Math.floor(Number(game && game.glyphReached) || 0)));
+/** Whether the game has chapter `id`'s reward (kept as reached; a reward still being built is never "had"). */
+export function hasChapter(game, id) {
+  const k = CHAPTERS.findIndex((c) => c.id === id);
+  return k >= 0 && !CHAPTERS[k].soon && keptChapters(game) > k;
+}
+/** The chapters whose celebration has played (`game.glyphSeen`: their ids, kept in the save, so each plays once
+ * whichever device sees it first; a reward built later still gets its own). */
+const seenOf = (game) => (Array.isArray(game && game.glyphSeen) ? game.glyphSeen : []);
+/** With a fresh count of known words: keep any newly reached chapters in the game (`game.glyphReached`), and return
+ * the chapters whose celebration is due (reached, built, not yet seen). The caller shows them and calls `markSeen`. */
+export function takeChapters(game, known) {
+  const reached = Math.max(keptChapters(game), chaptersReached(known));
+  if (reached !== keptChapters(game)) game.glyphReached = reached;
+  const seen = seenOf(game);
+  return CHAPTERS.slice(0, reached).filter((c) => !c.soon && !seen.includes(c.id));
+}
+/** Mark chapter `id`'s celebration as played. */
+export function markSeen(game, id) {
+  if (!chapterById(id) || seenOf(game).includes(id)) return;
+  game.glyphSeen = [...seenOf(game), id];
+}
 /** The trail's waystones (glyphcave.js TRAIL_WAYSTONES): the k-th lights with the k-th chapter. */
 export const WAYSTONES = 4;
 /** How many words each tablet on the cave's wall stands for (12 tablets: the 3,000). */
@@ -76,11 +107,12 @@ export function glyphCount(course, cards, isKnown) {
   return { total: marks.known.length, known: n(marks.known), inCards: n(marks.inCards), marks };
 }
 
-/** The chapters with where the learner is: [{at, name, reached, next, toGo}] (`next` on the first not reached). */
-export function chapterList(known) {
+/** The chapters with where the learner is: [{at, name, reached, next, toGo}] (`next` on the first not reached; `kept`:
+ * how many the game keeps as reached, which count as reached whatever the count now). */
+export function chapterList(known, kept = 0) {
   let nextSet = false;
-  return CHAPTERS.map((c) => {
-    const reached = known >= c.at;
+  return CHAPTERS.map((c, k) => {
+    const reached = known >= c.at || k < kept;
     const next = !reached && !nextSet;
     if (next) nextSet = true;
     return { ...c, reached, next, toGo: reached ? 0 : c.at - known };

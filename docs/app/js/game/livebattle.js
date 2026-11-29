@@ -25,7 +25,7 @@
 //
 // World units are pixels (a tile is 16x16). A creature's x, y is the point between its feet.
 
-import { MOVES, liveMove, matchup, moveById } from "./data.js";
+import { LIVE_PACE, MOVES, liveMove, matchup, moveById } from "./data.js";
 import { rng } from "./genome.js";
 import { battleWords, pickQuestion } from "./rules.js";
 import * as battlemap from "./battlemap.js";
@@ -73,8 +73,9 @@ const SHOW_S = 0.25;                // how long a beam or area stays on screen a
 const THROW_S = 0.45;               // how long a thrown creature is in the air
 const MAX_DT = 1 / 30;              // the simulation runs in steps no longer than this
 const MAX_STEP = 0.25;              // and never jumps more than this at once (a hidden tab)
-/** Top speed in px/s from the speed stat (16..24 -> 100..120). */
-export const speedOf = (spd) => 60 + spd * 2.5;
+/** Top speed in px/s from the speed stat (16..24 -> 78..94 at the battle's pace, data.js LIVE_PACE; 100..120 before
+ * 2026-11-28): the same rule for both sides, in every kind of battle. */
+export const speedOf = (spd) => (60 + spd * 2.5) * LIVE_PACE;
 
 // ---------- word modes ----------
 // "last100": questions from the 100 newest words, and every creature at the same level (the fairest

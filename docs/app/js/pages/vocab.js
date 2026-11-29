@@ -36,6 +36,38 @@ import { openWordEditor, vocabIcon } from "../components/wordeditor.js";
 import { offerFix } from "../components/fixit.js";
 import { openverseOn } from "../components/cardpic.js";
 
+/**
+ * "Get words" on the Review banner, with no new words left for the goal: two ways to get more, in a small box (the owner,
+ * 2026-11-28: "ask if you want to find content to sentence mine, which explains how to get words in the Content tab from
+ * media, or send you to the Words tab in Content"). Learning from what you watch and read opens Content (with nothing
+ * there yet, a kind with the + button's arrow); the most common words open Words on the next unit to learn.
+ */
+export async function openGetWords() {
+  const m = openModal({ title: t("Get more words"), cls: "gw-back" });
+  m.body.append(h(`<div class="gw">
+    <button type="button" class="gw-opt" data-go="content">
+      <span class="gw-text"><strong>Learn from what you watch and read</strong>
+        <span>Open a video, podcast, reel or book in Content. Tap any word you don't know, then add it to your cards with the sentence it was in.</span>
+        <span class="gw-empty" hidden>Nothing in Content yet? Add something with the + button there.</span></span>
+      ${icon("chevron", 20)}
+    </button>
+    <button type="button" class="gw-opt" data-go="words">
+      <span class="gw-text"><strong>Learn the most common words</strong>
+        <span>The words you'll meet most, 50 at a time. Opens Words on your next unit.</span></span>
+      ${icon("chevron", 20)}
+    </button>
+  </div>`));
+  let empty = false;
+  m.body.querySelector('[data-go="content"]').onclick = () => { m.close(); location.hash = empty ? "#/library?show=youtube" : "#/library"; };
+  m.body.querySelector('[data-go="words"]').onclick = () => { m.close(); location.hash = "#/library?show=courses&unit=next"; };
+  // Anything in Content yet? (Nothing: the + button is pointed at, and Content opens on a kind that shows it.)
+  try {
+    const feeds = await api("/feeds");
+    empty = !(Array.isArray(feeds) && feeds.some((f) => (Number(f.episode_count) || 0) > 0));
+  } catch { /* as if there were something */ }
+  if (empty && m.el.isConnected) m.body.querySelector(".gw-empty").hidden = false;
+}
+
 const DAY = 86400;
 const SORTS = {
   added_desc: ["Newest first", (a, b) => b.created_at - a.created_at],
@@ -914,7 +946,7 @@ export async function render(view) {
   }
 
   // ----- wiring -----
-  $("#review").onclick = () => { if (getWords) location.hash = "#/library?tab=basics"; else startReview(); };
+  $("#review").onclick = () => { if (getWords) openGetWords(); else startReview(); };
   const pickedItems = () => all.filter((v) => selected.has(v.id));
   const below = (e) => { const r = e.currentTarget.getBoundingClientRect(); return [r.left, r.bottom + 4]; };
   $("#folder-pick").onclick = folderSheet;

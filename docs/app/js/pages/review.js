@@ -64,6 +64,9 @@ function pref(key, fallback) {
 function setPref(key, value) {
   try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* storage unavailable */ }
 }
+/** Does the reviewer say each word when its card turns ("Play audio automatically" in its settings, on unless switched
+ * off on this device)? The spot checks under a game follow it too. */
+export const reviewAutoplay = () => pref("reviewAutoplay", true) !== false;
 /** New words a day, as chosen in the reviewer's settings on this device. */
 export function newPerDay() {
   const n = pref("reviewNewPerDay", NEW_PER_DAY);

@@ -289,9 +289,9 @@ export function combine(mine, theirs) {
   if (partyB && (!partyA || num(partyB.at) > num(partyA.at))) out.party = partyB;
 
   // Things owned or earned once: kept from both.
-  for (const k of ["owned", "attacks", "badges", "tags"]) out[k] = union(a[k], b[k]);
+  for (const k of ["owned", "attacks", "badges", "tags", "glyphSeen"]) out[k] = union(a[k], b[k]);
   out.stats = maxNumbers(a.stats, b.stats);
-  for (const k of ["best_streak", "known"]) out[k] = Math.max(num(a[k]), num(b[k]));
+  for (const k of ["best_streak", "known", "glyphReached"]) out[k] = Math.max(num(a[k]), num(b[k])); // (glyphReached: the glyph's chapters, kept)
   if (typeof b.last_complete === "string" && (typeof a.last_complete !== "string" || b.last_complete > a.last_complete
       || (b.last_complete === a.last_complete && num(b.streak) > num(a.streak)))) {
     out.last_complete = b.last_complete;
