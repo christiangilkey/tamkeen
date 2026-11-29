@@ -138,5 +138,3 @@ a729c3a5	Ibenta ang mga ito para sa barya, ipakain ang isa sa nilalang mo para s
 142d55e3	Patas na laro
 c3d13fa6	Walang binibili ng pera dito, at walang nagpapalakas sa nilalang sa mga laban dito.
 cadfb5be	Pangingisda
-0d4de321	1 isda ang naghihintay
-b3de3d27	{0} isda ang naghihintay

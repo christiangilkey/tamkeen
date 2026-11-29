@@ -138,5 +138,3 @@ a729c3a5	Ven-los per monedes, dona'n un a la teva criatura perquè guanyi un cor
 142d55e3	Joc net
 c3d13fa6	Aquí res no es compra amb diners, i res d'això no fa més forta una criatura a les batalles.
 cadfb5be	Pesca
-0d4de321	1 peix t'espera
-b3de3d27	{0} peixos t'esperen

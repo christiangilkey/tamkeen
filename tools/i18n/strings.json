@@ -22380,16 +22380,6 @@
   "f": "web/js/game/habitat.js"
  },
  {
-  "id": "0d4de321",
-  "k": "1 fish waiting",
-  "f": "web/js/game/habitat.js"
- },
- {
-  "id": "b3de3d27",
-  "k": "{0} fish waiting",
-  "f": "web/js/game/habitat.js"
- },
- {
   "id": "55da47da",
   "k": "Daily goal",
   "f": "web/js/game/habitat.js"

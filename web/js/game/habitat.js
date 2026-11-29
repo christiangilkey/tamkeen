@@ -34,7 +34,7 @@ import { feedBest, hungryButton, wantedFood } from "./hunger-ui.js";
 import { actionsFor, dressFeedOn, openDressUp, openFeed } from "./dressfeed-ui.js";
 import { describe, formOf, isGrown, stageOf } from "./genome.js";
 import { t, uiLanguage } from "../i18n.js";
-import { badgeToast, openBattleMenu, openWordChoice, wordChoiceLine } from "./battle-ui.js";
+import { badgeToast, openBattleMenu, openWordChoice } from "./battle-ui.js";
 import { publishNow } from "./friends-game.js";
 import { FULLY_GROWN_COINS, GOALS, checkBadges, dayKey, levelOf, receiveGift } from "./rules.js";
 import { FRAME, animAt, artCache, beastHeight, composeCreature, drawLiving, drawSheet, drawingOf, dressEgg, icon, loadImage } from "./render.js";
@@ -44,7 +44,7 @@ import { currencyTaps, openCurrency, openEarned, openEvolution } from "./info.js
 import { cleanName } from "./remote.js";
 import { KINDS, SHOP_SEEN_KEY, collectables, gains, goalRing, ringPixels, tileDots, wallet } from "./homecard.js";
 import { fly } from "./fly.js";
-import { fishWaiting, openPond } from "./fishing-ui.js";
+import { openPond } from "./fishing-ui.js";
 import { PONDS, fishingOf, pondNeed } from "./fishing.js";
 import { aquariumView, drawTinyFish } from "./aquarium.js";
 import { TANK_SIZE } from "./fishdata.js";
@@ -116,9 +116,6 @@ function holdable(btn, onTap, onHold) {
 const tile = (id, pic, word) => `<button type="button" class="hud-tile" id="g-${id}">${icon(pic, 32)}<span class="tile-word">${word}</span>`
   + `<span class="tile-dot" hidden></span><span class="tile-plus" hidden></span></button>`;
 
-/** A tile the same size as those, with a short line under its word (how many fish wait; which words the games ask). */
-const subTile = (id, pic, word) => `<button type="button" class="hud-tile has-sub" id="g-${id}">${icon(pic, 32)}<span class="tile-text">`
-  + `<span class="tile-word">${word}</span><span class="tile-sub" hidden></span></span></button>`;
 
 /** How much faster than at first the creature walks, and its walk plays with it so its feet don't skate (the owner:
  * "the creature moves too slow through the world"). */
@@ -158,7 +155,7 @@ export function habitat() {
       <div class="hud-actions hud-tiles">
         ${tile("battle", "battle", "Battle")}${tile("creatures", "nav_roster", "Creatures")}
         ${feature("market") ? tile("shop", "market", "Market") : tile("shop", "nav_shop", "Shop")}${feature("farm_page") ? tile("garden", "farm/seedstand", "Farming") : tile("garden", "structure/word_sprout_2", "Garden")}
-        ${subTile("fishing", "fishing", "Fishing")}${subTile("words", "words", "Words")}
+        ${tile("fishing", "fishing", "Fishing")}${tile("words", "words", "Words")}
         <button type="button" class="hud-aq" id="g-aquarium" hidden>
           <span class="hud-aq-head"><span class="hud-aq-word">Aquarium</span><span class="hud-aq-n" translate="no"></span></span>
           <span class="hud-aq-tank"></span>
@@ -377,30 +374,11 @@ export function habitat() {
     box.querySelector(".hud-aq-empty").hidden = F.tank.length > 0;
   }
   $("#g-aquarium").onclick = () => go("basket");
-  // Fishing: straight to the pond. Its tile says how many fish are waiting (the words due for review).
-  function paintFishing() {
-    fishWaiting(game).then((n) => {
-      if (disposed) return;
-      const sub = $("#g-fishing .tile-sub");
-      sub.hidden = !n;
-      sub.textContent = n === 1 ? t("1 fish waiting") : t("{0} fish waiting", n > 99 ? "99+" : String(n));
-    }).catch(() => {});
-  }
-  $("#g-fishing").onclick = () => teleportTo("pier") || openPond({ changed: () => paintHud(), closed: () => paintFishing(), sheet: go });
-  setTimeout(paintFishing, 600);
-  // Words: the one choice of words for battles and fishing (the newest, all, the ones due, or folders). Its tile says
-  // what is chosen now; a change there changes how many fish are waiting too.
-  function paintWords() {
-    wordChoiceLine(game).then((line) => {
-      if (disposed || !line) return;
-      const sub = $("#g-words .tile-sub");
-      sub.textContent = line.text;
-      if (line.own) sub.setAttribute("translate", "no"); else sub.removeAttribute("translate");
-      sub.hidden = !line.text;
-    }).catch(() => {});
-  }
-  $("#g-words").onclick = () => openWordChoice({ changed: () => { paintWords(); paintFishing(); } });
-  setTimeout(paintWords, 700);
+  // Fishing: straight to the pond. Words: the one choice of words for battles and fishing (the newest, all, the ones
+  // due, or folders). Neither tile has a line under its word any more (the owner, 2026-11-29: "I don't think any of
+  // these icons need subtext, especially because they tend to clip"); the pond and the choice say it themselves.
+  $("#g-fishing").onclick = () => teleportTo("pier") || openPond({ changed: () => paintHud(), sheet: go });
+  $("#g-words").onclick = () => openWordChoice();
   $("#g-goal").onclick = () => goalBox();
   $(".habitat-name").onclick = () => nameBox();
 
@@ -1709,7 +1687,7 @@ export function habitat() {
    * open), and the pond opens with the boat coming in. */
   function openBoat() {
     const to = boatPond(fishingOf(game).pond, (id) => pondNeed(game, id).open, PONDS);
-    openPond({ pond: to || undefined, arrive: !!to, changed: () => paintHud(), closed: () => paintFishing(), sheet: go });
+    openPond({ pond: to || undefined, arrive: !!to, changed: () => paintHud(), sheet: go });
   }
   /** The creature uses something it has walked to (slice 4). Nothing here pays anything: it is for fun and for
    * looking after it (the owner's rules: no money, no battle strength, no pay for tapping). */
@@ -1785,7 +1763,7 @@ export function habitat() {
     // (prototype "market": the market's stalls open their own stall of the Market sheet)
     const stallOf = { cloth: "tailor", bread: "baker", flowers: "florist", fruit: "grocer" }[st.id];
     if (feature("market") && stallOf) { marketStall(stallOf); go("market"); return; }
-    if (st.opens === "pond") openPond({ ...(boatOn() ? { pond: HOME_POND } : {}), changed: () => paintHud(), closed: () => paintFishing(), sheet: go }); // (with the boat, the chair is Lantern bay's)
+    if (st.opens === "pond") openPond({ ...(boatOn() ? { pond: HOME_POND } : {}), changed: () => paintHud(), sheet: go }); // (with the boat, the chair is Lantern bay's)
     else if (st.opens === "garden" && farmOn()) openFruitStall({ changed: () => paintHud() }); // (slice 4: selling harvests)
     else if (st.opens === "gyms" && roomOn()) goThrough("hall"); // (in through its door: the custodian keeps the register)
     else if (st.opens === "gyms") import("./gyms-ui.js").then((m) => m.openGyms()).catch(() => {});

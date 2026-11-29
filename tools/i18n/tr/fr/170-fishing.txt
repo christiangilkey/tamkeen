@@ -138,5 +138,3 @@ a729c3a5	Vendez-les contre des pièces, donnez-en un à manger à votre créatur
 142d55e3	Fair-play
 c3d13fa6	Ici, rien ne s'achète avec de l'argent, et rien ne rend une créature plus forte en combat.
 cadfb5be	Pêche
-0d4de321	1 poisson vous attend
-b3de3d27	{0} poissons vous attendent

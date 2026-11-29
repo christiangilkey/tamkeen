@@ -138,5 +138,3 @@ a729c3a5	Ibaligya sila para sa coin, ipakaon ang usa sa imong linalang para sa u
 142d55e3	Patas nga dula
 c3d13fa6	Walay bisan unsa dinhi nga paliton og kuwarta, ug walay bisan unsa dinhi nga mopakusog sa linalang sa mga sangka.
 cadfb5be	Pangisda
-0d4de321	1 ka isda ang naghulat
-b3de3d27	{0} ka isda ang naghulat

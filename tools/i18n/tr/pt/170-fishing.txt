@@ -138,5 +138,3 @@ a729c3a5	Venda por moedas, dê um para sua criatura comer e ganhar um coração,
 142d55e3	Jogo limpo
 c3d13fa6	Nada aqui é comprado com dinheiro, e nada aqui deixa uma criatura mais forte nas batalhas.
 cadfb5be	Pescaria
-0d4de321	1 peixe esperando
-b3de3d27	{0} peixes esperando

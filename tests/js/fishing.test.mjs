@@ -366,7 +366,7 @@ test("the habitat draws the aquarium in the room on its own and answers a tap on
 
 test("Home shows the aquarium under the Fishing tile once a fish has been caught, with words for an empty tank", () => {
   const src = readFileSync(new URL("../../web/js/game/habitat.js", import.meta.url), "utf8");
-  const fishing = src.indexOf('subTile("fishing"');
+  const fishing = src.indexOf('tile("fishing"');
   assert.ok(fishing > 0 && fishing < src.indexOf('id="g-aquarium"'), "the aquarium comes after the Fishing tile");
   assert.match(src, /box\.hidden = !\(F\.caught > 0 \|\| F\.tank\.length\)/, "nothing is shown before the first catch");
   assert.match(src, /aquariumView\(F\.tank/, "the fish kept in the tank are the ones drawn");
@@ -413,9 +413,10 @@ test("the pond fishes the game's word choice, the same words as battles", async 
   // tile on the games home, not a copy in the Battle and Fishing screens.
   const home = src("habitat.js");
   // (the owner: "the fishing and the words button should be on the same line, equal to the size of the other buttons")
-  assert.ok(home.includes('${subTile("fishing", "fishing", "Fishing")}${subTile("words", "words", "Words")}'), "Words sits beside Fishing");
-  assert.ok(home.includes('class="hud-tile has-sub" id="g-${id}"'), "a tile like the others (no wide tile)");
-  assert.match(home, /openWordChoice\(\{ changed: \(\) => \{ paintWords\(\); paintFishing\(\); \} \}\)/, "a change repaints Words and the fish waiting");
+  assert.ok(home.includes('${tile("fishing", "fishing", "Fishing")}${tile("words", "words", "Words")}'), "Words sits beside Fishing, a tile like the others");
+  // (the owner, 2026-11-29: "I don't think any of these icons need subtext, especially because they tend to clip")
+  assert.doesNotMatch(home, /tile-sub|subTile|has-sub|paintFishing|paintWords/, "no line under any tile's word");
+  assert.match(home, /\$\("#g-words"\)\.onclick = \(\) => openWordChoice\(\);/);
   assert.doesNotMatch(src("fishscreen.js"), /wordModePicker/, "the Fishing screen has no copy of its own");
   const battleUi = src("battle-ui.js");
   assert.doesNotMatch(battleUi, /wordsBlock/, "nor the Battle screen");

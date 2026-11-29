@@ -4006,16 +4006,10 @@ button.fr-boss:focus-visible { outline: 2px solid var(--teal); outline-offset: 4
 .fish-luck-row b { font-variant-numeric: tabular-nums; }
 @media (max-width: 480px) { .fish-top { gap: var(--s-8); } .fish-pond, .fish-basket { padding: var(--s-8) var(--s-8); } .fish-chip { padding: var(--s-4) var(--s-8); font-size: var(--fs-14); } }
 @media (prefers-reduced-motion: reduce) { .fish-say.show, .fish-catch { animation: none; } }
-/* The Home card: Fishing and Words, side by side under the four and the same size, with a short line under the word
-   (how many fish wait; which words the games ask). Less padding, so the line fits in the same height. */
-.habitat .hud-tile.has-sub { gap: var(--s-4); }
 /* Every tile's picture sits at the bottom of the same 48px slot, so the words line up across a row whatever the
-   picture's size, and a line under a word (12 fish waiting) only adds below (the owner, 2026-11-27). */
+   picture's size (the owner, 2026-11-27). No tile has a line under its word (the owner, 2026-11-29). */
 .habitat .hud-tile { gap: var(--s-4); }
 .habitat .hud-tile > .px-icon, .habitat .hud-tile > img, .habitat .hud-tile > svg { align-self: end; }
-.tile-text { display: flex; flex-direction: column; align-items: center; gap: 0; max-width: 100%; }
-.has-sub .tile-sub { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-2); font-size: var(--fs-12); font-weight: 600; }
-.has-sub .tile-sub[hidden] { display: none; }
 /* The Fishing screens of the game sheet: Ponds, Basket, Fishdex (fishscreen.js). Pearls have their own colour. */
 .cur-pearl { color: var(--pearl); }
 .fish-go { min-height: 56px; font-size: var(--fs-20); gap: var(--s-12); }

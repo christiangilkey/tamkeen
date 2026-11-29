@@ -138,5 +138,3 @@ a729c3a5	Vendili in cambio di monete, danne uno da mangiare alla tua creatura pe
 142d55e3	Fair play
 c3d13fa6	Qui niente si compra con denaro, e niente rende una creatura più forte in battaglia.
 cadfb5be	Pesca
-0d4de321	1 pesce ti aspetta
-b3de3d27	{0} pesci ti aspettano

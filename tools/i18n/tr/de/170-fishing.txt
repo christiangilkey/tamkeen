@@ -138,5 +138,3 @@ a729c3a5	Verkaufe sie für Münzen, verfüttere einen an dein Wesen für ein Her
 142d55e3	Fair Play
 c3d13fa6	Hier wird nichts mit Geld gekauft, und nichts hier macht ein Wesen in Kämpfen stärker.
 cadfb5be	Angeln
-0d4de321	1 Fisch wartet
-b3de3d27	{0} Fische warten

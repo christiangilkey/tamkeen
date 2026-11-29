@@ -138,5 +138,3 @@ a729c3a5	Véndelos por monedas, dale uno de comer a tu criatura para ganar un co
 142d55e3	Juego limpio
 c3d13fa6	Aquí nada se compra con dinero, y nada de esto hace más fuerte a una criatura en las batallas.
 cadfb5be	Pesca
-0d4de321	1 pez te espera
-b3de3d27	{0} peces te esperan
