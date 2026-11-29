@@ -7857,4 +7857,11 @@
 "Your accounts stay yours":"Vos comptes restent les vôtres",
 "You sign in to Netflix on Netflix's own site: the extension never sees your password. Netflix's subtitles and the words you save stay in your own Tamkeen library, and are never shared.":"Vous vous connectez à Netflix sur le site de Netflix lui-même : l'extension ne voit jamais votre mot de passe. Les sous-titres de Netflix et les mots que vous enregistrez restent dans votre propre bibliothèque Tamkeen et ne sont jamais partagés.",
 "The same goes for Prime Video: you sign in on Amazon's own site, and the extension only reads the subtitle line on your screen. It never controls Prime Video's player or downloads anything from it.":"Même chose pour Prime Video : vous vous connectez sur le site d'Amazon, et l'extension ne lit que la ligne de sous-titres affichée à l'écran. Elle ne contrôle jamais le lecteur de Prime Video et n'en télécharge rien.",
-"Privacy policy of the extension":"Politique de confidentialité de l'extension"}
+"Privacy policy of the extension":"Politique de confidentialité de l'extension",
+"Prompt copied. Paste it into any AI chat.":"Prompt copié. Collez-le dans n'importe quel chat d'IA.",
+"Copy prompt":"Copier le prompt",
+"Copy prompt, to paste into any AI chat":"Copier le prompt, à coller dans n'importe quel chat d'IA",
+"Or add an AI key and talk here":"Ou ajoutez une clé d'IA et parlez ici",
+"Paste it into ChatGPT, Claude, Gemini or any AI chat you use, and reply there in {0}. Send “?” when you're stuck, and “end” for your feedback.":"Collez-le dans ChatGPT, Claude, Gemini ou le chat d'IA que vous utilisez, et répondez-y en {0:lower}. Envoyez « ? » si vous bloquez, et « fin » pour avoir votre bilan.",
+"Practise with the AI you already use":"Entraînez-vous avec l'IA que vous utilisez déjà",
+"Tap a conversation to copy its prompt, then paste it into ChatGPT, Claude, Gemini or any AI chat. To talk right here instead, add your own AI key.":"Touchez une conversation pour copier son prompt, puis collez-le dans ChatGPT, Claude, Gemini ou n'importe quel chat d'IA. Pour parler ici même, ajoutez votre propre clé d'IA."}

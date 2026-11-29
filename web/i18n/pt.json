@@ -7857,4 +7857,11 @@
 "Your accounts stay yours":"Suas contas continuam suas",
 "You sign in to Netflix on Netflix's own site: the extension never sees your password. Netflix's subtitles and the words you save stay in your own Tamkeen library, and are never shared.":"Você entra na Netflix no próprio site da Netflix: a extensão nunca vê a sua senha. As legendas da Netflix e as palavras que você salva ficam na sua própria biblioteca do Tamkeen e nunca são compartilhadas.",
 "The same goes for Prime Video: you sign in on Amazon's own site, and the extension only reads the subtitle line on your screen. It never controls Prime Video's player or downloads anything from it.":"O mesmo vale para o Prime Video: você entra no próprio site da Amazon, e a extensão só lê a linha de legenda da sua tela. Ela nunca controla o player do Prime Video nem baixa nada dele.",
-"Privacy policy of the extension":"Política de privacidade da extensão"}
+"Privacy policy of the extension":"Política de privacidade da extensão",
+"Prompt copied. Paste it into any AI chat.":"Prompt copiado. Cole-o em qualquer chat de IA.",
+"Copy prompt":"Copiar prompt",
+"Copy prompt, to paste into any AI chat":"Copiar prompt, para colar em qualquer chat de IA",
+"Or add an AI key and talk here":"Ou adicione uma chave de IA e fale aqui",
+"Paste it into ChatGPT, Claude, Gemini or any AI chat you use, and reply there in {0}. Send “?” when you're stuck, and “end” for your feedback.":"Cole-o no ChatGPT, Claude, Gemini ou no chat de IA que você usa, e responda lá em {0:lower}. Envie “?” quando travar e “fim” para receber seu retorno.",
+"Practise with the AI you already use":"Pratique com a IA que você já usa",
+"Tap a conversation to copy its prompt, then paste it into ChatGPT, Claude, Gemini or any AI chat. To talk right here instead, add your own AI key.":"Toque numa conversa para copiar o prompt e cole-o no ChatGPT, Claude, Gemini ou qualquer chat de IA. Para falar aqui mesmo, adicione sua própria chave de IA."}

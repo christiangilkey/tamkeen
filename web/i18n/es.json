@@ -7857,4 +7857,11 @@
 "Your accounts stay yours":"Tus cuentas siguen siendo tuyas",
 "You sign in to Netflix on Netflix's own site: the extension never sees your password. Netflix's subtitles and the words you save stay in your own Tamkeen library, and are never shared.":"Inicias sesión en Netflix en el propio sitio de Netflix: la extensión nunca ve tu contraseña. Los subtítulos de Netflix y las palabras que guardas se quedan en tu propia biblioteca de Tamkeen y nunca se comparten.",
 "The same goes for Prime Video: you sign in on Amazon's own site, and the extension only reads the subtitle line on your screen. It never controls Prime Video's player or downloads anything from it.":"Lo mismo con Prime Video: inicias sesión en el sitio de Amazon, y la extensión solo lee la línea de subtítulos de tu pantalla. Nunca controla el reproductor de Prime Video ni descarga nada de él.",
-"Privacy policy of the extension":"Política de privacidad de la extensión"}
+"Privacy policy of the extension":"Política de privacidad de la extensión",
+"Prompt copied. Paste it into any AI chat.":"Instrucción copiada. Pégala en cualquier chat de IA.",
+"Copy prompt":"Copiar instrucción",
+"Copy prompt, to paste into any AI chat":"Copiar instrucción, para pegarla en cualquier chat de IA",
+"Or add an AI key and talk here":"O añade una clave de IA y habla aquí",
+"Paste it into ChatGPT, Claude, Gemini or any AI chat you use, and reply there in {0}. Send “?” when you're stuck, and “end” for your feedback.":"Pégala en ChatGPT, Claude, Gemini o el chat de IA que uses, y responde allí en {0:lower}. Envía «?» cuando te atasques y «fin» para recibir tus comentarios.",
+"Practise with the AI you already use":"Practica con la IA que ya usas",
+"Tap a conversation to copy its prompt, then paste it into ChatGPT, Claude, Gemini or any AI chat. To talk right here instead, add your own AI key.":"Toca una conversación para copiar su instrucción y pégala en ChatGPT, Claude, Gemini o cualquier chat de IA. Para hablar aquí mismo, añade tu propia clave de IA."}

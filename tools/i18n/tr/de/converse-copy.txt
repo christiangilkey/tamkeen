@@ -1,0 +1,8 @@
+# Library → Conversation: Copy prompt, a prompt to paste into any AI chat (prototype converse_copy; web/js/components/conversepanel.js).
+0faee32d	Prompt kopiert. Füge ihn in einen beliebigen KI-Chat ein.
+dcf5b41b	Prompt kopieren
+82ef95be	Prompt kopieren, um ihn in einen beliebigen KI-Chat einzufügen
+4f6f438e	Oder füge einen KI-Schlüssel hinzu und sprich hier
+06acc1c3	Füge ihn in ChatGPT, Claude, Gemini oder den KI-Chat ein, den du nutzt, und antworte dort auf {0}. Schick „?“, wenn du nicht weiterweißt, und „Ende“ für deine Rückmeldung.
+104b2bd2	Übe mit der KI, die du schon nutzt
+1495a6e3	Tippe auf ein Gespräch, um seinen Prompt zu kopieren, und füge ihn in ChatGPT, Claude, Gemini oder einen anderen KI-Chat ein. Um direkt hier zu sprechen, füge deinen eigenen KI-Schlüssel hinzu.

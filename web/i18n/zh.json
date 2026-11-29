@@ -7857,4 +7857,11 @@
 "Your accounts stay yours":"你的账号仍然属于你",
 "You sign in to Netflix on Netflix's own site: the extension never sees your password. Netflix's subtitles and the words you save stay in your own Tamkeen library, and are never shared.":"你在 Netflix 自己的网站上登录 Netflix：扩展永远看不到你的密码。Netflix 的字幕和你保存的词都留在你自己的 Tamkeen 资料库里，永远不会被分享。",
 "The same goes for Prime Video: you sign in on Amazon's own site, and the extension only reads the subtitle line on your screen. It never controls Prime Video's player or downloads anything from it.":"Prime Video 也一样：你在亚马逊自己的网站上登录，扩展只读取你屏幕上的那行字幕。它从不控制 Prime Video 的播放器，也不从中下载任何东西。",
-"Privacy policy of the extension":"扩展的隐私政策"}
+"Privacy policy of the extension":"扩展的隐私政策",
+"Prompt copied. Paste it into any AI chat.":"提示词已复制。粘贴到任意 AI 聊天中即可。",
+"Copy prompt":"复制提示词",
+"Copy prompt, to paste into any AI chat":"复制提示词，粘贴到任意 AI 聊天中",
+"Or add an AI key and talk here":"或者添加 AI 密钥，在这里对话",
+"Paste it into ChatGPT, Claude, Gemini or any AI chat you use, and reply there in {0}. Send “?” when you're stuck, and “end” for your feedback.":"把它粘贴到 ChatGPT、Claude、Gemini 或你常用的 AI 聊天中，然后在那里用{0}回答。卡住时发送“?”，想要反馈时发送“end”。",
+"Practise with the AI you already use":"用你已经在用的 AI 练习",
+"Tap a conversation to copy its prompt, then paste it into ChatGPT, Claude, Gemini or any AI chat. To talk right here instead, add your own AI key.":"点一个对话即可复制它的提示词，然后粘贴到 ChatGPT、Claude、Gemini 或任意 AI 聊天中。想直接在这里对话，请添加你自己的 AI 密钥。"}

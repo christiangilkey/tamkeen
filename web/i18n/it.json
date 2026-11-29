@@ -7857,4 +7857,11 @@
 "Your accounts stay yours":"I tuoi account restano tuoi",
 "You sign in to Netflix on Netflix's own site: the extension never sees your password. Netflix's subtitles and the words you save stay in your own Tamkeen library, and are never shared.":"Accedi a Netflix sul sito di Netflix stesso: l'estensione non vede mai la tua password. I sottotitoli di Netflix e le parole che salvi restano nella tua libreria di Tamkeen e non vengono mai condivisi.",
 "The same goes for Prime Video: you sign in on Amazon's own site, and the extension only reads the subtitle line on your screen. It never controls Prime Video's player or downloads anything from it.":"Lo stesso vale per Prime Video: accedi sul sito di Amazon, e l'estensione legge solo la riga dei sottotitoli sul tuo schermo. Non controlla mai il lettore di Prime Video e non ne scarica nulla.",
-"Privacy policy of the extension":"Informativa sulla privacy dell'estensione"}
+"Privacy policy of the extension":"Informativa sulla privacy dell'estensione",
+"Prompt copied. Paste it into any AI chat.":"Prompt copiato. Incollalo in qualsiasi chat di IA.",
+"Copy prompt":"Copia il prompt",
+"Copy prompt, to paste into any AI chat":"Copia il prompt, da incollare in qualsiasi chat di IA",
+"Or add an AI key and talk here":"Oppure aggiungi una chiave di IA e parla qui",
+"Paste it into ChatGPT, Claude, Gemini or any AI chat you use, and reply there in {0}. Send “?” when you're stuck, and “end” for your feedback.":"Incollalo in ChatGPT, Claude, Gemini o nella chat di IA che usi, e rispondi lì in {0:lower}. Invia «?» quando ti blocchi e «fine» per avere il tuo riscontro.",
+"Practise with the AI you already use":"Esercitati con l'IA che usi già",
+"Tap a conversation to copy its prompt, then paste it into ChatGPT, Claude, Gemini or any AI chat. To talk right here instead, add your own AI key.":"Tocca una conversazione per copiarne il prompt, poi incollalo in ChatGPT, Claude, Gemini o in qualsiasi chat di IA. Per parlare direttamente qui, aggiungi la tua chiave di IA."}

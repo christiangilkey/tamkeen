@@ -1,0 +1,8 @@
+# Library → Conversation: Copy prompt, a prompt to paste into any AI chat (prototype converse_copy; web/js/components/conversepanel.js).
+0faee32d	Nakopya na ang prompt. I-paste kini sa bisan unsang AI chat.
+dcf5b41b	Kopyaha ang prompt
+82ef95be	Kopyaha ang prompt, aron i-paste sa bisan unsang AI chat
+4f6f438e	O pagdugang og AI key ug pakigsulti dinhi
+06acc1c3	I-paste kini sa ChatGPT, Claude, Gemini o bisan unsang AI chat nga imong gigamit, ug tubag didto sa {0}. Ipadala ang “?” kon ma-stuck ka, ug “end” para sa imong feedback.
+104b2bd2	Pagpraktis gamit ang AI nga imong gigamit na
+1495a6e3	I-tap ang usa ka panaghisgot aron makopya ang prompt niini, dayon i-paste sa ChatGPT, Claude, Gemini o bisan unsang AI chat. Aron makigsulti dinhi mismo, idugang ang imong kaugalingong AI key.

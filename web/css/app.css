@@ -4097,6 +4097,18 @@ button.fr-boss:focus-visible { outline: 2px solid var(--teal); outline-offset: 4
 .cv-card-task { font-size: var(--fs-12); color: var(--ink-2); }
 .cv-card-mark { flex: none; font-weight: 700; color: var(--ink-2); font-variant-numeric: tabular-nums; }
 .cv-card.done .cv-card-mark { color: var(--teal); }
+/* Copy prompt (prototype "converse_copy", conversepanel.js): a card with its copy button beside it, and with no key
+   a sheet whose main button copies the prompt for any AI chat. */
+.cv-cards:has(> .cv-row) { grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); } /* (room for the button) */
+.cv-row { display: flex; align-items: stretch; gap: var(--s-4); min-width: 0; }
+.cv-row > .cv-card, .cv-row > .cv-mock-form { flex: 1; min-width: 0; }
+.cv-copy { flex: none; align-self: center; color: var(--ink-2); }
+.cv-copysheet > * { margin-block: 0; }
+.cv-copysheet > * + * { margin-top: var(--s-12); }
+.cv-copysheet > .cv-copy-you { margin-top: var(--s-4); }
+.cv-copysheet > .cv-goals { margin-top: var(--s-16); }
+.cv-copysheet .cv-copy-main { display: flex; align-items: center; justify-content: center; gap: var(--s-8); width: 100%; margin-top: var(--s-24); }
+.cv-copysheet > .cv-copy-how { margin-top: var(--s-8); }
 
 .cv-top { display: flex; align-items: center; gap: var(--s-8); margin: var(--s-4) 0 var(--s-12); }
 .cv-top h2 { flex: 1; min-width: 0; margin: 0; font-size: var(--fs-20); }

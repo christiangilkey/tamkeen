@@ -7857,4 +7857,11 @@
 "Your accounts stay yours":"حساباتك تبقى لك",
 "You sign in to Netflix on Netflix's own site: the extension never sees your password. Netflix's subtitles and the words you save stay in your own Tamkeen library, and are never shared.":"تسجّل الدخول إلى نتفليكس في موقع نتفليكس نفسه: لا ترى الإضافة كلمة مرورك أبدًا. وتبقى ترجمة نتفليكس والكلمات التي تحفظها في مكتبتك الخاصة في تمكين، ولا تُشارَك أبدًا.",
 "The same goes for Prime Video: you sign in on Amazon's own site, and the extension only reads the subtitle line on your screen. It never controls Prime Video's player or downloads anything from it.":"والأمر نفسه مع Prime Video: تسجّل الدخول على موقع أمازون نفسه، ولا تقرأ الإضافة إلا سطر الترجمة على شاشتك. ولا تتحكم أبدًا في مشغّل Prime Video ولا تنزّل منه شيئًا.",
-"Privacy policy of the extension":"سياسة الخصوصية للإضافة"}
+"Privacy policy of the extension":"سياسة الخصوصية للإضافة",
+"Prompt copied. Paste it into any AI chat.":"نُسخ النص. الصقه في أي محادثة ذكاء اصطناعي.",
+"Copy prompt":"نسخ النص",
+"Copy prompt, to paste into any AI chat":"نسخ النص للصقه في أي محادثة ذكاء اصطناعي",
+"Or add an AI key and talk here":"أو أضف مفتاح ذكاء اصطناعي وتحدّث هنا",
+"Paste it into ChatGPT, Claude, Gemini or any AI chat you use, and reply there in {0}. Send “?” when you're stuck, and “end” for your feedback.":"الصقه في ChatGPT أو Claude أو Gemini أو أي محادثة ذكاء اصطناعي تستخدمها، وردّ هناك باللغة {0}. أرسل «?» حين تتعثر، و«انتهى» لتحصل على ملاحظاتك.",
+"Practise with the AI you already use":"تدرّب مع الذكاء الاصطناعي الذي تستخدمه أصلًا",
+"Tap a conversation to copy its prompt, then paste it into ChatGPT, Claude, Gemini or any AI chat. To talk right here instead, add your own AI key.":"اضغط على محادثة لنسخ نصها، ثم الصقه في ChatGPT أو Claude أو Gemini أو أي محادثة ذكاء اصطناعي. وللتحدث هنا مباشرة، أضف مفتاح الذكاء الاصطناعي الخاص بك."}

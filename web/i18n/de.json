@@ -7857,4 +7857,11 @@
 "Your accounts stay yours":"Deine Konten bleiben deine",
 "You sign in to Netflix on Netflix's own site: the extension never sees your password. Netflix's subtitles and the words you save stay in your own Tamkeen library, and are never shared.":"Du meldest dich bei Netflix auf der Website von Netflix selbst an: Die Erweiterung sieht dein Passwort nie. Die Untertitel von Netflix und die Wörter, die du speicherst, bleiben in deiner eigenen Tamkeen-Bibliothek und werden nie geteilt.",
 "The same goes for Prime Video: you sign in on Amazon's own site, and the extension only reads the subtitle line on your screen. It never controls Prime Video's player or downloads anything from it.":"Bei Prime Video genauso: Du meldest dich auf Amazons eigener Seite an, und die Erweiterung liest nur die Untertitelzeile auf deinem Bildschirm. Sie steuert nie den Player von Prime Video und lädt nichts davon herunter.",
-"Privacy policy of the extension":"Datenschutzerklärung der Erweiterung"}
+"Privacy policy of the extension":"Datenschutzerklärung der Erweiterung",
+"Prompt copied. Paste it into any AI chat.":"Prompt kopiert. Füge ihn in einen beliebigen KI-Chat ein.",
+"Copy prompt":"Prompt kopieren",
+"Copy prompt, to paste into any AI chat":"Prompt kopieren, um ihn in einen beliebigen KI-Chat einzufügen",
+"Or add an AI key and talk here":"Oder füge einen KI-Schlüssel hinzu und sprich hier",
+"Paste it into ChatGPT, Claude, Gemini or any AI chat you use, and reply there in {0}. Send “?” when you're stuck, and “end” for your feedback.":"Füge ihn in ChatGPT, Claude, Gemini oder den KI-Chat ein, den du nutzt, und antworte dort auf {0}. Schick „?“, wenn du nicht weiterweißt, und „Ende“ für deine Rückmeldung.",
+"Practise with the AI you already use":"Übe mit der KI, die du schon nutzt",
+"Tap a conversation to copy its prompt, then paste it into ChatGPT, Claude, Gemini or any AI chat. To talk right here instead, add your own AI key.":"Tippe auf ein Gespräch, um seinen Prompt zu kopieren, und füge ihn in ChatGPT, Claude, Gemini oder einen anderen KI-Chat ein. Um direkt hier zu sprechen, füge deinen eigenen KI-Schlüssel hinzu."}

@@ -7857,4 +7857,11 @@
 "Your accounts stay yours":"Ваши аккаунты остаются вашими",
 "You sign in to Netflix on Netflix's own site: the extension never sees your password. Netflix's subtitles and the words you save stay in your own Tamkeen library, and are never shared.":"Вы входите в Netflix на сайте самого Netflix: расширение никогда не видит ваш пароль. Субтитры Netflix и сохранённые слова остаются в вашей собственной библиотеке Tamkeen и никому не передаются.",
 "The same goes for Prime Video: you sign in on Amazon's own site, and the extension only reads the subtitle line on your screen. It never controls Prime Video's player or downloads anything from it.":"С Prime Video так же: вы входите на сайте самой Amazon, а расширение только читает строку субтитров на вашем экране. Оно никогда не управляет плеером Prime Video и ничего из него не скачивает.",
-"Privacy policy of the extension":"Политика конфиденциальности расширения"}
+"Privacy policy of the extension":"Политика конфиденциальности расширения",
+"Prompt copied. Paste it into any AI chat.":"Запрос скопирован. Вставьте его в любой чат с ИИ.",
+"Copy prompt":"Скопировать запрос",
+"Copy prompt, to paste into any AI chat":"Скопировать запрос, чтобы вставить в любой чат с ИИ",
+"Or add an AI key and talk here":"Или добавьте ключ ИИ и говорите здесь",
+"Paste it into ChatGPT, Claude, Gemini or any AI chat you use, and reply there in {0}. Send “?” when you're stuck, and “end” for your feedback.":"Вставьте его в ChatGPT, Claude, Gemini или другой чат с ИИ, которым пользуетесь, и отвечайте там на языке: {0:lower}. Отправьте «?», если застряли, и «конец», чтобы получить разбор.",
+"Practise with the AI you already use":"Практикуйтесь с ИИ, которым уже пользуетесь",
+"Tap a conversation to copy its prompt, then paste it into ChatGPT, Claude, Gemini or any AI chat. To talk right here instead, add your own AI key.":"Нажмите на разговор, чтобы скопировать его запрос, и вставьте его в ChatGPT, Claude, Gemini или любой чат с ИИ. Чтобы говорить прямо здесь, добавьте свой ключ ИИ."}

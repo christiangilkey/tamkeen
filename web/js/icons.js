@@ -197,6 +197,9 @@ const PATHS = {
   // DLI students' material (Settings → DLI students, Library → Courses → DLI)
   lock: `<rect class="fill" x="5" y="10.5" width="14" height="10" rx="2.4"/><rect x="5" y="10.5" width="14" height="10" rx="2.4"/>
     <path d="M8.5 10.5V7.8a3.5 3.5 0 0 1 7 0v2.7"/><path d="M12 14.4v2.2"/>`,
+  // (Copy to the clipboard: Conversation's Copy prompt)
+  copy: `<rect class="fill" x="8.5" y="8.5" width="12" height="12" rx="2.4"/><rect x="8.5" y="8.5" width="12" height="12" rx="2.4"/>
+    <path d="M15.5 8.5V6a2.4 2.4 0 0 0-2.4-2.4H6A2.4 2.4 0 0 0 3.6 6v7.1A2.4 2.4 0 0 0 6 15.5h2.5"/>`,
 };
 
 export const ICON_NAMES = Object.keys(PATHS);

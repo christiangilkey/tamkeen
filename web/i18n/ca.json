@@ -7857,4 +7857,11 @@
 "Your accounts stay yours":"Els teus comptes continuen sent teus",
 "You sign in to Netflix on Netflix's own site: the extension never sees your password. Netflix's subtitles and the words you save stay in your own Tamkeen library, and are never shared.":"Inicies la sessió a Netflix al mateix lloc web de Netflix: l'extensió no veu mai la teva contrasenya. Els subtítols de Netflix i les paraules que deses es queden a la teva pròpia biblioteca de Tamkeen i no es comparteixen mai.",
 "The same goes for Prime Video: you sign in on Amazon's own site, and the extension only reads the subtitle line on your screen. It never controls Prime Video's player or downloads anything from it.":"El mateix passa amb Prime Video: inicies la sessió al lloc d'Amazon, i l'extensió només llegeix la línia de subtítols de la teva pantalla. Mai no controla el reproductor de Prime Video ni en baixa res.",
-"Privacy policy of the extension":"Política de privadesa de l'extensió"}
+"Privacy policy of the extension":"Política de privadesa de l'extensió",
+"Prompt copied. Paste it into any AI chat.":"Instrucció copiada. Enganxa-la a qualsevol xat d'IA.",
+"Copy prompt":"Copia la instrucció",
+"Copy prompt, to paste into any AI chat":"Copia la instrucció, per enganxar-la a qualsevol xat d'IA",
+"Or add an AI key and talk here":"O afegeix una clau d'IA i parla aquí",
+"Paste it into ChatGPT, Claude, Gemini or any AI chat you use, and reply there in {0}. Send “?” when you're stuck, and “end” for your feedback.":"Enganxa-la a ChatGPT, Claude, Gemini o el xat d'IA que facis servir, i respon-hi en {0:lower}. Envia «?» quan t'encallis i «fi» per rebre els teus comentaris.",
+"Practise with the AI you already use":"Practica amb la IA que ja fas servir",
+"Tap a conversation to copy its prompt, then paste it into ChatGPT, Claude, Gemini or any AI chat. To talk right here instead, add your own AI key.":"Toca una conversa per copiar-ne la instrucció i enganxa-la a ChatGPT, Claude, Gemini o qualsevol xat d'IA. Per parlar aquí mateix, afegeix la teva pròpia clau d'IA."}

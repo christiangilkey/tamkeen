@@ -1,0 +1,8 @@
+# Library → Conversation: Copy prompt, a prompt to paste into any AI chat (prototype converse_copy; web/js/components/conversepanel.js).
+0faee32d	프롬프트를 복사했어요. 아무 AI 채팅에나 붙여 넣으세요.
+dcf5b41b	프롬프트 복사
+82ef95be	프롬프트 복사, 아무 AI 채팅에나 붙여 넣기
+4f6f438e	또는 AI 키를 추가하고 여기서 대화하기
+06acc1c3	ChatGPT, Claude, Gemini 등 사용하는 AI 채팅에 붙여 넣고, 거기서 {0}로 답하세요. 막히면 “?”를, 피드백을 받으려면 “end”를 보내세요.
+104b2bd2	이미 쓰는 AI로 연습하기
+1495a6e3	대화를 누르면 프롬프트가 복사돼요. ChatGPT, Claude, Gemini 등 아무 AI 채팅에나 붙여 넣으세요. 여기서 바로 대화하려면 내 AI 키를 추가하세요.

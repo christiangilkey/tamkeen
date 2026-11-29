@@ -1,0 +1,8 @@
+# Library → Conversation: Copy prompt, a prompt to paste into any AI chat (prototype converse_copy; web/js/components/conversepanel.js).
+0faee32d	Instrucció copiada. Enganxa-la a qualsevol xat d'IA.
+dcf5b41b	Copia la instrucció
+82ef95be	Copia la instrucció, per enganxar-la a qualsevol xat d'IA
+4f6f438e	O afegeix una clau d'IA i parla aquí
+06acc1c3	Enganxa-la a ChatGPT, Claude, Gemini o el xat d'IA que facis servir, i respon-hi en {0:lower}. Envia «?» quan t'encallis i «fi» per rebre els teus comentaris.
+104b2bd2	Practica amb la IA que ja fas servir
+1495a6e3	Toca una conversa per copiar-ne la instrucció i enganxa-la a ChatGPT, Claude, Gemini o qualsevol xat d'IA. Per parlar aquí mateix, afegeix la teva pròpia clau d'IA.

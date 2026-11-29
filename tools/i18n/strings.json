@@ -4040,6 +4040,41 @@
   "f": "web/js/components/conversepanel.js"
  },
  {
+  "id": "0faee32d",
+  "k": "Prompt copied. Paste it into any AI chat.",
+  "f": "web/js/components/conversepanel.js"
+ },
+ {
+  "id": "dcf5b41b",
+  "k": "Copy prompt",
+  "f": "web/js/components/conversepanel.js"
+ },
+ {
+  "id": "82ef95be",
+  "k": "Copy prompt, to paste into any AI chat",
+  "f": "web/js/components/conversepanel.js"
+ },
+ {
+  "id": "4f6f438e",
+  "k": "Or add an AI key and talk here",
+  "f": "web/js/components/conversepanel.js"
+ },
+ {
+  "id": "06acc1c3",
+  "k": "Paste it into ChatGPT, Claude, Gemini or any AI chat you use, and reply there in {0}. Send “?” when you're stuck, and “end” for your feedback.",
+  "f": "web/js/components/conversepanel.js"
+ },
+ {
+  "id": "104b2bd2",
+  "k": "Practise with the AI you already use",
+  "f": "web/js/components/conversepanel.js"
+ },
+ {
+  "id": "1495a6e3",
+  "k": "Tap a conversation to copy its prompt, then paste it into ChatGPT, Claude, Gemini or any AI chat. To talk right here instead, add your own AI key.",
+  "f": "web/js/components/conversepanel.js"
+ },
+ {
   "id": "7ec6ca65",
   "k": "A whole practice interview, in the order the real one goes: a warm-up, level checks, probes, a role-play and a wind-down. It takes about 15 minutes and ends with an estimated level and what to work on.",
   "f": "web/js/components/conversepanel.js"

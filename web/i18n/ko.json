@@ -7857,4 +7857,11 @@
 "Your accounts stay yours":"계정은 계속 내 것",
 "You sign in to Netflix on Netflix's own site: the extension never sees your password. Netflix's subtitles and the words you save stay in your own Tamkeen library, and are never shared.":"넷플릭스 로그인은 넷플릭스 사이트에서 직접 해요. 확장 프로그램은 비밀번호를 절대 보지 않아요. 넷플릭스 자막과 저장한 단어는 내 Tamkeen 라이브러리에만 남고, 절대 공유되지 않아요.",
 "The same goes for Prime Video: you sign in on Amazon's own site, and the extension only reads the subtitle line on your screen. It never controls Prime Video's player or downloads anything from it.":"Prime Video도 마찬가지예요. 로그인은 Amazon 자체 사이트에서 하고, 확장 프로그램은 화면의 자막 줄만 읽어요. Prime Video 플레이어를 조작하거나 거기서 무엇을 내려받는 일은 절대 없어요.",
-"Privacy policy of the extension":"확장 프로그램의 개인정보 처리방침"}
+"Privacy policy of the extension":"확장 프로그램의 개인정보 처리방침",
+"Prompt copied. Paste it into any AI chat.":"프롬프트를 복사했어요. 아무 AI 채팅에나 붙여 넣으세요.",
+"Copy prompt":"프롬프트 복사",
+"Copy prompt, to paste into any AI chat":"프롬프트 복사, 아무 AI 채팅에나 붙여 넣기",
+"Or add an AI key and talk here":"또는 AI 키를 추가하고 여기서 대화하기",
+"Paste it into ChatGPT, Claude, Gemini or any AI chat you use, and reply there in {0}. Send “?” when you're stuck, and “end” for your feedback.":"ChatGPT, Claude, Gemini 등 사용하는 AI 채팅에 붙여 넣고, 거기서 {0}로 답하세요. 막히면 “?”를, 피드백을 받으려면 “end”를 보내세요.",
+"Practise with the AI you already use":"이미 쓰는 AI로 연습하기",
+"Tap a conversation to copy its prompt, then paste it into ChatGPT, Claude, Gemini or any AI chat. To talk right here instead, add your own AI key.":"대화를 누르면 프롬프트가 복사돼요. ChatGPT, Claude, Gemini 등 아무 AI 채팅에나 붙여 넣으세요. 여기서 바로 대화하려면 내 AI 키를 추가하세요."}

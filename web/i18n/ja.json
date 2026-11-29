@@ -7857,4 +7857,11 @@
 "Your accounts stay yours":"アカウントはあなたのもののまま",
 "You sign in to Netflix on Netflix's own site: the extension never sees your password. Netflix's subtitles and the words you save stay in your own Tamkeen library, and are never shared.":"Netflix へのサインインは Netflix のサイトで行います。拡張機能がパスワードを見ることはありません。Netflix の字幕と保存した単語は、あなた自身の Tamkeen のライブラリに残り、共有されることはありません。",
 "The same goes for Prime Video: you sign in on Amazon's own site, and the extension only reads the subtitle line on your screen. It never controls Prime Video's player or downloads anything from it.":"Prime Video でも同じです。サインインは Amazon 自身のサイトで行い、拡張機能は画面の字幕の行を読むだけです。Prime Video のプレーヤーを操作したり、そこから何かをダウンロードしたりすることはありません。",
-"Privacy policy of the extension":"拡張機能のプライバシーポリシー"}
+"Privacy policy of the extension":"拡張機能のプライバシーポリシー",
+"Prompt copied. Paste it into any AI chat.":"プロンプトをコピーしました。好きなAIチャットに貼り付けてください。",
+"Copy prompt":"プロンプトをコピー",
+"Copy prompt, to paste into any AI chat":"プロンプトをコピーして、好きなAIチャットに貼り付け",
+"Or add an AI key and talk here":"またはAIキーを追加して、ここで話す",
+"Paste it into ChatGPT, Claude, Gemini or any AI chat you use, and reply there in {0}. Send “?” when you're stuck, and “end” for your feedback.":"ChatGPT、Claude、Gemini など、いつも使っているAIチャットに貼り付けて、そこで{0}で返事をしてください。困ったら「?」、終わったら「end」と送るとフィードバックがもらえます。",
+"Practise with the AI you already use":"いつも使っているAIで練習",
+"Tap a conversation to copy its prompt, then paste it into ChatGPT, Claude, Gemini or any AI chat. To talk right here instead, add your own AI key.":"会話をタップするとプロンプトがコピーされます。ChatGPT、Claude、Gemini など好きなAIチャットに貼り付けてください。ここで直接話すには、自分のAIキーを追加してください。"}

@@ -7857,4 +7857,11 @@
 "Your accounts stay yours":"आपके खाते आपके ही रहते हैं",
 "You sign in to Netflix on Netflix's own site: the extension never sees your password. Netflix's subtitles and the words you save stay in your own Tamkeen library, and are never shared.":"आप Netflix में Netflix की अपनी साइट पर साइन इन करते हैं: एक्सटेंशन आपका पासवर्ड कभी नहीं देखता। Netflix के सबटाइटल और आपके सेव किए शब्द आपकी अपनी Tamkeen लाइब्रेरी में रहते हैं, और कभी शेयर नहीं किए जाते।",
 "The same goes for Prime Video: you sign in on Amazon's own site, and the extension only reads the subtitle line on your screen. It never controls Prime Video's player or downloads anything from it.":"Prime Video के साथ भी ऐसा ही है: आप Amazon की अपनी साइट पर साइन इन करते हैं, और एक्सटेंशन सिर्फ़ आपकी स्क्रीन पर दिख रही सबटाइटल पंक्ति पढ़ता है। यह कभी Prime Video के प्लेयर को नियंत्रित नहीं करता और न ही उससे कुछ डाउनलोड करता है।",
-"Privacy policy of the extension":"एक्सटेंशन की गोपनीयता नीति"}
+"Privacy policy of the extension":"एक्सटेंशन की गोपनीयता नीति",
+"Prompt copied. Paste it into any AI chat.":"प्रॉम्प्ट कॉपी हो गया। इसे किसी भी AI चैट में पेस्ट करें।",
+"Copy prompt":"प्रॉम्प्ट कॉपी करें",
+"Copy prompt, to paste into any AI chat":"प्रॉम्प्ट कॉपी करें, किसी भी AI चैट में पेस्ट करने के लिए",
+"Or add an AI key and talk here":"या AI कुंजी जोड़ें और यहीं बात करें",
+"Paste it into ChatGPT, Claude, Gemini or any AI chat you use, and reply there in {0}. Send “?” when you're stuck, and “end” for your feedback.":"इसे ChatGPT, Claude, Gemini या अपनी किसी भी AI चैट में पेस्ट करें, और वहाँ {0} में जवाब दें। अटकने पर “?” भेजें, और अपनी राय पाने के लिए “end”।",
+"Practise with the AI you already use":"उस AI के साथ अभ्यास करें जिसे आप पहले से इस्तेमाल करते हैं",
+"Tap a conversation to copy its prompt, then paste it into ChatGPT, Claude, Gemini or any AI chat. To talk right here instead, add your own AI key.":"किसी बातचीत पर टैप करके उसका प्रॉम्प्ट कॉपी करें, फिर उसे ChatGPT, Claude, Gemini या किसी भी AI चैट में पेस्ट करें। यहीं बात करने के लिए अपनी AI कुंजी जोड़ें।"}

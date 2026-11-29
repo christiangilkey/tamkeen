@@ -1,0 +1,8 @@
+# Library → Conversation: Copy prompt, a prompt to paste into any AI chat (prototype converse_copy; web/js/components/conversepanel.js).
+0faee32d	प्रॉम्प्ट कॉपी हो गया। इसे किसी भी AI चैट में पेस्ट करें।
+dcf5b41b	प्रॉम्प्ट कॉपी करें
+82ef95be	प्रॉम्प्ट कॉपी करें, किसी भी AI चैट में पेस्ट करने के लिए
+4f6f438e	या AI कुंजी जोड़ें और यहीं बात करें
+06acc1c3	इसे ChatGPT, Claude, Gemini या अपनी किसी भी AI चैट में पेस्ट करें, और वहाँ {0} में जवाब दें। अटकने पर “?” भेजें, और अपनी राय पाने के लिए “end”।
+104b2bd2	उस AI के साथ अभ्यास करें जिसे आप पहले से इस्तेमाल करते हैं
+1495a6e3	किसी बातचीत पर टैप करके उसका प्रॉम्प्ट कॉपी करें, फिर उसे ChatGPT, Claude, Gemini या किसी भी AI चैट में पेस्ट करें। यहीं बात करने के लिए अपनी AI कुंजी जोड़ें।

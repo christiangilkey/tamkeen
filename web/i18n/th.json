@@ -7857,4 +7857,11 @@
 "Your accounts stay yours":"บัญชีของคุณยังเป็นของคุณ",
 "You sign in to Netflix on Netflix's own site: the extension never sees your password. Netflix's subtitles and the words you save stay in your own Tamkeen library, and are never shared.":"คุณลงชื่อเข้าใช้ Netflix บนเว็บไซต์ของ Netflix เอง ส่วนขยายไม่เคยเห็นรหัสผ่านของคุณ คำบรรยายของ Netflix และคำที่คุณบันทึกจะอยู่ในคลัง Tamkeen ของคุณเอง และไม่ถูกแชร์ให้ใคร",
 "The same goes for Prime Video: you sign in on Amazon's own site, and the extension only reads the subtitle line on your screen. It never controls Prime Video's player or downloads anything from it.":"Prime Video ก็เช่นกัน: คุณลงชื่อเข้าใช้ในเว็บไซต์ของ Amazon เอง และส่วนขยายจะอ่านแค่บรรทัดคำบรรยายบนหน้าจอของคุณ ไม่ควบคุมเครื่องเล่นของ Prime Video และไม่ดาวน์โหลดอะไรจากที่นั่นเลย",
-"Privacy policy of the extension":"นโยบายความเป็นส่วนตัวของส่วนขยาย"}
+"Privacy policy of the extension":"นโยบายความเป็นส่วนตัวของส่วนขยาย",
+"Prompt copied. Paste it into any AI chat.":"คัดลอกพรอมต์แล้ว วางในแชต AI ใดก็ได้",
+"Copy prompt":"คัดลอกพรอมต์",
+"Copy prompt, to paste into any AI chat":"คัดลอกพรอมต์ เพื่อวางในแชต AI ใดก็ได้",
+"Or add an AI key and talk here":"หรือเพิ่มคีย์ AI แล้วคุยที่นี่",
+"Paste it into ChatGPT, Claude, Gemini or any AI chat you use, and reply there in {0}. Send “?” when you're stuck, and “end” for your feedback.":"วางใน ChatGPT, Claude, Gemini หรือแชต AI ที่คุณใช้ แล้วตอบที่นั่นเป็นภาษา{0} ส่ง “?” เมื่อคิดไม่ออก และ “end” เพื่อรับคำติชม",
+"Practise with the AI you already use":"ฝึกกับ AI ที่คุณใช้อยู่แล้ว",
+"Tap a conversation to copy its prompt, then paste it into ChatGPT, Claude, Gemini or any AI chat. To talk right here instead, add your own AI key.":"แตะบทสนทนาเพื่อคัดลอกพรอมต์ แล้ววางใน ChatGPT, Claude, Gemini หรือแชต AI ใดก็ได้ หากต้องการคุยที่นี่ ให้เพิ่มคีย์ AI ของคุณเอง"}

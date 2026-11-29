@@ -1,0 +1,8 @@
+# Library → Conversation: Copy prompt, a prompt to paste into any AI chat (prototype converse_copy; web/js/components/conversepanel.js).
+0faee32d	Prompt copiado. Cole-o em qualquer chat de IA.
+dcf5b41b	Copiar prompt
+82ef95be	Copiar prompt, para colar em qualquer chat de IA
+4f6f438e	Ou adicione uma chave de IA e fale aqui
+06acc1c3	Cole-o no ChatGPT, Claude, Gemini ou no chat de IA que você usa, e responda lá em {0:lower}. Envie “?” quando travar e “fim” para receber seu retorno.
+104b2bd2	Pratique com a IA que você já usa
+1495a6e3	Toque numa conversa para copiar o prompt e cole-o no ChatGPT, Claude, Gemini ou qualquer chat de IA. Para falar aqui mesmo, adicione sua própria chave de IA.

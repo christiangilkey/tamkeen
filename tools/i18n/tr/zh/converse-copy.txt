@@ -1,0 +1,8 @@
+# Library → Conversation: Copy prompt, a prompt to paste into any AI chat (prototype converse_copy; web/js/components/conversepanel.js).
+0faee32d	提示词已复制。粘贴到任意 AI 聊天中即可。
+dcf5b41b	复制提示词
+82ef95be	复制提示词，粘贴到任意 AI 聊天中
+4f6f438e	或者添加 AI 密钥，在这里对话
+06acc1c3	把它粘贴到 ChatGPT、Claude、Gemini 或你常用的 AI 聊天中，然后在那里用{0}回答。卡住时发送“?”，想要反馈时发送“end”。
+104b2bd2	用你已经在用的 AI 练习
+1495a6e3	点一个对话即可复制它的提示词，然后粘贴到 ChatGPT、Claude、Gemini 或任意 AI 聊天中。想直接在这里对话，请添加你自己的 AI 密钥。
