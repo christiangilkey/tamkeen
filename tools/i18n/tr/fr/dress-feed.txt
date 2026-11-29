@@ -1,0 +1,21 @@
+# Dress up and Feed, easy to find (prototype dress_feed, game/dressfeed-ui.js and the boxes beside the creature, 2026-11-28).
+0de51940	L'habiller
+b179e2e7	Ses propres ailes
+3d9f232d	Il a ses propres ailes, donc rien ne va sur son dos.
+ac247bbe	Touche un objet pour le lui mettre
+95b10095	Rien pour cet emplacement pour l'instant. Le tailleur du marché en a d'autres.
+0839915b	Les œufs portent un chapeau et quelque chose sur le dos. Le reste attend l'éclosion.
+8f5870de	Coloration
+8bb26f90	Habituelle
+128d8c0b	Plus chez le tailleur
+7c238d44	{0} cœurs sur 5
+615215b1	Repas aujourd'hui : {0} sur {1}
+c0991c1a	Affamé : il se bat à {0} % de sa force jusqu'à ce qu'il mange.
+bad32b5f	Rassasié pour aujourd'hui : il remangera demain.
+bd716756	Tu n'as pas encore de nourriture. Le boulanger du marché en vend, et les récoltes de la ferme et les poissons de l'étang le nourrissent aussi.
+19a022d0	Ta nourriture
+9301045c	Touches-en un pour le nourrir
+90143c35	Son préféré : compte double
+faf99a6d	Son préféré : un repas de celui-ci compte double.
+fbfdd863	Plus de nourriture chez le boulanger
+22002d5b	Caresser

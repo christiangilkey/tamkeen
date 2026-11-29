@@ -1,0 +1,21 @@
+# Dress up and Feed, easy to find (prototype dress_feed, game/dressfeed-ui.js and the boxes beside the creature, 2026-11-28).
+0de51940	Bisti-i
+b179e2e7	Kaugalingong pako
+3d9f232d	Naa kini'y kaugalingong pako, busa walay ibutang sa likod niini.
+ac247bbe	Pindota ang usa aron isul-ob
+95b10095	Wala pay para niining dapit. Naa pay daghan sa mananahi sa merkado.
+0839915b	Ang itlog magsul-ob og kalo ug usa ka butang sa likod. Ang uban maghulat hangtod mapusa kini.
+8f5870de	Kolor
+8bb26f90	Naandan
+128d8c0b	Daghan pa sa mananahi
+7c238d44	{0} sa 5 ka kasingkasing
+615215b1	Pagkaon karon: {0} sa {1}
+c0991c1a	Gigutom: makig-away kini sa {0}% sa kusog hangtod mokaon.
+bad32b5f	Busog na karon: mokaon na usab ugma.
+bd716756	Wala ka pay pagkaon. Ang panadero sa merkado namaligya niini, ug ang mga ani sa uma ug mga isda sa linaw makapakaon usab niini.
+19a022d0	Imong pagkaon
+9301045c	Pindota ang usa aron ipakaon
+90143c35	Iyang paborito: doble ang ihap
+faf99a6d	Iyang paborito: doble ang ihap sa usa ka pagkaon niini.
+fbfdd863	Daghan pang pagkaon sa panadero
+22002d5b	Haplosa

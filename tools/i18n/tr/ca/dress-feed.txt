@@ -1,0 +1,21 @@
+# Dress up and Feed, easy to find (prototype dress_feed, game/dressfeed-ui.js and the boxes beside the creature, 2026-11-28).
+0de51940	Vesteix-lo
+b179e2e7	Ales pròpies
+3d9f232d	Té ales pròpies, així que no porta res a l'esquena.
+ac247bbe	Toca'n una per posar-la
+95b10095	Encara no tens res per a aquest lloc. El sastre del mercat en té més.
+0839915b	Els ous porten un barret i alguna cosa a l'esquena. La resta espera fins que es desclogui.
+8f5870de	Coloració
+8bb26f90	La de sempre
+128d8c0b	Més al sastre
+7c238d44	{0} de 5 cors
+615215b1	Àpats d'avui: {0} de {1}
+c0991c1a	Té gana: lluita al {0}% de la seva força fins que mengi.
+bad32b5f	Tip per avui: torna a menjar demà.
+bd716756	Encara no tens menjar. El forner del mercat en ven, i les collites de la granja i els peixos de l'estany també l'alimenten.
+19a022d0	El teu menjar
+9301045c	Toca'n un per donar-li
+90143c35	El seu preferit: compta doble
+faf99a6d	El seu preferit: un àpat d'això compta doble.
+fbfdd863	Més menjar al forner
+22002d5b	Acarona'l

@@ -4823,3 +4823,67 @@ button.cv-chip.fix { color: var(--ink); cursor: pointer; }
 .q-said { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--s-4) var(--s-8); }
 .q-said.unspaced { gap: var(--s-4); }
 .q-said .q-w { font-family: var(--ar-font); font-size: var(--fs-16); font-weight: 600; line-height: var(--lh-head); }
+/* Dress up and Feed, easy to find (prototype "dress_feed", dressfeed-ui.js and habitat.js). Tapping the creature: three
+   raised pixel boxes beside it, Feed, Dress up and Pat (the owner's pick, 2026-11-28), placed by habitat.placeActs. */
+.habitat-scene .hab-acts { position: absolute; z-index: 3; display: flex; flex-direction: column; align-items: stretch; gap: var(--s-4); }
+.hab-acts[hidden] { display: none; }
+.habitat-scene:has(.hab-acts:not([hidden])) .hab-hungry { visibility: hidden; } /* (Feed is right there) */
+.hab-act { display: flex; align-items: center; gap: var(--s-8); min-height: 32px; padding: 0 var(--s-12); border: 0; border-radius: 0;
+  clip-path: polygon(0 4px, 4px 4px, 4px 0, calc(100% - 4px) 0, calc(100% - 4px) 4px, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) calc(100% - 4px),
+    calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 4px), 0 calc(100% - 4px));
+  background: var(--game-night-3); color: var(--game-on); border-bottom: 4px solid color-mix(in srgb, var(--game-black) 45%, var(--game-night-3));
+  font: inherit; font-size: var(--fs-14); font-weight: 700; white-space: nowrap; cursor: pointer; animation: hab-act-in .14s ease-out both; transition: transform .06s, border-bottom-width .06s; }
+.hab-act:hover { filter: brightness(1.15); }
+.hab-act:active { transform: translateY(3px); border-bottom-width: 1px; }
+.hab-act:focus-visible { outline: 2px solid var(--game-on); outline-offset: 2px; }
+.hab-act .px-icon { image-rendering: pixelated; flex: none; }
+.hab-act:nth-child(2) { animation-delay: .04s; }
+.hab-act:nth-child(3) { animation-delay: .08s; }
+@keyframes hab-act-in { from { opacity: 0; transform: translateX(-6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .hab-act { animation: none; transition: none; } }
+/* The Dress up sheet: the creature big in the middle with its slots on both sides, then what you own for the chosen slot. */
+.df-sheet { width: min(520px, 100%); }
+.df-stage { display: grid; grid-template-columns: 72px minmax(0, 1fr) 72px; align-items: center; gap: var(--s-8); }
+.df-side { display: flex; flex-direction: column; gap: var(--s-8); }
+.df-pic { display: grid; place-items: center; min-height: 160px; line-height: 0; }
+.df-pic img, .df-pic canvas { image-rendering: pixelated; }
+.df-slot { position: relative; display: flex; flex-direction: column; align-items: center; gap: var(--s-4); min-height: 0; padding: var(--s-8) var(--s-4); border: 2px solid transparent;
+  border-radius: var(--r-s); background: var(--surface-2); color: var(--ink); font-size: var(--fs-12); font-weight: 700; white-space: normal; text-align: center; }
+.df-slot:hover:not(.picked) { border-color: var(--line); background: var(--surface-2); }
+.df-slot.picked { border-color: var(--teal); }
+.df-slot-pic { height: 40px; display: grid; place-items: center; line-height: 0; }
+.df-slot.no { color: var(--ink-2); }
+.df-slot.no .df-slot-pic { opacity: .45; }
+.df-slot.no .df-slot-pic::after { content: ""; position: absolute; width: 44px; height: 2px; background: var(--ink-2); transform: rotate(-45deg); }
+.df-slot-word { max-width: 100%; overflow-wrap: anywhere; line-height: var(--lh-head); }
+.df-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-8); flex-wrap: wrap; }
+.df-label { font-size: var(--fs-16); font-weight: 700; }
+.df-sub { font-size: var(--fs-12); color: var(--ink-2); }
+.df-grid { grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); }
+.df-grid .gs-tile { padding: var(--s-8) var(--s-4); }
+.df-grid .gs-tile-pic { height: 44px; }
+.df-grid .gs-tile-name { min-height: 0; font-size: var(--fs-12); }
+.df-grid .gs-tile-sub { min-height: 0; font-size: var(--fs-12); }
+.df-grid .gs-tile-sub:empty { display: none; }
+.df-grid .gs-tile-n { top: var(--s-4); inset-inline-end: var(--s-4); font-size: var(--fs-12); }
+.df-note { margin: 0; font-size: var(--fs-14); color: var(--ink-2); line-height: var(--lh-text); }
+.df-colours { display: flex; flex-wrap: wrap; gap: var(--s-8); }
+.df-colour { display: flex; flex-direction: column; align-items: center; gap: var(--s-4); min-height: 0; padding: var(--s-8) var(--s-8); border: 2px solid transparent; border-radius: var(--r-s);
+  background: var(--surface-2); color: var(--ink); font-size: var(--fs-12); font-weight: 700; white-space: normal; }
+.df-colour:hover:not(.picked) { border-color: var(--line); background: var(--surface-2); }
+.df-colour.picked { border-color: var(--teal); }
+.df-colour-pic { position: relative; line-height: 0; }
+.df-colour.locked .df-colour-pic > :first-child { opacity: .5; }
+.df-lock { position: absolute; inset-inline-end: 0; bottom: 0; }
+.df-more { justify-content: center; }
+/* The Feed sheet: the creature, its hearts and today's meals, then every food in one grid, the favourites starred. */
+.df-feedtop { display: flex; align-items: center; gap: var(--s-16); }
+.df-feedpic { flex: none; display: grid; place-items: center; width: 104px; height: 104px; line-height: 0; }
+.df-who { display: flex; flex-direction: column; gap: var(--s-4); min-width: 0; }
+.df-name { font-size: var(--fs-20); }
+.df-name[hidden] { display: none; }
+.df-hearts { display: flex; gap: var(--s-4); line-height: 0; }
+.df-meals { font-size: var(--fs-14); color: var(--ink-2); }
+.df-hungry { display: flex; align-items: center; gap: var(--s-8); margin: 0; font-size: var(--fs-14); font-weight: 700; }
+.df-star { position: absolute; top: var(--s-4); inset-inline-start: var(--s-4); line-height: 0; }
+.df-grid .fish-pic { margin: 0 auto; }

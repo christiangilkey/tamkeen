@@ -1,0 +1,21 @@
+# Dress up and Feed, easy to find (prototype dress_feed, game/dressfeed-ui.js and the boxes beside the creature, 2026-11-28).
+0de51940	Vestir
+b179e2e7	Alas propias
+3d9f232d	Tiene alas propias, así que no lleva nada en la espalda.
+ac247bbe	Toca una para ponérsela
+95b10095	Aún no tienes nada para este hueco. El sastre del mercado tiene más.
+0839915b	Los huevos llevan un sombrero y algo en la espalda. Lo demás espera a que eclosione.
+8f5870de	Coloración
+8bb26f90	La de siempre
+128d8c0b	Más en el sastre
+7c238d44	{0} de 5 corazones
+615215b1	Comidas de hoy: {0} de {1}
+c0991c1a	Tiene hambre: lucha al {0} % de su fuerza hasta que coma.
+bad32b5f	Lleno por hoy: vuelve a comer mañana.
+bd716756	Aún no tienes comida. El panadero del mercado la vende, y las cosechas de la granja y los peces del estanque también lo alimentan.
+19a022d0	Tu comida
+9301045c	Toca una para dársela
+90143c35	Su favorita: cuenta doble
+faf99a6d	Su favorita: una comida de esto cuenta doble.
+fbfdd863	Más comida en el panadero
+22002d5b	Acariciar

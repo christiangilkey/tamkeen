@@ -1,0 +1,21 @@
+# Dress up and Feed, easy to find (prototype dress_feed, game/dressfeed-ui.js and the boxes beside the creature, 2026-11-28).
+0de51940	Vestilo
+b179e2e7	Ali proprie
+3d9f232d	Ha ali proprie, quindi non porta niente sulla schiena.
+ac247bbe	Toccane uno per farglielo indossare
+95b10095	Ancora niente per questo posto. Il sarto del mercato ne ha altri.
+0839915b	Le uova portano un cappello e qualcosa sulla schiena. Il resto aspetta che si schiuda.
+8f5870de	Colorazione
+8bb26f90	Solita
+128d8c0b	Altro dal sarto
+7c238d44	{0} cuori su 5
+615215b1	Pasti di oggi: {0} su {1}
+c0991c1a	Affamato: combatte al {0}% della sua forza finché non mangia.
+bad32b5f	Sazio per oggi: mangia di nuovo domani.
+bd716756	Non hai ancora cibo. Il fornaio del mercato lo vende, e i raccolti della fattoria e i pesci dello stagno lo sfamano anche.
+19a022d0	Il tuo cibo
+9301045c	Toccane uno per darglielo
+90143c35	Il suo preferito: conta doppio
+faf99a6d	Il suo preferito: un pasto di questo conta doppio.
+fbfdd863	Altro cibo dal fornaio
+22002d5b	Accarezzalo

@@ -1,0 +1,21 @@
+# Dress up and Feed, easy to find (prototype dress_feed, game/dressfeed-ui.js and the boxes beside the creature, 2026-11-28).
+0de51940	Anziehen
+b179e2e7	Eigene Flügel
+3d9f232d	Es hat eigene Flügel, also kommt nichts auf seinen Rücken.
+ac247bbe	Tippe auf eins, um es anzuziehen
+95b10095	Für diesen Platz hast du noch nichts. Der Schneider auf dem Markt hat mehr.
+0839915b	Eier tragen einen Hut und etwas auf dem Rücken. Alles andere wartet, bis es geschlüpft ist.
+8f5870de	Färbung
+8bb26f90	Normal
+128d8c0b	Mehr beim Schneider
+7c238d44	{0} von 5 Herzen
+615215b1	Mahlzeiten heute: {0} von {1}
+c0991c1a	Hungrig: Es kämpft mit {0} % seiner Stärke, bis es frisst.
+bad32b5f	Satt für heute: Morgen frisst es wieder.
+bd716756	Du hast noch kein Futter. Der Bäcker auf dem Markt verkauft es, und Ernte vom Hof und Fische aus dem Teich machen es auch satt.
+19a022d0	Dein Futter
+9301045c	Tippe auf eins, um es zu füttern
+90143c35	Sein Lieblingsfutter: zählt doppelt
+faf99a6d	Sein Lieblingsfutter: Eine Mahlzeit davon zählt doppelt.
+fbfdd863	Mehr Futter beim Bäcker
+22002d5b	Streicheln

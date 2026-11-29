@@ -1955,6 +1955,16 @@
   "f": "web/js/cardpicture.js"
  },
  {
+  "id": "e8ad7630",
+  "k": "Pictures found with Openverse and Wikimedia Commons. Tamkeen isn't endorsed or certified by either.",
+  "f": "web/js/cardpicture.js"
+ },
+ {
+  "id": "861383cc",
+  "k": "The picture sites aren't answering right now. Try again later.",
+  "f": "web/js/cardpicture.js"
+ },
+ {
   "id": "48448986",
   "k": "Couldn't reach Openverse. Check the internet connection and try again.",
   "f": "web/js/cardpicture.js"
@@ -1967,6 +1977,11 @@
  {
   "id": "4adf4dc6",
   "k": "Openverse didn't answer ({0}). Try again later.",
+  "f": "web/js/cardpicture.js"
+ },
+ {
+  "id": "6ccb6007",
+  "k": "Categories",
   "f": "web/js/cardpicture.js"
  },
  {
@@ -3440,8 +3455,8 @@
   "f": "web/js/components/cardpic.js"
  },
  {
-  "id": "564a6acb",
-  "k": "Searching Openverse…",
+  "id": "c708faed",
+  "k": "Searching for pictures…",
   "f": "web/js/components/cardpic.js"
  },
  {
@@ -9025,8 +9040,8 @@
   "f": "web/js/components/picturesettings.js"
  },
  {
-  "id": "1a8d428f",
-  "k": "Add a picture to new cards<0/><1>Each card you save from now on gets the first picture Openverse finds for its meaning.</1>",
+  "id": "7f52089f",
+  "k": "Add a picture to new cards<0/><1>Each card you save from now on gets the first picture found for its meaning.</1>",
   "f": "web/js/components/picturesettings.js"
  },
  {
@@ -18445,6 +18460,151 @@
   "f": "web/js/game/data.js"
  },
  {
+  "id": "0b5ad7f0",
+  "k": "Hat",
+  "f": "web/js/game/dressfeed-ui.js"
+ },
+ {
+  "id": "35a237da",
+  "k": "Neck",
+  "f": "web/js/game/dressfeed-ui.js"
+ },
+ {
+  "id": "56cc042a",
+  "k": "Shirt",
+  "f": "web/js/game/dressfeed-ui.js"
+ },
+ {
+  "id": "0de51940",
+  "k": "Dress up",
+  "f": "web/js/game/dressfeed-ui.js"
+ },
+ {
+  "id": "b179e2e7",
+  "k": "Own wings",
+  "f": "web/js/game/dressfeed-ui.js"
+ },
+ {
+  "id": "3d9f232d",
+  "k": "It has wings of its own, so nothing goes on its back.",
+  "f": "web/js/game/dressfeed-ui.js"
+ },
+ {
+  "id": "ac247bbe",
+  "k": "Tap one to put it on",
+  "f": "web/js/game/dressfeed-ui.js"
+ },
+ {
+  "id": "95b10095",
+  "k": "Nothing for this slot yet. The tailor at the market has more.",
+  "f": "web/js/game/dressfeed-ui.js"
+ },
+ {
+  "id": "44e6822a",
+  "k": "Wearing",
+  "f": "web/js/game/dressfeed-ui.js"
+ },
+ {
+  "id": "0839915b",
+  "k": "Eggs wear a hat and something on the back. Everything else waits until it hatches.",
+  "f": "web/js/game/dressfeed-ui.js"
+ },
+ {
+  "id": "8f5870de",
+  "k": "Colouring",
+  "f": "web/js/game/dressfeed-ui.js"
+ },
+ {
+  "id": "8bb26f90",
+  "k": "Usual",
+  "f": "web/js/game/dressfeed-ui.js"
+ },
+ {
+  "id": "128d8c0b",
+  "k": "More at the tailor",
+  "f": "web/js/game/dressfeed-ui.js"
+ },
+ {
+  "id": "9ebfea5c",
+  "k": "That fish isn't in your basket.",
+  "f": "web/js/game/dressfeed-ui.js"
+ },
+ {
+  "id": "ff1928e5",
+  "k": "Feed",
+  "f": "web/js/game/dressfeed-ui.js"
+ },
+ {
+  "id": "7c238d44",
+  "k": "{0} of 5 hearts",
+  "f": "web/js/game/dressfeed-ui.js"
+ },
+ {
+  "id": "615215b1",
+  "k": "Meals today: {0} of {1}",
+  "f": "web/js/game/dressfeed-ui.js"
+ },
+ {
+  "id": "6156ebc8",
+  "k": "Eggs don't eat. Hatch it first.",
+  "f": "web/js/game/dressfeed-ui.js"
+ },
+ {
+  "id": "c0991c1a",
+  "k": "Hungry: it fights at {0}% strength until it eats.",
+  "f": "web/js/game/dressfeed-ui.js"
+ },
+ {
+  "id": "bad32b5f",
+  "k": "Full for today: it eats again tomorrow.",
+  "f": "web/js/game/dressfeed-ui.js"
+ },
+ {
+  "id": "bd716756",
+  "k": "You have no food yet. The baker at the market sells it, and crops from the farm and fish from the pond feed it too.",
+  "f": "web/js/game/dressfeed-ui.js"
+ },
+ {
+  "id": "19a022d0",
+  "k": "Your food",
+  "f": "web/js/game/dressfeed-ui.js"
+ },
+ {
+  "id": "9301045c",
+  "k": "Tap one to feed it",
+  "f": "web/js/game/dressfeed-ui.js"
+ },
+ {
+  "id": "d859bff5",
+  "k": "It loved that! {0} of 5 hearts",
+  "f": "web/js/game/dressfeed-ui.js"
+ },
+ {
+  "id": "4351a5d2",
+  "k": "Yum. {0} of 5 hearts",
+  "f": "web/js/game/dressfeed-ui.js"
+ },
+ {
+  "id": "90143c35",
+  "k": "Its favourite: counts double",
+  "f": "web/js/game/dressfeed-ui.js"
+ },
+ {
+  "id": "faf99a6d",
+  "k": "Its favourite: a meal of it counts double.",
+  "f": "web/js/game/dressfeed-ui.js"
+ },
+ {
+  "id": "fbfdd863",
+  "k": "More food at the baker",
+  "f": "web/js/game/dressfeed-ui.js"
+ },
+ {
+  "id": "22002d5b",
+  "k": "Pat",
+  "f": "web/js/game/dressfeed-ui.js"
+ },
+ {
   "id": "7c92fc5c",
   "k": "Summer",
   "f": "web/js/game/farm-ui.js"
@@ -19012,11 +19172,6 @@
  {
   "id": "4d94313b",
   "k": "Make bait",
-  "f": "web/js/game/farm-ui.js"
- },
- {
-  "id": "ff1928e5",
-  "k": "Feed",
   "f": "web/js/game/farm-ui.js"
  },
  {
@@ -19717,11 +19872,6 @@
  {
   "id": "6c27e5e8",
   "k": "You have none of that.",
-  "f": "web/js/game/farmuses.js"
- },
- {
-  "id": "6156ebc8",
-  "k": "Eggs don't eat. Hatch it first.",
   "f": "web/js/game/farmuses.js"
  },
  {
@@ -20535,11 +20685,6 @@
   "f": "web/js/game/fishing-ui.js"
  },
  {
-  "id": "9ebfea5c",
-  "k": "That fish isn't in your basket.",
-  "f": "web/js/game/fishing.js"
- },
- {
   "id": "68ab9642",
   "k": "The aquarium is full. Swap a fish out, or get a bigger tank.",
   "f": "web/js/game/fishing.js"
@@ -20742,16 +20887,6 @@
  {
   "id": "cbdae7e8",
   "k": "The aquarium is full: swap a fish out, or get a bigger tank.",
-  "f": "web/js/game/fishscreen.js"
- },
- {
-  "id": "d859bff5",
-  "k": "It loved that! {0} of 5 hearts",
-  "f": "web/js/game/fishscreen.js"
- },
- {
-  "id": "4351a5d2",
-  "k": "Yum. {0} of 5 hearts",
   "f": "web/js/game/fishscreen.js"
  },
  {
@@ -24910,11 +25045,6 @@
   "f": "web/js/game/sections.js"
  },
  {
-  "id": "0b5ad7f0",
-  "k": "Hat",
-  "f": "web/js/game/sections.js"
- },
- {
   "id": "9a46e65f",
   "k": "For the face",
   "f": "web/js/game/sections.js"
@@ -24927,11 +25057,6 @@
  {
   "id": "03898713",
   "k": "For the back",
-  "f": "web/js/game/sections.js"
- },
- {
-  "id": "56cc042a",
-  "k": "Shirt",
   "f": "web/js/game/sections.js"
  },
  {
@@ -24957,11 +25082,6 @@
  {
   "id": "e5ffd15b",
   "k": "Head",
-  "f": "web/js/game/sections.js"
- },
- {
-  "id": "35a237da",
-  "k": "Neck",
   "f": "web/js/game/sections.js"
  },
  {
@@ -25042,11 +25162,6 @@
  {
   "id": "1a2cdd14",
   "k": "Nothing yet. Things you buy in the shop are kept here.",
-  "f": "web/js/game/shop.js"
- },
- {
-  "id": "44e6822a",
-  "k": "Wearing",
   "f": "web/js/game/shop.js"
  },
  {
@@ -27492,11 +27607,6 @@
  {
   "id": "e17054bf",
   "k": "Loading trending podcasts…",
-  "f": "web/js/pages/discover.js"
- },
- {
-  "id": "6ccb6007",
-  "k": "Categories",
   "f": "web/js/pages/discover.js"
  },
  {
@@ -39503,25 +39613,5 @@
   "id": "c4277de7",
   "k": "Privacy policy of the extension",
   "f": "extension/install.html"
- },
- {
-  "id": "e8ad7630",
-  "k": "Pictures found with Openverse and Wikimedia Commons. Tamkeen isn't endorsed or certified by either.",
-  "f": "web/js/cardpicture.js"
- },
- {
-  "id": "861383cc",
-  "k": "The picture sites aren't answering right now. Try again later.",
-  "f": "web/js/cardpicture.js"
- },
- {
-  "id": "c708faed",
-  "k": "Searching for pictures…",
-  "f": "web/js/components/cardpic.js"
- },
- {
-  "id": "7f52089f",
-  "k": "Add a picture to new cards<0/><1>Each card you save from now on gets the first picture found for its meaning.</1>",
-  "f": "web/js/components/picturesettings.js"
  }
 ]

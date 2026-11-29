@@ -31,6 +31,7 @@ import { EMOTES, FX_FRAMES, GROWN, HABITAT, SHADOW, STAGES, TYPES, beastById, it
 import { homeOf, isSmall, putAway, setSpot, spotOf } from "./home.js";
 import { automated, collect, garden, hearts, isHungry, tick as gardenTick } from "./idle.js";
 import { feedBest, hungryButton, wantedFood } from "./hunger-ui.js";
+import { actionsFor, dressFeedOn, openDressUp, openFeed } from "./dressfeed-ui.js";
 import { describe, formOf, isGrown, stageOf } from "./genome.js";
 import { t, uiLanguage } from "../i18n.js";
 import { badgeToast, openBattleMenu, openWordChoice, wordChoiceLine } from "./battle-ui.js";
@@ -141,7 +142,7 @@ export function habitat() {
       <button type="button" class="habitat-name" title="Its name and how it grows"></button>
       <span class="habitat-about" hidden></span>
       <button type="button" class="habitat-name intro-skip" style="left: auto; right: 8px" hidden>${t("Skip")}</button>
-      <div class="pet-word" hidden><b></b><span></span></div><div class="pet-word muffle-say" hidden><b></b><span></span></div><span class="hab-hungry" hidden></span></div>
+      <div class="pet-word" hidden><b></b><span></span></div><div class="pet-word muffle-say" hidden><b></b><span></span></div><span class="hab-hungry" hidden></span><div class="hab-acts" role="menu" hidden></div></div>
     <div class="habitat-hud">
       <div class="hud-top"><button type="button" class="hud-lv" id="g-lv" title="Your level: tap to see how XP works"><span class="hud-lv-n">Lv <b id="g-level"></b></span>
         <span class="hud-bar thin"><i id="g-xpbar"></i></span></button>
@@ -278,6 +279,8 @@ export function habitat() {
       hungryTag.hidden = !hungryNow;
       hungryTag.dataset.seed = String(game.creature.seed);
       hungryTag.replaceChildren(...(hungryNow ? [hungryButton(game, game.creature, () => paintHud(), {})] : []));
+      // (prototype "dress_feed": the tag opens the Feed sheet, with every food there is and the baker's for more)
+      if (hungryNow && dressFeedOn()) hungryTag.firstElementChild.onclick = (e) => { e.stopPropagation(); e.preventDefault(); feedSheet(); };
     }
     const stage = formOf(game.creature);
     const name = $(".habitat-name");
@@ -649,6 +652,7 @@ export function habitat() {
     pet.moodT = Math.max(pet.moodT, 4); // (a tap wakes it: it was asked to come)
   }
   function goThrough(to) {
+    closeActs();
     closeActs();
     if (intro) intro.skip(); // (sent somewhere else mid-scene: the scene ends)
     const knockScene = to === "yard" && view === "room" && knocking(); // (out of the door the first time: the knock's scene)
@@ -1284,6 +1288,48 @@ export function habitat() {
     aboutTimer = setTimeout(() => { about.hidden = true; }, SAY_MS);
   }
 
+  // The three boxes beside the creature (prototype "dress_feed"; the owner, 2026-11-28: "tapping the creature shows
+  // three boxes to the right of it showing Feed, Dress up and Pat"): on its right, or on its left where the scene ends
+  // there. An egg has two (eggs don't eat). A tap anywhere else, Escape or going through a door puts them away.
+  const acts = $(".hab-acts");
+  function feedSheet() { closeActs(); openFeed(game, { changed: () => paintHud(), go }); }
+  function dressSheet() { closeActs(); openDressUp(game, { changed: () => paintHud(), go }); }
+  function patNow() { // (a pat: in the cottage it says a word as before; outside it only shows it is pleased, the owner:
+    // "clicking the creature shouldnt give you word popup boxes once it leaves the house")
+    pet.napUntil = 0;
+    cheer("pet");
+    sfx("pet");
+    if (outside()) emote("love", 1.6);
+    else { sayWord(); showAbout(); }
+  }
+  function openActs(byKey = false) {
+    acts.replaceChildren();
+    for (const a of actionsFor(game.creature)) {
+      const b = h(`<button type="button" class="hab-act" role="menuitem">${icon(a.pic, 16)}<span></span></button>`);
+      b.querySelector("span").textContent = t(a.word);
+      b.onclick = (e) => { e.stopPropagation(); closeActs(); if (a.id === "feed") feedSheet(); else if (a.id === "dress") dressSheet(); else patNow(); };
+      acts.append(b);
+    }
+    acts.hidden = false;
+    pet.path = []; pet.after = null; pet.wait = Math.max(pet.wait, 8); // (it stays put beside its boxes)
+    sfx("tick");
+    placeActs();
+    if (byKey) acts.querySelector("button")?.focus();
+  }
+  function closeActs() { if (acts) acts.hidden = true; }
+  function placeActs() {
+    const px = canvas.clientWidth ? W / canvas.clientWidth : 1; // scene pixels per screen pixel
+    const w = acts.offsetWidth * px, tall = acts.offsetHeight * px;
+    const egg = isEgg();
+    const x = (egg ? (inRoom() ? ROOM.egg.x : W / 2) : pet.x) - cam();
+    const half = egg ? 14 : (beastHeight(describe(game.creature)) * creatureScale()) / 2;
+    const gap = Math.max(28, half * 1.8); // (clear of its wings, its tail and its hat)
+    const left = x + gap + w <= W - 2 ? x + gap : Math.max(2, x - gap - w);
+    const top = Math.max(2, Math.min(H - tall - 2, feetNow() - half - tall / 2));
+    acts.style.left = `${(left / W) * 100}%`;
+    acts.style.top = `${(top / H) * 100}%`;
+  }
+
   function refreshLook() {
     const look = describe(game.creature);
     const key = JSON.stringify([game.creature.seed, look.stage, look.variant, look.size, look.equipped]);
@@ -1577,6 +1623,7 @@ export function habitat() {
     // its feet takes a tap; the owner, "the 0/10 min thing under my creature ... I accidentally click on it all the time")
 
     if (!say.hidden) placeSay(look);
+    if (!acts.hidden) placeActs(); // (the boxes stay beside it: prototype "dress_feed")
     for (let i = floats.length - 1; i >= 0; i--) {
       const f = floats[i];
       f.t += dt;
@@ -1719,7 +1766,7 @@ export function habitat() {
       setTimeout(() => { if (!disposed && inRoom()) walkTo({ x: to.x + 14, y: to.y }); }, 650);
     } else if (what === "dresser") { // it opens a drawer: My things (prototype "market")
       emote("idea", 1);
-      setTimeout(() => { if (!disposed) go("mine"); }, 500);
+      setTimeout(() => { if (!disposed) { if (dressFeedOn()) dressSheet(); else go("mine"); } }, 500); // (prototype "dress_feed": the Dress up sheet)
     } else if (what === "tank") { // it watches the fish a moment, then your basket opens
       emote("love", 1.2);
       setTimeout(() => { if (!disposed) go("basket"); }, 700);
@@ -1994,6 +2041,8 @@ export function habitat() {
   };
   const onKeyDown = (e) => {
     if (!e.isTrusted || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (!acts.hidden && e.key === "Escape") { closeActs(); return; }
+    if (e.target && e.target.closest && e.target.closest(".hab-acts")) return;
     if (intro) { if (keysOnScene() && (KEY_DIR[e.code] || e.code === "KeyE" || e.key === "Enter")) e.preventDefault(); return; } // (the knock's scene: no walking off; its Skip button takes Enter)
     if (KEY_DIR[e.code]) {
       if (!keysOnScene() || isEgg()) return;
@@ -2062,6 +2111,8 @@ export function habitat() {
     return { x: ((e.clientX - r.left) / r.width) * W + cam(), y: ((e.clientY - r.top) / r.height) * H };
   };
   const onCreature = (x, y) => Math.abs(x - (isEgg() ? (inRoom() ? ROOM.egg.x : W / 2) : pet.x)) < 30 && y <= feetNow() + 2 && (!inRoom() || y >= feetNow() - 70);
+  // (just its body: outside, a tap high above it is for whatever is up there)
+  const onBody = (x, y) => onCreature(x, y) && y >= feetNow() - (isEgg() ? 40 : beastHeight(describe(game.creature)) * creatureScale() + 6);
   // Held on the creature: how it grows (the evolution page).
   let holdTimer = 0;
   let heldDown = false;
@@ -2088,6 +2139,7 @@ export function habitat() {
   canvas.addEventListener("click", (e) => {
     if (heldDown) { heldDown = false; return; }
     if (intro) return; // (the knock's scene: a tap can't cut it short; the Skip button can)
+    if (!acts.hidden) { closeActs(); return; } // (a tap anywhere else puts the boxes away: prototype "dress_feed")
     const pressed = e.detail === 0 && !e.clientX && !e.clientY;
     const p = pressed ? { x: isEgg() ? (inRoom() ? ROOM.egg.x : W / 2) : pet.x, y: 0 } : scenePoint(e);
     const { x, y } = p;
@@ -2099,6 +2151,13 @@ export function habitat() {
       if (isEgg()) { setSpot(game, carry.id, to); saveGame(); carry = null; return; } // (an egg can't carry: it just goes there)
       const from = (inRoom() ? furniture() : yardDecor()).find((d) => d.id === carry.id);
       if (from) walkTo({ x: from.x, y: from.y }, "pickup"); else carry = null;
+      return;
+    }
+    // A tap on the creature (prototype "dress_feed"): the boxes beside it, in every scene. A door still wins (the owner:
+    // straight through it, "even with the creature standing in front of it"), and so does the farm's pen (the farm page).
+    if (dressFeedOn() && (pressed || onBody(x, y)) && !(inRoom() && !pressed && tapIn(x, y) === "door")
+      && !(inYard() && !pressed && tapYard(x, y) === "door") && !(inFarm() && !pressed && feature("farm_page") && inPen(x, y, ...fieldSize(game)))) {
+      openActs(pressed);
       return;
     }
     // On the farm, the field comes first: a tap in it (or a near miss) is for its nearest spot, whatever wanders or
@@ -2239,7 +2298,7 @@ export function habitat() {
       }
       // the dresser (prototype "market"): it walks over, and My things opens
       if (roomDresser().length && Math.abs(x - DRESSER.x) < 14 && y < DRESSER.y + 3 && y > DRESSER.y - 30) {
-        if (isEgg()) go("mine"); else walkTo({ x: DRESSER.x, y: DRESSER.y + 8 }, "use:dresser");
+        if (isEgg()) { if (dressFeedOn()) dressSheet(); else go("mine"); } else walkTo({ x: DRESSER.x, y: DRESSER.y + 8 }, "use:dresser");
         return;
       }
       // (the door, above: straight out from anywhere in the room, the owner: "Clicking on the door once should just

@@ -1,0 +1,21 @@
+# Dress up and Feed, easy to find (prototype dress_feed, game/dressfeed-ui.js and the boxes beside the creature, 2026-11-28).
+0de51940	Bihisan
+b179e2e7	Sariling pakpak
+3d9f232d	May sarili itong pakpak, kaya walang inilalagay sa likod nito.
+ac247bbe	I-tap ang isa para isuot
+95b10095	Wala pa para sa puwestong ito. May iba pa sa mananahi sa palengke.
+0839915b	Ang itlog ay nagsusuot ng sombrero at isang bagay sa likod. Ang iba ay maghihintay hanggang mapisa ito.
+8f5870de	Kulay
+8bb26f90	Karaniwan
+128d8c0b	Iba pa sa mananahi
+7c238d44	{0} sa 5 puso
+615215b1	Kain ngayong araw: {0} sa {1}
+c0991c1a	Gutom: lumalaban ito sa {0}% ng lakas hanggang kumain.
+bad32b5f	Busog na ngayon: kakain ulit bukas.
+bd716756	Wala ka pang pagkain. Nagbebenta ang panadero sa palengke, at ang ani sa bukid at isda sa lawa ay makakapagpakain din dito.
+19a022d0	Iyong pagkain
+9301045c	I-tap ang isa para ipakain
+90143c35	Paborito nito: doble ang bilang
+faf99a6d	Paborito nito: doble ang bilang ng isang kain nito.
+fbfdd863	Iba pang pagkain sa panadero
+22002d5b	Haplusin

@@ -1,0 +1,21 @@
+# Dress up and Feed, easy to find (prototype dress_feed, game/dressfeed-ui.js and the boxes beside the creature, 2026-11-28).
+0de51940	Vestir
+b179e2e7	Asas próprias
+3d9f232d	Tem asas próprias, por isso não leva nada nas costas.
+ac247bbe	Toque em um para vestir
+95b10095	Ainda nada para este espaço. O alfaiate do mercado tem mais.
+0839915b	Ovos usam um chapéu e algo nas costas. O resto espera até ele chocar.
+8f5870de	Coloração
+8bb26f90	A de sempre
+128d8c0b	Mais no alfaiate
+7c238d44	{0} de 5 corações
+615215b1	Refeições hoje: {0} de {1}
+c0991c1a	Com fome: luta com {0}% da força até comer.
+bad32b5f	Satisfeito por hoje: come de novo amanhã.
+bd716756	Você ainda não tem comida. O padeiro do mercado vende, e as colheitas da fazenda e os peixes do lago também o alimentam.
+19a022d0	Sua comida
+9301045c	Toque em uma para dar
+90143c35	A favorita: conta em dobro
+faf99a6d	A favorita: uma refeição dela conta em dobro.
+fbfdd863	Mais comida no padeiro
+22002d5b	Fazer carinho
