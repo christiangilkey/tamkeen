@@ -1,0 +1,5 @@
+# What is new in v0.79.5 (web/js/whatsnew.js).
+f421162d	O festival da estação todo domingo
+3c6c600b	Favoritos e um menu ao segurar em Conteúdo
+a76b74a7	Os capítulos do glifo trazem recompensas
+cde70010	Continue jogando quando os cartões acabarem

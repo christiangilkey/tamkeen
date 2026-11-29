@@ -116,7 +116,7 @@ test("a favourite never played is kept by the sync, and kept past the newest 100
 });
 
 test("it is a prototype, and every player and reader has the heart", () => {
-  assert.equal(PROTOTYPES.favourites.released, false);
+  assert.equal(PROTOTYPES.favourites.released, true);
   for (const p of ["web/js/pages/player.js", "web/js/pages/reader.js", "web/js/pages/book.js", "web/js/pages/reels.js", "web/js/components/lessonview.js"]) {
     assert.match(read(p), /favButton\(/, p);
   }

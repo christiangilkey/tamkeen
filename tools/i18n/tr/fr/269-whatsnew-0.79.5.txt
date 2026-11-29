@@ -1,0 +1,5 @@
+# What is new in v0.79.5 (web/js/whatsnew.js).
+f421162d	La fête de saison chaque dimanche
+3c6c600b	Favoris et un menu par appui long dans Contenu
+a76b74a7	Les chapitres du glyphe apportent des récompenses
+cde70010	Continue à jouer quand les cartes sont finies

@@ -1,0 +1,5 @@
+# What is new in v0.79.5 (web/js/whatsnew.js).
+f421162d	La festa di stagione ogni domenica
+3c6c600b	Preferiti e un menu tenendo premuto in Contenuti
+a76b74a7	I capitoli del glifo portano ricompense
+cde70010	Continua a giocare quando le carte sono finite

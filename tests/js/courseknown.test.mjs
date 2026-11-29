@@ -15,7 +15,7 @@ const rng = (seed = 1) => () => { seed = (seed * 16807) % 2147483647; return see
 const words = Array.from({ length: 50 }, (_, i) => ({ n: i + 1, word: `w${i + 1}`, meaning: `meaning ${i + 1}` }));
 
 test("a prototype: only the owner's devices see it until he releases it", () => {
-  assert.equal(PROTOTYPES.course_known.released, false);
+  assert.equal(PROTOTYPES.course_known.released, true);
   const panel = read("web/js/components/coursepanel.js");
   assert.match(panel, /const knownOn = \(\) => feature\("course_known"\);/);
   assert.match(panel, /\$\{knownOn\(\) \? `<button type="button" class="ghost cw-known"/, "the word's Known button");

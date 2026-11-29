@@ -1,0 +1,5 @@
+# What is new in v0.79.5 (web/js/whatsnew.js).
+f421162d	El festival de temporada cada domingo
+3c6c600b	Favoritos y un menú al mantener pulsado en Contenido
+a76b74a7	Los capítulos del glifo traen recompensas
+cde70010	Sigue jugando cuando terminen las tarjetas

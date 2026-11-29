@@ -119,7 +119,7 @@ test("a mark made here since is not undone by an older one from elsewhere", () =
 });
 
 test("the hold menu: a prototype; held or right-clicked on Library rows and cards and on the Reels page; nothing on the rows", () => {
-  assert.equal(PROTOTYPES.mark_watched.released, false);
+  assert.equal(PROTOTYPES.mark_watched.released, true);
   const menu = read("web/js/components/itemmenu.js");
   assert.match(menu, /if \(!feature\("mark_watched"\) \|\| !el \|\| el\.__holdMenu\) return;/);
   assert.match(menu, /export const HOLD_MS = 500;/);

@@ -328,7 +328,7 @@ test("the docked card's back: the word and its meaning clear, only what follows 
 
 test("practice (Keep playing, prototype practice_round): learned words, the weakest first, never twice in a row, recording nothing", async () => {
   const { nextPractice, PRACTICE_TOP_TIER } = await import("../../web/js/game/spotcheck.js");
-  assert.equal(PROTOTYPES.practice_round.released, false);
+  assert.equal(PROTOTYPES.practice_round.released, true);
   assert.equal(PRACTICE_TOP_TIER, 1, "Common or Uncommon at most");
   const ws = ["a", "b", "c", "d", "e"].map((u, i) => word(u, `meaning ${i}`));
   const cards = new Map([

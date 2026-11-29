@@ -1,0 +1,5 @@
+# What is new in v0.79.5 (web/js/whatsnew.js).
+f421162d	Ang festival sa panahon matag Domingo
+3c6c600b	Mga paborito ug menu sa dugay nga pagpindot sa Content
+a76b74a7	Ang mga kapitulo sa glyph magdala og ganti
+cde70010	Padayon sa pagdula human sa mga card

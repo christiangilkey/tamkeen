@@ -109,7 +109,7 @@ test("the art: each season's bunting and table, the hanging lantern, from their 
 });
 
 test("released (the owner: \"I want everything to go out\"), and the village shows it only with the farm, on Sundays", () => {
-  assert.equal(PROTOTYPES.seasons_festival.released, false); // held back in v0.79.4 until the owner OKs the new poles
+  assert.equal(PROTOTYPES.seasons_festival.released, true);
   const hab = read("web/js/game/habitat.js");
   assert.match(hab, /const festOn = \(\) => farmOn\(\) && feature\("seasons_festival"\) && festivalNow\(\)/);
   assert.match(hab, /festivalScene\(out/);

@@ -34410,6 +34410,26 @@
   "f": "web/js/vowels.js"
  },
  {
+  "id": "f421162d",
+  "k": "The seasonal festival every Sunday",
+  "f": "web/js/whatsnew.js"
+ },
+ {
+  "id": "3c6c600b",
+  "k": "Favourites and a hold menu in Content",
+  "f": "web/js/whatsnew.js"
+ },
+ {
+  "id": "a76b74a7",
+  "k": "The glyph's chapters bring rewards",
+  "f": "web/js/whatsnew.js"
+ },
+ {
+  "id": "cde70010",
+  "k": "Keep playing when the cards are done",
+  "f": "web/js/whatsnew.js"
+ },
+ {
   "id": "cfc07d11",
   "k": "A new logo: the purple-hooded Muffle",
   "f": "web/js/whatsnew.js"

@@ -1,0 +1,5 @@
+# What is new in v0.79.5 (web/js/whatsnew.js).
+f421162d	Ang pista ng panahon tuwing Linggo
+3c6c600b	Mga paborito at menu sa matagal na pagpindot sa Content
+a76b74a7	Nagdadala ng gantimpala ang mga kabanata ng glyph
+cde70010	Patuloy na maglaro kapag tapos na ang mga card
