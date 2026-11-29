@@ -19,6 +19,7 @@ The app was called **Arabic Podcast Studio** until v0.8.0.
 - **Changed:** **Keep playing at the pond takes turns.** One answer casts the line and the next reels it in: a right answer lands the fish (Common or Uncommon, as before), a wrong one lets it get away and the next answer casts again. Practice still changes no schedule, memory calls, goal or streak.
 - **Fixed:** **Friends' streak numbers are sharp.** The small streak number beside a friend's name was blurry on phones (a 3 could look like an 8); it is now drawn at a size whose pixels land on the screen's own.
 - **Improved:** **The fishing dock is the village pier.** At the pond your creature now fishes from the end of the same wooden pier as in the village: its planks, posts and edge trim, the village's iron lamp post (glowing warm at night instead of pink) and the pier's chair and bucket behind it. Hand-drawn in Aseprite.
+- **Improved:** **The farm buildings match the ground.** The windmill, the seed stand, the Star Shrine (all three tiers), the Spelling Bee Hive (all three tiers), the compost bin, the greenhouse glass, the sprinkler, the weathervane and the stepping stones are redrawn in the same style as the grass and paths they stand on: richer shading lit from the top left, small specks of texture, one dark outline round the outside only and a soft shadow on the ground. Same sizes and places as before. Hand-drawn in Aseprite.
 
 ## v0.79.5 — 2026-11-28
 
