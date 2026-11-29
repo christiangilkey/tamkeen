@@ -112,6 +112,8 @@ const subTile = (id, pic, word) => `<button type="button" class="hud-tile has-su
 /** How much faster than at first the creature walks, and its walk plays with it so its feet don't skate (the owner:
  * "the creature moves too slow through the world"). */
 export const WALK_PACE = 2;
+/** The keys that walk the creature in the habitat's scenes (a key's `code`, so they work on any keyboard layout). */
+const KEY_DIR = { KeyW: [0, -1], ArrowUp: [0, -1], KeyS: [0, 1], ArrowDown: [0, 1], KeyA: [-1, 0], ArrowLeft: [-1, 0], KeyD: [1, 0], ArrowRight: [1, 0] };
 
 /** Build the habitat section. Returns {el, dispose}. */
 export function habitat() {
@@ -1208,7 +1210,7 @@ export function habitat() {
     const asleep = (night && !pet.moodT) || pet.napUntil > performance.now(); // (or napping on its bed: slice 4)
     if (rolling && (rolling.t += dt / 0.7) >= 1) rolling = null;
     // Wander: walk to a spot, wait, pick another. Eggs just wobble. (In the room it walks round the furniture.)
-    if (inRoom() || outside()) roomWalk(dt, look, asleep);
+    if ((inRoom() || outside()) && !keyWalk(dt, look)) roomWalk(dt, look, asleep);
     if (outside()) folkTick(dt); else if (msayFor) { msay.hidden = true; msayFor = null; }
     const lieMs = riseMs(look);
     if (pet.stand > 0 && lieMs && (pet.wait > 0 || asleep)) pet.stand = Math.max(0, pet.stand - (dt * 1000) / lieMs); // lying back down
@@ -1782,22 +1784,107 @@ export function habitat() {
   // Pressed rather than tapped (Enter or Space on the keyboard, A on a game controller, which come with no
   // place on the picture): the creature itself is tapped.
   canvas.addEventListener("keydown", (e) => {
+    // (a real keyboard's keys are the document's, below: W A S D and the arrows held, E or Enter)
+    if (e.isTrusted && (KEY_DIR[e.code] || e.code === "KeyE" || e.key === "Enter")) return;
     if (e.key === "Enter" || e.key === " ") { e.preventDefault(); canvas.click(); return; }
-    // Arrow keys (and a controller's stick or pad, which arrive as them) walk it, with the room (prototype "habitat_room").
+    // Arrow keys sent by a game controller's stick or pad walk it a step at a time.
     const step = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
     if (!step || !roomOn() || isEgg()) return;
     e.preventDefault();
     if (inRoom()) walkTo(clampToFloor({ x: pet.x + step[0] * 26, y: pet.y + step[1] * 12 }));
-    else if (inYard() && farmOn() && step[0] < 0 && pet.x < FARM_EDGE + 26) walkTo(FARM_DOOR, "use:farmgate"); // (on past the left edge: the farm)
-    else if (inFarm() && step[0] > 0 && pet.x > FARM_WALK.x1 + 8 - FARM_EDGE - 26) walkTo(FARM_IN, "use:yardgate"); // (on past the right: the yard)
-    else if (inYard() && trailOn() && step[1] < 0 && pet.y < 40 && Math.abs(pet.x - NORTH_TOP.x) < 14) walkTo(NORTH_TOP, "use:trail"); // (on up the path north: the trail)
-    else if (inTrail() && step[1] > 0 && pet.y > H - 24 && Math.abs(pet.x - TRAIL_IN.x) < 20) walkTo(TRAIL_IN, "use:village"); // (back down: the village)
-    else if (inTrail() && step[1] < 0 && pet.y < MOUTH_SPOT.y + 16 && Math.abs(pet.x - MOUTH_SPOT.x) < 20) walkTo(MOUTH_SPOT, "use:cave"); // (into the cave)
-    else if (inCave() && step[1] > 0 && pet.y > H - 24 && Math.abs(pet.x - CAVE_IN.x) < 28) walkTo(CAVE_IN, "use:trailout"); // (out of the cave)
-    else if (inTrail() && northOn() && step[1] < 0 && pet.y < STEPS_FOOT.y + 14 && Math.abs(pet.x - STEPS_FOOT.x) < 18) walkTo(STEPS_FOOT, "use:overlook"); // (up the steps)
-    else if (inOverlook() && step[1] > 0 && pet.y > H - 24 && Math.abs(pet.x - OVERLOOK_IN.x) < 22) walkTo(OVERLOOK_IN, "use:overlookout"); // (back down to the trail)
-    else walkTo(clampToFloor({ x: pet.x + step[0] * 26, y: pet.y + step[1] * 14 }, walkArea()));
+    else if (!edgeExit(step[0], step[1])) walkTo(clampToFloor({ x: pet.x + step[0] * 26, y: pet.y + step[1] * 14 }, walkArea()));
   });
+  /** On past the edge of a scene the way it is walking (a key held, a step): through to the next one. True if it went. */
+  function edgeExit(sx, sy) {
+    if (inYard() && farmOn() && sx < 0 && pet.x < FARM_EDGE + 26) walkTo(FARM_DOOR, "use:farmgate"); // (on past the left edge: the farm)
+    else if (inFarm() && sx > 0 && pet.x > FARM_WALK.x1 + 8 - FARM_EDGE - 26) walkTo(FARM_IN, "use:yardgate"); // (on past the right: the yard)
+    else if (inYard() && trailOn() && sy < 0 && pet.y < 40 && Math.abs(pet.x - NORTH_TOP.x) < 14) walkTo(NORTH_TOP, "use:trail"); // (on up the path north: the trail)
+    else if (inTrail() && sy > 0 && pet.y > H - 24 && Math.abs(pet.x - TRAIL_IN.x) < 20) walkTo(TRAIL_IN, "use:village"); // (back down: the village)
+    else if (inTrail() && sy < 0 && pet.y < MOUTH_SPOT.y + 16 && Math.abs(pet.x - MOUTH_SPOT.x) < 20) walkTo(MOUTH_SPOT, "use:cave"); // (into the cave)
+    else if (inCave() && sy > 0 && pet.y > H - 24 && Math.abs(pet.x - CAVE_IN.x) < 28) walkTo(CAVE_IN, "use:trailout"); // (out of the cave)
+    else if (inTrail() && northOn() && sy < 0 && pet.y < STEPS_FOOT.y + 14 && Math.abs(pet.x - STEPS_FOOT.x) < 18) walkTo(STEPS_FOOT, "use:overlook"); // (up the steps)
+    else if (inOverlook() && sy > 0 && pet.y > H - 24 && Math.abs(pet.x - OVERLOOK_IN.x) < 22) walkTo(OVERLOOK_IN, "use:overlookout"); // (back down to the trail)
+    else return false;
+    return true;
+  }
+
+  // ----- Walking with the keyboard (the owner: "use WASD to control the creature"): W A S D or the arrows, held
+  // (two at once: diagonally), at its walking pace, round what tap-to-walk goes round; E or Enter does what a tap
+  // just in front of it does (a Muffle, the boat, a door, a sign). Only while this scene is what the keys are on:
+  // never while typing, with a box or popup open, or with the focus on a button.
+  const keysHeld = new Set();
+  let keyFace = { x: 1, y: 0 }; // (the way it last walked by the keys: "in front")
+  let keyStuck = 0; // (pushed against an edge this long: then through to the next scene, if there is one)
+  const keysOnScene = () => {
+    if (disposed || !canvas.isConnected || !canvas.getClientRects().length || document.hidden) return false;
+    const el = document.activeElement;
+    if (el && el !== document.body && el !== canvas && el !== document.documentElement) return false; // (typing, or a button has the focus)
+    return !document.querySelector(".modal-back, dialog[open], .rv, .sel-sheet-back, [role='dialog']:not([hidden]), [aria-modal='true']");
+  };
+  const onKeyDown = (e) => {
+    if (!e.isTrusted || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (KEY_DIR[e.code]) {
+      if (!keysOnScene() || isEgg()) return;
+      e.preventDefault();
+      if (!keysHeld.has(e.code)) keyStuck = 0;
+      keysHeld.add(e.code);
+    } else if ((e.code === "KeyE" || e.key === "Enter") && !e.repeat && keysOnScene()) {
+      e.preventDefault();
+      tapInFront();
+    }
+  };
+  // (let go: it stays put a little while before it wanders off by itself)
+  const onKeyUp = (e) => { if (keysHeld.delete(e.code) && !keysHeld.size) pet.wait = Math.max(pet.wait, 3); };
+  const keysLetGo = () => keysHeld.clear();
+  document.addEventListener("keydown", onKeyDown);
+  document.addEventListener("keyup", onKeyUp);
+  window.addEventListener("blur", keysLetGo);
+  /** A tap just in front of the creature (or on it, when it is an egg), as a finger's tap is handled. */
+  function tapInFront() {
+    const x = isEgg() ? (inRoom() ? ROOM.egg.x : W / 2) : pet.x + keyFace.x * 18;
+    const y = isEgg() ? feetNow() - 10 : pet.y - 8 + keyFace.y * 16;
+    const r = canvas.getBoundingClientRect();
+    const at = { clientX: r.left + ((x - cam()) / W) * r.width, clientY: r.top + (y / H) * r.height, bubbles: true, button: 0 };
+    canvas.dispatchEvent(new PointerEvent("pointerdown", at));
+    canvas.dispatchEvent(new PointerEvent("pointerup", at));
+    canvas.dispatchEvent(new MouseEvent("click", { ...at, detail: 1 }));
+  }
+  /** One frame of walking by the keys held. False when no key is held (it walks its own way). */
+  function keyWalk(dt, look) {
+    if (!keysHeld.size) return false;
+    if (!keysOnScene()) { keysHeld.clear(); return false; }
+    if (isEgg() || pet.leaving > 0 || (pet.after && String(pet.after).startsWith("use:") && pet.path.length)) return false; // (going through a gate)
+    let vx = 0, vy = 0;
+    for (const k of keysHeld) { vx += KEY_DIR[k][0]; vy += KEY_DIR[k][1]; }
+    if (!vx && !vy) return false;
+    pet.moving = false;
+    if (carry || pet.path.length) walkTo({ x: pet.x, y: pet.y }); // (it puts down what it carries, as walkTo does, and stops where it was going)
+    pet.path = []; pet.after = null; pet.napUntil = 0; pet.wait = 0; pet.moodT = Math.max(pet.moodT, 4);
+    const rise = riseMs(look);
+    if (rise && pet.stand < 1) { pet.stand = Math.min(1, pet.stand + (dt * 1000) / rise); return true; } // (getting up first)
+    const n = Math.hypot(vx, vy);
+    keyFace = { x: vx / n, y: vy / n };
+    const step = (look.size === "s" ? 15 : 22) * WALK_PACE * dt;
+    const A = walkArea();
+    const cells = blocked();
+    // (a square it is already on never stops it, though a thing's edge reaches it: only stepping into another blocked one does)
+    const here = cellKey(pet, A);
+    const free = (p) => { const q = clampToFloor(p, A); const k = cellKey(p, A); return Math.abs(q.x - p.x) < 0.01 && Math.abs(q.y - p.y) < 0.01 && (k === here || !cells.has(k)); };
+    const dx = (vx / n) * step, dy = (vy / n) * step * 0.8; // (up and down the ground looks shorter: a little slower)
+    const to = [{ x: pet.x + dx, y: pet.y + dy }, { x: pet.x + dx, y: pet.y }, { x: pet.x, y: pet.y + dy }].find((p) => (p.x !== pet.x || p.y !== pet.y) && free(p));
+    if (vx) pet.dir = vx > 0 ? 1 : -1;
+    if (!to) {
+      // against an edge or a thing: a moment's push on past a scene's edge goes through to the next scene
+      if ((keyStuck += dt) > 0.12 && !inRoom()) edgeExit(Math.sign(vx), Math.sign(vy));
+      return true;
+    }
+    keyStuck = 0;
+    pet.x = to.x;
+    pet.y = to.y;
+    pet.walkMs += dt * 1000 * WALK_PACE;
+    pet.moving = true;
+    return true;
+  }
   const scenePoint = (e) => {
     const r = canvas.getBoundingClientRect();
     return { x: ((e.clientX - r.left) / r.width) * W + cam(), y: ((e.clientY - r.top) / r.height) * H };
@@ -2018,6 +2105,9 @@ export function habitat() {
 
   function dispose() {
     disposed = true;
+    document.removeEventListener("keydown", onKeyDown);
+    document.removeEventListener("keyup", onKeyUp);
+    window.removeEventListener("blur", keysLetGo);
     window.removeEventListener("tamkeen-farm-move", onMove);
     cancelAnimationFrame(raf);
     clearInterval(timer);
