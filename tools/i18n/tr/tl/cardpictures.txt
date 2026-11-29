@@ -43,3 +43,7 @@ a0d61401	Walang laman o masyadong malaki ang larawang iyon.
 537563c6	Walang larawan ang card na ito.
 5b3ee7da	Wala pa sa computer na ito ang larawan ng card na ito.
 a2873681	Hindi sumasagot ang Openverse ngayon. Subukan ulit mamaya.
+e8ad7630	Mga larawang nakita gamit ang Openverse at Wikimedia Commons. Ang Tamkeen ay hindi ineendorso o sinertipika ng alinman sa kanila.
+861383cc	Hindi sumasagot ngayon ang mga site ng larawan. Subukan ulit mamaya.
+c708faed	Naghahanap ng larawan…
+7f52089f	Lagyan ng larawan ang mga bagong card<0/><1>Bawat card na ise-save mo mula ngayon ay makakakuha ng unang larawang mahahanap para sa kahulugan nito.</1>

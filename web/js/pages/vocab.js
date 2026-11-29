@@ -1131,6 +1131,8 @@ export async function render(view) {
     ]);
   };
   await load();
+  // Cards that waited for the picture sites to come back get their pictures now (picturebatch.js, prototype card_pictures_openverse)
+  if (openverseOn()) import("../picturebatch.js").then((m) => m.resumeWaiting()).catch(() => {});
 
   firstVisitTour("vocab", page, [
     { target: "#review", title: "Review",

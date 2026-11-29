@@ -9838,6 +9838,21 @@ pics of the words card from openverse which the user can change at any time".
   cards. With it off nothing is ever sent to Openverse. Its FINDS entry has `prototype: "card_pictures_openverse"`
   (settingsui.js findsFor hides a prototype's setting from Settings' search). To release Openverse later: set it
   released, and ask Openverse about its fees for commercial use first.
+- **Option B, Wikimedia Commons as the backup (2026-11-29, the owner: "Card pictures B"; still prototype
+  `card_pictures_openverse`)**: `cardpicture.js findPictures` asks Openverse first and Commons when Openverse is down,
+  refuses or finds nothing ("More pictures" stays with the site that answered). Commons: no key, `Api-User-Agent:
+  Tamkeen/1.0 (https://learntamkeen.com)`, 500 px standard thumbnails, only CC0 / public domain / CC BY / CC BY-SA from
+  each file's own licence (`commonsLicense`), no files with personality-rights / trademark / non-free marks. No safe search
+  there, so `commonsResult` skips titles, descriptions and categories naming nudity, sex, gore and the like (UNSAFE) and
+  pictures of people (birth years, portraits, interviews...: PEOPLE), and ranks paintings, maps, diagrams and logos last
+  (ART). The meaning: `wikidataItem` takes the Wikidata item whose label is the word exactly and isn't a company, song,
+  name... (NOT_A_THING: "apple" → Q89, the fruit), then Commons searches `<word> haswbstatement:P180=<item>`, else the
+  plain words. Openverse results it marks sensitive (`unstable__sensitivity`) are skipped too. Try again later:
+  picturebatch.js keeps cards stopped by an outage, 429 or no internet (`tk_pic_waiting`, 500) and does them 10 minutes
+  later, at the next saved card and when the Vocab page opens (`resumeWaiting`, which reads the cards fresh: one given a
+  picture meanwhile is left alone). Openverse's free limits rose to 100/min and 1,000/day per device by 2026-11-29
+  (BATCH_DAY_CAP is still 150). Results for the six test words: notes folder card-pictures-b-samples.png. Abstract words
+  and verbs stay hit-and-miss (Commons' "happy" is a place called Happy, Texas); the learner swaps or removes.
 
 ## Fishing: every word gets its turn (2026-11-23; the fishing chat, a bug fix)
 The owner: "the pond shows the same words on a loop even with a folder picked. It should go through all the words in

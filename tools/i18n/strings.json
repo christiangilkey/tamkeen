@@ -39503,5 +39503,25 @@
   "id": "c4277de7",
   "k": "Privacy policy of the extension",
   "f": "extension/install.html"
+ },
+ {
+  "id": "e8ad7630",
+  "k": "Pictures found with Openverse and Wikimedia Commons. Tamkeen isn't endorsed or certified by either.",
+  "f": "web/js/cardpicture.js"
+ },
+ {
+  "id": "861383cc",
+  "k": "The picture sites aren't answering right now. Try again later.",
+  "f": "web/js/cardpicture.js"
+ },
+ {
+  "id": "c708faed",
+  "k": "Searching for pictures…",
+  "f": "web/js/components/cardpic.js"
+ },
+ {
+  "id": "7f52089f",
+  "k": "Add a picture to new cards<0/><1>Each card you save from now on gets the first picture found for its meaning.</1>",
+  "f": "web/js/components/picturesettings.js"
  }
 ]

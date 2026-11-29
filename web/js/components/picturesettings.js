@@ -2,13 +2,14 @@
 // the rules are in cardpicture.js). Without Openverse there is nothing to set: your own picture is added on the card
 // itself ("Add picture" on its back), so the section isn't shown. The same card on every version: pages/settings.js
 // on the computer, the phone's mobile/src/js/pages/settings.js.
-//   - "Add a picture to new cards": cards saved from now on get Openverse's first picture for their meaning.
+//   - "Add a picture to new cards": cards saved from now on get the first picture found for their meaning
+//     (Openverse, else Wikimedia Commons: cardpicture.js findPictures).
 //   - "Add pictures to my cards": the same for every card of the language being learned that has none, one every
 //     few seconds, up to 150 a day on this device; it can be stopped, and pressed again another day for the rest.
 
 import { api, h } from "../app.js";
 import { t } from "../i18n.js";
-import { NOTICE } from "../cardpicture.js";
+import { noticeText } from "../cardpicture.js";
 import { addPictures, autoOn, onProgress, setAuto, stopPictures } from "../picturebatch.js";
 import { openverseOn } from "./cardpic.js";
 
@@ -19,7 +20,7 @@ export function pictureSettings(body) {
     <h2>Pictures on cards</h2>
     <p class="set-hint">A picture on the back of a flashcard, found by its meaning (in English). Tap a card's picture to change it, take your own, or remove it.</p>
     <label class="check"><input type="checkbox" class="pic-auto">
-      <span>Add a picture to new cards<br><span class="small muted">Each card you save from now on gets the first picture Openverse finds for its meaning.</span></span></label>
+      <span>Add a picture to new cards<br><span class="small muted">Each card you save from now on gets the first picture found for its meaning.</span></span></label>
     <div class="row pic-row"><button type="button" class="pic-all">Add pictures to my cards</button>
       <button type="button" class="ghost pic-stop" hidden>Stop</button></div>
     <p class="small pic-state" role="status" hidden></p>
@@ -28,7 +29,7 @@ export function pictureSettings(body) {
   </section>`);
   body.append(card);
   const $ = (s) => card.querySelector(s);
-  $(".pic-notice").textContent = t(NOTICE);
+  $(".pic-notice").textContent = t(noticeText());
   const auto = $(".pic-auto");
   auto.checked = autoOn();
   auto.onchange = () => setAuto(auto.checked);

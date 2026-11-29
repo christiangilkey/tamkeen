@@ -43,3 +43,7 @@ a0d61401	Cette image est vide ou trop grande.
 537563c6	Cette carte n'a pas d'image.
 5b3ee7da	L'image de cette carte n'est pas encore sur cet ordinateur.
 a2873681	Openverse ne répond pas pour le moment. Réessayez plus tard.
+e8ad7630	Images trouvées avec Openverse et Wikimedia Commons. Tamkeen n'est ni approuvé ni certifié par l'un ou l'autre.
+861383cc	Les sites d'images ne répondent pas pour le moment. Réessayez plus tard.
+c708faed	Recherche d'images…
+7f52089f	Ajouter une image aux nouvelles cartes<0/><1>Chaque carte enregistrée à partir de maintenant reçoit la première image trouvée pour son sens.</1>

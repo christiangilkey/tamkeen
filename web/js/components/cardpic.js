@@ -15,8 +15,8 @@ import { icon } from "../icons.js";
 import { t } from "../i18n.js";
 import { feature } from "../prototype.js";
 import { openModal } from "./modal.js";
-import { DOWN, MAX_BYTES, NOTICE, PICTURE_SIDE, QUALITY, cleanMeta, countSearch, creditText, licenseName, pictureMeta, pictureOf,
-         searchPictures, searchQuery } from "../cardpicture.js";
+import { BOTH_DOWN, DOWN, MAX_BYTES, PICTURE_SIDE, QUALITY, cleanMeta, countSearch, creditText, findPictures, licenseName,
+         commonsOn, noticeText, pictureMeta, pictureOf, searchQuery } from "../cardpicture.js";
 
 /** A phone or tablet (a camera to take the photo with), rather than a computer. */
 const touchDevice = () => {
@@ -72,7 +72,7 @@ export async function shrinkPicture(blob, side = PICTURE_SIDE) {
   }
 }
 
-/** Openverse's small copy of a result (its thumbnail), as a Blob. */
+/** The small copy of a result (Openverse's thumbnail, or Commons' 500 px one), as a Blob. */
 export async function fetchThumb(result) {
   let res;
   try {
@@ -81,7 +81,7 @@ export async function fetchThumb(result) {
     if (typeof navigator !== "undefined" && navigator.onLine === false) {
       throw Object.assign(new Error("Couldn't reach Openverse. Check the internet connection and try again."), { offline: true });
     }
-    throw Object.assign(new Error(DOWN), { down: true });
+    throw Object.assign(new Error(commonsOn() ? BOTH_DOWN : DOWN), { down: true });
   }
   if (res.status === 429) throw Object.assign(new Error("Openverse asks Tamkeen to slow down: try again in a while."), { rate: true });
   if (!res.ok) throw new Error("That picture couldn't be fetched. Try another one.");
@@ -171,10 +171,10 @@ export function openPicturePicker(v, { onChange = () => {} } = {}) {
     </div>
     ${online ? `<p class="cp-notice muted"></p>` : ""}`;
   const $ = (s) => body.querySelector(s);
-  if (online) $(".cp-notice").textContent = t(NOTICE);
+  if (online) $(".cp-notice").textContent = t(noticeText());
   const box = $(".cp-q"), grid = $(".cp-grid"), status = $(".cp-status"), moreRow = $(".cp-more-row");
   if (box) box.value = searchQuery(v.meaning) || "";
-  let query = "", page = 1, pages = 0, busy = false, run = 0;
+  let query = "", page = 1, pages = 0, busy = false, run = 0, from = "";
 
   const say = (text, error = false) => { status.textContent = text ? t(text) : ""; status.classList.toggle("cp-error", error); };
   const done = (card) => { modal.close(); onChange(card); };
@@ -186,11 +186,12 @@ export function openPicturePicker(v, { onChange = () => {} } = {}) {
     const mine = ++run;
     busy = true;
     if (!next) { query = q; page = 1; grid.innerHTML = ""; }
-    say("Searching Openverse…");
+    say("Searching for pictures…");
     moreRow.hidden = true;
     try {
       countSearch(storage(), today());
-      const found = await searchPictures(query, { page });
+      const found = await findPictures(query, { page, from: next ? from : "" });  // (Openverse, else Wikimedia Commons)
+      from = found.from;
       if (mine !== run) return;
       pages = found.pages;
       for (const r of found.results) grid.append(tile(r));

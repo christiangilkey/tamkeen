@@ -43,3 +43,7 @@ a0d61401	Aquesta imatge és buida o massa gran.
 537563c6	Aquesta targeta no té imatge.
 5b3ee7da	La imatge d'aquesta targeta encara no és en aquest ordinador.
 a2873681	Openverse no respon ara mateix. Torna-ho a provar més tard.
+e8ad7630	Imatges trobades amb Openverse i Wikimedia Commons. Tamkeen no està avalat ni certificat per cap dels dos.
+861383cc	Els llocs d'imatges no responen ara mateix. Torna-ho a provar més tard.
+c708faed	Cercant imatges…
+7f52089f	Afegeix una imatge a les targetes noves<0/><1>Cada targeta que desis a partir d'ara rep la primera imatge que es trobi per al seu significat.</1>

@@ -7898,4 +7898,8 @@
 "Your accounts stay yours":"Vos comptes restent les vôtres",
 "You sign in to Netflix on Netflix's own site: the extension never sees your password. Netflix's subtitles and the words you save stay in your own Tamkeen library, and are never shared.":"Vous vous connectez à Netflix sur le site de Netflix lui-même : l'extension ne voit jamais votre mot de passe. Les sous-titres de Netflix et les mots que vous enregistrez restent dans votre propre bibliothèque Tamkeen et ne sont jamais partagés.",
 "The same goes for Prime Video: you sign in on Amazon's own site, and the extension only reads the subtitle line on your screen. It never controls Prime Video's player or downloads anything from it.":"Même chose pour Prime Video : vous vous connectez sur le site d'Amazon, et l'extension ne lit que la ligne de sous-titres affichée à l'écran. Elle ne contrôle jamais le lecteur de Prime Video et n'en télécharge rien.",
-"Privacy policy of the extension":"Politique de confidentialité de l'extension"}
+"Privacy policy of the extension":"Politique de confidentialité de l'extension",
+"Pictures found with Openverse and Wikimedia Commons. Tamkeen isn't endorsed or certified by either.":"Images trouvées avec Openverse et Wikimedia Commons. Tamkeen n'est ni approuvé ni certifié par l'un ou l'autre.",
+"The picture sites aren't answering right now. Try again later.":"Les sites d'images ne répondent pas pour le moment. Réessayez plus tard.",
+"Searching for pictures…":"Recherche d'images…",
+"Add a picture to new cards<0/><1>Each card you save from now on gets the first picture found for its meaning.</1>":"Ajouter une image aux nouvelles cartes<0/><1>Chaque carte enregistrée à partir de maintenant reçoit la première image trouvée pour son sens.</1>"}

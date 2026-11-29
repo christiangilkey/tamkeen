@@ -7898,4 +7898,8 @@
 "Your accounts stay yours":"アカウントはあなたのもののまま",
 "You sign in to Netflix on Netflix's own site: the extension never sees your password. Netflix's subtitles and the words you save stay in your own Tamkeen library, and are never shared.":"Netflix へのサインインは Netflix のサイトで行います。拡張機能がパスワードを見ることはありません。Netflix の字幕と保存した単語は、あなた自身の Tamkeen のライブラリに残り、共有されることはありません。",
 "The same goes for Prime Video: you sign in on Amazon's own site, and the extension only reads the subtitle line on your screen. It never controls Prime Video's player or downloads anything from it.":"Prime Video でも同じです。サインインは Amazon 自身のサイトで行い、拡張機能は画面の字幕の行を読むだけです。Prime Video のプレーヤーを操作したり、そこから何かをダウンロードしたりすることはありません。",
-"Privacy policy of the extension":"拡張機能のプライバシーポリシー"}
+"Privacy policy of the extension":"拡張機能のプライバシーポリシー",
+"Pictures found with Openverse and Wikimedia Commons. Tamkeen isn't endorsed or certified by either.":"画像は Openverse と Wikimedia Commons で見つけたものです。Tamkeen はどちらの推奨・認定も受けていません。",
+"The picture sites aren't answering right now. Try again later.":"画像サイトが今は応答していません。後でもう一度お試しください。",
+"Searching for pictures…":"画像を検索中…",
+"Add a picture to new cards<0/><1>Each card you save from now on gets the first picture found for its meaning.</1>":"新しいカードに画像を追加<0/><1>これから保存するカードには、その意味で最初に見つかった画像が付きます。</1>"}

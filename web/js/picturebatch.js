@@ -1,18 +1,26 @@
-// Pictures for many cards at once (prototype "card_pictures_openverse": nothing here runs without it): Settings → Flashcards' switch "Add a picture to new
-// cards" (cards saved from then on get one, on any screen: the app's api() tells cardsSaved), and "Add pictures to
-// my cards" there and in the Vocab page's ⋯ menu (the cards shown: a folder, or all of them).
+// Pictures for many cards at once (prototype "card_pictures_openverse": nothing here runs without it): Settings → Card
+// voices' switch "Add a picture to new cards" (cards saved from then on get one, on any screen: the app's api() tells
+// cardsSaved), and "Add pictures to my cards" there and in the Vocab page's ⋯ menu (the cards shown: a folder, or all).
 //
 // One worker for both, going gently on Openverse (cardpicture.js has its rules): one card every BATCH_GAP_MS, at
 // most BATCH_DAY_CAP searches a day on this device, and a "slow down" (429) stops it at once. A card searched for
-// with nothing found is not searched for again on this device (TRIED_KEY). Each card gets Openverse's first picture
-// for its short meaning; the learner can change it on the card at any time (components/cardpic.js).
+// with nothing found is not searched for again on this device (TRIED_KEY). Each card gets the first picture for its
+// short meaning (cardpicture.js findPictures: Openverse, else Wikimedia Commons); the learner can change it on the
+// card at any time (components/cardpic.js).
+//
+// Try again later (the owner's pick, 2026-11-29, with Commons: prototype card_pictures_commons): cards that couldn't be done because the picture sites were down,
+// slowed Tamkeen down or the device was offline are kept (WAIT_KEY, this device) and done later: RETRY_MS after the
+// stop while the app stays open, the next time a card is saved, and when the Vocab page opens (resumeWaiting).
 
 import { feature } from "./prototype.js";
-import { BATCH_GAP_MS, batchRoom, cardsWanting, countSearch, firstPicture, pictureOf, searchPictures, searchQuery } from "./cardpicture.js";
+import { BATCH_GAP_MS, batchRoom, cardsWanting, commonsOn, countSearch, findPictures, firstPicture, pictureOf, searchQuery } from "./cardpicture.js";
 
 const AUTO_KEY = "tk_pic_auto";     // "1": cards saved from now on get a picture (this device)
 const TRIED_KEY = "tk_pic_tried";   // uids searched for with nothing found
 const TRIED_MAX = 3000;
+const WAIT_KEY = "tk_pic_waiting";  // [{id, uid}] of cards to try again later
+const WAIT_MAX = 500;
+export const RETRY_MS = 10 * 60 * 1000;
 
 const store = () => { try { return localStorage; } catch { return null; } };
 const today = () => Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 86400000);
@@ -31,6 +39,37 @@ function noteTried(uid) {
   const set = tried();
   set.add(uid);
   try { localStorage.setItem(TRIED_KEY, JSON.stringify([...set].slice(-TRIED_MAX))); } catch { /* full: forget */ }
+}
+
+/** The cards waiting to be tried again: [{id, uid}]. */
+export function waiting() {
+  try {
+    const list = JSON.parse(localStorage.getItem(WAIT_KEY) || "[]");
+    return Array.isArray(list) ? list.filter((x) => x && (x.uid || x.id)) : [];
+  } catch { return []; }
+}
+function keepWaiting(cards) {
+  const byId = new Map(waiting().map((x) => [String(x.uid || x.id), x]));
+  for (const v of cards) byId.set(String(v.uid || v.id), { id: v.id, uid: v.uid });
+  try { localStorage.setItem(WAIT_KEY, JSON.stringify([...byId.values()].slice(-WAIT_MAX))); } catch { /* full: forget */ }
+}
+function setWaiting(list) {
+  try { list.length ? localStorage.setItem(WAIT_KEY, JSON.stringify(list.slice(-WAIT_MAX))) : localStorage.removeItem(WAIT_KEY); } catch { /* none */ }
+}
+
+/** Try the waiting cards again (with their state as it is now: one given a picture meanwhile is left alone). `list`
+ * gives the cards (GET /vocab). Returns how many were queued. */
+export async function resumeWaiting({ list = null } = {}) {
+  if (!openverseOn() || !commonsOn() || worker) return 0;
+  const wait = waiting();
+  if (!wait.length) return 0;
+  let cards;
+  try { cards = await (list ? list() : import("./app.js").then((m) => m.api("/vocab"))); } catch { return 0; }
+  const keys = new Set(wait.map((x) => String(x.uid || x.id)));
+  const found = (cards || []).filter((v) => v && keys.has(String(v.uid || v.id)));
+  const foundKeys = new Set(found.map((v) => String(v.uid || v.id)));
+  setWaiting(wait.filter((x) => !foundKeys.has(String(x.uid || x.id))));  // (another language's cards stay waiting)
+  return addPictures(found.filter((v) => !pictureOf(v)));
 }
 
 // ---------------------------------------------------------------- the worker
@@ -74,15 +113,23 @@ export function cardsSaved(data) {
   if (!autoOn()) return;
   const cards = data && Array.isArray(data.cards) ? data.cards : data && typeof data === "object" ? [data] : [];
   addPictures(cards);
+  if (waiting().length) resumeWaiting().catch(() => {});  // (and any that waited for the sites to come back)
 }
 
 let worker = null;
 let testDeps = {};
+let retryTimer = null;
+/** One "try again later" at a time (the timer never keeps a program running on its own: unref, where there is one). */
+function laterOnce(fn, ms) {
+  if (retryTimer) clearTimeout(retryTimer);
+  retryTimer = setTimeout(() => { retryTimer = null; fn(); }, ms);
+  if (retryTimer && typeof retryTimer.unref === "function") retryTimer.unref();
+}
 /** `deps` lets the tests give their own search, saving and waiting (or _useDeps, for the runs addPictures starts). */
 export function run(deps = testDeps) {
   if (worker) return worker;
-  const { search = searchPictures, use = null, wait = sleep, room = () => batchRoom(store() || mem, today()), count = () => countSearch(store() || mem, today()),
-          changed = () => {} } = deps;
+  const { search = findPictures, use = null, wait = sleep, room = () => batchRoom(store() || mem, today()), count = () => countSearch(store() || mem, today()),
+          changed = () => {}, later = laterOnce } = deps;
   progress.running = true;
   progress.stopped = "";
   tell();
@@ -113,8 +160,16 @@ export function run(deps = testDeps) {
           progress.none++;
         }
       } catch (e) {
-        if (e && e.rate) { queue.unshift(v); seen.add(v.uid || v.id); progress.stopped = "rate"; break; }
-        if (e && (e.offline || e.down)) { queue.unshift(v); seen.add(v.uid || v.id); progress.stopped = "offline"; break; }  // (Openverse down: stop)
+        if (e && (e.rate || e.offline || e.down)) {  // (the sites down, slowing us, or no internet: stop, and try again later)
+          queue.unshift(v);
+          seen.add(v.uid || v.id);
+          progress.stopped = e.rate ? "rate" : "offline";
+          if (commonsOn()) {
+            keepWaiting(queue);
+            later(() => { resumeWaiting().catch(() => {}); }, RETRY_MS);
+          }
+          break;
+        }
         progress.none++;
       }
       progress.done++;
@@ -138,6 +193,7 @@ export function _useDeps(deps) { testDeps = deps || {}; }
 
 /** For the tests: start again. */
 export function _reset() {
+  setWaiting([]);
   queue.splice(0);
   seen.clear();
   Object.assign(progress, { running: false, done: 0, added: 0, none: 0, total: 0, stopped: "" });

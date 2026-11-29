@@ -43,3 +43,7 @@ a0d61401	Dieses Bild ist leer oder zu groß.
 537563c6	Diese Karte hat kein Bild.
 5b3ee7da	Das Bild dieser Karte ist noch nicht auf diesem Computer.
 a2873681	Openverse antwortet gerade nicht. Versuche es später noch einmal.
+e8ad7630	Bilder gefunden mit Openverse und Wikimedia Commons. Tamkeen wird von keinem der beiden unterstützt oder zertifiziert.
+861383cc	Die Bilderseiten antworten gerade nicht. Versuche es später noch einmal.
+c708faed	Bilder werden gesucht …
+7f52089f	Neuen Karten ein Bild hinzufügen<0/><1>Jede Karte, die du ab jetzt speicherst, bekommt das erste Bild, das für ihre Bedeutung gefunden wird.</1>

@@ -43,3 +43,7 @@ a0d61401	Walay sulod o dako kaayo kanang hulagway.
 537563c6	Kini nga card walay hulagway.
 5b3ee7da	Wala pa sa kini nga computer ang hulagway niini nga card.
 a2873681	Wala motubag ang Openverse karon. Sulayi pag-usab unya.
+e8ad7630	Mga hulagway nga nakit-an pinaagi sa Openverse ug Wikimedia Commons. Ang Tamkeen dili gi-endorso o gi-sertipikahan sa bisan hain kanila.
+861383cc	Wala motubag karon ang mga site sa hulagway. Sulayi pag-usab unya.
+c708faed	Nangita og hulagway…
+7f52089f	Butangi og hulagway ang mga bag-ong card<0/><1>Matag card nga imong i-save gikan karon makakuha sa unang hulagway nga makit-an para sa kahulogan niini.</1>

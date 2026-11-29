@@ -58,6 +58,16 @@ def test_credit_line():
     assert pictures.credit({"v": "a1b2c3d4", "src": "own"}) == ""
 
 
+def test_a_wikimedia_commons_picture_is_kept_like_an_openverse_one():
+    commons = {**OPENVERSE, "src": "commons", "id": "7823406", "lic": "by-sa", "lic_v": "4.0",
+               "url": "https://commons.wikimedia.org/wiki/File:Red_Apple.jpg"}
+    meta = pictures.clean(commons)
+    assert meta["src"] == "commons" and meta["id"] == "7823406"
+    assert pictures.credit(meta) == "Photo: Jane Doe · CC BY-SA 4.0"
+    assert pictures.clean({**commons, "src": "pixabay"}) is None, "only the two sources the app searches"
+    assert pictures.clean({**commons, "lic": "by-nc"}) is None
+
+
 # ---------------------------------------------------------------- the computer's routes
 
 @pytest.fixture()

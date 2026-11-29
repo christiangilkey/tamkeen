@@ -7898,4 +7898,8 @@
 "Your accounts stay yours":"你的账号仍然属于你",
 "You sign in to Netflix on Netflix's own site: the extension never sees your password. Netflix's subtitles and the words you save stay in your own Tamkeen library, and are never shared.":"你在 Netflix 自己的网站上登录 Netflix：扩展永远看不到你的密码。Netflix 的字幕和你保存的词都留在你自己的 Tamkeen 资料库里，永远不会被分享。",
 "The same goes for Prime Video: you sign in on Amazon's own site, and the extension only reads the subtitle line on your screen. It never controls Prime Video's player or downloads anything from it.":"Prime Video 也一样：你在亚马逊自己的网站上登录，扩展只读取你屏幕上的那行字幕。它从不控制 Prime Video 的播放器，也不从中下载任何东西。",
-"Privacy policy of the extension":"扩展的隐私政策"}
+"Privacy policy of the extension":"扩展的隐私政策",
+"Pictures found with Openverse and Wikimedia Commons. Tamkeen isn't endorsed or certified by either.":"图片来自 Openverse 和 Wikimedia Commons。Tamkeen 未获得二者中任何一方的认可或认证。",
+"The picture sites aren't answering right now. Try again later.":"图片网站现在没有响应。请稍后再试。",
+"Searching for pictures…":"正在搜索图片…",
+"Add a picture to new cards<0/><1>Each card you save from now on gets the first picture found for its meaning.</1>":"为新卡片添加图片<0/><1>从现在起保存的每张卡片，都会得到按其词义找到的第一张图片。</1>"}

@@ -43,3 +43,7 @@ a0d61401	Essa imagem está vazia ou é grande demais.
 537563c6	Este cartão não tem imagem.
 5b3ee7da	A imagem deste cartão ainda não está neste computador.
 a2873681	O Openverse não está respondendo agora. Tente mais tarde.
+e8ad7630	Imagens encontradas com o Openverse e o Wikimedia Commons. O Tamkeen não é endossado nem certificado por nenhum deles.
+861383cc	Os sites de imagens não estão respondendo agora. Tente mais tarde.
+c708faed	Buscando imagens…
+7f52089f	Adicionar uma imagem aos cartões novos<0/><1>Cada cartão que você salvar a partir de agora recebe a primeira imagem encontrada para o significado.</1>

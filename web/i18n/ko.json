@@ -7898,4 +7898,8 @@
 "Your accounts stay yours":"계정은 계속 내 것",
 "You sign in to Netflix on Netflix's own site: the extension never sees your password. Netflix's subtitles and the words you save stay in your own Tamkeen library, and are never shared.":"넷플릭스 로그인은 넷플릭스 사이트에서 직접 해요. 확장 프로그램은 비밀번호를 절대 보지 않아요. 넷플릭스 자막과 저장한 단어는 내 Tamkeen 라이브러리에만 남고, 절대 공유되지 않아요.",
 "The same goes for Prime Video: you sign in on Amazon's own site, and the extension only reads the subtitle line on your screen. It never controls Prime Video's player or downloads anything from it.":"Prime Video도 마찬가지예요. 로그인은 Amazon 자체 사이트에서 하고, 확장 프로그램은 화면의 자막 줄만 읽어요. Prime Video 플레이어를 조작하거나 거기서 무엇을 내려받는 일은 절대 없어요.",
-"Privacy policy of the extension":"확장 프로그램의 개인정보 처리방침"}
+"Privacy policy of the extension":"확장 프로그램의 개인정보 처리방침",
+"Pictures found with Openverse and Wikimedia Commons. Tamkeen isn't endorsed or certified by either.":"Openverse와 Wikimedia Commons로 찾은 그림입니다. Tamkeen은 어느 쪽의 보증이나 인증도 받지 않았습니다.",
+"The picture sites aren't answering right now. Try again later.":"그림 사이트가 지금 응답하지 않습니다. 나중에 다시 시도하세요.",
+"Searching for pictures…":"그림을 찾는 중…",
+"Add a picture to new cards<0/><1>Each card you save from now on gets the first picture found for its meaning.</1>":"새 카드에 그림 넣기<0/><1>지금부터 저장하는 카드마다 그 뜻으로 처음 찾은 그림이 들어갑니다.</1>"}

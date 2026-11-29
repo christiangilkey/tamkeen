@@ -20,6 +20,7 @@ from typing import Any
 from . import paths
 
 LICENSES = ("cc0", "pdm", "by", "by-sa")
+SOURCES = ("openverse", "commons")  # where a found picture came from (web/js/cardpicture.js SOURCES)
 MAX_BYTES = 400 * 1024
 _VERSION = re.compile(r"^[a-f0-9]{8,16}$")
 _SAFE_ID = re.compile(r"^[A-Za-z0-9-]{1,64}$")
@@ -49,9 +50,9 @@ def clean(meta: Any) -> dict[str, Any] | None:
         return None
     if meta.get("src") == "own":
         return {"v": meta["v"], "src": "own"}
-    if meta.get("src") != "openverse" or meta.get("lic") not in LICENSES or not _SAFE_ID.match(str(meta.get("id") or "")):
+    if meta.get("src") not in SOURCES or meta.get("lic") not in LICENSES or not _SAFE_ID.match(str(meta.get("id") or "")):
         return None
-    return {"v": meta["v"], "src": "openverse", "id": str(meta["id"]), "title": _text(meta.get("title"), 200),
+    return {"v": meta["v"], "src": meta["src"], "id": str(meta["id"]), "title": _text(meta.get("title"), 200),
             "by": _text(meta.get("by"), 120), "by_url": _url(meta.get("by_url")), "lic": meta["lic"],
             "lic_v": _text(meta.get("lic_v"), 10), "lic_url": _url(meta.get("lic_url")), "url": _url(meta.get("url"))}
 
@@ -129,7 +130,7 @@ def anki_field(meta: dict[str, Any] | None, name: str) -> str:
 
 def credit(meta: dict[str, Any] | None) -> str:
     """"Photo: Jane Doe · CC BY 2.0" (cardpicture.js creditText), "" for the learner's own picture."""
-    if not meta or meta.get("src") != "openverse":
+    if not meta or meta.get("src") not in SOURCES:
         return ""
     names = {"cc0": "CC0", "pdm": "Public domain", "by": "CC BY", "by-sa": "CC BY-SA"}
     name = names.get(meta.get("lic") or "", "")

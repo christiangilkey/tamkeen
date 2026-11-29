@@ -43,3 +43,7 @@ a0d61401	Quell'immagine è vuota o troppo grande.
 537563c6	Questa scheda non ha un'immagine.
 5b3ee7da	L'immagine di questa scheda non è ancora su questo computer.
 a2873681	Openverse non risponde in questo momento. Riprova più tardi.
+e8ad7630	Immagini trovate con Openverse e Wikimedia Commons. Tamkeen non è approvato né certificato da nessuno dei due.
+861383cc	I siti di immagini non rispondono in questo momento. Riprova più tardi.
+c708faed	Ricerca di immagini…
+7f52089f	Aggiungi un'immagine alle schede nuove<0/><1>Ogni scheda che salvi da ora in poi riceve la prima immagine trovata per il suo significato.</1>
