@@ -90,9 +90,12 @@ test("the folder picker for where the reviewer is", () => {
   assert.match(review, /chooseFolder: chooseFolder \? \(\) => chooseFolder\(\{ close: \(\) => close\(\) \}\) : null,/);
 });
 
-test("its look: the reviewer's own see-through button, pixel corners under a game", () => {
+test("its look: the brand's purple with white text, pixel corners under a game", () => {
   const css = read("web/css/review.css");
-  assert.match(css, /\.rv-panel \.rv-get \{ min-height: 44px;[^}]*background: rgba\(255, 255, 255, \.14\); color: #fff;/);
+  // (the owner, 2026-11-29: "I want the get more words button to be our brands purple": the logo's token, not a new hex)
+  assert.match(css, /\.rv-panel \.rv-get \{ min-height: 44px;[^}]*background: var\(--plum-900\); color: #fff;/);
+  assert.match(read("web/css/app.css"), /--plum-900: #360032;\s+\/\* the brand: the logo/);
+  assert.doesNotMatch(css.slice(css.indexOf(".rv-panel .rv-get {"), css.indexOf(".rv-panel-body .rv-get")), /#[0-9a-f]{6}|rgba/i, "no colour of its own besides the white text");
   assert.match(css, /\.rv-panel-body \.rv-get \{ margin: 0 0 18px; \}/);
   assert.match(css, /\.rv-panel-actions \.rv-get \{ min-height: 48px; \}/, "as tall as Keep playing and Done beside them");
   assert.match(css, /\.rv-docked :is\([^)]*\.rv-panel \.rv-get/);

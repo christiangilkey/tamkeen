@@ -388,12 +388,13 @@ body.rv-open { overflow: hidden; }
 .rv-ring span { font-size: 11.5px; opacity: .8; max-width: 8em; }
 .rv-panel h2 { margin: 0 0 4px; font-size: 26px; }
 .rv-panel p { margin: 0 0 14px; opacity: .88; font-size: 15px; }
-/* "Get more words" on "All caught up" (prototype "more_words", review/morewords.js): quieter than Keep playing / Done
-   (the reviewer's own see-through white, as "Learn 10 more"). Over the whole screen under the line it answers; docked
-   beside a game in the buttons' row, after them (on a phone a row of its own under them), so it stays in view */
+/* "Get more words" on "All caught up" (prototype "more_words", review/morewords.js): in the brand's purple, the logo's
+   (the owner, 2026-11-29: "I want the get more words button to be our brands purple"), white text on it. Over the whole
+   screen under the line it answers; docked beside a game in the buttons' row, after them (on a phone a row of its own
+   under them), so it stays in view */
 .rv-panel .rv-get { min-height: 44px; padding: 0 22px; border: 0; border-radius: 99px; corner-shape: round;
-  background: rgba(255, 255, 255, .14); color: #fff; font-weight: 700; font-size: 15px; }
-.rv-panel .rv-get:hover:not(:disabled) { background: rgba(255, 255, 255, .24); }
+  background: var(--plum-900); color: #fff; font-weight: 700; font-size: 15px; }
+.rv-panel .rv-get:hover:not(:disabled) { background: var(--plum-900); filter: brightness(1.35); }
 .rv-panel-body .rv-get { margin: 0 0 18px; }
 .rv-panel-actions .rv-get { min-height: 48px; }
 .rv-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 0 0 18px; }
