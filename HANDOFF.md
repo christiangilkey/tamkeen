@@ -10755,3 +10755,9 @@ edit it myself to add new things they can say, as well as keep a record of what 
   who "baker"; "Any time" is when ""), run `node --test tests/js/muffles.test.mjs`, then write the new Line id back
   and set the row to "In the game". A new place (not market/tavern/hall/pier/square) needs code to place a Muffle
   there first: say so to the owner rather than adding a line nobody can say.
+- **The elder's stories are in the script too** (2026-11-28, after the "Glyph cave chapter rewards" chat committed them in
+  c6d63a29f): 18 entries, place "story", who "elder", ids story1-1 ... story3-6 (lines may run to 140 letters).
+  `muffle-stories.js` now only gathers them into `STORIES` ({lang: [[6 lines] x 3]}, the same shape as before, checked
+  equal), which `glyphrewards.js storyFor` reads. "story" is no Muffle's place, so `lineFor` never says them in passing.
+- **The southern village** (the Glyph cave chat's, not built yet): its Muffles' lines go in as place "cove" once the owner
+  OKs that plan; add "cove" to the places in `tests/js/muffles.test.mjs`.

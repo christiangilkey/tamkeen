@@ -90,11 +90,12 @@ test("the Muffle script: one entry a line, each with an id, a place, who and whe
   for (const e of SCRIPT) {
     assert.ok(/^[a-z0-9]+(-[a-z0-9]+)*-\d+$/.test(e.id) && !ids.has(e.id), `${e.id}: a new id`);
     ids.add(e.id);
-    assert.ok(["market", "tavern", "hall", "pier", "square"].includes(e.place), `${e.id}: a place the village has`);
+    assert.ok(["market", "tavern", "hall", "pier", "square", "story"].includes(e.place), `${e.id}: a place the village has`);
     assert.ok(e.who === "anyone" || folk.has(e.who), `${e.id}: said by anyone there, or a Muffle who lives here`);
     assert.ok(fits(e.when, {}), `${e.id}: "${e.when}" is a when the script knows`);
     const langs = e.langs || SCRIPT_LANGS;
-    for (const l of langs) assert.ok(typeof e[l] === "string" && e[l].length > 3 && e[l].length <= 80, `${e.id} in ${l}`);
+    const most = e.place === "story" ? 140 : 80; // (a story line may run longer: the elder tells it a line at a time, when tapped)
+    for (const l of langs) assert.ok(typeof e[l] === "string" && e[l].length > 3 && e[l].length <= most, `${e.id} in ${l}`);
     assert.ok(typeof e.en === "string", `${e.id}: its English meaning`);
   }
   assert.ok(!fits("at teatime", {}), "a when it doesn't know is never said");
