@@ -3263,23 +3263,29 @@ html.sel-sheets select { pointer-events: none; }
 .habitat-scene .pet-word { z-index: 2; }
 /* A Muffle's words (prototype habitat_room, muffles.js): the words you know in your language, the rest in their
    forgotten script (game-art/muffle/glyphs.png: 12 letters, 7 x 9, drawn at 2x). */
-.muffle-say { max-width: min(200px, 62%); padding: var(--s-4) var(--s-8); border-width: 1px; }  /* (small: the owner, on a phone) */
-.muffle-say b { font-size: var(--fs-14); display: flex; flex-wrap: wrap; gap: var(--s-4) var(--s-4); justify-content: center; align-items: center; }
+/* Solid, as the order card and the festival (the owner, 2026-11-28: see-through over a roof, it was hard to read):
+   it fades in and out quickly and stays fully dark in between. */
+.muffle-say { max-width: min(240px, 72%); padding: var(--s-4) var(--s-8); border-width: 1px; background: var(--game-black); }
+.muffle-say b { font-size: var(--fs-16); display: flex; flex-wrap: wrap; gap: var(--s-4) var(--s-4); justify-content: center; align-items: center; }
 .muffle-say .mw-lost { display: inline-flex; gap: 1px; }
 .muffle-say b.unspaced { gap: var(--s-4) 1px; }
 .muffle-say .mw { font-size: inherit; display: inline; overflow: visible; -webkit-line-clamp: unset; line-clamp: none; }
 .muffle-say .mg { display: inline-block; width: 14px; height: 18px; image-rendering: pixelated;
   background: url("../game-art/muffle/glyphs.png") calc(var(--g, 0) * -16px) 0 / 192px 18px no-repeat; }
 /* (the count of words you know: whole, wrapping onto a second line rather than cut off with "…") */
-.muffle-say span:not(.mw):not(.mw-lost) { display: block; overflow: visible; -webkit-line-clamp: unset; line-clamp: none; text-wrap: balance; opacity: .8; font-size: var(--fs-12); }
+.muffle-say span:not(.mw):not(.mw-lost) { display: block; overflow: visible; -webkit-line-clamp: unset; line-clamp: none; text-wrap: balance;
+  font-family: var(--fun-font); font-size: var(--fs-14); font-weight: 500; } /* (in the pixel font, as the game panels) */
 .muffle-say span[hidden] { display: none; }
 /* On a phone: the forgotten script at its own size (7 x 9), the words smaller still. */
 @media (max-width: 600px) {
-  .muffle-say { max-width: min(208px, 66%); padding: 1px var(--s-4); } /* (room for "Words you know: 8 of 12" on one line) */
-  .muffle-say b { font-size: var(--fs-12); gap: 1px var(--s-4); }
+  .muffle-say { max-width: min(220px, 72%); padding: var(--s-4) var(--s-8); } /* (room for "Words you know: 8 of 12" on one line) */
+  .muffle-say b { font-size: var(--fs-14); gap: var(--s-4); }
+  .muffle-say span:not(.mw):not(.mw-lost) { font-size: var(--fs-12); }
   .muffle-say .mg { width: 7px; height: 9px; background-position: calc(var(--g, 0) * -8px) 0; background-size: 96px 9px; }
 }
-.muffle-say.show { animation: pet-word 6s ease-out both; }
+.muffle-say.show { animation: muffle-say 6s linear both; }
+@keyframes muffle-say { from { opacity: 0; transform: translate(-50%, 4px); } 3% { opacity: 1; transform: translate(-50%, 0); } 95% { opacity: 1; transform: translate(-50%, 0); } to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .muffle-say.show { animation: none; opacity: 1; } }
 /* The daily goal box (tap the ring) and the name box (tap the name tag). */
 .goal-pick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-12); }
 .goal-opt { min-height: 64px; border-radius: var(--r-s); font-size: var(--fs-20); font-weight: 700; }

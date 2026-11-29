@@ -1062,10 +1062,13 @@ export function habitat() {
       if (nowMs > msayUntil) { msay.hidden = true; msayFor = null; if (story) storyLine(); return; }
       const half = (msay.offsetWidth / Math.max(1, canvas.clientWidth)) * W / 2 + 2; // (kept inside the window)
       msay.style.left = `${(Math.max(half, Math.min(W - half, msayFor.x - cam())) / W) * 100}%`;
-      const high = msayFor.y < 84; // (one up by the stalls and doors: its words below it, clear of the corner buttons)
       const tall = (msay.offsetHeight / Math.max(1, canvas.clientHeight)) * H; // (its height in scene pixels: a count line can wrap)
-      msay.style.bottom = high ? "auto" : `${(Math.min(H - tall - 2, H - msayFor.y + 30) / H) * 100}%`; // (kept inside the window, top
-      msay.style.top = high ? `${(Math.max(2, Math.min(H - tall - 2, msayFor.y + 4)) / H) * 100}%` : "auto"; //  and bottom too)
+      // above its head; below its feet when it's up by the stalls and doors (clear of the corner buttons) or there's no
+      // room above. Never pushed down over the Muffle itself, and kept inside the window, top and bottom.
+      const roomUp = msayFor.y - 30 - 2, roomDown = H - (msayFor.y + 4) - 2;
+      const high = msayFor.y < 84 || (tall > roomUp && roomDown > roomUp);
+      msay.style.bottom = high ? "auto" : `${(Math.min(H - tall - 2, H - msayFor.y + 30) / H) * 100}%`;
+      msay.style.top = high ? `${(Math.max(2, Math.min(H - tall - 2, msayFor.y + 4)) / H) * 100}%` : "auto";
     }
   }
   const foodArt = {}; // food id -> image (a hungry creature's thought bubble)
