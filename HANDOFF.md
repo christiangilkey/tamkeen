@@ -10174,6 +10174,11 @@ Chat's side-session notes, `habitat-revamp-plan.md`.
   (a 56 x 9 tile field drawn with `battlemap.drawCorners` and the battle terrain art; the window is a camera on it;
   STATIONS: stalls, tavern, hall, pier). Where decorations stand: `home.js` (`state.home`, later layout wins in
   merge.js and app/sync/gamemerge.py). Everything is drawn and walked in `habitat.js`.
+- The beach (the owner, 2026-11-29, of the cove's sand: "it should just be sand that goes into the water. The same
+  should be done in the main dock"): two columns of sand (yard.js letter `a`, columns 48-49) along the shore by the
+  pier, walked on. Every tile sits on the map's grass (battlemap `chainAt`), so sand beside water showed a grass rim;
+  `beachUnder` lays sand under the water, the pier and the path where they touch it (the map's `under`). The same
+  rim appears anywhere sand meets water on a grass map: fix it the same way.
 - The Muffles (the owner's villagers; one is a Muffle): `web/js/game/muffles.js`, art `tools/game_art/muffles.py`
   (three hooded bodies, job outfits, the forgotten-script glyphs). What they say: `web/js/game/muffle-script.js` (was
   `muffle-lines.js` until 2026-11-28; see "The Muffle script" below), 6-8

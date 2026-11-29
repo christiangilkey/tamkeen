@@ -99,3 +99,32 @@ test("the water moves: its cells drawn every frame from the terrain's _anim shee
     for (const f of [`${t}_anim.png`, `${t}_fill_anim.png`]) assert.ok(existsSync(new URL(`../../web/game-art/battle/terrain/${f}`, import.meta.url)), f);
   }
 });
+
+test("a sand beach runs along the pier's shore and straight into the water, with no grass rim (the owner, 2026-11-29)", () => {
+  for (const [trophy, boat] of [[false, false], [true, false], [false, true], [true, true]]) {
+    const m = yardMap(trophy, boat);
+    const at = (x, y) => m.tiles[y * m.cols + x];
+    // the two columns before the water are sand, except where the path (or the trophy deck) meets the pier
+    for (let y = 0; y < m.rows; y++) for (const x of [48, 49]) assert.ok(["sand", "dirt", "bridge"].includes(at(x, y)), `${x},${y}: ${at(x, y)}`);
+    assert.equal(m.tiles.filter((t) => t === "sand").length, trophy ? 12 : 14); // (the trophy deck covers row 4)
+    // where sand meets the water or the path, the sand lies under them, so no grass shows between (every tile sits on
+    // the map's grass: battlemap chainAt)
+    for (let cy = 0; cy <= m.rows; cy++) for (let cx = 0; cx <= m.cols; cx++) {
+      const layers = drawCorners(m, cx, cy).map((l) => l.terrain);
+      const s = layers.indexOf("sand");
+      if (s < 0) continue;
+      for (const t of ["shallows", "deep_water", "dirt", "bridge"]) {
+        const k = layers.indexOf(t);
+        if (k >= 0) assert.ok(k > s, `cell ${cx},${cy}: ${t} over the sand (${layers.join(" > ")})`);
+      }
+      const corners = [[cx - 1, cy - 1], [cx, cy - 1], [cx - 1, cy], [cx, cy]].map(([x, y]) => at(Math.max(0, Math.min(m.cols - 1, x)), Math.max(0, Math.min(m.rows - 1, y))));
+      if (corners.includes("sand") && corners.every((t) => ["sand", "shallows", "deep_water", "dirt", "bridge"].includes(t))) {
+        const sand = drawCorners(m, cx, cy).find((l) => l.terrain === "sand");
+        assert.equal(sand.mask, 15, `cell ${cx},${cy}: the sand fills it under the water and the path (${corners.join(",")})`);
+      }
+    }
+  }
+  // the creature walks on the beach
+  const blocked = yardBlocked(key);
+  assert.ok(!blocked.has(key({ x: 49 * 16 + 8, y: 2 * 16 + 8 })));
+});
