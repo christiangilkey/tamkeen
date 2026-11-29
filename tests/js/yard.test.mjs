@@ -121,7 +121,9 @@ test("a sand beach runs along the pier's shore and straight into the water, with
         if (k >= 0) assert.ok(k > s, `cell ${cx},${cy}: ${t} over the sand (${layers.join(" > ")})`);
       }
       const corners = [[cx - 1, cy - 1], [cx, cy - 1], [cx - 1, cy], [cx, cy]].map(([x, y]) => at(Math.max(0, Math.min(m.cols - 1, x)), Math.max(0, Math.min(m.rows - 1, y))));
-      if (corners.includes("sand") && corners.every((t) => ["sand", "shallows", "deep_water", "dirt", "bridge"].includes(t))) {
+      // (the trophy deck's planks on land lie on what was there instead: their own test below)
+      const onDeck = trophy && [[cx - 1, cy - 1], [cx, cy - 1], [cx - 1, cy], [cx, cy]].some(([x, y]) => x >= 47 && x <= 49 && y >= 4 && y <= 6);
+      if (!onDeck && corners.includes("sand") && corners.every((t) => ["sand", "shallows", "deep_water", "dirt", "bridge"].includes(t))) {
         const sand = drawCorners(m, cx, cy).find((l) => l.terrain === "sand");
         assert.equal(sand.mask, 15, `cell ${cx},${cy}: the sand fills it under the water and the path (${corners.join(",")})`);
       }
@@ -147,5 +149,34 @@ test("the cobbles meet the dirt path with no grass outline: where they touch, th
       assert.ok(layers.findIndex((l) => l.terrain === "cobbles") > layers.indexOf(dirt), `cell ${cx},${cy}: the cobbles on the dirt`);
     }
     assert.ok(meets >= 6, `the square's two ends, the tavern's step and the hall's (${meets} cells)`);
+  }
+});
+
+test("the trophy deck's planks on land lie on the ground that was there: no water-blue rim round them (the owner, 2026-11-29)", () => {
+  for (const boat of [false, true]) {
+    const m = yardMap(true, boat);
+    const at = (x, y) => m.tiles[Math.max(0, Math.min(m.rows - 1, y)) * m.cols + Math.max(0, Math.min(m.cols - 1, x))];
+    for (let y = 4; y <= 6; y++) for (let x = 47; x <= 49; x++) {
+      const u = m.under[y * m.cols + x];
+      assert.equal(u[u.length - 1], y === 4 ? "sand" : "dirt", `${x},${y}: on what was there (${u})`);
+      assert.ok(!u.includes("shallows") && !u.includes("deep_water"), `${x},${y}: not on water (${u})`);
+    }
+    // no water is drawn in a cell whose four corners are all on land (the deck's included)
+    for (let cy = 0; cy <= m.rows; cy++) for (let cx = 44; cx <= 50; cx++) {
+      const corners = [[cx - 1, cy - 1], [cx, cy - 1], [cx - 1, cy], [cx, cy]];
+      const onLand = corners.every(([x, y]) => !["shallows", "deep_water"].includes(at(x, y)) && !(at(x, y) === "bridge" && x >= 50));
+      if (!onLand) continue;
+      const water = drawCorners(m, cx, cy).filter((l) => l.terrain === "shallows" || l.terrain === "deep_water");
+      assert.equal(water.length, 0, `cell ${cx},${cy}: water under the deck on land`);
+    }
+    // and no grass between the deck, the sand, the path and the water anywhere in the village: in a cell made only of
+    // those, some ground fills the whole cell (the grass base under every tile never peeks out)
+    const OWN = ["sand", "dirt", "bridge", "shallows", "deep_water", "cobbles"];
+    for (let cy = 0; cy <= m.rows; cy++) for (let cx = 0; cx <= m.cols; cx++) {
+      const corners = [[cx - 1, cy - 1], [cx, cy - 1], [cx - 1, cy], [cx, cy]].map(([x, y]) => at(x, y));
+      if (!corners.every((t) => OWN.includes(t)) || new Set(corners).size < 2) continue;
+      const layers = drawCorners(m, cx, cy);
+      assert.ok(layers.some((l) => l.terrain !== "grass" && l.mask === 15), `cell ${cx},${cy}: grass shows (${corners.join(",")}: ${layers.map((l) => l.terrain + l.mask).join(" > ")})`);
+    }
   }
 });

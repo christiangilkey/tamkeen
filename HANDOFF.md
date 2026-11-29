@@ -10181,7 +10181,9 @@ Chat's side-session notes, `habitat-revamp-plan.md`.
   tuft decals). Every tile sits on the map's grass (battlemap `chainAt`), so sand beside water showed a grass rim;
   `groundUnder` lays sand under the water, the pier and the path where they touch it (the map's `under`), and dirt
   under the cobbles where they touch the path (the square's ends, the tavern's and the hall's steps; the owner: "the
-  cobble coming out of the buildings still having a grass outline where it's meeting the dirt path"). The same rim
+  cobble coming out of the buildings still having a grass outline where it's meeting the dirt path"), and the
+  ground that was there under planks laid on land (the trophy deck: a bridge's own `under` is deep water, which showed
+  as a blue rim round it). The same rim
   appears anywhere two grounds other than the base meet on a grass map: fix it the same way.
 - The Muffles (the owner's villagers; one is a Muffle): `web/js/game/muffles.js`, art `tools/game_art/muffles.py`
   (three hooded bodies, job outfits, the forgotten-script glyphs). What they say: `web/js/game/muffle-script.js` (was

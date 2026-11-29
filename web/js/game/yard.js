@@ -165,18 +165,25 @@ export function yardMap(trophy = false, boat = false, trail = false) {
  * path's dirt beside it lies on it (the owner, 2026-11-29: "it looks like the sand has a grass outline ... it should
  * just be sand that goes into the water"). And the cobbles touching the dirt path (the market square, the tavern's
  * step, the hall's) lie on dirt ("the cobble coming out of the buildings still having a grass outline where it's
- * meeting the dirt path"). */
+ * meeting the dirt path"). And planks laid on land (the trophy fish's deck) lie on the ground that was there, not on
+ * water (a bridge's own `under` is deep water, which showed as a blue rim round the deck's landward edges). */
 function groundUnder(tiles, cols) {
   const rows = tiles.length / cols;
   const is = (x, y, id) => x >= 0 && y >= 0 && x < cols && y < rows && tiles[y * cols + x] === id;
+  const laid = (x, y) => (x < WORLD_COLS ? LETTERS[LAYOUT[y][x]] || "grass" : "deep_water"); // (the field before any planks)
+  const SAND = "sand", DIRT = "dirt";
+  const ground = (x, y, id) => is(x, y, id) || (id === SAND && is(x, y, "bridge") && laid(x, y) === SAND); // (planks on the sand count)
   const near = (x, y, id, corners) => [[0, -1], [1, 0], [0, 1], [-1, 0], ...(corners ? [[-1, -1], [1, -1], [-1, 1], [1, 1]] : [])]
-    .some(([dx, dy]) => is(x + dx, y + dy, id));
-  const ON_SAND = { shallows: ["sand"], deep_water: ["sand", "shallows"], bridge: ["sand", "shallows", "deep_water"] };
+    .some(([dx, dy]) => ground(x + dx, y + dy, id));
+  const ON_SAND = { shallows: [SAND], deep_water: [SAND, "shallows"], bridge: [SAND, "shallows", "deep_water"] };
   return tiles.map((t, k) => {
     const x = k % cols, y = Math.floor(k / cols);
-    if (ON_SAND[t] && near(x, y, "sand", true)) return ON_SAND[t];
-    if (t === "dirt" && near(x, y, "sand", false)) return ["sand"];
-    if (t === "cobbles" && near(x, y, "dirt", false)) return ["dirt"];
+    if (t === "bridge" && !["shallows", "deep_water", "bridge"].includes(laid(x, y))) {
+      return laid(x, y) === DIRT && near(x, y, SAND, true) ? [SAND, DIRT] : [laid(x, y)]; // (the path, on the beach's sand)
+    }
+    if (ON_SAND[t] && near(x, y, SAND, true)) return ON_SAND[t];
+    if (t === DIRT && near(x, y, SAND, false)) return [SAND];
+    if (t === "cobbles" && near(x, y, DIRT, false)) return [DIRT];
     return null;
   });
 }
