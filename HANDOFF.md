@@ -10759,7 +10759,11 @@ folder, `glyph-reward-2*` (2l the plan v4, 2m the beach/boathouse/cobble fixes, 
   `game/art-src/glyph/plans/cove_houses.py` (the cove2_* houses, lit plans and glows) and `cove_art.py` (the lighthouse,
   cove_lighthouse*.txt). Tall house, round house, cottage, boathouse (plan `cove2_net_loft`), boat, fish rack, laundry and
   tiny hut drawn with draw_pixels; hill, stilt, balcony and long houses and the lighthouse imported from their plan
-  pictures (the owner chose method B for those).
+  pictures (the owner chose method B for those). **The lighthouse group was remade** to game/ART-STYLE.md (the owner,
+  2026-11-29: "lighthouse looks good"): tower, islet with plinth and steps, keeper's cottage and jetty in one 72 x 120
+  two-frame picture, 77 shades, brick courses, outline outside only; hand plan `plans/cove_lighthouse2.py`
+  (cove_lighthouse2*.txt), drawn with draw_pixels (method A) into `game/art-src/cove/lighthouse.aseprite`, 0 px off. Same
+  size and places (tower middle x 26, lamp room, keeper's window, door, plinth), so the beam, glow, Ebb and wisps line up.
 - Tests: `tests/js/glyphcove.test.mjs`. Toasts translated in `tools/i18n/tr/*/lantern-cove.txt`.
 
 ## The Forgetting's last wisps (prototype `fog_wisps`, 2026-11-29, NOT released; "Glyph rewards" side session)
@@ -10980,8 +10984,11 @@ The owner: "if a player has never walked outside their house before, I want ther
 door. And when the user opens the door, there will be a muffle waiting outside for them ... the muffle will try to speak
 to them, but it will only show the symbols. And then the creature will have a question mark box over their head, which
 will then go away. Then the muffle will run away, and then the user can move around after that."
-- **Rules** `web/js/game/intro.js` (pure): `knockDue(game)` = not had (`game.scenes` has no "knock") and not
+- **Rules** `web/js/game/intro.js` (pure): `knockDue(game)` = `hatched` (the creature out in the habitat is past the
+  egg: the owner, 2026-11-29, no knock, rattle or scene for an egg), not had (`game.scenes` has no "knock") and not
   `beenOutside` (a farm planted or fenced, a quest taken, a decoration set down outside: such players never see it).
+  An egg carried out of the cottage door marks "knock" as had (habitat.js `goThrough`), so it never knocks once that
+  egg hatches; egg trips before 2026-11-29 were not kept anywhere, so only `beenOutside` catches those.
   `game.scenes` is a list of one-time scenes had (rules.js default and clean-up; merge.js and app/sync/gamemerge.py
   keep the union, a fixture case). `BEATS` times the scene (step, turn, talk, ask, askFade, startle, run, end: control
   back within 10.5 s, sooner once the Muffle is out of view); `knockAt` the knocks (3 in a round of 3.6 s; sound only

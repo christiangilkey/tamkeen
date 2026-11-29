@@ -115,3 +115,13 @@ test("the cove's four Muffles show in the cove (folkHere), the keeper on the roc
   assert.ok(keeper.y > sortY, "drawn after (in front of) the lighthouse");
   assert.ok(keeper.x >= LIGHTHOUSE.x - LIGHTHOUSE.w / 2 && keeper.x <= LIGHTHOUSE.x, "on its rock, left of the door");
 });
+
+test("the lighthouse group redrawn to game/ART-STYLE.md (the owner, 2026-11-29: \"lighthouse looks good\"): its hand plan, 30+ shades, one outline colour", () => {
+  for (const name of ["cove_lighthouse2", "cove_lighthouse2_lit"]) {
+    const plan = readFileSync(root(`game/art-src/glyph/plans/${name}.txt`), "utf8");
+    assert.match(plan, /^SIZE 72 120$/m, `${name}: the same size, so the beam, the window glow, Ebb and the wisps line up`);
+    const colours = plan.split("\n").filter((l) => /^.=#[0-9a-f]{6,8}$/.test(l)).map((l) => l.slice(2));
+    assert.ok(colours.length >= 30, `${name}: ${colours.length} shades`);
+    assert.ok(colours.includes("#120c18"), `${name}: the one outline colour`);
+  }
+});
