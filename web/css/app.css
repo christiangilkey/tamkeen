@@ -2856,11 +2856,12 @@ html.sel-sheets select { pointer-events: none; }
 .ck-bar { height: 4px; background: var(--surface-2); }
 .ck-bar i { display: block; height: 100%; width: 100%; background: var(--teal); }
 .ck-word { font-family: var(--ar-font); font-size: var(--fs-34); line-height: var(--lh-head); overflow-wrap: anywhere; }
+.ck-word.long { font-size: var(--fs-26); }
 .ck-ask { margin: 0; font-size: var(--fs-14); color: var(--ink-2); }
 .ck-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: var(--s-8); }
 .ck-opt { position: relative; min-width: 0; display: flex; align-items: center; justify-content: center; min-height: 52px; padding: var(--s-8) var(--s-24);
   border: 0; border-radius: var(--r-s); background: var(--surface-2); color: var(--ink); font-size: var(--fs-16); font-weight: 600; }
-.ck-opt-text { min-width: 0; overflow-wrap: anywhere; }
+.ck-opt-text { min-width: 0; white-space: normal; overflow-wrap: anywhere; text-align: center; } /* (buttons don't wrap by default: a long meaning was cut off, the owner 2026-11-28) */
 .ck-opt:disabled { cursor: default; }
 .ck-opt.right { background: var(--teal); color: var(--teal-ink); }
 .ck-opt.wrong { background: var(--danger-tint); color: var(--danger); }

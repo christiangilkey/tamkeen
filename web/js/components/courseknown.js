@@ -16,6 +16,7 @@ import { langAttrs, wordRanges } from "../languages.js";
 import { dictionaries, forgetLexemes, markLexemes, offerDictionaries, seenOf } from "../lexicon/seen.js";
 import { lexemesFor, needsDictionaries } from "../lexicon/words.js";
 import { openModal } from "./modal.js";
+import { reviewAutoplay } from "../pages/review.js";
 import { QUIZ_SECONDS, needed, passed, quizFor } from "../courseknowndata.js";
 
 export { PASS_SHARE, QUIZ_SECONDS, QUIZ_SIZE, needed, passed, quizFor } from "../courseknowndata.js";
@@ -60,8 +61,10 @@ export async function setKnown(words, lang, on = true) {
  * The check before a whole unit is marked known, in a box over the page: the word, four meanings, a time bar; at the
  * end the score. Passed (PASS_SHARE): `onPass()` marks the unit; not: the score and "Try again" (another set of its
  * words), and nothing is marked. `unit` {n, words}, `known` a Set of word numbers, `pool` the course's words.
+ * `say(w)` says a word as its Word button does (null: the course has no audio): once a question is answered, never
+ * while its time runs, and only when the reviewer plays audio by itself (the owner, 2026-11-28, as in the spot check).
  */
-export function openUnitCheck({ unit, known, pool, lang, onPass }) {
+export function openUnitCheck({ unit, known, pool, lang, onPass, say = null }) {
   let timer = 0;
   const stop = () => { clearInterval(timer); timer = 0; };
   const onKey = (e) => {
@@ -91,6 +94,7 @@ export function openUnitCheck({ unit, known, pool, lang, onPass }) {
       const $ = (s) => m.body.querySelector(s);
       $(".ck-count").textContent = `${i + 1} / ${qs.length}`;
       $(".ck-word").textContent = q.w.word;
+      $(".ck-word").classList.toggle("long", [...q.w.word].length > 13); // (smaller, so "desafortunadamente" fits a phone whole)
       const buttons = q.options.map((text, k) => {
         const b = h(`<button type="button" class="ck-opt"><span class="ck-key" translate="no">${k + 1}</span><span class="ck-opt-text" dir="auto" translate="no"></span></button>`);
         b.lastElementChild.textContent = text;
@@ -113,7 +117,9 @@ export function openUnitCheck({ unit, known, pool, lang, onPass }) {
         v.hidden = false;
         v.className = `ck-verdict ${ok ? "ok" : "no"}`;
         v.textContent = ok ? t("Right!") : t("Not quite");
-        setTimeout(() => { if (!m.el.isConnected) return; i++; if (i < qs.length) ask(); else end(); }, ok ? 650 : 1400);
+        const heard = !!say && reviewAutoplay();
+        if (heard) Promise.resolve().then(() => say(q.w)).catch(() => { /* a word that can't be said never stops the check */ });
+        setTimeout(() => { if (!m.el.isConnected) return; i++; if (i < qs.length) ask(); else end(); }, heard ? 1500 : ok ? 650 : 1400); // (time to hear it)
       }
       timer = setInterval(() => {
         if (!m.el.isConnected) { stop(); return; }

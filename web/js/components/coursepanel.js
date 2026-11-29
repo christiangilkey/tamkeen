@@ -182,7 +182,7 @@ export function coursePanel(box, lang, { onCards = () => {}, course: courseId = 
       box2.setAttribute("aria-label", box2.title);
       box2.onclick = async () => {
         if (all || !(await canMark(lang))) return;
-        openUnitCheck({ unit, known, pool: course.words || [], lang, onPass: async () => {
+        openUnitCheck({ unit, known, pool: course.words || [], lang, say: (w) => (sayable(w, course) ? play(w, "word") : null), onPass: async () => {
           await setKnown(unit.words.filter((w) => !known.has(w.n)), lang, true);
           await refreshKnown();
           if (box.querySelector(".course-units")) drawCourse();
