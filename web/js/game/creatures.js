@@ -262,6 +262,8 @@ function infoBox(title, pic, text, earned, status) {
 /** The badge case: every badge in its slot, earned ones in colour and the rest as dim outlines. A tap says what it is for. */
 export function badgesPanel(body, game) {
   body.innerHTML = "";
+  // (opened: every badge earned is seen, so its trophy on the cottage's shelf stops twinkling: trophyshelf.js)
+  if (game.badges.some((id) => !(game.trophySeen || []).includes(id))) { game.trophySeen = [...game.badges]; saveGame(); }
   // (a badge still in prototype is in the case only where its prototype is on, or once it has been earned)
   const shown = BADGES.filter((b) => !b.proto || feature(b.proto) || game.badges.includes(b.id));
   const got = shown.filter((b) => game.badges.includes(b.id)).length;

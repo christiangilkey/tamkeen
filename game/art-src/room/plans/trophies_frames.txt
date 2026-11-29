@@ -1,0 +1,26 @@
+# The trophies on the shelves, one per badge, planned by hand (6 x 8 a frame: the trophy in columns 0-4, its cast
+# shade on the cabinet's back boards in column 5). Frames in this order (data.js BADGES, then the plain cup for a badge
+# with no trophy of its own yet). trophies.txt is these frames side by side (102 x 8).
+#  0 first_word    quill in an inkwell      1 first_hatch  golden egg on a stand   2 goal_10   medal on a red ribbon
+#  3 streak_7      bronze cup               4 streak_30    silver cup              5 streak_100 tall gold cup
+#  6 words_100     two books                7 words_1000   big plum book, gold     8 listener  gold horn on a box
+#  9 reader        open book on a stand    10 collector    gem on a cushion       11 grown     creature statuette
+# 12 friend_battle heart on a gold stem    13 raid_win     shield with a bolt     14 legend_feast gold fish on a post
+# 15 five_star     gold star on a plinth   16 (any other)  small gold cup
+F0  ....z. ...zy0 ..zyx0 ..yx0. ..x0.. .qpon0 .FEDm0 .EDmm0
+F1  ...... .hgf0. hhgfd0 ghfdc0 gfedc0 .edc0. 776540 .5..3.
+F2  ...... ...... CB.BA. .CBA0. .hgf0. hgfed0 gfedc0 .dcb0.
+F3  ...... ...... WWwvu. wWvut0 .wus0. ..u0.. .wvt0. Wvuts0
+F4  ...... rrqpo. qrpon0 .qon0. ..o0.. ..n0.. .qpn0. rqonm0
+F5  hhgfe. ghfed0 fgedc0 .fdc0. ..e0.. ..d0.. .fec0. gfdcb0
+F6  ...... ...... ...... .CCBA0 .BeAA0 FFEED0 EeEDD0 DDDQQ0
+F7  fKKJe. KJJIH0 JJgIH0 JghfH0 JIfIH0 JIIIH0 JIIHH0 eIHHc0
+F8  ...... .hgf.. hbaae. .gfd0. ..ed0. ...c0. .77640 .65430
+F9  ...... ...... ...... zy.yx. zyxyx0 CBABA0 ..50.. .6430.
+F10 ...... ...... .GFE0. GGFED0 .FED0. ..D0.. CCBBA0 BBAAA0
+F11 .h..e. .hgfd0 .gfed0 hgfdc0 gfedc0 .edc0. qqpon0 ponnm0
+F12 ...... NM.ML. NMMML0 .MLL0. ..L0.. ..e0.. .fed0. gfedc0
+F13 ...... ...... rqqpn. qrpgn0 qpgfm0 qgfnm0 .fnm0. ..m0..
+F14 ...... ...... ...... .hg.f. hagd.0 .fd.c0 ..50.. .6430.
+F15 ...... ...... ..h... hgfed0 .gfd0. .e.c0. .7650. 765430
+F16 ...... ...... hhgfe. ghfdc0 .fdc0. ..d0.. .fec0. gfdcb0

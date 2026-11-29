@@ -48,13 +48,20 @@ const SLOTS = [
   { x: 196, y: 120 }, { x: 88, y: 116 },
 ];
 
-/** The indoor decorations out in the habitat, each with its spot: [{id, x, y}] (`y` is where it stands: its base). */
-export function roomLayout(decor, spots = {}) {
+// (with the trophy cabinet against the wall there, x 82-110, prototype "trophy_shelf": the first spot moves right of it)
+const SHELF_SLOT = { x: 130, y: 95 };
+
+/**
+ * The indoor decorations out in the habitat, each with its spot: [{id, x, y}] (`y` is where it stands: its base).
+ * `shelf`: the trophy cabinet stands in the room (trophyshelf.js), so the first spot is beside it.
+ */
+export function roomLayout(decor, spots = {}, shelf = false) {
   const inside = (Array.isArray(decor) ? decor : []).filter((d) => d && isIndoor(d.id));
-  return inside.slice(0, SLOTS.length).map((d, i) => {
+  const slots = shelf ? [SHELF_SLOT, ...SLOTS.slice(1)] : SLOTS;
+  return inside.slice(0, slots.length).map((d, i) => {
     // where the creature put it down (home.js), kept on the floor; or its own spot
     const s = spots && spots[d.id];
-    const at = s && Number.isFinite(s.x) && Number.isFinite(s.y) ? clampToFloor(s) : SLOTS[i];
+    const at = s && Number.isFinite(s.x) && Number.isFinite(s.y) ? clampToFloor(s) : slots[i];
     return { id: d.id, x: at.x, y: at.y };
   });
 }

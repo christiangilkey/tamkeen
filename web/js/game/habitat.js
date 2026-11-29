@@ -55,6 +55,7 @@ import { BEATS, KNOCK, KNOCK_SOUNDS, introSpots, knockDue, markScene } from "./i
 import { doorScene, drawKnock, knockLook } from "./intro-ui.js";
 import { arcsDone, questsNow } from "./quests.js";
 import { ROOM, blockedCells, cellKey, clampToFloor, depthScale, findPath, isIndoor, roomLayout, savedView, saveView, tapIn } from "./room.js";
+import { SHELF, TROPHY, onShelf, shelfOf } from "./trophyshelf.js";
 import { SHRINE } from "./yard.js";
 import { BOAT_YARD, COTTAGE, PIER_CHAIR, PIER_RIPPLES, TROPHY_POST, YARD_DOOR_SPOT, YARD_EGG, boatAt, cameraFor, decorSpot, plotSpot, stationAt, stationById, tankSpot, tapYard, thingSpot, yardBlocked, yardMap, yardWalk } from "./yard.js";
 import { openTrophy, trophyAt, trophyOn, trophyScene } from "./trophy-ui.js";
@@ -471,6 +472,7 @@ export function habitat() {
   files.gift = "icon/gift.png";
   files.tank = "fish/tank.png";
   files.dresser = "room/dresser.png"; files.table = "room/table.png"; // (prototype "market": My things' dresser, the aquarium's table)
+  files.trophyCase = "room/trophy_case.png"; files.trophies = "room/trophies.png"; // (prototype "trophy_shelf": the cabinet, the trophies)
   files.room = "room/room.png"; files.door = "room/door.png"; files.doorOpen = "room/door_open.png"; files.fire = "room/fire.png";
   // the room's own sky, seen through its window and doorway: a plain sun and moon and white clouds (the owner: "normal
   // clouds and sun", not the old neon ones, which the other scenes keep)
@@ -612,10 +614,15 @@ export function habitat() {
   const marketOn = () => feature("market");
   const DRESSER = { x: 242, y: 92 };
   const roomDresser = () => (marketOn() ? [{ id: "dresser", x: DRESSER.x, y: DRESSER.y }] : []);
+  // (prototype "trophy_shelf", the owner: "a trophy shelf in the cottage that fills up as you get trophies/achievements": the
+  // cabinet against the back wall between the hearth and the window, a trophy per badge, a shelf more every four: trophyshelf.js)
+  const shelfOn = () => feature("trophy_shelf");
+  const SHELF_MID = SHELF.x0 + Math.floor(SHELF.w / 2);
+  const roomShelf = () => (shelfOn() ? [{ id: "trophy_shelf", x: SHELF_MID, y: SHELF.foot }] : []);
   /** How far up the aquarium stands: on its table with the Market, else on the floor. */
   const tankLift = () => (marketOn() && art.table ? art.table.height - 2 : 0);
   let rolling = null; // the ball, kicked: {id, from, to, t}
-  const furniture = () => [...roomLayout(game.decor, homeOf(game).spots).filter((d) => !(carry && carry.held && carry.id === d.id)), ...roomTank(), ...roomDresser()];
+  const furniture = () => [...roomLayout(game.decor, homeOf(game).spots, shelfOn()).filter((d) => !(carry && carry.held && carry.id === d.id)), ...roomTank(), ...roomDresser(), ...roomShelf()];
   const blocked = () => (inRoom() ? blockedCells(furniture(), (id) => (decorArt[id] && decorArt[id].width) || 32)
     : inHall() ? hallBlocked((p) => cellKey(p, HALL_WALK), undefined, championOn())
     : inFarm() ? farmBlocked(...fieldSize(game), (p) => cellKey(p, FARM_WALK), blockedCells([...buildingsOn(game).map((b) => ({ id: b.id, x: b.x, y: b.y })), ...farmStanding().map(([id, at]) => ({ id, x: at.x, y: at.y }))], () => 26, FARM_WALK))
@@ -1413,6 +1420,18 @@ export function habitat() {
     const pieces = inRoom() ? furniture() : [];
     const drawPiece = (d) => {
       if (d.id === "dresser") { if (art.dresser) ctx.drawImage(art.dresser, Math.round(d.x - art.dresser.width / 2), d.y - art.dresser.height + 2); return; }
+      if (d.id === "trophy_shelf") { // the trophy cabinet: the cornice on as many shelves as it needs, a trophy per badge
+        const c = art.trophyCase, sh = shelfOf(game);
+        if (!c) return;
+        ctx.drawImage(c, 0, 0, SHELF.w, SHELF.cornice, sh.x, sh.y, SHELF.w, SHELF.cornice);
+        ctx.drawImage(c, 0, sh.src, SHELF.w, c.height - sh.src, sh.x, sh.y + SHELF.cornice, SHELF.w, c.height - sh.src);
+        sh.trophies.forEach((tr, k) => {
+          if (art.trophies) ctx.drawImage(art.trophies, tr.frame * TROPHY.w, 0, TROPHY.w, TROPHY.h, tr.x, tr.y, TROPHY.w, TROPHY.h);
+          // (earned since the badge case was last opened: it twinkles now and then until it is)
+          if (tr.fresh && art.sparkle && Math.floor(now / 700 + k) % 3 === 0) drawSheet(ctx, art.sparkle, FX_FRAMES.sparkle, sparkle, tr.x + 3, tr.y + 2);
+        });
+        return;
+      }
       if (d.id === "tank") { // the aquarium, its fish swimming (very small)
         if (!art.tank) return;
         const lift = tankLift(); // (on its table: prototype "market")
@@ -1707,6 +1726,9 @@ export function habitat() {
     } else if (what === "mail") { // a friend's gift from the mailbox, or nothing today
       const gift = things.find((it) => it.kind === "gift");
       if (gift) openGift(gift.gift, MAILBOX.x); else { toast(t("No mail today.")); emote("question", 1.4); }
+    } else if (what === "shelf") { // it looks up at its trophies, then the badge case opens (prototype "trophy_shelf")
+      emote("love", 1);
+      setTimeout(() => { if (!disposed) go("badges"); }, 600);
     }
   }
   /** What a station in the village opens (yard.js STATIONS): a page of the game sheet, the pond, the gyms, the tavern. */
@@ -2205,6 +2227,11 @@ export function habitat() {
     // The room (prototype "habitat_room"): a tap on the floor walks it there, on the door takes it out; on it, a pet.
     if (inRoom() && !pressed && tapIn(x, y) === "door") { sfx("tick"); goThrough("yard"); return; } // (even with the creature in front of it)
     if (inRoom() && !pressed && !onCreature(x, y)) {
+      // the trophy cabinet (prototype "trophy_shelf"): it walks over to it, and the badge case opens
+      if (roomShelf().length && onShelf(game, x, y)) {
+        if (isEgg()) go("badges"); else walkTo({ x: SHELF_MID, y: ROOM.walk.y0 }, "use:shelf");
+        return;
+      }
       // the aquarium: it walks over and watches the fish, then your basket opens
       if (roomTank().length && Math.abs(x - TANK_IN.x) < 18 && y < TANK_IN.y + 3 && y > TANK_IN.y - 30 - tankLift()) {
         if (isEgg()) go("basket"); else walkTo({ x: TANK_IN.x, y: TANK_IN.y + 8 }, "use:tank");

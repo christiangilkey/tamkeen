@@ -117,6 +117,7 @@ export function newState(seed = (Math.random() * 2 ** 32) >>> 0) {
     gifts: {},   // gifts from Tamkeen's creator this game has had: gift id -> the glow it added (gifts.js)
     glyphReached: 0, // the Wellspring Glyph's chapters reached (glyph.js CHAPTERS, 0-6): kept, so their rewards stay
     glyphSeen: [],   // the chapters whose celebration has played (ids), so each plays once on any device
+    trophySeen: [],  // the badges seen in the badge case (ids): a trophy earned since twinkles on the cottage's shelf (trophyshelf.js)
     scenes: [],      // one-time scenes had (ids, intro.js: "knock", the Muffle at the door), so each plays once on any device
     updated_at: 0,
   });
@@ -147,6 +148,8 @@ export function normalize(state) {
   // forced misses. Luck counts again after the next 5 checks, as for a new player. The flag is in the saved game, so it
   // happens on whichever device loads the game first and never again (merge.js keeps old misses from coming back).
   if (s.callsReset !== 1) { s.calls = ""; s.callsReset = 1; }
+  // (older saves: every badge they have counts as seen in the badge case, so nothing on the trophy shelf twinkles for them)
+  if (!Array.isArray(s.trophySeen)) s.trophySeen = Array.isArray(s.badges) ? [...s.badges] : [];
   for (const [k, v] of Object.entries(fresh)) if (s[k] === undefined) s[k] = v;
   s.items = { ...fresh.items, ...(s.items || {}) };
   s.day = { ...fresh.day, ...(s.day || {}) };
@@ -201,6 +204,7 @@ export function normalize(state) {
   s.reading = cleanReading(s.reading);
   s.glyphReached = Math.max(0, Math.min(6, Math.floor(Number(s.glyphReached) || 0)));
   s.glyphSeen = Array.isArray(s.glyphSeen) ? [...new Set(s.glyphSeen.filter((x) => typeof x === "string" && x.length <= 16))].slice(0, 12) : [];
+  s.trophySeen = [...new Set(s.trophySeen.filter((x) => typeof x === "string" && x.length <= 32))].slice(0, 200); // (the badges seen in the case: trophyshelf.js)
   s.scenes = Array.isArray(s.scenes) ? [...new Set(s.scenes.filter((x) => typeof x === "string" && x.length <= 24))].slice(0, 40) : [];
   s.loot = cleanLoot(s.loot); // the review rolls: streak, pity, finds (loot.js); older saves have none
   if (s.flame !== undefined) s.flame = cleanFlame(s.flame); // (the flashcard streak as the game keeps it: prototype "one_streak")

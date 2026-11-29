@@ -10178,6 +10178,19 @@ Chat's side-session notes, `habitat-revamp-plan.md`.
   (a 56 x 9 tile field drawn with `battlemap.drawCorners` and the battle terrain art; the window is a camera on it;
   STATIONS: stalls, tavern, hall, pier). Where decorations stand: `home.js` (`state.home`, later layout wins in
   merge.js and app/sync/gamemerge.py). Everything is drawn and walked in `habitat.js`.
+- The trophy cabinet (prototype `trophy_shelf`, 2026-11-29; the owner: "a trophy shelf in the cottage that fills up as
+  you get trophies/achievements"): `web/js/game/trophyshelf.js` (pure numbers: where, how many shelves, which trophy),
+  drawn and tapped in habitat.js (`roomShelf`, piece id `trophy_shelf`). Against the back wall at x 82-110, feet at
+  y 91, between the hearth and the window; a 6 x 8 trophy per badge in the order earned, four to a shelf from the
+  bottom, one shelf more every four badges (1 to 5, 20 trophies); a badge with no trophy of its own (one added later)
+  gets the plain cup, frame 16: give a new badge its own frame in `TROPHY_FRAMES` and room/trophies.png. Art:
+  hand plans `game/art-src/room/plans/trophy_case.txt` and `trophies.txt` (`trophies_frames.txt`: the frames one by
+  one), drawn in Aseprite through the MCP (`trophy_case.aseprite`, `trophies.aseprite`), exports
+  `web/game-art/room/trophy_case.png` (the full five-shelf cabinet; the game shows the bottom N shelves with the
+  cornice on top) and `trophies.png`. New trophies twinkle until the badge case is opened: `state.trophySeen` (ids;
+  creatures.js badgesPanel sets it to every badge; older saves count all their badges as seen; merge.js keeps both
+  copies'). With it on, the first indoor decoration's default spot moves from (104, 95) to (130, 95) (room.js
+  roomLayout's `shelf`). Tests: `tests/js/trophyshelf.test.mjs`.
 - The beach (the owner, 2026-11-29, of the cove's sand: "it should just be sand that goes into the water. The same
   should be done in the main dock"): two columns of sand (yard.js letter `a`, columns 48-49) along the shore by the
   pier, walked on, its edge wandering into the grass with a few tufts (the owner: "The sand doesn't merge into
