@@ -901,7 +901,7 @@ export function habitat() {
     if (inYard() && trailOn()) northScene(out, { ctx, img: yimg }); // (the waystone at the path north)
     if (inYard() && festOn()) festivalScene(out, { ctx, img: yimg }); // (Sundays: the season's table, the bunting and its lanterns)
     if (inTrail()) trailScene(out, { ctx, img: yimg, lit: glyphHere().waystones || 0 }); // (the waystones, the ruins' pillars, the cave mouth)
-    if (inCave()) caveScene(out, { ctx, img: yimg, now, notches: glyphHere().notches || 0, minis: glyphHere().mini || [], burst: caveBurst });
+    if (inCave()) caveScene(out, { ctx, img: yimg, now, notches: glyphHere().notches || 0, minis: glyphHere().mini || [], burst: caveBurst, awake: awakeOn() });
     // the glyph's chapter rewards (glyphrewards-ui.js)
     if (inYard() && festOn()) festivalExtras(out, { ctx, img: yimg, t: now }); // (and the busier day: the treat cart, the decoration, the guests' sparklers)
     if (inYard() && songsOn()) songScene(out, { ctx, img: yimg, now, width: sceneMap().width, musician: folk.find((f) => f.id === "musician") });

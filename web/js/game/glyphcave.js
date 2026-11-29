@@ -176,8 +176,9 @@ export const TABLET_COLS = WALL_ROWS[TABLET_ROW].map((t, c) => (t === 5 || t ===
 /** A tablet's tile by its kind (5 = A, 6 = B) and its look (glyph.js tabletLook). */
 export const TABLET_TILES = { 5: { none: 7, dark: 7, part: 5, lit: 8 }, 6: { none: 9, dark: 9, part: 6, lit: 10 } };
 /** The hand-drawn pieces in the cave by where they stand (x the middle, y the feet): the Wellspring Glyph on its dais
- * (game-art/cave/wellspring.png, 3 frames of 48 x 64), the two carved pillars, the pool (2 frames), and the mini
- * glyphs' five places in the circle round the dais (glyph.js DIALECTS order). */
+ * (game-art/cave/wellspring.png, 6 frames of 48 x 64: its pulse asleep, then awake; the stone remade 2026-11-29,
+ * game/art-src/cave/plans/wellspring_v2.py), the two carved pillars, the pool (2 frames), and the mini glyphs' five
+ * places in the circle round the dais (glyph.js DIALECTS order). */
 export const GLYPH_STONE = { x: 160, y: 100, w: 48, h: 64 };
 export const CAVE_PILLARS = [{ x: 108, y: 88 }, { x: 212, y: 88 }];
 export const POOL = { x: 70, y: 140, w: 48, h: 24 };
@@ -186,10 +187,10 @@ export const POOL = { x: 70, y: 140, w: 48, h: 24 };
 export const POOL_BASIN = { x0: POOL.x - 23, y0: POOL.y - 23, x1: POOL.x + 22, y1: POOL.y + 2 };
 export const MINI_SPOTS = [{ x: 128, y: 97 }, { x: 138, y: 108 }, { x: 160, y: 113 }, { x: 182, y: 108 }, { x: 192, y: 97 }];
 /** The glyph stone's six chapter notches: the left of each 2-pixel notch in the stone's own picture
- * (game/art-src/cave/plans/wellspring_glyph.py NOTCH_X), lit in its cyan as chapters are reached. */
+ * (game/art-src/cave/plans/wellspring_v2.py NOTCH_X, where the first stone had them), lit in its cyan as chapters are reached. */
 export const NOTCHES = [[8, 58], [15, 59], [21, 60], [27, 60], [33, 59], [39, 58]];
 /** The stone's glyph (the ring round the diamond) and its light, in the cave's px. */
-export const GLYPH_SIGN = { x: 158, y: 62 };
+export const GLYPH_SIGN = { x: 157, y: 56 };
 
 /** Where its feet may be in the cave; where it comes in (the way out at the bottom) and walks to; where it stands to
  * look at the glyph. */

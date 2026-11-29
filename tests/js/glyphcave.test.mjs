@@ -193,11 +193,16 @@ test("the art is the hand-drawn set, at its sizes, with its Aseprite sources and
   // style, the owner: "they don't really fit the style, and they're not quite detailed enough": plans/trail_redraw.py;
   // the mouth and the rocks again in the hill's own granite: "The smoothness of the rocks just doesn't fit the style":
   // plans/cave_granite.py)
-  const sizes = { cave_wall: [176, 16], wellspring: [144, 64], waystone: [32, 32], pillar: [20, 52], cave_mouth: [64, 56], hill_rocks: [32, 24], pool: [96, 24], mini_glyph: [28, 20] };
+  // the glyph stone remade 2026-11-29 (the owner: "the new glyph looks good too"): a rough menhir, its letters cut in
+  // the stone, 6 frames (its pulse asleep, then awake): plans/wellspring_v2.py
+  const sizes = { cave_wall: [176, 16], wellspring: [288, 64], waystone: [32, 32], pillar: [20, 52], cave_mouth: [64, 56], hill_rocks: [32, 24], pool: [96, 24], mini_glyph: [28, 20] };
   for (const [id, size] of Object.entries(sizes)) assert.deepEqual(pngSize(`web/game-art/cave/${id}.png`), size, id);
-  for (const src of ["cave_wall", "wellspring_glyph", "waystone", "pillar", "cave_mouth", "hill_rocks", "pool", "mini_glyph"]) assert.ok(existsSync(root(`game/art-src/cave/${src}.aseprite`)), src);
-  for (const plan of ["cave_wall.txt", "waystone.txt", "waystone_unlit.txt", "wellspring_glyph_f1.txt", "mini_glyph_f2.txt", "trail_props.py", "trail_redraw.py", "cave_granite.py", "hill_rocks.txt", "wellspring_glyph.py"]) assert.ok(existsSync(root(`game/art-src/cave/plans/${plan}`)), plan);
-  // the stone's notches are drawn carved in its picture's plan: the game lights them
-  const rows = read("game/art-src/cave/plans/wellspring_glyph_f1.txt").split("\n").filter((l) => l && !l.startsWith("#") && !l.startsWith("SIZE") && l[1] !== "=");
-  for (const [x, y] of NOTCHES) assert.equal(rows[y].slice(x, x + 2), "22", `notch ${x},${y} carved`);
+  for (const src of ["cave_wall", "wellspring_v2", "waystone", "pillar", "cave_mouth", "hill_rocks", "pool", "mini_glyph"]) assert.ok(existsSync(root(`game/art-src/cave/${src}.aseprite`)), src);
+  for (const plan of ["cave_wall.txt", "waystone.txt", "waystone_unlit.txt", "wellspring_v2.txt", "mini_glyph_f2.txt", "trail_props.py", "trail_redraw.py", "cave_granite.py", "hill_rocks.txt", "wellspring_v2.py"]) assert.ok(existsSync(root(`game/art-src/cave/plans/${plan}`)), plan);
+  // the stone's notches are drawn carved (its darkest warm stone) in every frame of its plan: the game lights them
+  const lines = read("game/art-src/cave/plans/wellspring_v2.txt").split("\n").filter((l) => l && !l.startsWith("#") && !l.startsWith("SIZE"));
+  const pal = Object.fromEntries(lines.filter((l) => l[1] === "=" && l[2] === "#").map((l) => [l[0], l.slice(2)]));
+  const rows = lines.filter((l) => !(l[1] === "=" && l[2] === "#"));
+  assert.equal(rows.length, 64);
+  for (let f = 0; f < 6; f++) for (const [x, y] of NOTCHES) for (const dx of [0, 1]) assert.equal(pal[rows[y][f * 48 + x + dx]], "#1e1a24", `notch ${x},${y} carved, frame ${f + 1}`);
 });

@@ -163,7 +163,7 @@ export function tapOverlook(x, y) {
 // ---------- 3,000: The Glyph Awakens ----------
 /** The ring that rises from the glyph stone (game-art/glyph/ring.png, 4 frames of 24 x 24, turning): its middle when
  * risen (in the cave's px), and where it starts (the stone's carved ring, glyphcave.js GLYPH_SIGN). */
-export const RING = { x: 158, y: 24, from: { x: 158, y: 62 }, size: 24 };
+export const RING = { x: 158, y: 24, from: { x: 157, y: 56 }, size: 24 };
 /** The ring's middle `k` (0..1) through its first rise, then a slow bob. */
 export function ringAt(now, k = 1) {
   const e = 1 - (1 - Math.min(1, Math.max(0, k))) ** 3;
