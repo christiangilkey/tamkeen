@@ -78,7 +78,7 @@ function forms(t) {
   if (!ARABIC.test(t)) return [t];
   const out = new Set([t]);
   let w = t;
-  if (/^[وف]/.test(w) && w.length > 3) { w = w.slice(1); out.add(w); }
+  if (/^[وف]/.test(w) && w.length > 2) { w = w.slice(1); out.add(w); }
   for (const p of ["بال", "كال", "فال", "وال", "عال", "لل", "ال"]) {
     if (w.startsWith(p) && w.length - p.length >= 2) { out.add(w.slice(p.length)); break; }
   }
@@ -109,8 +109,15 @@ function hits(tokens, key) {
   if (String(key).endsWith("=")) return all.includes(fold(String(key).slice(0, -1)));
   const k = fold(key);
   if (k.includes(" ")) {
-    // (a phrase: as written, or with "and" taken off the front of each Arabic word: وكم الثمن holds كم الثمن)
-    const plain = tokens.map((t) => (ARABIC.test(t) && /^[وف]/.test(t) && t.length > 3 ? t.slice(1) : t));
+    // (a phrase: as written, or with "and" taken off the front of each Arabic word and a preposition off its article:
+    // وكم الثمن holds كم الثمن, للاسبوع القادم holds الاسبوع القادم)
+    const plain = tokens.map((t) => {
+      if (!ARABIC.test(t)) return t;
+      let w = /^[وف]/.test(t) && t.length > 2 ? t.slice(1) : t;
+      if (w.startsWith("لل") && w.length > 3) w = `ال${w.slice(2)}`;
+      else if (/^[بكف]ال/.test(w) && w.length > 4) w = w.slice(1);
+      return w;
+    });
     return (` ${tokens.join(" ")} `).includes(` ${k}`) || (` ${plain.join(" ")} `).includes(` ${k}`);
   }
   // (an Arabic key ending in ة, folded to ه, is written ت before an ending: قهوة, قهوتي)

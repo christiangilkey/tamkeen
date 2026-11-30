@@ -455,7 +455,32 @@ test("Standard Arabic rules: sure mistakes put right, correct Arabic, names, dia
   assert.equal(fix("أنا يريد قهوة"), "أنا أريد قهوة");
   assert.equal(fix("هي يذهب إلى المدرسة"), "هي تذهب إلى المدرسة");
   assert.equal(fix("وهي جميل جدا"), "وهي جميلة جدا");
+  assert.equal(fix("حقيبة سوداء كبير"), "حقيبة سوداء كبيرة");
+  assert.equal(fix("ماء بارد"), "ماء بارد");
   for (const ok of ["الغرفة كبيرة", "البيت كبير", "بيتي الكبير", "أنا يوسف", "أنا ياسمين", "انا يعجبني الفيلم", "أنا يجب أن أذهب", "أنا بدي قهوة",
     "أنا بحب القهوة", "هي بتروح", "هذه السيارة", "عندي كتابان", "أنا يمني"]) assert.equal(fix(ok), ok, `left alone: ${ok}`);
   assert.match(applyRules("السيارة جديد", "ar").why[0], /agrees/);
+});
+
+test("Standard Arabic Level 2: every role-play with its complication, by keywords, with dialect words", async () => {
+  for (const [id, sc] of Object.entries(ar.scenarios)) {
+    if (!scenario(id).twist) continue;
+    assert.ok(sc.twist && sc.twist.line, `${id}: the complication is said`);
+    assert.ok(Object.values(sc.intents).some((it) => it.twist && it.goal === "tw"), `${id}: an answer to it ticks it`);
+  }
+  const runs = {
+    luggage: ["شنطتي ما طلعت", "وصلت من دبي على الرحلة ٢٢٠", "هي حقيبة ظهر حمراء صغيرة", "ممكن اشتري ملابس وتعطوني المال بعدين؟", "انا نازل عند اصحابي لحد الاحد", "إمتى بتوصلني الشنطة؟"],
+    faulty: ["اشتريت هذا الهاتف يوم الجمعة ولا يشحن", "أريد أن تعيدوا لي المال", "موافق، هل يجب أن أوقع على شيء؟", "لكنني أحتاجه للعمل، هل تعطونني هاتفا بديلا؟"],
+    booking: ["انا حجزت امبارح بالتلفون", "ما بقدر روح هلق، الوقت متأخر كتير", "تمام، موافق"],
+    phone: ["شو الالوان اللي عندكم؟", "بكم الجوال الجديد؟", "إذا انكسر شو بصير؟", "ما في مشكلة، بستنى للأسبوع القادم", "ممكن استلمه من المحل؟"],
+  };
+  for (const [id, lines] of Object.entries(runs)) {
+    const talk = newRails(id, { lang: "ar", rand: dice() });
+    railsOpening(talk);
+    for (const l of lines) await say(talk, l);
+    assert.equal(talk.done.length, talk.goals.length, `${id}: every goal reached`);
+    if (scenario(id).twist) assert.ok(talk.done.includes("tw"), `${id}: the complication dealt with`);
+  }
+  // Level 2 is written without vowel marks
+  assert.doesNotMatch(ar.scenarios.flight.open[0][0], MARKS);
 });
