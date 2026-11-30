@@ -1,0 +1,54 @@
+{
+  "about": "Daily stamps and Keepsake chests (web/js/game/stamps.js, chests.js; prototype daily_stamps) when two copies of the game meet. Run through web/js/game/merge.js (tests/js/gamemerge.test.mjs) and app/sync/gamemerge.py (tests/test_gamemerge.py), like game_merge.json.",
+  "cases": [
+    {
+      "name": "stamps: two devices played apart join their days, open chests once, and add up the spools spent",
+      "mine": {
+        "v": 2, "xp": 500, "coins": 10, "gems": 1, "active": 0, "updated_at": 3000,
+        "roster": [{ "seed": 7, "growth": 0.2 }],
+        "owned": ["hat/cap", "hat/frog"],
+        "clock": { "pc": 5, "phone": 2 },
+        "tally": { "xp": { "pc": [500, 0] }, "coins": { "pc": [10, 0] }, "gems": { "pc": [1, 0] }, "spoolsSpent": { "pc": [20, 0] } },
+        "spoolsSpent": 20,
+        "stamps": { "days": [20419, 20420, 20421], "seen": 1764400000000, "at": 1764390000000 },
+        "chests": { "opened": { "w:20421": { "t": 1764390000500, "r": 2, "i": "hat/frog", "s": 2 }, "m:2025-11:14": { "t": 1764390000600, "r": 3, "i": "", "s": 32 } } }
+      },
+      "theirs": {
+        "v": 2, "xp": 300, "coins": 0, "gems": 0, "active": 0, "updated_at": 2500,
+        "roster": [{ "seed": 7, "growth": 0.1 }],
+        "owned": ["hat/cap", "neck/bell"],
+        "clock": { "pc": 3, "phone": 6 },
+        "tally": { "xp": { "pc": [300, 0] }, "spoolsSpent": { "phone": [10, 0] } },
+        "spoolsSpent": 10,
+        "stamps": { "days": [20419, 20422], "seen": 1764500000000, "at": 1764480000000 },
+        "chests": { "opened": { "w:20421": { "t": 1764390000100, "r": 1, "i": "neck/bell", "s": 2 } } }
+      },
+      "keep": "merged",
+      "expect": {
+        "stamps.days": [20419, 20420, 20421, 20422],
+        "stamps.seen": 1764500000000,
+        "stamps.at": 1764480000000,
+        "chests.opened.w:20421.i": "neck/bell",
+        "chests.opened.m:2025-11:14.s": 32,
+        "spoolsSpent": 30,
+        "owned": ["hat/cap", "hat/frog", "neck/bell"]
+      }
+    },
+    {
+      "name": "stamps: a copy without any (an older version) keeps the other's",
+      "mine": {
+        "v": 2, "xp": 200, "coins": 0, "gems": 0, "active": 0, "updated_at": 2000,
+        "roster": [{ "seed": 9, "growth": 0.1 }], "owned": [],
+        "clock": { "pc": 2, "phone": 1 }
+      },
+      "theirs": {
+        "v": 2, "xp": 100, "coins": 0, "gems": 0, "active": 0, "updated_at": 1500,
+        "roster": [{ "seed": 9, "growth": 0.05 }], "owned": [],
+        "clock": { "pc": 1, "phone": 3 },
+        "stamps": { "days": [20500], "seen": 1771000000000, "at": 1771000000000 }
+      },
+      "keep": "merged",
+      "expect": { "stamps.days": [20500], "stamps.seen": 1771000000000 }
+    }
+  ]
+}

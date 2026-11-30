@@ -1,0 +1,42 @@
+ce47ac0c	Das liegt nicht im Regal.
+291fc1b6	Dir fehlen noch {0} Spulen.
+ae68a9f7	Tägliche Stempel
+cab3b9f4	<0>Die Wochenrunde</0> · Tag {0} von 7
+5fcb1be3	Melde dich an Tagen hintereinander an: Tag 7 bringt eine Andenkentruhe. Lässt du einen Tag aus, beginnt die Runde wieder bei Tag 1.
+286b8d7f	Gestempelt!
+b7e20082	{0}: hast du schon, +{1} Spulen
+988c2920	Das Stück des Monats: {0}
+cb226b6c	Heute stempeln
+d1e052ac	Der heutige Stempel ist drin. Komm morgen für den nächsten wieder.
+443e6b9b	Die Uhr deines Geräts scheint zurückgestellt worden zu sein. Der heutige Stempel wartet, bis sie wieder stimmt.
+428886f8	Der heutige Stempel öffnet etwas später.
+cea049b3	{0} insgesamt
+abee79c3	Jeder Tag, an dem du dich diesen Monat anmeldest, zählt – hintereinander oder nicht. 14 Tage bringen eine Truhe (Selten oder besser); 28 Tage bringen das eigene Stück dieses Monats und eine Truhe.
+ead35af2	Eine Andenkentruhe wartet
+8df3a151	{0} Andenkentruhen warten
+2035717a	Du hast {0} Spulen
+1f32ea25	Spulenregal
+2b156c68	Chancen und so funktioniert es
+ce6ebac2	Tippen zum Überspringen
+65b43597	Andenkentruhe
+86900ce8	Ein Doppel
+f0bb17dc	Dekoration: steht schon bei dir zu Hause
+3c345046	Für die Hütte: stell es beim Einrichten auf
+ae9f8936	Du hast jedes Stück der Stufe {0}
+9441f4c7	+{0} Spulen
+1347dcf8	Neu! +{0} Spulen
+3929fdbe	Anziehen
+91300a12	Chancen
+8b799b81	{0} von {1} im Besitz
+9cda2afc	Neue Stücke kommen bald
+6a20f610	Dein nächstes Episch oder besser kommt sicher innerhalb von {0} Truhen, ein Legendär oder besser innerhalb von {1} und ein Mythisch innerhalb von {2}.
+ee30db72	Ein Stempel pro Tag, beim ersten Öffnen des Spiels. Tage hintereinander bringen die Wochenrunde voran (Tag 7: eine Truhe); jeder Tag in diesem Monat zählt zur Monatssumme (14 Tage: eine Truhe, Selten oder besser; 28 Tage: das eigene Stück des Monats und eine Truhe).
+afeed7d3	2 Wochen oder länger weg? Dein nächster Stempel bringt eine Willkommenstruhe, Selten oder besser.
+1962ef67	Jede Truhe enthält etwas zum Anziehen, eine Dekoration oder ein Stück für die Hütte, mit den Chancen oben.
+f4493a3d	Garantie: Die {0}. Truhe ohne Episch ist eine, die {1}. ohne Legendär ist eine, die {2}. ohne Mythisch ist eine.
+afdfa5ae	Keine Doppelten: Eine Truhe gibt dir etwas, das du noch nicht hast, bis du jedes Stück dieser Seltenheit besitzt. Dann wird ein Doppel zu Spulen.
+300200f8	Das Band jeder Truhe bringt {0} Spulen; ein Doppel bringt mehr (<0/> je nach Seltenheit). Mit Spulen kaufst du am Spulenregal das Stück, das du willst (<1/> je nach Seltenheit).
+c5c4d496	Truhen werden nie verkauft, und nichts darin hilft im Kampf.
+e7a5949b	Du hast {0} Spulen. Truhen bringen sie; ein Doppel bringt mehr.
+09c51a8c	{0} · {1} Spulen
+a405e5ec	{0} gehört dir.

@@ -16385,6 +16385,21 @@
   "f": "web/js/game/champion-ui.js"
  },
  {
+  "id": "2b338829",
+  "k": "You already have it.",
+  "f": "web/js/game/chests.js"
+ },
+ {
+  "id": "ce47ac0c",
+  "k": "That isn't on the shelf.",
+  "f": "web/js/game/chests.js"
+ },
+ {
+  "id": "291fc1b6",
+  "k": "You need {0} more spools.",
+  "f": "web/js/game/chests.js"
+ },
+ {
   "id": "7db82f74",
   "k": "Floor",
   "f": "web/js/game/cottage-ui.js"
@@ -16622,11 +16637,6 @@
  {
   "id": "3386b043",
   "k": "You have as many as fit in your cottage.",
-  "f": "web/js/game/cottage.js"
- },
- {
-  "id": "2b338829",
-  "k": "You already have it.",
   "f": "web/js/game/cottage.js"
  },
  {
@@ -25900,6 +25910,211 @@
   "f": "web/js/game/shop.js"
  },
  {
+  "id": "ae68a9f7",
+  "k": "Daily stamps",
+  "f": "web/js/game/stamps-ui.js"
+ },
+ {
+  "id": "cab3b9f4",
+  "k": "<0>The week's loop</0> · day {0} of 7",
+  "f": "web/js/game/stamps-ui.js"
+ },
+ {
+  "id": "5fcb1be3",
+  "k": "Log in on days in a row: day 7 gives a Keepsake chest. Miss a day and the loop starts again from day 1.",
+  "f": "web/js/game/stamps-ui.js"
+ },
+ {
+  "id": "286b8d7f",
+  "k": "Stamped!",
+  "f": "web/js/game/stamps-ui.js"
+ },
+ {
+  "id": "b7e20082",
+  "k": "{0}: you have it, +{1} spools",
+  "f": "web/js/game/stamps-ui.js"
+ },
+ {
+  "id": "988c2920",
+  "k": "The month's piece: {0}",
+  "f": "web/js/game/stamps-ui.js"
+ },
+ {
+  "id": "cb226b6c",
+  "k": "Stamp today",
+  "f": "web/js/game/stamps-ui.js"
+ },
+ {
+  "id": "d1e052ac",
+  "k": "Today's stamp is in. Come back tomorrow for the next one.",
+  "f": "web/js/game/stamps-ui.js"
+ },
+ {
+  "id": "443e6b9b",
+  "k": "Your device's clock seems to have been set back. Today's stamp waits until it's right again.",
+  "f": "web/js/game/stamps-ui.js"
+ },
+ {
+  "id": "428886f8",
+  "k": "Today's stamp opens a little later.",
+  "f": "web/js/game/stamps-ui.js"
+ },
+ {
+  "id": "cea049b3",
+  "k": "{0}'s total",
+  "f": "web/js/game/stamps-ui.js"
+ },
+ {
+  "id": "536c16bd",
+  "k": "{0} days",
+  "f": "web/js/game/stamps-ui.js"
+ },
+ {
+  "id": "abee79c3",
+  "k": "Every day you log in this month counts, in a row or not. 14 days gives a chest (Rare or better); 28 days gives this month's own piece and a chest.",
+  "f": "web/js/game/stamps-ui.js"
+ },
+ {
+  "id": "ead35af2",
+  "k": "A Keepsake chest is waiting",
+  "f": "web/js/game/stamps-ui.js"
+ },
+ {
+  "id": "8df3a151",
+  "k": "{0} Keepsake chests are waiting",
+  "f": "web/js/game/stamps-ui.js"
+ },
+ {
+  "id": "2035717a",
+  "k": "You have {0} spools",
+  "f": "web/js/game/stamps-ui.js"
+ },
+ {
+  "id": "1f32ea25",
+  "k": "Spool shelf",
+  "f": "web/js/game/stamps-ui.js"
+ },
+ {
+  "id": "2b156c68",
+  "k": "Chances and how it works",
+  "f": "web/js/game/stamps-ui.js"
+ },
+ {
+  "id": "ce6ebac2",
+  "k": "Tap to skip",
+  "f": "web/js/game/stamps-ui.js"
+ },
+ {
+  "id": "65b43597",
+  "k": "Keepsake chest",
+  "f": "web/js/game/stamps-ui.js"
+ },
+ {
+  "id": "86900ce8",
+  "k": "A duplicate",
+  "f": "web/js/game/stamps-ui.js"
+ },
+ {
+  "id": "f0bb17dc",
+  "k": "Decoration: it's in your home",
+  "f": "web/js/game/stamps-ui.js"
+ },
+ {
+  "id": "3c345046",
+  "k": "For the cottage: place it when you decorate",
+  "f": "web/js/game/stamps-ui.js"
+ },
+ {
+  "id": "ae9f8936",
+  "k": "You own every {0} piece",
+  "f": "web/js/game/stamps-ui.js"
+ },
+ {
+  "id": "9441f4c7",
+  "k": "+{0} spools",
+  "f": "web/js/game/stamps-ui.js"
+ },
+ {
+  "id": "1347dcf8",
+  "k": "New! +{0} spools",
+  "f": "web/js/game/stamps-ui.js"
+ },
+ {
+  "id": "3929fdbe",
+  "k": "Put it on",
+  "f": "web/js/game/stamps-ui.js"
+ },
+ {
+  "id": "91300a12",
+  "k": "Chances",
+  "f": "web/js/game/stamps-ui.js"
+ },
+ {
+  "id": "8b799b81",
+  "k": "{0} of {1} owned",
+  "f": "web/js/game/stamps-ui.js"
+ },
+ {
+  "id": "9cda2afc",
+  "k": "New pieces are coming",
+  "f": "web/js/game/stamps-ui.js"
+ },
+ {
+  "id": "6a20f610",
+  "k": "Your next Epic or better is sure within {0} chests, a Legendary or better within {1}, and a Mythic within {2}.",
+  "f": "web/js/game/stamps-ui.js"
+ },
+ {
+  "id": "ee30db72",
+  "k": "One stamp a day, the first time you open the game. Days in a row move the week's loop (day 7: a chest); every day this month counts toward the month's total (14 days: a chest, Rare or better; 28 days: the month's own piece and a chest).",
+  "f": "web/js/game/stamps-ui.js"
+ },
+ {
+  "id": "afeed7d3",
+  "k": "Away 2 weeks or more? Your next stamp brings a welcome-back chest, Rare or better.",
+  "f": "web/js/game/stamps-ui.js"
+ },
+ {
+  "id": "1962ef67",
+  "k": "Each chest holds one thing to wear, a decoration or a piece for the cottage, at the chances above.",
+  "f": "web/js/game/stamps-ui.js"
+ },
+ {
+  "id": "f4493a3d",
+  "k": "Pity: the {0}th chest without an Epic is one, the {1}th without a Legendary is one, the {2}th without a Mythic is one.",
+  "f": "web/js/game/stamps-ui.js"
+ },
+ {
+  "id": "afdfa5ae",
+  "k": "No repeats: a chest gives something you don't have, until you own every piece of that rarity. Then a repeat turns into spools.",
+  "f": "web/js/game/stamps-ui.js"
+ },
+ {
+  "id": "300200f8",
+  "k": "Every chest's ribbon gives {0} spools; a repeat gives more (<0/> by rarity). Spools buy the piece you want at the spool shelf (<1/> by rarity).",
+  "f": "web/js/game/stamps-ui.js"
+ },
+ {
+  "id": "c5c4d496",
+  "k": "Chests are never sold, and nothing in them helps in a battle.",
+  "f": "web/js/game/stamps-ui.js"
+ },
+ {
+  "id": "e7a5949b",
+  "k": "You have {0} spools. Chests give them; a repeat gives more.",
+  "f": "web/js/game/stamps-ui.js"
+ },
+ {
+  "id": "09c51a8c",
+  "k": "{0} · {1} spools",
+  "f": "web/js/game/stamps-ui.js"
+ },
+ {
+  "id": "a405e5ec",
+  "k": "{0} is yours.",
+  "f": "web/js/game/stamps-ui.js"
+ },
+ {
   "id": "fee0843a",
   "k": "{0} of {1} talent points.",
   "f": "web/js/game/talents-ui.js"
@@ -33457,11 +33672,6 @@
  {
   "id": "c3376a97",
   "k": "Devanagari",
-  "f": "web/js/review/deck.js"
- },
- {
-  "id": "536c16bd",
-  "k": "{0} days",
   "f": "web/js/review/deck.js"
  },
  {

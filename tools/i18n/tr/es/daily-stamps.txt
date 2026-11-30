@@ -1,0 +1,42 @@
+ce47ac0c	Eso no está en el estante.
+291fc1b6	Te faltan {0} carretes.
+ae68a9f7	Sellos diarios
+cab3b9f4	<0>La ronda semanal</0> · día {0} de 7
+5fcb1be3	Entra días seguidos: el día 7 da un cofre de recuerdos. Si te saltas un día, la ronda vuelve a empezar desde el día 1.
+286b8d7f	¡Sellado!
+b7e20082	{0}: ya lo tienes, +{1} carretes
+988c2920	La pieza del mes: {0}
+cb226b6c	Sellar hoy
+d1e052ac	El sello de hoy ya está. Vuelve mañana por el siguiente.
+443e6b9b	Parece que el reloj de tu dispositivo se ha atrasado. El sello de hoy espera hasta que vuelva a estar bien.
+428886f8	El sello de hoy se abre un poco más tarde.
+cea049b3	Total de {0:lower}
+abee79c3	Cuenta cada día que entras este mes, seguido o no. 14 días dan un cofre (Raro o mejor); 28 días dan la pieza propia de este mes y un cofre.
+ead35af2	Te espera un cofre de recuerdos
+8df3a151	Te esperan {0} cofres de recuerdos
+2035717a	Tienes {0} carretes
+1f32ea25	Estante de carretes
+2b156c68	Probabilidades y cómo funciona
+ce6ebac2	Toca para saltar
+65b43597	Cofre de recuerdos
+86900ce8	Un repetido
+f0bb17dc	Decoración: ya está en tu casa
+3c345046	Para la casita: colócala cuando decores
+ae9f8936	Ya tienes todas las piezas de nivel {0}
+9441f4c7	+{0} carretes
+1347dcf8	¡Nuevo! +{0} carretes
+3929fdbe	Ponérselo
+91300a12	Probabilidades
+8b799b81	{0} de {1} conseguidas
+9cda2afc	Pronto llegarán piezas nuevas
+6a20f610	Tu próximo Épico o mejor está asegurado en {0} cofres, un Legendario o mejor en {1} y un Mítico en {2}.
+ee30db72	Un sello al día, la primera vez que abres el juego. Los días seguidos avanzan la ronda semanal (día 7: un cofre); cada día de este mes cuenta para el total del mes (14 días: un cofre, Raro o mejor; 28 días: la pieza propia del mes y un cofre).
+afeed7d3	¿Fuera 2 semanas o más? Tu próximo sello trae un cofre de bienvenida, Raro o mejor.
+1962ef67	Cada cofre trae algo para ponerse, una decoración o una pieza para la casita, con las probabilidades de arriba.
+f4493a3d	Garantía: el cofre número {0} sin un Épico lo es, el número {1} sin un Legendario lo es, el número {2} sin un Mítico lo es.
+afdfa5ae	Sin repetidos: un cofre te da algo que no tienes hasta que tengas todas las piezas de esa rareza. Entonces un repetido se convierte en carretes.
+300200f8	La cinta de cada cofre da {0} carretes; un repetido da más (<0/> según la rareza). Con carretes compras la pieza que quieras en el estante de carretes (<1/> según la rareza).
+c5c4d496	Los cofres nunca se venden, y nada de lo que traen ayuda en una batalla.
+e7a5949b	Tienes {0} carretes. Los cofres los dan; un repetido da más.
+09c51a8c	{0} · {1} carretes
+a405e5ec	{0} es tuyo.

@@ -4974,3 +4974,96 @@ p.version-banner-list { padding-inline-start: var(--s-12); }
 .cd-nudge { min-width: 44px; }
 .cd-today { font-size: var(--fs-12); color: var(--ink-2); }
 .cd-none, .cd-hint { margin: 0; color: var(--ink-2); font-size: var(--fs-14); }
+
+/* Daily stamps and Keepsake chests (prototype "daily_stamps", game/stamps-ui.js): the stamp button in the scene's corner
+   (bottom left, the Decorate hammer's twin), the stamp card, a chest's opening, the Chances sheet and the spool shelf.
+   A rarity's colour comes from the page as --tier (rarity.js: the answer rolls' first six tiers). */
+.habitat-name.st-open, .habitat-name.st-open:hover:not(:disabled) { left: 6px; top: auto; right: auto; bottom: 6px; width: 32px; height: 32px; min-width: 0; min-height: 0;
+  box-sizing: border-box; padding: 0; display: grid; place-items: center; cursor: pointer; }
+.habitat-name.st-open::after { content: ""; position: absolute; inset: -6px; }
+.habitat-name.st-open:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+.st-dot { position: absolute; top: -2px; inset-inline-end: -2px; width: 8px; height: 8px; border-radius: 50%; corner-shape: round; background: var(--alert); }
+.st-dot[hidden] { display: none; }
+.st-chest-ico { display: inline-block; flex: none; width: var(--w, 32px); height: calc(var(--w, 32px) * 1.25); background: url("../game-art/fx/keepsake_chest.png") 0 0 / calc(var(--w, 32px) * 3) 100% no-repeat;
+  image-rendering: pixelated; vertical-align: middle; }
+.st-sheet .game-sheet-body { gap: var(--s-12); }
+.st-line { margin: 0; font-size: var(--fs-16); }
+.st-line strong { font-family: var(--fun-font); font-variant-ligatures: none; font-weight: 600; }
+.st-note { margin: 0; font-size: var(--fs-14); color: var(--ink-2); }
+.st-week { display: grid; grid-template-columns: repeat(7, 1fr); gap: var(--s-8); }
+.st-day { position: relative; aspect-ratio: 1; display: grid; place-items: center; border-radius: var(--r-s); background: var(--surface-2); }
+.st-day .st-n { position: absolute; top: 2px; inset-inline-start: 6px; font-family: var(--fun-font); font-variant-ligatures: none; font-size: var(--fs-12); color: var(--ink-2); }
+.st-day.on::after { content: ""; position: absolute; inset: 14%; border: 3px solid var(--gold); border-radius: 50%; corner-shape: round; transform: rotate(-12deg); }
+.st-day.on > :not(.st-n) { opacity: .5; }
+.st-day.today { outline: 2px solid var(--teal); outline-offset: 2px; }
+.st-day.just::after { animation: st-press .45s cubic-bezier(.2, 1.6, .4, 1) both; }
+@keyframes st-press { from { transform: rotate(-12deg) scale(1.8); opacity: 0; } }
+.st-today { display: flex; flex-direction: column; align-items: center; gap: var(--s-8); text-align: center; }
+.st-stamp { min-width: 60%; min-height: 48px; font-size: var(--fs-16); }
+.st-got { margin: 0; font-family: var(--fun-font); font-variant-ligatures: none; font-size: var(--fs-20); color: var(--gold-ink); background: var(--gold); padding: var(--s-4) var(--s-12); border-radius: var(--r-pill); corner-shape: round; }
+.st-gifts { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s-8) var(--s-16); }
+.st-gift { display: inline-flex; align-items: center; gap: var(--s-8); font-size: var(--fs-14); }
+.st-wait { margin: 0; color: var(--ink-2); font-size: var(--fs-14); }
+.st-month { display: flex; flex-direction: column; gap: var(--s-8); }
+.st-bar { height: 10px; border-radius: var(--r-pill); corner-shape: round; background: var(--surface-2); overflow: hidden; }
+.st-bar i { display: block; height: 100%; background: var(--gold); }
+.st-miles { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--s-8); }
+.st-mile { display: flex; flex-direction: column; align-items: center; gap: var(--s-4); font-size: var(--fs-12); color: var(--ink-2); }
+.st-mile.on { color: var(--ink); }
+.st-mile.on .st-ml::before { content: "\2713  "; color: var(--teal); }
+.st-mi { display: grid; place-items: center; height: 32px; }
+.st-row { display: flex; flex-direction: column; border-top: 1px solid var(--line); }
+.st-chests, .st-spools { display: flex; align-items: center; gap: var(--s-12); padding: var(--s-8) 0; }
+.st-txt { flex: 1; }
+.st-chests + .st-spools { border-top: 1px solid var(--line); }
+.st-chances { align-self: center; }
+
+/* opening a chest */
+.st-reveal { font-family: var(--fun-font); font-variant-ligatures: none; position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--s-16); overflow: hidden;
+  background: color-mix(in srgb, var(--game-black) 88%, transparent); color: var(--game-on); --tier: var(--game-grey); cursor: pointer; }
+.st-stage { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; }
+.st-chest { width: 160px; height: 200px; image-rendering: pixelated; }
+.st-thing { margin-bottom: calc(var(--s-16) * -1); z-index: 1; filter: drop-shadow(0 0 12px var(--tier)); animation: st-rise .6s cubic-bezier(.2, 1.4, .4, 1) both; }
+.st-thing img { width: auto; height: 96px; }
+.st-thing[hidden] { display: none; }
+@keyframes st-rise { from { transform: translateY(60px) scale(.4); opacity: 0; } }
+.st-reveal.drop .st-chest { animation: st-drop .5s cubic-bezier(.5, 0, .7, 1.6) both; }
+@keyframes st-drop { from { transform: translateY(-70vh); } }
+.st-reveal.shake .st-chest { animation: st-shake .32s linear both; }
+@keyframes st-shake { 25% { transform: translateX(calc(var(--shake) * -2)) rotate(-4deg); } 50% { transform: translateX(var(--shake)) rotate(3deg); } 75% { transform: translateX(calc(var(--shake) * -1)) rotate(-2deg); } }
+.st-halo { position: absolute; width: 360px; height: 360px; left: 50%; top: 45%; transform: translate(-50%, -50%); border-radius: 50%; corner-shape: round;
+  background: radial-gradient(circle, var(--tier), transparent 65%); opacity: 0; transition: opacity .3s, background .3s; pointer-events: none; }
+.st-reveal.lit .st-halo { opacity: .35; }
+.st-reveal.open .st-halo { opacity: .6; }
+.st-rays { position: absolute; width: 900px; height: 900px; left: 50%; top: 45%; translate: -50% -50%; border-radius: 50%; corner-shape: round; pointer-events: none; opacity: .32;
+  background: repeating-conic-gradient(var(--tier) 0 8deg, transparent 8deg 22deg);
+  -webkit-mask: radial-gradient(circle, var(--game-black) 15%, transparent 60%); mask: radial-gradient(circle, var(--game-black) 15%, transparent 60%); animation: st-spin 14s linear infinite; }
+.st-rays[hidden] { display: none; }
+@keyframes st-spin { to { rotate: 1turn; } }
+.st-stage.pop { animation: st-pop .35s cubic-bezier(.2, 1.6, .4, 1); }
+@keyframes st-pop { 40% { transform: scale(1.12); } }
+.st-pips { display: flex; gap: var(--s-8); z-index: 2; }
+.st-pips i { width: 24px; height: 10px; border-radius: 0; background: var(--game-night-3); }
+.st-card { z-index: 2; display: flex; flex-direction: column; align-items: center; gap: var(--s-4); text-align: center; padding: 0 var(--s-24); animation: st-rise .35s ease-out both; }
+.st-card[hidden] { display: none; }
+.st-rank { font-family: var(--fun-font); font-variant-ligatures: none; font-size: var(--fs-48); line-height: var(--lh-head); color: var(--tier); text-transform: uppercase; }
+.st-name { font-size: var(--fs-26); font-weight: 700; }
+.st-sub { font-size: var(--fs-14); opacity: .8; }
+.st-new { font-family: var(--fun-font); font-variant-ligatures: none; font-size: var(--fs-20); color: var(--gold); }
+.st-buttons { margin-top: var(--s-12); gap: var(--s-8); justify-content: center; }
+.st-buttons button:not(.primary) { background: var(--game-night-3); color: var(--game-on); border-color: transparent; }
+.st-skip { position: absolute; bottom: var(--s-24); margin: 0; font-size: var(--fs-12); opacity: .6; }
+.st-skip[hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) { .st-reveal *, .st-day.just::after { animation: none !important; } }
+
+/* the Chances sheet and the spool shelf */
+.st-odds { width: 100%; border-collapse: collapse; font-size: var(--fs-14); }
+.st-odds td { padding: var(--s-8) var(--s-4); border-bottom: 1px solid var(--line); }
+.st-odds .st-r { font-family: var(--fun-font); font-variant-ligatures: none; font-size: var(--fs-16); }
+.st-odds .st-pc { font-variant-numeric: tabular-nums; text-align: end; }
+.st-odds .st-own { color: var(--ink-2); text-align: end; }
+.st-shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(116px, 1fr)); gap: var(--s-8); }
+.st-piece { display: flex; flex-direction: column; align-items: center; gap: var(--s-4); padding: var(--s-8); min-height: 0; border: 2px solid var(--tier); border-radius: var(--r-s); background: var(--surface-2); }
+.st-piece img { height: 40px; width: auto; }
+.st-pn { font-size: var(--fs-12); font-weight: 600; text-align: center; }
+.st-pr { font-size: var(--fs-12); color: var(--ink-2); }

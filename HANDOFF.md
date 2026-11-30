@@ -11178,3 +11178,53 @@ pieces, 4 rugs, 6 wall, 2 lights; D4 A the room split by moving existing pixels;
   main chat); the keyboard can't pick up something already in the room (pointer only; the tray holds what isn't out); never tried with a real controller (the
   tray's buttons are what the pad highlight moves through). Translations `tools/i18n/tr/*/cottage-decor.txt`
   (machine-made). Tests `tests/js/cottage.test.mjs`. Checked in a headless phone build (390 x 844, night, 1280 x 900).
+
+## Daily stamps and Keepsake chests (prototype `daily_stamps`, 2026-11-29, NOT released; "Daily check-in and reward rolls" side session)
+The owner: "a lottery kind of system, like a loot box system ... the items that the creature gets or that are in the
+cottage can have rarities. The rare ones are the cooler ones ... tied into the daily sign-in bonus". Research, plan,
+decision pictures and mock-ups: side-session notes `daily-checkin-research.md`, `daily-checkin-plan.md` (its first
+section is what he picked), `daily-checkin-decision-1..6.png`. His picks: D1 A "By logging in" (the stamp is a pure
+login reward: his own exception to "game rewards only from studying", for the check-in only); D2 C a 7-day loop plus
+monthly totals; D3 "6 tiers"; D4 A rarity on things you own, never creatures or colourings; D5 A no repeats until a
+rarity is complete, then spools; D6 A the month's own piece, back the next year and sold for spools.
+- **Rules** `web/js/game/stamps.js` (pure): one stamp a day, the first time the game is open that day (`blocked`:
+  "done", "behind" a clock set back an hour or more before the latest time seen, "soon" under 4 hours since the last
+  stamp). The week's loop (`WEEK`: glow, food, glow, Streak shield, glow, 2 foods, a chest on day 7; days in a row,
+  a missed day back to 1) and the month's total (`MONTH`: 7 glow, 14 a chest Rare or better, 21 food and a shield,
+  28 the month's piece and a chest; any days this calendar month). Away 14 days or more: a welcome-back chest (Rare or
+  better). `MONTH_PIECES` are stand-ins from today's wardrobe until the twelve are drawn (owned already: 30 spools).
+  Saved: `state.stamps = {days, seen, at}`; the chests won are worked out from the days, each with a name
+  (`w:<day>`, `m:<yyyy-mm>:14|28`, `back:<day>`).
+- **Rarity** `web/js/game/rarity.js`: six rarities, the answer rolls' first six tiers (names and colours from
+  loot.js TIERS). `itemTier`: things to wear by price (20 / 35 / 50 / 65), a colouring's prize Legendary, a badge's
+  thing at least Rare; decorations by price (15 / 30 / 50 / 80), festival and story keepsakes Epic; cottage pieces by
+  price (40 / 70 / 100), glyph chapter gifts Epic. Mythic waits for chest-only art (`CHEST_ONLY`, empty).
+  **gyms.js** `itemRank` can read it: `Math.min(3, Math.floor(itemTier(it) / 1.5))` (left to the gym chat: gyms.js had
+  its unsaved work in it).
+- **Chests** `web/js/game/chests.js`: `ODDS` 50 / 29 / 14 / 5 / 1.6 / 0.4 %; `PITY` Epic+ by the 10th, Legendary+ by the
+  50th, Mythic by the 150th (from the opened chests in order); a rarity with no pieces gives the best one below that
+  has some; no repeats until that rarity is all owned; spools: `RIBBON` 2 a chest, `DUP` by rarity for a repeat,
+  `PRICE` at the spool shelf (`shelf`, `buyWithSpools`: chest pieces and past month pieces). Never in a chest: a
+  colouring's prize, keepsakes, chapter gifts, a badge's thing, the month pieces; cottage pieces only with
+  `cottage_decor`. Saved: `state.chests.opened` {name: {t, r, i, s}} and `state.spoolsSpent`; spools = what the opened
+  chests gave minus what was spent.
+- **Two devices**: `merge.js` / `gamemerge.py` join `stamps.days` (union), `seen`/`at` (max), `chests.opened` (by name;
+  one opened on both keeps the earlier), and `spoolsSpent` is a tally counter (`COUNTERS`). Fixture
+  `tests/fixtures/game_merge_stamps.json` (run through both). Known and accepted: the day's small gifts can pay twice
+  if the same day is stamped on two devices both offline; a chest opened on two offline devices can give two pieces.
+- **Screen** `web/js/game/stamps-ui.js`: `mountStamps` (a calendar button bottom left of the cottage scene, the
+  Decorate hammer's twin, with a red dot while today's stamp or a chest waits; the card opens by itself once a day per
+  device while today's stamp waits, localStorage `tamkeen.stamps.shown`), `openStamps` (the loop, Stamp today, the
+  month's bar and milestones, chests waiting, spools), `revealChest` (drops, rocks, light under the lid climbing the
+  rarity colours with rising notes, the lid opens, rays from Rare, the keepsake rises; tap or Space/Enter skips;
+  reduced motion shows the end; Put it on for something wearable), `openChances` (the odds, owned counts, pity left,
+  the rules), `openShelf`. habitat.js: the import, the mount after `mountDecor`, `stamps.dispose()`. Styles: app.css
+  "Daily stamps and Keepsake chests" (classes `st-`).
+- **Art**: the chest's three frames (closed, light at the seam, open) drawn in Aseprite through the MCP from the
+  dungeon's `prop_chest.png`: `game/art-src/fx/keepsake_chest.aseprite`, grids in `keepsake_chest_frames.py`, export
+  `web/game-art/fx/keepsake_chest.png` (48 x 20). The light pixels are recoloured per rarity in the page.
+- **Not yet**: the twelve month pieces and Mythic chest-only pieces (art); rarity edges on the shop, My things and the
+  cottage tray's tiles; a study-based chest (the daily goal 5 days a week: another chest name); a server time check.
+  Tests `tests/js/stamps.test.mjs`. Translations `tools/i18n/tr/*/daily-stamps.txt` (16 languages). Checked in a
+  headless phone build (390 x 844, light and dark): the card, a stamp, the Chances sheet, an Epic chest's opening, the
+  spool shelf.

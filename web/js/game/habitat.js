@@ -58,6 +58,7 @@ import { arcsDone, questsNow } from "./quests.js";
 import { ROOM, blockedCells, cellKey, clampToFloor, depthScale, findPath, isIndoor, roomLayout, savedView, saveView, tapIn } from "./room.js";
 import { SHELF, TROPHY, onShelf, shelfOf } from "./trophyshelf.js";
 import { after as decorAfter, drawPiece as drawDecorPiece, drawRoom as drawDecorRoom, fixedSpot, furnitureOf, mountDecor, pieceWidth } from "./cottage-ui.js";
+import { mountStamps } from "./stamps-ui.js";
 import { SHRINE } from "./yard.js";
 import { BOAT_YARD, COTTAGE, PIER_CHAIR, PIER_RIPPLES, TROPHY_POST, YARD_DOOR_SPOT, YARD_EGG, boatAt, cameraFor, decorSpot, plotSpot, stationAt, stationById, tankSpot, tapYard, thingSpot, yardBlocked, yardMap, yardWalk } from "./yard.js";
 import { openTrophy, trophyAt, trophyOn, trophyScene } from "./trophy-ui.js";
@@ -616,6 +617,9 @@ export function habitat() {
   // the room is what a piece must keep clear of (the old decorations, the trophy cabinet, the dresser, the aquarium).
   const decor = mountDecor({ scene: $(".habitat-scene"), section: el, canvas, game, inRoom: () => inRoom(), changed: () => {},
     fixed: () => furniture().filter((d) => !pieceWidth(d.id)).map((d) => ({ ...d, w: (decorArt[d.id] && decorArt[d.id].width) || { dresser: 26, trophy_shelf: 31, tank: 34 }[d.id] || 24 })) });
+  // The daily stamps (prototype "daily_stamps", stamps-ui.js): a stamp button in the scene's corner; the card opens by
+  // itself once a day while today's stamp waits.
+  const stamps = mountStamps({ scene: $(".habitat-scene"), game });
   /** The Story Circle's fire and logs, walked round (1,500 known words). */
   function circlePieces() {
     return inYard() && storiesOn() ? [{ id: "glyph/campfire", x: FIRE.x, y: FIRE.y }, ...LOGS.map((l) => ({ id: "glyph/log", x: l.x, y: l.y }))] : [];
@@ -2386,6 +2390,7 @@ export function habitat() {
     window.removeEventListener("tamkeen-farm-move", onMove);
     window.removeEventListener("tamkeen:flame", onFlame);
     decor.dispose();
+    stamps.dispose();
     cancelAnimationFrame(raf);
     clearInterval(timer);
     clearInterval(gardenTimer);

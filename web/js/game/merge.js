@@ -15,8 +15,9 @@
 // Pure, with no imports: app/sync/gamemerge.py does exactly the same on the desktop (tests/fixtures/game-merge.json
 // is run through both).
 
-/** The numbers kept per device: the value shown is the sum of what every device earned minus what it spent. */
-export const COUNTERS = ["xp", "coins", "gems"];
+/** The numbers kept per device: the value shown is the sum of what every device earned minus what it spent.
+ * (spoolsSpent: the spools spent at the spool shelf, chests.js; it only grows, so each device's share is what it spent.) */
+export const COUNTERS = ["xp", "coins", "gems", "spoolsSpent"];
 /** The share of a counter no device has claimed yet (saves from before the tally; versions that don't keep it). */
 export const UNCLAIMED = "_";
 
@@ -358,6 +359,23 @@ export function combine(mine, theirs) {
   if (quests) out.quests = quests;
   const farm = joinFarm(a.farm, b.farm);
   if (farm) out.farm = farm;
+  // Daily stamps (stamps.js, prototype "daily_stamps"): the days stamped on either copy (a day stamped on both is one
+  // stamp), and the later of the latest time seen and of the last stamp. Keepsake chests (chests.js): opened on either
+  // copy; one opened on both keeps the earlier opening (what it gave went into `owned` on both, already joined).
+  const stA = obj(a.stamps);
+  const stB = obj(b.stamps);
+  if (stA || stB) {
+    const days = (st) => (st && Array.isArray(st.days) ? st.days : []).filter((d) => Number.isInteger(d) && d > 0);
+    out.stamps = { days: [...new Set([...days(stA), ...days(stB)])].sort((x, y) => x - y).slice(-400),
+      seen: Math.max(num(stA && stA.seen), num(stB && stB.seen)), at: Math.max(num(stA && stA.at), num(stB && stB.at)) };
+  }
+  const chA = obj(a.chests);
+  const chB = obj(b.chests);
+  if (chA || chB) {
+    const opened = { ...(obj(chA && chA.opened) || {}) };
+    for (const [k, e] of Object.entries(obj(chB && chB.opened) || {})) if (obj(e) && (!obj(opened[k]) || num(e.t) < num(opened[k].t))) opened[k] = e;
+    out.chests = { ...(chA || {}), opened };
+  }
   // The memory calls record after its one-time reset (rules.normalize, callsReset): a copy from before the reset never
   // brings its old misses back; of two copies after it (both started from empty), the one with more checks in it.
   const ra = num(a.callsReset) === 1, rb = num(b.callsReset) === 1;

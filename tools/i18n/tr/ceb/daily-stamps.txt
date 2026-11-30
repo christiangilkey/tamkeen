@@ -1,0 +1,42 @@
+ce47ac0c	Wala na sa estante.
+291fc1b6	Kinahanglan pa nimo og {0} ka karete.
+ae68a9f7	Mga adlaw-adlaw nga selyo
+cab3b9f4	<0>Ang lingin sa semana</0> · adlaw {0} sa 7
+5fcb1be3	Pag-log in sa sunod-sunod nga mga adlaw: ang ika-7 nga adlaw naghatag og baul sa handumanan. Kon makalaktaw ka og usa ka adlaw, mobalik ang lingin sa adlaw 1.
+286b8d7f	Na-selyohan!
+b7e20082	{0}: naa na nimo, +{1} karete
+988c2920	Ang piraso sa bulan: {0}
+cb226b6c	Selyohi karon
+d1e052ac	Na-selyohan na karong adlawa. Balik ugma para sa sunod.
+443e6b9b	Murag giatras ang orasan sa imong device. Maghulat ang selyo karong adlawa hangtod husto na usab kini.
+428886f8	Maablihan ang selyo karong adlawa unya-unya.
+cea049b3	Kinatibuk-an sa {0}
+abee79c3	Ihap ang matag adlaw nga mag-log in ka karong bulana, sunod-sunod man o dili. Ang 14 ka adlaw maghatag og baul (Talagsaon o mas taas); ang 28 ka adlaw maghatag sa kaugalingong piraso niining bulana ug usa ka baul.
+ead35af2	Adunay baul sa handumanan nga naghulat
+8df3a151	Adunay {0} ka baul sa handumanan nga naghulat
+2035717a	Naa kay {0} ka karete
+1f32ea25	Estante sa karete
+2b156c68	Mga tsansa ug unsaon kini
+ce6ebac2	I-tap aron lakturan
+65b43597	Baul sa handumanan
+86900ce8	Usa ka parehas
+f0bb17dc	Dekorasyon: naa na sa imong balay
+3c345046	Para sa payag: ibutang kini kon magdekorar ka
+ae9f8936	Naa na nimo ang matag piraso nga {0}
+9441f4c7	+{0} karete
+1347dcf8	Bag-o! +{0} karete
+3929fdbe	Isul-ob kini
+91300a12	Mga tsansa
+8b799b81	{0} sa {1} ang imo
+9cda2afc	Adunay mga bag-ong piraso nga moabot
+6a20f610	Siguradong mogawas ang sunod nimong Epiko o mas taas sulod sa {0} ka baul, ang Legendaryo o mas taas sulod sa {1}, ug ang Mitiko sulod sa {2}.
+ee30db72	Usa ka selyo kada adlaw, sa una nimong pag-abli sa dula. Ang sunod-sunod nga mga adlaw mopadayon sa lingin sa semana (ika-7 nga adlaw: usa ka baul); ang matag adlaw karong bulana maihap sa kinatibuk-an sa bulan (14 ka adlaw: usa ka baul, Talagsaon o mas taas; 28 ka adlaw: ang kaugalingong piraso sa bulan ug usa ka baul).
+afeed7d3	Nawala ka og 2 ka semana o labaw pa? Ang sunod nimong selyo magdala og baul sa pagbalik, Talagsaon o mas taas.
+1962ef67	Ang matag baul adunay usa ka isul-ob, usa ka dekorasyon o usa ka piraso para sa payag, sumala sa mga tsansa sa ibabaw.
+f4493a3d	Garantiya: ang ika-{0} nga baul nga walay Epiko kay Epiko, ang ika-{1} nga walay Legendaryo kay Legendaryo, ang ika-{2} nga walay Mitiko kay Mitiko.
+afdfa5ae	Walay parehas: hatagan ka sa baul og wala pa nimo, hangtod maangkon nimo ang matag piraso sa maong lebel. Human niana, ang parehas mahimong karete.
+300200f8	Ang laso sa matag baul maghatag og {0} ka karete; mas daghan ang parehas (<0/> sumala sa lebel). Gamit ang karete, mapalit nimo ang pirasong gusto nimo sa estante sa karete (<1/> sumala sa lebel).
+c5c4d496	Dili gyud gibaligya ang mga baul, ug walay sulod niini nga makatabang sa away.
+e7a5949b	Naa kay {0} ka karete. Ang mga baul maghatag niini; mas daghan ang parehas.
+09c51a8c	{0} · {1} ka karete
+a405e5ec	Imo na ang {0}.

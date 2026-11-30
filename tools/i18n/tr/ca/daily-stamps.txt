@@ -1,0 +1,42 @@
+ce47ac0c	Això no és al prestatge.
+291fc1b6	Et falten {0} rodets.
+ae68a9f7	Segells diaris
+cab3b9f4	<0>La volta de la setmana</0> · dia {0} de 7
+5fcb1be3	Entra dies seguits: el dia 7 dona un cofre de records. Si et saltes un dia, la volta torna a començar des del dia 1.
+286b8d7f	Segellat!
+b7e20082	{0}: ja el tens, +{1} rodets
+988c2920	La peça del mes: {0}
+cb226b6c	Segella avui
+d1e052ac	El segell d'avui ja hi és. Torna demà pel següent.
+443e6b9b	Sembla que el rellotge del teu dispositiu s'ha endarrerit. El segell d'avui espera fins que torni a estar bé.
+428886f8	El segell d'avui s'obre una mica més tard.
+cea049b3	Total de {0:lower}
+abee79c3	Compta cada dia que entres aquest mes, seguit o no. 14 dies donen un cofre (Rar o millor); 28 dies donen la peça pròpia d'aquest mes i un cofre.
+ead35af2	T'espera un cofre de records
+8df3a151	T'esperen {0} cofres de records
+2035717a	Tens {0} rodets
+1f32ea25	Prestatge de rodets
+2b156c68	Probabilitats i com funciona
+ce6ebac2	Toca per saltar
+65b43597	Cofre de records
+86900ce8	Un repetit
+f0bb17dc	Decoració: ja és a casa teva
+3c345046	Per a la caseta: col·loca-la quan decoris
+ae9f8936	Ja tens totes les peces de nivell {0}
+9441f4c7	+{0} rodets
+1347dcf8	Nou! +{0} rodets
+3929fdbe	Posar-s'ho
+91300a12	Probabilitats
+8b799b81	{0} de {1} aconseguides
+9cda2afc	Aviat arribaran peces noves
+6a20f610	El teu pròxim Èpic o millor està assegurat en {0} cofres, un Llegendari o millor en {1} i un Mític en {2}.
+ee30db72	Un segell al dia, la primera vegada que obres el joc. Els dies seguits fan avançar la volta de la setmana (dia 7: un cofre); cada dia d'aquest mes compta per al total del mes (14 dies: un cofre, Rar o millor; 28 dies: la peça pròpia del mes i un cofre).
+afeed7d3	Fora 2 setmanes o més? El teu pròxim segell porta un cofre de benvinguda, Rar o millor.
+1962ef67	Cada cofre porta una cosa per posar-se, una decoració o una peça per a la caseta, amb les probabilitats de dalt.
+f4493a3d	Garantia: el cofre número {0} sense un Èpic ho és, el número {1} sense un Llegendari ho és, el número {2} sense un Mític ho és.
+afdfa5ae	Sense repetits: un cofre et dona una cosa que no tens, fins que tinguis totes les peces d'aquella raresa. Llavors un repetit es converteix en rodets.
+300200f8	La cinta de cada cofre dona {0} rodets; un repetit en dona més (<0/> segons la raresa). Amb els rodets compres la peça que vulguis al prestatge de rodets (<1/> segons la raresa).
+c5c4d496	Els cofres no es venen mai, i res del que porten ajuda en una batalla.
+e7a5949b	Tens {0} rodets. Te'ls donen els cofres; un repetit en dona més.
+09c51a8c	{0} · {1} rodets
+a405e5ec	{0} és teu.

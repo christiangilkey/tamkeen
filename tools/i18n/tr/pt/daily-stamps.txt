@@ -1,0 +1,42 @@
+ce47ac0c	Isso não está na prateleira.
+291fc1b6	Faltam {0} carretéis.
+ae68a9f7	Carimbos diários
+cab3b9f4	<0>A volta da semana</0> · dia {0} de 7
+5fcb1be3	Entre em dias seguidos: o dia 7 dá um baú de lembranças. Se pular um dia, a volta recomeça do dia 1.
+286b8d7f	Carimbado!
+b7e20082	{0}: você já tem, +{1} carretéis
+988c2920	A peça do mês: {0}
+cb226b6c	Carimbar hoje
+d1e052ac	O carimbo de hoje já está aqui. Volte amanhã para o próximo.
+443e6b9b	Parece que o relógio do seu aparelho foi atrasado. O carimbo de hoje espera até ele voltar a estar certo.
+428886f8	O carimbo de hoje abre um pouco mais tarde.
+cea049b3	Total de {0:lower}
+abee79c3	Todo dia em que você entra neste mês conta, seguido ou não. 14 dias dão um baú (Raro ou melhor); 28 dias dão a peça própria deste mês e um baú.
+ead35af2	Um baú de lembranças está esperando
+8df3a151	{0} baús de lembranças estão esperando
+2035717a	Você tem {0} carretéis
+1f32ea25	Prateleira de carretéis
+2b156c68	Chances e como funciona
+ce6ebac2	Toque para pular
+65b43597	Baú de lembranças
+86900ce8	Um repetido
+f0bb17dc	Decoração: já está na sua casa
+3c345046	Para a casinha: coloque quando decorar
+ae9f8936	Você tem todas as peças de nível {0}
+9441f4c7	+{0} carretéis
+1347dcf8	Novo! +{0} carretéis
+3929fdbe	Vestir
+91300a12	Chances
+8b799b81	{0} de {1} obtidas
+9cda2afc	Novas peças estão chegando
+6a20f610	Seu próximo Épico ou melhor é garantido em até {0} baús, um Lendário ou melhor em até {1} e um Mítico em até {2}.
+ee30db72	Um carimbo por dia, na primeira vez que você abre o jogo. Dias seguidos avançam a volta da semana (dia 7: um baú); cada dia deste mês conta para o total do mês (14 dias: um baú, Raro ou melhor; 28 dias: a peça própria do mês e um baú).
+afeed7d3	Ficou fora 2 semanas ou mais? Seu próximo carimbo traz um baú de boas-vindas, Raro ou melhor.
+1962ef67	Cada baú traz uma coisa para usar, uma decoração ou uma peça para a casinha, com as chances acima.
+f4493a3d	Garantia: o {0}º baú sem um Épico é um, o {1}º sem um Lendário é um, o {2}º sem um Mítico é um.
+afdfa5ae	Sem repetidos: um baú dá algo que você não tem, até você ter todas as peças daquela raridade. Aí um repetido vira carretéis.
+300200f8	A fita de cada baú dá {0} carretéis; um repetido dá mais (<0/> conforme a raridade). Com carretéis você compra a peça que quiser na prateleira de carretéis (<1/> conforme a raridade).
+c5c4d496	Baús nunca são vendidos, e nada dentro deles ajuda numa batalha.
+e7a5949b	Você tem {0} carretéis. Os baús dão carretéis; um repetido dá mais.
+09c51a8c	{0} · {1} carretéis
+a405e5ec	{0} é seu.

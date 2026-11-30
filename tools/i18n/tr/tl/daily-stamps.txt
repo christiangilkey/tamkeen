@@ -1,0 +1,42 @@
+ce47ac0c	Wala iyan sa istante.
+291fc1b6	Kailangan mo pa ng {0} karete.
+ae68a9f7	Mga araw-araw na tatak
+cab3b9f4	<0>Ang ikot ng linggo</0> · araw {0} ng 7
+5fcb1be3	Mag-log in nang sunud-sunod na araw: ang ika-7 araw ay may baul ng alaala. Kapag lumiban ka ng isang araw, babalik ang ikot sa araw 1.
+286b8d7f	Natatakan!
+b7e20082	{0}: mayroon ka na nito, +{1} karete
+988c2920	Ang piraso ng buwan: {0}
+cb226b6c	Tatakan ngayon
+d1e052ac	Natatakan na ngayong araw. Bumalik bukas para sa susunod.
+443e6b9b	Mukhang inatras ang orasan ng iyong device. Maghihintay ang tatak ngayong araw hanggang tama na ulit ito.
+428886f8	Mabubuksan ang tatak ngayong araw mamaya-maya.
+cea049b3	Kabuuan ng {0}
+abee79c3	Bawat araw na mag-log in ka ngayong buwan ay bilang, sunud-sunod man o hindi. Ang 14 na araw ay may baul (Bihira o mas mataas); ang 28 na araw ay may sariling piraso ng buwang ito at isang baul.
+ead35af2	May naghihintay na baul ng alaala
+8df3a151	May {0} baul ng alaala na naghihintay
+2035717a	Mayroon kang {0} karete
+1f32ea25	Istante ng karete
+2b156c68	Mga tsansa at paano ito gumagana
+ce6ebac2	Pindutin para laktawan
+65b43597	Baul ng alaala
+86900ce8	Kapareho
+f0bb17dc	Dekorasyon: nasa bahay mo na
+3c345046	Para sa kubo: ilagay ito kapag nagpapalamuti ka
+ae9f8936	Nasa iyo na ang bawat pirasong {0}
+9441f4c7	+{0} karete
+1347dcf8	Bago! +{0} karete
+3929fdbe	Isuot ito
+91300a12	Mga tsansa
+8b799b81	{0} sa {1} ang nasa iyo
+9cda2afc	May mga bagong piraso na darating
+6a20f610	Siguradong lalabas ang susunod mong Epiko o mas mataas sa loob ng {0} baul, ang Maalamat o mas mataas sa loob ng {1}, at ang Mitiko sa loob ng {2}.
+ee30db72	Isang tatak bawat araw, sa unang beses mong pagbukas ng laro. Ang sunud-sunod na araw ay nagpapausad sa ikot ng linggo (ika-7 araw: isang baul); bawat araw ngayong buwan ay bilang sa kabuuan ng buwan (14 na araw: isang baul, Bihira o mas mataas; 28 na araw: ang sariling piraso ng buwan at isang baul).
+afeed7d3	Nawala ka nang 2 linggo o higit pa? Ang susunod mong tatak ay may baul ng pagbabalik, Bihira o mas mataas.
+1962ef67	Bawat baul ay may isang maisusuot, isang dekorasyon o isang piraso para sa kubo, ayon sa mga tsansa sa itaas.
+f4493a3d	Garantiya: ang ika-{0} na baul na walang Epiko ay Epiko, ang ika-{1} na walang Maalamat ay Maalamat, ang ika-{2} na walang Mitiko ay Mitiko.
+afdfa5ae	Walang kapareho: bibigyan ka ng baul ng wala ka pa, hanggang makuha mo ang bawat piraso ng antas na iyon. Pagkatapos, ang kapareho ay nagiging karete.
+300200f8	Ang laso ng bawat baul ay nagbibigay ng {0} karete; mas marami ang kapareho (<0/> ayon sa antas). Sa karete, mabibili mo ang pirasong gusto mo sa istante ng karete (<1/> ayon sa antas).
+c5c4d496	Hindi kailanman ibinebenta ang mga baul, at walang laman ang mga ito na nakatutulong sa laban.
+e7a5949b	Mayroon kang {0} karete. Ibinibigay ito ng mga baul; mas marami ang kapareho.
+09c51a8c	{0} · {1} karete
+a405e5ec	Iyo na ang {0}.

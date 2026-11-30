@@ -1,0 +1,42 @@
+ce47ac0c	Non è sullo scaffale.
+291fc1b6	Ti mancano {0} rocchetti.
+ae68a9f7	Timbri giornalieri
+cab3b9f4	<0>Il giro della settimana</0> · giorno {0} di 7
+5fcb1be3	Entra per più giorni di fila: il giorno 7 dà un forziere dei ricordi. Se salti un giorno, il giro ricomincia dal giorno 1.
+286b8d7f	Timbrato!
+b7e20082	{0}: ce l'hai già, +{1} rocchetti
+988c2920	Il pezzo del mese: {0}
+cb226b6c	Timbra oggi
+d1e052ac	Il timbro di oggi c'è. Torna domani per il prossimo.
+443e6b9b	Sembra che l'orologio del tuo dispositivo sia stato portato indietro. Il timbro di oggi aspetta finché non torna giusto.
+428886f8	Il timbro di oggi si apre un po' più tardi.
+cea049b3	Totale di {0:lower}
+abee79c3	Ogni giorno in cui entri questo mese conta, di fila o no. 14 giorni danno un forziere (Raro o meglio); 28 giorni danno il pezzo di questo mese e un forziere.
+ead35af2	Ti aspetta un forziere dei ricordi
+8df3a151	Ti aspettano {0} forzieri dei ricordi
+2035717a	Hai {0} rocchetti
+1f32ea25	Scaffale dei rocchetti
+2b156c68	Probabilità e come funziona
+ce6ebac2	Tocca per saltare
+65b43597	Forziere dei ricordi
+86900ce8	Un doppione
+f0bb17dc	Decorazione: è già a casa tua
+3c345046	Per il cottage: sistemalo quando arredi
+ae9f8936	Hai tutti i pezzi di livello {0}
+9441f4c7	+{0} rocchetti
+1347dcf8	Nuovo! +{0} rocchetti
+3929fdbe	Indossalo
+91300a12	Probabilità
+8b799b81	{0} di {1} posseduti
+9cda2afc	Nuovi pezzi in arrivo
+6a20f610	Il tuo prossimo Epico o meglio è sicuro entro {0} forzieri, un Leggendario o meglio entro {1} e un Mitico entro {2}.
+ee30db72	Un timbro al giorno, la prima volta che apri il gioco. I giorni di fila fanno avanzare il giro della settimana (giorno 7: un forziere); ogni giorno di questo mese conta per il totale del mese (14 giorni: un forziere, Raro o meglio; 28 giorni: il pezzo del mese e un forziere).
+afeed7d3	Via da 2 settimane o più? Il tuo prossimo timbro porta un forziere di bentornato, Raro o meglio.
+1962ef67	Ogni forziere contiene una cosa da indossare, una decorazione o un pezzo per il cottage, con le probabilità qui sopra.
+f4493a3d	Garanzia: il {0}° forziere senza un Epico lo è, il {1}° senza un Leggendario lo è, il {2}° senza un Mitico lo è.
+afdfa5ae	Niente doppioni: un forziere ti dà qualcosa che non hai, finché non possiedi ogni pezzo di quella rarità. Poi un doppione diventa rocchetti.
+300200f8	Il nastro di ogni forziere dà {0} rocchetti; un doppione ne dà di più (<0/> secondo la rarità). Con i rocchetti compri il pezzo che vuoi allo scaffale dei rocchetti (<1/> secondo la rarità).
+c5c4d496	I forzieri non si vendono mai, e niente al loro interno aiuta in battaglia.
+e7a5949b	Hai {0} rocchetti. Li danno i forzieri; un doppione ne dà di più.
+09c51a8c	{0} · {1} rocchetti
+a405e5ec	{0} è tuo.

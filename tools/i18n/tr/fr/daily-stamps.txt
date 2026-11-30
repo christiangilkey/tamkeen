@@ -1,0 +1,42 @@
+ce47ac0c	Ce n'est pas sur l'étagère.
+291fc1b6	Il te manque {0} bobines.
+ae68a9f7	Tampons du jour
+cab3b9f4	<0>La boucle de la semaine</0> · jour {0} sur 7
+5fcb1be3	Connecte-toi plusieurs jours d'affilée : le jour 7 donne un coffre à souvenirs. Si tu manques un jour, la boucle repart du jour 1.
+286b8d7f	Tamponné !
+b7e20082	{0} : tu l'as déjà, +{1} bobines
+988c2920	La pièce du mois : {0}
+cb226b6c	Tamponner aujourd'hui
+d1e052ac	Le tampon du jour est fait. Reviens demain pour le suivant.
+443e6b9b	L'horloge de ton appareil semble avoir été reculée. Le tampon du jour attend qu'elle soit de nouveau juste.
+428886f8	Le tampon du jour s'ouvre un peu plus tard.
+cea049b3	Total de {0:lower}
+abee79c3	Chaque jour où tu te connectes ce mois-ci compte, d'affilée ou non. 14 jours donnent un coffre (Rare ou mieux) ; 28 jours donnent la pièce de ce mois et un coffre.
+ead35af2	Un coffre à souvenirs t'attend
+8df3a151	{0} coffres à souvenirs t'attendent
+2035717a	Tu as {0} bobines
+1f32ea25	Étagère à bobines
+2b156c68	Chances et fonctionnement
+ce6ebac2	Touche pour passer
+65b43597	Coffre à souvenirs
+86900ce8	Un doublon
+f0bb17dc	Décoration : elle est déjà chez toi
+3c345046	Pour la chaumière : place-la quand tu décores
+ae9f8936	Tu as toutes les pièces de rareté {0}
+9441f4c7	+{0} bobines
+1347dcf8	Nouveau ! +{0} bobines
+3929fdbe	Le mettre
+91300a12	Chances
+8b799b81	{0} sur {1} possédées
+9cda2afc	De nouvelles pièces arrivent
+6a20f610	Ton prochain Épique ou mieux est garanti d'ici {0} coffres, un Légendaire ou mieux d'ici {1} et un Mythique d'ici {2}.
+ee30db72	Un tampon par jour, la première fois que tu ouvres le jeu. Les jours d'affilée font avancer la boucle de la semaine (jour 7 : un coffre) ; chaque jour de ce mois compte pour le total du mois (14 jours : un coffre, Rare ou mieux ; 28 jours : la pièce du mois et un coffre).
+afeed7d3	Absent 2 semaines ou plus ? Ton prochain tampon apporte un coffre de bienvenue, Rare ou mieux.
+1962ef67	Chaque coffre contient une chose à porter, une décoration ou une pièce pour la chaumière, avec les chances ci-dessus.
+f4493a3d	Garantie : le {0}e coffre sans Épique en est un, le {1}e sans Légendaire en est un, le {2}e sans Mythique en est un.
+afdfa5ae	Pas de doublons : un coffre te donne quelque chose que tu n'as pas, jusqu'à ce que tu aies toutes les pièces de cette rareté. Ensuite, un doublon se change en bobines.
+300200f8	Le ruban de chaque coffre donne {0} bobines ; un doublon en donne plus (<0/> selon la rareté). Les bobines achètent la pièce que tu veux à l'étagère à bobines (<1/> selon la rareté).
+c5c4d496	Les coffres ne sont jamais vendus, et rien de ce qu'ils contiennent n'aide en combat.
+e7a5949b	Tu as {0} bobines. Les coffres en donnent ; un doublon en donne plus.
+09c51a8c	{0} · {1} bobines
+a405e5ec	{0} est à toi.

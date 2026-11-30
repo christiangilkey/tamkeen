@@ -17,7 +17,7 @@ from app.api import system
 from app.sync import gamemerge
 from test_sync import world  # noqa: F401  (pytest fixture)
 
-CASES = [case for name in ("game_merge.json", "game_merge_gifts.json")  # (the second: gifts from the creator)
+CASES = [case for name in ("game_merge.json", "game_merge_gifts.json", "game_merge_stamps.json")  # (gifts from the creator; daily stamps)
          for case in json.loads((Path(__file__).parent / "fixtures" / name).read_text(encoding="utf-8"))["cases"]]
 
 
