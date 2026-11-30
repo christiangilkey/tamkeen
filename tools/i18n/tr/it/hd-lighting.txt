@@ -1,0 +1,6 @@
+# Lighting effects (prototype hd_lighting), 2026-11-29
+7c8756ae	Effetti di luce
+10b28a8c	Completi
+de72ea9e	Semplici
+05bbe654	Luce del sole, ombre e lanterne accese sulle scene all'aperto del gioco. Semplici mantiene i colori e le lanterne, per i telefoni più lenti. Un telefono che non sta al passo li abbassa da solo.
+316bc6d5	Abbassati su questo dispositivo perché il gioco resti fluido.

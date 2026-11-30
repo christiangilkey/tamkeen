@@ -1,0 +1,6 @@
+# Lighting effects (prototype hd_lighting), 2026-11-29
+7c8756ae	Efectos de luz
+10b28a8c	Completos
+de72ea9e	Sencillos
+05bbe654	Luz del sol, sombras y faroles encendidos sobre las escenas al aire libre del juego. Sencillos conserva los colores y los faroles, para teléfonos más lentos. Un teléfono que no da abasto los baja por sí solo.
+316bc6d5	Bajados en este dispositivo para que el juego vaya fluido.

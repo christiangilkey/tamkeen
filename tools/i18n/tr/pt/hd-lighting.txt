@@ -1,0 +1,6 @@
+# Lighting effects (prototype hd_lighting), 2026-11-29
+7c8756ae	Efeitos de luz
+10b28a8c	Completos
+de72ea9e	Simples
+05bbe654	Luz do sol, sombras e lanternas acesas sobre as cenas ao ar livre do jogo. Simples mantém as cores e as lanternas, para celulares mais lentos. Um celular que não acompanha reduz os efeitos sozinho.
+316bc6d5	Reduzidos neste aparelho para o jogo continuar fluido.

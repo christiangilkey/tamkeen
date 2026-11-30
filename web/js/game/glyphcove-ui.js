@@ -49,7 +49,7 @@ export const beamAngle = (now) => (calm() ? Math.PI : (now / 9000) * Math.PI * 2
 export function coveLights(ctx, { dark = 0, lit = false, k = 1, now = 0 }) {
   if (dark >= LIT_FROM) {
     const windows = [];
-    for (const p of COVE_PIECES) if (p.frames === 2) for (const [wx, wy] of p.glows) windows.push([p.x - p.w / 2 + wx + 0.5, p.y - p.h + wy + 0.5, 12, 0.5]);
+    for (const p of COVE_PIECES) if (p.frames === 2) for (const [wx, wy] of p.glows) windows.push([p.x - p.w / 2 + wx + 0.5, p.y - p.h + wy + 0.5, 12, 0.5, p.y + 3]); // (+ the ground in front: its pool of light, prototype "hd_lighting")
     if (lit) windows.push([LIGHTHOUSE.window.x, LIGHTHOUSE.window.y, 12, 0.5]);
     glows(ctx, windows, dark);
   }

@@ -3,6 +3,7 @@
 // village (habitat.js), the full-screen farm (farmpage.js) and the fishing pond (fishing-ui.js).
 
 import { NIGHT_DARK, NIGHT_RGB, RAIN_SHADE, SKY, relightPixels } from "./daylight.js";
+import { halos } from "./lighting-ui.js";
 
 /** The browser's "reduce motion": then the rain hangs still instead of falling. */
 export const calm = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -25,10 +26,18 @@ export function rainDrops(ctx, img, x, y, w, h, now) {
   const x0 = Math.floor(x / 32) * 32;
   for (let tx = x0; tx < x + w + 32; tx += 32) for (let ty = y - 32; ty < y + h; ty += 32) ctx.drawImage(img, tx - Math.floor(fall / 2), ty + fall);
 }
+/** How `glows` behaves while a scene is drawn with the lighting (prototype "hd_lighting"): `collect`, an array to put
+ * each light in ([x, y, r, strength as far up as the night is, ground line?]) instead of drawing it; `halo`, draw them
+ * as lighting-ui.js halos. Both off: the plain glow, as before. */
+export const lightHook = { collect: null, halo: false };
 /** The lights after dark: a warm glow (or `rgb`) round each [x, y, radius, strength], as bright as the night is far
  * on (`dark`), added to the picture so they shine through the night's shade. */
 export function glows(ctx, lights, dark, rgb = [255, 210, 130]) {
   const k = Math.min(1, dark / NIGHT_DARK);
+  // (prototype "hd_lighting", lighting-ui.js: the scene first asks for its lights, for its light map, then draws them
+  // again as halos over the lit scene)
+  if (lightHook.collect) { if (k > 0) for (const l of lights) lightHook.collect.push([l[0], l[1], l[2], l[3] * k, l[4]]); return; }
+  if (lightHook.halo) { halos(ctx, lights, k, rgb); return; }
   if (!(k > 0) || !lights.length) return;
   ctx.save();
   ctx.globalCompositeOperation = "lighter";

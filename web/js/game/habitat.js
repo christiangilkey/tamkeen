@@ -78,8 +78,10 @@ import { COVE_DOWN, COVE_IN, COVE_WALK, SOUTH_BOTTOM, coveBlocked, coveCamera, c
 import { coveLights, coveScene } from "./glyphcove-ui.js";
 import { fogPlace, fogStrength } from "./glyphfog.js";
 import { fogScene } from "./glyphfog-ui.js";
-import { darkAt, hourOf, isNight, rainyOn } from "./daylight.js";
-import { calm, glows, nightShade, rainDrops, rainShade } from "./daylight-ui.js";
+import { darkAt, hourOf, isNight, nightShare, rainyOn } from "./daylight.js";
+import { calm, glows, lightHook, nightShade, rainDrops, rainShade } from "./daylight-ui.js";
+import { frameWatch, lightingLevel, stepDown } from "./lighting.js";
+import { finish as lightFinish, lightMap } from "./lighting-ui.js";
 import { DECALS, ORNAMENTS, PROPS, ROOFS, ROOF_EXTRAS, SHEETS, TILE, drawCorners, propFrame, roofRows } from "./battlemap.js";
 import { marketStall } from "./market.js";
 
@@ -525,6 +527,15 @@ export function habitat() {
   if (view === "cove" && !coveOn()) view = "yard";
   // (prototype "fog_wisps", glyphfog.js: the Forgetting's last wisps over what isn't open yet, thinning as words are learnt)
   const fogOn = () => rewardsOn() && feature("fog_wisps");
+  // The lighting and atmosphere outside (prototype "hd_lighting", lighting.js): the level this device draws at ("off":
+  // the scenes as before), read once a second (Settings may change it); and the watch that steps it down by itself on a
+  // device that can't keep up.
+  let lightLv = "off", lightLvAt = -1e9, litNow = false; // (litNow: this frame was drawn with it)
+  const lightLevel = (now) => {
+    if (now - lightLvAt > 1000) { lightLvAt = now; lightLv = feature("hd_lighting") ? lightingLevel() : "off"; }
+    return lightLv;
+  };
+  const lightWatch = frameWatch();
   const fogHere = (p) => ((p.view === "trail" ? inTrail() : p.view === "cave" ? inCave() : p.view === "cove" ? inCove() : false)
     ? fogStrength(glyphHere().known, p.at, hasChapter(game, p.chapter)) : 0);
   if ((view === "trail" || view === "cave") && !trailOn()) view = "yard";
@@ -842,7 +853,7 @@ export function habitat() {
       const img = PROPS[p.id] && yimg(PROPS[p.id].art);
       if (!img) continue;
       const cx = p.x * TILE + (p.w * TILE) / 2, top = (p.y + 1) * TILE - img.height;
-      glow(cx, top + 5, 26, 0.55);
+      glow(cx, top + 5, 26, 0.55, (p.y + 1) * TILE - 1); // (+ its foot: the pool of light on the ground, prototype "hd_lighting")
     }
     if (inYard() && farmOn() && shrineTier(game)) glow(SHRINE.x, SHRINE.y - 26, 22, 0.35);
     if (inYard() && boatOn()) for (const [x, y, r, a] of boatGlows(performance.now())) glow(x, y, r, a); // (the boat's windows, its bow lantern)
@@ -1607,18 +1618,36 @@ export function habitat() {
     for (const it of yardItems) if (it.y > feet) it.draw(); // (and on the field)
     // Night outside falls on everything on the field alike (the ground, the buildings, the props, the Muffles, the
     // creature), as in the battles; inside the hall the lamps are lit (less dark).
-    if (dark && outside() && !inCave()) nightShade(ctx, cam(), 0, W, H, inHall() ? dark * 0.45 : dark);
+    // With the lighting (prototype "hd_lighting"), outside but not in the hall or the cave (they keep their own light):
+    // in place of the night's flat shade, the scene is multiplied by its light map, the time of day's colour plus the
+    // light of every lamp, lantern and lit window (nightLights, asked for them without drawing).
+    const lv = outside() && !inHall() && !inCave() ? lightLevel(now) : "off";
+    litNow = lv !== "off";
+    if (lv !== "off") {
+      const lights = [];
+      lightHook.collect = lights;
+      const ga = ctx.globalAlpha;
+      ctx.globalAlpha = 0; // (anything nightLights draws itself, the lighthouse's beam, stays unseen this time)
+      try { if (dark) nightLights(dark); } finally { lightHook.collect = null; ctx.globalAlpha = ga; }
+      lightMap(ctx, { w: W, h: H, cam: cam(), hour, lights, share: nightShare(hour), rain: rainy(), now, calm: calm(), lv });
+    } else if (dark && outside() && !inCave()) nightShade(ctx, cam(), 0, W, H, inHall() ? dark * 0.45 : dark);
     if (outside() && !inHall() && !inCave() && rainy()) { // the rain: a grey sky over the whole scene, as the night is (every building, prop,
       // Muffle and the creature alike: the owner, "the shading of the day night or weather cycles dont seem to effect the
       // new assets"), then the drops over it all
       rainShade(ctx, cam(), 0, W, H);
     }
-    if (dark && outside() && !inHall() && !inCave()) nightLights(dark); // (then the lights on top, so they stay bright)
+    if (dark && outside() && !inHall() && !inCave()) {
+      lightHook.halo = lv !== "off"; // (with the lighting: as halos over the lit scene)
+      try {
+        nightLights(dark); // (then the lights on top, so they stay bright)
+      } finally { lightHook.halo = false; }
+    }
     if (outside() && !inHall() && !inCave() && rainy() && art.rain) rainDrops(ctx, art.rain, cam(), 0, W, H, now); // (still with "reduce motion")
     if (outside() && !inHall() && !inCave() && farmOn()) { ctx.save(); ctx.translate(cam(), 0); seasonOverlay(now); ctx.restore(); } // (prototype "farm")
     if (inYard() && festOn()) festivalOverlay(ctx, { img: yimg, cam: cam(), w: W, h: H, dark, t: now }); // (the festival's snow or petals, its fireworks after dark)
     if (inCave()) caveLight(ctx, { now, w: W, h: H, known: glyphHere().known || 0, tablets: glyphHere().tablets, minis: glyphHere().mini || [] }); // (always dark in there: its own light)
     if (inCave() && awakeOn()) awakenLight(ctx, now); // (the glyph awake: its ring's light, the cave brighter)
+    if (lv !== "off") lightFinish(ctx, { hour, share: nightShare(hour), cam: cam(), now, calm: calm(), rain: rainy(), lv }); // (rays, glow, the lens, dust, fireflies)
     if (fogOn()) { const fp = fogPlace(view); const fs = fp ? fogHere(fp) : 0; if (fs > 0) fogScene(ctx, { img: yimg, place: fp, strength: fs, now }); } // (last: over the night and the lights)
     if (lanternNight()) { // (Lantern soup: the glow around it; no Muffle comes over by itself, the owner, 2026-11-29: "remove it")
       const g2 = ctx.createRadialGradient(pet.x, feet - 10, 2, pet.x, feet - 10, 34);
@@ -1661,7 +1690,12 @@ export function habitat() {
     // The next frame is booked first: a frame that fails to draw is skipped, and the scene carries on
     // (it used to stop for good: the Home card looked frozen). The first failure is logged, for finding it.
     raf = requestAnimationFrame(loop);
-    try { tick(Math.min(0.1, (now - last0) / 1000), now); }
+    try {
+      const t0 = performance.now();
+      tick(Math.min(0.1, (now - last0) / 1000), now);
+      // (prototype "hd_lighting": too slow for a few seconds while lit, and busy drawing, steps the lighting down a level)
+      if (litNow && !document.hidden && lightWatch.add(now - last0, performance.now() - t0)) { stepDown(); lightLvAt = -1e9; }
+    }
     catch (err) { if (!loopFailed) { loopFailed = true; console.error("Habitat frame failed:", err); } }
     last0 = now;
   }

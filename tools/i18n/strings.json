@@ -6865,6 +6865,36 @@
   "f": "web/js/components/gameswitch.js"
  },
  {
+  "id": "10b28a8c",
+  "k": "Full",
+  "f": "web/js/components/gameswitch.js"
+ },
+ {
+  "id": "de72ea9e",
+  "k": "Simple",
+  "f": "web/js/components/gameswitch.js"
+ },
+ {
+  "id": "e3de5ab0",
+  "k": "Off",
+  "f": "web/js/components/gameswitch.js"
+ },
+ {
+  "id": "7c8756ae",
+  "k": "Lighting effects",
+  "f": "web/js/components/gameswitch.js"
+ },
+ {
+  "id": "05bbe654",
+  "k": "Sunlight, shadows and glowing lamps over the game's outdoor scenes. Simple keeps the colours and the lamps, for slower phones. A phone that can't keep up steps down by itself.",
+  "f": "web/js/components/gameswitch.js"
+ },
+ {
+  "id": "316bc6d5",
+  "k": "Stepped down on this device to keep the game smooth.",
+  "f": "web/js/components/gameswitch.js"
+ },
+ {
   "id": "79bce962",
   "k": "No captions on YouTube",
   "f": "web/js/components/geminicaptions.js"
@@ -10487,11 +10517,6 @@
  {
   "id": "7be0d70f",
   "k": "App sounds",
-  "f": "web/js/components/soundvolume.js"
- },
- {
-  "id": "e3de5ab0",
-  "k": "Off",
   "f": "web/js/components/soundvolume.js"
  },
  {

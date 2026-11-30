@@ -1,0 +1,6 @@
+# Lighting effects (prototype hd_lighting), 2026-11-29
+7c8756ae	Lichteffekte
+10b28a8c	Voll
+de72ea9e	Einfach
+05bbe654	Sonnenlicht, Schatten und leuchtende Laternen über den Außenszenen des Spiels. Einfach behält die Farben und die Laternen, für langsamere Handys. Ein Handy, das nicht mithalten kann, schaltet von selbst herunter.
+316bc6d5	Auf diesem Gerät heruntergeschaltet, damit das Spiel flüssig bleibt.

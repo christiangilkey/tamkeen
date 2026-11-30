@@ -1,0 +1,292 @@
+// Drawing the lighting and atmosphere over an outdoor scene (prototype "hd_lighting"; the rules and the owner's picks:
+// lighting.js). habitat.js calls `lightMap` where the night's flat shade used to fall (after everything standing in the
+// scene, before the lights), the halos through daylight-ui.js `glows`, then `finish` over the whole view.
+//
+// How each effect moves when the camera pans is as in 2.5D / HD-2D games (lighting-plan.md, "How the effects move"):
+// light rays stand in the world (they land on fixed spots of ground and lean out from the middle of the view, so they
+// tilt as they cross it); the sun is far away (it drifts at a tenth of the ground's speed); the lens's glints lie on the
+// line from the sun through the middle of the screen, mirrored, so they slide the other way; the colour fringe belongs to
+// the lens (radial from the middle of the screen, a little stronger while the camera pans); leaf shadows move with the
+// ground; dust and fireflies sit at two depths. Haze, vignette and the soft top edge belong to the camera.
+//
+// "simple" keeps the light map, the colour, the halos, the vignette and the fireflies; "full" adds the rest. With
+// "reduce motion" nothing drifts, sways or blinks (no dust or fireflies; shafts, shadows and glints hold still).
+
+import { dayOf, goldenOf, gradeAt, middayOf, morningOf, rainyGrade } from "./lighting.js";
+
+const lerp = (a, b, t) => a + (b - a) * t;
+const canvases = {};
+/** A scratch canvas kept between frames (made once, resized when asked). */
+function canvasOf(key, w, h) {
+  let c = canvases[key];
+  if (!c) { c = canvases[key] = document.createElement("canvas"); c.ctx = c.getContext("2d"); }
+  if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+  return c;
+}
+let level = "full"; // (the level this frame is drawn at: lightMap sets it, the halos read it)
+
+let dapple = null;
+/** The leaf shadows: a 96 x 72 tile of soft cool patches, made once (a fixed seed, so it is the same every time). */
+function dapplePattern() {
+  if (dapple) return dapple;
+  const c = document.createElement("canvas");
+  c.width = 96; c.height = 72;
+  const g = c.getContext("2d");
+  g.fillStyle = "#fff"; g.fillRect(0, 0, 96, 72);
+  let s = 7;
+  const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+  for (let i = 0; i < 26; i++) {
+    const x = rnd() * 96, y = rnd() * 60, r = 6 + rnd() * 12;
+    for (const dx of [-96, 0, 96]) { // (wrapped, so the tile repeats without a seam)
+      const gr = g.createRadialGradient(x + dx, y, 0, x + dx, y, r);
+      gr.addColorStop(0, "rgba(118, 132, 190, 0.8)"); gr.addColorStop(0.6, "rgba(140, 152, 200, 0.5)"); gr.addColorStop(1, "rgba(200, 205, 230, 0)");
+      g.fillStyle = gr; g.fillRect(x + dx - r, y - r, r * 2, r * 2);
+    }
+  }
+  return (dapple = c);
+}
+
+/** The scene multiplied by its light: a light map at the art's own pixels (`w` x `h`) of the time of day's colour, the
+ * leaf shadows by day (full) and the warm light round each light ([x, y, r, a, groundY?] in world pixels, `a` already as
+ * far up as the evening is; a light with a ground line also throws a pool of light on the ground), drawn up with no
+ * smoothing so each art pixel is lit as one. Then the colour: the scene laid lightly over itself (richer colour), warm
+ * soft light from the sun's side (the top left, where the art is lit from) and cool on the far side. `cam`: the view's
+ * left edge in the world; `share`: daylight.js nightShare. */
+export function lightMap(ctx, { w, h, cam, hour, lights = [], share = 0, rain = false, now = 0, calm = false, lv = "full" }) {
+  level = lv;
+  const g = rain ? rainyGrade(gradeAt(hour)) : gradeAt(hour);
+  const c = canvasOf("map", w, h), m = c.ctx;
+  m.globalCompositeOperation = "source-over";
+  m.fillStyle = `rgb(${g.amb.map(Math.round).join(",")})`;
+  m.fillRect(0, 0, w, h);
+  const dk = dayOf(g, share);
+  if (lv === "full" && dk > 0.02 && !rain) { // leaf shadows, as if from trees just out of view (on the ground: they move with it, and a breeze)
+    const pat = dapplePattern(), t = canvasOf("leaves", w, h), tg = t.ctx;
+    tg.globalCompositeOperation = "source-over";
+    tg.fillStyle = "#fff"; tg.fillRect(0, 0, w, h);
+    const ox = Math.round(((-cam - (calm ? 0 : now / 900)) % pat.width + pat.width) % pat.width);
+    for (let x = ox - pat.width; x < w; x += pat.width) tg.drawImage(pat, x, 0);
+    const fade = tg.createLinearGradient(0, 0, 0, h * 0.62); // (along the top, fading out by the middle)
+    fade.addColorStop(0, "rgba(255,255,255,0)"); fade.addColorStop(1, "rgba(255,255,255,1)");
+    tg.fillStyle = fade; tg.fillRect(0, 0, w, h);
+    m.globalCompositeOperation = "multiply";
+    m.globalAlpha = Math.min(1, dk * 1.1);
+    m.drawImage(t, 0, 0);
+    m.globalAlpha = 1;
+  }
+  if (lights.length) {
+    m.globalCompositeOperation = "lighter";
+    for (const [x0, y, r, a, gy] of lights) {
+      const x = x0 - cam;
+      if (x < -r * 3 || x > w + r * 3) continue;
+      const R = r * (gy != null ? 1.15 : 0.9), s = Math.min(1, a * 1.5);
+      const gr = m.createRadialGradient(x, y, 0, x, y, R);
+      gr.addColorStop(0, `rgba(255, 214, 150, ${s})`);
+      gr.addColorStop(0.5, `rgba(240, 160, 110, ${s * 0.45})`);
+      gr.addColorStop(1, "rgba(200, 120, 90, 0)");
+      m.fillStyle = gr;
+      m.fillRect(x - R, y - R, R * 2, R * 2);
+      if (gy != null) pool(m, x, gy, r * 1.4, s * 0.8);
+    }
+  }
+  m.globalCompositeOperation = "source-over";
+  const W = ctx.canvas.width, H = ctx.canvas.height;
+  ctx.save();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.imageSmoothingEnabled = false;
+  ctx.globalCompositeOperation = "multiply";
+  ctx.drawImage(c, 0, 0, W, H);
+  if (g.pop > 0.01) { ctx.globalCompositeOperation = "overlay"; ctx.globalAlpha = g.pop; ctx.drawImage(ctx.canvas, 0, 0); ctx.globalAlpha = 1; }
+  ctx.globalCompositeOperation = "soft-light";
+  const sy = lerp(H * 0.6, -H * 0.3, g.sun);
+  for (const [[r, gg, b, a], warm] of [[g.wash, true], [g.cool, false]]) {
+    if (!(a > 0.005)) continue;
+    const gr = warm ? ctx.createLinearGradient(0, sy, W * 0.9, H * 1.1) : ctx.createLinearGradient(W, H, W * 0.1, sy);
+    gr.addColorStop(0, `rgba(${r}, ${gg}, ${b}, ${a})`);
+    gr.addColorStop(1, `rgba(${r}, ${gg}, ${b}, 0)`);
+    ctx.fillStyle = gr;
+    ctx.fillRect(0, 0, W, H);
+  }
+  ctx.restore();
+}
+/** A flat ellipse of light on the ground under a lamp or in front of a lit window. */
+function pool(m, x, y, r, s) {
+  m.save();
+  m.translate(x, y);
+  m.scale(1, 0.42);
+  const gr = m.createRadialGradient(0, 0, 0, 0, 0, r);
+  gr.addColorStop(0, `rgba(255, 200, 130, ${s})`);
+  gr.addColorStop(1, "rgba(255, 170, 110, 0)");
+  m.fillStyle = gr;
+  m.fillRect(-r, -r, r * 2, r * 2);
+  m.restore();
+}
+
+/** The air round each light (its bloom): a soft halo over the lit scene, in place of daylight-ui.js's plain glow.
+ * `k`: how far up the lights are (0..1); `rgb`: the light's colour. */
+export function halos(ctx, lights, k, rgb = [255, 210, 130]) {
+  if (!(k > 0)) return;
+  const full = level === "full";
+  ctx.save();
+  ctx.globalCompositeOperation = "lighter";
+  for (const [x, y, r, a] of lights) {
+    const R = r * (full ? 1.4 : 1), s = a * k * (full ? 0.85 : 0.6);
+    const g = ctx.createRadialGradient(x, y, 0, x, y, R);
+    g.addColorStop(0, `rgba(255, 246, 220, ${s})`);
+    g.addColorStop(0.18, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${s * 0.6})`);
+    g.addColorStop(1, `rgba(${rgb[0]}, ${Math.max(0, rgb[1] - 50)}, ${Math.max(0, rgb[2] - 60)}, 0)`);
+    ctx.fillStyle = g;
+    ctx.fillRect(x - R, y - R, R * 2, R * 2);
+  }
+  ctx.restore();
+}
+
+const motion = { cam: null, t: 0, mot: 0 }; // (how fast the camera pans: the fringe swells a little while it does)
+/** The finish over the whole view, in screen pixels: the bright-pass glow, the haze and the light shafts, the soft top
+ * edge, the lens's fringe and the sun's glints (by day), the vignette, then dust by day and fireflies at night (whole art
+ * pixels). `cam`: the view's left edge in the world; `share`: daylight.js nightShare. */
+export function finish(ctx, { hour, share = 0, cam = 0, now = 0, calm = false, rain = false, lv = "full" }) {
+  const C = ctx.canvas, W = C.width, H = C.height, px = W / 320;
+  const full = lv === "full";
+  const g = gradeAt(hour), golden = goldenOf(hour), morning = morningOf(hour), dk = dayOf(g, share);
+  const dtm = Math.max(1, now - (motion.t || now - 16));
+  const v = motion.cam == null ? 0 : (Math.abs(cam - motion.cam) / dtm) * 1000;
+  if (now !== motion.t) motion.mot += (Math.min(1, v / 110) - motion.mot) * Math.min(1, dtm / 250);
+  motion.cam = cam; motion.t = now;
+  ctx.save();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  // The glow: the scene shrunk (a blur for free), its brights pulled out by multiplying it by itself, grown, screened.
+  const bloomK = full ? share * 0.55 + golden * 0.25 : 0;
+  if (bloomK > 0.02) {
+    const b = canvasOf("bloom", 64, Math.round((64 * H) / W)), bg = b.ctx;
+    bg.globalCompositeOperation = "source-over";
+    bg.imageSmoothingEnabled = true;
+    bg.drawImage(C, 0, 0, b.width, b.height);
+    bg.globalCompositeOperation = "multiply";
+    bg.drawImage(b, 0, 0); bg.drawImage(b, 0, 0);
+    ctx.globalCompositeOperation = "screen";
+    ctx.globalAlpha = Math.min(1, bloomK);
+    ctx.imageSmoothingEnabled = true;
+    ctx.drawImage(b, 0, 0, W, H);
+    ctx.globalAlpha = 1;
+  }
+  // The haze: the far (top) part a touch paler and bluer by day, as distance does.
+  if (full && dk > 0.02) {
+    const gr = ctx.createLinearGradient(0, 0, 0, H * 0.45);
+    gr.addColorStop(0, `rgba(205, 225, 255, ${0.2 * dk})`); gr.addColorStop(1, "rgba(205, 225, 255, 0)");
+    ctx.globalCompositeOperation = "screen"; ctx.fillStyle = gr; ctx.fillRect(0, 0, W, H * 0.45);
+  }
+  // The light shafts, morning, midday and late afternoon: columns of light standing in the world.
+  const mid = middayOf(g, share);
+  const shaftK = full && !rain ? Math.max(golden, morning * 0.8, mid) : 0;
+  if (shaftK > 0.02) {
+    ctx.globalCompositeOperation = "screen";
+    const sway = calm ? 0 : Math.sin(now / 4200) * 2;
+    const col = mid > Math.max(golden, morning) ? [255, 248, 222] : golden >= morning ? [255, 200, 120] : [255, 214, 180];
+    const lean = 144 * lerp(0.55, 0.26, Math.max(0, Math.min(1, (g.sun - 0.35) / 0.65))); // (art px: a low sun, a long lean)
+    const span = 130, hash = (k, n) => { const x = Math.sin(k * 127.1 + n * 311.7) * 43758.5453; return x - Math.floor(x); };
+    for (let k = Math.floor((cam - 80) / span) - 1; k <= Math.floor((cam + 320 + lean) / span) + 1; k++) {
+      const wid = 10 + hash(k, 1) * 24, a = 0.12 + hash(k, 2) * 0.12, gx = k * span + hash(k, 3) * 70;
+      const bx = gx - cam + sway;                 // where it meets the ground, on the screen (art px)
+      const tx = bx - lean + (bx - 160) * 0.14;   // its top: toward the sun, and out from the middle of the view
+      const al = a * shaftK * (calm ? 1 : 0.75 + 0.25 * Math.sin(now / 2300 + k * 1.7));
+      const gr = ctx.createLinearGradient(tx * px, 0, bx * px, H);
+      gr.addColorStop(0, `rgba(${col}, ${al})`); gr.addColorStop(0.75, `rgba(${col}, ${al * 0.35})`); gr.addColorStop(1, `rgba(${col}, 0)`);
+      ctx.fillStyle = gr;
+      ctx.beginPath();
+      ctx.moveTo(tx * px, 0); ctx.lineTo((tx + wid) * px, 0); ctx.lineTo((bx + wid * 1.1) * px, H); ctx.lineTo((bx - wid * 0.1) * px, H);
+      ctx.closePath(); ctx.fill();
+    }
+  }
+  // Depth: the top fifth softly out of focus (the scene shrunk and grown, faded in from the top).
+  if (full) {
+    const bh = Math.round(H * 0.2);
+    const s = canvasOf("topS", Math.round(W / 4), Math.round(bh / 4)), sg = s.ctx;
+    sg.globalCompositeOperation = "source-over";
+    sg.imageSmoothingEnabled = true;
+    sg.drawImage(C, 0, 0, W, bh, 0, 0, s.width, s.height);
+    const t = canvasOf("topT", W, bh), tg = t.ctx;
+    tg.globalCompositeOperation = "source-over";
+    tg.clearRect(0, 0, W, bh);
+    tg.imageSmoothingEnabled = true;
+    tg.drawImage(s, 0, 0, W, bh);
+    tg.globalCompositeOperation = "destination-in";
+    const gr = tg.createLinearGradient(0, 0, 0, bh);
+    gr.addColorStop(0, "rgba(0,0,0,0.85)"); gr.addColorStop(1, "rgba(0,0,0,0)");
+    tg.fillStyle = gr; tg.fillRect(0, 0, W, bh);
+    ctx.globalCompositeOperation = "source-over";
+    ctx.drawImage(t, 0, 0);
+  }
+  if (full && dk > 0.02) {
+    // The lens's fringe: red drawn a hair larger and blue-green a hair smaller, both about the middle of the screen, so it
+    // is nothing in the middle and grows toward the edges. Only the two side strips are worked on: within 0.6 of the
+    // height from the middle there is nothing to see.
+    const fR = 1 + (1.3 + 1.4 * motion.mot) / (W / 2), fB = 2 - fR;
+    const bw = Math.ceil(W / 2 - H * 0.6) + 4, cx = W / 2, cy = H / 2;
+    const r = canvasOf("fringeB", bw, H), rg = r.ctx, o = canvasOf("fringe", bw, H), og = o.ctx;
+    for (const x0 of [0, W - bw]) {
+      const from = (f) => [cx + (x0 - cx) / f, cy - cy / f, bw / f, H / f, 0, 0, bw, H]; // (the strip, scaled f about the middle)
+      og.globalCompositeOperation = "source-over"; og.imageSmoothingEnabled = false;
+      og.drawImage(C, ...from(fR)); og.globalCompositeOperation = "multiply"; og.fillStyle = "#f00"; og.fillRect(0, 0, bw, H);
+      rg.globalCompositeOperation = "source-over"; rg.imageSmoothingEnabled = false;
+      rg.drawImage(C, ...from(fB)); rg.globalCompositeOperation = "multiply"; rg.fillStyle = "#0ff"; rg.fillRect(0, 0, bw, H);
+      og.globalCompositeOperation = "lighter"; og.drawImage(r, 0, 0);
+      og.globalCompositeOperation = "destination-in";
+      const mk = og.createRadialGradient(cx - x0, cy, H * 0.6, cx - x0, cy, W * 0.6);
+      mk.addColorStop(0, "rgba(0,0,0,0)"); mk.addColorStop(1, `rgba(0,0,0,${0.75 * dk})`);
+      og.fillStyle = mk; og.fillRect(0, 0, bw, H);
+      ctx.globalCompositeOperation = "source-over"; ctx.drawImage(o, x0, 0);
+    }
+    // The sun's glow and the lens's glints. The sun is far away above the top left: it drifts at a tenth of the ground's
+    // speed and fades as it slides off the screen. The glints lie on the line from it through the middle, mirrored.
+    const sx = (16 - cam * 0.1) * px, sy = -H * 0.12;
+    const vis = Math.max(0, Math.min(1, (sx + W * 0.16) / (W * 0.18))) * dk;
+    if (vis > 0.01) {
+      ctx.globalCompositeOperation = "screen";
+      const sun = ctx.createRadialGradient(sx, sy, 0, sx, sy, H * 0.8);
+      sun.addColorStop(0, `rgba(255, 244, 210, ${0.32 * vis})`); sun.addColorStop(1, "rgba(255, 244, 210, 0)");
+      ctx.fillStyle = sun; ctx.fillRect(0, 0, W, H);
+      for (const [k, rr, col] of [[0.5, 5, [255, 230, 170]], [-0.22, 8, [255, 170, 210]], [-0.42, 4, [170, 255, 200]], [-0.78, 15, [150, 200, 255]], [-1.05, 6, [255, 220, 150]]]) {
+        const x = cx + (sx - cx) * k, y = cy + (sy - cy) * k, R = rr * px;
+        const gh = ctx.createRadialGradient(x, y, 0, x, y, R);
+        gh.addColorStop(0, `rgba(${col}, ${0.05 * vis})`); gh.addColorStop(0.8, `rgba(${col}, ${0.14 * vis})`); gh.addColorStop(1, `rgba(${col}, 0)`);
+        ctx.fillStyle = gh; ctx.fillRect(x - R, y - R, R * 2, R * 2);
+      }
+    }
+  }
+  // The vignette: the corners a little darker (warmer by day, bluer at night).
+  const vk = 0.22 + share * 0.2;
+  const vg = ctx.createRadialGradient(W / 2, H * 0.55, H * 0.45, W / 2, H * 0.55, W * 0.62);
+  vg.addColorStop(0, "rgb(255,255,255)");
+  vg.addColorStop(1, `rgb(${(share > 0.5 ? [40, 40, 90] : [90, 60, 50]).map((c) => Math.round(255 - (255 - c) * vk)).join(",")})`);
+  ctx.globalCompositeOperation = "multiply";
+  ctx.fillStyle = vg;
+  ctx.fillRect(0, 0, W, H);
+  // Dust motes by day (full) and fireflies at night: whole art pixels on the scene's grid, at two depths.
+  const night = share > 0.6;
+  const n = calm || rain ? 0 : night ? (full ? 16 : 8) : full ? 22 : 0;
+  const t = now / 1000;
+  for (let i = 0; i < n; i++) {
+    const sx0 = (i * 97.3) % 1, sy0 = (i * 57.9) % 1;
+    let x = sx0 * 360 + Math.sin(t * 0.3 + i) * 14 + t * (night ? 2 : 4) - cam * (i % 2 ? 1.2 : 0.9);
+    x = Math.round((((x % 360) + 360) % 360) - 20);
+    const y = Math.round(18 + sy0 * 116 + Math.sin(t * (night ? 0.6 : 0.25) + i * 1.7) * (night ? 8 : 5));
+    const tw = 0.5 + 0.5 * Math.sin(t * (night ? 2.2 : 1.3) + i * 2.1);
+    if (night) {
+      const a = tw * 1.4 - 0.4;
+      if (a <= 0) continue;
+      const X = x * px, Y = y * px;
+      ctx.globalCompositeOperation = "lighter";
+      const gr = ctx.createRadialGradient(X + px / 2, Y + px / 2, 0, X + px / 2, Y + px / 2, px * 4);
+      gr.addColorStop(0, `rgba(200, 255, 120, ${0.35 * a})`); gr.addColorStop(1, "rgba(200, 255, 120, 0)");
+      ctx.fillStyle = gr; ctx.fillRect(X - px * 4, Y - px * 4, px * 9, px * 9);
+      ctx.fillStyle = `rgba(230, 255, 150, ${Math.min(1, a)})`;
+      ctx.fillRect(X, Y, px, px);
+    } else {
+      ctx.globalCompositeOperation = "screen";
+      ctx.fillStyle = `rgba(255, 236, 190, ${(0.25 + 0.55 * tw) * (0.4 + golden * 0.6 + morning * 0.4)})`;
+      ctx.fillRect(x * px, y * px, px, px);
+    }
+  }
+  ctx.restore();
+}

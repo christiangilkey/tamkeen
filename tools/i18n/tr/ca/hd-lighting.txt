@@ -1,0 +1,6 @@
+# Lighting effects (prototype hd_lighting), 2026-11-29
+7c8756ae	Efectes de llum
+10b28a8c	Complets
+de72ea9e	Senzills
+05bbe654	Llum del sol, ombres i fanals encesos sobre les escenes exteriors del joc. Senzills manté els colors i els fanals, per als telèfons més lents. Un telèfon que no pot seguir el ritme els rebaixa tot sol.
+316bc6d5	S'han rebaixat en aquest dispositiu perquè el joc vagi fluid.

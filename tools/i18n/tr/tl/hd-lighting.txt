@@ -1,0 +1,6 @@
+# Lighting effects (prototype hd_lighting), 2026-11-29
+7c8756ae	Mga epekto ng ilaw
+10b28a8c	Buo
+de72ea9e	Simple
+05bbe654	Sikat ng araw, mga anino at nagliliwanag na mga parol sa mga eksena sa labas ng laro. Pinananatili ng Simple ang mga kulay at mga parol, para sa mas mabagal na telepono. Ang teleponong hindi makasabay ay kusang nagpapababa nito.
+316bc6d5	Ibinaba sa device na ito para manatiling maayos ang laro.
