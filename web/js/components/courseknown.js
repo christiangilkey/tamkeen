@@ -12,29 +12,40 @@
 
 import { h } from "../app.js";
 import { t } from "../i18n.js";
-import { langAttrs, wordRanges } from "../languages.js";
-import { dictionaries, forgetLexemes, markLexemes, offerDictionaries, seenOf } from "../lexicon/seen.js";
-import { lexemesFor, needsDictionaries } from "../lexicon/words.js";
+import { langAttrs } from "../languages.js";
+import { dictionaries, forgetLexemes, markLexemes, offerDictionaries, seenKeys } from "../lexicon/seen.js";
+import { needsDictionaries } from "../lexicon/words.js";
 import { openModal } from "./modal.js";
 import { reviewAutoplay } from "../pages/review.js";
-import { QUIZ_SECONDS, needed, passed, quizFor } from "../courseknowndata.js";
+import { QUIZ_SECONDS, courseLexemes, knownIn, needed, passed, pastReadings, quizFor } from "../courseknowndata.js";
 
 export { PASS_SHARE, QUIZ_SECONDS, QUIZ_SIZE, needed, passed, quizFor } from "../courseknowndata.js";
 
-const tokensOf = (text, lang) => {
-  const s = String(text ?? "");
-  return wordRanges(s, lang).map(([a, b]) => s.slice(a, b));
-};
+// A course's words read as dictionary words (courseLexemes, and what earlier versions marked: pastReadings), kept:
+// they don't change, and the list is counted again after every tap. By the words' list, the dictionaries, the dialect.
+const read = new WeakMap(), NONE = [];
+function readingsOf(words, lang, dicts, dialect, size) {
+  if (!dicts || !dicts.length) dicts = NONE; // (a language with nothing to download: a new [] each time)
+  let byDicts = read.get(words);
+  if (!byDicts) read.set(words, (byDicts = new WeakMap()));
+  const at = `${lang}|${dialect || ""}|${size}`;
+  let mine = byDicts.get(dicts);
+  if (!mine) byDicts.set(dicts, (mine = new Map()));
+  if (!mine.has(at)) {
+    const lex = courseLexemes(words, lang, dicts, dialect);
+    mine.set(at, { lex, past: lex ? pastReadings(words, lang, dicts, dialect, size, lex) : new Map() });
+  }
+  return mine.get(at);
+}
 
-/** Which of `words` (a course's: {n, word}) are known, every word of each in the seen list: a Set of their numbers. */
-export async function knownOf(words, lang) {
-  const flat = [], owner = [];
-  for (const w of words || []) for (const tk of tokensOf(w.word, lang)) { flat.push(tk); owner.push(w.n); }
-  if (!flat.length) return new Set();
-  const seen = await seenOf(flat, lang);
-  const all = new Set(owner), missing = new Set();
-  owner.forEach((n, i) => { if (!seen.has(i)) missing.add(n); });
-  return new Set([...all].filter((n) => !missing.has(n)));
+/** Which of `words` (all of a `course`'s: {n, word}) are known, every dictionary word of each in the seen list: a Set
+ * of their numbers. The course's dialect and unit size, so a word reads as its Known button marks it (courseLexemes). */
+export async function knownOf(words, lang, course = null) {
+  if (!(words || []).length) return new Set();
+  const { lex, past } = readingsOf(words, lang, (await dictionaries(lang)) || [], course && course.dialect, (course && course.unit) || 50);
+  if (!lex) return new Set();
+  const keys = [...lex.flat().map((l) => l.key), ...[...past.values()].flat(2)];
+  return knownIn(words, lex, await seenKeys(keys), past);
 }
 
 /** Can words of `lang` be marked known here? Arabic needs its word lists (downloaded once): offered when missing. (Other
@@ -47,13 +58,19 @@ export async function canMark(lang) {
 
 /** Mark `words` known (`on`) or not known any more. Resolves to false when it couldn't be done (Arabic's word lists
  * not downloaded yet: they are offered). */
-export async function setKnown(words, lang, on = true) {
+export async function setKnown(words, lang, on = true, course = null) {
   const dicts = await dictionaries(lang);
-  const lex = lexemesFor(words.flatMap((w) => tokensOf(w.word, lang)), lang, dicts);
+  // Each word read on its own, as the list reads it (knownOf), never the unit's words as one text.
+  const lex = courseLexemes(words, lang, dicts, course && course.dialect);
   if (!lex) { offerDictionaries(lang, true); return false; }
-  const items = lex.filter((l) => l && l.key);
+  const items = [...new Map(lex.flat().map((l) => [l.key, l])).values()];
   if (!items.length) return false;
-  if (on) await markLexemes(items); else await forgetLexemes(items);
+  if (on) { await markLexemes(items); return true; }
+  // Not known any more: what an earlier version marked it as goes too, or it would still count (knownIn).
+  const all = (course && course.words) || words;
+  const { past } = readingsOf(all, lang, dicts || [], course && course.dialect, (course && course.unit) || 50);
+  const old = words.flatMap((w) => (past.get(w.n) || []).flat());
+  await forgetLexemes([...new Set([...items.map((l) => l.key), ...old])]);
   return true;
 }
 

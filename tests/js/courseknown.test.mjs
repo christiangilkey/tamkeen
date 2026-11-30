@@ -56,7 +56,8 @@ test("80% right marks the whole unit; less marks nothing", () => {
 
 test("Known is the reader's mark (the words met), counts in a unit's progress, and pays nothing", () => {
   const ui = read("web/js/components/courseknown.js");
-  assert.match(ui, /if \(on\) await markLexemes\(items\); else await forgetLexemes\(items\);/);
+  assert.match(ui, /if \(on\) \{ await markLexemes\(items\); return true; \}/);
+  assert.match(ui, /await forgetLexemes\(\[\.\.\.new Set\(/);
   const code = ui.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, ""); // (its comments say what it never does)
   assert.doesNotMatch(code, /reward|earn|coins|\bxp\b|glow/i, "no reward of any kind");
   const panel = read("web/js/components/coursepanel.js");
@@ -79,5 +80,112 @@ test("a word's button says its state: \"Known\" with the tick, or \"Not known\" 
   for (const code of ["ar", "ca", "ceb", "de", "es", "fa", "fr", "hi", "it", "ja", "ko", "pt", "ru", "th", "tl", "zh"]) {
     const dict = JSON.parse(read(`web/i18n/${code}.json`));
     for (const k of ["Known", "Not known", "Known, tap to mark as not known", "Not known, tap to mark as known"]) assert.ok(dict[k], `${code}: ${k}`);
+  }
+});
+
+// The owner, 2026-11-30: "Clicking not known doesn't change it to known for me" (Arabic, word 172 حَدَثَ). A tap marked
+// the word read on its own (the verb "to happen"), but the list read all 3,000 words as one text, where Arabic weighs a
+// word by the one before it: beside 171 it was the noun "event", never marked, so the button never changed. 222 of the
+// Standard words and a quarter of the dialects' did that.
+test("a word reads the same alone, in its unit and in the whole list, so a tap always shows (both ways)", async () => {
+  const { gunzipSync } = await import("node:zlib");
+  const { Dictionary } = await import("../../web/js/lexicon/arabic.js");
+  const { courseLexemes, knownIn } = await import("../../web/js/courseknowndata.js");
+  const dicts = ["msa", "egy", "lev", "glf"].map((n) =>
+    new Dictionary(JSON.parse(gunzipSync(readFileSync(new URL(`../../docs/lexicon/ar-${n}.json.gz`, import.meta.url))))));
+  const keys = (ls) => ls.map((l) => l.key).join(" ");
+  for (const id of ["ar", "ar-egy", "ar-lev", "ar-glf", "ar-irq", "ar-mor"]) {
+    const course = JSON.parse(read(`docs/course/${id}/course.json`));
+    const all = course.words;
+    const whole = courseLexemes(all, "ar", dicts, course.dialect || null);
+    assert.equal(whole.length, all.length);
+    all.forEach((w, i) => {
+      const alone = courseLexemes([w], "ar", dicts, course.dialect || null)[0];
+      assert.ok(alone.length, `${id} ${w.n} ${w.word}: something to mark`);
+      assert.equal(keys(whole[i]), keys(alone), `${id} ${w.n} ${w.word}: the same alone as in the list`);
+    });
+    // A unit's box marks exactly what the list then shows as known.
+    const unit = all.filter((w) => w.n > 150 && w.n <= 200);
+    if (!unit.length) continue;
+    const seen = new Set(courseLexemes(unit, "ar", dicts, course.dialect || null).flat().map((l) => l.key));
+    const shown = knownIn(all, whole, seen);
+    for (const w of unit) assert.ok(shown.has(w.n), `${id} ${w.n}: marked with its unit, shown known`);
+  }
+  // The owner's word, both ways, as a tap does it (setKnown) and the list then counts it (knownOf).
+  const ar = JSON.parse(read("docs/course/ar/course.json")).words;
+  const whole = courseLexemes(ar, "ar", dicts);
+  const w172 = ar.find((w) => w.n === 172);
+  assert.equal(w172.word.normalize("NFC").replace(/[ً-ْ]/g, ""), "حدث");
+  const seen = new Set();
+  assert.equal(knownIn(ar, whole, seen).has(172), false, "not known to begin with");
+  for (const l of courseLexemes([w172], "ar", dicts)[0]) seen.add(l.key);
+  assert.equal(knownIn(ar, whole, seen).has(172), true, "Not known -> Known");
+  for (const l of courseLexemes([w172], "ar", dicts)[0]) seen.delete(l.key);
+  assert.equal(knownIn(ar, whole, seen).has(172), false, "Known -> Not known");
+  // Egyptian مِين is "who" in the Egyptian list (its dialect), as an Egyptian text reads it, not ميناء "port".
+  const egy = JSON.parse(read("docs/course/ar-egy/course.json"));
+  const who = egy.words.find((w) => w.meaning === "who");
+  assert.equal(keys(courseLexemes([who], "ar", dicts, egy.dialect)[0]), "ar|مين|fw");
+
+  // The screens: the tap, the unit's box and the list all go through it, with the course (its dialect and unit size).
+  const ui = read("web/js/components/courseknown.js");
+  assert.match(ui, /const lex = courseLexemes\(words, lang, dicts, course && course\.dialect\);/, "setKnown");
+  assert.match(ui, /return knownIn\(words, lex, await seenKeys\(keys\), past\);/, "knownOf");
+  assert.doesNotMatch(ui.replace(/\/\/.*$/gm, ""), /seenOf\(|lexemesFor\(/, "never the words as one text");
+  const panel = read("web/js/components/coursepanel.js");
+  assert.match(panel, /knownOf\(course\.words \|\| \[\], lang, course\)/);
+  assert.match(panel, /setKnown\(\[w\], lang, !known\.has\(w\.n\), course\)/, "a word's button");
+  assert.match(panel, /setKnown\(unit\.words\.filter\(\(w\) => !known\.has\(w\.n\)\), lang, true, course\)/, "a unit's box");
+  assert.match(panel, /const all = unit\.words\.every\(\(w\) => known\.has\(w\.n\)\);/, "a unit's box is ticked from the same known words as its rows");
+});
+
+// The owner, 2026-11-30, the second report: "Even though all words in 1 are known it doesn't have the blue check box".
+// Unit 1's box needs every word known, and 5 كَانَ, 14 مَعَ and 23 بَعْدَ, tapped Known one by one, were never found by the
+// list (the same misreading as 172). Unit 2's box was ticked through its check, which read the unit as one text.
+test("what earlier versions marked still counts, so unit 1's box ticks and unit 2's stays; unmarking clears it", async () => {
+  const { gunzipSync } = await import("node:zlib");
+  const { Dictionary } = await import("../../web/js/lexicon/arabic.js");
+  const { lexemesFor } = await import("../../web/js/lexicon/words.js");
+  const { wordRanges } = await import("../../web/js/languages.js");
+  const { courseLexemes, knownIn, pastReadings } = await import("../../web/js/courseknowndata.js");
+  const dicts = ["msa", "egy", "lev", "glf"].map((n) =>
+    new Dictionary(JSON.parse(gunzipSync(readFileSync(new URL(`../../docs/lexicon/ar-${n}.json.gz`, import.meta.url))))));
+  const course = JSON.parse(read("docs/course/ar/course.json"));
+  const all = course.words;
+  const tokens = (w) => wordRanges(w.word, "ar").map(([a, b]) => w.word.slice(a, b));
+  const keysOf = (ws) => (lexemesFor(ws.flatMap(tokens), "ar", dicts) || []).filter((l) => l && l.key).map((l) => l.key);
+  const now = courseLexemes(all, "ar", dicts, null);
+  const past = pastReadings(all, "ar", dicts, null, course.unit);
+  const unitOf = (n) => all.filter((w) => w.n > (n - 1) * 50 && w.n <= n * 50);
+  const boxTicked = (n, seen) => { const k = knownIn(all, now, seen, past); return unitOf(n).every((w) => k.has(w.n)); };
+
+  // Unit 1: every word tapped Known one by one, as v0.82.0 saved a tap (the word alone, no dialect).
+  const seen = new Set(unitOf(1).flatMap((w) => keysOf([w])));
+  assert.equal(boxTicked(1, seen), true, "unit 1's box ticks");
+  // Unit 2: marked through its box, as v0.82.0 did it (the unit's words as one text).
+  for (const k of keysOf(unitOf(2))) seen.add(k);
+  assert.equal(boxTicked(2, seen), true, "unit 2's box stays ticked");
+  for (const n of [56, 57, 89, 92]) assert.ok(past.has(n), `${n}: v0.82.0's box marked it as another word`);
+  // Unmarking one of them (what setKnown forgets: today's reading and the earlier ones) unticks the box; marking it
+  // again (today's reading only) ticks it again.
+  const w56 = all.find((w) => w.n === 56);
+  for (const k of [...now[all.indexOf(w56)].map((l) => l.key), ...past.get(56).flat()]) seen.delete(k);
+  assert.equal(knownIn(all, now, seen, past).has(56), false, "Known -> Not known");
+  assert.equal(boxTicked(2, seen), false, "the box unticks");
+  for (const l of now[all.indexOf(w56)]) seen.add(l.key);
+  assert.equal(boxTicked(2, seen), true, "Not known -> Known: the box ticks again");
+  assert.equal(boxTicked(3, seen), false, "unit 3, never marked, stays unticked");
+  const ui = read("web/js/components/courseknown.js");
+  assert.match(ui, /await forgetLexemes\(\[\.\.\.new Set\(\[\.\.\.items\.map\(\(l\) => l\.key\), \.\.\.old\]\)\]\);/, "unmarking clears the earlier marks too");
+});
+
+test("every other language reads the same alone and in the list too", async () => {
+  const { courseLexemes } = await import("../../web/js/courseknowndata.js");
+  for (const id of ["es", "en", "de", "fr", "ru", "zh", "ja", "ko", "th"]) {
+    const course = JSON.parse(read(`docs/course/${id}/course.json`));
+    const lang = course.lang || id;
+    const all = course.words.slice(0, 400);
+    const whole = courseLexemes(all, lang, []);
+    all.forEach((w, i) => assert.deepEqual(whole[i], courseLexemes([w], lang, [])[0], `${id} ${w.n}`));
   }
 });

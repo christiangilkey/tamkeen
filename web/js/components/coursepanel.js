@@ -77,7 +77,7 @@ export function coursePanel(box, lang, { onCards = () => {}, course: courseId = 
   const doneIn = (u) => u.words.filter((w) => prog.have.has(w.n) || known.has(w.n)).length;
   async function refreshKnown() {
     if (!knownOn() || !course) return;
-    try { known = await knownOf(course.words || [], lang); } catch { /* as it was */ }
+    try { known = await knownOf(course.words || [], lang, course); } catch { /* as it was */ }
     if (repaint) repaint();
   }
   let unitsAt = null; // where the list of units was scrolled to when a unit opened: back comes to the same place
@@ -191,7 +191,7 @@ export function coursePanel(box, lang, { onCards = () => {}, course: courseId = 
       box2.onclick = async () => {
         if (all || !(await canMark(lang))) return;
         openUnitCheck({ unit, known, pool: course.words || [], lang, say: (w) => (sayable(w, course) ? play(w, "word") : null), onPass: async () => {
-          await setKnown(unit.words.filter((w) => !known.has(w.n)), lang, true);
+          await setKnown(unit.words.filter((w) => !known.has(w.n)), lang, true, course);
           await refreshKnown();
           if (box.querySelector(".course-units")) drawCourse();
         } });
@@ -275,7 +275,7 @@ export function coursePanel(box, lang, { onCards = () => {}, course: courseId = 
       if (kb) kb.onclick = async () => { // (marked again: no longer known)
         if (kb.disabled || !(await canMark(lang))) return;
         kb.disabled = true;
-        try { await setKnown([w], lang, !known.has(w.n)); await refreshKnown(); } finally { kb.disabled = false; }
+        try { await setKnown([w], lang, !known.has(w.n), course); await refreshKnown(); } finally { kb.disabled = false; }
       };
       rows.set(w.n, row);
       list.append(row);
