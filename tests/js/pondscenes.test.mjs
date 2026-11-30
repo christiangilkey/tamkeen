@@ -20,11 +20,15 @@ const PIECES = [["shroom_bluecap", 16, 26], ["shroom_amber", 20, 18], ["shroom_p
   ["lily_pads", 48, 12], ["reeds", 18, 28], ["mooring_post", 12, 22], ["lobster_pot", 20, 15], ["crystal_spire", 34, 50], ["crystal_spire_pink", 28, 38],
   ["geode", 34, 24], ["stalactites", 96, 26], ["crag", 160, 56], ["stone_landing", 64, 20]];
 
-test("it is a prototype: off for everyone until the owner releases it", () => {
-  assert.equal(PROTOTYPES.pond_rework.released, false);
-  assert.equal(spotOf("tide"), null, "no spot without prototype mode: the old backdrop");
+test("off for everyone until the owner releases it; released, every pond is its spot under its new name", () => {
+  // (holds on both sides of the release, so flipping `released` in prototype.js needs no change here; no window in
+  // these tests, so prototype mode is off and only `released` decides)
+  const out = PROTOTYPES.pond_rework.released === true;
+  assert.equal(typeof PROTOTYPES.pond_rework.released, "boolean");
+  for (const p of PONDS) assert.equal(spotOf(p.id), out ? SPOTS[p.id] : null, out ? `${p.id}: its spot` : `${p.id}: the old backdrop`);
   assert.equal(applyPondRework(false), false);
-  assert.equal(PONDS.find((p) => p.id === "grove").name, "Lily pond", "names as they were");
+  assert.equal(PONDS.find((p) => p.id === "grove").name, out ? "Willow falls" : "Lily pond");
+  assert.equal(PONDS.find((p) => p.id === "ember").water[0], out ? SPOTS.ember.water[0] : "#2a0d18");
 });
 
 test("all six spots are built, each a 20 x 13 map of known ground with the water where it always was", () => {
