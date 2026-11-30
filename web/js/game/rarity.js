@@ -25,6 +25,11 @@ export const COTTAGE_THINGS = [
   ...PIECES.map((p) => ({ id: `cottage/${p.id}`, name: p.name, price: p.price || 0, chapter: p.chapter || null, slot: "cottage" })),
 ];
 
+/** A colouring's prize (data.prizeOf) is as rare as its colouring is hard to earn: a book, 10 episodes or 10 podcasts
+ * Rare; 200 words or 10 hours of listening Epic; 1,000 cards or a raid boss with a guild Legendary. (Never in a chest:
+ * each comes only with its colouring, so the chest odds don't change.) */
+export const PRIZE_TIER = { papercut: RARE, broadcast: RARE, chorus: RARE, glyph: EPIC, synth: EPIC, holo: LEGENDARY, molten: LEGENDARY };
+
 /** The new pieces only a chest gives (game art still to be drawn): id -> rarity. None yet, so a Mythic roll gives the
  * best rarity that has pieces (chests.js). */
 export const CHEST_ONLY = {};
@@ -36,7 +41,7 @@ export function itemTier(it) {
   if (CHEST_ONLY[it.id] != null) return CHEST_ONLY[it.id];
   if (it.slot === "cottage") return it.chapter ? EPIC : byPrice(it.price, STEPS.cottage);
   if (it.slot === "decor") return it.prize ? EPIC : Math.max(byPrice(it.price, STEPS.decor), it.requires ? RARE : 0);
-  if (it.prize) return LEGENDARY; // a colouring's prize (data.prizeOf)
+  if (it.prize) return PRIZE_TIER[it.prize] ?? LEGENDARY; // a colouring's prize (data.prizeOf)
   return Math.max(byPrice(it.price, STEPS.wear), it.requires ? RARE : 0);
 }
 

@@ -103,7 +103,11 @@ test("rarity: six tiers with the answer rolls' names and colours; creatures and 
   RARITIES.forEach((r, i) => { assert.equal(r.name, TIERS[i].name); assert.equal(r.colour, TIERS[i].colour); });
   // every thing to wear, decoration and cottage piece has a rarity under Mythic (Mythic waits for chest-only art)
   for (const it of [...ITEMS, ...DECOR, ...COTTAGE_THINGS]) assert.ok(itemTier(it) >= 0 && itemTier(it) < MYTHIC, it.id);
-  assert.equal(itemTier(ITEMS.find((it) => it.prize)), LEGENDARY, "a colouring's prize");
+  // a colouring's prize: as rare as its colouring is hard to earn (a book's below a raid boss's)
+  assert.equal(itemTier(ITEMS.find((it) => it.prize === "papercut")), RARE);
+  assert.equal(itemTier(ITEMS.find((it) => it.prize === "glyph")), EPIC);
+  assert.equal(itemTier(ITEMS.find((it) => it.prize === "molten")), LEGENDARY);
+  for (const it of ITEMS.filter((x) => x.prize)) assert.ok(itemTier(it) >= RARE, it.id);
   assert.equal(itemTier("hat/cap"), itemTier(thingById("hat/cap")));
   assert.equal(itemTier("cottage/chandelier"), EPIC, "a glyph chapter's gift");
   assert.ok(itemTier(ITEMS.find((it) => it.requires)) >= RARE, "a thing that needs a badge");
