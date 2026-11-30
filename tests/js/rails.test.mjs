@@ -12,7 +12,7 @@ import es from "../../web/js/rails/es.js";
 
 const dice = (seed = 3) => { let s = seed; return () => (s = (s * 16807) % 2147483647) / 2147483647; };
 async function say(talk, text, similar = null) {
-  const m = await matchIntent(text, intentsNow(talk), similar, talk.lang);
+  const m = await matchIntent(text, intentsNow(talk), similar, talk.pack || talk.lang); // (as the app does: the pack holds the word lists)
   const r = railsTurn(talk, text, m);
   return { ...r, mine: talk.turns[talk.turns.length - 2], theirs: talk.turns[talk.turns.length - 1] };
 }
@@ -562,4 +562,30 @@ test("Levantine by keywords: Levantine and Standard Arabic both understood, Leva
   for (const ok of ["أنا أريد قهوة", "أنا بحب القهوة", "بدي روح هلق", "شو بدك؟", "أنا بيت", "هي بيروتية", "رح سافر بكرا"]) assert.equal(fix(ok), ok, `left alone: ${ok}`);
   // Standard Arabic's rules don't run on Levantine: "أنا يروح" isn't made into Standard Arabic here
   assert.equal(fix("أنا يحب"), "أنا يحب");
+});
+
+test("Levantine Level 2: every role-play with its complication, understood by keywords alone, with learner slips", async () => {
+  for (const [id, sc] of Object.entries(lev.scenarios)) {
+    if (!scenario(id).twist) continue;
+    assert.ok(sc.twist && sc.twist.line, `${id}: the complication is said`);
+    assert.ok(Object.values(sc.intents).some((it) => it.twist && it.goal === "tw"), `${id}: an answer to it ticks it`);
+  }
+  assert.equal(Object.keys(lev.scenarios).length, 23, "every rail-fit scenario in Levantine");
+  const runs = {
+    flight: ["راحت علي الطيارة لأنو الطابور بالتفتيش كان طويل", "إيمتى الطيارة الجاي؟", "قديش لازم ادفع للتغيير؟", "طيب حطني عليستة الانتظار لو سمحت", "وشنطتي شو بيصير فيها؟"],
+    accident: ["رفيقي انصاب بإيده شوي", "عند الدوار بمدخل البلد", "السواق التاني ما وقف عند الستوب وصدمني", "معي كاميرا بالسيارة صورت كل شي", "لازم نستنى هون؟"],
+    nocash: ["آسف كتير، ما معي كاش، معي كرت بس", "في صراف قريب من هون؟", "بتركلك باسبوري وبرجع بعد عشر دقايق", "فيني حولك المبلغ عالموبايل؟"],
+    booking: ["بس أنا حجزت من جمعتين عالإنترنت", "آسف، بس ما فيني دور على فندق تاني هالساعة", "ماشي، بقبل، يسلمو"],
+    luggage: ["عفشي ما وصل", "أنا جاي من باريس", "شنطة ضهر خضرا عليها اسمي", "رح ضل عند رفقاتي جمعة", "الشركة بتدفع حق التياب اللي لازم اشتريها؟", "إيمتى بتوصلني الشنطة؟"],
+  };
+  for (const [id, lines] of Object.entries(runs)) {
+    const talk = newRails(id, { lang: "ar", variety: "lev", rand: dice() });
+    railsOpening(talk);
+    for (const l of lines) await say(talk, l);
+    assert.equal(talk.done.length, talk.goals.length, `${id}: every goal reached`);
+  }
+  // a short word from the lists is a whole word: الان "now" (listed with هلا "hi") doesn't make الانتظار a greeting
+  const flight = newRails("flight", { lang: "ar", variety: "lev", rand: dice() });
+  railsOpening(flight);
+  assert.notEqual((await matchIntent("ليستة الانتظار", intentsNow(flight), null, "ar-lev"))?.id, "common:greet");
 });

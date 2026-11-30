@@ -149,8 +149,9 @@ function keyHits(text, intent, lang = "") {
   const fixed = lang ? applyRules(text, lang).text : text;
   const t = words(fixed === text ? text : `${text} ${fixed}`);
   const syn = lang ? synonymsOf(lang) : null;
-  const any = (k) => hits(t, k) || (!!syn && !String(k).endsWith("=") && (syn.get(fold(k)) || []).some((w) => hits(t, w.length <= 3 ? `${w}=` : w)));
-  // (a short word from the lists counts only as itself: "via" is not the start of "viajar")
+  const any = (k) => hits(t, k) || (!!syn && !String(k).endsWith("=") && (syn.get(fold(k)) || []).some((w) => hits(t, w.length <= 3 || (w.length <= 4 && ARABIC.test(w)) ? `${w}=` : w)));
+  // (a short word from the lists counts only as itself: "via" is not the start of "viajar", and in Arabic, where
+  // forms() has already taken the prefixes off, الان "now" is not the start of الانتظار "the waiting")
   return { score: groups.filter((g) => g.some(any)).length / groups.length, count: groups.flat().filter(any).length };
 }
 

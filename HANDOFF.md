@@ -8932,11 +8932,11 @@ any real answer moves on, and "¿y tú?" gets the friend's own answer (`own`). A
 end of this chat." and See how it went). A typed topic still needs an AI or Copy prompt.
 
 **Arabic on rails (the owner, 2026-11-30: "We'll do Arabic Standard, then Levantine").** Packs are chosen by
-`packKey(lang, variety)`: `rails/ar.js` (Standard Arabic) for variety "", `rails/ar-lev.js` for "lev" (Starter and Level 1 so far; the course
+`packKey(lang, variety)`: `rails/ar.js` (Standard Arabic) for variety "", `rails/ar-lev.js` for "lev" (all 23 talk scenarios, Starter to Level 2; guided tasks and topic chats still to come; the course
 ids); a dialect with no pack (Egyptian, Gulf…) gets no scripts rather than Standard Arabic in its place, and the hub is
 drawn again when the kind of Arabic changes. Lines at Starter and Level 1 carry full vowel marks, as the AI is told to
 write them; from Level 2 none. Matching ignores vowel marks (fold), takes و/ف, the article (ال، بال، لل، عال…) and one of
-ب/ل/ك off the front of a word, and lets a key ending in ة match ت before an ending (قهوتي). The understanding model now
+ب/ل/ك off the front of a word (a short word from the word lists, four letters or fewer, counts only whole: الان "now" is not the start of الانتظار), and lets a key ending in ة match ت before an ending (قهوتي). The understanding model now
 compares text without vowel marks (understand.js): with them, held-out Arabic replies put the right meaning first only
 half the time. Arabic scores run higher than Spanish, so `ar.js` has its own `thresholds` (0.95, or 0.88 with a 0.02
 lead), and keywords that point at exactly one open goal overrule an unsure model. Rules (`ar.js` rules): هذا/ذلك before
