@@ -52,20 +52,37 @@ test("it never adds words by itself: the button only opens the box (no auto-refi
   assert.doesNotMatch(handler, /bonus|begin\(|api\(/);
 });
 
-test("the box: Choose another folder and Find words in Content", () => {
-  assert.match(more, /openModal\(\{ title: t\("Get more words"\)/);
-  assert.match(more, /<strong>Choose another folder<\/strong>/);
-  assert.match(more, /<strong>Find words in Content<\/strong>/);
-  assert.match(more, /\$\{chooseFolder \? `<button type="button" class="rp-opt mw-opt" data-go="folder" data-key="1">/, "no folder row without a picker");
-  assert.match(more, /data-go="content" data-key="\$\{n\}"><span class="rp-key" translate="no">\$\{n\}<\/span>/, "numbered 2, or 1 when alone");
-  assert.match(more, /if \(folder\) folder\.onclick = \(\) => \{ m\.close\(\); chooseFolder\(\); \};/);
-  assert.match(more, /\.onclick = \(\) => \{ m\.close\(\); findWords\(\); \};/);
-  // Content opens on Words (the Frequency words of the study language), at the next unit to learn
+test("the box: Choose another folder and Find words in Content, from one list for both looks", () => {
+  assert.match(more, /openModal\(\{ title: t\("Get more words"\), cls: game \? "mw-back" : "gw-back"/);
+  const ways = part(more, "export function moreWordsChoices(", "/** The box,");
+  assert.ok(ways.indexOf('go: "folder"') < ways.indexOf('go: "content"'), "the folder way first");
+  assert.match(ways, /\.\.\.\(chooseFolder \? \[\{\s+go: "folder", act: chooseFolder, title: t\("Choose another folder"\),/, "no folder way without a picker");
+  assert.match(ways, /text: inGame \? t\("Pick the words the games ask: a folder, your newest words or the ones due\."\) : t\("Review the words in a different folder\."\),/);
+  assert.match(ways, /\{ go: "content", act: findWords, title: t\("Find words in Content"\),\s+text: t\("Look in the Frequency lists, native content or any of your uploads\. Add the ones you want to learn\."\) \}/);
+  const box = part(more, "export function openMoreWords(", "\n}\n");
+  assert.match(box, /moreWordsChoices\(\{ chooseFolder, inGame, findWords \}\)\.forEach\(\(c, i\) => \{/, "both looks draw the same ways");
+  assert.match(box, /data-go="\$\{c\.go\}" data-key="\$\{i \+ 1\}"><span class="rp-key" translate="no">\$\{i \+ 1\}<\/span>/, "game: numbered 1, 2 (1 when alone)");
+  assert.match(box, /class="gw-opt mw-opt" data-go="\$\{c\.go\}" data-key="\$\{i \+ 1\}">/, "plain: the same keys, no badges");
+  assert.match(box, /b\.onclick = \(\) => \{ m\.close\(\); c\.act\(\); \};/, "the same actions");
+  // Content opens on Words (the Frequency words of the study language), at the next Frequency list to learn
   assert.match(more, /export const CONTENT_WORDS = "#\/library\?show=courses&unit=next";/);
   const library = read("web/js/pages/library.js");
   assert.match(library, /\{ key: "courses", label: "Words", icon: "words", href: "#\/library\?show=courses"/);
   assert.match(library, /const courseLang = studyLanguage\(\);/, "the Words are the study language's");
   assert.match(library, /openNext: query\.get\("unit"\) === "next"/);
+});
+
+test("the Vocab page's Get words: the same box in the app's plain look (the owner, 2026-11-30)", () => {
+  // ("it should match exactly what the get more words button pulls up in the minigames but just in the more
+  // professional style")
+  const vocab = read("web/js/pages/vocab.js");
+  assert.match(vocab, /import \{ CONTENT_WORDS, openMoreWords \} from "\.\.\/review\/morewords\.js";/);
+  assert.match(vocab, /return openMoreWords\(\{ look: "plain", chooseFolder, findWords: \(\) => \{ location\.hash = CONTENT_WORDS; \} \}\);/);
+  assert.match(vocab, /if \(getWords\) openGetWords\(\{ chooseFolder: folderSheet \}\);/, "its folders: the page's folder sheet");
+  assert.doesNotMatch(vocab, /Learn from what you watch and read|Learn the most common words/, "no ways of its own");
+  const css = read("web/css/review.css");
+  assert.match(css, /\.gw-opt \{[^}]*background: none; color: var\(--ink\);/, "plain rows, the app's text colour");
+  assert.doesNotMatch(css, /\.gw-back[^{]*\{[^}]*(fun-font|border-image|game-night)/, "no pixel font or game frame");
 });
 
 test("leaving: the reviewer closes first (and the game page under it), its own history step becomes Content", () => {
@@ -109,12 +126,12 @@ test("the box wears the Keep playing box's arcade look, and its number keys choo
   const css = read("web/css/review.css");
   const practice = read("web/js/game/reviewplay.js");
   assert.match(practice, /<span class="rp-key" translate="no">/, "the practice box's own number keys");
-  assert.match(more, /openModal\(\{ title: t\("Get more words"\), cls: "mw-back"/);
+  assert.match(more, /const game = look !== "plain";/, "the game's look unless asked for the plain one");
   assert.match(css, /\.mw-back \.modal-box \{[^}]*background: var\(--game-night\); color: var\(--game-on\); font-family: var\(--fun-font\);[^}]*border-image: url\("\.\.\/game-art\/ui\/panel_step_dark\.png"\) 3 fill \/ 12px stretch;/,
     "the stepped gold-rim panel on the night colour, in the pixel font (as .rp-check)");
   assert.match(css, /\.rp-check \{ background: var\(--game-night\);[^}]*border-image: url\("\.\.\/game-art\/ui\/panel_step_dark\.png"\) 3 fill \/ 12px stretch;/);
   assert.match(css, /\.mw-back \.modal-head h2 \{[^}]*background: var\(--gold\); color: var\(--gold-ink\);[^}]*text-transform: uppercase;/, "the title as the gold badge");
-  assert.match(more, /gameIcon\("type_spark", 16\)/, "with the badge's spark");
+  assert.match(more, /if \(game\) m\.el\.querySelector\("\.modal-head h2"\)\.insertAdjacentHTML\("afterbegin", gameIcon\("type_spark", 16\)\);/, "with the badge's spark");
   assert.match(css, /\.mw-back \.modal-head \[data-close\] \{[^}]*background: var\(--game-night-3\);[^}]*border-bottom: 5px solid/, "close: a raised pixel button like Done");
   // 1 and 2 choose, only while this box is on top, and the listener goes with the box
   assert.match(more, /if \(open\[open\.length - 1\] !== m\.el/);

@@ -32130,31 +32130,6 @@
   "f": "web/js/pages/settings.js"
  },
  {
-  "id": "82e77f98",
-  "k": "Learn from what you watch and read",
-  "f": "web/js/pages/vocab.js"
- },
- {
-  "id": "e4ad1f32",
-  "k": "Open a video, podcast, reel or book in Content. Tap any word you don't know, then add it to your cards with the sentence it was in.",
-  "f": "web/js/pages/vocab.js"
- },
- {
-  "id": "0202f46d",
-  "k": "Nothing in Content yet? Add something with the + button there.",
-  "f": "web/js/pages/vocab.js"
- },
- {
-  "id": "df976f3b",
-  "k": "Learn the most common words",
-  "f": "web/js/pages/vocab.js"
- },
- {
-  "id": "52e9957d",
-  "k": "The words you'll meet most, 50 at a time. Opens Words at your next Frequency.",
-  "f": "web/js/pages/vocab.js"
- },
- {
   "id": "f5ec7772",
   "k": "Newest first",
   "f": "web/js/pages/vocab.js"
@@ -34530,6 +34505,11 @@
   "f": "web/js/review/mnemonic.js"
  },
  {
+  "id": "af3575d7",
+  "k": "Choose another folder",
+  "f": "web/js/review/morewords.js"
+ },
+ {
   "id": "5c4f4bac",
   "k": "Pick the words the games ask: a folder, your newest words or the ones due.",
   "f": "web/js/review/morewords.js"
@@ -34537,11 +34517,6 @@
  {
   "id": "5f1d8843",
   "k": "Review the words in a different folder.",
-  "f": "web/js/review/morewords.js"
- },
- {
-  "id": "af3575d7",
-  "k": "Choose another folder",
   "f": "web/js/review/morewords.js"
  },
  {

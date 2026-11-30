@@ -7,17 +7,15 @@ import { readFileSync } from "node:fs";
 
 const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), "utf8");
 
-test("no new words left for the goal: the Review banner's Get words asks which way (Content, or Words on the next unit)", () => {
+test("no new words left for the goal: the Review banner's Get words asks which way (the Get more words box)", () => {
   const vocab = read("web/js/pages/vocab.js");
   assert.match(vocab, /getWords = !ready && o\.askable && noneLeft;/);
   assert.match(vocab, /banner\.classList\.toggle\("out", getWords\)/);
   assert.match(vocab, /getWords \? "Get words"/);
-  assert.match(vocab, /if \(getWords\) openGetWords\(\); else startReview\(\);/);
-  // (the owner, 2026-11-28: "ask if you want to find content to sentence mine ... or send you to the Words tab in Content")
-  assert.match(vocab, /<strong>Learn from what you watch and read<\/strong>/);
-  assert.match(vocab, /<strong>Learn the most common words<\/strong>/);
-  assert.match(vocab, /location\.hash = empty \? "#\/library\?show=youtube" : "#\/library";/, "with nothing in Content, a kind that points at the + button");
-  assert.match(vocab, /location\.hash = "#\/library\?show=courses&unit=next";/);
+  assert.match(vocab, /if \(getWords\) openGetWords\(\{ chooseFolder: folderSheet \}\); else startReview\(\);/);
+  // (the owner, 2026-11-30: the same ways as the games' Get more words, in the app's plain look: morewords.test.mjs)
+  assert.match(vocab, /return openMoreWords\(\{ look: "plain", chooseFolder, findWords: \(\) => \{ location\.hash = CONTENT_WORDS; \} \}\);/);
+  assert.match(read("web/js/review/morewords.js"), /export const CONTENT_WORDS = "#\/library\?show=courses&unit=next";/);
   const panel = read("web/js/components/coursepanel.js");
   assert.match(panel, /if \(openNext\) \{/);
   assert.match(panel, /if \(next\) \{ drawUnit\(next\.n\); return; \}/);

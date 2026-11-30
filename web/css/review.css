@@ -947,7 +947,8 @@ body.rv-open { overflow: hidden; }
   .rp-practising .farmp-foot { flex: none; }
   .rp-practising .rp-doing { min-height: 18px; } /* (its place kept while it says nothing: the pond doesn't shift) */
 }
-/* "Get words" on the Review banner (pages/vocab.js openGetWords): two ways to get more words, as full-width rows */
+/* "Get more words" in the app's plain look (review/morewords.js look "plain": the Review banner's Get words on the Vocab
+   page): the same two ways as the game's box, as full-width rows */
 .gw { display: flex; flex-direction: column; margin: 0 calc(-1 * var(--s-24)); }
 .gw-opt { display: flex; align-items: center; gap: var(--s-12); width: 100%; min-height: 0; padding: var(--s-16) var(--s-24); border: 0; border-radius: 0;
   background: none; color: var(--ink); text-align: start; white-space: normal; }
@@ -957,6 +958,4 @@ body.rv-open { overflow: hidden; }
 .gw-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--s-4); }
 .gw-text strong { font-size: var(--fs-16); font-weight: 600; }
 .gw-text span { font-size: var(--fs-14); font-weight: 400; line-height: var(--lh-text); color: var(--ink-2); }
-.gw-text .gw-empty { color: var(--teal); font-weight: 600; }
-.gw-text .gw-empty[hidden] { display: none; }
 .rv-panel-actions .rv-practice { background: var(--teal); color: #fff; }
