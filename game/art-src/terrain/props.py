@@ -579,12 +579,17 @@ from props_more import MORE  # noqa: E402  (the variety props, drawn the same wa
 PROPS.update(MORE)
 
 
-def build():
-    """Write every prop's PNG; returns {name: (shadow layer, object layer)} for the .aseprite sources."""
+def build(recipe=False):
+    """Write every prop's PNG; returns {name: (shadow layer, object layer)} for the .aseprite sources. The ones in
+    terrain.HAND_DRAWN are skipped (their art is hand-drawn now) unless recipe=True."""
     from PIL import Image
+    from terrain import HAND_DRAWN
     OUT.mkdir(parents=True, exist_ok=True)
     layers = {}
     for name, fn in PROPS.items():
+        if not recipe and f"prop_{name}" in HAND_DRAWN:
+            print("kept the hand-drawn", f"prop_{name}")
+            continue
         im = Image.fromarray(fn(), "RGBA")
         im.save(OUT / f"prop_{name}.png")
         layers[name] = LAST["layers"]

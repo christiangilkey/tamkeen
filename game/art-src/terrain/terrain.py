@@ -2671,9 +2671,17 @@ ASEPRITE = "C:/Program Files (x86)/Steam/steamapps/common/Aseprite/Aseprite.exe"
 ASE = HERE / "aseprite"
 
 
-def build(ids=None, aseprite=False) -> None:
+# Redrawn by hand to game/ART-STYLE.md (the championship hall redraw, 2026-11-29; plans and how in
+# game/art-src/hall/plans/): their recipes here are superseded, and build skips them so it can't draw over the
+# hand-drawn art. `build ... --recipe` brings back the old recipe pictures.
+HAND_DRAWN = {"stone_floor", "hall_wall", "carpet", "prop_banner", "prop_statue_knight", "prop_shelf_books",
+              "prop_counter", "prop_chest", "prop_armor_stand", "prop_weapon_rack"}
+
+
+def build(ids=None, aseprite=False, recipe=False) -> None:
     """Every terrain's sheets (and the props) into web/game-art/battle/terrain/; with aseprite=True also the
-    layered .aseprite sources into game/art-src/terrain/aseprite/ (made by Aseprite itself, in batch mode)."""
+    layered .aseprite sources into game/art-src/terrain/aseprite/ (made by Aseprite itself, in batch mode).
+    The HAND_DRAWN pictures are left alone unless recipe=True."""
     import subprocess
     import tempfile
     tmp = Path(tempfile.mkdtemp(prefix="terrain_"))
@@ -2686,6 +2694,9 @@ def build(ids=None, aseprite=False) -> None:
 
     for tid, t in all_terrains().items():
         if ids and tid not in ids:
+            continue
+        if tid in HAND_DRAWN and not recipe:
+            print("kept the hand-drawn", tid)
             continue
         sheets = [t.sheet(f) for f in range(t.frames)]
         save(sheets[0], OUT / f"{tid}.png")
@@ -2716,7 +2727,7 @@ def build(ids=None, aseprite=False) -> None:
         print("built", tid)
     if not ids or "props" in ids:  # (one extra prop: its own name, prop_<name>)
         import props
-        for name, (shadow, obj) in props.build().items():
+        for name, (shadow, obj) in props.build(recipe).items():
             if aseprite:
                 h, w = obj.shape[:2]
                 jobs.append((ASE / f"prop_{name}.aseprite", w, h,
@@ -2734,6 +2745,9 @@ def build(ids=None, aseprite=False) -> None:
     for m in extra_modules():
         for name, fn in getattr(m, "PROPS", {}).items():
             if not pick(f"prop_{name}"):
+                continue
+            if f"prop_{name}" in HAND_DRAWN and not recipe:
+                print("kept the hand-drawn", f"prop_{name}")
                 continue
             import props
             arr = fn()
@@ -2790,7 +2804,8 @@ def build(ids=None, aseprite=False) -> None:
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else "build"
     if cmd == "build":
-        build([a for a in sys.argv[2:] if not a.startswith("--")], aseprite="--aseprite" in sys.argv)
+        build([a for a in sys.argv[2:] if not a.startswith("--")], aseprite="--aseprite" in sys.argv,
+              recipe="--recipe" in sys.argv)
     elif cmd == "preview":
         import preview
         preview.main(sys.argv[2:])
