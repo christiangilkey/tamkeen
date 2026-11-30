@@ -1,0 +1,2 @@
+# What's new, for the release of the redrawn fishing spots (pond_rework; the owner, 2026-11-30): the line whatsnew.js gets at that release
+676d77fa	Sechs Angelplätze neu gezeichnet, jeder mit eigenem Wetter

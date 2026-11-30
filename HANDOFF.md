@@ -10663,6 +10663,24 @@ their whole party. And something indicating that they're like the best."
 
 ## The fishing spots redrawn as places (prototype `pond_rework`, 2026-11-30, NOT released; the fishing chat)
 
+**Its release (the owner, 2026-11-30, by the main chat: release in the next update).** The main chat flips `released`
+in `web/js/prototype.js` in the release worktree; nothing else has to change (`tests/js/pondscenes.test.mjs` holds on
+both sides of the switch; all tests pass with it on). The what's-new line "Six fishing spots redrawn, with their own
+weather" has its 16 translations waiting in `tools/i18n/tr/<code>/pond-rework-release.txt` (unused until the line is in
+`whatsnew.js`). Checked before it in a real window at phone size: Arabic, lighting Simple and Off at all six spots,
+small, winged and tall creatures at Ember springs, "reduce motion", and the released setting with prototype mode off.
+**Dead once released, to remove in a later clean-up (not with the release: tests and the art list name them):** the 20
+layered backdrops `web/game-art/habitat/{shore,forest,oasis,meadow,harbour}/{sky,far,mid,ground}.png` (only the pond's
+old branch drew them) with `game/art-src/habitat/harbour/`, their entries in `data.js` (`HABITAT.themes`, `layers`,
+the `habitat/...` lines of `artFiles`), `tools/game_art/world.py`'s habitat layers; in `fishing-ui.js` the branch for
+`scene === null` (`drawBackdrop`, `SCENE_LIGHTS`, `paintedAs`, `waterLook`/`waterArt`, `lookMix`, `LIFT`, the `old`
+ambient in `lightScene`, `loadScene`'s layer loading); in `daylight.js` `SCENE_LIGHTS`, `DAY_PAINTED`, `paintedAs`,
+`lookMix` and the backdrop looks if nothing else uses them, in `daylight-ui.js` `drawBackdrop`; in `fishdata.js` each
+pond's `scene`, the old names and water colours and `LANTERN_BAY`'s `scene` (then `pondscenes.js` `SPOT_NAMES`,
+`FISH_NAMES`, `ROD_NAMES`, `applyPondRework` and `reworkOn` can be folded into the data); the tests that pin them
+(`boat.test.mjs` the harbour layers, `daylight.test.mjs`, `lighting.test.mjs`, `fishing.test.mjs` and
+`trophyfish.test.mjs` the old names). `habitat/rain.png`, `sun.png`, `moon.png` and the clouds are not part of this.
+
 The owner: "The fishing locations and backgrounds need a rework, and they also need to interact with the new lighting
 and weather systems ... remnants of when we were making this a cyberpunk kind of app. Now it's supposed to be more
 fantasy themed." His picks (pictures `pond-rework-decision-*.png`, `pond-rework-r2-*.png`, `pond-rework-r3-*.png` in
