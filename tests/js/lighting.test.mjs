@@ -5,7 +5,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { AUTO_KEY, GRADE, KEYS, LEVELS, LEVEL_KEY, SLOW_FRAME, STEP_MS, WARM_MS, autoLevel, chosenLevel, dayOf, frameWatch, goldenOf,
-  gradeAt, lightingLevel, middayOf, rainyGrade, setLightingLevel, stepDown } from "../../web/js/game/lighting.js";
+  gradeAt, lightingLevel, middayOf, rainyGrade, setLightingLevel, stepDown, FIREFLY_SPAN, fireflyShare, firefliesAt } from "../../web/js/game/lighting.js";
+import { nightShare } from "../../web/js/game/daylight.js";
 import { PROTOTYPES } from "../../web/js/prototype.js";
 
 const src = (f) => readFileSync(new URL(`../../web/js/${f}`, import.meta.url), "utf8");
@@ -89,5 +90,52 @@ test("drawn into the habitat outside only, after everything standing, with the o
   assert.ok(h.indexOf("lightHook.collect = null") > 0 && h.indexOf("finally { lightHook.halo = false; }") > 0, "the hooks always switched back");
   const ui = src("game/lighting-ui.js");
   assert.match(ui, /imageSmoothingEnabled = false;\n  ctx\.globalCompositeOperation = "multiply";/, "the light map drawn up crisp: each art pixel lit as one");
-  assert.match(ui, /const n = calm \|\| rain \? 0/, "no dust or fireflies with reduce motion");
+  assert.match(ui, /const t = now \/ 1000, still = calm \|\| rain \|\| !particles;/, "no dust or fireflies with reduce motion, in the rain or where a scene asks for none");
+});
+
+test("fireflies only at night (the owner, 2026-11-30: \"they should only be a nighttime thing\"), coming out as it falls", () => {
+  for (const h of [6.9, 9, 12, 15, 17.5, 18.5, 19]) assert.equal(fireflyShare(nightShare(h)), 0, `none at ${h}`);
+  for (const h of [20, 22, 0, 3, 5.9]) assert.equal(fireflyShare(nightShare(h)), 1, `all night: ${h}`);
+  const dusk = fireflyShare(nightShare(19.8)), dawn = fireflyShare(nightShare(6.3));
+  assert.ok(dusk > 0 && dusk < 1 && dawn > 0 && dawn < 1, "faded in at dusk and out at dawn");
+});
+
+test("at night always some, but few and far between: 2 to 4 on a phone-width scene, spread out, each glowing a while", () => {
+  let total = 0, frames = 0, most = 0, fewest = 99, closest = 999;
+  for (let now = 0; now < 600000; now += 700) for (const cam of [0, 133, 400]) {
+    const lit = firefliesAt(now, cam, 320, 144).filter((f) => f.a > 0.3);
+    total += lit.length; frames++; most = Math.max(most, lit.length); fewest = Math.min(fewest, lit.length);
+    for (let i = 0; i < lit.length; i++) for (let j = i + 1; j < lit.length; j++) closest = Math.min(closest, Math.hypot(lit[i].x - lit[j].x, lit[i].y - lit[j].y));
+    for (const f of lit) assert.ok(f.y >= 8 && f.y <= 136 && f.a <= 1);
+  }
+  const mean = total / frames;
+  assert.ok(mean >= 2 && mean <= 4, `about 2 to 4 at a time (${mean.toFixed(2)})`);
+  assert.ok(most <= 6, `never a swarm (${most})`);
+  assert.ok(closest > 18, `no clusters: at least 18 px apart (${closest.toFixed(1)})`);
+  assert.equal(FIREFLY_SPAN, 64);
+  // each one glows for seconds, not a blink
+  const one = (now) => firefliesAt(now, 0, 320, 144).length;
+  let changes = 0;
+  for (let now = 0; now < 60000; now += 250) if (one(now) !== one(now + 250)) changes++;
+  assert.ok(changes < 60, `they come and go slowly (${changes} changes a minute)`);
+});
+
+test("the dust by day: faint and few, no glow and no blinking (nothing like a firefly)", () => {
+  const ui = src("game/lighting-ui.js");
+  const dust = ui.slice(ui.indexOf("// the dust:"), ui.indexOf("// the fireflies:"));
+  assert.ok(dust.length > 100 && !/createRadialGradient/.test(dust), "no halo round a speck of dust");
+  assert.match(dust, /Math\.round\(10 \* \(1 - Math\.min\(1, share \* 2\)\)\)/, "ten at most, none at night");
+});
+
+test("the pond's hooks: a colour per light, its own darkness, no particles, any height", () => {
+  const ui = src("game/lighting-ui.js"), dl = src("game/daylight-ui.js");
+  assert.match(ui, /for \(const \[x0, y, r, a, gy, rgb\] of lights\)/, "a light's own colour in the light map");
+  assert.match(ui, /function pool\(m, x, y, r, s, rgb = null\)/);
+  assert.match(ui, /for \(const \[x, y, r, a, , own\] of lights\)/, "and in its halo");
+  assert.match(ui, /const g = ambient \? \{ \.\.\.g0, amb: ambient \} : g0;/, "a scene's own darkness");
+  assert.match(ui, /particles = true \}\) \{/);
+  assert.match(ui, /AH = H \/ px;/, "the scene's own height");
+  assert.ok(!/18 \+ sy0 \* 116/.test(ui) && !/const lean = 144 \*/.test(ui), "no 144-row village height left in it");
+  assert.match(dl, /lightHook\.collect\.push\(\[l\[0\], l\[1\], l\[2\], l\[3\] \* k, l\[4\], l\[5\] \|\| \(rgb === WARM \? undefined : rgb\)\]\)/,
+    "glows passes a light's colour on: the trail's waystones light the ground blue");
 });

@@ -109,5 +109,30 @@ export const dayOf = (g, share) => (1 - share) * Math.max(0, Math.min(1, (g.sun 
 /** Golden hour (around 5:30 pm) and the morning (around 7 am), 0..1: the long, warm shafts of light. */
 export const goldenOf = (hour) => Math.max(0, 1 - Math.abs(hour - 17.6) / 1.8);
 export const morningOf = (hour) => Math.max(0, 1 - Math.abs(hour - 7.2) / 1.4);
+/** How far up the fireflies are (the owner, 2026-11-30: "they should only be a nighttime thing ... few and far
+ * between"): none by day, at golden hour or early dusk; they come out as the night falls (from about 7:30 pm) and are
+ * gone by about 6:45 am. `share`: daylight.js nightShare. */
+export const fireflyShare = (share) => Math.max(0, Math.min(1, (share - 0.6) / 0.3));
+/** One firefly to every FIREFLY_SPAN art pixels of the world (a phone-width scene, 320 px, holds 5 places, of which 2
+ * to 4 are lit at a time): each place glows softly for a few seconds, fades, and comes back somewhere else in its own
+ * stretch, so they never bunch up. */
+export const FIREFLY_SPAN = 64;
+const ffHash = (k, n) => { const x = Math.sin(k * 127.1 + n * 311.7) * 43758.5453; return x - Math.floor(x); };
+/** The fireflies lit at `now` (ms) in a view `w` x `h` art pixels starting at `cam` in the world: [{ x, y, a }] in the
+ * world's pixels, `a` how bright (0..1, before fireflyShare). */
+export function firefliesAt(now, cam, w, h) {
+  const out = [];
+  for (let k = Math.floor(cam / FIREFLY_SPAN) - 1; k <= Math.floor((cam + w) / FIREFLY_SPAN) + 1; k++) {
+    const period = 10000 + ffHash(k, 1) * 5000, t = now + ffHash(k, 2) * period;
+    const round = Math.floor(t / period), age = t % period;
+    const fadeIn = 1400, hold = 2500 + ffHash(k * 31 + round, 5) * 2500, fadeOut = 1600;
+    if (age > fadeIn + hold + fadeOut) continue; // (dark for the rest of its round)
+    const env = age < fadeIn ? age / fadeIn : age < fadeIn + hold ? 1 : 1 - (age - fadeIn - hold) / fadeOut;
+    const x = k * FIREFLY_SPAN + (0.25 + 0.5 * ffHash(k * 7 + round, 3)) * FIREFLY_SPAN + Math.sin(now / 2000 + k) * 4;
+    const y = 14 + ffHash(k * 13 + round, 4) * (h - 28) + Math.sin(now / 1400 + k * 1.3) * 3;
+    out.push({ x, y, a: env * (0.85 + 0.15 * Math.sin(now / 500 + k)) });
+  }
+  return out.filter((f) => f.x >= cam - 4 && f.x <= cam + w + 4);
+}
 /** The shafts at midday (paler, steeper), 0..0.9. */
 export const middayOf = (g, share) => Math.max(0, Math.min(1, (g.sun - 0.4) / 0.4)) * (1 - share) * 0.9;

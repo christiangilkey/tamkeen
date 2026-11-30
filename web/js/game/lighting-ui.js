@@ -7,12 +7,13 @@
 // tilt as they cross it); the sun is far away (it drifts at a tenth of the ground's speed); the lens's glints lie on the
 // line from the sun through the middle of the screen, mirrored, so they slide the other way; the colour fringe belongs to
 // the lens (radial from the middle of the screen, a little stronger while the camera pans); leaf shadows move with the
-// ground; dust and fireflies sit at two depths. Haze, vignette and the soft top edge belong to the camera.
+// ground; the dust sits at two depths, the fireflies (night only, a few at a time) in the world. Haze, vignette and the soft
+// top edge belong to the camera.
 //
 // "simple" keeps the light map, the colour, the halos, the vignette and the fireflies; "full" adds the rest. With
 // "reduce motion" nothing drifts, sways or blinks (no dust or fireflies; shafts, shadows and glints hold still).
 
-import { dayOf, goldenOf, gradeAt, middayOf, morningOf, rainyGrade } from "./lighting.js";
+import { dayOf, fireflyShare, firefliesAt, goldenOf, gradeAt, middayOf, morningOf, rainyGrade } from "./lighting.js";
 
 const lerp = (a, b, t) => a + (b - a) * t;
 const canvases = {};
@@ -52,9 +53,10 @@ function dapplePattern() {
  * smoothing so each art pixel is lit as one. Then the colour: the scene laid lightly over itself (richer colour), warm
  * soft light from the sun's side (the top left, where the art is lit from) and cool on the far side. `cam`: the view's
  * left edge in the world; `share`: daylight.js nightShare. */
-export function lightMap(ctx, { w, h, cam, hour, lights = [], share = 0, rain = false, now = 0, calm = false, lv = "full" }) {
+export function lightMap(ctx, { w, h, cam, hour, lights = [], share = 0, rain = false, now = 0, calm = false, lv = "full", ambient = null }) {
   level = lv;
-  const g = rain ? rainyGrade(gradeAt(hour)) : gradeAt(hour);
+  const g0 = rain ? rainyGrade(gradeAt(hour)) : gradeAt(hour);
+  const g = ambient ? { ...g0, amb: ambient } : g0; // (`ambient`: a scene's own colour in place of the hour's, a cave's darkness)
   const c = canvasOf("map", w, h), m = c.ctx;
   m.globalCompositeOperation = "source-over";
   m.fillStyle = `rgb(${g.amb.map(Math.round).join(",")})`;
@@ -76,17 +78,18 @@ export function lightMap(ctx, { w, h, cam, hour, lights = [], share = 0, rain = 
   }
   if (lights.length) {
     m.globalCompositeOperation = "lighter";
-    for (const [x0, y, r, a, gy] of lights) {
+    for (const [x0, y, r, a, gy, rgb] of lights) { // (`rgb`: the light's own colour, a waystone's blue, a crystal's pink; none: warm)
       const x = x0 - cam;
       if (x < -r * 3 || x > w + r * 3) continue;
       const R = r * (gy != null ? 1.15 : 0.9), s = Math.min(1, a * 1.5);
+      const [c0, c1, c2] = rgb ? [rgb, rgb.map((v) => Math.round(v * 0.94)), rgb.map((v) => Math.round(v * 0.8))] : [[255, 214, 150], [240, 160, 110], [200, 120, 90]];
       const gr = m.createRadialGradient(x, y, 0, x, y, R);
-      gr.addColorStop(0, `rgba(255, 214, 150, ${s})`);
-      gr.addColorStop(0.5, `rgba(240, 160, 110, ${s * 0.45})`);
-      gr.addColorStop(1, "rgba(200, 120, 90, 0)");
+      gr.addColorStop(0, `rgba(${c0}, ${s})`);
+      gr.addColorStop(0.5, `rgba(${c1}, ${s * 0.45})`);
+      gr.addColorStop(1, `rgba(${c2}, 0)`);
       m.fillStyle = gr;
       m.fillRect(x - R, y - R, R * 2, R * 2);
-      if (gy != null) pool(m, x, gy, r * 1.4, s * 0.8);
+      if (gy != null) pool(m, x, gy, r * 1.4, s * 0.8, rgb);
     }
   }
   m.globalCompositeOperation = "source-over";
@@ -110,13 +113,13 @@ export function lightMap(ctx, { w, h, cam, hour, lights = [], share = 0, rain = 
   ctx.restore();
 }
 /** A flat ellipse of light on the ground under a lamp or in front of a lit window. */
-function pool(m, x, y, r, s) {
+function pool(m, x, y, r, s, rgb = null) {
   m.save();
   m.translate(x, y);
   m.scale(1, 0.42);
   const gr = m.createRadialGradient(0, 0, 0, 0, 0, r);
-  gr.addColorStop(0, `rgba(255, 200, 130, ${s})`);
-  gr.addColorStop(1, "rgba(255, 170, 110, 0)");
+  gr.addColorStop(0, `rgba(${rgb || [255, 200, 130]}, ${s})`);
+  gr.addColorStop(1, `rgba(${rgb ? rgb.map((v) => Math.round(v * 0.85)) : [255, 170, 110]}, 0)`);
   m.fillStyle = gr;
   m.fillRect(-r, -r, r * 2, r * 2);
   m.restore();
@@ -124,13 +127,13 @@ function pool(m, x, y, r, s) {
 
 /** The air round each light (its bloom): a soft halo over the lit scene, in place of daylight-ui.js's plain glow.
  * `k`: how far up the lights are (0..1); `rgb`: the light's colour. */
-export function halos(ctx, lights, k, rgb = [255, 210, 130]) {
+export function halos(ctx, lights, k, col = [255, 210, 130]) {
   if (!(k > 0)) return;
   const full = level === "full";
   ctx.save();
   ctx.globalCompositeOperation = "lighter";
-  for (const [x, y, r, a] of lights) {
-    const R = r * (full ? 1.4 : 1), s = a * k * (full ? 0.85 : 0.6);
+  for (const [x, y, r, a, , own] of lights) {
+    const R = r * (full ? 1.4 : 1), s = a * k * (full ? 0.85 : 0.6), rgb = own || col; // (a light's own colour first)
     const g = ctx.createRadialGradient(x, y, 0, x, y, R);
     g.addColorStop(0, `rgba(255, 246, 220, ${s})`);
     g.addColorStop(0.18, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${s * 0.6})`);
@@ -145,8 +148,8 @@ const motion = { cam: null, t: 0, mot: 0 }; // (how fast the camera pans: the fr
 /** The finish over the whole view, in screen pixels: the bright-pass glow, the haze and the light shafts, the soft top
  * edge, the lens's fringe and the sun's glints (by day), the vignette, then dust by day and fireflies at night (whole art
  * pixels). `cam`: the view's left edge in the world; `share`: daylight.js nightShare. */
-export function finish(ctx, { hour, share = 0, cam = 0, now = 0, calm = false, rain = false, lv = "full" }) {
-  const C = ctx.canvas, W = C.width, H = C.height, px = W / 320;
+export function finish(ctx, { hour, share = 0, cam = 0, now = 0, calm = false, rain = false, lv = "full", particles = true }) {
+  const C = ctx.canvas, W = C.width, H = C.height, px = W / 320, AH = H / px; // (px: screen pixels per art pixel; AH: the scene's height in art pixels)
   const full = lv === "full";
   const g = gradeAt(hour), golden = goldenOf(hour), morning = morningOf(hour), dk = dayOf(g, share);
   const dtm = Math.max(1, now - (motion.t || now - 16));
@@ -183,7 +186,7 @@ export function finish(ctx, { hour, share = 0, cam = 0, now = 0, calm = false, r
     ctx.globalCompositeOperation = "screen";
     const sway = calm ? 0 : Math.sin(now / 4200) * 2;
     const col = mid > Math.max(golden, morning) ? [255, 248, 222] : golden >= morning ? [255, 200, 120] : [255, 214, 180];
-    const lean = 144 * lerp(0.55, 0.26, Math.max(0, Math.min(1, (g.sun - 0.35) / 0.65))); // (art px: a low sun, a long lean)
+    const lean = AH * lerp(0.55, 0.26, Math.max(0, Math.min(1, (g.sun - 0.35) / 0.65))); // (art px: a low sun, a long lean)
     const span = 130, hash = (k, n) => { const x = Math.sin(k * 127.1 + n * 311.7) * 43758.5453; return x - Math.floor(x); };
     for (let k = Math.floor((cam - 80) / span) - 1; k <= Math.floor((cam + 320 + lean) / span) + 1; k++) {
       const wid = 10 + hash(k, 1) * 24, a = 0.12 + hash(k, 2) * 0.12, gx = k * span + hash(k, 3) * 70;
@@ -262,30 +265,31 @@ export function finish(ctx, { hour, share = 0, cam = 0, now = 0, calm = false, r
   ctx.globalCompositeOperation = "multiply";
   ctx.fillStyle = vg;
   ctx.fillRect(0, 0, W, H);
-  // Dust motes by day (full) and fireflies at night: whole art pixels on the scene's grid, at two depths.
-  const night = share > 0.6;
-  const n = calm || rain ? 0 : night ? (full ? 16 : 8) : full ? 22 : 0;
-  const t = now / 1000;
-  for (let i = 0; i < n; i++) {
+  // Dust by day (full) and fireflies at night: whole art pixels on the scene's grid; none with reduce motion, in the rain,
+  // or where the scene asks for none (`particles: false`, a cave).
+  const t = now / 1000, still = calm || rain || !particles;
+  // the dust: a few faint, slow specks drifting in the light, at two depths; no glow and no blinking (nothing like a firefly)
+  const dust = still || !full ? 0 : Math.round(10 * (1 - Math.min(1, share * 2)));
+  for (let i = 0; i < dust; i++) {
     const sx0 = (i * 97.3) % 1, sy0 = (i * 57.9) % 1;
-    let x = sx0 * 360 + Math.sin(t * 0.3 + i) * 14 + t * (night ? 2 : 4) - cam * (i % 2 ? 1.2 : 0.9);
+    let x = sx0 * 360 + Math.sin(t * 0.3 + i) * 14 + t * 4 - cam * (i % 2 ? 1.2 : 0.9);
     x = Math.round((((x % 360) + 360) % 360) - 20);
-    const y = Math.round(18 + sy0 * 116 + Math.sin(t * (night ? 0.6 : 0.25) + i * 1.7) * (night ? 8 : 5));
-    const tw = 0.5 + 0.5 * Math.sin(t * (night ? 2.2 : 1.3) + i * 2.1);
-    if (night) {
-      const a = tw * 1.4 - 0.4;
-      if (a <= 0) continue;
-      const X = x * px, Y = y * px;
-      ctx.globalCompositeOperation = "lighter";
-      const gr = ctx.createRadialGradient(X + px / 2, Y + px / 2, 0, X + px / 2, Y + px / 2, px * 4);
-      gr.addColorStop(0, `rgba(200, 255, 120, ${0.35 * a})`); gr.addColorStop(1, "rgba(200, 255, 120, 0)");
-      ctx.fillStyle = gr; ctx.fillRect(X - px * 4, Y - px * 4, px * 9, px * 9);
-      ctx.fillStyle = `rgba(230, 255, 150, ${Math.min(1, a)})`;
+    const y = Math.round(14 + sy0 * (AH - 28) + Math.sin(t * 0.25 + i * 1.7) * 5);
+    ctx.globalCompositeOperation = "screen";
+    ctx.fillStyle = `rgba(255, 240, 214, ${(0.12 + 0.12 * Math.sin(t * 0.4 + i * 2.1)) * (0.6 + golden * 0.5 + morning * 0.3)})`;
+    ctx.fillRect(x * px, y * px, px, px);
+  }
+  // the fireflies: only at night, a few at a time, each in its own stretch of the world (lighting.js firefliesAt)
+  const ff = still ? 0 : fireflyShare(share);
+  if (ff > 0.01) {
+    ctx.globalCompositeOperation = "lighter";
+    for (const f of firefliesAt(now, cam, 320, AH)) {
+      const a = f.a * ff, X = Math.round(f.x - cam) * px, Y = Math.round(f.y) * px, c = X + px / 2, cy = Y + px / 2;
+      const gr = ctx.createRadialGradient(c, cy, 0, c, cy, px * 5);
+      gr.addColorStop(0, `rgba(210, 255, 130, ${0.3 * a})`); gr.addColorStop(1, "rgba(210, 255, 130, 0)");
+      ctx.fillStyle = gr; ctx.fillRect(c - px * 5, cy - px * 5, px * 10, px * 10);
+      ctx.fillStyle = `rgba(235, 255, 170, ${Math.min(1, 0.9 * a)})`;
       ctx.fillRect(X, Y, px, px);
-    } else {
-      ctx.globalCompositeOperation = "screen";
-      ctx.fillStyle = `rgba(255, 236, 190, ${(0.25 + 0.55 * tw) * (0.4 + golden * 0.6 + morning * 0.4)})`;
-      ctx.fillRect(x * px, y * px, px, px);
     }
   }
   ctx.restore();

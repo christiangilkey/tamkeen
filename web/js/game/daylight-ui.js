@@ -85,16 +85,17 @@ export function rainDrops(ctx, img, x, y, w, h, now, opts = {}) {
   ctx.restore();
 }
 /** How `glows` behaves while a scene is drawn with the lighting (prototype "hd_lighting"): `collect`, an array to put
- * each light in ([x, y, r, strength as far up as the night is, ground line?]) instead of drawing it; `halo`, draw them
+ * each light in ([x, y, r, strength as far up as the night is, ground line?, its own colour?]) instead of drawing it; `halo`, draw them
  * as lighting-ui.js halos. Both off: the plain glow, as before. */
 export const lightHook = { collect: null, halo: false };
 /** The lights after dark: a warm glow (or `rgb`) round each [x, y, radius, strength], as bright as the night is far
  * on (`dark`), added to the picture so they shine through the night's shade. */
-export function glows(ctx, lights, dark, rgb = [255, 210, 130]) {
+const WARM = [255, 210, 130]; // (the lights' usual warm glow)
+export function glows(ctx, lights, dark, rgb = WARM) {
   const k = Math.min(1, dark / NIGHT_DARK);
   // (prototype "hd_lighting", lighting-ui.js: the scene first asks for its lights, for its light map, then draws them
   // again as halos over the lit scene)
-  if (lightHook.collect) { if (k > 0) for (const l of lights) lightHook.collect.push([l[0], l[1], l[2], l[3] * k, l[4]]); return; }
+  if (lightHook.collect) { if (k > 0) for (const l of lights) lightHook.collect.push([l[0], l[1], l[2], l[3] * k, l[4], l[5] || (rgb === WARM ? undefined : rgb)]); return; }
   if (lightHook.halo) { halos(ctx, lights, k, rgb); return; }
   if (!(k > 0) || !lights.length) return;
   ctx.save();
