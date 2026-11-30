@@ -234,10 +234,13 @@ export function openPond(opts = {}) {
    * the grotto it is always night. `lamps`: [x, y, r, strength, ground line?] */
   function lightScene(lamps, hour, gloom, rain, now, still, lv) {
     const cave = !!scene.spot.dark, k = Math.min(1, gloom / NIGHT_DARK);
-    lightMap(ctx, { w: W, h: H, cam: 0, hour: cave ? 22.5 : hour, lights: lamps.map(([x, y, r, a, gy]) => [x, y, r, a * k, gy]), share: cave ? 1 : nightShare(hour), rain, now, calm: still, lv });
-    scene.glow(ctx, k);
+    // (the spot's coloured lights, crystals and the blue caps, are lights like any lamp, in their own colour: they
+    // light the ground and whoever stands near, lighting-ui.js)
+    const all = [...lamps, ...(scene.spot.glows || []).map(([x, y, r, a, rgb]) => [x, y, r, a, undefined, rgb])];
+    lightMap(ctx, { w: W, h: H, cam: 0, hour: cave ? 22.5 : hour, lights: all.map(([x, y, r, a, gy, rgb]) => [x, y, r, a * k, gy, rgb]), share: cave ? 1 : nightShare(hour),
+      rain, now, calm: still, lv, ...(scene.spot.ambient ? { ambient: scene.spot.ambient } : {}) });
     if (rain) rainShade(ctx, 0, 0, W, H);
-    halos(ctx, lamps, k);
+    halos(ctx, all, k);
   }
   function loadScene() {
     const spot = spotOf(pondId), at = pondId;
@@ -550,6 +553,7 @@ export function openPond(opts = {}) {
       scene.draw(ctx, now, { night: gloom > 0, calm: still });
       if (!lit && gloom > 0) nightShade(ctx, 0, 0, W, H, gloom);
       if (!lit && rain) rainShade(ctx, 0, 0, W, H);
+      if (!lit) scene.glow(ctx, Math.min(1, gloom / NIGHT_DARK)); // (lighting off: the crystals and blue caps as a plain glow)
       const hit = scene.drop(now, wx, still);
       if (hit) sc.rings.push({ x: hit.x, y: hit.y, r: 1, life: 0.7 });
     } else {
@@ -591,7 +595,11 @@ export function openPond(opts = {}) {
       const going = !!trip;
       const bx = going ? tripAt(trip, now, BOAT_REST, W).x : BOAT_REST;
       const top = BOAT_WATER - BOAT_LINE + (going ? 0 : boatBob(now));
-      drawBoat(ctx, art.boat, bx, top, now, going);
+      if (art.boat) drawBoat(ctx, art.boat, bx, top, now, going);
+      else { // (its picture not here yet, or lost: a plain hull, so the creature never stands on bare water)
+        ctx.fillStyle = "#7a4e2c"; ctx.fillRect(bx + 6, top + BOAT_DECK.y, BOAT_DECK.x + 12, 4);
+        ctx.fillStyle = "#46291a"; ctx.fillRect(bx + 10, top + BOAT_DECK.y + 4, BOAT_DECK.x + 4, BOAT_LINE - BOAT_DECK.y - 4);
+      }
       stand.x = bx + BOAT_DECK.x;
       stand.y = top + BOAT_DECK.y;
       lights.push(...boatLightsAt(bx, top).slice(0, 2)); // (its cabin's windows, as in the village; the bow lantern is behind the creature here)
@@ -703,7 +711,7 @@ export function openPond(opts = {}) {
     }
     if (scene) { // the spot's own weather (mist, fog, lightning, drips), then the lighting's finish over the whole view
       scene.weather(ctx, now, wx, still);
-      if (lit) lightFinish(ctx, { hour: scene.spot.dark ? 22.5 : hour, share: scene.spot.dark ? 1 : nightShare(hour), cam: 0, now, calm: still, rain, lv });
+      if (lit) lightFinish(ctx, { hour: scene.spot.dark ? 22.5 : hour, share: scene.spot.dark ? 1 : nightShare(hour), cam: 0, now, calm: still, rain, lv, ...(scene.spot.dark ? { particles: false } : {}) }); // (no dust or fireflies in a cave)
     }
   }
 

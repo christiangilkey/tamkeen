@@ -10673,9 +10673,14 @@ the glyph pool, Mistmere's mushrooms with only the blue caps glowing.
   bank, water, fish, dock and creature, then `scene.glow`, the rain's grey, `halos`; `lightFinish` last. Lighting off on
   the device: `nightShade` over the scene and the old shaded `front` for the dock and creature. `gloom` is the night's
   share, always full in the grotto. The rain is daylight-ui.js `rainDrops` as before, its warm lamps the spot's.
-  Not done: the automatic step-down for slow phones (`frameWatch`) is not wired here; the lighting chat offered a
-  colour per light, `particles: false` and an `ambient` colour for the cave, not landed when this was written (the
-  grotto uses `scene.glow` and the village's night colour meanwhile, and shows fireflies).
+  Since 2026-11-30 (the lighting chat's 06714193e): the spot's `glows` go to `lightMap` and `halos` as lights with
+  their own colour (`[x, y, r, a, undefined, rgb]`), the grotto has its own darkness (`ambient`) and no dust or
+  fireflies (`particles: false`); `scene.glow` is only for a device with the lighting off. Not done: the automatic
+  step-down for slow phones (`frameWatch`) is not wired here.
+- **The dock and the boat cannot go missing** (the owner's phone showed the creature on bare water at the old Lantern
+  bay): the boat's picture missing draws a plain hull (as the dock's draws plain planks); the test pins the order
+  scene, dock or boat, creature, light, rain, weather. Seen at phone size with a hatchling, a grown creature and a
+  winged one (a griffin), by day, at night and in rain, at all five spots: `pond-rework-built-3-creatures.png`.
 - **Names** (display only, ids kept): `applyPondRework()` runs as pondscenes.js loads: `SPOT_NAMES`, `FISH_NAMES`
   (angelfish, plasma_lionfish, static_shrimp), `ROD_NAMES` (neon). 16 languages: `tools/i18n/tr/*/pond-rework.txt`.
 - **Art** (method A): hand plans in `game/art-src/fish/pond/plans/pond_props.py` (one `.txt` per piece), drawn through

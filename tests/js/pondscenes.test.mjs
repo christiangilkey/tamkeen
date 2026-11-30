@@ -146,10 +146,33 @@ test("the pond draws a built spot with the lighting and its weather, and anythin
   assert.match(pond, /const lv = scene \? lightLevelNow\(now\) : "off", lit = lv !== "off";/, "the old backdrop is never lit this way");
   assert.match(pond, /if \(!lit && gloom > 0\) nightShade\(ctx, 0, 0, W, H, gloom\);/, "lighting off on this device: the village's flat night");
   assert.match(pond, /lightMap\(ctx, \{ w: W, h: H, cam: 0, hour: cave \? 22\.5 : hour,/, "the grotto is always dark");
+  assert.match(pond, /\.\.\.\(scene\.spot\.glows \|\| \[\]\)\.map\(\(\[x, y, r, a, rgb\]\) => \[x, y, r, a, undefined, rgb\]\)/, "the crystals and blue caps are coloured lights (lighting-ui.js)");
+  assert.match(pond, /\.\.\.\(scene\.spot\.ambient \? \{ ambient: scene\.spot\.ambient \} : \{\}\)/, "the grotto's own darkness");
+  assert.match(pond, /\.\.\.\(scene\.spot\.dark \? \{ particles: false \} : \{\}\)/, "no dust or fireflies in a cave");
+  assert.equal(SPOTS.stone.ambient.length, 3);
   assert.match(pond, /scene\.weather\(ctx, now, wx, still\);\n {6}if \(lit\) lightFinish\(/);
   assert.match(pond, /still = calm\(\)/, "reduce motion");
   const ui = read("web/js/game/pondscene-ui.js");
   assert.match(ui, /if \(w\.lightning && !calm\)/);
   assert.match(ui, /if \(w\.drips && !calm\)/);
   assert.match(ui, /calm \? 0 : Math\.floor\(now \/ q\.anim\.ms\) % q\.anim\.frames/, "the waterfall holds still");
+});
+
+test("the dock and the boat cannot go missing under the creature (the owner's phone, 2026-11-30: \"standing on the water\")", () => {
+  const pond = read("web/js/game/fishing-ui.js");
+  // whichever it stands on, something is drawn: the picture, or plain planks or a plain hull until it loads (or if it never does)
+  assert.match(pond, /if \(art\.boat\) drawBoat\(ctx, art\.boat, bx, top, now, going\);\n {6}else \{/);
+  assert.match(pond, /\} else if \(art\.dock\) ctx\.drawImage\(art\.dock, DOCK\[0\], DOCK\[1\]\);\n {4}else \{ ctx\.fillStyle = "#5a3d2e";/);
+  // the rain and the weather are drawn after the dock, the boat and the creature, never between them and the scene
+  const draw = pond.slice(pond.indexOf("  function draw(now) {"), pond.indexOf("  // ----- casting -----"));
+  const at = (s) => { const k = draw.indexOf(s); assert.ok(k >= 0, s); return k; };
+  assert.ok(at("scene.draw(ctx, now,") < at("drawBoat(ctx, art.boat"), "the scene first");
+  assert.ok(at("drawBoat(ctx, art.boat") < at("drawLiving(ctx, frame, look, now)"), "then what it stands on, then the creature");
+  assert.ok(at("drawLiving(ctx, frame, look, now)") < at("if (lit) lightScene("), "then the light over all of it");
+  assert.ok(at("if (lit) lightScene(") < at("rainDrops(ctx, art.rain"), "then the rain");
+  assert.ok(at("rainDrops(ctx, art.rain") < at("scene.weather(ctx, now, wx, still)"), "then the spot's weather and the finish");
+  // nothing in the scene's own drawing clears or cuts into what is already on the canvas
+  const ui = read("web/js/game/pondscene-ui.js");
+  const perFrame = ui.slice(ui.indexOf("  function draw(ctx, now,"), ui.indexOf("  /** Where a drip lands"));
+  assert.doesNotMatch(perFrame, /clearRect|destination-out|"copy"|source-in/);
 });

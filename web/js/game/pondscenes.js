@@ -84,7 +84,7 @@ export const SPOTS = {
   },
   // Crystal grotto: a cave lit only by its crystals, day and night. Dry; drips from the stalactites.
   stone: {
-    base: "cave_floor", dark: true,
+    base: "cave_floor", dark: true, ambient: [46, 50, 86], // (its own darkness, deeper than the village's blue night)
     rows: ["DDDDDDDDDDDDDDDDDDDD", "DDDDDDDDDDDDDDDDDDDD", "DDDDDDDDDDDDDDDDDDDD", "ccxxccccccccccccxxxc", "cxxccccccxxccccccxxc",
       "cccccccccxcccccccccc", "ccccccccsssccccccccc", "wwwwwwsssssswwwwwwww", "wwwwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwwwww",
       "wwwwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwwwww"],
