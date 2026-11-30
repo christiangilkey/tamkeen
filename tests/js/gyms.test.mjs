@@ -2,10 +2,11 @@
 // saved in the game state; and the live battle engine's brain and answer time they use.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { MOVES, BEASTS, TYPES } from "../../web/js/game/data.js";
+import { MOVES, BEASTS, ITEMS, TYPES, VARIANTS, canWear } from "../../web/js/game/data.js";
 import { THEMES } from "../../web/js/game/battlemap.js";
+import { fighters } from "../../web/js/game/battle.js";
 import { describe as describeGenome } from "../../web/js/game/genome.js";
-import { GYM_COUNT, LEADERS, gymSetup, gymStatus, leaderTeam } from "../../web/js/game/gyms.js";
+import { COLOURING_RANK, GYM_COUNT, LEADERS, colouringRank, gymSetup, gymStatus, itemRank, leaderGenome, leaderTeam, lookRank } from "../../web/js/game/gyms.js";
 import { brainOf, newLiveBattle, step, current } from "../../web/js/game/livebattle.js";
 import { beatGym, finishBattle, newState, normalize } from "../../web/js/game/rules.js";
 import { gymBattle, gymTrials, wildTrials } from "../../tools/game_sim/gym-trials.mjs";
@@ -44,6 +45,49 @@ test("each leader plays better than the one before, not only with bigger numbers
     assert.ok(b.reward.coins > a.reward.coins);
   }
   assert.ok(LEADERS[0].quiz > 5 && LEADERS[9].quiz < 5, "the first gym gives more than the usual 5 s, the last less");
+});
+
+test("each leader's creatures are dressed, rarer the higher the gym, keeping the wear rules, as looks only", () => {
+  // (the owner, 2026-11-29: "appropriate to the level the gym leader is at. The higher-level gym leader will have more rare stuff")
+  for (const id of Object.keys(VARIANTS)) assert.ok(id in COLOURING_RANK, `colouring ${id} has a rank`);
+  for (const id of Object.keys(COLOURING_RANK)) assert.ok(VARIANTS[id], `ranked colouring ${id} is real`);
+  let prev = -1;
+  LEADERS.forEach((l, gym) => {
+    const team = leaderTeam(l);
+    l.team.forEach((m, i) => {
+      const look = describeGenome(team[i]);
+      assert.equal(look.stage, "juvenile", `${l.id}: a juvenile, so its colouring shows`);
+      assert.equal(look.variant, m.look.colouring || null, `${l.id} ${m.beast}: colouring ${m.look.colouring}`);
+      assert.ok(m.look.colouring !== "twin" || Number.isFinite(m.look.hue), `${l.id} ${m.beast}: a Twin has its companion's hue`);
+      for (const [slot, itemId] of Object.entries(team[i].equipped)) {
+        const it = ITEMS.find((x) => x.id === itemId);
+        assert.ok(it && it.slot === slot, `${l.id} ${m.beast}: ${itemId} is a real thing for the ${slot}`);
+        assert.ok(canWear(m.beast, it), `${l.id} ${m.beast}: may wear ${itemId} (nothing on the back of the winged)`);
+      }
+      assert.equal(Object.keys(team[i].equipped).length, (m.look.wear || []).length, `${l.id} ${m.beast}: one thing a slot`);
+      if (gym < 3) {
+        assert.equal(colouringRank(m.look.colouring), 0, `${l.id}: an early gym keeps to Usual and Twin`);
+        for (const id of m.look.wear) assert.ok(itemRank(ITEMS.find((x) => x.id === id)) <= 1, `${l.id}: ${id} is no rare thing`);
+      }
+    });
+    assert.ok(l.team.every((m) => (m.look.wear || []).length > 0), `${l.id}: every creature wears something`);
+    // only looks: the same numbers as the same creatures undressed
+    const plain = l.team.map((m, i) => leaderGenome(m.beast, m.growth, m.moves, i));
+    const nums = (gs) => fighters(null, gs, { scale: l.scale }).map((f) => ({ ...f, look: null }));
+    assert.deepEqual(nums(team), nums(plain), `${l.id}: the looks change nothing in a battle`);
+    const r = lookRank(l);
+    assert.ok(r >= prev, `${l.id}'s looks (${r.toFixed(2)}) are no less rare than the gym before's (${prev.toFixed(2)})`);
+    prev = r;
+  });
+  const champ = LEADERS[GYM_COUNT - 1];
+  assert.ok(lookRank(champ) > lookRank(LEADERS[GYM_COUNT - 2]), "the champion's looks are the rarest");
+  assert.ok(champ.team.some((m) => colouringRank(m.look.colouring) === 3), "the champion has one of the hardest colourings");
+  assert.ok(champ.team.some((m) => m.look.wear.some((id) => itemRank(ITEMS.find((x) => x.id === id)) === 3)), "and one of the rarest things");
+  // the ranks themselves: a prize as rare as its colouring, a badge or a price raises a thing's
+  assert.equal(itemRank(ITEMS.find((x) => x.id === "back/raid_banner")), 3);
+  assert.equal(itemRank(ITEMS.find((x) => x.id === "hat/crown")), 2);
+  assert.equal(itemRank(ITEMS.find((x) => x.id === "hat/wizard")), 1);
+  assert.equal(itemRank(ITEMS.find((x) => x.id === "hat/flower")), 0);
 });
 
 test("the engine takes a brain and an answer time; without them nothing changes", () => {

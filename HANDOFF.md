@@ -6654,6 +6654,21 @@ Owner: 10 gym leaders to fight, each harder than the last; beating one opens the
   searches a seed that draws as that beast, `g.loadout` = its moves), `scale` (stats x0.8 .. x1.0), `form` (0.45 ..
   0.93), `quiz` (seconds a question: 6, 6, 5.5, 5, 5, 5, 4.5, 4.5, 4, 3.5), `brain`, `reward` (first win: 15 .. 150
   coins, 50 .. 500 XP). `gymSetup(leader)` = what newLiveBattle needs; `gymStatus` beaten / open / locked.
+- **Looks** (the owner, 2026-11-29: "all the gym leaders should have their creatures be very customized with different
+  skins and different items ... The higher-level gym leader will have more rare stuff"; OK'd "Gym leaders good"): each
+  `mon(beast, growth, moves, look)` has `look = { colouring, hue, wear }` (a data.VARIANTS id, a Twin's companion hue,
+  data.ITEMS ids); `leaderGenome` sets `variant`, `partnerHue`, `equipped`, so the card's portraits and the battle's
+  fighters (describe) are dressed with no other change. Only looks: tests/js/gyms.test.mjs checks the numbers match the
+  undressed team, the wear rules (canWear: nothing on the back of the 4 winged), real items in their own slots.
+  Rarity, until items have tiers (a 6-tier system is coming from the daily check-in chat: swap `colouringRank` and
+  `itemRank` for it): 0-3 by how hard a look is to unlock (`COLOURING_RANK`; a prize as rare as its colouring, else the
+  harder of price and badge). `lookRank(leader)` (each creature's colouring + rarest thing, averaged) never falls from
+  gym to gym: 0, 0, 1, 1.3, 1.7, 2.3, 2.7, 3, 4.3, 5.3; the first 3 gyms keep to Usual / Twin and things up to rank 1;
+  the champion has a rank-3 colouring and thing. Themes: Pip flowers; Marin beach; Tor mason + moss; Volta lit in the
+  cave; Sola fire wardens (a storybook dragon's treasure); Umbra night, masks, magic; Rowan old tales; Hale snow (the
+  Champion jellyfish in a tiara); Mirage shimmer, neon sunset, desert letters; Zenith the rarest (Raidforged wolf with
+  the raid banner, Champion griffin with crown and medal, Holofoil axolotl with halo and card fan). Decision picture:
+  side-session notes `gym-leader-looks.png`.
 - **Engine** (livebattle.js): `brainOf(skill, over)` = how the computer plays a side: react (s between thoughts; it
   dodges only when it thinks), dodge, eager, pick (best move vs any), types (0..1 weight of the element chart in its
   choice), ground (weight of helpful ground in `bestSpot`), lead (aims where a running target will be: `ahead()`),

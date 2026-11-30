@@ -14,6 +14,7 @@ The app was called **Arabic Podcast Studio** until v0.8.0.
 
 ## Unreleased
 
+- **Improved:** **Gym leaders dress their creatures.** Every leader's team now wears the game's colourings and things to wear, themed on the leader (a beach day for Marin, masks and magic for Umbra, dressed for the snow for Hale, a desert shimmer for Mirage), and rarer the higher the gym: Usual, Twin and simple hats in the first gyms; Broadcast, Storybook, Nocturne and Chorus in the middle; Champion, Glyph, Synthwave and Holofoil at the top; and the champion Zenith with Raidforged and its raid banner, a crown, a halo and a card fan. Only looks: the leaders fight exactly as before. Shown on each leader's card and in the battle.
 ## v0.80.0 — 2026-11-29
 
 - **New:** **Lantern Cove.** A path south off the village road leads to the Muffles' seaside village, two screens wide: hand-drawn houses, a stream with a waterwheel, a sandy beach with a boathouse and a boat, a stilt house over the shallows, and four new Muffles to meet (Ebb the lighthouse keeper, Dory the boatbuilder, Clem the gardener and Tolly the bellringer). The lighthouse stays dark until you know 1,000 words; then a spark climbs the tower, the lamp catches, and after dark its beam sweeps the bay. Ebb comes out once it's lit. Hand-drawn in Aseprite.
