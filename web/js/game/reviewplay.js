@@ -27,7 +27,7 @@ import { plan, states } from "../review/deck.js";
 import { dayNumber } from "../review/fsrs.js";
 import { sortFolders } from "../review/vocabedit.js";
 import { getGame, saveGame, sfx } from "./game.js";
-import { CALLS_LUCK_MAX, CALLS_MIN, CHECK_AFTER, CHECK_SECONDS, SHARP_LUCK, callShare, callsLuck, callsOf, checkFor, dueCheck, nextPractice, noteCall,
+import { CALLS_LUCK_MAX, CALLS_MIN, CHECK_AFTER, CHECK_SECONDS, SHARP_LUCK, callShare, callsLuck, callsOf, checkFor, clockWhile, dueCheck, nextPractice, noteCall,
   wantsCheck } from "./spotcheck.js";
 import { feature } from "../prototype.js";
 import { icon } from "./render.js";
@@ -40,6 +40,14 @@ const AUDIO_WAIT_MS = 4000;
 
 /** The spot check's time as 8 gold blocks that go out one by one (the owner's pick of the arcade look, 2026-11-28). */
 const TIME_BLOCKS = "<i></i>".repeat(8);
+
+/** What covers the play: a box opened from the game (the seed stand, the barn, the pond's fish, luck and pearl boxes, a
+ * choice box), the tour, or the app hidden. The cards' own countdown waits for the same boxes (pages/review.js holdFacts). */
+const COVERS = ".tour, .game-sheet-wrap, .modal-back, [role=\"alertdialog\"], .cue-box";
+const covered = () => document.hidden || !!document.querySelector(COVERS);
+/** A spot check's or a Keep playing question's clock (spotcheck.js playClock): it waits while something covers the play
+ * (the owner, 2026-11-30: "Opening the seed stand should pause the countdown of the game"). */
+const playClock = () => clockWhile(() => performance.now(), covered);
 
 /** How many cards the reviewer would ask now (due ones and the day's new ones), as it plans them. */
 export async function cardsWaiting() {
@@ -225,8 +233,9 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended, practiceA
     dock.classList.add("rp-held"); // (the cards wait, out of sight under it, while it is open)
     sfx("tick");
     const c = checking;
+    const ran = playClock(); // (it waits while a box covers the play)
     c.timer = setInterval(() => {
-      const left = CHECK_SECONDS - (performance.now() - c.shownAt) / 1000;
+      const left = CHECK_SECONDS - ran() / 1000;
       paintTime(left);
       if (left <= 0) choose(null);
     }, 100);
@@ -324,11 +333,11 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended, practiceA
     fitText();
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (practice === p && !p.done) fitText(); }).catch(() => {});
     dock.classList.add("rp-held");
-    const shownAt = performance.now();
+    const ran = playClock(); // (it waits while a box covers the play)
     clearInterval(p.timer);
     p.timer = setInterval(() => {
       if (practice !== p) { clearInterval(p.timer); return; }
-      const left = CHECK_SECONDS - (performance.now() - shownAt) / 1000;
+      const left = CHECK_SECONDS - ran() / 1000;
       paintTime(left);
       if (left <= 0) practiceChoose(null);
     }, 100);

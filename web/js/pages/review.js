@@ -463,7 +463,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
     const toolPanel = flipped ? face.querySelector(".rv-tool-panel") : null;
     const line = flipped ? face.querySelector(".rv-details") : null;
     return {
-      overlay: !settings.hidden || Boolean(asking) || hold() || Boolean(document.querySelector(".tour, .game-sheet-wrap, .modal-back, [role=\"alertdialog\"]")),
+      overlay: !settings.hidden || Boolean(asking) || hold() || Boolean(document.querySelector(".tour, .game-sheet-wrap, .modal-back, [role=\"alertdialog\"], .cue-box")), // (.cue-box: a game's choice box, game/cue-ui.js)
       editing: Boolean(editing),
       typing: Boolean(f && f !== el && el.contains(f) && f.matches(TYPED)),
       flipped,

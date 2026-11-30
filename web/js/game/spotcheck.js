@@ -125,3 +125,12 @@ export function practiceTurn(lineOut, right) {
   if (!lineOut) return "cast";
   return right ? "land" : "lose";
 }
+
+/** A clock that runs only while `paused()` is false: returns () => the ms it has run. A spot check's and a Keep playing
+ * question's 8 seconds use it, waiting while a box opened from the game covers the play (the seed stand, the barn, the
+ * pond's boxes, a choice box) or the app is hidden (the owner, 2026-11-30: "Opening the seed stand should pause the
+ * countdown of the game"). `now`: ms (performance.now). Read it often (every 100 ms): a pause starts at the last read. */
+export function clockWhile(now, paused) {
+  let ms = 0, last = now();
+  return () => { const t = now(); if (!paused()) ms += t - last; last = t; return ms; };
+}
