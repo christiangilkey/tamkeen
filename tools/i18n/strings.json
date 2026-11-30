@@ -25955,6 +25955,11 @@
   "f": "web/js/game/reviewplay.js"
  },
  {
+  "id": "e29a79fe",
+  "k": "Review",
+  "f": "web/js/game/reviewplay.js"
+ },
+ {
   "id": "283f9a4a",
   "k": "Practice · doesn't change your schedule",
   "f": "web/js/game/reviewplay.js"
@@ -27812,11 +27817,6 @@
  {
   "id": "ce092d86",
   "k": "Start reviewing your cards",
-  "f": "web/js/padmap.js"
- },
- {
-  "id": "e29a79fe",
-  "k": "Review",
   "f": "web/js/padmap.js"
  },
  {

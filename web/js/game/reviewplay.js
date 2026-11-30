@@ -304,8 +304,9 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended, practiceA
     practice.last = q.uid;
     practice.asked.set(q.uid, (practice.asked.get(q.uid) || 0) + 1);
     // One slim top row: the badge, the time left and Done; the practice note last, under the meanings (the owner,
-    // 2026-11-29: "Right now in the keep playing, it covers a lot of the minigame").
-    box.innerHTML = `<div class="rp-check-head"><b>${icon("type_spark", 16)}<span>Keep playing</span></b><span class="rp-check-left" translate="no"></span><button type="button" class="rp-practice-done">Done</button></div>
+    // 2026-11-29: "Right now in the keep playing, it covers a lot of the minigame"). Its title is "Review", as the
+    // summary's button that opens it (the owner, 2026-11-30: "Keep playing should be called Review", and the box too).
+    box.innerHTML = `<div class="rp-check-head"><b>${icon("type_spark", 16)}<span>Review</span></b><span class="rp-check-left" translate="no"></span><button type="button" class="rp-practice-done">Done</button></div>
       <div class="rp-check-bar">${TIME_BLOCKS}</div>
       <div class="rp-check-word" translate="no"></div>
       <p class="rp-check-ask">Which meaning is it?</p>

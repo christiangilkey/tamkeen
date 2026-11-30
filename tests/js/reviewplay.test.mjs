@@ -415,7 +415,7 @@ test("Keep playing on a phone is compact: one slim top row with Done, and the ga
   const js = src("js/game/reviewplay.js");
   const ask = js.slice(js.indexOf("function practiceAsk("), js.indexOf("function practiceChoose("));
   // the badge, the time left and Done share the top row; the practice note comes last, after the verdict
-  assert.match(ask, /<div class="rp-check-head"><b>\$\{icon\("type_spark", 16\)\}<span>Keep playing<\/span><\/b><span class="rp-check-left" translate="no"><\/span><button type="button" class="rp-practice-done">Done<\/button><\/div>/);
+  assert.match(ask, /<div class="rp-check-head"><b>\$\{icon\("type_spark", 16\)\}<span>Review<\/span><\/b><span class="rp-check-left" translate="no"><\/span><button type="button" class="rp-practice-done">Done<\/button><\/div>/);
   assert.ok(ask.indexOf('<p class="rp-check-verdict"') < ask.indexOf('<div class="rp-practice-tag">'), "the note under the meanings");
   assert.match(ask, /t\("Practice · doesn't change your schedule"\)/, "still marked as practice");
   assert.match(js, /wrap\.classList\.add\("rp-practising"\);/);
