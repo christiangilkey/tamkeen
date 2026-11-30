@@ -47,7 +47,7 @@ import { NIGHT_DARK, SCENE_LIGHTS, darkAt, hourOf, lookMix, nightShare, paintedA
 import { calm, drawBackdrop, glows, nightShade, rainDrops, rainShade } from "./daylight-ui.js";
 import { spotOf, spotWeather } from "./pondscenes.js";
 import { makeScene } from "./pondscene-ui.js";
-import { lightingLevel } from "./lighting.js";
+import { frameWatch, lightingLevel, stepDown } from "./lighting.js";
 import { finish as lightFinish, halos, lightMap } from "./lighting-ui.js";
 
 const W = 320;
@@ -225,6 +225,10 @@ export function openPond(opts = {}) {
   // prototype off, or a spot not built yet).
   let scene = null;
   let lightLv = "off", lightLvAt = -1e9;
+  // (a device too slow for the lit scene steps the lighting down a level, as in the village: lighting.js frameWatch;
+  // the level is the device's, so the village is lighter for it too)
+  const lightWatch = frameWatch();
+  let litNow = false, framePrev = 0;
   const lightLevelNow = (now) => {
     if (now - lightLvAt > 1000) { lightLvAt = now; lightLv = feature("hd_lighting") ? lightingLevel() : "off"; }
     return lightLv;
@@ -535,7 +539,10 @@ export function openPond(opts = {}) {
       sfx("tick");
       hint();
     }
+    const t0 = performance.now();
     draw(now);
+    if (litNow && !document.hidden && framePrev && lightWatch.add(now - framePrev, performance.now() - t0)) { stepDown(); lightLvAt = -1e9; }
+    framePrev = now;
   }
 
   function draw(now) {
@@ -549,6 +556,7 @@ export function openPond(opts = {}) {
     const wx = scene ? spotWeather(scene.spot, new Date(), dark) : null, rain = wx ? wx.rain : rainyOn(), still = calm();
     const gloom = scene && scene.spot.dark ? NIGHT_DARK : dark; // (the grotto: always dark)
     const lv = scene ? lightLevelNow(now) : "off", lit = lv !== "off";
+    litNow = lit;
     if (scene) { // (prototype "pond_rework": the spot's own ground and water; unlit devices get the village's flat shade)
       scene.draw(ctx, now, { night: gloom > 0, calm: still });
       if (!lit && gloom > 0) nightShade(ctx, 0, 0, W, H, gloom);

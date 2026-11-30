@@ -10675,8 +10675,9 @@ the glyph pool, Mistmere's mushrooms with only the blue caps glowing.
   share, always full in the grotto. The rain is daylight-ui.js `rainDrops` as before, its warm lamps the spot's.
   Since 2026-11-30 (the lighting chat's 06714193e): the spot's `glows` go to `lightMap` and `halos` as lights with
   their own colour (`[x, y, r, a, undefined, rgb]`), the grotto has its own darkness (`ambient`) and no dust or
-  fireflies (`particles: false`); `scene.glow` is only for a device with the lighting off. Not done: the automatic
-  step-down for slow phones (`frameWatch`) is not wired here.
+  fireflies (`particles: false`); `scene.glow` is only for a device with the lighting off. A slow device steps the
+  lighting down from here too (`frameWatch` round `draw`, `stepDown`; the lighting chat's 1799af8e2 makes two watches
+  step one level, not two).
 - **The dock and the boat cannot go missing** (the owner's phone showed the creature on bare water at the old Lantern
   bay): the boat's picture missing draws a plain hull (as the dock's draws plain planks); the test pins the order
   scene, dock or boat, creature, light, rain, weather. Seen at phone size with a hatchling, a grown creature and a

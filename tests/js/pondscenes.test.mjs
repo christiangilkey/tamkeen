@@ -176,3 +176,9 @@ test("the dock and the boat cannot go missing under the creature (the owner's ph
   const perFrame = ui.slice(ui.indexOf("  function draw(ctx, now,"), ui.indexOf("  /** Where a drip lands"));
   assert.doesNotMatch(perFrame, /clearRect|destination-out|"copy"|source-in/);
 });
+
+test("a slow device steps the lighting down at the pond too, one level at a time", () => {
+  const pond = read("web/js/game/fishing-ui.js");
+  assert.match(pond, /const t0 = performance\.now\(\);\n {4}draw\(now\);\n {4}if \(litNow && !document\.hidden && framePrev && lightWatch\.add\(now - framePrev, performance\.now\(\) - t0\)\) \{ stepDown\(\); lightLvAt = -1e9; \}\n {4}framePrev = now;/);
+  assert.match(pond, /litNow = lit;/, "only while the scene is lit");
+});
