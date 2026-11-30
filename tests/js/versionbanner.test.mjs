@@ -43,3 +43,14 @@ test("once per new version, never on the first run or for a test build", async (
   assert.equal(versionBanner("0.80.0", { store }), null, "same version");
   assert.equal(versionBanner("0.0.0-dev", { store }), null, "test build");
 });
+
+test("open, it is one surface in the app's theme: no inner box, the x on the heading's line, and it opens smoothly", () => {
+  // (the owner, of v0.80.0: "kind of glitchy when you expand it. Looks kind of weird": an inverted light panel with the
+  // heading still a dark box inside it, from app.css's button:hover staying on after a tap on a phone)
+  assert.match(css, /\.version-banner \{ position: fixed;[^}]*background: var\(--surface\); color: var\(--ink\);/);
+  assert.match(css, /\.version-banner \.version-banner-head, \.version-banner \.version-banner-head:hover:not\(:disabled\) \{ background: transparent; \}/);
+  assert.match(css, /\.version-banner \{[^}]*align-items: center;/, "the x sits on the heading's line");
+  assert.doesNotMatch(css, /\.version-banner[^{]*\{[^}]*background: var\(--ink\)/, "no inverted panel");
+  assert.match(js, /grow\(before\);/);
+  assert.match(js, /prefers-reduced-motion: reduce\)"\)\.matches\) return;/, "and still for those who asked for less motion");
+});
