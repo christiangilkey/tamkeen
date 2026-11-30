@@ -1,0 +1,5 @@
+# The fish counter at the pond, tapped: what the number is (the owner, 2026-11-30: "The fish icon doesn't seem to do anything here")
+cee63dec	Pesci nell'acqua
+93b78bf2	Parole da ripassare
+06dfbbdd	Ora non c'è niente da ripassare, quindi questi sono pesci di pratica: parole per cui non è ancora il momento. Portano meno fortuna. Arriveranno nuovi pesci quando le tue parole saranno da ripassare.
+f6f79e8a	Ogni parola da ripassare è un pesce. Lancia, rispondi alla sua parola e lo peschi. Quando non ne restano, puoi continuare a giocare con i pesci di pratica, che portano meno fortuna.

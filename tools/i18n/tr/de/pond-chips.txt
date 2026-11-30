@@ -1,0 +1,5 @@
+# The fish counter at the pond, tapped: what the number is (the owner, 2026-11-30: "The fish icon doesn't seem to do anything here")
+cee63dec	Fische im Wasser
+93b78bf2	Wörter, die zur Wiederholung fällig sind
+06dfbbdd	Im Moment ist nichts fällig, deshalb sind das Übungsfische: Wörter, die noch nicht fällig sind. Sie bringen weniger Glück. Neue Fische kommen, sobald deine Wörter fällig werden.
+f6f79e8a	Jedes Wort, das zur Wiederholung fällig ist, ist ein Fisch. Wirf aus, beantworte sein Wort, und du fängst ihn. Wenn keine mehr übrig sind, kannst du mit Übungsfischen weiterspielen, die weniger Glück bringen.

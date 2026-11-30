@@ -1,0 +1,5 @@
+# The fish counter at the pond, tapped: what the number is (the owner, 2026-11-30: "The fish icon doesn't seem to do anything here")
+cee63dec	Peces en el agua
+93b78bf2	Palabras pendientes de repaso
+06dfbbdd	Ahora no hay nada pendiente, así que estos son peces de práctica: palabras que aún no tocan. Traen menos suerte. Llegarán peces nuevos cuando toque repasar tus palabras.
+f6f79e8a	Cada palabra pendiente de repaso es un pez. Lanza, responde su palabra y lo pescas. Cuando no quede ninguno, puedes seguir jugando con peces de práctica, que traen menos suerte.

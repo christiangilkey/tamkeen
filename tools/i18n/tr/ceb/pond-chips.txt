@@ -1,0 +1,5 @@
+# The fish counter at the pond, tapped: what the number is (the owner, 2026-11-30: "The fish icon doesn't seem to do anything here")
+cee63dec	Mga isda sa tubig
+93b78bf2	Mga pulong nga angay nang balikan
+06dfbbdd	Walay angay balikan karon, busa mga isda sa praktis kini: mga pulong nga dili pa panahon. Mas gamay ang ilang swerte. Moabot ang bag-ong isda inig-abot sa panahon sa imong mga pulong.
+f6f79e8a	Ang matag pulong nga angay nang balikan usa ka isda. Ilabay ang pasol, tubaga ang pulong niini, ug makuha nimo kini. Kon wala nay nahabilin, makapadayon ka sa pagdula gamit ang mga isda sa praktis, nga mas gamay ang swerte.

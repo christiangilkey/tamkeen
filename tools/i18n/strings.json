@@ -21550,6 +21550,26 @@
   "f": "web/js/game/fishing-ui.js"
  },
  {
+  "id": "cee63dec",
+  "k": "Fish in the water",
+  "f": "web/js/game/fishing-ui.js"
+ },
+ {
+  "id": "93b78bf2",
+  "k": "Words due for review",
+  "f": "web/js/game/fishing-ui.js"
+ },
+ {
+  "id": "06dfbbdd",
+  "k": "Nothing is due right now, so these are practice fish: words that aren't due yet. They carry less luck. New fish swim in as your words come due.",
+  "f": "web/js/game/fishing-ui.js"
+ },
+ {
+  "id": "f6f79e8a",
+  "k": "Each word that is due for review is a fish. Cast, answer its word, and you land it. When none are left you can keep playing with practice fish, which carry less luck.",
+  "f": "web/js/game/fishing-ui.js"
+ },
+ {
   "id": "1c295a8a",
   "k": "Luck",
   "f": "web/js/game/fishing-ui.js"

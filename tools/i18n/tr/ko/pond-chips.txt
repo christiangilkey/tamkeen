@@ -1,0 +1,5 @@
+# The fish counter at the pond, tapped: what the number is (the owner, 2026-11-30: "The fish icon doesn't seem to do anything here")
+cee63dec	물속의 물고기
+93b78bf2	복습할 때가 된 단어
+06dfbbdd	지금은 복습할 단어가 없어서 연습용 물고기입니다. 아직 복습할 때가 아닌 단어이며 행운이 적습니다. 단어를 복습할 때가 되면 새 물고기가 헤엄쳐 옵니다.
+f6f79e8a	복습할 때가 된 단어 하나하나가 물고기입니다. 낚싯대를 던지고 그 단어에 답하면 물고기를 낚습니다. 남은 물고기가 없으면 행운이 적은 연습용 물고기로 계속할 수 있습니다.

@@ -1,0 +1,5 @@
+# The fish counter at the pond, tapped: what the number is (the owner, 2026-11-30: "The fish icon doesn't seem to do anything here")
+cee63dec	Mga isda sa tubig
+93b78bf2	Mga salitang dapat nang balikan
+06dfbbdd	Walang dapat balikan ngayon, kaya mga isdang pampraktis ang mga ito: mga salitang hindi pa oras. Mas kaunti ang swerte nila. Darating ang mga bagong isda kapag oras nang balikan ang mga salita mo.
+f6f79e8a	Bawat salitang dapat nang balikan ay isang isda. Ihagis ang pamingwit, sagutin ang salita nito, at mahuhuli mo ito. Kapag wala nang natira, puwede kang magpatuloy sa mga isdang pampraktis, na mas kaunti ang swerte.

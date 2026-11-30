@@ -1,0 +1,5 @@
+# The fish counter at the pond, tapped: what the number is (the owner, 2026-11-30: "The fish icon doesn't seem to do anything here")
+cee63dec	水里的鱼
+93b78bf2	到期待复习的单词
+06dfbbdd	现在没有到期的单词，所以这些是练习鱼：还没到复习时间的单词，运气较低。等你的单词到期时，会有新的鱼游过来。
+f6f79e8a	每个到期待复习的单词就是一条鱼。抛竿，答对它的单词，就能钓上它。鱼都钓完后，你可以继续用练习鱼玩，它们的运气较低。

@@ -156,9 +156,9 @@ export function openPond(opts = {}) {
     <div class="fish-top">
       <button type="button" class="fish-pond" title="Change pond"><i class="fish-swatch"></i><span class="fish-pond-name"></span>${lineIcon("chevron", 16)}</button>
       <span class="fish-chips">
-        <span class="fish-chip fish-due" title="Words due for review: each one is a fish">${icon("fish_shadow")}<b></b></span>
+        <button type="button" class="fish-chip fish-due" title="Words due for review: each one is a fish">${icon("fish_shadow")}<b></b></button>
         <button type="button" class="fish-chip fish-luck" title="How lucky a cast is here">${icon("luck")}<b translate="no"></b></button>
-        <button type="button" class="fish-chip fish-pearls" data-cur="pearls" title="Pearls: tap to see how to get them">${icon("pearl")}<b translate="no"></b></button>
+        <button type="button" class="fish-chip fish-pearls" data-cur="pearls" data-cur-own title="Pearls: tap to see how to get them">${icon("pearl")}<b translate="no"></b></button>
         <span class="fish-chip fish-golden" hidden title="Luck charm: triple luck">${icon("star")}<b translate="no"></b></span>
         <button type="button" class="fish-chip fish-where" hidden title="Where to cast">${icon("fishing")}<b></b></button>
         <button type="button" class="fish-chip fish-bait" hidden title="Bait">${icon("food_berry")}<b translate="no"></b></button>
@@ -1247,6 +1247,19 @@ export function openPond(opts = {}) {
     const e = escapedIn(game, id);
     if (e) say(t("Something big got away here today. It is still out there…"), 2600);
   }
+  /** The fish count, tapped (the owner, 2026-11-30: "The fish icon doesn't seem to do anything here": it was the one
+   * chip of the three that wasn't a button): what the number is, in a box like the luck's. */
+  function dueBox() {
+    const m = openModal({ title: t("Fish in the water"), cls: "gs-detail-back" });
+    const box = h(`<div class="fish-luck-list"><div class="fish-luck-row"><span></span><b translate="no"></b></div></div>`);
+    box.querySelector("span").textContent = t("Words due for review");
+    box.querySelector("b").textContent = (info.practice ? 0 : info.due).toLocaleString(); // (the whole number: the chip stops at 99+)
+    const p = h(`<p class="gs-detail-text"></p>`);
+    p.textContent = info.practice
+      ? t("Nothing is due right now, so these are practice fish: words that aren't due yet. They carry less luck. New fish swim in as your words come due.")
+      : t("Each word that is due for review is a fish. Cast, answer its word, and you land it. When none are left you can keep playing with practice fish, which carry less luck.");
+    m.body.append(box, p);
+  }
   function luckBox() {
     const m = openModal({ title: t("Luck"), cls: "gs-detail-back" });
     const home = game.creature.type === pondId;
@@ -1290,6 +1303,10 @@ export function openPond(opts = {}) {
   $(".fish-cast").onclick = () => (sc.mode === "idle" ? castAtBest() : reelIn());
   $(".fish-pond").onclick = pondBox;
   $(".fish-luck").onclick = luckBox;
+  $(".fish-due").onclick = dueBox;
+  // (the pearls' box is the currencies' own, opened from here: the game-wide tap for counters (info.js currencyTaps) is
+  // only listening once the Games screen has been shown, and the pond can be opened without it)
+  $(".fish-pearls").onclick = () => import("./info.js").then((m) => m.openCurrency("pearls", game, opts.sheet && !busy ? (tab) => { close(); opts.sheet(tab); } : null)).catch(() => {});
   $(".fish-basket").onclick = () => { if (busy) return; close(); if (opts.sheet) opts.sheet("basket"); };
   $(".fish-close").onclick = () => close();
   const onKey = (e) => {

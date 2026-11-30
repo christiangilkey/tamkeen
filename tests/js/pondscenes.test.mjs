@@ -213,3 +213,13 @@ test("Ember springs as the owner asked: a crag and no volcano, steam where lava 
   for (const [x, , , , rgb] of spot.glows) { assert.deepEqual(rgb, [255, 132, 48]); assert.ok(x >= 60); }
   assert.equal(spot.lights.length, 0);
 });
+
+test("each counter above the water opens something when tapped (the owner, 2026-11-30: \"The fish icon doesn't seem to do anything here\")", () => {
+  const pond = read("web/js/game/fishing-ui.js");
+  for (const c of ["fish-due", "fish-luck", "fish-pearls"]) assert.match(pond, new RegExp(`<button type="button" class="fish-chip ${c}"`), `${c} is a button`);
+  assert.match(pond, /\$\("\.fish-due"\)\.onclick = dueBox;/);
+  assert.match(pond, /\$\("\.fish-luck"\)\.onclick = luckBox;/);
+  assert.match(pond, /class="fish-chip fish-pearls" data-cur="pearls" data-cur-own title=/, "the pearls' box is the currencies' own, opened by the pond itself");
+  assert.match(pond, /\$\("\.fish-pearls"\)\.onclick = \(\) => import\("\.\/info\.js"\)\.then\(\(m\) => m\.openCurrency\("pearls", game,/, "also when the Games screen was never shown");
+  assert.match(pond, /\(info\.practice \? 0 : info\.due\)\.toLocaleString\(\)/, "the whole number, not 99+");
+});

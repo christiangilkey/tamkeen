@@ -1,0 +1,5 @@
+# The fish counter at the pond, tapped: what the number is (the owner, 2026-11-30: "The fish icon doesn't seem to do anything here")
+cee63dec	Peixos a l'aigua
+93b78bf2	Paraules per repassar
+06dfbbdd	Ara no hi ha res per repassar, així que aquests són peixos de pràctica: paraules que encara no toquen. Porten menys sort. N'arribaran de nous quan toqui repassar les teves paraules.
+f6f79e8a	Cada paraula que toca repassar és un peix. Llança, respon la seva paraula i el pesques. Quan no en quedin, pots continuar jugant amb peixos de pràctica, que porten menys sort.

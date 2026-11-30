@@ -1,0 +1,5 @@
+# The fish counter at the pond, tapped: what the number is (the owner, 2026-11-30: "The fish icon doesn't seem to do anything here")
+cee63dec	Peixes na água
+93b78bf2	Palavras por rever
+06dfbbdd	Não há nada por rever agora, por isso estes são peixes de treino: palavras cuja hora ainda não chegou. Trazem menos sorte. Chegam peixes novos quando for hora de rever as tuas palavras.
+f6f79e8a	Cada palavra por rever é um peixe. Lança, responde à palavra dele e apanha-lo. Quando não sobrar nenhum, podes continuar a jogar com peixes de treino, que trazem menos sorte.

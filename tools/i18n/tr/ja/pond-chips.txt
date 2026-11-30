@@ -1,0 +1,5 @@
+# The fish counter at the pond, tapped: what the number is (the owner, 2026-11-30: "The fish icon doesn't seem to do anything here")
+cee63dec	水の中の魚
+93b78bf2	復習する時期の単語
+06dfbbdd	今は復習する単語がないので、これは練習用の魚です。まだ復習の時期ではない単語で、運は少なめです。単語の復習時期が来ると、新しい魚が泳いできます。
+f6f79e8a	復習する時期の単語がそれぞれ1匹の魚です。竿を投げて、その単語に答えると釣り上げられます。魚がいなくなったら、運が少なめの練習用の魚で続けられます。
