@@ -91,3 +91,14 @@ test("the cottage's candles and chandelier light the room (prototype cottage_dec
   const line = readFileSync(new URL("../../tools/i18n/tr/de/indoor-lighting-release.txt", import.meta.url), "utf8");
   assert.match(line, /\nab77f06a\t\S/);
 });
+
+test("no patch of sun from a door (the owner, 2026-11-30: \"The light being let in from the door in the cottage doesn't make any sense\")", () => {
+  for (const [place, P] of Object.entries(PLACES)) for (const w of P.windows) assert.ok(!w.door, `${place}: windows only`);
+  assert.equal(PLACES.room.windows.length, 1, "the cottage: its window, not its shut door in the back wall");
+  assert.equal(PLACES.hall.windows.length, 0, "the hall: its door is in the front wall, below the view");
+  for (const h of [7, 9, 13, 17.4, 22]) {
+    const p = windowLight("room", h, nightShare(h));
+    assert.ok(p.every((x) => x.from === PLACES.room.windows[0]), `${h}: only from the window`);
+    assert.equal(windowLight("hall", h, nightShare(h)).length, 0);
+  }
+});

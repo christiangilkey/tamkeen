@@ -15,6 +15,7 @@ The app was called **Arabic Podcast Studio** until v0.8.0.
 ## Unreleased
 
 - **Fixed:** **No blue flash when you tap a game scene.** In Chrome on Android, tapping the village to walk (or any game scene: Lantern Cove, the farm, the trail, the cottage, the pond, battles) washed the whole picture blue for a moment: Chrome's own tap highlight, laid over anything that takes taps. It is now switched off on the game's scenes. *(web app, Android)*
+- **Fixed:** **No sunlight from a shut door.** Inside the cottage a patch of sun lay on the floor in front of the door, though the door is in the back wall and shut, and the championship hall had one from its door below the view. Now only windows let in a patch of sun (the cottage's still moves with the hour); what a door lets in is part of the room's own light.
 
 ## v0.83.0 — 2026-11-30
 
