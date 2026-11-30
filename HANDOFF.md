@@ -6660,11 +6660,15 @@ Owner: 10 gym leaders to fight, each harder than the last; beating one opens the
   data.ITEMS ids); `leaderGenome` sets `variant`, `partnerHue`, `equipped`, so the card's portraits and the battle's
   fighters (describe) are dressed with no other change. Only looks: tests/js/gyms.test.mjs checks the numbers match the
   undressed team, the wear rules (canWear: nothing on the back of the 4 winged), real items in their own slots.
-  Rarity, until items have tiers (a 6-tier system is coming from the daily check-in chat: swap `colouringRank` and
-  `itemRank` for it): 0-3 by how hard a look is to unlock (`COLOURING_RANK`; a prize as rare as its colouring, else the
-  harder of price and badge). `lookRank(leader)` (each creature's colouring + rarest thing, averaged) never falls from
-  gym to gym: 0, 0, 1, 1.3, 1.7, 2.3, 2.7, 3, 4.3, 5.3; the first 3 gyms keep to Usual / Twin and things up to rank 1;
-  the champion has a rank-3 colouring and thing. Themes: Pip flowers; Marin beach; Tor mason + moss; Volta lit in the
+  Rarity on one 0-3 scale, in `web/js/game/gymlooks.js` (only for choosing and testing; nothing in the app loads it: in
+  gyms.js, rarity.js's import came back round through cottage.js / loot.js / rules.js and loading cottage.js first broke
+  with "Cannot access 'STYLES' before initialization"): colourings by how hard they are to unlock
+  (`COLOURING_RANK`: colourings have no rarity of their own, rarity.js), things from rarity.js `itemTier` (the daily
+  stamps' 6 tiers) as `itemRank` = round(tier x 3/5): Common 0, Uncommon and Rare 1, Epic and Legendary 2, Mythic 3
+  (the suggested floor(tier / 1.5) counted Uncommon as 0 and put Hale below Rowan). `lookRank(leader)` (each creature's
+  colouring + rarest thing, averaged) never falls from gym to gym: 1, 1, 1, 1.3, 2, 2.3, 3, 3, 3.7, 4.7; the first 3
+  gyms keep to Usual / Twin and Common / Uncommon things; the champion has a rank-3 colouring and Legendary things
+  (no thing to wear is Mythic yet). Themes: Pip flowers; Marin beach; Tor mason + moss; Volta lit in the
   cave; Sola fire wardens (a storybook dragon's treasure); Umbra night, masks, magic; Rowan old tales; Hale snow (the
   Champion jellyfish in a tiara); Mirage shimmer, neon sunset, desert letters; Zenith the rarest (Raidforged wolf with
   the raid banner, Champion griffin with crown and medal, Holofoil axolotl with halo and card fan). Decision picture:

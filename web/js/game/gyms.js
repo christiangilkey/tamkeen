@@ -8,13 +8,13 @@
 //   quiz     the seconds the player has for each question in this gym (5 everywhere else)
 //   scale    its creatures' health, attack and defence (1 = a fully grown creature of the player's)
 //   team     one to three creatures, each a beast (beasts.js) with the moves it fights with, and its look: a colouring
-//            and things to wear, rarer the higher the gym (LOOKS below; only looks, no strength)
+//            and things to wear, rarer the higher the gym (LOOKS below, gymlooks.js; only looks, no strength)
 //   theme    the arena it is fought in (battlemap.js THEMES; null = any)
 //   reward   coins and creature XP paid the first time it is beaten (later wins pay as any battle)
 // Beating leader N opens leader N+1. Progress is `state.gyms` (rules.js), saved and synced with the game.
 // The trials that show each is harder: tests/js/gyms.test.mjs and tools/game_sim/gym-trials.mjs.
 
-import { BEASTS, ITEMS, TYPES } from "./data.js";
+import { BEASTS, TYPES } from "./data.js";
 import { beastOf, newGenome } from "./genome.js";
 
 /** A genome of this beast (the seed picks the beast, so search for one that gives it), grown this far, with these moves,
@@ -41,29 +41,7 @@ export function leaderGenome(beast, growth, moves, salt = 0, look = null) {
 // The higher-level gym leader will have more rare stuff on his creatures"). Only looks: a colouring (data.VARIANTS) and
 // things to wear (data.ITEMS), which change nothing in a battle. Each leader's are themed on its element and its arena,
 // and the wear rules hold (data.canWear: nothing on the back of a creature with wings of its own).
-// How rare a look is, until things to wear get rarity tiers of their own (a system of 6 tiers is coming from the daily
-// check-in chat: then make colouringRank and itemRank read those, the only two places that rank; lookRank and the test
-// need only numbers that grow with rarity): how hard it is to unlock. 0 anyone has it soon, 1 a little effort, 2 real
-// effort, 3 the hardest.
-//   colourings  Usual and Twin 0; Nocturne (a late night), Storybook (a book), Broadcast and Chorus (10 episodes) 1;
-//               Champion (a flawless or comeback win), Synthwave (10 hours), Glyph (200 words) 2;
-//               Holofoil (1000 cards) and Raidforged (a raid boss with a guild) 3
-//   things      a colouring's prize is as rare as its colouring; anything else, the harder of its price (up to 25 coins
-//               0, up to 45 1, more 2) and the badge it needs (night owl 1; comeback, flawless, a 7-day streak 2)
-export const COLOURING_RANK = { twin: 0, nocturne: 1, papercut: 1, broadcast: 1, chorus: 1, champion: 2, synth: 2, glyph: 2, holo: 3, molten: 3 };
-const BADGE_RANK = { night_owl: 1, comeback: 2, flawless: 2, streak_7: 2 };
-/** How rare colouring `id` is (0-3; Usual, null, is 0). */
-export const colouringRank = (id) => (id ? COLOURING_RANK[id] ?? 3 : 0);
-/** How rare thing to wear `it` (a data.ITEMS entry) is (0-3). */
-export function itemRank(it) {
-  if (!it) return 0;
-  if (it.prize) return colouringRank(it.prize);
-  const price = it.price <= 25 ? 0 : it.price <= 45 ? 1 : 2;
-  return Math.max(price, ...(it.requires || []).map((t) => BADGE_RANK[t] ?? 2));
-}
-/** How rare a leader's looks are on the whole: each creature's colouring and its rarest thing, added, averaged. */
-export const lookRank = (leader) => leader.team.reduce((sum, m) => sum + colouringRank(m.look.colouring)
-  + Math.max(0, ...(m.look.wear || []).map((id) => itemRank(ITEMS.find((it) => it.id === id)))), 0) / leader.team.length;
+// How rare each look is, and the test that they grow rarer gym by gym: gymlooks.js.
 
 const mon = (beast, growth, moves, look = {}) => ({ beast, growth, moves, look });
 

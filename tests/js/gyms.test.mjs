@@ -4,9 +4,11 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { MOVES, BEASTS, ITEMS, TYPES, VARIANTS, canWear } from "../../web/js/game/data.js";
 import { THEMES } from "../../web/js/game/battlemap.js";
+import { UNCOMMON, itemTier } from "../../web/js/game/rarity.js";
 import { fighters } from "../../web/js/game/battle.js";
 import { describe as describeGenome } from "../../web/js/game/genome.js";
-import { COLOURING_RANK, GYM_COUNT, LEADERS, colouringRank, gymSetup, gymStatus, itemRank, leaderGenome, leaderTeam, lookRank } from "../../web/js/game/gyms.js";
+import { GYM_COUNT, LEADERS, gymSetup, gymStatus, leaderGenome, leaderTeam } from "../../web/js/game/gyms.js";
+import { COLOURING_RANK, colouringRank, itemRank, lookRank } from "../../web/js/game/gymlooks.js";
 import { brainOf, newLiveBattle, step, current } from "../../web/js/game/livebattle.js";
 import { beatGym, finishBattle, newState, normalize } from "../../web/js/game/rules.js";
 import { gymBattle, gymTrials, wildTrials } from "../../tools/game_sim/gym-trials.mjs";
@@ -67,7 +69,7 @@ test("each leader's creatures are dressed, rarer the higher the gym, keeping the
       assert.equal(Object.keys(team[i].equipped).length, (m.look.wear || []).length, `${l.id} ${m.beast}: one thing a slot`);
       if (gym < 3) {
         assert.equal(colouringRank(m.look.colouring), 0, `${l.id}: an early gym keeps to Usual and Twin`);
-        for (const id of m.look.wear) assert.ok(itemRank(ITEMS.find((x) => x.id === id)) <= 1, `${l.id}: ${id} is no rare thing`);
+        for (const id of m.look.wear) assert.ok(itemTier(id) <= UNCOMMON, `${l.id}: ${id} is Common or Uncommon`);
       }
     });
     assert.ok(l.team.every((m) => (m.look.wear || []).length > 0), `${l.id}: every creature wears something`);
@@ -82,12 +84,12 @@ test("each leader's creatures are dressed, rarer the higher the gym, keeping the
   const champ = LEADERS[GYM_COUNT - 1];
   assert.ok(lookRank(champ) > lookRank(LEADERS[GYM_COUNT - 2]), "the champion's looks are the rarest");
   assert.ok(champ.team.some((m) => colouringRank(m.look.colouring) === 3), "the champion has one of the hardest colourings");
-  assert.ok(champ.team.some((m) => m.look.wear.some((id) => itemRank(ITEMS.find((x) => x.id === id)) === 3)), "and one of the rarest things");
-  // the ranks themselves: a prize as rare as its colouring, a badge or a price raises a thing's
-  assert.equal(itemRank(ITEMS.find((x) => x.id === "back/raid_banner")), 3);
-  assert.equal(itemRank(ITEMS.find((x) => x.id === "hat/crown")), 2);
-  assert.equal(itemRank(ITEMS.find((x) => x.id === "hat/wizard")), 1);
-  assert.equal(itemRank(ITEMS.find((x) => x.id === "hat/flower")), 0);
+  const rarest = Math.max(...ITEMS.map((it) => itemTier(it)));
+  assert.ok(champ.team.some((m) => m.look.wear.some((id) => itemTier(id) === rarest)), "and things of the highest rarity there is");
+  // a thing's rank follows its rarity (rarity.js), the 6 tiers on the same 0-3 as the colourings
+  const rank = (id) => itemRank(ITEMS.find((x) => x.id === id));
+  assert.deepEqual(["hat/visor", "hat/flower", "hat/wizard", "neck/medal", "hat/crown"].map(rank), [0, 1, 1, 2, 2]);
+  assert.deepEqual(["hat/visor", "hat/flower", "hat/wizard", "neck/medal", "hat/crown"].map((id) => itemTier(id)), [0, 1, 2, 3, 4]);
 });
 
 test("the engine takes a brain and an answer time; without them nothing changes", () => {
