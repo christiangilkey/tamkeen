@@ -80,3 +80,14 @@ test("drawn over everything in the room, in place of the flat night shade, with 
   assert.match(ui, /if \(!calm\) for \(let i = 0; i < 9; i\+\+\)/, "no drifting dust with reduce motion");
   assert.match(ui, /ctx\.imageSmoothingEnabled = false;\n {2}ctx\.globalCompositeOperation = "multiply";/, "each art pixel lit as one: sharp");
 });
+
+test("the cottage's candles and chandelier light the room (prototype cottage_decor), not glowing twice", () => {
+  const cu = src("game/cottage-ui.js"), hab = src("game/habitat.js");
+  assert.match(cu, /export function decorLights\(game, now, still = false\)/);
+  assert.match(cu, /if \(dark > 0\.05 && glow\) \{/, "its own glow only when the room isn't lit");
+  assert.match(hab, /decorAfter\(ctx, game, now, dark, indoorLv\(now\) === "off"\)/);
+  assert.match(hab, /extra: inRoom\(\) \? decorLights\(game, now, calm\(\)\) : \[\]/);
+  // the what's-new line waits in every language for its notes() line at the release
+  const line = readFileSync(new URL("../../tools/i18n/tr/de/indoor-lighting-release.txt", import.meta.url), "utf8");
+  assert.match(line, /\nab77f06a\t\S/);
+});

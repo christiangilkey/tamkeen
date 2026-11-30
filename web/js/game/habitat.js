@@ -58,7 +58,7 @@ import { doorScene, drawKnock, knockLook } from "./intro-ui.js";
 import { arcsDone, questsNow } from "./quests.js";
 import { ROOM, blockedCells, cellKey, clampToFloor, depthScale, findPath, isIndoor, roomLayout, savedView, saveView, tapIn } from "./room.js";
 import { SHELF, TROPHY, onShelf, shelfOf } from "./trophyshelf.js";
-import { after as decorAfter, artWaiting as decorArtWaiting, drawPiece as drawDecorPiece, drawRoom as drawDecorRoom, fixedSpot, furnitureOf, mountDecor, pieceWidth } from "./cottage-ui.js";
+import { after as decorAfter, artWaiting as decorArtWaiting, drawPiece as drawDecorPiece, drawRoom as drawDecorRoom, decorLights, fixedSpot, furnitureOf, mountDecor, pieceWidth } from "./cottage-ui.js";
 import { mountStamps } from "./stamps-ui.js";
 import { SHRINE } from "./yard.js";
 import { BOAT_YARD, COTTAGE, PIER_CHAIR, PIER_RIPPLES, TROPHY_POST, YARD_DOOR_SPOT, YARD_EGG, boatAt, cameraFor, decorSpot, plotSpot, stationAt, stationById, tankSpot, tapYard, thingSpot, yardBlocked, yardMap, yardWalk } from "./yard.js";
@@ -1666,7 +1666,7 @@ export function habitat() {
     ctx.restore();
     for (const d of pieces) if (d.y > feet) drawPiece(d); // (the furniture in front of it)
     decor.tick(); // (prototype "cottage_decor": the Decorate button in the cottage only; the lights after dark, the mode's spots)
-    if (inRoom()) decorAfter(ctx, game, now, dark);
+    if (inRoom()) decorAfter(ctx, game, now, dark, indoorLv(now) === "off"); // (lit inside: its candles are lights in the light map instead)
     for (const it of yardItems) if (it.y > feet) it.draw(); // (and on the field)
     // Night outside falls on everything on the field alike (the ground, the buildings, the props, the Muffles, the
     // creature), as in the battles; inside the hall the lamps are lit (less dark).
@@ -1686,7 +1686,8 @@ export function habitat() {
     }
     if (lv !== "off") {
       lightMap(ctx, { w: W, h: H, cam: cam(), hour, lights, share: nightShare(hour), rain: rainy(), now, calm: calm(), lv });
-    } else if (ilv !== "off") indoorLight(ctx, { place: inRoom() ? "room" : "hall", w: W, h: H, hour, share: nightShare(hour), now, calm: calm(), lv: ilv, champion: inHall() && championOn() });
+    } else if (ilv !== "off") indoorLight(ctx, { place: inRoom() ? "room" : "hall", w: W, h: H, hour, share: nightShare(hour), now, calm: calm(), lv: ilv, champion: inHall() && championOn(),
+      extra: inRoom() ? decorLights(game, now, calm()) : [] }); // (prototype "cottage_decor": the candles and the chandelier put up)
     else if (dark && outside() && !inCave()) nightShade(ctx, cam(), 0, W, H, inHall() ? dark * 0.45 : dark);
     if (outside() && !inHall() && !inCave() && rainy()) { // the rain: a grey sky over the whole scene, as the night is (every building, prop,
       // Muffle and the creature alike: the owner, "the shading of the day night or weather cycles dont seem to effect the

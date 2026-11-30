@@ -1,0 +1,2 @@
+# What's new, for the release of the light inside buildings (indoor_lighting; the owner, 2026-11-30): the line whatsnew.js gets at that release ("Light inside the cottage, the hall and the tavern")
+ab77f06a	Licht im Häuschen, in der Halle und in der Taverne

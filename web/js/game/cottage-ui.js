@@ -17,6 +17,7 @@ import { putAway as putDecorAway, setSpot } from "./home.js";
 import { placeDecor } from "./rules.js";
 import { amount, art as artTag, block, grid, tile } from "./screenparts.js";
 import { shelfHeight, shelfTiers } from "./trophyshelf.js";
+import { STYLE, flicker } from "./indoorlight.js";
 import { CHAPTER_GIFTS, FIXED, HANG_Y, LIMITS, PIECES, SNAP, STYLES, WHY, baseId, buy, canPlace, copies, cottageOf, countsOf, footprint,
   fixedAt, freeSpotFor, hasStyle, inTray, isCottage, pieceById, place, placeFixed, putAway, setStyle, snap, styleById } from "./cottage.js";
 
@@ -166,9 +167,25 @@ export const pieceWidth = (id) => (isCottage(id) && pieceById(baseId(id)) ? piec
 export function drawPiece(ctx, d) { drawAt(ctx, baseId(d.id), d.x, d.y, d.f); }
 
 /** After the room and the creature: the lights' glow after dark, and the Decorate mode's spots and the piece in hand. */
-export function after(ctx, game, now, dark) {
+/** The lit pieces (candles, the chandelier) as lights for the light inside (prototype "indoor_lighting", indoor-ui.js):
+ * [x, y, r, strength, groundY?, rgb], each flickering gently at its own pace. Not the one being carried. */
+export function decorLights(game, now, still = false) {
+  if (!decorOn()) return [];
+  const out = [];
+  for (const p of cottageOf(game).pieces) {
+    const k = pieceById(baseId(p.u));
+    if (!k.light || p.u === heldU()) continue;
+    const hang = k.kind === "hang", fy = hang ? HANG_Y - 12 : p.y - k.h + 4, f = flicker(now, p.x, STYLE, still);
+    out.push([p.x, fy, hang ? 52 : 30, (hang ? 0.75 : 0.55) * f, hang ? undefined : p.y - 1, [255, 196, 116]]);
+  }
+  return out;
+}
+
+/** After the room is drawn: the lit pieces' glow after dark (`glow`: false when the light inside lights them, as lights
+ * in its light map), and in Decorate the floor's spots and the piece being placed. */
+export function after(ctx, game, now, dark, glow = true) {
   if (!decorOn()) return;
-  if (dark > 0.05) {
+  if (dark > 0.05 && glow) {
     ctx.save();
     ctx.globalCompositeOperation = "lighter";
     for (const p of cottageOf(game).pieces) {
