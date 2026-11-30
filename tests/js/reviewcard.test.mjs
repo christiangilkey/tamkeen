@@ -23,7 +23,7 @@ test("only new words: a softer plum; all done: a dashed outline, a tick and when
   assert.match(vocab, /look\("fresh", \{ n: String\(fresh\), head: fresh === 1 \? "new word to learn" : "new words to learn" \}\);/);
   assert.match(css, /\.review-banner\.fresh, \.review-banner\.fresh:hover:not\(:disabled\) \{ background: color-mix\(in srgb, var\(--plum-600\) 20%, var\(--surface\)\);/);
   assert.match(vocab, /look\("done", \{ head: "All caught up", tick: true,/);
-  assert.ok(vocab.includes("`${next.count} cards back tomorrow`"));
+  assert.ok(vocab.includes("cardsBack(next.count, next.days)"));  // ("3 cards back tomorrow", one sentence in every language: review/seeit.js, seeit.test.mjs)
   assert.match(css, /\.review-banner\.done, \.review-banner\.done:hover:not\(:disabled\) \{ background: transparent; border-style: dashed; \}/);
 });
 

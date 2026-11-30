@@ -1,0 +1,17 @@
+# The Vocab page's Review card when everything is done (web/js/review/seeit.js cardsBack): "3 cards back in 3 weeks"
+# as one whole sentence for each case, in place of "{0} cards back in {1}" with "3 weeks" put into it.
+# Where a counted word changes with its number, its forms are in square brackets after the number of the count they
+# follow: "[1: one: ... | few: ... | ...]" (the form names are Intl.PluralRules's for the language; the last,
+# with no name, is for every other count). {i} in a form is the count itself.
+a4abfb17	1 کارت {0} روز دیگر برمی‌گردد
+9fedc1d5	1 کارت {0} هفتهٔ دیگر برمی‌گردد
+dc914e03	1 کارت {0} ماه دیگر برمی‌گردد
+facb62ac	1 کارت 1 سال دیگر برمی‌گردد
+b3a63ca1	1 کارت {0} سال دیگر برمی‌گردد
+224f9a83	{0} کارت {1} روز دیگر برمی‌گردند
+89e91ff3	{0} کارت {1} هفتهٔ دیگر برمی‌گردند
+ac23b222	{0} کارت {1} ماه دیگر برمی‌گردند
+7ff427c2	{0} کارت 1 سال دیگر برمی‌گردند
+9ef3b11e	{0} کارت {1} سال دیگر برمی‌گردند
+# ("1 card back tomorrow", again: the 1 in the digits every other count on this card is written in)
+7e6c333b	1 کارت فردا برمی‌گردد

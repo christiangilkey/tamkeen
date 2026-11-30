@@ -20,7 +20,7 @@ import { audioKey, canSay, failedHere, hasOwnAudio, loadError, voiceTimes } from
 import { cardLanguage, cardSayer, learnVoices, stopDevice, voiceHere } from "../voiceplay.js";
 import { snippetPlayer } from "../snippetplayer.js";
 import { CARDS_ICON, loadLog, openReview, overview } from "./review.js";
-import { waitText } from "../review/deck.js";
+import { cardsBack } from "../review/seeit.js";
 import { goalBar } from "../review/goalbar.js";
 import { heatmap } from "../review/heatmapview.js";
 import { goalOffer, longGoal } from "../review/longgoalview.js";
@@ -814,8 +814,9 @@ export async function render(view) {
       const next = o.next;
       look("done", { head: "All caught up", tick: true, line: noneLeft ? "No new words left for your goal"
         : !next ? ""
-        : next.days === 1 ? (next.count === 1 ? "1 card back tomorrow" : `${next.count} cards back tomorrow`)
-        : next.count === 1 ? `1 card back in ${waitText(next.days)}` : `${next.count} cards back in ${waitText(next.days)}` });
+        : cardsBack(next.count, next.days) });
+      // ("3 cards back in 3 weeks" is one sentence, written in already in the reader's language: review/seeit.js)
+      if (!noneLeft && next) banner.querySelector(".rb-run").setAttribute("translate", "no");
     }
     fitReview();
   }

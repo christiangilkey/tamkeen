@@ -8784,6 +8784,25 @@ translated by the page's translator piece by piece. In all 16 languages one piec
   the English unchanged); on screen in a hidden browser on a test folder not signed in to Drive: Arabic phone and
   desktop (the number sits between بعد and its noun; with a keyboard the key's "2" follows at the line's left end),
   Persian, Russian, German on a 360 px phone, English: every case fits its button. Not on a real phone.
+- **The Vocab page's Review card, the same day** (the main chat's second follow-up): its "All caught up" line "3 cards
+  back in 3 weeks" (pages/vocab.js, the design chat's card; only the line's own wording and its import were touched)
+  was `${count} cards back in ${waitText(days)}`. It came out translated, but the wait went in as a ready-made piece
+  with one form for every number, and Russian's label wording broke ("Карточек вернётся через Недель: 3: 5"; Arabic
+  "2 بطاقات تعود بعد 2 يوم"; German "in 2 Tage", "1.5 Jahr(e)"). It is now seeit.js `cardsBack(count, days)`: twelve whole
+  sentences ("1 card back tomorrow", "{0} cards back tomorrow", "1 card back in {0} days / weeks / months", "1 card back in
+  1 year", "… {0} years", and the same five with "{0} cards … {1}"). The line is written in already translated and the
+  card's `.rb-run` span is marked translate="no" for it (set right after `look()`, which makes the span anew each time).
+- **Two counts in one sentence**: the cards and the wait each need their own form, so a translation may put a part's
+  forms in square brackets after the number of the count they follow (`fillCounts`):
+  `[0: one: {0} карточка вернётся | few: {0} карточки вернутся | {0} карточек вернутся] через [1: one: {1} день | few: {1} дня | {1} дней]`.
+  Arabic and Russian use it for both counts, French and Brazilian Portuguese for a part of a year. **A translation with
+  forms must only ever be read by seeit.js: left to the page's own translator, the forms would show as they are.** So
+  never leave one of these sentences as plain text in a page.
+- Translations: `tools/i18n/tr/<code>/review-cards-back.txt` (10 new lines each, in the wording of the design chat's
+  `review-card-look.txt`). For Arabic and Russian it also gives "{0} cards back tomorrow" again with the cards' forms; it
+  is read after `review-card-look.txt` (file names in order), so it wins. The keys "1 card back in {0}" and "{0} cards
+  back in {1}" are gone. tests/js/seeit.test.mjs now has 9 tests (the English unchanged for 5 card counts x 4000 waits;
+  every case whole in 16 languages; the Arabic and Russian forms of both counts by name).
 
 ## DLI classes: students share a last name and weekly numbers; teachers see their classes; the owner sees everyone (2026-11-14; main chat; database NOT applied)
 The owner's decisions (2026-11-14): teacher access by a code he hands out, checked by the database; teachers see study

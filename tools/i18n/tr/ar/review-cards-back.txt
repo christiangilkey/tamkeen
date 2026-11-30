@@ -1,0 +1,17 @@
+# The Vocab page's Review card when everything is done (web/js/review/seeit.js cardsBack): "3 cards back in 3 weeks"
+# as one whole sentence for each case, in place of "{0} cards back in {1}" with "3 weeks" put into it.
+# Where a counted word changes with its number, its forms are in square brackets after the number of the count they
+# follow: "[1: one: ... | few: ... | ...]" (the form names are Intl.PluralRules's for the language; the last,
+# with no name, is for every other count). {i} in a form is the count itself.
+a4abfb17	بطاقة واحدة تعود [0: two: بعد يومين | few: بعد {0} أيام | بعد {0} يومًا]
+9fedc1d5	بطاقة واحدة تعود [0: two: بعد أسبوعين | few: بعد {0} أسابيع | بعد {0} أسبوعًا]
+dc914e03	بطاقة واحدة تعود [0: two: بعد شهرين | few: بعد {0} أشهر | بعد {0} شهرًا]
+facb62ac	بطاقة واحدة تعود بعد سنة
+b3a63ca1	بطاقة واحدة تعود [0: two: بعد سنتين | few: بعد {0} سنوات | بعد {0} سنة]
+224f9a83	[0: two: بطاقتان تعودان | few: {0} بطاقات تعود | {0} بطاقة تعود] [1: two: بعد يومين | few: بعد {1} أيام | بعد {1} يومًا]
+89e91ff3	[0: two: بطاقتان تعودان | few: {0} بطاقات تعود | {0} بطاقة تعود] [1: two: بعد أسبوعين | few: بعد {1} أسابيع | بعد {1} أسبوعًا]
+ac23b222	[0: two: بطاقتان تعودان | few: {0} بطاقات تعود | {0} بطاقة تعود] [1: two: بعد شهرين | few: بعد {1} أشهر | بعد {1} شهرًا]
+7ff427c2	[0: two: بطاقتان تعودان | few: {0} بطاقات تعود | {0} بطاقة تعود] بعد سنة
+9ef3b11e	[0: two: بطاقتان تعودان | few: {0} بطاقات تعود | {0} بطاقة تعود] [1: two: بعد سنتين | few: بعد {1} سنوات | بعد {1} سنة]
+# ("{0} cards back tomorrow", again, with the forms of this language's cards)
+3095a8dd	[0: two: بطاقتان تعودان | few: {0} بطاقات تعود | {0} بطاقة تعود] غدًا

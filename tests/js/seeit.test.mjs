@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { UI_LANGUAGE_CODES, lookup, setDictionary } from "../../web/js/i18n.js";
 import { waitText } from "../../web/js/review/deck.js";
-import { countForm, countText, seeIt } from "../../web/js/review/seeit.js";
+import { cardsBack, countForm, countText, fillCounts, seeIt } from "../../web/js/review/seeit.js";
 
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
 const dictionary = (lang) => JSON.parse(read(`web/i18n/${lang}.json`));
@@ -93,4 +93,74 @@ test("the reviewer writes the line in already translated, and no other screen's 
   assert.equal(lookup("comes back in a moment"), "تعود بعد لحظة");
   assert.equal(seeIt(2, "ar"), "ستراها بعد يومين");
   setDictionary(null);
+});
+
+// ----- the Vocab page's Review card, when nothing is left for today: "3 cards back in 3 weeks" (cardsBack) -----
+const CARD_KEYS = ["1 card back tomorrow", "{0} cards back tomorrow", "1 card back in {0} days", "1 card back in {0} weeks", "1 card back in {0} months", "1 card back in 1 year",
+  "1 card back in {0} years", "{0} cards back in {1} days", "{0} cards back in {1} weeks", "{0} cards back in {1} months", "{0} cards back in 1 year", "{0} cards back in {1} years"];
+const back = (lang, pairs) => { setDictionary(lang === "en" ? null : dictionary(lang)); return pairs.map(([count, days]) => cardsBack(count, days, lang)); };
+
+test("the Review card's line reads in English as it always did, for any number of cards and any wait", () => {
+  setDictionary(null);
+  for (const count of [1, 2, 3, 11, 240]) {
+    for (let d = 1; d <= 4000; d++) {
+      const was = d === 1 ? (count === 1 ? "1 card back tomorrow" : `${count} cards back tomorrow`) : count === 1 ? `1 card back in ${waitText(d)}` : `${count} cards back in ${waitText(d)}`;
+      assert.equal(cardsBack(count, d, "en"), was, `${count} cards, ${d} days`);
+    }
+  }
+});
+
+test("in every language the Review card's line is a whole sentence, each count in its place", () => {
+  const strings = new Set(JSON.parse(read("tools/i18n/strings.json")).map((s) => s.k));
+  for (const k of CARD_KEYS) assert.ok(strings.has(k), `the app asks for "${k}"`);
+  assert.ok(!strings.has("{0} cards back in {1}") && !strings.has("1 card back in {0}"), "the sentences with a wait put into them are gone");
+  // 7 and 12 are numbers no wait in the list is, so each must show exactly once: the cards.
+  const pairs = [1, 7, 12].flatMap((count) => DAYS.slice(1).map((days) => [count, days]));
+  for (const lang of UI_LANGUAGE_CODES.filter((c) => c !== "en")) {
+    const d = dictionary(lang);
+    for (const k of CARD_KEYS) assert.ok(d[k], `${lang} has "${k}"`);
+    const lines = back(lang, pairs);
+    lines.forEach((line, i) => {
+      const [count] = pairs[i];
+      assert.doesNotMatch(line, /\{\d|\||\[|\]|(^|\s)(zero|one|two|few|many|other):/, `${lang}: no hole, bracket or form name left in "${line}"`);
+      assert.doesNotMatch(line, /\b(cards? back|days|weeks|months|years?|tomorrow)\b/i, `${lang}: no English left in "${line}"`);
+      if (count > 1) assert.equal(line.split(String(count)).length - 1 >= 1, true, `${lang}: says how many cards in "${line}"`);
+    });
+    assert.equal(new Set(lines).size, lines.length, `${lang}: every case reads differently`);
+  }
+});
+
+test("both counted words take the form their own number asks for (Arabic, Russian)", () => {
+  // Arabic: the cards (بطاقتان for 2 with a dual verb, 3 بطاقات, 11 بطاقة) and the wait (يومين, 3 أيام, 11 يومًا), each by its own number.
+  assert.deepEqual(back("ar", [[1, 1], [2, 1], [3, 1], [11, 1], [1, 2], [1, 5], [1, 12], [2, 2], [3, 2], [3, 5], [11, 12], [2, 21], [5, 70], [240, 365], [4, 730], [12, 548]]), [
+    "بطاقة واحدة تعود غدًا", "بطاقتان تعودان غدًا", "3 بطاقات تعود غدًا", "11 بطاقة تعود غدًا",
+    "بطاقة واحدة تعود بعد يومين", "بطاقة واحدة تعود بعد 5 أيام", "بطاقة واحدة تعود بعد 12 يومًا",
+    "بطاقتان تعودان بعد يومين", "3 بطاقات تعود بعد يومين", "3 بطاقات تعود بعد 5 أيام", "11 بطاقة تعود بعد 12 يومًا",
+    "بطاقتان تعودان بعد 3 أسابيع", "5 بطاقات تعود بعد شهرين", "240 بطاقة تعود بعد سنة", "4 بطاقات تعود بعد سنتين", "12 بطاقة تعود بعد 1.5 سنة"]);
+  // Russian: 1 and 21 карточка вернётся, 2 to 4 карточки вернутся, 5 and up карточек вернутся; the wait by its own number.
+  assert.deepEqual(back("ru", [[1, 1], [2, 1], [5, 1], [21, 1], [1, 2], [1, 5], [3, 2], [3, 5], [5, 3], [21, 21], [22, 35], [7, 70], [7, 150], [2, 365], [5, 548], [3, 1825]]), [
+    "1 карточка вернётся завтра", "2 карточки вернутся завтра", "5 карточек вернутся завтра", "21 карточка вернётся завтра",
+    "1 карточка вернётся через 2 дня", "1 карточка вернётся через 5 дней", "3 карточки вернутся через 2 дня", "3 карточки вернутся через 5 дней",
+    "5 карточек вернутся через 3 дня", "21 карточка вернётся через 3 недели", "22 карточки вернутся через 5 недель", "7 карточек вернутся через 2 месяца",
+    "7 карточек вернутся через 5 месяцев", "2 карточки вернутся через год", "5 карточек вернутся через 1,5 года", "3 карточки вернутся через 5 лет"]);
+  // The others: the verb with one card and with several, the wait in its place, the decimal mark.
+  assert.deepEqual(back("es", [[1, 5], [3, 21], [3, 548]]), ["1 tarjeta vuelve en 5 días", "3 tarjetas vuelven en 3 semanas", "3 tarjetas vuelven en 1,5 años"]);
+  assert.deepEqual(back("fr", [[1, 548], [4, 730]]), ["1 carte revient dans 1,5 an", "4 cartes reviennent dans 2 ans"]);
+  assert.deepEqual(back("de", [[1, 5], [3, 70]]), ["1 Karte kommt in 5 Tagen wieder", "3 Karten kommen in 2 Monaten wieder"]);
+  assert.deepEqual(back("ja", [[1, 5], [3, 21]]), ["5日後に 1 枚のカードが戻ります", "3週間後に 3 枚のカードが戻ります"]);
+  setDictionary(null);
+});
+
+test("fillCounts fills each bracket by its own count, and the Vocab page writes the line in already translated", () => {
+  const ru = "[0: one: {0} карта | few: {0} карты | {0} карт] через [1: one: {1} день | few: {1} дня | {1} дней]";
+  assert.deepEqual([[1, 1], [2, 5], [5, 2], [21, 22]].map((c) => fillCounts(ru, c, "ru")), ["1 карта через 1 день", "2 карты через 5 дней", "5 карт через 2 дня", "21 карта через 22 дня"]);
+  assert.equal(fillCounts("[0: two: A | few: B {0} | C {0}] x {1}", [2, 1.5], "ar"), "A x 1.5", "a form may leave its number out");
+  assert.equal(fillCounts("{0} plain {1}", [3, 4], "en"), "3 plain 4");
+  assert.equal(fillCounts("{0} and {1}", [3], "en"), "3 and {1}", "a hole with no count is left for whoever has it");
+  const js = read("web/js/pages/vocab.js");
+  assert.match(js, /: cardsBack\(next\.count, next\.days\) \}\);/);
+  assert.match(js, /if \(!noneLeft && next\) banner\.querySelector\("\.rb-run"\)\.setAttribute\("translate", "no"\);/, "the page's own translator leaves it alone");
+  assert.ok(!js.includes("cards back in ${") && !js.includes("card back in ${") && !js.includes("cards back tomorrow`"), "no longer worded in the page");
+  const own = read("web/js/review/seeit.js");
+  for (const k of CARD_KEYS) assert.ok(own.includes(`t("${k}"`), `asked for with t(): ${k}`);
 });

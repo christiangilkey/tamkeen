@@ -32925,26 +32925,6 @@
   "f": "web/js/pages/vocab.js"
  },
  {
-  "id": "7e6c333b",
-  "k": "1 card back tomorrow",
-  "f": "web/js/pages/vocab.js"
- },
- {
-  "id": "3095a8dd",
-  "k": "{0} cards back tomorrow",
-  "f": "web/js/pages/vocab.js"
- },
- {
-  "id": "ff8cc422",
-  "k": "1 card back in {0}",
-  "f": "web/js/pages/vocab.js"
- },
- {
-  "id": "c66c6a0c",
-  "k": "{0} cards back in {1}",
-  "f": "web/js/pages/vocab.js"
- },
- {
   "id": "294ccd52",
   "k": "{0}{1} item{2}",
   "f": "web/js/pages/vocab.js"
@@ -34950,6 +34930,11 @@
   "f": "web/js/review/seeit.js"
  },
  {
+  "id": "28b98bee",
+  "k": "see it in 1 year",
+  "f": "web/js/review/seeit.js"
+ },
+ {
   "id": "ae030b8c",
   "k": "see it in {0} days",
   "f": "web/js/review/seeit.js"
@@ -34965,13 +34950,68 @@
   "f": "web/js/review/seeit.js"
  },
  {
-  "id": "28b98bee",
-  "k": "see it in 1 year",
+  "id": "96d38f9f",
+  "k": "see it in {0} years",
   "f": "web/js/review/seeit.js"
  },
  {
-  "id": "96d38f9f",
-  "k": "see it in {0} years",
+  "id": "7e6c333b",
+  "k": "1 card back tomorrow",
+  "f": "web/js/review/seeit.js"
+ },
+ {
+  "id": "3095a8dd",
+  "k": "{0} cards back tomorrow",
+  "f": "web/js/review/seeit.js"
+ },
+ {
+  "id": "facb62ac",
+  "k": "1 card back in 1 year",
+  "f": "web/js/review/seeit.js"
+ },
+ {
+  "id": "a4abfb17",
+  "k": "1 card back in {0} days",
+  "f": "web/js/review/seeit.js"
+ },
+ {
+  "id": "9fedc1d5",
+  "k": "1 card back in {0} weeks",
+  "f": "web/js/review/seeit.js"
+ },
+ {
+  "id": "dc914e03",
+  "k": "1 card back in {0} months",
+  "f": "web/js/review/seeit.js"
+ },
+ {
+  "id": "b3a63ca1",
+  "k": "1 card back in {0} years",
+  "f": "web/js/review/seeit.js"
+ },
+ {
+  "id": "7ff427c2",
+  "k": "{0} cards back in 1 year",
+  "f": "web/js/review/seeit.js"
+ },
+ {
+  "id": "224f9a83",
+  "k": "{0} cards back in {1} days",
+  "f": "web/js/review/seeit.js"
+ },
+ {
+  "id": "89e91ff3",
+  "k": "{0} cards back in {1} weeks",
+  "f": "web/js/review/seeit.js"
+ },
+ {
+  "id": "ac23b222",
+  "k": "{0} cards back in {1} months",
+  "f": "web/js/review/seeit.js"
+ },
+ {
+  "id": "9ef3b11e",
+  "k": "{0} cards back in {1} years",
   "f": "web/js/review/seeit.js"
  },
  {

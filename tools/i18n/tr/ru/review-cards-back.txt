@@ -1,0 +1,17 @@
+# The Vocab page's Review card when everything is done (web/js/review/seeit.js cardsBack): "3 cards back in 3 weeks"
+# as one whole sentence for each case, in place of "{0} cards back in {1}" with "3 weeks" put into it.
+# Where a counted word changes with its number, its forms are in square brackets after the number of the count they
+# follow: "[1: one: ... | few: ... | ...]" (the form names are Intl.PluralRules's for the language; the last,
+# with no name, is for every other count). {i} in a form is the count itself.
+a4abfb17	1 карточка вернётся через [0: one: {0} день | few: {0} дня | {0} дней]
+9fedc1d5	1 карточка вернётся через [0: one: {0} неделю | few: {0} недели | {0} недель]
+dc914e03	1 карточка вернётся через [0: one: {0} месяц | few: {0} месяца | {0} месяцев]
+facb62ac	1 карточка вернётся через год
+b3a63ca1	1 карточка вернётся через [0: one: {0} год | few: {0} года | many: {0} лет | {0} года]
+224f9a83	[0: one: {0} карточка вернётся | few: {0} карточки вернутся | {0} карточек вернутся] через [1: one: {1} день | few: {1} дня | {1} дней]
+89e91ff3	[0: one: {0} карточка вернётся | few: {0} карточки вернутся | {0} карточек вернутся] через [1: one: {1} неделю | few: {1} недели | {1} недель]
+ac23b222	[0: one: {0} карточка вернётся | few: {0} карточки вернутся | {0} карточек вернутся] через [1: one: {1} месяц | few: {1} месяца | {1} месяцев]
+7ff427c2	[0: one: {0} карточка вернётся | few: {0} карточки вернутся | {0} карточек вернутся] через год
+9ef3b11e	[0: one: {0} карточка вернётся | few: {0} карточки вернутся | {0} карточек вернутся] через [1: one: {1} год | few: {1} года | many: {1} лет | {1} года]
+# ("{0} cards back tomorrow", again, with the forms of this language's cards)
+3095a8dd	[0: one: {0} карточка вернётся | few: {0} карточки вернутся | {0} карточек вернутся] завтра
