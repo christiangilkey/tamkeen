@@ -48,6 +48,9 @@ export const STALLS = [
     about: "The Cookbook: dishes from your harvests", say: "Bring me your harvests and I'll cook you something good." },
   { id: "fisher", job: "fisher", name: "The fisher", tab: "Fisher", pay: ["pearls"],
     about: "Rods and bigger aquariums", say: "Luckier rods and bigger tanks, for the pearls in your rarer fish." },
+  // (prototype "cottage_decor": Dory the boatbuilder from Lantern Cove makes furniture too, cottage-ui.js carpenterStall)
+  { id: "carpenter", job: "boatbuilder", name: "Dory the carpenter", tab: "Carpenter", pay: ["coins"], cottage: true,
+    about: "Furniture, floors, walls and curtains for your cottage", say: "Beds, tables, chairs, new floors and walls. Then decorate your cottage just as you like it." },
 ];
 const PAY_WORD = { coins: "Paid with coins, from studying", glow: "Paid with glow", gems: "Paid with gems", pearls: "Paid with pearls" };
 const PAYS_WORD = { coins: "Pays coins", glow: "Pays glow" };
@@ -57,7 +60,7 @@ const FOLK_NAME = { grocer: "The grocer", baker: "The baker", barkeep: "The bark
 
 /** The stalls open now (the farm's only with the farm; the Orders stall also for the Muffles' quests, prototype
  * muffle_quests, which need no farm). */
-export const stallsOpen = (on = feature("farm")) => STALLS.filter((s) => !s.farm || on || (s.id === "orders" && feature("muffle_quests")));
+export const stallsOpen = (on = feature("farm")) => STALLS.filter((s) => (!s.cottage || feature("cottage_decor")) && (!s.farm || on || (s.id === "orders" && feature("muffle_quests"))));
 
 let stall = null; // the stall open (null: the whole Market), for as long as the app is open
 /** Open the Market on a stall next time it is drawn (the village's stalls: habitat.js openStation). */
@@ -142,6 +145,7 @@ export function marketPanel(body, game, { changed, go, repaint, shelf, supplies 
     });
   } else if (s.id === "grocer") farm().then((m) => inline(at, () => m.openFruitStall({ changed: done })));
   else if (s.id === "cook") farm().then((m) => inline(at, () => m.openCookbook({ changed: done })));
+  else if (s.id === "carpenter") import("./cottage-ui.js").then((m) => m.carpenterStall(at, game, done, repaint));
   else if (s.id === "orders") {
     if (feature("farm")) orders(at, game, done, repaint);
     // (the Muffles' quests, prototype muffle_quests: a second part, under the orders)

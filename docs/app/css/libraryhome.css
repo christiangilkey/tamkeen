@@ -11,6 +11,8 @@
   --ink: var(--media-ink); --ink-2: var(--media-ink-2); --plum-600: var(--media-new); --teal: var(--media-ink);
   background: var(--paper); color: var(--ink); padding: var(--s-16) var(--s-16) var(--s-24);
   margin-inline: calc(-1 * var(--s-16)); /* a full-width band on the phone: no corners (DESIGN.md 6) */
+  /* (tapping or dragging on the map never selects its words: the owner saw blue highlight on the names) */
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
 }
 .lh-map { position: relative; width: 100%; max-width: 980px; margin-inline: auto; }
 .lh-lines { position: absolute; inset: 0; overflow: visible; pointer-events: none; }
@@ -34,6 +36,8 @@
 .lh-b:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
 .lh-n { display: grid; justify-items: center; gap: var(--s-4); padding-inline: var(--s-4); line-height: var(--lh-head); }
 .lh-name { font-size: var(--fs-14); font-weight: 600; }
+/* Its share of the time spent lately, under its name (the owner: "It should be a percentage"). */
+.lh-pct { font-size: var(--fs-12); color: var(--ink-2); font-variant-numeric: tabular-nums; }
 .lh-b.big .lh-name { font-size: var(--fs-16); }
 /* What a ringed bubble needs (Netflix: the computer app), in a short line under its name. */
 .lh-need { font-size: var(--fs-12); font-weight: 400; color: var(--ink-2); white-space: normal; text-align: center; }
@@ -85,4 +89,6 @@
 /* Dragging the bubbles (prototype "library_physics", components/homemap.js): a finger on a bubble moves it, not the
    page; the one held is drawn above the others and stops its settle animation. */
 .lh-physics .lh-b, .lh-physics .lh-r { touch-action: none; cursor: grab; }
+/* A phone where even the fitted map is taller than the room above the tab bar (homemap.js): up and down scroll the page. */
+.lh-physics.lh-scrolls .lh-b, .lh-physics.lh-scrolls .lh-r { touch-action: pan-y; }
 .lh-held { z-index: 1; cursor: grabbing; animation: none; }

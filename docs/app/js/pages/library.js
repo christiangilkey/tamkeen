@@ -28,7 +28,7 @@ import { lessonPanel } from "../components/lessonpanel.js";
 import { classroomPanel } from "../components/classroompanel.js";
 import { homeMap } from "../components/homemap.js";
 import { inProgress } from "../components/continuecard.js";
-import { RECENT_DAYS, primeUse, ringOf, usage } from "../libraryhome.js";
+import { ENOUGH_TIME, RECENT_DAYS, localDay, primeUse, recentTime, ringOf, sectionLog, sharesOf, usage, watchSection } from "../libraryhome.js";
 import { PRIME_NAME } from "../primevideo.js";
 import { definerConfig } from "../define-service.js";
 import { cleanProgress } from "../grammardata.js";
@@ -365,6 +365,13 @@ export async function render(view, { feedId: routeFeed, query }) {
   // Looked up in the page itself, not in `view`: on the computer the page is built in a holder and
   // then moved onto the screen (see route() in app.js).
   const root = view.lastElementChild;
+  // The time spent in the kind showing counts towards its bubble on Home (libraryhome.js watchSection): while it is
+  // touched, scrolled or typed in, within the last two minutes. (Playing or reading something counts in its player.)
+  let touchedAt = Date.now();
+  const touched = () => { touchedAt = Date.now(); };
+  const TOUCH = ["pointerdown", "keydown", "wheel", "scroll"];
+  for (const ev of TOUCH) view.addEventListener(ev, touched, { passive: true, capture: true });
+  const stopSection = watchSection(() => kind, () => kind !== "home" && root.isConnected && Date.now() - touchedAt < 120000);
   const $ = (sel) => root.querySelector(sel);
   const listEl = $("#episodes");
   let titleQuery = "";
@@ -395,7 +402,9 @@ export async function render(view, { feedId: routeFeed, query }) {
     }
     // Phone: the kinds are one sideways line; keep the chosen one in sight (say, Reels at the far end).
     const chosen = list.querySelector(".active");
-    if (phone && chosen) list.scrollLeft = Math.max(0, chosen.offsetLeft - list.offsetLeft - 24);
+    // (measured on screen: offsetLeft counts from another box, which left the chosen one half off the end; 40px keeps it
+    // clear of the faded edge, scrollhint.js)
+    if (phone && chosen) list.scrollLeft = Math.max(0, list.scrollLeft + chosen.getBoundingClientRect().left - list.getBoundingClientRect().left - 40);
     const strip = $("#podcast-list");
     strip.hidden = !manyFeeds(kind) && kind !== "youtube";
     strip.innerHTML = "";
@@ -1542,7 +1551,15 @@ export async function render(view, { feedId: routeFeed, query }) {
     const resume = going.map((it) => ({ ...it, href: `#/episode/${it.id}`, left: leftLabel(it), frac: fraction(it), section: sectionOf(it) }));
     const box = $("#lib-home");
     box.innerHTML = `<div class="lh-mapbox"></div>`;
-    closeHome = homeMap(box.querySelector(".lh-mapbox"), { kinds, uses: homeUsage(cards), rings, lang: courseLang, resume });
+    // Sized by what is done in each section lately (the owner, 2026-11-29: "what you interact with the most, not
+    // necessarily what has the most content"): its share of the time spent over the last week, or further back until
+    // that takes in three days with use (libraryhome.js recentTime). Too little counted yet (a new learner, or
+    // since this came in): by what is in each, as before, with no percentages.
+    const lately = recentTime(sectionLog(), courseLang);
+    const spent = Object.fromEntries(kinds.map((k) => [k.key, lately.seconds[k.key] || 0]));
+    const byTime = Object.values(spent).reduce((a, b) => a + b, 0) >= ENOUGH_TIME;
+    closeHome = homeMap(box.querySelector(".lh-mapbox"), { kinds, uses: byTime ? spent : homeUsage(cards), shares: byTime ? sharesOf(spent) : null,
+      days: localDay() - lately.from + 1, rings, lang: courseLang, resume });
   }
   /** How much each kind is used, from what this device knows: the things kept in each (episodes, books, pages…), the
    *  ones opened in the last RECENT_DAYS (progress.js, matched to their feed by its title), the grammar lessons finished
@@ -1908,6 +1925,8 @@ export async function render(view, { feedId: routeFeed, query }) {
 
   return () => {
     if (stopPreviews) stopPreviews();
+    stopSection();
+    for (const ev of TOUCH) view.removeEventListener(ev, touched, { capture: true });
     offDrop();
     offEp(); offFeeds(); offRe(); clearTimeout(reloadTimer); clearTimeout(countsTimer); window.removeEventListener("resize", aimHint);
     window.removeEventListener(FAV_EVENT, onFavs); clearTimeout(favTimer);

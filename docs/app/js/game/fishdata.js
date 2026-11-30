@@ -108,6 +108,8 @@ export const KIND_WEIGHT = [70, 24, 6];
 export const GUARDIAN_ODDS = { s: 1 / 800, m: 1 / 400, l: 1 / 200, boss: 1 / 50 };
 /** Every fish picture is this size (scene pixels), facing right. */
 export const FISH_ART = [24, 16];
+/** The fish redrawn by hand to game/ART-STYLE.md (prototype "aquarium_art"): game-art/fish/remade/<id>.png. */
+export const REMADE_FISH = new Set(["seahorse", "lionfish", "minnow", "eel", "static_shrimp", "killifish", "swordfish", "coelacanth", "quartz_crab", "ghost_koi", "wisp_jelly"]);
 
 /** Each tier up makes a fish this share longer (an Eternal is 1.54 times a Common's length). */
 export const TIER_GROWTH = 0.06;

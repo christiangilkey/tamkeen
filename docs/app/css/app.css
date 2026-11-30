@@ -145,6 +145,7 @@
   --teal-ink: #ffffff;     /* text on teal */
   --teal-tint: #d4edf0;    /* a selected or active quiet state */
   --plum-900: #360032;     /* the brand: the logo, the brand gradient */
+  --plum-ink: #ffffff;     /* text on the brand purple (both themes) */
   --plum-600: #8f1d84;     /* new words, and only new words */
   --gold: #f1cf7b;         /* earned things: streak, rewards, badges */
   --gold-ink: #2a1d00;     /* text on gold */
@@ -2587,9 +2588,32 @@ button.trouble-btn { min-height: 0; padding: var(--s-4) var(--s-12); font-size: 
 .cb-row .cb-word { flex: 1 1 auto; min-width: 0; width: 100%; min-height: 48px; padding: var(--s-8) var(--s-12); font-size: var(--fs-26); line-height: var(--lh-text);
   border: 1px solid transparent; border-radius: var(--r-s); background: var(--surface-2); font-family: var(--ar-font);
   display: block; resize: none; overflow: hidden; overflow-wrap: anywhere; /* (a phrase wraps onto a second line: wordbuilder.js grows it) */ }
+.cb-row .cb-word { font-size: var(--fs-34); line-height: var(--lh-head); border-width: 2px; }
 .cb-row .cb-word:focus { border-color: var(--teal); background: var(--surface); }
-.cb-sum { flex: 0 1 34%; min-width: 0; color: var(--ink-2); font-size: var(--fs-14); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.cb-sum:empty { display: none; }
+/* Which field is which (the owner's pick A, 2026-11-29): a small tag over each, the language learned's name in teal over
+   the word (big, in its own font, a 2px teal edge while typing), the learner's over the meaning (smaller, plain), and a
+   two-way mark between them: either one can come first. A grid lines them up with the word: number, word, the card's two
+   buttons in a row, the tag above the word and the meaning under it in the word's own column. */
+.cb-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; column-gap: var(--s-8); align-items: center; }
+.cb-row .cb-head { display: contents; }
+.cb-row > .cb-tag-word { grid-row: 1; grid-column: 2; }
+.cb-row .cb-num { grid-row: 2; grid-column: 1; }
+.cb-row .cb-word { grid-row: 2; grid-column: 2; }
+.cb-row .cb-open { grid-row: 2; grid-column: 3; }
+.cb-row .cb-del { grid-row: 2; grid-column: 4; }
+.cb-row > .cb-pair { grid-row: 3; grid-column: 2; }
+.cb-row > .cb-body { grid-row: 4; grid-column: 1 / -1; }
+.cb-row > .cb-status { grid-row: 5; grid-column: 1 / -1; }
+.cb-tag { display: flex; align-items: baseline; gap: var(--s-8); font-size: var(--fs-12); font-weight: 700; letter-spacing: .04em;
+  text-transform: uppercase; color: var(--ink-2); line-height: var(--lh-head); }
+.cb-tag b { color: var(--teal); font-weight: 700; }
+.cb-row > .cb-tag-word { margin-bottom: var(--s-4); }
+.cb-join { display: flex; align-items: center; gap: var(--s-8); min-height: 32px; margin-inline-start: var(--s-12); font-size: var(--fs-12); color: var(--ink-2); }
+.cb-join::before { content: ""; flex: none; width: 2px; align-self: stretch; background: var(--line); }
+.cb-join .ic { flex: none; color: var(--teal); }
+.cb-join[hidden] { display: block; min-height: var(--s-12); visibility: hidden; }
+.cb-pair .cb-field { grid-template-columns: minmax(0, 1fr); gap: var(--s-4); }
+.cb-pair .cb-label { padding-top: 0; }
 .cb-open .ic { transform: rotate(90deg); transition: transform .15s ease; }
 .cb-row.open .cb-open .ic { transform: rotate(-90deg); }
 .cb-head button.icon { flex: none; width: 40px; height: 40px; min-height: 0; padding: 0; border: 0; color: var(--ink-2); }
@@ -2744,8 +2768,7 @@ button.trouble-btn { min-height: 0; padding: var(--s-4) var(--s-12); font-size: 
   .cb-foot-buttons .cb-add { min-width: 0; flex-grow: 1.6; }
   .cb-row { padding: var(--s-8) var(--s-4) var(--s-8) var(--s-8); }
   .cb-num { width: 18px; }
-  .cb-row .cb-word { font-size: var(--fs-20); min-height: 46px; }
-  .cb-sum { display: none; }
+  .cb-row .cb-word { font-size: var(--fs-26); min-height: 46px; }
   .cb-body { padding: var(--s-12) var(--s-4) var(--s-4) var(--s-4); }
   .cb-status { padding-left: var(--s-4); }
   .cb-field, .cb-opt { grid-template-columns: minmax(0, 1fr); }
@@ -2854,9 +2877,15 @@ html.sel-sheets select { pointer-events: none; }
 .cw-add.done { background: transparent; color: var(--teal); border: 1px solid var(--line); }
 /* Known (prototype course_known, components/courseknown.js): a word marked known, its button teal; a unit's box in its
    tile's corner marks all of it known after a check on its words. */
-.cw-actions .cw-known { min-height: 34px; padding: var(--s-4) var(--s-12); font-size: var(--fs-14); color: var(--ink-2); }
-.cw-actions .cw-known.on { color: var(--teal); font-weight: 600; }
-.cw-actions .cw-known:not(.on) svg { display: none; } /* (the tick only once it is known) */
+/* The button of a word says its state (the owner, 2026-11-29: not just a grey Known): Not known with an
+   empty ring, outlined, in the text colour; Known with the tick, in teal on the quiet selected tint. */
+.cw-actions .cw-known { min-height: 34px; padding: var(--s-4) var(--s-12); font-size: var(--fs-14); font-weight: 600;
+  border: 1px solid var(--line); border-radius: var(--r-s); background: transparent; color: var(--ink); }
+.cw-actions .cw-known > span { display: inline-flex; align-items: center; gap: var(--s-4); }
+.cw-actions .cw-known.on { background: var(--teal-tint); border-color: var(--teal-tint); color: var(--teal); }
+.cw-actions .cw-known:hover:not(:disabled) { background: var(--surface-2); }
+.cw-actions .cw-known.on:hover:not(:disabled) { background: var(--teal-tint); }
+.cw-actions .cw-known.on .cw-known-no, .cw-actions .cw-known:not(.on) .cw-known-yes { display: none; }
 .cu-cell { position: relative; display: grid; }
 .cu-check { position: absolute; top: var(--s-8); inset-inline-end: var(--s-8); display: grid; place-items: center; width: 32px; height: 32px; min-height: 0;
   padding: 0; border: 1px solid var(--line); border-radius: var(--r-s); background: var(--surface); color: transparent; }
@@ -3279,28 +3308,34 @@ html.sel-sheets select { pointer-events: none; }
 .habitat-scene .pet-word { z-index: 2; }
 /* A Muffle's words (prototype habitat_room, muffles.js): the words you know in your language, the rest in their
    forgotten script (game-art/muffle/glyphs.png: 12 letters, 7 x 9, drawn at 2x). */
-/* Solid, as the order card and the festival (the owner, 2026-11-28: see-through over a roof, it was hard to read):
-   it fades in and out quickly and stays fully dark in between. */
-.muffle-say { max-width: min(240px, 72%); padding: var(--s-4) var(--s-8); border-width: 1px; background: var(--game-black); }
-.muffle-say b { font-size: var(--fs-16); display: flex; flex-wrap: wrap; gap: var(--s-4) var(--s-4); justify-content: center; align-items: center; }
+/* (Solid from 2026-11-28, when a thin see-through box over a roof was hard to read; 80% since 2026-11-29, below.) */
+/* Compact, over its speaker (the owner, 2026-11-29: "they're also a little bit too big"): at most half the scene wide. */
+/* Slightly see-through, with a softer edge (the owner, 2026-11-29: "Maybe the Muffles' text boxes can be slightly
+   transparent, because they're really obtrusive"): only the box, never its words, which stay fully white; 80% black
+   keeps them at 12:1 or more over the brightest scene (white on 20% white: sRGB 51, against the 4.5:1 rule). */
+.muffle-say { max-width: min(220px, 50%); padding: var(--s-4) var(--s-8); border-width: 1px;
+  background: color-mix(in srgb, var(--game-black) 80%, transparent); border-color: color-mix(in srgb, var(--game-on) 55%, transparent); }
+.muffle-say b { font-size: var(--fs-14); display: flex; flex-wrap: wrap; gap: var(--s-4) var(--s-4); justify-content: flex-start; align-items: center; } /* (a line that wraps reads on from the start, as one sentence: a forgotten word that wraps alone looked like a second line) */
+.muffle-say b:lang(ar), .muffle-say b:lang(fa) { font-size: var(--fs-16); } /* (Arabic script needs the extra size to stay readable) */
 .muffle-say .mw-lost { display: inline-flex; gap: 1px; }
 .muffle-say b.unspaced { gap: var(--s-4) 1px; }
 .muffle-say .mw { font-size: inherit; display: inline; overflow: visible; -webkit-line-clamp: unset; line-clamp: none; }
 .muffle-say .mg { display: inline-block; width: 14px; height: 18px; image-rendering: pixelated;
   background: url("../game-art/muffle/glyphs.png") calc(var(--g, 0) * -16px) 0 / 192px 18px no-repeat; }
-/* (the count of words you know: whole, wrapping onto a second line rather than cut off with "…") */
-.muffle-say span:not(.mw):not(.mw-lost) { display: block; overflow: visible; -webkit-line-clamp: unset; line-clamp: none; text-wrap: balance;
-  font-family: var(--fun-font); font-variant-ligatures: none; font-size: var(--fs-14); font-weight: 500; } /* (in the pixel font, as the game panels) */
+/* (the count of words you know: whole, wrapping onto a second line rather than cut off with "…"; in the plain font, not
+   the pixel one, whose 5 reads as an 8: "Words you know: 5 of 6" was read as "8 of 6", the owner, 2026-11-29) */
+.muffle-say span:not(.mw):not(.mw-lost) { display: block; align-self: stretch; overflow: visible; -webkit-line-clamp: unset; line-clamp: none; text-wrap: balance;
+  font-family: var(--ui-font); font-variant-numeric: tabular-nums; font-size: var(--fs-12); font-weight: 500; opacity: .8; }
 .muffle-say span[hidden] { display: none; }
 /* On a phone: the forgotten script at its own size (7 x 9), the words smaller still. */
 @media (max-width: 600px) {
-  .muffle-say { max-width: min(220px, 72%); padding: var(--s-4) var(--s-8); } /* (room for "Words you know: 8 of 12" on one line) */
-  .muffle-say b { font-size: var(--fs-14); gap: var(--s-4); }
-  .muffle-say span:not(.mw):not(.mw-lost) { font-size: var(--fs-12); }
+  .muffle-say { max-width: 50%; }
+  .muffle-say b { font-size: var(--fs-12); gap: var(--s-4); }
+  .muffle-say b:lang(ar), .muffle-say b:lang(fa) { font-size: var(--fs-14); } /* (Arabic script needs the extra size to stay readable) */
   .muffle-say .mg { width: 7px; height: 9px; background-position: calc(var(--g, 0) * -8px) 0; background-size: 96px 9px; }
 }
-.muffle-say.show { animation: muffle-say 6s linear both; }
-@keyframes muffle-say { from { opacity: 0; transform: translate(-50%, 4px); } 3% { opacity: 1; transform: translate(-50%, 0); } 95% { opacity: 1; transform: translate(-50%, 0); } to { opacity: 0; } }
+.muffle-say.show { animation: muffle-say 3s linear both; } /* (its length set to the line's: habitat.js sayMs) */
+@keyframes muffle-say { from { opacity: 0; transform: translate(-50%, 4px); } 5% { opacity: 1; transform: translate(-50%, 0); } 94% { opacity: 1; transform: translate(-50%, 0); } to { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .muffle-say.show { animation: none; opacity: 1; } }
 /* The daily goal box (tap the ring) and the name box (tap the name tag). */
 .goal-pick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-12); }
@@ -3847,6 +3882,9 @@ button.bt-member.empty { gap: var(--s-4); background: none; cursor: pointer; }
   background: var(--surface-2); color: var(--ink); font-weight: 600; text-align: start; }
 .bt-folder-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .bt-folder-n { flex: none; font-size: var(--fs-14); font-weight: 600; color: var(--ink-2); }
+/* how many of a folder's words are due for review, in the brand's purple (as Get more words); none: nothing shown */
+.bt-folder-due { flex: none; padding: 0 var(--s-8); border-radius: var(--r-pill); corner-shape: round; background: var(--plum-900); color: var(--plum-ink);
+  font-size: var(--fs-14); font-weight: 700; line-height: 1.6; font-variant-numeric: tabular-nums; }
 .bt-folder.on, .bt-folder.on:hover:not(:disabled) { background: var(--teal-tint); color: var(--teal); }
 .bt-folder:disabled { opacity: .5; }
 /* several folders at once (battles' "Battle words from a folder", the Vocab page's Folders): a tick box per row */
@@ -3854,7 +3892,7 @@ button.bt-member.empty { gap: var(--s-4); background: none; cursor: pointer; }
   border: 2px solid var(--ink-2); border-radius: var(--r-s); color: transparent; }
 .pick-box.on { border-color: var(--teal); background: var(--teal); color: var(--teal-ink); }
 .bt-folder-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--s-12); margin-top: var(--s-12); }
-.bt-folder-total { font-weight: 600; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.bt-folder-total { font-weight: 600; color: var(--ink-2); font-variant-numeric: tabular-nums; text-wrap: balance; } /* (two even lines on a phone) */
 .bt-folder-total.ok { color: var(--teal); }
 /* challenging a friend (battle-ui.js challengeChoice): two choices, each with a line under it */
 .bt-choice { min-height: 60px; }
@@ -4885,26 +4923,150 @@ button.cv-chip.fix { color: var(--ink); cursor: pointer; }
 .df-grid .fish-pic { margin: 0 auto; }
 /* "Updated to version …" (web/js/versionbanner.js; the owner, 2026-11-29: it was too fleeting). Collapsed: a toast
    at the top, one line; a tap anywhere opens the notes. Open: a popup with the list and its close × in the corner. */
-.version-banner { position: fixed; inset-inline-start: var(--s-12); z-index: 75; display: flex; align-items: flex-start; gap: var(--s-4);
+.version-banner { position: fixed; inset-inline-start: var(--s-12); z-index: 75; display: flex; align-items: center; gap: var(--s-4);
   max-width: min(400px, calc(100vw - 2 * var(--s-12))); padding: var(--s-4); border-radius: var(--r-pill); corner-shape: round;
-  background: var(--ink); color: var(--paper); box-shadow: var(--shadow-float); font-size: var(--fs-14); font-weight: 600; cursor: pointer;
+  background: var(--surface); color: var(--ink); box-shadow: var(--shadow-float); font-size: var(--fs-14); font-weight: 600; cursor: pointer;
   animation: version-in .2s ease-out both; }
+/* (one surface, in the app's own theme: no inverted panel, and nothing inside it with a fill of its own) */
 .version-banner.open { flex-wrap: wrap; border-radius: var(--r-l); corner-shape: squircle; cursor: default; }
+.version-banner .version-banner-head, .version-banner .version-banner-head:hover:not(:disabled) { background: transparent; }
 .version-banner-head { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; column-gap: var(--s-8); row-gap: 0;
-  min-height: 36px; padding: var(--s-4) var(--s-12); background: transparent; border: 0; color: inherit; font: inherit; text-align: start; cursor: inherit; }
-.version-banner-more { display: inline-flex; align-items: center; gap: var(--s-4); text-decoration: underline; white-space: nowrap; }
+  min-height: 36px; padding: var(--s-4) var(--s-12); border: 0; color: inherit; font: inherit; text-align: start; cursor: inherit; }
+.version-banner-more { display: inline-flex; align-items: center; gap: var(--s-4); color: var(--teal); white-space: nowrap; }
 .version-banner-more .ic { transform: rotate(90deg); transition: transform .15s; }
-.version-banner.open .version-banner-more { text-decoration: none; }
 .version-banner.open .version-banner-more .ic { transform: rotate(-90deg); }
 .version-banner-close { flex: none; display: grid; place-items: center; width: 36px; height: 36px; min-height: 0; padding: 0; border: 0;
   border-radius: 50%; corner-shape: round; background: transparent; color: inherit; cursor: pointer; }
 .version-banner-close[hidden] { display: none; }
-.version-banner-close:hover:not(:disabled) { background: color-mix(in srgb, var(--paper) 18%, transparent); }
+.version-banner .version-banner-close:hover:not(:disabled) { background: var(--surface-2); }
 .version-banner-list { flex-basis: 100%; margin: 0; padding: 0 var(--s-12) var(--s-12) var(--s-32); font-size: var(--fs-14); font-weight: 400;
-  line-height: var(--lh-text); }
+  line-height: var(--lh-text); color: var(--ink-2); animation: version-list-in .2s ease-out both; }
 p.version-banner-list { padding-inline-start: var(--s-12); }
 .version-banner-list li { margin: var(--s-4) 0; }
-.version-banner-list a { color: inherit; font-weight: 600; }
+.version-banner-list a { color: var(--teal); font-weight: 600; }
 .version-banner.leaving { opacity: 0; transition: opacity .2s; }
 @keyframes version-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) { .version-banner { animation: none; } .version-banner.leaving { transition: none; } }
+@keyframes version-list-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .version-banner, .version-banner-list { animation: none; } .version-banner.leaving { transition: none; } }
+/* The Dress up sheet's small popup (dressfeed-ui.js popup, over it in the same pixel panel): a colouring not earned yet
+   and how to earn it, or a thing it can't wear and why (the owner, 2026-11-29). */
+.df-pop { width: min(380px, 100%); }
+.df-pop .game-sheet-body { gap: var(--s-12); }
+.df-pop-pic { display: flex; justify-content: center; line-height: 0; padding: var(--s-8) 0; }
+.df-pop .df-sub { display: inline-flex; align-items: center; gap: var(--s-4); }
+.df-progress { display: grid; gap: var(--s-4); }
+.df-bar { height: 8px; background: var(--surface-2); overflow: hidden; }
+.df-bar > i { display: block; height: 100%; background: var(--gold); }
+.df-prize { display: flex; align-items: center; gap: var(--s-8); }
+.df-prize-pic { flex: none; line-height: 0; }
+.df-pop-ok { justify-content: center; }
+/* Decorating the cottage (prototype "cottage_decor", cottage-ui.js): the Decorate button over the room, bottom right;
+   while decorating, the tray of what you own takes the place of the bar under the scene. */
+/* the Decorate button: a small hammer in the room's corner, in the same frame as the creature's name (a 44px fingertip all the same) */
+.habitat-name.cd-open, .habitat-name.cd-open:hover:not(:disabled) { left: auto; top: auto; right: 6px; bottom: 6px; width: 32px; height: 32px; min-width: 0; min-height: 0; box-sizing: border-box;
+  padding: 0; display: grid; place-items: center; cursor: pointer; }
+.habitat-name.cd-open::after { content: ""; position: absolute; inset: -6px; }
+.habitat-name.cd-open:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+.cd-editing .habitat-hud { display: none; }
+.cd-tray { display: flex; flex-direction: column; gap: var(--s-8); padding: var(--s-12); background: var(--surface); }
+.cd-head { display: flex; align-items: center; gap: var(--s-8); flex-wrap: wrap; }
+.cd-held { display: flex; flex-direction: column; gap: var(--s-8); padding-bottom: var(--s-8); border-bottom: 1px solid var(--line); }
+.cd-held-row { display: flex; align-items: baseline; gap: var(--s-8); flex-wrap: wrap; }
+.cd-why { color: var(--alert); font-size: var(--fs-14); }
+.cd-held-btns { display: flex; gap: var(--s-8); flex-wrap: wrap; }
+.cd-nudge { min-width: 44px; }
+.cd-today { font-size: var(--fs-12); color: var(--ink-2); }
+.cd-none, .cd-hint { margin: 0; color: var(--ink-2); font-size: var(--fs-14); }
+
+/* Daily stamps and Keepsake chests (prototype "daily_stamps", game/stamps-ui.js): the stamp button in the scene's corner
+   (bottom left, the Decorate hammer's twin), the stamp card, a chest's opening, the Chances sheet and the spool shelf.
+   A rarity's colour comes from the page as --tier (rarity.js: the answer rolls' first six tiers). */
+.habitat-name.st-open, .habitat-name.st-open:hover:not(:disabled) { left: 6px; top: auto; right: auto; bottom: 6px; width: 32px; height: 32px; min-width: 0; min-height: 0;
+  box-sizing: border-box; padding: 0; display: grid; place-items: center; cursor: pointer; }
+.habitat-name.st-open::after { content: ""; position: absolute; inset: -6px; }
+.habitat-name.st-open:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+.st-dot { position: absolute; top: -2px; inset-inline-end: -2px; width: 8px; height: 8px; border-radius: 50%; corner-shape: round; background: var(--alert); }
+.st-dot[hidden] { display: none; }
+.st-chest-ico { display: inline-block; flex: none; width: var(--w, 32px); height: calc(var(--w, 32px) * 1.25); background: url("../game-art/fx/keepsake_chest.png") 0 0 / calc(var(--w, 32px) * 3) 100% no-repeat;
+  image-rendering: pixelated; vertical-align: middle; }
+.st-sheet .game-sheet-body { gap: var(--s-12); }
+.st-line { margin: 0; font-size: var(--fs-16); }
+.st-line strong { font-family: var(--fun-font); font-variant-ligatures: none; font-weight: 600; }
+.st-note { margin: 0; font-size: var(--fs-14); color: var(--ink-2); }
+.st-week { display: grid; grid-template-columns: repeat(7, 1fr); gap: var(--s-8); }
+.st-day { position: relative; aspect-ratio: 1; display: grid; place-items: center; border-radius: var(--r-s); background: var(--surface-2); }
+.st-day .st-n { position: absolute; top: 2px; inset-inline-start: 6px; font-family: var(--fun-font); font-variant-ligatures: none; font-size: var(--fs-12); color: var(--ink-2); }
+.st-day.on::after { content: ""; position: absolute; inset: 14%; border: 3px solid var(--gold); border-radius: 50%; corner-shape: round; transform: rotate(-12deg); }
+.st-day.on > :not(.st-n) { opacity: .5; }
+.st-day.today { outline: 2px solid var(--teal); outline-offset: 2px; }
+.st-day.just::after { animation: st-press .45s cubic-bezier(.2, 1.6, .4, 1) both; }
+@keyframes st-press { from { transform: rotate(-12deg) scale(1.8); opacity: 0; } }
+.st-today { display: flex; flex-direction: column; align-items: center; gap: var(--s-8); text-align: center; }
+.st-stamp { min-width: 60%; min-height: 48px; font-size: var(--fs-16); }
+.st-got { margin: 0; font-family: var(--fun-font); font-variant-ligatures: none; font-size: var(--fs-20); color: var(--gold-ink); background: var(--gold); padding: var(--s-4) var(--s-12); border-radius: var(--r-pill); corner-shape: round; }
+.st-gifts { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s-8) var(--s-16); }
+.st-gift { display: inline-flex; align-items: center; gap: var(--s-8); font-size: var(--fs-14); }
+.st-wait { margin: 0; color: var(--ink-2); font-size: var(--fs-14); }
+.st-month { display: flex; flex-direction: column; gap: var(--s-8); }
+.st-bar { height: 10px; border-radius: var(--r-pill); corner-shape: round; background: var(--surface-2); overflow: hidden; }
+.st-bar i { display: block; height: 100%; background: var(--gold); }
+.st-miles { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--s-8); }
+.st-mile { display: flex; flex-direction: column; align-items: center; gap: var(--s-4); font-size: var(--fs-12); color: var(--ink-2); }
+.st-mile.on { color: var(--ink); }
+.st-mile.on .st-ml::before { content: "\2713  "; color: var(--teal); }
+.st-mi { display: grid; place-items: center; height: 32px; }
+.st-row { display: flex; flex-direction: column; border-top: 1px solid var(--line); }
+.st-chests, .st-spools { display: flex; align-items: center; gap: var(--s-12); padding: var(--s-8) 0; }
+.st-txt { flex: 1; }
+.st-chests + .st-spools { border-top: 1px solid var(--line); }
+.st-chances { align-self: center; }
+
+/* opening a chest */
+.st-reveal { font-family: var(--fun-font); font-variant-ligatures: none; position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--s-16); overflow: hidden;
+  background: color-mix(in srgb, var(--game-black) 88%, transparent); color: var(--game-on); --tier: var(--game-grey); cursor: pointer; }
+.st-stage { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; }
+.st-chest { width: 160px; height: 200px; image-rendering: pixelated; }
+.st-thing { margin-bottom: calc(var(--s-16) * -1); z-index: 1; filter: drop-shadow(0 0 12px var(--tier)); animation: st-rise .6s cubic-bezier(.2, 1.4, .4, 1) both; }
+.st-thing img { width: auto; height: 96px; }
+.st-thing[hidden] { display: none; }
+@keyframes st-rise { from { transform: translateY(60px) scale(.4); opacity: 0; } }
+.st-reveal.drop .st-chest { animation: st-drop .5s cubic-bezier(.5, 0, .7, 1.6) both; }
+@keyframes st-drop { from { transform: translateY(-70vh); } }
+.st-reveal.shake .st-chest { animation: st-shake .32s linear both; }
+@keyframes st-shake { 25% { transform: translateX(calc(var(--shake) * -2)) rotate(-4deg); } 50% { transform: translateX(var(--shake)) rotate(3deg); } 75% { transform: translateX(calc(var(--shake) * -1)) rotate(-2deg); } }
+.st-halo { position: absolute; width: 360px; height: 360px; left: 50%; top: 45%; transform: translate(-50%, -50%); border-radius: 50%; corner-shape: round;
+  background: radial-gradient(circle, var(--tier), transparent 65%); opacity: 0; transition: opacity .3s, background .3s; pointer-events: none; }
+.st-reveal.lit .st-halo { opacity: .35; }
+.st-reveal.open .st-halo { opacity: .6; }
+.st-rays { position: absolute; width: 900px; height: 900px; left: 50%; top: 45%; translate: -50% -50%; border-radius: 50%; corner-shape: round; pointer-events: none; opacity: .32;
+  background: repeating-conic-gradient(var(--tier) 0 8deg, transparent 8deg 22deg);
+  -webkit-mask: radial-gradient(circle, var(--game-black) 15%, transparent 60%); mask: radial-gradient(circle, var(--game-black) 15%, transparent 60%); animation: st-spin 14s linear infinite; }
+.st-rays[hidden] { display: none; }
+@keyframes st-spin { to { rotate: 1turn; } }
+.st-stage.pop { animation: st-pop .35s cubic-bezier(.2, 1.6, .4, 1); }
+@keyframes st-pop { 40% { transform: scale(1.12); } }
+.st-pips { display: flex; gap: var(--s-8); z-index: 2; }
+.st-pips i { width: 24px; height: 10px; border-radius: 0; background: var(--game-night-3); }
+.st-card { z-index: 2; display: flex; flex-direction: column; align-items: center; gap: var(--s-4); text-align: center; padding: 0 var(--s-24); animation: st-rise .35s ease-out both; }
+.st-card[hidden] { display: none; }
+.st-rank { font-family: var(--fun-font); font-variant-ligatures: none; font-size: var(--fs-48); line-height: var(--lh-head); color: var(--tier); text-transform: uppercase; }
+.st-name { font-size: var(--fs-26); font-weight: 700; }
+.st-sub { font-size: var(--fs-14); opacity: .8; }
+.st-new { font-family: var(--fun-font); font-variant-ligatures: none; font-size: var(--fs-20); color: var(--gold); }
+.st-buttons { margin-top: var(--s-12); gap: var(--s-8); justify-content: center; }
+.st-buttons button:not(.primary) { background: var(--game-night-3); color: var(--game-on); border-color: transparent; }
+.st-skip { position: absolute; bottom: var(--s-24); margin: 0; font-size: var(--fs-12); opacity: .6; }
+.st-skip[hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) { .st-reveal *, .st-day.just::after { animation: none !important; } }
+
+/* the Chances sheet and the spool shelf */
+.st-odds { width: 100%; border-collapse: collapse; font-size: var(--fs-14); }
+.st-odds td { padding: var(--s-8) var(--s-4); border-bottom: 1px solid var(--line); }
+.st-odds .st-r { font-family: var(--fun-font); font-variant-ligatures: none; font-size: var(--fs-16); }
+.st-odds .st-pc { font-variant-numeric: tabular-nums; text-align: end; }
+.st-odds .st-own { color: var(--ink-2); text-align: end; }
+.st-shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(116px, 1fr)); gap: var(--s-8); }
+.st-piece { display: flex; flex-direction: column; align-items: center; gap: var(--s-4); padding: var(--s-8); min-height: 0; border: 2px solid var(--tier); border-radius: var(--r-s); background: var(--surface-2); }
+.st-piece img { height: 40px; width: auto; }
+.st-pn { font-size: var(--fs-12); font-weight: 600; text-align: center; }
+.st-pr { font-size: var(--fs-12); color: var(--ink-2); }

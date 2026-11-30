@@ -48,6 +48,7 @@ export function showVersionBanner(version, lines) {
   }
   function open() {
     if (el.classList.contains("open")) return; // (open stays open: only the × closes it)
+    const before = el.getBoundingClientRect();
     el.classList.add("open");
     head.setAttribute("aria-expanded", "true");
     let body;
@@ -68,6 +69,17 @@ export function showVersionBanner(version, lines) {
     el.append(body);
     close.hidden = false;
     document.addEventListener("keydown", onKey);
+    grow(before);
+  }
+  /** Open smoothly: the notice is uncovered from its collapsed size to its open one (no jump), unless the device
+   * asks for less motion. */
+  function grow(before) {
+    if (typeof el.animate !== "function" || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const after = el.getBoundingClientRect();
+    const across = Math.max(0, after.width - before.width), down = Math.max(0, after.height - before.height);
+    const rtl = getComputedStyle(el).direction === "rtl";
+    const from = rtl ? `inset(0 0 ${down}px ${across}px round ${before.height / 2}px)` : `inset(0 ${across}px ${down}px 0 round ${before.height / 2}px)`;
+    el.animate([{ clipPath: from }, { clipPath: "inset(0 0 0 0 round 20px)" }], { duration: 220, easing: "ease-out" });
   }
   el.addEventListener("click", (e) => { if (!close.contains(e.target)) open(); }); // (anywhere on it, never a close)
   close.onclick = (e) => { e.stopPropagation(); go(); };

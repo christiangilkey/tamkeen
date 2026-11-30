@@ -57,6 +57,8 @@ import { doorScene, drawKnock, knockLook } from "./intro-ui.js";
 import { arcsDone, questsNow } from "./quests.js";
 import { ROOM, blockedCells, cellKey, clampToFloor, depthScale, findPath, isIndoor, roomLayout, savedView, saveView, tapIn } from "./room.js";
 import { SHELF, TROPHY, onShelf, shelfOf } from "./trophyshelf.js";
+import { after as decorAfter, drawPiece as drawDecorPiece, drawRoom as drawDecorRoom, fixedSpot, furnitureOf, mountDecor, pieceWidth } from "./cottage-ui.js";
+import { mountStamps } from "./stamps-ui.js";
 import { SHRINE } from "./yard.js";
 import { BOAT_YARD, COTTAGE, PIER_CHAIR, PIER_RIPPLES, TROPHY_POST, YARD_DOOR_SPOT, YARD_EGG, boatAt, cameraFor, decorSpot, plotSpot, stationAt, stationById, tankSpot, tapYard, thingSpot, yardBlocked, yardMap, yardWalk } from "./yard.js";
 import { openTrophy, trophyAt, trophyOn, trophyScene } from "./trophy-ui.js";
@@ -64,7 +66,7 @@ import { HOME_POND, boatOn, boatPond } from "./boat.js";
 import { boatGlows, boatScene } from "./boat-ui.js";
 import { CAVE_IN, CAVE_UP, CAVE_WALK, GLYPH_FRONT, MOUTH_SPOT, NORTH_TOP, TRAIL_IN, TRAIL_UP, TRAIL_WALK, caveBlocked, caveMap, onNorthPath, tabletFront,
   tapCave, tapTrail, trailBlocked, trailCamera, trailMap } from "./glyphcave.js";
-import { caveLight, caveScene, caveWall, northScene, trailLights, trailScene } from "./glyphcave-ui.js";
+import { caveLight, caveScene, caveWall, northScene, trailLights, trailScene, trailWater } from "./glyphcave-ui.js";
 import { festivalNow, festivalOrder } from "./festival.js";
 import { FEST_HOST, festivalExtras, festivalLights, festivalOverlay, festivalScene, festivalSpot, festivalTap, openFestival } from "./festival-ui.js";
 import { celebrate, celebrateChapters, chaptersDue, glyphNow, newlyDone, openGlyph, openMini, openWall, refreshGlyph, waystoneNote } from "./glyph-ui.js";
@@ -76,9 +78,11 @@ import { COVE_DOWN, COVE_IN, COVE_WALK, SOUTH_BOTTOM, coveBlocked, coveCamera, c
 import { coveLights, coveScene } from "./glyphcove-ui.js";
 import { fogPlace, fogStrength } from "./glyphfog.js";
 import { fogScene } from "./glyphfog-ui.js";
-import { darkAt, hourOf, isNight, rainyOn } from "./daylight.js";
-import { calm, glows, nightShade, rainDrops, rainShade } from "./daylight-ui.js";
-import { DECALS, PROPS, ROOFS, ROOF_EXTRAS, SHEETS, TILE, drawCorners, propFrame, roofRows } from "./battlemap.js";
+import { darkAt, hourOf, isNight, nightShare, rainyOn } from "./daylight.js";
+import { calm, glows, lightHook, nightShade, rainDrops, rainShade } from "./daylight-ui.js";
+import { frameWatch, lightingLevel, stepDown } from "./lighting.js";
+import { finish as lightFinish, lightMap } from "./lighting-ui.js";
+import { DECALS, ORNAMENTS, PROPS, ROOFS, ROOF_EXTRAS, SHEETS, TILE, drawCorners, propFrame, roofRows } from "./battlemap.js";
 import { marketStall } from "./market.js";
 
 const [W, H] = HABITAT.size;
@@ -505,6 +509,7 @@ export function habitat() {
   const festOn = () => farmOn() && feature("seasons_festival") && festivalNow();
   // (prototype "glyph_cave", glyphcave.js: the Wellspring Trail up the path north of the village, and its cave)
   const trailOn = () => roomOn() && feature("glyph_cave");
+  const waterfallOn = () => trailOn() && feature("trail_waterfall"); // the trail's moving waterfall and stream (prototype)
   const inTrail = () => trailOn() && view === "trail";
   const inCave = () => trailOn() && view === "cave";
   // The Wellspring Glyph's chapter rewards (glyphrewards.js; kept in the game once reached: glyph.js hasChapter).
@@ -522,6 +527,15 @@ export function habitat() {
   if (view === "cove" && !coveOn()) view = "yard";
   // (prototype "fog_wisps", glyphfog.js: the Forgetting's last wisps over what isn't open yet, thinning as words are learnt)
   const fogOn = () => rewardsOn() && feature("fog_wisps");
+  // The lighting and atmosphere outside (prototype "hd_lighting", lighting.js): the level this device draws at ("off":
+  // the scenes as before), read once a second (Settings may change it); and the watch that steps it down by itself on a
+  // device that can't keep up.
+  let lightLv = "off", lightLvAt = -1e9, litNow = false; // (litNow: this frame was drawn with it)
+  const lightLevel = (now) => {
+    if (now - lightLvAt > 1000) { lightLvAt = now; lightLv = feature("hd_lighting") ? lightingLevel() : "off"; }
+    return lightLv;
+  };
+  const lightWatch = frameWatch();
   const fogHere = (p) => ((p.view === "trail" ? inTrail() : p.view === "cave" ? inCave() : p.view === "cove" ? inCove() : false)
     ? fogStrength(glyphHere().known, p.at, hasChapter(game, p.chapter)) : 0);
   if ((view === "trail" || view === "cave") && !trailOn()) view = "yard";
@@ -587,29 +601,37 @@ export function habitat() {
   // Carrying a decoration (slice 2, home.js): {id, to, held, auto}: what it is fetching or holding, where it goes.
   let carry = null;
   // Using things (slice 4): the aquarium stands in the room once a fish is caught; the mailbox by the cottage's path.
-  const TANK_IN = { x: 184, y: 93 };
+  const TANK_IN = fixedSpot(game, "tank", { x: 184, y: 93 }); // (moved in Decorate: prototype "cottage_decor")
   const MAILBOX = { x: 92, y: 76 };
   const roomTank = () => (fishingOf(game).caught > 0 ? [{ id: "tank", x: TANK_IN.x, y: TANK_IN.y }] : []);
   // (prototype "market", the owner: "my things should be moved to the cottage in a dresser", and "the fish in the
   // cottage should be on a table": the dresser by the back wall, right of the window; the aquarium on a low table)
   const marketOn = () => feature("market");
-  const DRESSER = { x: 242, y: 92 };
+  const DRESSER = fixedSpot(game, "dresser", { x: 242, y: 92 });
   const roomDresser = () => (marketOn() ? [{ id: "dresser", x: DRESSER.x, y: DRESSER.y }] : []);
   // (prototype "trophy_shelf", the owner: "a trophy shelf in the cottage that fills up as you get trophies/achievements": the
   // cabinet against the back wall between the hearth and the window, a trophy per badge, a shelf more every four: trophyshelf.js)
   const shelfOn = () => feature("trophy_shelf");
   const SHELF_MID = SHELF.x0 + Math.floor(SHELF.w / 2);
-  const roomShelf = () => (shelfOn() ? [{ id: "trophy_shelf", x: SHELF_MID, y: SHELF.foot }] : []);
+  const SHELF_AT = fixedSpot(game, "trophy_shelf", { x: SHELF_MID, y: SHELF.foot }); // (where it stands; moved in Decorate)
+  const roomShelf = () => (shelfOn() ? [{ id: "trophy_shelf", x: SHELF_AT.x, y: SHELF_AT.y }] : []);
   /** How far up the aquarium stands: on its table with the Market, else on the floor. */
   const tankLift = () => (marketOn() && art.table ? art.table.height - 2 : 0);
   let rolling = null; // the ball, kicked: {id, from, to, t}
-  const furniture = () => [...roomLayout(game.decor, homeOf(game).spots, shelfOn()).filter((d) => !(carry && carry.held && carry.id === d.id)), ...roomTank(), ...roomDresser(), ...roomShelf()];
-  const blocked = () => (inRoom() ? blockedCells(furniture(), (id) => (decorArt[id] && decorArt[id].width) || 32)
+  const furniture = () => [...roomLayout(game.decor, homeOf(game).spots, shelfOn()).filter((d) => !(carry && carry.held && carry.id === d.id)), ...roomTank(), ...roomDresser(), ...roomShelf(), ...furnitureOf(game)];
+  const blocked = () => (inRoom() ? blockedCells(furniture(), (id) => pieceWidth(id) || (decorArt[id] && decorArt[id].width) || 32)
     : inHall() ? hallBlocked((p) => cellKey(p, HALL_WALK), undefined, championOn())
     : inFarm() ? farmBlocked(...fieldSize(game), (p) => cellKey(p, FARM_WALK), blockedCells([...buildingsOn(game).map((b) => ({ id: b.id, x: b.x, y: b.y })), ...farmStanding().map(([id, at]) => ({ id, x: at.x, y: at.y }))], () => 26, FARM_WALK))
     : inTrail() ? trailBlocked((p) => cellKey(p, TRAIL_WALK)) : inCave() ? caveBlocked((p) => cellKey(p, CAVE_WALK), shownMinis())
     : inOverlook() ? overlookBlocked((p) => cellKey(p, OVERLOOK_WALK)) : inCove() ? coveBlocked((p) => cellKey(p, COVE_WALK))
     : yardBlocked((p) => cellKey(p, YARD_WALK_NOW()), blockedCells([...yardStanding(), ...circlePieces()], standWidth, YARD_WALK_NOW()), trophyOn(), boatOn(), trailOn(), coveOn()));
+  // Decorating the cottage (prototype "cottage_decor", cottage-ui.js): its Decorate button and mode; what else stands in
+  // the room is what a piece must keep clear of (the old decorations, the trophy cabinet, the dresser, the aquarium).
+  const decor = mountDecor({ scene: $(".habitat-scene"), section: el, canvas, game, inRoom: () => inRoom(), changed: () => {},
+    fixed: () => furniture().filter((d) => !pieceWidth(d.id)).map((d) => ({ ...d, w: (decorArt[d.id] && decorArt[d.id].width) || { dresser: 26, trophy_shelf: 31, tank: 34 }[d.id] || 24 })) });
+  // The daily stamps (prototype "daily_stamps", stamps-ui.js): a stamp button in the scene's corner; the card opens by
+  // itself once a day while today's stamp waits.
+  const stamps = mountStamps({ scene: $(".habitat-scene"), game });
   /** The Story Circle's fire and logs, walked round (1,500 known words). */
   function circlePieces() {
     return inYard() && storiesOn() ? [{ id: "glyph/campfire", x: FIRE.x, y: FIRE.y }, ...LOGS.map((l) => ({ id: "glyph/log", x: l.x, y: l.y }))] : [];
@@ -796,6 +818,7 @@ export function habitat() {
       if (c.x + TILE < left || c.x > left + W) continue;
       for (const l of c.layers) yardTile(ctx, l, c.x - left, c.y, f);
     }
+    if (inTrail() && waterfallOn()) trailWater(ctx, yimg, now, left); // (the waterfall over the ledge, the stream flowing past the bridge)
   }
   /** A roof (the cottage's thatch, the tavern's, the hall's), put together once from its 16x16 pieces (as livebattle-ui's
    * roofImage). */
@@ -830,7 +853,7 @@ export function habitat() {
       const img = PROPS[p.id] && yimg(PROPS[p.id].art);
       if (!img) continue;
       const cx = p.x * TILE + (p.w * TILE) / 2, top = (p.y + 1) * TILE - img.height;
-      glow(cx, top + 5, 26, 0.55);
+      glow(cx, top + 5, 26, 0.55, (p.y + 1) * TILE - 1); // (+ its foot: the pool of light on the ground, prototype "hd_lighting")
     }
     if (inYard() && farmOn() && shrineTier(game)) glow(SHRINE.x, SHRINE.y - 26, 22, 0.35);
     if (inYard() && boatOn()) for (const [x, y, r, a] of boatGlows(performance.now())) glow(x, y, r, a); // (the boat's windows, its bow lantern)
@@ -857,6 +880,13 @@ export function habitat() {
         ctx.drawImage(img, propFrame(p, now, calm()) * fw, 0, fw, img.height, -Math.round(fw / 2), -img.height, fw, img.height); // (still with "reduce motion")
         ctx.restore();
       } });
+    }
+    for (const o of m.ornaments || []) { // (a standing ornament: the market square's fountain, its spout's frames; still with "reduce motion")
+      const info = ORNAMENTS[o.id];
+      const img = info && info.stand && yimg(info.art);
+      if (!img) continue;
+      const [ow, oh] = info.size;
+      out.push({ y: o.y + oh - 1, draw: () => ctx.drawImage(img, ((o.v || 0) * info.frames + (calm() || info.frames < 2 ? 0 : Math.floor(now / 140) % info.frames)) * ow, 0, ow, oh, o.x, o.y, ow, oh) });
     }
     for (const r of m.roofs) out.push({ y: (r.y0 + r.h) * TILE - 1, draw: () => {
       const pic = yardRoof(r);
@@ -1055,10 +1085,30 @@ export function habitat() {
   loadLearned(); // (up front: the first line after launch knows your words too)
   let speaking = false;
   const msay = $(".muffle-say");
-  let msayFor = null, msayUntil = 0;
+  let msayFor = null, msayUntil = 0, msayFar = 0;
+  /** How long a Muffle's words stay (the owner, 2026-11-29: "the text boxes for muffles stay way too long"): sized to
+   * the line, 2.5 s for a word or two up to 4 s for a long one; a tap anywhere or walking away puts them away sooner. */
+  const sayMs = (words) => Math.max(2500, Math.min(4000, 1700 + 280 * words));
+  /** Put a Muffle's words away (`endStory`: and stop the elder's story). */
+  function hideSay(endStory = true) {
+    msay.hidden = true; msayFor = null;
+    if (endStory && story) { story.f.act = null; story = null; }
+  }
+  /** Show the bubble for `ms` (its fade in and out fitted to that). */
+  function showSay(f, ms) {
+    msay.hidden = false;
+    msay.style.animationDuration = `${ms}ms`;
+    msay.classList.remove("show");
+    void msay.offsetWidth; // (restarts its fade)
+    msay.classList.add("show");
+    msayFor = f;
+    msayUntil = performance.now() + ms;
+    msayFar = Math.hypot(f.x - pet.x, (f.y - pet.y) * 1.5); // (walking further than this from it puts the words away)
+  }
   /** The Muffle at a point outside, or null. */
   const muffleAt = (x, y) => folkHere().find((f) => Math.abs(x - f.x) < 8 && y <= f.y + 2 && y >= f.y - 24) || null;
   let pressedMuffle = null; // (the Muffle under the finger when the press began: only it can answer the tap)
+  let keyMuffle = null; // (E / Enter beside a Muffle: the tap is for it, though the creature stands over the spot)
   /** A Muffle says something: its words you know show, the rest in its forgotten script (the owner's rule). */
   async function muffleSpeak(f, given = null, note = "") {
     if (speaking) return;
@@ -1095,12 +1145,7 @@ export function habitat() {
     // 2026-11-28: "I don't think those chats really need to say muffle on them either")
     small.textContent = [note, read.total ? t("Words you know: {0} of {1}", read.known, read.total) : ""].filter(Boolean).join(" · ");
     small.hidden = !small.textContent;
-    msay.hidden = false;
-    msay.classList.remove("show");
-    void msay.offsetWidth; // (restarts its fade)
-    msay.classList.add("show");
-    msayFor = f;
-    msayUntil = performance.now() + 6000;
+    showSay(f, sayMs(read.words.length));
     sfx("tick");
   }
   /** The knock's Muffle talks (prototype "door_knock"): its bubble holds only its forgotten script, never a word, even
@@ -1117,12 +1162,8 @@ export function habitat() {
     b.classList.remove("unspaced");
     small.textContent = "";
     small.hidden = true;
-    msay.hidden = false;
-    msay.classList.remove("show");
-    void msay.offsetWidth; // (restarts its fade)
-    msay.classList.add("show");
-    msayFor = actor;
-    msayUntil = performance.now() + (BEATS.ask - BEATS.talk);
+    showSay(actor, BEATS.ask - BEATS.talk);
+    msayFar = Infinity; // (the knock's scene: kept for its beat)
   }
   // ----- the Story Circle (1,500 known words): the elder tells a story, a line at a time in his bubble -----
   let story = null; // {f: the elder, lines, i: the next line}
@@ -1145,7 +1186,7 @@ export function habitat() {
     if (story.i >= story.lines.length || disposed || !inYard()) { story.f.act = null; story = null; return; }
     const k = story.i++;
     await muffleSpeak(story.f, story.lines[k], `${k + 1} / ${story.lines.length}`);
-    msayUntil = performance.now() + 7000; // (a little longer than a passing word: a line to read)
+    if (msayFor === story?.f) { const ms = sayMs(lineWords(story.lines[k], studyLanguage()).length) + 1000; showSay(story.f, ms); } // (a second more than a word in passing: a story to follow; a tap on him goes on)
   }
   /** "Go and see" on a chapter's card: the creature goes to where its reward is. */
   function goSee(id) {
@@ -1174,13 +1215,11 @@ export function habitat() {
       f.x += (dx / d) * step; f.y += (dy / d) * step;
       if (Math.abs(dx) > 0.5) f.dir = dx > 0 ? 1 : -1;
     }
+    // (a Muffle talks only when tapped, or with E / Enter beside it: never as the creature walks by; the owner, 2026-11-29)
     const nowMs = performance.now();
-    if (!isEgg() && msay.hidden) {
-      const near = !story && !intro && folkHere().find((f) => f.id !== "elder" && Math.hypot(f.x - pet.x, (f.y - pet.y) * 1.5) < 30 && nowMs - f.spoke > 25000);
-      if (near) muffleSpeak(near);
-    }
     if (msayFor) {
       if (nowMs > msayUntil) { msay.hidden = true; msayFor = null; if (story) storyLine(); return; }
+      if (Math.hypot(msayFor.x - pet.x, (msayFor.y - pet.y) * 1.5) > msayFar + 24) { hideSay(); return; } // (walked away)
       const half = (msay.offsetWidth / Math.max(1, canvas.clientWidth)) * W / 2 + 2; // (kept inside the window)
       msay.style.left = `${(Math.max(half, Math.min(W - half, msayFor.x - cam())) / W) * 100}%`;
       const tall = (msay.offsetHeight / Math.max(1, canvas.clientHeight)) * H; // (its height in scene pixels: a count line can wrap)
@@ -1417,7 +1456,7 @@ export function habitat() {
     if (dark && !outside()) nightShade(ctx, 0, 0, W, H, dark); // (outside: over everything, below)
     if (doorT > 0) doorT -= dt;
     if (inRoom() && art.room) {
-      ctx.drawImage(art.room, 0, 0);
+      if (!drawDecorRoom(ctx, game)) ctx.drawImage(art.room, 0, 0); // (prototype "cottage_decor": its floor, wall, curtains, rugs, lights)
       if (art.fire) { // the hearth's fire flickers (room.py FIRE_BOX: 36 x 32 at 28, 52; 4 frames)
         const fw = art.fire.width / 4, ff = Math.floor(now / 140) % 4;
         ctx.drawImage(art.fire, ff * fw, 0, fw, art.fire.height, 28, 52, fw, art.fire.height);
@@ -1443,10 +1482,12 @@ export function habitat() {
     const feet = feetNow();
     const pieces = inRoom() ? furniture() : [];
     const drawPiece = (d) => {
+      if (pieceWidth(d.id)) { drawDecorPiece(ctx, d); return; } // (a piece placed in Decorate: prototype "cottage_decor")
       if (d.id === "dresser") { if (art.dresser) ctx.drawImage(art.dresser, Math.round(d.x - art.dresser.width / 2), d.y - art.dresser.height + 2); return; }
       if (d.id === "trophy_shelf") { // the trophy cabinet: the cornice on as many shelves as it needs, a trophy per badge
         const c = art.trophyCase, sh = shelfOf(game);
         if (!c) return;
+        ctx.save(); ctx.translate(d.x - SHELF_MID, d.y - SHELF.foot); // (moved in Decorate: prototype "cottage_decor")
         ctx.drawImage(c, 0, 0, SHELF.w, SHELF.cornice, sh.x, sh.y, SHELF.w, SHELF.cornice);
         ctx.drawImage(c, 0, sh.src, SHELF.w, c.height - sh.src, sh.x, sh.y + SHELF.cornice, SHELF.w, c.height - sh.src);
         sh.trophies.forEach((tr, k) => {
@@ -1454,6 +1495,7 @@ export function habitat() {
           // (earned since the badge case was last opened: it twinkles now and then until it is)
           if (tr.fresh && art.sparkle && Math.floor(now / 700 + k) % 3 === 0) drawSheet(ctx, art.sparkle, FX_FRAMES.sparkle, sparkle, tr.x + 3, tr.y + 2);
         });
+        ctx.restore();
         return;
       }
       if (d.id === "tank") { // the aquarium, its fish swimming (very small)
@@ -1571,30 +1613,46 @@ export function habitat() {
     if (!oneStreak) ctx.drawImage(ringPic.front, rx0, ry0);
     ctx.restore();
     for (const d of pieces) if (d.y > feet) drawPiece(d); // (the furniture in front of it)
+    decor.tick(); // (prototype "cottage_decor": the Decorate button in the cottage only; the lights after dark, the mode's spots)
+    if (inRoom()) decorAfter(ctx, game, now, dark);
     for (const it of yardItems) if (it.y > feet) it.draw(); // (and on the field)
     // Night outside falls on everything on the field alike (the ground, the buildings, the props, the Muffles, the
     // creature), as in the battles; inside the hall the lamps are lit (less dark).
-    if (dark && outside() && !inCave()) nightShade(ctx, cam(), 0, W, H, inHall() ? dark * 0.45 : dark);
+    // With the lighting (prototype "hd_lighting"), outside but not in the hall or the cave (they keep their own light):
+    // in place of the night's flat shade, the scene is multiplied by its light map, the time of day's colour plus the
+    // light of every lamp, lantern and lit window (nightLights, asked for them without drawing).
+    const lv = outside() && !inHall() && !inCave() ? lightLevel(now) : "off";
+    litNow = lv !== "off";
+    if (lv !== "off") {
+      const lights = [];
+      lightHook.collect = lights;
+      const ga = ctx.globalAlpha;
+      ctx.globalAlpha = 0; // (anything nightLights draws itself, the lighthouse's beam, stays unseen this time)
+      try { if (dark) nightLights(dark); } finally { lightHook.collect = null; ctx.globalAlpha = ga; }
+      lightMap(ctx, { w: W, h: H, cam: cam(), hour, lights, share: nightShare(hour), rain: rainy(), now, calm: calm(), lv });
+    } else if (dark && outside() && !inCave()) nightShade(ctx, cam(), 0, W, H, inHall() ? dark * 0.45 : dark);
     if (outside() && !inHall() && !inCave() && rainy()) { // the rain: a grey sky over the whole scene, as the night is (every building, prop,
       // Muffle and the creature alike: the owner, "the shading of the day night or weather cycles dont seem to effect the
       // new assets"), then the drops over it all
       rainShade(ctx, cam(), 0, W, H);
     }
-    if (dark && outside() && !inHall() && !inCave()) nightLights(dark); // (then the lights on top, so they stay bright)
+    if (dark && outside() && !inHall() && !inCave()) {
+      lightHook.halo = lv !== "off"; // (with the lighting: as halos over the lit scene)
+      try {
+        nightLights(dark); // (then the lights on top, so they stay bright)
+      } finally { lightHook.halo = false; }
+    }
     if (outside() && !inHall() && !inCave() && rainy() && art.rain) rainDrops(ctx, art.rain, cam(), 0, W, H, now); // (still with "reduce motion")
     if (outside() && !inHall() && !inCave() && farmOn()) { ctx.save(); ctx.translate(cam(), 0); seasonOverlay(now); ctx.restore(); } // (prototype "farm")
     if (inYard() && festOn()) festivalOverlay(ctx, { img: yimg, cam: cam(), w: W, h: H, dark, t: now }); // (the festival's snow or petals, its fireworks after dark)
     if (inCave()) caveLight(ctx, { now, w: W, h: H, known: glyphHere().known || 0, tablets: glyphHere().tablets, minis: glyphHere().mini || [] }); // (always dark in there: its own light)
     if (inCave() && awakeOn()) awakenLight(ctx, now); // (the glyph awake: its ring's light, the cave brighter)
+    if (lv !== "off") lightFinish(ctx, { hour, share: nightShare(hour), cam: cam(), now, calm: calm(), rain: rainy(), lv }); // (rays, glow, the lens, dust, fireflies)
     if (fogOn()) { const fp = fogPlace(view); const fs = fp ? fogHere(fp) : 0; if (fs > 0) fogScene(ctx, { img: yimg, place: fp, strength: fs, now }); } // (last: over the night and the lights)
-    if (lanternNight()) { // (Lantern soup: the glow, and now and then a Muffle comes to say a word)
+    if (lanternNight()) { // (Lantern soup: the glow around it; no Muffle comes over by itself, the owner, 2026-11-29: "remove it")
       const g2 = ctx.createRadialGradient(pet.x, feet - 10, 2, pet.x, feet - 10, 34);
       g2.addColorStop(0, "rgba(255, 214, 120, 0.45)"); g2.addColorStop(1, "rgba(255, 214, 120, 0)");
       ctx.fillStyle = g2; ctx.fillRect(pet.x - 34, feet - 44, 68, 68);
-      if (inYard() && now - lanternTalk > 20000 && msay.hidden) {
-        const near = folkHere().filter((x) => !x.act).sort((a, b) => Math.abs(a.x - pet.x) - Math.abs(b.x - pet.x))[0];
-        if (near && Math.abs(near.x - pet.x) < 200) { lanternTalk = now; muffleSpeak(near); }
-      }
     }
     if (!oneStreak && ring.done && art.ready && ringShown >= 0.999 && Math.floor(now / 2400) % 3 === 0) drawSheet(ctx, art.ready, FX_FRAMES.ready, sparkle, cx, feet + 2);
     // (the ring's "4 / 10 min" is a chip in the bar below the window, beside the level: nothing in the scene under
@@ -1632,7 +1690,12 @@ export function habitat() {
     // The next frame is booked first: a frame that fails to draw is skipped, and the scene carries on
     // (it used to stop for good: the Home card looked frozen). The first failure is logged, for finding it.
     raf = requestAnimationFrame(loop);
-    try { tick(Math.min(0.1, (now - last0) / 1000), now); }
+    try {
+      const t0 = performance.now();
+      tick(Math.min(0.1, (now - last0) / 1000), now);
+      // (prototype "hd_lighting": too slow for a few seconds while lit, and busy drawing, steps the lighting down a level)
+      if (litNow && !document.hidden && lightWatch.add(now - last0, performance.now() - t0)) { stepDown(); lightLvAt = -1e9; }
+    }
     catch (err) { if (!loopFailed) { loopFailed = true; console.error("Habitat frame failed:", err); } }
     last0 = now;
   }
@@ -1892,7 +1955,6 @@ export function habitat() {
    * few bright motes in summer, falling leaves in autumn, snow (and a paler ground) in winter. */
   /** Lantern soup tonight (slice 4): a warm glow round the creature outside after dark. */
   const lanternNight = () => farmOn() && outside() && !inHall() && buffsOf(game).lantern === dayKey() && (new Date().getHours() >= 18 || new Date().getHours() < 6);
-  let lanternTalk = 0;
   function seasonOverlay(now) {
     const season = seasonOf();
     if (season === "winter") { ctx.fillStyle = "rgba(235, 242, 255, 0.16)"; ctx.fillRect(0, 0, W, H); }
@@ -2040,13 +2102,19 @@ export function habitat() {
   window.addEventListener("blur", keysLetGo);
   /** A tap just in front of the creature (or on it, when it is an egg), as a finger's tap is handled. */
   function tapInFront() {
-    const x = isEgg() ? (inRoom() ? ROOM.egg.x : W / 2) : pet.x + keyFace.x * 18;
-    const y = isEgg() ? feetNow() - 10 : pet.y - 8 + keyFace.y * 16;
+    // (a Muffle beside the creature, the way it faces or close by: E / Enter taps that Muffle, as a finger would)
+    const by = !isEgg() && outside() ? folkHere().map((f) => ({ f, d: Math.hypot(f.x - pet.x, (f.y - pet.y) * 1.5), ahead: (f.x - pet.x) * keyFace.x + (f.y - pet.y) * keyFace.y }))
+      .filter((m) => m.d < 34 && (m.ahead > -4 || m.d < 18)).sort((a, b) => a.d - b.d)[0] : null;
+    const x = by ? by.f.x : isEgg() ? (inRoom() ? ROOM.egg.x : W / 2) : pet.x + keyFace.x * 18;
+    const y = by ? by.f.y - 10 : isEgg() ? feetNow() - 10 : pet.y - 8 + keyFace.y * 16;
     const r = canvas.getBoundingClientRect();
     const at = { clientX: r.left + ((x - cam()) / W) * r.width, clientY: r.top + (y / H) * r.height, bubbles: true, button: 0 };
-    canvas.dispatchEvent(new PointerEvent("pointerdown", at));
-    canvas.dispatchEvent(new PointerEvent("pointerup", at));
-    canvas.dispatchEvent(new MouseEvent("click", { ...at, detail: 1 }));
+    keyMuffle = by ? by.f.id : null;
+    try {
+      canvas.dispatchEvent(new PointerEvent("pointerdown", at));
+      canvas.dispatchEvent(new PointerEvent("pointerup", at));
+      canvas.dispatchEvent(new MouseEvent("click", { ...at, detail: 1 }));
+    } finally { keyMuffle = null; }
   }
   /** One frame of walking by the keys held. False when no key is held (it walks its own way). */
   function keyWalk(dt, look) {
@@ -2121,6 +2189,7 @@ export function habitat() {
     const pressed = e.detail === 0 && !e.clientX && !e.clientY;
     const p = pressed ? { x: isEgg() ? (inRoom() ? ROOM.egg.x : W / 2) : pet.x, y: 0 } : scenePoint(e);
     const { x, y } = p;
+    if (msayFor) hideSay(!(story && !pressed && outside() && (muffleAt(p.x, p.y) || {}).id === "elder"));
     const cx = isEgg() ? (inRoom() ? ROOM.egg.x : W / 2) : pet.x;
     // Moving a decoration (slice 2): after "Move it", the next tap says where it goes.
     if (roomOn() && !pressed && carry && !carry.to) {
@@ -2133,7 +2202,7 @@ export function habitat() {
     }
     // A tap on the creature (prototype "dress_feed"): the boxes beside it, in every scene. A door still wins (the owner:
     // straight through it, "even with the creature standing in front of it"), and so does the farm's pen (the farm page).
-    if (dressFeedOn() && (pressed || onBody(x, y)) && !(inRoom() && !pressed && tapIn(x, y) === "door")
+    if (dressFeedOn() && (pressed || onBody(x, y)) && !keyMuffle && !(inRoom() && !pressed && tapIn(x, y) === "door")
       && !(inYard() && !pressed && tapYard(x, y) === "door") && !(inFarm() && !pressed && feature("farm_page") && inPen(x, y, ...fieldSize(game)))) {
       openActs(pressed);
       return;
@@ -2149,11 +2218,11 @@ export function habitat() {
       if (sp) { tapSpot(sp.c, sp.r); return; }
     }
     // A decoration tapped: move it (the creature carries it) or put it away.
-    const piece = roomOn() && !pressed && !onCreature(x, y) ? decorAt(x, y) : null;
+    const piece = roomOn() && !pressed && !keyMuffle && !onCreature(x, y) ? decorAt(x, y) : null;
     if (piece) { decorMenu(piece); return; }
     // A Muffle tapped: it says something (muffles.js).
-    const under = outside() && !pressed ? muffleAt(x, y) : null;
-    const mf = under && under.id === pressedMuffle ? under : null; // (a press that began on open ground walks, whoever wanders under it)
+    const under = outside() && !pressed ? (keyMuffle && folkHere().find((f) => f.id === keyMuffle)) || muffleAt(x, y) : null;
+    const mf = under && (under.id === pressedMuffle || under.id === keyMuffle) ? under : null; // (a press that began on open ground walks, whoever wanders under it)
     if (mf && mf.id === "custodian") { if (isEgg()) useThing("register"); else walkTo(COUNTER_SPOT, "use:register"); return; } // (the hall's: sign up)
     if (inYard() && festOn() && !pressed && ((mf && mf.id === FEST_HOST.id) || festivalTap(x, y))) { sfx("tick"); openFestival({ changed: () => paintHud() }); return; } // (the festival's table)
     if (mf && farmOn() && mf.id === "cook") { sfx("tick"); openCookbook({ changed: () => paintHud() }); return; } // (slice 4: the Cookbook)
@@ -2265,8 +2334,8 @@ export function habitat() {
     if (inRoom() && !pressed && tapIn(x, y) === "door") { sfx("tick"); goThrough("yard"); return; } // (even with the creature in front of it)
     if (inRoom() && !pressed && !onCreature(x, y)) {
       // the trophy cabinet (prototype "trophy_shelf"): it walks over to it, and the badge case opens
-      if (roomShelf().length && onShelf(game, x, y)) {
-        if (isEgg()) go("badges"); else walkTo({ x: SHELF_MID, y: ROOM.walk.y0 }, "use:shelf");
+      if (roomShelf().length && onShelf(game, x - (SHELF_AT.x - SHELF_MID), y - (SHELF_AT.y - SHELF.foot))) {
+        if (isEgg()) go("badges"); else walkTo({ x: SHELF_AT.x, y: ROOM.walk.y0 + (SHELF_AT.y - SHELF.foot) }, "use:shelf");
         return;
       }
       // the aquarium: it walks over and watches the fish, then your basket opens
@@ -2351,6 +2420,8 @@ export function habitat() {
     window.removeEventListener("blur", keysLetGo);
     window.removeEventListener("tamkeen-farm-move", onMove);
     window.removeEventListener("tamkeen:flame", onFlame);
+    decor.dispose();
+    stamps.dispose();
     cancelAnimationFrame(raf);
     clearInterval(timer);
     clearInterval(gardenTimer);

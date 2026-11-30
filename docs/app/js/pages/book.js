@@ -15,6 +15,7 @@ import { lookupToggle } from "../components/lookupmode.js";
 import { plainWhenOff, tapSwitch } from "../components/tapswitch.js";
 import { markWord } from "../definer.js";
 import { featBookPage, reward, trackStudy } from "../game/game.js";
+import { sectionOfFeed, watchSection } from "../libraryhome.js";
 import { pageNeeds } from "../game/rules.js";
 import { seenWords } from "../lexicon/seen.js";
 import { wordHtml } from "../wordface.js";
@@ -538,6 +539,7 @@ export async function render(view, { id, data, query }) {
   tr.addEventListener("pointerdown", touch, { passive: true });
   view.querySelector(".book-foot").addEventListener("pointerdown", touch, { passive: true });
   const stopStudy = trackStudy("read", () => Date.now() - lastActive < 120000);
+  const stopSection = watchSection(sectionOfFeed(ep.feed_url) || "books", () => Date.now() - lastActive < 120000); // (Content's Home: libraryhome.js)
   // Reading for real, for the creature game's Storybook colouring (game/rules.js readPage): a page counts once it has
   // been on screen long enough to read it (the window showing, the reader in use), so skipping to the end counts nothing.
   const bookKey = String(ep.uid || id);
@@ -558,6 +560,7 @@ export async function render(view, { id, data, query }) {
     stopPlain();
     clearInterval(readTimer);
     stopStudy();
+    stopSection();
     stopVowels();
     if (seen) seen.close();
     keep();

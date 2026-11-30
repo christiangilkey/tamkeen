@@ -35,6 +35,7 @@ import { createNetflixMedia } from "../nfmedia.js";
 import { t } from "../i18n.js";
 import { mediaFromEpisode, sendButton } from "../components/sendmedia.js";
 import { featEpisode, reward, trackStudy } from "../game/game.js";
+import { sectionOfFeed, watchSection } from "../libraryhome.js";
 import { loadCover, saveCover, track } from "../playcover.js";
 import { seenWords } from "../lexicon/seen.js";
 import { readingsReady } from "../lexicon/readings.js";
@@ -1589,11 +1590,14 @@ export async function render(view, { id, query }) {
   // rewarding watching, so its time earns nothing (rules.UNPAID_TIME). Words looked up or saved still pay.
   // (Typing what was heard is listening too: the minutes count while the panel is in use.)
   const stopStudy = trackStudy("listen", () => !audio.paused || !!(dict && dict.active()), yt ? "youtube" : null, vid || embed ? "watch" : "listen");
+  // (and towards its section's bubble on Content's Home: libraryhome.js watchSection)
+  const stopSection = watchSection(sectionOfFeed(ep.feed_url), () => !audio.paused || !!(dict && dict.active()));
   return () => {
     disposed = true;
     stopWait();
     if (dict) dict.close();
     stopStudy();
+    stopSection();
     stopVowels();
     seen.close();
     if (document.fullscreenElement) document.exitFullscreen().catch(() => {});

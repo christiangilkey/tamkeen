@@ -1,5 +1,7 @@
 // The Library's Home as a bubble map (prototype "library_home", pages/library.js): every kind of thing in the Library
-// as a circle round the language being learned, bigger the more it is used. A brand-plum ring marks a kind that needs
+// as a circle round the language being learned, bigger the more it is used: by its share of the time spent lately (the
+// owner, 2026-11-29: "what you interact with the most, not necessarily what has the most content. It should be a
+// percentage"), shown under its name; with too little time counted yet, by what is in it. A brand-plum ring marks a kind that needs
 // something not set up on this device yet (libraryhome.js ringOf: a key, or for Netflix the computer app or the browser
 // extension: Movies/TV); tapping a ringed bubble says what is missing, with a button to set it up, instead of opening it blind.
 // Tapping any other bubble opens that kind. No legend (the owner: "I don't think the legend at the bottom is
@@ -82,6 +84,26 @@ function cover(item, px) {
   return el;
 }
 
+// ---------- fitting a phone's screen (the owner, 2026-11-29: "This page gets cut off on mobile") ----------
+// The circles a little smaller each round, and in each round the layout started from these turns round the hub (more
+// than arrange's own: a tight space has fewer clean arrangements to find).
+const FIT_SHRINKS = [1, 0.92, 0.85, 0.78, 0.72, 0.66, 0.6, 0.54, 0.48];
+const FIT_TURNS = [0, 0.3, -0.3, 0.6, -0.6, 0.9, -0.9, 1.2, -1.2, 1.4, -1.4, 1.8, -1.8, 2.2, -2.2, 2.6, -2.6, Math.PI];
+const FIRST_TURNS = [0, 0.6, -0.6, 1.4, -1.4, Math.PI];
+/** What the search found for a map and a screen ({shrink, turn}, or {none: 1}), on this device: the last 12 kept. */
+const FIT = "lhFit";
+function fitMemo(sig) { try { return (JSON.parse(localStorage.getItem(FIT) || "{}") || {})[sig] || null; } catch { return null; } }
+function saveFit(sig, found) {
+  try {
+    const all = JSON.parse(localStorage.getItem(FIT) || "{}") || {};
+    delete all[sig];
+    all[sig] = found;
+    const keys = Object.keys(all);
+    for (const k of keys.slice(0, Math.max(0, keys.length - 12))) delete all[k];
+    localStorage.setItem(FIT, JSON.stringify(all));
+  } catch { /* storage off: it is searched again next time */ }
+}
+
 /** Where each bubble is kept after it was dragged (prototype "library_physics"), on this device only: {"<width
  *  band>": {key: [dx, dy] from the hub}}. */
 const PLACED = "lhPlaced";
@@ -97,7 +119,8 @@ function savePlaced(W, bodies, hub) {
 
 /**
  * Draw the map into `box`. `kinds`: [{key, label, icon, href}] (the Library's kinds, Home left out); `uses`: {key:
- * number} (libraryhome.js usage); `rings`: {key: ringOf's answer}; `lang`: the language being learned; `resume`: what
+ * number} (libraryhome.js usage, or the seconds spent in each lately); `shares`: {key: whole percent} of the time spent
+ * lately, over `days` days, or null when the map is sized by content instead (then no percentages); `rings`: {key: ringOf's answer}; `lang`: the language being learned; `resume`: what
  * was played or read last and isn't finished, newest first ([{href, title, left, frac, cover, kind, section}]), each
  * beside its section's bubble (the owner chose this, "I like A more", 2026-11-27); an item whose section isn't on the
  * map goes beside the biggest bubble.
@@ -107,16 +130,18 @@ function savePlaced(W, bodies, hub) {
  * "library_physics" the bubbles can be dragged and the others make room (not with reduced motion). Returns a
  * function that tidies up.
  */
-export function homeMap(box, { kinds, uses, rings = {}, lang, resume = [] }) {
+export function homeMap(box, { kinds, uses, shares = null, days = 7, rings = {}, lang, resume = [] }) {
   const rtl = document.documentElement.dir === "rtl";
   const info = langInfo(lang) || {};
   box.innerHTML = "";
   const stage = h(`<section class="lh-stage" aria-label="${t("Your library")}">
     <div class="lh-map"><svg class="lh-lines" aria-hidden="true"></svg>
-      <div class="lh-hub"><span class="lh-lang" ${langAttrs(lang)} translate="no"></span><span class="lh-sub">${t("Your library")}</span></div>
+      <div class="lh-hub"><span class="lh-lang" ${langAttrs(lang)} translate="no"></span><span class="lh-sub">${t("Your library")}</span>${shares ? `<span class="lh-sub lh-when"></span>` : ""}</div>
     </div>
   </section>`);
   stage.querySelector(".lh-lang").textContent = info.native || info.name || lang;
+  // (what the percentages are of: the time spent in each section over these days)
+  if (shares) stage.querySelector(".lh-when").textContent = t("Sized by your last {0} days", days);
   box.append(stage);
   const map = stage.querySelector(".lh-map");
   const lines = stage.querySelector(".lh-lines");
@@ -124,17 +149,38 @@ export function homeMap(box, { kinds, uses, rings = {}, lang, resume = [] }) {
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const physics = feature("library_physics") && !calm;
   map.classList.toggle("lh-physics", physics);
-  let lastW = 0, bodies = [], els = new Map(), W = 0, H = 0;
+  let lastKey = "", bodies = [], els = new Map(), W = 0, H = 0, searching = 0;
+
+  /** On a phone, how tall the map can be and still show whole above the tab bar with the page at its top (the owner,
+   *  2026-11-29: "This page gets cut off on mobile"): from the map's top to the bottom of the page's scrolling area or
+   *  the tab bar, whichever is higher, less the stage's own bottom padding. 0 when there is too little room to try. */
+  function roomAbove() {
+    const view = map.closest("#view");
+    const vr = view ? view.getBoundingClientRect() : { top: 0, bottom: innerHeight };
+    const bar = document.querySelector(".tabbar");
+    const br = bar && bar.offsetParent ? bar.getBoundingClientRect() : null;
+    const bottom = Math.min(vr.bottom, innerHeight, br && br.top > vr.top ? br.top : Infinity);
+    const top = map.getBoundingClientRect().top + (view ? view.scrollTop : scrollY); // (where it is with the page at its top)
+    const pad = parseFloat(getComputedStyle(stage).paddingBottom) || 0;
+    const room = Math.floor(bottom - top - pad - 4);
+    return room >= 320 ? room : 0;
+  }
 
   /** The bubbles' elements, made once per width (their words measured once they are in the page). */
   function makeBubble(n, small, i, cx, cy) {
     const ring = rings[n.key] || null;
     const name = t(n.label), why = ringLabel(ring);
+    const pct = n.share ? `${n.share}%` : ""; // (a section not used lately shows no number: its small bubble says it)
     const b = h(`<a class="lh-b${ring ? " ring" : ""}${n.below ? " small" : ""}${n.r > (small ? 58 : 80) ? " big" : ""}" href="${n.href}">
-      ${icon(n.icon, small ? 22 : 24)}<span class="lh-n"><span class="lh-name"></span>${why ? `<span class="lh-need"></span>` : ""}</span></a>`);
+      ${icon(n.icon, small ? 22 : 24)}<span class="lh-n"><span class="lh-name"></span>${pct ? `<span class="lh-pct"></span>` : ""}${why ? `<span class="lh-need"></span>` : ""}</span></a>`);
     b.querySelector(".lh-name").textContent = name;
+    if (pct) {
+      b.querySelector(".lh-pct").textContent = pct;
+      b.title = t("{0}% of your time in the last {1} days", n.share, days);
+    }
     if (why) b.querySelector(".lh-need").textContent = why;
-    b.setAttribute("aria-label", why ? `${name}, ${why}` : ring ? `${name}, ${t("Needs your own key")}` : name);
+    const said = pct ? `${name}, ${b.title}` : name;
+    b.setAttribute("aria-label", why ? `${said}, ${why}` : ring ? `${said}, ${t("Needs your own key")}` : said);
     if (ring) b.addEventListener("click", (e) => { e.preventDefault(); explainRing(ring, name, n.href); });
     b.style.width = b.style.height = `${2 * n.r}px`;
     // A gentle settle (the study side's calm movement): each bubble eases out from the hub, a little after the one before.
@@ -181,14 +227,15 @@ export function homeMap(box, { kinds, uses, rings = {}, lang, resume = [] }) {
 
   function draw() {
     W = Math.round(map.clientWidth);
-    if (!W || W === lastW) return;
-    lastW = W;
     const small = W < 560; // (by the room there is: the web app on a computer is the phone build at full width)
+    const fitH = small ? roomAbove() : 0;
+    if (!W || `${W}:${fitH}` === lastKey) return;
+    lastKey = `${W}:${fitH}`;
     hubEl.classList.toggle("narrow", W < 370); // (a narrow phone: the language's name a size smaller)
     const room = small ? Math.round(W * 1.9) : Math.min(1100, Math.max(760, Math.round(W * 0.9))); // (room to arrange in: the stage is then cut to fit)
     map.style.height = `${room}px`;
     const fit = small ? Math.min(1, W / 370) : 1; // (a narrow phone: a little smaller bubbles)
-    const sized = bubbleSizes(kinds.map((k) => ({ ...k, note: !!ringLabel(rings[k.key]) })), uses, { phone: small })
+    const sized = bubbleSizes(kinds.map((k) => ({ ...k, note: !!ringLabel(rings[k.key]), share: shares ? shares[k.key] || 0 : 0 })), uses, { phone: small })
       .map((n) => ({ ...n, r: Math.round(n.r * fit) }));
     const { nodes, cx, cy } = layoutBubbles(sized, W, room, { phone: small, rtl });
     map.querySelectorAll(".lh-b, .lh-r").forEach((b) => b.remove());
@@ -207,39 +254,136 @@ export function homeMap(box, { kinds, uses, rings = {}, lang, resume = [] }) {
     // The bodies, with the words measured as the page draws them (offsetWidth: the size before any movement).
     // (the hub anchored in the middle of the stage, side to side)
     const hubBody = { key: "hub", hub: true, x: W / 2, y: cy, w: hubEl.offsetWidth + 8, h: hubEl.offsetHeight + 4 };
-    bodies = [hubBody, ...nodes.map((n) => {
-      const words = n.below ? els.get(n.key).querySelector(".lh-n") : null;
-      return { key: n.key, x: n.x, y: n.y, r: n.r, lw: words ? words.offsetWidth : 0, lh: words ? words.offsetHeight : 0 };
-    })];
+    const words = new Map(nodes.map((n) => [n.key, n.below ? els.get(n.key).querySelector(".lh-n") : null]));
     const kept = physics ? placedFor(W) : null;
-    if (kept) for (const b of bodies) if (kept[b.key]) { b.x = hubBody.x + kept[b.key][0]; b.y = hubBody.y + kept[b.key][1]; }
-    going.forEach((it, i) => {
-      const el = els.get(`resume${i}`), words = el.querySelector(".lh-rl");
-      const r = parseFloat(el.style.width) / 2 + (i === 0 ? 5 : 0); // (the main one's outer ring, 5px out)
-      bodies.push({ key: `resume${i}`, attach: sections.has(it.section) ? it.section : biggest.key, near: 12, x: cx, y: cy, r,
-        lw: words ? words.offsetWidth : 0, lh: words ? words.offsetHeight + 4 : 0 });
-    });
-    // If no arrangement clears everything (a narrow phone, long words), the circles a little smaller and again: the
-    // words keep their size.
-    const start = bodies;
-    for (const shrink of [1, 0.92, 0.85, 0.78]) {
-      bodies = arrange(start.map((b) => (b.hub || !b.r ? b : { ...b, r: Math.round(b.r * shrink) })), { W, H: room });
-      if (!overlaps(bodies, W, room).length) break;
+    // Circles made smaller never go below a size a finger can tap (44px), nor one too small for the name inside it.
+    const below = new Set(nodes.filter((n) => n.below).map((n) => n.key));
+    const least = (b) => (b.attach ? 14 : below.has(b.key) ? 22 : 42);
+    /** Every body laid out afresh in a stage `roomH` tall with its circle `shrink` times the size (libraryhome.js
+     *  layoutBubbles), where it was dragged to if it was. */
+    const startIn = (roomH, shrink = 1) => {
+      const lay = roomH === room && shrink === 1 ? { nodes, cx, cy }
+        : layoutBubbles(sized.map((n) => ({ ...n, r: Math.max(Math.min(n.r, least(n)), Math.round(n.r * shrink)) })), W, roomH, { phone: small, rtl });
+      const hub = { ...hubBody, y: lay.cy };
+      const out = [hub, ...lay.nodes.map((n) => {
+        const w = words.get(n.key);
+        return { key: n.key, x: n.x, y: n.y, r: n.r, lw: w ? w.offsetWidth : 0, lh: w ? w.offsetHeight : 0 };
+      })];
+      if (kept) for (const b of out) if (kept[b.key]) { b.x = hub.x + kept[b.key][0]; b.y = hub.y + kept[b.key][1]; }
+      going.forEach((it, i) => {
+        const el = els.get(`resume${i}`), rw = el.querySelector(".lh-rl");
+        const r = parseFloat(el.style.width) / 2 + (i === 0 ? 5 : 0); // (the main one's outer ring, 5px out)
+        out.push({ key: `resume${i}`, attach: sections.has(it.section) ? it.section : biggest.key, near: 12, x: lay.cx, y: lay.cy, r,
+          lw: rw ? rw.offsetWidth : 0, lh: rw ? rw.offsetHeight + 4 : 0 });
+      });
+      return out;
+    };
+    /** Arranged in a stage `roomH` tall, the circles a little smaller each try until nothing overlaps: the words keep their size. */
+    const tryIn = (roomH, shrinks) => {
+      const start = startIn(roomH);
+      let got = start;
+      for (const shrink of shrinks) {
+        got = arrange(start.map((b) => (b.hub || !b.r ? b : { ...b, r: Math.max(Math.min(b.r, least(b)), Math.round(b.r * shrink)) })), { W, H: roomH });
+        if (!overlaps(got, W, roomH).length) return { bodies: got, clean: true };
+      }
+      return { bodies: got, clean: false };
+    };
+    const tall = (bs) => { const ext = bs.map(extentOf); return Math.max(...ext.map((e) => e.b)) - Math.min(...ext.map((e) => e.t)) + 24; };
+    const got = tryIn(room, [1, 0.92, 0.85, 0.78]);
+    const search = ++searching; // (a newer drawing stops an older one's search)
+    settle(got.bodies, fitH);
+    // On a phone the whole map fits above the tab bar when it can (the owner, 2026-11-29: "This page gets cut off on
+    // mobile"): laid out again in the height there is, the circles smaller each try (never below a tappable size; the
+    // words keep theirs). That search can take seconds on a phone, so the map shows at once as before and the search
+    // runs a step at a time between frames; the first clean fit takes its place, and is remembered for this screen
+    // (lhFit), so the next visit fits straight away. Where nothing fits (a very short screen with Continue and long
+    // words), the taller map stays and the page scrolls.
+    if (!fitH || tall(got.bodies) <= fitH) return;
+    const roomH = fitH - 24, from = startIn(roomH), starts = new Map();
+    // (what worked is kept for this screen and these sections, and tried first next time: checked again, since the
+    // words and sizes change from day to day; "nothing fits" is kept only for exactly this map)
+    const sig = JSON.stringify([W, fitH, from.map((b) => b.key), kept]);
+    const exact = JSON.stringify([W, fitH, from.map((b) => [b.key, Math.round(b.r || 0), Math.round(b.lw || 0), Math.round(b.lh || 0), Math.round(b.w || 0)]), kept]);
+    const fitWith = (shrink, turn) => {
+      if (!starts.has(shrink)) starts.set(shrink, startIn(roomH, shrink)); // (laid out at that size: a far better start)
+      const set = arrange(starts.get(shrink).map((b) => (b.hub || !b.r ? b : { ...b, r: Math.max(Math.min(b.r, least(b)), Math.round(b.r * shrink)) })), { W, H: roomH, tries: [turn] });
+      return !overlaps(set, W, roomH).length && tall(set) <= fitH ? set : null;
+    };
+    const known = fitMemo(sig);
+    if (known && known.shrink) { const set = fitWith(known.shrink, known.turn); if (set) { settle(set, fitH); return; } }
+    if (fitMemo(exact)) return; // (searched before: nothing fits this map here)
+    // (first every turn at the size that worked last time and the next smaller, then a few turns at every size, which
+    // finds a fit soonest, then the other turns)
+    const steps = [], seen = new Set();
+    const add = (shrink, turn) => { const k = `${shrink}:${turn}`; if (!seen.has(k)) { seen.add(k); steps.push([shrink, turn]); } };
+    if (known && known.shrink) {
+      const at = FIT_SHRINKS.indexOf(known.shrink);
+      for (const shrink of FIT_SHRINKS.slice(Math.max(0, at), at + 2)) for (const turn of FIT_TURNS) add(shrink, turn);
     }
+    for (const turns of [FIT_TURNS.filter((t) => FIRST_TURNS.includes(t)), FIT_TURNS.filter((t) => !FIRST_TURNS.includes(t))]) {
+      for (const shrink of FIT_SHRINKS) for (const turn of turns) add(shrink, turn);
+    }
+    let i = 0;
+    const step = () => {
+      if (search !== searching || !map.isConnected) return;
+      if (drag) { setTimeout(step, 300); return; } // (not while a bubble is held)
+      const [shrink, turn] = steps[i++];
+      const set = fitWith(shrink, turn);
+      if (set) { saveFit(sig, { shrink, turn }); glide(set, fitH); return; }
+      if (i < steps.length) setTimeout(step, 0);
+      else saveFit(exact, { none: 1 });
+    };
+    setTimeout(step, 0);
+  }
+
+  /** `bs` moved up so the stage is as tall as what is on it (12px clear above and below); returns that height. */
+  function cut(bs) {
+    const ext = bs.map(extentOf), top = Math.min(...ext.map((e) => e.t)) - 12, bottom = Math.max(...ext.map((e) => e.b)) + 12;
+    for (const b of bs) b.y -= top;
+    return Math.round(bottom - top);
+  }
+  /** Put the map's bodies `bs` in place: the circles' sizes, the stage cut to fit what is on it, the lines. */
+  function settle(bs, fitH) {
+    bodies = bs;
     for (const b of bodies) {
       const el = els.get(b.key);
       if (el && el.classList.contains("lh-b")) el.style.width = el.style.height = `${2 * b.r}px`;
     }
-    // The stage as tall as what is on it.
-    const ext = bodies.map(extentOf), top = Math.min(...ext.map((e) => e.t)) - 12, bottom = Math.max(...ext.map((e) => e.b)) + 12;
-    for (const b of bodies) b.y -= top;
-    H = Math.round(bottom - top);
+    H = cut(bodies);
     map.style.height = `${H}px`;
     lines.setAttribute("width", W);
     lines.setAttribute("height", H);
+    // (where it is still taller than the room, a finger moved up or down on a bubble scrolls the page rather than
+    // dragging it: libraryhome.css .lh-scrolls; sideways still drags)
+    map.classList.toggle("lh-scrolls", !!fitH && H > fitH);
     setHomes(bodies); // (each bubble's natural distance from its parent: this layout is at rest)
     for (const b of bodies) if (!b.attach) b.rest = b.home;
     place();
+  }
+  /** The fitted layout found after the map was shown: everything glides there in about half a second (circles
+   *  shrinking as they go), as the map settles when it opens; at once with reduced motion. */
+  function glide(bs, fitH) {
+    const goal = bs.map((b) => ({ ...b }));
+    cut(goal);
+    if (calm) { settle(goal, fitH); return; }
+    const start = bodies.map((b) => ({ ...b })), to = new Map(goal.map((b) => [b.key, b])), t0 = performance.now();
+    cancelAnimationFrame(frame);
+    const tick = (now) => {
+      if (drag) return;
+      const k = Math.min(1, (now - t0) / 450), e = 1 - Math.pow(1 - k, 3); // (ease-out)
+      bodies.forEach((b, i) => {
+        const g = to.get(b.key);
+        if (!g) return;
+        b.x = start[i].x + (g.x - start[i].x) * e; b.y = start[i].y + (g.y - start[i].y) * e;
+        if (b.r) b.r = start[i].r + (g.r - start[i].r) * e;
+        const el = els.get(b.key);
+        if (el && el.classList.contains("lh-b")) el.style.width = el.style.height = `${2 * b.r}px`;
+      });
+      place();
+      if (k < 1) frame = requestAnimationFrame(tick);
+      else settle(goal, fitH);
+    };
+    frame = requestAnimationFrame(tick);
   }
 
   // ---------- dragging (prototype "library_physics") ----------
@@ -339,6 +483,7 @@ export function homeMap(box, { kinds, uses, rings = {}, lang, resume = [] }) {
 
   const watch = new ResizeObserver(() => draw());
   watch.observe(map);
+  addEventListener("resize", draw); // (a phone's height changes too: turned, or the browser's bars)
   draw();
-  return () => { watch.disconnect(); cancelAnimationFrame(frame); };
+  return () => { watch.disconnect(); removeEventListener("resize", draw); cancelAnimationFrame(frame); searching++; };
 }

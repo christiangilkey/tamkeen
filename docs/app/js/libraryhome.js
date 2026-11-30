@@ -4,6 +4,9 @@
 // which kinds need a key, and how much each kind is used. No screen code: tests/js/libraryhome.test.mjs runs it as it is.
 // The drawing is components/homemap.js.
 
+import { isAudiobookFeed } from "./audiobooks.js";
+import { hasStudyLanguage, studyLanguage } from "./languages.js";
+
 /** Use measured over this many days for the "recent" part. */
 export const RECENT_DAYS = 30;
 /** Below this much use in all, every bubble is the same modest size (a new learner: nothing to tell apart yet). */
@@ -58,11 +61,117 @@ export function usage(items = {}, recent = {}) {
   return out;
 }
 
+// ---------- what the learner actually does in each section, lately (the owner, 2026-11-29: "it should be what you
+// interact with the most, not necessarily what has the most content. It should be a percentage, and it should be a
+// weekly track thing, or at least the last 3 days that you've been active") ----------
+//
+// Time is counted while a section is really in use: something of it playing, or read, or the section's own page
+// touched, scrolled or typed in within the last two minutes (watchSection). Kept on this device only, in the
+// language being learned: {language: {day number: {section: seconds}}}, the last KEEP_DAYS days. Never synced: each
+// device's map shows what is done on that device (the phone's reels, the computer's Netflix). Nothing about what was
+// played is kept, only the seconds per section.
+
+export const TIME_KEY = "tamkeenSectionTime";
+/** The usual window: the last week. */
+export const WEEK_DAYS = 7;
+/** ...stretched back, when the week had fewer days with use than this, until it has them (a week away doesn't empty the map). */
+export const LEAST_DAYS = 3;
+/** How far back the log goes, and so the furthest the window stretches. */
+export const KEEP_DAYS = 28;
+/** A day counts as a day with use from this many seconds of it. */
+export const DAY_USED = 60;
+/** Below this many seconds in the window the map is sized as before (by what is in each section). */
+export const ENOUGH_TIME = 120;
+const DAY_MOST = 16 * 3600; // (a section's seconds in a day, at most: a player left running all night isn't use)
+
+/** The section (a Library kind's key) a thing from feed `url` belongs to. */
+const LOCAL_SECTION = { "local:youtube": "youtube", "local:netflix": "netflix", "local:pages": "pages", "local:books": "books",
+  "local:reels": "reels", "local:videos": "videos", "local:audio": "audio", "local:lessons": "lessons" };
+export function sectionOfFeed(url) {
+  const u = String(url || "");
+  if (isAudiobookFeed(u)) return "audiobooks";
+  if (u.startsWith("local:")) return LOCAL_SECTION[u] || "";
+  return u ? "podcasts" : "";
+}
+
+/** Today's day number on this device's clock (days since 1970, local time). */
+export const localDay = (ms = Date.now()) => Math.floor((ms - new Date(ms).getTimezoneOffset() * 60000) / 86400000);
+
+/** `seconds` of use of `section` on day `day` in `language`, added to `log` (changed and returned); days more than
+ *  KEEP_DAYS before `day` are dropped. Pure: tested. */
+export function addSectionTime(log, section, seconds, language, day) {
+  const s = Math.max(0, Math.min(600, Number(seconds) || 0));
+  if (!section || !s || !language || !Number.isInteger(day)) return log;
+  const days = log[language] && typeof log[language] === "object" ? log[language] : (log[language] = {});
+  const row = days[day] && typeof days[day] === "object" ? days[day] : (days[day] = {});
+  row[section] = Math.min(DAY_MOST, (Number(row[section]) || 0) + s);
+  for (const lang of Object.keys(log)) {
+    for (const d of Object.keys(log[lang] || {})) if (Number(d) <= day - KEEP_DAYS) delete log[lang][d];
+    if (!Object.keys(log[lang] || {}).length) delete log[lang];
+  }
+  return log;
+}
+
+/** The time of each section lately in `language`: the last WEEK_DAYS days to `today`, or further back if needed to
+ *  take in LEAST_DAYS days with use. {seconds: {section: s}, total, days: days with use taken in, from: the first day}.
+ *  Pure: tested. */
+export function recentTime(log, language, today = localDay()) {
+  const days = (log && log[language]) || {};
+  const out = { seconds: {}, total: 0, days: 0, from: today };
+  for (let d = today; d > today - KEEP_DAYS; d--) {
+    if (d <= today - WEEK_DAYS && out.days >= LEAST_DAYS) break;
+    const row = days[d];
+    out.from = d;
+    if (!row || typeof row !== "object") continue;
+    let sum = 0;
+    for (const [k, v] of Object.entries(row)) {
+      const n = Math.max(0, Number(v) || 0);
+      if (!n) continue;
+      out.seconds[k] = (out.seconds[k] || 0) + n;
+      sum += n;
+    }
+    out.total += sum;
+    if (sum >= DAY_USED) out.days++;
+  }
+  return out;
+}
+
+/** Each section's share of `seconds` ({section: s}) as a whole percentage, {section: 0-100}. */
+export function sharesOf(seconds = {}) {
+  const total = Object.values(seconds).reduce((a, b) => a + (Number(b) || 0), 0);
+  const out = {};
+  if (!total) return out;
+  for (const [k, v] of Object.entries(seconds)) out[k] = Math.round((100 * (Number(v) || 0)) / total);
+  return out;
+}
+
+/** The time log as kept on this device, or an empty one. */
+export function sectionLog() {
+  try { const v = JSON.parse(localStorage.getItem(TIME_KEY) || "{}"); return v && typeof v === "object" && !Array.isArray(v) ? v : {}; } catch { return {}; }
+}
+
+/** `seconds` of use of `section` now, in the language being learned. */
+export function noteSectionTime(section, seconds) {
+  if (!section || !hasStudyLanguage()) return;
+  try { localStorage.setItem(TIME_KEY, JSON.stringify(addSectionTime(sectionLog(), section, seconds, studyLanguage(), localDay()))); } catch { /* storage off */ }
+}
+
+/** Count `section`'s time while `active()` is true and the window shows, every 5 seconds (as game.js trackStudy).
+ *  `section` may be a function (asked each time: the Library's kind changes in place). Returns a function that stops. */
+export function watchSection(section, active) {
+  const timer = setInterval(() => {
+    if (document.hidden || !active()) return;
+    noteSectionTime(typeof section === "function" ? section() : section, 5);
+  }, 5000);
+  return () => clearInterval(timer);
+}
+
 /**
  * The bubbles' radii: [{key, r, below}] for `kinds` ([{key}]) and `uses` ({key: number}). The area follows use (the
  * radius goes with its square root), between a smallest and a largest size; a learner with almost no use yet gets
  * every bubble the same size. `below`: the name sits under a small bubble, not inside it; `under`: how much room (px)
- * that takes under the circle, more for a kind with a `note` (Netflix's "Needs the computer app", on two lines).
+ * that takes under the circle, more for a kind with a `note` (Netflix's "Needs the computer app", on two lines) or a
+ * `share` (its percentage, a line of its own).
  */
 export function bubbleSizes(kinds, uses = {}, { phone = true } = {}) {
   const minR = phone ? 28 : 46, maxR = phone ? 62 : 116, label = phone ? 46 : 60;
@@ -71,7 +180,7 @@ export function bubbleSizes(kinds, uses = {}, { phone = true } = {}) {
   return kinds.map((k) => {
     const r = total < FRESH_BELOW ? (phone ? 40 : 64) : minR + (maxR - minR) * Math.sqrt((uses[k.key] || 0) / most);
     const below = r < label;
-    return { ...k, r: Math.round(r * 10) / 10, below, under: below ? (k.note ? 50 : 18) : 0 };
+    return { ...k, r: Math.round(r * 10) / 10, below, under: below ? (k.note ? 50 : 18) + (k.share ? 16 : 0) : 0 };
   });
 }
 

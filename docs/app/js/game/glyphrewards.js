@@ -59,15 +59,16 @@ export function arriving(p, i, k) {
 /** The campfire (its foot's middle; game-art/glyph/campfire.png, 4 frames of 16 x 16: out, then 3 of flames) and its
  * three log seats (game-art/glyph/log.png, 16 x 8): in the yard under the path, east of the garden. */
 export const FIRE = { x: 248, y: 122 };
-export const LOGS = [{ x: 224, y: 120 }, { x: 272, y: 120, flip: true }, { x: 248, y: 135 }];
+// (the left log and its listener 8 px nearer the fire since the path south to Lantern Cove runs past it, column 13: glyphcove.js)
+export const LOGS = [{ x: 232, y: 120 }, { x: 272, y: 120, flip: true }, { x: 248, y: 135 }];
 /** Where the grocer and the tailor sit to listen in the evening (the elder's seat, behind the fire: muffles.js FOLK). */
-export const LISTENERS = { grocer: { x: 222, y: 116, dir: 1 }, tailor: { x: 274, y: 116, dir: -1 } };
+export const LISTENERS = { grocer: { x: 230, y: 116, dir: 1 }, tailor: { x: 274, y: 116, dir: -1 } };
 /** Evening: the fire is lit and the listeners come (from 6 in the evening to 6 in the morning). */
 export const evening = (hour) => hour >= 18 || hour < 6;
 /** Where the creature stands to hear a story: in front of the fire. */
 export const FIRE_FRONT = { x: 248, y: 142 };
 /** Whether a tap in the yard is on the story circle (the fire, its logs or the elder). */
-export const onCircle = (x, y) => x >= FIRE.x - 34 && x <= FIRE.x + 34 && y >= FIRE.y - 26 && y <= FIRE.y + 16;
+export const onCircle = (x, y) => x >= FIRE.x - 24 && x <= FIRE.x + 34 && y >= FIRE.y - 26 && y <= FIRE.y + 16; // (west: up to the path south)
 /** A story for this language (`n`: how many have been told; they take turns), or null when there are none in it. */
 export function storyFor(lang, n = 0) {
   const list = STORIES[lang];

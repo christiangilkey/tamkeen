@@ -5,9 +5,108 @@
 import { SPRITE, fishSprite } from "./fishart.js";
 import { fishById, pondById } from "./fishdata.js";
 import { feature } from "../prototype.js";
+import { loadImage } from "./render.js";
+import { calm } from "./daylight-ui.js";
 
 const WATER = ["#0b2440", "#0f3558", "#3fb6d8"]; // deep, middle, the surface line
 const SAND = ["#8a7350", "#6b5638"];
+
+// The tank redrawn to game/ART-STYLE.md (prototype "aquarium_art"; the owner, 2026-11-29: "Needs to be remade too"):
+// hand-drawn pieces laid out at any size (game-art/fish/aq_*.png, from game/art-src/fish/aq_*.aseprite, planned in
+// game/art-src/fish/plans/aquarium_parts.py): the sandy floor, a heap of rocks, two kelps and a clump of sea grass, each
+// plant outlined and swaying smoothly in 12 frames. The water is drawn here, by code (the owner, of the textured water
+// first drawn: "The water in the new aquarium is really bad ... Just have it animated. It should be smooth"): a clean
+// gradient, a soft net of light (caustics) moving over it, three faint light shafts and a shimmering surface line.
+// Everything in the water turns in whole turns of LOOP, so it loops with no seam; with "reduce motion" all of it, the
+// plants too, holds still.
+const PARTS = ["aq_floor", "aq_kelp", "aq_grass", "aq_rocks"];
+let parts = null; // name -> its picture, once loaded
+function loadParts() {
+  if (!parts) {
+    parts = {};
+    for (const n of PARTS) Promise.resolve(loadImage(`fish/${n}.png`)).then((img) => { if (img) parts[n] = img; });
+  }
+  return parts;
+}
+const LOOP = 12000; // ms
+const WATER_STOPS = [[0, [44, 134, 176]], [0.25, [33, 103, 154]], [0.6, [24, 75, 128]], [1, [16, 50, 94]]]; // top to bottom
+const LIGHT = [191, 238, 240], LINE = [127, 214, 230], GLINT = [240, 255, 248], LIP = [95, 188, 214];
+const SHAFTS = [[0.18, 7, 0.55], [0.52, 10, 0.45], [0.83, 6, 0.5]]; // where along the top, how wide, how bright
+const KELP = [18, 34], GRASS = [18, 15], PLANT_FRAMES = 12;
+
+/** The water's own canvas for a tank `w` x `h` (one per tank on the page: they can be different sizes). */
+function waterFor(w, h) {
+  const c = document.createElement("canvas");
+  c.width = w;
+  c.height = h;
+  const g = c.getContext("2d");
+  const img = g.createImageData(w, h);
+  const n = h - 6, base = new Float32Array(h * 3); // the gradient, row by row, to just under the sand's top
+  for (let y = 0; y < h; y++) {
+    const t = Math.min(y, n - 1) / Math.max(1, n - 1);
+    let k = 0;
+    while (k < WATER_STOPS.length - 2 && t > WATER_STOPS[k + 1][0]) k++;
+    const [a, ca] = WATER_STOPS[k], [b, cb] = WATER_STOPS[k + 1], m = (t - a) / (b - a);
+    for (let i = 0; i < 3; i++) base[y * 3 + i] = ca[i] * (1 - m) + cb[i] * m;
+  }
+  return { c, g, img, base, w, h, at: -1 };
+}
+
+/** Paint the water for time `now` into its canvas (at most 30 times a second; once only with reduce motion). */
+function paintWater(wt, now) {
+  const still = calm();
+  if (still ? wt.at === 0 : wt.at >= 0 && now - wt.at < 33) return;
+  wt.at = still ? 0 : now;
+  const { w, h, base, img } = wt, d = img.data, floor = h - 12;
+  const T = still ? 0 : (2 * Math.PI * (now % LOOP)) / LOOP;
+  const sx = new Float32Array(w);
+  for (let x = 0; x < w; x++) sx[x] = 0.5 + 0.5 * Math.sin(x * 0.31 - 3 * T) * Math.sin(x * 0.13 + 2 * T);
+  const glow = SHAFTS.map((_, k) => 0.6 + 0.4 * Math.sin(2 * T + k * 1.7));
+  const sway = SHAFTS.map((_, k) => 3 * Math.sin(T * (k + 1) + k * 2));
+  for (let y = 0; y < h; y++) {
+    const depth = Math.max(0, Math.min(1, 1 - y / (floor + 2)));
+    const net = 0.03 + 0.3 * depth ** 2.2, shaft = 0.16 * depth ** 1.2;
+    const cx = SHAFTS.map(([x0], k) => x0 * w + y * 0.45 + sway[k]);
+    const r0 = base[y * 3], g0 = base[y * 3 + 1], b0 = base[y * 3 + 2];
+    const wy1 = Math.sin(y * 0.09 - 2 * T);
+    for (let x = 0; x < w; x++) {
+      const o = (y * w + x) * 4;
+      let r, g, b;
+      if (y === 0) { // the surface line, glinting along
+        const s = sx[x] * 0.7;
+        r = LINE[0] * (1 - s) + GLINT[0] * s; g = LINE[1] * (1 - s) + GLINT[1] * s; b = LINE[2] * (1 - s) + GLINT[2] * s;
+      } else {
+        const u = x * 0.13 + 1.3 * Math.sin(y * 0.21 + x * 0.05 + T) + 0.6 * wy1;
+        const v = y * 0.2 - x * 0.03 + 1.3 * Math.sin(x * 0.17 - y * 0.06 - T) + 0.6 * Math.sin(x * 0.07 + 3 * T);
+        const line = Math.min(Math.abs(Math.sin(u)), Math.abs(Math.sin(v)));
+        let a = Math.max(0, 1 - line / 0.26) ** 1.8 * net;
+        let sh = 0;
+        for (let k = 0; k < 3; k++) sh += Math.max(0, 1 - Math.abs(x - cx[k]) / SHAFTS[k][1]) ** 2 * SHAFTS[k][2] * glow[k];
+        a += sh * shaft;
+        r = r0 * (1 - a) + LIGHT[0] * a; g = g0 * (1 - a) + LIGHT[1] * a; b = b0 * (1 - a) + LIGHT[2] * a;
+        if (y === 1) { // the lit water just under it
+          const l = 0.45 * (0.7 + 0.3 * sx[x]);
+          r = r * 0.55 + LIP[0] * l; g = g * 0.55 + LIP[1] * l; b = b * 0.55 + LIP[2] * l;
+        }
+      }
+      d[o] = r; d[o + 1] = g; d[o + 2] = b; d[o + 3] = 255;
+    }
+  }
+  wt.g.putImageData(img, 0, 0);
+}
+
+/** The tank's water, floor and plants, `w` x `h`. */
+function drawTank(ctx, w, h, now, a, wt) {
+  paintWater(wt, now);
+  ctx.drawImage(wt.c, 0, 0);
+  const f = calm() ? 0 : Math.floor(now / 250) % PLANT_FRAMES;
+  for (let x = 0; x < w; x += 64) ctx.drawImage(a.aq_floor, x, h - 12);
+  ctx.drawImage(a.aq_rocks, 4, h - 18);
+  const kelp = (k, x, y) => ctx.drawImage(a.aq_kelp, k * KELP[0], 0, KELP[0], KELP[1], x, y, KELP[0], KELP[1]);
+  kelp(f, w - 25, h - 38);
+  kelp((f + PLANT_FRAMES / 2) % PLANT_FRAMES, w - 37, h - 36);
+  ctx.drawImage(a.aq_grass, f * GRASS[0], 0, GRASS[0], GRASS[1], Math.round(w * 0.45) - 1, h - 18, GRASS[0], GRASS[1]);
+}
 
 /** A number 0..1 from two whole numbers (the same every time), to place things without Math.random. */
 const scatter = (a, b) => { const x = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return x - Math.floor(x); };
@@ -33,6 +132,8 @@ export function aquariumView(fish, { w = 160, h = 64, scale = 2 } = {}) {
   for (const s of list) fishSprite(s.f.sp, s.f.t).then((img) => { s.sprite = img; });
   // A pond guardian stands out: a soft light round it in its pond's colour, and little lights that follow it.
   if (feature("fish_guardians")) for (const s of list) { const k = fishById(s.f.sp); if (k && k.guardian) s.glow = pondById(k.pond).water[3]; }
+  const art = feature("aquarium_art") ? loadParts() : null;
+  const water = art ? waterFor(w, h) : null;
   let seen = false;
   let last = performance.now();
   function frame(now) {
@@ -40,22 +141,25 @@ export function aquariumView(fish, { w = 160, h = 64, scale = 2 } = {}) {
     requestAnimationFrame(frame);
     const dt = Math.min(0.1, (now - last) / 1000);
     last = now;
-    // water, a lighter line at the surface, sand, two plants, bubbles
-    ctx.fillStyle = WATER[1];
-    ctx.fillRect(0, 0, w, h);
-    ctx.fillStyle = WATER[0];
-    ctx.fillRect(0, Math.round(h * 0.55), w, h);
-    for (let x = 0; x < w; x += 2) ctx.fillRect(x + (Math.round(h * 0.55) & 1), Math.round(h * 0.55) - 1, 1, 1);
-    ctx.fillStyle = WATER[2];
-    ctx.fillRect(0, 0, w, 1);
-    ctx.fillStyle = SAND[0];
-    ctx.fillRect(0, h - 5, w, 5);
-    ctx.fillStyle = SAND[1];
-    for (let x = 1; x < w; x += 5) ctx.fillRect(x + Math.round(scatter(x, 9) * 3), h - 4 + Math.round(scatter(x, 8) * 2), 2, 1);
-    for (const [px, tall, colour] of [[12, 16, "#2f9e6a"], [w - 20, 22, "#3fbf7a"], [Math.round(w * 0.45), 10, "#2f9e6a"]]) {
-      ctx.fillStyle = colour;
-      for (let i = 0; i < tall; i++) ctx.fillRect(px + Math.round(Math.sin(now / 900 + i * 0.5 + px) * 1.2), h - 6 - i, 2, 1);
+    if (art && PARTS.every((n) => art[n])) drawTank(ctx, w, h, now, art, water);
+    else { // (the old look: flat water, a lighter line at the surface, sand, two plants; also while the pieces load)
+      ctx.fillStyle = WATER[1];
+      ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = WATER[0];
+      ctx.fillRect(0, Math.round(h * 0.55), w, h);
+      for (let x = 0; x < w; x += 2) ctx.fillRect(x + (Math.round(h * 0.55) & 1), Math.round(h * 0.55) - 1, 1, 1);
+      ctx.fillStyle = WATER[2];
+      ctx.fillRect(0, 0, w, 1);
+      ctx.fillStyle = SAND[0];
+      ctx.fillRect(0, h - 5, w, 5);
+      ctx.fillStyle = SAND[1];
+      for (let x = 1; x < w; x += 5) ctx.fillRect(x + Math.round(scatter(x, 9) * 3), h - 4 + Math.round(scatter(x, 8) * 2), 2, 1);
+      for (const [px, tall, colour] of [[12, 16, "#2f9e6a"], [w - 20, 22, "#3fbf7a"], [Math.round(w * 0.45), 10, "#2f9e6a"]]) {
+        ctx.fillStyle = colour;
+        for (let i = 0; i < tall; i++) ctx.fillRect(px + Math.round(Math.sin(now / 900 + i * 0.5 + px) * 1.2), h - 6 - i, 2, 1);
+      }
     }
+    // bubbles
     ctx.fillStyle = "rgba(200, 240, 255, .5)";
     for (let i = 0; i < 5; i++) {
       const rise = ((now / (26 + i * 7) + i * 97) % (h - 8));

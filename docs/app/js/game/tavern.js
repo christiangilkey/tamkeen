@@ -3,7 +3,7 @@
 // is and what they are studying. One tavern is shown at a time, on Home and on the Friends tab's Guilds page; arrows
 // switch between my guilds, and the last one looked at is remembered on this device.
 // The owner's choices (2026-11-17): a plain fantasy tavern; one tavern with arrows; creatures live there and a tap
-// shows the owner. The art is web/game-art/tavern/ (tools/game_art/tavern.py); who is inside: tavernrules.js.
+// shows the owner. The art is web/game-art/tavern/ (hand plans in game/art-src/tavern/plans/); who is inside: tavernrules.js.
 
 import { h } from "../app.js";
 import { t } from "../i18n.js";

@@ -60,9 +60,10 @@ const LETTERS = { g: "grass", d: "dirt", c: "cobbles", f: "flowers", t: "tall_gr
 const PROPS_HERE = [
   { id: "tree_fruit", x: 8, y: 1 }, { id: "tree_round", x: 11, y: 1, flip: true }, { id: "tree_poplar", x: 19, y: 2 },
   { id: "bush_flower", x: 7, y: 3 }, { id: "bush", x: 14, y: 4 }, { id: "stump", x: 0, y: 7 }, { id: "boulder_mossy", x: 19, y: 5 },
-  // the village: the market's stalls and its well, the tavern's sign, the hall's banners, lamps, a barrel, a crate, a tree
+  // the village: the market's stalls, the tavern's sign, the hall's banners, lamps, a barrel, a crate, a tree (the square's
+  // fountain: FOUNTAIN, below)
   { id: "tree_round", x: 21, y: 1 }, { id: "stall", x: 22, y: 3 }, { id: "stall_cloth", x: 25, y: 3 }, { id: "stall_bread", x: 28, y: 3 },
-  { id: "well", x: 26, y: 5 }, { id: "bench", x: 22, y: 6 }, { id: "vendor_cart_flowers", x: 30, y: 7 }, { id: "lamp_post", x: 32, y: 7 },
+  { id: "bench", x: 22, y: 6 }, { id: "vendor_cart_flowers", x: 30, y: 7 }, { id: "lamp_post", x: 32, y: 7 },
   { id: "sign_tavern", x: 37, y: 4 }, { id: "barrel", x: 39, y: 2 }, { id: "banner", x: 40, y: 4 }, { id: "banner", x: 47, y: 4 },
   { id: "crate", x: 48, y: 7 }, { id: "lamp_post", x: 48, y: 4 },
   { id: "crate", x: 50, y: 5 }, // (the pier, two planks wide: a crate at its landward end; the chair and rod at its far end)
@@ -76,6 +77,12 @@ const DECALS_HERE = [
   { id: "tuft", v: 0, x: 736, y: 62 }, { id: "tuft", v: 1, x: 744, y: 114 }, { id: "tuft", v: 2, x: 716, y: 130 },
   { id: "shells", v: 0, x: 784, y: 16 }, { id: "shells", v: 1, x: 782, y: 120 }, { id: "pebbles", v: 1, x: 772, y: 40 },
 ];
+/** The market square's fountain (the owner, 2026-11-29: "there should only really be 1 well per village. The well that's
+ * by all the houses in the bottom part is good, but the one on top, maybe we should make it a fountain"; the well by the
+ * houses is Lantern Cove's): the battle villages' own fountain, 2 x 2 tiles of its water (not walked on) with its spout
+ * standing in the middle (battlemap ORNAMENTS "fountain", 4 frames), where the well stood, a row lower so the cloth
+ * stall's front stays clear. */
+export const FOUNTAIN = { x0: 26, y0: 5, w: 2, h: 2 };
 /** The cottage: its footprint (walls included) under a thatched roof with a chimney, and its door in the front wall. */
 export const COTTAGE = { x0: 1, y0: 1, w: 6, h: 3, door: { tx: 3, ty: 3 } };
 /** Every building on the field (walls included): the cottage, the tavern and the championship hall, with their roofs. */
@@ -151,13 +158,15 @@ export function yardMap(trophy = false, boat = false, trail = false, cove = fals
   if (boat) { tiles[at(55, 5)] = "bridge"; tiles[at(55, 6)] = "bridge"; } // (the pier's end, where the boat is moored)
   if (trail) for (let y = NORTH_PATH.y0; y <= NORTH_PATH.y1; y++) tiles[at(NORTH_PATH.x, y)] = "dirt"; // (the path north)
   if (cove) for (let y = SOUTH_PATH.y0; y <= SOUTH_PATH.y1; y++) tiles[at(SOUTH_PATH.x, y)] = "dirt"; // (the path south)
+  for (let y = FOUNTAIN.y0; y < FOUNTAIN.y0 + FOUNTAIN.h; y++) for (let x = FOUNTAIN.x0; x < FOUNTAIN.x0 + FOUNTAIN.w; x++) tiles[at(x, y)] = "fountain";
   const propTiles = tiles.map(() => null);
   const props = PROPS_HERE.map((p) => ({ ...p, w: footOf(p.id) }));
   for (const p of props) for (let k = 0; k < p.w; k++) if (p.x + k < cols) propTiles[at(p.x + k, p.y)] = p.id;
   made[key] = {
     seed: "yard", seedNum: 20261125, theme: "village", cols, rows: YARD_ROWS, width: cols * TILE, height: H, base: "grass",
     light: "day", tiles, propTiles, under: groundUnder(tiles, cols), props: props.sort((a, b) => a.y - b.y || a.x - b.x),
-    decals: DECALS_HERE, ornaments: [], hazards: [], secrets: [],
+    decals: DECALS_HERE, hazards: [], secrets: [],
+    ornaments: [{ id: "fountain", v: 0, x: (FOUNTAIN.x0 + 1) * TILE - 16, y: (FOUNTAIN.y0 + 1) * TILE + 6 - 48 }], // (as battlemap's villages)
     roofs: BUILDINGS.map((b) => ({ x0: b.x0, y0: b.y0, w: b.w, h: b.h, style: b.style, extras: b.extras, alpha: 1 })),
   };
   return made[key];
@@ -187,6 +196,7 @@ function groundUnder(tiles, cols) {
     if (ON_SAND[t] && near(x, y, SAND, true)) return ON_SAND[t];
     if (t === DIRT && near(x, y, SAND, false)) return [SAND];
     if (t === "cobbles" && near(x, y, DIRT, false)) return [DIRT];
+    if (t === "fountain") return ["cobbles"]; // (the square's fountain stands in its cobbles, not on grass)
     return null;
   });
 }

@@ -43,6 +43,7 @@ import { hear, hearInfo } from "../hear-service.js";
 import { canRecord, listen } from "../hearmic.js";
 import { decodeToMono, RATE as MIC_RATE, trimToSpeech } from "../cardaudio.js";
 import { scorer, scoreView } from "./pronresult.js";
+import { conversePanel2 } from "./conversepanel2.js";
 import { LEVELS, MOCK_FORMS, MOCK_PARTS, MOCK_PHASES, TASKS, levelInfo, scenario, scenariosOf } from "../conversedata.js";
 import { LONG_TALK, allDone, applyMockOpening, applyMockTurn, applyOpening, applyTurn, cleanDebrief, cleanHint, cleanRating, closeness,
   corrections, debriefPrompt, hintPrompt, mockNext, mockOpeningPrompt, mockPart, mockPastePrompt, mockTurnPrompt, newMock, newTalk, openingPrompt,
@@ -70,7 +71,13 @@ function problem(e) {
  * Fill `box` with the Conversation screens for the language being learned (`lang`). Returns a function
  * that tidies up (stops any voice and microphone) when the Library is left.
  */
-export function conversePanel(box, lang) {
+export function conversePanel(box, lang, { classic = false } = {}) {
+  // Conversations v2 (prototype "conversations_v2"): its own screens; its Mock OPI row opens these ones.
+  if (!classic && feature("conversations_v2")) {
+    let tidy = null;
+    const tidy2 = conversePanel2(box, lang, { classic: () => { tidy = conversePanel(box, lang, { classic: true }); } });
+    return () => (tidy ? tidy() : tidy2());
+  }
   let talk = null;       // the conversation in progress (converse.js newTalk)
   let busy = false;      // a request for the other person's line is out
   let mic = null;        // {stop, cancel} while listening

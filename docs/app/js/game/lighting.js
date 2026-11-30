@@ -1,0 +1,113 @@
+// Lighting and atmosphere over the game's outdoor scenes (prototype "hd_lighting"; the owner, 2026-11-29, after an
+// HD-2D game's night: "Is there any way we can get some daytime effects, lighting effects like this?"). The rules only,
+// no page code (the tests run it without a browser); lighting-ui.js does the drawing.
+//
+// Everything is done in code over the art as drawn: nothing is redrawn and the art is never scaled smooth. The light is
+// worked out per art pixel (a 320 x 144 light map the scene is multiplied by), so each art pixel stays one sharp block.
+// The owner's picks (decision pictures lighting-decision-1..8, 2026-11-29): the strong time-of-day colour (1C), a cool
+// blue night with warm lamp light (2B), smooth lamp light (3A), soft focus on the top edge only (4B), dust, fireflies and
+// light shafts (5C), Full by default stepping down on slow phones (6A), rays, leaf shadows and haze at midday (7C), and
+// the lens fringe with a sun glint (8C).
+
+/** The settings: "full" (everything), "simple" (the colours, the lamps' light and the vignette: for slower phones) and
+ * "off" (the scenes as before). A setting of this device, not the account: it is about how fast this device is. */
+export const LEVELS = ["full", "simple", "off"];
+export const LEVEL_KEY = "tamkeen.lighting";
+/** Where the automatic step-down keeps the level it stepped down to (cleared when a level is picked by hand). */
+export const AUTO_KEY = "tamkeen.lightingAuto";
+const store = () => { try { return typeof localStorage === "object" ? localStorage : null; } catch { return null; } };
+const read = (k) => { try { return store()?.getItem(k) || null; } catch { return null; } };
+const write = (k, v) => { try { if (v == null) store()?.removeItem(k); else store()?.setItem(k, v); } catch { /* private window */ } };
+/** The level picked in Settings (Full unless changed). */
+export const chosenLevel = () => (LEVELS.includes(read(LEVEL_KEY)) ? read(LEVEL_KEY) : "full");
+/** The level stepped down to by itself, or null. */
+export const autoLevel = () => (LEVELS.includes(read(AUTO_KEY)) ? read(AUTO_KEY) : null);
+/** The level in use: the one chosen, or lower if this device stepped down by itself. */
+export function lightingLevel() {
+  const c = chosenLevel(), a = autoLevel();
+  return a && LEVELS.indexOf(a) > LEVELS.indexOf(c) ? a : c;
+}
+/** Pick a level by hand (Settings): it also forgets any automatic step-down. */
+export function setLightingLevel(level) {
+  write(LEVEL_KEY, LEVELS.includes(level) ? level : "full");
+  write(AUTO_KEY, null);
+}
+/** Step down one level by itself (a slow device); returns the new level. */
+export function stepDown() {
+  const next = LEVELS[Math.min(LEVELS.length - 1, LEVELS.indexOf(lightingLevel()) + 1)];
+  write(AUTO_KEY, next);
+  return next;
+}
+
+/** When to step down: frames slower than SLOW_FRAME ms on average (under ~40 a second) while the scene's own drawing
+ * takes more than BUSY_MS of each (so a phone held at 30 a second by its battery saver, drawing quickly, is left alone),
+ * for STEP_MS in a row; not in the first WARM_MS (pictures still loading). */
+export const SLOW_FRAME = 24, BUSY_MS = 9, STEP_MS = 3000, WARM_MS = 2500;
+/** A watch over the frames: `add(frameMs, workMs)` for each frame, true when it is time to step down (it then starts
+ * over). A gap (a hidden window, a long pause) restarts the count. */
+export function frameWatch() {
+  let seen = 0, slowFor = 0, gap = 0, work = 0;
+  return {
+    add(frameMs, workMs) {
+      if (!(frameMs > 0) || frameMs > 250) { slowFor = 0; return false; } // (a gap, not a slow frame)
+      seen += frameMs;
+      gap = gap ? gap * 0.9 + frameMs * 0.1 : frameMs;
+      work = work ? work * 0.9 + workMs * 0.1 : workMs;
+      if (seen < WARM_MS) return false;
+      slowFor = gap > SLOW_FRAME && work > BUSY_MS ? slowFor + frameMs : 0;
+      if (slowFor < STEP_MS) return false;
+      slowFor = 0; seen = WARM_MS * 0.6; // (the next level gets a moment to settle before it is judged)
+      return true;
+    },
+  };
+}
+
+// ---- the time of day's colour ----
+const lerp = (a, b, t) => a + (b - a) * t;
+const mix = (p, q, t) => p.map((v, i) => lerp(v, q[i], t));
+/** How strong the colour of the light is (the owner picked the strong one, 1C: 1.45 times the medium). */
+export const GRADE = 1.45;
+// The grade through the day, hour -> ambient (the light map's colour, multiplied over the scene), wash [r, g, b, a] (warm
+// soft light from the sun's side), cool [r, g, b, a] (soft light on the far, shaded side: warm light and cool shade),
+// pop (the scene laid over itself: richer colour and contrast), sun (how high it is, 0..1).
+const NIGHT = { amb: [80, 94, 142], wash: [255, 190, 120, 0], cool: [40, 60, 120, 0.25], pop: 0.1, sun: 0 };
+export const KEYS = [
+  [0, NIGHT],
+  [5.2, NIGHT],
+  [6.4, { amb: [236, 206, 214], wash: [255, 170, 140, 0.45], cool: [70, 80, 150, 0.3], pop: 0.1, sun: 0.15 }], // dawn: rose
+  [8.2, { amb: [255, 250, 240], wash: [255, 226, 170, 0.3], cool: [60, 90, 150, 0.15], pop: 0.12, sun: 0.7 }],
+  [14.5, { amb: [255, 253, 246], wash: [255, 236, 190, 0.22], cool: [60, 90, 150, 0.12], pop: 0.12, sun: 1 }], // day
+  [17.2, { amb: [255, 238, 222], wash: [255, 168, 96, 0.42], cool: [70, 60, 140, 0.22], pop: 0.32, sun: 0.35 }], // golden hour
+  [18.9, { amb: [214, 182, 196], wash: [255, 130, 80, 0.5], cool: [50, 50, 130, 0.35], pop: 0.25, sun: 0.1 }], // dusk
+  [20.2, NIGHT],
+  [24, NIGHT],
+];
+/** The grade at `hour` (0-24, eased between the keys), at strength `k` (GRADE). The strength is for the day's colours
+ * (the owner picked it on golden hour); the night stays as picked (2B, at strength 1: the strong strength turned it
+ * nearly black), easing from one to the other through the dusk and the dawn. */
+export function gradeAt(hour, k0 = GRADE) {
+  const h = ((Number(hour) % 24) + 24) % 24;
+  let i = 0;
+  while (i < KEYS.length - 2 && h >= KEYS[i + 1][0]) i++;
+  const [h0, a] = KEYS[i], [h1, b] = KEYS[i + 1];
+  const t = Math.max(0, Math.min(1, (h - h0) / (h1 - h0 || 1)));
+  const nightness = (a === NIGHT ? 1 - t : 0) + (b === NIGHT ? t : 0);
+  const k = lerp(k0, 1, nightness);
+  const g = { amb: mix(a.amb, b.amb, t), wash: mix(a.wash, b.wash, t), cool: mix(a.cool, b.cool, t), pop: lerp(a.pop, b.pop, t), sun: lerp(a.sun, b.sun, t) };
+  return {
+    amb: g.amb.map((v) => Math.max(0, Math.min(255, 255 - (255 - v) * k))),
+    wash: [...g.wash.slice(0, 3), Math.min(1, g.wash[3] * k)],
+    cool: [...g.cool.slice(0, 3), Math.min(1, g.cool[3] * k)],
+    pop: Math.min(0.6, g.pop * k),
+    sun: g.sun,
+  };
+}
+/** A rainy day's light: a little greyer and cooler. */
+export const rainyGrade = (g) => ({ ...g, amb: [g.amb[0] * 0.8, g.amb[1] * 0.86, g.amb[2] * 0.98] });
+/** How much of the day it is, 0 at night to 1 at noon (`share`: daylight.js nightShare): the daytime-only effects. */
+export const dayOf = (g, share) => (1 - share) * Math.max(0, Math.min(1, (g.sun - 0.1) / 0.5));
+/** Golden hour (around 5:30 pm) and the morning (around 7 am), 0..1: the long, warm shafts of light. */
+export const goldenOf = (hour) => Math.max(0, 1 - Math.abs(hour - 17.6) / 1.8);
+export const morningOf = (hour) => Math.max(0, 1 - Math.abs(hour - 7.2) / 1.4);
+/** The shafts at midday (paler, steeper), 0..0.9. */
+export const middayOf = (g, share) => Math.max(0, Math.min(1, (g.sun - 0.4) / 0.4)) * (1 - share) * 0.9;

@@ -5,8 +5,15 @@
 //   2. a fade over the edge where more is hidden (both edges once scrolled; gone at the end);
 //   3. a nudge: the first time a row appears after the app starts, it slides a little to the left
 //      and back. Not for people who asked their device for less motion.
+// And with a mouse, which can't swipe (the owner, 2026-11-29, of Content's row of kinds on a computer: "You should be
+// able to click and drag this bar ... as it stands, you can't go past the far left. There's no way."): a row is dragged
+// sideways (a drag is never a click on the chip under it), the wheel scrolls it sideways while over it, and a small
+// arrow sits at each end with more beyond it. The chip chosen, and one reached with Tab, scroll into view. Touch is as
+// it was: a finger swipes the row itself, and the arrows show only for a mouse (media.css).
 // Shared by the desktop app and the phone. Rows are found by the selectors below (or the class
 // "hscroll"), so pages don't have to call anything.
+
+import { icon } from "./icons.js";
 
 const ROWS = ".hscroll, .lib-bar .tabs, .lib-bar .kind-row, .library .feed-list.sub-list, .disc-cats, .topbar .nav";
 const PEEK_MIN = 0.25;  // the cut item shows between a quarter ...
@@ -15,6 +22,8 @@ const GAP_RANGE = [-4, 14]; // px the spacing may shrink or grow to get there (e
 const PAD_RANGE = [-4, 4];  // px each item's side padding may change, if the gaps alone can't do it
 const NUDGE_PX = 34;
 const FADE_EDGE = 4;    // px of slack before an edge counts as "more to see"
+const DRAG_PX = 6;      // px a mouse must move with its button down before it is a drag, not a click
+const KEEP_CLEAR = 36;  // px kept between a chip brought into view and the row's edge (where the fade and arrow are)
 
 const nudged = new Set(); // rows already nudged since the app started (by name)
 const known = new WeakSet();
@@ -36,6 +45,95 @@ function shade(row) {
   const right = more && row.scrollLeft + row.clientWidth < row.scrollWidth - FADE_EDGE;
   row.classList.toggle("hs-back", left);
   row.classList.toggle("hs-more", right);
+  const arrows = arrowsOf.get(row);
+  if (arrows) { arrows[0].classList.toggle("on", left); arrows[1].classList.toggle("on", right); }
+}
+
+// ---------------------------------------------------------------- with a mouse
+
+const arrowsOf = new WeakMap(); // row -> [back, more]
+let anchors = 0;
+
+/** Scroll the row so `el` is in view, clear of the faded edges; `centre` puts it in the middle instead, at once (the
+ * chosen chip, while the row may still be settling: a smooth scroll can be cut short). True when it is in view now. */
+function bringIntoView(row, el, centre = false) {
+  if (!el || !row.contains(el) || !overflows(row)) return true;
+  const r = row.getBoundingClientRect(), e = el.getBoundingClientRect();
+  let by = 0;
+  if (centre && (e.left < r.left + KEEP_CLEAR || e.right > r.right - KEEP_CLEAR)) by = (e.left + e.width / 2) - (r.left + r.width / 2);
+  else if (e.left < r.left + KEEP_CLEAR) by = e.left - r.left - KEEP_CLEAR;
+  else if (e.right > r.right - KEEP_CLEAR) by = e.right - r.right + KEEP_CLEAR;
+  if (!by) return true;
+  if (centre) {
+    row.scrollLeft += by;
+    const now = el.getBoundingClientRect();
+    return now.left >= r.left - 1 && now.right <= r.right + 1;
+  }
+  row.scrollBy({ left: by, behavior: calm() ? "auto" : "smooth" });
+  return true;
+}
+
+/** The chip shown as chosen in a row (its own way of saying so), or null. */
+const pickedIn = (row) => { try { return row.querySelector(":scope > :is([aria-selected=\"true\"], [aria-current]:not([aria-current=\"false\"]), [aria-pressed=\"true\"], .on, .active)"); } catch { return null; } };
+
+function mouse(row) {
+  // dragging: the button down on the row, then moved: the row follows; the click that ends a drag goes nowhere
+  let down = null, dragged = false;
+  const move = (e) => {
+    if (!down) return;
+    const dx = e.clientX - down.x;
+    if (!dragged && Math.abs(dx) < DRAG_PX) return;
+    if (!dragged) { dragged = true; row.classList.add("hs-drag"); window.getSelection?.()?.removeAllRanges(); }
+    row.scrollLeft = down.left - dx;
+  };
+  const up = () => {
+    window.removeEventListener("pointermove", move);
+    window.removeEventListener("pointerup", up);
+    window.removeEventListener("pointercancel", up);
+    down = null;
+    row.classList.remove("hs-drag");
+    setTimeout(() => { dragged = false; }, 0); // (after the click that ends it, which is swallowed below)
+  };
+  row.addEventListener("pointerdown", (e) => {
+    if (e.pointerType !== "mouse" || e.button !== 0 || !overflows(row)) return;
+    down = { x: e.clientX, left: row.scrollLeft };
+    dragged = false;
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+    window.addEventListener("pointercancel", up);
+  });
+  row.addEventListener("click", (e) => { if (dragged) { e.preventDefault(); e.stopPropagation(); dragged = false; } }, true);
+  row.addEventListener("dragstart", (e) => { if (down) e.preventDefault(); }); // (a link or picture isn't dragged away)
+  // the wheel: up and down over the row moves it sideways, until its end (then the page scrolls as before)
+  row.addEventListener("wheel", (e) => {
+    if (e.ctrlKey || !overflows(row) || Math.abs(e.deltaX) >= Math.abs(e.deltaY)) return;
+    const d = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? row.clientWidth : 1);
+    const max = row.scrollWidth - row.clientWidth;
+    if ((d < 0 && row.scrollLeft <= 0) || (d > 0 && row.scrollLeft >= max - 1)) return;
+    e.preventDefault();
+    row.scrollLeft += d;
+  }, { passive: false });
+  // Tab onto a chip out of sight: it scrolls into view
+  row.addEventListener("focusin", (e) => bringIntoView(row, e.target));
+  // the arrows, beside the row (not in it: its fade would hide them), held to its ends by CSS anchor positioning
+  const name = `--hs-row-${++anchors}`;
+  row.style.setProperty("anchor-name", name);
+  const arrows = ["back", "more"].map((side) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = `hs-arrow ${side}`;
+    b.tabIndex = -1; // (Tab reaches the chips themselves)
+    b.setAttribute("aria-hidden", "true");
+    b.innerHTML = icon("chevron", 16);
+    b.style.setProperty("position-anchor", name);
+    b.addEventListener("click", (e) => {
+      e.stopPropagation();
+      row.scrollBy({ left: (side === "back" ? -1 : 1) * Math.max(80, row.clientWidth * 0.7), behavior: calm() ? "auto" : "smooth" });
+    });
+    return b;
+  });
+  arrowsOf.set(row, arrows);
+  row.after(...arrows);
 }
 
 /** Space the items so the one at the right edge is cut part-way: first by changing the gaps between
@@ -108,13 +206,25 @@ function attach(row) {
   known.add(row);
   // A timer, not an animation frame: frames pause while the app is hidden.
   let timer = 0;
+  let picked = null; // the chip last brought into view as the chosen one
+  let seen = false; // (the chosen chip has been in full view since it was chosen: the learner's own scrolling is then left alone)
+  const showPicked = () => { const p = pickedIn(row); if (p && (p !== picked || !seen)) { picked = p; seen = bringIntoView(row, p, true); } };
   const refresh = () => {
     clearTimeout(timer);
-    timer = setTimeout(() => { if (row.isConnected) { peek(row); shade(row); nudge(row); } }, 30);
+    timer = setTimeout(() => {
+      if (!row.isConnected) return;
+      peek(row); shade(row); nudge(row);
+      seen = false; showPicked(); // (the row laid out again, its spacing too: the chosen chip may have moved off)
+      const arrows = arrowsOf.get(row); // (the row drawn again elsewhere: its arrows follow it)
+      if (arrows && arrows[0].previousElementSibling !== row) row.after(...arrows);
+    }, 30);
   };
   row.addEventListener("scroll", () => shade(row), { passive: true });
+  mouse(row);
   new ResizeObserver(refresh).observe(row);
   new MutationObserver(refresh).observe(row, { childList: true });
+  // (a chip chosen later, without the row being drawn again: brought into view too)
+  new MutationObserver(showPicked).observe(row, { subtree: true, attributes: true, attributeFilter: ["class", "aria-selected", "aria-current", "aria-pressed"] });
   refresh();
 }
 

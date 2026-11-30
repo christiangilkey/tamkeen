@@ -80,6 +80,7 @@ export const FINDS = [
   { s: "look", id: "haptics", label: "Vibration", words: "haptics buzz vibrate", on: ["vibrates"] }, // (no iPhone or computer can)
   { s: "look", id: "game", label: "Game features", words: "creature rewards chimes sounds" },
   { s: "look", id: "sound", label: "Sound effects", words: "sounds chimes jingles mute silent quiet noise audio sfx" },
+  { s: "look", id: "lighting", label: "Lighting effects", words: "light lights shadows sunlight glow lamps graphics effects slow phone battery smooth game scenes", prototype: "hd_lighting" },
   { s: "controller", id: "padconnect", label: "Connect a game controller", words: "gamepad xbox playstation switch bluetooth usb joystick" },
   { s: "controller", id: "padhow", label: "How to connect a controller", words: "gamepad pair pairing bluetooth usb cable" },
   { s: "controller", id: "padvideo", label: "Controller buttons for videos", words: "gamepad map mapping play pause buttons" },

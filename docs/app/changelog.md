@@ -14,6 +14,22 @@ The app was called **Arabic Podcast Studio** until v0.8.0.
 
 ## Unreleased
 
+## v0.81.0 — 2026-11-30
+
+- **Improved:** **Muffles talk only when you tap them.** Walking past no longer pops up their lines. Tap a Muffle (or press E or Enter beside it) and it speaks in a smaller bubble above its head, about half as wide as before and slightly see-through so the village shows behind it; it closes after a few seconds, or at once when you tap elsewhere or walk away. The "words you know" count is in a plain font (a 5 no longer looks like an 8), and a long line wraps as one sentence.
+- **Changed:** Lantern soup no longer brings a Muffle over at night; it keeps its glow round your creature. Muffles only ever talk when tapped.
+- **Improved:** **The championship hall and the battle fortresses, dungeons and village halls redrawn** in the style of the grass and paths: stone floors lit from the top left with cracks and moss, a woven carpet with a gold border, and the banners, statues, shelves, counter, chest, armour stand and weapon rack with more texture. Same layout. Hand-drawn in Aseprite.
+- **Improved:** **One well per village.** The market square's well is now a fountain with a little moving spout; the well among the houses in Lantern Cove stays.
+- **Changed:** The path to Lantern Cove now leaves the village road at the crossroads by the standing stone.
+- **Improved:** **Content's map follows what you use.** Each circle is sized by your share of time in that section over the last 7 days (or your last 3 active days), with the percentage under its name; it fits above the tab bar on a phone, and a swipe up or down on a circle scrolls the page. Dragging on the map no longer selects text.
+- **Improved:** **Add words shows which field is which.** A small tag names the language you're learning over the word and your own language over its meaning, with a two-way arrow between them: type either one and Tamkeen fills in the other. The meaning field is always in view.
+- **Improved:** **Basics words say Known or Not known.** A word you haven't marked shows "Not known" with an empty ring; a known one shows "✓ Known" in teal.
+- **Improved:** **How to unlock each costume.** Tapping a locked colouring in Dress up shows it on your creature, how to unlock it, your progress so far and the item that comes with it.
+- **Improved:** The games' folder picker shows how many words are due in each folder, in purple, says "1 word" rather than "1 words", and its footer reads "31 words chosen · 20 needed".
+- **Fixed:** Sideways rows of chips (Content's kinds, Trending's topics) can be dragged and scrolled with a mouse, with small arrows at the ends, and the chosen one comes fully into view.
+- **Fixed:** The opened "What's new" notice is one clean panel in the app's theme, with readable text and the X lined up.
+- **Improved:** **Gym leaders dress their creatures.** Every leader's team now wears the game's colourings and things to wear, themed on the leader (a beach day for Marin, masks and magic for Umbra, dressed for the snow for Hale, a desert shimmer for Mirage), and rarer the higher the gym: Usual, Twin and simple hats in the first gyms; Broadcast, Storybook, Nocturne and Chorus in the middle; Champion, Glyph, Synthwave and Holofoil at the top; and the champion Zenith with Raidforged and its raid banner, a crown, a halo and a card fan. Only looks: the leaders fight exactly as before. Shown on each leader's card and in the battle.
+
 ## v0.80.0 — 2026-11-29
 
 - **New:** **Lantern Cove.** A path south off the village road leads to the Muffles' seaside village, two screens wide: hand-drawn houses, a stream with a waterwheel, a sandy beach with a boathouse and a boat, a stilt house over the shallows, and four new Muffles to meet (Ebb the lighthouse keeper, Dory the boatbuilder, Clem the gardener and Tolly the bellringer). The lighthouse stays dark until you know 1,000 words; then a spark climbs the tower, the lamp catches, and after dark its beam sweeps the bay. Ebb comes out once it's lit. Hand-drawn in Aseprite.

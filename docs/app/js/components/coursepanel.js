@@ -259,7 +259,7 @@ export function coursePanel(box, lang, { onCards = () => {}, course: courseId = 
         <div class="cw-actions">
           ${sayable(w, course) ? `<button type="button" class="ghost cw-play" data-part="word">${icon("sound", 15)} Word</button>
           <button type="button" class="ghost cw-play" data-part="sentence">${icon("sound", 15)} Sentence</button>` : ""}
-          ${knownOn() ? `<button type="button" class="ghost cw-known" aria-pressed="false">${icon("check", 15)} <span>Known</span></button>` : ""}
+          ${knownOn() ? `<button type="button" class="cw-known"><span class="cw-known-yes">${icon("check", 15)} <span>Known</span></span><span class="cw-known-no">${icon("ring", 15)} <span>Not known</span></span></button>` : ""}
           <span class="spacer"></span>
           <button type="button" class="cw-add"></button>
         </div>
@@ -288,7 +288,13 @@ export function coursePanel(box, lang, { onCards = () => {}, course: courseId = 
         b.className = inCards ? "cw-add done" : "cw-add";
         b.innerHTML = inCards ? `${icon("check", 15)} In my cards` : `${icon("plus", 15)} Add`;
         const kb = row.querySelector(".cw-known");
-        if (kb) { const on = known.has(num); kb.classList.toggle("on", on); kb.setAttribute("aria-pressed", String(on)); }
+        // (the owner, 2026-11-29: "have it say known. And the one that's not known, have it actually say not known"; the
+        // label says the state and what a tap does, so it carries no aria-pressed as well)
+        if (kb) {
+          const on = known.has(num);
+          kb.classList.toggle("on", on);
+          kb.setAttribute("aria-label", on ? t("Known, tap to mark as not known") : t("Not known, tap to mark as known"));
+        }
       }
     };
     paintRows();

@@ -151,5 +151,20 @@
   "name": "Tagalog roots and verb forms, from Wiktionary and UD_Tagalog-NewsCrawl (optional download)",
   "license": "CC BY-SA 4.0",
   "file": "tagalog-sources.txt"
+ },
+ {
+  "name": "Transformers.js (Conversation’s understanding model)",
+  "license": "Apache 2.0",
+  "file": "transformers-js.txt"
+ },
+ {
+  "name": "ONNX Runtime Web",
+  "license": "MIT",
+  "file": "onnxruntime-web.txt"
+ },
+ {
+  "name": "multilingual-e5-small (understanding model, downloaded on request)",
+  "license": "MIT",
+  "file": "multilingual-e5-small.txt"
  }
 ]

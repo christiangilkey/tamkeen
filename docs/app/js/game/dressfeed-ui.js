@@ -10,7 +10,7 @@
 
 import { h, toast } from "../app.js";
 import { t } from "../i18n.js";
-import { FOODS, itemById } from "./data.js";
+import { FOODS, itemById, prizeOf } from "./data.js";
 import { formOf } from "./genome.js";
 import { FEEDS_PER_DAY, feed, hearts, isHungry } from "./idle.js";
 import { dayKey, equip, reshape, variantOptions, wearProblem } from "./rules.js";
@@ -18,7 +18,7 @@ import { eggPicture, icon } from "./render.js";
 import { portrait, badgeToast } from "./battle-ui.js";
 import { saveGame, sfx } from "./game.js";
 import { sheet } from "./info.js";
-import { art, grid, tile } from "./screenparts.js";
+import { art, grid, progressText, tile } from "./screenparts.js";
 import { marketStall } from "./market.js";
 import { feature } from "../prototype.js";
 import { barnKey, barnList } from "./farm.js";
@@ -102,7 +102,7 @@ export function openDressUp(game, { changed = () => {}, go = null } = {}) {
         const worn = on[lastSlot] === it.id;
         const cant = worn ? "" : wearProblem(c, it);
         const b = tile({ pic: art(it, 48), name: it.name, on: worn, sub: worn ? `${icon("check")}<span>${t("Wearing")}</span>` : "",
-          open: worn ? () => wear(null) : cant ? null : () => wear(it.id) });
+          open: worn ? () => wear(null) : cant ? () => cantWear(c, it, cant) : () => wear(it.id) });
         g.append(b);
       }
       body.append(g);
@@ -124,8 +124,8 @@ export function openDressUp(game, { changed = () => {}, go = null } = {}) {
         b.querySelector(".df-colour-word").textContent = t(o.name);
         b.setAttribute("aria-pressed", now ? "true" : "false");
         b.onclick = () => {
-          if (!o.open) { toast(t(o.why)); return; }
-          if (now) return;
+          if (!o.open) { lockedColouring(c, o); return; } // (how to earn it, in a popup of this sheet's own look)
+          if (now) return; // (one it has: a tap puts it on, as before; no popup in the way)
           reshape(game, index, { variant: o.id });
           saveGame(); sfx("tick"); changed(); paint();
         };
@@ -152,6 +152,59 @@ export function openDressUp(game, { changed = () => {}, go = null } = {}) {
 }
 
 const note = (text) => Object.assign(h(`<p class="df-note"></p>`), { textContent: t(text) });
+
+// A small popup over the Dress up sheet, in its own look (info.sheet over it: the gold-rimmed pixel panel, its title
+// with a picture and the close x): the thing big, and a few lines under it. The owner, 2026-11-29: "When clicking on
+// the creature costumes in this screen, it should have a pop-up in the same style as this screen is that shows you how
+// to unlock each costume."
+function popup(title, pic, fill) {
+  const { body, close } = sheet(title, "nav_wardrobe", { over: true });
+  body.closest(".game-sheet").classList.add("df-pop");
+  const view = h(`<div class="df-pop-pic"></div>`);
+  view.append(pic);
+  body.append(view);
+  fill(body);
+  const ok = h(`<div class="row df-pop-ok"><button type="button" class="primary"></button></div>`);
+  ok.querySelector("button").textContent = t("OK");
+  ok.querySelector("button").onclick = () => close();
+  body.append(ok);
+  return close;
+}
+
+/** A colouring not earned yet: it on this creature, and how to earn it, from the game's own rule (data.VARIANTS
+ * `how`; rules.variantOptions), with how far it has got for one earned by a feat ("143 / 200 words"), and the thing
+ * to wear that comes with it. Nothing here is bought: a colouring is only ever earned. */
+export function lockedColouring(c, o) {
+  popup(t(o.name), portrait({ ...c, show: null, variant: o.id }, 144), (body) => {
+    const head = h(`<div class="df-head"><span class="df-label"></span><span class="df-sub"></span></div>`);
+    head.querySelector(".df-label").textContent = t("How to unlock it");
+    head.querySelector(".df-sub").innerHTML = `${icon("lock")} <span></span>`;
+    head.querySelector(".df-sub span").textContent = t("Not earned yet");
+    body.append(head, Object.assign(h(`<p class="df-note"></p>`), { textContent: `${t(o.why)}.` }));
+    if (o.progress) {
+      const [n, goal] = o.progress;
+      const bar = h(`<div class="df-progress"><div class="df-bar"><i></i></div><span class="df-sub" translate="no"></span></div>`);
+      bar.querySelector("i").style.width = `${Math.round((100 * Math.min(n, goal)) / Math.max(goal, 1e-9))}%`;
+      bar.querySelector("span").textContent = progressText(o);
+      body.append(bar);
+    }
+    const prize = prizeOf(o.id);
+    if (prize) {
+      const gift = h(`<div class="df-prize"><span class="df-prize-pic"></span><span class="df-note"></span></div>`);
+      gift.querySelector(".df-prize-pic").innerHTML = art(prize, 32);
+      gift.querySelector(".df-note").textContent = t("It comes with {0}.", t(prize.name));
+      body.append(gift);
+    }
+  });
+}
+
+/** A thing it has but can't wear (rules.wearProblem): an egg's "not until it hatches", or wings of its own. */
+function cantWear(c, it, why) {
+  popup(t(it.name), h(art(it, 96)), (body) => {
+    body.append(note(why === "egg" ? "Eggs wear a hat and something on the back. Everything else waits until it hatches."
+      : "It has wings of its own, so nothing goes on its back."));
+  });
+}
 
 /** How many meals the creature out has had today (of FEEDS_PER_DAY). */
 export const mealsToday = (c, now = new Date()) => (c.fed && c.fed.day === dayKey(now) ? c.fed.n : 0);

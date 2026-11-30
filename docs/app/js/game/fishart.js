@@ -1,15 +1,24 @@
 // Fish pictures: a fish's drawing (game-art/fish/<id>.png, 24 x 16, facing right) as a small canvas, with an edge in
 // its tier's colour from Rare up, so a rare fish looks rare wherever it is shown (the pond, the basket, the Fishdex,
 // the aquarium, a friend's aquarium). A fish whose picture is missing is drawn as a plain grey shape instead.
+//
+// The 11 flattest fish are redrawn to game/ART-STYLE.md (prototype "aquarium_art"; the owner, 2026-11-29: "I think some
+// of the fish that are lower quality too"): game-art/fish/remade/<id>.png, drawn in Aseprite from the plans that
+// game/art-src/fish/plans/fish_remake.py writes, the same size and shape, shaded with 7-step ramps.
 
-import { FISH_ART, fishById } from "./fishdata.js";
+import { FISH_ART, REMADE_FISH, fishById } from "./fishdata.js";
 import { RARE, TIERS } from "./loot.js";
 import { loadImage } from "./render.js";
+import { feature } from "../prototype.js";
 
 const [FW, FH] = FISH_ART;
 /** A fish sprite's size: its drawing with a pixel of room all round for the tier's edge. */
 export const SPRITE = [FW + 2, FH + 2];
-const sprites = new Map(); // "sp|tier" -> Promise<canvas>
+const sprites = new Map(); // "sp|tier|file" -> Promise<canvas>
+/** Where fish `sp`'s picture is: its redrawn one with the prototype on, else the first one. */
+export function fishFile(sp) {
+  return REMADE_FISH.has(sp) && feature("aquarium_art") ? `fish/remade/${sp}.png` : `fish/${sp}.png`;
+}
 
 const rgb = (hex) => [1, 3, 5].map((i) => parseInt(String(hex).slice(i, i + 2), 16) || 0);
 
@@ -44,9 +53,10 @@ function edge(ctx, colour) {
 
 /** The sprite of fish `sp` at `tier`: a canvas SPRITE in size, facing right (made once, then kept). */
 export function fishSprite(sp, tier = 0) {
-  const key = `${sp}|${tier}`;
+  const file = fishFile(sp);
+  const key = `${sp}|${tier}|${file}`;
   if (!sprites.has(key)) {
-    sprites.set(key, loadImage(`fish/${sp}.png`).then((img) => {
+    sprites.set(key, loadImage(file).then((img) => {
       const c = document.createElement("canvas");
       [c.width, c.height] = SPRITE;
       const ctx = c.getContext("2d", { willReadFrequently: true });

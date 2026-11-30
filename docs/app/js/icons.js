@@ -117,6 +117,8 @@ const PATHS = {
   message: `<path class="fill" d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 3.5V17H6.5A2.5 2.5 0 0 1 4 14.5z"/>
     <path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 3.5V17H6.5A2.5 2.5 0 0 1 4 14.5z"/>`,
   check: `<path d="M5 12.5l4.5 4.5L19 7.5"/>`,
+  // An empty ring: not done yet, tap to tick it (a Basics word's "Not known", beside the tick once it is known).
+  ring: `<circle cx="12" cy="12" r="7.5"/>`,
   // An exclamation mark: the word popup's Important (a word marked important comes first in reviews and new words).
   important: `<path d="M12 4.6v9.6"/><circle class="solid" cx="12" cy="18.7" r="1.25"/>`,
   // A question mark: a hint, or how something works.
@@ -130,6 +132,8 @@ const PATHS = {
     <path d="M15.5 11.5h6"/>`,
   edit: `<path class="fill" d="M15.2 4.8a2 2 0 0 1 2.8 0l1.2 1.2a2 2 0 0 1 0 2.8L9 19l-4.5 1 1-4.5z"/>
     <path d="M15.2 4.8a2 2 0 0 1 2.8 0l1.2 1.2a2 2 0 0 1 0 2.8L9 19l-4.5 1 1-4.5z"/><path d="M13.5 6.5l4 4"/>`,
+  // a hammer: Decorate the cottage (game/cottage-ui.js)
+  hammer: `<path class="fill" d="M9.5 4.5h6l3 3-2 2-2-1.5h-5z"/><path d="M9.5 4.5h6l3 3-2 2-2-1.5h-5z"/><path d="M12.5 8L5.5 19.5"/>`,
   leave: `<path d="M10 4.5H6.5a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2H10"/><path d="M14.5 8l4 4-4 4"/><path d="M18.5 12H9.5"/>`,
   add: `<path d="M12 5.5v13M5.5 12h13"/>`,
   // The Settings sections (components/settingsui.js): look & feel, account & sync, apps, your data.
@@ -200,6 +204,8 @@ const PATHS = {
   // (Copy to the clipboard: Conversation's Copy prompt)
   copy: `<rect class="fill" x="8.5" y="8.5" width="12" height="12" rx="2.4"/><rect x="8.5" y="8.5" width="12" height="12" rx="2.4"/>
     <path d="M15.5 8.5V6a2.4 2.4 0 0 0-2.4-2.4H6A2.4 2.4 0 0 0 3.6 6v7.1A2.4 2.4 0 0 0 6 15.5h2.5"/>`,
+  // two arrows, down and up: either one leads to the other (Add words: the word and its meaning)
+  swap: `<path d="M8 4v16M8 20l-3.5-3.5M8 20l3.5-3.5M16 20V4M16 4l-3.5 3.5M16 4l3.5 3.5"/>`,
 };
 
 export const ICON_NAMES = Object.keys(PATHS);

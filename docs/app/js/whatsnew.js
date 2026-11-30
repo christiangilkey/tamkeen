@@ -9,6 +9,14 @@ const WHATS_NEW = new Map();
 // (A version named twice gets both lists, in order: a feature can add its line before the release notes are written.)
 const notes = (version, ...lines) => WHATS_NEW.set(version, [...(WHATS_NEW.get(version) || []), ...lines]);
 
+notes("0.81.0",
+  "Muffles talk only when you tap them");
+notes("0.81.0",
+  "A new look for the hall and the fortresses");
+notes("0.81.0",
+  "Content's map follows what you use");
+notes("0.81.0",
+  "Clearer Add words and Known labels");
 notes("0.80.0",
   "Lantern Cove, its lighthouse and four new Muffles");
 notes("0.80.0",

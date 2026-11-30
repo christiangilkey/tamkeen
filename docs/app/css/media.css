@@ -10,6 +10,23 @@
   -webkit-mask-image: linear-gradient(to right, transparent, #000 32px, #000 calc(100% - 44px), transparent);
   mask-image: linear-gradient(to right, transparent, #000 32px, #000 calc(100% - 44px), transparent);
 }
+/* With a mouse (scrollhint.js mouse; the owner, 2026-11-29: "You should be able to click and drag this bar"): a row is
+   dragged, and a small arrow sits at each end with more beyond it, beside the row and held to it by anchor positioning
+   (where a browser hasn't that, there are no arrows: the drag and the wheel still work). Not for touch. */
+.hs-drag { cursor: grabbing; -webkit-user-select: none; user-select: none; }
+.hs-drag > * { pointer-events: none; }
+.hs-arrow { display: none; }
+@supports (anchor-name: --a) {
+  @media (hover: hover) and (pointer: fine) {
+    .hs-arrow.on { position: absolute; z-index: 6; display: grid; place-items: center; width: 28px; height: 28px; min-height: 0; padding: 0;
+      border: 1px solid var(--line); border-radius: 50%; corner-shape: round; background: var(--surface); color: var(--ink); cursor: pointer;
+      top: anchor(center); translate: 0 -50%; }
+    .hs-arrow.back { left: anchor(left); }
+    .hs-arrow.more { right: anchor(right); }
+    .hs-arrow.back .ic { transform: rotate(180deg); }
+    .hs-arrow.on:hover { background: var(--surface-2); }
+  }
+}
 /* The same up and down (scrollhint.js COLUMNS: sheets, popups and lists that scroll, the Session complete screen above
    its buttons): the bottom fades while there is more below, the top once scrolled; nothing at the ends (the owner,
    2026-11-29: "it should show like a fading, so that way the user knows it's scrollable"). */

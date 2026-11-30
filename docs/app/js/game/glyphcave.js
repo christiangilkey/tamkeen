@@ -78,6 +78,13 @@ export const CAVE_MOUTH = { x: 34, y: 3, w: 4 };
 /** The mossy rocks half sunk in the hilltop above the cave mouth (game-art/cave/hill_rocks.png, 32 x 24; hand-drawn
  * 2026-11-28 in place of the battle props' little boulder there, which the owner found out of place). */
 export const HILL_ROCKS = { x: 33, y: 1, w: 2 };
+/** The waterfall where the stream comes over the hill's ledge, and the stream flowing down its channel past the bridge
+ * (prototype "trail_waterfall"; the owner, 2026-11-29: "This should be a moving waterfall"): hand-drawn strips of 8
+ * frames (game-art/cave/waterfall.png and stream.png, from game/art-src/cave/plans/trail_waterfall.py), laid on the
+ * ground over the water tiles; x, y their top left on the trail, ms a frame. Only pictures: the hill and the water stay
+ * as unwalkable as before, so no walkable square changes. */
+export const WATERFALL = { x: 335, y: 0, w: 48, h: 48, frames: 8, ms: 100 };
+export const STREAM = { x: 337, y: 48, w: 44, h: 96, frames: 8, ms: 160 };
 /** A piece's picture spot: the middle of its foot tiles and the bottom of its row (as habitat.js stands props). */
 export const footSpot = (p) => ({ x: p.x * TILE + ((p.w || 1) * TILE) / 2, y: (p.y + 1) * TILE });
 

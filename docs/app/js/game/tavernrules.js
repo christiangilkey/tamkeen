@@ -1,5 +1,5 @@
 // The guild tavern's rules, with no screen code (tavern.js draws it): who is inside, and where in the room a creature
-// may stand. The room is web/game-art/tavern/room.png (400 x 200, made by tools/game_art/tavern.py); the numbers
+// may stand. The room is web/game-art/tavern/room.png (400 x 200, hand plans in game/art-src/tavern/plans/); the numbers
 // below are places in that picture.
 
 export const ROOM = { w: 400, h: 200 };

@@ -19,6 +19,7 @@ import { lookupToggle } from "../components/lookupmode.js";
 import { mediaFromEpisode, sendButton } from "../components/sendmedia.js";
 import { markWord } from "../definer.js";
 import { reward, trackStudy } from "../game/game.js";
+import { watchSection } from "../libraryhome.js";
 import { seenWords } from "../lexicon/seen.js";
 import { readingsReady } from "../lexicon/readings.js";
 import { wordHtml } from "../wordface.js";
@@ -1005,6 +1006,7 @@ async function renderPlayer(view, { query }) {
   const menuWatch = new MutationObserver(onResize); // a menu opened or closed: see stageRect
   if (menu) menuWatch.observe(menu, { attributes: true, attributeFilter: ["hidden"] });
   const stopStudy = trackStudy("listen", () => playing || !!(dict && dict.active()), null, "watch");
+  const stopSection = watchSection("reels", () => playing || !!(dict && dict.active())); // (Content's Home: libraryhome.js)
   // (.modal-back: a box the popup opened, its folder menu or "Which meaning?")
   const onOutside = (e) => { if (bubble.open && !e.target.closest(".word-bubble") && !e.target.closest(".w") && !e.target.closest(".modal-back")) bubble.hide(); };
   document.addEventListener("pointerdown", onOutside);
@@ -1080,6 +1082,7 @@ async function renderPlayer(view, { query }) {
     offVowels();
     offState();
     stopStudy();
+    stopSection();
     clearInterval(settle);
     menuWatch.disconnect();
     window.removeEventListener("resize", onResize);
