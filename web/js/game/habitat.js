@@ -81,7 +81,7 @@ import { fogPlace, fogStrength } from "./glyphfog.js";
 import { fogScene } from "./glyphfog-ui.js";
 import { darkAt, hourOf, isNight, nightShare, rainyOn } from "./daylight.js";
 import { calm, glows, lightHook, nightShade, rainDrops, rainShade } from "./daylight-ui.js";
-import { frameWatch, lightingLevel, stepDown } from "./lighting.js";
+import { FRAME_MIN_MS, frameWatch, lightingLevel, stepDown, upLevel as lightUpLevel } from "./lighting.js";
 import { finish as lightFinish, lightMap } from "./lighting-ui.js";
 import { DECALS, ORNAMENTS, PROPS, ROOFS, ROOF_EXTRAS, SHEETS, TILE, drawCorners, propFrame, roofRows } from "./battlemap.js";
 import { marketStall } from "./market.js";
@@ -544,12 +544,16 @@ export function habitat() {
   // The lighting and atmosphere outside (prototype "hd_lighting", lighting.js): the level this device draws at ("off":
   // the scenes as before), read once a second (Settings may change it); and the watch that steps it down by itself on a
   // device that can't keep up.
-  let lightLv = "off", lightLvAt = -1e9, litNow = false; // (litNow: this frame was drawn with it)
+  let lightLv = "off", lightLvAt = -1e9, litNow = false, canUp = false; // (litNow: this frame was drawn with it)
   const lightLevel = (now) => {
-    if (now - lightLvAt > 1000) { lightLvAt = now; lightLv = feature("hd_lighting") ? lightingLevel() : "off"; }
+    if (now - lightLvAt > 1000) { lightLvAt = now; lightLv = feature("hd_lighting") ? lightingLevel() : "off"; canUp = feature("hd_lighting") && !!lightUpLevel(); }
     return lightLv;
   };
+  // (watched while lit, or while stepped down by itself, to step back up when there is room)
   const lightWatch = frameWatch();
+  let watched = false;
+  /** A sheet over the whole window hides the scene (the pond, the farm, a live battle: .live-wrap, opaque). */
+  const covered = () => { for (const w of document.querySelectorAll(".live-wrap")) if (!w.contains(el)) return true; return false; };
   /** What a raindrop lands on at (x, y) of the scene: rings on the pond and the sea, splashes on everything else. */
   const rainSurface = (x, y) => {
     const m = sceneMap(), tx = Math.floor(x / TILE), ty = Math.floor(y / TILE);
@@ -1273,7 +1277,7 @@ export function habitat() {
   let egg = null;
   let cracks = [];
   let disposed = false;
-  let last0 = performance.now();
+  let last0 = performance.now(), watchedView = null, lastTs = -1e9;
   let raf = 0;
   let timer = 0;
   let seen = false;
@@ -1666,6 +1670,7 @@ export function habitat() {
     // light of every lamp, lantern and lit window (nightLights, asked for them without drawing).
     const lv = outside() && !inHall() && !inCave() ? lightLevel(now) : "off";
     litNow = lv !== "off";
+    watched = litNow || (canUp && outside() && !inHall() && !inCave());
     const lights = []; // (the lamps and lit windows: for the light map, and on a rainy night for the drops near them)
     if (dark && outside() && !inHall() && !inCave() && (lv !== "off" || rainy())) {
       lightHook.collect = lights;
@@ -1723,7 +1728,9 @@ export function habitat() {
     // Something earned while a sheet or a battle covered the card flies in once it is gone.
     ctx.restore();
     if (inRoom() && decorArtWaiting()) frameGate.miss(); // (the cottage's new floor, wall or pieces still on their way)
-    if (frameGate.end(now) && !warmed) { // shown whole: now fetch ahead what the other places are made of
+    const whole = frameGate.end(now);
+    if (!whole || view !== watchedView) { watchedView = view; lightWatch.rest(); } // (a place opening or loading: not judged on those frames)
+    if (whole && !warmed) { // shown whole: now fetch ahead what the other places are made of
       warmed = true;
       setTimeout(() => {
         if (disposed) return;
@@ -1739,7 +1746,7 @@ export function habitat() {
   }
 
   // Animation frames pause in a hidden window, so a slow timer keeps the scene honest there.
-  function loop() {
+  function loop(ts) {
     if (disposed) return;
     if (!el.isConnected && seen) { dispose(); return; } // the page was left
     seen = seen || el.isConnected;
@@ -1747,11 +1754,17 @@ export function habitat() {
     // The next frame is booked first: a frame that fails to draw is skipped, and the scene carries on
     // (it used to stop for good: the Home card looked frozen). The first failure is logged, for finding it.
     raf = requestAnimationFrame(loop);
+    if (ts != null) { if (ts - lastTs < FRAME_MIN_MS) return; lastTs = ts; } // (60 a second at most: a 120 Hz screen draws every other frame; by the screen's own frame times, so a late frame on a 60 Hz one is never skipped)
+    // Hidden under a sheet over the whole window (the pond, the farm, a live battle), it was drawn, lit, every frame as
+    // well as the sheet's own scene: now twice a second, enough to keep it going.
+    const under = covered();
+    if (under && now - last0 < 500) return;
     try {
       const t0 = performance.now();
       tick(Math.min(0.1, (now - last0) / 1000), now);
-      // (prototype "hd_lighting": too slow for a few seconds while lit, and busy drawing, steps the lighting down a level)
-      if (litNow && !document.hidden && lightWatch.add(now - last0, performance.now() - t0)) { stepDown(); lightLvAt = -1e9; }
+      // (the lighting: too slow for a while, drawing busily, steps down a level; room to spare steps back up)
+      if (under) lightWatch.rest();
+      else if (watched && !document.hidden && lightWatch.add(now - last0, performance.now() - t0)) { stepDown(); lightLvAt = -1e9; }
     }
     catch (err) { if (!loopFailed) { loopFailed = true; console.error("Habitat frame failed:", err); } }
     last0 = now;

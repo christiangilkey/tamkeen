@@ -61,14 +61,16 @@ export function gameSwitch(box) {
   // The lighting over the game's outdoor scenes (game/lighting.js; a prototype until the owner releases it): this
   // device's level. Kept on the device, not the account: it is about how fast this device is.
   if (feature("hd_lighting")) {
-    const now = chosenLevel(), names = { full: "Full", simple: "Simple", off: "Off" };
+    // (the level in use is the one shown: after a step-down by itself, tapping Full picks it by hand, and a level picked
+    // by hand is never lowered: lighting.js)
+    const now = lightingLevel(), stepped = !!autoLevel() && now !== chosenLevel(), names = { full: "Full", simple: "Simple", off: "Off" };
     const light = h(`<div class="stack" data-find="lighting">
       <div><b>Lighting effects</b></div>
       <div class="set-seg" role="radiogroup" aria-label="Lighting effects">${LEVELS.map((v) => `
         <label><input type="radio" name="hd-lighting" value="${v}" ${now === v ? "checked" : ""}><span>${names[v]}</span></label>`).join("")}
       </div>
       <div class="small muted">Sunlight, shadows and glowing lamps over the game's outdoor scenes. Simple keeps the colours and the lamps, for slower phones. A phone that can't keep up steps down by itself.</div>
-      <div class="small muted hd-lighting-auto" ${autoLevel() && lightingLevel() !== now ? "" : "hidden"}>Stepped down on this device to keep the game smooth.</div>
+      <div class="small muted hd-lighting-auto" ${stepped ? "" : "hidden"}>Stepped down on this device to keep the game smooth.</div>
     </div>`);
     light.querySelectorAll("input[name=hd-lighting]").forEach((r) => (r.onchange = () => {
       setLightingLevel(r.value);

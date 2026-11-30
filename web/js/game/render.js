@@ -236,7 +236,7 @@ export function sceneGate(canvas) {
         // keep this frame, before the fade goes over it, to put back if a later one isn't whole
         if (kept.width !== canvas.width || kept.height !== canvas.height) { kept.width = canvas.width; kept.height = canvas.height; }
         const k = raw(kept);
-        k.clearRect(0, 0, kept.width, kept.height);
+        k.globalCompositeOperation = "copy"; // (in place of what was kept: one pass, no clearing first)
         k.drawImage(canvas, 0, 0);
         have = true;
         if (fade) {

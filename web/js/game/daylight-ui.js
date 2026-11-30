@@ -53,13 +53,13 @@ export function rainDrops(ctx, img, x, y, w, h, now, opts = {}) {
   ctx.save();
   RAIN_LAYERS.forEach((L, li) => {
     const n = Math.round(L.n * area), span = w + 24, fallSpan = h + L.len + 8;
+    const plain = `rgba(${L.rgb.join(",")}, ${Math.min(0.9, L.a * dim)})`; // (a drop away from the lamps: the same every time)
     for (let i = 0; i < n; i++) {
       const fx = ((hashOf(i, li * 7 + 1) * span - x * L.par - t * L.speed / SLANT) % span + span) % span - 12;
       const fy = (hashOf(i, li * 7 + 2) * fallSpan + t * L.speed * (0.85 + hashOf(i, li * 7 + 3) * 0.3)) % fallSpan - L.len - 4;
       const px = Math.round(x + fx), py = Math.round(y + fy);
       const warm = lights.length ? near(px, py) : 0;
-      const rgb = warm ? L.rgb.map((c, k) => Math.round(c + ([255, 214, 160][k] - c) * warm)) : L.rgb;
-      ctx.fillStyle = `rgba(${rgb.join(",")}, ${Math.min(0.9, L.a * dim + warm * 0.35)})`;
+      ctx.fillStyle = warm ? `rgba(${L.rgb.map((c, k) => Math.round(c + ([255, 214, 160][k] - c) * warm)).join(",")}, ${Math.min(0.9, L.a * dim + warm * 0.35)})` : plain;
       for (let j = 0; j < L.len; j += SLANT) ctx.fillRect(px - j / SLANT, py + j, 1, Math.min(SLANT, L.len - j)); // (stepped: crisp)
     }
   });

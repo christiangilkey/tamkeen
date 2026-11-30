@@ -50,7 +50,7 @@ import { NIGHT_DARK, SCENE_LIGHTS, darkAt, hourOf, lookMix, nightShare, paintedA
 import { calm, drawBackdrop, glows, nightShade, rainDrops, rainShade } from "./daylight-ui.js";
 import { spotOf, spotWeather } from "./pondscenes.js";
 import { makeScene } from "./pondscene-ui.js";
-import { frameWatch, lightingLevel, stepDown } from "./lighting.js";
+import { FRAME_MIN_MS, frameWatch, lightingLevel, stepDown } from "./lighting.js";
 import { finish as lightFinish, halos, lightMap } from "./lighting-ui.js";
 
 const W = 320;
@@ -1336,9 +1336,11 @@ export function openPond(opts = {}) {
   let raf = 0;
   let last = performance.now();
   let hudAt = 0;
-  function loop() {
+  let lastTs = -1e9;
+  function loop(ts) {
     if (closed) return;
     raf = requestAnimationFrame(loop);
+    if (ts != null) { if (ts - lastTs < FRAME_MIN_MS) return; lastTs = ts; } // (60 a second at most: a 120 Hz screen draws every other frame, lighting.js)
     const now = performance.now();
     const dt = Math.min(0.1, (now - last) / 1000);
     last = now;

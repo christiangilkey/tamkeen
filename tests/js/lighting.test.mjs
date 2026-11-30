@@ -4,8 +4,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { AUTO_KEY, GRADE, KEYS, LEVELS, LEVEL_KEY, SLOW_FRAME, STEP_MS, WARM_MS, autoLevel, chosenLevel, dayOf, frameWatch, goldenOf,
-  gradeAt, lightingLevel, middayOf, rainyGrade, setLightingLevel, stepDown, STEP_GAP, FIREFLY_SPAN, fireflyShare, firefliesAt } from "../../web/js/game/lighting.js";
+import { AUTO_KEY, FRAME_MIN_MS, GRADE, KEYS, LEVELS, LEVEL_KEY, RETRY_MS, ROOMY_SPANS, SLOW_FRAME, SLOW_SPANS, SPAN_MS, WARM_MS, autoLevel, chosenLevel, dayOf,
+  frameWatch, goldenOf, gradeAt, lightingLevel, middayOf, pickedByHand, rainyGrade, resetSteps, setLightingLevel, stepDown, stepUp, upLevel, STEP_GAP,
+  FIREFLY_SPAN, fireflyShare, firefliesAt } from "../../web/js/game/lighting.js";
 import { nightShare } from "../../web/js/game/daylight.js";
 import { PROTOTYPES } from "../../web/js/prototype.js";
 
@@ -21,13 +22,14 @@ test("a prototype until the owner releases it", () => {
 });
 
 test("Full unless changed; Settings picks a level; a slow device steps down by itself, one level at a time", () => {
-  mem.clear();
+  mem.clear(); resetSteps();
   assert.deepEqual(LEVELS, ["full", "simple", "off"]);
   assert.equal(lightingLevel(), "full");
+  assert.equal(pickedByHand(), false, "nothing picked: Full, which may step down");
   assert.equal(stepDown(1e6), "simple");
   assert.equal(lightingLevel(), "simple");
   assert.equal(chosenLevel(), "full", "the choice in Settings is kept");
-  assert.equal(stepDown(1e6 + 1000), "simple", "two watches seeing the same slow spell (the village under the pond) step once");
+  assert.equal(stepDown(1e6 + 1000), "simple", "two watches seeing the same slow spell step once");
   assert.equal(stepDown(1e6 + STEP_GAP + 1), "off");
   assert.equal(stepDown(1e6 + 3 * STEP_GAP), "off", "no lower than off");
   setLightingLevel("full"); // (picking by hand forgets the step-down)
@@ -35,22 +37,83 @@ test("Full unless changed; Settings picks a level; a slow device steps down by i
   assert.equal(lightingLevel(), "full");
   setLightingLevel("off");
   assert.equal(lightingLevel(), "off");
-  mem.set(AUTO_KEY, "simple"); // (a step-down never raises a lower choice)
+  mem.set(AUTO_KEY, JSON.stringify({ v: 2, level: "simple" })); // (a step-down never raises a lower choice)
   assert.equal(lightingLevel(), "off");
   mem.set(LEVEL_KEY, "nonsense");
   assert.equal(chosenLevel(), "full");
 });
 
-test("the watch: slow and busy for a few seconds steps down; a phone held at 30 a second, drawing quickly, is left alone", () => {
-  const run = (frame, work, ms) => { const w = frameWatch(); let hit = -1; for (let t = 0; t < ms; t += frame) if (w.add(frame, work) && hit < 0) hit = t; return hit; };
-  assert.equal(run(16.7, 4, 20000), -1, "smooth");
-  assert.equal(run(33.3, 4, 20000), -1, "30 a second, but the drawing is quick: not the lighting's fault");
-  const hit = run(40, 14, 20000);
-  assert.ok(hit >= WARM_MS + STEP_MS - 100 && hit < WARM_MS + STEP_MS + 1000, `steps down after the warm-up and ${STEP_MS} ms slow (${hit})`);
+test("the owner's phone (2026-11-30): a step-down from before is forgotten, Full picked by hand stays, and it steps back up", () => {
+  mem.clear(); resetSteps();
+  mem.set(AUTO_KEY, "simple"); // (stepped down by the old rule, for good)
+  assert.equal(autoLevel(), null);
+  assert.equal(lightingLevel(), "full", "judged again under the new rule");
+  setLightingLevel("full"); // (Full picked by hand in Settings)
+  assert.equal(pickedByHand(), true);
+  assert.equal(stepDown(2e6), "full", "a level picked by hand is never lowered");
+  assert.equal(autoLevel(), null);
+  // not picked by hand: down, then back up once there's room
+  mem.clear(); resetSteps();
+  assert.equal(stepDown(3e6), "simple");
+  assert.equal(stepDown(3e6 + STEP_GAP + 1), "off");
+  assert.equal(upLevel(), "simple");
+  assert.equal(stepUp(3e6 + 3 * STEP_GAP), "simple");
+  assert.equal(stepUp(3e6 + 5 * STEP_GAP), "full");
+  assert.equal(autoLevel(), null, "back to the choice: nothing kept");
+  assert.equal(upLevel(), null, "nothing to step up to");
+  // back up, but it still can't keep up: down again, and not tried again this session
+  assert.equal(stepDown(3e6 + 5 * STEP_GAP + RETRY_MS - 1), "simple");
+  assert.equal(upLevel(), null, "Full failed again: not tried again until the app is next opened");
+  resetSteps();
+  assert.equal(upLevel(), "full", "next time it is opened, tried again");
+});
+
+test("drawn at 60 a second at most, and the village not drawn under a sheet that hides it", () => {
+  assert.ok(FRAME_MIN_MS > 8.4 && FRAME_MIN_MS < 16, "a 120 Hz screen draws every other frame; 60 Hz every one");
+  const h = src("game/habitat.js"), f = src("game/fishing-ui.js");
+  for (const s of [h, f]) assert.ok(s.includes("if (ts != null) { if (ts - lastTs < FRAME_MIN_MS) return; lastTs = ts; }"), "by the screen's own frame times");
+  assert.ok(h.includes(`document.querySelectorAll(".live-wrap")) if (!w.contains(el)) return true;`), "the pond, the farm, a live battle");
+  assert.ok(h.includes("if (under && now - last0 < 500) return;"), "twice a second under one");
+  assert.ok(h.includes("if (!whole || view !== watchedView) { watchedView = view; lightWatch.rest(); }"), "not judged while a place opens or loads");
+});
+
+test("the watch: a steady slow, busy average steps down; one slow moment, a place loading or a phone at 30 a second doesn't", () => {
+  mem.clear(); resetSteps();
+  const run = (frame, work, ms, w = frameWatch()) => { let hit = -1; for (let t = 0; t < ms; t += frame) if (w.add(frame, work, t) && hit < 0) hit = t; return hit; };
+  assert.equal(run(16.7, 4, 30000), -1, "smooth");
+  assert.equal(run(33.3, 4, 30000), -1, "30 a second, but the drawing is quick: not the lighting's fault");
+  const slowMs = SLOW_SPANS * SPAN_MS, hit = run(40, 14, 30000);
+  assert.ok(slowMs >= 5000, "judged on a steady stretch, not 3 seconds");
+  assert.ok(hit >= WARM_MS + slowMs - 100 && hit < WARM_MS + slowMs + 1000, `steps down after the warm-up and ${slowMs} ms slow (${hit})`);
   assert.ok(SLOW_FRAME > 16.7 && SLOW_FRAME < 33.3);
+  // one slow span (a card flip, a GC, a picture decoded) among smooth ones: left alone
+  const w1 = frameWatch(); let down = false;
+  for (let t = 0; t < 60000;) { const bad = t % 7000 < SPAN_MS, ms = bad ? 45 : 16.7; down = w1.add(ms, bad ? 20 : 4, t) || down; t += ms; }
+  assert.equal(down, false, "a slow moment now and then never steps down");
+  // a place loading: the scene says so (rest) and those frames don't count
+  const w2 = frameWatch(); let d2 = false;
+  for (let t = 0; t < 20000 + WARM_MS + slowMs - 400; t += 40) { if (t < 20000) w2.rest(); d2 = w2.add(40, 14, t) || d2; }
+  assert.equal(d2, false, "slow only while loading, then the warm-up: not judged");
   const w = frameWatch(); // (a hidden window's long gap is not a slow frame)
-  for (let t = 0; t < 4000; t += 16) w.add(16, 2);
-  assert.equal(w.add(5000, 20), false);
+  for (let t = 0; t < 4000; t += 16) w.add(16, 2, t);
+  assert.equal(w.add(5000, 20, 4000), false);
+});
+
+test("the watch steps back up by itself when there is room to spare", () => {
+  mem.clear(); resetSteps();
+  stepDown(5e6); // (stepped down earlier)
+  assert.equal(lightingLevel(), "simple");
+  const w = frameWatch();
+  let t = 5e6 + 1;
+  for (; t < 5e6 + WARM_MS + (ROOMY_SPANS - 1) * SPAN_MS; t += 16.7) w.add(16.7, 3, t);
+  assert.equal(lightingLevel(), "simple", "not on a moment's evidence");
+  for (; t < 5e6 + WARM_MS + (ROOMY_SPANS + 2) * SPAN_MS; t += 16.7) w.add(16.7, 3, t);
+  assert.equal(lightingLevel(), "full", `after ${ROOMY_SPANS} smooth spans`);
+  mem.clear(); resetSteps();
+  setLightingLevel("simple"); // (picked by hand: never raised)
+  const w3 = frameWatch();
+  for (let u = 0; u < 60000; u += 16.7) w3.add(16.7, 3, u);
+  assert.equal(lightingLevel(), "simple");
 });
 
 test("the colour of the light through the day: rose dawn, clear day, golden afternoon, dusk, a blue night", () => {
