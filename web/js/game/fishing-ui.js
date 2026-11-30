@@ -50,7 +50,7 @@ import { NIGHT_DARK, SCENE_LIGHTS, darkAt, hourOf, lookMix, nightShare, paintedA
 import { calm, drawBackdrop, glows, nightShade, rainDrops, rainShade } from "./daylight-ui.js";
 import { spotOf, spotWeather } from "./pondscenes.js";
 import { makeScene } from "./pondscene-ui.js";
-import { FRAME_MIN_MS, frameWatch, lightingLevel, stepDown } from "./lighting.js";
+import { FRAME_MIN_MS, frameWatch, gradeAt, lightingLevel, stepDown } from "./lighting.js";
 import { finish as lightFinish, halos, lightMap } from "./lighting-ui.js";
 
 const W = 320;
@@ -247,12 +247,15 @@ export function openPond(opts = {}) {
    * the fish, the dock, the creature), then the spot's own coloured lights, the rain's grey, and the lamps' halos. In
    * the grotto it is always night. `lamps`: [x, y, r, strength, ground line?] */
   function lightScene(lamps, hour, gloom, rain, now, still, lv) {
-    const cave = !!scene.spot.dark, k = Math.min(1, gloom / NIGHT_DARK);
+    const spot = scene ? scene.spot : {}, cave = !!spot.dark, k = Math.min(1, gloom / NIGHT_DARK);
     // (the spot's coloured lights, crystals and the blue caps, are lights like any lamp, in their own colour: they
     // light the ground and whoever stands near, lighting-ui.js)
-    const all = [...lamps, ...(scene.spot.glows || []).map(([x, y, r, a, rgb]) => [x, y, r, a, undefined, rgb])];
+    const all = [...lamps, ...(spot.glows || []).map(([x, y, r, a, rgb]) => [x, y, r, a, undefined, rgb])];
+    // (an old backdrop, not reworked yet, is painted dark for the night already: its night light is lifted halfway to
+    // plain, so the night isn't darkened twice)
+    const old = scene ? null : gradeAt(hour).amb.map((v) => Math.round(v + (255 - v) * 0.5 * nightShare(hour)));
     lightMap(ctx, { w: W, h: H, cam: 0, hour: cave ? 22.5 : hour, lights: all.map(([x, y, r, a, gy, rgb]) => [x, y, r, a * k, gy, rgb]), share: cave ? 1 : nightShare(hour),
-      rain, now, calm: still, lv, ...(scene.spot.ambient ? { ambient: scene.spot.ambient } : {}) });
+      rain, now, calm: still, lv, ...(spot.ambient ? { ambient: spot.ambient } : old ? { ambient: old } : {}) });
     if (rain) rainShade(ctx, 0, 0, W, H);
     halos(ctx, all, k);
   }
@@ -617,7 +620,7 @@ export function openPond(opts = {}) {
     const hour = hourOf(), dark = darkAt(hour), mix = lookMix(nightShare(hour));
     const wx = scene ? spotWeather(scene.spot, new Date(), dark) : null, rain = wx ? wx.rain : rainyOn(), still = calm();
     const gloom = scene && scene.spot.dark ? NIGHT_DARK : dark; // (the grotto: always dark)
-    const lv = scene ? lightLevelNow(now) : "off", lit = lv !== "off";
+    const lv = lightLevelNow(now), lit = lv !== "off"; // (the old backdrops lit too: the owner, 2026-11-30, "all the lighting effects should be present during the mini games")
     litNow = lit;
     if (scene) { // (prototype "pond_rework": the spot's own ground and water; unlit devices get the village's flat shade)
       scene.draw(ctx, now, { night: gloom > 0, calm: still });
@@ -628,10 +631,10 @@ export function openPond(opts = {}) {
       if (hit) sc.rings.push({ x: hit.x, y: hit.y, r: 1, life: 0.7 });
     } else {
     if (!drawBackdrop(ctx, HABITAT.layers.map((l) => art[l]), mix, 0, -LIFT, HABITAT.layers.slice(1).map((l) => paintedAs(pond.scene, l)))) for (const layer of HABITAT.layers) if (art[layer]) ctx.drawImage(art[layer], 0, -LIFT);
-    glows(ctx, (SCENE_LIGHTS[pond.scene] || []).map(([x, y, r, a]) => [x, y - LIFT, r, a]), dark);
+    if (!lit) glows(ctx, (SCENE_LIGHTS[pond.scene] || []).map(([x, y, r, a]) => [x, y - LIFT, r, a]), dark); // (lit: they are lights in the light map, with halos)
     if (mix.t < 1) ctx.drawImage(waterLook(mix.from), 0, WATER_Y);
     if (mix.t > 0) { ctx.globalAlpha = mix.t < 1 ? mix.t : 1; ctx.drawImage(waterLook(mix.to), 0, WATER_Y); ctx.globalAlpha = 1; }
-    if (rain) rainShade(ctx, 0, 0, W, H);
+    if (rain && !lit) rainShade(ctx, 0, 0, W, H); // (lit: over the whole lit scene, lightScene)
     }
     // glints: short light dashes drifting on the water, fewer far away
     const gold = golden(game) > 0;
@@ -719,7 +722,7 @@ export function openPond(opts = {}) {
       ctx.drawImage(front, 0, 0);
       ctx.setTransform(S, 0, 0, S, 0, 0);
     }
-    if (lit) lightScene([...scene.spot.lights, ...lights, ...(aboard() ? [] : [[DOCK[0] + DOCK_LAMP[0], DOCK[1] + DOCK_LAMP[1], 24, 0.55, FEET_Y]])], hour, gloom, rain, now, still, lv);
+    if (lit) lightScene([...(scene ? scene.spot.lights : (SCENE_LIGHTS[pond.scene] || []).map(([x, y, r, a]) => [x, y - LIFT, r, a])), ...lights, ...(aboard() ? [] : [[DOCK[0] + DOCK_LAMP[0], DOCK[1] + DOCK_LAMP[1], 24, 0.55, FEET_Y]])], hour, gloom, rain, now, still, lv);
     else glows(ctx, lights, gloom);
     if (!lit && !aboard()) glows(ctx, [[DOCK[0] + DOCK_LAMP[0], DOCK[1] + DOCK_LAMP[1], 24, 0.55]], gloom); // (the dock's lamp post, warm as the village's)
     // the line and the bobber
@@ -781,9 +784,10 @@ export function openPond(opts = {}) {
       const lamps = [...src.map(([x, y, r, a]) => [x, y, r, a * far]), ...(aboard() ? [] : [[DOCK[0] + DOCK_LAMP[0], DOCK[1] + DOCK_LAMP[1], 24, 0.55 * far]])];
       rainDrops(ctx, art.rain, 0, 0, W, H, now, { surface: (x, y) => (y >= WATER_Y ? "water" : null), lights: lamps, dark: far });
     }
-    if (scene) { // the spot's own weather (mist, fog, lightning, drips), then the lighting's finish over the whole view
-      scene.weather(ctx, now, wx, still);
-      if (lit) lightFinish(ctx, { hour: scene.spot.dark ? 22.5 : hour, share: scene.spot.dark ? 1 : nightShare(hour), cam: 0, now, calm: still, rain, lv, ...(scene.spot.dark ? { particles: false } : {}) }); // (no dust or fireflies in a cave)
+    if (scene) scene.weather(ctx, now, wx, still); // the spot's own weather (mist, fog, lightning, drips)
+    { // then the lighting's finish over the whole view (the old backdrops too)
+      const cave = !!(scene && scene.spot.dark);
+      if (lit) lightFinish(ctx, { hour: cave ? 22.5 : hour, share: cave ? 1 : nightShare(hour), cam: 0, now, calm: still, rain, lv, ...(cave ? { particles: false } : {}) }); // (no dust or fireflies in a cave)
     }
   }
 

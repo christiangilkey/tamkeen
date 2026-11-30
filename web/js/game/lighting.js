@@ -188,3 +188,48 @@ export function firefliesAt(now, cam, w, h) {
 }
 /** The shafts at midday (paler, steeper), 0..0.9. */
 export const middayOf = (g, share) => Math.max(0, Math.min(1, (g.sun - 0.4) / 0.4)) * (1 - share) * 0.9;
+
+// ---- battles (the owner, 2026-11-30: "All the weather and lighting upgrades should be shown during battles too") ----
+// An arena's sky follows its theme (battlemap.js THEMES `light`): "day" arenas are outdoors, lit by the hour and rained on
+// on a rainy day (not the desert, the snowfield or the volcano); "night" is always night; "warm" (the volcano) never
+// rains; "dim" arenas (the dungeon, the crystal cave) are indoors: their own darkness, lit by their braziers, torches
+// and crystals, no sun and no weather. A battle on this device follows its clock and weather, as the village does; a
+// battle between two people takes both from the arena's seed, so it looks the same on both screens (each person's own
+// lighting setting aside).
+const NO_RAIN = new Set(["desert", "snow", "volcanic"]);
+/** The hours a battle between two people may fall at (picked by the arena's seed): mostly day, sometimes golden hour,
+ * dusk or night. */
+export const SHARED_HOURS = [9, 11, 13, 13, 15, 17.4, 19.2, 22];
+const seedHash = (n, k) => { const x = Math.sin((Number(n) || 0) * 12.9898 + k * 78.233) * 43758.5453; return x - Math.floor(x); };
+/** The sky over an arena: { indoor, hour, rain, ambient? }. `map`: battlemap.js's map (theme, light, seedNum);
+ * `shared`: a battle between two people (hour and rain from the seed); else `hour` and `rain` are this device's. */
+export function battleSky(map, { shared = false, hour = 12, rain = false } = {}) {
+  const light = map && map.light, theme = map && map.theme;
+  if (light === "dim") return { indoor: true, hour: 22.5, rain: false, ambient: theme === "cave" ? [92, 104, 150] : [96, 84, 92] };
+  const h = light === "night" ? 22 : shared ? SHARED_HOURS[Math.floor(seedHash(map && map.seedNum, 1) * SHARED_HOURS.length)] : hour;
+  const wet = !NO_RAIN.has(theme) && light !== "warm" && (shared ? seedHash(map && map.seedNum, 2) < 0.2 : !!rain);
+  return { indoor: false, hour: h, rain: wet };
+}
+/** What gives light in an arena, in its world pixels: [x, y, r, strength, groundY?, rgb?] (the light map's lights).
+ * Braziers, lamp posts and wall torches (lit after dark outside, always inside), crystal pillars (blue), and lava (one
+ * warm glow to each patch of up to 3 x 3 tiles of it). `tile`: battlemap.js TILE. */
+export function arenaLights(map, tile = 16) {
+  if (!map) return [];
+  const out = [];
+  for (const p of map.props || []) {
+    const x = p.x * tile + tile / 2, foot = (p.y + 1) * tile;
+    if (p.id === "brazier") out.push([x, foot - 28, 56, 0.8, foot - 2, [255, 168, 88]]);
+    else if (p.id === "lamp_post") out.push([x, foot - 44, 50, 0.7, foot - 2]);
+    else if (p.id === "crystal") out.push([x, foot - 18, 40, 0.6, foot - 2, [150, 200, 255]]);
+  }
+  for (const o of map.ornaments || []) if (o.id === "torch") out.push([o.x + 8, o.y + 10, 44, 0.7, undefined, [255, 176, 96]]);
+  const lava = new Map();
+  (map.tiles || []).forEach((t, i) => {
+    if (t !== "lava") return;
+    const c = i % map.cols, r = Math.floor(i / map.cols), key = `${Math.floor(c / 3)},${Math.floor(r / 3)}`;
+    const g = lava.get(key) || { x: 0, y: 0, n: 0 };
+    g.x += c; g.y += r; g.n++; lava.set(key, g);
+  });
+  for (const g of lava.values()) out.push([(g.x / g.n + 0.5) * tile, (g.y / g.n + 0.5) * tile, 30 + g.n * 3, 0.55, undefined, [255, 120, 50]]);
+  return out;
+}

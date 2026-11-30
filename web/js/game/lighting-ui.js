@@ -39,10 +39,11 @@ function grad(g, key, make) {
   return gr;
 }
 
-let dapple = null;
-/** The leaf shadows: a 96 x 72 tile of soft cool patches, made once (a fixed seed, so it is the same every time). */
-function dapplePattern() {
-  if (dapple) return dapple;
+let dapple = null, dappleAll = null;
+/** The leaf shadows: a 96 x 72 tile of soft cool patches, made once (a fixed seed, so it is the same every time).
+ * `both`: wrapped top to bottom as well as side to side (to cover a battle seen from above without a seam). */
+function dapplePattern(both = false) {
+  if (both ? dappleAll : dapple) return both ? dappleAll : dapple;
   const c = document.createElement("canvas");
   c.width = 96; c.height = 72;
   const g = c.getContext("2d");
@@ -51,13 +52,13 @@ function dapplePattern() {
   const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
   for (let i = 0; i < 26; i++) {
     const x = rnd() * 96, y = rnd() * 60, r = 6 + rnd() * 12;
-    for (const dx of [-96, 0, 96]) { // (wrapped, so the tile repeats without a seam)
-      const gr = g.createRadialGradient(x + dx, y, 0, x + dx, y, r);
+    for (const dx of [-96, 0, 96]) for (const dy of both ? [-72, 0, 72] : [0]) { // (wrapped, so the tile repeats without a seam)
+      const gr = g.createRadialGradient(x + dx, y + dy, 0, x + dx, y + dy, r);
       gr.addColorStop(0, "rgba(118, 132, 190, 0.8)"); gr.addColorStop(0.6, "rgba(140, 152, 200, 0.5)"); gr.addColorStop(1, "rgba(200, 205, 230, 0)");
-      g.fillStyle = gr; g.fillRect(x + dx - r, y - r, r * 2, r * 2);
+      g.fillStyle = gr; g.fillRect(x + dx - r, y + dy - r, r * 2, r * 2);
     }
   }
-  return (dapple = c);
+  return both ? (dappleAll = c) : (dapple = c);
 }
 /** The leaf shadows ready to lay on a `w` x `h` light map: the tile repeated one tile wider than the map, fading out
  * by the middle, made once a size (laid at the breeze's offset, it is what the tiles and the fade drawn each time were). */
@@ -73,6 +74,17 @@ function leafStrip(w, h) {
   t.made = true;
   return t;
 }
+/** The leaf shadows all over a battle seen from above: the tile (wrapped both ways) repeated one tile wider and taller
+ * than the view, made once a size. */
+function leafField(w, h) {
+  const pat = dapplePattern(true), t = canvasOf(`leafall${w}x${h}`, w + pat.width, h + pat.height), tg = t.ctx;
+  if (t.made) return t;
+  tg.globalCompositeOperation = "source-over";
+  tg.fillStyle = "#fff"; tg.fillRect(0, 0, t.width, t.height);
+  for (let y = 0; y < t.height; y += pat.height) for (let x = 0; x < t.width; x += pat.width) tg.drawImage(pat, x, y);
+  t.made = true;
+  return t;
+}
 
 /** The scene multiplied by its light: a light map at the art's own pixels (`w` x `h`) of the time of day's colour, the
  * leaf shadows by day (full) and the warm light round each light ([x, y, r, a, groundY?] in world pixels, `a` already as
@@ -80,25 +92,28 @@ function leafStrip(w, h) {
  * smoothing so each art pixel is lit as one. Then the colour: the scene laid lightly over itself (richer colour), warm
  * soft light from the sun's side (the top left, where the art is lit from) and cool on the far side. `cam`: the view's
  * left edge in the world; `share`: daylight.js nightShare. */
-export function lightMap(ctx, { w, h, cam, hour, lights = [], share = 0, rain = false, now = 0, calm = false, lv = "full", ambient = null }) {
+export function lightMap(ctx, { w, h, cam, camY = 0, hour, lights = [], share = 0, rain = false, now = 0, calm = false, lv = "full", ambient = null, leafMode = "strip", pop = true }) {
   level = lv;
   const g0 = rain ? rainyGrade(gradeAt(hour)) : gradeAt(hour);
   const g = ambient ? { ...g0, amb: ambient } : g0; // (`ambient`: a scene's own colour in place of the hour's, a cave's darkness)
   const c = canvasOf(`map${w}x${h}`, w, h), m = c.ctx; // (one a size: the village and the pond each keep theirs)
   const amb = `rgb(${g.amb.map(Math.round).join(",")})`, dk = dayOf(g, share);
-  const leaves = lv === "full" && dk > 0.02 && !rain, pw = dapplePattern().width;
+  // (`leafMode`: "strip", the leaf shadows along the top of a side view; "all", all over a battle seen from above; "none")
+  const leaves = lv === "full" && dk > 0.02 && !rain && leafMode !== "none", pw = dapplePattern().width, ph = dapplePattern().height;
   const ox = leaves ? Math.round(((-cam - (calm ? 0 : now / 900)) % pw + pw) % pw) : 0;
+  const oy = leaves && leafMode === "all" ? Math.round(((-camY) % ph + ph) % ph) : 0;
   // (what the map is made of: when none of it has moved since the last frame, the map drawn then is used again)
-  let sig = `${amb}|${leaves ? `${ox},${Math.min(1, dk * 1.1)}` : "-"}|${lights.length ? cam : 0}`;
+  let sig = `${amb}|${leaves ? `${leafMode},${ox},${oy},${Math.min(1, dk * 1.1)}` : "-"}|${lights.length ? `${cam},${camY}` : 0}`;
   for (const l of lights) sig += `|${l}`;
-  if (c.sig !== sig) { c.sig = sig; drawMap(m, w, h, cam, amb, leaves, ox, dk, lights); }
+  if (c.sig !== sig) { c.sig = sig; drawMap(m, w, h, cam, camY, amb, leaves && leafMode, ox, oy, dk, lights); }
   const W = ctx.canvas.width, H = ctx.canvas.height;
   ctx.save();
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.imageSmoothingEnabled = false;
   ctx.globalCompositeOperation = "multiply";
   ctx.drawImage(c, 0, 0, W, H);
-  if (g.pop > 0.01) { ctx.globalCompositeOperation = "overlay"; ctx.globalAlpha = g.pop; ctx.drawImage(ctx.canvas, 0, 0); ctx.globalAlpha = 1; }
+  // (`pop`: false in a battle, drawn at the screen's own pixels there: a whole pass saved)
+  if (pop && g.pop > 0.01) { ctx.globalCompositeOperation = "overlay"; ctx.globalAlpha = g.pop; ctx.drawImage(ctx.canvas, 0, 0); ctx.globalAlpha = 1; }
   ctx.globalCompositeOperation = "soft-light";
   const sy = lerp(H * 0.6, -H * 0.3, g.sun);
   for (const [[r, gg, b, a], warm] of [[g.wash, true], [g.cool, false]]) {
@@ -114,30 +129,31 @@ export function lightMap(ctx, { w, h, cam, hour, lights = [], share = 0, rain = 
   ctx.restore();
 }
 /** The light map itself (lightMap): the hour's colour, the leaf shadows, the light round each light. */
-function drawMap(m, w, h, cam, amb, leaves, ox, dk, lights) {
+function drawMap(m, w, h, cam, camY, amb, leaves, ox, oy, dk, lights) {
   m.globalCompositeOperation = "source-over";
   m.fillStyle = amb;
   m.fillRect(0, 0, w, h);
   if (leaves) { // leaf shadows, as if from trees just out of view (on the ground: they move with it, and a breeze)
     m.globalCompositeOperation = "multiply";
-    m.globalAlpha = Math.min(1, dk * 1.1);
-    m.drawImage(leafStrip(w, h), ox - dapplePattern().width, 0);
+    m.globalAlpha = Math.min(1, dk * (leaves === "all" ? 0.7 : 1.1)); // (lighter all over a battle than along the top of a view)
+    if (leaves === "all") m.drawImage(leafField(w, h), ox - dapplePattern().width, oy - dapplePattern().height);
+    else m.drawImage(leafStrip(w, h), ox - dapplePattern().width, 0);
     m.globalAlpha = 1;
   }
   if (lights.length) {
     m.globalCompositeOperation = "lighter";
     for (const [x0, y, r, a, gy, rgb] of lights) { // (`rgb`: the light's own colour, a waystone's blue, a crystal's pink; none: warm)
-      const x = x0 - cam;
-      if (x < -r * 3 || x > w + r * 3) continue;
+      const x = x0 - cam, yv = y - camY; // (in the view)
+      if (x < -r * 3 || x > w + r * 3 || yv < -r * 3 || yv > h + r * 3) continue;
       const R = r * (gy != null ? 1.15 : 0.9), s = Math.min(1, a * 1.5);
       const [c0, c1, c2] = rgb ? [rgb, rgb.map((v) => Math.round(v * 0.94)), rgb.map((v) => Math.round(v * 0.8))] : [[255, 214, 150], [240, 160, 110], [200, 120, 90]];
-      const gr = m.createRadialGradient(x, y, 0, x, y, R);
+      const gr = m.createRadialGradient(x, yv, 0, x, yv, R);
       gr.addColorStop(0, `rgba(${c0}, ${s})`);
       gr.addColorStop(0.5, `rgba(${c1}, ${s * 0.45})`);
       gr.addColorStop(1, `rgba(${c2}, 0)`);
       m.fillStyle = gr;
-      m.fillRect(x - R, y - R, R * 2, R * 2);
-      if (gy != null) pool(m, x, gy, r * 1.4, s * 0.8, rgb);
+      m.fillRect(x - R, yv - R, R * 2, R * 2);
+      if (gy != null) pool(m, x, gy - camY, r * 1.4, s * 0.8, rgb);
     }
   }
   m.globalCompositeOperation = "source-over";
@@ -180,8 +196,11 @@ const motion = { cam: null, t: 0, mot: 0 }; // (how fast the camera pans: the fr
 /** The finish over the whole view, in screen pixels: the bright-pass glow, the haze and the light shafts, the soft top
  * edge, the lens's fringe and the sun's glints (by day), the vignette, then dust by day and fireflies at night (whole art
  * pixels). `cam`: the view's left edge in the world; `share`: daylight.js nightShare. */
-export function finish(ctx, { hour, share = 0, cam = 0, now = 0, calm = false, rain = false, lv = "full", particles = true }) {
-  const C = ctx.canvas, W = C.width, H = C.height, px = W / 320, AH = H / px; // (px: screen pixels per art pixel; AH: the scene's height in art pixels)
+export function finish(ctx, { hour, share = 0, cam = 0, camY = 0, now = 0, calm = false, rain = false, lv = "full", particles = true, px: pxIn = null, lens = true, worldH = null, glow = true }) {
+  // (px: screen pixels per art pixel, the village's 320 art pixels across unless given; VW and AH: the view in art pixels;
+  // `lens`: false leaves out the fringe and the soft top edge, which could blur a creature at the edge of a battle;
+  // `worldH`: a world taller than the view, as a battle's arena: the fireflies spread over all of it, `camY` its top)
+  const C = ctx.canvas, W = C.width, H = C.height, px = pxIn || W / 320, VW = W / px, AH = H / px;
   const full = lv === "full";
   const g = gradeAt(hour), golden = goldenOf(hour), morning = morningOf(hour), dk = dayOf(g, share);
   const dtm = Math.max(1, now - (motion.t || now - 16));
@@ -191,7 +210,7 @@ export function finish(ctx, { hour, share = 0, cam = 0, now = 0, calm = false, r
   ctx.save();
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   // The glow: the scene shrunk (a blur for free), its brights pulled out by multiplying it by itself, grown, screened.
-  const bloomK = full ? share * 0.55 + golden * 0.25 : 0;
+  const bloomK = full && glow ? share * 0.55 + golden * 0.25 : 0; // (`glow`: false in a battle, as `pop`)
   if (bloomK > 0.02) {
     const b = canvasOf("bloom", 64, Math.round((64 * H) / W)), bg = b.ctx;
     bg.globalCompositeOperation = "source-over";
@@ -223,10 +242,10 @@ export function finish(ctx, { hour, share = 0, cam = 0, now = 0, calm = false, r
     const col = mid > Math.max(golden, morning) ? [255, 248, 222] : golden >= morning ? [255, 200, 120] : [255, 214, 180];
     const lean = AH * lerp(0.55, 0.26, Math.max(0, Math.min(1, (g.sun - 0.35) / 0.65))); // (art px: a low sun, a long lean)
     const span = 130, hash = (k, n) => { const x = Math.sin(k * 127.1 + n * 311.7) * 43758.5453; return x - Math.floor(x); };
-    for (let k = Math.floor((cam - 80) / span) - 1; k <= Math.floor((cam + 320 + lean) / span) + 1; k++) {
+    for (let k = Math.floor((cam - 80) / span) - 1; k <= Math.floor((cam + VW + lean) / span) + 1; k++) {
       const wid = 10 + hash(k, 1) * 24, a = 0.12 + hash(k, 2) * 0.12, gx = k * span + hash(k, 3) * 70;
       const bx = gx - cam + sway;                 // where it meets the ground, on the screen (art px)
-      const tx = bx - lean + (bx - 160) * 0.14;   // its top: toward the sun, and out from the middle of the view
+      const tx = bx - lean + (bx - VW / 2) * 0.14;   // its top: toward the sun, and out from the middle of the view
       const al = a * shaftK * (calm ? 1 : 0.75 + 0.25 * Math.sin(now / 2300 + k * 1.7));
       const gr = ctx.createLinearGradient(tx * px, 0, bx * px, H);
       gr.addColorStop(0, `rgba(${col}, ${al})`); gr.addColorStop(0.75, `rgba(${col}, ${al * 0.35})`); gr.addColorStop(1, `rgba(${col}, 0)`);
@@ -237,7 +256,7 @@ export function finish(ctx, { hour, share = 0, cam = 0, now = 0, calm = false, r
     }
   }
   // Depth: the top fifth softly out of focus (the scene shrunk and grown, faded in from the top).
-  if (full) {
+  if (full && lens) {
     const bh = Math.round(H * 0.2);
     const s = canvasOf("topS", Math.round(W / 4), Math.round(bh / 4)), sg = s.ctx;
     sg.globalCompositeOperation = "source-over";
@@ -264,7 +283,7 @@ export function finish(ctx, { hour, share = 0, cam = 0, now = 0, calm = false, r
     const fR = 1 + (1.3 + 1.4 * motion.mot) / (W / 2), fB = 2 - fR;
     const bw = Math.ceil(W / 2 - H * 0.6) + 4, cx = W / 2, cy = H / 2;
     const r = canvasOf("fringeB", bw, H), rg = r.ctx, o = canvasOf("fringe", bw, H), og = o.ctx;
-    for (const x0 of [0, W - bw]) {
+    for (const x0 of lens ? [0, W - bw] : []) {
       const from = (f) => [cx + (x0 - cx) / f, cy - cy / f, bw / f, H / f, 0, 0, bw, H]; // (the strip, scaled f about the middle)
       og.globalCompositeOperation = "copy"; og.imageSmoothingEnabled = false;
       og.drawImage(C, ...from(fR)); og.globalCompositeOperation = "multiply"; og.fillStyle = "#f00"; og.fillRect(0, 0, bw, H);
@@ -323,8 +342,9 @@ export function finish(ctx, { hour, share = 0, cam = 0, now = 0, calm = false, r
   const dust = still || !full ? 0 : Math.round(10 * (1 - Math.min(1, share * 2)));
   for (let i = 0; i < dust; i++) {
     const sx0 = (i * 97.3) % 1, sy0 = (i * 57.9) % 1;
-    let x = sx0 * 360 + Math.sin(t * 0.3 + i) * 14 + t * 4 - cam * (i % 2 ? 1.2 : 0.9);
-    x = Math.round((((x % 360) + 360) % 360) - 20);
+    const span = VW + 40;
+    let x = sx0 * span + Math.sin(t * 0.3 + i) * 14 + t * 4 - cam * (i % 2 ? 1.2 : 0.9);
+    x = Math.round((((x % span) + span) % span) - 20);
     const y = Math.round(14 + sy0 * (AH - 28) + Math.sin(t * 0.25 + i * 1.7) * 5);
     ctx.globalCompositeOperation = "screen";
     ctx.fillStyle = `rgba(255, 240, 214, ${(0.12 + 0.12 * Math.sin(t * 0.4 + i * 2.1)) * (0.6 + golden * 0.5 + morning * 0.3)})`;
@@ -334,8 +354,9 @@ export function finish(ctx, { hour, share = 0, cam = 0, now = 0, calm = false, r
   const ff = still ? 0 : fireflyShare(share);
   if (ff > 0.01) {
     ctx.globalCompositeOperation = "lighter";
-    for (const f of firefliesAt(now, cam, 320, AH)) {
-      const a = f.a * ff, X = Math.round(f.x - cam) * px, Y = Math.round(f.y) * px, c = X + px / 2, cy = Y + px / 2;
+    for (const f of firefliesAt(now, cam, VW, worldH || AH)) {
+      if (worldH && (f.y < camY - 8 || f.y > camY + AH + 8)) continue; // (an arena: only those in the view)
+      const a = f.a * ff, X = Math.round(f.x - cam) * px, Y = Math.round(f.y - (worldH ? camY : 0)) * px, c = X + px / 2, cy = Y + px / 2;
       const gr = ctx.createRadialGradient(c, cy, 0, c, cy, px * 5);
       gr.addColorStop(0, `rgba(210, 255, 130, ${0.3 * a})`); gr.addColorStop(1, "rgba(210, 255, 130, 0)");
       ctx.fillStyle = gr; ctx.fillRect(c - px * 5, cy - px * 5, px * 10, px * 10);

@@ -197,9 +197,60 @@ test("the pond's hooks: a colour per light, its own darkness, no particles, any 
   assert.match(ui, /function pool\(m, x, y, r, s, rgb = null\)/);
   assert.match(ui, /for \(const \[x, y, r, a, , own\] of lights\)/, "and in its halo");
   assert.match(ui, /const g = ambient \? \{ \.\.\.g0, amb: ambient \} : g0;/, "a scene's own darkness");
-  assert.match(ui, /particles = true \}\) \{/);
+  assert.match(ui, /particles = true[,}]/);
   assert.match(ui, /AH = H \/ px;/, "the scene's own height");
   assert.ok(!/18 \+ sy0 \* 116/.test(ui) && !/const lean = 144 \*/.test(ui), "no 144-row village height left in it");
   assert.match(dl, /lightHook\.collect\.push\(\[l\[0\], l\[1\], l\[2\], l\[3\] \* k, l\[4\], l\[5\] \|\| \(rgb === WARM \? undefined : rgb\)\]\)/,
     "glows passes a light's colour on: the trail's waystones light the ground blue");
+});
+
+// Battles and the mini-games (the owner, 2026-11-30: "All the weather and lighting upgrades should be shown during
+// battles too"; "Also all the lighting effects should be present during the mini games, like fishing, farming, and battles").
+test("an arena's sky follows its theme; a battle between two people looks the same on both screens", async () => {
+  const { battleSky, arenaLights, SHARED_HOURS } = await import("../../web/js/game/lighting.js");
+  const map = (theme, light, seedNum = 7) => ({ theme, light, seedNum, cols: 4, rows: 4, tiles: [], props: [], ornaments: [] });
+  const dungeon = battleSky(map("dungeon", "dim"), { hour: 13, rain: true });
+  assert.ok(dungeon.indoor && !dungeon.rain && dungeon.ambient, "the dungeon: indoors, its own darkness, no weather");
+  assert.ok(battleSky(map("cave", "dim")).indoor, "the crystal cave too");
+  assert.equal(battleSky(map("night", "night"), { hour: 12 }).hour, 22, "the Night arena is always night");
+  for (const t of ["desert", "snow"]) assert.equal(battleSky(map(t, "day"), { rain: true }).rain, false, `no rain in the ${t}`);
+  assert.equal(battleSky(map("volcanic", "warm"), { rain: true }).rain, false, "nor on the volcano");
+  const solo = battleSky(map("meadow", "day"), { hour: 8.5, rain: true });
+  assert.ok(!solo.indoor && solo.hour === 8.5 && solo.rain, "on this device: its own clock and weather, as the village");
+  // two devices, different clocks: the same sky from the arena's seed
+  for (let seed = 1; seed < 40; seed++) {
+    const a = battleSky(map("meadow", "day", seed), { shared: true, hour: 3, rain: false });
+    const b = battleSky(map("meadow", "day", seed), { shared: true, hour: 15, rain: true });
+    assert.deepEqual(a, b, `seed ${seed}`);
+    assert.ok(SHARED_HOURS.includes(a.hour));
+  }
+  // what gives light: braziers, lamp posts, torches, crystals, lava (one glow to a patch)
+  const lit = arenaLights({ cols: 6, rows: 3, tiles: ["lava", "lava", "grass", "grass", "grass", "grass", "lava", "lava", "grass", "grass", "grass", "grass", "grass", "grass", "grass", "grass", "grass", "grass"],
+    props: [{ id: "brazier", x: 2, y: 1 }, { id: "lamp_post", x: 4, y: 2 }, { id: "crystal", x: 5, y: 1 }, { id: "tree", x: 0, y: 2 }],
+    ornaments: [{ id: "torch", x: 32, y: 0 }, { id: "chains", x: 48, y: 0 }] }, 16);
+  assert.equal(lit.length, 5, "brazier, lamp post, crystal, torch, one lava glow (no tree, no chains)");
+  assert.deepEqual(lit.find((l) => l[5] && l[5][2] === 255 && l[5][0] === 150).slice(0, 2), [88, 14], "the crystal's blue, at its pillar");
+});
+
+test("in a battle the light goes under everything a player reads; the farm and the old ponds lit too", () => {
+  const lb = src("game/livebattle-ui.js"), farm = src("game/farmpage.js"), fish = src("game/fishing-ui.js"), ui = src("game/lighting-ui.js");
+  // battles: props and creatures, then the light, then the marks on the ground, then the effects and the numbers
+  const body = lb.slice(lb.indexOf("  function draw(now, dt) {"), lb.indexOf("  /** The marks on the ground"));
+  const things = body.indexOf("drawThings(now, ox, oy, seen);"), light = body.indexOf("if (litNow) lightArena("), marks = body.indexOf("if (litNow) drawMarks(now);"), fx = body.indexOf("drawEffects(now, dt);");
+  assert.ok(things > 0 && light > things && marks > light && fx > marks, "the warnings, the aim and the hits stay clear of the dark");
+  assert.match(lb, /if \(!litNow\) drawMarks\(now\);/, "with the lighting off, as before");
+  assert.match(lb, /lens: false/, "no fringe or soft edge over a creature at the edge of the view");
+  assert.match(lb, /battleSky\(map, \{ shared: !!NET/, "a ranked battle's sky from its seed");
+  assert.match(lb, /\[v\[sd\]\.x, v\[sd\]\.y - 12, 34, 0\.5 \* share/, "each creature's own soft light at night");
+  assert.match(ui, /const bloomK = full && glow \?/);
+  // the farm page: the light under the field's marks
+  const lit = farm.indexOf("lightMap(ctx, { w: sceneW()");
+  assert.ok(lit > 0);
+  for (const cue of ["s.thirsty && !m", "s.ripe && !m", "flash.key === key"]) assert.ok(farm.indexOf(cue) > lit, cue);
+  assert.match(farm, /lens: false/);
+  // the pond: the old backdrops lit as well as the reworked spots
+  assert.match(fish, /const lv = lightLevelNow\(now\), lit = lv !== "off";/);
+  assert.match(fish, /if \(!lit\) glows\(ctx, \(SCENE_LIGHTS\[pond\.scene\]/, "their lamps in the light map once lit, not twice");
+  for (const f of [lb, farm]) assert.match(f, /FRAME_MIN_MS/, "60 a second at most");
+  for (const f of [lb, farm]) assert.match(f, /lightWatch\.add\(/, "the fair step-down watching them");
 });

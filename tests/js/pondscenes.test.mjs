@@ -148,17 +148,20 @@ test("Mistmere: seven new kinds of mushroom, and only the blue caps glow (the ow
   assert.ok(SPOTS.dusk.glows.length <= 5 && SPOTS.dusk.glows.every((g) => g[3] <= 0.45), "nothing else but the waystone and the crystal, all soft");
 });
 
-test("the pond draws a built spot with the lighting and its weather, and anything else as before", () => {
+test("the pond draws a built spot with the lighting and its weather; the old backdrops lit too", () => {
   const pond = read("web/js/game/fishing-ui.js");
   assert.match(pond, /const spot = spotOf\(pondId\), at = pondId;\n {4}scene = spot \? makeScene\(at, spot, \(\) => closed \|\| pondId !== at\) : null;\n {4}if \(scene\) return;/);
-  assert.match(pond, /const lv = scene \? lightLevelNow\(now\) : "off", lit = lv !== "off";/, "the old backdrop is never lit this way");
+  assert.match(pond, /const lv = lightLevelNow\(now\), lit = lv !== "off";/, "the old backdrops lit too (the owner, 2026-11-30: \"all the lighting effects should be present during the mini games\")");
+  assert.match(pond, /const old = scene \? null : gradeAt\(hour\)\.amb\.map/, "an old backdrop's night, painted dark already, not darkened twice");
   assert.match(pond, /if \(!lit && gloom > 0\) nightShade\(ctx, 0, 0, W, H, gloom\);/, "lighting off on this device: the village's flat night");
   assert.match(pond, /lightMap\(ctx, \{ w: W, h: H, cam: 0, hour: cave \? 22\.5 : hour,/, "the grotto is always dark");
-  assert.match(pond, /\.\.\.\(scene\.spot\.glows \|\| \[\]\)\.map\(\(\[x, y, r, a, rgb\]\) => \[x, y, r, a, undefined, rgb\]\)/, "the crystals and blue caps are coloured lights (lighting-ui.js)");
-  assert.match(pond, /\.\.\.\(scene\.spot\.ambient \? \{ ambient: scene\.spot\.ambient \} : \{\}\)/, "the grotto's own darkness");
-  assert.match(pond, /\.\.\.\(scene\.spot\.dark \? \{ particles: false \} : \{\}\)/, "no dust or fireflies in a cave");
+  assert.match(pond, /\.\.\.\(spot\.glows \|\| \[\]\)\.map\(\(\[x, y, r, a, rgb\]\) => \[x, y, r, a, undefined, rgb\]\)/, "the crystals and blue caps are coloured lights (lighting-ui.js)");
+  assert.match(pond, /\.\.\.\(spot\.ambient \? \{ ambient: spot\.ambient \} : old \? \{ ambient: old \} : \{\}\)/, "the grotto's own darkness");
+  assert.match(pond, /const cave = !!\(scene && scene\.spot\.dark\);/);
+  assert.match(pond, /\.\.\.\(cave \? \{ particles: false \} : \{\}\)/, "no dust or fireflies in a cave");
   assert.equal(SPOTS.stone.ambient.length, 3);
-  assert.match(pond, /scene\.weather\(ctx, now, wx, still\);\n {6}if \(lit\) lightFinish\(/);
+  assert.match(pond, /if \(scene\) scene\.weather\(ctx, now, wx, still\);/);
+  assert.ok(pond.indexOf("if (lit) lightFinish(") > pond.indexOf("if (scene) scene.weather(ctx, now, wx, still);"), "the finish over the spot's weather");
   assert.match(pond, /still = calm\(\)/, "reduce motion");
   const ui = read("web/js/game/pondscene-ui.js");
   assert.match(ui, /if \(w\.lightning && !calm\)/);

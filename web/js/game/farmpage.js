@@ -25,15 +25,17 @@ import { cropIcon, harvestLine, nextSeasonLine, openBarn, openFence, openPlotPla
 import { canHarvest, keepPlan, makeRoom, plantFor, seedFor, setPlan } from "./farmloop.js";
 import { friendOffers, pctLabel } from "./companions.js";
 import { shownCues } from "./cue.js";
-import { drawRing, openCueBox } from "./cue-ui.js";
+import { drawRing, openCueBox, ringsFor } from "./cue-ui.js";
 import { feature } from "../prototype.js";
 /** The farm loop (prototype "farm_loop", farmloop.js): the cards replant by plan, top up seeds, make room in the barn. */
 const loopOn = () => feature("farm_loop");
 import { dockReview } from "./reviewplay.js";
 import { PRACTICE_TOP_TIER } from "./spotcheck.js";
 import { buffsOf } from "./farmuses.js";
-import { NIGHT_DARK, darkAt, hourOf, isNight, rainyOn } from "./daylight.js";
-import { glows, nightShade, rainDrops, rainShade } from "./daylight-ui.js";
+import { NIGHT_DARK, darkAt, hourOf, isNight, nightShare, rainyOn } from "./daylight.js";
+import { calm, glows, nightShade, rainDrops, rainShade } from "./daylight-ui.js";
+import { FRAME_MIN_MS, frameWatch, lightingLevel, stepDown, upLevel } from "./lighting.js";
+import { finish as lightFinish, lightMap } from "./lighting-ui.js";
 
 const SEASON_NAME = { spring: "Spring", summer: "Summer", autumn: "Autumn", winter: "Winter", all: "All year" };
 const CELL = 26;            // a plot's square in the scene, in pixels (its soil 22 across)
@@ -155,12 +157,26 @@ export function openFarm({ changed = () => {} } = {}) {
     pips.forEach((p, i) => p.classList.toggle("on", i < Math.min(chain, CHAIN_MAX)));
     $(".farmp-chain b").textContent = chain > 1 ? `×${chain}` : "";
     cues = shownCues(friendOffers(game, garden(game), seed));
+    ringsFor(wrap, cues.map((o) => ({ key: o.key, open: () => { flash = { key: o.plot, until: performance.now() + 420 }; sfx("tick"); friendBox(o); } }))); // (a controller's Y)
     changed();
   }
 
   // ----- the scene -----
+  // The lighting (prototype "hd_lighting", lighting.js; the owner, 2026-11-30: "all the lighting effects should be
+  // present during the mini games, like fishing, farming"): the village's light by the hour, leaf shadows, shafts, the
+  // night's blue with the Lantern soup glow, the rain. Under the field's marks (what a plot needs, the rings, the "+"):
+  // they stay as clear as by day. The level is this device's; the fair step-down watches these frames too.
+  let lightLv = "off", lightLvAt = -1e9, canUp = false, lastTs = -1e9, framePrev = 0;
+  const lightLevel = (now) => {
+    if (now - lightLvAt > 1000) { lightLvAt = now; lightLv = feature("hd_lighting") ? lightingLevel() : "off"; canUp = feature("hd_lighting") && !!upLevel(); }
+    return lightLv;
+  };
+  const lightWatch = frameWatch();
   function draw(now) {
     if (!alive) return;
+    if (now - lastTs < FRAME_MIN_MS) { requestAnimationFrame(draw); return; } // (60 a second at most: lighting.js)
+    lastTs = now;
+    const t0 = performance.now();
     const grass = pic("battle/terrain/grass_fill.png"), soil = pic("farm/soil.png"), crops = pic("farm/crops.png"), fx = pic("farm/card.png"), fence = pic("farm/gate.png");
     ctx.setTransform(3, 0, 0, 3, 0, 0);
     ctx.clearRect(0, 0, sceneW(), sceneH());
@@ -224,10 +240,20 @@ export function openFarm({ changed = () => {} } = {}) {
     // The village's day, night and weather (daylight.js, the same clock as the village): after dark its shade over
     // the whole field, the creature too; on a rainy day the grey sky; on a Lantern soup night the creature's glow, as
     // in the village. Then what each plot needs on top, so it reads at night as by day, and the rain over it all.
-    const hour = hourOf(), dark = darkAt(hour), rain = rainyOn();
-    nightShade(ctx, 0, 0, sceneW(), sceneH(), dark);
-    if (rain) rainShade(ctx, 0, 0, sceneW(), sceneH());
-    if ((isNight(hour) || hour >= 18) && buffsOf(game).lantern === dayKey()) glows(ctx, [[pet.x, pet.y - 14, 34, 0.45]], NIGHT_DARK, [255, 214, 120]);
+    const hour = hourOf(), dark = darkAt(hour), rain = rainyOn(), lv = lightLevel(now);
+    const lantern = (isNight(hour) || hour >= 18) && buffsOf(game).lantern === dayKey();
+    if (lv !== "off") {
+      const share = nightShare(hour);
+      lightMap(ctx, { w: sceneW(), h: sceneH(), cam: 0, hour, lights: lantern ? [[pet.x, pet.y - 14, 40, 0.6 * Math.min(1, dark / NIGHT_DARK), undefined, [255, 214, 120]]] : [],
+        share, rain, now, calm: calm(), lv });
+      if (rain) rainShade(ctx, 0, 0, sceneW(), sceneH());
+      // (no lens fringe or soft top edge: the field's top row and its edges stay sharp)
+      lightFinish(ctx, { hour, share, cam: 0, now, calm: calm(), rain, lv, px: 3, lens: false });
+    } else {
+      nightShade(ctx, 0, 0, sceneW(), sceneH(), dark);
+      if (rain) rainShade(ctx, 0, 0, sceneW(), sceneH());
+    }
+    if (lantern) glows(ctx, [[pet.x, pet.y - 14, 34, 0.45]], NIGHT_DARK, [255, 214, 120]);
     const ripeNow = keys().filter((key) => { const s = plantState(game, key); return s && s.ripe; }); // (their sparkle takes turns: below)
     const twinkling = ripeNow.length && now % 2800 < 800 ? ripeNow[Math.floor(now / 2800) % ripeNow.length] : null;
     for (const key of keys()) {
@@ -242,6 +268,9 @@ export function openFarm({ changed = () => {} } = {}) {
     for (const o of cues) if (!farmOf(game).plots[o.plot] && !moments.some((m) => m.key === o.plot)) { const p = at(o.plot); drawRing(ctx, p.x, p.y, 15, o.key, now); }
     for (let i = moments.length - 1; i >= 0; i--) if (now - moments[i].t0 > 2700) moments.splice(i, 1);
     if (rain) rainDrops(ctx, pic("habitat/rain.png"), 0, 0, sceneW(), sceneH(), now); // (still with "reduce motion")
+    // (a steady slow spell steps the lighting down; room to spare steps it back up)
+    if ((lv !== "off" || canUp) && !document.hidden && framePrev && lightWatch.add(now - framePrev, performance.now() - t0)) { stepDown(); lightLvAt = -1e9; }
+    framePrev = now;
     requestAnimationFrame(draw);
   }
 
