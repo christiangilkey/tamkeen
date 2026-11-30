@@ -1,0 +1,34 @@
+# Mini-game choices: where to cast, bait by kind, planting with friends (prototypes fish_spots, farm_companions,
+# decision_cues; the owner's picks, 2026-11-30), and the Golden hour renamed Luck charm (the owner: "name it luck charm")
+4788fa9e	Mga silingan
+822b88ff	{0} nga pagtubo dinhi
+c6a02c09	Walay higala sa kilid
+ca669956	Itanom ang {0} sunod
+32791ba7	{0} nga pagtubo dinhi · liso gikan sa tindahan
+9cd4fa85	Higala alang niining yuta
+b035bc49	Nagtinabangay sa pagtubo ang {0} ug ang mga silingan niini dinhi. Itanom kini sa sunod nimong card.
+1c6079df	Asa ilabay
+0bd7e917	Bisan unsang paon
+67232338	Mas daghan sa mga isda nga wala pa nimo madakpi dinhi: {0}
+b5c95235	Ang matang ra sa isda nga mopaak ang mausab.
+60d4a33a	Ang naandang sagol sa lim-aw.
+75598076	Bisan unsang paon makadugang og gamay nga suwerte. Ang matag matang mobira sa kaugalingon niining mga isda.
+7c5e8ca8	Bukas nga tubig
+70fbddd2	Mabaw
+87b0f018	Kasagaran gagmay nga isda.
+c4f97bce	Kasagaran dagkong isda; ang mas talagsaong matang medyo mas talagsa.
+584227d5	Tangbo
+672fd34e	Ang mas talagsaong matang sa matag gidak-on, apan mas gagmay nga isda.
+dd548720	Paon nga gamot
+6f94eb66	Mas mopaak ang mga isda sa ilalom.
+fc13fc55	Paon nga berry
+7c66f1e2	Mas mopaak ang mga isda nga mokaon sa ibabaw.
+e64e3648	Paon nga lugas
+d264be14	Mas mopaak ang mga isda nga molangoy sa tunga.
+ce124bdf	Luck charm: triple ang suwerte
+844e467f	Luck charm! Triple ang suwerte sulod sa 10 ka minuto.
+56048cce	Kon mas taas ang suwerte, mas dako ang tsansa sa mas talagsaong lebel. Makadugang pa ang sunod-sunod nga sakto nga tubag, ug ang Luck charm usab. Perlas ang ipalit og mas maayong pasol, ug makit-an kini sulod sa mas talagsaong isda.
+0800a298	Luck charm
+2e1a8050	Luck charm: suwerte nga {0} sulod sa {1} pa.
+855fbd8d	Luck charm: usahay ang usa ka ripa mosugod og {0} ka minuto nga suwerte nga {1}.
+30042acf	Luck charm! Suwerte ×{0} sulod sa {1} ka minuto

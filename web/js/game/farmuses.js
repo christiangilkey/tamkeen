@@ -17,6 +17,7 @@ import { CROPS, cropById, farmOf, inSeason, seedPrice } from "./farm.js";
 import { TYPES } from "./data.js";
 import { formOf } from "./genome.js";
 import { dayKey } from "./rules.js";
+import { addBait, spotsOn } from "./fishspots.js";
 
 const DAY = 86400;
 const sec = (now) => Math.floor(now.getTime() / 1000);
@@ -114,7 +115,10 @@ export function makeBait(state, key, now = new Date()) {
   if (!(f.barn[key] > 0)) return "You have none of that.";
   f.barn[key]--;
   if (!f.barn[key]) delete f.barn[key];
-  f.bait = Math.min(99, (Number(f.bait) || 0) + BAIT_PER_CROP);
+  const was = Number(f.bait) || 0;
+  f.bait = Math.min(99, was + BAIT_PER_CROP);
+  const c = cropById(String(key).split(":")[0]);
+  if (spotsOn() && c) addBait(state, c.kind, f.bait - was); // (the crop's kind decides the bait: fishspots.js, prototype "fish_spots")
   touch(f, now);
   return "";
 }

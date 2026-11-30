@@ -34,10 +34,13 @@ import { reveal } from "./reveal.js";
 import { RODS, SHADOWS, isGuardian } from "./fishdata.js";
 import { feature } from "../prototype.js";
 import {
-  canFish, classify, upgradeReady, escape, escapedIn, fightLength, fishById, fishingOf, hook, land, luckOf, nextShadows, pickKind, pondById, pondNeed, pondShadows, pondWords,
+  canFish, classify, upgradeReady, escape, escapedIn, fightLength, fishById, fishingOf, hook, kindOdds, land, luckOf, nextShadows, pickKind, pondById, pondNeed, pondShadows, pondWords,
   questionFor, record, roundOf, tierOfRoll, turnTaken, PONDS,
 } from "./fishing.js";
 import { SPRITE, fishPicture, fishSprite, fishTile } from "./fishart.js";
+import { BAITS, SPOTS, baitOffer, baitsOf, spotById, spotOffer, spotsOn } from "./fishspots.js";
+import { shownCues } from "./cue.js";
+import { markCue, openCueBox } from "./cue-ui.js";
 import { rollTier } from "./farm.js";
 import { dockReview } from "./reviewplay.js";
 import { PRACTICE_TOP_TIER, practiceTurn } from "./spotcheck.js";
@@ -156,7 +159,9 @@ export function openPond(opts = {}) {
         <span class="fish-chip fish-due" title="Words due for review: each one is a fish">${icon("fish_shadow")}<b></b></span>
         <button type="button" class="fish-chip fish-luck" title="How lucky a cast is here">${icon("luck")}<b translate="no"></b></button>
         <button type="button" class="fish-chip fish-pearls" data-cur="pearls" title="Pearls: tap to see how to get them">${icon("pearl")}<b translate="no"></b></button>
-        <span class="fish-chip fish-golden" hidden title="Golden hour: triple luck">${icon("star")}<b translate="no"></b></span>
+        <span class="fish-chip fish-golden" hidden title="Luck charm: triple luck">${icon("star")}<b translate="no"></b></span>
+        <button type="button" class="fish-chip fish-where" hidden title="Where to cast">${icon("fishing")}<b></b></button>
+        <button type="button" class="fish-chip fish-bait" hidden title="Bait">${icon("food_berry")}<b translate="no"></b></button>
       </span>
       <button type="button" class="fish-basket">${icon("basket")}<b translate="no"></b><span class="fish-basket-word">Upgrades</span><i class="fish-basket-dot" hidden></i></button>
       <button type="button" class="ghost icon fish-close" title="Close" aria-label="Close">${icon("close")}</button>
@@ -286,7 +291,52 @@ export function openPond(opts = {}) {
     const left = golden(game);
     $(".fish-golden").hidden = !left;
     if (left) $(".fish-golden b").textContent = `${Math.floor(left / 60000)}:${String(Math.floor((left % 60000) / 1000)).padStart(2, "0")}`;
+    paintChoices();
   }
+  // ----- where to cast and which bait (prototype "fish_spots", fishspots.js), and their rings (prototype "decision_cues") -----
+  // Both only change which kind of fish bites. Nobody has to choose: the pond plays as before, and a ring shows only when
+  // a choice would clearly help (a kind of fish never caught here becomes likelier).
+  let offers = { spot: null, bait: null };
+  function paintChoices() {
+    const on = spotsOn();
+    const where = $(".fish-where"), bait = $(".fish-bait");
+    where.hidden = !on;
+    const b = on ? baitsOf(game) : null;
+    const total = b ? b.plain + BAITS.reduce((n, k) => n + b[k.id], 0) : 0;
+    bait.hidden = !on || !total;
+    if (!on) return;
+    const s = spotById(F.spot);
+    where.querySelector("b").textContent = s.id ? t(s.name) : "";
+    where.title = `${t("Where to cast")}: ${t(s.name)}`;
+    const picked = BAITS.find((k) => k.id === F.bait && b[k.id] > 0);
+    bait.querySelector("b").textContent = `×${picked ? b[picked.id] : total}`;
+    bait.title = picked ? `${t("Bait")}: ${t(picked.name)}` : `${t("Bait")}: ${t("Any bait")}`;
+    const shown = shownCues([spotOffer(game, pondId, kindOdds), total ? baitOffer(game, pondId, kindOdds) : null]);
+    offers = { spot: shown.find((o) => o.kind === "spot") || null, bait: shown.find((o) => o.kind === "bait") || null };
+    markCue(where, offers.spot);
+    markCue(bait, offers.bait);
+  }
+  /** What a suggestion is for: the fish never caught here that it makes likelier. */
+  const missingLine = (o) => t("More of the fish you haven't caught here yet: {0}", o.missing.slice(0, 3).map((f) => t(f.name)).join(", "));
+  function choose(field, id) {
+    F[field] = id;
+    saveGame();
+    sfx("tick");
+    refresh(); // (the shadows swimming now are picked again by the new odds)
+  }
+  $(".fish-where").onclick = () => {
+    const o = offers.spot;
+    openCueBox({ host: $(".fish"), key: o ? o.key : "", title: t("Where to cast"), text: t("Only which kind of fish bites changes."),
+      options: SPOTS.map((s) => ({ label: t(s.name), sub: o && o.pick === s.id ? missingLine(o) : t(s.text), on: spotById(F.spot).id === s.id, run: () => choose("spot", s.id) })) });
+  };
+  $(".fish-bait").onclick = () => {
+    const o = offers.bait;
+    const b = baitsOf(game);
+    const opts = BAITS.filter((k) => b[k.id] > 0).map((k) => ({ label: `${t(k.name)} ×${b[k.id]}`, sub: o && o.pick === k.id ? missingLine(o) : t(k.text), on: F.bait === k.id,
+      run: () => choose("bait", k.id) }));
+    opts.push({ label: t("Any bait"), sub: t("The pond's usual mix."), on: !BAITS.some((k) => k.id === F.bait && b[k.id] > 0), run: () => choose("bait", "") });
+    openCueBox({ host: $(".fish"), key: o ? o.key : "", title: t("Bait"), text: t("Any bait brings a little more luck. Each kind pulls toward its own fish."), options: opts });
+  };
   function hint() {
     const el = $(".fish-hint");
     const cast = $(".fish-cast");
@@ -1045,7 +1095,7 @@ export function openPond(opts = {}) {
       $(".fish-act").hidden = true;
       $(".fish-foot").append(box);
       box.querySelector("button").focus({ preventScroll: true });
-      if (roll && roll.golden) say(t("Golden hour! Triple luck for 10 minutes."), 2600);
+      if (roll && roll.golden) say(t("Luck charm! Triple luck for 10 minutes."), 2600);
     });
   }
   let catchOpen = null;
@@ -1201,7 +1251,7 @@ export function openPond(opts = {}) {
       box.append(r);
     }
     const p = h(`<p class="gs-detail-text"></p>`);
-    p.textContent = t("Luck makes the rarer tiers likelier. Right answers in a row add more, and so does a Golden hour. Better rods are bought with pearls, found inside rarer fish.");
+    p.textContent = t("Luck makes the rarer tiers likelier. Right answers in a row add more, and so does a Luck charm. Better rods are bought with pearls, found inside rarer fish.");
     m.body.append(box, p);
   }
 

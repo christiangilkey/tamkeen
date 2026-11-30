@@ -23,6 +23,7 @@
 import { LEGENDARY, TIERS, chances } from "./loot.js";
 import { dayNumber, onQuestion, weekNumber } from "./rules.js";
 import { BUILD_SPOTS, UPGRADE_SPOTS, buildingSize, canPlace, nearestFree, spotXY } from "./farmmap.js";
+import { companionPct, companionsOn } from "./companionrule.js";
 
 export const SEASONS = ["spring", "summer", "autumn", "winter"];
 /** This week's season: the same for everyone, turning on Mondays. */
@@ -272,12 +273,13 @@ export function plantState(state, key, now = new Date()) {
 }
 
 /** How much a word grows plant `key` today: the Echo Shell's listening day for every plant, the Page Lantern's reading
- * day near it. */
+ * day near it, and its neighbours (companions.js, prototype "farm_companions": friends help, a few pairs clash). */
 function wordGrowth(state, key, now) {
   const echo = tierOf(state, "echo");
   const listened = echo && isToday(state, now) && (Number(state.day.listen) || 0) >= ECHO_EVERY[echo];
   const lit = lanternLit(state, now) && nearTier(state, "lantern", key) > 0;
-  return GROW_PER_WORD * (listened ? ECHO_GROW[echo] : 1) * (lit ? LANTERN_GROW : 1);
+  const friends = companionsOn() ? 1 + companionPct(farmOf(state).plots, fieldSize(state), key, cropById(farmOf(state).plots[key]?.crop), cropById).pct : 1;
+  return GROW_PER_WORD * (listened ? ECHO_GROW[echo] : 1) * (lit ? LANTERN_GROW : 1) * friends;
 }
 
 /**

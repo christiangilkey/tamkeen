@@ -37,7 +37,7 @@ export function rewardView(reward) {
 
 /** What made the luck, in words: "Due ×2 · Streak ×3". */
 export function luckText(parts) {
-  const NAME = { due: "Due", extra: "Extra", streak: "Streak", golden: "Golden hour", bonus: "Bonus" };
+  const NAME = { due: "Due", extra: "Extra", streak: "Streak", golden: "Luck charm", bonus: "Bonus" };
   return (parts || []).map((p) => `${t(NAME[p.id] || "Bonus")} ×${Math.round(p.x * 100) / 100}`).join(" · ");
 }
 

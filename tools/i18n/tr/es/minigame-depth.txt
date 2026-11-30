@@ -1,0 +1,34 @@
+# Mini-game choices: where to cast, bait by kind, planting with friends (prototypes fish_spots, farm_companions,
+# decision_cues; the owner's picks, 2026-11-30), and the Golden hour renamed Luck charm (the owner: "name it luck charm")
+4788fa9e	Vecinos
+822b88ff	{0} de crecimiento aquí
+c6a02c09	Sin amigos al lado
+ca669956	Plantar {0} después
+32791ba7	{0} de crecimiento aquí · una semilla del puesto
+9cd4fa85	Un amigo para esta parcela
+b035bc49	{0} y sus vecinos se ayudan a crecer aquí. Tu próxima tarjeta lo planta.
+1c6079df	Dónde lanzar
+0bd7e917	Cualquier cebo
+67232338	Más de los peces que aún no has pescado aquí: {0}
+b5c95235	Solo cambia qué tipo de pez pica.
+60d4a33a	La mezcla de siempre del estanque.
+75598076	Cualquier cebo da un poco más de suerte. Cada tipo atrae a sus propios peces.
+7c5e8ca8	Aguas abiertas
+70fbddd2	Bajíos
+87b0f018	Sobre todo peces pequeños.
+c4f97bce	Sobre todo peces grandes; los tipos más raros, algo menos.
+584227d5	Juncos
+672fd34e	Los tipos más raros de cada tamaño, pero peces más pequeños.
+dd548720	Cebo de raíz
+6f94eb66	Pican más los peces de fondo.
+fc13fc55	Cebo de bayas
+7c66f1e2	Pican más los peces que comen en la superficie.
+e64e3648	Cebo de grano
+d264be14	Pican más los peces que nadan a media agua.
+ce124bdf	Amuleto de la suerte: suerte triple
+844e467f	¡Amuleto de la suerte! Suerte triple durante 10 minutos.
+56048cce	La suerte hace más probables las rarezas más altas. Las respuestas correctas seguidas dan más suerte, y un Amuleto de la suerte también. Las cañas mejores se compran con perlas, que salen de los peces más raros.
+0800a298	Amuleto de la suerte
+2e1a8050	Amuleto de la suerte: suerte {0} durante {1} más.
+855fbd8d	Amuleto de la suerte: de vez en cuando, una tirada inicia {0} minutos de suerte {1}.
+30042acf	¡Amuleto de la suerte! Suerte ×{0} durante {1} minutos

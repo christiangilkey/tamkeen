@@ -22,7 +22,10 @@ import { reveal } from "./reveal.js";
 import { EPIC } from "./loot.js";
 import { CROPS, RIPE_STAGE, WILTED, barnCap, barnCount, cropCol, digUp, farmOf, fieldSize, harvest, inSeason, plant, plantState, seasonOf, underGlass, water, waterAround } from "./farm.js";
 import { cropIcon, harvestLine, nextSeasonLine, openBarn, openFence, openPlotPlan, openSeasonPeek, openSeedStand, plantCard, seasonTag } from "./farm-ui.js";
-import { canHarvest, keepPlan, makeRoom, plantFor, seedFor } from "./farmloop.js";
+import { canHarvest, keepPlan, makeRoom, plantFor, seedFor, setPlan } from "./farmloop.js";
+import { friendOffers, pctLabel } from "./companions.js";
+import { shownCues } from "./cue.js";
+import { drawRing, openCueBox } from "./cue-ui.js";
 import { feature } from "../prototype.js";
 /** The farm loop (prototype "farm_loop", farmloop.js): the cards replant by plan, top up seeds, make room in the barn. */
 const loopOn = () => feature("farm_loop");
@@ -79,6 +82,7 @@ export function openFarm({ changed = () => {} } = {}) {
   let pet = { x: 0, y: 0, tx: 0, ty: 0, frame: null };
   const moments = []; // {kind: "plant" | "water" | "drizzle" | "harvest", key, t0, grew}
   let flash = null;   // {key, until}
+  let cues = [];      // the rings on empty plots (prototype "decision_cues"): a friend worth planting there (companions.js)
 
   // ----- your creature among the rows -----
   if (formOf(game.creature).id !== "egg") composeCreature(describe(game.creature), { eyes: "open", mouth: "smile" }).then((c) => { pet.frame = c; }).catch(() => {});
@@ -150,6 +154,7 @@ export function openFarm({ changed = () => {} } = {}) {
     const pips = [...wrap.querySelectorAll(".farmp-chain i")];
     pips.forEach((p, i) => p.classList.toggle("on", i < Math.min(chain, CHAIN_MAX)));
     $(".farmp-chain b").textContent = chain > 1 ? `×${chain}` : "";
+    cues = shownCues(friendOffers(game, garden(game), seed));
     changed();
   }
 
@@ -234,6 +239,7 @@ export function openFarm({ changed = () => {} } = {}) {
       // much sparkling happening here with all the plants")
       if (s && s.ripe && !m && twinkling === key) { ctx.fillStyle = "#fff4b4"; for (const [dx, dy] of [[-8, -10], [8, -6], [0, -16]]) { ctx.fillRect(p.x + dx, p.y + dy, 1, 3); ctx.fillRect(p.x + dx - 1, p.y + dy + 1, 3, 1); } }
     }
+    for (const o of cues) if (!farmOf(game).plots[o.plot] && !moments.some((m) => m.key === o.plot)) { const p = at(o.plot); drawRing(ctx, p.x, p.y, 15, o.key, now); }
     for (let i = moments.length - 1; i >= 0; i--) if (now - moments[i].t0 > 2700) moments.splice(i, 1);
     if (rain) rainDrops(ctx, pic("habitat/rain.png"), 0, 0, sceneW(), sceneH(), now); // (still with "reduce motion")
     requestAnimationFrame(draw);
@@ -262,12 +268,25 @@ export function openFarm({ changed = () => {} } = {}) {
   function tapPlot(key) {
     if (busy) return;
     const s = plantState(game, key);
+    const cue = !s && cues.find((o) => o.plot === key); // (an empty plot's ring: a friend to plant there, prototype "decision_cues")
+    if (cue) { flash = { key, until: performance.now() + 420 }; sfx("tick"); friendBox(cue); return; }
     if (s && s.ripe) return;
     flash = { key, until: performance.now() + 420 };
     sfx("tick");
     const plan = loopOn() ? () => openPlotPlan(key, { changed: () => paint() }) : null;
     if (!s) { if (plan) plan(); return; }
     plantCard(key, { dig: () => digPlot(key), plan });
+  }
+  /** An empty plot's ring tapped (planting with friends, prototype "decision_cues"): a friend its neighbours help, for the
+   * next card to plant there (the plot's plan, farmloop.js), or what it would have had; "Not now" leaves it as it is. */
+  function friendBox(o) {
+    const name = t(o.crop.name);
+    const opts = [{ label: t("Plant {0} next", name), sub: o.own ? t("{0} growth here", pctLabel(o.pct)) : t("{0} growth here · a seed from the stand", pctLabel(o.pct)), on: true,
+      run: () => { setPlan(game, o.plot, o.crop.id); saveGame(); sfx("tick"); paint(); } }];
+    if (o.was) opts.push({ label: t("Keep {0}", t(o.was.crop.name)), sub: o.was.pct ? t("{0} growth here", pctLabel(o.was.pct)) : t("No friends beside it"),
+      run: () => { setPlan(game, o.plot, o.was.crop.id); saveGame(); paint(); } });
+    openCueBox({ host: $(".farmp"), key: o.key, title: t("A friend for this plot"), art: h(cropIcon(o.crop, 32)),
+      text: t("{0} and its neighbours here help each other grow. Your next card plants it.", name), options: opts });
   }
   /** Dig a plot up: it comes up and its seed goes back in the tray (farm.js digUp, as before), no word asked. */
   function digPlot(key) {

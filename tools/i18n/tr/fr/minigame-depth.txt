@@ -1,0 +1,34 @@
+# Mini-game choices: where to cast, bait by kind, planting with friends (prototypes fish_spots, farm_companions,
+# decision_cues; the owner's picks, 2026-11-30), and the Golden hour renamed Luck charm (the owner: "name it luck charm")
+4788fa9e	Voisins
+822b88ff	{0} de croissance ici
+c6a02c09	Aucun ami à côté
+ca669956	Planter {0} ensuite
+32791ba7	{0} de croissance ici · une graine de l'étal
+9cd4fa85	Un ami pour cette parcelle
+b035bc49	{0} et ses voisins s'aident à pousser ici. Ta prochaine carte le plante.
+1c6079df	Où lancer
+0bd7e917	N'importe quel appât
+67232338	Plus de poissons que tu n'as pas encore pêchés ici : {0}
+b5c95235	Seul le type de poisson qui mord change.
+60d4a33a	Le mélange habituel de l'étang.
+75598076	N'importe quel appât apporte un peu plus de chance. Chaque sorte attire ses propres poissons.
+7c5e8ca8	Eau libre
+70fbddd2	Hauts-fonds
+87b0f018	Surtout de petits poissons.
+c4f97bce	Surtout de gros poissons ; les sortes plus rares un peu moins souvent.
+584227d5	Roseaux
+672fd34e	Les sortes plus rares de chaque taille, mais des poissons plus petits.
+dd548720	Appât de racines
+6f94eb66	Les poissons de fond mordent plus.
+fc13fc55	Appât de baies
+7c66f1e2	Les poissons qui mangent en surface mordent plus.
+e64e3648	Appât de grains
+d264be14	Les poissons qui nagent entre deux eaux mordent plus.
+ce124bdf	Porte-bonheur : chance triplée
+844e467f	Porte-bonheur ! Chance triplée pendant 10 minutes.
+56048cce	La chance rend les raretés les plus hautes plus probables. Les bonnes réponses d'affilée en ajoutent, et un Porte-bonheur aussi. Les meilleures cannes s'achètent avec des perles, que l'on trouve dans les poissons plus rares.
+0800a298	Porte-bonheur
+2e1a8050	Porte-bonheur : chance {0} pendant encore {1}.
+855fbd8d	Porte-bonheur : de temps en temps, un tirage déclenche {0} minutes de chance {1}.
+30042acf	Porte-bonheur ! Chance ×{0} pendant {1} minutes

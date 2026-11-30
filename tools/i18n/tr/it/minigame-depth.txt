@@ -1,0 +1,34 @@
+# Mini-game choices: where to cast, bait by kind, planting with friends (prototypes fish_spots, farm_companions,
+# decision_cues; the owner's picks, 2026-11-30), and the Golden hour renamed Luck charm (the owner: "name it luck charm")
+4788fa9e	Vicini
+822b88ff	{0} di crescita qui
+c6a02c09	Nessun amico accanto
+ca669956	Pianta {0} dopo
+32791ba7	{0} di crescita qui · un seme dal banco
+9cd4fa85	Un amico per questo appezzamento
+b035bc49	{0} e i suoi vicini qui si aiutano a crescere. La tua prossima carta lo pianta.
+1c6079df	Dove lanciare
+0bd7e917	Qualsiasi esca
+67232338	Più pesci che qui non hai ancora preso: {0}
+b5c95235	Cambia solo il tipo di pesce che abbocca.
+60d4a33a	Il solito miscuglio dello stagno.
+75598076	Qualsiasi esca dà un po' più di fortuna. Ogni tipo attira i suoi pesci.
+7c5e8ca8	Acqua aperta
+70fbddd2	Bassi fondali
+87b0f018	Soprattutto pesci piccoli.
+c4f97bce	Soprattutto pesci grandi, i tipi più rari un po' meno spesso.
+584227d5	Canneto
+672fd34e	I tipi più rari di ogni taglia, ma pesci più piccoli.
+dd548720	Esca di radici
+6f94eb66	Abboccano di più i pesci di fondo.
+fc13fc55	Esca di bacche
+7c66f1e2	Abboccano di più i pesci che mangiano in superficie.
+e64e3648	Esca di cereali
+d264be14	Abboccano di più i pesci che nuotano a mezz'acqua.
+ce124bdf	Portafortuna: fortuna tripla
+844e467f	Portafortuna! Fortuna tripla per 10 minuti.
+56048cce	La fortuna rende più probabili le rarità più alte. Le risposte giuste di fila ne aggiungono altra, e così anche un Portafortuna. Le canne migliori si comprano con le perle, che si trovano dentro i pesci più rari.
+0800a298	Portafortuna
+2e1a8050	Portafortuna: fortuna {0} ancora per {1}.
+855fbd8d	Portafortuna: ogni tanto un'estrazione fa partire {0} minuti di fortuna {1}.
+30042acf	Portafortuna! Fortuna ×{0} per {1} minuti

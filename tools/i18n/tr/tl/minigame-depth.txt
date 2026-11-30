@@ -1,0 +1,34 @@
+# Mini-game choices: where to cast, bait by kind, planting with friends (prototypes fish_spots, farm_companions,
+# decision_cues; the owner's picks, 2026-11-30), and the Golden hour renamed Luck charm (the owner: "name it luck charm")
+4788fa9e	Mga katabi
+822b88ff	{0} na paglaki dito
+c6a02c09	Walang kaibigan sa tabi
+ca669956	Itanim ang {0} sunod
+32791ba7	{0} na paglaki dito · binhi mula sa tindahan
+9cd4fa85	Kaibigan para sa lupang ito
+b035bc49	Nagtutulungan sa paglaki ang {0} at ang mga katabi nito dito. Itatanim ito ng susunod mong card.
+1c6079df	Saan maghahagis
+0bd7e917	Kahit anong pain
+67232338	Mas marami sa mga isdang hindi mo pa nahuhuli dito: {0}
+b5c95235	Ang uri lang ng isdang kumakagat ang nagbabago.
+60d4a33a	Ang karaniwang halo ng lawa.
+75598076	Kahit anong pain ay nagdadagdag ng kaunting suwerte. Bawat uri ay humihila ng sarili nitong mga isda.
+7c5e8ca8	Bukas na tubig
+70fbddd2	Mababaw
+87b0f018	Karamihan ay maliliit na isda.
+c4f97bce	Karamihan ay malalaking isda; medyo mas madalang ang mga bihirang uri.
+584227d5	Talahiban
+672fd34e	Ang mas bihirang uri ng bawat laki, pero mas maliliit na isda.
+dd548720	Pain na ugat
+6f94eb66	Mas kumakagat ang mga isda sa ilalim.
+fc13fc55	Pain na berry
+7c66f1e2	Mas kumakagat ang mga isdang kumakain sa ibabaw.
+e64e3648	Pain na butil
+d264be14	Mas kumakagat ang mga isdang lumalangoy sa gitna.
+ce124bdf	Luck charm: triple ang suwerte
+844e467f	Luck charm! Triple ang suwerte sa loob ng 10 minuto.
+56048cce	Mas mataas ang suwerte, mas malaki ang tsansa sa mas bihirang antas. Nadadagdagan pa ito ng sunod-sunod na tamang sagot, at ng Luck charm. Perlas ang pambili ng mas magagandang pamingwit, at nasa loob ito ng mas bihirang isda.
+0800a298	Luck charm
+2e1a8050	Luck charm: suwerte {0}, {1} pa.
+855fbd8d	Luck charm: paminsan-minsan, may bunot na nagsisimula ng {0} minuto ng suwerte {1}.
+30042acf	Luck charm! Suwerte ×{0} sa loob ng {1} minuto

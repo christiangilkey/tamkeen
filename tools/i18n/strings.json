@@ -19790,6 +19790,11 @@
   "f": "web/js/game/farm-ui.js"
  },
  {
+  "id": "4788fa9e",
+  "k": "Neighbours",
+  "f": "web/js/game/farm-ui.js"
+ },
+ {
   "id": "e0b5a076",
   "k": "Next here",
   "f": "web/js/game/farm-ui.js"
@@ -19825,6 +19830,11 @@
   "f": "web/js/game/farm-ui.js"
  },
  {
+  "id": "822b88ff",
+  "k": "{0} growth here",
+  "f": "web/js/game/farm-ui.js"
+ },
+ {
   "id": "195d91a8",
   "k": "What grows here",
   "f": "web/js/game/farm-ui.js"
@@ -19832,6 +19842,11 @@
  {
   "id": "ce1506aa",
   "k": "After each harvest your cards plant this spot again with the crop you choose here.",
+  "f": "web/js/game/farm-ui.js"
+ },
+ {
+  "id": "c6a02c09",
+  "k": "No friends beside it",
   "f": "web/js/game/farm-ui.js"
  },
  {
@@ -20645,6 +20660,26 @@
   "f": "web/js/game/farmpage.js"
  },
  {
+  "id": "ca669956",
+  "k": "Plant {0} next",
+  "f": "web/js/game/farmpage.js"
+ },
+ {
+  "id": "32791ba7",
+  "k": "{0} growth here · a seed from the stand",
+  "f": "web/js/game/farmpage.js"
+ },
+ {
+  "id": "9cd4fa85",
+  "k": "A friend for this plot",
+  "f": "web/js/game/farmpage.js"
+ },
+ {
+  "id": "b035bc49",
+  "k": "{0} and its neighbours here help each other grow. Your next card plants it.",
+  "f": "web/js/game/farmpage.js"
+ },
+ {
   "id": "c50f6691",
   "k": "Off to harvest the {0}…",
   "f": "web/js/game/farmpage.js"
@@ -21280,8 +21315,13 @@
   "f": "web/js/game/fishing-ui.js"
  },
  {
-  "id": "e3ccfeef",
-  "k": "Golden hour: triple luck",
+  "id": "ce124bdf",
+  "k": "Luck charm: triple luck",
+  "f": "web/js/game/fishing-ui.js"
+ },
+ {
+  "id": "1c6079df",
+  "k": "Where to cast",
   "f": "web/js/game/fishing-ui.js"
  },
  {
@@ -21297,6 +21337,31 @@
  {
   "id": "020b4183",
   "k": "Basket",
+  "f": "web/js/game/fishing-ui.js"
+ },
+ {
+  "id": "0bd7e917",
+  "k": "Any bait",
+  "f": "web/js/game/fishing-ui.js"
+ },
+ {
+  "id": "67232338",
+  "k": "More of the fish you haven't caught here yet: {0}",
+  "f": "web/js/game/fishing-ui.js"
+ },
+ {
+  "id": "b5c95235",
+  "k": "Only which kind of fish bites changes.",
+  "f": "web/js/game/fishing-ui.js"
+ },
+ {
+  "id": "60d4a33a",
+  "k": "The pond's usual mix.",
+  "f": "web/js/game/fishing-ui.js"
+ },
+ {
+  "id": "75598076",
+  "k": "Any bait brings a little more luck. Each kind pulls toward its own fish.",
   "f": "web/js/game/fishing-ui.js"
  },
  {
@@ -21445,8 +21510,8 @@
   "f": "web/js/game/fishing-ui.js"
  },
  {
-  "id": "6a432eaa",
-  "k": "Golden hour! Triple luck for 10 minutes.",
+  "id": "844e467f",
+  "k": "Luck charm! Triple luck for 10 minutes.",
   "f": "web/js/game/fishing-ui.js"
  },
  {
@@ -21520,8 +21585,8 @@
   "f": "web/js/game/fishing-ui.js"
  },
  {
-  "id": "252b249d",
-  "k": "Luck makes the rarer tiers likelier. Right answers in a row add more, and so does a Golden hour. Better rods are bought with pearls, found inside rarer fish.",
+  "id": "56048cce",
+  "k": "Luck makes the rarer tiers likelier. Right answers in a row add more, and so does a Luck charm. Better rods are bought with pearls, found inside rarer fish.",
   "f": "web/js/game/fishing-ui.js"
  },
  {
@@ -21878,6 +21943,66 @@
   "id": "c3d13fa6",
   "k": "Nothing here is bought with money, and nothing here makes a creature stronger in battles.",
   "f": "web/js/game/fishscreen.js"
+ },
+ {
+  "id": "7c5e8ca8",
+  "k": "Open water",
+  "f": "web/js/game/fishspots.js"
+ },
+ {
+  "id": "70fbddd2",
+  "k": "Shallows",
+  "f": "web/js/game/fishspots.js"
+ },
+ {
+  "id": "87b0f018",
+  "k": "Mostly small fish.",
+  "f": "web/js/game/fishspots.js"
+ },
+ {
+  "id": "c4f97bce",
+  "k": "Mostly big fish, the rarer kinds a little less often.",
+  "f": "web/js/game/fishspots.js"
+ },
+ {
+  "id": "584227d5",
+  "k": "Reeds",
+  "f": "web/js/game/fishspots.js"
+ },
+ {
+  "id": "672fd34e",
+  "k": "The rarer kinds of each size, but smaller fish.",
+  "f": "web/js/game/fishspots.js"
+ },
+ {
+  "id": "dd548720",
+  "k": "Root bait",
+  "f": "web/js/game/fishspots.js"
+ },
+ {
+  "id": "6f94eb66",
+  "k": "Bottom feeders bite more.",
+  "f": "web/js/game/fishspots.js"
+ },
+ {
+  "id": "fc13fc55",
+  "k": "Berry bait",
+  "f": "web/js/game/fishspots.js"
+ },
+ {
+  "id": "7c66f1e2",
+  "k": "Fish that feed at the surface bite more.",
+  "f": "web/js/game/fishspots.js"
+ },
+ {
+  "id": "e64e3648",
+  "k": "Grain bait",
+  "f": "web/js/game/fishspots.js"
+ },
+ {
+  "id": "d264be14",
+  "k": "Fish that swim in between bite more.",
+  "f": "web/js/game/fishspots.js"
  },
  {
   "id": "c559bda3",
@@ -24675,8 +24800,8 @@
   "f": "web/js/game/lootview.js"
  },
  {
-  "id": "1e3dc73a",
-  "k": "Golden hour",
+  "id": "0800a298",
+  "k": "Luck charm",
   "f": "web/js/game/lootview.js"
  },
  {
@@ -24745,8 +24870,8 @@
   "f": "web/js/game/luck.js"
  },
  {
-  "id": "6126fbbe",
-  "k": "Golden hour: luck {0} for another {1}.",
+  "id": "2e1a8050",
+  "k": "Luck charm: luck {0} for another {1}.",
   "f": "web/js/game/luck.js"
  },
  {
@@ -24775,8 +24900,8 @@
   "f": "web/js/game/luck.js"
  },
  {
-  "id": "1ea7f83c",
-  "k": "Golden hour: now and then a roll starts {0} minutes of luck {1}.",
+  "id": "855fbd8d",
+  "k": "Luck charm: now and then a roll starts {0} minutes of luck {1}.",
   "f": "web/js/game/luck.js"
  },
  {
@@ -31260,8 +31385,8 @@
   "f": "web/js/pages/review.js"
  },
  {
-  "id": "f4a93bab",
-  "k": "Golden hour! Luck ×{0} for {1} minutes",
+  "id": "30042acf",
+  "k": "Luck charm! Luck ×{0} for {1} minutes",
   "f": "web/js/pages/review.js"
  },
  {

@@ -1119,8 +1119,8 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
     }
     if (lucky && lucky.golden) {
       const minutes = Math.round(GOLDEN_MS / 60000);
-      out.more.push({ chip: note("icon/luck", t("Golden hour"), `${t("Luck")} ×${GOLDEN_LUCK} · ${luckClock(GOLDEN_MS)}`, "#ffb11f", { hold: 2600 }),
-        shout: `Golden hour! Luck ×${GOLDEN_LUCK} for ${minutes} minutes` });
+      out.more.push({ chip: note("icon/luck", t("Luck charm"), `${t("Luck")} ×${GOLDEN_LUCK} · ${luckClock(GOLDEN_MS)}`, "#ffb11f", { hold: 2600 }),
+        shout: `Luck charm! Luck ×${GOLDEN_LUCK} for ${minutes} minutes` });
     }
     if (earned && earned.cleared) {
       const got = [earned.glow ? t("+{0} glow", earned.glow.toLocaleString()) : "", earned.both ? t("+{0} XP", earned.both.xp) : "",

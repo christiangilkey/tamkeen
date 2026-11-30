@@ -81,11 +81,11 @@ test("Echo Shell: on a listening day every word grows every plant more (growth, 
   const s = game([slot("echo_shell", 1)]);
   buySeeds(s, s.idle, "basil", 2, day(0));
   plant(s, "0,0", "basil", day(0));
-  plant(s, "1,0", "basil", day(0));
+  plant(s, "2,0", "basil", day(0)); // (apart: side by side, herbs help each other, prototype "farm_companions")
   s.day = { key: dayKey(day(3)), listen: ECHO_EVERY[1] - 5 };
-  assert.deepEqual(grow(s, 1, day(3)), { "0,0": GROW_PER_WORD, "1,0": GROW_PER_WORD }, "not yet a listening day: a word's usual growth");
+  assert.deepEqual(grow(s, 1, day(3)), { "0,0": GROW_PER_WORD, "2,0": GROW_PER_WORD }, "not yet a listening day: a word's usual growth");
   s.day = { key: dayKey(day(3)), listen: ECHO_EVERY[1] + 5 };
-  assert.deepEqual(grow(s, 1, day(3)), { "0,0": GROW_PER_WORD * ECHO_GROW[1], "1,0": GROW_PER_WORD * ECHO_GROW[1] });
+  assert.deepEqual(grow(s, 1, day(3)), { "0,0": GROW_PER_WORD * ECHO_GROW[1], "2,0": GROW_PER_WORD * ECHO_GROW[1] });
   assert.deepEqual(farmJobs(s, Math.random, day(3)).watered, [], "the shell waters nothing itself");
 });
 
