@@ -25,7 +25,7 @@ import { cropIcon, harvestLine, nextSeasonLine, openBarn, openFence, openPlotPla
 import { canHarvest, keepPlan, makeRoom, plantFor, seedFor, setPlan } from "./farmloop.js";
 import { friendOffers, pctLabel } from "./companions.js";
 import { shownCues } from "./cue.js";
-import { drawRing, openCueBox, ringsFor } from "./cue-ui.js";
+import { drawRing, openCueBox } from "./cue-ui.js";
 import { feature } from "../prototype.js";
 /** The farm loop (prototype "farm_loop", farmloop.js): the cards replant by plan, top up seeds, make room in the barn. */
 const loopOn = () => feature("farm_loop");
@@ -157,7 +157,6 @@ export function openFarm({ changed = () => {} } = {}) {
     pips.forEach((p, i) => p.classList.toggle("on", i < Math.min(chain, CHAIN_MAX)));
     $(".farmp-chain b").textContent = chain > 1 ? `×${chain}` : "";
     cues = shownCues(friendOffers(game, garden(game), seed));
-    ringsFor(wrap, cues.map((o) => ({ key: o.key, open: () => { flash = { key: o.plot, until: performance.now() + 420 }; sfx("tick"); friendBox(o); } }))); // (a controller's Y)
     changed();
   }
 
