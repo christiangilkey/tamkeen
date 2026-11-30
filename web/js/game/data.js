@@ -7,7 +7,7 @@
 
 import { BEASTS } from "./beasts.js";
 import { PROPS as ARENA_PROPS, TERRAIN as ARENA_GROUND, terrainArtFiles as arenaArtFiles } from "./battlemap.js";
-import { FISH, FISH_ART, RODS } from "./fishdata.js";
+import { FISH, FISH_ART, REMADE_FISH, RODS } from "./fishdata.js";
 import { feature } from "../prototype.js";
 
 /** A line's words as they stand now: with one streak (prototype "one_streak", the owner, 2026-11-29: no daily minutes
@@ -753,6 +753,7 @@ export function artFiles() {
   for (const pr of Object.values(ARENA_PROPS)) extra(pr.art, pr.size);
   // Fishing (fishdata.js): each fish, the pond's pieces, the habitat's aquarium, and the icons of its screens.
   for (const f of FISH) extra(`fish/${f.id}.png`, FISH_ART);
+  for (const id of REMADE_FISH) extra(`fish/remade/${id}.png`, FISH_ART); // (the fish redrawn by hand, prototype "aquarium_art")
   extra("fish/dock.png", [78, 52]);
   for (const [id, size] of [["aq_surface", [32, 16]], ["aq_water", [32, 16]], ["aq_deep", [32, 16]], ["aq_floor", [64, 12]], ["aq_kelp", [48, 32]], ["aq_grass", [56, 14]], ["aq_rocks", [30, 16]]]) extra(`fish/${id}.png`, size); // (the aquarium's pieces, prototype "aquarium_art")
   extra("fish/bobber.png", [8, 8]);

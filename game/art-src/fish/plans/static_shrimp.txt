@@ -1,0 +1,36 @@
+# static_shrimp (planned by hand: game/art-src/fish/plans/fish_remake.py)
+SIZE 24 16
+K=#120c18
+A=#1359c4
+B=#223a7c
+C=#2851a7
+D=#2885f1
+E=#2b6cd3
+F=#4f8fe0
+G=#62b2fa
+H=#9ed0e4
+I=#9fd8ff
+J=#b4e7fb
+L=#c7f2f9
+M=#d8f8f8
+N=#eafafe
+O=#ebfcfd
+P=#edfcfb
+Q=#ffe466
+R=#ffffff
+.................K......
+................KQK.....
+...............KQKK.....
+..............KQQQQK.K..
+.........KKKK..KKQK.KQK.
+.......KKLOPJKKKQK.KQKK.
+......KJJEGGHLMKKKKQQQQK
+.....KIEDDCAGFJRAJKKKQK.
+.....KIGBKKADADJIJJKQK..
+.....KDEK..KCKEKKKK.K...
+.....KAAKK..K.K.........
+......KAEIKK............
+.......KKKJNK...........
+..........KK............
+........................
+........................

@@ -1,0 +1,35 @@
+# eel (planned by hand: game/art-src/fish/plans/fish_remake.py)
+SIZE 24 16
+K=#120c18
+A=#2a243d
+B=#352d51
+C=#403665
+D=#4a3f7a
+E=#6845a5
+F=#715aa2
+G=#7568b0
+H=#8c6cc6
+I=#9989bd
+J=#9d87b8
+L=#b39edc
+M=#b8a9cb
+N=#d3c7db
+O=#e4daf1
+P=#ffe14a
+Q=#ffffff
+...............K........
+..............KPK.......
+.............KPQPK......
+......KKKK....KPK...KK..
+.....KNMIMKK...K...KMMK.
+....KMFPJDNMK.....KIIGK.
+...KIFPFPDPFMKK..KMIQPIK
+...KGPCCCPDPFMNKKMFFPADK
+..KIPDHHLEDDPFPMMFCDCFBK
+..KCELKKKKEBDPDPDDDBDAK.
+.KDEKK....KHBDDDPDPHLOK.
+KCDK....K..KHLCDCPHKKK..
+.KK....KPK..KKEEHHK.....
+......KPPK....KKKK......
+......KPK...............
+.......K................
