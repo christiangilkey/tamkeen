@@ -84,6 +84,7 @@ import { frameWatch, lightingLevel, stepDown } from "./lighting.js";
 import { finish as lightFinish, lightMap } from "./lighting-ui.js";
 import { DECALS, ORNAMENTS, PROPS, ROOFS, ROOF_EXTRAS, SHEETS, TILE, drawCorners, propFrame, roofRows } from "./battlemap.js";
 import { marketStall } from "./market.js";
+import { VIEW_FILES, drawView, viewLights } from "./roomview.js";
 
 const [W, H] = HABITAT.size;
 const STAGE_LABEL = { egg: "Egg", hatchling: "Hatchling", juvenile: "Juvenile" };
@@ -469,6 +470,7 @@ export function habitat() {
   // the room's own sky, seen through its window and doorway: a plain sun and moon and white clouds (the owner: "normal
   // clouds and sun", not the old neon ones, which the other scenes keep)
   for (const k of ["sun", "moon", "cloud_1", "cloud_2"]) files[`room_${k}`] = `room/sky_${k}.png`;
+  Object.assign(files, VIEW_FILES); // the view through the window and doorway (roomview.js; the owner, 2026-11-30)
   files.mailbox = "room/mailbox.png"; files.mailboxFlag = "room/mailbox_flag.png"; // (slice 4) // (prototype "habitat_room")
   // (each asked for again after a failed load, as render.artCache does, until it comes: a blip never leaves a hole)
   const loadArt = (k, f) => loadImage(f).then((img) => { if (img) art[k] = img; else setTimeout(() => { if (!disposed) loadArt(k, f); }, 21000); });
@@ -1465,9 +1467,10 @@ export function habitat() {
       }
     }
     // (in the room only the far view shows, through the window and the doorway, then the room over it)
-    if (inRoom()) drawHillsFront();
+    if (inRoom() && !drawView(ctx, art)) drawHillsFront(); // (the old hills stand in until the view has loaded)
     if (art.rain && rainy() && !outside()) rainDrops(ctx, art.rain, 0, 0, W, H, now, { splash: false }); // (not indoors: only seen through the window; outside it falls over everything, below)
     if (dark && !outside()) nightShade(ctx, 0, 0, W, H, dark); // (outside: over everything, below)
+    if (inRoom() && dark) viewLights(ctx, art, dark);
     if (doorT > 0) doorT -= dt;
     if (inRoom() && art.room) {
       if (!drawDecorRoom(ctx, game)) ctx.drawImage(art.room, 0, 0); // (prototype "cottage_decor": its floor, wall, curtains, rugs, lights)

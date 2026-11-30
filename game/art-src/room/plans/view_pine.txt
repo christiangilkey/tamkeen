@@ -1,0 +1,37 @@
+# view_pine (planned by hand: game/art-src/room/plans/window_view.py)
+SIZE 12 24
+A=#120c18
+B=#4a9454
+C=#266640
+D=#347c48
+E=#1c503a
+F=#143c34
+G=#0e2a2c
+H=#0a1a22
+I=#140a266e
+J=#6e4a30
+L=#3e2820
+....ABCA....
+....ADEA....
+....ACEA....
+....ACEA....
+...ACDCFA...
+...ACCEEA...
+...ADCEFA...
+...ACCEFA...
+...ACDEEA...
+..ACEDEGFA..
+..ACCDEFFA..
+..ACCCEFFA..
+.ACDCCCFGA..
+..ACCCEFFA..
+.ACCDCEFFGA.
+.AEDCCEEGGA.
+.AFECEFFFAGA
+.ABCGGEFFFA.
+.ACCEEEFFGA.
+ACEEEEFGGGGA
+AGFFFGHGGGA.
+.AAIIJLIII..
+..IIIJLIIII.
+...IIIIIII..

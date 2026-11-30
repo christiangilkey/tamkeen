@@ -1,0 +1,18 @@
+# view_fence (planned by hand: game/art-src/room/plans/window_view.py)
+SIZE 12 9
+A=#cc9e62
+B=#b28048
+C=#7a4e2c
+D=#966636
+E=#5e3a22
+F=#46291a
+G=#140a266e
+ABC.........
+BDE.........
+BDEBBAABBBAB
+BEEFCCCCEECC
+BDE.........
+BBEBABABBBAA
+BDEFEEECECCC
+BDE.........
+GGG.........

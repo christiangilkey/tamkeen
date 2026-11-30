@@ -1,0 +1,29 @@
+# view_village (planned by hand: game/art-src/room/plans/window_view.py)
+SIZE 16 7
+A=#aaa0a4
+B=#605868
+C=#cc6e40
+D=#b45430
+E=#9a3e26
+F=#dcb652
+G=#c69c3c
+H=#ac802e
+I=#7c2c1e
+J=#5c1e18
+L=#8c6424
+M=#6a481c
+N=#d8caa8
+O=#baa98c
+P=#433c4e
+Q=#317c3c
+R=#6e5e52
+S=#46291a
+T=#4e884c
+U=#3c7646
+.....AB.........
+..CCCCB.........
+.DDDEEE..FFFGHF.
+IIIIIIJILMLHLLML
+.NNNNOO..NNNNOO.
+.NPNPOOQ.NNPNRO.
+.NNSNOOTUNNNNSO.

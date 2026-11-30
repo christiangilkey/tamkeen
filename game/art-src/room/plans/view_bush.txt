@@ -1,0 +1,23 @@
+# view_bush (planned by hand: game/art-src/room/plans/window_view.py)
+SIZE 12 8
+A=#120c18
+B=#92ca62
+C=#66b04e
+D=#c0e07c
+E=#ffffff
+F=#d2ccd8
+G=#469644
+H=#ecb4fa
+I=#9a3ec0
+J=#317c3c
+L=#246236
+M=#12322a
+N=#140a266e
+...AAAAAA...
+..ABBBBCCAA.
+.ABDBBEFGEFA
+ADDHIGBBBCGA
+ADBBCGDBHIJA
+AGGJGEFCGJLA
+AJCJJLLGLMLN
+..NNNNNNNNN.
