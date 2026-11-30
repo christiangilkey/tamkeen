@@ -12,7 +12,7 @@ import es from "../../web/js/rails/es.js";
 
 const dice = (seed = 3) => { let s = seed; return () => (s = (s * 16807) % 2147483647) / 2147483647; };
 async function say(talk, text, similar = null) {
-  const m = await matchIntent(text, intentsNow(talk), similar);
+  const m = await matchIntent(text, intentsNow(talk), similar, talk.lang);
   const r = railsTurn(talk, text, m);
   return { ...r, mine: talk.turns[talk.turns.length - 2], theirs: talk.turns[talk.turns.length - 1] };
 }
@@ -161,6 +161,26 @@ test("keywords: word starts, exact words, a typing slip, not a loose match", () 
   assert.ok(!notInLanguage("Un café, please", "es"));
   assert.ok(notInLanguage("hello", "ar"), "another alphabet: no Arabic letters at all");
   assert.ok(!notInLanguage("I want a coffee", "en"));
+});
+
+test("Spanish word lists: Latin American words count for the keys, and the new scripts run by keywords", async () => {
+  assert.equal(keyScore("Un jugo de naranja", es.scenarios.cafe.intents.drink, "es"), 1, "jugo for zumo");
+  assert.equal(keyScore("Un jugo de naranja", es.scenarios.cafe.intents.drink), 0, "only with the language's lists");
+  assert.equal(keyScore("¿Dónde tomo el colectivo?", { keys: [["autobus"]] }, "es"), 1);
+  const runs = {
+    hello: ["Hola, me llamo Tom.", "¿Cómo te llamas?", "¿De dónde eres?", "Bueno, ¡hasta luego!"],
+    market: ["Un kilo de duraznos, por favor", "¿A cuánto están?", "¿A qué hora cierra?"],
+    train: ["Un billete para Valencia, por favor", "¿A qué hora sale el próximo tren?", "¿De qué andén sale?", "¿Cuánto cuesta el billete?"],
+    clinic: ["Me duele la cabeza", "Quería pedir cita", "¿Qué tengo que llevar?", "Vale, mañana a las nueve"],
+  };
+  for (const [id, lines] of Object.entries(runs)) {
+    const t = newRails(id, { lang: "es", rand: dice() });
+    railsOpening(t);
+    for (const l of lines) await say(t, l);
+    assert.equal(t.done.length, t.goals.length, `${id}: every goal by keywords alone (${t.done.join(",")})`);
+    assert.ok(t.ended, `${id} closes`);
+    assert.ok(!t.turns.some((x) => /{w+}/.test(x.text)), `${id}: every fact put in`);
+  }
 });
 
 test("the screens offer rails only where a script exists, and the model is the learner's choice", () => {

@@ -919,7 +919,7 @@ export function conversePanel2(box, lang, { classic } = {}) {
       try {
         let a;
         if (talk.rails) {
-          const m = await matchIntent(text, intentsNow(talk), similarity());
+          const m = await matchIntent(text, intentsNow(talk), similarity(), talk.lang);
           if (!live()) return;
           a = railsTurn(talk, text, m);
         } else {

@@ -55,6 +55,22 @@ export function fold(s) {
   return bare(s).normalize("NFD").replace(/\p{M}+/gu, "");
 }
 const words = (s) => fold(s).split(" ").filter(Boolean);
+
+// The language's word lists (`words` in rails/<lang>.js: groups of words that mean the same here, such as Spain's
+// and Latin America's: móvil, celular). A key also matches any word of its group. Per language, so a language the
+// understanding model knows less well can lean on longer lists (the owner: "different for the different languages").
+const SYNONYMS = new Map();
+function synonymsOf(lang) {
+  if (!SYNONYMS.has(lang)) {
+    const map = new Map();
+    for (const group of packOf(lang).words || []) {
+      const folded = group.map(fold);
+      for (const w of folded) map.set(w, folded.filter((x) => x !== w));
+    }
+    SYNONYMS.set(lang, map);
+  }
+  return SYNONYMS.get(lang);
+}
 /** Does a word of the reply count as `key`? The key's start: "reserv" matches "reserva", "reservé"; a key of six
  * letters or more also matches a typing slip (one letter wrong, the first one right). "word=" is that word exactly. */
 function hits(tokens, key) {
@@ -73,12 +89,15 @@ function near(a, b) { // at most one letter different (same length or one missin
   }
   return d + (a.length - i) + (b.length - j) <= 1;
 }
-/** The share of an intent's key groups the reply has (each group: any one of its words). 0 with no keys. */
-export function keyScore(text, intent) {
+/** The share of an intent's key groups the reply has (each group: any one of its words, or a word the language's
+ * lists give for it). 0 with no keys. */
+export function keyScore(text, intent, lang = "") {
   const groups = intent.keys || [];
   if (!groups.length) return 0;
   const t = words(text);
-  return groups.filter((g) => g.some((k) => hits(t, k))).length / groups.length;
+  const syn = lang ? synonymsOf(lang) : null;
+  const any = (k) => hits(t, k) || (!!syn && !String(k).endsWith("=") && (syn.get(fold(k)) || []).some((w) => hits(t, w)));
+  return groups.filter((g) => g.some(any)).length / groups.length;
 }
 
 export const ACCEPT = 0.87;   // the model: a meaning this close is accepted
@@ -87,24 +106,30 @@ export const MARGIN = 0.012;
 
 /**
  * Which of `intents` ({id, examples, keys}) the reply means: {id, score, how} or null. `similar(text)` (optional,
- * understand.js) gives, for each intent, how close the reply is to its nearest example (0..1).
+ * understand.js) gives, for each intent, how close the reply is to its nearest example (0..1). `lang`: whose word
+ * lists the keywords may use.
  */
-export async function matchIntent(text, intents, similar = null) {
+export async function matchIntent(text, intents, similar = null, lang = "") {
   if (!intents.length || !fold(text)) return null;
-  const kw = intents.map((it) => keyScore(text, it));
+  const kw = intents.map((it) => keyScore(text, it, lang));
   if (similar) {
     const sims = await similar(text, intents);
+    // (an intent marked needKeys, such as "could you repeat?", must also have one of its words: a short, general
+    // meaning would otherwise draw in other questions)
     const scored = intents.map((it, i) => ({ id: it.id, score: sims[i] + (kw[i] === 1 ? 0.03 : kw[i] > 0 ? 0.01 : 0) }))
+      .filter((x, i) => !intents[i].needKeys || kw[i] > 0)
       .sort((a, b) => b.score - a.score);
     const [best, next] = scored;
+    if (!best) return null;
     const gap = next ? best.score - next.score : 1;
     if (best.score >= ACCEPT || (best.score >= NEAR && gap >= MARGIN)) return { ...best, how: "model" };
     // (the model unsure: a full keyword match still counts)
   }
   const full = intents.map((it, i) => (kw[i] === 1 ? it.id : null)).filter(Boolean);
   if (full.length === 1) return { id: full[0], score: 1, how: "keys" };
-  if (full.length > 1) { // the one with more key groups is the more specific
-    const pick = intents.filter((it) => full.includes(it.id)).sort((a, b) => (b.keys || []).length - (a.keys || []).length)[0];
+  if (full.length > 1) { // a goal still open first, then the one with more key groups (the more specific)
+    const pick = intents.filter((it) => full.includes(it.id))
+      .sort((a, b) => (a.reached ? 1 : 0) - (b.reached ? 1 : 0) || (b.keys || []).length - (a.keys || []).length)[0];
     return { id: pick.id, score: 1, how: "keys" };
   }
   return null;
@@ -187,7 +212,7 @@ export function intentsNow(talk) {
   for (const [id, it] of Object.entries(talk.script.intents)) {
     if (it.after && !it.after.every((g) => talk.done.includes(g))) continue;
     if (it.twist && talk.twist !== "given") continue;
-    list.push({ id, ...it });
+    list.push({ id, ...it, reached: !!it.goal && talk.done.includes(it.goal) });
   }
   for (const [id, it] of Object.entries(common)) list.push({ id: `common:${id}`, ...it });
   return list;

@@ -11,7 +11,7 @@ const common = {
     keys: [["hola", "buenos dias", "buenas"]], reply: [["¡Hola! Dígame.", "Hello! Go ahead."]] },
   thanks: { examples: [["Gracias.", "Thanks."], ["Muchas gracias.", "Thank you very much."], ["Muy amable.", "Very kind."]],
     keys: [["gracias", "amable"]], reply: [["De nada.", "You're welcome."], ["A usted.", "Thank you."]] },
-  repeat: { examples: [["¿Puede repetir, por favor?", "Could you repeat, please?"], ["¿Cómo dice?", "Sorry, what did you say?"], ["Más despacio, por favor.", "More slowly, please."], ["Perdón, no le entiendo.", "Sorry, I don't understand you."]],
+  repeat: { needKeys: true, examples: [["¿Puede repetir, por favor?", "Could you repeat, please?"], ["¿Cómo dice?", "Sorry, what did you say?"], ["Más despacio, por favor.", "More slowly, please."], ["Perdón, no le entiendo.", "Sorry, I don't understand you."]],
     keys: [["repet", "despacio", "como dice", "no entiendo", "no le entiendo"]] },
   no: { examples: [["No, nada más.", "No, nothing else."], ["No, gracias.", "No, thanks."], ["Nada más, gracias.", "Nothing else, thanks."]],
     keys: [["nada mas", "no gracias"]], reply: [["Muy bien.", "Very well."]] },
@@ -193,4 +193,145 @@ const booking = {
   phrases: [["Tengo la confirmación aquí.", "I have the confirmation here."], ["¿Qué solución me puede ofrecer?", "What solution can you offer me?"], ["Entiendo, pero…", "I understand, but…"]],
 };
 
-export default { lang: "es", common, say, rules, scenarios: { cafe, taxi, hotel, booking } };
+const hello = {
+  person: "Vecina",
+  facts: {
+    name: [["Lucía", "Lucía"], ["Marta", "Marta"], ["Carmen", "Carmen"]],
+    from: [["de Madrid", "from Madrid"], ["de un pueblo pequeño del norte", "from a small village in the north"], ["de un pueblo de la costa", "from a town on the coast"]],
+    when: [["la semana pasada", "last week"], ["hace dos días", "two days ago"], ["a principios de mes", "at the start of the month"]],
+  },
+  open: [["¡Hola! Soy la nueva vecina del tercero.", "Hi! I'm the new neighbour on the third floor."], ["Hola, buenos días. Creo que somos vecinos.", "Hello, good morning. I think we're neighbours."]],
+  intents: {
+    me: { goal: "g1", examples: [["Hola, me llamo Tom.", "Hi, my name is Tom."], ["Encantado, soy Ana.", "Nice to meet you, I'm Ana."], ["Buenos días, yo soy David.", "Good morning, I'm David."],
+      ["Hola, mi nombre es Sara.", "Hello, my name is Sara."], ["Mucho gusto, me llamo Pedro.", "Pleased to meet you, my name is Pedro."]],
+    keys: [["me llamo", "soy", "mi nombre"]], reply: [["¡Encantada! Yo me llamo {name}.", "Nice to meet you! My name is {name}."]] },
+    name: { goal: "g2", examples: [["¿Cómo te llamas?", "What's your name?"], ["¿Cómo se llama usted?", "What's your name? (formal)"], ["¿Y tú, cómo te llamas?", "And you, what's your name?"],
+      ["¿Cuál es tu nombre?", "What is your name?"], ["¿Y tú quién eres?", "And who are you?"], ["¿Y usted?", "And you?"]],
+    keys: [["como te llamas", "como se llama", "tu nombre", "su nombre", "quien eres"]], reply: [["Me llamo {name}.", "My name is {name}."]] },
+    from: { goal: "g3", examples: [["¿De dónde eres?", "Where are you from?"], ["¿De dónde es usted?", "Where are you from? (formal)"], ["¿Eres de aquí?", "Are you from here?"],
+      ["¿De qué parte eres?", "What part are you from?"], ["¿Dónde vivías antes?", "Where did you live before?"]],
+    keys: [["de donde", "eres de", "es de aqui", "de que parte", "vivias antes"]], reply: [["Soy {from}. Me mudé aquí {when}.", "I'm {from}. I moved here {when}."]] },
+    bye: { goal: "g4", examples: [["Bueno, encantado. ¡Hasta luego!", "Well, nice to meet you. See you!"], ["Me tengo que ir. ¡Adiós!", "I have to go. Bye!"], ["¡Nos vemos!", "See you!"],
+      ["Mucho gusto. ¡Que tengas un buen día!", "Pleased to meet you. Have a good day!"], ["Hasta pronto, vecina.", "See you soon, neighbour."],
+      ["Bueno, me voy. Un placer.", "Well, I'm off. A pleasure."], ["Un placer conocerte. ¡Hasta otra!", "A pleasure to meet you. Until next time!"]],
+    keys: [["adios", "hasta luego", "hasta pronto", "nos vemos", "buen dia", "me tengo que ir", "me voy", "un placer"]], reply: [["¡Hasta luego! Ya nos veremos por la escalera.", "See you! We'll see each other on the stairs."]] },
+  },
+  nudge: { g1: [["¿Y tú, cómo te llamas?", "And you, what's your name?"]] },
+  close: [["¡Bienvenido al edificio!", "Welcome to the building!"]],
+  warmup: { point: "Me llamo… · ¿De dónde eres?", meaning: "Introducing yourself and asking where someone is from.",
+    examples: [{ text: "Hola, me llamo Ana. ¿Y tú?", meaning: "Hi, my name is Ana. And you?" }, { text: "¿De dónde eres?", meaning: "Where are you from?" }],
+    practice: [{ prompt: "Hi, my name is Tom.", answer: "Hola, me llamo Tom.", meaning: "Hi, my name is Tom." },
+      { prompt: "What's your name?", answer: "¿Cómo te llamas?", meaning: "What's your name?" },
+      { prompt: "Where are you from?", answer: "¿De dónde eres?", meaning: "Where are you from?" }] },
+  phrases: [["Encantado / Encantada.", "Nice to meet you."], ["Soy el nuevo vecino del segundo.", "I'm the new neighbour on the second floor."], ["Ya nos veremos.", "We'll see each other around."]],
+};
+
+const market = {
+  person: "Frutero",
+  facts: {
+    fruit: [["manzanas, naranjas y uvas", "apples, oranges and grapes"], ["plátanos, melocotones e higos", "bananas, peaches and figs"], ["naranjas, dátiles y granadas", "oranges, dates and pomegranates"]],
+    price: [["dos euros", "two euros"], ["dos cincuenta", "two fifty"], ["tres euros", "three euros"]],
+    close: [["a las dos", "at two"], ["a las cinco", "at five"], ["cuando se pone el sol", "at sunset"]],
+  },
+  open: [["¡Buenos días! ¿Qué le pongo?", "Good morning! What can I get you?"], ["¡Hola! Hoy tengo {fruit}, muy buenas.", "Hello! Today I have {fruit}, very good ones."]],
+  intents: {
+    want: { goal: "g1", examples: [["Un kilo de naranjas, por favor.", "A kilo of oranges, please."], ["Quiero manzanas.", "I'd like apples."], ["¿Me pone medio kilo de uvas?", "Could I have half a kilo of grapes?"],
+      ["Póngame unos plátanos.", "Give me some bananas."], ["¿Tiene fresas?", "Do you have strawberries?"], ["Quería dos kilos de higos.", "I'd like two kilos of figs."]],
+    keys: [["kilo", "manzana", "naranja", "uva", "platano", "melocoton", "higo", "datil", "granada", "fresa", "pera", "fruta", "quiero", "pongame", "me pone"]],
+    reply: [["Muy bien, aquí tiene. Hoy tengo {fruit}.", "Very good, here you are. Today I have {fruit}."]] },
+    price: { goal: "g2", examples: [["¿Cuánto cuesta el kilo?", "How much is a kilo?"], ["¿A cuánto están?", "How much are they?"], ["¿Cuánto es?", "How much is it?"],
+      ["¿Qué precio tienen las naranjas?", "What price are the oranges?"], ["¿Cuánto le debo?", "How much do I owe you?"],
+      ["¿A cómo sale el kilo?", "What does a kilo come to?"], ["¿Y eso a cómo está?", "And how much is that?"]],
+    keys: [["cuesta", "cuanto", "precio", "debo", "a cuanto", "a como"]], reply: [["Están a {price} el kilo.", "They're {price} a kilo."]] },
+    hours: { goal: "g3", examples: [["¿A qué hora cierra?", "What time do you close?"], ["¿Hasta cuándo está abierto?", "Until when are you open?"], ["¿Cuándo cierra el puesto?", "When does the stall close?"],
+      ["¿Está abierto esta tarde?", "Are you open this afternoon?"]],
+    keys: [["cierra", "abierto", "hasta cuando", "a que hora", "horario"]], reply: [["Cerramos {close}.", "We close {close}."]] },
+  },
+  nudge: { g2: [["¿Algo más?", "Anything else?"]], g3: [["¿Algo más?", "Anything else?"]] },
+  close: [["¡Gracias, que vaya bien!", "Thanks, all the best!"]],
+  warmup: { point: "un kilo de… · ¿A cuánto está?", meaning: "Buying by weight and asking the price at a market.",
+    examples: [{ text: "Medio kilo de uvas, por favor.", meaning: "Half a kilo of grapes, please." }, { text: "¿A cuánto están las naranjas?", meaning: "How much are the oranges?" }],
+    practice: [{ prompt: "A kilo of apples, please.", answer: "Un kilo de manzanas, por favor.", meaning: "A kilo of apples, please." },
+      { prompt: "How much are they?", answer: "¿A cuánto están?", meaning: "How much are they?" },
+      { prompt: "What time do you close?", answer: "¿A qué hora cierra?", meaning: "What time do you close?" }] },
+  phrases: [["¿Me pone…?", "Could I have…?"], ["¿A cuánto está el kilo?", "How much is a kilo?"], ["Nada más, gracias.", "Nothing else, thanks."]],
+};
+
+const train = {
+  person: "Taquillera",
+  facts: {
+    time: [["a las 14:20", "at 14:20"], ["a las 15:05", "at 15:05"], ["a las 16:45", "at 16:45"]],
+    platform: [["el andén dos", "platform two"], ["el andén cinco", "platform five"], ["el andén siete", "platform seven"]],
+    price: [["veinticuatro euros", "twenty-four euros"], ["treinta y un euros", "thirty-one euros"], ["dieciocho euros", "eighteen euros"]],
+  },
+  open: [["Buenas tardes. ¿Adónde quiere ir?", "Good afternoon. Where would you like to go?"], ["Hola, dígame.", "Hello, go ahead."]],
+  intents: {
+    where: { goal: "g1", examples: [["Quiero ir a Sevilla.", "I want to go to Seville."], ["Un billete para Valencia, por favor.", "A ticket to Valencia, please."], ["Voy a Barcelona hoy.", "I'm going to Barcelona today."],
+      ["¿Hay trenes para Toledo?", "Are there trains to Toledo?"], ["Necesito ir a Málaga esta tarde.", "I need to go to Málaga this afternoon."]],
+    keys: [["ir a", "voy a", "billete para", "un billete", "viajar a", "trenes para"]], reply: [["Muy bien.", "Very good."]] },
+    when: { goal: "g2", examples: [["¿A qué hora sale el próximo tren?", "What time does the next train leave?"], ["¿Cuándo sale?", "When does it leave?"], ["¿Hay un tren pronto?", "Is there a train soon?"],
+      ["¿A qué hora es el siguiente?", "What time is the next one?"]],
+    keys: [["sale", "proximo", "siguiente", "a que hora", "cuando"]], reply: [["El próximo sale {time}.", "The next one leaves {time}."]] },
+    platform: { goal: "g3", examples: [["¿De qué andén sale?", "Which platform does it leave from?"], ["¿Qué andén es?", "Which platform is it?"], ["¿Dónde cojo el tren?", "Where do I catch the train?"],
+      ["¿Por qué vía sale?", "Which track does it leave from?"]],
+    keys: [["anden", "via", "donde cojo", "donde tomo", "plataforma"]], reply: [["Sale de {platform}.", "It leaves from {platform}."]] },
+    buy: { goal: "g4", examples: [["¿Cuánto cuesta el billete?", "How much is the ticket?"], ["Un billete de ida, por favor. ¿Cuánto es?", "A single ticket, please. How much is it?"], ["Lo compro.", "I'll buy it."],
+      ["Uno de ida y vuelta, por favor.", "A return, please."], ["¿Puedo pagar con tarjeta?", "Can I pay by card?"]],
+    keys: [["cuesta", "cuanto", "precio", "ida", "compro", "pagar", "tarjeta"]], reply: [["El billete de ida cuesta {price}. Aquí tiene.", "A single ticket costs {price}. Here you are."]] },
+  },
+  nudge: { g1: [["¿Adónde va?", "Where are you going?"]], g2: [["¿Algo más?", "Anything else?"]], g3: [["¿Algo más?", "Anything else?"]], g4: [["¿Le saco el billete?", "Shall I get you the ticket?"]] },
+  close: [["¡Buen viaje!", "Have a good trip!"]],
+  warmup: { point: "¿A qué hora sale…? · un billete de ida", meaning: "Asking when a train leaves and buying a single (ida) or return (ida y vuelta) ticket.",
+    examples: [{ text: "¿A qué hora sale el próximo tren a Sevilla?", meaning: "What time does the next train to Seville leave?" }, { text: "Un billete de ida y vuelta, por favor.", meaning: "A return ticket, please." }],
+    practice: [{ prompt: "A ticket to Valencia, please.", answer: "Un billete para Valencia, por favor.", meaning: "A ticket to Valencia, please." },
+      { prompt: "What time does the next train leave?", answer: "¿A qué hora sale el próximo tren?", meaning: "What time does the next train leave?" },
+      { prompt: "Which platform does it leave from?", answer: "¿De qué andén sale?", meaning: "Which platform does it leave from?" }] },
+  phrases: [["Un billete de ida y vuelta.", "A return ticket."], ["¿Tiene descuento para jóvenes?", "Is there a discount for young people?"], ["¿Es directo?", "Is it direct?"]],
+};
+
+const clinic = {
+  person: "Recepcionista",
+  facts: {
+    slot: [["mañana a las nueve y cuarto", "tomorrow at a quarter past nine"], ["pasado mañana a las cuatro y media de la tarde", "the day after tomorrow at half past four in the afternoon"],
+      ["esta tarde a las seis menos cuarto", "this afternoon at a quarter to six"]],
+    bring: [["el DNI y la tarjeta del seguro", "your ID card and insurance card"], ["el DNI y los medicamentos que tome", "your ID card and any medicine you take"],
+      ["la tarjeta del seguro, y venga diez minutos antes", "your insurance card, and come ten minutes early"]],
+  },
+  open: [["Centro médico, buenos días. ¿En qué puedo ayudarle?", "Medical centre, good morning. How can I help you?"]],
+  intents: {
+    ill: { goal: "g1", examples: [["Me encuentro mal. Tengo fiebre.", "I feel unwell. I have a fever."], ["Me duele mucho la cabeza.", "I have a bad headache."], ["Tengo tos y dolor de garganta.", "I have a cough and a sore throat."],
+      ["Estoy enfermo desde ayer.", "I've been ill since yesterday."], ["Me duele el estómago.", "My stomach hurts."], ["Necesito ver a un médico.", "I need to see a doctor."]],
+    keys: [["duele", "dolor", "fiebre", "tos", "enferm", "mal", "medico", "gripe", "mareo", "vomit"]], reply: [["Vaya, lo siento.", "Oh, I'm sorry."]] },
+    when: { goal: "g2", examples: [["¿Cuándo puede verme el médico?", "When can the doctor see me?"], ["¿Tiene cita para hoy?", "Do you have an appointment today?"], ["Quería pedir cita.", "I'd like to make an appointment."],
+      ["¿Cuál es la primera cita libre?", "What's the first free appointment?"]],
+    keys: [["cita", "cuando", "hoy", "hueco", "libre", "verme"]], reply: [["La primera cita libre es {slot}.", "The first free appointment is {slot}."]] },
+    bring: { goal: "g3", examples: [["¿Qué tengo que llevar?", "What do I need to bring?"], ["¿Necesito traer algo?", "Do I need to bring anything?"], ["¿Tengo que llevar algún documento?", "Do I have to bring any documents?"]],
+    keys: [["llevar", "traer", "document", "necesito algo"]], reply: [["Traiga {bring}.", "Bring {bring}."]] },
+    confirm: { goal: "g4", after: ["g2"], examples: [["Entonces, mañana a las nueve y cuarto, ¿verdad?", "So, tomorrow at a quarter past nine, right?"], ["Vale, pasado mañana a las cuatro y media.", "OK, the day after tomorrow at half past four."],
+      ["Perfecto, esta tarde a las seis menos cuarto.", "Perfect, this afternoon at a quarter to six."], ["De acuerdo, apuntado: mañana por la mañana.", "All right, noted: tomorrow morning."]],
+    keys: [["manana", "pasado", "esta tarde"], ["a las", "por la", "verdad", "vale", "perfecto", "de acuerdo", "apuntado"]], reply: [["Eso es. Le esperamos.", "That's right. We'll see you then."]] },
+  },
+  nudge: { g1: [["¿Qué le pasa?", "What's the matter?"]], g2: [["¿Quiere pedir cita?", "Would you like an appointment?"]], g4: [["¿Le va bien?", "Does that suit you?"]] },
+  close: [["¡Que se mejore!", "Get well soon!"]],
+  warmup: { point: "me duele… · tengo fiebre", meaning: "Saying what is wrong: me duele (it hurts me) with the body part, tengo with a symptom.",
+    examples: [{ text: "Me duele la cabeza.", meaning: "My head hurts." }, { text: "Tengo fiebre desde ayer.", meaning: "I've had a fever since yesterday." }],
+    practice: [{ prompt: "I have a sore throat.", answer: "Me duele la garganta.", meaning: "My throat hurts." },
+      { prompt: "I'd like to make an appointment.", answer: "Quería pedir cita.", meaning: "I'd like to make an appointment." },
+      { prompt: "What do I need to bring?", answer: "¿Qué tengo que llevar?", meaning: "What do I need to bring?" }] },
+  phrases: [["Quería pedir cita.", "I'd like to make an appointment."], ["Me encuentro mal.", "I feel unwell."], ["¿Me lo puede repetir?", "Could you repeat that for me?"]],
+};
+
+/**
+ * The language's word lists: words that mean the same here, Spain's and Latin America's (rails.js: a key also matches
+ * the other words of its group). Folded when used, so accents don't matter.
+ */
+const words = [
+  ["movil", "celular", "telefono"], ["zumo", "jugo"], ["coche", "carro", "auto"], ["billete", "boleto", "pasaje"],
+  ["vale", "ok", "okay", "bueno", "de acuerdo"], ["ordenador", "computadora", "computador"], ["habitacion", "cuarto", "pieza"],
+  ["bocadillo", "sandwich", "emparedado", "torta"], ["camarero", "mesero", "mozo"], ["autobus", "bus", "camion", "colectivo", "guagua"],
+  ["piso", "apartamento", "departamento"], ["coger", "tomar", "agarrar"], ["platano", "banana", "banano", "guineo"],
+  ["melocoton", "durazno"], ["anden", "plataforma", "via"], ["cita", "turno", "consulta"], ["fresa", "frutilla"],
+  ["dni", "identificacion", "cedula", "pasaporte"], ["cuenta", "factura"], ["aparcar", "estacionar", "parquear"],
+];
+
+export default { lang: "es", common, say, rules, words, scenarios: { cafe, taxi, hotel, booking, hello, market, train, clinic } };
