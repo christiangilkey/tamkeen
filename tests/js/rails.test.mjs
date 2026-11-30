@@ -484,3 +484,35 @@ test("Standard Arabic Level 2: every role-play with its complication, by keyword
   // Level 2 is written without vowel marks
   assert.doesNotMatch(ar.scenarios.flight.open[0][0], MARKS);
 });
+
+test("Standard Arabic guided tasks and topic chats: all there, well formed, checked for sure", async () => {
+  const guidedIds = Object.entries(RAILS_FIT).filter(([, v]) => v === "guided").map(([k]) => k);
+  assert.deepEqual(Object.keys(ar.guided).sort(), guidedIds.sort());
+  assert.deepEqual(Object.keys(ar.topics).sort(), Object.keys(es.topics).sort(), "the same Free chat topics as Spanish");
+  for (const [id, sc] of Object.entries(ar.guided)) {
+    assert.deepEqual(sc.steps.map((st) => st.goal), goalsOf(scenario(id)).map((g) => g.id), `${id}: a step per goal`);
+    for (let k = 0; k < 4; k++) {
+      const talk = newRails(id, { lang: "ar", rand: dice(k + 1) });
+      const open = railsOpening(talk);
+      assert.ok(!/\{\w+\}/.test(open.text + open.meaning), `${id}: the opening is filled in`);
+      assert.ok(!/\{\w+\}/.test(railsHint(talk).full), `${id}: the model answer is filled in`);
+    }
+  }
+  const talk = newRails("suppose", { lang: "ar", rand: dice(1) });
+  railsOpening(talk);
+  let r = await say(talk, "نعم");
+  assert.equal(r.mine.effort, "low", "too short asks for more");
+  r = await say(talk, "لو اختفى الإنترنت غدا لتوقفت البنوك والشركات عن العمل");
+  assert.deepEqual(r.ticked, ["g1"]);
+  const checks = r.mine.checks.map((c) => `${c.ok ? "+" : "-"}${c.text}`).join(" | ");
+  assert.match(checks, /\+لو/);
+  assert.match(checks, /\+What would follow \(لـ or سـ\): لتوقفت/);
+  // topic chat: "وأنت؟" gets the friend's own answer
+  const chat = newRails("topic:chat", { lang: "ar", rand: dice() });
+  railsOpening(chat);
+  r = await say(chat, "بخير، وأنت؟");
+  assert.match(r.theirs.text, /^أنا بخير، لكن عندي عمل كثير/);
+  // set phrases with ذلك are left alone
+  assert.equal(applyRules("ومع ذلك الحياة صعبة", "ar").text, "ومع ذلك الحياة صعبة");
+  assert.equal(applyRules("بعد ذلك الرحلة", "ar").text, "بعد ذلك الرحلة");
+});

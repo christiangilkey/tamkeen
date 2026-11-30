@@ -8944,7 +8944,10 @@ a ة word, an adjective after a ة noun or هي, ال on the listed nouns, the d
 هي; names, impersonal verbs, verbs with an ending and every dialect form are left alone. `WORDS` lists dialect words
 (بدي، شو، هلق، قديش…) as meaning the same, so they are understood and never corrected. The learner is spoken to as أَنْتَ.
 In English explanations Arabic runs are set apart with Unicode isolates (conversepanel2 `bidi`), and an Arabic line in
-the conversation takes its own line so it starts from the right.
+the conversation takes its own line so it starts from the right. Standard Arabic also has all eleven guided tasks
+and the eight topic chats (`ar.guided`, `ar.topics`); its checks look for لو with a result in لـ or سـ, في رأيي, صحيح أن…
+ومع ذلك…, and its word targets are about 30% lower than Spanish's (prefixes and pronouns are joined on). هذا/ذلك after
+مع، بعد، قبل، رغم (ومع ذلك "however") is never touched.
 
 **Which Spanish (the owner's decision 2 B, 2026-11-29).** Spanish learners pick Latin America (first, the default) or
 Spain on the hub, like Arabic's dialect picker (`converse2Spanish`: "es-419" / "es-ES"). The AI is told the language
