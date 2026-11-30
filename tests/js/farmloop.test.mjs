@@ -194,3 +194,44 @@ test("released (the owner: \"I want everything to go out\"), behind its own swit
   assert.match(ui, /block\("When the barn is full"\)/);
   assert.match(ui, /feature\("farm_loop"\) \? block\("Top up seeds with glow"\) : null/);
 });
+
+test("the season turns (v0.83.1): every harvested plot's plan out of season and no seeds, a card still plants this season's seed", () => {
+  // The owner, 2026-11-30, the Monday autumn came: "Farming is totally broken, it doesn't do anything while I answer
+  // cards". All nine plots harvested, each plan a summer crop the stand no longer sells, an empty tray, 34,209 glow:
+  // every card said "Everything is tended for now". An old save (from before v0.83) with all four new choices on.
+  globalThis.localStorage = { getItem: (k) => (k === "tamkeenPrototype" ? "1" : null), setItem() {}, removeItem() {} };
+  try {
+    const autumn = new Date(2026, 10, 30, 12);
+    const s = game();
+    s.farm = { fence: 0, plots: {}, seeds: {}, barn: {}, at: 1, loop: { barn: "sell", topUp: true, plans: {} } }; // (no newer fields)
+    const summer = CROPS.filter((c) => c.season === "summer" && !c.rare);
+    spots(s).forEach((p, i) => { s.farm.loop.plans[p.key] = summer[i % summer.length].id; });
+    const glow = { glow: 34209 };
+    for (const p of spots(s)) {
+      const ch = seedFor(s, glow, p.key, null, autumn);
+      assert.ok(ch && ch.buy && inSeason(ch.crop, autumn) && !ch.crop.rare, `${p.key}: a seed of this season, bought`);
+      assert.equal(ch.crop.kind === planOf(s, p.key).kind || !CROPS.some((c) => c.kind === planOf(s, p.key).kind && inSeason(c, autumn) && !c.rare), true, "one of the plan's kind when there is one");
+    }
+    const ch = seedFor(s, glow, "0,0", null, autumn);
+    assert.equal(plantFor(s, glow, "0,0", ch, autumn), "");
+    assert.equal(farmOf(s).plots["0,0"].crop, ch.crop.id, "planted");
+    assert.equal(glow.glow, 34209 - seedPrice(ch.crop));
+    assert.equal(planOf(s, "1,0").season, "summer", "the plan stays for its season");
+    // seeds in the tray (his tray after the seed stand: beet x2, mushroom x2, squash): they go in first, nothing bought
+    farmOf(s).seeds = { beet: 2, mushroom: 2, squash: 1 };
+    assert.deepEqual(seedFor(s, glow, "1,0", "beet", autumn), { crop: cropById("beet"), buy: false, why: "picked" });
+    assert.equal(seedFor(s, glow, "2,0", null, autumn).buy, false, "the tray's seeds before buying");
+    // topping up switched off: nothing bought, as before
+    farmOf(s).seeds = {};
+    setLoop(s, { topUp: false });
+    assert.equal(seedFor(s, glow, "1,0", null, autumn), null);
+    // watering and harvesting still happen
+    setLoop(s, { topUp: true });
+    assert.equal(plantState(s, "0,0", autumn).thirsty, true);
+    assert.equal(typeof water(s, "0,0", true, autumn), "object");
+    ripen(s, "0,0");
+    assert.equal(plantState(s, "0,0", autumn).ripe, true);
+    assert.equal(typeof harvest(s, "0,0", () => 0.5, autumn), "object");
+    assert.equal(farmOf(s).plots["0,0"], undefined);
+  } finally { delete globalThis.localStorage; }
+});
