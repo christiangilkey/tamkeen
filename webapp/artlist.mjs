@@ -1,0 +1,27 @@
+// The web app's pictures and fonts, each with a short fingerprint of its bytes, for the service worker (webapp/sw.js
+// "__ART__"): a picture it has kept whose fingerprint is this build's is shown straight from the copy, with no wait
+// for the network; one that has changed, or that it hasn't got, comes from the network. build-web.mjs writes it in.
+import { createHash } from "node:crypto";
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import { join, relative, sep } from "node:path";
+
+export const ART_DIRS = ["game-art", "icons", "fonts"];
+
+/** SHA-1 of `bytes`, its first 12 hex digits (the service worker works out the same: sw.js fingerprint()). */
+export const fingerprint = (bytes) => createHash("sha1").update(bytes).digest("hex").slice(0, 12);
+
+/** {"game-art/egg/spark.png": "<fingerprint>", ...} for every file under `root`'s game-art/, icons/ and fonts/. */
+export function artList(root) {
+  const out = {};
+  const walk = (dir) => {
+    let names;
+    try { names = readdirSync(dir); } catch { return; }
+    for (const name of names.sort()) {
+      const p = join(dir, name);
+      if (statSync(p).isDirectory()) walk(p);
+      else out[relative(root, p).split(sep).join("/")] = fingerprint(readFileSync(p));
+    }
+  };
+  for (const d of ART_DIRS) walk(join(root, d));
+  return out;
+}

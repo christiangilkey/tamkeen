@@ -26,7 +26,7 @@ import { dayNumber as reviewDay } from "../review/fsrs.js";
 import { HABITAT, TYPES } from "./data.js";
 import { describe } from "./genome.js";
 import { dayNumber, markDue, pickQuestion } from "./rules.js";
-import { FRAME, animAt, beastHeight, beastOrigin, composeCreature, drawLiving, drawingOf, dressEgg, icon, loadImage } from "./render.js";
+import { FRAME, animAt, artReady, beastHeight, beastOrigin, composeCreature, drawLiving, drawingOf, dressEgg, icon, loadImage, sceneGate } from "./render.js";
 import { getGame, saveGame, sfx, trackStudy } from "./game.js";
 import { battleDictionary } from "./battle-ui.js";
 import { DUE_LUCK, EPIC, GOLDEN_LUCK, TIERS, golden, isBoss } from "./loot.js";
@@ -182,6 +182,9 @@ export function openPond(opts = {}) {
   const canvas = $("canvas");
   const main = canvas.getContext("2d");
   main.imageSmoothingEnabled = false;
+  // (a frame is shown only once the spot, the dock and the creature are all in: render.js sceneGate; the owner's creature
+  // stood on the water at Lantern Bay, the dock not loaded yet)
+  const frameGate = sceneGate(canvas);
   let ctx = main; // (what is drawn on: the canvas, or `front` while the dock, boat and creature are drawn after dark)
   // After dark and on a rainy day the dock, the boat and the creature are drawn here first and shaded as the village
   // shades them, then laid on the scene (the fish shadows, the line, the bobber and a fish caught stay clear).
@@ -223,8 +226,10 @@ export function openPond(opts = {}) {
   let eggPic = null;
   let frames = {};
 
-  for (const [key, file] of [["dock", "fish/dock.png"], ["bobber", "fish/bobber.png"], ["exclaim", "fx/emote_exclaim.png"], ["sweat", "fx/emote_sweat.png"],
-    ["love", "fx/emote_love.png"], ["shadow", "fx/shadow_m.png"], ["rain", "habitat/rain.png"], ...(boat ? [["boat", BOAT_ART]] : [])]) loadImage(file).then((img) => { art[key] = img; });
+  const OWN_ART = [["dock", "fish/dock.png"], ["bobber", "fish/bobber.png"], ["exclaim", "fx/emote_exclaim.png"], ["sweat", "fx/emote_sweat.png"],
+    ["love", "fx/emote_love.png"], ["shadow", "fx/shadow_m.png"], ["rain", "habitat/rain.png"], ...(boat ? [["boat", BOAT_ART]] : [])];
+  for (const [key, file] of OWN_ART) loadImage(file).then((img) => { art[key] = img; });
+  const ownFiles = OWN_ART.map(([, f]) => f);
   // The spot as a place in the village's style (prototype "pond_rework", pondscenes.js): its ground, props and weather
   // drawn by pondscene-ui.js, lit by the lighting (lighting-ui.js) as the village is. null: the old backdrop (the
   // prototype off, or a spot not built yet).
@@ -597,6 +602,13 @@ export function openPond(opts = {}) {
 
   function draw(now) {
     ctx = main;
+    frameGate.begin(pondId, now);
+    // (the spot's ground and pieces, the old backdrop's layers, the dock and the pond's own pictures)
+    if (scene ? !scene.ready() : HABITAT.layers.some((l) => art[l] === null)) frameGate.miss();
+    if (!artReady(ownFiles)) frameGate.miss();
+    try { drawFrame(now); } finally { frameGate.end(now); }
+  }
+  function drawFrame(now) {
     ctx.setTransform(S, 0, 0, S, 0, 0);
     ctx.clearRect(0, 0, W, H);
     // The village's day and night (daylight.js, the same clock): the backdrops are drawn by night, so by day they are
@@ -681,10 +693,12 @@ export function openPond(opts = {}) {
     hand[0] += lean; hand[1] -= hop;
     if (isEgg) {
       const wobble = sc.mode === "fight" || sc.mode === "card" ? Math.sin(now / 60) : 0;
+      if (!eggPic) frameGate.miss();
       if (eggPic && !boat) ctx.drawImage(eggPic, Math.round(CX - eggPic.width / 2 + wobble), FEET_Y - eggPic.height - hop);
       else if (eggPic) { ctx.save(); ctx.translate(stand.x + wobble, stand.y - hop); ctx.scale(K, K); ctx.drawImage(eggPic, -Math.round(eggPic.width / 2), -eggPic.height); ctx.restore(); }
     } else {
       const frame = creatureFrame(pose);
+      if (!frame) frameGate.miss();
       if (frame) {
         ctx.save();
         ctx.translate(stand.x + lean, stand.y - hop);

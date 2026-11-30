@@ -13,7 +13,7 @@ import { detectLanguage, setLang } from "../languages.js";
 import { t } from "../i18n.js";
 import { MOVE_STYLES, TYPES, moveById, moveIcon } from "./data.js";
 import { WELL_KNOWN_XP, answerQuestion, battleWordsFor, finishBattle, pickQuestion } from "./rules.js";
-import { FRAME, animAt, composeCreature, drawLiving, drawingOf, FORGET_MS, icon, iconEl, loadImage } from "./render.js";
+import { FRAME, HOLD_MS, animAt, artReady, composeCreature, drawLiving, drawingOf, FORGET_MS, icon, iconEl, loadImage, sceneGate } from "./render.js";
 import { isType } from "./remote.js";
 import { announce, getGame, saveGame, sfx } from "./game.js";
 import { HUNGRY_PERCENT, wantedFood } from "./hunger-ui.js";
@@ -217,6 +217,7 @@ export function runLiveBattle(setup, vocab) {
   };
   for (const el of Object.keys(TYPES)) for (const k of NEW_FX) fx(k, el);
   fx("burrow");
+  const fxFiles = new Set(art.keys()); // (the effects: not waited for)
   const ARENA_TERRAIN = new Set([...map.tiles, map.base, "spring", "coals", "mud"]);
   for (const id of [...ARENA_TERRAIN]) if (TERRAIN[id] && TERRAIN[id].under) ARENA_TERRAIN.add(TERRAIN[id].under);
   if (arena.SHEETS && arena.SHEETS.bridge_v && ARENA_TERRAIN.has("bridge")) ARENA_TERRAIN.add("bridge_v");
@@ -239,6 +240,13 @@ export function runLiveBattle(setup, vocab) {
   if ((map.hazards || []).length) want(HAZARDS.axe.art);
   want("fx/shadow_m.png");
   want("ui/digits.png");
+  // The arena shows, and the battle starts, only once its ground, props and roofs are all in (render.js sceneGate; the
+  // owner, 2026-11-30: scenes "sometimes load in very slowly"), or after HOLD_MS on a network that has gone. A battle
+  // against a person on another device runs on regardless (the two must stay in step); only its picture waits.
+  const arenaFiles = [...art.keys()].filter((f) => !fxFiles.has(f));
+  const gate = sceneGate(canvas);
+  const arenaAsked = performance.now();
+  let arenaIn = false;
 
   // ----- the ground: drawn once into its own canvas, the moving tiles (water, lava…) every frame -----
   const ground = document.createElement("canvas");
@@ -1784,7 +1792,8 @@ export function runLiveBattle(setup, vocab) {
     if (!el.isConnected) { close(); return; } // its screen was taken away without closing it (another battle opened): stop
     const dt = last ? Math.min(0.05, (now - last) / 1000) : 0;
     last = now;
-    if (!paused() && (now >= holdUntil || (NET && NET.guest))) {
+    if (!arenaIn) arenaIn = artReady(arenaFiles) || now - arenaAsked > HOLD_MS;
+    if (!paused() && (arenaIn || NET) && (now >= holdUntil || (NET && NET.guest))) {
       if (pending) { show(pending); pending = null; }
       const s = b.quiz ? null : steer();
       if (s) { target = null; E.input(b, { move: s }); } else E.input(b, { move: null });
@@ -1803,7 +1812,9 @@ export function runLiveBattle(setup, vocab) {
       if (!target || Math.hypot(to.x - target.x, to.y - target.y) >= 4) { target = to; E.input(b, { goTo: target }); }
     }
     paintQuizTimer();
-    draw(now, paused() ? 0 : dt);
+    gate.begin("arena", now);
+    if (!arenaIn) gate.miss();
+    try { draw(now, paused() ? 0 : dt); } finally { gate.end(now); }
     placeFloats();
     if (Math.floor(now / 50) !== Math.floor((now - dt * 1000) / 50) || !miniBase) paintMini();
     paintHud();

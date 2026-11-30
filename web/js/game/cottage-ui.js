@@ -37,6 +37,8 @@ function oldImg(id) {
   if (OLD[id] === undefined) { OLD[id] = null; loadImage(`${id}.png`).then((im) => { OLD[id] = im || undefined; }); }
   return OLD[id] || null;
 }
+/** True while a picture the room has asked for is still on its way (the habitat holds its frame till then). */
+export const artWaiting = () => Object.values(IMG).includes(null) || Object.values(OLD).includes(null);
 
 /** room.py's light, for a pixel at (x, y) of a new floor, wall or piece: its dim() and the hearth's glow() (the same
  * numbers), so what is new is lit as the room around it is. */

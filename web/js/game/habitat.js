@@ -37,7 +37,8 @@ import { t, uiLanguage } from "../i18n.js";
 import { badgeToast, openBattleMenu, openWordChoice } from "./battle-ui.js";
 import { publishNow } from "./friends-game.js";
 import { FULLY_GROWN_COINS, GOALS, checkBadges, dayKey, levelOf, receiveGift } from "./rules.js";
-import { FRAME, animAt, artCache, beastHeight, composeCreature, drawLiving, drawSheet, drawingOf, dressEgg, icon, loadImage } from "./render.js";
+import { FRAME, animAt, artCache, artState, beastHeight, composeCreature, drawLiving, drawSheet, drawingOf, dressEgg, icon, loadImage, sceneGate, warmArt } from "./render.js";
+import { learntArt, noteArt, placesArt } from "./artahead.js";
 import { checkAnki, getGame, onGame, rollNumber, saveGame, sfx } from "./game.js";
 import { openShop } from "./shop.js";
 import { currencyTaps, openCurrency, openEarned, openEvolution } from "./info.js";
@@ -57,7 +58,7 @@ import { doorScene, drawKnock, knockLook } from "./intro-ui.js";
 import { arcsDone, questsNow } from "./quests.js";
 import { ROOM, blockedCells, cellKey, clampToFloor, depthScale, findPath, isIndoor, roomLayout, savedView, saveView, tapIn } from "./room.js";
 import { SHELF, TROPHY, onShelf, shelfOf } from "./trophyshelf.js";
-import { after as decorAfter, drawPiece as drawDecorPiece, drawRoom as drawDecorRoom, fixedSpot, furnitureOf, mountDecor, pieceWidth } from "./cottage-ui.js";
+import { after as decorAfter, artWaiting as decorArtWaiting, drawPiece as drawDecorPiece, drawRoom as drawDecorRoom, fixedSpot, furnitureOf, mountDecor, pieceWidth } from "./cottage-ui.js";
 import { mountStamps } from "./stamps-ui.js";
 import { SHRINE } from "./yard.js";
 import { BOAT_YARD, COTTAGE, PIER_CHAIR, PIER_RIPPLES, TROPHY_POST, YARD_DOOR_SPOT, YARD_EGG, boatAt, cameraFor, decorSpot, plotSpot, stationAt, stationById, tankSpot, tapYard, thingSpot, yardBlocked, yardMap, yardWalk } from "./yard.js";
@@ -175,6 +176,9 @@ export function habitat() {
   const ctx = canvas.getContext("2d");
   ctx.imageSmoothingEnabled = false;
   ctx.scale(RES, RES); // (scene pixels from here on)
+  // A frame is shown only when every picture it draws is in: one still missing one is taken back, the last whole frame
+  // staying up, and a place that had to wait for its pictures comes in with a short fade (render.js sceneGate).
+  const frameGate = sceneGate(canvas);
   /** How big the creature is drawn: two thirds outside (2 screen pixels per pixel against the world's 3), else 1. */
   const creatureScale = () => (RES === 3 && outside() ? 2 / 3 : 1);
 
@@ -473,6 +477,7 @@ export function habitat() {
   Object.assign(files, VIEW_FILES); // the view through the window and doorway (roomview.js; the owner, 2026-11-30)
   files.mailbox = "room/mailbox.png"; files.mailboxFlag = "room/mailbox_flag.png"; // (slice 4) // (prototype "habitat_room")
   // (each asked for again after a failed load, as render.artCache does, until it comes: a blip never leaves a hole)
+  let fixedIn = false, warmed = false; // (all of `files` in; the other places' pictures asked for ahead)
   const loadArt = (k, f) => loadImage(f).then((img) => { if (img) art[k] = img; else setTimeout(() => { if (!disposed) loadArt(k, f); }, 21000); });
   for (const [k, f] of Object.entries(files)) loadArt(k, f);
   const eggArt = {};  // egg picture by element (a spare egg in the incubator)
@@ -770,8 +775,11 @@ export function habitat() {
   // ----- the yard (prototype "habitat_room"): the battle terrain's own art, put together as the arenas are -----
   const yardImgs = {};
   let yardGround = null, yardDirty = true;
-  const yget = artCache(() => { yardDirty = true; }); // (asks again after a failed load: render.artCache)
+  let yardHoles = []; // pictures the ground was painted without, still on their way
+  const yget = artCache(() => { yardDirty = true; }, (f) => { frameGate.miss(); if (painting) yardHoles.push(f); }); // (asks again after a failed load: render.artCache)
+  let painting = false; // (the ground is being painted into its canvas)
   const yimg = (p) => {
+    noteArt(view, p); // (what this place draws: fetched ahead next time, artahead.js)
     yardImgs[p] = yget(p);
     return yardImgs[p];
   };
@@ -803,9 +811,14 @@ export function habitat() {
   function drawYard(now = performance.now()) {
     const which = inHall() ? "hall" : inFarm() ? `farm${fieldSize(game).join("x")}` : inTrail() ? "trail" : inCave() ? "cave" : inOverlook() ? "overlook" : inCove() ? "cove" : `${boatOn() ? "yard+boat" : "yard"}${trailOn() ? "+trail" : ""}${coveOn() ? "+cove" : ""}`;
     if (which !== groundOf) { groundOf = which; yardDirty = true; yardGround = null; }
+    if (!yardDirty && yardHoles.length) { // painted without some pictures: hold the frame until they are in, then paint again
+      if (yardHoles.some((f) => artState(f) === "loading")) frameGate.miss(); else yardDirty = true;
+    }
     if (yardDirty) {
       yardDirty = false;
       yardMoving = [];
+      yardHoles = [];
+      painting = true;
       const m = sceneMap();
       if (!yardGround) { yardGround = document.createElement("canvas"); yardGround.width = m.width; yardGround.height = H; }
       const g = yardGround.getContext("2d");
@@ -817,7 +830,12 @@ export function habitat() {
         const x = cx * TILE - TILE / 2, y = cy * TILE - TILE / 2;
         const k = layers.findIndex((l) => SHEETS[l.terrain] && SHEETS[l.terrain].anim);
         for (const l of k < 0 ? layers : layers.slice(0, k)) yardTile(g, l, x, y);
-        if (k >= 0) yardMoving.push({ x, y, layers: layers.slice(k) });
+        if (k >= 0) {
+          yardMoving.push({ x, y, layers: layers.slice(k) });
+          // (what moves is drawn only where the window shows it: its pictures asked for now, so the place is whole
+          // before it shows, not when the camera first reaches the water)
+          for (const l of layers.slice(k)) { const sh = SHEETS[l.terrain]; if (sh) for (const f of [sh.fill, sh.edges]) { yimg(f); if (sh.anim) yimg(f.replace(".png", "_anim.png")); } }
+        }
       }
       for (const d of m.decals) {
         const info = DECALS[d.id];
@@ -826,6 +844,7 @@ export function habitat() {
         const [w, hgt] = info.size || [16, 16];
         g.drawImage(img, (d.v || 0) * w, 0, w, hgt, d.x, d.y, w, hgt);
       }
+      painting = false;
     }
     ctx.drawImage(yardGround, -cam(), 0);
     const f = Math.floor(now / ANIM_MS) % 4, left = cam();
@@ -1453,6 +1472,11 @@ export function habitat() {
       camX = camReady ? camX + (want - camX) * Math.min(1, dt * 5) : want;
       camReady = true;
     } else camReady = false;
+    frameGate.begin(view, now);
+    if (!fixedIn) { // the cottage's and the creature's own pictures (`files`), the first time
+      fixedIn = Object.values(files).every((f) => { const s = artState(f); return s === "ready" || s === "missing"; });
+      if (!fixedIn) frameGate.miss();
+    }
     ctx.clearRect(0, 0, W, H);
     if (outside()) drawYard(now);
     else drawHills(hour);
@@ -1553,6 +1577,7 @@ export function habitat() {
       // Near hatching it shakes harder and twinkles: something is about to happen.
       const near = game.creature.growth / STAGES[1].from >= 0.85;
       const wobble = Math.sin(now / (near ? 90 : 260)) * (pet.mood ? 3 : near ? 2 : 1);
+      if (!egg) frameGate.miss(); // (its picture still on its way)
       if (egg) {
         ctx.save();
         ctx.translate(Math.round(cx + wobble), feet);
@@ -1576,6 +1601,7 @@ export function habitat() {
       if (asleep) pose.eyes = "sleepy";
       else if (pet.mood === "happy") pose.eyes = "happy";
       const frame = creatureFrame(look, pose);
+      if (!frame) frameGate.miss(); // (its first picture still being put together)
       const sink = pose.anim === "fly" ? Math.round((1 - pet.air) * FLY_UP) : 0; // (its fly frames hold it up: from the ground at take-off)
       const body = pet.x - pet.dir * 3; // the body sits 3px behind the middle of its frame (the head leans forward)
       const shadow = art.shadow_m; // (the creatures are all one size now)
@@ -1696,6 +1722,17 @@ export function habitat() {
     }
     // Something earned while a sheet or a battle covered the card flies in once it is gone.
     ctx.restore();
+    if (inRoom() && decorArtWaiting()) frameGate.miss(); // (the cottage's new floor, wall or pieces still on their way)
+    if (frameGate.end(now) && !warmed) { // shown whole: now fetch ahead what the other places are made of
+      warmed = true;
+      setTimeout(() => {
+        if (disposed) return;
+        const me = drawingOf(describe(game.creature)); // (and the creature's own other moves: its walk, its wing beat)
+        warmArt([...Object.keys(me.anims || {}).filter((n) => n !== "cell").map((n) => `${me.dir}${n}.png`), ...placesArt(), ...learntArt()]);
+        // (the web app: its service worker keeps a copy of every picture of this build, webapp/sw.js "keep-art")
+        try { navigator.serviceWorker.controller.postMessage({ tamkeen: "keep-art" }); } catch { /* no service worker here */ }
+      }, 500);
+    }
     if (inHall() && championOn()) placeChampion(canvas, W, H); else hideChampion(canvas); // (the champion's name plate)
     if (pending && (pendingT -= dt) < 0) { pendingT = 0.5; if (!document.querySelector(OVERLAYS)) settle(); }
   }

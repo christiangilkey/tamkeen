@@ -9,6 +9,7 @@ import { execFileSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { artList } from "./artlist.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "..");
@@ -80,8 +81,11 @@ writeFileSync(join(out, "manifest.webmanifest"), JSON.stringify({
 //    (so a new build shows at once) and from the browser's copy when it isn't; pictures and fonts also when
 //    the network is slow to bring them, from a copy kept across builds.
 const build = `${version}-${Date.now().toString(36)}`;
-// (its code is webapp/sw.js; __BUILD__ there becomes this build's name, so each build is a new service worker)
-writeFileSync(join(out, "sw.js"), readFileSync(join(here, "sw.js"), "utf8").replaceAll("__BUILD__", build));
+// (its code is webapp/sw.js; __BUILD__ there becomes this build's name, so each build is a new service worker, and
+// "__ART__" the list of this build's pictures and fonts with their fingerprints, artlist.mjs: a kept copy that is this
+// build's picture is shown straight away, with no wait for the network)
+writeFileSync(join(out, "sw.js"), readFileSync(join(here, "sw.js"), "utf8").replaceAll("__BUILD__", build)
+  .replace('"__ART__"', () => JSON.stringify(artList(out))));
 console.log(`Built the web app in ${out} (version ${version}, go-between server ${proxy || "NOT SET YET"})`);
 
 // 5. The browser extension "Tamkeen for Netflix" (extension/), which the web app's Netflix section links

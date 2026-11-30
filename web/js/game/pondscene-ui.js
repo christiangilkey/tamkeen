@@ -5,7 +5,7 @@
 // into a 320 x 180 picture, again when a picture arrives; the water is then given the spot's own colour, pixel by pixel.
 // Only what moves (the waterfall) or changes after dark (lit windows, the lighthouse's lamp) is drawn each frame.
 
-import { loadImage } from "./render.js";
+import { artReady, loadImage } from "./render.js";
 import { SHEETS, TERRAIN, TILE, drawCorners } from "./battlemap.js";
 import { SPOT_COLS, SPOT_H, SPOT_LIFT, SPOT_ROWS, SPOT_W, isWater, spotArt, spotMap, tintPixel } from "./pondscenes.js";
 
@@ -156,7 +156,10 @@ export function makeScene(id, spot, gone = () => false) {
     lastDrip = n;
     return { x: w.drips[n % w.drips.length][0], y: 113 };
   }
-  return { spot, draw, glow, weather, drop };
+  const files = [...want];
+  /** True once every picture of the spot is in (or given up on): the pond shows the spot only then. */
+  const ready = () => artReady(files);
+  return { spot, draw, glow, weather, drop, ready };
 }
 
 /** A terrain and what lies under it (a deep-water tile draws its shallows too). */

@@ -5,7 +5,7 @@
 import { SPRITE, fishSprite } from "./fishart.js";
 import { fishById, pondById } from "./fishdata.js";
 import { feature } from "../prototype.js";
-import { loadImage } from "./render.js";
+import { loadImage, sceneGate } from "./render.js";
 import { calm } from "./daylight-ui.js";
 
 const WATER = ["#0b2440", "#0f3558", "#3fb6d8"]; // deep, middle, the surface line
@@ -136,9 +136,16 @@ export function aquariumView(fish, { w = 160, h = 64, scale = 2 } = {}) {
   const water = art ? waterFor(w, h) : null;
   let seen = false;
   let last = performance.now();
+  // (shown only once its pieces and its fish are in, so it never opens as a bare tank with fish popping in: sceneGate)
+  const gate = sceneGate(c);
   function frame(now) {
     if (!c.isConnected) { if (seen) return; } else seen = true;
     requestAnimationFrame(frame);
+    gate.begin("tank", now);
+    if ((art && !PARTS.every((n) => art[n])) || list.some((s) => !s.sprite)) gate.miss();
+    try { drawFrame(now); } finally { gate.end(now); }
+  }
+  function drawFrame(now) {
     const dt = Math.min(0.1, (now - last) / 1000);
     last = now;
     if (art && PARTS.every((n) => art[n])) drawTank(ctx, w, h, now, art, water);

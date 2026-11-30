@@ -6,6 +6,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
+import { createHash } from "node:crypto";
+import { fileURLToPath } from "node:url";
 
 const SOURCE = readFileSync(new URL("../../webapp/sw.js", import.meta.url), "utf8");
 const ORIGIN = "https://learntamkeen.com";
@@ -16,12 +18,15 @@ test("the build script uses this file, and gives each build its own name", () =>
   assert.match(SOURCE, /const CACHE = "tamkeen-__BUILD__";/);
 });
 
-/** A service worker of build `name` on a stand-in browser: `net(url)` answers each request (a Response, or throws). */
-function worker(name, { net, caches = new Map(), waitMs = 60 } = {}) {
+/** A service worker of build `name` on a stand-in browser: `net(url)` answers each request (a Response, or throws).
+ * `art`: this build's list of pictures and their fingerprints (build-web.mjs writes it in for "__ART__"). */
+function worker(name, { net, caches = new Map(), waitMs = 60, art = null } = {}) {
   const handlers = {};
   const storage = {
     async open(key) { if (!caches.has(key)) caches.set(key, new Map()); const c = caches.get(key);
-      return { put: async (req, res) => { c.set(typeof req === "string" ? req : req.url, res); } }; },
+      const url = (req) => (typeof req === "string" ? req : req.url);
+      return { put: async (req, res) => { c.set(url(req), res); }, match: async (req) => (c.has(url(req)) ? c.get(url(req)).clone() : undefined),
+        keys: async () => [...c.keys()].map((u) => new Request(u)), delete: async (req) => c.delete(url(req)) }; },
     async keys() { return [...caches.keys()]; },
     async delete(key) { return caches.delete(key); },
     async match(req, { ignoreSearch } = {}) {
@@ -36,9 +41,9 @@ function worker(name, { net, caches = new Map(), waitMs = 60 } = {}) {
     location: new URL(`${ORIGIN}/sw.js`),
     caches: storage,
     fetch: async (req) => { asked.push(req.url); return net(req.url); },
-    URL, Response, Request, setTimeout, clearTimeout, console, Promise,
+    URL, Response, Request, Headers, crypto: globalThis.crypto, setTimeout, clearTimeout, console, Promise,
   };
-  const code = SOURCE.replaceAll("__BUILD__", name).replace(/const ART_WAIT_MS = \d+;/, `const ART_WAIT_MS = ${waitMs};`)
+  const code = SOURCE.replaceAll("__BUILD__", name).replace('"__ART__"', () => (art ? JSON.stringify(art) : '"__ART__"')).replace(/const ART_WAIT_MS = \d+;/, `const ART_WAIT_MS = ${waitMs};`)
     .replace(/const RETRY_GAP_MS = \d+;/, "const RETRY_GAP_MS = 5;");
   vm.runInNewContext(code, context);
   const get = async (path) => {
@@ -47,7 +52,8 @@ function worker(name, { net, caches = new Map(), waitMs = 60 } = {}) {
     return answer && answer.then((res) => res);
   };
   const activate = async () => { let w; handlers.activate({ waitUntil: (p) => { w = p; } }); await w; };
-  return { get, activate, caches, asked };
+  const message = async (data) => { let w; handlers.message({ data, waitUntil: (p) => { w = p; } }); await w; };
+  return { get, activate, message, caches, asked };
 }
 const png = () => new Response(new Uint8Array([137, 80, 78, 71]), { status: 200, headers: { "Content-Type": "image/png" } });
 const offline = () => { throw new TypeError("Failed to fetch"); };
@@ -112,4 +118,68 @@ test("the app's own files: from the network, else this build's copy; not kept as
   const down = worker("1", { net: offline, caches });
   assert.equal((await down.get("/js/app.js")).status, 200, "offline: this build's copy");
   await assert.rejects(down.get("/js/never-seen.js"), "offline, never seen: the browser's own error");
+});
+
+// ---------- this build's pictures, from the kept copy at once (the owner, 2026-11-30: places loading in slowly) ----------
+const PNG = new Uint8Array([137, 80, 78, 71]);
+const PRINT = createHash("sha1").update(PNG).digest("hex").slice(0, 12); // (webapp/artlist.mjs fingerprint)
+
+test("the build lists every picture with the fingerprint the service worker works out", async () => {
+  const { artList, fingerprint } = await import("../../webapp/artlist.mjs");
+  assert.equal(fingerprint(PNG), PRINT);
+  const list = artList(fileURLToPath(new URL("../../web/", import.meta.url)));
+  assert.ok(Object.keys(list).length > 1000, "the game's art");
+  assert.match(list["game-art/fish/dock.png"], /^[0-9a-f]{12}$/);
+  assert.ok(Object.keys(list).every((k) => /^(game-art|icons|fonts)\//.test(k)));
+  assert.equal(SOURCE.split('"__ART__"').length, 2, "the placeholder once only (the build replaces the first)");
+  assert.ok(readFileSync(new URL("../../webapp/build-web.mjs", import.meta.url), "utf8").includes(`.replace('"__ART__"', () => JSON.stringify(artList(out)))`));
+});
+
+test("this build's picture, kept: shown from the copy with no network at all", async () => {
+  const caches = new Map();
+  const art = { "game-art/fish/dock.png": PRINT };
+  await worker("1", { net: png, caches, art }).get("/game-art/fish/dock.png");
+  await settle();
+  const sw = worker("1", { net: () => new Promise(() => {}), caches, art, waitMs: 5000 }); // (a network that never answers)
+  const res = await Promise.race([sw.get("/game-art/fish/dock.png?retry=4"), new Promise((r) => setTimeout(r, 1000, "waited"))]);
+  assert.notEqual(res, "waited");
+  assert.deepEqual(new Uint8Array(await res.arrayBuffer()), PNG);
+  assert.equal(sw.asked.length, 0, "the network wasn't asked");
+});
+
+test("a picture changed in this build: the old copy isn't used, the new one is fetched and kept", async () => {
+  const caches = new Map();
+  await worker("1", { net: png, caches, art: { "game-art/fish/dock.png": "000000000000" } }).get("/game-art/fish/dock.png");
+  await settle();
+  const sw = worker("2", { net: png, caches, art: { "game-art/fish/dock.png": PRINT } });
+  await sw.get("/game-art/fish/dock.png");
+  assert.equal(sw.asked.length, 1, "asked of the network: the copy kept was the old picture");
+  await settle();
+  const again = worker("2", { net: offline, caches, art: { "game-art/fish/dock.png": PRINT } });
+  assert.equal((await again.get("/game-art/fish/dock.png")).status, 200);
+  assert.equal(again.asked.length, 0, "now kept as this build's");
+});
+
+test("a copy whose bytes aren't this build's (a stale cache on the way) is never taken for it", async () => {
+  const caches = new Map();
+  const art = { "game-art/fish/dock.png": "ffffffffffff" };
+  const sw = worker("1", { net: png, caches, art });
+  await sw.get("/game-art/fish/dock.png");
+  await settle();
+  const next = worker("1", { net: png, caches, art });
+  await next.get("/game-art/fish/dock.png");
+  assert.equal(next.asked.length, 1, "still asked of the network");
+});
+
+test("keep-art: every picture of the build is kept (a few at a time), and ones it no longer has are let go", async () => {
+  const caches = new Map([["tamkeen-keep-art", new Map([[`${ORIGIN}/game-art/old/gone.png`, png()], [`${ORIGIN}/game-art/a.png`, png()]])]]);
+  const art = { "game-art/a.png": PRINT, "game-art/b.png": PRINT, "icons/c.png": PRINT };
+  const sw = worker("1", { net: png, caches, art });
+  await sw.message({ tamkeen: "keep-art" });
+  const kept = caches.get("tamkeen-keep-art");
+  assert.deepEqual([...kept.keys()].sort(), ["a", "b"].map((n) => `${ORIGIN}/game-art/${n}.png`).concat(`${ORIGIN}/icons/c.png`).sort());
+  for (const res of kept.values()) assert.equal(res.headers.get("x-tamkeen-art"), PRINT);
+  const off = worker("1", { net: offline, caches, art });
+  assert.equal((await off.get("/game-art/b.png")).status, 200);
+  assert.equal(off.asked.length, 0);
 });

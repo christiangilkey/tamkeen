@@ -285,6 +285,21 @@ once real art arrives). Real art replaces files one for one, same name and size.
 - **Real art has arrived**: the art session wrote all three phases straight into `web/game-art/` (sizes
   verified), retuned the creature colours in `genome.describe` ("soft neon"), and left its generators in
   `tools/game_art/` and previews in `game/art-preview/`. Never run `make_placeholder_art.py --all`.
+- **How game art loads (2026-11-30, "art loads slowly" chat)**: every canvas scene draws through
+  `render.js sceneGate(canvas)`: `begin(sceneKey, now)` before a frame, `miss()` for anything that frame needed and
+  didn't have yet (`artCache(loaded, missed)` calls it for you; `artReady(files)` checks a list), `end(now)` after it.
+  A frame with a miss is taken back (the last whole frame stays up), and a place that had to wait fades in; after
+  `HOLD_MS` (6 s) it shows what it has. **A new scene or mini-game must use it**, or it will open in pieces again
+  (the owner's creature stood on the water at Lantern Bay before the dock came). Used by the village/cottage
+  (habitat.js), the pond (fishing-ui.js + pondscene-ui `ready()`), the aquarium and the battle arena (which also
+  waits to start). Pictures for places not on screen are fetched ahead with `warmArt(files)` (a low-priority
+  line that never holds up the screen); `artahead.js` lists them (`placesArt()`: every terrain sheet, prop, roof,
+  decal, ornament and fishing-spot piece; `noteArt/learntArt`: what each scene drew, kept in localStorage
+  `tamkeenSceneArt`). Images are decoded before use (`img.decode()`). Web app: `webapp/sw.js` gets the build's list
+  of pictures with a SHA-1 fingerprint each (`webapp/artlist.mjs`, written in by build-web.mjs for the `"__ART__"`
+  placeholder, which must appear once only); a kept copy whose fingerprint matches is served with no network, and
+  the page's `{tamkeen: "keep-art"}` message (sent once the village shows) keeps every picture. Timings before and
+  after: the shared notes folder, `art-loading/`.
 - New code: `battle.js` (engine: same level for all, 26 moves, 6-element cycle, combo within 5 s ->
   x1.2/1.5/2 "surge", weekly rules, rental pool, wild bonus), `battle-ui.js` (menu with the 100-word gate,
   arena, question panel, hint cards), `creatures.js` (roster, evolve choice, forms, move picking, badges).
