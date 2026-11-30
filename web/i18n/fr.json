@@ -4724,6 +4724,8 @@
 "How your creature grows":"Comment votre créature grandit",
 "Daily streak":"Série quotidienne",
 "{0} in a row. Your best is {1}.":"{0} d'affilée. Votre record est de {1}.",
+"{0} streak freeze ready: it covers a missed day.":"{0} gel de série prêt : il couvre un jour manqué.",
+"{0} streak freezes ready: each covers a missed day.":"{0} gels de série prêts : chacun couvre un jour manqué.",
 "Finish the day's flashcards: every new word the day lets in learned, and every word that was due remembered. Each day you do adds one.":"Finis les cartes du jour : chaque nouveau mot que la journée laisse entrer, appris, et chaque mot prévu, retenu. Chaque jour où tu le fais en ajoute un.",
 "Miss a day and a streak freeze covers it if you have one. Without one the streak starts again from zero. Nothing else is lost.":"Si vous manquez un jour, un gel de série le couvre si vous en avez un. Sinon, la série repart de zéro. Rien d'autre n'est perdu.",
 "Every 7th day in a row earns a streak freeze.":"Chaque 7e jour d'affilée rapporte un gel de série.",

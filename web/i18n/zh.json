@@ -4724,6 +4724,8 @@
 "How your creature grows":"你的生物如何成长",
 "Daily streak":"每日连续",
 "{0} in a row. Your best is {1}.":"连续 {0}。你的最佳纪录是 {1}。",
+"{0} streak freeze ready: it covers a missed day.":"{0} 个连续保护可用：可保住错过的一天。",
+"{0} streak freezes ready: each covers a missed day.":"{0} 个连续保护可用：每个可保住错过的一天。",
 "Finish the day's flashcards: every new word the day lets in learned, and every word that was due remembered. Each day you do adds one.":"完成当天的卡片：当天放进来的每个新词都学会，每个到期的词都记起来。每做到一天就加一。",
 "Miss a day and a streak freeze covers it if you have one. Without one the streak starts again from zero. Nothing else is lost.":"缺席一天时，如果你有连续保护就能弥补。没有的话，连续天数会从零开始。不会失去其他任何东西。",
 "Every 7th day in a row earns a streak freeze.":"每连续第 7 天可获得一个连续保护。",

@@ -4724,6 +4724,8 @@
 "How your creature grows":"موجود شما چطور رشد می‌کند",
 "Daily streak":"زنجیرهٔ روزانه",
 "{0} in a row. Your best is {1}.":"{0} پشت سر هم. بهترین رکوردتان {1} است.",
+"{0} streak freeze ready: it covers a missed day.":"{0} یخ‌زدن رکورد آماده است: یک روزِ ازدست‌رفته را پوشش می‌دهد.",
+"{0} streak freezes ready: each covers a missed day.":"{0} یخ‌زدن رکورد آماده است: هر کدام یک روزِ ازدست‌رفته را پوشش می‌دهد.",
 "Finish the day's flashcards: every new word the day lets in learned, and every word that was due remembered. Each day you do adds one.":"فلش‌کارت‌های روز را تمام کن: هر کلمهٔ تازه‌ای که روز راه می‌دهد یاد گرفته شود، و هر کلمه‌ای که موعدش رسیده به یاد آورده شود. هر روزی که این کار را بکنی یکی اضافه می‌شود.",
 "Miss a day and a streak freeze covers it if you have one. Without one the streak starts again from zero. Nothing else is lost.":"اگر روزی را از دست بدهید و یخ‌زدن رکورد داشته باشید، آن را جبران می‌کند. بدون آن، رکورد از صفر شروع می‌شود. چیز دیگری از دست نمی‌رود.",
 "Every 7th day in a row earns a streak freeze.":"هر هفتمین روز پیاپی یک یخ‌زدن رکورد می‌دهد.",

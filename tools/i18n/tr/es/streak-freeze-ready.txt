@@ -1,0 +1,2 @@
+ec904491	{0} protector de racha listo: cubre un día perdido.
+3c25dc06	{0} protectores de racha listos: cada uno cubre un día perdido.

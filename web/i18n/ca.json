@@ -4724,6 +4724,8 @@
 "How your creature grows":"Com creix la teva criatura",
 "Daily streak":"Ratxa diària",
 "{0} in a row. Your best is {1}.":"Ratxa: {0}. La teva millor: {1}.",
+"{0} streak freeze ready: it covers a missed day.":"{0} protector de ratxa a punt: cobreix un dia perdut.",
+"{0} streak freezes ready: each covers a missed day.":"{0} protectors de ratxa a punt: cadascun cobreix un dia perdut.",
 "Finish the day's flashcards: every new word the day lets in learned, and every word that was due remembered. Each day you do adds one.":"Acaba les targetes del dia: cada paraula nova que el dia deixa entrar, apresa, i cada paraula pendent, recordada. Cada dia que ho fas en suma un.",
 "Miss a day and a streak freeze covers it if you have one. Without one the streak starts again from zero. Nothing else is lost.":"Si et saltes un dia, un protector de ratxa el cobreix si en tens un. Sense, la ratxa torna a començar de zero. No es perd res més.",
 "Every 7th day in a row earns a streak freeze.":"Cada setè dia seguit et dona un protector de ratxa.",

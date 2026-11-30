@@ -4724,6 +4724,8 @@
 "How your creature grows":"Paano lumalaki ang nilalang mo",
 "Daily streak":"Sunod-sunod na araw",
 "{0} in a row. Your best is {1}.":"{0} na sunod-sunod. Ang pinakamahusay mo ay {1}.",
+"{0} streak freeze ready: it covers a missed day.":"{0} streak freeze ang handa: sinasaklaw nito ang isang araw na nalaktawan.",
+"{0} streak freezes ready: each covers a missed day.":"{0} streak freeze ang handa: bawat isa ay sumasaklaw sa isang araw na nalaktawan.",
 "Finish the day's flashcards: every new word the day lets in learned, and every word that was due remembered. Each day you do adds one.":"Tapusin ang mga flashcard ng araw: bawat bagong salitang pinapapasok ng araw ay natutunan, at bawat salitang due ay naalala. Bawat araw na gawin mo ito ay nagdadagdag ng isa.",
 "Miss a day and a streak freeze covers it if you have one. Without one the streak starts again from zero. Nothing else is lost.":"Kapag may nalaktawang araw, sasaklawin ito ng streak freeze kung mayroon ka. Kung wala, magsisimula ulit sa zero ang streak. Wala nang ibang mawawala.",
 "Every 7th day in a row earns a streak freeze.":"Bawat ika-7 sunod-sunod na araw ay nagbibigay ng streak freeze.",

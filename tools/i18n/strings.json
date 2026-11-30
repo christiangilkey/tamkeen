@@ -23630,6 +23630,16 @@
   "f": "web/js/game/info.js"
  },
  {
+  "id": "ec904491",
+  "k": "{0} streak freeze ready: it covers a missed day.",
+  "f": "web/js/game/info.js"
+ },
+ {
+  "id": "3c25dc06",
+  "k": "{0} streak freezes ready: each covers a missed day.",
+  "f": "web/js/game/info.js"
+ },
+ {
   "id": "62b03e8c",
   "k": "Finish the day's flashcards: every new word the day lets in learned, and every word that was due remembered. Each day you do adds one.",
   "f": "web/js/game/info.js"

@@ -4724,6 +4724,8 @@
 "How your creature grows":"आपका जीव कैसे बढ़ता है",
 "Daily streak":"रोज़ की लड़ी",
 "{0} in a row. Your best is {1}.":"लगातार {0}। आपका सबसे अच्छा {1} है।",
+"{0} streak freeze ready: it covers a missed day.":"{0} गिनती बचाने वाला तैयार: यह छूटे हुए एक दिन को ढक लेता है।",
+"{0} streak freezes ready: each covers a missed day.":"{0} गिनती बचाने वाले तैयार: हर एक छूटे हुए एक दिन को ढक लेता है।",
 "Finish the day's flashcards: every new word the day lets in learned, and every word that was due remembered. Each day you do adds one.":"दिन के फ़्लैशकार्ड पूरे करें: दिन में आने वाला हर नया शब्द सीखा हुआ, और हर देय शब्द याद। हर दिन जब आप ऐसा करते हैं, एक जुड़ता है।",
 "Miss a day and a streak freeze covers it if you have one. Without one the streak starts again from zero. Nothing else is lost.":"कोई दिन छूट जाए तो, अगर आपके पास गिनती बचाने वाला है, वह उसे ढक लेता है। उसके बिना गिनती फिर शून्य से शुरू होती है। और कुछ नहीं खोता।",
 "Every 7th day in a row earns a streak freeze.":"लगातार हर 7वें दिन एक गिनती बचाने वाला मिलता है।",

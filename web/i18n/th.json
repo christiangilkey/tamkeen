@@ -4724,6 +4724,8 @@
 "How your creature grows":"สัตว์ของคุณเติบโตอย่างไร",
 "Daily streak":"ต่อเนื่องรายวัน",
 "{0} in a row. Your best is {1}.":"{0} ติดต่อกัน สถิติดีที่สุดของคุณคือ {1}",
+"{0} streak freeze ready: it covers a missed day.":"ตัวหยุดสถิติพร้อมใช้ {0} อัน: ช่วยปกป้องวันที่พลาดไปหนึ่งวัน",
+"{0} streak freezes ready: each covers a missed day.":"ตัวหยุดสถิติพร้อมใช้ {0} อัน: แต่ละอันช่วยปกป้องวันที่พลาดไปหนึ่งวัน",
 "Finish the day's flashcards: every new word the day lets in learned, and every word that was due remembered. Each day you do adds one.":"ทำบัตรคำของวันให้เสร็จ: เรียนคำใหม่ทุกคำที่วันนั้นให้เข้ามา และจำคำที่ถึงกำหนดได้ทุกคำ ทุกวันที่ทำได้จะเพิ่มหนึ่งวัน",
 "Miss a day and a streak freeze covers it if you have one. Without one the streak starts again from zero. Nothing else is lost.":"หากพลาดไปหนึ่งวัน ตัวหยุดสถิติจะช่วยแทนถ้าคุณมี หากไม่มี สถิติจะเริ่มใหม่จากศูนย์ ไม่มีอะไรอื่นสูญหาย",
 "Every 7th day in a row earns a streak freeze.":"ทุกวันที่ 7 ติดต่อกันจะได้ตัวหยุดสถิติหนึ่งอัน",

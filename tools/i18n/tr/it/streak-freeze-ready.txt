@@ -1,0 +1,2 @@
+ec904491	{0} salva-serie pronto: copre un giorno saltato.
+3c25dc06	{0} salva-serie pronti: ognuno copre un giorno saltato.

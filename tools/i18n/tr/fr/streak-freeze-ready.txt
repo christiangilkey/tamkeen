@@ -1,0 +1,2 @@
+ec904491	{0} gel de série prêt : il couvre un jour manqué.
+3c25dc06	{0} gels de série prêts : chacun couvre un jour manqué.

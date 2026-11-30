@@ -4724,6 +4724,8 @@
 "How your creature grows":"كيف ينمو مخلوقك",
 "Daily streak":"السلسلة اليومية",
 "{0} in a row. Your best is {1}.":"{0} متتالية. أفضل رقم لك {1}.",
+"{0} streak freeze ready: it covers a missed day.":"{0} حماية سلسلة جاهزة: تغطي يومًا فائتًا.",
+"{0} streak freezes ready: each covers a missed day.":"{0} حمايات سلسلة جاهزة: كل واحدة تغطي يومًا فائتًا.",
 "Finish the day's flashcards: every new word the day lets in learned, and every word that was due remembered. Each day you do adds one.":"أنهِ بطاقات اليوم: كل كلمة جديدة يسمح بها اليوم تتعلّمها، وكل كلمة مستحقة تتذكّرها. كل يوم تفعل فيه ذلك يضيف يومًا.",
 "Miss a day and a streak freeze covers it if you have one. Without one the streak starts again from zero. Nothing else is lost.":"إذا فاتك يوم، تغطيه حماية السلسلة إن كانت لديك. وبدونها تبدأ السلسلة من الصفر. لا تخسر شيئًا آخر.",
 "Every 7th day in a row earns a streak freeze.":"كل يوم سابع على التوالي يمنحك حماية للسلسلة.",

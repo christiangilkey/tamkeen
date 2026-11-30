@@ -1,0 +1,2 @@
+ec904491	{0} protector de ratxa a punt: cobreix un dia perdut.
+3c25dc06	{0} protectors de ratxa a punt: cadascun cobreix un dia perdut.

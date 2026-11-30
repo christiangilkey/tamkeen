@@ -1,0 +1,2 @@
+ec904491	{0} Serienschutz bereit: Er deckt einen verpassten Tag ab.
+3c25dc06	{0}× Serienschutz bereit: Jeder deckt einen verpassten Tag ab.

@@ -1,0 +1,2 @@
+ec904491	{0} protetor de sequência pronto: cobre um dia perdido.
+3c25dc06	{0} protetores de sequência prontos: cada um cobre um dia perdido.

@@ -4724,6 +4724,8 @@
 "How your creature grows":"Cómo crece tu criatura",
 "Daily streak":"Racha diaria",
 "{0} in a row. Your best is {1}.":"{0} seguidos. Tu mejor marca es {1}.",
+"{0} streak freeze ready: it covers a missed day.":"{0} protector de racha listo: cubre un día perdido.",
+"{0} streak freezes ready: each covers a missed day.":"{0} protectores de racha listos: cada uno cubre un día perdido.",
 "Finish the day's flashcards: every new word the day lets in learned, and every word that was due remembered. Each day you do adds one.":"Termina las tarjetas del día: cada palabra nueva que el día deja entrar, aprendida, y cada palabra pendiente, recordada. Cada día que lo haces suma uno.",
 "Miss a day and a streak freeze covers it if you have one. Without one the streak starts again from zero. Nothing else is lost.":"Si te saltas un día, un protector de racha lo cubre si tienes uno. Sin él, la racha vuelve a empezar desde cero. No se pierde nada más.",
 "Every 7th day in a row earns a streak freeze.":"Cada séptimo día seguido te da un protector de racha.",

@@ -139,7 +139,10 @@ test("the screens: one streak in the game's bar, no minutes goal, no ring, no se
   assert.ok(PROTOTYPES.one_streak, "its row in prototype.js (released or not)");
   const hab = read("web/js/game/habitat.js");
   assert.match(hab, /id="g-goal" title="Today's goal: tap to change it"\$\{oneStreak \? " hidden" : ""\}/);
-  assert.match(hab, /<b><\/b><span class="streak-pic">\$\{fireHtml\(0\)\}<span class="freeze-badge" hidden>/, "the number, then the flame with its snowflake");
+  assert.match(hab, /<b><\/b><span class="streak-pic">\$\{fireHtml\(0\)\}<\/span><\/button>/, "the number, then the flame");
+  assert.doesNotMatch(hab, /freeze-badge/, "no snowflake on the flame (the owner, 2026-11-30); the streak's sheet says the freezes held");
+  assert.match(read("web/js/game/info.js"), /streak freeze ready: it covers a missed day\./);
+  assert.match(read("web/js/game/info.js"), /wrap\.querySelector\("\.info-name"\)\.textContent = title;/, "the title beside the flame, not inside it");
   assert.match(hab, /if \(!oneStreak\) ctx\.drawImage\(ringPic\.back/);
   assert.match(hab, /if \(!oneStreak\) ctx\.drawImage\(ringPic\.front/);
   assert.match(hab, /holdable\(\$\("#g-streak"\), \(\) => openEarned\("streak", game, go\), \(\) => openEarned\("freeze", game, go\)\)/);

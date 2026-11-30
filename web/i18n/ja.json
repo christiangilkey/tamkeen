@@ -4724,6 +4724,8 @@
 "How your creature grows":"クリーチャーの育ち方",
 "Daily streak":"連続日数",
 "{0} in a row. Your best is {1}.":"{0}連続。自己ベストは{1}です。",
+"{0} streak freeze ready: it covers a missed day.":"連続記録の保護が{0}個あります：休んだ1日を守ります。",
+"{0} streak freezes ready: each covers a missed day.":"連続記録の保護が{0}個あります：それぞれ休んだ1日を守ります。",
 "Finish the day's flashcards: every new word the day lets in learned, and every word that was due remembered. Each day you do adds one.":"その日のカードを終える：その日に入る新しい単語をすべて覚え、期限が来た単語をすべて思い出すこと。できた日ごとに1日増えます。",
 "Miss a day and a streak freeze covers it if you have one. Without one the streak starts again from zero. Nothing else is lost.":"1日休んでも、連続記録の保護があればカバーされます。なければ連続記録はゼロからやり直しです。ほかに失うものはありません。",
 "Every 7th day in a row earns a streak freeze.":"7日連続ごとに、連続記録の保護が1つもらえます。",

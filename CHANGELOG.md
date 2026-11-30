@@ -14,6 +14,7 @@ The app was called **Arabic Podcast Studio** until v0.8.0.
 
 ## Unreleased
 
+- **Changed:** **No snowflake on the streak flame.** The little streak-freeze badge no longer sits on the flame in the game's bar. Tap the streak to see how many freezes you have ready. The streak's popup also shows its title beside the flame again, on one line, instead of under it.
 - **Fixed:** **The week's biggest fish reaches the trophy post at once.** Your biggest catch of the week was only sent when the village was next opened, after the post at the pier had already looked, so the hook could stay empty for minutes or until the next visit. It is now sent a few seconds after you land it, and the post looks again straight away. You need to be signed in online to see it.
 - **Improved:** **Fantasy names for three creatures.** The Cyber seal is now the Selkie, the Cyber hare the Clover hare and the Neon cat the Rune cat, in every language. Only the names change: your creatures, saves and battles are as they were.
 - **Improved:** **Back and forward go by line.** In the players (YouTube, podcasts, videos, Netflix and reels), the two buttons beside Play now jump between the lines of the transcript instead of 5 seconds: Back goes to the start of the line you're hearing (tap again within a second and a half for the one before), Forward to the next line. The arrow keys and your phone's skip buttons do the same. Something with no transcript yet still skips 5 seconds, and a controller's triggers still skip 5 seconds.

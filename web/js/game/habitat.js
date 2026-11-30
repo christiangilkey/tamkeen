@@ -152,9 +152,9 @@ export function habitat() {
         <button type="button" class="hud-count cur-coin" id="g-coins" title="Coins: tap to see how to get them, hold to learn more">${icon("coin")}<b></b></button>
         <button type="button" class="hud-count cur-gem" id="g-gems" title="Gems: tap to see how to get them, hold to learn more">${icon("gem")}<b></b></button>
         ${oneStreak ? `<button type="button" class="hud-count cur-streak hud-flame" id="g-streak">
-          <b></b><span class="streak-pic">${fireHtml(0)}<span class="freeze-badge" hidden>${icon("freeze_badge", 9)}</span></span></button>`
+          <b></b><span class="streak-pic">${fireHtml(0)}</span></button>`
     : `<button type="button" class="hud-count cur-streak" id="g-streak" title="Goal streak: days in a row you reached your daily goal">
-          <span class="streak-pic">${icon("streak")}<span class="freeze-badge" hidden>${icon("freeze_badge", 9)}</span></span><b></b></button>`}
+          <span class="streak-pic">${icon("streak")}</span><b></b></button>`}
       </div>
       <div class="hud-actions hud-tiles">
         ${tile("battle", "battle", "Battle")}${tile("creatures", "nav_roster", "Creatures")}
@@ -289,8 +289,7 @@ export function habitat() {
     name.textContent = game.creature.name || (stage.id === "egg" ? "Your egg" : "Name me ");
     if (!game.creature.name && stage.id !== "egg") name.append(h(icon("edit")));
     const streak = $("#g-streak");
-    const freezes = game.items.freeze || 0;
-    streak.querySelector(".freeze-badge").hidden = freezes < 1;
+    const freezes = game.items.freeze || 0; // (said in its label and its sheet, not on the flame: the owner, 2026-11-30)
     const s = (n) => (n === 1 ? "" : "s"); // (an English plural; other languages leave it out)
     if (oneStreak) paintFlame(streak, freezes, s);
     else {
