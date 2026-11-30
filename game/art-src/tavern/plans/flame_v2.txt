@@ -1,0 +1,13 @@
+# flame_v2 (planned by hand in game/art-src/tavern/plans)
+SIZE 20 7
+a=#e09a34
+b=#f8c868
+c=#fff0b8
+z=#cc6e40
+............z.......
+..z.....z...a...z...
+..a....za..zba..az..
+.zba..zba..abb..abz.
+.abb..abb..bcb..abb.
+.bcb..bcb..bcb..bcb.
+..c....c....c....c..

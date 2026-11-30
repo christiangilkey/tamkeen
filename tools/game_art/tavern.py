@@ -1,4 +1,8 @@
-"""The guild tavern, designed pixel by pixel and placed in Aseprite by a script (the method the owner agreed for the
+"""SUPERSEDED (2026-11-29): the tavern was redrawn by hand to game/ART-STYLE.md (the owner: "tavern redraw good"). The art
+in web/game-art/tavern/ now comes from the hand plans in game/art-src/tavern/plans/ (same sizes and places); do not run
+`build` here, it would put the old art back. Kept for its history and its preview.
+
+The guild tavern, designed pixel by pixel and placed in Aseprite by a script (the method the owner agreed for the
 tavern on 2026-11-17: "Script into Aseprite"). The look is a plain fantasy tavern (the owner's choice): timber and
 plaster walls, a stone hearth with a fire, a bar with bottles, barrels, a window at night, and a hanging banner that
 the game writes the guild's tag on.
