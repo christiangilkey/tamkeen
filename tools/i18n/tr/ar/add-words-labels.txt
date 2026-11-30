@@ -1,0 +1,4 @@
+# Add words → One by one: which field is which (components/wordbuilder.js, the owner's pick A, 2026-11-29).
+7ba1540d	الكلمة أو العبارة
+e73d20cf	{0} · معناها
+43aea6ed	اكتب أيهما شئت: يملأ تمكين الآخر

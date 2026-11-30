@@ -1,0 +1,4 @@
+# Add words → One by one: which field is which (components/wordbuilder.js, the owner's pick A, 2026-11-29).
+7ba1540d	واژه یا عبارت
+e73d20cf	{0} · معنی‌اش
+43aea6ed	هر کدام را بنویسید: تمکین دیگری را پر می‌کند

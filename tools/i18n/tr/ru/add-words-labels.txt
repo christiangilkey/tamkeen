@@ -1,0 +1,4 @@
+# Add words → One by one: which field is which (components/wordbuilder.js, the owner's pick A, 2026-11-29).
+7ba1540d	слово или фраза
+e73d20cf	{0} · значение
+43aea6ed	Введите любое из двух: Tamkeen заполнит другое

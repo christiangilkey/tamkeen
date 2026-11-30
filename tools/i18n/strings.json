@@ -11645,11 +11645,6 @@
   "f": "web/js/components/wordbuilder.js"
  },
  {
-  "id": "a4687645",
-  "k": "Know only the meaning? Leave the word empty, open the card and type its meaning: Tamkeen finds the word for you.",
-  "f": "web/js/components/wordbuilder.js"
- },
- {
   "id": "bfc0a1bd",
   "k": "At most 100 cards can be added at a time.",
   "f": "web/js/components/wordbuilder.js"
@@ -11852,6 +11847,21 @@
  {
   "id": "52cfc778",
   "k": "Word or phrase",
+  "f": "web/js/components/wordbuilder.js"
+ },
+ {
+  "id": "7ba1540d",
+  "k": "the word or phrase",
+  "f": "web/js/components/wordbuilder.js"
+ },
+ {
+  "id": "e73d20cf",
+  "k": "{0} · its meaning",
+  "f": "web/js/components/wordbuilder.js"
+ },
+ {
+  "id": "43aea6ed",
+  "k": "Type either one: Tamkeen fills in the other",
   "f": "web/js/components/wordbuilder.js"
  },
  {

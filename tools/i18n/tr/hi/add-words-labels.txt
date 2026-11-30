@@ -1,0 +1,4 @@
+# Add words → One by one: which field is which (components/wordbuilder.js, the owner's pick A, 2026-11-29).
+7ba1540d	शब्द या वाक्यांश
+e73d20cf	{0} · इसका अर्थ
+43aea6ed	दोनों में से कोई भी लिखें: तमकीन दूसरा भर देगा

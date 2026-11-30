@@ -1,0 +1,4 @@
+# Add words → One by one: which field is which (components/wordbuilder.js, the owner's pick A, 2026-11-29).
+7ba1540d	la paraula o frase
+e73d20cf	{0} · el seu significat
+43aea6ed	Escriu-ne qualsevol: Tamkeen omple l'altre

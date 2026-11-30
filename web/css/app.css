@@ -2587,9 +2587,32 @@ button.trouble-btn { min-height: 0; padding: var(--s-4) var(--s-12); font-size: 
 .cb-row .cb-word { flex: 1 1 auto; min-width: 0; width: 100%; min-height: 48px; padding: var(--s-8) var(--s-12); font-size: var(--fs-26); line-height: var(--lh-text);
   border: 1px solid transparent; border-radius: var(--r-s); background: var(--surface-2); font-family: var(--ar-font);
   display: block; resize: none; overflow: hidden; overflow-wrap: anywhere; /* (a phrase wraps onto a second line: wordbuilder.js grows it) */ }
+.cb-row .cb-word { font-size: var(--fs-34); line-height: var(--lh-head); border-width: 2px; }
 .cb-row .cb-word:focus { border-color: var(--teal); background: var(--surface); }
-.cb-sum { flex: 0 1 34%; min-width: 0; color: var(--ink-2); font-size: var(--fs-14); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.cb-sum:empty { display: none; }
+/* Which field is which (the owner's pick A, 2026-11-29): a small tag over each, the language learned's name in teal over
+   the word (big, in its own font, a 2px teal edge while typing), the learner's over the meaning (smaller, plain), and a
+   two-way mark between them: either one can come first. A grid lines them up with the word: number, word, the card's two
+   buttons in a row, the tag above the word and the meaning under it in the word's own column. */
+.cb-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; column-gap: var(--s-8); align-items: center; }
+.cb-row .cb-head { display: contents; }
+.cb-row > .cb-tag-word { grid-row: 1; grid-column: 2; }
+.cb-row .cb-num { grid-row: 2; grid-column: 1; }
+.cb-row .cb-word { grid-row: 2; grid-column: 2; }
+.cb-row .cb-open { grid-row: 2; grid-column: 3; }
+.cb-row .cb-del { grid-row: 2; grid-column: 4; }
+.cb-row > .cb-pair { grid-row: 3; grid-column: 2; }
+.cb-row > .cb-body { grid-row: 4; grid-column: 1 / -1; }
+.cb-row > .cb-status { grid-row: 5; grid-column: 1 / -1; }
+.cb-tag { display: flex; align-items: baseline; gap: var(--s-8); font-size: var(--fs-12); font-weight: 700; letter-spacing: .04em;
+  text-transform: uppercase; color: var(--ink-2); line-height: var(--lh-head); }
+.cb-tag b { color: var(--teal); font-weight: 700; }
+.cb-row > .cb-tag-word { margin-bottom: var(--s-4); }
+.cb-join { display: flex; align-items: center; gap: var(--s-8); min-height: 32px; margin-inline-start: var(--s-12); font-size: var(--fs-12); color: var(--ink-2); }
+.cb-join::before { content: ""; flex: none; width: 2px; align-self: stretch; background: var(--line); }
+.cb-join .ic { flex: none; color: var(--teal); }
+.cb-join[hidden] { display: block; min-height: var(--s-12); visibility: hidden; }
+.cb-pair .cb-field { grid-template-columns: minmax(0, 1fr); gap: var(--s-4); }
+.cb-pair .cb-label { padding-top: 0; }
 .cb-open .ic { transform: rotate(90deg); transition: transform .15s ease; }
 .cb-row.open .cb-open .ic { transform: rotate(-90deg); }
 .cb-head button.icon { flex: none; width: 40px; height: 40px; min-height: 0; padding: 0; border: 0; color: var(--ink-2); }
@@ -2744,8 +2767,7 @@ button.trouble-btn { min-height: 0; padding: var(--s-4) var(--s-12); font-size: 
   .cb-foot-buttons .cb-add { min-width: 0; flex-grow: 1.6; }
   .cb-row { padding: var(--s-8) var(--s-4) var(--s-8) var(--s-8); }
   .cb-num { width: 18px; }
-  .cb-row .cb-word { font-size: var(--fs-20); min-height: 46px; }
-  .cb-sum { display: none; }
+  .cb-row .cb-word { font-size: var(--fs-26); min-height: 46px; }
   .cb-body { padding: var(--s-12) var(--s-4) var(--s-4) var(--s-4); }
   .cb-status { padding-left: var(--s-4); }
   .cb-field, .cb-opt { grid-template-columns: minmax(0, 1fr); }

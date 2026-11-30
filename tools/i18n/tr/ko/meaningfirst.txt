@@ -1,5 +1,4 @@
 # Add words from the meaning (prototype meaning_first: wordbuilder.js, wordchoice.js), 2026-11-25
-a4687645	뜻만 아세요? 단어는 비워 두고 카드를 열어 뜻을 쓰세요. Tamkeen이 단어를 찾아 줘요.
 7900a362	뜻만 있는 줄(<0/>)은 Tamkeen이 단어를 찾아 주는 카드가 돼요.
 35220eab	이 뜻의 단어는 지금 채우기나 추가를 누르면 찾아요.
 712ec48c	단어를 찾는 중…

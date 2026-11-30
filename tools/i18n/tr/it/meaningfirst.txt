@@ -1,5 +1,4 @@
 # Add words from the meaning (prototype meaning_first: wordbuilder.js, wordchoice.js), 2026-11-25
-a4687645	Conosci solo il significato? Lascia vuota la parola, apri la scheda e scrivi il significato: Tamkeen trova la parola per te.
 7900a362	Una riga con solo un significato (<0/>) crea una scheda di cui Tamkeen trova la parola.
 35220eab	La parola per questo significato verrà cercata quando premi Compila o Aggiungi.
 712ec48c	Ricerca della parola…

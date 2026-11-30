@@ -156,7 +156,6 @@ export function openWordBuilder({ existing = () => [], folders = [], folder = ""
     <div class="cb-one">
       <div class="cb-rows"></div>
       <button type="button" class="ghost cb-another">${icon("plus", 18)} Another word</button>
-      <p class="small muted cb-mf-hint" hidden>Know only the meaning? Leave the word empty, open the card and type its meaning: Tamkeen finds the word for you.</p>
       <p class="small muted cb-limit" hidden>At most 100 cards can be added at a time.</p>
     </div>
     <div class="cb-paste" hidden>
@@ -384,17 +383,25 @@ export function openWordBuilder({ existing = () => [], folders = [], folder = ""
 
   function rowElement(row) {
     const study = langAttrs(lang);
+    // Which is which, at a glance (the owner, 2026-11-29: "it's not obvious enough that the [target-language word] goes
+    // on the top one and that the English [meaning] goes in the second one ... and I also want them to know that they
+    // can enter in either one"; his pick, A): the language learned's name over the big word field, the learner's own
+    // over the meaning field, which is always shown under it, and between them a two-way mark (either one first:
+    // the word is found from its meaning, addwords.fromMeaning).
     const el = h(`<div class="cb-row">
+      <div class="cb-tag cb-tag-word"><b></b><span></span></div>
       <div class="cb-head">
         <span class="cb-num" aria-hidden="true"></span>
         <textarea class="cb-word ar" rows="1" ${study} autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="next" maxlength="200"></textarea>
-        <span class="cb-sum" dir="auto"></span>
         <button type="button" class="ghost icon cb-open" aria-expanded="false">${icon("chevron", 18)}</button>
         <button type="button" class="ghost icon cb-del">${icon("trash", 18)}</button>
       </div>
-      <div class="cb-body">
-        <label class="cb-field" data-f="meaning"><span class="cb-label">Meaning</span>
+      <div class="cb-pair">
+        <div class="cb-join" aria-hidden="true">${icon("swap", 16)}<span></span></div>
+        <label class="cb-field" data-f="meaning"><span class="cb-label cb-tag"></span>
           <span class="cb-in"><textarea class="cb-meaning" rows="1" dir="auto" autocomplete="off" maxlength="500"></textarea><i class="cb-auto" aria-hidden="true">auto</i></span></label>
+      </div>
+      <div class="cb-body">
         <label class="cb-field cb-sent" data-f="sentence"><span class="cb-label">Example sentence</span>
           <span class="cb-in"><textarea class="cb-sentence ar" rows="1" ${study} maxlength="1000"></textarea><i class="cb-auto" aria-hidden="true">auto</i></span></label>
         <label class="cb-field cb-sent" data-f="translation"><span class="cb-label">Sentence translation</span>
@@ -411,6 +418,13 @@ export function openWordBuilder({ existing = () => [], folders = [], folder = ""
     const word = el.querySelector(".cb-word");
     word.placeholder = info.wordOrPhrase || info.word;  // (in the language being learned: "palabra o frase")
     word.setAttribute("aria-label", t("Word or phrase"));
+    const own = t(definerConfig().language || "English");
+    el.querySelector(".cb-tag-word b").textContent = t(info.name);
+    el.querySelector(".cb-tag-word span").textContent = t("the word or phrase");
+    el.querySelector(".cb-pair .cb-label").textContent = t("{0} · its meaning", own);
+    const join = el.querySelector(".cb-join");
+    if (meaningFirst) join.querySelector("span").textContent = t("Type either one: Tamkeen fills in the other");
+    else join.hidden = true; // (without "from the meaning", only the word starts a card)
     word.value = row.text;
     el.querySelector(".cb-open").setAttribute("aria-label", t("Show the rest of this card"));
     el.querySelector(".cb-del").setAttribute("aria-label", t("Take this card out"));
@@ -424,7 +438,7 @@ export function openWordBuilder({ existing = () => [], folders = [], folder = ""
         if (f === "meaning") { row.meaningPos = ""; row.meaningFrom = ""; row.senses = null; }  // (their own: nothing to ask)
         if (row.fillNotes[f]) { delete row.fillNotes[f]; paintStatus(row); }  // (a note about what was filled in)
         paintField(row, f);
-        if (f === "meaning") { paintSummary(row); meaningHint(row); }
+        if (f === "meaning") meaningHint(row);
         if (input.tagName === "TEXTAREA") grow(input);
         if (row.status && row.status.kind === "error") setStatus(row, null);
         dirtied();
@@ -475,7 +489,7 @@ export function openWordBuilder({ existing = () => [], folders = [], folder = ""
     if (fromMeaning(row)) { if (!row.status) setStatus(row, { kind: "note", hint: true, text: t("The word will be found for this meaning when you press Fill in or Add.") }); }
     else if (hint) setStatus(row, null);
   }
-  $(".cb-mf-hint").hidden = $(".cb-mf-paste").hidden = !meaningFirst;
+  $(".cb-mf-paste").hidden = !meaningFirst;
   if (feature("list_kinds") && meaningFirst) {
     const help = $(".cb-lk-paste");
     help.hidden = false;
@@ -506,11 +520,6 @@ export function openWordBuilder({ existing = () => [], folders = [], folder = ""
     if (input.tagName === "TEXTAREA") grow(input);
   }
 
-  function paintSummary(row) {
-    const sum = row.el.querySelector(".cb-sum");
-    sum.textContent = row.open ? "" : clean(row.meaning.value);
-  }
-
   function paintRow(row) {
     const el = row.el;
     el.querySelector(".cb-num").textContent = String(rows.indexOf(row) + 1);
@@ -524,7 +533,6 @@ export function openWordBuilder({ existing = () => [], folders = [], folder = ""
     el.querySelector(".cb-audio-field").hidden = choices.audio === "none";
     paintAudio(row);
     paintPicture(row);
-    paintSummary(row);
     paintStatus(row);
   }
 

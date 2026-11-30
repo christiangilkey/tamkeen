@@ -1,0 +1,4 @@
+# Add words → One by one: which field is which (components/wordbuilder.js, the owner's pick A, 2026-11-29).
+7ba1540d	ang pulong o hugpong
+e73d20cf	{0} · ang kahulogan
+43aea6ed	I-type bisan asa: si Tamkeen ang mopuno sa usa

@@ -1,0 +1,4 @@
+# Add words → One by one: which field is which (components/wordbuilder.js, the owner's pick A, 2026-11-29).
+7ba1540d	le mot ou l'expression
+e73d20cf	{0} · son sens
+43aea6ed	Tapez l'un ou l'autre : Tamkeen remplit le second

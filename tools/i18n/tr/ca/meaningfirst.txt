@@ -1,5 +1,4 @@
 # Add words from the meaning (prototype meaning_first: wordbuilder.js, wordchoice.js), 2026-11-25
-a4687645	Només saps el significat? Deixa la paraula buida, obre la targeta i escriu-ne el significat: Tamkeen troba la paraula per tu.
 7900a362	Una línia amb només un significat (<0/>) fa una targeta la paraula de la qual troba Tamkeen.
 35220eab	La paraula d'aquest significat es buscarà quan premis Omple o Afegeix.
 712ec48c	Buscant la paraula…

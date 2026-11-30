@@ -1,5 +1,4 @@
 # Add words from the meaning (prototype meaning_first: wordbuilder.js, wordchoice.js), 2026-11-25
-a4687645	只知道意思？把单词留空，打开卡片输入它的意思：Tamkeen 会帮你找到单词。
 7900a362	只有意思的一行（<0/>）会生成一张由 Tamkeen 找单词的卡片。
 35220eab	按“立即填写”或“添加”时会为这个意思查找单词。
 712ec48c	正在查找单词…

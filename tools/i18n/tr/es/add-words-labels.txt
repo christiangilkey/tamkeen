@@ -1,0 +1,4 @@
+# Add words → One by one: which field is which (components/wordbuilder.js, the owner's pick A, 2026-11-29).
+7ba1540d	la palabra o frase
+e73d20cf	{0} · su significado
+43aea6ed	Escribe cualquiera de los dos: Tamkeen completa el otro

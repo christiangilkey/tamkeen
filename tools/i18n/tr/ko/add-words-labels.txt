@@ -1,0 +1,4 @@
+# Add words → One by one: which field is which (components/wordbuilder.js, the owner's pick A, 2026-11-29).
+7ba1540d	단어 또는 구
+e73d20cf	{0} · 뜻
+43aea6ed	둘 중 아무거나 입력하세요. 나머지는 Tamkeen이 채워요

@@ -1,5 +1,4 @@
 # Add words from the meaning (prototype meaning_first: wordbuilder.js, wordchoice.js), 2026-11-25
-a4687645	Vous ne connaissez que le sens ? Laissez le mot vide, ouvrez la carte et tapez son sens : Tamkeen trouve le mot pour vous.
 7900a362	Une ligne avec seulement un sens (<0/>) crée une carte dont Tamkeen trouve le mot.
 35220eab	Le mot de ce sens sera cherché quand vous appuierez sur Remplir ou Ajouter.
 712ec48c	Recherche du mot…

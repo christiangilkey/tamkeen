@@ -202,6 +202,8 @@ const PATHS = {
   // (Copy to the clipboard: Conversation's Copy prompt)
   copy: `<rect class="fill" x="8.5" y="8.5" width="12" height="12" rx="2.4"/><rect x="8.5" y="8.5" width="12" height="12" rx="2.4"/>
     <path d="M15.5 8.5V6a2.4 2.4 0 0 0-2.4-2.4H6A2.4 2.4 0 0 0 3.6 6v7.1A2.4 2.4 0 0 0 6 15.5h2.5"/>`,
+  // two arrows, down and up: either one leads to the other (Add words: the word and its meaning)
+  swap: `<path d="M8 4v16M8 20l-3.5-3.5M8 20l3.5-3.5M16 20V4M16 4l-3.5 3.5M16 4l3.5 3.5"/>`,
 };
 
 export const ICON_NAMES = Object.keys(PATHS);

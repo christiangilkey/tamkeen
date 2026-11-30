@@ -1,0 +1,4 @@
+# Add words → One by one: which field is which (components/wordbuilder.js, the owner's pick A, 2026-11-29).
+7ba1540d	a palavra ou frase
+e73d20cf	{0} · o significado
+43aea6ed	Digite qualquer um: o Tamkeen preenche o outro

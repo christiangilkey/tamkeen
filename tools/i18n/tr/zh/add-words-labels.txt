@@ -1,0 +1,4 @@
+# Add words → One by one: which field is which (components/wordbuilder.js, the owner's pick A, 2026-11-29).
+7ba1540d	单词或短语
+e73d20cf	{0} · 它的意思
+43aea6ed	填写任意一个，Tamkeen 会补全另一个

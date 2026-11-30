@@ -1,0 +1,4 @@
+# Add words → One by one: which field is which (components/wordbuilder.js, the owner's pick A, 2026-11-29).
+7ba1540d	คำหรือวลี
+e73d20cf	{0} · ความหมาย
+43aea6ed	พิมพ์ช่องไหนก็ได้ Tamkeen จะเติมอีกช่องให้
