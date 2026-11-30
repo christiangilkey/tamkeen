@@ -4,8 +4,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  AI_CHUNK, BATCH_SCHEMA, CHOICES, DEFAULT_CHOICES, MAX_ROWS, addable, batchPrompt, cardOf, chunks, cleanChoices, duplicates, edited,
-  fillIn, filled, hasValue, isOwn, jsonIn, needs, needsAny, parseList, pool, readBatch, splitLine, typed, wordKey,
+  AI_CHUNK, BATCH_SCHEMA, CHOICES, CHOICES_VERSION, DEFAULT_CHOICES, MAX_ROWS, addable, batchPrompt, cardOf, chunks, cleanChoices, duplicates, edited,
+  fillIn, filled, hasValue, isOwn, jsonIn, needs, needsAny, needsMemo, parseList, pool, readBatch, splitLine, typed, wordKey,
 } from "../../web/js/addwords.js";
 import { normalize } from "../../mobile/src/js/shared-logic.js";
 
@@ -95,7 +95,14 @@ test("choices kept on the device are made safe", () => {
   assert.deepEqual(cleanChoices(null), DEFAULT_CHOICES);
   assert.deepEqual(cleanChoices({ meaning: "type", sentence: "none", audio: "own", mnemonic: "none", folder: "d123" }),
     { meaning: "type", sentence: "none", audio: "own", mnemonic: "none", folder: "d123" });
-  assert.equal(cleanChoices({}).mnemonic, "auto", "a mnemonic is made unless the learner says not to");
+  // Memorization notes are the learner's own (the owner, 2026-11-30): nothing is written there unless they ask.
+  assert.equal(DEFAULT_CHOICES.mnemonic, "none");
+  assert.equal(cleanChoices({}).mnemonic, "none", "no mnemonic unless the learner picks Make one for me");
+  assert.equal(cleanChoices({ mnemonic: "auto", sentence: "none" }).mnemonic, "none",
+    "an older save's 'auto' was only the old default: not taken as a pick");
+  assert.equal(cleanChoices({ mnemonic: "auto", sentence: "none" }).sentence, "none", "the other choices of an older save stay");
+  assert.equal(cleanChoices({ mnemonic: "auto", v: CHOICES_VERSION }).mnemonic, "auto", "a pick made since is kept");
+  assert.equal(needsMemo({ memo: { value: "", typed: false } }, DEFAULT_CHOICES), false, "so no row needs one by default");
   assert.deepEqual(cleanChoices({ meaning: "nonsense", audio: 3 }), DEFAULT_CHOICES);
   for (const [key, list] of Object.entries(CHOICES)) assert.ok(list.includes(DEFAULT_CHOICES[key]), key);
 });

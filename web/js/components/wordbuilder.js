@@ -30,7 +30,7 @@ import { UI_LANGUAGES, t, uiLanguage } from "../i18n.js";
 import { langAttrs, langInfo, studyLanguage } from "../languages.js";
 import { askName, openModal } from "./modal.js";
 import { confirmBox } from "./settingsui.js";
-import { AI_CHUNK, MAX_ROWS, addable, bareText, batchPrompt, cardFor, cardOf, chunks, cleanChoices, coreText, duplicates, edited, entryKind,
+import { AI_CHUNK, CHOICES_VERSION, MAX_ROWS, addable, bareText, batchPrompt, cardFor, cardOf, chunks, cleanChoices, coreText, duplicates, edited, entryKind,
          filled, fillIn, firstSense, folderNames, fromMeaning, hasValue, isList, mnemonicFits, needs, needsAny, needsMemo, parseList, pool, readBatch,
          readReverse, reversePrompt, typed, usableSense, wordByWord, wordKey, wordsIn, SCRIPTS, applyKinds, bareLine, lineLanguage,
          listKinds } from "../addwords.js";
@@ -350,7 +350,8 @@ export function openWordBuilder({ existing = () => [], folders = [], folder = ""
     remember();
     paintOptions();
   }
-  const remember = () => lsSet(choices);
+  // (with the version: from now on a saved "Make one for me" is the learner's own pick; addwords.js cleanChoices)
+  const remember = () => lsSet({ ...choices, v: CHOICES_VERSION });
 
   // ---------------------------------------------------------------- the cards
 

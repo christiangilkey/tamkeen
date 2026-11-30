@@ -32,13 +32,22 @@ export const CHOICES = {
   audio: ["auto", "none", "own"],        // "Make it for me" / "No audio" / "I'll add my own"
   mnemonic: ["auto", "none"],            // "Make one for me" / "No mnemonic" (Memorization notes: the free Mnemonic maker)
 };
-export const DEFAULT_CHOICES = { meaning: "auto", sentence: "auto", audio: "auto", mnemonic: "auto", folder: "" };
+// Memorization notes are the learner's own: nothing is written there unless they ask (the owner, 2026-11-30:
+// "Memorization notes shouldn't be automatically filled in … that should be a personal choice by the user").
+// So "No mnemonic" is the default, and "Make one for me" only when picked.
+export const DEFAULT_CHOICES = { meaning: "auto", sentence: "auto", audio: "auto", mnemonic: "none", folder: "" };
+// The saved choices' version. Before 2 every save carried the old default mnemonic "auto" whether or not the learner
+// picked it, so an older save's mnemonic is not taken as a choice (the default "none" then); from 2 it is.
+export const CHOICES_VERSION = 2;
 
 /** Choices kept on this device, made safe: anything unknown is the default. */
 export function cleanChoices(saved) {
   const s = saved && typeof saved === "object" ? saved : {};
   const out = { ...DEFAULT_CHOICES };
-  for (const [key, allowed] of Object.entries(CHOICES)) if (allowed.includes(s[key])) out[key] = s[key];
+  for (const [key, allowed] of Object.entries(CHOICES)) {
+    if (key === "mnemonic" && s.v !== CHOICES_VERSION) continue;  // (an old save: never picked, as far as we know)
+    if (allowed.includes(s[key])) out[key] = s[key];
+  }
   out.folder = typeof s.folder === "string" ? s.folder.slice(0, 40) : "";
   return out;
 }
