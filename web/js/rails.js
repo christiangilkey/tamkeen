@@ -92,12 +92,19 @@ function near(a, b) { // at most one letter different (same length or one missin
 /** The share of an intent's key groups the reply has (each group: any one of its words, or a word the language's
  * lists give for it). 0 with no keys. */
 export function keyScore(text, intent, lang = "") {
+  return keyHits(text, intent, lang).score;
+}
+/** keyScore, and how many of the keys the reply has (more is the more specific meaning, when two match fully). The
+ * reply is also read as the language's rules put it right, so a sure mistake ("yo gusto") doesn't hide a key. */
+function keyHits(text, intent, lang = "") {
   const groups = intent.keys || [];
-  if (!groups.length) return 0;
-  const t = words(text);
+  if (!groups.length) return { score: 0, count: 0 };
+  const fixed = lang ? applyRules(text, lang).text : text;
+  const t = words(fixed === text ? text : `${text} ${fixed}`);
   const syn = lang ? synonymsOf(lang) : null;
-  const any = (k) => hits(t, k) || (!!syn && !String(k).endsWith("=") && (syn.get(fold(k)) || []).some((w) => hits(t, w)));
-  return groups.filter((g) => g.some(any)).length / groups.length;
+  const any = (k) => hits(t, k) || (!!syn && !String(k).endsWith("=") && (syn.get(fold(k)) || []).some((w) => hits(t, w.length <= 3 ? `${w}=` : w)));
+  // (a short word from the lists counts only as itself: "via" is not the start of "viajar")
+  return { score: groups.filter((g) => g.some(any)).length / groups.length, count: groups.flat().filter(any).length };
 }
 
 export const ACCEPT = 0.87;   // the model: a meaning this close is accepted
@@ -111,7 +118,8 @@ export const MARGIN = 0.012;
  */
 export async function matchIntent(text, intents, similar = null, lang = "") {
   if (!intents.length || !fold(text)) return null;
-  const kw = intents.map((it) => keyScore(text, it, lang));
+  const kh = intents.map((it) => keyHits(text, it, lang));
+  const kw = kh.map((k) => k.score);
   if (similar) {
     const sims = await similar(text, intents);
     // (an intent marked needKeys, such as "could you repeat?", must also have one of its words: a short, general
@@ -127,9 +135,10 @@ export async function matchIntent(text, intents, similar = null, lang = "") {
   }
   const full = intents.map((it, i) => (kw[i] === 1 ? it.id : null)).filter(Boolean);
   if (full.length === 1) return { id: full[0], score: 1, how: "keys" };
-  if (full.length > 1) { // a goal still open first, then the one with more key groups (the more specific)
+  if (full.length > 1) { // a goal still open first, then the one with more key groups, then more keys (the more specific)
+    const count = new Map(intents.map((it, i) => [it.id, kh[i].count]));
     const pick = intents.filter((it) => full.includes(it.id))
-      .sort((a, b) => (a.reached ? 1 : 0) - (b.reached ? 1 : 0) || (b.keys || []).length - (a.keys || []).length)[0];
+      .sort((a, b) => (a.reached ? 1 : 0) - (b.reached ? 1 : 0) || (b.keys || []).length - (a.keys || []).length || count.get(b.id) - count.get(a.id))[0];
     return { id: pick.id, score: 1, how: "keys" };
   }
   return null;
@@ -298,13 +307,17 @@ export function railsTurn(talk, text, match) {
   return { ticked, matched: it ? it.id : "", understood: !!it };
 }
 
-/** The example closest to the reply by shared words: [text, meaning] or null. */
+/** The example closest to the reply by shared words: [text, meaning] or null. Only an example that keeps every
+ * content word of the reply (four letters or more) counts, so "another way to say it" never swaps what the learner
+ * said for something else ("fue la gente" is not "fue la comida"). */
 export function nearestExample(text, examples) {
   const a = new Set(words(text));
+  const content = [...a].filter((w) => w.length >= 4);
   let best = null, bestScore = 0;
   for (const ex of examples) {
     const [t] = Array.isArray(ex) ? ex : [ex];
     const b = words(t);
+    if (!content.every((w) => b.includes(w))) continue;
     const shared = b.filter((w) => a.has(w)).length / Math.max(b.length, a.size, 1);
     if (shared > bestScore) { best = Array.isArray(ex) ? ex : [ex, ""]; bestScore = shared; }
   }

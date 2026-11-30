@@ -3,7 +3,7 @@
 // fact chosen for each run (`facts`). Intents: `goal` (the goal it ticks), `after` (goals it waits for), `examples`
 // (ways a learner may say it: what the understanding model compares with, and the "another way to say it"), `keys`
 // (groups of words, folded: each group needs one of its words; "word=" means that exact word), `reply`.
-// Usted throughout: these are service situations in Spain.
+// Usted in service situations; tú with colleagues, classmates and friends (Level 1 talk, and the friends of Level 2).
 
 /** Ordinary talk, understood in every scenario. */
 const common = {
@@ -212,7 +212,7 @@ const hello = {
     keys: [["como te llamas", "como se llama", "tu nombre", "su nombre", "quien eres"]], reply: [["Me llamo {name}.", "My name is {name}."]] },
     from: { goal: "g3", examples: [["¿De dónde eres?", "Where are you from?"], ["¿De dónde es usted?", "Where are you from? (formal)"], ["¿Eres de aquí?", "Are you from here?"],
       ["¿De qué parte eres?", "What part are you from?"], ["¿Dónde vivías antes?", "Where did you live before?"]],
-    keys: [["de donde", "eres de", "es de aqui", "de que parte", "vivias antes"]], reply: [["Soy {from}. Me mudé aquí {when}.", "I'm {from}. I moved here {when}."]] },
+    keys: [["de donde", "eres de", "es de aqui", "eres de aqui", "de que parte", "vivias antes", "espanol", "naciste", "nacio", "de que pais"]], reply: [["Soy {from}. Me mudé aquí {when}.", "I'm {from}. I moved here {when}."]] },
     bye: { goal: "g4", examples: [["Bueno, encantado. ¡Hasta luego!", "Well, nice to meet you. See you!"], ["Me tengo que ir. ¡Adiós!", "I have to go. Bye!"], ["¡Nos vemos!", "See you!"],
       ["Mucho gusto. ¡Que tengas un buen día!", "Pleased to meet you. Have a good day!"], ["Hasta pronto, vecina.", "See you soon, neighbour."],
       ["Bueno, me voy. Un placer.", "Well, I'm off. A pleasure."], ["Un placer conocerte. ¡Hasta otra!", "A pleasure to meet you. Until next time!"]],
@@ -248,7 +248,7 @@ const market = {
     keys: [["cuesta", "cuanto", "precio", "debo", "a cuanto", "a como"]], reply: [["Están a {price} el kilo.", "They're {price} a kilo."]] },
     hours: { goal: "g3", examples: [["¿A qué hora cierra?", "What time do you close?"], ["¿Hasta cuándo está abierto?", "Until when are you open?"], ["¿Cuándo cierra el puesto?", "When does the stall close?"],
       ["¿Está abierto esta tarde?", "Are you open this afternoon?"]],
-    keys: [["cierra", "abierto", "hasta cuando", "a que hora", "horario"]], reply: [["Cerramos {close}.", "We close {close}."]] },
+    keys: [["cierra", "abierto", "hasta cuando", "a que hora", "hasta que hora", "horario", "abren", "abre="]], reply: [["Cerramos {close}.", "We close {close}."]] },
   },
   nudge: { g2: [["¿Algo más?", "Anything else?"]], g3: [["¿Algo más?", "Anything else?"]] },
   close: [["¡Gracias, que vaya bien!", "Thanks, all the best!"]],
@@ -265,7 +265,7 @@ const train = {
   factsBy: { "es-419": { price: [["cuatrocientos pesos", "four hundred pesos"], ["quinientos veinte pesos", "five hundred and twenty pesos"], ["trescientos ochenta pesos", "three hundred and eighty pesos"]] } },
   facts: {
     time: [["a las 14:20", "at 14:20"], ["a las 15:05", "at 15:05"], ["a las 16:45", "at 16:45"]],
-    platform: [["el andén dos", "platform two"], ["el andén cinco", "platform five"], ["el andén siete", "platform seven"]],
+    platform: [["andén dos", "platform two"], ["andén cinco", "platform five"], ["andén siete", "platform seven"]],
     price: [["veinticuatro euros", "twenty-four euros"], ["treinta y un euros", "thirty-one euros"], ["dieciocho euros", "eighteen euros"]],
   },
   open: [["Buenas tardes. ¿Adónde quiere ir?", "Good afternoon. Where would you like to go?"], ["Hola, dígame.", "Hello, go ahead."]],
@@ -278,7 +278,7 @@ const train = {
     keys: [["sale", "proximo", "siguiente", "a que hora", "cuando"]], reply: [["El próximo sale {time}.", "The next one leaves {time}."]] },
     platform: { goal: "g3", examples: [["¿De qué andén sale?", "Which platform does it leave from?"], ["¿Qué andén es?", "Which platform is it?"], ["¿Dónde cojo el tren?", "Where do I catch the train?"],
       ["¿Por qué vía sale?", "Which track does it leave from?"]],
-    keys: [["anden", "via", "donde cojo", "donde tomo", "plataforma"]], reply: [["Sale de {platform}.", "It leaves from {platform}."]] },
+    keys: [["anden", "via=", "donde cojo", "donde tomo", "plataforma", "por donde", "se coge", "se toma"]], reply: [["Sale del {platform}.", "It leaves from {platform}."]] },
     buy: { goal: "g4", examples: [["¿Cuánto cuesta el billete?", "How much is the ticket?"], ["Un billete de ida, por favor. ¿Cuánto es?", "A single ticket, please. How much is it?"], ["Lo compro.", "I'll buy it."],
       ["Uno de ida y vuelta, por favor.", "A return, please."], ["¿Puedo pagar con tarjeta?", "Can I pay by card?"]],
     keys: [["cuesta", "cuanto", "precio", "ida", "compro", "pagar", "tarjeta"]], reply: [["El billete de ida cuesta {price}. Aquí tiene.", "A single ticket costs {price}. Here you are."]] },
@@ -313,7 +313,7 @@ const clinic = {
     keys: [["llevar", "traer", "document", "necesito algo"]], reply: [["Traiga {bring}.", "Bring {bring}."]] },
     confirm: { goal: "g4", after: ["g2"], examples: [["Entonces, mañana a las nueve y cuarto, ¿verdad?", "So, tomorrow at a quarter past nine, right?"], ["Vale, pasado mañana a las cuatro y media.", "OK, the day after tomorrow at half past four."],
       ["Perfecto, esta tarde a las seis menos cuarto.", "Perfect, this afternoon at a quarter to six."], ["De acuerdo, apuntado: mañana por la mañana.", "All right, noted: tomorrow morning."]],
-    keys: [["manana", "pasado", "esta tarde"], ["a las", "por la", "verdad", "vale", "perfecto", "de acuerdo", "apuntado"]], reply: [["Eso es. Le esperamos.", "That's right. We'll see you then."]] },
+    keys: [["manana", "pasado", "esta tarde", "quedamos", "entonces"], ["a las", "por la", "verdad", "vale", "perfecto", "de acuerdo", "apuntado"]], reply: [["Eso es. Le esperamos.", "That's right. We'll see you then."]] },
   },
   nudge: { g1: [["¿Qué le pasa?", "What's the matter?"]], g2: [["¿Quiere pedir cita?", "Would you like an appointment?"]], g4: [["¿Le va bien?", "Does that suit you?"]] },
   close: [["¡Que se mejore!", "Get well soon!"]],
@@ -323,6 +323,184 @@ const clinic = {
       { prompt: "I'd like to make an appointment.", answer: "Quería pedir cita.", meaning: "I'd like to make an appointment." },
       { prompt: "What do I need to bring?", answer: "¿Qué tengo que llevar?", meaning: "What do I need to bring?" }] },
   phrases: [["Quería pedir cita.", "I'd like to make an appointment."], ["Me encuentro mal.", "I feel unwell."], ["¿Me lo puede repetir?", "Could you repeat that for me?"]],
+};
+
+// ----- Level 1: talking about yourself (tú: a colleague, a classmate, a friend) -----
+const FAMILY = ["madre", "padre", "mama", "papa", "hermano", "hermana", "hijo", "hija", "mujer", "marido", "esposo", "esposa", "abuel", "primo", "prima",
+  "tio=", "tia=", "tios=", "padres", "novio", "novia", "pareja", "sobrin", "suegr", "familia"];
+const family = {
+  person: "Compañera de trabajo",
+  facts: {
+    theirs: [["Pues yo tengo dos hermanos mayores y una sobrina de cuatro años que es un terremoto.", "Well, I have two older brothers and a four-year-old niece who's a whirlwind."],
+      ["Pues yo tengo una hermana gemela: es veterinaria y vive en otra ciudad.", "Well, I have a twin sister: she's a vet and lives in another city."],
+      ["Pues yo vivo con mi pareja y nuestro hijo, que tiene seis años y solo habla de dinosaurios.", "Well, I live with my partner and our son, who's six and only talks about dinosaurs."]],
+  },
+  open: [["Oye, ¿y tú tienes familia por aquí? Cuéntame un poco.", "Hey, do you have family around here? Tell me a bit."], ["¿Y tu familia? ¿Cómo es?", "And your family? What are they like?"]],
+  intents: {
+    people: { goal: "g1", examples: [["Tengo una hermana y un hermano.", "I have a sister and a brother."], ["Mi madre se llama Ana y mi padre, Luis.", "My mother is called Ana and my father, Luis."],
+      ["Mi hermano es alto y muy simpático.", "My brother is tall and very nice."], ["Estoy casado y tengo dos hijos.", "I'm married and I have two children."],
+      ["Mi hermana tiene treinta años y es muy divertida.", "My sister is thirty and she's great fun."], ["Vivo con mi mujer y mi hija pequeña.", "I live with my wife and my little daughter."]],
+    keys: [FAMILY], reply: [["¡Qué bien! Parece una familia muy unida.", "How nice! It sounds like a very close family."], ["¡Qué bonito!", "How lovely!"]] },
+    job: { goal: "g2", examples: [["Mi hermano es médico.", "My brother is a doctor."], ["Mi madre trabaja en un banco.", "My mother works in a bank."], ["Mi padre ya está jubilado.", "My father has retired now."],
+      ["Mi hermana estudia Derecho en la universidad.", "My sister studies law at university."], ["Mi mujer es profesora en un colegio.", "My wife is a teacher at a school."],
+      ["Mi hijo trabaja de camarero los fines de semana.", "My son works as a waiter at weekends."], ["La mayor es enfermera.", "The eldest is a nurse."]],
+    keys: [[...FAMILY, "mayor", "pequen", "ella", "el=", "la=", "uno=", "una="], ["trabaja", "estudia", "jubilad", "medic", "profesor", "ingenier", "enfermer", "abogad", "cociner", "camarer", "dependient", "empresa", "oficina",
+      "hospital", "tienda", "colegio", "universidad", "banco", "fabrica", "se dedica", "es ama de casa", "en paro"]],
+    reply: [["¡Qué interesante!", "How interesting!"], ["Anda, ¡qué bien!", "Oh, how nice!"]] },
+    ask: { goal: "g3", examples: [["¿Y tú? ¿Tienes hermanos?", "And you? Do you have brothers and sisters?"], ["¿Y tu familia, cómo es?", "And your family, what's it like?"], ["¿Tienes hijos?", "Do you have children?"],
+      ["¿Y tú vives con tu familia?", "And do you live with your family?"], ["Háblame de tu familia.", "Tell me about your family."], ["¿Y la tuya?", "And yours?"]],
+    keys: [["y tu", "tienes", "tu familia", "la tuya", "vives con", "hablame", "y usted"]], reply: [["{theirs}", "{theirs}"]] },
+  },
+  nudge: { g1: [["¿Tienes hermanos?", "Do you have brothers and sisters?"]], g2: [["¿Y a qué se dedica tu familia?", "And what does your family do?"]],
+    g3: [["Yo también tengo familia aquí, ¿sabes?", "I've got family here too, you know."]] },
+  close: [["¡Me encanta! Un día tienes que presentármelos.", "I love it! One day you'll have to introduce them to me."]],
+  warmup: { point: "Tengo… · se llama… · es / trabaja en…", meaning: "Talking about your family: tengo (I have), se llama (is called), es + job with no \"a\" (es médico), trabaja en (works in).",
+    examples: [{ text: "Tengo un hermano y dos hermanas.", meaning: "I have a brother and two sisters." }, { text: "Mi madre es profesora y trabaja en un colegio.", meaning: "My mother is a teacher and works at a school." }],
+    practice: [{ prompt: "I have a brother and a sister.", answer: "Tengo un hermano y una hermana.", meaning: "I have a brother and a sister." },
+      { prompt: "My father is a doctor.", answer: "Mi padre es médico.", meaning: "My father is a doctor." },
+      { prompt: "And you? Do you have children?", answer: "¿Y tú? ¿Tienes hijos?", meaning: "And you? Do you have children?" }] },
+  phrases: [["Somos cuatro en casa.", "There are four of us at home."], ["Nos llevamos muy bien.", "We get on very well."], ["Es la mayor; yo soy el pequeño.", "She's the eldest; I'm the youngest."]],
+};
+
+const work = {
+  person: "Persona en una fiesta",
+  facts: {
+    mine: [["Yo soy enfermera en un hospital. Trabajo de noche, tres días a la semana.", "I'm a nurse in a hospital. I work nights, three days a week."],
+      ["Yo trabajo en una librería del centro. ¡Me paso el día entre libros!", "I work in a bookshop in the centre. I spend all day among books!"],
+      ["Yo estudio Arquitectura y los fines de semana trabajo en un restaurante.", "I study architecture, and at weekends I work in a restaurant."]],
+  },
+  open: [["Oye, ¿y tú a qué te dedicas?", "So, what do you do?"], ["Y tú, ¿trabajas o estudias?", "And you, do you work or study?"]],
+  intents: {
+    what: { goal: "g1", examples: [["Soy profesor en un colegio.", "I'm a teacher at a school."], ["Trabajo en una empresa de informática.", "I work for an IT company."],
+      ["Estudio Medicina en la universidad.", "I study medicine at university."], ["Trabajo de enfermera en un hospital.", "I work as a nurse in a hospital."],
+      ["Soy ingeniero y trabajo en Madrid.", "I'm an engineer and I work in Madrid."], ["Estoy estudiando Economía.", "I'm studying economics."]],
+    keys: [["trabajo", "estudio", "estudiando", "trabajando", "soy", "me dedico"]],
+    reply: [["¡Anda, qué interesante!", "Oh, how interesting!"], ["¡Qué bien! Seguro que tienes mucho trabajo.", "Great! I bet you're busy."]] },
+    day: { goal: "g2", examples: [["Me levanto a las siete y empiezo a trabajar a las nueve.", "I get up at seven and start work at nine."],
+      ["Por la mañana tengo clases y por la tarde estudio en la biblioteca.", "In the morning I have classes and in the afternoon I study in the library."],
+      ["Llego a la oficina a las ocho y salgo a las cinco.", "I get to the office at eight and leave at five."], ["Normalmente contesto correos y tengo muchas reuniones.", "Usually I answer emails and have lots of meetings."],
+      ["Primero veo a los pacientes y después escribo informes.", "First I see the patients and then I write reports."], ["Trabajo de nueve a seis, con una hora para comer.", "I work from nine to six, with an hour for lunch."]],
+    keys: [["me levanto", "empiezo", "termino", "llego", "salgo", "a las", "normalmente", "por la manana", "por la tarde", "primero", "despues", "luego", "cada dia",
+      "todos los dias", "reunion", "clases", "de nueve", "de ocho", "de siete", "horario"]],
+    reply: [["Uf, ¡qué día tan completo!", "Phew, what a full day!"], ["¡Vaya, no paras!", "Wow, you never stop!"]] },
+    like: { goal: "g3", examples: [["Me gusta mucho porque aprendo cosas nuevas.", "I like it a lot because I learn new things."], ["Lo que más me gusta son mis compañeros.", "What I like most is my colleagues."],
+      ["Me encanta trabajar con niños.", "I love working with children."], ["Me gusta porque es muy interesante.", "I like it because it's very interesting."],
+      ["Lo mejor es que tengo un horario flexible.", "The best thing is that I have flexible hours."], ["Disfruto mucho ayudando a la gente.", "I really enjoy helping people."]],
+    keys: [["me gusta", "me encanta", "lo mejor", "lo que mas", "disfruto", "interesante", "divertido", "bonito", "me hace feliz"]],
+    reply: [["Eso es lo importante: hacer algo que te gusta.", "That's what matters: doing something you like."]] },
+    ask: { needKeys: true, examples: [["¿Y tú?", "And you?"], ["¿Y tú a qué te dedicas?", "And what do you do?"], ["¿Tú trabajas o estudias?", "Do you work or study?"], ["¿Y tú qué haces?", "And what do you do?"]],
+    keys: [["y tu", "te dedicas", "tu trabajas", "tu estudias", "y usted", "tu que haces"]], reply: [["{mine}", "{mine}"]] },
+  },
+  nudge: { g1: [["Entonces, ¿a qué te dedicas?", "So, what do you do?"]], g2: [["¿Y cómo es un día normal para ti?", "And what's an ordinary day like for you?"]],
+    g3: [["¿Y qué es lo que más te gusta?", "And what do you like most about it?"]] },
+  close: [["Me ha encantado hablar contigo. ¡A ver si coincidimos otra vez!", "I've loved talking with you. I hope we bump into each other again!"]],
+  warmup: { point: "Soy… · Trabajo en… · Me gusta porque…", meaning: "Saying what you do (soy + the job, with no \"a\": soy ingeniera), where (trabajo en…) and why you like it (me gusta porque…).",
+    examples: [{ text: "Soy profesora y trabajo en un colegio.", meaning: "I'm a teacher and I work at a school." }, { text: "Me gusta porque aprendo mucho.", meaning: "I like it because I learn a lot." }],
+    practice: [{ prompt: "I'm an engineer.", answer: "Soy ingeniero.", meaning: "I'm an engineer." },
+      { prompt: "I work in a bank.", answer: "Trabajo en un banco.", meaning: "I work in a bank." },
+      { prompt: "I get up at seven.", answer: "Me levanto a las siete.", meaning: "I get up at seven." }] },
+  phrases: [["Me dedico a…", "What I do is…"], ["Trabajo por mi cuenta.", "I'm self-employed."], ["Tengo un horario flexible.", "I have flexible hours."]],
+};
+
+const freetime = {
+  person: "Compañero de clase",
+  facts: {
+    mine: [["A mí me encanta la montaña: casi todos los domingos salgo a caminar con unos amigos.", "I love the mountains: almost every Sunday I go walking with some friends."],
+      ["Yo toco la guitarra. Practico un poco cada noche, aunque mis vecinos no están muy contentos.", "I play the guitar. I practise a bit every night, though my neighbours aren't very happy."],
+      ["A mí me encanta el cine: voy por lo menos una vez a la semana, normalmente sola.", "I love the cinema: I go at least once a week, usually on my own."]],
+  },
+  open: [["Oye, ¿y qué haces cuando no trabajas?", "So, what do you do when you're not working?"], ["¿Qué te gusta hacer en tu tiempo libre?", "What do you like doing in your free time?"]],
+  intents: {
+    what: { goal: "g1", examples: [["Me gusta leer y escuchar música.", "I like reading and listening to music."], ["Juego al fútbol.", "I play football."], ["Voy al gimnasio.", "I go to the gym."],
+      ["Me encanta cocinar.", "I love cooking."], ["Veo series y salgo con amigos.", "I watch series and go out with friends."], ["Hago yoga y paseo por el parque.", "I do yoga and walk in the park."]],
+    keys: [["me gusta", "me encanta", "juego", "voy al", "voy a", "hago", "leo", "leer", "veo", "salgo", "cocin", "nado", "nadar", "corro", "correr", "bailo", "toco", "pinto",
+      "musica", "deporte", "futbol", "gimnasio", "yoga", "series", "pelicula", "viajar", "pasear", "paseo", "camino", "caminar", "dibuj", "escrib", "videojuego", "jardin"]],
+    reply: [["¡Qué bien! Suena genial.", "Great! That sounds lovely."], ["¡Me encanta!", "I love that!"]] },
+    often: { goal: "g2", examples: [["Voy dos veces a la semana con mi hermano.", "I go twice a week with my brother."], ["Juego todos los sábados con unos amigos.", "I play every Saturday with some friends."],
+      ["Lo hago casi todos los días, solo.", "I do it almost every day, on my own."], ["Una vez a la semana, con mi pareja.", "Once a week, with my partner."],
+      ["Los fines de semana, con mis amigos.", "At weekends, with my friends."], ["Cada mañana, normalmente sola.", "Every morning, usually on my own."]],
+    keys: [["vez", "veces", "semana", "al mes", "al dia", "todos los", "todas las", "cada", "fines de semana", "fin de semana", "a menudo", "siempre", "casi nunca", "los lunes", "los martes",
+      "los miercoles", "los jueves", "los viernes", "los sabados", "los domingos", "con mi", "con mis", "con amigos", "con unos", "solo", "sola", "a diario"]],
+    reply: [["¡Muy bien! Así no te aburres nunca.", "Very good! That way you're never bored."], ["¡Qué constancia!", "You're so dedicated!"]] },
+    ask: { goal: "g3", examples: [["¿Y a ti qué te gusta hacer?", "And what do you like doing?"], ["¿Y tú qué haces en tu tiempo libre?", "And what do you do in your free time?"],
+      ["¿Tienes algún hobby?", "Do you have a hobby?"], ["¿Y tú? ¿Haces deporte?", "And you? Do you do any sport?"], ["¿Qué haces los fines de semana?", "What do you do at weekends?"]],
+    keys: [["y a ti", "y tu", "te gusta", "tu tiempo libre", "haces", "hobby", "aficion"]], reply: [["{mine}", "{mine}"]] },
+  },
+  nudge: { g1: [["¿Y qué te gusta hacer?", "And what do you like doing?"]], g2: [["¿Y cada cuánto lo haces? ¿Con quién?", "And how often do you do it? Who with?"]],
+    g3: [["Yo también tengo mis aficiones, ¿eh?", "I've got my hobbies too, you know!"]] },
+  close: [["¡Pues un día podemos quedar y hacerlo juntos!", "Well, one day we could meet up and do it together!"]],
+  warmup: { point: "Me gusta + verb · dos veces a la semana", meaning: "Saying what you like doing (me gusta + the verb as it is: me gusta nadar) and how often (una vez / dos veces a la semana).",
+    examples: [{ text: "Me gusta mucho leer.", meaning: "I really like reading." }, { text: "Voy al gimnasio dos veces a la semana.", meaning: "I go to the gym twice a week." }],
+    practice: [{ prompt: "I like cooking.", answer: "Me gusta cocinar.", meaning: "I like cooking." },
+      { prompt: "I play football every Saturday.", answer: "Juego al fútbol todos los sábados.", meaning: "I play football every Saturday." },
+      { prompt: "And what do you like doing?", answer: "¿Y a ti qué te gusta hacer?", meaning: "And what do you like doing?" }] },
+  phrases: [["Quedo con amigos.", "I meet up with friends."], ["Se me da bien…", "I'm good at…"], ["Estoy enganchado a una serie.", "I'm hooked on a series."]],
+};
+
+const trip = {
+  person: "Amiga",
+  open: [["¡Cuánto tiempo! Me contaron que estuviste de viaje. ¿Adónde fuiste?", "Long time no see! I heard you went away. Where did you go?"]],
+  intents: {
+    where: { goal: "g1", examples: [["Fui a Italia el verano pasado.", "I went to Italy last summer."], ["Estuve en México en marzo.", "I was in Mexico in March."],
+      ["El mes pasado viajé a la playa con mi familia.", "Last month I went to the beach with my family."], ["Fuimos a Londres hace dos semanas.", "We went to London two weeks ago."],
+      ["En Navidad fui a ver a mis padres a Francia.", "At Christmas I went to see my parents in France."], ["Pasé una semana en Lisboa en abril.", "I spent a week in Lisbon in April."]],
+    keys: [["fui", "fuimos", "estuve", "estuvimos", "viaje", "viajamos", "pase", "pasamos", "visite", "visitamos"],
+      ["pasad", "hace", "enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre", "verano",
+        "invierno", "primavera", "otono", "navidad", "semana santa", "vacaciones", "ayer", "mes", "ano", "puente"]],
+    reply: [["¡Qué envidia! Yo nunca he ido.", "I'm so jealous! I've never been."]] },
+    did: { goal: "g2", examples: [["Visité museos y comí muy bien.", "I visited museums and ate really well."], ["Fuimos a la playa todos los días.", "We went to the beach every day."],
+      ["Paseé mucho por el centro y saqué muchas fotos.", "I walked around the centre a lot and took lots of photos."], ["Hicimos una excursión a la montaña.", "We went on a trip to the mountains."],
+      ["Probé la comida típica y conocí a gente muy simpática.", "I tried the local food and met some very nice people."], ["Vimos monumentos y fuimos a un concierto.", "We saw monuments and went to a concert."]],
+    keys: [["visite", "visitamos", "comi", "comimos", "pasee", "paseamos", "hice", "hicimos", "vi=", "vimos", "probe", "probamos", "conoci", "conocimos", "nade", "nadamos",
+      "saque", "fuimos a", "fui a", "compre", "compramos", "subimos", "subi=", "bebimos", "sali=", "salimos", "bailamos", "descanse", "descansamos", "recorri", "recorrimos"]],
+    reply: [["¡Qué bien te lo pasaste!", "What a great time you had!"]] },
+    liked: { goal: "g3", examples: [["Lo que más me gustó fue la comida.", "What I liked most was the food."], ["Me encantó la playa.", "I loved the beach."], ["Lo mejor fue la gente.", "The best thing was the people."],
+      ["Me gustó mucho el ambiente de la ciudad.", "I really liked the atmosphere of the city."], ["Lo que más me impresionó fueron los paisajes.", "What impressed me most was the scenery."]],
+    keys: [["gusto", "encanto", "lo mejor", "impresion", "me quede con", "favorit", "lo que mas"]],
+    reply: [["¡Tiene que ser precioso! Me lo apunto para mi próximo viaje.", "It must be beautiful! I'll note it for my next trip."]] },
+  },
+  nudge: { g1: [["Venga, ¡cuéntame! ¿Adónde fuiste?", "Come on, tell me! Where did you go?"]], g2: [["¿Y qué hiciste allí?", "And what did you do there?"]],
+    g3: [["¿Y qué fue lo que más te gustó?", "And what did you like most?"]] },
+  close: [["¡Qué viaje tan bonito! Ya me enseñarás las fotos.", "What a lovely trip! You'll have to show me the photos."]],
+  warmup: { point: "fui · visité · me gustó", meaning: "Telling about a finished trip in the past: fui (I went), visité (I visited), me gustó (I liked it).",
+    examples: [{ text: "Fui a Italia el verano pasado.", meaning: "I went to Italy last summer." }, { text: "Lo que más me gustó fue la comida.", meaning: "What I liked most was the food." }],
+    practice: [{ prompt: "I went to Portugal in April.", answer: "Fui a Portugal en abril.", meaning: "I went to Portugal in April." },
+      { prompt: "We visited a lot of museums.", answer: "Visitamos muchos museos.", meaning: "We visited a lot of museums." },
+      { prompt: "What I liked most was the beach.", answer: "Lo que más me gustó fue la playa.", meaning: "What I liked most was the beach." }] },
+  phrases: [["Me lo pasé genial.", "I had a great time."], ["Merece la pena.", "It's worth it."], ["Te lo recomiendo.", "I recommend it."]],
+};
+
+const learning = {
+  person: "Nuevo amigo",
+  open: [["¡Hablas muy bien español! ¿Desde cuándo lo estudias?", "You speak Spanish really well! How long have you been studying it?"]],
+  intents: {
+    start: { goal: "g1", examples: [["Empecé hace dos años porque mi pareja es española.", "I started two years ago because my partner is Spanish."],
+      ["Lo estudio desde el año pasado para mi trabajo.", "I've been studying it since last year for my job."], ["Empecé en el colegio, porque me encantan los idiomas.", "I started at school, because I love languages."],
+      ["Hace seis meses, porque quiero viajar por Latinoamérica.", "Six months ago, because I want to travel around Latin America."],
+      ["Empecé el año pasado porque tengo amigos que hablan español.", "I started last year because I have friends who speak Spanish."]],
+    keys: [["empece", "hace", "desde", "ano pasado", "anos", "meses", "colegio", "instituto", "universidad", "porque", "por mi"]],
+    reply: [["¡Qué buena razón!", "What a good reason!"]] },
+    hard: { goal: "g2", examples: [["Lo más difícil para mí son los verbos.", "The hardest thing for me is the verbs."], ["Me cuesta mucho entender a la gente cuando habla rápido.", "I find it really hard to understand people when they speak fast."],
+      ["El subjuntivo es muy complicado.", "The subjunctive is very complicated."], ["Me cuesta la pronunciación, sobre todo la erre.", "Pronunciation is hard for me, especially the rolled r."],
+      ["No entiendo bien cuándo usar ser o estar.", "I don't really understand when to use ser or estar."]],
+    keys: [["dificil", "me cuesta", "me cuestan", "complicad", "no entiendo", "lo peor", "problema", "subjuntivo", "verbos", "pronunciacion", "gramatica", "rapido",
+      "la erre", "ser o estar", "me lio", "me confundo"]],
+    reply: [["Es normal, a todo el mundo le cuesta al principio. ¡Pero lo estás haciendo muy bien!", "That's normal; everyone finds it hard at first. But you're doing really well!"]] },
+    want: { goal: "g3", examples: [["Quiero vivir en España algún día.", "I want to live in Spain one day."], ["Me gustaría trabajar con empresas de Latinoamérica.", "I'd like to work with companies in Latin America."],
+      ["Quiero leer novelas en español.", "I want to read novels in Spanish."], ["Espero poder hablar con la familia de mi pareja.", "I hope to be able to talk with my partner's family."],
+      ["Mi sueño es viajar por todo Sudamérica.", "My dream is to travel all over South America."], ["Lo quiero usar en mi trabajo.", "I want to use it in my job."]],
+    keys: [["quiero", "me gustaria", "espero", "mi sueno", "algun dia", "en el futuro", "pienso", "voy a", "quisiera", "usar"]],
+    reply: [["¡Seguro que lo consigues!", "I'm sure you'll do it!"]] },
+  },
+  nudge: { g1: [["¿Y por qué empezaste?", "And why did you start?"]], g2: [["¿Y qué es lo más difícil para ti?", "And what's the hardest thing for you?"]],
+    g3: [["¿Y qué quieres hacer con el español?", "And what do you want to do with your Spanish?"]] },
+  close: [["Pues ya sabes: si necesitas practicar, ¡aquí me tienes!", "Well, you know: if you need to practise, I'm here!"]],
+  warmup: { point: "Empecé hace… · Me cuesta… · Quiero…", meaning: "Saying when you started (empecé hace + the time), what's hard (me cuesta / me cuestan + the thing) and what you want (quiero + verb).",
+    examples: [{ text: "Empecé hace dos años.", meaning: "I started two years ago." }, { text: "Me cuestan mucho los verbos.", meaning: "The verbs are very hard for me." }],
+    practice: [{ prompt: "I started a year ago.", answer: "Empecé hace un año.", meaning: "I started a year ago." },
+      { prompt: "Pronunciation is hard for me.", answer: "Me cuesta la pronunciación.", meaning: "Pronunciation is hard for me." },
+      { prompt: "I want to live in Spain.", answer: "Quiero vivir en España.", meaning: "I want to live in Spain." }] },
+  phrases: [["Me cuesta mucho…", "I find … very hard."], ["Poco a poco.", "Little by little."], ["Todavía me confundo con…", "I still get mixed up with…"]],
 };
 
 /**
@@ -352,7 +530,10 @@ const variants = {
     [/\beuros\b/gi, "pesos"], [/macedonia de frutas/gi, "ensalada de frutas"], [/\bbollería/gi, "pan dulce"], [/\btarta\b/gi, "pastel"],
     [/\bmelocotones\b/gi, "duraznos"], [/¡Que aproveche!/g, "¡Buen provecho!"], [/\bmarchando\b/gi, "enseguida"], [/\bDNI\b/g, "identificación"],
     [/\bel encargado\b/gi, "el gerente"], [/\bpedir cita\b/gi, "hacer una cita"],
+    // (Level 1 talk)
+    [/\bMe lo pasé genial\b/g, "La pasé genial"], [/\bte lo pasaste\b/g, "la pasaste"], [/\bmi mujer\b/gi, "mi esposa"], [/\bmi marido\b/gi, "mi esposo"],
+    [/\bQuedo con amigos\b/g, "Me junto con amigos"], [/\bpodemos quedar\b/g, "podemos juntarnos"], [/\bMe ha encantado\b/g, "Me encantó"],
   ],
 };
 
-export default { lang: "es", common, say, rules, words, variants, scenarios: { cafe, taxi, hotel, booking, hello, market, train, clinic } };
+export default { lang: "es", common, say, rules, words, variants, scenarios: { cafe, taxi, hotel, booking, hello, market, train, clinic, family, work, freetime, trip, learning } };

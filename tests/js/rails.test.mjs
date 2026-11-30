@@ -218,3 +218,55 @@ test("Spanish varieties: the scripts in Latin America's Spanish or Spain's, both
   assert.deepEqual((await say(lat2, "Un zumo, por favor")).ticked, ["g1"], "Latin America's understands zumo");
   assert.equal(newRails("cafe", { lang: "es", rand: dice() }).script, es.scenarios.cafe, "no variety: the script as written");
 });
+
+test("Level 1 talk on rails (family, work, free time, a trip, learning), by keywords alone, with a learner's mistakes", async () => {
+  const runs = {
+    family: ["mi familia es pequeño, mi padre, mi madre y yo", "la mayor es enfermera en un hospital", "y como es tu familia?"],
+    work: ["yo es estudiante de ingles", "cada dia tengo clases de ocho a dos y despues trabajo en un cafe", "me encanta porque mis compañeros son muy simpaticos"],
+    freetime: ["yo gusto mucho el baloncesto", "lo juego tres veces por semana", "tu tienes algun aficion?"],
+    trip: ["el año pasado yo fui a Japón", "yo visité muchos templos y yo comí sushi", "me gustó mas la comida"],
+    learning: ["yo estudio español desde 2022 para mi trabajo", "para mi lo mas dificil es escuchar", "quiero trabajar en Madrid"],
+  };
+  for (const [id, lines] of Object.entries(runs)) {
+    const talk = newRails(id, { lang: "es", rand: dice() });
+    railsOpening(talk);
+    for (const l of lines) await say(talk, l);
+    assert.equal(talk.done.length, talk.goals.length, `${id}: every goal reached`);
+    assert.ok(talk.ended, `${id}: the conversation closes`);
+  }
+  // "yo gusto" is understood (keys read the reply as the rules put it right) and still corrected
+  const free = newRails("freetime", { lang: "es", rand: dice() });
+  railsOpening(free);
+  const r = await say(free, "yo gusto mucho el baloncesto");
+  assert.deepEqual(r.ticked, ["g1"]);
+  assert.match(r.mine.better, /me gusta/);
+  // the other person answers a question back with their own story
+  assert.match((await say(free, "¿Y a ti qué te gusta hacer?")).theirs.text, /montaña|guitarra|cine/);
+});
+
+test("keywords: a tie goes to the reply with more keys; a short word from the lists is only itself", async () => {
+  const free = newRails("freetime", { lang: "es", rand: dice() });
+  railsOpening(free);
+  assert.deepEqual((await say(free, "lo juego tres veces por semana")).ticked, ["g2"], "how often, not what");
+  const train = newRails("train", { lang: "es", rand: dice() });
+  railsOpening(train);
+  assert.deepEqual((await say(train, "necesito viajar a Bilbao hoy")).ticked, ["g1"], "viajar is not vía");
+  const r = await say(train, "¿Por dónde se coge?");
+  assert.deepEqual(r.ticked, ["g3"]);
+  assert.match(r.theirs.text, /^Sale del andén/);
+});
+
+test("Level 1 in Latin America's Spanish", () => {
+  const trip = newRails("trip", { lang: "es", variety: "es-419", rand: dice() });
+  assert.equal(trip.script.intents.did.reply[0][0], "¡Qué bien la pasaste!");
+  assert.equal(trip.script.phrases[0][0], "La pasé genial.");
+  const work = newRails("work", { lang: "es", variety: "es-419", rand: dice() });
+  assert.match(work.script.close[0][0], /^Me encantó hablar contigo/);
+  assert.equal(newRails("trip", { lang: "es", variety: "es-ES", rand: dice() }).script.phrases[0][0], "Me lo pasé genial.");
+});
+
+test("another way to say it never swaps what the learner said for something else", () => {
+  assert.equal(nearestExample("lo que más me gustó fue la gente", es.scenarios.trip.intents.liked.examples), null);
+  assert.equal(nearestExample("el año pasado fui a Japón", es.scenarios.trip.intents.where.examples), null);
+  assert.ok(nearestExample("y el wifi", es.scenarios.hotel.intents.wifi.examples), "a fragment still gets a whole sentence");
+});
