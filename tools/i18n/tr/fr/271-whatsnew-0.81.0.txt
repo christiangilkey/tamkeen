@@ -1,0 +1,5 @@
+# What is new in v0.81.0 (web/js/whatsnew.js).
+3df086d8	Les Muffles ne parlent que si tu les touches
+f8f38b10	Un nouveau look pour la salle et les forteresses
+a49456bd	La carte de Contenu suit ce que tu utilises
+32166548	Ajout de mots et « Connu » plus clairs

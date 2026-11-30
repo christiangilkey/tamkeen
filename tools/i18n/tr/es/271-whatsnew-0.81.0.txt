@@ -1,0 +1,5 @@
+# What is new in v0.81.0 (web/js/whatsnew.js).
+3df086d8	Los Muffles solo hablan cuando los tocas
+f8f38b10	Un nuevo aspecto para el salón y las fortalezas
+a49456bd	El mapa de Contenido sigue lo que usas
+32166548	Añadir palabras y «Conocida» más claros

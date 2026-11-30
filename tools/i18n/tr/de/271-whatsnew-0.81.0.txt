@@ -1,0 +1,5 @@
+# What is new in v0.81.0 (web/js/whatsnew.js).
+3df086d8	Muffles sprechen nur, wenn du sie antippst
+f8f38b10	Ein neuer Look für die Halle und die Festungen
+a49456bd	Die Inhaltskarte folgt dem, was du nutzt
+32166548	Klareres Wörter-Hinzufügen und Bekannt-Markierungen

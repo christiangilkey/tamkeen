@@ -1,0 +1,5 @@
+# What is new in v0.81.0 (web/js/whatsnew.js).
+3df086d8	Mosulti lang ang mga Muffle kon imong i-tap
+f8f38b10	Bag-ong hitsura sa hawanan ug mga kuta
+a49456bd	Ang mapa sa Content nagsunod sa imong gigamit
+32166548	Mas klaro ang Add words ug ang Nahibal-an

@@ -1,0 +1,5 @@
+# What is new in v0.81.0 (web/js/whatsnew.js).
+3df086d8	Nagsasalita lang ang mga Muffle kapag tinap mo sila
+f8f38b10	Bagong itsura ng bulwagan at mga kuta
+a49456bd	Sinusundan ng mapa ng Content ang ginagamit mo
+32166548	Mas malinaw ang Add words at ang Alam na

@@ -1,0 +1,5 @@
+# What is new in v0.81.0 (web/js/whatsnew.js).
+3df086d8	Els Muffles només parlen quan els toques
+f8f38b10	Un nou aspecte per a la sala i les fortaleses
+a49456bd	El mapa de Contingut segueix el que fas servir
+32166548	Afegir paraules i «Coneguda» més clars
