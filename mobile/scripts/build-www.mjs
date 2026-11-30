@@ -220,6 +220,11 @@ const SHARED = [
   "js/conversedata.js",
   "js/converse.js",
   "js/converse2.js",                 // (Conversations v2: prototype conversations_v2)
+  "js/rails.js",                     // (its offline scripts on rails, and the understanding model)
+  "js/rails/es.js",
+  "js/understand.js",
+  "vendor/transformers/transformers.min.js",
+  "vendor/transformers/ort-wasm-simd-threaded.jsep.mjs",
   "js/hearmic.js",
   // Vocab → Ask by voice, the microphone beside Add words (how do I say colorful in Spanish?)
   "js/voiceask.js",

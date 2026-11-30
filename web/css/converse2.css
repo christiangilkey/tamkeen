@@ -205,3 +205,13 @@ ins.cv2-new { color: var(--teal); text-decoration: underline 2px var(--teal); te
 
 @media (prefers-reduced-motion: reduce) { .cv2-drawer > .ic, .cv2-goals-row > .ic { transition: none; } }
 .cv2-type textarea::placeholder { font-family: var(--ui-font); font-size: var(--fs-14); }
+
+/* ---------- on rails: Your AI | Offline scripts, the understanding model, the rows with a script ---------- */
+.cv2-mode { display: flex; flex-wrap: wrap; gap: var(--s-8); margin-top: var(--s-12); }
+.cv2-mode[hidden], .cv2-model[hidden] { display: none; }
+.cv2-model { margin-top: var(--s-12); font-size: var(--fs-14); color: var(--ink-2); }
+.cv2-model-row { display: flex; align-items: center; gap: var(--s-12); }
+.cv2-model-row p { flex: 1; margin: 0; }
+.cv2-model-row button { flex: none; }
+.cv2-model-ok { display: flex; align-items: center; gap: var(--s-8); margin: 0; color: var(--teal); }
+.cv2-row-text small.cv2-offline { display: inline-flex; align-items: center; gap: var(--s-4); color: var(--teal); font-size: var(--fs-12); font-weight: 600; }

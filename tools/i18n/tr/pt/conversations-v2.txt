@@ -71,3 +71,12 @@ c519a22e Palavras das suas pastas
 04789f7c Cole o chat inteiro ou só a última mensagem da IA: o Tamkeen lê o bloco que começa com TAMKEEN.
 3bf9e417 A conversa
 78cf72b4 Nenhum bloco de retorno encontrado. Digite primeiro “end” no chat de IA e depois copie a última mensagem dele.
+# Conversations on rails (offline scripts and the understanding model)
+72f25e21 Roteiro offline
+38e48c0c Sua IA
+cea47064 Roteiros offline
+66a52a80 Modelo de compreensão pronto: você é entendido de qualquer jeito que disser
+36f4e461 Os roteiros offline entendem você por palavras-chave. Baixe o modelo de compreensão ({0} MB, uma vez só) para ser entendido de qualquer jeito que disser.
+006d1d8c Baixando… {0}%
+107d9909 Não foi possível baixar o modelo de compreensão. Verifique a conexão e tente de novo.
+37fc9266 Explicado pelas regras de gramática do Tamkeen.

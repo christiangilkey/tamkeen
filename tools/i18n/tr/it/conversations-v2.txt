@@ -71,3 +71,12 @@ c519a22e Parole dalle tue cartelle
 04789f7c Incolla tutta la chat, o solo l'ultimo messaggio dell'IA: Tamkeen legge il blocco che inizia con TAMKEEN.
 3bf9e417 La conversazione
 78cf72b4 Nessun blocco di riscontro trovato. Scrivi prima “end” nella chat di IA, poi copia il suo ultimo messaggio.
+# Conversations on rails (offline scripts and the understanding model)
+72f25e21 Copione offline
+38e48c0c La tua IA
+cea47064 Copioni offline
+66a52a80 Modello di comprensione pronto: vieni capito comunque tu lo dica
+36f4e461 I copioni offline ti capiscono dalle parole chiave. Scarica il modello di comprensione ({0} MB, una volta sola) per essere capito comunque tu lo dica.
+006d1d8c Download… {0}%
+107d9909 Non è stato possibile scaricare il modello di comprensione. Controlla la connessione e riprova.
+37fc9266 Spiegato dalle regole grammaticali di Tamkeen.

@@ -71,3 +71,12 @@ c519a22e Mga salita mula sa iyong mga folder
 04789f7c I-paste ang buong chat, o ang huling mensahe lang ng AI: binabasa ng Tamkeen ang bahaging nagsisimula sa TAMKEEN.
 3bf9e417 Ang usapan
 78cf72b4 Walang nakitang bahagi ng puna. I-type muna ang “end” sa AI chat, saka kopyahin ang huling mensahe nito.
+# Conversations on rails (offline scripts and the understanding model)
+72f25e21 Offline na script
+38e48c0c Iyong AI
+cea47064 Mga offline na script
+66a52a80 Handa na ang modelo ng pag-unawa: maiintindihan ka kahit paano mo sabihin
+36f4e461 Naiintindihan ka ng mga offline na script sa mga susing salita. I-download ang modelo ng pag-unawa ({0} MB, isang beses lang) para maintindihan ka kahit paano mo sabihin.
+006d1d8c Nagda-download… {0}%
+107d9909 Hindi ma-download ang modelo ng pag-unawa. Suriin ang koneksyon at subukan ulit.
+37fc9266 Ipinaliwanag ng sariling mga tuntunin sa gramatika ng Tamkeen.

@@ -71,3 +71,12 @@ c519a22e Mga pulong gikan sa imong mga folder
 04789f7c I-paste ang tibuok chat, o ang kataposang mensahe lang sa AI: basahon sa Tamkeen ang bahin nga nagsugod sa TAMKEEN.
 3bf9e417 Ang panaghisgot
 78cf72b4 Walay nakit-ang bahin sa feedback. I-type una ang “end” sa AI chat, dayon kopyaha ang kataposang mensahe niini.
+# Conversations on rails (offline scripts and the understanding model)
+72f25e21 Offline nga script
+38e48c0c Imong AI
+cea47064 Mga offline nga script
+66a52a80 Andam na ang modelo sa pagsabot: masabtan ka bisan unsaon nimo pagsulti
+36f4e461 Masabtan ka sa mga offline nga script pinaagi sa mga yawe nga pulong. I-download ang modelo sa pagsabot ({0} MB, kausa ra) aron masabtan ka bisan unsaon nimo pagsulti.
+006d1d8c Nag-download… {0}%
+107d9909 Dili ma-download ang modelo sa pagsabot. Susiha ang koneksyon ug sulayi pag-usab.
+37fc9266 Gipasabot sa kaugalingong mga lagda sa gramatika sa Tamkeen.

@@ -71,3 +71,12 @@ c519a22e Palabras de tus carpetas
 04789f7c Pega todo el chat o solo el último mensaje de la IA: Tamkeen lee el bloque que empieza por TAMKEEN.
 3bf9e417 La conversación
 78cf72b4 No se encontró el bloque de comentarios. Escribe primero “end” en el chat de IA y copia su último mensaje.
+# Conversations on rails (offline scripts and the understanding model)
+72f25e21 Guion sin conexión
+38e48c0c Tu IA
+cea47064 Guiones sin conexión
+66a52a80 Modelo de comprensión listo: te entiende digas lo que digas
+36f4e461 Los guiones sin conexión te entienden por palabras clave. Descarga el modelo de comprensión ({0} MB, una sola vez) para que te entienda lo digas como lo digas.
+006d1d8c Descargando… {0}%
+107d9909 No se pudo descargar el modelo de comprensión. Revisa la conexión y vuelve a intentarlo.
+37fc9266 Explicado por las reglas gramaticales de Tamkeen.

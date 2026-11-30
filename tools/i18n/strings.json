@@ -4565,8 +4565,48 @@
   "f": "web/js/components/conversepanel2.js"
  },
  {
+  "id": "72f25e21",
+  "k": "Offline script",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
   "id": "c4b9ac6d",
   "k": "Suggested for you",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
+  "id": "38e48c0c",
+  "k": "Your AI",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
+  "id": "cea47064",
+  "k": "Offline scripts",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
+  "id": "66a52a80",
+  "k": "Understanding model ready: you are understood however you say it",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
+  "id": "a479c9c3",
+  "k": "Download",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
+  "id": "36f4e461",
+  "k": "Offline scripts understand you by keywords. Download the understanding model ({0} MB, once) to be understood however you say it.",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
+  "id": "006d1d8c",
+  "k": "Downloading… {0}%",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
+  "id": "107d9909",
+  "k": "The understanding model couldn't be downloaded. Check the connection and try again.",
   "f": "web/js/components/conversepanel2.js"
  },
  {
@@ -4782,6 +4822,11 @@
  {
   "id": "51fc95e7",
   "k": "A more natural way to say it",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
+  "id": "37fc9266",
+  "k": "Explained by Tamkeen's own grammar rules.",
   "f": "web/js/components/conversepanel2.js"
  },
  {
@@ -9237,11 +9282,6 @@
  {
   "id": "b5ed1ec0",
   "k": "Resume download",
-  "f": "web/js/components/models.js"
- },
- {
-  "id": "a479c9c3",
-  "k": "Download",
   "f": "web/js/components/models.js"
  },
  {

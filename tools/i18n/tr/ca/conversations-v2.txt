@@ -71,3 +71,12 @@ c519a22e Paraules de les teves carpetes
 04789f7c Enganxa tot el xat, o només l'últim missatge de la IA: Tamkeen llegeix el bloc que comença per TAMKEEN.
 3bf9e417 La conversa
 78cf72b4 No s'ha trobat el bloc de comentaris. Escriu primer “end” al xat d'IA i després copia'n l'últim missatge.
+# Conversations on rails (offline scripts and the understanding model)
+72f25e21 Guió sense connexió
+38e48c0c La teva IA
+cea47064 Guions sense connexió
+66a52a80 Model de comprensió a punt: t'entén ho diguis com ho diguis
+36f4e461 Els guions sense connexió t'entenen per paraules clau. Baixa el model de comprensió ({0} MB, una sola vegada) perquè t'entengui ho diguis com ho diguis.
+006d1d8c Baixant… {0}%
+107d9909 No s'ha pogut baixar el model de comprensió. Comprova la connexió i torna-ho a provar.
+37fc9266 Explicat per les regles gramaticals de Tamkeen.

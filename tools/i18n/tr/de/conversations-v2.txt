@@ -71,3 +71,12 @@ c519a22e Wörter aus deinen Ordnern
 04789f7c Füge den ganzen Chat ein oder nur die letzte Nachricht der KI: Tamkeen liest den Block, der mit TAMKEEN beginnt.
 3bf9e417 Das Gespräch
 78cf72b4 Kein Auswertungsblock gefunden. Schreibe zuerst „end“ in den KI-Chat und kopiere dann seine letzte Nachricht.
+# Conversations on rails (offline scripts and the understanding model)
+72f25e21 Offline-Skript
+38e48c0c Deine KI
+cea47064 Offline-Skripte
+66a52a80 Verständnismodell bereit: Du wirst verstanden, egal wie du es sagst
+36f4e461 Offline-Skripte verstehen dich über Schlüsselwörter. Lade das Verständnismodell herunter ({0} MB, einmalig), damit du verstanden wirst, egal wie du es sagst.
+006d1d8c Wird heruntergeladen… {0} %
+107d9909 Das Verständnismodell konnte nicht heruntergeladen werden. Prüfe die Verbindung und versuche es erneut.
+37fc9266 Erklärt von Tamkeens eigenen Grammatikregeln.

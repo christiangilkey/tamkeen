@@ -71,3 +71,12 @@ c519a22e Mots de vos dossiers
 04789f7c Collez toute la discussion, ou seulement le dernier message de l'IA : Tamkeen lit le bloc qui commence par TAMKEEN.
 3bf9e417 La conversation
 78cf72b4 Aucun bloc de bilan trouvé. Tapez d'abord « end » dans le chat d'IA, puis copiez son dernier message.
+# Conversations on rails (offline scripts and the understanding model)
+72f25e21 Script hors ligne
+38e48c0c Votre IA
+cea47064 Scripts hors ligne
+66a52a80 Modèle de compréhension prêt : vous êtes compris quelle que soit votre façon de le dire
+36f4e461 Les scripts hors ligne vous comprennent par mots-clés. Téléchargez le modèle de compréhension ({0} Mo, une seule fois) pour être compris quelle que soit votre façon de le dire.
+006d1d8c Téléchargement… {0} %
+107d9909 Le modèle de compréhension n'a pas pu être téléchargé. Vérifiez la connexion et réessayez.
+37fc9266 Expliqué par les règles de grammaire de Tamkeen.

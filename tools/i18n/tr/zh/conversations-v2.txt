@@ -71,3 +71,12 @@ c519a22e 来自你文件夹的词
 04789f7c 粘贴整段聊天，或只粘贴 AI 的最后一条消息：Tamkeen 会读取以 TAMKEEN 开头的那一段。
 3bf9e417 对话
 78cf72b4 没有找到反馈段落。请先在 AI 聊天中输入“end”，再复制它的最后一条消息。
+# Conversations on rails (offline scripts and the understanding model)
+72f25e21 离线脚本
+38e48c0c 你的 AI
+cea47064 离线脚本
+66a52a80 理解模型已就绪：怎么说都能听懂
+36f4e461 离线脚本通过关键词理解你。下载理解模型（{0} MB，只需一次），怎么说都能听懂。
+006d1d8c 正在下载… {0}%
+107d9909 无法下载理解模型。请检查网络连接后重试。
+37fc9266 由 Tamkeen 自己的语法规则解释。

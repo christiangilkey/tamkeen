@@ -36,6 +36,8 @@ import { sortFolders } from "../review/vocabedit.js";
 import { NONE, pickKey, pickList } from "../review/folderpicks.js";
 import { LEVELS, TASKS, levelInfo, scenario, scenariosOf } from "../conversedata.js";
 import { allDone, cleanHint, closeness, hintPrompt, newTalk, said, score, twistDue, withResult } from "../converse.js";
+import { RAILS_FIT, examplesOf, intentsNow, matchIntent, newRails, railsFor, railsHint, railsLanguage, railsOpening, railsSummary, railsTurn } from "../rails.js";
+import { MODEL_MB, loadModel, modelDownloaded, modelReady, prepare, similarity } from "../understand.js";
 import { applyOpening2, applyTurn2, chatHintPrompt, chatPastePrompt, cleanSummary, cleanWarmup, newChat, openingPrompt2, parsePasted,
   pastePrompt2, replies, spotWords, summaryPrompt, turnPrompt2, warmupPrompt, wordDiff, wordsSummary } from "../converse2.js";
 
@@ -45,6 +47,7 @@ const VARIETY_KEY = "converseVariety";
 const SOUND_KEY = "converseSound";
 const WORDS_KEY = "converse2Words";      // the folders picked for Free chat ("a,b,none": folderpicks.js)
 const COUNT_KEY = "converse2Count";      // how many of their words one free chat brings in
+const MODE_KEY = "converse2Mode";        // "rails": Tamkeen's offline scripts where a scenario has one; "ai": your AI
 const TYPE_KEY = "converse2Type";        // "1": "Can't speak right now?" was pressed: answers are typed
 const CLOSE_ENOUGH = 0.85;               // said again: this much of the line heard counts as said
 const PRACTICE_OK = 0.6;                 // practice: this much of one model answer counts as said
@@ -72,6 +75,11 @@ export function conversePanel2(box, lang, { classic } = {}) {
   let level = LEVELS.some((l) => l.id === read(LEVEL_KEY)) ? read(LEVEL_KEY) : "2";
   let sound = read(SOUND_KEY, "1") !== "0";
   let typing = read(TYPE_KEY) === "1";
+  // On rails (Tier 0, rails.js): a scenario with a script in this language runs offline, with no AI, when the learner
+  // picks "Offline scripts", or always when there is no AI key.
+  const mode = () => (read(MODE_KEY) || (aiReady() ? "ai" : "rails"));
+  const useRails = (id) => !!railsFor(id, lang) && (mode() === "rails" || !aiReady());
+  const launch = (id) => (useRails(id) ? startRails(id) : !aiReady() ? copySheet("talk", id) : startScenario(id));
   let folders = null; // the Vocab page's folders ({uid, name}), fetched when Free chat's words are chosen
   const lines = new WeakMap();
   const explain = () => definerConfig().language || "English";
@@ -248,6 +256,8 @@ export function conversePanel2(box, lang, { classic } = {}) {
           </section>
           <section class="cv2-scenarios">
             <h3>Scenarios</h3>
+            <div class="cv2-mode" role="group" hidden></div>
+            <div class="cv2-model" hidden></div>
             <div class="cv2-chips cv2-levels" role="tablist"></div>
             <ul class="cv2-rows"></ul>
           </section>
@@ -288,9 +298,13 @@ export function conversePanel2(box, lang, { classic } = {}) {
     const done = results();
     const main = $(".cv2-hub-main"), rows = $(".cv2-rows"), tabs = $(".cv2-levels");
     const paint = () => {
+      paintRails($(".cv2-mode"), $(".cv2-model"), paint);
       for (const b of tabs.children) { const on = b.dataset.level === level; b.classList.toggle("on", on); b.setAttribute("aria-selected", String(on)); }
       const list = scenariosOf(level);
-      const next = list.find((s) => !(done[s.id] && done[s.id].best >= done[s.id].total)) || list[0];
+      const open = (x) => !(done[x.id] && done[x.id].best >= done[x.id].total);
+      // (with offline scripts on, suggest one that has a script)
+      const next = (railsLanguage(lang) && (mode() === "rails" || keyless) && (list.find((x) => open(x) && railsFor(x.id, lang)) || list.find((x) => railsFor(x.id, lang))))
+        || list.find(open) || list[0];
       main.innerHTML = "";
       if (next) main.append(featured(next, keyless));
       if (isDli() && classic) {
@@ -307,7 +321,8 @@ export function conversePanel2(box, lang, { classic } = {}) {
         li.querySelector("small").textContent = t(TASKS[s.task].name);
         const mark = li.querySelector(".cv2-mark");
         if (whole) { mark.innerHTML = icon("check", 18); mark.classList.add("done"); } else if (r) mark.textContent = `${r.best}/${r.total}`;
-        li.querySelector("button").onclick = () => (keyless ? copySheet("talk", s.id) : startScenario(s.id));
+        if (railsFor(s.id, lang)) li.querySelector(".cv2-row-text small").after(h(`<small class="cv2-offline">${icon("check", 12)} <span>Offline script</span></small>`));
+        li.querySelector("button").onclick = () => launch(s.id);
         rows.append(li);
       }
     };
@@ -334,9 +349,51 @@ export function conversePanel2(box, lang, { classic } = {}) {
     el.querySelector("h3").textContent = t(s.title);
     el.querySelector(".cv2-setting-inline span").textContent = t(s.you);
     const go = el.querySelector(".cv2-big");
-    if (keyless) { go.innerHTML = `${icon("copy", 18)} <span>Copy prompt</span>`; go.onclick = () => copySheet("talk", s.id); }
-    else go.onclick = () => startScenario(s.id);
+    if (keyless && !useRails(s.id)) go.innerHTML = `${icon("copy", 18)} <span>Copy prompt</span>`;
+    go.onclick = () => launch(s.id);
     return el;
+  }
+
+  /** The hub's rails parts (only where this language has scripts): Your AI | Offline scripts, and the understanding
+   * model's row (keywords only until its 120 MB are downloaded; the download is the learner's choice). */
+  function paintRails(modeEl, modelEl, repaint) {
+    if (!railsLanguage(lang)) return;
+    const rails = mode() === "rails" || !aiReady();
+    modeEl.hidden = !aiReady(); // (with no key, scripts are the only way to talk here)
+    modeEl.innerHTML = "";
+    for (const [id, label] of [["ai", "Your AI"], ["rails", "Offline scripts"]]) {
+      const b = h(`<button type="button" class="cv2-chip"></button>`);
+      b.textContent = t(label);
+      const on = (id === "rails") === rails;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", String(on));
+      b.onclick = () => { write(MODE_KEY, id); repaint(); };
+      modeEl.append(b);
+    }
+    modelEl.hidden = !rails;
+    modelEl.innerHTML = "";
+    if (!rails) return;
+    if (modelReady() || modelDownloaded()) {
+      modelEl.append(h(`<p class="cv2-model-ok">${icon("check", 16)} <span>Understanding model ready: you are understood however you say it</span></p>`));
+      if (!modelReady()) loadModel().catch(() => {});
+      return;
+    }
+    const row = h(`<div class="cv2-model-row"><p><span></span></p><button type="button" class="cv2-link">${icon("import", 16)} <span>Download</span></button></div>`);
+    row.querySelector("p span").textContent = t("Offline scripts understand you by keywords. Download the understanding model ({0} MB, once) to be understood however you say it.", MODEL_MB);
+    const btn = row.querySelector("button");
+    btn.onclick = async () => {
+      btn.disabled = true;
+      const label = btn.querySelector("span");
+      try {
+        await loadModel((p) => { label.textContent = t("Downloading… {0}%", Math.round(p * 100)); });
+        if (!closed) repaint();
+      } catch {
+        btn.disabled = false;
+        label.textContent = t("Download");
+        toast(t("The understanding model couldn't be downloaded. Check the connection and try again."), { error: true });
+      }
+    };
+    modelEl.append(row);
   }
 
   // ----- Free chat's words: folders picked (one or several, as in the games and the Vocab page) -----
@@ -413,6 +470,13 @@ export function conversePanel2(box, lang, { classic } = {}) {
     talk.started = Date.now();
     showWarmup();
   }
+  function startRails(id) {
+    talk = newRails(id, { lang });
+    if (!talk) return;
+    talk.started = Date.now();
+    talk.explain = explain();
+    showWarmup();
+  }
   async function startChat(topic) {
     if (!aiReady()) { copySheet("chat", topic); return; }
     const words = await chatWords();
@@ -462,7 +526,7 @@ export function conversePanel2(box, lang, { classic } = {}) {
     box.append(page);
     (async function load() {
       let w;
-      try { w = cleanWarmup(await askAi(warmupPrompt(mine))); } catch (e) {
+      try { w = mine.rails ? mine.warmup : cleanWarmup(await askAi(warmupPrompt(mine))); } catch (e) {
         if (!live()) return;
         body.innerHTML = "";
         const row = h(`<div class="cv-error"><span translate="no"></span> <button type="button">Try again</button></div>`);
@@ -762,7 +826,8 @@ export function conversePanel2(box, lang, { classic } = {}) {
       if (turn.effort === "low") el.append(h(`<p class="cv2-note">${icon("question", 14)} <span>Say a little more</span></p>`));
       else if (turn.off) el.append(h(`<p class="cv2-note">${icon("target", 14)} <span>Back to the subject</span></p>`));
       if (turn.natural) {
-        if (!turn.better) { el.append(h(`<p class="cv2-ok">${icon("check", 16)} <span>Already natural</span></p>`)); return; }
+        // (on rails, a reply the script didn't understand gets no verdict: the other person's "sorry?" says it)
+        if (!turn.better) { if (!(talk.rails && !turn.intent)) el.append(h(`<p class="cv2-ok">${icon("check", 16)} <span>Already natural</span></p>`)); return; }
         card.append(h(`<p class="cv2-better-h">${icon("check", 14)} <span>Already natural. Another way to say it</span></p>`));
         card.append(betterLine(turn.better));
       } else {
@@ -774,7 +839,8 @@ export function conversePanel2(box, lang, { classic } = {}) {
         if (turn.why.length) {
           const ul = h(`<ul class="cv2-why" translate="no"></ul>`);
           for (const w of turn.why) { const li = document.createElement("li"); li.textContent = w; ul.append(li); }
-          card.append(ul, h(`<p class="cv2-why-note">${icon("sparkle", 12)} <span>The reasons are written by the AI and can be wrong. The changed words are worked out by Tamkeen.</span></p>`));
+          card.append(ul, talk.rails ? h(`<p class="cv2-why-note">${icon("check", 12)} <span>Explained by Tamkeen's own grammar rules.</span></p>`)
+            : h(`<p class="cv2-why-note">${icon("sparkle", 12)} <span>The reasons are written by the AI and can be wrong. The changed words are worked out by Tamkeen.</span></p>`));
         }
       }
       const meaning = h(`<p class="cv2-meaning" translate="no" hidden></p>`);
@@ -822,9 +888,12 @@ export function conversePanel2(box, lang, { classic } = {}) {
     async function open() {
       setBusy(true, t("Setting the scene…"));
       try {
-        const answer = await askAi(openingPrompt2(talk));
+        if (talk.rails) {
+          // (on rails: the script's line; the understanding model, if downloaded, prepares the examples meanwhile)
+          railsOpening(talk);
+          if (modelDownloaded()) loadModel().then(() => prepare(examplesOf(talk).map((x) => x.text))).catch(() => {});
+        } else applyOpening2(talk, await askAi(openingPrompt2(talk)));
         if (!live()) return;
-        applyOpening2(talk, answer);
         const turn = talk.turns[talk.turns.length - 1];
         partnerLine(turn, "");
         paintGoals();
@@ -848,9 +917,16 @@ export function conversePanel2(box, lang, { classic } = {}) {
       toEnd();
       setBusy(true, t("Listening to you…"));
       try {
-        const answer = await askAi(turnPrompt2(talk, text, { twist }));
-        if (!live()) return;
-        const a = applyTurn2(talk, text, answer, { twist });
+        let a;
+        if (talk.rails) {
+          const m = await matchIntent(text, intentsNow(talk), similarity());
+          if (!live()) return;
+          a = railsTurn(talk, text, m);
+        } else {
+          const answer = await askAi(turnPrompt2(talk, text, { twist }));
+          if (!live()) return;
+          a = applyTurn2(talk, text, answer, { twist });
+        }
         const [mineTurn, theirs] = talk.turns.slice(-2);
         markMine(waiting, mineTurn);
         partnerLine(theirs, text);
@@ -858,6 +934,7 @@ export function conversePanel2(box, lang, { classic } = {}) {
         if (a.ticked.length) buzz("success");
         speak(theirs);
         setBusy(false, typing ? "" : t("Tap to reply"));
+        if (talk.rails && talk.misses >= 2) showHint(); // (not understood twice: a gentle hint)
         toEnd();
       } catch (e) {
         if (!live()) return;
@@ -875,7 +952,7 @@ export function conversePanel2(box, lang, { classic } = {}) {
         hintBox.hidden = false;
         hintBox.textContent = t("Thinking of a hint…");
         try {
-          hint = cleanHint(await askAi(free ? chatHintPrompt(talk) : hintPrompt(talk)));
+          hint = talk.rails ? railsHint(talk) : cleanHint(await askAi(free ? chatHintPrompt(talk) : hintPrompt(talk)));
         } catch (e) {
           if (live()) { hintBox.hidden = true; toast(problem(e), { error: true }); }
           return;
@@ -888,7 +965,7 @@ export function conversePanel2(box, lang, { classic } = {}) {
       hintStep = Math.min(3, hintStep + 1);
       hintBox.hidden = false;
       hintBox.innerHTML = "";
-      if (hint.clue) { const clue = h(`<p class="cv-clue" translate="no"></p>`); clue.textContent = hint.clue; hintBox.append(clue); }
+      if (hint.clue) { const clue = h(`<p class="cv-clue" translate="no"></p>`); clue.textContent = hint.goal ? t("Next: {0}", t(hint.clue)) : hint.clue; hintBox.append(clue); }
       if ((hintStep >= 2 || !hint.clue) && hintStep < 3) {
         const row = h(`<p class="cv-starter"><span>Start with:</span> </p>`);
         row.append(lineEl(`${hint.starter}…`));
@@ -1021,7 +1098,7 @@ export function conversePanel2(box, lang, { classic } = {}) {
     if (pasted) paintPhrases(pasted.phrases);
     else {
       $(".cv2-summary").textContent = t("Looking back over what you said…");
-      askAi(summaryPrompt(done)).then((a) => {
+      (done.rails ? Promise.resolve({ summary: "", phrases: railsSummary(done).phrases.map((p) => ({ text: p.text, meaning: p.meaning })) }) : askAi(summaryPrompt(done))).then((a) => {
         if (!live()) return;
         const sm = cleanSummary(a);
         $(".cv2-summary").textContent = sm.summary;
@@ -1035,7 +1112,8 @@ export function conversePanel2(box, lang, { classic } = {}) {
       if (!b) return;
       if (b.dataset.act === "done") showHub();
       else if (b.dataset.act === "again") {
-        if (done && !free) startScenario(done.id);
+        if (done && done.rails) startRails(done.id);
+        else if (done && !free) startScenario(done.id);
         else if (done) { talk = newChat({ lang, variety, explain: explain(), topic: done.topic, words: done.words, level: done.level }); talk.started = Date.now(); showTalk(); }
         else showHub();
       }

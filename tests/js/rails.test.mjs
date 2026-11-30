@@ -1,0 +1,176 @@
+// Conversations on rails (Tier 0; web/js/rails.js and web/js/rails/es.js): every scenario tagged, the Spanish scripts
+// well formed, replies matched to meanings by keywords (and by a stand-in for the understanding model), goals in any
+// order, the gentle path when a reply isn't understood, a reply in English, the grammar rules, hints and the end.
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+import { SCENARIOS, goalsOf, scenario } from "../../web/js/conversedata.js";
+import { ACCEPT, RAILS_FIT, applyRules, examplesOf, fold, intentsNow, keyScore, matchIntent, nearestExample, newRails, notInLanguage,
+  railsFor, railsHint, railsLanguage, railsOpening, railsSummary, railsTurn } from "../../web/js/rails.js";
+import es from "../../web/js/rails/es.js";
+
+const dice = (seed = 3) => { let s = seed; return () => (s = (s * 16807) % 2147483647) / 2147483647; };
+async function say(talk, text, similar = null) {
+  const m = await matchIntent(text, intentsNow(talk), similar);
+  const r = railsTurn(talk, text, m);
+  return { ...r, mine: talk.turns[talk.turns.length - 2], theirs: talk.turns[talk.turns.length - 1] };
+}
+
+test("every scenario is tagged: a conversation on rails, a guided task, or AI only", () => {
+  for (const s of SCENARIOS) assert.ok(["talk", "guided", "ai"].includes(RAILS_FIT[s.id]), `${s.id} is tagged`);
+  assert.equal(Object.keys(RAILS_FIT).length, SCENARIOS.length, "no tag for a scenario that doesn't exist");
+  assert.equal(RAILS_FIT.persuade, "ai");
+  assert.equal(RAILS_FIT.opinion, "guided");
+  assert.ok(railsLanguage("es"));
+  assert.ok(!railsLanguage("tl"), "only Spanish so far");
+});
+
+test("the Spanish scripts are well formed: goals covered, facts filled, lines in pairs", () => {
+  for (const [id, sc] of Object.entries(es.scenarios)) {
+    assert.equal(RAILS_FIT[id], "talk", `${id} is a scenario for rails`);
+    const goals = goalsOf(scenario(id)).map((g) => g.id);
+    const ticked = new Set(Object.values(sc.intents).map((it) => it.goal).filter(Boolean));
+    for (const g of goals) assert.ok(ticked.has(g), `${id}: an intent ticks ${g}`);
+    const lines = [sc.open, sc.close, ...Object.values(sc.intents).map((it) => it.reply), ...Object.values(sc.nudge || {})].flat();
+    for (const l of lines) {
+      assert.ok(Array.isArray(l) && l.length === 2 && l[0] && l[1], `${id}: a line is [Spanish, meaning]: ${JSON.stringify(l)}`);
+      for (const [, name] of `${l[0]} ${l[1]}`.matchAll(/\{(\w+)\}/g)) assert.ok(sc.facts && sc.facts[name], `${id}: the fact {${name}} exists`);
+    }
+    for (const it of Object.values(sc.intents)) assert.ok(it.examples.length >= 3, `${id}: several ways to say each meaning`);
+    assert.ok(sc.warmup && sc.warmup.practice.length === 3 && sc.warmup.examples.length === 2, `${id} has its warm-up`);
+    assert.equal(sc.phrases.length, 3);
+  }
+});
+
+test("a café on rails by keywords alone: goals in any order, a nudge to the next, the close", async () => {
+  const t = newRails("cafe", { lang: "es", rand: dice() });
+  assert.ok(t.rails && t.warmup);
+  const open = railsOpening(t);
+  assert.ok(/tomar|pongo/.test(open.text));
+  let r = await say(t, "¿Qué tienen para comer?"); // the food first
+  assert.deepEqual(r.ticked, ["g2"]);
+  assert.match(r.theirs.text, /Para comer tenemos .+\./);
+  assert.doesNotMatch(r.theirs.text, /\{/, "the facts are put in");
+  r = await say(t, "Quiero un cafe con leche");
+  assert.deepEqual(r.ticked, ["g1"]);
+  assert.match(r.theirs.text, /¿Algo más\?$/, "a nudge toward the last open goal");
+  r = await say(t, "cuanto es todo?");
+  assert.deepEqual(r.ticked, ["g3"]);
+  assert.ok(t.ended);
+  assert.match(r.theirs.text, /aproveche/);
+  const before = t.turns.length;
+  r = await say(t, "Gracias");
+  assert.doesNotMatch(r.theirs.text, /aproveche/, "the closing line isn't said twice");
+  assert.equal(t.turns.length, before + 2);
+  assert.deepEqual(railsSummary(t).phrases.length, 3);
+  assert.equal(railsSummary(t).done, 3);
+});
+
+test("not understood: a gentle line, a hint after two; English is asked for in Spanish", async () => {
+  const t = newRails("taxi", { lang: "es", rand: dice() });
+  railsOpening(t);
+  let r = await say(t, "el perro es azul");
+  assert.equal(r.understood, false);
+  assert.match(r.theirs.text, /no le he entendido|no sé si le entiendo/i);
+  assert.equal(t.misses, 1);
+  await say(t, "mañana llueve");
+  assert.equal(t.misses, 2, "the screen shows a hint now");
+  const h = railsHint(t);
+  assert.equal(h.clue, "Tell the driver where you are going");
+  assert.ok(h.full.startsWith(h.starter));
+  r = await say(t, "I want to go to the airport please");
+  assert.equal(r.mine.effort, "low");
+  assert.match(r.theirs.text, /en español/);
+  assert.deepEqual(t.done, [], "nothing ticked for English");
+  r = await say(t, "Lléveme al aeropuerto");
+  assert.deepEqual(r.ticked, ["g1"]);
+  assert.equal(t.misses, 0);
+  // "could you repeat" repeats the last line, slower
+  const last = t.turns[t.turns.length - 1].text;
+  r = await say(t, "¿Puede repetir, por favor?");
+  assert.equal(r.theirs.text, last);
+  assert.equal(r.theirs.slower, true);
+});
+
+test("a goal that waits for another, and the understanding model's say", async () => {
+  const t = newRails("booking", { lang: "es", rand: dice() });
+  railsOpening(t);
+  assert.ok(!intentsNow(t).some((x) => x.id === "refuse"), "turning down the answer waits for the explanation");
+  let r = await say(t, "Reservé hace una semana por internet");
+  assert.deepEqual(r.ticked, ["g1"]);
+  assert.doesNotMatch(r.theirs.text, /¿Qué le parece\?/, "no nudge toward a goal that can't be reached yet");
+  // a stand-in for the model: this reply is close in meaning to "refuse" though it shares no key word
+  const similar = async (text, intents) => intents.map((it) => (it.id === "refuse" ? ACCEPT + 0.02 : 0.8));
+  r = await say(t, "Eso no me sirve de nada, señor", similar);
+  assert.equal(r.matched, "refuse");
+  assert.match(r.theirs.text, /Le puedo ofrecer .+\. ¿Qué le parece\?/);
+  // the model unsure, the keywords sure
+  r = await say(t, "Vale, de acuerdo", async (text, intents) => intents.map(() => 0.80));
+  assert.equal(r.matched, "accept");
+  assert.ok(t.ended);
+  // the model unsure and no keywords: not understood
+  const u = newRails("hotel", { lang: "es", rand: dice() });
+  railsOpening(u);
+  r = await say(u, "Mi gato duerme", async (text, intents) => intents.map(() => 0.84));
+  assert.equal(r.understood, false);
+  assert.ok(examplesOf(u).length > 20, "every example for the model to prepare");
+});
+
+test("the better version: a rule's fix marks words wrong; otherwise only another way to say it", async () => {
+  const t = newRails("hotel", { lang: "es", rand: dice() });
+  railsOpening(t);
+  let r = await say(t, "Hola, tengo una reserva a nombre de Ruiz.");
+  assert.equal(r.mine.natural, true, "nothing wrong");
+  r = await say(t, "Estoy hambre. ¿A qué hora es el desayuno?");
+  assert.equal(r.mine.natural, false);
+  assert.equal(r.mine.better, "Tengo hambre. ¿A qué hora es el desayuno?");
+  assert.match(r.mine.why[0], /tener/);
+  assert.deepEqual(r.ticked, ["g2"], "understood all the same");
+  r = await say(t, "y el wifi?");
+  assert.equal(r.mine.natural, true);
+  assert.ok(r.mine.better, "another way to say it, from the examples");
+  assert.ok(nearestExample("hay wifi", es.scenarios.hotel.intents.wifi.examples)[0].includes("wifi"));
+});
+
+test("Spanish rules: sure mistakes put right, correct Spanish left alone", () => {
+  const fix = (s) => applyRules(s, "es").text;
+  assert.equal(fix("Voy a el centro de el pueblo."), "Voy al centro del pueblo.");
+  assert.equal(fix("La problema es la agua."), "El problema es el agua.");
+  assert.equal(fix("el habitación y un ciudad"), "la habitación y una ciudad");
+  assert.equal(fix("Soy cansada y estamos sed."), "Estoy cansada y tenemos sed.");
+  assert.equal(fix("Soy 30 años."), "Tengo 30 años.");
+  assert.equal(fix("Yo gusto el café, es más mejor."), "Me gusta el café, es mejor.");
+  assert.equal(fix("Una mesa por dos personas."), "Una mesa para dos personas.");
+  assert.equal(fix("¿donde está?"), "¿dónde está?");
+  assert.equal(fix("Mi llamo Ana."), "Me llamo Ana.");
+  for (const ok of ["El problema es el agua.", "Estoy cansado.", "Tengo hambre.", "Pagamos por dos noches.", "Es bien sabido.", "Donde vivo hay un parque.",
+    "La gente es amable.", "El viaje fue largo.", "Es el día de la madre."]) assert.equal(fix(ok), ok, `left alone: ${ok}`);
+  assert.equal(applyRules("x", "tl").text, "x", "a language with no rules");
+});
+
+test("keywords: word starts, exact words, a typing slip, not a loose match", () => {
+  assert.equal(fold("Habitación"), "habitacion");
+  assert.equal(keyScore("¿Me pone un té?", { keys: [["te="]] }), 1);
+  assert.equal(keyScore("Tengo una reserva", { keys: [["te="]] }), 0, "\"te=\" is that word only");
+  assert.equal(keyScore("reservé ayer", { keys: [["reserv"], ["ayer"]] }), 1);
+  assert.equal(keyScore("una tarta", { keys: [["carta"]] }), 0, "a short key doesn't match a different word");
+  assert.equal(keyScore("el desyauno", { keys: [["desayuno"]] }), 0, "letters swapped are two slips");
+  assert.equal(keyScore("la contrasña", { keys: [["contrasena"]] }), 1, "one letter missing in a long word");
+  assert.ok(notInLanguage("I would like a coffee please", "es"));
+  assert.ok(!notInLanguage("Un café, please", "es"));
+  assert.ok(notInLanguage("hello", "ar"), "another alphabet: no Arabic letters at all");
+  assert.ok(!notInLanguage("I want a coffee", "en"));
+});
+
+test("the screens offer rails only where a script exists, and the model is the learner's choice", () => {
+  const ui = readFileSync(new URL("../../web/js/components/conversepanel2.js", import.meta.url), "utf8");
+  assert.match(ui, /const useRails = \(id\) => !!railsFor\(id, lang\)/);
+  assert.match(ui, /loadModel\(\(p\) =>/, "the download starts from the learner's button");
+  const und = readFileSync(new URL("../../web/js/understand.js", import.meta.url), "utf8");
+  assert.match(und, /Xenova\/multilingual-e5-small/);
+  assert.match(und, /dtype: "q8"/);
+  const lic = JSON.parse(readFileSync(new URL("../../licenses/index.json", import.meta.url), "utf8"));
+  for (const f of ["transformers-js.txt", "onnxruntime-web.txt", "multilingual-e5-small.txt"]) assert.ok(lic.some((l) => l.file === f), `${f} is listed`);
+  assert.ok(railsFor("cafe", "es") && !railsFor("cafe", "fr") && !railsFor("opinion", "es"));
+});
