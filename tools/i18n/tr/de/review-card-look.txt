@@ -10,3 +10,4 @@ abc00ae9	Keine neuen Wörter mehr für dein Ziel
 3095a8dd	{0} Karten kommen morgen wieder
 ff8cc422	1 Karte kommt in {0} wieder
 c66c6a0c	{0} Karten kommen in {1} wieder
+d70e0467	Wörter finden

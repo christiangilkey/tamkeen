@@ -38,7 +38,8 @@ import { CONTENT_WORDS, openMoreWords } from "../review/morewords.js";
 import { openverseOn } from "../components/cardpic.js";
 
 /**
- * "Get words" on the Review banner, with no new words left for the goal: the same "Get more words" box as the
+ * "Find words" on the Review banner (it was "Get words"; the owner, 2026-11-30: "Get words should be Find words"),
+ * with no new words left for the goal: the same "Get more words" box as the
  * reviewer's "All caught up" (review/morewords.js: the same two ways, words and actions), in the app's plain look (the
  * owner, 2026-11-30: "it should match exactly what the get more words button pulls up in the minigames but just in the
  * more professional style"). `chooseFolder()`: the page's folder sheet.
@@ -799,7 +800,7 @@ export async function render(view) {
     banner.classList.toggle("idle", !ready && !o.askable);
     banner.classList.toggle("out", getWords);
     banner.querySelector(".rb-k").textContent = scope ? `Review “${scope}”` : "Review";
-    banner.querySelector(".rb-go").textContent = ready ? "Start" : getWords ? "Get words" : !o.askable ? "Open" : "";
+    banner.querySelector(".rb-go").textContent = ready ? "Start" : getWords ? "Find words" : !o.askable ? "Open" : "";
     const fresh = o.fresh + extra;  // (a "new words" goal's extra ones are new words too)
     if (o.due) {
       look("due", { n: String(o.due), head: o.due === 1 ? "card due" : "cards due",
@@ -854,7 +855,7 @@ export async function render(view) {
     calendar.update(all, log);
   }
 
-  let getWords = false;  // the banner is the purple "Get words" one (renderReview)
+  let getWords = false;  // the banner is the "Find words" one (renderReview)
   let reviewBonus = 0;  // the extra new words a "new words" goal wants today (renderReview works it out)
   /** Open the reviewer; `extra`: new words allowed today beyond the day's own number (a goal's). */
   function startReview(extra = reviewBonus) {

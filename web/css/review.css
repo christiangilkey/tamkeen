@@ -18,11 +18,12 @@
 .review-banner .rb-n:empty, .review-banner strong:empty { display: none; }
 .review-banner .rb-text { display: flex; flex-direction: column; gap: var(--s-4); flex: 0 1 auto; min-width: 0; }
 .review-banner .rb-k { font-size: var(--fs-14); font-weight: 600; line-height: var(--lh-head); color: var(--ink-2); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.review-banner .rb-text strong { font-family: var(--ui-font); font-size: var(--fs-20); font-weight: 600; line-height: var(--lh-head); }
-/* The line under the title never runs under the button: it is cut where its room ends. When it
-   is longer than that room (vocab.js measures, and adds "scroll"), it slides along to its end and
-   back by itself so the rest can be read; for someone who has asked for less motion it ends in "…". */
-.review-banner .rb-sub { font-size: var(--fs-14); color: var(--ink-2); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.review-banner .rb-text strong { font-family: var(--ui-font); font-size: var(--fs-20); font-weight: 600; line-height: var(--lh-head); text-wrap: balance; }
+/* The line under the count never runs under the button, and is never cut off: where its room ends it wraps onto the
+   next line (the owner, 2026-11-30, of "All caught up · No new wo…" on a phone). Only a word longer than the whole room
+   is still too wide: then (vocab.js measures, and adds "scroll") it slides along to its end and back by itself so the
+   rest can be read; for someone who has asked for less motion it ends in "…". */
+.review-banner .rb-sub { font-size: var(--fs-14); color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; text-wrap: pretty; }
 .review-banner .rb-sub.scroll { text-overflow: clip; }
 /* ...and the edge where words are cut off fades out (the owner, 2026-11-16), so it reads as "more this way": at the
    end while the line waits at its start, at the start while it waits at its end, moving with the slide below. */
@@ -48,7 +49,7 @@
 .review-banner:disabled { opacity: 1; cursor: default; }
 .review-banner .rb-go:empty { display: none; }
 /* All done, and the goal wants new words that aren't there (vocab.js, the owner 2026-11-16): the same surface; its
-   "Get words" button (to the Library's Words course) is the main button. */
+   "Find words" button (the Get more words box) is the main button. */
 .review-banner.out, .review-banner.out:hover:not(:disabled) { border-color: var(--line); }
 /* Cards due: all of it teal, its words and Start the other way round */
 .review-banner.due, .review-banner.due:hover:not(:disabled) { background: var(--teal); border-color: var(--teal); color: var(--teal-ink); }

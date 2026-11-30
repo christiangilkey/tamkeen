@@ -10,3 +10,4 @@ abc00ae9	Wala nay bag-ong pulong para sa imong tumong
 3095a8dd	{0} ka kard mobalik ugma
 ff8cc422	1 ka kard mobalik sa {0}
 c66c6a0c	{0} ka kard mobalik sa {1}
+d70e0467	Pangitag mga pulong

@@ -11,7 +11,7 @@ test("no new words left for the goal: the Review banner's Get words asks which w
   const vocab = read("web/js/pages/vocab.js");
   assert.match(vocab, /getWords = !ready && o\.askable && noneLeft;/);
   assert.match(vocab, /banner\.classList\.toggle\("out", getWords\)/);
-  assert.match(vocab, /getWords \? "Get words"/);
+  assert.match(vocab, /getWords \? "Find words"/);  // (it was "Get words"; the owner, 2026-11-30: "Get words should be Find words")
   assert.match(vocab, /if \(getWords\) openGetWords\(\{ chooseFolder: folderSheet \}\); else startReview\(\);/);
   // (the owner, 2026-11-30: the same ways as the games' Get more words, in the app's plain look: morewords.test.mjs)
   assert.match(vocab, /return openMoreWords\(\{ look: "plain", chooseFolder, findWords: \(\) => \{ location\.hash = CONTENT_WORDS; \} \}\);/);

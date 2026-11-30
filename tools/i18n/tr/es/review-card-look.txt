@@ -10,3 +10,4 @@ abc00ae9	No quedan palabras nuevas para tu objetivo
 3095a8dd	{0} tarjetas vuelven mañana
 ff8cc422	1 tarjeta vuelve en {0}
 c66c6a0c	{0} tarjetas vuelven en {1}
+d70e0467	Buscar palabras

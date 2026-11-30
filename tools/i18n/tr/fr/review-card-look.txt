@@ -10,3 +10,4 @@ abc00ae9	Plus de nouveaux mots pour ton objectif
 3095a8dd	{0} cartes reviennent demain
 ff8cc422	1 carte revient dans {0}
 c66c6a0c	{0} cartes reviennent dans {1}
+d70e0467	Trouver des mots

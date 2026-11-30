@@ -10,3 +10,4 @@ abc00ae9	Não há mais palavras novas para a sua meta
 3095a8dd	{0} cartões voltam amanhã
 ff8cc422	1 cartão volta em {0}
 c66c6a0c	{0} cartões voltam em {1}
+d70e0467	Encontrar palavras

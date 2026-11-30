@@ -4,7 +4,7 @@
 //   - the reviewer's "All caught up" (the owner, 2026-11-29, with a phone picture of the pond's review sheet: "there
 //     should be an option, a button to get more words. So like it would ask them to choose another folder or to find
 //     words in the content tab. Which could, you know, open up by default the frequency word list"): the game's look;
-//   - the Vocab page's Review banner, when no new words are left for the goal ("Get words", its openGetWords): the
+//   - the Vocab page's Review banner, when no new words are left for the goal ("Find words", its openGetWords): the
 //     app's plain look.
 //
 // It never adds a word by itself (the owner said no to topping the queue up with new words when it runs dry: see

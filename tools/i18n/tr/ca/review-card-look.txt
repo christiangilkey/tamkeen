@@ -10,3 +10,4 @@ abc00ae9	No queden paraules noves per al teu objectiu
 3095a8dd	{0} targetes tornen demà
 ff8cc422	1 targeta torna d'aquí a {0}
 c66c6a0c	{0} targetes tornen d'aquí a {1}
+d70e0467	Troba paraules

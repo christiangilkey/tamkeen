@@ -59,7 +59,7 @@ export async function hasCourse(lang) {
 /**
  * Draw the basics course of `lang` into `box`: the language's own, or the one named by `course` (an Arabic
  * dialect's, "ar-lev"). `onCards` runs after words were added (the page reloads its list and the Review
- * counts). `openNext`: open on the next unit to learn (the Review banner's "Get words": #/library?show=courses&unit=next).
+ * counts). `openNext`: open on the next unit to learn (the Review banner's "Find words": #/library?show=courses&unit=next).
  * Returns a function that tidies up (stops the audio).
  */
 export function coursePanel(box, lang, { onCards = () => {}, course: courseId = "", openNext = false } = {}) {

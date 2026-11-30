@@ -10,3 +10,4 @@ abc00ae9	Nessuna parola nuova rimasta per il tuo obiettivo
 3095a8dd	{0} carte tornano domani
 ff8cc422	1 carta torna tra {0}
 c66c6a0c	{0} carte tornano tra {1}
+d70e0467	Trova parole

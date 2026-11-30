@@ -10,3 +10,4 @@ abc00ae9	Wala nang bagong salita para sa iyong layunin
 3095a8dd	{0} card ang babalik bukas
 ff8cc422	1 card ang babalik sa loob ng {0}
 c66c6a0c	{0} card ang babalik sa loob ng {1}
+d70e0467	Maghanap ng salita
