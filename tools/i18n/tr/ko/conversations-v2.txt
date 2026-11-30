@@ -87,3 +87,7 @@ d937d21f 저장 위치
 26917c43 카드 {0}장 저장됨
 b8a22a6b 연습할 점
 f652825f AI가 비밀로 한 것
+# Which Spanish (the owner's picker)
+c18994de 라틴 아메리카
+85e646fb 변종
+fe467bb7 어떤 스페인어로 말할지

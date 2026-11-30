@@ -175,19 +175,45 @@ const one = (v, rand) => (Array.isArray(v) ? v[Math.min(v.length - 1, Math.floor
  * A new conversation on rails for scenario `id` in `lang`, or null when there is no script. The facts are chosen now
  * (`script.facts`: {name: [[text, meaning], …]}).
  */
-export function newRails(id, { lang, rand = Math.random } = {}) {
-  const script = railsFor(id, lang);
+export function newRails(id, { lang, variety = "", rand = Math.random } = {}) {
+  const written = railsFor(id, lang);
+  const script = written && localize(written, (packOf(lang).variants || {})[variety], variety);
   const s = scenario(id);
   if (!script || !s) return null;
   const facts = {};
   for (const [k, list] of Object.entries(script.facts || {})) facts[k] = one(list, rand);
   return {
-    id, rails: true, lang, variety: "", explain: "English", script, facts, rand,
+    id, rails: true, lang, variety, explain: "English", script, facts, rand,
     who: script.person || "",
     goals: goalsOf(s), done: [], turns: [],
     twist: script.twist ? "waiting" : "none", twistText: "",
     misses: 0, ended: false, warmup: script.warmup || null,
   };
+}
+
+/**
+ * A script in a variety of the language: `changes` ([[RegExp, replacement], …] from rails/<lang>.js `variants`) applied
+ * to every line said or shown in the language (the other person's lines, the examples, the warm-up, the phrases, the
+ * facts), never to meanings or keys (the word lists already accept both). Spanish scripts are written in Spain's
+ * Spanish; Latin America's comes from these changes.
+ */
+export function localize(script, changes, variety = "") {
+  if (!changes || !changes.length) return script;
+  // (facts a variety has its own of, such as prices in pesos rather than euros: `factsBy` in the script)
+  const own = (script.factsBy && script.factsBy[variety]) || {};
+  const fix = (s) => changes.reduce((out, [re, to]) => out.replace(re, (m) => keepCase(m, typeof to === "function" ? to(m) : to)), String(s));
+  const lineOf = (l) => (Array.isArray(l) && typeof l[0] === "string" ? [fix(l[0]), l[1]] : l);
+  const lines = (v) => (Array.isArray(v) && Array.isArray(v[0]) ? v.map(lineOf) : lineOf(v));
+  const out = { ...script, open: lines(script.open), close: lines(script.close), intents: {}, nudge: {}, facts: {} };
+  for (const [k, it] of Object.entries(script.intents)) out.intents[k] = { ...it, reply: it.reply && lines(it.reply), examples: (it.examples || []).map(lineOf) };
+  for (const [k, v] of Object.entries(script.nudge || {})) out.nudge[k] = lines(v);
+  for (const [k, v] of Object.entries(script.facts || {})) out.facts[k] = own[k] || v.map(lineOf);
+  if (script.warmup) {
+    out.warmup = { ...script.warmup, point: fix(script.warmup.point),
+      examples: script.warmup.examples.map((e) => ({ ...e, text: fix(e.text) })), practice: script.warmup.practice.map((p) => ({ ...p, answer: fix(p.answer) })) };
+  }
+  if (script.phrases) out.phrases = script.phrases.map(lineOf);
+  return out;
 }
 
 /** A line of the script with its facts put in: {text, meaning}. A line is [text, meaning] or a list of those. */

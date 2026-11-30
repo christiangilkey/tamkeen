@@ -87,3 +87,7 @@ d937d21f Dans
 26917c43 {0} cartes enregistrées
 b8a22a6b Ce qu'il faut travailler
 f652825f Ce que l'IA gardait secret
+# Which Spanish (the owner's picker)
+c18994de Amérique latine
+85e646fb Variante
+fe467bb7 Quel espagnol parler

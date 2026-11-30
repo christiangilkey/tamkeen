@@ -87,3 +87,7 @@ d937d21f Em
 26917c43 {0} cartões salvos
 b8a22a6b No que trabalhar
 f652825f O que a IA manteve em segredo
+# Which Spanish (the owner's picker)
+c18994de América Latina
+85e646fb Variante
+fe467bb7 Qual espanhol falar

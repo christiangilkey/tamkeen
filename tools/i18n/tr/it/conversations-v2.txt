@@ -87,3 +87,7 @@ d937d21f In
 26917c43 {0} schede salvate
 b8a22a6b Su cosa lavorare
 f652825f Cosa teneva segreto l'IA
+# Which Spanish (the owner's picker)
+c18994de America Latina
+85e646fb Variante
+fe467bb7 Quale spagnolo parlare

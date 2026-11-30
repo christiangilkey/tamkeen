@@ -264,3 +264,21 @@ test("Copy prompt v3: words from folders, correction rules, the language's backg
   assert.match(notes.secret, /23:15/);
   assert.deepEqual(parseNotes("nothing"), { difficult: [], mistakes: [], focus: [], secret: "" });
 });
+
+test("Copy prompt v3 and the in-app AI speak the Spanish picked, and accept the other", async () => {
+  const { promptV3 } = await import("../../web/js/converse2.js");
+  const { languageName } = await import("../../web/js/converse.js");
+  assert.equal(languageName("es", "es-ES"), "Spanish as spoken in Spain");
+  assert.equal(languageName("es", "es-419"), "Latin American Spanish");
+  assert.equal(languageName("es"), "Spanish", "no variety: as before");
+  const spain = promptV3({ id: "cafe", lang: "es", variety: "es-ES", explain: "English" });
+  assert.match(spain, /role-play in Spanish as spoken in Spain/);
+  assert.match(spain, /ABOUT THE LANGUAGE: Speak the Spanish of Spain.*vosotros.*Accept Latin American Spanish without correcting it/s);
+  const lat = promptV3({ lang: "es", variety: "es-419", explain: "English", topic: "fútbol" });
+  assert.match(lat, /ABOUT THE LANGUAGE: Speak Latin American Spanish.*Accept the Spanish of Spain/s);
+  const talk = newChat({ lang: "es", variety: "es-ES" });
+  assert.match(openingPrompt2(talk).system, /ABOUT THE LANGUAGE: Speak the Spanish of Spain/);
+  const sc = newTalk("hotel", { lang: "es", variety: "es-419", explain: "English" });
+  assert.match(openingPrompt2(sc).system, /practising Latin American Spanish/);
+  assert.match(openingPrompt2(sc).system, /ABOUT THE LANGUAGE: Speak Latin American Spanish/);
+});

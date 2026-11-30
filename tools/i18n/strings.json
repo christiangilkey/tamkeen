@@ -4475,6 +4475,11 @@
   "f": "web/js/components/conversepanel.js"
  },
  {
+  "id": "c18994de",
+  "k": "Latin America",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
   "id": "1252b033",
   "k": "Just chat",
   "f": "web/js/components/conversepanel2.js"
@@ -4552,6 +4557,16 @@
  {
   "id": "a060846a",
   "k": "Speak {0} with an AI partner: a short warm-up, the conversation, and a better version of every reply.",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
+  "id": "85e646fb",
+  "k": "Variety",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
+  "id": "fe467bb7",
+  "k": "Which Spanish to speak",
   "f": "web/js/components/conversepanel2.js"
  },
  {

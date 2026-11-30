@@ -194,3 +194,27 @@ test("the screens offer rails only where a script exists, and the model is the l
   for (const f of ["transformers-js.txt", "onnxruntime-web.txt", "multilingual-e5-small.txt"]) assert.ok(lic.some((l) => l.file === f), `${f} is listed`);
   assert.ok(railsFor("cafe", "es") && !railsFor("cafe", "fr") && !railsFor("opinion", "es"));
 });
+
+test("Spanish varieties: the scripts in Latin America's Spanish or Spain's, both accepted in what the learner says", async () => {
+  const lat = newRails("cafe", { lang: "es", variety: "es-419", rand: dice() });
+  const spa = newRails("cafe", { lang: "es", variety: "es-ES", rand: dice() });
+  assert.equal(lat.variety, "es-419");
+  assert.ok(lat.script.open.some(([t]) => t.includes("¿Qué le sirvo?")), "Latin America: ¿Qué le sirvo?");
+  assert.ok(spa.script.open.some(([t]) => t.includes("¿Qué le pongo?")), "Spain: ¿Qué le pongo?");
+  assert.ok(lat.script.intents.drink.examples.some(([t]) => /\bjugo\b/.test(t)) && !lat.script.intents.drink.examples.some(([t]) => /\bzumo\b/.test(t)));
+  assert.ok(spa.script.intents.drink.examples.some(([t]) => /\bzumo\b/.test(t)));
+  assert.ok(lat.facts.price[0].match(/^\d+$/), "prices in pesos");
+  railsOpening(lat);
+  const r = await say(lat, "¿Cuánto es todo?");
+  assert.match(r.theirs.text, /pesos/);
+  assert.doesNotMatch(r.theirs.text, /euros/);
+  assert.match(lat.script.close[0][0], /¡Buen provecho!/);
+  assert.match(lat.warmup.point, /¿Me da…\?/);
+  // what the learner says: either variety's words
+  railsOpening(spa);
+  assert.deepEqual((await say(spa, "Un jugo de naranja, por favor")).ticked, ["g1"], "Spain's script understands jugo");
+  const lat2 = newRails("cafe", { lang: "es", variety: "es-419", rand: dice() });
+  railsOpening(lat2);
+  assert.deepEqual((await say(lat2, "Un zumo, por favor")).ticked, ["g1"], "Latin America's understands zumo");
+  assert.equal(newRails("cafe", { lang: "es", rand: dice() }).script, es.scenarios.cafe, "no variety: the script as written");
+});

@@ -87,3 +87,7 @@ d937d21f 存入
 26917c43 已保存 {0} 张卡片
 b8a22a6b 需要练习的地方
 f652825f AI 保密的内容
+# Which Spanish (the owner's picker)
+c18994de 拉丁美洲
+85e646fb 变体
+fe467bb7 说哪种西班牙语

@@ -87,3 +87,7 @@ d937d21f Sa
 26917c43 Na-save ang {0} ka card
 b8a22a6b Unsay angay tutokan
 f652825f Ang gitago sa AI
+# Which Spanish (the owner's picker)
+c18994de Latin America
+85e646fb Matang
+fe467bb7 Unsang Espanyol ang gamiton

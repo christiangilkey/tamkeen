@@ -87,3 +87,7 @@ d937d21f In
 26917c43 {0} Karten gespeichert
 b8a22a6b Woran du arbeiten kannst
 f652825f Was die KI geheim hielt
+# Which Spanish (the owner's picker)
+c18994de Lateinamerika
+85e646fb Variante
+fe467bb7 Welches Spanisch gesprochen wird

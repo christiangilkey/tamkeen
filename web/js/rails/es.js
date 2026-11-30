@@ -59,6 +59,7 @@ const rules = [
 // ------------------------------------------------------------------ the scenarios
 const cafe = {
   person: "Camarero",
+  factsBy: { "es-419": { price: [["65", "65"], ["78", "78"], ["90", "90"]] } },
   facts: {
     food: [["bocadillos de queso y tarta de chocolate", "cheese sandwiches and chocolate cake"], ["la sopa del día y pan recién hecho", "the soup of the day and fresh bread"],
       ["dos tipos de bollería y macedonia de frutas", "two kinds of pastries and fruit salad"]],
@@ -95,6 +96,7 @@ const cafe = {
 
 const taxi = {
   person: "Taxista",
+  factsBy: { "es-419": { price: [["ciento veinte", "a hundred and twenty"], ["ciento ochenta", "a hundred and eighty"], ["doscientos cincuenta", "two hundred and fifty"]] } },
   facts: { minutes: [["diez", "ten"], ["veinte", "twenty"], ["treinta y cinco", "thirty-five"]], price: [["doce", "twelve"], ["dieciocho", "eighteen"], ["veinticinco", "twenty-five"]] },
   open: [["Buenas. ¿Adónde vamos?", "Hello. Where are we going?"], ["Hola, buenas tardes. ¿Adónde le llevo?", "Hello, good afternoon. Where shall I take you?"]],
   intents: {
@@ -228,6 +230,7 @@ const hello = {
 
 const market = {
   person: "Frutero",
+  factsBy: { "es-419": { price: [["treinta pesos", "thirty pesos"], ["cuarenta pesos", "forty pesos"], ["cincuenta pesos", "fifty pesos"]] } },
   facts: {
     fruit: [["manzanas, naranjas y uvas", "apples, oranges and grapes"], ["plátanos, melocotones e higos", "bananas, peaches and figs"], ["naranjas, dátiles y granadas", "oranges, dates and pomegranates"]],
     price: [["dos euros", "two euros"], ["dos cincuenta", "two fifty"], ["tres euros", "three euros"]],
@@ -259,6 +262,7 @@ const market = {
 
 const train = {
   person: "Taquillera",
+  factsBy: { "es-419": { price: [["cuatrocientos pesos", "four hundred pesos"], ["quinientos veinte pesos", "five hundred and twenty pesos"], ["trescientos ochenta pesos", "three hundred and eighty pesos"]] } },
   facts: {
     time: [["a las 14:20", "at 14:20"], ["a las 15:05", "at 15:05"], ["a las 16:45", "at 16:45"]],
     platform: [["el andén dos", "platform two"], ["el andén cinco", "platform five"], ["el andén siete", "platform seven"]],
@@ -334,4 +338,21 @@ const words = [
   ["dni", "identificacion", "cedula", "pasaporte"], ["cuenta", "factura"], ["aparcar", "estacionar", "parquear"],
 ];
 
-export default { lang: "es", common, say, rules, words, scenarios: { cafe, taxi, hotel, booking, hello, market, train, clinic } };
+/**
+ * The scripts are written in Spain's Spanish; Latin America's (the Conversation page's picker, first) comes from these
+ * changes to every line said or shown in Spanish (rails.js localize), with prices in pesos (each script's factsBy).
+ * Both varieties' words are accepted in what the learner says (`words`).
+ */
+const variants = {
+  "es-419": [
+    [/¿Qué le pongo\?/g, "¿Qué le sirvo?"], [/¿Me pone\b/g, "¿Me da"], [/\bme pone\b/gi, "me da"], [/\bPóngame\b/g, "Deme"],
+    [/\bzumo\b/gi, "jugo"], [/\bm[oó]vil\b/gi, "celular"], [/\bbilletes?\b/gi, (m) => (m.toLowerCase().endsWith("s") ? "boletos" : "boleto")],
+    [/\bbocadillos?\b/gi, (m) => (m.toLowerCase().endsWith("s") ? "sándwiches" : "sándwich")], [/\bcoger\b/gi, "tomar"], [/\bcojo\b/gi, "tomo"],
+    [/\bordenador\b/gi, "computadora"], [/\bcoche\b/gi, "carro"], [/\bconducir\b/gi, "manejar"], [/^Vale,/gm, "De acuerdo,"],
+    [/\beuros\b/gi, "pesos"], [/macedonia de frutas/gi, "ensalada de frutas"], [/\bbollería/gi, "pan dulce"], [/\btarta\b/gi, "pastel"],
+    [/\bmelocotones\b/gi, "duraznos"], [/¡Que aproveche!/g, "¡Buen provecho!"], [/\bmarchando\b/gi, "enseguida"], [/\bDNI\b/g, "identificación"],
+    [/\bel encargado\b/gi, "el gerente"], [/\bpedir cita\b/gi, "hacer una cita"],
+  ],
+};
+
+export default { lang: "es", common, say, rules, words, variants, scenarios: { cafe, taxi, hotel, booking, hello, market, train, clinic } };

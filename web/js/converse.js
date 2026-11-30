@@ -190,9 +190,12 @@ const ARABIC = {
 };
 const NAMES = { zh: "Mandarin Chinese", ceb: "Cebuano (Bisaya)", tl: "Tagalog (Filipino)", fa: "Persian (Farsi)" };
 
+// Spanish, when the learner picked which (Conversations v2's picker; "" = just "Spanish", as before).
+const SPANISH = { "es-419": "Latin American Spanish", "es-ES": "Spanish as spoken in Spain" };
 /** The language as the AI is told it: "Spanish", "Levantine Arabic". */
 export function languageName(lang, variety = "") {
   if (lang === "ar") return (ARABIC[variety] || ARABIC[""])[0];
+  if (lang === "es" && SPANISH[variety]) return SPANISH[variety];
   return NAMES[lang] || langInfo(lang).name || "the language";
 }
 /** What more the AI is told about it, once ("" for most languages). */

@@ -87,3 +87,7 @@ d937d21f A
 26917c43 {0} targetes desades
 b8a22a6b En què treballar
 f652825f El que la IA guardava en secret
+# Which Spanish (the owner's picker)
+c18994de Amèrica Llatina
+85e646fb Varietat
+fe467bb7 Quin castellà parlar

@@ -8910,6 +8910,14 @@ otherwise the closest example is "another way to say it". Script meanings and ru
 (about 15 s to download; a café understood start to end). Next: more Spanish scripts, then the other languages (plans
 and per-language tuning in the side notes `conversations-v2-local-ai.md`).
 
+**Which Spanish (the owner's decision 2 B, 2026-11-29).** Spanish learners pick Latin America (first, the default) or
+Spain on the hub, like Arabic's dialect picker (`converse2Spanish`: "es-419" / "es-ES"). The AI is told the language
+by that name (`languageName` in converse.js), and `BACKGROUND.es` in converse2.js says which forms to use and that the
+other variety's forms are never corrected (Copy prompt, in-app chats and free chat alike). On rails the scripts are
+written in Spain's Spanish; `variants["es-419"]` in `rails/es.js` rewrites them for Latin America (¿Qué le sirvo?,
+jugo, boleto, pesos…) through `localize` in rails.js, and `factsBy` gives peso prices. What the learner says is
+understood in either variety. Speech uses the default Spanish voice for both.
+
 ## Courses: tap any word to hear it, see its meaning and save it (2026-11-15; forked chat)
 
 The owner: "clicked words in courses to be able to be added to vocab list as cards, tapping them plays the sound can

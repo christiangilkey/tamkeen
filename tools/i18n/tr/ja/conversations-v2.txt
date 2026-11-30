@@ -87,3 +87,7 @@ d937d21f 保存先
 26917c43 {0}枚のカードを保存しました
 b8a22a6b 取り組むこと
 f652825f AIが秘密にしていたこと
+# Which Spanish (the owner's picker)
+c18994de ラテンアメリカ
+85e646fb 種類
+fe467bb7 話すスペイン語の種類

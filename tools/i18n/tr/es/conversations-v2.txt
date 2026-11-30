@@ -87,3 +87,7 @@ d937d21f En
 26917c43 {0} tarjetas guardadas
 b8a22a6b En qué trabajar
 f652825f Lo que la IA guardó en secreto
+# Which Spanish (the owner's picker)
+c18994de Latinoamérica
+85e646fb Variedad
+fe467bb7 Qué español hablar

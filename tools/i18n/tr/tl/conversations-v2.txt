@@ -87,3 +87,7 @@ d937d21f Sa
 26917c43 Na-save ang {0} card
 b8a22a6b Mga dapat pagtuunan
 f652825f Ang inilihim ng AI
+# Which Spanish (the owner's picker)
+c18994de Latin America
+85e646fb Uri
+fe467bb7 Aling Espanyol ang gagamitin
