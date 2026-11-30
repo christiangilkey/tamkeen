@@ -244,7 +244,7 @@ test("the art: a row of six frames for every crop and an icon each, in farm.js's
   for (const c of CROPS) assert.ok(existsSync(new URL(`../../game/art-src/farm/plans/young_${c.id}.txt`, import.meta.url)), `${c.id}'s young plan`);
   assert.deepEqual([0, 1, 2, 3, 4, 5].map(cropCol), [0, 1, 5, 2, 3, 4], "the young plant's frame is the sixth column");
   assert.deepEqual(png("icons.png"), [16 * CROPS.length, 16]);
-  assert.deepEqual(png("soil.png"), [32, 16]);
+  assert.deepEqual(png("soil.png"), [64, 16]); // (dry, wet; damp and freshly tilled for farm rounds: farmrounds.js SOIL_X)
   const py = readFileSync(new URL("../../tools/game_art/farmart.py", import.meta.url), "utf8");
   const list = py.slice(py.indexOf("CROPS = ["));
   const order = [...list.slice(0, list.indexOf("\n]")).matchAll(/\("(\w+)", "\w+"\)/g)].map((m) => m[1]);

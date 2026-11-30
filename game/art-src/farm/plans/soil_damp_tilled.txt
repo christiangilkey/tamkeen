@@ -1,0 +1,34 @@
+# soil_damp_tilled (planned by hand, 2026-11-30): two new tiles for web/game-art/farm/soil.png, beside the dry (x 0)
+# and wet (x 16) ones, for "farm rounds" (prototype farm_rounds): damp at x 32 (watered a few cards ago: the ridges
+# drying to the dry tile's browns, the troughs still wet) and freshly tilled at x 48 (an empty plot the creature hoed on
+# its way: deep furrows, a lit ridge top, dark troughs, three clods lit top left with a shade to their lower right).
+# Same rows as the dry and wet tiles (a furrow every 5 rows), the same 1 px clear edge; ground tiles have no outline.
+SIZE 32 16
+b=#94683c
+c=#7a5030
+d=#5a3a20
+e=#3a2414
+g=#4e3018
+i=#22140c
+H=#a4724a
+K=#bf8f5e
+L=#80583a
+B=#644028
+M=#523420
+I=#2c1a0e
+................................
+.LLcLLLLbLLLcLL..bHbbHbbbbKbHbb.
+.BBBBBgBBBBcBBB..ccbcccbccbdcbc.
+.BBcBBBBBBgBBBB..cdcccdccdcccdc.
+.MeMMMgMMMeMMgM..ddeddddedddedd.
+.BBBBgBBBBBBcBB..eiieeiieeieiie.
+.LcLLLLcLLbLLcL..HbbbKbbHbbbbHb.
+.BBBgBBBBBBBcBB..cbccbdcccbcccc.
+.BBBBBBcBBBBBgB..dccdccccdccdcc.
+.MMeMMgMMMeMMgM..edddedddeddded.
+.BgBBBBBBBcBBBB..iieieeiieeieei.
+.LLbLLcLLLcLLbL..bbHbbbHbKbbbHb.
+.BBBBcBBBBBgBBB..cccbcbcccdcbcc.
+.BBBBBBBgBBBBBc..cdccdccdcccdcd.
+.eMMgMeMMMgMeMM..dedddeddddeddd.
+.IIIIIIIIIIIIII..eeieeeieieeeie.
