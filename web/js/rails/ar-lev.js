@@ -850,6 +850,547 @@ const faulty = {
   phrases: [["فاتورة الشرا", "the receipt"], ["من حقي…", "I'm entitled to…"], ["موبايل بديل", "a replacement phone"]],
 };
 
+// ------------------------------------------------------------------ guided speaking tasks (Level 2 tellings, Levels 3-4)
+// As in rails/ar.js, with Levantine checks: the past by common Levantine past forms (رحت، صار، شفت), "what if" by لو
+// and a result with كان or رح (لو عندي وقت كنت سافرت، رح يصير في فوضى), looking ahead by رح. Standard Arabic forms are
+// accepted alongside. Only what can be checked for sure.
+const W = (src) => new RegExp(`(?<!\\p{L})(?:${src})(?!\\p{L})`, "u");
+const need = (ok, tryIt, list, re = null) => ({ ok, try: tryIt, words: list, re });
+const PAST = need("In the past", "Keep to the past: كان، رحت، وصلنا، صار…", ["كان", "كانت", "كنت", "كنا", "رحت", "رحنا", "راح", "وصلت", "وصلنا", "صار", "صارت", "شفت", "شفنا",
+  "قلت", "عملت", "عملنا", "بلش", "بلشت", "بلشنا", "خلص", "سافرت", "سافرنا", "وقع", "وقعت", "اكلت", "اكلنا", "حسيت", "ضحكنا", "ضحكت", "قررنا", "قررت", "ركبنا", "وقف", "ضلينا",
+  "اخدنا", "اجا", "اجت", "اجينا", "رجعنا", "رجعت", "ذهبت", "حدث", "حصل", "شعرت", "انقطع", "انقطعت", "ولعنا", "كفينا", "كفيت", "رقصنا", "رقصت",
+  "نمنا", "نمت", "قعدنا", "قعدت", "طلعنا", "طلعت", "نزلنا", "نزلت", "لقينا", "لقيت", "سمعنا", "سمعت", "حكينا", "حكيت", "مشينا", "مشيت", "تعرفت", "تعرفنا", "اتصلت",
+  "اشتغلت", "تعلمت", "خسرنا", "ربحنا", "ضعنا", "ضعت", "تاخرنا", "تاخرت", "نسيت", "زرنا", "زرت", "دخلنا", "دخلت", "فتحنا", "فتحت", "عرفت", "عرفنا", "قضينا", "قضيت"]);
+const LAW = need("لو (if, for what isn't so)", "Start with لو: لو عندي وقت…، لو اختفى…", ["لو="]);
+const RESULT = need("What would follow (كان or رح)", "Say what would follow: لو عندي وقت كنت سافرت…، رح يصير في فوضى…",
+  ["كنت=", "كنا=", "كان=", "كانت=", "كانوا=", "رح=", "ح=", "بيصير", "بتصير", "بيكون", "بتكون", "لكان", "لكانت", "لكنت", "لكنا"]);
+const SIZE = need("The size", "Give a size: الأوضة زغيرة، شي تلات متر بأربعة…", ["متر", "امتار", "كبير", "زغير", "صغير", "واسع", "ضيق", "مساحه"]);
+const COLOUR = need("Colours", "Name colours: الحيطان بيضا…", ["ابيض", "بيضا", "اسود", "سودا", "احمر", "حمرا", "ازرق", "زرقا", "اخضر", "خضرا", "اصفر", "صفرا", "رمادي", "بني",
+  "لون", "الوان", "فاتح", "غامق"]);
+const CHANGE = need("What you'd change", "Say what you'd change: بغير…، بدي ضيف…", ["بغير", "رح غير", "كنت غيرت", "بدي غير", "لغيرت", "بضيف", "رح ضيف", "بدي ضيف", "ببدل",
+  "بدي بدل", "بتمنى", "نفسي", "ساغير", "اغير"]);
+const FEEL = need("How you felt", "Say how you felt: حسيت حالي…، كنت خايف…", ["حسيت", "حاسس", "خفت", "خايف", "خايفه", "فرحت", "فرحان", "زعلت", "زعلان", "مبسوط", "مبسوطه",
+  "قلقان", "متوتر", "مرتاح", "تفاجات", "انصدمت", "ضحكت", "ضحكنا", "بكيت", "شعرت"]);
+const NEEDED = need("What's needed", "Say what's needed: بدك…، بتحتاج…", ["بدك", "بتحتاج", "محتاج", "لازمك", "المكونات", "غرام", "كيلو", "معلقه", "ملعقه", "كاسه", "كوب",
+  "بيض", "طحين", "زيت", "ملح"]);
+const CHECKQ = need("You checked with the listener", "Check they follow: ماشي معي؟ واضح؟", ["فهمت علي", "واضح", "ماشي معي", "معي=", "فاهم"], /[^.!؟?]{3,60}[؟?]/u);
+const WHEN = need("When", "Say when: يوم التلاتا، مبارح، هالجمعة…", ["مبارح", "امبارح", "يوم=", "هالجمعه", "هالاسبوع", "الجمعه الماضيه", "الصبح", "المسا", "التنين", "الاتنين",
+  "التلاتا", "الاربعا", "الخميس", "الجمعه", "السبت", "الاحد", "الحد"]);
+const AHEAD = need("Looking ahead", "Say what may come next: رح…، يمكن…، بالمستقبل…", ["رح=", "ح=", "يمكن", "ممكن", "بالمستقبل", "بتوقع", "متوقع", "سوف"]);
+const POSITION = need("A clear position", "Say it clearly: برأيي…، أنا بشوف إنو…", ["برايي", "رايي", "بشوف انو", "بفكر انو", "بظن", "بعتقد", "بالنسبه الي", "بالنسبه الك",
+  "انا مع", "انا ضد", "من وجهه نظري"]);
+const EXAMPLE = need("An example", "Add an example: مثلا…", ["مثلا", "متلا", "على سبيل المثال", "مثال"]);
+const GRANT = need("Granting a point", "Grant them a point, then answer: صحيح إنو…، بس مع هيك…", ["صحيح انو", "صح انو", "مع انو", "رغم انو", "مع هيك", "ما في شك", "بفهم انو",
+  "صحيح انه", "صحيح ان"]);
+const SUMUP = need("A summing-up phrase", "Sum up with باختصار… or بالآخر…", ["باختصار", "بالاخر", "بالنهايه", "المهم", "عشان هيك", "منشان هيك", "مشان هيك", "لهيك"]);
+const DEFINE = need("A definition", "Define it: بالنسبة إلي، … يعني…", ["يعني", "معناه", "معناها", "هو انو", "هي انو", "هيي انو"]);
+const TWOVIEWS = need("Two views side by side", "Set two views against each other: في ناس…، وناس تانية…، بينما…", ["في ناس", "بعض الناس", "ناس تانيه", "غيرهن", "من جهه",
+  "من ناحيه", "بينما", "بالمقابل", "اما="]);
+const LIFE = need("An example from life", "Give a real example: مثلا، مرة…، رفيقي…", ["مثلا", "مره", "بعرف", "رفيقي", "رفيقتي", "صاحبي", "خيي", "اختي", "امي", "بيي",
+  "عمي", "خالي", "بحياتي"]);
+const CAUSE = need("Cause and effect", "Say what causes what: لأنو…، منشان هيك…", ["لانو", "لان", "بسبب", "منشان هيك", "مشان هيك", "عشان هيك", "لهيك", "بيادي", "بيسبب",
+  "نتيجه", "بما انو"]);
+const COMPARE = need("A comparison", "Compare it: متل…، بيشبه…، كأنو…", ["متل", "مثل", "بيشبه", "بتشبه", "كانو=", "تخيل"]);
+const RESTATE = need("The question in your own words", "Put it in your own words first: إذا فهمت عليك، عم تسألني…", ["اذا فهمت", "يعني", "عم تسالني", "بدك تعرف", "سؤال غريب",
+  "ما فكرت", "شو هالسؤال"]);
+const TIE = need("Tied to something you know", "Tie it to something you know: بيذكرني بـ…", ["بيذكرني", "بتذكرني", "بفكرني", "بيخليني فكر", "متل", "لما=", "بعرف"]);
+const VIEW = need("A clear answer", "Commit to an answer: بقول إنو…، بظن…", ["بظن", "بعتقد", "بقول", "برايي", "باختار", "رح اختار", "بفكر"]);
+const CONDOL = need("Words of condolence", "Offer condolences: البقاء لله، الله يرحمه…", ["البقاء لله", "الله يرحمها", "الله يرحمه", "الله يرحم", "عظم الله اجركن",
+  "عظم الله اجرك", "انا اسف", "كتير اسف", "تعازي", "احسن الله عزاك", "احسن الله عزاءك"]);
+const WARM = need("Warm words", "Say something warm: بفهم عليكي…، أنا هون لأي شي بدك ياه…", ["بفهم", "كان انسان", "كانت انسانه", "انا معك", "انا هون", "طبيعي", "بتذكر",
+  "الله يصبرك", "بحب"]);
+const HELP = need("A real offer of help", "Offer something real: فيني اهتم بـ…، رح ساعدك بـ…", ["اذا احتجتي", "اذا احتجت", "اذا بدك", "فيني", "بقدر", "بساعدك", "رح ساعدك",
+  "جاهز", "اي شي", "بهتم", "بتكفل"]);
+const GREET = need("A greeting and the reason", "Greet everyone and say why you're gathered: مسا الخير يا جماعة، مجتمعين اليوم لنحتفل بـ…", ["مسا الخير", "مساء الخير",
+  "السلام عليكم", "اهلا وسهلا", "يا جماعه", "اعزائي", "مجتمعين", "اجتمعنا", "لنحتفل", "منحتفل", "تنحتفل", "شكرا لحضوركن", "يسلمو عالحضور"]);
+const THANKS = need("Thanks", "Thank someone: بشكر…", ["بشكر", "شكرا", "يسلمو", "الشكر", "ممنون"]);
+const SAYING = need("A saying", "Add a saying: متل ما بيقول المتل: «…»", ["متل ما بيقول المتل", "متل ما بيقولو", "بيقول المتل", "المتل", "المثل", "حكمه"]);
+const WISHES = need("Good wishes", "Close with wishes: بتمنالكن…، ألف مبروك!", ["بتمنى", "بتمنالك", "بتمنالكن", "منتمنى", "مبروك", "بالتوفيق", "التوفيق", "بالصحه", "كل سنه",
+  "السعاده", "الله يوفق", "الله يسعد"]);
+const FIRST_THEN = ["أول شي", "بعدين", "بعد هيك", "وبعدها", "بالآخر", "آخر شي"];
+
+const guided = {
+  describe: {
+    person: "مستمع",
+    open: [["بدي اتخيل المحل اللي بتشتغل أو بتدرس فيه.", "I want to picture the place where you work or study."]],
+    steps: [
+      { goal: "g1", min: 14, ask: [["فرجيني الأوضة بالترتيب: شو بتشوف أول ما تفوت؟ وبعدين شو؟", "Take me round the room in order: what do you see as you come in? Then what?"]],
+        links: ["أول ما تفوت", "عاليمين", "عالشمال", "بالنص", "بالآخر", "ورا", "قدام", "جنب", "فوق", "تحت", "بعدين", "بعد هيك"],
+        model: [["أول ما تفوت، عاليمين، في مكتبة مليانة كتب. بالآخر في الشباك، وقدامه طاولتي. عالشمال في كنباية زغيرة، وفوقها صورة لمدينتي.",
+          "As you come in, on the right, there's a bookcase full of books. At the back is the window, and in front of it my desk. On the left there's a small sofa, and above it a picture of my city."]] },
+      { goal: "g2", min: 14, ask: [["وكيف شكلها؟ قلي قديش كبيرة، وشو ألوانها، وشو فيها.", "And what's it like? Tell me its size, its colours and what's in it."]], need: [SIZE, COLOUR],
+        model: [["الأوضة زغيرة شوي، شي تلات متر بأربعة. الحيطان بيضا والأرض خشب فاتح. الطاولة كبيرة ورمادي، وعندي لمبة صفرا ونباتات كتير.",
+          "The room is quite small, about three metres by four. The walls are white and the floor is light wood. The desk is big and grey, and I have a yellow lamp and lots of plants."]] },
+      { goal: "g3", min: 11, ask: [["شو أكتر شي بتحبه بهالمحل؟ وشو بتغير؟", "What do you like most about the place? And what would you change?"]], need: [CHANGE],
+        model: [["أكتر شي بحبه هو الضو: الصبح بتفوت الشمس كتير. بس بغير الكرسي لأنو مش مريح، وبدي ضيف مكتبة تانية لأنو ما في محل لكل شي.",
+          "What I like most is the light: a lot of sun comes in in the morning. But I'd change the chair because it's uncomfortable, and I'd like to add another bookcase because there isn't room for everything."]] },
+    ],
+    react: [["آها.", "Uh-huh."], ["عم اتخيلها.", "I can picture it."]],
+    more: [["احكيلي تفاصيل أكتر؟ بدي اتخيلها منيح.", "Can you tell me in more detail? I want to picture it properly."]],
+    close: [["يسلمو! هلق عم اتخيلها تمام.", "Thanks! Now I can picture it perfectly."]],
+    words: ["مكتبة", "طاولة", "شباك", "حيط", "لمبة", "خزانة", "صورة", "كرسي"],
+    warmup: { point: "في · بالآخر · عاليمين", meaning: "Placing things in Levantine: في (there is), بالآخر (at the back), عاليمين (on the right), فوق (above).",
+      examples: [{ text: "بالآخر في شباك كبير.", meaning: "At the back there's a big window." }, { text: "الطاولة قدام الشباك.", meaning: "The desk is in front of the window." }],
+      practice: [{ prompt: "On the right there's a bookcase.", answer: "عاليمين في مكتبة.", meaning: "On the right there's a bookcase." },
+        { prompt: "The walls are white.", answer: "الحيطان بيضا.", meaning: "The walls are white." },
+        { prompt: "I'd change the chair.", answer: "بغير الكرسي.", meaning: "I'd change the chair." }] },
+    phrases: [["أول ما تفوت…", "As you come in…"], ["شي تلات متر بأربعة", "about three metres by four"], ["أكتر شي بحبه هو…", "What I like most is…"]],
+  },
+
+  story: {
+    person: "مستمع",
+    open: [["بحب القصص. احكيلي عن يوم ما رح تنساه أبدا.", "I love stories. Tell me about a day you'll never forget."]],
+    steps: [
+      { goal: "g1", min: 11, ask: [["كيف بلش هداك اليوم؟ وين كنت؟", "How did that day begin? Where were you?"]], need: [PAST],
+        model: [["كان من خمس سنين، بالصيف. كنت بعطلة عالبحر مع رفقاتي، وهداك اليوم قررنا نروح بالشختورة على جزيرة زغيرة.",
+          "It was five years ago, in summer. I was on holiday by the sea with my friends, and that day we decided to take a boat to a small island."]] },
+      { goal: "g2", min: 14, ask: [["وشو صار؟ كان في مشكلة؟", "And what happened? Was there a problem?"]], need: [PAST],
+        links: ["فجأة", "بعدين", "بعد هيك", "بالآخر", "لحسن الحظ", "لما", "بس"],
+        model: [["فجأة، بنص الطريق، وقف الموتور. ضلينا شي ساعتين بالبحر بلا إرسال. بالآخر شافنا صياد وأخدنا عالجزيرة. وصلنا عالوقت لنشوف غياب الشمس!",
+          "Suddenly, halfway there, the engine stopped. We spent almost two hours at sea with no signal. In the end a fisherman saw us and took us to the island. We got there just in time to see the sunset!"]] },
+      { goal: "g3", min: 11, ask: [["وكيف حسيت؟ ليش ما رح تنساه؟", "And how did you feel? Why won't you forget it?"]], need: [FEEL],
+        model: [["بالأول كنت كتير خايف، بس بعدين ضحكنا كتير. ما رح انساه لأنو تعلمت إنو أحلى الأيام أحيانا بتبلش بشكل عاطل.",
+          "At first I was very scared, but afterwards we laughed a lot. I won't forget it because I learnt that the best days sometimes start badly."]] },
+    ],
+    react: [["يا الله!", "Oh my!"], ["ما بصدق!", "I can't believe it!"]],
+    more: [["احكيلي أكتر! شو صار بالزبط؟", "Tell me more! What happened exactly?"]],
+    close: [["شو هالقصة! كتير عجبتني.", "What a story! I really liked it."]],
+    words: ["فجأة", "بالآخر", "لحسن الحظ", "مرة", "حسيت"],
+    warmup: { point: "كنت… لما… · فجأة", meaning: "Telling a story in Levantine: كنت with عم and the present, or an adjective, for the scene (كنت عم اسبح، كنت خايف), the past for what happened (صار، وصلنا), and فجأة (suddenly) for the turn.",
+      examples: [{ text: "كنت عالبحر لما بلشت الشتي.", meaning: "I was on the beach when the rain started." }, { text: "فجأة وقف الموتور.", meaning: "Suddenly the engine stopped." }],
+      practice: [{ prompt: "I was on holiday with some friends.", answer: "كنت بعطلة مع كم رفيق.", meaning: "I was on holiday with some friends." },
+        { prompt: "Suddenly it started to rain.", answer: "فجأة بلشت الشتي.", meaning: "Suddenly it started to rain." },
+        { prompt: "In the end everything went well.", answer: "بالآخر كل شي مشي منيح.", meaning: "In the end everything went well." }] },
+    phrases: [["ما رح انساه أبدا.", "I'll never forget it."], ["لحسن الحظ…", "Luckily…"], ["بالآخر، كل شي خلص على خير.", "In the end, everything turned out fine."]],
+  },
+
+  howto: {
+    person: "مستمع",
+    open: [["سمعت إنك بتطبخ منيح!", "I hear you cook well!"]],
+    steps: [
+      { goal: "g1", min: 11, ask: [["شو أكلتك المفضلة، وشو بدي لأطبخها؟", "What's your favourite dish, and what do I need to make it?"]], need: [NEEDED],
+        model: [["أكلتي المفضلة المجدرة. بدك كاسة عدس، ونص كاسة رز، وتلات بصلات، وزيت زيتون، وملح وكمون.",
+          "My favourite dish is mujaddara. You need a cup of lentils, half a cup of rice, three onions, olive oil, and salt and cumin."]] },
+      { goal: "g2", min: 16, ask: [["طيب، وكيف بتطبخها؟ خطوة خطوة، لأنو أنا عمري ما طبخت.", "All right, and how do you make it? Step by step, because I've never cooked."]], links: FIRST_THEN,
+        model: [["أول شي بتغسل العدس وبتطبخه بالمي عشرين دقيقة. بعدين بتحط الرز والملح والكمون. وبهالوقت بتقلي البصل بالزيت لحد ما يصير بني. وآخر شي بتحط البصل فوق العدس والرز.",
+          "First you wash the lentils and cook them in water for twenty minutes. Then you add the rice, salt and cumin. Meanwhile you fry the onions in oil until they turn brown. Finally you put the onions on top of the lentils and rice."]] },
+      { goal: "g3", min: 6, ask: [["أوف، خطوات كتير…", "Oh, that's a lot of steps…"]], need: [CHECKQ],
+        model: [["ماشي معي؟ إذا بدك بعيدلك ياها. قصة البصل واضحة؟", "Are you following me? If you like, I'll go over it again. Is the part about the onions clear?"]] },
+    ],
+    react: [["آها، عم اكتب.", "Uh-huh, I'm writing it down."], ["ماشي.", "All right."]],
+    more: [["وبعدين؟ اشرحلي أكتر.", "And then what? Explain more."]],
+    close: [["يسلمو! رح جربها بالويكند.", "Thanks! I'll try it at the weekend."]],
+    words: ["مقلاية", "طنجرة", "فرن", "نار", "بتغسل", "بتقطع", "بتحط", "بتقلي"],
+    warmup: { point: "أول شي · بعدين · بعد هيك · آخر شي", meaning: "Giving steps in order in Levantine, with the b- present: أول شي بتغسل (first you wash), بعدين بتحط (then you add)…",
+      examples: [{ text: "أول شي بتغسل العدس.", meaning: "First you wash the lentils." }, { text: "بعدين بتحط الرز.", meaning: "Then you add the rice." }],
+      practice: [{ prompt: "First you wash the rice.", answer: "أول شي بتغسل الرز.", meaning: "First you wash the rice." },
+        { prompt: "Then you add the salt.", answer: "بعدين بتحط الملح.", meaning: "Then you add the salt." },
+        { prompt: "Are you following me?", answer: "ماشي معي؟", meaning: "Are you following me?" }] },
+    phrases: [["على نار خفيفة", "on a low heat"], ["لحد ما يصير بني", "until it turns brown"], ["ماشي معي؟", "Are you following me?"]],
+  },
+
+  news: {
+    person: "مستمع",
+    open: [["احكيلي خبر من أخبار هالجمعة.", "Tell me some news from this week."]],
+    steps: [
+      { goal: "g1", min: 14, ask: [["شو صار؟ مين، وشو، ووين، وإيمتى؟", "What happened? Who, what, where and when?"]], need: [WHEN],
+        model: [["يوم التلاتا، بمدينتي، سكرت البلدية نص البلد عالسيارات. من هلق وطالع ما بيفوت إلا الباصات والبسكليتات والسكان.",
+          "On Tuesday, in my city, the council closed the centre to cars. From now on only buses, bikes and residents can go in."]] },
+      { goal: "g2", min: 11, ask: [["وليش صار هيك؟", "And why did it happen?"]], links: ["لأنو", "بسبب", "منشان هيك", "عشان هيك", "بعد ما", "وكمان"],
+        model: [["عملوا هيك لأنو التلوث والضجة كانوا كتير. وكمان، السكان كانوا عم يشتكوا، لأنو ما كان فيك تمشي براحتك.",
+          "They did it because there was far too much pollution and noise. On top of that, residents were complaining, since you couldn't walk in peace."]] },
+      { goal: "g3", min: 8, ask: [["وشو بتفكر رح يصير هلق؟", "And what do you think will happen now?"]], need: [AHEAD],
+        model: [["بظن بالأول رح يعترضوا شي محلات، بس مع الوقت الناس رح يتعودوا. ويمكن مدن تانية تعمل نفس الشي.",
+          "I think at first some shops will protest, but in time people will get used to it. And other cities will probably do the same."]] },
+    ],
+    react: [["ما بصدق!", "I can't believe it!"], ["حلو كتير.", "Interesting."]],
+    more: [["وشو كمان؟ احكيلي تفاصيل أكتر.", "And what else? Tell me in more detail."]],
+    close: [["يسلمو، ما كنت بعرف. خبرني شو بيصير بعدين!", "Thanks, I didn't know. Let me know what happens next!"]],
+    words: ["حسب", "الأخبار", "الحكومة", "البلدية", "السكان", "الشرطة"],
+    warmup: { point: "حسب الأخبار · بسبب · رح", meaning: "Reporting in Levantine: حسب (according to), لأنو or بسبب for why, and رح for what comes next.",
+      examples: [{ text: "حسب الأخبار، سكروا نص البلد يوم التلاتا.", meaning: "According to the news, they closed the centre on Tuesday." }, { text: "يمكن يصير في اعتراضات.", meaning: "There will probably be protests." }],
+      practice: [{ prompt: "According to the news, it happened on Tuesday.", answer: "حسب الأخبار، صار يوم التلاتا.", meaning: "According to the news, it happened on Tuesday." },
+        { prompt: "They did it because of the pollution.", answer: "عملوا هيك بسبب التلوث.", meaning: "They did it because of the pollution." },
+        { prompt: "People will get used to it.", answer: "الناس رح يتعودوا.", meaning: "People will get used to it." }] },
+    phrases: [["حسب الأخبار…", "According to the news…"], ["من هلق وطالع", "from now on"], ["رح نشوف.", "We'll see."]],
+  },
+
+  opinion: {
+    person: "مستمع",
+    open: [["رأيك بيهمني كتير.", "Your opinion matters to me a lot."]],
+    pick: [
+      { q: ["العيشة بالمدينة أحسن ولا بالضيعة؟", "Is it better to live in the city or the countryside?"],
+        m1: ["برأيي، العيشة بالمدينة أحسن، عالأقل لما تكون شب. بعتقد إنها بتعطيك فرص أكتر.", "In my opinion, living in the city is better, at least when you're young. I think it offers more opportunities."],
+        m2: ["بقول هيك لأنو بالمدينة في شغل أكتر وثقافة أكتر ومواصلات أحسن. مثلا، أنا بروح عالشغل بالباص وما بحتاج سيارة.",
+          "I say so because in the city there's more work, more culture and better transport. For example, I go to work by bus and don't need a car."],
+        m3: ["صحيح إنو الضيعة أهدى وأرخص. بس مع هيك، إذا عشت بعيد عن كل شي، بتخسر فرص كتير وبتضيع ساعات عالطريق.",
+          "It's true that the countryside is quieter and cheaper. However, if you live far from everything, you lose many opportunities and spend hours on the road."],
+        m4: ["باختصار، المدينة أحسن للشغل والدراسة، مع إنو الضيعة بتجنن للراحة.", "In short, the city is better for work and study, though the countryside is ideal for rest."] },
+      { q: ["الشغل من البيت شي منيح؟", "Is working from home a good thing?"],
+        m1: ["بعتقد إنو الشغل من البيت منيح لأغلب الناس، بس مش للكل.", "I think working from home is good for most people, but not for everyone."],
+        m2: ["لأنو بيوفر وقت ومصاري. مثلا، أختي بتربح ساعتين كل يوم، وصارت تنام أحسن.", "Because it saves time and money. For example, my sister gains two hours a day, and now she sleeps better."],
+        m3: ["صحيح إنو ممكن تحس حالك لحالك وإنو صعب تفصل بين الشغل والحياة. بس مع هيك، هالشي بينحل بدوام واضح وكم يوم بالمكتب.",
+          "It's true that you can feel lonely and that it's hard to separate work from life. However, that's solved with clear hours and a few days in the office."],
+        m4: ["بالآخر، الشغل من البيت منيح، بشرط يكون في شوية تواصل مع الزملا.", "In the end, working from home is positive, as long as there's some contact with colleagues."] },
+    ],
+    steps: [
+      { goal: "g1", min: 8, ask: [["رح اسألك سؤال الناس مختلفين عليه: {q} شو موقفك؟", "I'll ask you a question people disagree about: {q} What's your position?"]], need: [POSITION], model: [["{m1}", "{m1}"]] },
+      { goal: "g2", min: 12, ask: [["ليش بتفكر هيك؟ عطيني سبب ومثال.", "Why do you think that? Give me a reason and an example."]], links: ["لأنو", "منشان هيك", "وكمان", "عدا عن", "كمان"],
+        need: [EXAMPLE], model: [["{m2}", "{m2}"]] },
+      { goal: "g3", min: 12, ask: [["ماشي، بس ناس كتير بيفكروا العكس تماما، وعندهن أسبابهن. شو بتقلهن؟", "All right, but many people think exactly the opposite, and they have their reasons. What would you say to them?"]],
+        need: [GRANT], model: [["{m3}", "{m3}"]] },
+      { goal: "g4", min: 5, ask: [["لتختم، لخصلي رأيك بجملة وحدة.", "To finish, sum up your view in one sentence."]], need: [SUMUP], model: [["{m4}", "{m4}"]] },
+    ],
+    react: [["فهمت.", "I see."], ["ماشي.", "All right."]],
+    more: [["وضحلي فكرتك أكتر شوي، لو سمحت.", "Develop your idea a bit more, please."]],
+    close: [["كنت رح تقنعني. يسلمو على رأيك!", "You almost convinced me. Thanks for your opinion!"]],
+    words: ["من جهة", "من جهة تانية", "ميزة", "عيب", "بيتوقف على"],
+    warmup: { point: "برأيي… · صحيح إنو…، بس مع هيك…", meaning: "Defending a view in Levantine: say it (برأيي، بعتقد إنو), grant the other side a point (صحيح إنو…) and answer it (بس مع هيك…, but even so).",
+      examples: [{ text: "برأيي، هي فكرة منيحة.", meaning: "In my opinion, it's a good idea." }, { text: "صحيح إنو غالي، بس مع هيك بيستاهل.", meaning: "It's true that it's expensive; even so, it's worth it." }],
+      practice: [{ prompt: "In my opinion, it's a good idea.", answer: "برأيي، هي فكرة منيحة.", meaning: "In my opinion, it's a good idea." },
+        { prompt: "It's true that it's expensive.", answer: "صحيح إنو غالي.", meaning: "It's true that it's expensive." },
+        { prompt: "Even so, it has more advantages.", answer: "بس مع هيك، إلو ميزات أكتر.", meaning: "Even so, it has more advantages." }] },
+    phrases: [["من جهة…، ومن جهة تانية…", "On the one hand…, on the other…"], ["بيتوقف على…", "It depends on…"], ["باختصار…", "In short…"]],
+  },
+
+  suppose: {
+    person: "مستمع",
+    open: [["تعا نتخيل شوي.", "Let's imagine a little."]],
+    pick: [
+      { q: ["شو كان بيصير لو اختفى الإنترنت بكرا؟", "What would happen if the internet disappeared tomorrow?"],
+        m1: ["لو اختفى الإنترنت بكرا، أول شي كان صار في فوضى: البنوك والمحلات والمستشفيات ما كانت رح تقدر تشتغل عادي.", "If the internet disappeared tomorrow, chaos would come first: banks, shops and hospitals couldn't work normally."],
+        m2: ["بعدين كانوا الناس رح يضطروا يعملوا كل شي بإيدهن. ومع الوقت كنا رجعنا نكتب رسايل، وكان صار في شغل أكتر بالمكاتب، وكنا حكينا أكتر مع الجيران.",
+          "Then people would have to do everything by hand. In time we'd go back to writing letters, there'd be more work in offices, and we'd talk more with our neighbours."],
+        m3: ["باختصار، لو ما في إنترنت كنا عشنا أبطأ، بس أقرب للناس.", "In short, if there were no internet we'd live more slowly, but closer to people."] },
+      { q: ["شو كنت بتعمل لو ما عاد لازم تشتغل أبدا؟", "What would you do if you never had to work again?"],
+        m1: ["لو ما عاد لازم اشتغل، أول شي كنت سافرت سنة كاملة بأمريكا الجنوبية، بلا عجلة.", "If I didn't have to work, I'd first travel for a whole year in South America, unhurried."],
+        m2: ["بعدين كنت رجعت عالبيت وتعلمت العزف عالبيانو. وبالآخر بظن كنت دورت على مشروع ساعد فيه الناس، لأنو كنت رح زهق من القعدة بلا شغلة.",
+          "Then I'd come home and learn to play the piano. In the end I think I'd look for a project to help others, because I'd get bored doing nothing."],
+        m3: ["باختصار، لو ما عاد لازم اشتغل، كنت سافرت أول شي وبعدين عملت شي مفيد.", "In short, if I didn't have to work, I'd travel first and then do something useful."] },
+    ],
+    steps: [
+      { goal: "g1", min: 10, ask: [["تخيل هالشي: {q} شو أول شي كان بيصير؟", "Imagine this: {q} What would happen first?"]], need: [LAW, RESULT], model: [["{m1}", "{m1}"]] },
+      { goal: "g2", min: 12, ask: [["ولوين كان هالشي رح يوصل بعدها؟", "And what would that lead to afterwards?"]], links: ["بعدين", "بعد هيك", "منشان هيك", "وكمان", "مع الوقت", "بالآخر"],
+        need: [RESULT], model: [["{m2}", "{m2}"]] },
+      { goal: "g3", min: 6, ask: [["حلو كتير. لخصلي ياها بجملة وحدة.", "Interesting. Sum it up in one sentence."]], need: [LAW, RESULT], model: [["{m3}", "{m3}"]] },
+    ],
+    react: [["همم.", "Hmm."], ["شو هالفكرة!", "What an idea!"]],
+    more: [["وشو كان بيصير كمان؟ كفي تخيل.", "And what else would happen? Keep imagining."]],
+    close: [["كتير حلو! خليتني فكر.", "Very interesting! You made me think."]],
+    words: ["تعا نتخيل", "خلينا نقول", "بهالحالة", "عالمدى الطويل"],
+    warmup: { point: "لو + الماضي… كان + الماضي", meaning: "Imagining something that isn't so, in Levantine: لو with the past (لو كان عندي وقت, if I had time), and the result with كنت and the past (كنت سافرت, I would travel), or رح for what would follow (رح يصير).",
+      examples: [{ text: "لو كان عندي وقت كنت تعلمت بيانو.", meaning: "If I had time, I'd learn the piano." }, { text: "لو ما في إنترنت كنا كتبنا رسايل.", meaning: "If there were no internet, we'd write letters." }],
+      practice: [{ prompt: "If I had money, I'd travel.", answer: "لو معي مصاري كنت سافرت.", meaning: "If I had money, I'd travel." },
+        { prompt: "If I could, I'd live by the sea.", answer: "لو بقدر كنت سكنت جنب البحر.", meaning: "If I could, I'd live by the sea." },
+        { prompt: "There'd be chaos.", answer: "رح يصير في فوضى.", meaning: "There'd be chaos." }] },
+    phrases: [["بهالحالة…", "In that case…"], ["أول شي كنت بعمله…", "The first thing I'd do…"], ["عالمدى الطويل…", "In the long run…"]],
+  },
+
+  abstract: {
+    person: "مستمع",
+    open: [["اليوم ما رح اسألك عن أشيا، رح اسألك عن فكرة.", "Today I won't ask you about things, but about an idea."]],
+    pick: [
+      { q: ["النجاح", "success"],
+        m1: ["بالنسبة إلي، النجاح يعني تكون مبسوط بالشي اللي عم تعمله، مش بس تعمل مصاري كتير. هو إنك تحس إنو لشغلك معنى.", "For me, success means being content with what you do, not just earning a lot of money. It's feeling that your work has meaning."],
+        m2: ["في ناس بيشوفوا النجاح بالمصاري أو الشهرة أو المنصب. وناس تانية بيشوفوه بالوقت مع العيلة وراحة البال. من جهة بينقاس، ومن جهة تانية بينحس.",
+          "Some people see success in money, fame or a position. Others see it in time with the family and peace of mind. On the one hand it's measured; on the other, it's felt."],
+        m3: ["مثلا، عمي ترك شغل براتب عالي ليفتح فرن بضيعته. عم يربح أقل، بس بيقول عمره ما كان ناجح هيك.",
+          "For example, my uncle left a well-paid job to open a bakery in his village. He earns less, but he says he's never been so successful."] },
+      { q: ["الصداقة", "friendship"],
+        m1: ["بالنسبة إلي، الصداقة يعني تتكل على حدا بلا ما تطلب منه. معناها الثقة، خصوصي بالأوقات الصعبة.", "For me, friendship means being able to rely on someone without asking. It means trust, especially in hard times."],
+        m2: ["في ناس بيفكروا إنو الصاحب هو اللي بتنبسط معه، بينما غيرهن بيشوفوا الصداقة بالمشاكل، لما ما بيكون سهل تكون موجود.",
+          "Some people think a friend is someone you have a good time with, whereas others see friendship in times of trouble, when it isn't easy to be there."],
+        m3: ["مثلا، لما نقلت على مدينة تانية، إجت رفيقتي من محل كتير بعيد بس لتساعدني بالنقلة. هي الصداقة بالنسبة إلي.",
+          "For example, when I moved to another city, a friend came from very far away just to help me move. That's friendship to me."] },
+    ],
+    steps: [
+      { goal: "g1", min: 10, ask: [["فكر بـ{q}. شو بيعنيلك؟", "Think about {q}. What does it mean to you?"]], need: [DEFINE], model: [["{m1}", "{m1}"]] },
+      { goal: "g2", min: 12, ask: [["مش الكل بيشوفوها متل بعض. فيك تقارن بين نظرتين مختلفين؟", "Not everyone sees it the same way. Can you compare two different views?"]], need: [TWOVIEWS],
+        model: [["{m2}", "{m2}"]] },
+      { goal: "g3", min: 10, ask: [["بتعطيني مثال من الحياة؟", "Can you give me an example from real life?"]], need: [LIFE], model: [["{m3}", "{m3}"]] },
+    ],
+    react: [["حلو.", "Interesting."], ["فهمت.", "I see."]],
+    more: [["فيك تشرح أكتر؟", "Can you explain more?"]],
+    close: [["يسلمو، عمري ما فكرت فيها هيك.", "Thanks, I'd never thought of it that way."]],
+    words: ["يعني", "بينما", "بالمقابل", "من جهة", "من جهة تانية", "في ناس"],
+    warmup: { point: "في ناس… · وناس تانية… · بينما", meaning: "Setting two views against each other in Levantine: في ناس… (some people…), وناس تانية… (and others…), بينما (whereas).",
+      examples: [{ text: "في ناس بيشوفوا النجاح بالمصاري، بينما غيرهن بيشوفوه بالوقت.", meaning: "Some people see success in money, whereas others see it in time." }, { text: "أما خيي فبيشوف العكس.", meaning: "My brother, though, thinks the opposite." }],
+      practice: [{ prompt: "For me, success means being happy.", answer: "بالنسبة إلي، النجاح يعني كون مبسوط.", meaning: "For me, success means being happy." },
+        { prompt: "For some it's money; for others, time.", answer: "لناس هو المصاري، ولناس تانية الوقت.", meaning: "For some it's money; for others, time." },
+        { prompt: "For example, my uncle opened a bakery.", answer: "مثلا، عمي فتح فرن.", meaning: "For example, my uncle opened a bakery." }] },
+    phrases: [["بالنسبة إلي، … يعني…", "For me, … means…"], ["بالمقابل…", "On the other hand…"], ["بيتوقف كيف بتشوفها.", "It depends how you look at it."]],
+  },
+
+  explain: {
+    person: "مستمع",
+    open: [["بحب افهم كيف بتشتغل الأشيا.", "I love understanding how things work."]],
+    pick: [
+      { q: ["كيف بتوصل المي لبيتك", "how water gets to your home"],
+        m1: ["أول شي، بتنجمع مي الشتي بسد. بعدين بتمرق بمحطة بتنضفها. بعد هيك بتمشي بقساطل تحت المدينة، وآخر شي بتوصل لكل بيت.",
+          "First, rainwater is collected behind a dam. Then it goes through a plant that cleans it. Then it travels through pipes under the city, and finally it reaches every home."],
+        m2: ["المي بتطلع للطوابق العالية لأنو بيضخوها لخزانات بمحل عالي، ومن هونيك بتنزل بقوة. منشان هيك، إذا قطعت الكهربا مدة طويلة، أحيانا بتقطع المي كمان.",
+          "Water reaches the upper floors because it's pumped up to tanks in a high place, and from there it comes down with force. So if the power is cut for a long time, the water can sometimes stop too."],
+        m3: ["القصة متل الدم بالجسم: الخزان هو القلب، والقساطل هي العروق اللي بتوصل لكل محل.", "It's like blood in the body: the tank is the heart, and the pipes are the veins that reach everywhere."] },
+      { q: ["كيف بيشتغل اللقاح", "how a vaccine works"],
+        m1: ["أول شي، بيعطوك حتة زغيرة من فيروس، أو فيروس كتير ضعيف. بعدين جسمك بيعرفه إنو عدو. بعد هيك بيجهز دفاعات، وبالآخر بيحفظها بذاكرته.",
+          "First, you're given a small part of a virus, or a very weak virus. Then your body recognises it as an enemy. After that it prepares defences, and in the end it keeps them in its memory."],
+        m2: ["بما إنو الجسم بيعرف الفيروس، إذا إجا الفيروس الحقيقي يوم من الأيام، بيتصرف بسرعة كبيرة. منشان هيك ما بتمرض، أو بتمرض أقل بكتير.",
+          "Since the body knows the virus, if the real virus comes one day, it reacts very fast. That's why you don't get ill, or get much less ill."],
+        m3: ["القصة بتشبه إنك تفرجي كلب حراسة صورة حرامي: لما بيجي الحرامي الحقيقي، الكلب بيعرفه دغري.", "It's like showing a guard dog a photo of a burglar: when the real burglar comes, the dog knows him at once."] },
+    ],
+    steps: [
+      { goal: "g1", min: 12, ask: [["اشرحلي {q}، كأنو ما بعرف شي. شو المراحل؟", "Explain to me {q}, as if I knew nothing. What are the stages?"]], links: FIRST_THEN, model: [["{m1}", "{m1}"]] },
+      { goal: "g2", min: 10, ask: [["وشو اللي بيخليه يشتغل هيك؟ شو السبب وشو النتيجة؟", "And what makes it work like that? What's the cause and what's the effect?"]], need: [CAUSE], model: [["{m2}", "{m2}"]] },
+      { goal: "g3", min: 7, ask: [["بظن فهمت… بتشبهلي ياه بشي من الحياة اليومية؟", "I think I understand… Can you compare it with something from everyday life?"]], need: [COMPARE], model: [["{m3}", "{m3}"]] },
+    ],
+    react: [["آها.", "Uh-huh."], ["آه، فهمت.", "Ah, I see."]],
+    more: [["استنى، بتشرحلي بتفاصيل أكتر؟", "Wait, can you explain in more detail?"]],
+    close: [["هلق فهمت! يسلمو عالشرح.", "Now I understand! Thanks for the explanation."]],
+    words: ["المرحلة", "منشان هيك", "بيأدي لـ", "متل", "بيشتغل"],
+    warmup: { point: "أول شي… بعدين… منشان هيك… · متل…", meaning: "Explaining how something works in Levantine: the stages in order (أول شي، بعدين، آخر شي), cause and effect (لأنو، منشان هيك) and a comparison (متل، بيشبه).",
+      examples: [{ text: "أول شي بينضفوا المي، وبعدين بيخزنوها.", meaning: "First the water is cleaned, and then it's stored." }, { text: "القصة متل القلب بالجسم.", meaning: "It's like the heart in the body." }],
+      practice: [{ prompt: "First, they clean the water.", answer: "أول شي، بينضفوا المي.", meaning: "First, they clean the water." },
+        { prompt: "That's why there's sometimes no water.", answer: "منشان هيك أحيانا بتقطع المي.", meaning: "That's why there's sometimes no water." },
+        { prompt: "It's like the heart.", answer: "متل القلب.", meaning: "It's like the heart." }] },
+    phrases: [["بيشتغل هيك:", "It works like this:"], ["هالشي بيأدي لـ…", "This leads to…"], ["كأنو…", "It's as if…"]],
+  },
+
+  surprise: {
+    person: "مستمع",
+    open: [["رح اسألك سؤال غريب شوي.", "I'm going to ask you a slightly strange question."]],
+    pick: [
+      { q: ["لو الحيوانات بتحكي، مين فيهن بيكون أقل واحد عنده ذوق؟", "If animals could talk, which would be the rudest?"],
+        m1: ["شو هالسؤال! إذا فهمت عليك، بدك تعرف أي حيوان بيكون أقل أدب لو بيقدر يحكي. عمري ما فكرت فيها.",
+          "What a question! If I understand you, you want to know which animal would have the worst manners if it could talk. I'd never thought about it."],
+        m2: ["بيذكرني ببستي: لما بتجوع بتطلع فيني كأني موظف عندها. البسينات أصلا بيحكوا بعيونهن.", "It reminds me of my cat: when she's hungry, she looks at me as if I were her employee. Cats already talk with their eyes."],
+        m3: ["بظن البسة، لأنو دايما بتعمل اللي بدها ياه وعمرها ما بتقول شكرا.", "I think it's the cat, because she always does what she wants and never says thank you."] },
+      { q: ["شو لون يوم التنين؟", "What colour is Monday?"],
+        m1: ["سؤال غريب! يعني عم تسألني أي لون بربطه بيوم التنين. عمري ما فكرت فيها.", "A strange question! So you're asking me which colour I link with Monday. I'd never thought about it."],
+        m2: ["بيخليني فكر بصبحيات الشتي، لما بتطلع من البيت والدني لسا عتمة، وبسما مدينتي المغيمة.", "It makes me think of winter mornings, when you leave home and it's still dark, and of my city's cloudy sky."],
+        m3: ["بقول إنو التنين رمادي، لأنو أتقل يوم بالجمعة: خلص الويكند والجمعة لسا بعيدة.", "I'd say Monday is grey, because it's the heaviest day of the week: the weekend is over and Friday is still far away."] },
+    ],
+    steps: [
+      { goal: "g1", min: 7, ask: [["{q} قبل ما تجاوب، قلي بكلماتك شو عم اسألك.", "{q} Before you answer, tell me in your own words what I'm asking."]], need: [RESTATE], model: [["{m1}", "{m1}"]] },
+      { goal: "g2", min: 8, ask: [["وهالشي بيذكرك بشي بتعرفه؟", "And does that remind you of anything you know?"]], need: [TIE], model: [["{m2}", "{m2}"]] },
+      { goal: "g3", min: 7, ask: [["يعني، شو جوابك؟ اختار وقلي ليش.", "So, what's your answer? Choose and tell me why."]], links: ["لأنو", "لأنه", "لأنها"], need: [VIEW], model: [["{m3}", "{m3}"]] },
+    ],
+    react: [["ها ها!", "Ha ha!"], ["طيب.", "Right."]],
+    more: [["يلا، تجرأ وقول أكتر شوي!", "Come on, dare to say a bit more!"]],
+    close: [["عجبني جوابك! يسلمو إنك مشيت معي.", "I love your answer! Thanks for playing along."]],
+    words: ["ما فكرت", "بيذكرني", "بقول إنو", "يعني"],
+    warmup: { point: "إذا فهمت عليك… · بيذكرني بـ… · بقول إنو…", meaning: "Handling a question you didn't expect, in Levantine: put it in your own words (إذا فهمت عليك…), tie it to something you know (بيذكرني بـ…), then commit (بقول إنو…).",
+      examples: [{ text: "إذا فهمت عليك، عم تسألني شو لون التنين.", meaning: "If I understand you, you're asking me what colour Monday is." }, { text: "بقول إنو رمادي.", meaning: "I'd say it's grey." }],
+      practice: [{ prompt: "I've never thought about it.", answer: "عمري ما فكرت فيها.", meaning: "I've never thought about it." },
+        { prompt: "It reminds me of my cat.", answer: "بيذكرني ببستي.", meaning: "It reminds me of my cat." },
+        { prompt: "I'd say it's grey.", answer: "بقول إنو رمادي.", meaning: "I'd say it's grey." }] },
+    phrases: [["شو هالسؤال!", "What a question!"], ["خليني فكر…", "Let me think…"], ["بقول إنو…", "I'd say that…"]],
+  },
+
+  condolence: {
+    person: "زميلة بالشغل",
+    facts: { who: [["بيي كان إنسان كتير مميز بالنسبة إلي.", "My father was a very special person to me."], ["ستي كانت إنسانة كتير مميزة بالنسبة إلي.", "My grandmother was a very special person to me."],
+      ["إمي كانت إنسانة كتير مميزة بالنسبة إلي.", "My mother was a very special person to me."]] },
+    open: [["أهلين…", "Hello…"]],
+    steps: [
+      { goal: "g1", min: 2, ask: [["يسلمو إنك إجيت لتشوفني.", "Thank you for coming to see me."]], need: [CONDOL], model: [["البقاء لله. أنا كتير آسف.", "My condolences. I'm very sorry."]] },
+      { goal: "g2", min: 6, ask: [["يسلمو… والله لسا مش مصدقة. {who}", "Thank you… Honestly, I still can't believe it. {who}"]], need: [WARM],
+        model: [["بفهم عليكي. دايما كنتي تحكي عن عيلتك بحب كبير. أنا هون لأي شي بدك ياه.", "I understand. You always spoke about your family with so much love. I'm here for anything you need."]] },
+      { goal: "g3", min: 6, ask: [["في شغلات كتير لازم اعملها هالأيام… أوراق، والبيت، وكل شي.", "There's so much I have to do these days… paperwork, the house, everything."]], need: [HELP],
+        model: [["إذا احتجتي أي شي، أنا معك. هالجمعة فيني اهتم بزباينك، ويوم السبت بساعدك بالأوراق.", "If you need anything, I'm with you. This week I can look after your clients, and on Saturday I'll help you with the paperwork."]] },
+    ],
+    more: [["…", "(She looks at you, as if waiting for something more.)"]],
+    close: [["يسلمو كتير. والله هالشي بيعنيلي كتير.", "Thank you so much. Really, it means a lot to me."]],
+    words: ["البقاء لله", "أنا معك", "إذا احتجتي", "أي شي بدك ياه"],
+    warmup: { point: "البقاء لله · الله يرحمه · أنا معك", meaning: "Condolences in Levantine: the customary words (البقاء لله, literally \"permanence belongs to God\"; الله يرحمه / يرحمها, God rest him / her), and a real offer of help: فيني… (I can…).",
+      examples: [{ text: "البقاء لله. أنا كتير آسف.", meaning: "My condolences. I'm very sorry." }, { text: "إذا احتجتي أي شي، أنا معك.", meaning: "If you need anything, I'm with you." }],
+      practice: [{ prompt: "I'm very sorry.", answer: "أنا كتير آسف.", meaning: "I'm very sorry." },
+        { prompt: "I'm here for anything you need. (to a woman)", answer: "أنا هون لأي شي بدك ياه.", meaning: "I'm here for anything you need." },
+        { prompt: "I can help you with the paperwork.", answer: "فيني ساعدك بالأوراق.", meaning: "I can help you with the paperwork." }] },
+    phrases: [["الله يرحمه.", "God rest his soul."], ["أنا هون لأي شي بدك ياه.", "I'm here for anything you need."], ["لا تعتلي هم الشغل.", "Don't worry about work."]],
+  },
+
+  speech: {
+    person: "الضيوف",
+    open: [["الكل بيسكت وبيطلعوا فيك: إجا دورك.", "Everyone goes quiet and looks at you: it's your turn."]],
+    pick: [
+      { q: ["تقاعد كريمة", "Karima's retirement"],
+        m1: ["مسا الخير يا جماعة، ويسلمو عالحضور. مجتمعين اليوم لنحتفل بتقاعد كريمة، بعد تلاتين سنة معنا.", "Good evening, everyone, and thank you for coming. We're gathered today to celebrate Karima's retirement, after thirty years with us."],
+        m2: ["بشكر كريمة على صبرها ونصايحها ودمها الخفيف، حتى أيام التنين.", "I thank Karima for her patience, her advice and her good humour, even on Mondays."],
+        m3: ["متل ما بيقول المتل: «الصاحب عند الضيق». وكريمة دايما كانت معنا بالأوقات الصعبة.", "As the saying goes: \"a friend is there in hard times\". And Karima was always with us in difficult moments."],
+        m4: ["كريمة، بتمنالك سفرات كتير، وصحة منيحة، ووقت طويل لحالك. يلا نصفقلها كلنا!", "Karima, I wish you lots of trips, good health and plenty of time for yourself. Let's all give her a round of applause!"] },
+      { q: ["عرس سلمى ويوسف", "Salma and Yusuf's wedding"],
+        m1: ["يا أصحاب ويا أهل، مسا الخير. مجتمعين الليلة لنحتفل بعرس سلمى ويوسف.", "Dear friends and family, good evening. We're gathered tonight to celebrate the marriage of Salma and Yusuf."],
+        m2: ["بشكر أهل سلمى ويوسف على هالحفلة الحلوة، وبشكر العرسان لأنهن خلونا نشاركهن هاليوم.", "I thank Salma's and Yusuf's families for this lovely party, and the couple for letting us share this day with them."],
+        m3: ["متل ما بيقول المتل: «القلوب عند بعضها». وسلمى ويوسف أحسن دليل.", "As the saying goes: \"hearts find each other\". And Salma and Yusuf are the best proof of that."],
+        m4: ["بتمنالكن حياة مليانة ضحك وسفر وصبر. ألف مبروك!", "I wish you both a life full of laughter, travel and patience. Many congratulations!"] },
+      { q: ["آخر السنة الدراسية", "the end of the school year"],
+        m1: ["مسا الخير يا جماعة، ويسلمو عالحضور. نحنا هون اليوم لنحتفل بآخر سنة طويلة وصعبة وكتير حلوة.", "Good evening, everyone, and thank you for coming. We're here today to celebrate the end of a long, hard and very lovely year."],
+        m2: ["بشكر أستاذتنا هالة على صبرها الكبير، ولأنها كانت تضحكنا لما ما نكون فاهمين شي.", "I thank our teacher, Hala, for her great patience, and for making us laugh when we understood nothing."],
+        m3: ["متل ما بيقول المتل: «اللي بيجتهد بيلاقي». ونحنا اجتهدنا كتير هالسنة.", "As the saying goes: \"whoever strives, succeeds\". And we worked very hard this year."],
+        m4: ["بتمنالكن كلكن صيفية حلوة وكل التوفيق السنة الجاية!", "I wish you all a happy summer and every success next year!"] },
+    ],
+    steps: [
+      { goal: "g1", min: 8, ask: [["بلش: سلم عالكل وقول ليش نحنا هون، بـ{q}.", "Begin: greet everyone and say why we're here, at {q}."]], need: [GREET], model: [["{m1}", "{m1}"]] },
+      { goal: "g2", min: 6, ask: [["هلق اشكر حدا باسمه.", "Now thank someone by name."]], need: [THANKS], model: [["{m2}", "{m2}"]] },
+      { goal: "g3", min: 4, ask: [["زيد متل أو حكمة.", "Add a proverb or a well-known saying."]], need: [SAYING], model: [["{m3}", "{m3}"]] },
+      { goal: "g4", min: 4, ask: [["وبالآخر، تمنياتك الحلوة.", "And to finish, your good wishes."]], need: [WISHES], model: [["{m4}", "{m4}"]] },
+    ],
+    more: [["كمان شوي، الكل عم يسمعك.", "A little more; everyone's listening."]],
+    close: [["برافو! الكل عم يصفق.", "Well said! Everyone applauds."]],
+    words: ["يا جماعة", "يسلمو عالحضور", "بشكر", "متل ما بيقول المتل", "بتمنالكن", "مبروك"],
+    warmup: { point: "بشكر… · متل ما بيقول المتل… · بتمنالكن…", meaning: "A few words at an occasion, in Levantine: greet everyone, say why you're gathered, thank someone by name (بشكر…), add a saying (متل ما بيقول المتل…), and close with wishes (بتمنالكن…).",
+      examples: [{ text: "بشكر كريمة على كل شي.", meaning: "I thank Karima for everything." }, { text: "متل ما بيقول المتل: «اللي بيجتهد بيلاقي».", meaning: "As the saying goes: \"whoever strives, succeeds\"." }],
+      practice: [{ prompt: "Thank you all for coming.", answer: "يسلمو عالحضور كلكن.", meaning: "Thank you all for coming." },
+        { prompt: "I want to thank Hala.", answer: "بدي اشكر هالة.", meaning: "I want to thank Hala." },
+        { prompt: "I wish you all the best.", answer: "بتمنالكن كل الخير.", meaning: "I wish you all the best." }] },
+    phrases: [["يسلمو عالحضور.", "Thank you for coming."], ["متل ما بيقول المتل…", "As the saying goes…"], ["ألف مبروك!", "Many congratulations!"]],
+  },
+};
+
+// ------------------------------------------------------------------ topic chats (Free chat on rails)
+const CHAT_REACT = [["حلو!", "Nice!"], ["بيبسطني هالشي.", "I'm glad."], ["حلو كتير!", "Interesting!"]];
+const CHAT_MORE = [["عنجد؟ احكيلي أكتر شوي.", "Really? Tell me a bit more."]];
+const step = (n, ask, own, model, min = 5) => ({ goal: `t${n}`, min, ask: [ask], own: [own], model: [model] });
+
+const topics = {
+  chat: {
+    person: "رفيقة",
+    open: [["أهلين! كتير مبسوطة إني شفتك!", "Hi! So nice to see you!"]],
+    steps: [
+      step(1, ["كيفك؟ شو الأخبار؟", "How are you? What's new?"], ["منيحة، بس عندي شغل كتير هالجمعة.", "I'm fine, but I've got a lot of work this week."],
+        ["منيح، الحمدلله. هالجمعة تعبان شوي، بس مبسوط.", "Fine, thank God. This week I'm a bit tired, but happy."], 4),
+      step(2, ["وشو عملت اليوم؟", "And what did you do today?"], ["رحت عالسوق اليوم، وبعدين قريت بالبيت.", "I went to the market today, then read at home."],
+        ["اليوم اشتغلت الصبح، وبعد الضهر رحت عالنادي.", "Today I worked in the morning, and in the afternoon I went to the gym."]),
+      step(3, ["عندك شي مخطط للويكند؟", "Do you have plans for the weekend?"], ["رح روح عالبحر مع أختي، إذا الطقس منيح.", "I'm going to the beach with my sister, if the weather's good."],
+        ["إي، يوم السبت رح اتعشى مع رفقاتي، ويوم الأحد رح ارتاح.", "Yes, on Saturday I'm having dinner with my friends, and on Sunday I'll rest."]),
+      step(4, ["شفت شي حلو مؤخرا؟ مسلسل أو فيلم أو كتاب؟", "Have you seen anything good lately? A series, a film or a book?"], ["عم شوف مسلسل بوليسي بيجنن. ما عم اقدر وقف!", "I'm watching a brilliant detective series. I can't stop!"],
+        ["إي، عم اقرا رواية كتير حلوة عن عيلة بالشام.", "Yes, I'm reading a very enjoyable novel about a family in Damascus."]),
+    ],
+    react: CHAT_REACT, more: CHAT_MORE,
+    close: [["انبسطت كتير بالحكي معك! منحكي قريب.", "Lovely talking with you! Talk soon."]],
+    phrases: [["شو الأخبار؟", "What's new?"], ["بيبسطني هالشي.", "I'm glad."], ["منحكي قريب!", "Talk soon!"]],
+  },
+  week: {
+    person: "رفيق",
+    open: [["أهلين! أخيرا إجا الويكند.", "Hi! The weekend's here at last."]],
+    steps: [
+      step(1, ["كيف كانت جمعتك؟", "How was your week?"], ["جمعتي كانت مجنونة شوي: كان عندي تلات اجتماعات بنفس اليوم.", "My week was a bit crazy: I had three meetings on the same day."],
+        ["منيحة، بس كانت عجقة. اشتغلت كتير، بس رحت عالسينما يوم الأربعا.", "Good, but busy. I worked a lot, but I went to the cinema on Wednesday."], 4),
+      step(2, ["شو أحلى شي صار هالجمعة؟", "What was the best thing this week?"], ["أحلى شي كان يوم الخميس: اتعشيت مع رفيقة ما شفتها من سنين.", "The best thing was Thursday: I had dinner with a friend I hadn't seen for years."],
+        ["أحلى شي كان يوم الأربعا، لأنو شفت رفقاتي واتعشينا سوا.", "The best thing was Wednesday, because I saw my friends and we had dinner together."]),
+      step(3, ["وكان في شي ما عجبك؟", "And was there anything you didn't like?"], ["ما عجبتني العجقة يوم التنين: أخدت معي ساعة لوصل عالشغل.", "I didn't like Monday's traffic: it took me an hour to get to work."],
+        ["إي، يوم التنين شتت طول النهار ووصلت متأخر عالشغل.", "Yes, on Monday it rained all day and I was late for work."]),
+      step(4, ["وشو رح تعمل بالويكند؟", "And what will you do this weekend?"], ["رح نام كتير، ويوم الجمعة رح اتغدى مع أهلي.", "I'll sleep a lot, and on Friday I'll have lunch with my family."],
+        ["رح ارتاح، ويوم السبت رح روح عالسوق مع مرتي.", "I'll rest, and on Saturday I'll go to the market with my wife."]),
+    ],
+    react: CHAT_REACT, more: CHAT_MORE,
+    close: [["ويكند سعيد!", "Have a good weekend!"]],
+    phrases: [["أخيرا!", "At last!"], ["كانت جمعة طويلة.", "It was a long week."], ["أحلى شي كان…", "The best thing was…"]],
+  },
+  films: {
+    person: "رفيقة",
+    open: [["اسمع، محتاجة نصيحة.", "Listen, I need a recommendation."]],
+    steps: [
+      step(1, ["شو عم تحضر هلق؟ مسلسل أو فيلم؟", "What are you watching now? A series or a film?"], ["عم حضر مسلسل كوري عن الطبخ. ما عم اقدر وقف!", "I'm watching a Korean series about cooking. I can't stop!"],
+        ["عم حضر مسلسل بوليسي كتير حلو عن محقق ببيروت.", "I'm watching a very good detective series about an investigator in Beirut."], 4),
+      step(2, ["عن شو بيحكي؟", "What's it about?"], ["مسلسلي عن طباخ بيفتح مطعم بضيعة كتير زغيرة.", "Mine is about a chef who opens a restaurant in a very small village."],
+        ["بيحكي عن مرا بترجع على ضيعتها وبتكتشف سر بعيلتها.", "It's about a woman who goes back to her village and discovers a secret in her family."]),
+      step(3, ["وليش عاجبك؟", "And why do you like it?"], ["عاجبني لأنو الشخصيات كتير حقيقية، وبتضحك كتير.", "I like it because the characters are very real, and you laugh a lot."],
+        ["عاجبني لأنو فيه توتر كتير، والممثلين بيجننوا.", "I like it because it's very tense, and the actors are brilliant."]),
+      step(4, ["بتنصحني فيه؟ لمين بيناسب؟", "Would you recommend it to me? Who is it for?"], ["بنصحك بمسلسلي إذا بتحب الطبخ.", "I recommend mine if you like cooking."],
+        ["إي، بنصحك فيه، خصوصي إذا بتحب قصص الغموض.", "Yes, I recommend it, especially if you like mystery stories."]),
+    ],
+    react: CHAT_REACT, more: CHAT_MORE,
+    close: [["رح اكتب اسمه! يسلمو عالنصيحة.", "I'll write its name down! Thanks for the recommendation."]],
+    phrases: [["عن شو بيحكي؟", "What's it about?"], ["ما عم اقدر وقف!", "I can't stop!"], ["بنصحك فيه.", "I recommend it to you."]],
+  },
+  work: {
+    person: "رفيق",
+    open: [["أهلين! صرلي زمان ما شفتك.", "Hi! I haven't seen you for a while."]],
+    steps: [
+      step(1, ["كيف الشغل هالأيام؟", "How's work these days?"], ["عندي شغل كتير كتير: عم نغير السيستم كله.", "I've got loads of work: we're changing the whole system."],
+        ["منيح، بس أنا كتير مشغول. عنا مشروع جديد.", "Good, but I'm very busy. We have a new project."], 4),
+      step(2, ["شو أكتر شي بتحبه بشغلك؟", "What do you like most about your work?"], ["بحب زملائي: كتير مهضومين.", "I love my colleagues: they're great fun."],
+        ["أكتر شي بحبه إني بتعلم شغلات جديدة كل يوم.", "What I like most is that I learn new things every day."]),
+      step(3, ["وشو أقل شي بتحبه؟", "And what do you like least?"], ["أقل شي بحبه الاجتماعات الطويلة. بكره الاجتماعات!", "What I like least is long meetings. I hate meetings!"],
+        ["أقل شي بحبه الدوام: أحيانا بخلص كتير متأخر.", "What I like least is the hours: sometimes I finish very late."]),
+      step(4, ["بتشوف حالك بنفس الشغل بعد خمس سنين؟", "Do you see yourself in the same job in five years?"], ["ما بعرف… بحب اشتغل لحسابي يوم من الأيام.", "I don't know… I'd like to work for myself one day."],
+        ["بظن، بس بحب يكون عندي مسؤولية أكبر.", "I think so, but I'd like to have more responsibility."]),
+    ],
+    react: CHAT_REACT, more: CHAT_MORE,
+    close: [["يلا، جمعة موفقة!", "Well, have a good week!"]],
+    phrases: [["عندي شغل كتير كتير.", "I've got loads of work."], ["أقل شي بحبه…", "What I like least…"], ["اشتغل لحسابي", "to work for myself"]],
+  },
+  travel: {
+    person: "رفيقة",
+    open: [["قربت العطلة!", "The holidays are nearly here!"]],
+    steps: [
+      step(1, ["عندك مخططات للسفر؟", "Do you have travel plans?"], ["بدي روح على تونس بالصيف.", "I want to go to Tunisia in the summer."],
+        ["إي، بآب بدي سافر عالمغرب مع مرتي.", "Yes, in August I want to travel to Morocco with my wife."], 4),
+      step(2, ["وشو بدك تعمل هونيك؟", "And what do you want to do there?"], ["بدي آكل سمك كتير وشوف البلد القديمة.", "I want to eat lots of fish and see the old town."],
+        ["بدي شوف مراكش، وجرب الأكل، وامشي بالجبال.", "I want to see Marrakesh, try the food and walk in the mountains."]),
+      step(3, ["كيف رح تسافر، ووين رح تنام؟", "How will you travel, and where will you sleep?"], ["رح سافر بالطيارة ونام ببيوت ضيافة زغيرة.", "I'll fly and sleep in small guesthouses."],
+        ["رح نسافر بالطيارة وننام بفنادق زغيرة وعند كم رفيق.", "We'll fly and sleep in small hotels and at some friends' place."]),
+      step(4, ["في شي مقلقك بالسفرة؟", "Is there anything about the trip that worries you?"], ["الشوب. بالصيف هونيك كتير شوب!", "The heat. In summer it's very hot there!"],
+        ["شوي، اللغة، لأنو ما بفهم الدارجة منيح.", "A little, the language, because I don't understand Darija well."]),
+    ],
+    react: CHAT_REACT, more: CHAT_MORE,
+    close: [["نيالك! بعتلي صور.", "Lucky you! Send me photos."]],
+    phrases: [["متحمس لـ…", "I'm looking forward to…"], ["ضب الشنطة", "to pack"], ["رحلة سعيدة!", "Have a good trip!"]],
+  },
+  food: {
+    person: "رفيق",
+    open: [["أنا ميت من الجوع!", "I'm starving!"]],
+    steps: [
+      step(1, ["شو أكلتك المفضلة؟", "What's your favourite food?"], ["أكلتي المفضلة مقلوبة ستي. ما في متلها!", "My favourite is my grandmother's maqluba. There's nothing like it!"],
+        ["أكلتي المفضلة المعكرونة، خصوصي بالبندورة والحبق.", "My favourite is pasta, especially with tomato and basil."], 4),
+      step(2, ["بتعرف تطبخ؟ شو بتطبخ منيح؟", "Can you cook? What do you make well?"], ["بطبخ عاطل، بس العجة بتزبط معي.", "I cook badly, but my omelettes turn out well."],
+        ["إي، بحب الطبخ. بطبخ الرز بالخضرا منيح.", "Yes, I love cooking. I make rice with vegetables well."]),
+      step(3, ["في شي ما بتاكله أبدا؟", "Is there anything you never eat?"], ["ما بحب الكزبرة أبدا. طعمتها متل الصابون!", "I can't stand coriander. It tastes like soap!"],
+        ["ما بحب السمك النيء أبدا، وما باكل لحمة حمرا.", "I never like raw fish, and I don't eat red meat."]),
+      step(4, ["وبتنصحني بمطعم؟", "And can you recommend a restaurant?"], ["بنصحك بمطعم شعبي جنب الساحة: رخيص وكتير طيب.", "I recommend a simple local place near the square: cheap and really tasty."],
+        ["بنصحك بمطعم لبناني بنص البلد: المشاوي عنده بتجنن.", "I recommend a Lebanese restaurant in the centre: the grills there are amazing."]),
+    ],
+    react: CHAT_REACT, more: CHAT_MORE,
+    close: [["جوعتني أكتر! يلا ناكل شي.", "You've made me even hungrier! Let's go and eat something."]],
+    phrases: [["كتير طيب!", "Delicious!"], ["بطبخ … منيح.", "I make … well."], ["ما بحب … أبدا.", "I can't stand…"]],
+  },
+  hobbies: {
+    person: "رفيقة",
+    open: [["أهلين! محتاجة أفكار لوقت الفراغ.", "Hi! I need ideas for my free time."]],
+    steps: [
+      step(1, ["شو بتعمل لترتاح؟", "What do you do to relax?"], ["بعمل فخار أيام التلاتا. بيريحني كتير!", "I make pottery on Tuesdays. It relaxes me a lot!"],
+        ["بركض بالحديقة وبدق عالغيتار شوي.", "I run in the park and play the guitar a little."], 4),
+      step(2, ["من إيمتى عم تعمل هالشي؟", "How long have you been doing that?"], ["بلشت من سنة، بسبب رفيقة.", "I started a year ago, because of a friend."],
+        ["بلشت من تلات سنين، لما نقلت على هالمدينة.", "I started three years ago, when I moved to this city."]),
+      step(3, ["وشو أكتر شي بتحبه فيه؟", "And what do you like most about it?"], ["بحب اعمل شي بإيدي، بلا شاشات.", "I love making something with my hands, with no screens."],
+        ["بحبه لأنو بنسى كل شي وبحس حالي حر.", "I love it because I forget everything and feel free."]),
+      step(4, ["في شي جديد بدك تجربه؟", "Is there anything new you'd like to try?"], ["بدي اتعلم رقص. بتجي معي؟", "I want to learn to dance. Will you come with me?"],
+        ["بحب اتعلم السباحة منيح، أو يمكن الرسم.", "I'd like to learn to swim properly, or maybe to paint."]),
+    ],
+    react: CHAT_REACT, more: CHAT_MORE,
+    close: [["أفكار حلوة! يسلمو.", "Lovely ideas! Thanks."]],
+    phrases: [["لارتاح", "to relax"], ["بتجي معي؟", "Will you come with me?"], ["بيريحني كتير.", "It relaxes me a lot."]],
+  },
+  family: {
+    person: "رفيق",
+    open: [["أهلين! يوم الجمعة اتغديت مع كل عيلتي. شو هالضجة!", "Hi! On Friday I had lunch with my whole family. What a noise!"]],
+    steps: [
+      step(1, ["عيلتك كبيرة؟", "Is your family big?"], ["عيلتي كتير كبيرة: عندي حدعش ابن عم.", "My family is huge: I have eleven cousins."],
+        ["مش كبيرة: بيي وإمي وخيي وأنا.", "It isn't big: my father, my mother, my brother and me."], 4),
+      step(2, ["مع مين علاقتك أحسن؟", "Who do you get on with best?"], ["علاقتي بتجنن مع ستي: هي أعز رفيقة إلي.", "I get on brilliantly with my grandmother: she's my best friend."],
+        ["علاقتي كتير منيحة مع خيي، لأنو عنا نفس الاهتمامات.", "I get on very well with my brother, because we have the same interests."]),
+      step(3, ["وبتشوفهن كتير؟", "And do you see them often?"], ["بشوفهن كل جمعة تقريبا.", "I see them almost every Friday."],
+        ["مش كتير، لأنهن ساكنين بعيد، بس منحكي عالتلفون كل جمعة.", "Not much, because they live far away, but we talk on the phone every week."]),
+      step(4, ["عندكن عادة بالعيلة؟", "Do you have a family tradition?"], ["بعيلتنا دايما منجتمع على غدا كبير بالعيد.", "In our family we always get together for a big lunch at Eid."],
+        ["إي، كل صيف منروح كلنا عالبحر جمعة.", "Yes, every summer we all go to the seaside for a week."]),
+    ],
+    react: CHAT_REACT, more: CHAT_MORE,
+    close: [["حلو! بحب الحكي عن العيل.", "Lovely! I love talking about families."]],
+    phrases: [["علاقتي منيحة مع…", "I get on well with…"], ["نحنا أربعة.", "There are four of us."], ["مع العيلة", "with the family"]],
+  },
+};
+
 /**
  * The understanding model on Levantine (measured 2026-11-30 on held-out replies, vowel marks left out): it reads Levantine
  * as Arabic but scores it a little lower than Standard Arabic (the right meaning 0.917 on average against 0.933; a wrong
@@ -858,7 +1399,7 @@ const faulty = {
 const thresholds = { accept: 0.95, near: 0.88, margin: 0.02 };
 
 export default {
-  lang: "ar", variety: "lev", common, say, rules, words: [...WORDS, ...MORE_WORDS], thresholds,
+  lang: "ar", variety: "lev", common, say, rules, words: [...WORDS, ...MORE_WORDS], thresholds, guided, topics,
   scenarios: { hello, cafe, market, taxi, family, work, freetime, trip, learning, hotel, train, clinic,
     directions, conference, flight, phone, dinner, luggage, nocash, accident, borrowed, booking, faulty },
 };

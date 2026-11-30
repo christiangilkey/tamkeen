@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 import { SCENARIOS, goalsOf, scenario } from "../../web/js/conversedata.js";
-import { ACCEPT, RAILS_FIT, applyRules, examplesOf, fold, intentsNow, keyScore, matchIntent, nearestExample, newRails, notInLanguage,
+import { ACCEPT, RAILS_FIT, applyRules, examplesOf, fold, guidedChecks, intentsNow, keyScore, matchIntent, nearestExample, newRails, notInLanguage,
   railsFor, railsHint, railsLanguage, railsOpening, railsSummary, railsTurn } from "../../web/js/rails.js";
 import es from "../../web/js/rails/es.js";
 
@@ -588,4 +588,41 @@ test("Levantine Level 2: every role-play with its complication, understood by ke
   const flight = newRails("flight", { lang: "ar", variety: "lev", rand: dice() });
   railsOpening(flight);
   assert.notEqual((await matchIntent("ليستة الانتظار", intentsNow(flight), null, "ar-lev"))?.id, "common:greet");
+});
+
+test("Levantine guided tasks and topic chats: all there, every model answer passes its own checks, Levantine checks", async () => {
+  const guidedIds = Object.entries(RAILS_FIT).filter(([, v]) => v === "guided").map(([k]) => k);
+  assert.deepEqual(Object.keys(lev.guided).sort(), guidedIds.sort());
+  assert.deepEqual(Object.keys(lev.topics).sort(), Object.keys(es.topics).sort(), "the same Free chat topics as Spanish");
+  assert.ok(railsFor("topic:chat", "ar", "lev") === lev.topics.chat && railsFor("story", "ar", "lev") === lev.guided.story);
+  for (const [id, sc] of Object.entries(lev.guided)) {
+    assert.deepEqual(sc.steps.map((st) => st.goal), goalsOf(scenario(id)).map((g) => g.id), `${id}: a step per goal`);
+    for (const p of sc.pick || [{}]) for (const st of sc.steps) {
+      const model = st.model[0][0].replace(/\{(\w+)\}/g, (_, k) => p[k][0]);
+      assert.deepEqual(guidedChecks(model, st, sc).filter((c) => !c.ok), [], `${id} ${st.goal}: the model answer passes`);
+    }
+    for (let k = 0; k < 3; k++) {
+      const talk = newRails(id, { lang: "ar", variety: "lev", rand: dice(k + 1) });
+      const open = railsOpening(talk);
+      assert.ok(!/\{\w+\}/.test(open.text + open.meaning + railsHint(talk).full), `${id}: filled in`);
+    }
+  }
+  const check = (id, i, text) => guidedChecks(text, lev.guided[id].steps[i], lev.guided[id]).map((c) => `${c.ok ? "+" : "-"}${c.text}`).join(" | ");
+  // Levantine forms pass, and are shown as written
+  assert.match(check("story", 1, "فجأة انقطعت الكهربا بنص الحفلة، بعدين ولعنا شموع وكفينا الرقص بالعتمة"), /\+In the past: انقطعت/);
+  assert.match(check("suppose", 1, "بعدين رح يصير في شغل كتير للبريد وكنا قرينا كتب أكتر"), /\+What would follow \(كان or رح\): وكنا/);
+  assert.match(check("suppose", 0, "لو اختفى الإنترنت كان الناس رجعوا يحكوا مع بعض أكتر"), /\+لو.*\+What would follow/);
+  assert.match(check("howto", 2, "فهمت علي؟ بعيدلك إذا بدك"), /\+You checked with the listener/);
+  assert.match(check("condolence", 0, "الله يرحمها"), /\+Words of condolence: الله يرحمها/);
+  // and a real miss is a miss: the present where the past is asked for
+  assert.match(check("story", 0, "بروح عالبحر كل يوم مع رفقاتي وبنسبح"), /-Keep to the past/);
+  // topic chat: "وإنت؟" gets the friend's own answer
+  const chat = newRails("topic:chat", { lang: "ar", variety: "lev", rand: dice() });
+  railsOpening(chat);
+  let r = await say(chat, "منيح، وإنتي؟");
+  assert.match(r.theirs.text, /^منيحة، بس عندي شغل كتير/);
+  const week = newRails("topic:week", { lang: "ar", variety: "lev", rand: dice() });
+  railsOpening(week);
+  r = await say(week, "كانت منيحة وإنتو");
+  assert.match(r.theirs.text, /^جمعتي كانت مجنونة/, "the plural وإنتو asks back too");
 });

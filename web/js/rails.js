@@ -403,9 +403,11 @@ function found(text, need) {
   const k = (need.words || []).find((x) => hits(t, x));
   if (!k) return "";
   if (fold(k).includes(" ")) return k;
-  // (a one-word key is shown as the learner wrote it: "content" found as "contenta")
+  // (a one-word key is shown as the learner wrote it: "content" found as "contenta"; in Arabic also with و، ب، ال… in
+  // front: كنا found as وكنا)
   const parts = String(text).match(/[\p{L}\p{M}]+/gu) || [];
-  return parts.find((p) => fold(p).startsWith(fold(k))) || k;
+  const fk = fold(String(k).replace(/=$/, ""));
+  return parts.find((p) => forms(fold(p)).some((w) => w.startsWith(fk))) || String(k).replace(/=$/, "");
 }
 
 /**
@@ -434,7 +436,7 @@ export function guidedChecks(text, step, script = {}) {
 }
 
 /** Does the reply ask the other person something back ("¿y tú?")? */
-const askedBack = (text) => /[?¿؟]|(?<!\p{L})y\s+(?:t[uú]|usted)(?!\p{L})|(?<!\p{L})و\s?(?:أ|ا|إ)نت[ِيَ]?(?!\p{L})|(?<!\p{L})وحضرتك(?!\p{L})/iu.test(String(text));
+const askedBack = (text) => /[?¿؟]|(?<!\p{L})y\s+(?:t[uú]|usted)(?!\p{L})|(?<!\p{L})و\s?(?:أ|ا|إ)نت[ِيَو]?(?!\p{L})|(?<!\p{L})وحضرتك(?!\p{L})/iu.test(String(text));
 
 /** A reply to a guided task: checked, and the next prompt (or the close). Returns as railsTurn does. A topic chat
  * (Free chat on rails, `talk.free`) runs the same way, as a chat: no checklist, and "¿y tú?" is answered. */
