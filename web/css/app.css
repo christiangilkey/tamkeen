@@ -3308,10 +3308,13 @@ html.sel-sheets select { pointer-events: none; }
 .habitat-scene .pet-word { z-index: 2; }
 /* A Muffle's words (prototype habitat_room, muffles.js): the words you know in your language, the rest in their
    forgotten script (game-art/muffle/glyphs.png: 12 letters, 7 x 9, drawn at 2x). */
-/* Solid, as the order card and the festival (the owner, 2026-11-28: see-through over a roof, it was hard to read):
-   it fades in and out quickly and stays fully dark in between. */
+/* (Solid from 2026-11-28, when a thin see-through box over a roof was hard to read; 80% since 2026-11-29, below.) */
 /* Compact, over its speaker (the owner, 2026-11-29: "they're also a little bit too big"): at most half the scene wide. */
-.muffle-say { max-width: min(220px, 50%); padding: var(--s-4) var(--s-8); border-width: 1px; background: var(--game-black); }
+/* Slightly see-through, with a softer edge (the owner, 2026-11-29: "Maybe the Muffles' text boxes can be slightly
+   transparent, because they're really obtrusive"): only the box, never its words, which stay fully white; 80% black
+   keeps them at 12:1 or more over the brightest scene (white on 20% white: sRGB 51, against the 4.5:1 rule). */
+.muffle-say { max-width: min(220px, 50%); padding: var(--s-4) var(--s-8); border-width: 1px;
+  background: color-mix(in srgb, var(--game-black) 80%, transparent); border-color: color-mix(in srgb, var(--game-on) 55%, transparent); }
 .muffle-say b { font-size: var(--fs-14); display: flex; flex-wrap: wrap; gap: var(--s-4) var(--s-4); justify-content: flex-start; align-items: center; } /* (a line that wraps reads on from the start, as one sentence: a forgotten word that wraps alone looked like a second line) */
 .muffle-say b:lang(ar), .muffle-say b:lang(fa) { font-size: var(--fs-16); } /* (Arabic script needs the extra size to stay readable) */
 .muffle-say .mw-lost { display: inline-flex; gap: 1px; }
