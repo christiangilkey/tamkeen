@@ -263,6 +263,27 @@
       "theirs": {"xp": 30, "updated_at": 30, "clock": {"b": 2}, "roster": [{"seed": 1, "growth": 0.5}], "flame": {"days": 4, "best": 5, "frozen": [20003, 20005]}},
       "keep": "merged",
       "expect": {"flame": {"days": 4, "best": 9, "frozen": [20001, 20003, 20005]}}
+    },
+    {
+      "name": "the owner, 2026-11-30: a fresh farm that was only opened (the day seeds stamp it later) never replaces a grown farm; what only grows is kept from both",
+      "mine": {"xp": 52000, "updated_at": 100, "clock": {"web": 40}, "roster": [{"seed": 7, "growth": 0.8}], "farm": {"at": 100, "fence": 4, "up": {"barn": 2, "hive": 1}, "dex": {"carrot": 2, "tomato": 1}, "plots": {"0,0": {"crop": "carrot", "m": 40, "days": 2, "last": 5, "planted": 5}, "5,2": {"crop": "tomato", "m": 10, "days": 1, "last": 6, "planted": 6}}, "seeds": {"basil": 3}, "barn": {"carrot:1": 7}, "decor": [{"id": "scarecrow", "x": 3}]}},
+      "theirs": {"xp": 140, "updated_at": 900, "clock": {"gh": 3}, "roster": [{"seed": 7, "growth": 0.8}], "farm": {"at": 900, "fence": 0, "plots": {}, "seeds": {"carrot": 2}, "barn": {}, "jobs": {"seedsDay": 20400}}},
+      "keep": "merged",
+      "expect": {"farm.at": 100, "farm.fence": 4, "farm.up.barn": 2, "farm.dex.carrot": 2, "farm.plots.5,2.crop": "tomato", "farm.barn.carrot:1": 7, "farm.seeds.basil": 3}
+    },
+    {
+      "name": "bringing back an older farm (Find an older game): a copy from before the reset gives the grown farm back, even though the reset farm was changed later",
+      "mine": {"xp": 52140, "updated_at": 900, "clock": {"gh": 9, "web": 40}, "roster": [{"seed": 7, "growth": 0.8}], "farm": {"at": 900, "fence": 0, "plots": {}, "seeds": {"carrot": 2}, "barn": {}, "jobs": {"seedsDay": 20400}}},
+      "theirs": {"xp": 52000, "updated_at": 100, "roster": [{"seed": 7, "growth": 0.8}], "farm": {"at": 100, "fence": 4, "up": {"barn": 2, "hive": 1}, "dex": {"carrot": 2, "tomato": 1}, "plots": {"0,0": {"crop": "carrot", "m": 40, "days": 2, "last": 5, "planted": 5}, "5,2": {"crop": "tomato", "m": 10, "days": 1, "last": 6, "planted": 6}}, "seeds": {"basil": 3}, "barn": {"carrot:1": 7}, "decor": [{"id": "scarecrow", "x": 3}]}},
+      "keep": "merged",
+      "expect": {"farm.fence": 4, "farm.up.hive": 1, "farm.plots.0,0.m": 40, "farm.decor.0.id": "scarecrow"}
+    },
+    {
+      "name": "two farms each further along in something: the field, upgrades and Cropdex take the best of both",
+      "mine": {"xp": 100, "updated_at": 1, "clock": {"a": 2}, "roster": [{"seed": 1}], "farm": {"at": 50, "fence": 3, "up": {"barn": 1}, "dex": {"carrot": 1}, "plots": {}, "seeds": {}, "barn": {}}},
+      "theirs": {"xp": 90, "updated_at": 2, "clock": {"b": 2}, "roster": [{"seed": 1}], "farm": {"at": 60, "fence": 1, "up": {"barn": 2, "mill": 1}, "dex": {"tomato": 2}, "plots": {}, "seeds": {}, "barn": {}}},
+      "keep": "merged",
+      "expect": {"farm.fence": 3, "farm.up.barn": 2, "farm.up.mill": 1, "farm.dex.carrot": 1, "farm.dex.tomato": 2, "farm.at": 60}
     }
   ]
 }

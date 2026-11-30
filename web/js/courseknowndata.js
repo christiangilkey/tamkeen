@@ -124,6 +124,13 @@ export function knownIn(words, lex, seen, past = null) {
   return out;
 }
 
+/** Which words the conversion gives a row mark now: shown as known by earlier versions (`old`, knownIn), with no row mark
+ * yet (`rows`, knownRows), and whose row mark was never taken off (`removed`: tombstoned row keys). A Set of numbers.
+ * It runs every time (not once: a synced "done" written before the old marks had arrived stopped it everywhere). */
+export function toConvert(old, rows, removed, id) {
+  return new Set([...(old || [])].filter((n) => !(rows && rows.has(n)) && !(removed && removed.has(rowKey(id, n)))));
+}
+
 /** Shuffled copy (`rand`: for the tests). */
 function shuffled(list, rand) {
   const out = [...list];

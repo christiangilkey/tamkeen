@@ -131,7 +131,9 @@ test("a word reads the same alone, in its unit and in the whole list, so a tap a
   const ui = read("web/js/components/courseknown.js");
   assert.match(ui, /const lex = courseLexemes\(words, lang, dicts, course && course\.dialect\);/, "setKnown");
   assert.match(ui, /const rows = knownRows\(words, seen, id\);/, "knownOf: the rows' own marks");
-  assert.match(ui, /const old = knownIn\(words, lex, await seenKeys\(keys\), past\);/, "earlier marks, once (migrate)");
+  assert.match(ui, /const old = toConvert\(knownIn\(words, lex, await seenBeforeKeys\(keys\), past\), rows, removed, id\);/,
+    "earlier marks (made before the first conversion), every time, never a row taken off (migrate)");
+  assert.doesNotMatch(ui, /if \(seen\.has\(doneKey\(id\)\)\) return rows;/, "a synced \"done\" no longer stops the conversion");
   assert.doesNotMatch(ui.replace(/\/\/.*$/gm, ""), /seenOf\(|lexemesFor\(/, "never the words as one text");
   const panel = read("web/js/components/coursepanel.js");
   assert.match(panel, /knownOf\(course\.words \|\| \[\], lang, course, courseIdOf\(course\)\)/);
@@ -233,4 +235,28 @@ test("every other language reads the same alone and in the list too", async () =
     const whole = courseLexemes(all, lang, []);
     all.forEach((w, i) => assert.deepEqual(whole[i], courseLexemes([w], lang, [])[0], `${id} ${w.n}`));
   }
+});
+
+test("the owner's lost ticks (2026-11-30): the conversion to row marks runs again, but never ticks a row taken off", async () => {
+  const { rowKey, toConvert } = await import("../../web/js/courseknowndata.js");
+  // A copy that had none of the old marks yet ran the conversion once and wrote the synced "done": nothing got a row
+  // mark, and every device then skipped it. Now it runs every time on the marks made before the first conversion.
+  const old = new Set([3, 7, 12, 40]);     // shown as known by earlier versions (knownIn of the old marks)
+  const rows = new Set([7]);               // already has its row mark
+  const removed = new Set([rowKey("ar", 12)]); // taken off since (its tombstone)
+  assert.deepEqual([...toConvert(old, rows, removed, "ar")].sort((a, b) => a - b), [3, 40]);
+  assert.deepEqual([...toConvert(old, rows, new Set([rowKey("ar-egy", 3)]), "ar")].sort((a, b) => a - b), [3, 12, 40], "another course's tombstone");
+  assert.equal(toConvert(new Set(), rows, removed, "ar").size, 0);
+  // Both sides say which course marks were taken off and which words were first seen after the first conversion
+  // (those are never old ticks, so a word seen in a text today doesn't become Known).
+  const py = read("app/api/lexicon.py");
+  assert.match(py, /deleted = 1 AND key LIKE 'course\|%'/);
+  assert.match(py, /MIN\(created_at\) FROM known_lexemes WHERE key LIKE 'course\|%\|known-v2'/);
+  assert.match(py, /return \{"keys": keys, "gone": gone, "after": after\}/);
+  const phone = read("mobile/src/js/backend.js");
+  assert.match(phone, /gone: list\.filter\(\(x\) => x\.deleted && String\(x\.key\)\.startsWith\("course\|"\)\)/);
+  assert.match(phone, /after: cut === null \? \[\] : list\.filter/);
+  const seen = read("web/js/lexicon/seen.js");
+  assert.match(seen, /export async function seenBeforeKeys\(keys\)[\s\S]*known\.has\(k\) && !later\.has\(k\)/);
+  assert.match(seen, /export async function removedKeys\(keys\)[\s\S]*gone\.has\(k\) && !known\.has\(k\)/);
 });

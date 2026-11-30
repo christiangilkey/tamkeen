@@ -1105,7 +1105,18 @@ const routes = [
   }],
 
   // ----- seen words, by dictionary form (synced; the desktop's are in app/api/lexicon.py) -----
-  ["GET", /^\/lexemes$/, () => ({ keys: (lib.lexemes || []).filter((x) => !x.deleted).map((x) => x.key) })],
+  ["GET", /^\/lexemes$/, () => {
+    const list = lib.lexemes || [];
+    // (as app/api/lexicon.py: a course word's Known mark taken off, so redoing the Known conversion never ticks it again;
+    // and words first seen after the first conversion, which are never old ticks: courseknown.js)
+    const cuts = list.filter((x) => /^course\|.*\|known-v2$/.test(x.key)).map((x) => Number(x.created_at) || 0);
+    const cut = cuts.length ? Math.min(...cuts) : null;
+    return {
+      keys: list.filter((x) => !x.deleted).map((x) => x.key),
+      gone: list.filter((x) => x.deleted && String(x.key).startsWith("course|")).map((x) => x.key),
+      after: cut === null ? [] : list.filter((x) => !x.deleted && (Number(x.created_at) || 0) >= cut && !String(x.key).startsWith("course|")).map((x) => x.key),
+    };
+  }],
   ["POST", /^\/lexemes$/, (m, q, body) => {
     const list = (lib.lexemes = lib.lexemes || []);
     const byKey = new Map(list.map((x) => [x.key, x]));

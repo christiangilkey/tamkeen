@@ -12,7 +12,7 @@ import { grow, ungrow } from "./farm.js";
 import { icon } from "./render.js";
 import { times, working } from "./xpline.js";
 import { deviceId, noteStudy } from "../dlitime.js";
-import { resolve, sameGame, stamp } from "./merge.js";
+import { combine, isGame, resolve, sameGame, stamp } from "./merge.js";
 import { badgePoint, landXp, paintBadge } from "./xpbadge.js";
 import { appOut } from "../appvolume.js";
 import { feature } from "../prototype.js";
@@ -70,8 +70,11 @@ if (typeof window !== "undefined") window.addEventListener("tamkeen:game", (e) =
  * everything in that copy. */
 export function restoreGame(old) {
   const g = getGame();
-  const { keep, state } = resolve(g, old);
-  if (keep === "mine") return { changed: false };
+  if (!isGame(old) || !((Number(old.xp) || 0) > 0)) return { changed: false }; // (an egg nobody played brings nothing)
+  // Always combined, whatever the clocks say: a copy from before a loss is older by its clock (the game since has seen
+  // it), so taking the newer copy would bring nothing back (the owner's farm, 2026-11-30). combine keeps what is
+  // further along in each part (the farm by its fence, upgrades and Cropdex) and counts nothing twice.
+  const state = (Number(g.xp) || 0) > 0 ? combine(g, old) : old;
   const next = normalize(JSON.parse(JSON.stringify(state)));
   rollDay(next);
   if (sameGame(next, JSON.parse(JSON.stringify(g)))) return { changed: false }; // (it brought nothing new)

@@ -157,17 +157,31 @@ function joinFarm(x, y) {
   x = obj(x);
   y = obj(y);
   if (!x || !y) return x || y;
-  const [win, other] = num(y.at) > num(x.at) ? [y, x] : [x, y];
+  // Which farm: the one further along (fence sections, upgrade levels, the Cropdex: none of them ever go down), and only
+  // between equals the one changed later. The later one alone let a fresh or old farm that had merely been opened (the
+  // day's seeds stamp `at`) replace a grown one, whole (the owner, 2026-11-30: "my farm reset", 9 empty plots).
+  const px = farmProgress(x), py = farmProgress(y);
+  const [win, other] = py > px || (py === px && num(y.at) > num(x.at)) ? [y, x] : [x, y];
+  const out = { ...win };
+  // ...and what only grows is kept at its best from both.
+  out.fence = Math.max(num(x.fence), num(y.fence));
+  if (obj(x.up) || obj(y.up)) out.up = maxNumbers(x.up, y.up);
+  if (obj(x.dex) || obj(y.dex)) out.dex = maxNumbers(x.dex, y.dex);
   const plots = obj(win.plots), theirs = obj(other.plots);
-  if (!plots || !theirs) return win;
-  const out = {};
+  if (!plots || !theirs) return out;
+  const grown = {};
   for (const [k, p] of Object.entries(plots)) {
     const q = obj(theirs[k]);
     const same = obj(p) && q && q.crop === p.crop && num(q.planted) === num(p.planted);
-    out[k] = same && num(q.m) > num(p.m) ? { ...p, m: q.m, days: num(q.days) > num(p.days) ? q.days : p.days } : p;
+    grown[k] = same && num(q.m) > num(p.m) ? { ...p, m: q.m, days: num(q.days) > num(p.days) ? q.days : p.days } : p;
   }
-  return { ...win, plots: out };
+  return { ...out, plots: grown };
 }
+/** How far along a farm is, by what never goes down: fence sections, upgrade levels and the Cropdex. */
+const farmProgress = (f) => {
+  const sum = (o) => Object.values(obj(o) || {}).reduce((s, v) => s + num(v), 0);
+  return num(f.fence) + sum(f.up) + sum(f.dex);
+};
 
 /** The Muffles' quests (quests.js: {done: {arc: [steps collected, day]}, on: {arc: {s, b, at, best}}}): of each arc,
  * the copy further along (more steps collected; the same, the later day), and a quest on the go only if it is that

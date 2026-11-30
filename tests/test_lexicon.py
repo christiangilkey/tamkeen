@@ -36,7 +36,7 @@ def _dir(path):
 # ----- seen words -----
 
 def test_marking_words_seen_and_new_again(client):
-    assert client.get("/api/lexemes").json() == {"keys": []}
+    assert client.get("/api/lexemes").json()["keys"] == []
     assert client.post("/api/lexemes", json={"items": [WROTE, BOOK]}).json() == {"added": 2}
     assert client.post("/api/lexemes", json={"items": [WROTE]}).json() == {"added": 0}, "already seen: nothing to do"
     assert sorted(client.get("/api/lexemes").json()["keys"]) == sorted([WROTE["key"], BOOK["key"]])
@@ -45,14 +45,14 @@ def test_marking_words_seen_and_new_again(client):
     # What is kept is the dictionary form and its part of speech, never the spelling that was tapped.
     assert (row["lang"], row["lemma"], row["pos"], row["root"]) == ("ar", "كَتَب", "verb", "ك.ت.ب")
     assert client.post("/api/lexemes/forget", json={"keys": [WROTE["key"], "ar|nothere|n"]}).json() == {"forgotten": 1}
-    assert client.get("/api/lexemes").json() == {"keys": [BOOK["key"]]}
+    assert client.get("/api/lexemes").json()["keys"] == [BOOK["key"]]
     assert client.post("/api/lexemes", json={"items": [WROTE]}).json() == {"added": 1}, "seen again after being forgotten"
 
 
 def test_rejects_keys_that_are_not_lexemes(client):
     r = client.post("/api/lexemes", json={"items": [{"key": "كتب"}, {"key": "ar|" + "x" * 300 + "|n"}, {"key": " es|hola|x "}]})
     assert r.json() == {"added": 1}
-    assert client.get("/api/lexemes").json() == {"keys": ["es|hola|x"]}
+    assert client.get("/api/lexemes").json()["keys"] == ["es|hola|x"]
 
 
 def test_earlier_lookups_are_listed_for_the_first_count(client):

@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { gunzipSync, gzipSync } from "node:zlib";
 import { MOST_VERSIONS, cameBack, clearlyMore, hintPicks, perDay, summary } from "../../web/js/game/oldgames.js";
-import { resolve, sameGame } from "../../web/js/game/merge.js";
+import { combine, resolve, sameGame } from "../../web/js/game/merge.js";
 import { normalize, newState } from "../../web/js/game/rules.js";
 import { listVersions, loadVersion } from "../../mobile/src/js/oldgames-drive.js";
 
@@ -86,7 +86,22 @@ test("bringing back the lost game: its gyms, garden and creatures come back, and
   assert.ok(sameGame(twice, JSON.parse(JSON.stringify(restored))));
   assert.ok(!sameGame(restored, JSON.parse(JSON.stringify(now))));
   assert.match(read("web/js/game/game.js"), /if \(sameGame\(next, JSON\.parse\(JSON\.stringify\(g\)\)\)\) return \{ changed: false \}/);
-  assert.match(read("web/js/game/game.js"), /export function restoreGame\(old\) \{\n  const g = getGame\(\);\n  const \{ keep, state \} = resolve\(g, old\);/);
+  assert.match(read("web/js/game/game.js"), /const state = \(Number\(g\.xp\) \|\| 0\) > 0 \? combine\(g, old\) : old;/,
+    "restoring always combines, whatever the clocks say");
+});
+
+test("the owner's farm (2026-11-30): a version from before the reset brings the grown farm back, though its clock is older", () => {
+  const grown = { at: 100, fence: 4, up: { barn: 2 }, dex: { carrot: 2 }, plots: { "0,0": { crop: "carrot", m: 40, days: 2, last: 5, planted: 5 } }, seeds: { basil: 3 }, barn: { "carrot:1": 7 } };
+  const fresh = { at: 900, fence: 0, plots: {}, seeds: { carrot: 2 }, barn: {} };
+  const before = { xp: 52000, updated_at: 100, clock: { web: 40 }, roster: [{ seed: 7, growth: 0.8 }], farm: grown };
+  const now = { xp: 52140, updated_at: 900, clock: { web: 40, gh: 9, _: 1 }, roster: [{ seed: 7, growth: 0.8 }], farm: fresh };
+  assert.equal(resolve(now, before).keep, "mine", "by its clock the old version is simply older: resolve alone brings nothing back");
+  const back = combine(now, before);
+  assert.equal(back.farm.fence, 4);
+  assert.equal(back.farm.plots["0,0"].m, 40);
+  assert.equal(back.farm.barn["carrot:1"], 7);
+  assert.equal(back.xp, 52140, "nothing counted twice");
+  assert.equal(resolve(now, back).keep, "theirs", "and it is newer than the game now, so it syncs everywhere");
 });
 
 /** A fake Drive with older versions of the library: each a whole library, with words that must never be read in. */

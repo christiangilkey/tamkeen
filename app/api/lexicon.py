@@ -44,7 +44,15 @@ def _lang(key: str) -> str:
 def list_lexemes() -> dict[str, Any]:
     with db.session() as conn:
         keys = [r[0] for r in conn.execute("SELECT key FROM known_lexemes WHERE deleted = 0")]
-    return {"keys": keys}
+        # A course word's Known mark taken off (a tombstone): so redoing the Known conversion never ticks it again
+        # (web/js/components/courseknown.js knownOf).
+        gone = [r[0] for r in conn.execute("SELECT key FROM known_lexemes WHERE deleted = 1 AND key LIKE 'course|%'")]
+        # Words first seen after the first Known conversion (its "done" mark, on any device): earlier versions counted a
+        # course word Known when its dictionary words had been seen, so only marks from before then are old ticks.
+        cut = conn.execute("SELECT MIN(created_at) FROM known_lexemes WHERE key LIKE 'course|%|known-v2'").fetchone()[0]
+        after = [] if cut is None else [r[0] for r in conn.execute(
+            "SELECT key FROM known_lexemes WHERE deleted = 0 AND created_at >= ? AND key NOT LIKE 'course|%'", (cut,))]
+    return {"keys": keys, "gone": gone, "after": after}
 
 
 @router.post("/lexemes")
