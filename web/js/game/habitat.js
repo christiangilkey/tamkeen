@@ -83,6 +83,7 @@ import { darkAt, hourOf, isNight, nightShare, rainyOn } from "./daylight.js";
 import { calm, glows, lightHook, nightShade, rainDrops, rainShade } from "./daylight-ui.js";
 import { FRAME_MIN_MS, frameWatch, lightingLevel, stepDown, upLevel as lightUpLevel } from "./lighting.js";
 import { finish as lightFinish, lightMap } from "./lighting-ui.js";
+import { indoorLight } from "./indoor-ui.js";
 import { DECALS, ORNAMENTS, PROPS, ROOFS, ROOF_EXTRAS, SHEETS, TILE, drawCorners, propFrame, roofRows } from "./battlemap.js";
 import { marketStall } from "./market.js";
 import { VIEW_FILES, drawView, viewLights } from "./roomview.js";
@@ -549,6 +550,10 @@ export function habitat() {
     if (now - lightLvAt > 1000) { lightLvAt = now; lightLv = feature("hd_lighting") ? lightingLevel() : "off"; canUp = feature("hd_lighting") && !!lightUpLevel(); }
     return lightLv;
   };
+  // Inside (prototype "indoor_lighting", indoorlight.js: the owner, 2026-11-30, "there should be lighting effects inside
+  // as well"): the cottage and the hall lit by their fires and candles and the day through their windows and doors, in
+  // place of the flat night shade, over the furniture and the creature alike.
+  const indoorLv = (now) => ((inRoom() || inHall()) && feature("indoor_lighting") ? lightLevel(now) : "off");
   // (watched while lit, or while stepped down by itself, to step back up when there is room)
   const lightWatch = frameWatch();
   let watched = false;
@@ -1497,7 +1502,7 @@ export function habitat() {
     // (in the room only the far view shows, through the window and the doorway, then the room over it)
     if (inRoom() && !drawView(ctx, art)) drawHillsFront(); // (the old hills stand in until the view has loaded)
     if (art.rain && rainy() && !outside()) rainDrops(ctx, art.rain, 0, 0, W, H, now, { splash: false }); // (not indoors: only seen through the window; outside it falls over everything, below)
-    if (dark && !outside()) nightShade(ctx, 0, 0, W, H, dark); // (outside: over everything, below)
+    if (dark && !outside() && indoorLv(now) === "off") nightShade(ctx, 0, 0, W, H, dark); // (outside: over everything, below; lit inside: below)
     if (inRoom() && dark) viewLights(ctx, art, dark);
     if (doorT > 0) doorT -= dt;
     if (inRoom() && art.room) {
@@ -1516,7 +1521,7 @@ export function habitat() {
         const n = kl.round * 3 + kl.knock;
         if (kl.start && kl.round < KNOCK_SOUNDS && n !== knockSounded && !document.hidden) { knockSounded = n; sfx("knock"); }
       }
-      if (dark) nightShade(ctx, 0, 0, W, H, dark * 0.45); // (indoors, lamps: less dark)
+      if (dark && indoorLv(now) === "off") nightShade(ctx, 0, 0, W, H, dark * 0.45); // (indoors, lamps: less dark)
     }
 
     ctx.save();
@@ -1669,8 +1674,9 @@ export function habitat() {
     // in place of the night's flat shade, the scene is multiplied by its light map, the time of day's colour plus the
     // light of every lamp, lantern and lit window (nightLights, asked for them without drawing).
     const lv = outside() && !inHall() && !inCave() ? lightLevel(now) : "off";
-    litNow = lv !== "off";
-    watched = litNow || (canUp && outside() && !inHall() && !inCave());
+    const ilv = indoorLv(now);
+    litNow = lv !== "off" || ilv !== "off";
+    watched = litNow || (canUp && ((outside() && !inHall() && !inCave()) || (ilv === "off" && (inRoom() || inHall()) && feature("indoor_lighting"))));
     const lights = []; // (the lamps and lit windows: for the light map, and on a rainy night for the drops near them)
     if (dark && outside() && !inHall() && !inCave() && (lv !== "off" || rainy())) {
       lightHook.collect = lights;
@@ -1680,7 +1686,8 @@ export function habitat() {
     }
     if (lv !== "off") {
       lightMap(ctx, { w: W, h: H, cam: cam(), hour, lights, share: nightShare(hour), rain: rainy(), now, calm: calm(), lv });
-    } else if (dark && outside() && !inCave()) nightShade(ctx, cam(), 0, W, H, inHall() ? dark * 0.45 : dark);
+    } else if (ilv !== "off") indoorLight(ctx, { place: inRoom() ? "room" : "hall", w: W, h: H, hour, share: nightShare(hour), now, calm: calm(), lv: ilv, champion: inHall() && championOn() });
+    else if (dark && outside() && !inCave()) nightShade(ctx, cam(), 0, W, H, inHall() ? dark * 0.45 : dark);
     if (outside() && !inHall() && !inCave() && rainy()) { // the rain: a grey sky over the whole scene, as the night is (every building, prop,
       // Muffle and the creature alike: the owner, "the shading of the day night or weather cycles dont seem to effect the
       // new assets"), then the drops over it all

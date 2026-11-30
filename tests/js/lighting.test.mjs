@@ -148,7 +148,7 @@ test("the daytime-only effects: none at night, most at noon; shafts at golden ho
 test("drawn into the habitat outside only, after everything standing, with the old shade still there when off", () => {
   const h = src("game/habitat.js");
   const front = h.indexOf("for (const it of yardItems) if (it.y > feet) it.draw();");
-  const map = h.indexOf("lightMap(ctx, {"), fin = h.indexOf("lightFinish(ctx, {"), shade = h.indexOf("} else if (dark && outside() && !inCave()) nightShade(");
+  const map = h.indexOf("lightMap(ctx, {"), fin = h.indexOf("lightFinish(ctx, {"), shade = h.indexOf("else if (dark && outside() && !inCave()) nightShade(");
   assert.ok(front > 0 && map > front && shade > map && fin > shade, "the light map where the shade was, the finish after the lights");
   assert.match(h, /const lv = outside\(\) && !inHall\(\) && !inCave\(\) \? lightLevel\(now\) : "off";/, "not in the hall or the cave");
   assert.ok(h.indexOf("lightHook.collect = null") > 0 && h.indexOf("finally { lightHook.halo = false; }") > 0, "the hooks always switched back");
