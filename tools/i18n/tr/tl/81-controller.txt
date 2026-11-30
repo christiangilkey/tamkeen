@@ -65,7 +65,7 @@ da4e3b8d	Pindot ng kanang stick
 84cc9318	Kanang bumper
 e648a480	Kaliwang trigger
 fe5adc09	Kanang trigger
-85982229	Select
+85982229	Piliin
 0a4c74b7	D-pad pababa
 32e2becc	D-pad pakaliwa
 6e71db01	D-pad pakanan

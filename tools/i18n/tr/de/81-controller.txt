@@ -65,7 +65,7 @@ da4e3b8d	Rechten Stick drücken
 84cc9318	Rechte Schultertaste
 e648a480	Linker Trigger
 fe5adc09	Rechter Trigger
-85982229	Select
+85982229	Auswählen
 0a4c74b7	Steuerkreuz unten
 32e2becc	Steuerkreuz links
 6e71db01	Steuerkreuz rechts

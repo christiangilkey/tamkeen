@@ -1584,7 +1584,8 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
   document.addEventListener("keydown", onKey, !!dock);
 
   // ----- game controller (gamepad.js; Settings → Controller): the same as the keys above -----
-  const padReady = () => !document.querySelector(".tour") && !asking && !editing && !document.querySelector(".game-sheet-wrap");
+  // (docked, while a spot check covers the cards they wait: A presses the check's highlighted answer, gamepad.js select)
+  const padReady = () => !document.querySelector(".tour") && !asking && !editing && !document.querySelector(".game-sheet-wrap") && !hold();
   const padCard = () => (padReady() && panel.hidden ? todo[0] || null : null);
   const padSettled = () => flipped && Date.now() - flippedAt > KEY_GUARD_MS;
   // On the back, the D-pad's up and down walk through its boxes in order: the word, its meaning, the
@@ -1599,6 +1600,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
   });
   const offPad = controllerArea("review", {
     turn: {
+      can: () => !!showing || !hold(),
       run: () => {
         if (showing) { showing.skip(); return; }  // a big find on screen: the button puts it away
         if (!padReady()) return;

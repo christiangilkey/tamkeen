@@ -1,0 +1,3 @@
+# The controller's button guide: "Options" (this screen's options), until 2026-11-30 left in English as the
+# PlayStation button's printed name (that name is never translated: it is shown translate="no")
+6bf5da9c	옵션

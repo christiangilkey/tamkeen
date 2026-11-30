@@ -65,7 +65,7 @@ da4e3b8d	Prémer la palanca dreta
 84cc9318	Botó d'espatlla dret
 e648a480	Gallet esquerre
 fe5adc09	Gallet dret
-85982229	Select
+85982229	Selecciona
 0a4c74b7	Creueta avall
 32e2becc	Creueta esquerra
 6e71db01	Creueta dreta

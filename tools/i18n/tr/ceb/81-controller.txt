@@ -65,7 +65,7 @@ da4e3b8d	Pislit sa tuo nga stick
 84cc9318	Tuo nga bumper
 e648a480	Wala nga trigger
 fe5adc09	Tuo nga trigger
-85982229	Select
+85982229	Pilia
 0a4c74b7	D-pad paubos
 32e2becc	D-pad pawala
 6e71db01	D-pad patuo

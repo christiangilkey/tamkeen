@@ -65,7 +65,7 @@ da4e3b8d	Apertar o analógico direito
 84cc9318	Botão de ombro direito
 e648a480	Gatilho esquerdo
 fe5adc09	Gatilho direito
-85982229	Select
+85982229	Selecionar
 0a4c74b7	Direcional para baixo
 32e2becc	Direcional para a esquerda
 6e71db01	Direcional para a direita

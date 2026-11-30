@@ -409,7 +409,6 @@ eb78e84b  # {0} · word
 288e674a  # Xbox
 ec84a049  # Nintendo Switch
 57f5f5ef  # Menu (the Xbox button's printed name)
-6bf5da9c  # Options (the PlayStation button's printed name)
 45f63dab  # Xbox button
 315f8eb3  # PS button
 bd045953  # {0} by {1} (audiobooksheet.js: a LibriVox book's title as it is stored, data, not interface)

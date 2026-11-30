@@ -65,7 +65,7 @@ da4e3b8d	Clic du joystick droit
 84cc9318	Bouton de tranche droit
 e648a480	Gâchette gauche
 fe5adc09	Gâchette droite
-85982229	Select
+85982229	Sélectionner
 0a4c74b7	Croix directionnelle bas
 32e2becc	Croix directionnelle gauche
 6e71db01	Croix directionnelle droite

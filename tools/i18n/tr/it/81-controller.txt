@@ -65,7 +65,7 @@ da4e3b8d	Pressione della levetta destra
 84cc9318	Dorsale destro
 e648a480	Grilletto sinistro
 fe5adc09	Grilletto destro
-85982229	Select
+85982229	Seleziona
 0a4c74b7	Croce direzionale giù
 32e2becc	Croce direzionale sinistra
 6e71db01	Croce direzionale destra

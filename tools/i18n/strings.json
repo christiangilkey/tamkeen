@@ -27565,6 +27565,11 @@
   "f": "web/js/padmap.js"
  },
  {
+  "id": "6bf5da9c",
+  "k": "Options",
+  "f": "web/js/padmap.js"
+ },
+ {
   "id": "ed88801e",
   "k": "More options for the highlighted word (save, copy, play from here, loop)",
   "f": "web/js/padmap.js"

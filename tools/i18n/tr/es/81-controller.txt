@@ -65,7 +65,7 @@ da4e3b8d	Pulsar el stick derecho
 84cc9318	Botón de hombro derecho
 e648a480	Gatillo izquierdo
 fe5adc09	Gatillo derecho
-85982229	Select
+85982229	Seleccionar
 0a4c74b7	Cruceta abajo
 32e2becc	Cruceta izquierda
 6e71db01	Cruceta derecha
