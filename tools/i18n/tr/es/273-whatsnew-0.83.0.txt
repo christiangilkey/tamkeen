@@ -1,0 +1,5 @@
+# What is new in v0.83.0 (web/js/whatsnew.js).
+b7b8631e	Conversaciones renovadas, con práctica que funciona sin conexión
+b1235153	Decisiones en la granja y el estanque: dónde lanzar, el cebo y plantar con amigos
+8919f5b8	Tu criatura hace la ronda por la granja
+22ba05ef	Luz y clima también en las batallas

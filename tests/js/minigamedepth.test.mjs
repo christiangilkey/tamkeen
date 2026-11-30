@@ -37,7 +37,7 @@ function game() {
 const near = (a, b) => Math.abs(a - b) < 1e-9;
 
 test("the three prototypes are waiting for the owner (released: false)", () => {
-  for (const id of ["decision_cues", "fish_spots", "farm_companions"]) assert.equal(PROTOTYPES[id] && PROTOTYPES[id].released, false, id);
+  for (const id of ["decision_cues", "fish_spots", "farm_companions"]) assert.equal(PROTOTYPES[id] && PROTOTYPES[id].released, true, id);
 });
 
 // ---------- planting with friends ----------

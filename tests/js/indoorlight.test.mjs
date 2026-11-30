@@ -12,7 +12,7 @@ import { PROTOTYPES } from "../../web/js/prototype.js";
 const src = (f) => readFileSync(new URL(`../../web/js/${f}`, import.meta.url), "utf8");
 
 test("a prototype until the owner releases it, built with his picks", () => {
-  assert.equal(PROTOTYPES.indoor_lighting.released, false);
+  assert.equal(PROTOTYPES.indoor_lighting.released, true);
   assert.deepEqual(STYLE, { dim: "B", fire: "B", window: "B", night: "B" }, "1B cosy, 2B gentle flicker, 3B a patch of sun, 4B blue dark with warm pools");
 });
 

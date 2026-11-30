@@ -1,0 +1,5 @@
+# What is new in v0.83.0 (web/js/whatsnew.js).
+b7b8631e	Converses renovades, amb pràctica que funciona sense connexió
+b1235153	Opcions a la granja i a l'estany: on llançar, l'esquer i plantar amb amics
+8919f5b8	La teva criatura fa la ronda per la granja
+22ba05ef	Llum i temps també a les batalles

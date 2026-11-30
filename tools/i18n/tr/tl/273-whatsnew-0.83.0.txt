@@ -1,0 +1,5 @@
+# What is new in v0.83.0 (web/js/whatsnew.js).
+b7b8631e	Binago ang Conversations, may praktis kahit offline
+b1235153	Mga pagpili sa bukid at sa lawa: saan maghagis, pain, at pagtatanim kasama ng mga kaibigan
+8919f5b8	Umiikot sa bukid ang iyong nilalang
+22ba05ef	Liwanag at panahon pati sa mga laban

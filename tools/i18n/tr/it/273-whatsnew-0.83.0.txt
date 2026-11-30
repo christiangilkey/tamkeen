@@ -1,0 +1,5 @@
+# What is new in v0.83.0 (web/js/whatsnew.js).
+b7b8631e	Conversazioni rinnovate, con pratica che funziona anche offline
+b1235153	Scelte alla fattoria e allo stagno: dove lanciare, l'esca e piantare con gli amici
+8919f5b8	La tua creatura fa il giro della fattoria
+22ba05ef	Luce e meteo anche nelle battaglie

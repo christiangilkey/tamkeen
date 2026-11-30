@@ -1,0 +1,5 @@
+# What is new in v0.83.0 (web/js/whatsnew.js).
+b7b8631e	Conversas refeitas, com prática que funciona offline
+b1235153	Escolhas na fazenda e no lago: onde lançar, a isca e plantar com amigos
+8919f5b8	Sua criatura faz a ronda pela fazenda
+22ba05ef	Luz e clima também nas batalhas

@@ -1,0 +1,5 @@
+# What is new in v0.83.0 (web/js/whatsnew.js).
+b7b8631e	Conversations repensées, avec un entraînement qui marche hors ligne
+b1235153	Des choix à la ferme et à l'étang : où lancer, l'appât et planter entre amis
+8919f5b8	Ta créature fait sa tournée à la ferme
+22ba05ef	La lumière et la météo aussi en combat

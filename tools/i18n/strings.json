@@ -36615,6 +36615,36 @@
   "f": "web/js/vowels.js"
  },
  {
+  "id": "b7b8631e",
+  "k": "Conversations rebuilt, with practice that works offline",
+  "f": "web/js/whatsnew.js"
+ },
+ {
+  "id": "676d77fa",
+  "k": "Six fishing spots redrawn, with their own weather",
+  "f": "web/js/whatsnew.js"
+ },
+ {
+  "id": "b1235153",
+  "k": "Choices at the farm and the pond: where to cast, bait and planting with friends",
+  "f": "web/js/whatsnew.js"
+ },
+ {
+  "id": "8919f5b8",
+  "k": "Your creature makes rounds on the farm",
+  "f": "web/js/whatsnew.js"
+ },
+ {
+  "id": "ab77f06a",
+  "k": "Light inside the cottage, the hall and the tavern",
+  "f": "web/js/whatsnew.js"
+ },
+ {
+  "id": "22ba05ef",
+  "k": "Lighting and weather in battles too",
+  "f": "web/js/whatsnew.js"
+ },
+ {
   "id": "68ff849e",
   "k": "Warm lighting, day and night, outdoors",
   "f": "web/js/whatsnew.js"

@@ -10,7 +10,7 @@ import { PROTOTYPES } from "../../web/js/prototype.js";
 const src = (f) => readFileSync(new URL(`../../web/${f}`, import.meta.url), "utf8");
 
 test("farm rounds is waiting for the owner (released: false)", () => {
-  assert.equal(PROTOTYPES.farm_rounds && PROTOTYPES.farm_rounds.released, false);
+  assert.equal(PROTOTYPES.farm_rounds && PROTOTYPES.farm_rounds.released, true);
 });
 
 test("rounds: the plant watered longest ago next, never watered on this visit first, the nearest of those", () => {
