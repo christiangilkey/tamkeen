@@ -1,0 +1,10 @@
+# The fishing spots' new names and the renamed fish and rod (prototype pond_rework; the owner, 2026-11-30: decisions 4 B and 5 A)
+517e481e	آبشار بید
+f626d5b6	چشمه‌های اخگر
+8b782b22	دریاچهٔ برج توفان
+3d8601d3	غار بلور
+e94afe39	دریاچهٔ مه
+a6f13d62	فرشته‌ماهی توفان
+45f4d65b	شیرماهی تندر
+d46c19e2	میگوی جرقه
+5dcb203c	چوب ماهیگیری فانوس

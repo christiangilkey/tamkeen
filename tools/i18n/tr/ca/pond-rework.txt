@@ -1,0 +1,10 @@
+# The fishing spots' new names and the renamed fish and rod (prototype pond_rework; the owner, 2026-11-30: decisions 4 B and 5 A)
+517e481e	Salt del salze
+f626d5b6	Fonts de brasa
+8b782b22	Estany de la torre de tempesta
+3d8601d3	Gruta de cristall
+e94afe39	Estany de la boira
+a6f13d62	Peix àngel de tempesta
+45f4d65b	Peix lleó del tro
+d46c19e2	Gamba d'espurna
+5dcb203c	Canya del fanal

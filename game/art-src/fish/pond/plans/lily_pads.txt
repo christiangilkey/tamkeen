@@ -1,0 +1,28 @@
+# lily_pads (planned by hand: game/art-src/fish/pond/plans/pond_props.py)
+SIZE 48 12
+A=#140a266e
+B=#173a32
+C=#1f5236
+D=#2a6a3c
+E=#3a8443
+F=#559d4b
+G=#7db756
+H=#8a5a78
+I=#c08aa0
+J=#e8bcc4
+K=#120c18
+L=#f0cc4a
+M=#fbe4e0
+N=#fffaf4
+................................................
+....KKKKKKK........................KKKKK........
+..KKEEGFFFEK.........KKKKKK.......KEFEEEK.......
+.KEEFFFDEFDDK.......KNMJDGEKK....KFGFCEEK.......
+KFFFEGEDDDKK.......KGMLJDFCEFK...KEFDFEK........
+KFEFCEDECK........KGFIIHDEEKK....KEGDCCDKKKKKK..
+KFEEGEEDFFKK......KFEEDDEFK.......KEECEDKEEEFEK.
+.KEEEDFDDBDCK.....KFDEEEDECKK......KKKKKFFFDDEK.
+..KKEECBDDBK.......KEGEECCDDDK.........KEEDEEK..
+...AKKKKKKKAA.......KKEDDDDKK..........KEEFEDDK.
+.....................AKKKKKAA...........KEEDDBK.
+.........................................KKKKK..

@@ -1,0 +1,10 @@
+# The fishing spots' new names and the renamed fish and rod (prototype pond_rework; the owner, 2026-11-30: decisions 4 B and 5 A)
+517e481e	شلال الصفصاف
+f626d5b6	ينابيع الجمر
+8b782b22	بحيرة برج العاصفة
+3d8601d3	مغارة البلور
+e94afe39	بحيرة الضباب
+a6f13d62	سمكة ملاك العاصفة
+45f4d65b	سمكة أسد الرعد
+d46c19e2	روبيان الشرارة
+5dcb203c	صنارة الفانوس

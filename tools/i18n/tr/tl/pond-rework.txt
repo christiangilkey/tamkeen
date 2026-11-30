@@ -1,0 +1,10 @@
+# The fishing spots' new names and the renamed fish and rod (prototype pond_rework; the owner, 2026-11-30: decisions 4 B and 5 A)
+517e481e	Talon ng willow
+f626d5b6	Mga bukal ng baga
+8b782b22	Lawa ng bantayan ng bagyo
+3d8601d3	Yungib ng kristal
+e94afe39	Lawa ng ulap
+a6f13d62	Angelfish ng bagyo
+45f4d65b	Lionfish ng kulog
+d46c19e2	Hipong kislap
+5dcb203c	Pamingwit na parol

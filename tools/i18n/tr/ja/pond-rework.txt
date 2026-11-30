@@ -1,0 +1,10 @@
+# The fishing spots' new names and the renamed fish and rod (prototype pond_rework; the owner, 2026-11-30: decisions 4 B and 5 A)
+517e481e	柳の滝
+f626d5b6	燠火の泉
+8b782b22	嵐見の湖
+3d8601d3	水晶の洞窟
+e94afe39	霧の湖
+a6f13d62	嵐のエンゼルフィッシュ
+45f4d65b	雷のミノカサゴ
+d46c19e2	火花エビ
+5dcb203c	ランタンの竿

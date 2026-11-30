@@ -1,0 +1,10 @@
+# The fishing spots' new names and the renamed fish and rod (prototype pond_rework; the owner, 2026-11-30: decisions 4 B and 5 A)
+517e481e	Cascata do salgueiro
+f626d5b6	Fontes de brasa
+8b782b22	Lago da torre da tempestade
+3d8601d3	Gruta de cristal
+e94afe39	Lago da bruma
+a6f13d62	Peixe-anjo da tempestade
+45f4d65b	Peixe-leão do trovão
+d46c19e2	Camarão-faísca
+5dcb203c	Cana da lanterna

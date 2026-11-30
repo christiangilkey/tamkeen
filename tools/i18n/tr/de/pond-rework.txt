@@ -1,0 +1,10 @@
+# The fishing spots' new names and the renamed fish and rod (prototype pond_rework; the owner, 2026-11-30: decisions 4 B and 5 A)
+517e481e	Weidenfall
+f626d5b6	Glutquellen
+8b782b22	Sturmwacht-See
+3d8601d3	Kristallgrotte
+e94afe39	Nebelsee
+a6f13d62	Sturm-Kaiserfisch
+45f4d65b	Donner-Rotfeuerfisch
+d46c19e2	Funkengarnele
+5dcb203c	Laternenrute

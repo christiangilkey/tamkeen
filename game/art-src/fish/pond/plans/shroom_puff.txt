@@ -1,0 +1,30 @@
+# shroom_puff (planned by hand: game/art-src/fish/pond/plans/pond_props.py)
+SIZE 20 14
+A=#140a266e
+B=#2a1c66
+C=#3c2a8e
+D=#5c4c58
+E=#6c5ad4
+F=#80706e
+G=#8e7cec
+H=#a49484
+I=#b4a6fa
+J=#c6b8a2
+K=#120c18
+L=#ddd2bc
+M=#eee6d2
+N=#faf6ea
+........I...........
+....I...............
+....KKKKK.I....KKK..
+...KMLBBJK....KNLLK.
+..KMLLCEEJK.KKGLJJHK
+.KNGLJEEJHDKGLMJJHEK
+.KLJGJLHLFHLLLJGEEHK
+.KLLJJJEHELLMEHJHFK.
+.KJGLLJHHJLLJJJEJK..
+.KLLLGEHHFGJJHHEDK..
+..KJHHFFFFKJHFHFK...
+...KFFFFDKAKHFDKAAAA
+....KKKKKAAAKKKAAAAA
+.....AAAAAAAAAAAAAAA

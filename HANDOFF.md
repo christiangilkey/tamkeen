@@ -10628,6 +10628,54 @@ their whole party. And something indicating that they're like the best."
 - Tests: `tests/js/champion.test.mjs` (the answer's checks, the dais's place, the fallback, the SQL file's rules).
 - Open: a real check with two accounts once v22 is run (the champion's team appears for the other; the switch hides it).
 
+## The fishing spots redrawn as places (prototype `pond_rework`, 2026-11-30, NOT released; the fishing chat)
+
+The owner: "The fishing locations and backgrounds need a rework, and they also need to interact with the new lighting
+and weather systems ... remnants of when we were making this a cyberpunk kind of app. Now it's supposed to be more
+fantasy themed." His picks (pictures `pond-rework-decision-*.png`, `pond-rework-r2-*.png`, `pond-rework-r3-*.png` in
+the Main Chat notes folder; plan `pond-rework-plan.md`): seen from above like the village (2 A), the village's rain
+plus each spot's own weather (3 B), new names (4 B), the neon leftovers renamed (5 A), a crystal grotto in place of
+the glyph pool, Mistmere's mushrooms with only the blue caps glowing.
+
+- **What a spot is**: `web/js/game/pondscenes.js` `SPOTS[pondId]` (no drawing; tests run it): a 20 x 13 tile map
+  (`rows`, letters in `SPOT_TILES`) drawn 8 px up so row 7 starts at the waterline (y 104), `flat` and `props`
+  (`{art, x, y}` the middle of the foot; `fw`/`frame`, `crop`, `flip`, `lit` = second frame after dark, `anim`),
+  `lights` (warm, `[x, y, r, a, ground line?]`), `glows` (coloured, `[x, y, r, a, rgb]`), `tint` (the water's colour),
+  `water` (the four colours every pond has: swatch and glints), `weather`, `dark` (the grotto: always night).
+  Built: `tide` Lantern bay, `grove` Willow falls, `spark` Stormwatch tarn, `stone` Crystal grotto, `dusk` Mistmere.
+  **`ember` is not built**: the owner turned the volcano down ("it should just be like a crag of rocks ... steam
+  coming off from where the lava touches the water ... lava shouldn't be touching the wood on the dock"); it has its
+  new name and its old picture until `pond-rework-r3-decision-1-ember-springs.png` is answered. Its crag and stone
+  landing are planned (`plans/crag.txt`, `stone_landing.txt`) but not drawn in Aseprite; `basalt`, `vent` and
+  `lava_cracks` are drawn and wait for it.
+- **Drawing**: `pondscene-ui.js makeScene(id, spot, gone)`: the ground with `battlemap.js drawCorners` and the terrain
+  sheets (as habitat.js drawYard), the water recoloured once pixel by pixel (`tintPixel`, only pixels `isWater`), the
+  still props painted into one 320 x 180 picture; each frame only the waterfall and the `lit` things. `glow()` the
+  coloured lights, `weather()` mist, fog and the trail's wisps, lightning, drips; `drop()` where a drip lands (the pond
+  adds its ring). The water's tiles do not animate (the pond's own glints and rings move over them).
+- **In the pond** (`fishing-ui.js`): `loadScene()` makes `scene` when `spotOf(pondId)` has one (else the old backdrop,
+  untouched). With the lighting on (`hd_lighting`, `lighting.js lightingLevel()`): `lightScene()` = `lightMap` over the
+  bank, water, fish, dock and creature, then `scene.glow`, the rain's grey, `halos`; `lightFinish` last. Lighting off on
+  the device: `nightShade` over the scene and the old shaded `front` for the dock and creature. `gloom` is the night's
+  share, always full in the grotto. The rain is daylight-ui.js `rainDrops` as before, its warm lamps the spot's.
+  Not done: the automatic step-down for slow phones (`frameWatch`) is not wired here; the lighting chat offered a
+  colour per light, `particles: false` and an `ambient` colour for the cave, not landed when this was written (the
+  grotto uses `scene.glow` and the village's night colour meanwhile, and shows fireflies).
+- **Names** (display only, ids kept): `applyPondRework()` runs as pondscenes.js loads: `SPOT_NAMES`, `FISH_NAMES`
+  (angelfish, plasma_lionfish, static_shrimp), `ROD_NAMES` (neon). 16 languages: `tools/i18n/tr/*/pond-rework.txt`.
+- **Art** (method A): hand plans in `game/art-src/fish/pond/plans/pond_props.py` (one `.txt` per piece), drawn through
+  the Aseprite MCP with `draw_pixels` by helper agents into `game/art-src/fish/pond/<name>.aseprite`, each export
+  (`web/game-art/fish/pond/<name>.png`) 0 pixels off its plan, shadow alpha included. 19 pieces, listed in data.js.
+  Helpers' notes: `save_as` with backslash paths reports an error but saves (use forward slashes); never mix
+  `draw_rectangle` with `draw_pixels` on one sprite (later pixels land shifted).
+- **Seen working** in a real window (clean copy, prototype mode on, a data folder never signed in), phone size, each
+  spot by day and by night, Lantern bay and the tarn in rain: `pond-rework-built-*.png`. **Not checked**: a real phone,
+  Arabic (right to left), large and winged creatures, the egg, lighting levels "simple" and "off", the boat's trips
+  between spots, reduce motion.
+- **The owner's phone, Lantern bay, 2026-11-30**: his screenshot shows no dock under the creature (no planks, no lamp
+  post, only the lamp's glow). Not reproduced on the released v0.82.0 code at phone size on a rainy night; cause
+  unknown; waiting for his app version. The new Lantern bay scene replaces that picture.
+
 ## The trophy fish at the pier (prototype `trophy_fish`, 2026-11-28, NOT released; "Farm & habitat" side session)
 
 - **2026-11-30, the fishing chat: a catch is sent when it is caught** (the owner: "It doesn't look like the weekly fish

@@ -1,0 +1,10 @@
+# The fishing spots' new names and the renamed fish and rod (prototype pond_rework; the owner, 2026-11-30: decisions 4 B and 5 A)
+517e481e	Cascata del salice
+f626d5b6	Sorgenti di brace
+8b782b22	Lago della torre di tempesta
+3d8601d3	Grotta di cristallo
+e94afe39	Lago delle nebbie
+a6f13d62	Pesce angelo di tempesta
+45f4d65b	Pesce leone del tuono
+d46c19e2	Gamberetto scintilla
+5dcb203c	Canna della lanterna

@@ -1,0 +1,10 @@
+# The fishing spots' new names and the renamed fish and rod (prototype pond_rework; the owner, 2026-11-30: decisions 4 B and 5 A)
+517e481e	柳树瀑布
+f626d5b6	余烬温泉
+8b782b22	风暴望塔湖
+3d8601d3	水晶洞
+e94afe39	雾湖
+a6f13d62	风暴神仙鱼
+45f4d65b	雷霆狮子鱼
+d46c19e2	火花虾
+5dcb203c	灯笼鱼竿

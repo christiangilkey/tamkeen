@@ -1,0 +1,10 @@
+# The fishing spots' new names and the renamed fish and rod (prototype pond_rework; the owner, 2026-11-30: decisions 4 B and 5 A)
+517e481e	버드나무 폭포
+f626d5b6	잉걸불 온천
+8b782b22	폭풍 망루 호수
+3d8601d3	수정 동굴
+e94afe39	안개 호수
+a6f13d62	폭풍 에인절피시
+45f4d65b	천둥 쏠배감펭
+d46c19e2	불꽃 새우
+5dcb203c	등불 낚싯대

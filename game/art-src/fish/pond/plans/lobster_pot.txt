@@ -1,0 +1,30 @@
+# lobster_pot (planned by hand: game/art-src/fish/pond/plans/pond_props.py)
+SIZE 20 15
+A=#140a266e
+B=#1e120e
+C=#2e1c14
+D=#46291a
+E=#5e3a22
+F=#7a4e2c
+G=#86683c
+H=#966636
+I=#ac8c54
+J=#b28048
+K=#120c18
+L=#cc9e62
+M=#e2bc84
+....................
+........KKK.........
+.......KIIGK........
+......KIKKKGKK......
+...KKKMLLLLHJJKKK...
+..KLMLBCHBBFBBJJJK..
+.KMHHHHHHHHFFFFFFJK.
+.KHBBHBBHCBFBCEBBFK.
+.KHBCHBBHBBHCBFBCFK.
+.KFFEEFEFHFEFEDDEEK.
+.KFBBHCBFBCDBBFBBDK.
+.KFFFFFFFHFFEDEEEEK.
+..KKKKKKKKKKKKKKKKAA
+....AAAAAAAAAAAAAAA.
+....................

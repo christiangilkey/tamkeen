@@ -25285,6 +25285,51 @@
   "f": "web/js/game/ordercard.js"
  },
  {
+  "id": "517e481e",
+  "k": "Willow falls",
+  "f": "web/js/game/pondscenes.js"
+ },
+ {
+  "id": "f626d5b6",
+  "k": "Ember springs",
+  "f": "web/js/game/pondscenes.js"
+ },
+ {
+  "id": "8b782b22",
+  "k": "Stormwatch tarn",
+  "f": "web/js/game/pondscenes.js"
+ },
+ {
+  "id": "3d8601d3",
+  "k": "Crystal grotto",
+  "f": "web/js/game/pondscenes.js"
+ },
+ {
+  "id": "e94afe39",
+  "k": "Mistmere",
+  "f": "web/js/game/pondscenes.js"
+ },
+ {
+  "id": "a6f13d62",
+  "k": "Storm angelfish",
+  "f": "web/js/game/pondscenes.js"
+ },
+ {
+  "id": "45f4d65b",
+  "k": "Thunder lionfish",
+  "f": "web/js/game/pondscenes.js"
+ },
+ {
+  "id": "d46c19e2",
+  "k": "Spark shrimp",
+  "f": "web/js/game/pondscenes.js"
+ },
+ {
+  "id": "5dcb203c",
+  "k": "Lantern rod",
+  "f": "web/js/game/pondscenes.js"
+ },
+ {
   "id": "9c203b36",
   "k": "Listen for {0} minutes",
   "f": "web/js/game/quests-ui.js"

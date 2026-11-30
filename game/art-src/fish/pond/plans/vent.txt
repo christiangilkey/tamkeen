@@ -1,0 +1,29 @@
+# vent (planned by hand: game/art-src/fish/pond/plans/pond_props.py)
+SIZE 20 14
+A=#140a266e
+B=#1a0c0c
+C=#2a222a
+D=#382e34
+E=#463a3e
+F=#584a4a
+G=#6e5e5a
+H=#8a7a70
+I=#8e2410
+J=#c8420e
+K=#120c18
+L=#f07a18
+M=#ffe88a
+....................
+....................
+.......KKKKKK.......
+.....KKGGFEFFKK.....
+....KHGBBBBBBFEK....
+...KFFBLLMMLLBEFK...
+..KGGFILLMMLLIEFEK..
+.KFGHHFIIIIIIEEEEEK.
+.KFEFGEFEEEDEEEJCCK.
+KEEEJGFGFEFFEFFDECDK
+KFFFFFFFEDEEJDCDDDDK
+KEFFGFFDDFEDFECDCDEK
+.KKKKKKKKKKKKKKKKKKA
+....AAAAAAAAAAAAAAAA

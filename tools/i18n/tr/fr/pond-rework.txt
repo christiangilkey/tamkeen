@@ -1,0 +1,10 @@
+# The fishing spots' new names and the renamed fish and rod (prototype pond_rework; the owner, 2026-11-30: decisions 4 B and 5 A)
+517e481e	Chute du saule
+f626d5b6	Sources de braise
+8b782b22	Lac de la tour d'orage
+3d8601d3	Grotte de cristal
+e94afe39	Lac des brumes
+a6f13d62	Poisson-ange d'orage
+45f4d65b	Poisson-lion du tonnerre
+d46c19e2	Crevette étincelle
+5dcb203c	Canne lanterne

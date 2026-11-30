@@ -1,0 +1,10 @@
+# The fishing spots' new names and the renamed fish and rod (prototype pond_rework; the owner, 2026-11-30: decisions 4 B and 5 A)
+517e481e	Ивовый водопад
+f626d5b6	Угольные источники
+8b782b22	Озеро Грозовой башни
+3d8601d3	Хрустальный грот
+e94afe39	Туманное озеро
+a6f13d62	Грозовая рыба-ангел
+45f4d65b	Громовая крылатка
+d46c19e2	Искристая креветка
+5dcb203c	Фонарная удочка

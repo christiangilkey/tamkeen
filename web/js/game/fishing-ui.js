@@ -43,8 +43,12 @@ import { dockReview } from "./reviewplay.js";
 import { PRACTICE_TOP_TIER, practiceTurn } from "./spotcheck.js";
 import { BOAT_ART, BOAT_DECK, BOAT_LINE, boatBob, boatOn, byBoat, tripAt, tripKind } from "./boat.js";
 import { boatLightsAt, drawBoat } from "./boat-ui.js";
-import { SCENE_LIGHTS, darkAt, hourOf, lookMix, nightShare, paintedAs, rainyOn, relightHex } from "./daylight.js";
-import { drawBackdrop, glows, nightShade, rainDrops, rainShade } from "./daylight-ui.js";
+import { NIGHT_DARK, SCENE_LIGHTS, darkAt, hourOf, lookMix, nightShare, paintedAs, rainyOn, relightHex } from "./daylight.js";
+import { calm, drawBackdrop, glows, nightShade, rainDrops, rainShade } from "./daylight-ui.js";
+import { spotOf, spotWeather } from "./pondscenes.js";
+import { makeScene } from "./pondscene-ui.js";
+import { lightingLevel } from "./lighting.js";
+import { finish as lightFinish, halos, lightMap } from "./lighting-ui.js";
 
 const W = 320;
 const H = 180;
@@ -216,7 +220,29 @@ export function openPond(opts = {}) {
 
   for (const [key, file] of [["dock", "fish/dock.png"], ["bobber", "fish/bobber.png"], ["exclaim", "fx/emote_exclaim.png"], ["sweat", "fx/emote_sweat.png"],
     ["love", "fx/emote_love.png"], ["shadow", "fx/shadow_m.png"], ["rain", "habitat/rain.png"], ...(boat ? [["boat", BOAT_ART]] : [])]) loadImage(file).then((img) => { art[key] = img; });
+  // The spot as a place in the village's style (prototype "pond_rework", pondscenes.js): its ground, props and weather
+  // drawn by pondscene-ui.js, lit by the lighting (lighting-ui.js) as the village is. null: the old backdrop (the
+  // prototype off, or a spot not built yet).
+  let scene = null;
+  let lightLv = "off", lightLvAt = -1e9;
+  const lightLevelNow = (now) => {
+    if (now - lightLvAt > 1000) { lightLvAt = now; lightLv = feature("hd_lighting") ? lightingLevel() : "off"; }
+    return lightLv;
+  };
+  /** The lit scene: the time of day's colour and every lamp's light over all that is drawn so far (the bank, the water,
+   * the fish, the dock, the creature), then the spot's own coloured lights, the rain's grey, and the lamps' halos. In
+   * the grotto it is always night. `lamps`: [x, y, r, strength, ground line?] */
+  function lightScene(lamps, hour, gloom, rain, now, still, lv) {
+    const cave = !!scene.spot.dark, k = Math.min(1, gloom / NIGHT_DARK);
+    lightMap(ctx, { w: W, h: H, cam: 0, hour: cave ? 22.5 : hour, lights: lamps.map(([x, y, r, a, gy]) => [x, y, r, a * k, gy]), share: cave ? 1 : nightShare(hour), rain, now, calm: still, lv });
+    scene.glow(ctx, k);
+    if (rain) rainShade(ctx, 0, 0, W, H);
+    halos(ctx, lamps, k);
+  }
   function loadScene() {
+    const spot = spotOf(pondId), at = pondId;
+    scene = spot ? makeScene(at, spot, () => closed || pondId !== at) : null;
+    if (scene) return;
     for (const layer of HABITAT.layers) { art[layer] = null; loadImage(`habitat/${pond.scene}/${layer}.png`).then((img) => { if (!closed) art[layer] = img; }); }
   }
   loadScene();
@@ -516,15 +542,26 @@ export function openPond(opts = {}) {
     // The village's day and night (daylight.js, the same clock): the backdrops are drawn by night, so by day they are
     // relit with the village's blue sky, at dusk the sky goes warm and the lights come on, at night they are as drawn,
     // their lamps glowing; the water follows. On a rainy day, the village's grey sky (not over the fish).
-    const hour = hourOf(), dark = darkAt(hour), mix = lookMix(nightShare(hour)), rain = rainyOn();
+    const hour = hourOf(), dark = darkAt(hour), mix = lookMix(nightShare(hour));
+    const wx = scene ? spotWeather(scene.spot, new Date(), dark) : null, rain = wx ? wx.rain : rainyOn(), still = calm();
+    const gloom = scene && scene.spot.dark ? NIGHT_DARK : dark; // (the grotto: always dark)
+    const lv = scene ? lightLevelNow(now) : "off", lit = lv !== "off";
+    if (scene) { // (prototype "pond_rework": the spot's own ground and water; unlit devices get the village's flat shade)
+      scene.draw(ctx, now, { night: gloom > 0, calm: still });
+      if (!lit && gloom > 0) nightShade(ctx, 0, 0, W, H, gloom);
+      if (!lit && rain) rainShade(ctx, 0, 0, W, H);
+      const hit = scene.drop(now, wx, still);
+      if (hit) sc.rings.push({ x: hit.x, y: hit.y, r: 1, life: 0.7 });
+    } else {
     if (!drawBackdrop(ctx, HABITAT.layers.map((l) => art[l]), mix, 0, -LIFT, HABITAT.layers.slice(1).map((l) => paintedAs(pond.scene, l)))) for (const layer of HABITAT.layers) if (art[layer]) ctx.drawImage(art[layer], 0, -LIFT);
     glows(ctx, (SCENE_LIGHTS[pond.scene] || []).map(([x, y, r, a]) => [x, y - LIFT, r, a]), dark);
     if (mix.t < 1) ctx.drawImage(waterLook(mix.from), 0, WATER_Y);
     if (mix.t > 0) { ctx.globalAlpha = mix.t < 1 ? mix.t : 1; ctx.drawImage(waterLook(mix.to), 0, WATER_Y); ctx.globalAlpha = 1; }
     if (rain) rainShade(ctx, 0, 0, W, H);
+    }
     // glints: short light dashes drifting on the water, fewer far away
     const gold = golden(game) > 0;
-    ctx.fillStyle = gold ? "#ffd75c" : relightHex(pond.water[3], mix.t < 0.5 ? mix.from : mix.to);
+    ctx.fillStyle = gold ? "#ffd75c" : scene ? pond.water[3] : relightHex(pond.water[3], mix.t < 0.5 ? mix.from : mix.to);
     for (let i = 0; i < (gold ? 52 : 34); i++) {
       const y = WATER_Y + 3 + ((i * 37) % (H - WATER_Y - 5));
       const drift = (now / (60 + (i % 5) * 22) + i * 53) % (W + 40);
@@ -545,7 +582,7 @@ export function openPond(opts = {}) {
     ctx.globalAlpha = 1;
 
     // the dock, or at a pond reached by boat the steam boat (prototype "boat"), the creature on its foredeck
-    const shaded = dark > 0 || rain; // (drawn on `front`, then shaded and laid on the scene: below)
+    const shaded = !lit && (gloom > 0 || rain); // (drawn on `front`, then shaded and laid on the scene: below; with the lighting, the light map does it)
     if (shaded) { fctx.setTransform(1, 0, 0, 1, 0, 0); fctx.clearRect(0, 0, front.width, front.height); fctx.setTransform(S, 0, 0, S, 0, 0); ctx = fctx; }
     const lights = [];
     stand.x = CX;
@@ -594,7 +631,7 @@ export function openPond(opts = {}) {
     if (shaded) { // the village's night shade and rainy grey on just what was drawn, then onto the scene, the lights over it
       fctx.setTransform(1, 0, 0, 1, 0, 0);
       fctx.globalCompositeOperation = "source-atop";
-      nightShade(fctx, 0, 0, front.width, front.height, dark);
+      nightShade(fctx, 0, 0, front.width, front.height, gloom);
       if (rain) rainShade(fctx, 0, 0, front.width, front.height);
       fctx.globalCompositeOperation = "source-over";
       ctx = main;
@@ -602,8 +639,9 @@ export function openPond(opts = {}) {
       ctx.drawImage(front, 0, 0);
       ctx.setTransform(S, 0, 0, S, 0, 0);
     }
-    glows(ctx, lights, dark);
-    if (!aboard()) glows(ctx, [[DOCK[0] + DOCK_LAMP[0], DOCK[1] + DOCK_LAMP[1], 24, 0.55]], dark); // (the dock's lamp post, warm as the village's)
+    if (lit) lightScene([...scene.spot.lights, ...lights, ...(aboard() ? [] : [[DOCK[0] + DOCK_LAMP[0], DOCK[1] + DOCK_LAMP[1], 24, 0.55, FEET_Y]])], hour, gloom, rain, now, still, lv);
+    else glows(ctx, lights, gloom);
+    if (!lit && !aboard()) glows(ctx, [[DOCK[0] + DOCK_LAMP[0], DOCK[1] + DOCK_LAMP[1], 24, 0.55]], gloom); // (the dock's lamp post, warm as the village's)
     // the line and the bobber
     if (sc.mode === "cast" && sc.bob) {
       const q = clamp((p - 0.36) / 0.5, 0, 1);
@@ -659,8 +697,13 @@ export function openPond(opts = {}) {
     }
     if (rain) { // the village's rain, over it all (still with "reduce motion"): rings on the water, nothing on the far backdrop, the drops
       // near a lit lamp (the scene's, the dock's) warm after dark
-      const lit = nightShare(hour), lamps = [...(SCENE_LIGHTS[pond.scene] || []).map(([x, y, r, a]) => [x, y - LIFT, r, a * lit]), ...(aboard() ? [] : [[DOCK[0] + DOCK_LAMP[0], DOCK[1] + DOCK_LAMP[1], 24, 0.55 * lit]])];
-      rainDrops(ctx, art.rain, 0, 0, W, H, now, { surface: (x, y) => (y >= WATER_Y ? "water" : null), lights: lamps, dark: lit });
+      const far = nightShare(hour), src = scene ? scene.spot.lights : (SCENE_LIGHTS[pond.scene] || []).map(([x, y, r, a]) => [x, y - LIFT, r, a]);
+      const lamps = [...src.map(([x, y, r, a]) => [x, y, r, a * far]), ...(aboard() ? [] : [[DOCK[0] + DOCK_LAMP[0], DOCK[1] + DOCK_LAMP[1], 24, 0.55 * far]])];
+      rainDrops(ctx, art.rain, 0, 0, W, H, now, { surface: (x, y) => (y >= WATER_Y ? "water" : null), lights: lamps, dark: far });
+    }
+    if (scene) { // the spot's own weather (mist, fog, lightning, drips), then the lighting's finish over the whole view
+      scene.weather(ctx, now, wx, still);
+      if (lit) lightFinish(ctx, { hour: scene.spot.dark ? 22.5 : hour, share: scene.spot.dark ? 1 : nightShare(hour), cam: 0, now, calm: still, rain, lv });
     }
   }
 

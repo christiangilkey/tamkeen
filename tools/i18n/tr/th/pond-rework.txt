@@ -1,0 +1,10 @@
+# The fishing spots' new names and the renamed fish and rod (prototype pond_rework; the owner, 2026-11-30: decisions 4 B and 5 A)
+517e481e	น้ำตกต้นหลิว
+f626d5b6	บ่อน้ำพุถ่านแดง
+8b782b22	ทะเลสาบหอคอยพายุ
+3d8601d3	ถ้ำคริสตัล
+e94afe39	ทะเลสาบหมอก
+a6f13d62	ปลาเทวดาพายุ
+45f4d65b	ปลาสิงโตสายฟ้า
+d46c19e2	กุ้งประกายไฟ
+5dcb203c	คันเบ็ดโคมไฟ

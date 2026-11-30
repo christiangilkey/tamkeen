@@ -1,0 +1,10 @@
+# The fishing spots' new names and the renamed fish and rod (prototype pond_rework; the owner, 2026-11-30: decisions 4 B and 5 A)
+517e481e	विलो झरना
+f626d5b6	अंगार के सोते
+8b782b22	तूफ़ान-बुर्ज की झील
+3d8601d3	स्फटिक गुफा
+e94afe39	धुंध की झील
+a6f13d62	तूफ़ानी एंजलफ़िश
+45f4d65b	गर्जन लायनफ़िश
+d46c19e2	चिंगारी झींगा
+5dcb203c	लालटेन छड़

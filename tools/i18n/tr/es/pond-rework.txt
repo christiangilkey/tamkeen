@@ -1,0 +1,10 @@
+# The fishing spots' new names and the renamed fish and rod (prototype pond_rework; the owner, 2026-11-30: decisions 4 B and 5 A)
+517e481e	Cascada del sauce
+f626d5b6	Fuentes de ascuas
+8b782b22	Laguna de la atalaya
+3d8601d3	Gruta de cristal
+e94afe39	Laguna de la bruma
+a6f13d62	Pez ángel de tormenta
+45f4d65b	Pez león del trueno
+d46c19e2	Gamba de chispa
+5dcb203c	Caña del farol

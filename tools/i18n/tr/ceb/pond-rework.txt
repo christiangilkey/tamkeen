@@ -1,0 +1,10 @@
+# The fishing spots' new names and the renamed fish and rod (prototype pond_rework; the owner, 2026-11-30: decisions 4 B and 5 A)
+517e481e	Busay sa willow
+f626d5b6	Mga tubod sa baga
+8b782b22	Linaw sa bantayan sa bagyo
+3d8601d3	Langob sa kristal
+e94afe39	Linaw sa gabon
+a6f13d62	Angelfish sa bagyo
+45f4d65b	Lionfish sa dalugdog
+d46c19e2	Pasayan sa aligato
+5dcb203c	Pasol nga parol
