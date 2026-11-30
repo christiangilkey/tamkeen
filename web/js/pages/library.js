@@ -402,7 +402,9 @@ export async function render(view, { feedId: routeFeed, query }) {
     }
     // Phone: the kinds are one sideways line; keep the chosen one in sight (say, Reels at the far end).
     const chosen = list.querySelector(".active");
-    if (phone && chosen) list.scrollLeft = Math.max(0, chosen.offsetLeft - list.offsetLeft - 24);
+    // (measured on screen: offsetLeft counts from another box, which left the chosen one half off the end; 40px keeps it
+    // clear of the faded edge, scrollhint.js)
+    if (phone && chosen) list.scrollLeft = Math.max(0, list.scrollLeft + chosen.getBoundingClientRect().left - list.getBoundingClientRect().left - 40);
     const strip = $("#podcast-list");
     strip.hidden = !manyFeeds(kind) && kind !== "youtube";
     strip.innerHTML = "";
