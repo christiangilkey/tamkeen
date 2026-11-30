@@ -11146,13 +11146,20 @@ pieces, 4 rugs, 6 wall, 2 lights; D4 A the room split by moving existing pixels;
   put away and placed from the tray too (their old 8-slot cap stays).
 - **habitat.js hooks**: the import, `furniture()` + `blocked()` widths, `mountDecor` after `blocked`, `drawDecorRoom` in
   place of `ctx.drawImage(art.room)`, `drawPiece` branch, `decor.tick()` + `decorAfter` after the front furniture,
-  `decor.dispose()`.
+  `decor.dispose()`; `TANK_IN`, `DRESSER` and `SHELF_AT` are `fixedSpot()` getters (the trophy drawing is translated by
+  the move, the shelf tap offset).
+- **Moving the room's own furniture** (c2e8f18ba, the owner's D3 B): the trophy cabinet, dresser and aquarium are
+  `FIXED` in cottage.js, kept in `home.cottage.fixed` ({id: {x, y}}, absent = where they always stood); same
+  `canPlace` rules (as `fixed/<id>`), never put away, no Turn, not counted in the limits. Snap: 8 px steps from their
+  own spot. The Decorate button is a 32 px hammer (`icons.js` hammer) in the name label's frame. Keys: the focus
+  starts on the tray's tab; arrows move between the tray's buttons (left/right keep to the row); with a piece in hand
+  arrows carry it, Enter puts it down, Esc drops, Esc closes and the hammer gets the focus back.
 - **Art**: hand plans `game/art-src/room/decor/plans/` (furniture `.txt`, tiles typed in `.py` that write the `.txt`),
   Aseprite sources beside them, exports `export/` (each 0 px off its plan: `tools/plan.py compare`); furniture and
   curtains drawn with draw_pixels, the six tiles imported from their plan pictures (`plan-png/`, method B, the main
   chat's OK). `tools/export_game_art.py` writes `web/game-art/cottage/` (the room split asserts the three layers add up
   to room.png). Mock-up and decision pictures: `tools/compose.py`, `mockups.py`, `decisions.py` (move pixels only).
-- **Not yet**: moving the trophy cabinet, dresser and fish table in the mode (they stay where they are, as obstacles);
-  wall pieces (none drawn); today's braided rug stays part of the honey floor; never tried with a real controller (the
+- **Not yet**: wall pieces (none drawn); today's braided rug stays part of the honey floor (both a later batch, the
+  main chat); the keyboard can't pick up something already in the room (pointer only; the tray holds what isn't out); never tried with a real controller (the
   tray's buttons are what the pad highlight moves through). Translations `tools/i18n/tr/*/cottage-decor.txt`
   (machine-made). Tests `tests/js/cottage.test.mjs`. Checked in a headless phone build (390 x 844, night, 1280 x 900).
