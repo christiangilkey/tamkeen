@@ -197,6 +197,16 @@ export function openPond(opts = {}) {
   const sc = { mode: "idle", t0: performance.now(), bob: null, cast: null, shadows: [], target: null, drops: [], rings: [], fish: null, emote: null, aura: null };
   const setMode = (m) => { sc.mode = m; sc.t0 = performance.now(); if (!closed && wrap.isConnected) hint(); };
   const art = {};
+  // A catch that is my biggest this week is sent at once (the owner, 2026-11-30: "It doesn't look like the weekly fish
+  // got added, and I've caught many fish today, but nothing's showing there"): it used to wait for the village to be
+  // opened again, and the trophy post at the pier had already asked by then. A few seconds after the last one, so a
+  // run of ever bigger fish is one send.
+  let shareTimer = 0;
+  const shareCatch = (got) => {
+    if (!got || !got.weekBest) return;
+    clearTimeout(shareTimer);
+    shareTimer = setTimeout(() => { import("./friends-game.js").then((m) => m.publishNow(true)).catch(() => {}); }, 2500);
+  };
   let waters = {}; // the pond's water in each look (waterArt), painted when first needed
   const waterLook = (look) => waters[look] || (waters[look] = waterArt(pond, look));
   const look = describe(game.creature);
@@ -842,6 +852,7 @@ export function openPond(opts = {}) {
       const got = land(game, { pond: pondId, sp: hk.sp, tier: best, back: hk.back });
       saveGame();
       changed();
+      shareCatch(got);
       await reel(sh, hk.sp);
       if (closed) return;
       // Its tier, told by the shared reveal: a chip over the scene for the common ones, the whole scene for Epic and up.
@@ -1025,6 +1036,7 @@ export function openPond(opts = {}) {
       const got = land(game, { pond: pondId, sp, tier });
       saveGame();
       changed();
+      shareCatch(got);
       if (sh) sh.mode = "hooked";
       sc.emote = { id: "exclaim", until: performance.now() + 600 };
       splash(sc.bob.x, sc.bob.y, 8);

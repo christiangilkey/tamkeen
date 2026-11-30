@@ -122,3 +122,16 @@ test("the post's picture: hand-drawn (its Aseprite source and plan kept), 32 x 4
   assert.equal(TROPHY_POST.hook.x, TROPHY_POST.x + 24, "the hook's column in the picture");
   assert.equal(TROPHY_POST.foot, TROPHY_POST.y + TROPHY_POST.h - 1);
 });
+
+test("my biggest catch of the week is sent when it is caught, and the trophy post asks again (the owner, 2026-11-30)", async () => {
+  const { readFileSync } = await import("node:fs");
+  const read = (f) => readFileSync(new URL(`../../web/js/game/${f}`, import.meta.url), "utf8");
+  const pond = read("fishing-ui.js");
+  // both ways a fish is landed (a pond question, a card answered beside the pond) send a new week's best
+  assert.equal(pond.match(/\n {6}shareCatch\(got\);/g).length, 2);
+  assert.match(pond, /const shareCatch = \(got\) => \{\n {4}if \(!got \|\| !got\.weekBest\) return;/, "only a catch that beats my week's record");
+  assert.match(pond, /shareTimer = setTimeout\(\(\) => \{ import\("\.\/friends-game\.js"\)\.then\(\(m\) => m\.publishNow\(true\)\)/, "sent whatever was sent a moment ago");
+  // once it is on the server, the post's answer is out of date
+  assert.match(read("friends-game.js"), /if \(ok\) import\("\.\/trophy-ui\.js"\)\.then\(\(m\) => m\.trophyStale\(\)\)/);
+  assert.match(read("trophy-ui.js"), /export function trophyStale\(\) \{ askedAt = 0; \}/);
+});

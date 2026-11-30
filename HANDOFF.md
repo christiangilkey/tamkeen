@@ -10624,6 +10624,17 @@ their whole party. And something indicating that they're like the best."
 
 ## The trophy fish at the pier (prototype `trophy_fish`, 2026-11-28, NOT released; "Farm & habitat" side session)
 
+- **2026-11-30, the fishing chat: a catch is sent when it is caught** (the owner: "It doesn't look like the weekly fish
+  got added, and I've caught many fish today, but nothing's showing there"). The post reads each player's
+  `game_profiles.aquarium` (`week`, `best`), which the app only sent from `publishNow()`: 4 s after the village opens
+  (habitat.js), on the Friends page, after a live battle. Fishing never sent it, and the post asked the server the moment
+  the village was drawn, before that send, then not again for 2 minutes (`FRESH_MS`). Now `fishing-ui.js shareCatch`
+  calls `publishNow(true)` 2.5 s after a catch with `weekBest` (both landing paths), and `publishNow` calls
+  `trophy-ui.js trophyStale()` when the send worked, so the next frame asks again. Found by reading the code and
+  covered by a test; NOT seen working against the live database (the test folders are never signed in). The feature is
+  released (`trophy_fish` released: true) and v21 is applied; the fish is only at the village pier's post, not on the
+  Games screen, and only for someone signed in online.
+
 The owner (2026-11-27): the biggest fish anyone caught this week hangs at the dock; tap it for who caught it. His answers
 (2026-11-28): "Show to everyone signed in, no settings switch", and "ensure that it shows the sprite of the fish that
 actually got caught". Art and card approved from the mockups (main chat notes folder, trophy-0..4).

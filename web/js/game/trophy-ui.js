@@ -33,6 +33,8 @@ export function trophyNow(changed) {
   if (!asking && Date.now() - askedAt > FRESH_MS) asking = ask().finally(() => { asking = null; askedAt = Date.now(); for (const f of listeners) f(state); });
   return state;
 }
+/** What is known is out of date (my own catch has just been sent): the next look asks the server again. */
+export function trophyStale() { askedAt = 0; }
 const missing = (e) => !!e && (e.code === "PGRST202" || e.code === "42883" || /could not find the function/i.test(e.message || ""));
 async function ask() {
   if ((await onlineStatus()) !== "ok") { state = { kind: "away", trophy: null }; return; }
