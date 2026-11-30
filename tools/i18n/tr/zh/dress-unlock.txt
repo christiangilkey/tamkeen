@@ -1,0 +1,2 @@
+# The Dress up sheet's popup for a colouring not earned yet (game/dressfeed-ui.js lockedColouring, 2026-11-29).
+2a6c258a	如何解锁

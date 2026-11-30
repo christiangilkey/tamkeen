@@ -18540,6 +18540,11 @@
   "f": "web/js/game/dressfeed-ui.js"
  },
  {
+  "id": "2a6c258a",
+  "k": "How to unlock it",
+  "f": "web/js/game/dressfeed-ui.js"
+ },
+ {
   "id": "9ebfea5c",
   "k": "That fish isn't in your basket.",
   "f": "web/js/game/dressfeed-ui.js"

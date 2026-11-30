@@ -4914,3 +4914,15 @@ p.version-banner-list { padding-inline-start: var(--s-12); }
 .version-banner.leaving { opacity: 0; transition: opacity .2s; }
 @keyframes version-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .version-banner { animation: none; } .version-banner.leaving { transition: none; } }
+/* The Dress up sheet's small popup (dressfeed-ui.js popup, over it in the same pixel panel): a colouring not earned yet
+   and how to earn it, or a thing it can't wear and why (the owner, 2026-11-29). */
+.df-pop { width: min(380px, 100%); }
+.df-pop .game-sheet-body { gap: var(--s-12); }
+.df-pop-pic { display: flex; justify-content: center; line-height: 0; padding: var(--s-8) 0; }
+.df-pop .df-sub { display: inline-flex; align-items: center; gap: var(--s-4); }
+.df-progress { display: grid; gap: var(--s-4); }
+.df-bar { height: 8px; background: var(--surface-2); overflow: hidden; }
+.df-bar > i { display: block; height: 100%; background: var(--gold); }
+.df-prize { display: flex; align-items: center; gap: var(--s-8); }
+.df-prize-pic { flex: none; line-height: 0; }
+.df-pop-ok { justify-content: center; }

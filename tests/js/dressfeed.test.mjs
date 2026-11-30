@@ -51,6 +51,20 @@ test("Feed lists every food: the baker's, the farm's crops and the basket's fish
   assert.match(ui, /marketStall\("baker"\); go\("market"\);/);
 });
 
+test("a colouring not earned yet opens a popup in the sheet's own look with how to earn it; one it has is put on with a tap", () => {
+  // (the owner, 2026-11-29: "it should have a pop-up in the same style as this screen is that shows you how to unlock each costume")
+  assert.match(ui, /if \(!o\.open\) \{ lockedColouring\(c, o\); return; \}/);
+  assert.match(ui, /reshape\(game, index, \{ variant: o\.id \}\);/, "an earned one: one tap, as before");
+  assert.match(ui, /const \{ body, close \} = sheet\(title, "nav_wardrobe", \{ over: true \}\);/, "over the Dress up sheet, the same panel");
+  assert.match(ui, /portrait\(\{ \.\.\.c, show: null, variant: o\.id \}, 144\)/, "it on this creature, big");
+  assert.ok(ui.includes("textContent: `${t(o.why)}.`"), "the game's own rule (data.VARIANTS how, through rules.variantOptions)");
+  assert.match(ui, /bar\.querySelector\("span"\)\.textContent = progressText\(o\);/, "how far it has got, for a feat");
+  assert.match(ui, /const prize = prizeOf\(o\.id\);/, "and the thing to wear that comes with it");
+  assert.doesNotMatch(ui, /toast\(t\(o\.why\)\)/, "no fleeting toast any more");
+  assert.match(ui, /cant \? \(\) => cantWear\(c, it, cant\)/, "a thing it can't wear says why the same way");
+  assert.match(css, /\.df-pop \{ width: min\(380px, 100%\); \}/);
+});
+
 test("the boxes are the game's raised pixel buttons", () => {
   assert.match(css, /\.hab-act \{[^}]*background: var\(--game-night-3\)/);
   assert.match(css, /\.habitat-scene:has\(\.hab-acts:not\(\[hidden\]\)\) \.hab-hungry \{ visibility: hidden; \}/);
