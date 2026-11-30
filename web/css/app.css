@@ -3287,26 +3287,29 @@ html.sel-sheets select { pointer-events: none; }
    forgotten script (game-art/muffle/glyphs.png: 12 letters, 7 x 9, drawn at 2x). */
 /* Solid, as the order card and the festival (the owner, 2026-11-28: see-through over a roof, it was hard to read):
    it fades in and out quickly and stays fully dark in between. */
-.muffle-say { max-width: min(240px, 72%); padding: var(--s-4) var(--s-8); border-width: 1px; background: var(--game-black); }
-.muffle-say b { font-size: var(--fs-16); display: flex; flex-wrap: wrap; gap: var(--s-4) var(--s-4); justify-content: center; align-items: center; }
+/* Compact, over its speaker (the owner, 2026-11-29: "they're also a little bit too big"): at most half the scene wide. */
+.muffle-say { max-width: min(220px, 50%); padding: var(--s-4) var(--s-8); border-width: 1px; background: var(--game-black); }
+.muffle-say b { font-size: var(--fs-14); display: flex; flex-wrap: wrap; gap: var(--s-4) var(--s-4); justify-content: flex-start; align-items: center; } /* (a line that wraps reads on from the start, as one sentence: a forgotten word that wraps alone looked like a second line) */
+.muffle-say b:lang(ar), .muffle-say b:lang(fa) { font-size: var(--fs-16); } /* (Arabic script needs the extra size to stay readable) */
 .muffle-say .mw-lost { display: inline-flex; gap: 1px; }
 .muffle-say b.unspaced { gap: var(--s-4) 1px; }
 .muffle-say .mw { font-size: inherit; display: inline; overflow: visible; -webkit-line-clamp: unset; line-clamp: none; }
 .muffle-say .mg { display: inline-block; width: 14px; height: 18px; image-rendering: pixelated;
   background: url("../game-art/muffle/glyphs.png") calc(var(--g, 0) * -16px) 0 / 192px 18px no-repeat; }
-/* (the count of words you know: whole, wrapping onto a second line rather than cut off with "…") */
-.muffle-say span:not(.mw):not(.mw-lost) { display: block; overflow: visible; -webkit-line-clamp: unset; line-clamp: none; text-wrap: balance;
-  font-family: var(--fun-font); font-variant-ligatures: none; font-size: var(--fs-14); font-weight: 500; } /* (in the pixel font, as the game panels) */
+/* (the count of words you know: whole, wrapping onto a second line rather than cut off with "…"; in the plain font, not
+   the pixel one, whose 5 reads as an 8: "Words you know: 5 of 6" was read as "8 of 6", the owner, 2026-11-29) */
+.muffle-say span:not(.mw):not(.mw-lost) { display: block; align-self: stretch; overflow: visible; -webkit-line-clamp: unset; line-clamp: none; text-wrap: balance;
+  font-family: var(--ui-font); font-variant-numeric: tabular-nums; font-size: var(--fs-12); font-weight: 500; opacity: .8; }
 .muffle-say span[hidden] { display: none; }
 /* On a phone: the forgotten script at its own size (7 x 9), the words smaller still. */
 @media (max-width: 600px) {
-  .muffle-say { max-width: min(220px, 72%); padding: var(--s-4) var(--s-8); } /* (room for "Words you know: 8 of 12" on one line) */
-  .muffle-say b { font-size: var(--fs-14); gap: var(--s-4); }
-  .muffle-say span:not(.mw):not(.mw-lost) { font-size: var(--fs-12); }
+  .muffle-say { max-width: 50%; }
+  .muffle-say b { font-size: var(--fs-12); gap: var(--s-4); }
+  .muffle-say b:lang(ar), .muffle-say b:lang(fa) { font-size: var(--fs-14); } /* (Arabic script needs the extra size to stay readable) */
   .muffle-say .mg { width: 7px; height: 9px; background-position: calc(var(--g, 0) * -8px) 0; background-size: 96px 9px; }
 }
-.muffle-say.show { animation: muffle-say 6s linear both; }
-@keyframes muffle-say { from { opacity: 0; transform: translate(-50%, 4px); } 3% { opacity: 1; transform: translate(-50%, 0); } 95% { opacity: 1; transform: translate(-50%, 0); } to { opacity: 0; } }
+.muffle-say.show { animation: muffle-say 3s linear both; } /* (its length set to the line's: habitat.js sayMs) */
+@keyframes muffle-say { from { opacity: 0; transform: translate(-50%, 4px); } 5% { opacity: 1; transform: translate(-50%, 0); } 94% { opacity: 1; transform: translate(-50%, 0); } to { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .muffle-say.show { animation: none; opacity: 1; } }
 /* The daily goal box (tap the ring) and the name box (tap the name tag). */
 .goal-pick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-12); }

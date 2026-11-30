@@ -1062,10 +1062,30 @@ export function habitat() {
   loadLearned(); // (up front: the first line after launch knows your words too)
   let speaking = false;
   const msay = $(".muffle-say");
-  let msayFor = null, msayUntil = 0;
+  let msayFor = null, msayUntil = 0, msayFar = 0;
+  /** How long a Muffle's words stay (the owner, 2026-11-29: "the text boxes for muffles stay way too long"): sized to
+   * the line, 2.5 s for a word or two up to 4 s for a long one; a tap anywhere or walking away puts them away sooner. */
+  const sayMs = (words) => Math.max(2500, Math.min(4000, 1700 + 280 * words));
+  /** Put a Muffle's words away (`endStory`: and stop the elder's story). */
+  function hideSay(endStory = true) {
+    msay.hidden = true; msayFor = null;
+    if (endStory && story) { story.f.act = null; story = null; }
+  }
+  /** Show the bubble for `ms` (its fade in and out fitted to that). */
+  function showSay(f, ms) {
+    msay.hidden = false;
+    msay.style.animationDuration = `${ms}ms`;
+    msay.classList.remove("show");
+    void msay.offsetWidth; // (restarts its fade)
+    msay.classList.add("show");
+    msayFor = f;
+    msayUntil = performance.now() + ms;
+    msayFar = Math.hypot(f.x - pet.x, (f.y - pet.y) * 1.5); // (walking further than this from it puts the words away)
+  }
   /** The Muffle at a point outside, or null. */
   const muffleAt = (x, y) => folkHere().find((f) => Math.abs(x - f.x) < 8 && y <= f.y + 2 && y >= f.y - 24) || null;
   let pressedMuffle = null; // (the Muffle under the finger when the press began: only it can answer the tap)
+  let keyMuffle = null; // (E / Enter beside a Muffle: the tap is for it, though the creature stands over the spot)
   /** A Muffle says something: its words you know show, the rest in its forgotten script (the owner's rule). */
   async function muffleSpeak(f, given = null, note = "") {
     if (speaking) return;
@@ -1102,12 +1122,7 @@ export function habitat() {
     // 2026-11-28: "I don't think those chats really need to say muffle on them either")
     small.textContent = [note, read.total ? t("Words you know: {0} of {1}", read.known, read.total) : ""].filter(Boolean).join(" · ");
     small.hidden = !small.textContent;
-    msay.hidden = false;
-    msay.classList.remove("show");
-    void msay.offsetWidth; // (restarts its fade)
-    msay.classList.add("show");
-    msayFor = f;
-    msayUntil = performance.now() + 6000;
+    showSay(f, sayMs(read.words.length));
     sfx("tick");
   }
   /** The knock's Muffle talks (prototype "door_knock"): its bubble holds only its forgotten script, never a word, even
@@ -1124,12 +1139,8 @@ export function habitat() {
     b.classList.remove("unspaced");
     small.textContent = "";
     small.hidden = true;
-    msay.hidden = false;
-    msay.classList.remove("show");
-    void msay.offsetWidth; // (restarts its fade)
-    msay.classList.add("show");
-    msayFor = actor;
-    msayUntil = performance.now() + (BEATS.ask - BEATS.talk);
+    showSay(actor, BEATS.ask - BEATS.talk);
+    msayFar = Infinity; // (the knock's scene: kept for its beat)
   }
   // ----- the Story Circle (1,500 known words): the elder tells a story, a line at a time in his bubble -----
   let story = null; // {f: the elder, lines, i: the next line}
@@ -1152,7 +1163,7 @@ export function habitat() {
     if (story.i >= story.lines.length || disposed || !inYard()) { story.f.act = null; story = null; return; }
     const k = story.i++;
     await muffleSpeak(story.f, story.lines[k], `${k + 1} / ${story.lines.length}`);
-    msayUntil = performance.now() + 7000; // (a little longer than a passing word: a line to read)
+    if (msayFor === story?.f) { const ms = sayMs(lineWords(story.lines[k], studyLanguage()).length) + 1000; showSay(story.f, ms); } // (a second more than a word in passing: a story to follow; a tap on him goes on)
   }
   /** "Go and see" on a chapter's card: the creature goes to where its reward is. */
   function goSee(id) {
@@ -1181,13 +1192,11 @@ export function habitat() {
       f.x += (dx / d) * step; f.y += (dy / d) * step;
       if (Math.abs(dx) > 0.5) f.dir = dx > 0 ? 1 : -1;
     }
+    // (a Muffle talks only when tapped, or with E / Enter beside it: never as the creature walks by; the owner, 2026-11-29)
     const nowMs = performance.now();
-    if (!isEgg() && msay.hidden) {
-      const near = !story && !intro && folkHere().find((f) => f.id !== "elder" && Math.hypot(f.x - pet.x, (f.y - pet.y) * 1.5) < 30 && nowMs - f.spoke > 25000);
-      if (near) muffleSpeak(near);
-    }
     if (msayFor) {
       if (nowMs > msayUntil) { msay.hidden = true; msayFor = null; if (story) storyLine(); return; }
+      if (Math.hypot(msayFor.x - pet.x, (msayFor.y - pet.y) * 1.5) > msayFar + 24) { hideSay(); return; } // (walked away)
       const half = (msay.offsetWidth / Math.max(1, canvas.clientWidth)) * W / 2 + 2; // (kept inside the window)
       msay.style.left = `${(Math.max(half, Math.min(W - half, msayFor.x - cam())) / W) * 100}%`;
       const tall = (msay.offsetHeight / Math.max(1, canvas.clientHeight)) * H; // (its height in scene pixels: a count line can wrap)
@@ -1594,7 +1603,7 @@ export function habitat() {
     if (inCave()) caveLight(ctx, { now, w: W, h: H, known: glyphHere().known || 0, tablets: glyphHere().tablets, minis: glyphHere().mini || [] }); // (always dark in there: its own light)
     if (inCave() && awakeOn()) awakenLight(ctx, now); // (the glyph awake: its ring's light, the cave brighter)
     if (fogOn()) { const fp = fogPlace(view); const fs = fp ? fogHere(fp) : 0; if (fs > 0) fogScene(ctx, { img: yimg, place: fp, strength: fs, now }); } // (last: over the night and the lights)
-    if (lanternNight()) { // (Lantern soup: the glow, and now and then a Muffle comes to say a word)
+    if (lanternNight()) { // (Lantern soup: the glow, and now and then a Muffle comes to say a word: the dish's promise, farmuses.js)
       const g2 = ctx.createRadialGradient(pet.x, feet - 10, 2, pet.x, feet - 10, 34);
       g2.addColorStop(0, "rgba(255, 214, 120, 0.45)"); g2.addColorStop(1, "rgba(255, 214, 120, 0)");
       ctx.fillStyle = g2; ctx.fillRect(pet.x - 34, feet - 44, 68, 68);
@@ -2047,13 +2056,19 @@ export function habitat() {
   window.addEventListener("blur", keysLetGo);
   /** A tap just in front of the creature (or on it, when it is an egg), as a finger's tap is handled. */
   function tapInFront() {
-    const x = isEgg() ? (inRoom() ? ROOM.egg.x : W / 2) : pet.x + keyFace.x * 18;
-    const y = isEgg() ? feetNow() - 10 : pet.y - 8 + keyFace.y * 16;
+    // (a Muffle beside the creature, the way it faces or close by: E / Enter taps that Muffle, as a finger would)
+    const by = !isEgg() && outside() ? folkHere().map((f) => ({ f, d: Math.hypot(f.x - pet.x, (f.y - pet.y) * 1.5), ahead: (f.x - pet.x) * keyFace.x + (f.y - pet.y) * keyFace.y }))
+      .filter((m) => m.d < 34 && (m.ahead > -4 || m.d < 18)).sort((a, b) => a.d - b.d)[0] : null;
+    const x = by ? by.f.x : isEgg() ? (inRoom() ? ROOM.egg.x : W / 2) : pet.x + keyFace.x * 18;
+    const y = by ? by.f.y - 10 : isEgg() ? feetNow() - 10 : pet.y - 8 + keyFace.y * 16;
     const r = canvas.getBoundingClientRect();
     const at = { clientX: r.left + ((x - cam()) / W) * r.width, clientY: r.top + (y / H) * r.height, bubbles: true, button: 0 };
-    canvas.dispatchEvent(new PointerEvent("pointerdown", at));
-    canvas.dispatchEvent(new PointerEvent("pointerup", at));
-    canvas.dispatchEvent(new MouseEvent("click", { ...at, detail: 1 }));
+    keyMuffle = by ? by.f.id : null;
+    try {
+      canvas.dispatchEvent(new PointerEvent("pointerdown", at));
+      canvas.dispatchEvent(new PointerEvent("pointerup", at));
+      canvas.dispatchEvent(new MouseEvent("click", { ...at, detail: 1 }));
+    } finally { keyMuffle = null; }
   }
   /** One frame of walking by the keys held. False when no key is held (it walks its own way). */
   function keyWalk(dt, look) {
@@ -2128,6 +2143,7 @@ export function habitat() {
     const pressed = e.detail === 0 && !e.clientX && !e.clientY;
     const p = pressed ? { x: isEgg() ? (inRoom() ? ROOM.egg.x : W / 2) : pet.x, y: 0 } : scenePoint(e);
     const { x, y } = p;
+    if (msayFor) hideSay(!(story && !pressed && outside() && (muffleAt(p.x, p.y) || {}).id === "elder"));
     const cx = isEgg() ? (inRoom() ? ROOM.egg.x : W / 2) : pet.x;
     // Moving a decoration (slice 2): after "Move it", the next tap says where it goes.
     if (roomOn() && !pressed && carry && !carry.to) {
@@ -2140,7 +2156,7 @@ export function habitat() {
     }
     // A tap on the creature (prototype "dress_feed"): the boxes beside it, in every scene. A door still wins (the owner:
     // straight through it, "even with the creature standing in front of it"), and so does the farm's pen (the farm page).
-    if (dressFeedOn() && (pressed || onBody(x, y)) && !(inRoom() && !pressed && tapIn(x, y) === "door")
+    if (dressFeedOn() && (pressed || onBody(x, y)) && !keyMuffle && !(inRoom() && !pressed && tapIn(x, y) === "door")
       && !(inYard() && !pressed && tapYard(x, y) === "door") && !(inFarm() && !pressed && feature("farm_page") && inPen(x, y, ...fieldSize(game)))) {
       openActs(pressed);
       return;
@@ -2156,11 +2172,11 @@ export function habitat() {
       if (sp) { tapSpot(sp.c, sp.r); return; }
     }
     // A decoration tapped: move it (the creature carries it) or put it away.
-    const piece = roomOn() && !pressed && !onCreature(x, y) ? decorAt(x, y) : null;
+    const piece = roomOn() && !pressed && !keyMuffle && !onCreature(x, y) ? decorAt(x, y) : null;
     if (piece) { decorMenu(piece); return; }
     // A Muffle tapped: it says something (muffles.js).
-    const under = outside() && !pressed ? muffleAt(x, y) : null;
-    const mf = under && under.id === pressedMuffle ? under : null; // (a press that began on open ground walks, whoever wanders under it)
+    const under = outside() && !pressed ? (keyMuffle && folkHere().find((f) => f.id === keyMuffle)) || muffleAt(x, y) : null;
+    const mf = under && (under.id === pressedMuffle || under.id === keyMuffle) ? under : null; // (a press that began on open ground walks, whoever wanders under it)
     if (mf && mf.id === "custodian") { if (isEgg()) useThing("register"); else walkTo(COUNTER_SPOT, "use:register"); return; } // (the hall's: sign up)
     if (inYard() && festOn() && !pressed && ((mf && mf.id === FEST_HOST.id) || festivalTap(x, y))) { sfx("tick"); openFestival({ changed: () => paintHud() }); return; } // (the festival's table)
     if (mf && farmOn() && mf.id === "cook") { sfx("tick"); openCookbook({ changed: () => paintHud() }); return; } // (slice 4: the Cookbook)

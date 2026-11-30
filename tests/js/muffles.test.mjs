@@ -58,10 +58,19 @@ test("known: saved words remembered in the flashcards or well known from battles
   assert.deepEqual([...keys].sort(), ["تفاح", "موز"].sort());
 });
 
-test("habitat.js: tap a Muffle and it speaks; it speaks as the creature passes; the bubble's glyphs are pictures", () => {
+test("habitat.js: tap a Muffle (or E beside it) and it speaks, never as the creature walks by; its words stay 2.5 to 4 s and a tap or walking away puts them away; the bubble's glyphs are pictures", () => {
   const h = readFileSync(new URL("../../web/js/game/habitat.js", import.meta.url), "utf8");
   assert.ok(h.includes("if (mf) { muffleSpeak(mf); return; }"));
-  assert.ok(h.includes("Math.hypot(f.x - pet.x, (f.y - pet.y) * 1.5) < 30"));
+  // (the owner, 2026-11-29: "they should only pop up when you tap on them, not by just walking by them")
+  assert.ok(!h.includes("Math.hypot(f.x - pet.x, (f.y - pet.y) * 1.5) < 30"), "no word as the creature passes");
+  assert.ok(h.includes("keyMuffle = by ? by.f.id : null;"), "E / Enter beside a Muffle taps it");
+  // (and "the text boxes for muffles stay way too long")
+  const at = h.indexOf("const sayMs = (words) => ");
+  assert.ok(at > 0, "the bubble's time is sized to its line");
+  const sayMs = new Function(`return ${h.slice(at + "const sayMs = ".length, h.indexOf(";", at))}`)();
+  assert.equal(sayMs(1), 2500); assert.equal(sayMs(6), 3380); assert.equal(sayMs(20), 4000);
+  assert.ok(h.includes("if (msayFor) hideSay("), "a tap anywhere puts the words away");
+  assert.ok(h.includes("> msayFar + 24) { hideSay(); return; } // (walked away)"), "walking away puts them away");
   const css = readFileSync(new URL("../../web/css/app.css", import.meta.url), "utf8");
   assert.ok(css.includes('url("../game-art/muffle/glyphs.png")'));
 });
