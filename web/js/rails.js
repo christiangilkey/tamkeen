@@ -25,6 +25,7 @@ import { bare, choose, score, twistDue } from "./converse.js";
 import { goalsOf, scenario, TWIST_GOAL } from "./conversedata.js";
 import es from "./rails/es.js";
 import ar from "./rails/ar.js";
+import arLev from "./rails/ar-lev.js";
 
 /** Which scenarios suit rails: "talk" (a conversation on rails), "guided" (a guided speaking task: Level 3-4 and the
  * telling tasks), "ai" (needs an AI: open negotiation and argument). */
@@ -38,7 +39,7 @@ export const RAILS_FIT = {
   partner: "ai", neighbour: "ai", persuade: "ai", condolence: "guided", speech: "guided", proverb: "ai",
 };
 
-const SCRIPTS = { es, ar };
+const SCRIPTS = { es, ar, "ar-lev": arLev };
 
 /**
  * Which pack of scripts a language uses: its code ("es"), or for Arabic the course's own id for the kind chosen

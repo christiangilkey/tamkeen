@@ -516,3 +516,50 @@ test("Standard Arabic guided tasks and topic chats: all there, well formed, chec
   assert.equal(applyRules("ومع ذلك الحياة صعبة", "ar").text, "ومع ذلك الحياة صعبة");
   assert.equal(applyRules("بعد ذلك الرحلة", "ar").text, "بعد ذلك الرحلة");
 });
+
+// ---------------------------------------------------------------- Levantine (rails/ar-lev.js)
+import lev from "../../web/js/rails/ar-lev.js";
+
+test("Levantine scripts: well formed, Levantine vowel marks at Starter and Level 1, chosen by the kind of Arabic", () => {
+  for (const [id, sc] of Object.entries(lev.scenarios)) {
+    assert.equal(RAILS_FIT[id], "talk", `${id} is a scenario for rails`);
+    const ticked = new Set(Object.values(sc.intents).map((it) => it.goal).filter(Boolean));
+    for (const g of goalsOf(scenario(id)).map((x) => x.id)) assert.ok(ticked.has(g), `${id}: an intent ticks ${g}`);
+    const lines = [sc.open, sc.close, ...Object.values(sc.intents).map((it) => it.reply).filter(Boolean), ...Object.values(sc.nudge || {})].flat();
+    for (const l of lines) {
+      for (const [, name] of `${l[0]} ${l[1]}`.matchAll(/\{(\w+)\}/g)) assert.ok(sc.facts && sc.facts[name], `${id}: the fact {${name}} exists`);
+      if (Number(scenario(id).level) <= 1 && !/^\{\w+\}$/.test(l[0]) && l[0].split(" ").length > 1) assert.match(l[0], MARKS, `${id}: Levantine vowel marks: ${l[0]}`);
+    }
+    for (const it of Object.values(sc.intents)) assert.ok(it.examples.length >= 3, `${id}: several ways to say each meaning`);
+  }
+  assert.ok(railsFor("cafe", "ar", "lev") === lev.scenarios.cafe && railsLanguage("ar", "lev"));
+  const talk = newRails("cafe", { lang: "ar", variety: "lev", rand: dice() });
+  assert.equal(talk.pack, "ar-lev");
+  assert.match(talk.script.open[0][0], /شو بْتِشْرَب/);
+  assert.ok(lev.thresholds && lev.thresholds.accept >= 0.95);
+});
+
+test("Levantine by keywords: Levantine and Standard Arabic both understood, Levantine never corrected into Standard Arabic", async () => {
+  const runs = {
+    cafe: ["أنا بيريد قهوة", "شو في شي ناكلو؟", "قديش بدك مني؟"],
+    hotel: ["عندي حجز باسم علي", "وين الفطور؟", "في واي فاي بالأوضة؟", "أيمتى التشك أوت؟"],
+    train: ["رايح على حمص", "أيمتى في تران؟", "وين الرصيف؟", "تذكرة روحة ورجعة لو سمحت"],
+    taxi: ["عالشيراتون لو سمحت", "بعيد الطريق؟", "قديش المشوار؟"],
+    market: ["أريد كيلو تفاح من فضلك", "قديش حق الكيلو؟", "لأيمتى فاتح اليوم؟"],
+  };
+  for (const [id, lines] of Object.entries(runs)) {
+    const talk = newRails(id, { lang: "ar", variety: "lev", rand: dice() });
+    railsOpening(talk);
+    for (const l of lines) await say(talk, l);
+    assert.equal(talk.done.length, talk.goals.length, `${id}: every goal reached`);
+  }
+  const fix = (t) => applyRules(t, "ar-lev").text;
+  assert.equal(fix("هاد السيارة حلوة"), "هاي السيارة حلوة");
+  assert.equal(fix("أنا بيروح عالشغل"), "أنا بروح عالشغل");
+  assert.equal(fix("انا عم بيشتغل هلق"), "انا عم بشتغل هلق");
+  assert.equal(fix("هي بيشتغل بمستشفى"), "هي بتشتغل بمستشفى");
+  assert.equal(fix("السيارة جديد"), "السيارة جديدة", "agreement holds in Levantine too");
+  for (const ok of ["أنا أريد قهوة", "أنا بحب القهوة", "بدي روح هلق", "شو بدك؟", "أنا بيت", "هي بيروتية", "رح سافر بكرا"]) assert.equal(fix(ok), ok, `left alone: ${ok}`);
+  // Standard Arabic's rules don't run on Levantine: "أنا يروح" isn't made into Standard Arabic here
+  assert.equal(fix("أنا يحب"), "أنا يحب");
+});

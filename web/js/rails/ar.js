@@ -87,6 +87,9 @@ const rules = [
   { re: new RegExp(`(?<!${L})([وف]?(?:أنا|انا))(\\s+)ي(${L}{2,})(?!${L})`, "gu"), to: verbAfter("أ"), why: "With أنا (I), the present tense starts with أ: أنا أريد، أنا أدرس." },
   { re: new RegExp(`(?<!${L})([وف]?هي)(\\s+)ي(${L}{2,})(?!${L})`, "gu"), to: verbAfter("ت"), why: "With هي (she), the present tense starts with ت: هي تذهب، هي تعمل." },
 ];
+/** The rules that hold in the dialects too (rails/ar-lev.js): an adjective agreeing with a feminine noun, a feminine colour
+ * or هي. */
+export const AGREEMENT = [rules[1], rules[4]];
 
 // ------------------------------------------------------------------ Starter
 const FAMILY = ["ام=", "امي", "اب=", "ابي", "ابو", "والد", "اخ=", "اخي", "اخوان", "اخوه", "اخت", "اخوات", "ابن", "بنت", "ولد", "اولاد", "زوج", "جد=", "جدي",
@@ -140,7 +143,7 @@ const cafe = {
     reply: [["حَاضِرٌ!", "Right away!"], ["حَسَنًا، دَقِيقَةً وَاحِدَةً.", "All right, just a minute."]] },
     food: { goal: "g2", examples: [["مَاذَا عِنْدَكُمْ لِلْأَكْلِ؟", "What do you have to eat?"], ["هَلْ عِنْدَكُمْ طَعَامٌ؟", "Do you have food?"], ["مَا الْأَطْبَاقُ الْيَوْمَ؟", "What are today's dishes?"],
       ["أُرِيدُ أَنْ آكُلَ شَيْئًا.", "I'd like to eat something."], ["بِمَاذَا تَنْصَحُنِي لِلْأَكْلِ؟", "What do you recommend to eat?"], ["هَلْ عِنْدَكُمْ سَنْدَوِيشَاتٌ؟", "Do you have sandwiches?"]],
-    keys: [["اكل", "طعام", "اطباق", "طبق", "سندويش", "ساندويش", "تنصح", "قائمه", "منيو"]],
+    keys: [["اكل", "ناكل", "تاكل", "طعام", "اطباق", "طبق", "سندويش", "ساندويش", "تنصح", "قائمه", "منيو"]],
     reply: [["لِلْأَكْلِ عِنْدَنَا {food}.", "To eat we have {food}."]] },
     price: { goal: "g3", examples: [["كَمِ الْحِسَابُ؟", "How much is the bill?"], ["الْحِسَابُ، مِنْ فَضْلِكَ.", "The bill, please."], ["بِكَمْ هَذَا؟", "How much is this?"],
       ["كَمِ الْمَجْمُوعُ؟", "How much is the total?"], ["كَمِ الثَّمَنُ؟", "What's the price?"], ["أُرِيدُ أَنْ أَدْفَعَ.", "I'd like to pay."]],
@@ -417,7 +420,7 @@ const hotel = {
     keys: [["واي فاي", "وايفاي", "انترنت", "نت=", "كلمه السر", "كلمه المرور", "باسورد", "الشبكه", "اتصل"]], reply: [["نَعَمْ، كَلِمَةُ السِّرِّ هِيَ {wifi}.", "Yes, the password is {wifi}."]] },
     checkout: { goal: "g4", examples: [["مَتَى يَجِبُ أَنْ أُغَادِرَ الْغُرْفَةَ؟", "When do I have to leave the room?"], ["مَا مَوْعِدُ الْمُغَادَرَةِ؟", "What time is check-out?"],
       ["فِي أَيِّ سَاعَةٍ أُسَلِّمُ الْغُرْفَةَ فِي الْيَوْمِ الْأَخِيرِ؟", "At what time do I hand the room back on the last day?"], ["إِلَى مَتَى يُمْكِنُنِي أَنْ أَبْقَى فِي الْيَوْمِ الْأَخِيرِ؟", "Until when can I stay on the last day?"]],
-    keys: [["اغادر", "مغادره", "اسلم", "ابقى", "اليوم الاخير", "الخروج", "تشيك اوت"]],
+    keys: [["اغادر", "مغادره", "اسلم", "ابقى", "اليوم الاخير", "الخروج", "تشيك اوت", "التشيك اوت"]],
     reply: [["فِي الْيَوْمِ الْأَخِيرِ يَجِبُ أَنْ تُغَادِرَ الْغُرْفَةَ قَبْلَ السَّاعَةِ {out}.", "On the last day you must leave the room before {out}."]] },
   },
   nudge: { g1: [["هَلْ عِنْدَكَ حَجْزٌ؟", "Do you have a booking?"]], g2: [["هَلْ تَحْتَاجُ شَيْئًا آخَرَ؟", "Do you need anything else?"]], g3: [["شَيْءٌ آخَرُ؟", "Anything else?"]],

@@ -8932,7 +8932,7 @@ any real answer moves on, and "¿y tú?" gets the friend's own answer (`own`). A
 end of this chat." and See how it went). A typed topic still needs an AI or Copy prompt.
 
 **Arabic on rails (the owner, 2026-11-30: "We'll do Arabic Standard, then Levantine").** Packs are chosen by
-`packKey(lang, variety)`: `rails/ar.js` (Standard Arabic) for variety "", `rails/ar-lev.js` for "lev" (being written; the course
+`packKey(lang, variety)`: `rails/ar.js` (Standard Arabic) for variety "", `rails/ar-lev.js` for "lev" (Starter and Level 1 so far; the course
 ids); a dialect with no pack (Egyptian, Gulf…) gets no scripts rather than Standard Arabic in its place, and the hub is
 drawn again when the kind of Arabic changes. Lines at Starter and Level 1 carry full vowel marks, as the AI is told to
 write them; from Level 2 none. Matching ignores vowel marks (fold), takes و/ف, the article (ال، بال، لل، عال…) and one of

@@ -223,6 +223,7 @@ const SHARED = [
   "js/rails.js",                     // (its offline scripts on rails, and the understanding model)
   "js/rails/es.js",
   "js/rails/ar.js",
+  "js/rails/ar-lev.js",
   "js/understand.js",
   "vendor/transformers/transformers.min.js",
   "vendor/transformers/ort-wasm-simd-threaded.jsep.mjs",
