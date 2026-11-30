@@ -4862,6 +4862,7 @@ button.cv-chip.fix { color: var(--ink); cursor: pointer; }
 .habitat-scene .hab-acts { position: absolute; z-index: 3; display: flex; flex-direction: column; align-items: stretch; gap: var(--s-4); }
 .hab-acts[hidden] { display: none; }
 .habitat-scene:has(.hab-acts:not([hidden])) .hab-hungry { visibility: hidden; } /* (Feed is right there) */
+.habitat-scene:has(.pet-word:not(.muffle-say):not([hidden])) .hab-hungry { visibility: hidden; } /* (a pat's word over its head, a few seconds) */
 .hab-act { display: flex; align-items: center; gap: var(--s-8); min-height: 32px; padding: 0 var(--s-12); border: 0; border-radius: 0;
   clip-path: polygon(0 4px, 4px 4px, 4px 0, calc(100% - 4px) 0, calc(100% - 4px) 4px, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) calc(100% - 4px),
     calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 4px), 0 calc(100% - 4px));

@@ -1262,7 +1262,7 @@ export function habitat() {
   const said = new Set(); // words shown this round: every saved word turns up once before any comes back
   let saidLast = "";      // the one shown last, so a new round never opens with the word just seen
   function placeSay(look) {
-    const top = look.stage === "egg" ? 36 : beastHeight(look) - 4;
+    const top = look.stage === "egg" ? 36 : beastHeight(look) * creatureScale() - 4;
     const x = (look.stage === "egg" ? W / 2 : pet.x) - cam();
     say.style.left = `${(Math.max(sayHalf + 2, Math.min(W - sayHalf - 2, x)) / W) * 100}%`;
     say.style.bottom = `${(Math.min(H - sayTall - 2, H - feetNow() + top + pet.hop) / H) * 100}%`;
@@ -1311,13 +1311,14 @@ export function habitat() {
   const acts = $(".hab-acts");
   function feedSheet() { closeActs(); openFeed(game, { changed: () => paintHud(), go }); }
   function dressSheet() { closeActs(); openDressUp(game, { changed: () => paintHud(), go }); }
-  function patNow() { // (a pat: in the cottage it says a word as before; outside it only shows it is pleased, the owner:
-    // "clicking the creature shouldnt give you word popup boxes once it leaves the house")
+  function patNow() { // (a pat says one of your words over its head, in every scene, the owner, 2026-11-30: "I think
+    // petting your creature anywhere should have the word thing pop up above his head, like it does in the cottage now";
+    // a plain tap outside still only walks it there. The line about it under its name tag is the cottage's.)
     pet.napUntil = 0;
     cheer("pet");
     sfx("pet");
-    if (outside()) emote("love", 1.6);
-    else { sayWord(); showAbout(); }
+    sayWord();
+    if (!outside()) showAbout();
   }
   function openActs(byKey = false) {
     acts.replaceChildren();

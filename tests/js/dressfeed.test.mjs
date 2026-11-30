@@ -25,8 +25,10 @@ test("tapping the creature opens the boxes beside it: Feed, Dress up and Pat (no
   assert.match(habitat, /const left = x \+ gap \+ w <= W - 2 \? x \+ gap : Math\.max\(2, x - gap - w\);/);
   assert.match(habitat, /!\(inRoom\(\) && !pressed && tapIn\(x, y\) === "door"\)/);
   assert.match(habitat, /if \(!acts\.hidden\) \{ closeActs\(\); return; \}/, "a tap anywhere else puts them away");
-  // a pat outside shows it is pleased, with no word popup (the owner's rule for outside)
-  assert.match(habitat, /if \(outside\(\)\) emote\("love", 1\.6\);\n\s*else \{ sayWord\(\); showAbout\(\); \}/);
+  // a pat says a word over its head in every scene (the owner, 2026-11-30: "petting your creature anywhere should have
+  // the word thing pop up above his head, like it does in the cottage now"); the line under its name tag is the cottage's
+  assert.match(habitat, /sfx\("pet"\);\n\s*sayWord\(\);\n\s*if \(!outside\(\)\) showAbout\(\);\n\s*\}/);
+  assert.match(habitat, /const top = look\.stage === "egg" \? 36 : beastHeight\(look\) \* creatureScale\(\) - 4;/, "over its head at its size outside too");
 });
 
 test("the dresser and the Hungry tag open the same sheets", () => {
@@ -68,4 +70,8 @@ test("a colouring not earned yet opens a popup in the sheet's own look with how 
 test("the boxes are the game's raised pixel buttons", () => {
   assert.match(css, /\.hab-act \{[^}]*background: var\(--game-night-3\)/);
   assert.match(css, /\.habitat-scene:has\(\.hab-acts:not\(\[hidden\]\)\) \.hab-hungry \{ visibility: hidden; \}/);
+});
+
+test("a pat's word over its head moves the Hungry tag aside while it shows", () => {
+  assert.match(css, /\.habitat-scene:has\(\.pet-word:not\(\.muffle-say\):not\(\[hidden\]\)\) \.hab-hungry \{ visibility: hidden; \}/);
 });
