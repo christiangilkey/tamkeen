@@ -12,7 +12,7 @@ import {
 import { MAX_CREATURES, layEgg, newState, normalize } from "../../web/js/game/rules.js";
 import { build, garden, totalRate } from "../../web/js/game/idle.js";
 import { FOODS, ITEMS } from "../../web/js/game/data.js";
-import { CHIP, climb, cornerSlot, grantView, holdFor, luckText, rewardView } from "../../web/js/game/lootview.js";
+import { BIG, CHIP, bigFit, bigScale, bigWordsX, centreSlot, climb, cornerSlot, grantView, holdFor, luckText, rewardView } from "../../web/js/game/lootview.js";
 import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
@@ -485,4 +485,124 @@ test("the reviewer's chip helper never takes the place of its `say` option (v0.5
   assert.match(js, /function sayChips\(chips\)/);
   // And flip() always lets the answer buttons go, whatever goes wrong while the card turns.
   assert.match(js, /async function flip\(\) \{[\s\S]*?try \{[\s\S]*?\} finally \{\s*busy = false;\s*\}/);
+});
+
+// ----- a big find comes from the top centre and plays in the card's place (the owner, 2026-11-30: "When a big hit
+// happens, it [shouldn't] come from the right corner like the normal rolls, it should come from the center top, like
+// right below where 23 is in the picture but centered") -----
+test("a big find starts at the top centre of the card's place, and that place is all it takes up", () => {
+  // His phone, the cards under the fishing pond: the card 16 px in from each side, 90 px down the reviewer, 268 px tall.
+  const card = { left: 16, top: 90, width: 380, height: 268 };
+  const at = centreSlot({ card });
+  assert.deepEqual(at, { top: 90 + CHIP.top, box: card });
+  assert.ok(!("left" in at) && !("right" in at), "neither side: reveal() centres it");
+  assert.equal(centreSlot({ card: { left: 15.6, top: 89.5, width: 380.2, height: 267.7 } }).box.width, 380, "whole pixels");
+  // The reviewer asks for that place for a big find, and for the corner only for the small ones.
+  const js = readFileSync(new URL("../../web/js/pages/review.js", import.meta.url), "utf8");
+  const bigSlot = /function bigSlot\(\) \{[\s\S]*?\n  \}/.exec(js)[0];
+  assert.match(bigSlot, /centreSlot\(\{ card: \{ left: w\.left - all\.left \+ card\.offsetLeft, top: w\.top - all\.top \+ card\.offsetTop,\s+width: card\.offsetWidth, height: card\.offsetHeight \} \}\)/,
+    "the card's own box, measured as the corner's is");
+  assert.match(js, /if \(told\.big && !closed\) \{[^\n]*\n\s+showing = reveal\(lootHost, lucky, \{ \.\.\.\(bigSlot\(\) \|\| \{\}\) \}\);/);
+  assert.doesNotMatch(js, /reveal\(lootHost, lucky, \{ \.\.\.\(slot\(\)/, "a big find no longer starts in the corner");
+  assert.match(js, /if \(!out\.big\) out\.main = \(place\) => reveal\(lootHost, lucky, \{ \.\.\.place, also: xp \}\);/, "small finds keep the corner");
+  assert.match(js, /card\.style\.visibility = "hidden";\s+if \(told\.big && !closed\)/, "it plays once the answered card has gone, before the next is dealt");
+});
+
+test("a big reveal is made to fit its box: full size where there is room, smaller and with fewer lines where there isn't", () => {
+  // The words under the tile, as tall as the page would make them: each line's height grows with the size.
+  const LINES = { rank: [24, 50], odds: [16, 22], prize: [20, 49], why: [21, 32], hint: [25, 41] };
+  const words = (wideOver = 2) => (size, left) => ({
+    height: Object.entries(LINES).filter(([name]) => !left.includes(name)).reduce((n, [, [low, high]]) => n + low + (high - low) * size, 0),
+    wide: size > wideOver,
+  });
+  const column = (f) => BIG.pill * f.scale + (f.wordsY - f.restY - (BIG.pill * f.scale) / 2) + words()(f.size, f.left).height;
+  // A whole phone screen (a mini-game's reveal): as it has always been, the tile twice as big, a little above the middle.
+  const tall = bigFit({ height: 800, top: 8, words: words() });
+  assert.deepEqual([tall.size, tall.scale, tall.left, tall.fits], [1, 2, [], true]);
+  assert.equal(tall.restY, Math.round(800 * BIG.rest));
+  assert.equal(tall.wordsY - tall.restY, 74, "the words start 74 px under the tile's centre, as before");
+  // The card's place in the plain reviewer (680 px): still full size.
+  assert.equal(bigFit({ height: 680, top: 16, words: words() }).size, 1);
+  // The card's place under the pond on his phone (268 px, an 8 px frame): smaller, without "Tap to continue".
+  const docked = bigFit({ height: 268, rim: 8, top: 16, words: words() });
+  assert.ok(docked.fits && docked.size > 0.3 && docked.size < 1, `smaller, not tiny (${docked.size})`);
+  assert.deepEqual(docked.left, ["hint"]);
+  assert.ok(docked.restY - (BIG.pill * docked.scale) / 2 >= 8, "the tile stays inside the frame");
+  assert.ok(docked.wordsY + words()(docked.size, docked.left).height <= 268 - 8, "the words end inside the frame");
+  assert.ok(column(docked) > 268 - 16 - 2 * BIG.pad - 12, "and it is as big as fits, not smaller");
+  assert.ok(docked.restY < 268 / 2, "in a short box the tile keeps to the top, where it started");
+  assert.equal(docked.row, false, "the tile over its words");
+  // Shorter still (a small phone: the card's place there is some 130 px): the tile to one side, its words beside
+  // it, in the middle of the box's height. Every line but "Tap to continue" is still there, and bigger than it
+  // could be with the tile above.
+  const small = bigFit({ height: 130, rim: 8, top: 16, words: words() });
+  assert.deepEqual([small.row, small.left, small.fits, small.restY], [true, ["hint"], true, 65]);
+  assert.ok(small.size > 0.2, `not tiny (${small.size})`);
+  assert.ok(BIG.pill * small.scale <= 130 - 16 - 2 * BIG.pad && words()(small.size, small.left).height <= 130 - 16 - 2 * BIG.pad, "both inside the frame");
+  assert.equal(bigWordsX(small.size, 8), Math.round(8 + BIG.pad + BIG.side + BIG.pill * bigScale(small.size) + BIG.rowGap), "the words start after the tile");
+  // Shorter still: what made the luck goes, then the odds.
+  assert.deepEqual(bigFit({ height: 100, rim: 8, top: 16, words: words() }).left, ["hint", "why"]);
+  // No room at all: the smallest of everything, and it says so.
+  const none = bigFit({ height: 90, rim: 8, top: 16, words: words() });
+  assert.deepEqual([none.size, none.fits, none.left, none.row], [0, false, BIG.drop, true]);
+  // A line too wide for the box (a long tier name in another language) is made smaller too, however tall the box.
+  const long = bigFit({ height: 800, top: 8, words: words(0.5) });
+  assert.ok(long.size <= 0.5 && long.fits, `smaller letters for a line too wide (${long.size})`);
+  // The sizes are steady: more room never gives a smaller reveal.
+  let last = -1;
+  for (let h = 80; h <= 700; h += 10) {
+    const f = bigFit({ height: h, rim: 8, top: 16, words: words() });
+    const score = (f.row ? 0 : 100) + (BIG.drop.length - f.left.length) * 10 + f.size;
+    assert.ok(score >= last, `no smaller at ${h} px`);
+    last = score;
+  }
+});
+
+test("a big reveal darkens only its box, takes taps everywhere, and covers neither the stats row nor the answer buttons", () => {
+  const css = (file) => readFileSync(new URL(`../../web/css/${file}`, import.meta.url), "utf8");
+  const app = css("app.css"), review = css("review.css");
+  const js = readFileSync(new URL("../../web/js/game/reveal.js", import.meta.url), "utf8");
+  // reveal() builds the box, and puts it where it was told (all of the host when it wasn't).
+  assert.match(js, /<div class="loot-box"><div class="loot-clip"><div class="loot-flash"><\/div><div class="loot-rays"><\/div><\/div>/);
+  assert.match(js, /const area = big && opts\.box \?/);
+  assert.match(js, /root\.style\.setProperty\(`--loot-\$\{name\}`, `\$\{v\}px`\)/);
+  assert.match(app, /\.loot-box \{ position: absolute; left: var\(--loot-bx, 0px\); top: var\(--loot-by, 0px\); width: var\(--loot-bw, 100%\); height: var\(--loot-bh, 100%\);/);
+  assert.match(app, /\.loot-box::before \{[^}]*background: var\(--game-night-2\); opacity: 0;/, "the dark is the box's, not the host's");
+  assert.doesNotMatch(app, /\.loot\.show::before/, "nothing darkens the whole host any more");
+  // A tap anywhere on the host still hurries it or puts it away (the buttons under it are an answered card's).
+  assert.match(app, /\.loot\.show \{ inset: 0; left: 0; top: 0; transform: none; pointer-events: auto;/);
+  assert.match(js, /root\.addEventListener\("pointerdown", \(e\) => \{ e\.preventDefault\(\); e\.stopPropagation\(\); done\.skip\(\); \}\);/);
+  // It is fitted before anything shows, with the words it will land on, and the stylesheet follows the size chosen.
+  assert.match(js, /paint\(tier\);\s+words\.hidden = false;\s+words\.style\.visibility = "hidden";\s+const fitted = bigFit\(/);
+  for (const name of ["--loot-f", "--loot-s", "--loot-cy", "--loot-wy", "--loot-dy"]) assert.ok(js.includes(`root.style.setProperty("${name}"`), `${name} is set`);
+  assert.match(app, /\.loot\.show\.big \.loot-pill \{ transform: translate\(calc\(-50% \+ var\(--loot-rx, 0px\)\), var\(--loot-dy, 30vh\)\) scale\(var\(--loot-s, 2\)\);/);
+  // Side by side (a box too short for the tile over its words): the words beside the tile, on the reading side.
+  assert.match(js, /root\.classList\.toggle\("row", !!row\);\s+if \(row\) root\.style\.setProperty\("--loot-wx", `\$\{bigWordsX\(size, rim\)\}px`\);/);
+  assert.match(js, /const from = getComputedStyle\(root\)\.direction === "rtl" \? 1 : -1;/, "the tile on the right in Arabic");
+  assert.match(app, /\.loot\.show\.row \.loot-big \{[^}]*inset-inline: var\(--loot-wx, 50%\) calc\(var\(--loot-rim, 0px\) \+ var\(--s-4\)\);\s+display: flex; flex-direction: column; justify-content: center;/);
+  assert.match(app, /\.loot\.show \.loot-big \{[^}]*top: var\(--loot-wy, calc\(var\(--loot-cy, 34%\) \+ 74px\)\);/);
+  assert.match(app, /\.loot-rank \{ font-size: calc\(var\(--fs-20\) \+ var\(--loot-f, 1\) \* \(clamp\(32px, 10vw, 58px\) - var\(--fs-20\)\)\);/, "full size at 1, as it was");
+  for (const line of BIG.drop) assert.ok(app.includes(`.loot.no-${line} .loot-${line}`), `a line left out is hidden: ${line}`);
+  assert.equal(BIG.pill, CHIP.height, "the tile grows from the chip it starts as");
+  // In the reviewer the box is the card's shape, dark from the first moment (the card's place never looks left
+  // empty); beside a game it wears the game's stepped frame, and the flash and rays keep inside the frame's rim.
+  assert.match(review, /\.rv-loot \.loot-box \{ border-radius: 24px; \}/);
+  assert.equal(/\.rv-card \{\s+position: relative; border-radius: (\d+)px/.exec(review)[1], "24", "the card's own corners");
+  assert.match(review, /\.rv-loot \.loot\.show \.loot-box::before \{ opacity: 1;/);
+  assert.match(review, /\.rv-docked \.rv-loot \.loot-box \{ border-radius: 0; --loot-rim: 8px; \}/);
+  assert.match(review, /\.rv-docked \.rv-loot \.loot-box::before \{[^}]*border-image: url\("\.\.\/game-art\/ui\/panel_step_dark\.png"\) 3 fill \/ 12px stretch;/);
+  assert.match(app, /\.loot-clip \{ position: absolute; inset: var\(--loot-rim, 0px\);/);
+  // Less motion: the sizes tried while fitting are measured as they are, not as they were (the app makes every change
+  // of style over a hundredth of a millisecond then, and a size read back at once was the old one: the find came out
+  // a third of the size it had room for).
+  assert.match(js, /root\.classList\.add\("fitting"\);[^\n]*\n\s+paint\(tier\);/);
+  assert.match(js, /words\.style\.visibility = "";\s+root\.classList\.remove\("fitting"\);/);
+  const fit = /function fit\(root, room = Infinity\) \{[\s\S]*?\n\}/.exec(js)[0];
+  assert.ok(fit.indexOf('classList.add("fitting")') > 0 && fit.indexOf('classList.add("fitting")') < fit.indexOf('"stack"') && fit.indexOf('classList.remove("fitting")') > fit.indexOf('"brief"'),
+    "a chip's words too");
+  assert.match(app, /\.loot\.fitting :is\(\.loot-pill, \.loot-tile, \.loot-words, \.loot-words \*, \.loot-big, \.loot-big \*\) \{ transition: none !important; \}/);
+  assert.match(app, /\*, \*::before, \*::after \{ animation-duration: \.01ms !important; transition-duration: \.01ms !important; \}/, "the rule that made them lag");
+  // Less motion: no fade, no flight.
+  assert.match(review, /@media \(prefers-reduced-motion: reduce\) \{ \.rv-loot \.loot\.show \.loot-box::before \{ animation: none; \} \}/);
+  assert.match(app, /\.loot-flip, \.loot\.show \.loot-pill, \.loot-box::before \{ transition: none; \}/);
 });

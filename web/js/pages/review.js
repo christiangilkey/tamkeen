@@ -27,7 +27,7 @@ import { canSay } from "../cardvoice.js";
 import { addReadings } from "../lexicon/readings.js";
 import { getGame, reward, rollCard, trackStudy } from "../game/game.js";
 import { BOSS_TIER, DUE_LUCK, EPIC, GOLDEN_LUCK, GOLDEN_MS, STREAK_STEPS, TIERS, golden, isBoss, lootState, luckFor } from "../game/loot.js";
-import { cornerSlot, notice, reveal, tierBadge } from "../game/reveal.js";
+import { centreSlot, cornerSlot, notice, reveal, tierBadge } from "../game/reveal.js";
 import { clock as luckClock, openLuck } from "../game/luck.js";
 import { gameOn } from "../components/gameswitch.js";
 import { icon as gameIcon } from "../game/render.js";
@@ -311,7 +311,8 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
   // What an answer earned is shown in the one place on a card that is always empty: its top corner on the far
   // side from the status badge, level with the badge (the owner: "so they do not cover any information on the
   // screen"). One chip at a time, each after the last. Turning the card puts them all away: the back has no
-  // empty corner. A big find doesn't go there: it plays on the empty table, between two cards.
+  // empty corner. A big find (Epic and better) doesn't go there: it plays in the card's own place, between two
+  // cards, starting at that place's top centre (bigSlot).
   let feed = [];                     // chips waiting their turn: (place) => the chip's Promise
   let feeding = null;                // the chip showing now
   const pause = (ms) => new Promise((done) => setTimeout(done, ms));
@@ -329,6 +330,17 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
       host: { width: all.width },
       badge: badge ? badge.offsetWidth : 0, free: first ? first.offsetTop - face.scrollTop : Infinity,
       rtl: getComputedStyle(el).direction === "rtl" });
+  }
+  /** Where a big find plays (game/lootview.js centreSlot): the card's own box, empty between two cards, its tile
+   * starting at that box's top centre, just under the speed streak's line. The owner, 2026-11-30: "When a big hit
+   * happens, it [shouldn't] come from the right corner like the normal rolls, it should come from the center top".
+   * Nothing round the card is covered: not that line, not the answer buttons. Null with no card's place there. */
+  function bigSlot() {
+    const wrap = $(".rv-wrap");
+    if (wrap.hidden) return null;
+    const w = wrap.getBoundingClientRect(), all = el.getBoundingClientRect();  // (the card's own box, as slot() takes it)
+    return centreSlot({ card: { left: w.left - all.left + card.offsetLeft, top: w.top - all.top + card.offsetTop,
+      width: card.offsetWidth, height: card.offsetHeight } });
   }
   /** Show the next chip waiting, if the card's front is there to show it on. */
   function nextChip() {
@@ -1056,8 +1068,8 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
     stamp.style.opacity = "";
     // The answered card has gone. Until the next one is drawn, the table is empty (the card's box stays, unseen).
     card.style.visibility = "hidden";
-    if (told.big && !closed) {  // a big find plays here, where it covers nothing, and the next card waits for it
-      showing = reveal(lootHost, lucky, { ...(slot() || {}) });
+    if (told.big && !closed) {  // a big find plays in the card's place, where it covers nothing, and the next card waits for it
+      showing = reveal(lootHost, lucky, { ...(bigSlot() || {}) });
       await showing;
       showing = null;
     }

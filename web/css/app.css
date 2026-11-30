@@ -1464,7 +1464,8 @@ html[dir="rtl"] .continue-bar > i { margin-inline-start: 0; } /* (fills from the
 
 /* ---------- creature game: the reveal of a roll (js/game/reveal.js) ---------- */
 /* A tile that lands face down, climbs the tiers one colour at a time and turns over. Small ones are a chip at
-   the top of their host; Epic and better dim the host and come to the middle. --tier is the colour showing. */
+   the top of their host; Epic and better darken their box (the host, or the part of it reveal() was given) and
+   grow there. --tier is the colour showing. */
 #loot-layer { position: fixed; inset: 0; z-index: 85; pointer-events: none; }
 .loot { position: absolute; left: 50%; top: var(--loot-top, 8px); z-index: 3; transform: translateX(-50%); pointer-events: none; --tier: var(--game-grey); }
 .loot-pill { display: flex; align-items: center; box-sizing: border-box; max-width: var(--loot-max, none); padding: 4px; /* (exact: game/loot.js CHIP sizes the chip from it) */ border-radius: var(--r-s); background: var(--game-night-2); border: 2px solid var(--tier); color: var(--game-on); animation: loot-in .18s cubic-bezier(.3, 1.7, .5, 1) both; }
@@ -1515,18 +1516,25 @@ html[dir="rtl"] .continue-bar > i { margin-inline-start: 0; } /* (fills from the
 .loot-bit { position: absolute; z-index: 4; border-radius: var(--r-s); pointer-events: none; animation: loot-bit 1s cubic-bezier(.1, .7, .3, 1) both; }
 @keyframes loot-bit { from { transform: translate(-50%, -50%) scale(.4); opacity: 1; } 65% { opacity: 1; } to { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) rotate(200deg) scale(1); opacity: 0; } }
 
-/* A big reveal fills its host. Before it breaks out it looks like any chip. */
-.loot.show { inset: 0; left: 0; top: 0; transform: none; pointer-events: auto; overflow: hidden; overflow: clip; cursor: pointer; touch-action: none; }
-.loot.show::before { content: ""; position: absolute; inset: 0; background: var(--game-night-2); opacity: 0; transition: opacity .35s; }
-.loot.show.big::before { opacity: .93; }
+/* A big reveal takes its whole host's taps (one anywhere hurries it, or puts it away), and plays in a box inside
+   it: all of the host, or the part reveal() was given (a card's place, so that nothing round the card is covered:
+   lootview.js centreSlot). Before it breaks out it looks like any chip. In a box too short for its full size
+   everything shrinks together: --loot-f runs from 1 (full) to 0, --loot-s is the tile's size; in one shorter still
+   the tile rests to one side (--loot-rx from the middle) with its words beside it (.row). All from lootview.js bigFit. */
+.loot.show { inset: 0; left: 0; top: 0; transform: none; pointer-events: auto; cursor: pointer; touch-action: none; }
+.loot-box { position: absolute; left: var(--loot-bx, 0px); top: var(--loot-by, 0px); width: var(--loot-bw, 100%); height: var(--loot-bh, 100%); overflow: hidden; overflow: clip; }
+.loot-box::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--game-night-2); opacity: 0; transition: opacity .35s; }
+.loot.show.big .loot-box::before { opacity: .93; }
+/* (the flash, the rays and the burst keep inside the box, and inside its frame where it has one: --loot-rim) */
+.loot-clip { position: absolute; inset: var(--loot-rim, 0px); border-radius: inherit; overflow: hidden; overflow: clip; pointer-events: none; }
 .loot.show .loot-pill { position: absolute; left: 50%; top: var(--loot-top, 8px); z-index: 2; transform: translateX(-50%); animation: none;
   transition: transform .4s cubic-bezier(.3, 1.45, .5, 1), background-color .2s, border-color .2s; }
-.loot.show.big .loot-pill { transform: translate(-50%, var(--loot-dy, 30vh)) scale(2); background: transparent; border-color: transparent; }
+.loot.show.big .loot-pill { transform: translate(calc(-50% + var(--loot-rx, 0px)), var(--loot-dy, 30vh)) scale(var(--loot-s, 2)); background: transparent; border-color: transparent; }
 /* (from a corner: the same flight, by the distance reveal.js measured) */
 .loot.show.at-left, .loot.show.at-right { left: 0; right: 0; }
 .loot.show.at-left .loot-pill { left: var(--loot-x, 8px); transform: none; transform-origin: 50% 50%; }
 .loot.show.at-right .loot-pill { left: auto; right: var(--loot-x, 8px); transform: none; transform-origin: 50% 50%; }
-.loot.show.big.at-left .loot-pill, .loot.show.big.at-right .loot-pill { transform: translate(var(--loot-dx, 0px), var(--loot-dy, 30vh)) scale(2); }
+.loot.show.big.at-left .loot-pill, .loot.show.big.at-right .loot-pill { transform: translate(var(--loot-dx, 0px), var(--loot-dy, 30vh)) scale(var(--loot-s, 2)); }
 .loot.show .loot-words { display: none; }
 /* Waiting on a tier, the tile trembles: harder the higher it has climbed. */
 .loot.show.big:not(.open) .loot-tile { animation: loot-tremble .1s linear infinite; }
@@ -1542,7 +1550,7 @@ html[dir="rtl"] .continue-bar > i { margin-inline-start: 0; } /* (fills from the
 .loot.show.open .loot-flash { animation: loot-flash .6s ease-out; }
 @keyframes loot-flash { from { opacity: .45; } to { opacity: 0; } }
 /* Legendary and better: rays in the tier's colour turning slowly behind the tile. */
-.loot.show.open .loot-rays { display: block; position: absolute; left: 50%; top: var(--loot-cy, 34%); z-index: 1; width: 150vmax; height: 150vmax; margin: -75vmax 0 0 -75vmax;
+.loot.show.open .loot-rays { display: block; position: absolute; left: calc(50% + var(--loot-rx, 0px)); top: calc(var(--loot-cy, 34%) - var(--loot-rim, 0px)); z-index: 1; width: 150vmax; height: 150vmax; margin: -75vmax 0 0 -75vmax;
   background: repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--tier) 30%, transparent) 0deg 9deg, transparent 9deg 30deg);
   -webkit-mask-image: radial-gradient(circle, var(--game-black) 0, transparent 46%); mask-image: radial-gradient(circle, var(--game-black) 0, transparent 46%);
   opacity: 0; pointer-events: none; }
@@ -1550,16 +1558,23 @@ html[dir="rtl"] .continue-bar > i { margin-inline-start: 0; } /* (fills from the
 .loot.show.open[data-tier="7"] .loot-rays, .loot.show.open[data-tier="8"] .loot-rays, .loot.show.open[data-tier="9"] .loot-rays { opacity: 1; animation: loot-turn 26s linear infinite, loot-rise .5s ease-out; }
 @keyframes loot-turn { to { transform: rotate(360deg); } }
 @keyframes loot-rise { from { opacity: 0; } }
-.loot.show .loot-big { display: block; position: absolute; left: 0; right: 0; top: calc(var(--loot-cy, 34%) + 74px); z-index: 2; padding: 0 var(--s-24); text-align: center; color: var(--game-on); animation: loot-up .34s cubic-bezier(.2, 1.4, .4, 1) both; }
+.loot.show .loot-big { display: block; position: absolute; left: 0; right: 0; top: var(--loot-wy, calc(var(--loot-cy, 34%) + 74px)); z-index: 2; padding: 0 calc(var(--s-12) + var(--loot-f, 1) * var(--s-12)); text-align: center; color: var(--game-on); animation: loot-up .34s cubic-bezier(.2, 1.4, .4, 1) both; }
+/* (side by side: the words fill the box's height beside the tile, their lines in its middle, starting from the tile) */
+.loot.show.row .loot-big { top: var(--loot-rim, 0px); bottom: var(--loot-rim, 0px); left: auto; right: auto; inset-inline: var(--loot-wx, 50%) calc(var(--loot-rim, 0px) + var(--s-4));
+  display: flex; flex-direction: column; justify-content: center; padding: 0; text-align: start; }
 .loot.show .loot-big[hidden] { display: none; }
 @keyframes loot-up { from { transform: translateY(18px) scale(.9); opacity: 0; } }
-.loot-rank { font-size: clamp(32px, 10vw, 58px); font-weight: 700; line-height: var(--lh-head); letter-spacing: .04em; text-transform: uppercase; color: var(--tier); }
-.loot-odds { margin-top: var(--s-4); font-size: var(--fs-14); font-weight: 700; opacity: .7; font-variant-numeric: tabular-nums; }
-.loot-title { margin-top: var(--s-16); font-size: var(--fs-16); font-weight: 700; opacity: .9; }
-.loot-prize { margin-top: var(--s-16); font-size: clamp(19px, 5.4vw, 24px); font-weight: 700; line-height: var(--lh-text); }
+/* (each size and gap is its full one at --loot-f 1, and the smallest that still reads at 0) */
+.loot-rank { font-size: calc(var(--fs-20) + var(--loot-f, 1) * (clamp(32px, 10vw, 58px) - var(--fs-20))); font-weight: 700; line-height: var(--lh-head); letter-spacing: .04em; text-transform: uppercase; color: var(--tier); }
+.loot-odds { margin-top: calc(var(--loot-f, 1) * var(--s-4)); font-size: calc(var(--fs-12) + var(--loot-f, 1) * (var(--fs-14) - var(--fs-12))); font-weight: 700; opacity: .7; font-variant-numeric: tabular-nums; }
+.loot-title { margin-top: calc(var(--s-4) + var(--loot-f, 1) * var(--s-12)); font-size: calc(var(--fs-14) + var(--loot-f, 1) * (var(--fs-16) - var(--fs-14))); font-weight: 700; opacity: .9; }
+.loot-prize { margin-top: calc(var(--s-4) + var(--loot-f, 1) * var(--s-12)); font-size: calc(var(--fs-16) + var(--loot-f, 1) * (clamp(19px, 5.4vw, 24px) - var(--fs-16))); font-weight: 700; line-height: calc(var(--lh-head) + var(--loot-f, 1) * (var(--lh-text) - var(--lh-head))); }
 .loot-title:not([hidden]) + .loot-prize { margin-top: var(--s-4); }
-.loot-why { margin-top: var(--s-12); font-size: var(--fs-14); font-weight: 600; opacity: .72; }
-.loot-hint { margin-top: var(--s-24); font-size: var(--fs-12); opacity: 0; animation: loot-hint .4s ease 1.1s forwards; }
+.loot-why { margin-top: calc(var(--s-4) + var(--loot-f, 1) * var(--s-8)); font-size: calc(var(--fs-12) + var(--loot-f, 1) * (var(--fs-14) - var(--fs-12))); font-weight: 600; opacity: .72; }
+.loot-why:empty { display: none; }
+.loot-hint { margin-top: calc(var(--s-8) + var(--loot-f, 1) * var(--s-16)); font-size: var(--fs-12); opacity: 0; animation: loot-hint .4s ease 1.1s forwards; }
+/* (the lines a short box has no room for: lootview.js BIG.drop) */
+.loot.no-hint .loot-hint, .loot.no-why .loot-why, .loot.no-odds .loot-odds { display: none; }
 @keyframes loot-hint { to { opacity: .55; } }
 /* The two rarest shimmer through every colour. */
 .loot.show.open[data-tier="8"] .loot-rank, .loot.show.open[data-tier="9"] .loot-rank { background: linear-gradient(90deg, var(--alert), var(--gold), var(--game-heal), var(--glow), var(--el-dusk), var(--alert)); background-size: 300% 100%;
@@ -1567,6 +1582,10 @@ html[dir="rtl"] .continue-bar > i { margin-inline-start: 0; } /* (fills from the
 @keyframes loot-shimmer { to { background-position: 300% 0; } }
 .loot.quake { animation: loot-quake .5s linear; }
 @keyframes loot-quake { 15% { transform: translate(-7px, 4px); } 30% { transform: translate(6px, -5px); } 45% { transform: translate(-5px, -3px); } 60% { transform: translate(4px, 4px); } 80% { transform: translate(-2px, 1px); } }
+/* While a reveal's words are being measured to make them fit (reveal.js fit and bigFit) their sizes change at once.
+   For someone who has asked for less motion every change is made over a hundredth of a millisecond (the rule under
+   "prefers-reduced-motion" far above), so a size read back straight away was still the old one, and the fit was wrong. */
+.loot.fitting :is(.loot-pill, .loot-tile, .loot-words, .loot-words *, .loot-big, .loot-big *) { transition: none !important; }
 /* A chip that only says something (reveal.js notice): no flip. */
 .loot.note .loot-face { border-width: 0; background: transparent; }
 /* The Luck sheet (js/game/luck.js). */
@@ -1583,7 +1602,7 @@ html[dir="rtl"] .continue-bar > i { margin-inline-start: 0; } /* (fills from the
 @media (prefers-reduced-motion: reduce) {
   .loot-pill, .loot-tile, .loot-tile.bump, .loot.open .loot-words, .loot.show .loot-big, .loot.quake, .loot-hint, .loot-rank,
   .loot.show.open .loot-flash, .loot.show.open .loot-rays, .loot.show.big:not(.open) .loot-tile, .loot.show.open .loot-tile { animation: none !important; }
-  .loot-flip, .loot.show .loot-pill, .loot.show::before { transition: none; }
+  .loot-flip, .loot.show .loot-pill, .loot-box::before { transition: none; }
   .loot-hint { opacity: .55; }
   .loot-bit { display: none; }
 }

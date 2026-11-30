@@ -8701,6 +8701,60 @@ of the black space below the timing bar so as to not cover anything and utilize 
   Not checked on a real phone.
 - No new interface strings. Tests: tests/js/loot.test.mjs (24).
 
+### Review rolls: a big find comes from the top centre and plays in the card's place (2026-11-30; the owner's request)
+His words, with a phone screenshot of the cards under the fishing pond (a "?" tile in the right corner under the speed
+streak's line, the card's place empty, the answer buttons under it): "When a big hit happens, it [shouldn't] come from
+the right corner like the normal rolls, it should come from the center top, like right below where 23 is in the picture
+but centered".
+- **Where the line is**: a "big hit" is **Epic and better** (loot.js `EPIC`, tiers 3 to 9: Epic, Legendary, Mythic,
+  Ancient, Celestial, Cosmic, Eternal; at plain luck about 1 answer in 31). Common, Uncommon and Rare stay chips in the
+  card's corner, unchanged.
+- **Why the card's place looked empty**: on purpose, not a bug. The answered card has flown off, and the next card is
+  only dealt once the find is put away, so a big find never lies over a word to read (review.js: `card.style.visibility
+  = "hidden"`, then `await showing`). What looked wrong was a lone tile in the corner of that empty place. Now the place
+  itself turns into the find's dark panel from the first moment, so it never looks left empty.
+- **What plays now** (pages/review.js `bigSlot()` → lootview.js `centreSlot({card})` → `reveal(lootHost, lucky, {top,
+  box})`): the box is the card's own box (measured as `slot()` measures it: the wrap's place plus `card.offsetLeft /
+  offsetTop / offsetWidth / offsetHeight`). The tile starts centred, `CHIP.top` under the card's top edge, i.e. just under
+  the speed streak's line; it climbs, grows and lands inside the box, with the tier, the odds, the reward and what made
+  the luck under it. Nothing outside the box is darkened: not the top bar, not the speed streak's line, not the answer
+  buttons. A tap anywhere on the reviewer (or Space, Enter, Escape, the controller's button) still hurries it or puts it
+  away: the reveal's root still fills `.rv-loot` and takes the taps, only its picture is inside the box.
+- **reveal.js `opts.box`** `{left, top, width, height}` within the host: the part a big reveal plays in. Without it the
+  box is the whole host, as before (the fishing pond's and the farm's own reveals are unchanged). A big reveal's markup
+  is now `.loot.show > .loot-box > (.loot-clip > .loot-flash, .loot-rays, the burst) + .loot-pill + .loot-big`; the dark
+  is `.loot-box::before` (it was `.loot.show::before`), and `.loot-clip` keeps the flash, rays and burst inside the box
+  (and inside a frame's rim: `--loot-rim`). Chips have no box; their markup is the pill alone.
+- **Made to fit** (lootview.js `bigFit({height, rim, top, words})`, pure, tested; reveal.js measures the words on the
+  page before anything shows): full size where there is room (the plain reviewer's card is 680 px tall: the old look,
+  tile twice as big, resting 34% down). In a shorter box everything shrinks together (`--loot-f` 1 → 0 drives the font
+  sizes and gaps in app.css, `--loot-s` the tile, 2 → 1.1), first keeping "Tap to continue", then without it. His phone
+  under the pond: box 380 x 268, size about 0.63, tile 80 px. Where even the smallest doesn't fit one over the other (a
+  360 x 640 phone: the box is 130 px tall), the tile rests to one side and the words beside it (`.loot.row`, on the right
+  in Arabic), leaving out what made the luck and then the odds only if they must. A line too wide for the box (a long
+  tier name in another language) also makes it smaller. `fits: false` only under about 95 px.
+- **Looks**: in the plain reviewer the panel has the card's own corners (24 px) in the game's night colour; beside a
+  game it wears the dark stepped frame the card there wears (`panel_step_dark.png`), always the dark one, because the
+  tiers' colours are made for a dark ground. Reduced motion: no fade, no flight, the result at once (as before).
+- **Measuring with reduced motion** (a trap for anything that sets a size and reads it back): app.css has
+  `@media (prefers-reduced-motion: reduce) { * { transition-duration: .01ms !important } }`, and every element's
+  `transition-property` is `all`, so a font size changed through a class or a custom property is NOT there when read
+  back in the same breath: it arrives a frame later. bigFit's tries were all measured at the first size, and the find
+  came out a third as big as it had room for. While measuring, the reveal now wears `.loot.fitting`, which switches
+  transitions off for its pill, tile and words (app.css). reveal.js `fit()` (a chip's words) wears it too: by the same
+  lag a chip that needed one step of shrinking would have been given all of them with reduced motion (not checked
+  on a chip, only reasoned from the same cause).
+- **Checked** in a hidden browser against the app's own server on a fresh test folder never signed in to Drive
+  (`google_email` empty), measuring that the box is exactly the card's, that it touches neither `.rv-top`, the speed
+  line nor an answer button, that the tile is centred and every word is inside. Plain reviewer: 412 x 915 (English,
+  Arabic, light theme, reduced motion), 1280 x 800, 915 x 412. Beside the pond: 412 x 915 (English, Arabic, German,
+  light theme, reduced motion), 375 x 667, 360 x 640 (English, Arabic: side by side), 1280 x 800. Beside the farm:
+  412 x 915, 1280 x 800. Tiers from Epic to Eternal. The pond's and the farm's own big reveals (no box) measured the
+  same as before. Script: side-session notes, `review-rolls-bigfind.py` (it starts the server itself; `--where
+  review|pond|farm`, `--script check|film|hosts`, `--motion reduce`, `--theme light`, `--lang`). Not checked on a real
+  phone. (The script's test folder gives 50 new cards a day: wipe it when "no big reveal" comes back.)
+- No new interface strings. Tests: tests/js/loot.test.mjs (27; three new).
+
 ## DLI classes: students share a last name and weekly numbers; teachers see their classes; the owner sees everyone (2026-11-14; main chat; database NOT applied)
 The owner's decisions (2026-11-14): teacher access by a code he hands out, checked by the database; teachers see study
 numbers only; students show by last name; sharing with him is REQUIRED to use DLI content (so DLI now needs the Google
