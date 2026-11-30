@@ -578,7 +578,6 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
       <span class="rv-kind ${kind[0]}">${kind[1]}</span>
       <div class="rv-meaning"${p.meaning.length > 34 ? ` style="font-size:clamp(22px, 5.8vw, 30px)"` : ""}>${esc(p.meaning)}</div>
       ${p.sentence.length ? `<div class="rv-sentence">${p.sentence.map(([text, hit]) => (hit ? `<b>${esc(text)}</b>` : esc(text))).join("")}</div>` : ""}
-      <div class="rv-hint">Say the word to yourself, then turn the card</div>
       ${boss ? `<div class="rv-boss-note">Remember it and it pays at least ${TIERS[BOSS_TIER].name}</div>` : ""}
     </div>`;
     actions.innerHTML = `<button type="button" class="rv-show"><span>Show the word <kbd>Space</kbd></span></button>`;

@@ -31240,11 +31240,6 @@
   "f": "web/js/pages/review.js"
  },
  {
-  "id": "742e0358",
-  "k": "Say the word to yourself, then turn the card",
-  "f": "web/js/pages/review.js"
- },
- {
   "id": "66179621",
   "k": "Show the word <0>Space</0>",
   "f": "web/js/pages/review.js"

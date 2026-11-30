@@ -201,7 +201,6 @@ body.rv-open { overflow: hidden; }
 .rv-meaning { font-size: clamp(32px, 8vw, 48px); font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }
 .rv-sentence { font-size: clamp(16px, 3.6vw, 19px); line-height: 1.6; color: var(--ink-2); max-width: 30em; }
 .rv-sentence b { background: var(--hl); color: var(--gold-ink); border-radius: 5px; padding: 0 4px; font-weight: 600; }
-.rv-hint { margin-top: 6px; font-size: 13px; color: var(--ink-2); opacity: .8; }
 /* The back, in two parts with clear air between them. On top, alone and large: the answer (the
    word, the sentence it came from, and its audio). Below a hairline: everything else about the
    word (meaning, notes, the learner's own notes, where it came from), as quiet filled boxes. */
