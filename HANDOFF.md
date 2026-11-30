@@ -8896,6 +8896,20 @@ prompt sheet and a pasted block's feedback page. **Not tested:** a real AI, a re
 the desktop app's own window, an iPhone. **Not built:** the link from the warm-up to a matching Grammar lesson,
 "Slower", the downloadable AI and grammar rules (the second notes file).
 
+**On rails (Tier 0, commit f5dcb91c4; the owner: rails "an option for some of them, but not all").** With no AI key,
+or with "Offline scripts" picked on the hub (`converse2Mode`), a scenario with a script in the language runs offline:
+`web/js/rails.js` (the engine; `RAILS_FIT` tags all 38: 24 on rails, 11 guided speaking tasks, 4 AI only), scripts in
+`web/js/rails/<lang>.js` (Spanish so far: ordinary talk, 18 grammar rules with explanations, café, taxi, checking in,
+the missing booking), and `web/js/understand.js`: the understanding model multilingual-e5-small (MIT, ~120 MB,
+downloaded only from the hub's Download button, `railsModel`), run by Transformers.js 3.7.2 vendored in
+`web/vendor/transformers` (the desktop page may only run its own scripts; the model and the runtime's .wasm are fetched
+from Hugging Face and jsDelivr as data). Thresholds measured with the real model: accept ≥ 0.87, or ≥ 0.86 with a 0.012
+lead; unrelated sentences scored ≤ 0.85. Without the model, keywords alone. Only rules mark words wrong on rails;
+otherwise the closest example is "another way to say it". Script meanings and rule explanations are English for now
+(`rails/` is left out of i18n). Tests: `tests/js/rails.test.mjs`. Checked in the phone build with the real model
+(about 15 s to download; a café understood start to end). Next: more Spanish scripts, then the other languages (plans
+and per-language tuning in the side notes `conversations-v2-local-ai.md`).
+
 ## Courses: tap any word to hear it, see its meaning and save it (2026-11-15; forked chat)
 
 The owner: "clicked words in courses to be able to be added to vocab list as cards, tapping them plays the sound can
