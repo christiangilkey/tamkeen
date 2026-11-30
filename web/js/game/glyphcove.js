@@ -6,8 +6,10 @@
 // The owner, 2026-11-27: the Lantern Tower "should be a lighthouse, in the southern region … another downward path that
 // leads to the Muffles' village, with houses, cottages in different styles". Sketch v4 approved 2026-11-29 ("Everything
 // looks good"), with the boathouse moved down to the beach by the boat and the sand running straight into the water.
-//   - In the village a dirt path turns south off the main road below the tavern, beside the lamp post (column 33).
-//     Walking down it and off the bottom of the window leads to the cove; walking up off the top there comes back.
+//   - In the village a dirt path turns south off the main road where the path north (to the waystone) meets it, a
+//     crossroads (column 13; below the tavern, column 33, until the owner's move, 2026-11-29: "I think the path to the new
+//     southern section should be here"). Walking down it and off the bottom of the window leads to the cove; walking up off
+//     the top there comes back.
 //   - The cove is two windows wide (40 x 9 tiles), the window following the creature: the path comes in at the top
 //     left past the timbered house; a little square with a well, a round house, a cottage with a lean-to, a balcony
 //     house; a stream with a waterwheel turning a long house's mill, a bridge, a hill house dug into a bank; then a sandy
@@ -21,12 +23,13 @@ import { HABITAT } from "./data.js";
 const [W, H] = HABITAT.size;
 
 // ---------- the village's path south (yard.js yardMap with `cove`) ----------
-/** The path's column and rows (dirt, down from the main road to the window's bottom). */
-export const SOUTH_PATH = { x: 33, y0: 7, y1: 8 };
+/** The path's column and rows (dirt, down from the main road to the window's bottom): straight on from the path north,
+ * glyphcave.js NORTH_PATH, across the road. */
+export const SOUTH_PATH = { x: 13, y0: 7, y1: 8 };
 /** Where the creature goes to walk off the bottom (and comes back in). */
 export const SOUTH_BOTTOM = { x: SOUTH_PATH.x * TILE + 8, y: H - 5 };
 /** Whether a tap in the village is for the path south. */
-export const onSouthPath = (x, y) => x >= SOUTH_PATH.x * TILE - 6 && x <= (SOUTH_PATH.x + 1) * TILE + 6 && y >= SOUTH_PATH.y0 * TILE;
+export const onSouthPath = (x, y) => x >= SOUTH_PATH.x * TILE - 6 && x <= (SOUTH_PATH.x + 1) * TILE && y >= SOUTH_PATH.y0 * TILE; // (east: the Story Circle's logs)
 
 // ---------- the cove ----------
 export const COVE_COLS = 40;

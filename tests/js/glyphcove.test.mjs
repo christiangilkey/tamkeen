@@ -125,3 +125,16 @@ test("the lighthouse group redrawn to game/ART-STYLE.md (the owner, 2026-11-29: 
     assert.ok(colours.includes("#120c18"), `${name}: the one outline colour`);
   }
 });
+
+test("the path south leaves the road at the crossroads with the path north (the owner, 2026-11-29: \"I think the path to the new southern section should be here\")", async () => {
+  const { NORTH_PATH } = await import("../../web/js/game/glyphcave.js");
+  const { LOGS, onCircle } = await import("../../web/js/game/glyphrewards.js");
+  assert.equal(SOUTH_PATH.x, NORTH_PATH.x, "straight on across the road from the path north");
+  const m = yardMap(false, false, true, true);
+  assert.equal(m.tiles[6 * m.cols + SOUTH_PATH.x], "dirt", "it meets the road");
+  assert.notEqual(yardMap(false, false, true, true).tiles[7 * m.cols + 33], "dirt", "the old path below the tavern is gone");
+  for (let y = SOUTH_PATH.y0 * 16; y < 144; y += 4) for (let x = SOUTH_PATH.x * 16; x < (SOUTH_PATH.x + 1) * 16; x += 2) {
+    assert.ok(!(onCircle(x, y) && onSouthPath(x, y)), `${x},${y}: one tap, one meaning`);
+  }
+  assert.ok(LOGS.every((l) => l.x - 8 >= (SOUTH_PATH.x + 1) * 16), "the Story Circle's logs stay off the path");
+});
