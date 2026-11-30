@@ -92,12 +92,19 @@ function near(a, b) { // at most one letter different (same length or one missin
 /** The share of an intent's key groups the reply has (each group: any one of its words, or a word the language's
  * lists give for it). 0 with no keys. */
 export function keyScore(text, intent, lang = "") {
+  return keyHits(text, intent, lang).score;
+}
+/** keyScore, and how many of the keys the reply has (more is the more specific meaning, when two match fully). The
+ * reply is also read as the language's rules put it right, so a sure mistake ("yo gusto") doesn't hide a key. */
+function keyHits(text, intent, lang = "") {
   const groups = intent.keys || [];
-  if (!groups.length) return 0;
-  const t = words(text);
+  if (!groups.length) return { score: 0, count: 0 };
+  const fixed = lang ? applyRules(text, lang).text : text;
+  const t = words(fixed === text ? text : `${text} ${fixed}`);
   const syn = lang ? synonymsOf(lang) : null;
-  const any = (k) => hits(t, k) || (!!syn && !String(k).endsWith("=") && (syn.get(fold(k)) || []).some((w) => hits(t, w)));
-  return groups.filter((g) => g.some(any)).length / groups.length;
+  const any = (k) => hits(t, k) || (!!syn && !String(k).endsWith("=") && (syn.get(fold(k)) || []).some((w) => hits(t, w.length <= 3 ? `${w}=` : w)));
+  // (a short word from the lists counts only as itself: "via" is not the start of "viajar")
+  return { score: groups.filter((g) => g.some(any)).length / groups.length, count: groups.flat().filter(any).length };
 }
 
 export const ACCEPT = 0.87;   // the model: a meaning this close is accepted
@@ -111,12 +118,14 @@ export const MARGIN = 0.012;
  */
 export async function matchIntent(text, intents, similar = null, lang = "") {
   if (!intents.length || !fold(text)) return null;
-  const kw = intents.map((it) => keyScore(text, it, lang));
+  const kh = intents.map((it) => keyHits(text, it, lang));
+  const kw = kh.map((k) => k.score);
   if (similar) {
     const sims = await similar(text, intents);
     // (an intent marked needKeys, such as "could you repeat?", must also have one of its words: a short, general
     // meaning would otherwise draw in other questions)
-    const scored = intents.map((it, i) => ({ id: it.id, score: sims[i] + (kw[i] === 1 ? 0.03 : kw[i] > 0 ? 0.01 : 0) }))
+    // (and the answer to the complication, while it is open: it is what the conversation is about right now)
+    const scored = intents.map((it, i) => ({ id: it.id, score: sims[i] + (kw[i] === 1 ? 0.03 : kw[i] > 0 ? 0.01 : 0) + (it.twist && !it.reached ? 0.02 : 0) }))
       .filter((x, i) => !intents[i].needKeys || kw[i] > 0)
       .sort((a, b) => b.score - a.score);
     const [best, next] = scored;
@@ -127,9 +136,12 @@ export async function matchIntent(text, intents, similar = null, lang = "") {
   }
   const full = intents.map((it, i) => (kw[i] === 1 ? it.id : null)).filter(Boolean);
   if (full.length === 1) return { id: full[0], score: 1, how: "keys" };
-  if (full.length > 1) { // a goal still open first, then the one with more key groups (the more specific)
+  if (full.length > 1) { // a goal still open first (the complication's first of all), then the one with more key groups,
+    // then more keys (the more specific)
+    const count = new Map(intents.map((it, i) => [it.id, kh[i].count]));
+    const rank = (it) => (it.reached ? 2 : it.twist ? 0 : 1);
     const pick = intents.filter((it) => full.includes(it.id))
-      .sort((a, b) => (a.reached ? 1 : 0) - (b.reached ? 1 : 0) || (b.keys || []).length - (a.keys || []).length)[0];
+      .sort((a, b) => rank(a) - rank(b) || (b.keys || []).length - (a.keys || []).length || count.get(b.id) - count.get(a.id))[0];
     return { id: pick.id, score: 1, how: "keys" };
   }
   return null;
@@ -175,19 +187,46 @@ const one = (v, rand) => (Array.isArray(v) ? v[Math.min(v.length - 1, Math.floor
  * A new conversation on rails for scenario `id` in `lang`, or null when there is no script. The facts are chosen now
  * (`script.facts`: {name: [[text, meaning], …]}).
  */
-export function newRails(id, { lang, rand = Math.random } = {}) {
-  const script = railsFor(id, lang);
+export function newRails(id, { lang, variety = "", rand = Math.random } = {}) {
+  const written = railsFor(id, lang);
+  const script = written && localize(written, (packOf(lang).variants || {})[variety], variety);
   const s = scenario(id);
   if (!script || !s) return null;
   const facts = {};
   for (const [k, list] of Object.entries(script.facts || {})) facts[k] = one(list, rand);
   return {
-    id, rails: true, lang, variety: "", explain: "English", script, facts, rand,
+    id, rails: true, lang, variety, explain: "English", script, facts, rand,
     who: script.person || "",
     goals: goalsOf(s), done: [], turns: [],
     twist: script.twist ? "waiting" : "none", twistText: "",
     misses: 0, ended: false, warmup: script.warmup || null,
   };
+}
+
+/**
+ * A script in a variety of the language: `changes` ([[RegExp, replacement], …] from rails/<lang>.js `variants`) applied
+ * to every line said or shown in the language (the other person's lines, the examples, the warm-up, the phrases, the
+ * facts), never to meanings or keys (the word lists already accept both). Spanish scripts are written in Spain's
+ * Spanish; Latin America's comes from these changes.
+ */
+export function localize(script, changes, variety = "") {
+  if (!changes || !changes.length) return script;
+  // (facts a variety has its own of, such as prices in pesos rather than euros: `factsBy` in the script)
+  const own = (script.factsBy && script.factsBy[variety]) || {};
+  const fix = (s) => changes.reduce((out, [re, to]) => out.replace(re, (m) => keepCase(m, typeof to === "function" ? to(m) : to)), String(s));
+  const lineOf = (l) => (Array.isArray(l) && typeof l[0] === "string" ? [fix(l[0]), l[1]] : l);
+  const lines = (v) => (Array.isArray(v) && Array.isArray(v[0]) ? v.map(lineOf) : lineOf(v));
+  const out = { ...script, open: lines(script.open), close: lines(script.close), intents: {}, nudge: {}, facts: {} };
+  for (const [k, it] of Object.entries(script.intents)) out.intents[k] = { ...it, reply: it.reply && lines(it.reply), examples: (it.examples || []).map(lineOf) };
+  for (const [k, v] of Object.entries(script.nudge || {})) out.nudge[k] = lines(v);
+  if (script.twist) out.twist = { ...script.twist, line: lines(script.twist.line) };
+  for (const [k, v] of Object.entries(script.facts || {})) out.facts[k] = own[k] || v.map(lineOf);
+  if (script.warmup) {
+    out.warmup = { ...script.warmup, point: fix(script.warmup.point),
+      examples: script.warmup.examples.map((e) => ({ ...e, text: fix(e.text) })), practice: script.warmup.practice.map((p) => ({ ...p, answer: fix(p.answer) })) };
+  }
+  if (script.phrases) out.phrases = script.phrases.map(lineOf);
+  return out;
 }
 
 /** A line of the script with its facts put in: {text, meaning}. A line is [text, meaning] or a list of those. */
@@ -272,13 +311,17 @@ export function railsTurn(talk, text, match) {
   return { ticked, matched: it ? it.id : "", understood: !!it };
 }
 
-/** The example closest to the reply by shared words: [text, meaning] or null. */
+/** The example closest to the reply by shared words: [text, meaning] or null. Only an example that keeps every
+ * content word of the reply (four letters or more) counts, so "another way to say it" never swaps what the learner
+ * said for something else ("fue la gente" is not "fue la comida"). */
 export function nearestExample(text, examples) {
   const a = new Set(words(text));
+  const content = [...a].filter((w) => w.length >= 4);
   let best = null, bestScore = 0;
   for (const ex of examples) {
     const [t] = Array.isArray(ex) ? ex : [ex];
     const b = words(t);
+    if (!content.every((w) => b.includes(w))) continue;
     const shared = b.filter((w) => a.has(w)).length / Math.max(b.length, a.size, 1);
     if (shared > bestScore) { best = Array.isArray(ex) ? ex : [ex, ""]; bestScore = shared; }
   }

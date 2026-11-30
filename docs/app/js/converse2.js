@@ -145,7 +145,10 @@ const betterRule = (explain) => `Write "reply_meaning", "better_meaning" and eve
 
 /** What the AI is told for a conversation: a scenario (converse.js) or a free chat. */
 function system2(talk) {
-  return talk.free ? chatSystem(talk) : system(talk, { last: betterRule(talk.explain) });
+  const bg = backgroundNote(talk.lang, talk.variety);
+  return talk.free ? chatSystem(talk) : system(talk, { last: `${bg ? `ABOUT THE LANGUAGE: ${bg}
+
+` : ""}${betterRule(talk.explain)}` });
 }
 
 /** The request for the other person's opening line. */
@@ -245,6 +248,7 @@ function chatSystem(talk) {
     `- ${LEVEL_TALK[lv].effort} On a low-effort turn, set "effort" to "low" and kindly ask them to say a little more (or to say it in ${L}).`,
     "- There are no goals here: leave \"done\" an empty list and \"off\" false. Set \"end\" to true only when the learner says goodbye.",
     "",
+    ...(backgroundNote(talk.lang, talk.variety) ? [`ABOUT THE LANGUAGE: ${backgroundNote(talk.lang, talk.variety)}`, ""] : []),
     betterRule(talk.explain),
   );
   return lines.join("\n");
@@ -462,7 +466,10 @@ const BACKGROUND = {
     mor: "Speak Moroccan Arabic (Darija, Casablanca and Rabat): بغيت for I want, شنو/آش for what, دابا for now, بزاف for very, ما...ش for negation, كا/تا before present verbs, and the French words Moroccans really use. Write it in Arabic letters. Never correct my Darija into Standard Arabic.",
     irq: "Speak Iraqi Arabic (Baghdad): اريد for I want, شنو for what, هسه for now, كلش for very, ما for negation, دا before present verbs. Write it in Arabic letters. Never correct my Iraqi forms into Standard Arabic.",
   },
-  es: { "": "Speak a neutral, widely understood Spanish (Latin American by default, with ustedes for 'you all'). Accept the normal forms of every region without correcting them: vosotros and the Spanish of Spain, voseo from Argentina and Central America, and regional words (coche/carro/auto, móvil/celular, zumo/jugo). Use usted with strangers in service situations and tú with friends, and point out a wrong choice of tú or usted only when it would really sound rude." },
+  es: {
+    "es-419": "Speak Latin American Spanish (Mexico and the countries around it as the base): ustedes for 'you all', no vosotros, seseo, and Latin American words (celular, jugo, carro, computadora, boleto, departamento, manejar, tomar). Accept the Spanish of Spain and of every other region without correcting it: vosotros, distinción, coger, zumo, móvil, and voseo from Argentina and Central America are all right. Use usted with strangers in service situations and tú with friends, and point out a wrong choice of tú or usted only when it would really sound rude.",
+    "es-ES": "Speak the Spanish of Spain (Madrid as the base): vosotros for 'you all' among friends, and Spain's words (móvil, zumo, coche, ordenador, billete, piso, conducir, coger, vale). Accept Latin American Spanish without correcting it: ustedes for everyone, seseo, celular, jugo, carro, computadora and voseo are all right. Use usted with strangers in service situations and tú with friends, and point out a wrong choice of tú or usted only when it would really sound rude.",
+    "": "Speak a neutral, widely understood Spanish (Latin American by default, with ustedes for 'you all'). Accept the normal forms of every region without correcting them: vosotros and the Spanish of Spain, voseo from Argentina and Central America, and regional words (coche/carro/auto, móvil/celular, zumo/jugo). Use usted with strangers in service situations and tú with friends, and point out a wrong choice of tú or usted only when it would really sound rude." },
   fr: { "": "Speak standard French as in France; accept Belgian, Swiss and Canadian forms. Use vous with strangers and tu with friends; spoken French may drop the ne of ne...pas." },
   de: { "": "Speak standard German; accept Austrian and Swiss words. Use Sie with strangers and du with friends." },
   it: { "": "Speak standard Italian. Use Lei with strangers and tu with friends." },

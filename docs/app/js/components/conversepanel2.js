@@ -47,6 +47,8 @@ const VARIETY_KEY = "converseVariety";
 const SOUND_KEY = "converseSound";
 const WORDS_KEY = "converse2Words";      // the folders picked for Free chat ("a,b,none": folderpicks.js)
 const COUNT_KEY = "converse2Count";      // how many of their words one free chat brings in
+const SPANISH_KEY = "converse2Spanish";  // which Spanish: "es-419" (Latin America) or "es-ES" (Spain)
+const SPANISH_VARIETIES = [{ id: "es-419", name: "Latin America" }, { id: "es-ES", name: "Spain" }];
 const MODE_KEY = "converse2Mode";        // "rails": Tamkeen's offline scripts where a scenario has one; "ai": your AI
 const TYPE_KEY = "converse2Type";        // "1": "Can't speak right now?" was pressed: answers are typed
 const CLOSE_ENOUGH = 0.85;               // said again: this much of the line heard counts as said
@@ -71,7 +73,10 @@ export function conversePanel2(box, lang, { classic } = {}) {
   let busy = false;
   let mic = null;
   let closed = false;
-  let variety = lang === "ar" ? (ARABIC_VARIETIES.some((v) => v.id === read(VARIETY_KEY, "?")) ? read(VARIETY_KEY) : chosenDialect()) : "";
+  // Which Arabic (as in Courses), or which Spanish (the owner, 2026-11-29: the learner picks, Latin America first; the
+  // AI and the offline scripts speak it, and never correct the other one's forms).
+  let variety = lang === "ar" ? (ARABIC_VARIETIES.some((v) => v.id === read(VARIETY_KEY, "?")) ? read(VARIETY_KEY) : chosenDialect())
+    : lang === "es" ? (SPANISH_VARIETIES.some((v) => v.id === read(SPANISH_KEY)) ? read(SPANISH_KEY) : SPANISH_VARIETIES[0].id) : "";
   let level = LEVELS.some((l) => l.id === read(LEVEL_KEY)) ? read(LEVEL_KEY) : "2";
   let sound = read(SOUND_KEY, "1") !== "0";
   let typing = read(TYPE_KEY) === "1";
@@ -154,7 +159,7 @@ export function conversePanel2(box, lang, { classic } = {}) {
   };
   box.addEventListener("click", onWord);
 
-  const say = (text) => sayText(text, lang, { dialect: variety });
+  const say = (text) => sayText(text, lang, { dialect: lang === "ar" ? variety : "" });
   function tool(iconName, label, onclick, cls = "") {
     const b = h(`<button type="button" class="ghost cv2-tool ${cls}">${icon(iconName, 16)} <span></span></button>`);
     b.lastElementChild.textContent = t(label);
@@ -177,7 +182,7 @@ export function conversePanel2(box, lang, { classic } = {}) {
   }
   /** "Say it": the learner says `line`; a pronunciation score with an Azure key, else how close it was. */
   function sayItTool(line, out, live) {
-    const score = scorer({ text: line, lang, dialect: variety });
+    const score = scorer({ text: line, lang, dialect: lang === "ar" ? variety : "" });
     if (!canRecord() || (!score && !hearInfo().can)) return null;
     const b = tool("mic", "Say it", null, "cv2-say");
     b.dataset.state = "idle";
@@ -198,7 +203,7 @@ export function conversePanel2(box, lang, { classic } = {}) {
         if (score) {
           const speech = trimToSpeech(await decodeToMono(blob), MIC_RATE);
           const result = speech ? await score(speech.samples, MIC_RATE) : { heard: false, words: [] };
-          if (live()) out.append(scoreView(result, { lang, dialect: variety }));
+          if (live()) out.append(scoreView(result, { lang, dialect: lang === "ar" ? variety : "" }));
           if (result.overall != null && result.overall >= 80) buzz("success");
           return;
         }
@@ -273,6 +278,14 @@ export function conversePanel2(box, lang, { classic } = {}) {
       pick.innerHTML = ARABIC_VARIETIES.map((v) => `<option value="${esc(v.id)}">${esc(v.name)}</option>`).join("");
       pick.value = variety;
       pick.onchange = () => { variety = pick.value; write(VARIETY_KEY, variety); };
+    } else if (lang === "es") {
+      const label = $(".course-variety"), pick = label.querySelector("select");
+      label.hidden = false;
+      label.querySelector("span").textContent = t("Variety");
+      pick.setAttribute("aria-label", t("Which Spanish to speak"));
+      pick.innerHTML = SPANISH_VARIETIES.map((v) => `<option value="${esc(v.id)}">${esc(t(v.name))}</option>`).join("");
+      pick.value = variety;
+      pick.onchange = () => { variety = pick.value; write(SPANISH_KEY, variety); };
     }
     // ----- Free chat: a topic, and words from folders -----
     const input = $(".cv2-topic input");
@@ -475,7 +488,7 @@ export function conversePanel2(box, lang, { classic } = {}) {
     showWarmup();
   }
   function startRails(id) {
-    talk = newRails(id, { lang });
+    talk = newRails(id, { lang, variety });
     if (!talk) return;
     talk.started = Date.now();
     talk.explain = explain();
@@ -876,7 +889,7 @@ export function conversePanel2(box, lang, { classic } = {}) {
 
     async function speak(turn) {
       if (!sound) return;
-      const spoken = await sayText(turn.text, lang, { dialect: variety, quiet: true });
+      const spoken = await sayText(turn.text, lang, { dialect: lang === "ar" ? variety : "", quiet: true });
       if (spoken.failed && live() && sound) {
         sound = false;
         paintSound();
