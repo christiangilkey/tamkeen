@@ -2,5 +2,6 @@
 7c8756ae	Mga epekto ng ilaw
 10b28a8c	Buo
 de72ea9e	Simple
-05bbe654	Sikat ng araw, mga anino at nagliliwanag na mga parol sa mga eksena sa labas ng laro. Pinananatili ng Simple ang mga kulay at mga parol, para sa mas mabagal na telepono. Ang teleponong hindi makasabay ay kusang nagpapababa nito.
-316bc6d5	Ibinaba sa device na ito para manatiling maayos ang laro.
+# Auto (the owner, 2026-11-30: "A but add an auto button there too")
+00662341	Sikat ng araw, mga anino at nag-aapoy na mga parol sa mga eksena ng laro. Ang Auto ang pipili ng antas para sa device na ito: mas mababa kung hindi makasabay ang laro, at mas mataas ulit kapag kaya na. Ang antas na ikaw mismo ang pumili ay mananatili gaya ng dati.
+68dbdb32	Gumagamit ngayon ang Auto ng {0} sa device na ito.

@@ -2,5 +2,6 @@
 7c8756ae	Mga epekto sa suga
 10b28a8c	Tibuok
 de72ea9e	Simple
-05bbe654	Kahayag sa adlaw, mga landong ug nagsiga nga mga lampara sa mga eksena sa gawas sa dula. Ang Simple nagtipig sa mga kolor ug mga lampara, alang sa mas hinay nga mga telepono. Ang teleponong dili makaapas mopaubos niini sa iyang kaugalingon.
-316bc6d5	Gipaubos niining device aron hapsay ang dula.
+# Auto (the owner, 2026-11-30: "A but add an auto button there too")
+00662341	Kahayag sa adlaw, mga anino ug nagsiga nga mga lampara sa mga eksena sa dula. Ang Auto mopili sa lebel alang niini nga device: mas ubos kon dili makasabay ang dula, ug mas taas pag-usab kon makasabay na. Ang lebel nga ikaw mismo ang mopili magpabilin sama niini.
+68dbdb32	Ang Auto naggamit karon og {0} niini nga device.

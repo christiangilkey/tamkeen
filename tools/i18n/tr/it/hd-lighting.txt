@@ -2,5 +2,6 @@
 7c8756ae	Effetti di luce
 10b28a8c	Completi
 de72ea9e	Semplici
-05bbe654	Luce del sole, ombre e lanterne accese sulle scene all'aperto del gioco. Semplici mantiene i colori e le lanterne, per i telefoni più lenti. Un telefono che non sta al passo li abbassa da solo.
-316bc6d5	Abbassati su questo dispositivo perché il gioco resti fluido.
+# Auto (the owner, 2026-11-30: "A but add an auto button there too")
+00662341	Luce del sole, ombre e lanterne accese sulle scene del gioco. Auto sceglie il livello per questo dispositivo: più basso se il gioco non riesce a stare al passo, di nuovo più alto quando ce la fa. Un livello che scegli tu resta com'è.
+68dbdb32	Auto sta usando {0} su questo dispositivo.

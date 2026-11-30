@@ -254,3 +254,26 @@ test("in a battle the light goes under everything a player reads; the farm and t
   for (const f of [lb, farm]) assert.match(f, /FRAME_MIN_MS/, "60 a second at most");
   for (const f of [lb, farm]) assert.match(f, /lightWatch\.add\(/, "the fair step-down watching them");
 });
+
+test("Settings: Auto (the default, everyone who never picked) or a level picked by hand, never changed by the game", async () => {
+  const L = await import("../../web/js/game/lighting.js");
+  assert.deepEqual(L.CHOICES, ["auto", "full", "simple", "off"]);
+  mem.clear(); L.resetSteps();
+  assert.equal(L.chosenSetting(), "auto", "never picked: Auto");
+  assert.equal(L.lightingLevel(), "full", "Auto starts at Full");
+  assert.equal(L.stepDown(9e6), "simple", "Auto steps down");
+  assert.equal(L.stepUp(9e6 + L.STEP_GAP + 1), "full", "and back up");
+  L.setLightingLevel("simple");
+  assert.equal(L.chosenSetting(), "simple");
+  assert.equal(L.stepDown(9e6 + 3 * L.STEP_GAP), "simple", "picked by hand: never lowered");
+  assert.equal(L.stepUp(9e6 + 5 * L.STEP_GAP), "simple", "nor raised");
+  L.setLightingLevel("auto");
+  assert.equal(L.chosenSetting(), "auto");
+  assert.equal(L.autoLevel(), null, "Auto again judges this device afresh");
+  mem.set(L.LEVEL_KEY, "full"); // (Full picked by hand before Auto existed: kept, as picked)
+  assert.equal(L.chosenSetting(), "full");
+  assert.equal(L.pickedByHand(), true);
+  const gs = src("components/gameswitch.js");
+  assert.match(gs, /\$\{CHOICES\.map\(\(v\) => `/, "the four choices in Settings");
+  assert.match(gs, /t\("Auto is using \{0\} on this device now\.", t\(names\[lightingLevel\(\)\]\)\)/, "on Auto, the level it is using now");
+});

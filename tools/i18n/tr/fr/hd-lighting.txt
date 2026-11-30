@@ -2,5 +2,6 @@
 7c8756ae	Effets de lumière
 10b28a8c	Complets
 de72ea9e	Simples
-05bbe654	La lumière du soleil, les ombres et les lanternes allumées sur les scènes extérieures du jeu. Simples garde les couleurs et les lanternes, pour les téléphones plus lents. Un téléphone qui ne suit pas les baisse tout seul.
-316bc6d5	Baissés sur cet appareil pour que le jeu reste fluide.
+# Auto (the owner, 2026-11-30: "A but add an auto button there too")
+00662341	Soleil, ombres et lanternes allumées sur les scènes du jeu. Auto choisit le niveau pour cet appareil : plus bas si le jeu n'arrive pas à suivre, plus haut à nouveau quand il le peut. Un niveau que vous choisissez vous-même reste tel quel.
+68dbdb32	Auto utilise actuellement {0} sur cet appareil.

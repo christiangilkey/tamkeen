@@ -18,16 +18,22 @@ export const AUTO_KEY = "tamkeen.lightingAuto";
 const store = () => { try { return typeof localStorage === "object" ? localStorage : null; } catch { return null; } };
 const read = (k) => { try { return store()?.getItem(k) || null; } catch { return null; } };
 const write = (k, v) => { try { if (v == null) store()?.removeItem(k); else store()?.setItem(k, v); } catch { /* private window */ } };
-/** The level picked in Settings (Full unless changed). */
-export const chosenLevel = () => (LEVELS.includes(read(LEVEL_KEY)) ? read(LEVEL_KEY) : "full");
+/** The choices in Settings (the owner, 2026-11-30: "A but add an auto button there too"): "auto", the game picks the
+ * level for this device and steps it down and back up by itself (the default, and everyone who never picked one), or a
+ * level picked by hand, which the game never changes. */
+export const CHOICES = ["auto", ...LEVELS];
+/** What is chosen in Settings: "auto" unless a level was picked by hand. */
+export const chosenSetting = () => (CHOICES.includes(read(LEVEL_KEY)) ? read(LEVEL_KEY) : "auto");
+/** The highest level allowed: Full on Auto, else the level picked by hand. */
+export const chosenLevel = () => (chosenSetting() === "auto" ? "full" : chosenSetting());
 // The automatic step-down. The owner, 2026-11-30: "I have a really beefy phone and I feel like I should be able to run
 // the full setting". It used to step down after any 3 seconds of slow frames (a place loading its pictures, the village
 // drawing on under the pond's sheet) and never came back up, so one slow moment cost Full for good. Now it judges only a
 // steady average once a place has opened and loaded, never lowers a level picked by hand in Settings, and tries the
 // level above again once the frames have room to spare. What it stepped down to is kept as {"v":2,"level":...}: a
 // step-down saved by the old rule (a bare level) is forgotten, so every device is judged again.
-/** Was the level picked by hand in Settings? (None picked: Full, which may step down.) */
-export const pickedByHand = () => LEVELS.includes(read(LEVEL_KEY));
+/** Was a level picked by hand in Settings? (Auto, or none picked: the game decides.) */
+export const pickedByHand = () => chosenSetting() !== "auto";
 /** The level stepped down to by itself, or null. */
 export function autoLevel() {
   try { const a = JSON.parse(read(AUTO_KEY)); return a && a.v === 2 && LEVELS.includes(a.level) ? a.level : null; } catch { return null; }
@@ -37,9 +43,10 @@ export function lightingLevel() {
   const c = chosenLevel(), a = pickedByHand() ? null : autoLevel();
   return a && LEVELS.indexOf(a) > LEVELS.indexOf(c) ? a : c;
 }
-/** Pick a level by hand (Settings): it also forgets any automatic step-down. */
+/** Choose in Settings: "auto" or a level picked by hand. Either way it forgets any automatic step-down (Auto starts
+ * again from Full and judges this device afresh). */
 export function setLightingLevel(level) {
-  write(LEVEL_KEY, LEVELS.includes(level) ? level : "full");
+  write(LEVEL_KEY, CHOICES.includes(level) ? level : "auto");
   write(AUTO_KEY, null);
 }
 /** Steps closer together than this count as one: two scenes drawing at once, each with its own watch, see the same

@@ -6945,6 +6945,11 @@
   "f": "web/js/components/gameswitch.js"
  },
  {
+  "id": "c614ba7c",
+  "k": "Auto",
+  "f": "web/js/components/gameswitch.js"
+ },
+ {
   "id": "10b28a8c",
   "k": "Full",
   "f": "web/js/components/gameswitch.js"
@@ -6960,18 +6965,18 @@
   "f": "web/js/components/gameswitch.js"
  },
  {
+  "id": "68dbdb32",
+  "k": "Auto is using {0} on this device now.",
+  "f": "web/js/components/gameswitch.js"
+ },
+ {
   "id": "7c8756ae",
   "k": "Lighting effects",
   "f": "web/js/components/gameswitch.js"
  },
  {
-  "id": "05bbe654",
-  "k": "Sunlight, shadows and glowing lamps over the game's outdoor scenes. Simple keeps the colours and the lamps, for slower phones. A phone that can't keep up steps down by itself.",
-  "f": "web/js/components/gameswitch.js"
- },
- {
-  "id": "316bc6d5",
-  "k": "Stepped down on this device to keep the game smooth.",
+  "id": "00662341",
+  "k": "Sunlight, shadows and glowing lamps over the game's scenes. Auto picks the level for this device: lower if the game can't keep up, higher again when it can. A level you pick yourself stays as it is.",
   "f": "web/js/components/gameswitch.js"
  },
  {
@@ -31113,11 +31118,6 @@
   "id": "34d035e1",
   "k": "Instagram won't play this reel any more: it may have been removed, made private or be age-restricted.",
   "f": "web/js/pages/reels.js"
- },
- {
-  "id": "c614ba7c",
-  "k": "Auto",
-  "f": "web/js/pages/review.js"
  },
  {
   "id": "7d146544",
