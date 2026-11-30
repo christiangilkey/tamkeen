@@ -1727,8 +1727,9 @@ export function habitat() {
       warmed = true;
       setTimeout(() => {
         if (disposed) return;
-        const me = drawingOf(describe(game.creature)); // (and the creature's own other moves: its walk, its wing beat)
-        warmArt([...Object.keys(me.anims || {}).filter((n) => n !== "cell").map((n) => `${me.dir}${n}.png`), ...placesArt(), ...learntArt()]);
+        let moves = []; // (and the creature's own other moves: its walk, its wing beat)
+        try { const me = drawingOf(describe(game.creature)); moves = Object.keys(me.anims || {}).filter((n) => n !== "cell").map((n) => `${me.dir}${n}.png`); } catch { /* none to add */ }
+        warmArt([...moves, ...placesArt(), ...learntArt()]);
         // (the web app: its service worker keeps a copy of every picture of this build, webapp/sw.js "keep-art")
         try { navigator.serviceWorker.controller.postMessage({ tamkeen: "keep-art" }); } catch { /* no service worker here */ }
       }, 500);

@@ -1792,7 +1792,8 @@ export function runLiveBattle(setup, vocab) {
     if (!el.isConnected) { close(); return; } // its screen was taken away without closing it (another battle opened): stop
     const dt = last ? Math.min(0.05, (now - last) / 1000) : 0;
     last = now;
-    if (!arenaIn) arenaIn = artReady(arenaFiles) || now - arenaAsked > HOLD_MS;
+    // (both creatures too: a first picture of each, so neither pops in after the arena shows)
+    if (!arenaIn) arenaIn = (artReady(arenaFiles) && ["me", "foe"].every((side) => [...frames].some(([k, f]) => f && k.startsWith(`${side}|`)))) || now - arenaAsked > HOLD_MS;
     if (!paused() && (arenaIn || NET) && (now >= holdUntil || (NET && NET.guest))) {
       if (pending) { show(pending); pending = null; }
       const s = b.quiz ? null : steer();
