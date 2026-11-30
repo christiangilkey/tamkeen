@@ -18,6 +18,7 @@ const SHARED = [
   "css/reels.css",
   "css/review.css",
   "css/libraryhome.css",
+  "css/converse2.css",
   "fonts",
   "anki-card",
   "icons",
@@ -218,6 +219,7 @@ const SHARED = [
   // Library → Conversation: speaking practice (the phone's own hear-service.js is in src/)
   "js/conversedata.js",
   "js/converse.js",
+  "js/converse2.js",                 // (Conversations v2: prototype conversations_v2)
   "js/hearmic.js",
   // Vocab → Ask by voice, the microphone beside Add words (how do I say colorful in Spanish?)
   "js/voiceask.js",
@@ -227,6 +229,7 @@ const SHARED = [
   "js/pronscore.js",
   "js/components/pronresult.js",
   "js/components/conversepanel.js",
+  "js/components/conversepanel2.js",
   "js/components/selectsheet.js",
   "js/filedrop.js",
   "js/components/troubleshoot.js",

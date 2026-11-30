@@ -1,0 +1,73 @@
+# Conversations v2 (prototype conversations_v2): components/conversepanel2.js
+1252b033 Einfach plaudern
+b8a63738 Meine Woche
+2ecf1540 Filme und Serien
+00040bab Arbeit
+a0dc1971 Reisepläne
+c2338eb4 Als Karte speichern
+eefe9350 Kopiere den Prompt einer Unterhaltung in ChatGPT, Claude, Gemini oder einen anderen KI-Chat und füge die Unterhaltung danach hier ein, um deine Auswertung zu sehen. Um direkt hier zu sprechen, füge deinen eigenen KI-Schlüssel hinzu.
+ba2e5ea0 Freies Gespräch
+c86768de Kein Drehbuch. Wähle ein Thema oder sprich einfach drauflos.
+35c76d96 Ein Thema
+a5be31ba Wörter zum Einbauen
+2dd4a83d Situationen
+a060846a Sprich {0} mit einer KI: ein kurzes Aufwärmen, das Gespräch und eine bessere Version jeder Antwort.
+6ce65d47 Thema eingeben…
+0be43379 Defense Language Institute: ein ganzes Übungsinterview mit geschätztem Niveau
+c4b9ac6d Vorschlag für dich
+1e89e8e0 Keine: Die KI spricht frei
+03e0ef98 je {0}
+1eff081c Die KI versucht, diese Wörter natürlich ins Gespräch einzubauen. Am Ende siehst du, welche vorkamen und welche du selbst benutzt hast.
+1dd60db4 Wie viele pro Gespräch
+e7c9aab3 Weniger
+c8d7677e Auswertung
+f397fbe4 Zurück zu Gespräch
+dac1b564 Dein Aufwärmen wird vorbereitet…
+5d807943 Direkt zum Gespräch
+eddbf535 Üben
+c1774dbe Eine Sache für dieses Gespräch
+4bea04a2 Zeig mir, wie
+4b5e84be Prüfen
+78a8fc40 Lieber tippen
+98792b69 Tippen und sprechen
+42f2c471 Gerade kein Sprechen möglich?
+93daecb0 Sag es auf {0} · {1} von {2}
+f835ac38 Verwende {0}.
+cc27ddcc Hier eintippen
+fe5549f8 Fast. So kann man es sagen:
+2dd63e83 Antwort eintippen
+6c2bb735 Antworten
+99f0c97a von dir benutzt
+1133fb9b kam vor
+48d8c627 Ziele
+96cfb1c8 Alle Ziele erreicht
+d376f71d Ziele · {0} von {1}
+7e13bd17 Thema
+eaaf3092 Deine Wörter · {0} von {1} benutzt
+77c95488 In den Sätzen deines Gegenübers unterstrichen, wenn es eines benutzt. Benutzt du eines selbst, wird es abgehakt.
+7ce48995 Deine Wörter
+f339337f {0} benutzt
+6eeeacc2 Dein Gegenüber
+b06e6002 Sagt
+69a7242c Schon natürlich
+5193339f Schon natürlich. Man kann es auch so sagen
+51fc95e7 So klingt es natürlicher
+ac4a73e2 Die Gründe schreibt die KI, sie können falsch sein. Die geänderten Wörter ermittelt Tamkeen.
+c4ed7899 Vorschlag verworfen
+346a7b46 Zum Antworten tippen
+a517e5b7 So lief es
+1bab211c Deine Antworten
+51cd2335 Noch einmal
+b0f2279a von {0} Zielen
+c519a22e Wörter aus deinen Ordnern
+4a4a21b6 Von dir benutzt ({0})
+20d4de59 Von dir gehört ({0})
+2fae3e91 Kamen nicht vor ({0})
+56490456 Kopiere den Prompt und füge ihn in einen beliebigen KI-Chat ein (ChatGPT, Claude, Gemini…).
+87397b03 Sprich dort. Er schlägt zu jeder Antwort eine bessere Version vor.
+1d565798 Schreibe „end“, kopiere dann den ganzen Chat und füge ihn hier ein.
+1feb8ad5 Gespräch hier einfügen
+4611cdd2 Du bekommst dieselbe Auswertung: jede Antwort mit ihrer Korrektur und Sätze zum Speichern.
+04789f7c Füge den ganzen Chat ein oder nur die letzte Nachricht der KI: Tamkeen liest den Block, der mit TAMKEEN beginnt.
+3bf9e417 Das Gespräch
+78cf72b4 Kein Auswertungsblock gefunden. Schreibe zuerst „end“ in den KI-Chat und kopiere dann seine letzte Nachricht.

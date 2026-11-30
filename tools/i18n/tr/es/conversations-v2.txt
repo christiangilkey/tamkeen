@@ -1,0 +1,73 @@
+# Conversations v2 (prototype conversations_v2): components/conversepanel2.js
+1252b033 Solo charlar
+b8a63738 Mi semana
+2ecf1540 Películas y series
+00040bab Trabajo
+a0dc1971 Planes de viaje
+c2338eb4 Guardar como tarjeta
+eefe9350 Copia la instrucción de una conversación en ChatGPT, Claude, Gemini o cualquier chat de IA, y luego pega aquí la conversación para ver tus comentarios. Para hablar aquí mismo, añade tu propia clave de IA.
+ba2e5ea0 Charla libre
+c86768de Sin guion. Elige un tema o simplemente habla.
+35c76d96 Un tema
+a5be31ba Palabras para usar
+2dd4a83d Situaciones
+a060846a Habla {0:lower} con una IA: un breve calentamiento, la conversación y una versión mejor de cada respuesta.
+6ce65d47 Escribe un tema…
+0be43379 Defense Language Institute: una entrevista de práctica completa con un nivel estimado
+c4b9ac6d Sugerida para ti
+1e89e8e0 Ninguna: la IA habla libremente
+03e0ef98 {0} cada vez
+1eff081c La IA intenta usar estas palabras con naturalidad en la charla. Al final verás cuáles salieron y cuáles usaste tú.
+1dd60db4 Cuántas en una charla
+e7c9aab3 Menos
+c8d7677e Comentarios
+f397fbe4 Volver a Conversación
+dac1b564 Preparando tu calentamiento…
+5d807943 Saltar a la conversación
+eddbf535 Practicarlo
+c1774dbe Algo para usar en esta conversación
+4bea04a2 Muéstrame cómo
+4b5e84be Comprobar
+78a8fc40 Escribir en su lugar
+98792b69 Toca y habla
+42f2c471 ¿No puedes hablar ahora?
+93daecb0 Dilo en {0:lower} · {1} de {2}
+f835ac38 Usa {0}.
+cc27ddcc Escríbelo aquí
+fe5549f8 Casi. Una forma de decirlo:
+2dd63e83 Escribe tu respuesta
+6c2bb735 Responder
+99f0c97a la usaste
+1133fb9b salió
+48d8c627 Objetivos
+96cfb1c8 Todos los objetivos cumplidos
+d376f71d Objetivos · {0} de {1}
+7e13bd17 Tema
+eaaf3092 Tus palabras · {0} de {1} usadas
+77c95488 Se subrayan en sus frases cuando usa una. Usa una tú y se marca.
+7ce48995 Tus palabras
+f339337f {0} usadas
+6eeeacc2 Tu compañero
+b06e6002 Dice
+69a7242c Ya suena natural
+5193339f Ya suena natural. Otra forma de decirlo
+51fc95e7 Una forma más natural de decirlo
+ac4a73e2 Las razones las escribe la IA y pueden fallar. Las palabras cambiadas las calcula Tamkeen.
+c4ed7899 Sugerencia descartada
+346a7b46 Toca para responder
+a517e5b7 Cómo te fue
+1bab211c Tus respuestas
+51cd2335 Hablar otra vez
+b0f2279a de {0} objetivos
+c519a22e Palabras de tus carpetas
+4a4a21b6 Las usaste ({0})
+20d4de59 Las oíste ({0})
+2fae3e91 No salieron ({0})
+56490456 Copia la instrucción y pégala en cualquier chat de IA (ChatGPT, Claude, Gemini…).
+87397b03 Habla allí. Te sugiere una versión mejor de cada respuesta.
+1d565798 Escribe “end”, copia todo el chat y pégalo aquí.
+1feb8ad5 Pegar la conversación
+4611cdd2 Tendrás la misma página de comentarios: cada respuesta con su corrección y frases para guardar.
+04789f7c Pega todo el chat o solo el último mensaje de la IA: Tamkeen lee el bloque que empieza por TAMKEEN.
+3bf9e417 La conversación
+78cf72b4 No se encontró el bloque de comentarios. Escribe primero “end” en el chat de IA y copia su último mensaje.

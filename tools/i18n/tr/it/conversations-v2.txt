@@ -1,0 +1,73 @@
+# Conversations v2 (prototype conversations_v2): components/conversepanel2.js
+1252b033 Solo chiacchierare
+b8a63738 La mia settimana
+2ecf1540 Film e serie
+00040bab Lavoro
+a0dc1971 Progetti di viaggio
+c2338eb4 Salva come scheda
+eefe9350 Copia il prompt di una conversazione in ChatGPT, Claude, Gemini o qualsiasi chat di IA, poi incolla qui la conversazione per il tuo riscontro. Per parlare direttamente qui, aggiungi la tua chiave IA.
+ba2e5ea0 Chiacchierata libera
+c86768de Nessun copione. Scegli un argomento, o parla e basta.
+35c76d96 Un argomento
+a5be31ba Parole da usare
+2dd4a83d Situazioni
+a060846a Parla {0:lower} con un'IA: un breve riscaldamento, la conversazione e una versione migliore di ogni risposta.
+6ce65d47 Scrivi un argomento…
+0be43379 Defense Language Institute: un'intera intervista di prova con un livello stimato
+c4b9ac6d Consigliata per te
+1e89e8e0 Nessuna: l'IA parla liberamente
+03e0ef98 {0} ogni volta
+1eff081c L'IA cerca di usare queste parole con naturalezza nella chiacchierata. Alla fine vedi quali sono comparse e quali hai usato tu.
+1dd60db4 Quante in una chiacchierata
+e7c9aab3 Meno
+c8d7677e Riscontro
+f397fbe4 Torna a Conversazione
+dac1b564 Preparo il tuo riscaldamento…
+5d807943 Vai alla conversazione
+eddbf535 Esercitati
+c1774dbe Una cosa da usare in questa conversazione
+4bea04a2 Fammi vedere come
+4b5e84be Controlla
+78a8fc40 Scrivi invece
+98792b69 Tocca e parla
+42f2c471 Non puoi parlare adesso?
+93daecb0 Dillo in {0:lower} · {1} di {2}
+f835ac38 Usa {0}.
+cc27ddcc Scrivilo qui
+fe5549f8 Quasi. Ecco un modo per dirlo:
+2dd63e83 Scrivi la tua risposta
+6c2bb735 Rispondi
+99f0c97a l'hai usata
+1133fb9b è comparsa
+48d8c627 Obiettivi
+96cfb1c8 Tutti gli obiettivi raggiunti
+d376f71d Obiettivi · {0} di {1}
+7e13bd17 Argomento
+eaaf3092 Le tue parole · {0} di {1} usate
+77c95488 Sottolineate nelle sue frasi quando ne usa una. Usane una tu e viene spuntata.
+7ce48995 Le tue parole
+f339337f {0} usate
+6eeeacc2 Il tuo interlocutore
+b06e6002 Dice
+69a7242c Già naturale
+5193339f Già naturale. Un altro modo per dirlo
+51fc95e7 Un modo più naturale per dirlo
+ac4a73e2 Le spiegazioni le scrive l'IA e possono essere sbagliate. Le parole cambiate le calcola Tamkeen.
+c4ed7899 Suggerimento scartato
+346a7b46 Tocca per rispondere
+a517e5b7 Com'è andata
+1bab211c Le tue risposte
+51cd2335 Parla di nuovo
+b0f2279a di {0} obiettivi
+c519a22e Parole dalle tue cartelle
+4a4a21b6 Le hai usate ({0})
+20d4de59 Le hai sentite ({0})
+2fae3e91 Non comparse ({0})
+56490456 Copia il prompt e incollalo in qualsiasi chat di IA (ChatGPT, Claude, Gemini…).
+87397b03 Parla lì. Ti propone una versione migliore di ogni risposta.
+1d565798 Scrivi “end”, poi copia tutta la chat e incollala qui.
+1feb8ad5 Incolla la conversazione
+4611cdd2 Ottieni lo stesso riscontro: ogni risposta con la sua correzione e frasi da salvare.
+04789f7c Incolla tutta la chat, o solo l'ultimo messaggio dell'IA: Tamkeen legge il blocco che inizia con TAMKEEN.
+3bf9e417 La conversazione
+78cf72b4 Nessun blocco di riscontro trovato. Scrivi prima “end” nella chat di IA, poi copia il suo ultimo messaggio.

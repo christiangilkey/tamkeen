@@ -1,0 +1,73 @@
+# Conversations v2 (prototype conversations_v2): components/conversepanel2.js
+1252b033 Istorya-istorya lang
+b8a63738 Akong semana
+2ecf1540 Mga salida ug serye
+00040bab Trabaho
+a0dc1971 Mga plano sa biyahe
+c2338eb4 I-save isip card
+eefe9350 Kopyaha ang prompt sa usa ka panaghisgot ngadto sa ChatGPT, Claude, Gemini o bisan unsang AI chat, dayon i-paste dinhi ang panaghisgot aron makita ang imong feedback. Aron dinhi na mismo makig-istorya, idugang ang imong kaugalingong AI key.
+ba2e5ea0 Gawasnong istoryahanay
+c86768de Walay script. Pagpili og topiko, o istorya lang.
+35c76d96 Usa ka topiko
+a5be31ba Mga pulong nga gamiton
+2dd4a83d Mga sitwasyon
+a060846a Pagsulti og {0} uban sa usa ka AI: mubo nga warm-up, ang panaghisgot, ug mas maayong bersyon sa matag tubag.
+6ce65d47 Pag-type og topiko…
+0be43379 Defense Language Institute: usa ka tibuok practice interview nga adunay gibanabanang lebel
+c4b9ac6d Gisugyot para nimo
+1e89e8e0 Wala: gawasnong mosulti ang AI
+03e0ef98 {0} matag higayon
+1eff081c Sulayan sa AI nga gamiton kining mga pulonga sa istoryahanay nga natural. Sa katapusan, makita nimo kung hain ang migawas ug hain ang imong gigamit.
+1dd60db4 Pila sa usa ka istoryahanay
+e7c9aab3 Kunhoran
+c8d7677e Feedback
+f397fbe4 Balik sa Panaghisgot
+dac1b564 Giandam ang imong warm-up…
+5d807943 Diretso sa panaghisgot
+eddbf535 Praktisa kini
+c1774dbe Usa ka butang nga gamiton niining panaghisgot
+4bea04a2 Ipakita unsaon
+4b5e84be Susiha
+78a8fc40 I-type na lang
+98792b69 I-tap ug sulti
+42f2c471 Dili makasulti karon?
+93daecb0 Isulti sa {0} · {1} sa {2}
+f835ac38 Gamita ang {0}.
+cc27ddcc I-type dinhi
+fe5549f8 Hapit na. Usa ka paagi sa pagsulti niini:
+2dd63e83 I-type ang imong tubag
+6c2bb735 Tubag
+99f0c97a imong gigamit
+1133fb9b migawas
+48d8c627 Mga tumong
+96cfb1c8 Nahuman ang tanang tumong
+d376f71d Mga tumong · {0} sa {1}
+7e13bd17 Topiko
+eaaf3092 Imong mga pulong · {0} sa {1} ang nagamit
+77c95488 Adunay linya sa ilawom sa mga linya sa imong kauban kon iyang gamiton ang usa. Gamita ang usa ug ma-tsek kini.
+7ce48995 Imong mga pulong
+f339337f {0} ang nagamit
+6eeeacc2 Imong kauban sa istorya
+b06e6002 Ingon niya
+69a7242c Natural na
+5193339f Natural na. Laing paagi sa pagsulti niini
+51fc95e7 Mas natural nga paagi sa pagsulti niini
+ac4a73e2 Ang mga hinungdan gisulat sa AI ug mahimong sayop. Ang mga giusab nga pulong gipangita sa Tamkeen mismo.
+c4ed7899 Gibalewala ang sugyot
+346a7b46 I-tap aron motubag
+a517e5b7 Giunsa pagkaagi
+1bab211c Imong mga tubag
+51cd2335 Istorya pag-usab
+b0f2279a sa {0} ka tumong
+c519a22e Mga pulong gikan sa imong mga folder
+4a4a21b6 Imong gigamit ({0})
+20d4de59 Imong nadungog ({0})
+2fae3e91 Wala mogawas ({0})
+56490456 Kopyaha ang prompt ug i-paste sa bisan unsang AI chat (ChatGPT, Claude, Gemini…).
+87397b03 Didto makig-istorya. Mosugyot kini og mas maayong bersyon sa matag tubag.
+1d565798 I-type ang “end”, dayon kopyaha ang tibuok chat ug i-paste dinhi.
+1feb8ad5 I-paste ang panaghisgot
+4611cdd2 Makuha nimo ang samang panid sa feedback: matag tubag uban sa pagtul-id, ug mga hugpong sa pulong nga ma-save.
+04789f7c I-paste ang tibuok chat, o ang kataposang mensahe lang sa AI: basahon sa Tamkeen ang bahin nga nagsugod sa TAMKEEN.
+3bf9e417 Ang panaghisgot
+78cf72b4 Walay nakit-ang bahin sa feedback. I-type una ang “end” sa AI chat, dayon kopyaha ang kataposang mensahe niini.

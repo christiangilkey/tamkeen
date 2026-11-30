@@ -161,7 +161,7 @@ const PLAY = {
 
 // ------------------------------------------------------------------------------ levels and languages
 // How the AI is to speak at each level, and what counts as not really trying (the "effort" mark).
-const LEVEL_TALK = {
+export const LEVEL_TALK = {
   0: { speak: "Use only the most common words and very short, simple sentences (CEFR A1). One idea per reply, at most two short sentences.",
     effort: "A word or a short phrase is enough at this level. Mark effort low only for an empty message, one in another language, or one that is no attempt at all." },
   1: { speak: "Use common everyday words and short, simple sentences (CEFR A2).",
@@ -192,7 +192,7 @@ export function languageName(lang, variety = "") {
   return NAMES[lang] || langInfo(lang).name || "the language";
 }
 /** What more the AI is told about it, once ("" for most languages). */
-const languageNote = (lang, variety = "") => (lang === "ar" ? ` ${(ARABIC[variety] || ARABIC[""])[1]}` : "");
+export const languageNote = (lang, variety = "") => (lang === "ar" ? ` ${(ARABIC[variety] || ARABIC[""])[1]}` : "");
 
 const levelOf = (s) => Number(s.level) || 0;
 
@@ -271,7 +271,9 @@ export const TURN_SCHEMA = {
   additionalProperties: false,
 };
 
-function system(talk) {
+/** What the AI is told for a whole conversation. `last`: the closing instruction instead of the one about
+ * "correction" (Conversations v2, converse2.js, asks for a better version of every reply instead). */
+export function system(talk, { last = "" } = {}) {
   const s = scenario(talk.id);
   const L = languageName(talk.lang, talk.variety);
   const level = LEVEL_TALK[levelOf(s)];
@@ -306,12 +308,12 @@ function system(talk) {
   for (const g of talk.goals) lines.push(`- ${g.id}: ${g.id === "tw" ? "Deal with the complication: propose or accept a way forward that would really work" : g.text}`);
   lines.push(
     "",
-    `Write "reply_meaning" and "note" in ${talk.explain}. In "correction", correct what a good teacher would: wrong grammar, a wrong word, something a native speaker would not say. Leave spelling of names, punctuation and missing vowel marks alone, and leave "correction" empty when the message is fine. Return only the JSON object.`,
+    last || `Write "reply_meaning" and "note" in ${talk.explain}. In "correction", correct what a good teacher would: wrong grammar, a wrong word, something a native speaker would not say. Leave spelling of names, punctuation and missing vowel marks alone, and leave "correction" empty when the message is fine. Return only the JSON object.`,
   );
   return lines.join("\n");
 }
 
-function transcript(talk) {
+export function transcript(talk) {
   return talk.turns.map((t) => `${t.who === "you" ? "LEARNER" : "YOU"}: ${t.text}`).join("\n");
 }
 

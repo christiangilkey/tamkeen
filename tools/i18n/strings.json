@@ -4475,6 +4475,416 @@
   "f": "web/js/components/conversepanel.js"
  },
  {
+  "id": "1252b033",
+  "k": "Just chat",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
+  "id": "b8a63738",
+  "k": "My week",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
+  "id": "2ecf1540",
+  "k": "Films and series",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
+  "id": "00040bab",
+  "k": "Work",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
+  "id": "a0dc1971",
+  "k": "Travel plans",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
+  "id": "35b25929",
+  "k": "Food",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
+  "id": "c2338eb4",
+  "k": "Save as a card",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
+  "id": "3997732f",
+  "k": "Say it",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
+  "id": "eefe9350",
+  "k": "Copy a conversation's prompt into ChatGPT, Claude, Gemini or any AI chat, then paste the conversation back here for your feedback. To talk right here instead, add your own AI key.",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
+  "id": "ba2e5ea0",
+  "k": "Free chat",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
+  "id": "c86768de",
+  "k": "No script. Pick a topic, or just talk.",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
+  "id": "35c76d96",
+  "k": "A topic",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
+  "id": "952f3754",
+  "k": "Start",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
+  "id": "a5be31ba",
+  "k": "Words to bring in",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
+  "id": "2dd4a83d",
+  "k": "Scenarios",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
+  "id": "a060846a",
+  "k": "Speak {0} with an AI partner: a short warm-up, the conversation, and a better version of every reply.",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
+  "id": "6ce65d47",
+  "k": "Type a topic…",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
+  "id": "0be43379",
+  "k": "Defense Language Institute: a whole practice interview with an estimated level",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
+  "id": "c4b9ac6d",
+  "k": "Suggested for you",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
+  "id": "1e89e8e0",
+  "k": "None: the AI talks freely",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
+  "id": "03e0ef98",
+  "k": "{0} each time",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
+  "id": "1eff081c",
+  "k": "The AI tries to work these words into the chat naturally. At the end you see which came up, and which you used yourself.",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
+  "id": "1dd60db4",
+  "k": "How many in one chat",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
+  "id": "e7c9aab3",
+  "k": "Fewer",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
+  "id": "4bab2d8f",
+  "k": "More",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
+  "id": "e9b450d1",
+  "k": "Done",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
+  "id": "3e15ac78",
+  "k": "Practice",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
+  "id": "c8d7677e",
+  "k": "Feedback",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
+  "id": "f397fbe4",
+  "k": "Back to Conversation",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
+  "id": "dac1b564",
+  "k": "Getting your warm-up ready…",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
+  "id": "5d807943",
+  "k": "Skip to the conversation",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
+  "id": "eddbf535",
+  "k": "Practise it",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
+  "id": "c1774dbe",
+  "k": "One thing to use in this conversation",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
+  "id": "5d12bd53",
+  "k": "Play",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
+  "id": "4bea04a2",
+  "k": "Show me how",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
+  "id": "4b5e84be",
+  "k": "Check",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
+  "id": "78a8fc40",
+  "k": "Type instead",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
+  "id": "bc981983",
+  "k": "Next",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
+  "id": "98792b69",
+  "k": "Tap and speak",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
+  "id": "42f2c471",
+  "k": "Can't speak right now?",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
+  "id": "93daecb0",
+  "k": "Say it in {0} · {1} of {2}",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
+  "id": "f835ac38",
+  "k": "Use {0}.",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
+  "id": "cc27ddcc",
+  "k": "Type it here",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
+  "id": "fe5549f8",
+  "k": "Close. Here is one way to say it:",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
+  "id": "2dd63e83",
+  "k": "Type your answer",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
+  "id": "6c2bb735",
+  "k": "Reply",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
+  "id": "a2bb9d34",
+  "k": "End",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
+  "id": "99f0c97a",
+  "k": "you used it",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
+  "id": "1133fb9b",
+  "k": "came up",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
+  "id": "48d8c627",
+  "k": "Goals",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
+  "id": "96cfb1c8",
+  "k": "Every goal is done",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
+  "id": "d376f71d",
+  "k": "Goals · {0} of {1}",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
+  "id": "7e13bd17",
+  "k": "Topic",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
+  "id": "eaaf3092",
+  "k": "Your words · {0} of {1} used",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
+  "id": "77c95488",
+  "k": "Underlined in their lines when they use one. Use one yourself and it is ticked.",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
+  "id": "7ce48995",
+  "k": "Your words",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
+  "id": "f339337f",
+  "k": "{0} used",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
+  "id": "6eeeacc2",
+  "k": "Your partner",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
+  "id": "b06e6002",
+  "k": "They say",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
+  "id": "69a7242c",
+  "k": "Already natural",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
+  "id": "5193339f",
+  "k": "Already natural. Another way to say it",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
+  "id": "51fc95e7",
+  "k": "A more natural way to say it",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
+  "id": "ac4a73e2",
+  "k": "The reasons are written by the AI and can be wrong. The changed words are worked out by Tamkeen.",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
+  "id": "e48fbff3",
+  "k": "Not right",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
+  "id": "c4ed7899",
+  "k": "Suggestion dismissed",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
+  "id": "346a7b46",
+  "k": "Tap to reply",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
+  "id": "a517e5b7",
+  "k": "How it went",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
+  "id": "1bab211c",
+  "k": "Your replies",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
+  "id": "51cd2335",
+  "k": "Talk again",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
+  "id": "b0f2279a",
+  "k": "of {0} goals",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
+  "id": "c519a22e",
+  "k": "Words from your folders",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
+  "id": "4a4a21b6",
+  "k": "You used them ({0})",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
+  "id": "20d4de59",
+  "k": "You heard them ({0})",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
+  "id": "2fae3e91",
+  "k": "Didn't come up ({0})",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
+  "id": "56490456",
+  "k": "Copy the prompt and paste it into any AI chat (ChatGPT, Claude, Gemini…).",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
+  "id": "87397b03",
+  "k": "Talk there. It suggests a better version of every reply.",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
+  "id": "1d565798",
+  "k": "Type “end”, then copy the whole chat and paste it back here.",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
+  "id": "1feb8ad5",
+  "k": "Paste the conversation back",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
+  "id": "4611cdd2",
+  "k": "You get the same feedback page: every reply with its fix, and phrases to save.",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
+  "id": "04789f7c",
+  "k": "Paste the whole chat, or just the AI's last message: Tamkeen reads the block that starts with TAMKEEN.",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
+  "id": "3bf9e417",
+  "k": "The conversation",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
+  "id": "78cf72b4",
+  "k": "No feedback block was found. Type “end” in the AI chat first, then copy its last message.",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
   "id": "cb89acdc",
   "k": "Check unit {0}",
   "f": "web/js/components/courseknown.js"
@@ -4507,11 +4917,6 @@
  {
   "id": "1c866328",
   "k": "You need {0} of {1} right to mark the unit as known. Try again with another set of its words.",
-  "f": "web/js/components/courseknown.js"
- },
- {
-  "id": "e9b450d1",
-  "k": "Done",
   "f": "web/js/components/courseknown.js"
  },
  {
@@ -4892,11 +5297,6 @@
  {
   "id": "b6fffc5a",
   "k": "Start again",
-  "f": "web/js/components/dictation.js"
- },
- {
-  "id": "bc981983",
-  "k": "Next",
   "f": "web/js/components/dictation.js"
  },
  {
@@ -6860,11 +7260,6 @@
   "f": "web/js/components/grammarpanel.js"
  },
  {
-  "id": "3e15ac78",
-  "k": "Practice",
-  "f": "web/js/components/grammarpanel.js"
- },
- {
   "id": "45e6a5e8",
   "k": "{0} of {1} right.",
   "f": "web/js/components/grammarpanel.js"
@@ -7012,11 +7407,6 @@
  {
   "id": "4d2a4aec",
   "k": "Explain the word afresh",
-  "f": "web/js/components/guideart.js"
- },
- {
-  "id": "4bab2d8f",
-  "k": "More",
   "f": "web/js/components/guideart.js"
  },
  {
@@ -8355,11 +8745,6 @@
   "f": "web/js/components/lessonview.js"
  },
  {
-  "id": "5d12bd53",
-  "k": "Play",
-  "f": "web/js/components/lessonview.js"
- },
- {
   "id": "7099f7e8",
   "k": "Track {0}",
   "f": "web/js/components/lessonview.js"
@@ -8427,11 +8812,6 @@
  {
   "id": "adb14a77",
   "k": "Take out",
-  "f": "web/js/components/lessonview.js"
- },
- {
-  "id": "e48fbff3",
-  "k": "Not right",
   "f": "web/js/components/lessonview.js"
  },
  {
@@ -22000,11 +22380,6 @@
   "f": "web/js/game/garden.js"
  },
  {
-  "id": "35b25929",
-  "k": "Food",
-  "f": "web/js/game/garden.js"
- },
- {
   "id": "223e900f",
   "k": "Your egg",
   "f": "web/js/game/garden.js"
@@ -26815,11 +27190,6 @@
   "f": "web/js/padmap.js"
  },
  {
-  "id": "3997732f",
-  "k": "Say it",
-  "f": "web/js/padmap.js"
- },
- {
   "id": "6cb73375",
   "k": "Undo the last answer",
   "f": "web/js/padmap.js"
@@ -27242,11 +27612,6 @@
  {
   "id": "fe5adc09",
   "k": "Right trigger",
-  "f": "web/js/padmap.js"
- },
- {
-  "id": "952f3754",
-  "k": "Start",
   "f": "web/js/padmap.js"
  },
  {
@@ -29537,11 +29902,6 @@
  {
   "id": "4275284b",
   "k": "Netflix couldn't play this title.",
-  "f": "web/js/pages/player.js"
- },
- {
-  "id": "a2bb9d34",
-  "k": "End",
   "f": "web/js/pages/player.js"
  },
  {

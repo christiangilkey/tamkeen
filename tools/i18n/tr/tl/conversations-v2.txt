@@ -1,0 +1,73 @@
+# Conversations v2 (prototype conversations_v2): components/conversepanel2.js
+1252b033 Kuwentuhan lang
+b8a63738 Ang linggo ko
+2ecf1540 Mga pelikula at serye
+00040bab Trabaho
+a0dc1971 Mga plano sa biyahe
+c2338eb4 I-save bilang card
+eefe9350 Kopyahin ang prompt ng isang usapan sa ChatGPT, Claude, Gemini o anumang AI chat, saka i-paste dito ang usapan para makita ang puna. Para dito na mismo makipag-usap, idagdag ang sarili mong AI key.
+ba2e5ea0 Malayang kuwentuhan
+c86768de Walang script. Pumili ng paksa, o makipag-usap lang.
+35c76d96 Isang paksa
+a5be31ba Mga salitang gagamitin
+2dd4a83d Mga sitwasyon
+a060846a Magsalita ng {0} kasama ang isang AI: maikling warm-up, ang usapan, at mas magandang bersyon ng bawat sagot.
+6ce65d47 Mag-type ng paksa…
+0be43379 Defense Language Institute: isang buong practice interview na may tantiyang antas
+c4b9ac6d Mungkahi para sa iyo
+1e89e8e0 Wala: malayang nagsasalita ang AI
+03e0ef98 {0} bawat beses
+1eff081c Sinusubukan ng AI na gamitin nang natural ang mga salitang ito sa kuwentuhan. Sa dulo, makikita mo kung alin ang lumabas at alin ang ginamit mo mismo.
+1dd60db4 Ilan sa isang kuwentuhan
+e7c9aab3 Bawasan
+c8d7677e Puna
+f397fbe4 Bumalik sa Usapan
+dac1b564 Inihahanda ang warm-up mo…
+5d807943 Diretso sa usapan
+eddbf535 Sanayin ito
+c1774dbe Isang bagay na gagamitin sa usapang ito
+4bea04a2 Ipakita kung paano
+4b5e84be Suriin
+78a8fc40 Mag-type na lang
+98792b69 I-tap at magsalita
+42f2c471 Hindi makapagsalita ngayon?
+93daecb0 Sabihin sa {0} · {1} sa {2}
+f835ac38 Gamitin ang {0}.
+cc27ddcc I-type dito
+fe5549f8 Malapit na. Isang paraan para sabihin ito:
+2dd63e83 I-type ang sagot mo
+6c2bb735 Sumagot
+99f0c97a ginamit mo
+1133fb9b lumabas
+48d8c627 Mga layunin
+96cfb1c8 Natapos ang lahat ng layunin
+d376f71d Mga layunin · {0} sa {1}
+7e13bd17 Paksa
+eaaf3092 Mga salita mo · {0} sa {1} ang nagamit
+77c95488 May salungguhit sa mga linya ng kausap mo kapag ginamit niya ang isa. Gamitin mo mismo ang isa at malalagyan ito ng tsek.
+7ce48995 Mga salita mo
+f339337f {0} ang nagamit
+6eeeacc2 Kausap mo
+b06e6002 Sabi niya
+69a7242c Natural na
+5193339f Natural na. Isa pang paraan para sabihin ito
+51fc95e7 Mas natural na paraan para sabihin ito
+ac4a73e2 Ang mga dahilan ay isinulat ng AI at maaaring mali. Ang mga binagong salita ay hinahanap ng Tamkeen mismo.
+c4ed7899 Inalis ang mungkahi
+346a7b46 I-tap para sumagot
+a517e5b7 Kumusta ang naging usapan
+1bab211c Mga sagot mo
+51cd2335 Makipag-usap ulit
+b0f2279a sa {0} layunin
+c519a22e Mga salita mula sa iyong mga folder
+4a4a21b6 Ginamit mo ({0})
+20d4de59 Narinig mo ({0})
+2fae3e91 Hindi lumabas ({0})
+56490456 Kopyahin ang prompt at i-paste sa anumang AI chat (ChatGPT, Claude, Gemini…).
+87397b03 Doon makipag-usap. Magmumungkahi ito ng mas magandang bersyon ng bawat sagot.
+1d565798 I-type ang “end”, saka kopyahin ang buong chat at i-paste dito.
+1feb8ad5 I-paste ang usapan
+4611cdd2 Makukuha mo ang parehong pahina ng puna: bawat sagot kasama ang pagwawasto, at mga pariralang mase-save.
+04789f7c I-paste ang buong chat, o ang huling mensahe lang ng AI: binabasa ng Tamkeen ang bahaging nagsisimula sa TAMKEEN.
+3bf9e417 Ang usapan
+78cf72b4 Walang nakitang bahagi ng puna. I-type muna ang “end” sa AI chat, saka kopyahin ang huling mensahe nito.

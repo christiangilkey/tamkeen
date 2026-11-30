@@ -68,7 +68,7 @@ export const weekNumber = (d = new Date()) => Math.floor((dayNumber(d) + 3) / 7)
 
 // ---------- saved state ----------
 // (heard: grammar examples listened to today, as short keys (hearKey); basics: course words put in the cards today, "ar:12")
-const freshDay = (key = "") => ({ key, seconds: 0, done: false, taps: 0, saves: 0, xp: 0, words: [], reviews: 0, battles: 0, cards: 0, cardsCleared: false, both: false, grammar: [], heard: [], basics: [] });
+const freshDay = (key = "") => ({ key, seconds: 0, done: false, taps: 0, saves: 0, xp: 0, words: [], reviews: 0, battles: 0, cards: 0, cardsCleared: false, both: false, grammar: [], heard: [], basics: [], talks: [] });
 
 /** `state.creature` is always the creature out in the habitat (one of `state.roster`). */
 function attach(state) {
@@ -514,6 +514,8 @@ function payBoth(state) {
  *                                        done before), or a mixed review (key "review:<day>")
  *         {type: "hear", key}            a grammar example was tapped to hear it (key: its language and text)
  *         {type: "basics", keys}         words of a basics course were put in the cards (keys: "ar:12", …)
+ *         {type: "conversation", key, replies} a conversation was finished in Content → Conversation (key: that
+ *                                        conversation, once; replies: how many messages the learner sent)
  * `ctx` carries {rand, now (Date), session (this study session's number), combo: {count, at, session}}
  * so the outcome is reproducible in tests.
  */
@@ -648,6 +650,19 @@ export function earn(state, event, ctx = {}) {
     out.xp = Math.round(paid * BASICS_XP * boost(state, now));
     state.stats.basics = (state.stats.basics || 0) + paid;
     out.stage = grow(state, out.xp, "collector");
+  } else if (event.type === "conversation") {
+    // A conversation finished in Content → Conversation (prototype conversations_v2; the owner, 2026-11-29: "a
+    // little XP", earned by studying): each conversation pays once, only after three replies or more (real
+    // speaking), a little more for more replies, fading after a few in a day. No combo and no coins.
+    if (!Array.isArray(day.talks)) day.talks = [];
+    const key = String(event.key || "");
+    const replies = Math.max(0, Math.min(20, Math.trunc(Number(event.replies) || 0)));
+    if (!key || replies < 3 || day.talks.includes(key)) return null;
+    out.xp = Math.round((20 + 2 * replies) * fade(day.talks.length, 4, 12) * boost(state, now));
+    day.talks.push(key);
+    state.stats.talks = (Number(state.stats.talks) || 0) + 1;
+    if (!out.xp) return null;
+    out.stage = grow(state, out.xp, null);
   } else {
     return null;
   }

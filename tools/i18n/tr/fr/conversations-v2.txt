@@ -1,0 +1,73 @@
+# Conversations v2 (prototype conversations_v2): components/conversepanel2.js
+1252b033 Juste discuter
+b8a63738 Ma semaine
+2ecf1540 Films et séries
+00040bab Travail
+a0dc1971 Projets de voyage
+c2338eb4 Enregistrer comme carte
+eefe9350 Copiez la consigne d'une conversation dans ChatGPT, Claude, Gemini ou n'importe quel chat d'IA, puis collez la conversation ici pour votre bilan. Pour parler directement ici, ajoutez votre propre clé d'IA.
+ba2e5ea0 Discussion libre
+c86768de Pas de scénario. Choisissez un sujet, ou parlez simplement.
+35c76d96 Un sujet
+a5be31ba Mots à placer
+2dd4a83d Situations
+a060846a Parlez {0:lower} avec une IA : un court échauffement, la conversation, et une meilleure version de chaque réponse.
+6ce65d47 Tapez un sujet…
+0be43379 Defense Language Institute : un entretien d'entraînement complet avec un niveau estimé
+c4b9ac6d Suggéré pour vous
+1e89e8e0 Aucun : l'IA parle librement
+03e0ef98 {0} à chaque fois
+1eff081c L'IA essaie de placer ces mots naturellement dans la discussion. À la fin, vous voyez lesquels sont apparus, et lesquels vous avez utilisés vous-même.
+1dd60db4 Combien par discussion
+e7c9aab3 Moins
+c8d7677e Bilan
+f397fbe4 Retour à Conversation
+dac1b564 Préparation de votre échauffement…
+5d807943 Passer à la conversation
+eddbf535 S'entraîner
+c1774dbe Une chose à utiliser dans cette conversation
+4bea04a2 Montrez-moi
+4b5e84be Vérifier
+78a8fc40 Écrire plutôt
+98792b69 Touchez et parlez
+42f2c471 Impossible de parler maintenant ?
+93daecb0 Dites-le en {0:lower} · {1} sur {2}
+f835ac38 Utilisez {0}.
+cc27ddcc Écrivez-le ici
+fe5549f8 Presque. Voici une façon de le dire :
+2dd63e83 Écrivez votre réponse
+6c2bb735 Répondre
+99f0c97a vous l'avez utilisé
+1133fb9b est apparu
+48d8c627 Objectifs
+96cfb1c8 Tous les objectifs sont atteints
+d376f71d Objectifs · {0} sur {1}
+7e13bd17 Sujet
+eaaf3092 Vos mots · {0} sur {1} utilisés
+77c95488 Soulignés dans ses phrases quand il en utilise un. Utilisez-en un vous-même et il est coché.
+7ce48995 Vos mots
+f339337f {0} utilisés
+6eeeacc2 Votre partenaire
+b06e6002 Il dit
+69a7242c Déjà naturel
+5193339f Déjà naturel. Une autre façon de le dire
+51fc95e7 Une façon plus naturelle de le dire
+ac4a73e2 Les raisons sont écrites par l'IA et peuvent être fausses. Les mots modifiés sont calculés par Tamkeen.
+c4ed7899 Suggestion écartée
+346a7b46 Touchez pour répondre
+a517e5b7 Comment ça s'est passé
+1bab211c Vos réponses
+51cd2335 Recommencer
+b0f2279a sur {0} objectifs
+c519a22e Mots de vos dossiers
+4a4a21b6 Vous les avez utilisés ({0})
+20d4de59 Vous les avez entendus ({0})
+2fae3e91 Pas apparus ({0})
+56490456 Copiez la consigne et collez-la dans n'importe quel chat d'IA (ChatGPT, Claude, Gemini…).
+87397b03 Parlez là-bas. Il propose une meilleure version de chaque réponse.
+1d565798 Tapez « end », puis copiez toute la discussion et collez-la ici.
+1feb8ad5 Coller la conversation
+4611cdd2 Vous obtenez le même bilan : chaque réponse avec sa correction, et des phrases à enregistrer.
+04789f7c Collez toute la discussion, ou seulement le dernier message de l'IA : Tamkeen lit le bloc qui commence par TAMKEEN.
+3bf9e417 La conversation
+78cf72b4 Aucun bloc de bilan trouvé. Tapez d'abord « end » dans le chat d'IA, puis copiez son dernier message.

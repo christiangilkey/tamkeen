@@ -1,0 +1,73 @@
+# Conversations v2 (prototype conversations_v2): components/conversepanel2.js
+1252b033 Só bater papo
+b8a63738 Minha semana
+2ecf1540 Filmes e séries
+00040bab Trabalho
+a0dc1971 Planos de viagem
+c2338eb4 Salvar como cartão
+eefe9350 Copie o prompt de uma conversa para o ChatGPT, Claude, Gemini ou qualquer chat de IA e depois cole a conversa aqui para ver seu retorno. Para conversar aqui mesmo, adicione sua própria chave de IA.
+ba2e5ea0 Conversa livre
+c86768de Sem roteiro. Escolha um tema ou simplesmente converse.
+35c76d96 Um tema
+a5be31ba Palavras para usar
+2dd4a83d Situações
+a060846a Fale {0:lower} com uma IA: um aquecimento curto, a conversa e uma versão melhor de cada resposta.
+6ce65d47 Digite um tema…
+0be43379 Defense Language Institute: uma entrevista de treino completa com um nível estimado
+c4b9ac6d Sugerida para você
+1e89e8e0 Nenhuma: a IA fala livremente
+03e0ef98 {0} por vez
+1eff081c A IA tenta usar essas palavras com naturalidade no papo. No fim, você vê quais apareceram e quais você mesmo usou.
+1dd60db4 Quantas em um papo
+e7c9aab3 Menos
+c8d7677e Retorno
+f397fbe4 Voltar para Conversa
+dac1b564 Preparando seu aquecimento…
+5d807943 Pular para a conversa
+eddbf535 Praticar
+c1774dbe Uma coisa para usar nesta conversa
+4bea04a2 Mostre como
+4b5e84be Verificar
+78a8fc40 Digitar em vez disso
+98792b69 Toque e fale
+42f2c471 Não pode falar agora?
+93daecb0 Diga em {0:lower} · {1} de {2}
+f835ac38 Use {0}.
+cc27ddcc Digite aqui
+fe5549f8 Quase. Um jeito de dizer:
+2dd63e83 Digite sua resposta
+6c2bb735 Responder
+99f0c97a você usou
+1133fb9b apareceu
+48d8c627 Objetivos
+96cfb1c8 Todos os objetivos cumpridos
+d376f71d Objetivos · {0} de {1}
+7e13bd17 Tema
+eaaf3092 Suas palavras · {0} de {1} usadas
+77c95488 Sublinhadas nas falas da outra pessoa quando ela usa uma. Use uma você mesmo e ela é marcada.
+7ce48995 Suas palavras
+f339337f {0} usadas
+6eeeacc2 Seu parceiro
+b06e6002 Diz
+69a7242c Já está natural
+5193339f Já está natural. Outro jeito de dizer
+51fc95e7 Um jeito mais natural de dizer
+ac4a73e2 Os motivos são escritos pela IA e podem estar errados. As palavras trocadas são calculadas pelo Tamkeen.
+c4ed7899 Sugestão descartada
+346a7b46 Toque para responder
+a517e5b7 Como foi
+1bab211c Suas respostas
+51cd2335 Conversar de novo
+b0f2279a de {0} objetivos
+c519a22e Palavras das suas pastas
+4a4a21b6 Você usou ({0})
+20d4de59 Você ouviu ({0})
+2fae3e91 Não apareceram ({0})
+56490456 Copie o prompt e cole em qualquer chat de IA (ChatGPT, Claude, Gemini…).
+87397b03 Converse lá. Ele sugere uma versão melhor de cada resposta.
+1d565798 Digite “end”, depois copie todo o chat e cole aqui.
+1feb8ad5 Colar a conversa
+4611cdd2 Você recebe o mesmo retorno: cada resposta com sua correção e frases para salvar.
+04789f7c Cole o chat inteiro ou só a última mensagem da IA: o Tamkeen lê o bloco que começa com TAMKEEN.
+3bf9e417 A conversa
+78cf72b4 Nenhum bloco de retorno encontrado. Digite primeiro “end” no chat de IA e depois copie a última mensagem dele.
