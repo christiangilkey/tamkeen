@@ -38,10 +38,16 @@ const UNKNOWN = "unknown|";
 const views = new Set();   // texts on screen that show it
 let knownLoad = null;
 
+const gone = new Set();    // course words' Known marks taken off (tombstones: courseknown.js)
+const later = new Set();   // words first seen after the first Known conversion: never old ticks (courseknown.js)
 async function fetchKnown() {
   const r = await api("/lexemes");
   known.clear();
+  gone.clear();
+  later.clear();
   for (const key of (r && r.keys) || []) if (!key.startsWith(UNKNOWN)) known.add(key);
+  for (const key of (r && r.gone) || []) gone.add(key);
+  for (const key of (r && r.after) || []) later.add(key);
 }
 /** The list, loaded once. `fresh` asks again (another device may have added to it). */
 function loadKnown(fresh = false) {
@@ -75,6 +81,18 @@ export async function seenOf(words, lang) {
 export async function seenKeys(keys) {
   try { await loadKnown(); } catch { return new Set(); }
   return new Set((keys || []).filter((k) => known.has(k)));
+}
+
+/** Which of these keys were seen before the first Known conversion (course words' old ticks are read from these). */
+export async function seenBeforeKeys(keys) {
+  try { await loadKnown(); } catch { return new Set(); }
+  return new Set((keys || []).filter((k) => known.has(k) && !later.has(k)));
+}
+
+/** Which of these keys were in the list and were taken off (only course words' Known marks are told: `course|…`). */
+export async function removedKeys(keys) {
+  try { await loadKnown(); } catch { return new Set(); }
+  return new Set((keys || []).filter((k) => gone.has(k) && !known.has(k)));
 }
 
 export async function markLexemes(items) {

@@ -13,11 +13,11 @@
 import { h } from "../app.js";
 import { t } from "../i18n.js";
 import { langAttrs } from "../languages.js";
-import { dictionaries, forgetLexemes, markLexemes, offerDictionaries, seenKeys } from "../lexicon/seen.js";
+import { dictionaries, forgetLexemes, markLexemes, offerDictionaries, removedKeys, seenBeforeKeys, seenKeys } from "../lexicon/seen.js";
 import { needsDictionaries } from "../lexicon/words.js";
 import { openModal } from "./modal.js";
 import { reviewAutoplay } from "../pages/review.js";
-import { QUIZ_SECONDS, courseLexemes, doneKey, forgetKeys, knownIn, knownRows, markItems, needed, passed, pastReadings, quizFor,
+import { QUIZ_SECONDS, courseLexemes, doneKey, forgetKeys, knownIn, knownRows, markItems, needed, passed, pastReadings, quizFor, toConvert,
   rowKey } from "../courseknowndata.js";
 
 export { PASS_SHARE, QUIZ_SECONDS, QUIZ_SIZE, needed, passed, quizFor } from "../courseknowndata.js";
@@ -44,21 +44,25 @@ function readingsOf(words, lang, dicts, dialect, size) {
  * (migrate). `course`: its course.json (dialect, unit size). */
 export async function knownOf(words, lang, course = null, id = lang) {
   if (!(words || []).length) return new Set();
-  const seen = await seenKeys([...words.map((w) => rowKey(id, w.n)), doneKey(id)]);
+  const rowKeys = words.map((w) => rowKey(id, w.n));
+  const seen = await seenKeys([...rowKeys, doneKey(id)]);
   const rows = knownRows(words, seen, id);
-  if (seen.has(doneKey(id))) return rows;
-  const old = await migrate(words, lang, course, id);
+  const old = await migrate(words, lang, course, id, rows, await removedKeys(rowKeys));
   return old ? new Set([...rows, ...old]) : rows;
 }
 
 /** Earlier versions marked a course word known by its dictionary words only: those still showing as known get their
- * row's mark, once per course (doneKey, synced: once on every device). Null when that can't be told yet (Arabic's
- * dictionaries not downloaded: it waits for them). */
-async function migrate(words, lang, course, id) {
+ * row's mark. Every time, not once: the synced "done" (doneKey) was written by copies that ran this before the old
+ * marks had reached them (a new address, a sync not finished) and converted nothing, and every other device then
+ * skipped it: the owner's ticks were gone (2026-11-30). A row whose mark was taken off since (`removed`: its tombstone)
+ * is never ticked again. Null when that can't be told yet (Arabic's dictionaries not downloaded: it waits for them). */
+async function migrate(words, lang, course, id, rows, removed) {
   const { lex, past } = readingsOf(words, lang, (await dictionaries(lang)) || [], course && course.dialect, (course && course.unit) || 50);
   if (!lex) return null;
   const keys = [...lex.flat().map((l) => l.key), ...[...past.values()].flat(2)];
-  const old = knownIn(words, lex, await seenKeys(keys), past);
+  // (only marks made before the first conversion: since then a word seen in a text is not a Known tick)
+  const old = toConvert(knownIn(words, lex, await seenBeforeKeys(keys), past), rows, removed, id);
+  if (!old.size) return old;
   const items = [...old].map((n) => ({ key: rowKey(id, n), lemma: String(n), pos: "course", root: "" }));
   await markLexemes([...items, { key: doneKey(id), lemma: "known by row", pos: "course", root: "" }]);
   return old;

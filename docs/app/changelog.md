@@ -14,6 +14,16 @@ The app was called **Arabic Podcast Studio** until v0.8.0.
 
 ## Unreleased
 
+## v0.83.1 — 2026-11-30
+
+- **Fixed:** **A farm is never replaced by an emptier one.** When two devices or browser tabs had played apart, the farm changed last was kept whole, and just opening the farm counts as a change, so a fresh or older farm could replace a grown one everywhere. Now the farm further along is kept (its field, buildings and Cropdex), and both copies keep their best field, buildings and Cropdex.
+- **Fixed:** **Ticks in the Frequency lists come back.** After v0.83.0 a list's Known ticks could all disappear: the one-time change to per-word ticks could run on a device or address whose ticks hadn't synced yet, and then every device skipped it. It now runs whenever older ticks are found, and never ticks a word you unticked.
+- **Fixed:** **Find an older game brings back the farm too,** from a copy saved before something went wrong, whatever that copy's date.
+- **Fixed:** **The farm plants again when the season changes.** When a new season began, every plot you had harvested still remembered last season's crop, which the seed stand no longer sells. With no seeds in your tray, the cards then planted nothing and only said "Everything is tended for now", even with plenty of glow. Now, if a plot's crop is out of season and nothing in your tray fits, a card buys one of this season's seeds with glow (one of the same kind where there is one) and plants it, as long as topping up seeds is on. The plot remembers its old crop for when its season comes back.
+- **Fixed:** **No blue flash when you tap a game scene.** In Chrome on Android, tapping the village to walk (or any game scene: Lantern Cove, the farm, the trail, the cottage, the pond, battles) washed the whole picture blue for a moment: Chrome's own tap highlight, laid over anything that takes taps. It is now switched off on the game's scenes. *(web app, Android)*
+- **Fixed:** **No sunlight from a shut door.** Inside the cottage a patch of sun lay on the floor in front of the door, though the door is in the back wall and shut, and the championship hall had one from its door below the view. Now only windows let in a patch of sun (the cottage's still moves with the hour); what a door lets in is part of the room's own light.
+- **Fixed:** **The window's sunlight lies on the floor, under your creature.** Inside the cottage and the tavern the patch of sun was painted over everything, a pale box across your creature and the furniture. Now it is light on the floor, cast from the window's panes and slanting with the sun (long and golden late in the day), and whoever stands in it is drawn over it.
+
 ## v0.83.0 — 2026-11-30
 
 - **New:** **Conversations, rebuilt.** Content → Conversation now goes warm-up (one phrase or grammar point, two examples), practice (three things to say, with Show me how), the conversation, then feedback. Every reply gets a better version: your changed words struck through in purple and the new ones underlined in blue, worked out by Tamkeen itself. You can play it, see its meaning, say it, save it as a card, or mark it "Not right". A finished conversation earns a little XP.

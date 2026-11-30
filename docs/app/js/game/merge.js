@@ -157,16 +157,35 @@ function joinFarm(x, y) {
   x = obj(x);
   y = obj(y);
   if (!x || !y) return x || y;
-  const [win, other] = num(y.at) > num(x.at) ? [y, x] : [x, y];
+  // Which farm: the one further along (fence sections, upgrade levels, the Cropdex: none of them ever go down), and only
+  // between equals the one changed later. The later one alone let a fresh or old farm that had merely been opened (the
+  // day's seeds stamp `at`) replace a grown one, whole (the owner, 2026-11-30: "my farm reset", 9 empty plots).
+  const [win, other] = fartherFarm(y, x) ? [y, x] : [x, y];
+  const out = { ...win };
+  // ...and what only grows is kept at its best from both.
+  out.fence = Math.max(num(x.fence), num(y.fence));
+  if (obj(x.up) || obj(y.up)) out.up = maxNumbers(x.up, y.up);
+  if (obj(x.dex) || obj(y.dex)) out.dex = maxNumbers(x.dex, y.dex);
   const plots = obj(win.plots), theirs = obj(other.plots);
-  if (!plots || !theirs) return win;
-  const out = {};
+  if (!plots || !theirs) return out;
+  const grown = {};
   for (const [k, p] of Object.entries(plots)) {
     const q = obj(theirs[k]);
     const same = obj(p) && q && q.crop === p.crop && num(q.planted) === num(p.planted);
-    out[k] = same && num(q.m) > num(p.m) ? { ...p, m: q.m, days: num(q.days) > num(p.days) ? q.days : p.days } : p;
+    grown[k] = same && num(q.m) > num(p.m) ? { ...p, m: q.m, days: num(q.days) > num(p.days) ? q.days : p.days } : p;
   }
-  return { ...win, plots: out };
+  return { ...out, plots: grown };
+}
+/** Is farm `a` further along than farm `b`? By what never goes down, in this order: the field's size (fence sections),
+ * then the buildings (upgrade levels), then the Cropdex; only between equals, the one changed later. What is stored
+ * (seeds, the barn, honey) never counts: a farm whose crops were sold or used is no less a farm (the main chat,
+ * 2026-11-30: "weigh field size and buildings first, then the rest"). */
+function fartherFarm(a, b) {
+  const sum = (o) => Object.values(obj(o) || {}).reduce((s, v) => s + num(v), 0);
+  for (const [p, q] of [[num(a.fence), num(b.fence)], [sum(a.up), sum(b.up)], [sum(a.dex), sum(b.dex)], [num(a.at), num(b.at)]]) {
+    if (p !== q) return p > q;
+  }
+  return false;
 }
 
 /** The Muffles' quests (quests.js: {done: {arc: [steps collected, day]}, on: {arc: {s, b, at, best}}}): of each arc,

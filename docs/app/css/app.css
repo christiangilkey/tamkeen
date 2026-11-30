@@ -1435,6 +1435,10 @@ html[dir="rtl"] .continue-bar > i { margin-inline-start: 0; } /* (fills from the
 .habitat { padding: 0; overflow: hidden; }
 .habitat-scene { position: relative; background: var(--game-night-2); }
 .habitat-scene canvas { display: block; width: 100%; height: auto; image-rendering: pixelated; image-rendering: crisp-edges; cursor: pointer; }
+/* No tap flash on any game scene (the owner, 2026-11-30, the web app in Chrome on Android: "when I tap, it flashes the
+   screen blue for movement"): Chrome lays its own 40% cyan box (51, 181, 229) over a tapped element that takes taps,
+   here the whole canvas. Every scene is a canvas: the village and its places, the pond, the farm, battles, the aquarium. */
+canvas { -webkit-tap-highlight-color: transparent; }
 .habitat-name { position: absolute; left: 8px; top: 8px; background: color-mix(in srgb, var(--game-black) 45%, transparent); color: var(--game-on); border: 0; border-radius: var(--r-pill); corner-shape: round; padding: var(--s-4) var(--s-12); font-size: var(--fs-12); }
 .habitat-hud { padding: var(--s-12) var(--s-12) var(--s-12); display: flex; flex-direction: column; gap: var(--s-8); }
 .hud-row { display: flex; align-items: center; gap: var(--s-12); font-size: var(--fs-14); }

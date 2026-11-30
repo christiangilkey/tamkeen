@@ -22,7 +22,7 @@ import { hourOf, nightShare } from "./daylight.js";
 import { calm } from "./daylight-ui.js";
 import { FRAME_MIN_MS, frameWatch, lightingLevel, stepDown } from "./lighting.js";
 import { TAVERN_WINDOW, windowLooks } from "./indoorlight.js";
-import { indoorLight } from "./indoor-ui.js";
+import { floorLight, indoorLight } from "./indoor-ui.js";
 
 const KEY = "tamkeenTavernGuild"; // the guild last looked at, on this device
 const SPEED = 24;                 // px a second a creature walks
@@ -196,6 +196,7 @@ export function tavernScene(box, inside, guild, statuses) {
       const f = Math.floor(now / 160 + i * 1.7) % 4;
       ctx.drawImage(art.flame, f * 5, 0, 5, 7, p.x, p.y, 5, 7);
     });
+    if (lv !== "off") floorLight(ctx, { place: "tavern", hour, share: nightShare(hour), lv }); // (the window's sun on the floor, under the tables and the creatures)
     // Furniture and creatures, back to front, so a table hides the legs of whoever sits behind it.
     const things = [...PROPS.map((p) => ({ base: p.base, prop: p })), ...cast.map((c) => ({ base: c.y, c }))].sort((a, b) => a.base - b.base);
     for (const t of things) {

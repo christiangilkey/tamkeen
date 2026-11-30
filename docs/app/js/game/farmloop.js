@@ -84,7 +84,15 @@ export function seedFor(state, glow, key, picked = null, now = new Date()) {
   if (fits(state, key, p, now) && has(p)) return { crop: p, buy: false, why: "picked" };
   const any = Object.keys(f.seeds).map(cropById).filter((c) => c && has(c) && fits(state, key, c, now))
     .sort((a, b) => f.seeds[b.id] - f.seeds[a.id] || CROPS.indexOf(a) - CROPS.indexOf(b))[0];
-  return any ? { crop: any, buy: false, why: "tray" } : null;
+  if (any) return { crop: any, buy: false, why: "tray" };
+  // Nothing in the tray grows here and the plan's seed can't be had now: the season turned, and the stand sells only
+  // the season's seeds (the owner, 2026-11-30, the Monday autumn came with every plot's plan a summer crop: "Farming
+  // is totally broken, it doesn't do anything while I answer cards"). Topping up buys one of this season's instead, so
+  // the farm never stalls: the picked seed, else one of the plan's kind, else the cheapest. The plan stays for its season.
+  const buyable = CROPS.filter((c) => fits(state, key, c, now) && canTopUp(state, glow, c, now));
+  const cheap = (a, b) => seedPrice(a) - seedPrice(b) || CROPS.indexOf(a) - CROPS.indexOf(b);
+  const fresh = (p && buyable.includes(p) ? p : null) || buyable.filter((c) => plan && c.kind === plan.kind).sort(cheap)[0] || buyable.sort(cheap)[0];
+  return fresh ? { crop: fresh, buy: true, why: "season" } : null;
 }
 
 /** How many of each crop today's open orders and the festival still want (kept back from selling). */

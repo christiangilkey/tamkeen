@@ -74,6 +74,12 @@ export async function cardsWaiting() {
  *                       has come or gone), for a game that sizes its picture itself (the farm's field)
  * Resolves to {close, reviewing}, or to null when the words couldn't be loaded.
  */
+/** A game's step for an answer went wrong: the cards go on as before, and the console says why (the owner's farm,
+ * 2026-11-30: a stall left no trace, as these were swallowed). */
+export function stepFailed(kind, e) {
+  try { console.warn(`[game step: ${kind}]`, e && e.stack ? e.stack : e); } catch { /* no console */ }
+}
+
 export async function dockReview({ wrap, foot, kind, turn, act, ended, practiceAct = null, relaid = null }) {
   let vocab, log, fl;
   try { [vocab, log, fl] = await Promise.all([api("/vocab"), loadLog(), api("/vocab/folders").catch(() => [])]); } catch { return null; }
@@ -141,7 +147,7 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended, practiceA
       moments = moments.then(() => (closed ? null : act(a, luck))).then((r) => {
         if (r && r.lucky) sharp = false;
         if (r && r.text) doing(r.text);
-      }).catch(() => { /* a moment that went wrong never stops the cards */ });
+      }).catch((e) => stepFailed(kind, e)); // (a moment that went wrong never stops the cards; its cause goes to the console)
       if (a.remembered && wantsCheck()) checks.push({ word: a.word, at: answers + CHECK_AFTER });
     }
     if (!checking) { const c = dueCheck(checks, answers); if (c) setTimeout(() => ask(c.word), 450); }
@@ -365,7 +371,7 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended, practiceA
     const step = practiceAct ? () => practiceAct({ right: ok, late: i === null }) : ok ? () => act(a, 1) : null;
     if (step) {
       moments = moments.then(() => (closed ? null : step())).then((r) => { if (r && r.text) doing(r.text); })
-        .catch(() => { /* a moment that went wrong never stops practice */ });
+        .catch((e) => stepFailed(kind, e)); // (nor practice)
     }
     afterAnswer(sayAnswer(p.v), ok ? 900 : 1700, () => { if (practice === p && p.done) practiceAsk(); });
   }
