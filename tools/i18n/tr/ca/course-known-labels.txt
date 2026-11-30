@@ -1,0 +1,3 @@
+9feddee6 No la sé
+508ad7f7 La sé, toca per marcar-la com a no sabuda
+bbb70a0c No la sé, toca per marcar-la com a sabuda

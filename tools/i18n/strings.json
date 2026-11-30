@@ -4645,6 +4645,11 @@
   "f": "web/js/components/coursepanel.js"
  },
  {
+  "id": "9feddee6",
+  "k": "Not known",
+  "f": "web/js/components/coursepanel.js"
+ },
+ {
   "id": "75236a51",
   "k": "{0} In my cards",
   "f": "web/js/components/coursepanel.js"
@@ -4652,6 +4657,16 @@
  {
   "id": "15d8968c",
   "k": "{0} Add",
+  "f": "web/js/components/coursepanel.js"
+ },
+ {
+  "id": "508ad7f7",
+  "k": "Known, tap to mark as not known",
+  "f": "web/js/components/coursepanel.js"
+ },
+ {
+  "id": "bbb70a0c",
+  "k": "Not known, tap to mark as known",
   "f": "web/js/components/coursepanel.js"
  },
  {

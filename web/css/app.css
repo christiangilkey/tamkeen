@@ -2854,9 +2854,15 @@ html.sel-sheets select { pointer-events: none; }
 .cw-add.done { background: transparent; color: var(--teal); border: 1px solid var(--line); }
 /* Known (prototype course_known, components/courseknown.js): a word marked known, its button teal; a unit's box in its
    tile's corner marks all of it known after a check on its words. */
-.cw-actions .cw-known { min-height: 34px; padding: var(--s-4) var(--s-12); font-size: var(--fs-14); color: var(--ink-2); }
-.cw-actions .cw-known.on { color: var(--teal); font-weight: 600; }
-.cw-actions .cw-known:not(.on) svg { display: none; } /* (the tick only once it is known) */
+/* The button of a word says its state (the owner, 2026-11-29: not just a grey Known): Not known with an
+   empty ring, outlined, in the text colour; Known with the tick, in teal on the quiet selected tint. */
+.cw-actions .cw-known { min-height: 34px; padding: var(--s-4) var(--s-12); font-size: var(--fs-14); font-weight: 600;
+  border: 1px solid var(--line); border-radius: var(--r-s); background: transparent; color: var(--ink); }
+.cw-actions .cw-known > span { display: inline-flex; align-items: center; gap: var(--s-4); }
+.cw-actions .cw-known.on { background: var(--teal-tint); border-color: var(--teal-tint); color: var(--teal); }
+.cw-actions .cw-known:hover:not(:disabled) { background: var(--surface-2); }
+.cw-actions .cw-known.on:hover:not(:disabled) { background: var(--teal-tint); }
+.cw-actions .cw-known.on .cw-known-no, .cw-actions .cw-known:not(.on) .cw-known-yes { display: none; }
 .cu-cell { position: relative; display: grid; }
 .cu-check { position: absolute; top: var(--s-8); inset-inline-end: var(--s-8); display: grid; place-items: center; width: 32px; height: 32px; min-height: 0;
   padding: 0; border: 1px solid var(--line); border-radius: var(--r-s); background: var(--surface); color: transparent; }

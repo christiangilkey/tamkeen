@@ -18,7 +18,7 @@ test("a prototype: only the owner's devices see it until he releases it", () => 
   assert.equal(PROTOTYPES.course_known.released, true);
   const panel = read("web/js/components/coursepanel.js");
   assert.match(panel, /const knownOn = \(\) => feature\("course_known"\);/);
-  assert.match(panel, /\$\{knownOn\(\) \? `<button type="button" class="ghost cw-known"/, "the word's Known button");
+  assert.match(panel, /\$\{knownOn\(\) \? `<button type="button" class="cw-known"/, "the word's Known button");
   assert.match(panel, /if \(!knownOn\(\) \|\| !u\.ready\) \{ grid\.append\(tile\); continue; \}/, "the unit's box");
   assert.match(read("mobile/scripts/build-www.mjs"), /"js\/components\/courseknown\.js",/, "in the phones' and web app's build");
 });
@@ -63,4 +63,21 @@ test("Known is the reader's mark (the words met), counts in a unit's progress, a
   assert.match(panel, /const doneIn = \(u\) => u\.words\.filter\(\(w\) => prog\.have\.has\(w\.n\) \|\| known\.has\(w\.n\)\)\.length;/);
   assert.match(panel, /<span class="cu-meter"><span style="width:\$\{u\.count \? Math\.round\(\(have \/ u\.count\) \* 100\) : 0\}%"><\/span><\/span>/, "the bar counts it");
   assert.doesNotMatch(read("web/js/game/glyph.js"), /courseknown|markLexemes/, "the Glyph stays words actually learned");
+});
+
+test("a word's button says its state: \"Known\" with the tick, or \"Not known\" with an empty ring", () => {
+  // (the owner, 2026-11-29: "the known and unknown is not very obvious… the check mark is good, but have it say known.
+  // And the one that's not known, have it actually say not known… It shouldn't just be gray saying known.")
+  const panel = read("web/js/components/coursepanel.js");
+  assert.match(panel, /<span class="cw-known-yes">\$\{icon\("check", 15\)\} <span>Known<\/span><\/span><span class="cw-known-no">\$\{icon\("ring", 15\)\} <span>Not known<\/span><\/span>/);
+  assert.match(panel, /kb\.setAttribute\("aria-label", on \? t\("Known, tap to mark as not known"\) : t\("Not known, tap to mark as known"\)\);/, "what a screen reader hears");
+  assert.match(read("web/js/icons.js"), /\n  ring: `<circle /);
+  const css = read("web/css/app.css");
+  assert.match(css, /\.cw-actions \.cw-known \{[^}]*border: 1px solid var\(--line\);[^}]*color: var\(--ink\); \}/, "not known: outlined, in the text colour, not greyed out");
+  assert.match(css, /\.cw-actions \.cw-known\.on \{ background: var\(--teal-tint\);[^}]*color: var\(--teal\); \}/, "known: teal");
+  assert.match(css, /\.cw-actions \.cw-known\.on \.cw-known-no, \.cw-actions \.cw-known:not\(\.on\) \.cw-known-yes \{ display: none; \}/, "one label at a time");
+  for (const code of ["ar", "ca", "ceb", "de", "es", "fa", "fr", "hi", "it", "ja", "ko", "pt", "ru", "th", "tl", "zh"]) {
+    const dict = JSON.parse(read(`web/i18n/${code}.json`));
+    for (const k of ["Known", "Not known", "Known, tap to mark as not known", "Not known, tap to mark as known"]) assert.ok(dict[k], `${code}: ${k}`);
+  }
 });
