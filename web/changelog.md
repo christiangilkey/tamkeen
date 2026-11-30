@@ -14,6 +14,8 @@ The app was called **Arabic Podcast Studio** until v0.8.0.
 
 ## Unreleased
 
+- **Fixed:** **No blue flash when you tap a game scene.** In Chrome on Android, tapping the village to walk (or any game scene: Lantern Cove, the farm, the trail, the cottage, the pond, battles) washed the whole picture blue for a moment: Chrome's own tap highlight, laid over anything that takes taps. It is now switched off on the game's scenes. *(web app, Android)*
+
 ## v0.83.0 — 2026-11-30
 
 - **New:** **Conversations, rebuilt.** Content → Conversation now goes warm-up (one phrase or grammar point, two examples), practice (three things to say, with Show me how), the conversation, then feedback. Every reply gets a better version: your changed words struck through in purple and the new ones underlined in blue, worked out by Tamkeen itself. You can play it, see its meaning, say it, save it as a card, or mark it "Not right". A finished conversation earns a little XP.
