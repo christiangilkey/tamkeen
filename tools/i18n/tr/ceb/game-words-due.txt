@@ -1,0 +1,3 @@
+7e11de13 {0} balikon
+18a9de70 1 ka pulong ang napili · {0} ang kinahanglan
+748a012b {0} ka pulong ang napili · {1} ang kinahanglan

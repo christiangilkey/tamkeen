@@ -1,0 +1,3 @@
+7e11de13 {0} per repassar
+18a9de70 1 paraula triada · en calen {0}
+748a012b {0} paraules triades · en calen {1}

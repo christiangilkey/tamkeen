@@ -145,6 +145,7 @@
   --teal-ink: #ffffff;     /* text on teal */
   --teal-tint: #d4edf0;    /* a selected or active quiet state */
   --plum-900: #360032;     /* the brand: the logo, the brand gradient */
+  --plum-ink: #ffffff;     /* text on the brand purple (both themes) */
   --plum-600: #8f1d84;     /* new words, and only new words */
   --gold: #f1cf7b;         /* earned things: streak, rewards, badges */
   --gold-ink: #2a1d00;     /* text on gold */
@@ -3878,6 +3879,9 @@ button.bt-member.empty { gap: var(--s-4); background: none; cursor: pointer; }
   background: var(--surface-2); color: var(--ink); font-weight: 600; text-align: start; }
 .bt-folder-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .bt-folder-n { flex: none; font-size: var(--fs-14); font-weight: 600; color: var(--ink-2); }
+/* how many of a folder's words are due for review, in the brand's purple (as Get more words); none: nothing shown */
+.bt-folder-due { flex: none; padding: 0 var(--s-8); border-radius: var(--r-pill); corner-shape: round; background: var(--plum-900); color: var(--plum-ink);
+  font-size: var(--fs-14); font-weight: 700; line-height: 1.6; font-variant-numeric: tabular-nums; }
 .bt-folder.on, .bt-folder.on:hover:not(:disabled) { background: var(--teal-tint); color: var(--teal); }
 .bt-folder:disabled { opacity: .5; }
 /* several folders at once (battles' "Battle words from a folder", the Vocab page's Folders): a tick box per row */
@@ -3885,7 +3889,7 @@ button.bt-member.empty { gap: var(--s-4); background: none; cursor: pointer; }
   border: 2px solid var(--ink-2); border-radius: var(--r-s); color: transparent; }
 .pick-box.on { border-color: var(--teal); background: var(--teal); color: var(--teal-ink); }
 .bt-folder-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--s-12); margin-top: var(--s-12); }
-.bt-folder-total { font-weight: 600; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.bt-folder-total { font-weight: 600; color: var(--ink-2); font-variant-numeric: tabular-nums; text-wrap: balance; } /* (two even lines on a phone) */
 .bt-folder-total.ok { color: var(--teal); }
 /* challenging a friend (battle-ui.js challengeChoice): two choices, each with a line under it */
 .bt-choice { min-height: 60px; }

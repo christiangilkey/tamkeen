@@ -1,0 +1,3 @@
+7e11de13 {0} babalikan
+18a9de70 1 salita ang napili · {0} ang kailangan
+748a012b {0} salita ang napili · {1} ang kailangan

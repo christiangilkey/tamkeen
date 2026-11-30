@@ -236,19 +236,28 @@ export function wordModePicker(game, onChange = () => {}, { vocab = [], folders 
     const total = foot.querySelector(".bt-folder-total");
     const use = foot.querySelector(".bt-folder-use");
     let picks = picked();
+    const dueWords = new Set(setWords(vocab, "due", { due })); // (the words the flashcards have due now)
+    const dueIn = (words) => words.filter((v) => dueWords.has(v)).length;
     const count = () => {
       const n = picks.length ? sizeOf("folder", picks) : 0;
-      total.textContent = t("{0} of {1} words", fmt(n), fmt(MIN_SET));
+      // (the owner, 2026-11-29: "81 of 20 words" read oddly: how many are chosen, and how many the games need)
+      total.textContent = n === 1 ? t("1 word chosen · {0} needed", fmt(MIN_SET)) : t("{0} words chosen · {1} needed", fmt(n), fmt(MIN_SET));
       total.classList.toggle("ok", n >= MIN_SET);
       use.disabled = n < MIN_SET;
     };
     const row = (uid, name, own) => {
       const on = picks.includes(uid);
-      const b = h(`<button type="button" class="bt-folder${on ? " on" : ""}" aria-pressed="${on}"><span class="pick-box${on ? " on" : ""}" aria-hidden="true">${lineIcon("check", 14)}</span><span class="bt-folder-name"></span><span class="bt-folder-n"></span></button>`);
+      const b = h(`<button type="button" class="bt-folder${on ? " on" : ""}" aria-pressed="${on}"><span class="pick-box${on ? " on" : ""}" aria-hidden="true">${lineIcon("check", 14)}</span><span class="bt-folder-name"></span><span class="bt-folder-due" hidden></span><span class="bt-folder-n"></span></button>`);
       const label = b.querySelector(".bt-folder-name");
       label.textContent = name;
       if (own) label.setAttribute("translate", "no"); // (a folder's name is the learner's)
-      b.querySelector(".bt-folder-n").textContent = t("{0} words", fmt(sizeOf("folder", [uid])));
+      const words = setWords(vocab, "folder", { folder: [uid] });
+      b.querySelector(".bt-folder-n").textContent = words.length === 1 ? t("1 word") : t("{0} words", fmt(words.length));
+      // How many of them the flashcards have due now, in the brand's purple before the count; nothing when none (the
+      // owner, 2026-11-29: "the amount due for review in our brand's purple to the left like '8 due' … If none are due
+      // then put nothing")
+      const dueHere = dueIn(words);
+      if (dueHere) Object.assign(b.querySelector(".bt-folder-due"), { hidden: false, textContent: t("{0} due", fmt(dueHere)) });
       b.onclick = () => {
         picks = picks.includes(uid) ? picks.filter((x) => x !== uid) : [...picks, uid];
         const now = picks.includes(uid);

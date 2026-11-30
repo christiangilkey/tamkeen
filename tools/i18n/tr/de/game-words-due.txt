@@ -1,0 +1,3 @@
+7e11de13 {0} fällig
+18a9de70 1 Wort gewählt · {0} nötig
+748a012b {0} Wörter gewählt · {1} nötig

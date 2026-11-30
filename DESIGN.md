@@ -73,6 +73,7 @@ its sprites). Each has one job.
 | `--teal-ink` | `#ffffff` | `#03262b` | Text on teal |
 | `--teal-tint` | `#d4edf0` | `#123b42` | A selected or active quiet state |
 | `--plum-900` | `#360032` | `#360032` | **The brand** (logo, the brand gradient) |
+| `--plum-ink` | `#ffffff` | `#ffffff` | Text on the brand purple (the owner's purple counts: "8 due" in the games' folder picker) |
 | `--plum-600` | `#8f1d84` | `#dc84d4` | **New words** (and only new words) |
 | `--gold` | `#f1cf7b` | `#f1cf7b` | **Earned** things: streak, rewards, badges |
 | `--gold-ink` | `#2a1d00` | `#2a1d00` | Text on gold |

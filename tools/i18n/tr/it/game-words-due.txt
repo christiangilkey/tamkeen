@@ -1,0 +1,3 @@
+7e11de13 {0} da ripassare
+18a9de70 1 parola scelta · ne servono {0}
+748a012b {0} parole scelte · ne servono {1}

@@ -92,5 +92,5 @@ test("the phone's library and the battle popup use the shared rule", () => {
   assert.match(backend, /pickList\(q\.getAll\("folder"\)/);
   const ui = readFileSync(new URL("../../web/js/game/battle-ui.js", import.meta.url), "utf8");
   assert.match(ui, /row\(NONE, "Not in a folder"/, "Not in a folder is a battle choice");
-  assert.match(ui, /t\("\{0\} of \{1\} words", fmt\(n\), fmt\(MIN_SET\)\)/, "The combined count is shown live");
+  assert.match(ui, /t\("\{0\} words chosen · \{1\} needed", fmt\(n\), fmt\(MIN_SET\)\)/, "The combined count is shown live");
 });
