@@ -31,3 +31,10 @@ test("the spot check and Keep playing use it, for the same boxes as the cards' c
   assert.match(src("js/game/screenparts.js"), /openModal\(\{ title: "", cls: "gs-detail-back" \}\)/);
   assert.match(src("js/game/fishing-ui.js"), /function luckBox\(\) \{\n    const m = openModal\(/);
 });
+
+test("a game step that goes wrong is logged with a tag, not swallowed; the cards go on (v0.83.1)", () => {
+  const rp = src("js/game/reviewplay.js");
+  assert.match(rp, /export function stepFailed\(kind, e\) \{\n\s+try \{ console\.warn\(`\[game step: \$\{kind\}\]`/);
+  assert.equal((rp.match(/\.catch\(\(e\) => stepFailed\(kind, e\)\)/g) || []).length, 2, "the card's step and practice's step");
+  assert.doesNotMatch(rp, /catch\(\(\) => \{ \/\* a moment that went wrong/, "no silent catch left");
+});
