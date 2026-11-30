@@ -1,0 +1,45 @@
+# Content → Words in the app's language (the main chat, 2026-11-30): each Basics course's title (its own
+# key, "Basics course title: …", so a folder of that name is never translated) and variety (web/js/coursenames.js).
+8b6d5263 Mga salitang Arabic
+2f9361ac Mga salitang Egyptian
+31853e8b Mga salitang Levantine
+42375a62 Mga salitang Gulf Arabic
+2bb7d5e4 Mga salitang Iraqi
+7fee863b Mga salitang Moroccan
+6cc04808 Mga salitang Espanyol
+87836e24 Mga salitang Ingles
+39e34214 Mga salitang Aleman
+bc295dee Mga salitang Pranses
+880f86ae Mga salitang Italyano
+f2d3fbf5 Mga salitang Portuges
+1dc677ff Mga salitang Ruso
+9164dcd2 Mga salitang Tsino
+917bdbf1 Mga salitang Hapon
+7465deda Mga salitang Koreano
+4201b8c8 Mga salitang Thai
+1c9d70d9 Mga salitang Tagalog
+9913d535 Mga salitang Bisaya
+fdc8f1d0 Mga salitang Catalan
+b48c1f59 Mga salitang Persian
+5287f8b9 Mga salitang Hindi
+6c5eccca Modernong Pamantayang Arabic
+56613cc7 Egyptian na Arabic (Cairo)
+0464fe45 Levantine na Arabic (Damascus at Beirut; may marka ang ilang karaniwang salitang Palestinian at Jordanian)
+203b939d Saudi na Arabic, istilong Riyadh (Najdi)
+6ce806e4 Iraqi na Arabic (Baghdad)
+9dbe6226 Moroccan na Arabic (Darija), gaya ng sinasalita sa Casablanca at Rabat
+8262c830 Espanyol ng Latin America (Mexico)
+c4377cd5 Ingles ng Amerika
+df9d7616 Pamantayang Aleman (Germany)
+950e3b84 Pranses (France)
+4f7086ba Pamantayang Italyano (Italy)
+179c0c68 Pamantayang Ruso
+5df9e248 Mandarin na Tsino (pamantayan sa mainland, pinasimpleng mga titik)
+933a8072 Pamantayang Hapon, magalang na istilong です/ます
+b97fdce3 Pamantayang Koreano (Seoul), magalang na istilong 요
+0ee4a75e Central Thai (pamantayang Thai, gaya ng sinasalita sa Bangkok)
+497dad6f Tagalog (Filipino) gaya ng sinasalita sa Maynila
+39205dae Bisaya (Cebuano) gaya ng sinasalita sa Cebu
+bb1f048c Central Catalan (Barcelona), sa kasalukuyang baybay (mga tuntunin ng 2017: soc, dona)
+525cca1f Persian ng Iran (pamantayang pasulat)
+242c8c0a Pang-araw-araw na Hindi (India), sa Devanagari

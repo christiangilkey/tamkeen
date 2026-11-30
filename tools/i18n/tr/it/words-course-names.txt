@@ -1,0 +1,45 @@
+# Content → Words in the app's language (the main chat, 2026-11-30): each Basics course's title (its own
+# key, "Basics course title: …", so a folder of that name is never translated) and variety (web/js/coursenames.js).
+8b6d5263 Parole di arabo
+2f9361ac Parole di egiziano
+31853e8b Parole di levantino
+42375a62 Parole di arabo del Golfo
+2bb7d5e4 Parole di iracheno
+7fee863b Parole di marocchino
+6cc04808 Parole di spagnolo
+87836e24 Parole di inglese
+39e34214 Parole di tedesco
+bc295dee Parole di francese
+880f86ae Parole di italiano
+f2d3fbf5 Parole di portoghese
+1dc677ff Parole di russo
+9164dcd2 Parole di cinese
+917bdbf1 Parole di giapponese
+7465deda Parole di coreano
+4201b8c8 Parole di thai
+1c9d70d9 Parole di tagalog
+9913d535 Parole di bisaya
+fdc8f1d0 Parole di catalano
+b48c1f59 Parole di persiano
+5287f8b9 Parole di hindi
+6c5eccca Arabo standard moderno
+56613cc7 Arabo egiziano (Il Cairo)
+0464fe45 Arabo levantino (Damasco e Beirut; alcune parole comuni palestinesi e giordane sono segnalate)
+203b939d Arabo saudita, alla maniera di Riad (najdi)
+6ce806e4 Arabo iracheno (Baghdad)
+9dbe6226 Arabo marocchino (darija), come si parla a Casablanca e Rabat
+8262c830 Spagnolo latinoamericano (Messico)
+c4377cd5 Inglese americano
+df9d7616 Tedesco standard (Germania)
+950e3b84 Francese (Francia)
+4f7086ba Italiano standard (Italia)
+179c0c68 Russo standard
+5df9e248 Cinese mandarino (standard continentale, caratteri semplificati)
+933a8072 Giapponese standard, stile cortese です/ます
+b97fdce3 Coreano standard (Seul), stile cortese 요
+0ee4a75e Thai centrale (il thai standard, come si parla a Bangkok)
+497dad6f Tagalog (filippino) come si parla a Manila
+39205dae Bisaya (cebuano) come si parla a Cebu
+bb1f048c Catalano centrale (Barcellona), nell'ortografia attuale (regole del 2017: soc, dona)
+525cca1f Persiano dell'Iran (standard scritto)
+242c8c0a Hindi di tutti i giorni (India), in devanagari

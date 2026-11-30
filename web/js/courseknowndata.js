@@ -68,8 +68,53 @@ export function pastReadings(words, lang, dicts = null, dialect = null, size = 5
   return out;
 }
 
-/** Which words are known: those with something to mark and all of it in `seen` (a Set of lexeme keys), as `lex`
- * (courseLexemes) reads them or as an earlier version marked them (`past`: pastReadings). A Set of their numbers. */
+/**
+ * Known, by row: a word of a course is known when ITS mark is in the seen list, `course|<course>|<number>` (the same
+ * synced list as the dictionary words: it travels between devices with them, and a key no text has never colours a
+ * word). The owner, by the main chat, 2026-11-30: "Tapping one word must never flip another." A dictionary word can
+ * stand for two course words: some are the same word (56 عَمَل "work", 57 عَمِلَ "to work"), but the analyzer leaves out
+ * the vowels, so others are not (5 كَانَ "to be" and 2207 تَكَوَّنَ "to consist of"; 4 عَلَى "on" and 1848 فِعْلِيّ "actual"):
+ * 300 of the 3,000 Arabic words share one. So the list reads only the rows' own marks. A tap still marks the word's
+ * dictionary words too, so it is drawn as met (white) in every text, as before.
+ */
+export const rowKey = (id, n) => `course|${id}|${n}`;
+/** Set once a course's earlier marks have been turned into row marks (migrate). */
+export const doneKey = (id) => `course|${id}|known-v2`;
+
+/** The rows of `words` whose own mark is in `seen`: a Set of their numbers. */
+export function knownRows(words, seen, id) {
+  return new Set((words || []).filter((w) => seen.has(rowKey(id, w.n))).map((w) => w.n));
+}
+
+/** What a tap on Known saves for `words`: each row's mark, and its dictionary words (`lex`: courseLexemes of `words`;
+ * null when they can't be read here) so texts show them as met. Items for markLexemes. */
+export function markItems(words, lex, id) {
+  const rows = (words || []).map((w) => ({ key: rowKey(id, w.n), lemma: String(w.n), pos: "course", root: "" }));
+  return [...rows, ...new Map((lex || []).flat().map((l) => [l.key, l])).values()];
+}
+
+/** What a tap on Not known clears for `words`: each row's mark, and its dictionary words (today's and what an earlier
+ * version marked: `past`) unless another row of the course that is still known has them (`all`, `lexAll`: the whole
+ * course and its courseLexemes; `seen`: the list now). Keys for forgetLexemes. */
+export function forgetKeys(words, all, lexAll, past, seen, id) {
+  const off = new Set((words || []).map((w) => w.n));
+  const keep = new Set();
+  (all || []).forEach((w, i) => {
+    if (!off.has(w.n) && seen.has(rowKey(id, w.n))) for (const l of (lexAll && lexAll[i]) || []) keep.add(l.key);
+  });
+  const out = new Set([...off].map((n) => rowKey(id, n)));
+  (all || []).forEach((w, i) => {
+    if (!off.has(w.n)) return;
+    for (const k of [...((lexAll && lexAll[i]) || []).map((l) => l.key), ...((past && past.get(w.n)) || []).flat()]) {
+      if (!keep.has(k)) out.add(k);
+    }
+  });
+  return [...out];
+}
+
+/** Which words earlier versions showed as known (to v0.82.0 and 457438252: by their dictionary words, `lex` as
+ * courseLexemes reads them or `past` as an earlier version marked them); once, these get row marks (migrate), so
+ * nothing marked before turns Not known. A Set of their numbers. */
 export function knownIn(words, lex, seen, past = null) {
   const out = new Set();
   const all = (ks) => ks.length > 0 && ks.every((k) => seen.has(k));

@@ -1,0 +1,45 @@
+# Content → Words in the app's language (the main chat, 2026-11-30): each Basics course's title (its own
+# key, "Basics course title: …", so a folder of that name is never translated) and variety (web/js/coursenames.js).
+8b6d5263 Palavras em árabe
+2f9361ac Palavras em egípcio
+31853e8b Palavras em levantino
+42375a62 Palavras em árabe do Golfo
+2bb7d5e4 Palavras em iraquiano
+7fee863b Palavras em marroquino
+6cc04808 Palavras em espanhol
+87836e24 Palavras em inglês
+39e34214 Palavras em alemão
+bc295dee Palavras em francês
+880f86ae Palavras em italiano
+f2d3fbf5 Palavras em português
+1dc677ff Palavras em russo
+9164dcd2 Palavras em chinês
+917bdbf1 Palavras em japonês
+7465deda Palavras em coreano
+4201b8c8 Palavras em tailandês
+1c9d70d9 Palavras em tagalo
+9913d535 Palavras em bisaya
+fdc8f1d0 Palavras em catalão
+b48c1f59 Palavras em persa
+5287f8b9 Palavras em hindi
+6c5eccca Árabe padrão moderno
+56613cc7 Árabe egípcio (Cairo)
+0464fe45 Árabe levantino (Damasco e Beirute; algumas palavras comuns palestinas e jordanianas estão marcadas)
+203b939d Árabe saudita, no estilo de Riad (najdi)
+6ce806e4 Árabe iraquiano (Bagdá)
+9dbe6226 Árabe marroquino (darija), como se fala em Casablanca e Rabat
+8262c830 Espanhol latino-americano (México)
+c4377cd5 Inglês americano
+df9d7616 Alemão padrão (Alemanha)
+950e3b84 Francês (França)
+4f7086ba Italiano padrão (Itália)
+179c0c68 Russo padrão
+5df9e248 Chinês mandarim (padrão do continente, caracteres simplificados)
+933a8072 Japonês padrão, estilo educado です/ます
+b97fdce3 Coreano padrão (Seul), estilo educado 요
+0ee4a75e Tailandês central (o tailandês padrão, como se fala em Bangkok)
+497dad6f Tagalo (filipino) como se fala em Manila
+39205dae Bisaya (cebuano) como se fala em Cebu
+bb1f048c Catalão central (Barcelona), na grafia atual (regras de 2017: soc, dona)
+525cca1f Persa do Irã (padrão escrito)
+242c8c0a Hindi do dia a dia (Índia), em devanágari

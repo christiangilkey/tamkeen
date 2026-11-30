@@ -1,0 +1,45 @@
+# Content → Words in the app's language (the main chat, 2026-11-30): each Basics course's title (its own
+# key, "Basics course title: …", so a folder of that name is never translated) and variety (web/js/coursenames.js).
+8b6d5263 Mots d'arabe
+2f9361ac Mots d'égyptien
+31853e8b Mots de levantin
+42375a62 Mots d'arabe du Golfe
+2bb7d5e4 Mots d'irakien
+7fee863b Mots de marocain
+6cc04808 Mots d'espagnol
+87836e24 Mots d'anglais
+39e34214 Mots d'allemand
+bc295dee Mots de français
+880f86ae Mots d'italien
+f2d3fbf5 Mots de portugais
+1dc677ff Mots de russe
+9164dcd2 Mots de chinois
+917bdbf1 Mots de japonais
+7465deda Mots de coréen
+4201b8c8 Mots de thaï
+1c9d70d9 Mots de tagalog
+9913d535 Mots de bisaya
+fdc8f1d0 Mots de catalan
+b48c1f59 Mots de persan
+5287f8b9 Mots d'hindi
+6c5eccca Arabe standard moderne
+56613cc7 Arabe égyptien (Le Caire)
+0464fe45 Arabe levantin (Damas et Beyrouth ; quelques mots courants palestiniens et jordaniens sont signalés)
+203b939d Arabe saoudien, à la manière de Riyad (najdi)
+6ce806e4 Arabe irakien (Bagdad)
+9dbe6226 Arabe marocain (darija), tel qu'on le parle à Casablanca et à Rabat
+8262c830 Espagnol d'Amérique latine (Mexique)
+c4377cd5 Anglais américain
+df9d7616 Allemand standard (Allemagne)
+950e3b84 Français (France)
+4f7086ba Italien standard (Italie)
+179c0c68 Russe standard
+5df9e248 Chinois mandarin (standard du continent, caractères simplifiés)
+933a8072 Japonais standard, style poli です/ます
+b97fdce3 Coréen standard (Séoul), style poli 요
+0ee4a75e Thaï central (le thaï standard, tel qu'on le parle à Bangkok)
+497dad6f Tagalog (filipino) tel qu'on le parle à Manille
+39205dae Bisaya (cebuano) tel qu'on le parle à Cebu
+bb1f048c Catalan central (Barcelone), dans l'orthographe actuelle (règles de 2017 : soc, dona)
+525cca1f Persan d'Iran (standard écrit)
+242c8c0a Hindi de tous les jours (Inde), en devanagari

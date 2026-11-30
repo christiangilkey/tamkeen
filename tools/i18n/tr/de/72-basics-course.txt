@@ -5,7 +5,7 @@ e5cfdce4 Ein Grundkurs für {0} ist unterwegs. Bis dahin füge Wörter mit „W�
 5fa8930e Die {0} häufigsten Wörter, 50 auf einmal
 593fcfbb {0} von {1} Wörtern in deinen Karten
 e4115be2 Bald verfügbar
-da1dc06f {0} Alle in deinen Karten
+f520ac6a Alle in deinen Karten
 2375cfe0 Wörter {0}–{1}
 920a5ea0 Sprachausgabe
 598fe0cb Das Audio ist eine Computerstimme ({0}). Bedeutungen und Übersetzungen sind vorerst auf Englisch.
@@ -15,8 +15,7 @@ a14c53b4 Alle Häufigkeitsstufen
 56459cba Wörter {0}–{1} · {2} von {3} in deinen Karten
 9b5def44 Alle {0} zu meinen Karten hinzufügen
 9ebfbf8f Die anderen {0} hinzufügen
-75236a51 {0} In meinen Karten
-15d8968c {0} Hinzufügen
+5322d0c3 In meinen Karten
 c16713e5 Zu deinen Karten hinzugefügt, mit Audio.
 b0b1fc6c {0} Wörter zu deinen Karten hinzugefügt, mit Audio.
 2d491802 {0} der neuen Karten konnten ihr Audio gerade nicht bekommen; die Kartenstimme liest sie vor.

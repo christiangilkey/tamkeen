@@ -1,0 +1,45 @@
+# Content → Words in the app's language (the main chat, 2026-11-30): each Basics course's title (its own
+# key, "Basics course title: …", so a folder of that name is never translated) and variety (web/js/coursenames.js).
+8b6d5263 Arabische Wörter
+2f9361ac Ägyptische Wörter
+31853e8b Levantinische Wörter
+42375a62 Golfarabische Wörter
+2bb7d5e4 Irakische Wörter
+7fee863b Marokkanische Wörter
+6cc04808 Spanische Wörter
+87836e24 Englische Wörter
+39e34214 Deutsche Wörter
+bc295dee Französische Wörter
+880f86ae Italienische Wörter
+f2d3fbf5 Portugiesische Wörter
+1dc677ff Russische Wörter
+9164dcd2 Chinesische Wörter
+917bdbf1 Japanische Wörter
+7465deda Koreanische Wörter
+4201b8c8 Thailändische Wörter
+1c9d70d9 Tagalog-Wörter
+9913d535 Bisaya-Wörter
+fdc8f1d0 Katalanische Wörter
+b48c1f59 Persische Wörter
+5287f8b9 Hindi-Wörter
+6c5eccca Modernes Hocharabisch
+56613cc7 Ägyptisches Arabisch (Kairo)
+0464fe45 Levantinisches Arabisch (Damaskus und Beirut; einige häufige palästinensische und jordanische Wörter sind markiert)
+203b939d Saudisches Arabisch, wie in Riad (Nadschdi)
+6ce806e4 Irakisches Arabisch (Bagdad)
+9dbe6226 Marokkanisches Arabisch (Darija), wie in Casablanca und Rabat gesprochen
+8262c830 Lateinamerikanisches Spanisch (Mexiko)
+c4377cd5 Amerikanisches Englisch
+df9d7616 Hochdeutsch (Deutschland)
+950e3b84 Französisch (Frankreich)
+4f7086ba Standarditalienisch (Italien)
+179c0c68 Standardrussisch
+5df9e248 Hochchinesisch (Standard des Festlands, vereinfachte Schriftzeichen)
+933a8072 Standardjapanisch, höfliche です/ます-Form
+b97fdce3 Standardkoreanisch (Seoul), höfliche 요-Form
+0ee4a75e Zentralthai (Standardthai, wie in Bangkok gesprochen)
+497dad6f Tagalog (Filipino), wie in Manila gesprochen
+39205dae Bisaya (Cebuano), wie in Cebu gesprochen
+bb1f048c Zentralkatalanisch (Barcelona), in der heutigen Rechtschreibung (Regeln von 2017: soc, dona)
+525cca1f Iranisches Persisch (Standardschriftsprache)
+242c8c0a Alltagshindi (Indien), in Devanagari

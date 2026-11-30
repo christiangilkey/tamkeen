@@ -56,8 +56,8 @@ test("80% right marks the whole unit; less marks nothing", () => {
 
 test("Known is the reader's mark (the words met), counts in a unit's progress, and pays nothing", () => {
   const ui = read("web/js/components/courseknown.js");
-  assert.match(ui, /if \(on\) \{ await markLexemes\(items\); return true; \}/);
-  assert.match(ui, /await forgetLexemes\(\[\.\.\.new Set\(/);
+  assert.match(ui, /if \(on\) \{ await markLexemes\(markItems\(words, lex, id\)\); return true; \}/);
+  assert.match(ui, /await forgetLexemes\(forgetKeys\(words, all, lexAll, past, seen, id\)\);/);
   const code = ui.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, ""); // (its comments say what it never does)
   assert.doesNotMatch(code, /reward|earn|coins|\bxp\b|glow/i, "no reward of any kind");
   const panel = read("web/js/components/coursepanel.js");
@@ -127,27 +127,28 @@ test("a word reads the same alone, in its unit and in the whole list, so a tap a
   const who = egy.words.find((w) => w.meaning === "who");
   assert.equal(keys(courseLexemes([who], "ar", dicts, egy.dialect)[0]), "ar|مين|fw");
 
-  // The screens: the tap, the unit's box and the list all go through it, with the course (its dialect and unit size).
+  // The screens: the tap, the unit's box and the list all go through it, with the course (its id, dialect, unit size).
   const ui = read("web/js/components/courseknown.js");
   assert.match(ui, /const lex = courseLexemes\(words, lang, dicts, course && course\.dialect\);/, "setKnown");
-  assert.match(ui, /return knownIn\(words, lex, await seenKeys\(keys\), past\);/, "knownOf");
+  assert.match(ui, /const rows = knownRows\(words, seen, id\);/, "knownOf: the rows' own marks");
+  assert.match(ui, /const old = knownIn\(words, lex, await seenKeys\(keys\), past\);/, "earlier marks, once (migrate)");
   assert.doesNotMatch(ui.replace(/\/\/.*$/gm, ""), /seenOf\(|lexemesFor\(/, "never the words as one text");
   const panel = read("web/js/components/coursepanel.js");
-  assert.match(panel, /knownOf\(course\.words \|\| \[\], lang, course\)/);
-  assert.match(panel, /setKnown\(\[w\], lang, !known\.has\(w\.n\), course\)/, "a word's button");
-  assert.match(panel, /setKnown\(unit\.words\.filter\(\(w\) => !known\.has\(w\.n\)\), lang, true, course\)/, "a unit's box");
+  assert.match(panel, /knownOf\(course\.words \|\| \[\], lang, course, courseIdOf\(course\)\)/);
+  assert.match(panel, /setKnown\(\[w\], lang, !known\.has\(w\.n\), course, courseIdOf\(course\)\)/, "a word's button");
+  assert.match(panel, /setKnown\(unit\.words\.filter\(\(w\) => !known\.has\(w\.n\)\), lang, true, course, courseIdOf\(course\)\)/, "a unit's box");
   assert.match(panel, /const all = unit\.words\.every\(\(w\) => known\.has\(w\.n\)\);/, "a unit's box is ticked from the same known words as its rows");
 });
 
 // The owner, 2026-11-30, the second report: "Even though all words in 1 are known it doesn't have the blue check box".
 // Unit 1's box needs every word known, and 5 كَانَ, 14 مَعَ and 23 بَعْدَ, tapped Known one by one, were never found by the
 // list (the same misreading as 172). Unit 2's box was ticked through its check, which read the unit as one text.
-test("what earlier versions marked still counts, so unit 1's box ticks and unit 2's stays; unmarking clears it", async () => {
+test("what earlier versions marked still counts once moved to the rows, so unit 1's box ticks and unit 2's stays", async () => {
   const { gunzipSync } = await import("node:zlib");
   const { Dictionary } = await import("../../web/js/lexicon/arabic.js");
   const { lexemesFor } = await import("../../web/js/lexicon/words.js");
   const { wordRanges } = await import("../../web/js/languages.js");
-  const { courseLexemes, knownIn, pastReadings } = await import("../../web/js/courseknowndata.js");
+  const { courseLexemes, forgetKeys, knownIn, knownRows, markItems, pastReadings, rowKey } = await import("../../web/js/courseknowndata.js");
   const dicts = ["msa", "egy", "lev", "glf"].map((n) =>
     new Dictionary(JSON.parse(gunzipSync(readFileSync(new URL(`../../docs/lexicon/ar-${n}.json.gz`, import.meta.url))))));
   const course = JSON.parse(read("docs/course/ar/course.json"));
@@ -166,17 +167,61 @@ test("what earlier versions marked still counts, so unit 1's box ticks and unit 
   for (const k of keysOf(unitOf(2))) seen.add(k);
   assert.equal(boxTicked(2, seen), true, "unit 2's box stays ticked");
   for (const n of [56, 57, 89, 92]) assert.ok(past.has(n), `${n}: v0.82.0's box marked it as another word`);
-  // Unmarking one of them (what setKnown forgets: today's reading and the earlier ones) unticks the box; marking it
-  // again (today's reading only) ticks it again.
-  const w56 = all.find((w) => w.n === 56);
-  for (const k of [...now[all.indexOf(w56)].map((l) => l.key), ...past.get(56).flat()]) seen.delete(k);
-  assert.equal(knownIn(all, now, seen, past).has(56), false, "Known -> Not known");
-  assert.equal(boxTicked(2, seen), false, "the box unticks");
-  for (const l of now[all.indexOf(w56)]) seen.add(l.key);
-  assert.equal(boxTicked(2, seen), true, "Not known -> Known: the box ticks again");
   assert.equal(boxTicked(3, seen), false, "unit 3, never marked, stays unticked");
-  const ui = read("web/js/components/courseknown.js");
-  assert.match(ui, /await forgetLexemes\(\[\.\.\.new Set\(\[\.\.\.items\.map\(\(l\) => l\.key\), \.\.\.old\]\)\]\);/, "unmarking clears the earlier marks too");
+  // Once (migrate), each word that shows known gets its row's mark; from then on the list reads only those.
+  for (const n of knownIn(all, now, seen, past)) seen.add(rowKey("ar", n));
+  const rowsTicked = (n) => { const k = knownRows(all, seen, "ar"); return unitOf(n).every((w) => k.has(w.n)); };
+  assert.equal(rowsTicked(1), true, "unit 1, by its rows");
+  assert.equal(rowsTicked(2), true, "unit 2, by its rows");
+  // Unmarking 56 (what setKnown forgets) unticks the box and leaves 57, the same dictionary word, known; marking it
+  // again ticks it again.
+  const w56 = all.find((w) => w.n === 56);
+  const of57 = now[all.findIndex((w) => w.n === 57)].map((l) => l.key).filter((k) => seen.has(k));
+  for (const k of forgetKeys([w56], all, now, past, seen, "ar")) seen.delete(k);
+  assert.equal(knownRows(all, seen, "ar").has(56), false, "Known -> Not known");
+  assert.equal(knownRows(all, seen, "ar").has(57), true, "57 stays known");
+  assert.ok(of57.every((k) => seen.has(k)), "57's dictionary word stays met in texts");
+  assert.equal(rowsTicked(2), false, "the box unticks");
+  for (const it of markItems([w56], [now[all.indexOf(w56)]], "ar")) seen.add(it.key);
+  assert.equal(rowsTicked(2), true, "Not known -> Known: the box ticks again");
+});
+
+// The owner, by the main chat, 2026-11-30: "Tapping one word must never flip another." The analyzer leaves out the
+// vowels, so these pairs are one dictionary word to it though they are different words.
+test("a tap changes only its own row: 5 كَانَ / 2207 تَكَوَّنَ and 4 عَلَى / 1848 فِعْلِيّ (and the same word, 56 / 57)", async () => {
+  const { gunzipSync } = await import("node:zlib");
+  const { Dictionary } = await import("../../web/js/lexicon/arabic.js");
+  const { courseLexemes, forgetKeys, knownRows, markItems, rowKey } = await import("../../web/js/courseknowndata.js");
+  const dicts = ["msa", "egy", "lev", "glf"].map((n) =>
+    new Dictionary(JSON.parse(gunzipSync(readFileSync(new URL(`../../docs/lexicon/ar-${n}.json.gz`, import.meta.url))))));
+  const all = JSON.parse(read("docs/course/ar/course.json")).words;
+  const lex = courseLexemes(all, "ar", dicts);
+  const keys = (n) => lex[all.findIndex((w) => w.n === n)].map((l) => l.key).join(" ");
+  const tap = (seen, n) => {
+    const w = all.find((x) => x.n === n);
+    if (knownRows(all, seen, "ar").has(n)) for (const k of forgetKeys([w], all, lex, null, seen, "ar")) seen.delete(k);
+    else for (const it of markItems([w], [lex[all.indexOf(w)]], "ar")) seen.add(it.key);
+  };
+  for (const [a, b] of [[5, 2207], [4, 1848], [56, 57]]) {
+    assert.equal(keys(a), keys(b), `${a} and ${b} are one dictionary word to the analyzer`);
+    const seen = new Set();
+    tap(seen, a);
+    assert.deepEqual([...knownRows(all, seen, "ar")], [a], `tapping ${a} marks ${a} only`);
+    tap(seen, b);
+    assert.deepEqual([...knownRows(all, seen, "ar")].sort((x, y) => x - y), [a, b].sort((x, y) => x - y));
+    tap(seen, b);
+    assert.deepEqual([...knownRows(all, seen, "ar")], [a], `unmarking ${b} leaves ${a}`);
+    assert.ok(keys(a).split(" ").every((k) => seen.has(k)), `${a} is still drawn as met in texts`);
+    tap(seen, a);
+    assert.deepEqual([...knownRows(all, seen, "ar")], [], "both Not known again");
+    assert.ok(!keys(a).split(" ").some((k) => seen.has(k)), "and no longer met in texts");
+  }
+  // Another course's rows are its own: the Egyptian list's 1 is not the Standard list's 1.
+  assert.notEqual(rowKey("ar", 1), rowKey("ar-egy", 1));
+  // Row marks go in the same synced list, which accepts them on both the computer and the phone.
+  assert.ok(rowKey("ar", 172).split("|").length >= 3);
+  assert.match(read("app/api/lexicon.py"), /if key\.count\("\|"\) < 2 or len\(key\) > 200:/);
+  assert.match(read("mobile/src/js/backend.js"), /if \(key\.split\("\|"\)\.length < 3 \|\| key\.length > 200\) continue;/);
 });
 
 test("every other language reads the same alone and in the list too", async () => {

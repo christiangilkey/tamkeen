@@ -17,7 +17,8 @@ import { dictionaries, forgetLexemes, markLexemes, offerDictionaries, seenKeys }
 import { needsDictionaries } from "../lexicon/words.js";
 import { openModal } from "./modal.js";
 import { reviewAutoplay } from "../pages/review.js";
-import { QUIZ_SECONDS, courseLexemes, knownIn, needed, passed, pastReadings, quizFor } from "../courseknowndata.js";
+import { QUIZ_SECONDS, courseLexemes, doneKey, forgetKeys, knownIn, knownRows, markItems, needed, passed, pastReadings, quizFor,
+  rowKey } from "../courseknowndata.js";
 
 export { PASS_SHARE, QUIZ_SECONDS, QUIZ_SIZE, needed, passed, quizFor } from "../courseknowndata.js";
 
@@ -38,14 +39,29 @@ function readingsOf(words, lang, dicts, dialect, size) {
   return mine.get(at);
 }
 
-/** Which of `words` (all of a `course`'s: {n, word}) are known, every dictionary word of each in the seen list: a Set
- * of their numbers. The course's dialect and unit size, so a word reads as its Known button marks it (courseLexemes). */
-export async function knownOf(words, lang, course = null) {
+/** Which of `words` (all of course `id`'s, "ar", "ar-lev": {n, word}) are known, each by its own row mark
+ * (courseknowndata.js rowKey): a Set of their numbers. The first time, what earlier versions marked becomes row marks
+ * (migrate). `course`: its course.json (dialect, unit size). */
+export async function knownOf(words, lang, course = null, id = lang) {
   if (!(words || []).length) return new Set();
+  const seen = await seenKeys([...words.map((w) => rowKey(id, w.n)), doneKey(id)]);
+  const rows = knownRows(words, seen, id);
+  if (seen.has(doneKey(id))) return rows;
+  const old = await migrate(words, lang, course, id);
+  return old ? new Set([...rows, ...old]) : rows;
+}
+
+/** Earlier versions marked a course word known by its dictionary words only: those still showing as known get their
+ * row's mark, once per course (doneKey, synced: once on every device). Null when that can't be told yet (Arabic's
+ * dictionaries not downloaded: it waits for them). */
+async function migrate(words, lang, course, id) {
   const { lex, past } = readingsOf(words, lang, (await dictionaries(lang)) || [], course && course.dialect, (course && course.unit) || 50);
-  if (!lex) return new Set();
+  if (!lex) return null;
   const keys = [...lex.flat().map((l) => l.key), ...[...past.values()].flat(2)];
-  return knownIn(words, lex, await seenKeys(keys), past);
+  const old = knownIn(words, lex, await seenKeys(keys), past);
+  const items = [...old].map((n) => ({ key: rowKey(id, n), lemma: String(n), pos: "course", root: "" }));
+  await markLexemes([...items, { key: doneKey(id), lemma: "known by row", pos: "course", root: "" }]);
+  return old;
 }
 
 /** Can words of `lang` be marked known here? Arabic needs its word lists (downloaded once): offered when missing. (Other
@@ -58,19 +74,18 @@ export async function canMark(lang) {
 
 /** Mark `words` known (`on`) or not known any more. Resolves to false when it couldn't be done (Arabic's word lists
  * not downloaded yet: they are offered). */
-export async function setKnown(words, lang, on = true, course = null) {
+export async function setKnown(words, lang, on = true, course = null, id = lang) {
+  if (!(words || []).length) return false;
   const dicts = await dictionaries(lang);
-  // Each word read on its own, as the list reads it (knownOf), never the unit's words as one text.
+  // Each word read on its own (never the unit's words as one text), for the texts; the list reads the rows' marks.
   const lex = courseLexemes(words, lang, dicts, course && course.dialect);
   if (!lex) { offerDictionaries(lang, true); return false; }
-  const items = [...new Map(lex.flat().map((l) => [l.key, l])).values()];
-  if (!items.length) return false;
-  if (on) { await markLexemes(items); return true; }
-  // Not known any more: what an earlier version marked it as goes too, or it would still count (knownIn).
+  if (on) { await markLexemes(markItems(words, lex, id)); return true; }
+  // Not known any more: the row's mark, and its dictionary words unless a row still known has them.
   const all = (course && course.words) || words;
-  const { past } = readingsOf(all, lang, dicts || [], course && course.dialect, (course && course.unit) || 50);
-  const old = words.flatMap((w) => (past.get(w.n) || []).flat());
-  await forgetLexemes([...new Set([...items.map((l) => l.key), ...old])]);
+  const { lex: lexAll, past } = readingsOf(all, lang, dicts || [], course && course.dialect, (course && course.unit) || 50);
+  const seen = await seenKeys(all.map((w) => rowKey(id, w.n)));
+  await forgetLexemes(forgetKeys(words, all, lexAll, past, seen, id));
   return true;
 }
 

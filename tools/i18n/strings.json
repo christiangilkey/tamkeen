@@ -5120,8 +5120,8 @@
   "f": "web/js/components/coursepanel.js"
  },
  {
-  "id": "da1dc06f",
-  "k": "{0} All in your cards",
+  "id": "f520ac6a",
+  "k": "All in your cards",
   "f": "web/js/components/coursepanel.js"
  },
  {
@@ -5220,13 +5220,8 @@
   "f": "web/js/components/coursepanel.js"
  },
  {
-  "id": "75236a51",
-  "k": "{0} In my cards",
-  "f": "web/js/components/coursepanel.js"
- },
- {
-  "id": "15d8968c",
-  "k": "{0} Add",
+  "id": "5322d0c3",
+  "k": "In my cards",
   "f": "web/js/components/coursepanel.js"
  },
  {
@@ -14598,6 +14593,221 @@
   "id": "c60ce439",
   "k": "Iraqi",
   "f": "web/js/coursedata.js"
+ },
+ {
+  "id": "8b6d5263",
+  "k": "Basics course title: Arabic words",
+  "f": "web/js/coursenames.js"
+ },
+ {
+  "id": "2f9361ac",
+  "k": "Basics course title: Egyptian words",
+  "f": "web/js/coursenames.js"
+ },
+ {
+  "id": "31853e8b",
+  "k": "Basics course title: Levantine words",
+  "f": "web/js/coursenames.js"
+ },
+ {
+  "id": "42375a62",
+  "k": "Basics course title: Gulf Arabic words",
+  "f": "web/js/coursenames.js"
+ },
+ {
+  "id": "2bb7d5e4",
+  "k": "Basics course title: Iraqi words",
+  "f": "web/js/coursenames.js"
+ },
+ {
+  "id": "7fee863b",
+  "k": "Basics course title: Moroccan words",
+  "f": "web/js/coursenames.js"
+ },
+ {
+  "id": "6cc04808",
+  "k": "Basics course title: Spanish words",
+  "f": "web/js/coursenames.js"
+ },
+ {
+  "id": "87836e24",
+  "k": "Basics course title: English words",
+  "f": "web/js/coursenames.js"
+ },
+ {
+  "id": "39e34214",
+  "k": "Basics course title: German words",
+  "f": "web/js/coursenames.js"
+ },
+ {
+  "id": "bc295dee",
+  "k": "Basics course title: French words",
+  "f": "web/js/coursenames.js"
+ },
+ {
+  "id": "880f86ae",
+  "k": "Basics course title: Italian words",
+  "f": "web/js/coursenames.js"
+ },
+ {
+  "id": "f2d3fbf5",
+  "k": "Basics course title: Portuguese words",
+  "f": "web/js/coursenames.js"
+ },
+ {
+  "id": "1dc677ff",
+  "k": "Basics course title: Russian words",
+  "f": "web/js/coursenames.js"
+ },
+ {
+  "id": "9164dcd2",
+  "k": "Basics course title: Chinese words",
+  "f": "web/js/coursenames.js"
+ },
+ {
+  "id": "917bdbf1",
+  "k": "Basics course title: Japanese words",
+  "f": "web/js/coursenames.js"
+ },
+ {
+  "id": "7465deda",
+  "k": "Basics course title: Korean words",
+  "f": "web/js/coursenames.js"
+ },
+ {
+  "id": "4201b8c8",
+  "k": "Basics course title: Thai words",
+  "f": "web/js/coursenames.js"
+ },
+ {
+  "id": "1c9d70d9",
+  "k": "Basics course title: Tagalog words",
+  "f": "web/js/coursenames.js"
+ },
+ {
+  "id": "9913d535",
+  "k": "Basics course title: Bisaya words",
+  "f": "web/js/coursenames.js"
+ },
+ {
+  "id": "fdc8f1d0",
+  "k": "Basics course title: Catalan words",
+  "f": "web/js/coursenames.js"
+ },
+ {
+  "id": "b48c1f59",
+  "k": "Basics course title: Persian words",
+  "f": "web/js/coursenames.js"
+ },
+ {
+  "id": "5287f8b9",
+  "k": "Basics course title: Hindi words",
+  "f": "web/js/coursenames.js"
+ },
+ {
+  "id": "6c5eccca",
+  "k": "Modern Standard Arabic",
+  "f": "web/js/coursenames.js"
+ },
+ {
+  "id": "56613cc7",
+  "k": "Egyptian Arabic (Cairo)",
+  "f": "web/js/coursenames.js"
+ },
+ {
+  "id": "0464fe45",
+  "k": "Levantine Arabic (Damascus and Beirut; a few common Palestinian and Jordanian words are marked)",
+  "f": "web/js/coursenames.js"
+ },
+ {
+  "id": "203b939d",
+  "k": "Saudi Arabic, Riyadh (Najdi) style",
+  "f": "web/js/coursenames.js"
+ },
+ {
+  "id": "6ce806e4",
+  "k": "Iraqi Arabic (Baghdad)",
+  "f": "web/js/coursenames.js"
+ },
+ {
+  "id": "9dbe6226",
+  "k": "Moroccan Arabic (Darija), as spoken in Casablanca and Rabat",
+  "f": "web/js/coursenames.js"
+ },
+ {
+  "id": "8262c830",
+  "k": "Latin American Spanish (Mexico)",
+  "f": "web/js/coursenames.js"
+ },
+ {
+  "id": "c4377cd5",
+  "k": "American English",
+  "f": "web/js/coursenames.js"
+ },
+ {
+  "id": "df9d7616",
+  "k": "Standard German (Germany)",
+  "f": "web/js/coursenames.js"
+ },
+ {
+  "id": "950e3b84",
+  "k": "French (France)",
+  "f": "web/js/coursenames.js"
+ },
+ {
+  "id": "4f7086ba",
+  "k": "Standard Italian (Italy)",
+  "f": "web/js/coursenames.js"
+ },
+ {
+  "id": "179c0c68",
+  "k": "Standard Russian",
+  "f": "web/js/coursenames.js"
+ },
+ {
+  "id": "5df9e248",
+  "k": "Mandarin Chinese (mainland standard, simplified characters)",
+  "f": "web/js/coursenames.js"
+ },
+ {
+  "id": "933a8072",
+  "k": "Standard Japanese, polite です/ます style",
+  "f": "web/js/coursenames.js"
+ },
+ {
+  "id": "b97fdce3",
+  "k": "Standard Korean (Seoul), polite 요 style",
+  "f": "web/js/coursenames.js"
+ },
+ {
+  "id": "0ee4a75e",
+  "k": "Central Thai (standard Thai, as spoken in Bangkok)",
+  "f": "web/js/coursenames.js"
+ },
+ {
+  "id": "497dad6f",
+  "k": "Tagalog (Filipino) as spoken in Manila",
+  "f": "web/js/coursenames.js"
+ },
+ {
+  "id": "39205dae",
+  "k": "Bisaya (Cebuano) as spoken in Cebu",
+  "f": "web/js/coursenames.js"
+ },
+ {
+  "id": "bb1f048c",
+  "k": "Central Catalan (Barcelona), in the current spelling (2017 rules: soc, dona)",
+  "f": "web/js/coursenames.js"
+ },
+ {
+  "id": "525cca1f",
+  "k": "Iranian Persian (standard written)",
+  "f": "web/js/coursenames.js"
+ },
+ {
+  "id": "242c8c0a",
+  "k": "Everyday Hindi (India), in Devanagari",
+  "f": "web/js/coursenames.js"
  },
  {
   "id": "7d390e86",

@@ -1,0 +1,45 @@
+# Content → Words in the app's language (the main chat, 2026-11-30): each Basics course's title (its own
+# key, "Basics course title: …", so a folder of that name is never translated) and variety (web/js/coursenames.js).
+8b6d5263 Paraules d'àrab
+2f9361ac Paraules d'egipci
+31853e8b Paraules de llevantí
+42375a62 Paraules d'àrab del Golf
+2bb7d5e4 Paraules d'iraquià
+7fee863b Paraules de marroquí
+6cc04808 Paraules d'espanyol
+87836e24 Paraules d'anglès
+39e34214 Paraules d'alemany
+bc295dee Paraules de francès
+880f86ae Paraules d'italià
+f2d3fbf5 Paraules de portuguès
+1dc677ff Paraules de rus
+9164dcd2 Paraules de xinès
+917bdbf1 Paraules de japonès
+7465deda Paraules de coreà
+4201b8c8 Paraules de tai
+1c9d70d9 Paraules de tagal
+9913d535 Paraules de bisaya
+fdc8f1d0 Paraules de català
+b48c1f59 Paraules de persa
+5287f8b9 Paraules d'hindi
+6c5eccca Àrab estàndard modern
+56613cc7 Àrab egipci (el Caire)
+0464fe45 Àrab llevantí (Damasc i Beirut; s'hi marquen unes quantes paraules comunes palestines i jordanes)
+203b939d Àrab saudita, a la manera de Riad (najdí)
+6ce806e4 Àrab iraquià (Bagdad)
+9dbe6226 Àrab marroquí (darija), com es parla a Casablanca i Rabat
+8262c830 Espanyol llatinoamericà (Mèxic)
+c4377cd5 Anglès americà
+df9d7616 Alemany estàndard (Alemanya)
+950e3b84 Francès (França)
+4f7086ba Italià estàndard (Itàlia)
+179c0c68 Rus estàndard
+5df9e248 Xinès mandarí (estàndard continental, caràcters simplificats)
+933a8072 Japonès estàndard, estil cortès です/ます
+b97fdce3 Coreà estàndard (Seül), estil cortès 요
+0ee4a75e Tai central (el tai estàndard, com es parla a Bangkok)
+497dad6f Tagal (filipí) com es parla a Manila
+39205dae Bisaya (cebuà) com es parla a Cebu
+bb1f048c Català central (Barcelona), amb l'ortografia actual (normes del 2017: soc, dona)
+525cca1f Persa de l'Iran (estàndard escrit)
+242c8c0a Hindi de cada dia (Índia), en devanagari

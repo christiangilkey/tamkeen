@@ -1,0 +1,45 @@
+# Content → Words in the app's language (the main chat, 2026-11-30): each Basics course's title (its own
+# key, "Basics course title: …", so a folder of that name is never translated) and variety (web/js/coursenames.js).
+8b6d5263 Mga pulong sa Arabic
+2f9361ac Mga pulong sa Egyptian
+31853e8b Mga pulong sa Levantine
+42375a62 Mga pulong sa Gulf Arabic
+2bb7d5e4 Mga pulong sa Iraqi
+7fee863b Mga pulong sa Moroccan
+6cc04808 Mga pulong sa Espanyol
+87836e24 Mga pulong sa Ingles
+39e34214 Mga pulong sa Aleman
+bc295dee Mga pulong sa Pranses
+880f86ae Mga pulong sa Italyano
+f2d3fbf5 Mga pulong sa Portuges
+1dc677ff Mga pulong sa Ruso
+9164dcd2 Mga pulong sa Intsik
+917bdbf1 Mga pulong sa Hapon
+7465deda Mga pulong sa Koreano
+4201b8c8 Mga pulong sa Thai
+1c9d70d9 Mga pulong sa Tagalog
+9913d535 Mga pulong sa Binisaya
+fdc8f1d0 Mga pulong sa Catalan
+b48c1f59 Mga pulong sa Persian
+5287f8b9 Mga pulong sa Hindi
+6c5eccca Modernong Standard nga Arabic
+56613cc7 Egyptian nga Arabic (Cairo)
+0464fe45 Levantine nga Arabic (Damascus ug Beirut; gimarkahan ang pipila ka komon nga pulong sa Palestine ug Jordan)
+203b939d Saudi nga Arabic, estilo sa Riyadh (Najdi)
+6ce806e4 Iraqi nga Arabic (Baghdad)
+9dbe6226 Moroccan nga Arabic (Darija), sama sa sinultihan sa Casablanca ug Rabat
+8262c830 Espanyol sa Latin America (Mexico)
+c4377cd5 Ingles sa Amerika
+df9d7616 Standard nga Aleman (Germany)
+950e3b84 Pranses (France)
+4f7086ba Standard nga Italyano (Italy)
+179c0c68 Standard nga Ruso
+5df9e248 Mandarin nga Intsik (standard sa mainland, gipasimple nga mga karakter)
+933a8072 Standard nga Hapon, matinahuron nga estilo です/ます
+b97fdce3 Standard nga Koreano (Seoul), matinahuron nga estilo 요
+0ee4a75e Central Thai (standard nga Thai, sama sa sinultihan sa Bangkok)
+497dad6f Tagalog (Filipino) sama sa sinultihan sa Manila
+39205dae Binisaya (Cebuano) sama sa sinultihan sa Sugbo
+bb1f048c Central Catalan (Barcelona), sa kasamtangang espeling (mga lagda sa 2017: soc, dona)
+525cca1f Persian sa Iran (standard nga sinulat)
+242c8c0a Hindi sa adlaw-adlaw (India), sa Devanagari

@@ -5,7 +5,7 @@ e5cfdce4 Un cours de base en {0:lower} arrive bientôt. En attendant, ajoutez de
 5fa8930e Les {0} mots les plus courants, 50 à la fois
 593fcfbb {0} mots sur {1} dans vos cartes
 e4115be2 Bientôt
-da1dc06f {0} Tous dans vos cartes
+f520ac6a Tous dans vos cartes
 2375cfe0 Mots {0}–{1}
 920a5ea0 synthèse vocale
 598fe0cb L'audio est une voix de synthèse ({0}). Les sens et les traductions sont en anglais pour l'instant.
@@ -15,8 +15,7 @@ a14c53b4 Toutes les Fréquences
 56459cba Mots {0}–{1} · {2} sur {3} dans vos cartes
 9b5def44 Ajouter les {0} à mes cartes
 9ebfbf8f Ajouter les {0} autres
-75236a51 {0} Dans mes cartes
-15d8968c {0} Ajouter
+5322d0c3 Dans mes cartes
 c16713e5 Ajouté à vos cartes, avec son audio.
 b0b1fc6c {0} mots ajoutés à vos cartes, avec leur audio.
 2d491802 {0} des nouvelles cartes n'ont pas pu recevoir leur audio pour l'instant ; la voix des cartes les lit.

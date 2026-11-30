@@ -171,6 +171,7 @@ const SHARED = [
   "js/components/controllerpanel.js",
   "js/components/paddiagram.js",
   "js/coursedata.js",
+  "js/coursenames.js",
   "js/courseknowndata.js",
   "js/libraryhome.js",
   "js/tabnames.js",

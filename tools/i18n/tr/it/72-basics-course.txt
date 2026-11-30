@@ -5,7 +5,7 @@ e5cfdce4 Un corso base di {0:lower} sta arrivando. Nel frattempo, aggiungi parol
 5fa8930e Le {0} parole più comuni, 50 alla volta
 593fcfbb {0} parole su {1} nelle tue schede
 e4115be2 In arrivo
-da1dc06f {0} Tutte nelle tue schede
+f520ac6a Tutte nelle tue schede
 2375cfe0 Parole {0}–{1}
 920a5ea0 sintesi vocale
 598fe0cb L'audio è una voce sintetica ({0}). Significati e traduzioni sono in inglese, per ora.
@@ -15,8 +15,7 @@ a14c53b4 Tutte le Frequenze
 56459cba Parole {0}–{1} · {2} su {3} nelle tue schede
 9b5def44 Aggiungi tutte le {0} alle mie schede
 9ebfbf8f Aggiungi le altre {0}
-75236a51 {0} Nelle mie schede
-15d8968c {0} Aggiungi
+5322d0c3 Nelle mie schede
 c16713e5 Aggiunta alle tue schede, con il suo audio.
 b0b1fc6c {0} parole aggiunte alle tue schede, con il loro audio.
 2d491802 {0} delle nuove schede non hanno potuto avere il loro audio ora; le legge la voce delle schede.

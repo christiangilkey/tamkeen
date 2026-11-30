@@ -1,0 +1,45 @@
+# Content → Words in the app's language (the main chat, 2026-11-30): each Basics course's title (its own
+# key, "Basics course title: …", so a folder of that name is never translated) and variety (web/js/coursenames.js).
+8b6d5263 Palabras en árabe
+2f9361ac Palabras en egipcio
+31853e8b Palabras en levantino
+42375a62 Palabras en árabe del Golfo
+2bb7d5e4 Palabras en iraquí
+7fee863b Palabras en marroquí
+6cc04808 Palabras en español
+87836e24 Palabras en inglés
+39e34214 Palabras en alemán
+bc295dee Palabras en francés
+880f86ae Palabras en italiano
+f2d3fbf5 Palabras en portugués
+1dc677ff Palabras en ruso
+9164dcd2 Palabras en chino
+917bdbf1 Palabras en japonés
+7465deda Palabras en coreano
+4201b8c8 Palabras en tailandés
+1c9d70d9 Palabras en tagalo
+9913d535 Palabras en bisaya
+fdc8f1d0 Palabras en catalán
+b48c1f59 Palabras en persa
+5287f8b9 Palabras en hindi
+6c5eccca Árabe estándar moderno
+56613cc7 Árabe egipcio (El Cairo)
+0464fe45 Árabe levantino (Damasco y Beirut; se marcan algunas palabras comunes palestinas y jordanas)
+203b939d Árabe saudí, al estilo de Riad (nachdí)
+6ce806e4 Árabe iraquí (Bagdad)
+9dbe6226 Árabe marroquí (dariya), como se habla en Casablanca y Rabat
+8262c830 Español latinoamericano (México)
+c4377cd5 Inglés estadounidense
+df9d7616 Alemán estándar (Alemania)
+950e3b84 Francés (Francia)
+4f7086ba Italiano estándar (Italia)
+179c0c68 Ruso estándar
+5df9e248 Chino mandarín (estándar continental, caracteres simplificados)
+933a8072 Japonés estándar, estilo cortés です/ます
+b97fdce3 Coreano estándar (Seúl), estilo cortés 요
+0ee4a75e Tailandés central (el tailandés estándar, como se habla en Bangkok)
+497dad6f Tagalo (filipino) como se habla en Manila
+39205dae Bisaya (cebuano) como se habla en Cebú
+bb1f048c Catalán central (Barcelona), con la ortografía actual (normas de 2017: soc, dona)
+525cca1f Persa de Irán (estándar escrito)
+242c8c0a Hindi cotidiano (India), en devanagari
