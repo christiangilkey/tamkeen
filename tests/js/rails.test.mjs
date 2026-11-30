@@ -189,7 +189,7 @@ test("Spanish word lists: Latin American words count for the keys, and the new s
 
 test("the screens offer rails only where a script exists, and the model is the learner's choice", () => {
   const ui = readFileSync(new URL("../../web/js/components/conversepanel2.js", import.meta.url), "utf8");
-  assert.match(ui, /const useRails = \(id\) => !!railsFor\(id, lang\)/);
+  assert.match(ui, /const useRails = \(id\) => !!railsFor\(id, lang, variety\)/, "the kind of Arabic chooses the pack");
   assert.match(ui, /loadModel\(\(p\) =>/, "the download starts from the learner's button");
   const und = readFileSync(new URL("../../web/js/understand.js", import.meta.url), "utf8");
   assert.match(und, /Xenova\/multilingual-e5-small/);
@@ -386,4 +386,76 @@ test("topic chats on rails (Free chat with no AI): a friend's questions, ¿y tú
   assert.equal(railsFor("topic:nothing", "es"), null);
   const ui = readFileSync(new URL("../../web/js/components/conversepanel2.js", import.meta.url), "utf8");
   assert.match(ui, /if \(id && useRails\(id\)\) startRailsTopic\(/, "a topic chat runs on rails only where the learner talks offline or has no AI");
+});
+
+// ---------------------------------------------------------------- Arabic (rails/ar.js: Standard Arabic)
+import ar from "../../web/js/rails/ar.js";
+import { packKey } from "../../web/js/rails.js";
+const MARKS = /[ً-ْ]/;
+
+test("Standard Arabic scripts: well formed, vowel marks at Starter and Level 1, and only Standard Arabic has a pack so far", () => {
+  for (const [id, sc] of Object.entries(ar.scenarios)) {
+    assert.equal(RAILS_FIT[id], "talk", `${id} is a scenario for rails`);
+    const goals = goalsOf(scenario(id)).map((g) => g.id);
+    const ticked = new Set(Object.values(sc.intents).map((it) => it.goal).filter(Boolean));
+    for (const g of goals) assert.ok(ticked.has(g), `${id}: an intent ticks ${g}`);
+    const lines = [sc.open, sc.close, ...Object.values(sc.intents).map((it) => it.reply).filter(Boolean), ...Object.values(sc.nudge || {})].flat();
+    for (const l of lines) {
+      assert.ok(Array.isArray(l) && l.length === 2 && l[0] && l[1], `${id}: a line is [Arabic, meaning]`);
+      for (const [, name] of `${l[0]} ${l[1]}`.matchAll(/\{(\w+)\}/g)) assert.ok(sc.facts && sc.facts[name], `${id}: the fact {${name}} exists`);
+      if (Number(scenario(id).level) <= 1 && !/^\{\w+\}$/.test(l[0])) assert.match(l[0], MARKS, `${id}: written with vowel marks at Starter and Level 1: ${l[0]}`);
+    }
+    for (const it of Object.values(sc.intents)) assert.ok(it.examples.length >= 3, `${id}: several ways to say each meaning`);
+    assert.ok(sc.warmup && sc.warmup.practice.length === 3 && sc.phrases.length === 3, `${id}: warm-up and phrases`);
+  }
+  assert.equal(packKey("ar", ""), "ar");
+  assert.equal(packKey("ar", "lev"), "ar-lev");
+  assert.equal(packKey("es", "es-419"), "es");
+  assert.ok(railsFor("cafe", "ar") && railsLanguage("ar"));
+  assert.equal(railsFor("cafe", "ar", "egy"), null, "a dialect with no pack gets no Standard Arabic scripts in its place");
+  assert.equal(newRails("cafe", { lang: "ar", variety: "egy" }), null);
+});
+
+test("Standard Arabic by keywords: with or without vowel marks, ال and و in front, ة before an ending, and dialect words", async () => {
+  const runs = {
+    cafe: ["انا يريد فنجان قهوة", "شو في أكل؟", "كم الحساب لو سمحت"],
+    train: ["بدي روح على حلب", "إمتى القطار الجاي؟", "وين الرصيف؟", "تذكرة ذهاب وإياب من فضلك"],
+    clinic: ["راسي بيوجعني كتير", "عندكم موعد اليوم؟", "شو لازم جيب معي؟", "طيب، بعد غد الساعة الرابعة والنصف"],
+    hello: ["مرحبا انا جارك الجديد اسمي سام", "شو اسمك؟", "انتي من هون؟", "يلا باي، فرصة سعيدة"],
+    hotel: ["عِنْدِي حَجْزٌ بِاسْمِ عَلِي", "وَمَتَى الْفُطُورُ؟", "هل يوجد واي فاي في الغرفة؟", "متى المغادرة؟"],
+  };
+  for (const [id, lines] of Object.entries(runs)) {
+    const talk = newRails(id, { lang: "ar", rand: dice() });
+    assert.equal(talk.pack, "ar");
+    railsOpening(talk);
+    for (const l of lines) await say(talk, l);
+    assert.equal(talk.done.length, talk.goals.length, `${id}: every goal reached`);
+  }
+  // with full marks and without, the same keys
+  const intent = ar.scenarios.cafe.intents.drink;
+  assert.equal(keyScore("أُرِيدُ فِنْجَانَ قَهْوَةٍ", intent, "ar"), 1);
+  assert.equal(keyScore("اريد فنجان قهوه", intent, "ar"), 1);
+  assert.equal(keyScore("وقهوتي من فضلك", intent, "ar"), 1, "و in front, ة written ت before an ending");
+  assert.equal(keyScore("الطقس جميل اليوم", intent, "ar"), 0);
+  // an off-subject line ticks nothing, and isn't taken for a greeting
+  const cafe = newRails("cafe", { lang: "ar", rand: dice() });
+  railsOpening(cafe);
+  const r = await say(cafe, "الطقس جميل اليوم");
+  assert.deepEqual(r.ticked, []);
+  assert.equal(r.mine.intent, "");
+});
+
+test("Standard Arabic rules: sure mistakes put right, correct Arabic, names, dialect and impersonal verbs left alone", () => {
+  const fix = (t) => applyRules(t, "ar").text;
+  assert.equal(fix("هذا السيارة جميلة"), "هذه السيارة جميلة");
+  assert.equal(fix("السيارة جديد"), "السيارة جديدة");
+  assert.equal(fix("عندي سيارة جديد"), "عندي سيارة جديدة");
+  assert.equal(fix("بيت الكبير قريب"), "البيت الكبير قريب");
+  assert.equal(fix("عندي اثنين كتاب"), "عندي كتابان");
+  assert.equal(fix("أنا يريد قهوة"), "أنا أريد قهوة");
+  assert.equal(fix("هي يذهب إلى المدرسة"), "هي تذهب إلى المدرسة");
+  assert.equal(fix("وهي جميل جدا"), "وهي جميلة جدا");
+  for (const ok of ["الغرفة كبيرة", "البيت كبير", "بيتي الكبير", "أنا يوسف", "أنا ياسمين", "انا يعجبني الفيلم", "أنا يجب أن أذهب", "أنا بدي قهوة",
+    "أنا بحب القهوة", "هي بتروح", "هذه السيارة", "عندي كتابان", "أنا يمني"]) assert.equal(fix(ok), ok, `left alone: ${ok}`);
+  assert.match(applyRules("السيارة جديد", "ar").why[0], /agrees/);
 });

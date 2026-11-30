@@ -222,6 +222,7 @@ const SHARED = [
   "js/converse2.js",                 // (Conversations v2: prototype conversations_v2)
   "js/rails.js",                     // (its offline scripts on rails, and the understanding model)
   "js/rails/es.js",
+  "js/rails/ar.js",
   "js/understand.js",
   "vendor/transformers/transformers.min.js",
   "vendor/transformers/ort-wasm-simd-threaded.jsep.mjs",

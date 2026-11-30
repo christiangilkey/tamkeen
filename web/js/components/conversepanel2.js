@@ -85,7 +85,7 @@ export function conversePanel2(box, lang, { classic } = {}) {
   // On rails (Tier 0, rails.js): a scenario with a script in this language runs offline, with no AI, when the learner
   // picks "Offline scripts", or always when there is no AI key.
   const mode = () => (read(MODE_KEY) || (aiReady() ? "ai" : "rails"));
-  const useRails = (id) => !!railsFor(id, lang) && (mode() === "rails" || !aiReady());
+  const useRails = (id) => !!railsFor(id, lang, variety) && (mode() === "rails" || !aiReady());
   const launch = (id) => (useRails(id) ? startRails(id) : !aiReady() ? copySheet("talk", id) : startScenario(id));
   let folders = null; // the Vocab page's folders ({uid, name}), fetched when Free chat's words are chosen
   const lines = new WeakMap();
@@ -115,6 +115,10 @@ export function conversePanel2(box, lang, { classic } = {}) {
     },
   });
 
+  /** English (or the learner's language) with words of a right-to-left language in it, such as a rule's explanation:
+   * each Arabic or Hebrew run set apart (Unicode's first-strong isolate), so its punctuation stays on the right side
+   * ("starts with أ: أنا أريد", not "starts with :أ"). */
+  const bidi = (text) => String(text || "").replace(/[\u0590-\u08FF][\u0590-\u08FF\s،؛.]*[\u0590-\u08FF]|[\u0590-\u08FF]/g, (m) => `\u2068${m}\u2069`);
   /** A line in the language being learned, every word tappable. `marks`: wordDiff pieces to draw instead. */
   function lineEl(text, { before = "", tag = "span", cls = "", marks = null, mark = "" } = {}) {
     const el = document.createElement(tag);
@@ -279,7 +283,8 @@ export function conversePanel2(box, lang, { classic } = {}) {
       label.hidden = false;
       pick.innerHTML = ARABIC_VARIETIES.map((v) => `<option value="${esc(v.id)}">${esc(v.name)}</option>`).join("");
       pick.value = variety;
-      pick.onchange = () => { variety = pick.value; write(VARIETY_KEY, variety); };
+      // (the kind of Arabic decides which offline scripts there are: the hub is drawn again)
+      pick.onchange = () => { variety = pick.value; write(VARIETY_KEY, variety); showHub(); };
     } else if (lang === "es") {
       const label = $(".course-variety"), pick = label.querySelector("select");
       label.hidden = false;
@@ -291,7 +296,7 @@ export function conversePanel2(box, lang, { classic } = {}) {
     }
     // ----- Free chat: a topic, and words from folders -----
     // (offline, the chips are chats on rails; a typed topic still needs an AI or Copy prompt)
-    if (railsLanguage(lang) && (mode() === "rails" || keyless)) $(".cv2-free .cv2-muted").textContent = t("Pick a topic for an offline chat, or type your own for an AI.");
+    if (railsLanguage(lang, variety) && (mode() === "rails" || keyless)) $(".cv2-free .cv2-muted").textContent = t("Pick a topic for an offline chat, or type your own for an AI.");
     const input = $(".cv2-topic input");
     input.placeholder = t("Type a topic…");
     let topic = "", chosen = "Just chat";
@@ -327,7 +332,7 @@ export function conversePanel2(box, lang, { classic } = {}) {
       const list = scenariosOf(level);
       const open = (x) => !(done[x.id] && done[x.id].best >= done[x.id].total);
       // (with offline scripts on, suggest one that has a script)
-      const next = (railsLanguage(lang) && (mode() === "rails" || keyless) && (list.find((x) => open(x) && railsFor(x.id, lang)) || list.find((x) => railsFor(x.id, lang))))
+      const next = (railsLanguage(lang, variety) && (mode() === "rails" || keyless) && (list.find((x) => open(x) && railsFor(x.id, lang, variety)) || list.find((x) => railsFor(x.id, lang, variety))))
         || list.find(open) || list[0];
       main.innerHTML = "";
       if (next) main.append(featured(next, keyless));
@@ -345,7 +350,7 @@ export function conversePanel2(box, lang, { classic } = {}) {
         li.querySelector("small").textContent = t(TASKS[s.task].name);
         const mark = li.querySelector(".cv2-mark");
         if (whole) { mark.innerHTML = icon("check", 18); mark.classList.add("done"); } else if (r) mark.textContent = `${r.best}/${r.total}`;
-        if (railsFor(s.id, lang)) li.querySelector(".cv2-row-text small").after(h(`<small class="cv2-offline">${icon("check", 12)} <span>Offline script</span></small>`));
+        if (railsFor(s.id, lang, variety)) li.querySelector(".cv2-row-text small").after(h(`<small class="cv2-offline">${icon("check", 12)} <span>Offline script</span></small>`));
         li.querySelector("button").onclick = () => launch(s.id);
         rows.append(li);
       }
@@ -381,7 +386,7 @@ export function conversePanel2(box, lang, { classic } = {}) {
   /** The hub's rails parts (only where this language has scripts): Your AI | Offline scripts, and the understanding
    * model's row (keywords only until its 120 MB are downloaded; the download is the learner's choice). */
   function paintRails(modeEl, modelEl, repaint) {
-    if (!railsLanguage(lang)) return;
+    if (!railsLanguage(lang, variety)) return;
     const rails = mode() === "rails" || !aiReady();
     modeEl.hidden = !aiReady(); // (with no key, scripts are the only way to talk here)
     modeEl.innerHTML = "";
@@ -578,7 +583,7 @@ export function conversePanel2(box, lang, { classic } = {}) {
       body.innerHTML = "";
       const head = h(`<div><p class="cv2-kicker">One thing to use in this conversation</p><p class="cv2-hero"></p><p class="cv2-hero-m" translate="no"></p></div>`);
       head.querySelector(".cv2-hero").append(lineEl(w.point));
-      head.querySelector(".cv2-hero-m").textContent = w.meaning;
+      head.querySelector(".cv2-hero-m").textContent = bidi(w.meaning);
       body.append(head);
       for (const ex of w.examples) {
         const el = h(`<div class="cv2-example"><div class="cv2-studied"></div><p class="cv2-meaning" translate="no"></p><div class="cv2-tools"></div></div>`);
@@ -624,7 +629,7 @@ export function conversePanel2(box, lang, { classic } = {}) {
     const live = () => !closed && talk === mine && page.isConnected;
     $(".cv2-kicker").textContent = t("Say it in {0} · {1} of {2}", t(langInfo(lang).name), i + 1, w.practice.length);
     $(".cv2-prompt").textContent = p.prompt;
-    $(".cv2-use").textContent = t("Use {0}.", w.point);
+    $(".cv2-use").textContent = bidi(t("Use {0}.", w.point));
     const answer = $(".cv2-answer"), result = $(".cv2-result"), form = $(".cv2-type"), input = form.querySelector("textarea");
     input.placeholder = t("Type it here");
     const showAnswer = () => {
@@ -880,7 +885,7 @@ export function conversePanel2(box, lang, { classic } = {}) {
         card.append(betterLine(turn.better, d.better));
         if (turn.why.length) {
           const ul = h(`<ul class="cv2-why" translate="no"></ul>`);
-          for (const w of turn.why) { const li = document.createElement("li"); li.textContent = w; ul.append(li); }
+          for (const w of turn.why) { const li = document.createElement("li"); li.textContent = bidi(w); ul.append(li); }
           card.append(ul, talk.rails ? h(`<p class="cv2-why-note">${icon("check", 12)} <span>Explained by Tamkeen's own grammar rules.</span></p>`)
             : h(`<p class="cv2-why-note">${icon("sparkle", 12)} <span>The reasons are written by the AI and can be wrong. The changed words are worked out by Tamkeen.</span></p>`));
         }
@@ -912,7 +917,7 @@ export function conversePanel2(box, lang, { classic } = {}) {
       const ul = h(`<ul class="cv2-checks" translate="no"></ul>`);
       for (const c of checks) {
         const li = h(`<li class="${c.ok ? "ok" : "try"}">${icon(c.ok ? "check" : "target", 14)} <span></span></li>`);
-        li.querySelector("span").textContent = c.text;
+        li.querySelector("span").textContent = bidi(c.text);
         ul.append(li);
       }
       return ul;
@@ -972,7 +977,7 @@ export function conversePanel2(box, lang, { classic } = {}) {
       try {
         let a;
         if (talk.rails) {
-          const m = await matchIntent(text, intentsNow(talk), similarity(), talk.lang);
+          const m = await matchIntent(text, intentsNow(talk), similarity(), talk.pack);
           if (!live()) return;
           a = railsTurn(talk, text, m);
         } else {

@@ -24,6 +24,7 @@
 import { bare, choose, score, twistDue } from "./converse.js";
 import { goalsOf, scenario, TWIST_GOAL } from "./conversedata.js";
 import es from "./rails/es.js";
+import ar from "./rails/ar.js";
 
 /** Which scenarios suit rails: "talk" (a conversation on rails), "guided" (a guided speaking task: Level 3-4 and the
  * telling tasks), "ai" (needs an AI: open negotiation and argument). */
@@ -37,25 +38,52 @@ export const RAILS_FIT = {
   partner: "ai", neighbour: "ai", persuade: "ai", condolence: "guided", speech: "guided", proverb: "ai",
 };
 
-const SCRIPTS = { es };
+const SCRIPTS = { es, ar };
 
-/** The script for scenario `id` in language `lang`, or null. */
-export function railsFor(id, lang) {
-  const pack = SCRIPTS[lang];
+/**
+ * Which pack of scripts a language uses: its code ("es"), or for Arabic the course's own id for the kind chosen
+ * ("ar" for Standard Arabic, "ar-lev" for Levantine). A dialect with no pack yet has no scripts: its learners keep
+ * their AI or Copy prompt rather than getting Standard Arabic scripts in its place.
+ */
+export function packKey(lang, variety = "") {
+  return lang === "ar" && variety ? `ar-${variety}` : lang;
+}
+
+/** The script for scenario `id` in language `lang` (and its kind, `variety`), or null. */
+export function railsFor(id, lang, variety = "") {
+  const pack = SCRIPTS[packKey(lang, variety)];
   if (!pack) return null;
   // (a topic chat for Free chat: "topic:week")
   if (String(id).startsWith("topic:")) return (pack.topics || {})[String(id).slice(6)] || null;
   return pack.scenarios[id] || (pack.guided || {})[id] || null;
 }
-/** Does language `lang` have any scripts? */
-export const railsLanguage = (lang) => !!SCRIPTS[lang];
-/** The language's rules and ordinary talk. */
-const packOf = (lang) => SCRIPTS[lang] || { common: {}, say: {}, rules: [], scenarios: {} };
+/** Does language `lang` (and its kind) have any scripts? */
+export const railsLanguage = (lang, variety = "") => !!SCRIPTS[packKey(lang, variety)];
+/** A pack's rules, word lists and ordinary talk, by its key (packKey). */
+const packOf = (key) => SCRIPTS[key] || { common: {}, say: {}, rules: [], scenarios: {} };
 
 // ------------------------------------------------------------------ matching a reply to a meaning
-/** A word as it is compared for keywords: small letters, no accents or vowel marks. */
+/** A word as it is compared for keywords: small letters, no accents or vowel marks. Arabic as bare() has it (no vowel
+ * marks, one alif, ي for ى, ه for ة), and the hamza on a seat written as the seat alone (سؤال, سوال). */
 export function fold(s) {
-  return bare(s).normalize("NFD").replace(/\p{M}+/gu, "");
+  return bare(s).normalize("NFD").replace(/\p{M}+/gu, "").replace(/ؤ/g, "و").replace(/ئ/g, "ي");
+}
+const ARABIC = /[\u0600-\u06FF]/;
+/**
+ * An Arabic word as written, and without what is often joined to its front: و or ف ("and"), the article in its
+ * forms (ال، بال، لل، وال، عال…), and one of ب، ل، ك (a preposition, or Levantine's b- present: بحب). The keys are
+ * written bare, so والقهوة, بالقطار and بحب still hold قهوه, قطار and حب. Other words are left as they are.
+ */
+function forms(t) {
+  if (!ARABIC.test(t)) return [t];
+  const out = new Set([t]);
+  let w = t;
+  if (/^[وف]/.test(w) && w.length > 3) { w = w.slice(1); out.add(w); }
+  for (const p of ["بال", "كال", "فال", "وال", "عال", "لل", "ال"]) {
+    if (w.startsWith(p) && w.length - p.length >= 2) { out.add(w.slice(p.length)); break; }
+  }
+  if (/^[بلك]/.test(w) && w.length > 3) out.add(w.slice(1));
+  return [...out];
 }
 const words = (s) => fold(s).split(" ").filter(Boolean);
 
@@ -77,10 +105,18 @@ function synonymsOf(lang) {
 /** Does a word of the reply count as `key`? The key's start: "reserv" matches "reserva", "reservé"; a key of six
  * letters or more also matches a typing slip (one letter wrong, the first one right). "word=" is that word exactly. */
 function hits(tokens, key) {
-  if (String(key).endsWith("=")) return tokens.includes(fold(String(key).slice(0, -1)));
+  const all = tokens.some((t) => ARABIC.test(t)) ? tokens.flatMap(forms) : tokens;
+  if (String(key).endsWith("=")) return all.includes(fold(String(key).slice(0, -1)));
   const k = fold(key);
-  if (k.includes(" ")) return (` ${tokens.join(" ")} `).includes(` ${k}`);
-  return tokens.some((t) => t.startsWith(k) || (k.length >= 6 && t[0] === k[0] && t.length >= k.length - 1 && near(t.slice(0, k.length), k)));
+  if (k.includes(" ")) {
+    // (a phrase: as written, or with "and" taken off the front of each Arabic word: وكم الثمن holds كم الثمن)
+    const plain = tokens.map((t) => (ARABIC.test(t) && /^[وف]/.test(t) && t.length > 3 ? t.slice(1) : t));
+    return (` ${tokens.join(" ")} `).includes(` ${k}`) || (` ${plain.join(" ")} `).includes(` ${k}`);
+  }
+  // (an Arabic key ending in ة, folded to ه, is written ت before an ending: قهوة, قهوتي)
+  const ks = ARABIC.test(k) && k.endsWith("ه") && k.length > 2 ? [k, `${k.slice(0, -1)}ت`] : [k];
+  return all.some((t) => ks.some((x) => t.startsWith(x))
+    || (k.length >= 6 && t[0] === k[0] && t.length >= k.length - 1 && near(t.slice(0, k.length), k)));
 }
 function near(a, b) { // at most one letter different (same length or one missing)
   if (Math.abs(a.length - b.length) > 1) return false;
@@ -128,13 +164,21 @@ export async function matchIntent(text, intents, similar = null, lang = "") {
     // (an intent marked needKeys, such as "could you repeat?", must also have one of its words: a short, general
     // meaning would otherwise draw in other questions)
     // (and the answer to the complication, while it is open: it is what the conversation is about right now)
-    const scored = intents.map((it, i) => ({ id: it.id, score: sims[i] + (kw[i] === 1 ? 0.03 : kw[i] > 0 ? 0.01 : 0) + (it.twist && !it.reached ? 0.02 : 0) }))
+    const scored = intents.map((it, i) => ({ id: it.id, score: sims[i] + (kw[i] === 1 ? 0.03 : kw[i] > 0 ? 0.01 : 0) + (it.twist && !it.reached ? 0.02 : 0)
+      + (it.goal && !it.reached ? 0.01 : 0) })) // (and a goal still open wins a near tie, as with the keywords)
       .filter((x, i) => !intents[i].needKeys || kw[i] > 0)
       .sort((a, b) => b.score - a.score);
     const [best, next] = scored;
     if (!best) return null;
     const gap = next ? best.score - next.score : 1;
-    if (best.score >= ACCEPT || (best.score >= NEAR && gap >= MARGIN)) return { ...best, how: "model" };
+    // (a pack can carry its own thresholds, measured for its language: rails/<pack>.js `thresholds`)
+    const th = packOf(lang).thresholds || {};
+    const accept = th.accept ?? ACCEPT, nearly = th.near ?? NEAR, margin = th.margin ?? MARGIN;
+    // (the keywords pointing at exactly one goal still open, and the model guessing another without being sure: the
+    // keywords win)
+    const sure = intents.filter((it, i) => kw[i] === 1 && it.goal && !it.reached);
+    const overruled = sure.length === 1 && sure[0].id !== best.id && best.score < accept;
+    if (!overruled && (best.score >= accept || (best.score >= nearly && gap >= margin))) return { ...best, how: "model" };
     // (the model unsure: a full keyword match still counts)
   }
   const full = intents.map((it, i) => (kw[i] === 1 ? it.id : null)).filter(Boolean);
@@ -155,6 +199,7 @@ const ENGLISH = new Set("the a an i you he she it we they is are am was were wan
 /** Does the reply look like English when another language is being practised? (So the person can ask for it in the
  * language, as the AI conversations do.) Only for a few words or more, and never when English is being learned. */
 export function notInLanguage(text, lang) {
+  lang = String(lang).split("-")[0];
   if (lang === "en") return false;
   const info = { ar: /[؀-ۿ]/, fa: /[؀-ۿ]/, ru: /[Ѐ-ӿ]/, hi: /[ऀ-ॿ]/, th: /[฀-๿]/,
     ja: /[぀-ヿ一-鿿]/, zh: /[一-鿿]/, ko: /[가-힯]/ }[lang];
@@ -191,8 +236,9 @@ const one = (v, rand) => (Array.isArray(v) ? v[Math.min(v.length - 1, Math.floor
  * (`script.facts`: {name: [[text, meaning], …]}).
  */
 export function newRails(id, { lang, variety = "", rand = Math.random } = {}) {
-  const written = railsFor(id, lang);
-  const script = written && localize(written, (packOf(lang).variants || {})[variety], variety);
+  const pack = packKey(lang, variety);
+  const written = railsFor(id, lang, variety);
+  const script = written && localize(written, (packOf(pack).variants || {})[variety], variety);
   const topic = String(id).startsWith("topic:");
   const s = topic ? { goals: [] } : scenario(id); // (a topic chat has no goals on screen, like Free chat)
   if (!script || !s) return null;
@@ -200,7 +246,7 @@ export function newRails(id, { lang, variety = "", rand = Math.random } = {}) {
   for (const [k, list] of Object.entries(script.facts || {})) facts[k] = one(list, rand);
   if (script.pick) Object.assign(facts, one(script.pick, rand)); // (facts that belong together: a question and its model answers)
   return {
-    id, rails: true, lang, variety, explain: "English", script, facts, rand,
+    id, rails: true, lang, variety, pack, explain: "English", script, facts, rand,
     who: script.person || "",
     goals: goalsOf(s), done: [], turns: [],
     twist: script.twist ? "waiting" : "none", twistText: "",
@@ -261,7 +307,7 @@ export function railsOpening(talk) {
  * it is given, and ordinary talk. */
 export function intentsNow(talk) {
   if (talk.guided) return []; // (a guided task takes any real answer: guidedTurn)
-  const common = packOf(talk.lang).common || {};
+  const common = packOf(talk.pack).common || {};
   const list = [];
   for (const [id, it] of Object.entries(talk.script.intents)) {
     if (it.after && !it.after.every((g) => talk.done.includes(g))) continue;
@@ -281,8 +327,8 @@ export function railsTurn(talk, text, match) {
   if (talk.guided) return guidedTurn(talk, said);
   const intents = intentsNow(talk);
   const it = match && intents.find((x) => x.id === match.id);
-  const say = packOf(talk.lang).say || {};
-  const fixed = applyRules(said, talk.lang);
+  const say = packOf(talk.pack).say || {};
+  const fixed = applyRules(said, talk.pack);
   const mine = { who: "you", text: said, better: "", betterMeaning: "", why: [], natural: true, effort: "ok", off: false, intent: it ? it.id : "" };
   if (fixed.text !== said) Object.assign(mine, { better: fixed.text, why: fixed.why, natural: false });
   else if (it && it.examples) {
@@ -291,7 +337,7 @@ export function railsTurn(talk, text, match) {
   }
   let reply;
   const ticked = [];
-  if (notInLanguage(said, talk.lang)) {
+  if (notInLanguage(said, talk.pack)) {
     mine.effort = "low";
     reply = line(talk, say.other_language || ["…", ""]);
   } else if (!it) {
@@ -385,14 +431,14 @@ const askedBack = (text) => /[?¿]|(?<!\p{L})y\s+(?:t[uú]|usted)(?!\p{L})/iu.te
  * (Free chat on rails, `talk.free`) runs the same way, as a chat: no checklist, and "¿y tú?" is answered. */
 function guidedTurn(talk, said) {
   const step = stepNow(talk);
-  const say = packOf(talk.lang).say || {};
-  const fixed = applyRules(said, talk.lang);
+  const say = packOf(talk.pack).say || {};
+  const fixed = applyRules(said, talk.pack);
   const mine = { who: "you", text: said, better: "", betterMeaning: "", why: [], natural: true, effort: "ok", off: false, intent: "", checks: [] };
   if (fixed.text !== said) Object.assign(mine, { better: fixed.text, why: fixed.why, natural: false });
   const ticked = [];
   let reply;
   if (!step) reply = line(talk, talk.script.close);
-  else if (notInLanguage(said, talk.lang)) {
+  else if (notInLanguage(said, talk.pack)) {
     mine.effort = "low";
     reply = line(talk, say.other_language || [["…", ""]]);
   } else if (wordCount(said) < Math.ceil((step.min || 20) / 2) && !(talk.free && askedBack(said) && wordCount(said) >= 2)) {
