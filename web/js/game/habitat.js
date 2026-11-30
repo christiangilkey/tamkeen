@@ -78,7 +78,7 @@ import { fogPlace, fogStrength } from "./glyphfog.js";
 import { fogScene } from "./glyphfog-ui.js";
 import { darkAt, hourOf, isNight, rainyOn } from "./daylight.js";
 import { calm, glows, nightShade, rainDrops, rainShade } from "./daylight-ui.js";
-import { DECALS, PROPS, ROOFS, ROOF_EXTRAS, SHEETS, TILE, drawCorners, propFrame, roofRows } from "./battlemap.js";
+import { DECALS, ORNAMENTS, PROPS, ROOFS, ROOF_EXTRAS, SHEETS, TILE, drawCorners, propFrame, roofRows } from "./battlemap.js";
 import { marketStall } from "./market.js";
 
 const [W, H] = HABITAT.size;
@@ -857,6 +857,13 @@ export function habitat() {
         ctx.drawImage(img, propFrame(p, now, calm()) * fw, 0, fw, img.height, -Math.round(fw / 2), -img.height, fw, img.height); // (still with "reduce motion")
         ctx.restore();
       } });
+    }
+    for (const o of m.ornaments || []) { // (a standing ornament: the market square's fountain, its spout's frames; still with "reduce motion")
+      const info = ORNAMENTS[o.id];
+      const img = info && info.stand && yimg(info.art);
+      if (!img) continue;
+      const [ow, oh] = info.size;
+      out.push({ y: o.y + oh - 1, draw: () => ctx.drawImage(img, ((o.v || 0) * info.frames + (calm() || info.frames < 2 ? 0 : Math.floor(now / 140) % info.frames)) * ow, 0, ow, oh, o.x, o.y, ow, oh) });
     }
     for (const r of m.roofs) out.push({ y: (r.y0 + r.h) * TILE - 1, draw: () => {
       const pic = yardRoof(r);

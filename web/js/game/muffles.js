@@ -23,15 +23,15 @@ export const FOLK = [
   { id: "barkeep", x: 36 * 16 + 10, y: 74, place: "tavern" },
   { id: "herald", x: 42 * 16, y: 74, place: "hall" },
   { id: "fisher", x: 54 * 16 + 10, y: 104, place: "pier" },
-  { id: "villager1", x: 25 * 16, y: 100, place: "square", walk: [23 * 16, 88, 31 * 16, 118] },
+  { id: "villager1", x: 25 * 16, y: 118, place: "square", walk: [23 * 16, 114, 31 * 16, 122] }, // (in front of the square's fountain, never in its water: yard.js FOUNTAIN)
   { id: "villager2", x: 40 * 16, y: 96, place: "square", walk: [33 * 16, 88, 48 * 16, 100] },
   // The market, alive (the owner, 2026-11-26: "muffles eating things on benches, cooking things, playing music (not
-  // audible to player), dancing"): `act` is what each is busy with (POSE), at the bench, the pot, by the well.
+  // audible to player), dancing"): `act` is what each is busy with (POSE), at the bench, the pot, by the fountain (the well until 2026-11-29).
   { id: "diner1", x: 22 * 16 + 9, y: 104, place: "market", act: "eat" },
   { id: "diner2", x: 23 * 16 + 9, y: 104, place: "square", act: "eat", phase: 0.5 },
   { id: "cook", x: 24 * 16 + 10, y: 124, place: "market", act: "cook" },
   { id: "musician", x: 28 * 16 + 6, y: 92, place: "square", act: "lute" },
-  { id: "dancer1", x: 27 * 16 + 12, y: 112, place: "square", act: "dance" },
+  { id: "dancer1", x: 27 * 16 + 12, y: 120, place: "square", act: "dance" }, // (just in front of the fountain's rim)
   { id: "dancer2", x: 29 * 16, y: 106, place: "square", act: "dance", phase: 0.5 },
   // Inside the championship hall (hall.js): the custodian behind the counter, who keeps the gym register.
   { id: "custodian", x: 9 * 16 + 8, y: 44, place: "hall", scene: "hall" },
