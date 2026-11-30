@@ -1544,6 +1544,8 @@
 "Get the computer app":"パソコン版アプリを入手",
 "Open {0}":"{0}を開く",
 "Your library":"あなたのライブラリ",
+"Sized by your last {0} days":"直近{0}日間の利用でサイズ表示",
+"{0}% of your time in the last {1} days":"直近{1}日間の時間の{0}%",
 "Mark as watched":"視聴済みにする",
 "Mark as not watched":"未視聴にする",
 "Marked as watched":"視聴済みにしました",

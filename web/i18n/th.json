@@ -1544,6 +1544,8 @@
 "Get the computer app":"รับแอปบนคอมพิวเตอร์",
 "Open {0}":"เปิด{0}",
 "Your library":"คลังของคุณ",
+"Sized by your last {0} days":"ขนาดตามการใช้ {0} วันล่าสุด",
+"{0}% of your time in the last {1} days":"{0}% ของเวลาคุณใน {1} วันล่าสุด",
 "Mark as watched":"ทำเครื่องหมายว่าดูแล้ว",
 "Mark as not watched":"ทำเครื่องหมายว่ายังไม่ได้ดู",
 "Marked as watched":"ทำเครื่องหมายแล้ว: ดูแล้ว",

@@ -7730,6 +7730,16 @@
   "f": "web/js/components/homemap.js"
  },
  {
+  "id": "9fdd922b",
+  "k": "Sized by your last {0} days",
+  "f": "web/js/components/homemap.js"
+ },
+ {
+  "id": "0fc51ab0",
+  "k": "{0}% of your time in the last {1} days",
+  "f": "web/js/components/homemap.js"
+ },
+ {
   "id": "d1cc3212",
   "k": "Mark as watched",
   "f": "web/js/components/itemmenu.js"

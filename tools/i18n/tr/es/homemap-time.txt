@@ -1,0 +1,3 @@
+# Content's Home map sized by the time spent in each section lately (libraryhome.js recentTime)
+9fdd922b	Tamaño según tus últimos {0} días
+0fc51ab0	{0} % de tu tiempo en los últimos {1} días

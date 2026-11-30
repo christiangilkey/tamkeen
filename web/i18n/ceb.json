@@ -1544,6 +1544,8 @@
 "Get the computer app":"Kuhaa ang app sa kompyuter",
 "Open {0}":"Ablihi ang {0}",
 "Your library":"Imong library",
+"Sized by your last {0} days":"Gidak-on sumala sa imong miaging {0} ka adlaw",
+"{0}% of your time in the last {1} days":"{0}% sa imong oras sa miaging {1} ka adlaw",
 "Mark as watched":"Markahi nga natan-aw na",
 "Mark as not watched":"Markahi nga wala pa matan-aw",
 "Marked as watched":"Gimarkahan nga natan-aw na",

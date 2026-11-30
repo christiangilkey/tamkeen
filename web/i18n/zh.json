@@ -1544,6 +1544,8 @@
 "Get the computer app":"获取电脑版应用",
 "Open {0}":"打开{0}",
 "Your library":"你的资料库",
+"Sized by your last {0} days":"按你最近 {0} 天的使用显示大小",
+"{0}% of your time in the last {1} days":"你最近 {1} 天时间的 {0}%",
 "Mark as watched":"标为已看",
 "Mark as not watched":"标为未看",
 "Marked as watched":"已标为已看",

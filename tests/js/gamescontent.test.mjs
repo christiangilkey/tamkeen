@@ -38,7 +38,7 @@ test("Home: no greeting with the prototype; Continue goes to the Library's Home"
   const library = read("web/js/pages/library.js");
   assert.match(library, /const going = await inProgress\(3\)/);
   assert.match(library, /section: sectionOf\(it\)/);
-  assert.match(library, /homeMap\(box\.querySelector\("\.lh-mapbox"\), \{ kinds, uses: homeUsage\(cards\), rings, lang: courseLang, resume \}\)/);
+  assert.match(library, /homeMap\(box\.querySelector\("\.lh-mapbox"\), \{ kinds, uses: byTime \? spent : homeUsage\(cards\),[^}]*rings, lang: courseLang, resume \}\)/);
   assert.ok(!library.includes("lh-continue") && !library.includes("lhResume"), "no old block, no trial switch");
   const map = read("web/js/components/homemap.js");
   assert.match(map, /const going = kinds\.length \? resume : \[\];/, "nothing in progress: the map as before");

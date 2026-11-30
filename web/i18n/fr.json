@@ -1544,6 +1544,8 @@
 "Get the computer app":"Obtenir l’app pour ordinateur",
 "Open {0}":"Ouvrir {0}",
 "Your library":"Votre bibliothèque",
+"Sized by your last {0} days":"Taille selon tes {0} derniers jours",
+"{0}% of your time in the last {1} days":"{0} % de ton temps ces {1} derniers jours",
 "Mark as watched":"Marquer comme vu",
 "Mark as not watched":"Marquer comme non vu",
 "Marked as watched":"Marqué comme vu",

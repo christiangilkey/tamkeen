@@ -1,5 +1,7 @@
 // The Library's Home as a bubble map (prototype "library_home", pages/library.js): every kind of thing in the Library
-// as a circle round the language being learned, bigger the more it is used. A brand-plum ring marks a kind that needs
+// as a circle round the language being learned, bigger the more it is used: by its share of the time spent lately (the
+// owner, 2026-11-29: "what you interact with the most, not necessarily what has the most content. It should be a
+// percentage"), shown under its name; with too little time counted yet, by what is in it. A brand-plum ring marks a kind that needs
 // something not set up on this device yet (libraryhome.js ringOf: a key, or for Netflix the computer app or the browser
 // extension: Movies/TV); tapping a ringed bubble says what is missing, with a button to set it up, instead of opening it blind.
 // Tapping any other bubble opens that kind. No legend (the owner: "I don't think the legend at the bottom is
@@ -97,7 +99,8 @@ function savePlaced(W, bodies, hub) {
 
 /**
  * Draw the map into `box`. `kinds`: [{key, label, icon, href}] (the Library's kinds, Home left out); `uses`: {key:
- * number} (libraryhome.js usage); `rings`: {key: ringOf's answer}; `lang`: the language being learned; `resume`: what
+ * number} (libraryhome.js usage, or the seconds spent in each lately); `shares`: {key: whole percent} of the time spent
+ * lately, over `days` days, or null when the map is sized by content instead (then no percentages); `rings`: {key: ringOf's answer}; `lang`: the language being learned; `resume`: what
  * was played or read last and isn't finished, newest first ([{href, title, left, frac, cover, kind, section}]), each
  * beside its section's bubble (the owner chose this, "I like A more", 2026-11-27); an item whose section isn't on the
  * map goes beside the biggest bubble.
@@ -107,16 +110,18 @@ function savePlaced(W, bodies, hub) {
  * "library_physics" the bubbles can be dragged and the others make room (not with reduced motion). Returns a
  * function that tidies up.
  */
-export function homeMap(box, { kinds, uses, rings = {}, lang, resume = [] }) {
+export function homeMap(box, { kinds, uses, shares = null, days = 7, rings = {}, lang, resume = [] }) {
   const rtl = document.documentElement.dir === "rtl";
   const info = langInfo(lang) || {};
   box.innerHTML = "";
   const stage = h(`<section class="lh-stage" aria-label="${t("Your library")}">
     <div class="lh-map"><svg class="lh-lines" aria-hidden="true"></svg>
-      <div class="lh-hub"><span class="lh-lang" ${langAttrs(lang)} translate="no"></span><span class="lh-sub">${t("Your library")}</span></div>
+      <div class="lh-hub"><span class="lh-lang" ${langAttrs(lang)} translate="no"></span><span class="lh-sub">${t("Your library")}</span>${shares ? `<span class="lh-sub lh-when"></span>` : ""}</div>
     </div>
   </section>`);
   stage.querySelector(".lh-lang").textContent = info.native || info.name || lang;
+  // (what the percentages are of: the time spent in each section over these days)
+  if (shares) stage.querySelector(".lh-when").textContent = t("Sized by your last {0} days", days);
   box.append(stage);
   const map = stage.querySelector(".lh-map");
   const lines = stage.querySelector(".lh-lines");
@@ -130,11 +135,17 @@ export function homeMap(box, { kinds, uses, rings = {}, lang, resume = [] }) {
   function makeBubble(n, small, i, cx, cy) {
     const ring = rings[n.key] || null;
     const name = t(n.label), why = ringLabel(ring);
+    const pct = n.share ? `${n.share}%` : ""; // (a section not used lately shows no number: its small bubble says it)
     const b = h(`<a class="lh-b${ring ? " ring" : ""}${n.below ? " small" : ""}${n.r > (small ? 58 : 80) ? " big" : ""}" href="${n.href}">
-      ${icon(n.icon, small ? 22 : 24)}<span class="lh-n"><span class="lh-name"></span>${why ? `<span class="lh-need"></span>` : ""}</span></a>`);
+      ${icon(n.icon, small ? 22 : 24)}<span class="lh-n"><span class="lh-name"></span>${pct ? `<span class="lh-pct"></span>` : ""}${why ? `<span class="lh-need"></span>` : ""}</span></a>`);
     b.querySelector(".lh-name").textContent = name;
+    if (pct) {
+      b.querySelector(".lh-pct").textContent = pct;
+      b.title = t("{0}% of your time in the last {1} days", n.share, days);
+    }
     if (why) b.querySelector(".lh-need").textContent = why;
-    b.setAttribute("aria-label", why ? `${name}, ${why}` : ring ? `${name}, ${t("Needs your own key")}` : name);
+    const said = pct ? `${name}, ${b.title}` : name;
+    b.setAttribute("aria-label", why ? `${said}, ${why}` : ring ? `${said}, ${t("Needs your own key")}` : said);
     if (ring) b.addEventListener("click", (e) => { e.preventDefault(); explainRing(ring, name, n.href); });
     b.style.width = b.style.height = `${2 * n.r}px`;
     // A gentle settle (the study side's calm movement): each bubble eases out from the hub, a little after the one before.
@@ -188,7 +199,7 @@ export function homeMap(box, { kinds, uses, rings = {}, lang, resume = [] }) {
     const room = small ? Math.round(W * 1.9) : Math.min(1100, Math.max(760, Math.round(W * 0.9))); // (room to arrange in: the stage is then cut to fit)
     map.style.height = `${room}px`;
     const fit = small ? Math.min(1, W / 370) : 1; // (a narrow phone: a little smaller bubbles)
-    const sized = bubbleSizes(kinds.map((k) => ({ ...k, note: !!ringLabel(rings[k.key]) })), uses, { phone: small })
+    const sized = bubbleSizes(kinds.map((k) => ({ ...k, note: !!ringLabel(rings[k.key]), share: shares ? shares[k.key] || 0 : 0 })), uses, { phone: small })
       .map((n) => ({ ...n, r: Math.round(n.r * fit) }));
     const { nodes, cx, cy } = layoutBubbles(sized, W, room, { phone: small, rtl });
     map.querySelectorAll(".lh-b, .lh-r").forEach((b) => b.remove());

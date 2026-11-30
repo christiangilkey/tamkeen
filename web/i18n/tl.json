@@ -1544,6 +1544,8 @@
 "Get the computer app":"Kunin ang app sa computer",
 "Open {0}":"Buksan ang {0}",
 "Your library":"Iyong library",
+"Sized by your last {0} days":"Laki ayon sa huling {0} araw mo",
+"{0}% of your time in the last {1} days":"{0}% ng oras mo sa huling {1} araw",
 "Mark as watched":"Markahang napanood na",
 "Mark as not watched":"Markahang hindi pa napapanood",
 "Marked as watched":"Minarkahang napanood na",

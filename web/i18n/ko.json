@@ -1544,6 +1544,8 @@
 "Get the computer app":"컴퓨터 앱 받기",
 "Open {0}":"{0} 열기",
 "Your library":"내 라이브러리",
+"Sized by your last {0} days":"최근 {0}일 기준 크기",
+"{0}% of your time in the last {1} days":"최근 {1}일 동안 시간의 {0}%",
 "Mark as watched":"본 것으로 표시",
 "Mark as not watched":"안 본 것으로 표시",
 "Marked as watched":"본 것으로 표시했습니다",

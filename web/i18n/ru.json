@@ -1544,6 +1544,8 @@
 "Get the computer app":"Скачать приложение для компьютера",
 "Open {0}":"Открыть «{0}»",
 "Your library":"Ваша библиотека",
+"Sized by your last {0} days":"Размер по последним {0} дн.",
+"{0}% of your time in the last {1} days":"{0}% вашего времени за последние {1} дн.",
 "Mark as watched":"Отметить как просмотренное",
 "Mark as not watched":"Отметить как непросмотренное",
 "Marked as watched":"Отмечено как просмотренное",

@@ -1544,6 +1544,8 @@
 "Get the computer app":"دریافت برنامهٔ رایانه",
 "Open {0}":"باز کردن {0}",
 "Your library":"کتابخانهٔ شما",
+"Sized by your last {0} days":"اندازه بر اساس {0} روز اخیر شما",
+"{0}% of your time in the last {1} days":"{0}٪ از وقت شما در {1} روز اخیر",
 "Mark as watched":"علامت‌گذاری به‌عنوان دیده‌شده",
 "Mark as not watched":"علامت‌گذاری به‌عنوان دیده‌نشده",
 "Marked as watched":"به‌عنوان دیده‌شده علامت خورد",

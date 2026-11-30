@@ -15,6 +15,7 @@ import { plainWhenOff, tapSwitch } from "../components/tapswitch.js";
 import { mediaFromEpisode, sendButton } from "../components/sendmedia.js";
 import { markWord } from "../definer.js";
 import { reward, trackStudy } from "../game/game.js";
+import { sectionOfFeed, watchSection } from "../libraryhome.js";
 import { seenWords } from "../lexicon/seen.js";
 import { wordHtml } from "../wordface.js";
 import { displayWords, paintWords, vowelsButton, watchVowels } from "../vowels.js";
@@ -435,10 +436,12 @@ export async function render(view, { id, data, query }) {
   tr.addEventListener("scroll", touch, { passive: true });
   tr.addEventListener("pointerdown", touch, { passive: true });
   const stopStudy = trackStudy("read", () => Date.now() - lastActive < 60000);
+  const stopSection = watchSection(sectionOfFeed(ep.feed_url) || "pages", () => Date.now() - lastActive < 60000); // (Content's Home: libraryhome.js)
   return () => {
     offPad();
     stopPlain();
     stopStudy();
+    stopSection();
     stopVowels();
     seen.close();
     try { localStorage.setItem(posKey, String(Math.round(tr.scrollTop))); } catch { /* storage unavailable */ }

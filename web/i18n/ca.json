@@ -1544,6 +1544,8 @@
 "Get the computer app":"Obtén l’app d’ordinador",
 "Open {0}":"Obre {0}",
 "Your library":"La teva biblioteca",
+"Sized by your last {0} days":"Mida segons els teus últims {0} dies",
+"{0}% of your time in the last {1} days":"{0}% del teu temps els últims {1} dies",
 "Mark as watched":"Marca com a vist",
 "Mark as not watched":"Marca com a no vist",
 "Marked as watched":"Marcat com a vist",

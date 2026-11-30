@@ -1544,6 +1544,8 @@
 "Get the computer app":"احصل على تطبيق الكمبيوتر",
 "Open {0}":"افتح {0}",
 "Your library":"مكتبتك",
+"Sized by your last {0} days":"الحجم حسب آخر {0} أيام",
+"{0}% of your time in the last {1} days":"{0}% من وقتك في آخر {1} أيام",
 "Mark as watched":"تحديد كمُشاهَد",
 "Mark as not watched":"تحديد كغير مُشاهَد",
 "Marked as watched":"حُدِّد كمُشاهَد",
