@@ -82,13 +82,17 @@ export const KEYS = [
   [20.2, NIGHT],
   [24, NIGHT],
 ];
-/** The grade at `hour` (0-24, eased between the keys), at strength `k` (GRADE). */
-export function gradeAt(hour, k = GRADE) {
+/** The grade at `hour` (0-24, eased between the keys), at strength `k` (GRADE). The strength is for the day's colours
+ * (the owner picked it on golden hour); the night stays as picked (2B, at strength 1: the strong strength turned it
+ * nearly black), easing from one to the other through the dusk and the dawn. */
+export function gradeAt(hour, k0 = GRADE) {
   const h = ((Number(hour) % 24) + 24) % 24;
   let i = 0;
   while (i < KEYS.length - 2 && h >= KEYS[i + 1][0]) i++;
   const [h0, a] = KEYS[i], [h1, b] = KEYS[i + 1];
   const t = Math.max(0, Math.min(1, (h - h0) / (h1 - h0 || 1)));
+  const nightness = (a === NIGHT ? 1 - t : 0) + (b === NIGHT ? t : 0);
+  const k = lerp(k0, 1, nightness);
   const g = { amb: mix(a.amb, b.amb, t), wash: mix(a.wash, b.wash, t), cool: mix(a.cool, b.cool, t), pop: lerp(a.pop, b.pop, t), sun: lerp(a.sun, b.sun, t) };
   return {
     amb: g.amb.map((v) => Math.max(0, Math.min(255, 255 - (255 - v) * k))),

@@ -55,6 +55,9 @@ test("the colour of the light through the day: rose dawn, clear day, golden afte
   assert.equal(GRADE, 1.45, "the owner's strong colour (1C)");
   const night = gradeAt(23), noon = gradeAt(12), golden = gradeAt(17.3), dusk = gradeAt(19);
   assert.ok(night.amb[2] > night.amb[0] + 40 && night.amb[0] < 90, "night: dark and blue");
+  assert.deepEqual(night, gradeAt(23, 1), "the night as picked (2B): the strong strength is for the day's colours");
+  assert.ok(night.amb.every((v) => v >= 75), "never nearly black: the scene stays readable at night");
+  assert.ok(gradeAt(19.5).amb[0] > night.amb[0] && gradeAt(19.5).amb[0] < dusk.amb[0] + 1, "dusk eases into it");
   assert.ok(noon.amb.every((v) => v > 230), "midday: hardly tinted");
   assert.ok(golden.amb[0] > golden.amb[2] + 40 && golden.wash[3] > noon.wash[3], "golden hour: warm, the sun's side warmer");
   assert.ok(dusk.amb[0] < 230 && dusk.amb[0] > night.amb[0], "dusk between");
