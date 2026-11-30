@@ -425,6 +425,46 @@
   "f": "tools/i18n/extra.txt"
  },
  {
+  "id": "61479e5c",
+  "k": "words learned",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "4ab77e9c",
+  "k": "words reviewed",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "c61bf902",
+  "k": "new words started",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "5e4fa599",
+  "k": "best run",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "fcbcc5dd",
+  "k": "new words waiting",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "53af6389",
+  "k": "XP",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "03946030",
+  "k": "remembered first time",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "54197d4f",
+  "k": "nothing waiting",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
   "id": "ce6bd09c",
   "k": "Friends, chat and guilds open when you turn {0}{1}. Everything else in Tamkeen works as usual.",
   "f": "web/js/agegate.js"

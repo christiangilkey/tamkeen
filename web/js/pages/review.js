@@ -1322,7 +1322,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
     cardWatch.stop();
     tick();
     const minutes = Math.max(1, Math.round(sessionWatch.ms() / 60000));
-    const dayName = (n) => (n === 1 ? "Tmrw" : new Date(Date.now() + n * 86400000).toLocaleDateString(undefined, { weekday: "short" }));
+    const dayName = (n) => (n === 1 ? "Tmrw" : new Date(Date.now() + n * 86400000).toLocaleDateString(uiLanguage() || undefined, { weekday: "short" })); // (in the app's language, not the browser's);
     const more = Math.min(MORE_NEW, p.waiting);
     // "Get more words" (prototype "more_words"): over the whole screen under the line it answers; docked beside a game,
     // with the buttons, which stay in view while the rest of the summary scrolls
@@ -1334,17 +1334,17 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
     panel.hidden = false;
     // (what is only read is in a body of its own: docked beside a game it scrolls, and the buttons under it stay in view)
     panel.innerHTML = `<div class="rv-panel-body">
-      <div class="rv-ring" style="--p:0"><div><b>${share == null ? "✓" : "0%"}</b><span>${studied ? "remembered first time" : share == null ? "nothing waiting" : "chance of recalling a learned word"}</span></div></div>
+      <div class="rv-ring" style="--p:0"><div><b>${share == null ? "✓" : "0%"}</b><span>${studied ? t("remembered first time") : share == null ? t("nothing waiting") : t("chance of recalling a learned word")}</span></div></div>
       <h2>${studied ? "Session complete" : "All caught up"}</h2>
       <p>${studied
         ? `${session.answered} card${session.answered === 1 ? "" : "s"} in about ${minutes} minute${minutes === 1 ? "" : "s"}${scope ? ` · ${esc(scope)}` : ""}.`
         : p.waiting ? "Nothing is due, and today's new words are done." : mem.learned ? "Nothing is due right now. Your words are resting." : "Save some words with a meaning and they will turn up here."}</p>
       ${getMoreShown && !dock ? `<button type="button" class="rv-get">Get more words</button>` : ""}
       <div class="rv-stats">
-        <div><b>${studied ? tried.size : mem.learned}</b><span>${studied ? "words reviewed" : "words learned"}</span></div>
-        <div><b>${studied ? session.started : mem.strong}</b><span>${studied ? "new words started" : "known for 3 weeks +"}</span></div>
-        <div><b>${studied ? session.best : p.waiting}</b><span>${studied ? "best run" : "new words waiting"}</span></div>
-        <div><b>${studied ? `+${session.xp}` : (cards.size)}</b><span>${studied ? "XP" : "words in review"}</span></div>
+        <div><b>${studied ? tried.size : mem.learned}</b><span>${studied ? t("words reviewed") : t("words learned")}</span></div>
+        <div><b>${studied ? session.started : mem.strong}</b><span>${studied ? t("new words started") : t("known for 3 weeks +")}</span></div>
+        <div><b>${studied ? session.best : p.waiting}</b><span>${studied ? t("best run") : t("new words waiting")}</span></div>
+        <div><b>${studied ? `+${session.xp}` : (cards.size)}</b><span>${studied ? t("XP") : t("words in review")}</span></div>
       </div>
       ${studied && finds.some(Boolean) ? `<div class="rv-coming">Found this session</div><div class="rv-finds" translate="no"></div>` : ""}
       <div class="rv-coming">Coming back to you</div>

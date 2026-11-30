@@ -1,0 +1,9 @@
+# The reviewer's "All caught up" / "Session complete" panel: the labels under its numbers and ring (2026-11-30).
+61479e5c	mots appris
+4ab77e9c	mots révisés
+c61bf902	nouveaux mots commencés
+5e4fa599	meilleure série
+fcbcc5dd	nouveaux mots en attente
+53af6389	XP
+03946030	retenus du premier coup
+54197d4f	rien en attente

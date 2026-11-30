@@ -73,3 +73,12 @@ Speed-up
 # the Review box on the Vocab page, beside its big count (pages/vocab.js renderReview)
 card due
 cards due
+# the reviewer's "All caught up" / "Session complete" panel (pages/review.js): the labels under its numbers and ring
+words learned
+words reviewed
+new words started
+best run
+new words waiting
+XP
+remembered first time
+nothing waiting

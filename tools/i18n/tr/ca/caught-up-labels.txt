@@ -1,0 +1,9 @@
+# The reviewer's "All caught up" / "Session complete" panel: the labels under its numbers and ring (2026-11-30).
+61479e5c	paraules apreses
+4ab77e9c	paraules repassades
+c61bf902	paraules noves començades
+5e4fa599	millor ratxa
+fcbcc5dd	paraules noves per aprendre
+53af6389	XP
+03946030	recordades a la primera
+54197d4f	res pendent
