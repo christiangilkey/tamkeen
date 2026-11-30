@@ -80,3 +80,10 @@ cea47064 Mga offline na script
 006d1d8c Nagda-download… {0}%
 107d9909 Hindi ma-download ang modelo ng pag-unawa. Suriin ang koneksyon at subukan ulit.
 37fc9266 Ipinaliwanag ng sariling mga tuntunin sa gramatika ng Tamkeen.
+# Copy prompt v3: after-action notes
+61ba5c2a Mga salitang dapat pag-aralan
+d937d21f Sa
+00c8b07c I-save lahat bilang card
+26917c43 Na-save ang {0} card
+b8a22a6b Mga dapat pagtuunan
+f652825f Ang inilihim ng AI

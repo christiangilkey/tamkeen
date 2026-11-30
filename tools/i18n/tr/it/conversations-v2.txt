@@ -80,3 +80,10 @@ cea47064 Copioni offline
 006d1d8c Download… {0}%
 107d9909 Non è stato possibile scaricare il modello di comprensione. Controlla la connessione e riprova.
 37fc9266 Spiegato dalle regole grammaticali di Tamkeen.
+# Copy prompt v3: after-action notes
+61ba5c2a Parole su cui lavorare
+d937d21f In
+00c8b07c Salva tutte come schede
+26917c43 {0} schede salvate
+b8a22a6b Su cosa lavorare
+f652825f Cosa teneva segreto l'IA

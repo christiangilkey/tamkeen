@@ -4890,6 +4890,36 @@
   "f": "web/js/components/conversepanel2.js"
  },
  {
+  "id": "61ba5c2a",
+  "k": "Words to work on",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
+  "id": "d937d21f",
+  "k": "Into",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
+  "id": "00c8b07c",
+  "k": "Save all as cards",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
+  "id": "26917c43",
+  "k": "Saved {0} cards",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
+  "id": "b8a22a6b",
+  "k": "What to work on",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
+  "id": "f652825f",
+  "k": "What the AI kept secret",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
   "id": "56490456",
   "k": "Copy the prompt and paste it into any AI chat (ChatGPT, Claude, Gemini…).",
   "f": "web/js/components/conversepanel2.js"

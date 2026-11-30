@@ -80,3 +80,10 @@ cea47064 Guiones sin conexión
 006d1d8c Descargando… {0}%
 107d9909 No se pudo descargar el modelo de comprensión. Revisa la conexión y vuelve a intentarlo.
 37fc9266 Explicado por las reglas gramaticales de Tamkeen.
+# Copy prompt v3: after-action notes
+61ba5c2a Palabras para trabajar
+d937d21f En
+00c8b07c Guardar todas como tarjetas
+26917c43 {0} tarjetas guardadas
+b8a22a6b En qué trabajar
+f652825f Lo que la IA guardó en secreto

@@ -80,3 +80,10 @@ cea47064 Mga offline nga script
 006d1d8c Nag-download… {0}%
 107d9909 Dili ma-download ang modelo sa pagsabot. Susiha ang koneksyon ug sulayi pag-usab.
 37fc9266 Gipasabot sa kaugalingong mga lagda sa gramatika sa Tamkeen.
+# Copy prompt v3: after-action notes
+61ba5c2a Mga pulong nga angay praktisan
+d937d21f Sa
+00c8b07c I-save tanan isip card
+26917c43 Na-save ang {0} ka card
+b8a22a6b Unsay angay tutokan
+f652825f Ang gitago sa AI

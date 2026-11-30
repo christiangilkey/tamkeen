@@ -159,6 +159,10 @@ const PLAY = {
     ask: "Give the learner one real, well-known proverb or saying of the language, quoted exactly, and ask what they make of it. Later ask whether it still holds true today." },
 };
 
+/** What the AI plays in scenario `id`, as written (facts with their {a|b|c} choices unmade): for Copy prompt v3
+ * (converse2.js), which has the AI make the choices itself so the learner can't read them in the prompt. */
+export const playOf = (id) => PLAY[id] || null;
+
 // ------------------------------------------------------------------------------ levels and languages
 // How the AI is to speak at each level, and what counts as not really trying (the "effort" mark).
 export const LEVEL_TALK = {

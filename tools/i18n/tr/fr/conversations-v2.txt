@@ -80,3 +80,10 @@ cea47064 Scripts hors ligne
 006d1d8c Téléchargement… {0} %
 107d9909 Le modèle de compréhension n'a pas pu être téléchargé. Vérifiez la connexion et réessayez.
 37fc9266 Expliqué par les règles de grammaire de Tamkeen.
+# Copy prompt v3: after-action notes
+61ba5c2a Mots à travailler
+d937d21f Dans
+00c8b07c Tout enregistrer comme cartes
+26917c43 {0} cartes enregistrées
+b8a22a6b Ce qu'il faut travailler
+f652825f Ce que l'IA gardait secret

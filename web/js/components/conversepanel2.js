@@ -38,8 +38,8 @@ import { LEVELS, TASKS, levelInfo, scenario, scenariosOf } from "../conversedata
 import { allDone, cleanHint, closeness, hintPrompt, newTalk, said, score, twistDue, withResult } from "../converse.js";
 import { RAILS_FIT, examplesOf, intentsNow, matchIntent, newRails, railsFor, railsHint, railsLanguage, railsOpening, railsSummary, railsTurn } from "../rails.js";
 import { MODEL_MB, loadModel, modelDownloaded, modelReady, prepare, similarity } from "../understand.js";
-import { applyOpening2, applyTurn2, chatHintPrompt, chatPastePrompt, cleanSummary, cleanWarmup, newChat, openingPrompt2, parsePasted,
-  pastePrompt2, replies, spotWords, summaryPrompt, turnPrompt2, warmupPrompt, wordDiff, wordsSummary } from "../converse2.js";
+import { applyOpening2, applyTurn2, chatHintPrompt, parseNotes, promptV3, cleanSummary, cleanWarmup, newChat, openingPrompt2, parsePasted,
+  replies, spotWords, summaryPrompt, turnPrompt2, warmupPrompt, wordDiff, wordsSummary } from "../converse2.js";
 
 const DONE_KEY = "converseDone";        // {id: {best, total, times}}: shared with the first version
 const LEVEL_KEY = "converseLevel";
@@ -450,7 +450,11 @@ export function conversePanel2(box, lang, { classic } = {}) {
     if (!key) return [];
     try {
       const list = await api(`/vocab?folder=${encodeURIComponent(key)}`);
-      const words = [...new Set((Array.isArray(list) ? list : []).map((v) => String(v.text || "").replace(/[⟦⟧]/g, "").trim()).filter(Boolean))];
+      const seen = new Set(), words = [];
+      for (const v of Array.isArray(list) ? list : []) {
+        const w = String(v.text || "").replace(/[⟦⟧]/g, "").trim();
+        if (w && !seen.has(w)) { seen.add(w); words.push({ text: w, meaning: String(v.meaning || "").split(/[;\n]/)[0].trim().slice(0, 60) }); }
+      }
       for (let i = words.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [words[i], words[j]] = [words[j], words[i]]; }
       return words.slice(0, count());
     } catch { return []; }
@@ -479,7 +483,7 @@ export function conversePanel2(box, lang, { classic } = {}) {
   }
   async function startChat(topic) {
     if (!aiReady()) { copySheet("chat", topic); return; }
-    const words = await chatWords();
+    const words = (await chatWords()).map((w) => w.text);
     talk = newChat({ lang, variety, explain: explain(), topic, words, level });
     talk.started = Date.now();
     showTalk();
@@ -1080,6 +1084,8 @@ export function conversePanel2(box, lang, { classic } = {}) {
       }
       $(".cv2-feedback").append(sec);
     }
+    // ----- a pasted conversation's after-action notes (Copy prompt v3) -----
+    if (pasted && pasted.notes) paintNotes($(".cv2-feedback"), pasted.notes);
     // ----- phrases worth keeping, and the summary (one request; pasted: from the block) -----
     const keep = h(`<section class="cv2-sec" hidden><h3>Phrases worth keeping</h3><ul class="cv2-keep"></ul></section>`);
     $(".cv2-feedback").append(keep);
@@ -1121,6 +1127,64 @@ export function conversePanel2(box, lang, { classic } = {}) {
     box.append(page);
   }
 
+  /** After-action notes: the words that were hard (each to save, or all at once into a folder), the mistakes that
+   * came back, what to focus on next, and what the AI had kept secret. */
+  function paintNotes(where, notes) {
+    if (notes.difficult.length) {
+      const sec = h(`<section class="cv2-sec"><h3>Words to work on</h3><ul class="cv2-keep"></ul>
+        <div class="cv2-saveall"><label class="cv2-into"><span>Into</span> <select aria-label="Folder"></select></label><button type="button" class="primary">Save all as cards</button></div></section>`);
+      const ul = sec.querySelector("ul");
+      for (const w of notes.difficult) {
+        const li = h(`<li><div class="cv2-k"><div class="cv2-studied"></div><p class="cv2-meaning" translate="no"></p></div></li>`);
+        li.querySelector(".cv2-studied").append(lineEl(w.text));
+        li.querySelector(".cv2-meaning").textContent = w.meaning;
+        li.append(tool("play", "Play", () => say(w.text), "cv2-play"), saveTool(w.text, w.meaning));
+        ul.append(li);
+      }
+      const pick = sec.querySelector("select");
+      pick.innerHTML = `<option value="">${esc(t("Not in a folder"))}</option>`;
+      loadFolders().then((all) => { for (const f of all) { const o = document.createElement("option"); o.value = f.uid; o.textContent = f.name; pick.append(o); } });
+      const all = sec.querySelector(".cv2-saveall button");
+      all.onclick = async () => {
+        all.disabled = true;
+        let n = 0;
+        for (const w of notes.difficult) {
+          try {
+            const row = await api("/vocab", { method: "POST", body: { text: w.text, meaning: w.meaning, notes: "", sentence: w.text, source: "Conversation", language: lang, folders: pick.value ? [pick.value] : [] } });
+            voiceNewCard(row, "missing");
+            n++;
+          } catch { /* (one that fails doesn't stop the rest) */ }
+        }
+        if (n) { reward({ type: "save" }, all); buzz("success"); }
+        all.textContent = t("Saved {0} cards", n);
+      };
+      where.append(sec);
+    }
+    if (notes.mistakes.length || notes.focus.length) {
+      const sec = h(`<section class="cv2-sec"><h3>What to work on</h3><ul class="cv2-replies cv2-mistakes"></ul><ul class="cv2-focus" translate="no"></ul></section>`);
+      for (const m of notes.mistakes) {
+        const li = h(`<li><span class="cv2-mk no">${icon("edit", 18)}</span><div class="cv2-r"><p class="cv2-kind" translate="no"></p></div></li>`);
+        li.querySelector(".cv2-kind").textContent = m.kind;
+        const box2 = li.querySelector(".cv2-r");
+        if (m.said && m.right) {
+          const d = wordDiff(m.said, m.right, lang);
+          const a = h(`<div class="cv2-studied"></div>`), b = h(`<div class="cv2-studied cv2-fix"></div>`);
+          a.append(lineEl(m.said, { marks: d.mine, mark: "del" }));
+          b.append(lineEl(m.right, { marks: d.better, mark: "ins" }));
+          box2.append(a, b);
+        }
+        sec.querySelector(".cv2-mistakes").append(li);
+      }
+      for (const f of notes.focus) { const li = document.createElement("li"); li.textContent = f; sec.querySelector(".cv2-focus").append(li); }
+      where.append(sec);
+    }
+    if (notes.secret) {
+      const sec = h(`<section class="cv2-sec"><h3>What the AI kept secret</h3><p class="cv2-muted" translate="no"></p></section>`);
+      sec.querySelector("p").textContent = notes.secret;
+      where.append(sec);
+    }
+  }
+
   // ================================================================================== no key: Copy prompt + paste back
   async function copySheet(kind, id) {
     const s = kind === "talk" ? scenario(id) : null;
@@ -1132,16 +1196,25 @@ export function conversePanel2(box, lang, { classic } = {}) {
         <li><span>Talk there. It suggests a better version of every reply.</span></li>
         <li><span>Type “end”, then copy the whole chat and paste it back here.</span></li>
       </ol>
+      <button type="button" class="cv2-words-row">
+        ${icon("folder", 20)}
+        <span class="cv2-words-text"><small>Words to bring in</small><span class="cv2-words-name"></span></span>
+        <span class="cv2-link">Change</span>
+      </button>
       <button type="button" class="primary cv2-big cv2-copy-main">${icon("copy", 18)} <span class="cv2-copy-label">Copy prompt</span></button>
       <button type="button" class="cv2-big cv2-paste">${icon("import", 18)} <span>Paste the conversation back</span></button>
       <p class="cv2-muted">You get the same feedback page: every reply with its fix, and phrases to save.</p>
       <a class="linkish" href="#/settings?s=words&amp;show=key">Or add an AI key and talk here</a>
     </div>`);
     body.querySelector(".cv2-copy-you").textContent = s ? t(s.you) : (id || t("Just chat"));
+    // (the learner's own words: the AI works them in, and lists the ones that were hard at the end)
+    const wordsName = body.querySelector(".cv2-words-name");
+    paintWordsRow(wordsName);
+    body.querySelector(".cv2-words-row").onclick = () => wordsSheet(() => paintWordsRow(wordsName));
     const main = body.querySelector(".cv2-copy-main");
     main.onclick = async () => {
-      const opts = { lang, variety, explain: (UI_LANGUAGES[uiLanguage()] || UI_LANGUAGES.en).name };
-      const text = s ? pastePrompt2(id, opts) : chatPastePrompt({ ...opts, topic: id || "", words: await chatWords(), level });
+      const explainIn = (UI_LANGUAGES[uiLanguage()] || UI_LANGUAGES.en).name;
+      const text = promptV3({ id: s ? id : "", lang, variety, explain: explainIn, topic: s ? "" : id || "", words: await chatWords(), level });
       if (!text) return;
       if (!(await copyText(text))) { toast(t("That couldn't be copied here."), { error: true }); return; }
       buzz("tick");
@@ -1164,7 +1237,7 @@ export function conversePanel2(box, lang, { classic } = {}) {
       const parsed = parsePasted(body.querySelector("textarea").value);
       if (!parsed) { body.querySelector(".cv2-paste-err").hidden = false; return; }
       m.close();
-      showFeedback({ pasted: parsed, title });
+      showFeedback({ pasted: { ...parsed, notes: parseNotes(body.querySelector("textarea").value) }, title });
     };
     m.body.append(body);
     body.querySelector("textarea").focus();

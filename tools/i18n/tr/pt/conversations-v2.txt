@@ -80,3 +80,10 @@ cea47064 Roteiros offline
 006d1d8c Baixando… {0}%
 107d9909 Não foi possível baixar o modelo de compreensão. Verifique a conexão e tente de novo.
 37fc9266 Explicado pelas regras de gramática do Tamkeen.
+# Copy prompt v3: after-action notes
+61ba5c2a Palavras para treinar
+d937d21f Em
+00c8b07c Salvar todas como cartões
+26917c43 {0} cartões salvos
+b8a22a6b No que trabalhar
+f652825f O que a IA manteve em segredo

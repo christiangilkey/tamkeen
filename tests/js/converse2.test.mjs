@@ -200,3 +200,67 @@ test("Conversations v2 is a prototype, and its screens stay on the study side", 
   const build = readFileSync(new URL("../../mobile/scripts/build-www.mjs", import.meta.url), "utf8");
   for (const f of ["js/converse2.js", "js/components/conversepanel2.js", "css/converse2.css"]) assert.ok(build.includes(`"${f}"`), `the phones get ${f}`);
 });
+
+test("Copy prompt v3: no scenario's secret is in its prompt, in any of the 38", async () => {
+  const { promptV3 } = await import("../../web/js/converse2.js");
+  const { playOf } = await import("../../web/js/converse.js");
+  const { SCENARIOS } = await import("../../web/js/conversedata.js");
+  for (const s of SCENARIOS) {
+    const p = promptV3({ id: s.id, lang: "es", explain: "English" });
+    assert.ok(p, `${s.id} has a prompt`);
+    const play = playOf(s.id);
+    // (where the facts are written: from who the AI is to the goals; the general instructions are the same everywhere)
+    const facts = p.slice(p.indexOf("WHO YOU ARE"), p.indexOf("MY GOALS"));
+    for (const f of [play.who, ...(play.facts || [])]) {
+      for (const [, list] of String(f).matchAll(/\{([^{}]*\|[^{}]*)\}/g)) {
+        for (const option of list.split("|")) {
+          const escaped = option.replace(/[.*+?^${}()|[\]\\]/g, (c) => `\\${c}`);
+          const re = new RegExp(`(^|[^\\p{L}\\p{N}])${escaped}($|[^\\p{L}\\p{N}])`, "u");
+          assert.ok(!re.test(facts), `${s.id}: the secret "${option}" isn't in the prompt`);
+        }
+      }
+    }
+    if (play.twist && s.twist) {
+      assert.ok(!p.includes(play.twist), `${s.id}: the complication isn't written out`);
+      assert.match(p, /THE COMPLICATION\..*Invent it yourself/s);
+      assert.match(p, /^SECRET: /m);
+    }
+    if (play.yield) assert.ok(!p.includes(play.yield), `${s.id}: what the person may agree to isn't written out`);
+    assert.match(p, /HOW TO CORRECT ME/);
+    assert.match(p, /^DIFFICULT: /m);
+  }
+});
+
+test("Copy prompt v3: words from folders, correction rules, the language's background, the after-action block", async () => {
+  const { promptV3, parseNotes, backgroundNote } = await import("../../web/js/converse2.js");
+  const words = [{ text: "la maleta", meaning: "suitcase" }, { text: "el retraso", meaning: "delay" }, "reclamar"];
+  const es = promptV3({ id: "flight", lang: "es", explain: "English", words });
+  assert.match(es, /MY WORDS\. I am learning these words: la maleta \(suitcase\), el retraso \(delay\), reclamar\./);
+  assert.match(es, /Never list them, point them out or explain them/);
+  assert.match(es, /\[your secret choice, realistic for a missed flight\]/, "a vague secret gets its kind written by hand");
+  assert.match(es, /✎ ✓/);
+  assert.match(es, /Why: " with one short reason in English \(15 words at most\)/);
+  assert.match(es, /ABOUT THE LANGUAGE: .*vosotros.*voseo/s);
+  assert.match(es, /^GOALS: /m);
+  const lev = promptV3({ lang: "ar", variety: "lev", explain: "English", words: [{ text: "مبارح", meaning: "yesterday" }] });
+  assert.match(lev, /in Levantine Arabic/);
+  assert.match(lev, /THE SITUATION: invent an everyday situation where the words below come up/);
+  assert.match(lev, /بدي not أريد/);
+  assert.match(lev, /never "correct" the normal forms of Levantine Arabic into Standard Arabic/);
+  assert.doesNotMatch(lev, /^GOALS: |^SECRET: /m, "a chat has no goals and no secret");
+  const plain = promptV3({ lang: "fr", explain: "Spanish", topic: "le cinéma" });
+  assert.match(plain, /THE TOPIC: le cinéma\./);
+  assert.match(plain, /in Spanish \(15 words at most\)/, "explanations in the learner's own language");
+  assert.doesNotMatch(plain, /MY WORDS/);
+  for (const [lang, v] of [["ar", "egy"], ["ar", "glf"], ["ar", "mor"], ["ar", "irq"], ["ar", ""], ["tl", ""], ["ceb", ""], ["ja", ""]]) assert.ok(backgroundNote(lang, v).length > 40, `${lang} ${v} has a background`);
+  assert.equal(promptV3({ id: "nope", lang: "es" }), "");
+
+  const notes = parseNotes(["How it went…", "**TAMKEEN**", "ME: Perdí mi vuelo", "BETTER: Perdí el vuelo", "WHY: el, not mi",
+    "DIFFICULT: la lista de espera = waiting list", "- DIFFICULT: reclamar = to claim", "MISTAKE: possessive instead of the article | Perdí mi vuelo | Perdí el vuelo",
+    "FOCUS: Use the article with things everyone has", "SECRET: The next flight left at 23:15; the complication was that it filled up.", "END"].join("\n"));
+  assert.deepEqual(notes.difficult, [{ text: "la lista de espera", meaning: "waiting list" }, { text: "reclamar", meaning: "to claim" }]);
+  assert.deepEqual(notes.mistakes, [{ kind: "possessive instead of the article", said: "Perdí mi vuelo", right: "Perdí el vuelo" }]);
+  assert.deepEqual(notes.focus, ["Use the article with things everyone has"]);
+  assert.match(notes.secret, /23:15/);
+  assert.deepEqual(parseNotes("nothing"), { difficult: [], mistakes: [], focus: [], secret: "" });
+});

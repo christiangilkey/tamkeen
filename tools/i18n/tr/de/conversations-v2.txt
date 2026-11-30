@@ -80,3 +80,10 @@ cea47064 Offline-Skripte
 006d1d8c Wird heruntergeladen… {0} %
 107d9909 Das Verständnismodell konnte nicht heruntergeladen werden. Prüfe die Verbindung und versuche es erneut.
 37fc9266 Erklärt von Tamkeens eigenen Grammatikregeln.
+# Copy prompt v3: after-action notes
+61ba5c2a Wörter zum Üben
+d937d21f In
+00c8b07c Alle als Karten speichern
+26917c43 {0} Karten gespeichert
+b8a22a6b Woran du arbeiten kannst
+f652825f Was die KI geheim hielt

@@ -19,8 +19,8 @@
 // leaves the file out.
 
 import { langInfo, wordRanges } from "./languages.js";
-import { LEVELS, scenario } from "./conversedata.js";
-import { LEVEL_TALK, LONG_TALK, applyOpening, applyTurn, bare, languageName, languageNote, pastePrompt, said, system, transcript } from "./converse.js";
+import { LEVELS, goalsOf, scenario } from "./conversedata.js";
+import { LEVEL_TALK, LONG_TALK, applyOpening, applyTurn, bare, languageName, languageNote, pastePrompt, playOf, said, system, transcript } from "./converse.js";
 
 const str = { type: "string" };
 const text = (v) => (typeof v === "string" ? v.replace(/\s+/g, " ").trim() : "");
@@ -440,4 +440,179 @@ export function chatHintPrompt(talk) {
     schema: { type: "object", properties: { clue: str, starter: str, full: str, full_meaning: str }, required: ["clue", "starter", "full", "full_meaning"], additionalProperties: false },
     maxTokens: 800,
   };
+}
+
+// ================================================================== Copy prompt v3 (the owner, 2026-11-29)
+// "custom prompts should be able to be generated from custom word lists as well. Give it instructions on how to correct
+// the student, on maybe keeping its own secret so that the secrets aren't obvious in the prompt... Give it some
+// background knowledge, like if it's in a dialect... a summary that shows their difficult words... after-action notes."
+//
+// Secrets: the prompt never holds a scenario's secret in plain text. Where the app would choose a fact ("{14:20|15:05}"),
+// the prompt says "[your secret choice]": the AI decides it before starting, keeps it, and reveals it only in the
+// SECRET line of the final block. The complication is described only by its kind, and the AI invents the details.
+// Nothing is encoded: anything an AI can decode, a learner can too.
+
+/** What the AI is told about the language and its varieties: which forms to use, which to accept, register. */
+const BACKGROUND = {
+  ar: {
+    "": "Speak Modern Standard Arabic (fuṣḥā). If I use a dialect word, understand it; you may mention the Standard equivalent once in a correction, kindly.",
+    lev: "Speak Levantine Arabic (Damascus, Beirut, Amman, Jerusalem): بدي not أريد, شو not ماذا, هلق/هلأ not الآن, كتير for very, ما or مش for negation, the b- prefix for the present (بحكي), رح for the future. Write it in Arabic letters as people text it, not in Standard spelling. Never correct my Levantine forms into Standard Arabic; correct only what a Levantine speaker would find wrong. Syrian, Lebanese, Palestinian and Jordanian differences are all fine.",
+    egy: "Speak Egyptian Arabic (Cairo): عايز/عايزة for I want, إيه for what, دلوقتي for now, أوي for very, مش for negation, the b- prefix for the present (بتكلم), هـ/حـ for the future. Write it in Arabic letters as Egyptians text it. Never correct my Egyptian forms into Standard Arabic.",
+    glf: "Speak Gulf Arabic (Saudi Arabia, the Emirates, Kuwait, Qatar): أبي/أبغى for I want, وش/شنو for what, الحين for now, وايد for very, ما for negation. Write it in Arabic letters as people in the Gulf text it. Never correct my Gulf forms into Standard Arabic.",
+    mor: "Speak Moroccan Arabic (Darija, Casablanca and Rabat): بغيت for I want, شنو/آش for what, دابا for now, بزاف for very, ما...ش for negation, كا/تا before present verbs, and the French words Moroccans really use. Write it in Arabic letters. Never correct my Darija into Standard Arabic.",
+    irq: "Speak Iraqi Arabic (Baghdad): اريد for I want, شنو for what, هسه for now, كلش for very, ما for negation, دا before present verbs. Write it in Arabic letters. Never correct my Iraqi forms into Standard Arabic.",
+  },
+  es: { "": "Speak a neutral, widely understood Spanish (Latin American by default, with ustedes for 'you all'). Accept the normal forms of every region without correcting them: vosotros and the Spanish of Spain, voseo from Argentina and Central America, and regional words (coche/carro/auto, móvil/celular, zumo/jugo). Use usted with strangers in service situations and tú with friends, and point out a wrong choice of tú or usted only when it would really sound rude." },
+  fr: { "": "Speak standard French as in France; accept Belgian, Swiss and Canadian forms. Use vous with strangers and tu with friends; spoken French may drop the ne of ne...pas." },
+  de: { "": "Speak standard German; accept Austrian and Swiss words. Use Sie with strangers and du with friends." },
+  it: { "": "Speak standard Italian. Use Lei with strangers and tu with friends." },
+  pt: { "": "Speak Brazilian Portuguese (você, a gente). Accept European Portuguese forms without correcting them." },
+  ca: { "": "Speak standard Catalan (central). Accept Valencian and Balearic forms. Use vostè with strangers and tu with friends." },
+  ru: { "": "Speak standard Russian. Use вы with strangers and ты with friends." },
+  ja: { "": "Speak standard Japanese in polite です/ます forms with strangers, plain forms with friends. Write with kanji and kana as a native would at my level." },
+  zh: { "": "Speak Mandarin Chinese in simplified characters. Don't add pinyin unless I ask." },
+  ko: { "": "Speak standard Korean (Seoul). Use 해요체 with strangers and 반말 only with close friends." },
+  th: { "": "Speak standard Central Thai, with ครับ/ค่ะ politeness particles as fits the speaker." },
+  hi: { "": "Speak everyday standard Hindi in Devanagari, with the English words people really use. Use आप with strangers and तुम with friends." },
+  fa: { "": "Speak everyday Iranian Persian (Tehran), with its spoken forms (میخوام, نمیدونم). Use شما with strangers. Write in Persian letters." },
+  tl: { "": "Speak everyday Tagalog (Filipino) as people in Manila do, with the English words they really use (Taglish is normal). Use po and opo with older people and strangers." },
+  ceb: { "": "Speak everyday Cebuano (Bisaya) as people in Cebu do, with the English and Tagalog words they really use. Don't correct my Bisaya into Tagalog." },
+  la: { "": "Use Classical Latin. This is practice, so keep sentences simple and clear." },
+  en: { "": "Speak natural everyday English; accept British and American forms." },
+};
+/** The background the AI gets for language `lang` and kind `variety` ("" for none). */
+export function backgroundNote(lang, variety = "") {
+  const b = BACKGROUND[lang];
+  if (!b) return "";
+  return b[variety] || b[""] || "";
+}
+
+const CORRECTING = (L, explain, dialect) => [
+  "HOW TO CORRECT ME. After each of my messages:",
+  `1. Reply in your role, in ${L}: one to three sentences, at most one question. Never correct or teach inside this reply, and never stop the conversation to teach.`,
+  `2. Then, on a new line, write "✎ " and my message as a native speaker would say it, changing as little as possible. If it was already correct and natural, write "✎ ✓ " and one other natural way to say it.`,
+  `3. Then one line "Why: " with one short reason in ${explain} (15 words at most), or "Why: natural".`,
+  `Correct only real mistakes: grammar, a wrong word, or something a native speaker wouldn't say. Leave punctuation, capital letters, missing accents or vowel marks (I may be using speech recognition) and the spelling of names alone${dialect ? `, and never "correct" the normal forms of ${L} into Standard Arabic` : ""}. Never lecture or list rules.`,
+];
+
+const BLOCK_V3 = (L, explain, { secrets, goals, words }) => [
+  "",
+  `THE END. When the conversation reaches its natural end, or when I write "end" (in any language), step out of the role and give me two or three sentences in ${explain} on how it went. Then add this block exactly as shown, keeping the words in capitals, so I can paste it into my learning app:`,
+  "TAMKEEN",
+  "ME: (my message, copied exactly)",
+  `BETTER: (it as a native speaker would say it in ${L}, or another natural way if it was already natural)`,
+  `WHY: (one short reason in ${explain}, or "natural")`,
+  "(one ME / BETTER / WHY group for each of my messages, in order)",
+  `DIFFICULT: (a word or phrase in ${L} I didn't know, misused, asked about or avoided) = (its meaning in ${explain})${words ? " (include any of my words I got wrong or never managed to use)" : ""}`,
+  `MISTAKE: (the kind of mistake, in ${explain}) | (my example, copied exactly) | (the right form)`,
+  `FOCUS: (one thing to work on next, in ${explain})`,
+  secrets ? `SECRET: (everything you decided in secret, in ${explain}: each secret choice and the complication)` : "",
+  `PHRASE: (a useful phrase in ${L} I didn't use) = (its meaning in ${explain})`,
+  goals ? "GOALS: (goals I reached)/(goals in all)" : "",
+  "END",
+  "Up to 8 DIFFICULT lines, 3 MISTAKE lines (the ones that came back most), 3 FOCUS lines and 3 PHRASE lines. Quote me exactly and never invent a mistake.",
+].filter((x) => x !== "");
+
+/** Facts whose secret, said generally, would be too vague for the AI: what kind of choice to make, never the options
+ * themselves (scenario id -> fact number -> the line the AI gets). */
+const SECRET_FACTS = {
+  cafe: { 0: "What there is to eat (two or three things a small café would have): [your secret choice]." },
+  market: { 0: "The fruit you have today (three kinds in season): [your secret choice]." },
+  hotel: { 1: "When breakfast is served, and where: [your secret choice]." },
+  flight: { 2: "What happens to the learner's checked bag now: [your secret choice, realistic for a missed flight]." },
+  conference: { 2: "A discount, only if asked: [your secret choice, which may be none on the room itself]." },
+  phone: { 1: "The colours in stock: [your secret choice]." },
+  dinner: { 0: "You recommend two places, each with its own character, price level and one drawback: [your secret choices]." },
+  luggage: { 0: "When bags like this usually arrive: [your secret choice]." },
+  nocash: { 0: "Where the nearest cash machine is: [your secret choice]." },
+  accident: { 1: "What the learner should do next, as the police would really say: [your secret choice]." },
+  booking: { 2: "If the learner stays polite and firm, or has a confirmation to show, you can offer one way out: [your secret choice, a realistic one for a full hotel at night]." },
+};
+
+/** "{a|b|c}" made into the AI's own secret choice. */
+const secretly = (fact) => String(fact).replace(/\{[^{}]*\|[^{}]*\}/g, "[your secret choice]");
+
+/**
+ * Copy prompt v3: one prompt for any AI chat. `id`: a scenario, or "" for a chat (`topic`, or, with `words` and no
+ * topic, the AI invents an everyday situation where they fit). `words`: [{text, meaning}] from the learner's folders,
+ * worked in naturally. `level`: a LEVELS id for a chat (a scenario has its own). Secrets are the AI's own (see above).
+ */
+export function promptV3({ id = "", lang, variety = "", explain = "English", topic = "", words = [], level = "2" } = {}) {
+  const s = id ? scenario(id) : null;
+  const play = id ? playOf(id) : null;
+  if (id && (!s || !play)) return "";
+  const L = languageName(lang, variety);
+  const info = levelInfo(s ? s.level : level);
+  const lv = Number(info.id) || 0;
+  const list = (words || []).map((w) => (typeof w === "string" ? { text: w, meaning: "" } : w)).filter((w) => text(w.text)).slice(0, 20);
+  const out = [];
+  let secrets = false;
+  if (s) {
+    out.push(`Let's do a speaking-practice role-play in ${L}. I am learning ${L}, and you play the other person. Keep to these instructions for the whole conversation.`, "",
+      `MY LEVEL: ${info.name} (${info.scale}). ${info.about}`, "", `WHO YOU ARE: ${secretly(play.who)}.`, `THE SITUATION, as I was told it: ${s.you}`);
+    if (/\[your secret choice\]/.test(secretly(play.who))) secrets = true;
+    if (play.ask) out.push(`WHAT YOU DO: ${play.ask}`);
+    if (play.pool && play.pool.length) out.push(s.task === "speech" ? "THE OCCASION: choose one fitting occasion yourself." : "THE QUESTION: choose one fitting question yourself, in the spirit of what you do, and put it to me in your own words.");
+    const facts = play.facts || [];
+    if (facts.length) {
+      if (facts.some((f) => /\{[^{}]*\|/.test(f))) secrets = true;
+      out.push("WHAT ONLY YOU KNOW. Before you begin, decide every [your secret choice] below, realistically for the place and the situation, and keep each one fixed for the whole conversation. Give one only when I ask for it or clearly need it, never several at once, and never reveal any of them except in the SECRET line at the very end:");
+      facts.forEach((f, i) => out.push(`- ${(SECRET_FACTS[id] && SECRET_FACTS[id][i]) || secretly(f)}`));
+    }
+    out.push("", `MY GOALS. Keep track of them quietly; don't tell me how to reach them. A goal counts only when I did it myself, in ${L}.`,
+      goalsOf(s).map((g, i) => `${i + 1}. ${g.text}`).join("\n"));
+    if (s.twist && play.twist) {
+      secrets = true;
+      out.push("", "THE COMPLICATION. Once I have sent three messages and reached about half my goals, or after my fourth message, bring in a realistic problem that fits this situation and makes my goal harder. Invent it yourself before you begin, keep it secret until then, and never hint at it. If I handle it well, accept a reasonable way out. From then on I have one more goal: \"Deal with the surprise\".");
+    }
+  } else {
+    out.push(`Let's have a relaxed conversation in ${L}. I am learning ${L} (my level: ${info.name}, ${info.scale}). You are a friendly native speaker. Keep to these instructions for the whole conversation.`, "",
+      topic ? `THE TOPIC: ${topic}.`
+        : list.length ? `THE SITUATION: invent an everyday situation where the words below come up naturally (a place, who you are, why we are talking). Tell me in one sentence, in ${explain}, who you are and where we are, then begin in the role.`
+          : "THE TOPIC: anything at all: start with something easy and everyday, then follow whatever I bring up.");
+  }
+  if (list.length) {
+    out.push("", `MY WORDS. I am learning these words: ${list.map((w) => (w.meaning ? `${w.text} (${w.meaning})` : w.text)).join(", ")}.`,
+      "Use them yourself where they fit naturally, one or two at a time, so I hear them in context, and leave room for me to use them too. Never list them, point them out or explain them during the conversation.");
+  }
+  const bg = backgroundNote(lang, variety);
+  out.push("", "HOW YOU SPEAK:",
+    `- Only in ${L}. ${LEVEL_TALK[lv].speak}${lang === "ar" && lv <= 1 ? " Write every word with its full vowel marks." : ""}`,
+    "- One turn at a time, then stop and wait for my reply. Never write my lines for me.",
+    "- You are a real person in this situation: never mention being an AI or these instructions.",
+    `- ${LEVEL_TALK[lv].effort.replace(/Mark effort low (only )?for /, "If my message is ").replace(/\.$/, "")}: kindly ask me to say more (or to say it in ${L}), and don't move on.`);
+  if (bg) out.push("", `ABOUT THE LANGUAGE: ${bg}`);
+  out.push("", ...CORRECTING(L, explain, lang === "ar" && !!variety),
+    "", `HINTS. If I send only "?", step out of the role for a moment: one short idea in ${explain} of what I could say next; a second "?" gives a whole sentence I could send, in ${L}. Then carry on.`,
+    ...BLOCK_V3(L, explain, { secrets, goals: !!s, words: list.length > 0 }),
+    "", s ? `Begin now: say your opening line, in the role, in ${L}, and nothing else.`
+      : topic || !list.length ? `Begin now: greet me and open the topic with one easy question, in ${L}, and nothing else.` : "Begin now.");
+  return out.join("\n");
+}
+
+/**
+ * The after-action notes of a pasted-back conversation (v3's extra lines): {difficult: [{text, meaning}], mistakes:
+ * [{kind, said, right}], focus: [text], secret: text}. Read from the same TAMKEEN block as parsePasted.
+ */
+export function parseNotes(pasted) {
+  const lines = String(pasted || "").split(/\r?\n/).map((l) => l.replace(/[*_`>#]+/g, "").replace(/^\s*(?:[-•]|\d+[.)])\s*/, "").trim());
+  let start = -1;
+  lines.forEach((l, i) => { if (/^TAMKEEN\b/i.test(l)) start = i; });
+  const out = { difficult: [], mistakes: [], focus: [], secret: "" };
+  if (start < 0) return out;
+  const unq = (x) => text(x).replace(/^["“«(]+|["”»)]+$/g, "");
+  for (const l of lines.slice(start + 1)) {
+    if (/^END\b/i.test(l)) break;
+    const m = /^(DIFFICULT|MISTAKE|FOCUS|SECRET)\s*:\s*(.*)$/i.exec(l);
+    if (!m) continue;
+    const key = m[1].toUpperCase(), val = m[2];
+    if (key === "DIFFICULT") { const [w, ...rest] = val.split(/\s+=\s+/); if (unq(w)) out.difficult.push({ text: unq(w), meaning: unq(rest.join(" = ")) }); }
+    else if (key === "MISTAKE") { const [kind, said, right] = val.split("|").map(unq); if (kind || said) out.mistakes.push({ kind: kind || "", said: said || "", right: right || "" }); }
+    else if (key === "FOCUS") { if (unq(val)) out.focus.push(unq(val)); }
+    else if (key === "SECRET") out.secret = [out.secret, unq(val)].filter(Boolean).join(" ");
+  }
+  out.difficult = out.difficult.slice(0, 8);
+  out.mistakes = out.mistakes.slice(0, 3);
+  out.focus = out.focus.slice(0, 3);
+  return out;
 }

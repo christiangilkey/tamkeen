@@ -80,3 +80,10 @@ cea47064 Guions sense connexió
 006d1d8c Baixant… {0}%
 107d9909 No s'ha pogut baixar el model de comprensió. Comprova la connexió i torna-ho a provar.
 37fc9266 Explicat per les regles gramaticals de Tamkeen.
+# Copy prompt v3: after-action notes
+61ba5c2a Paraules per treballar
+d937d21f A
+00c8b07c Desa-les totes com a targetes
+26917c43 {0} targetes desades
+b8a22a6b En què treballar
+f652825f El que la IA guardava en secret

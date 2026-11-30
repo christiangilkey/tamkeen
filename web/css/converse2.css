@@ -215,3 +215,11 @@ ins.cv2-new { color: var(--teal); text-decoration: underline 2px var(--teal); te
 .cv2-model-row button { flex: none; }
 .cv2-model-ok { display: flex; align-items: center; gap: var(--s-8); margin: 0; color: var(--teal); }
 .cv2-row-text small.cv2-offline { display: inline-flex; align-items: center; gap: var(--s-4); color: var(--teal); font-size: var(--fs-12); font-weight: 600; }
+
+/* ---------- a pasted conversation's after-action notes (Copy prompt v3) ---------- */
+.cv2-saveall { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--s-12); margin-top: var(--s-12); }
+.cv2-into { display: inline-flex; align-items: center; gap: var(--s-8); font-size: var(--fs-14); color: var(--ink-2); }
+.cv2-into select { min-height: 44px; border: 0; border-radius: var(--r-s); background: var(--surface-2); padding: 0 var(--s-12); }
+.cv2-kind { margin: 0; font-size: var(--fs-14); font-weight: 600; }
+.cv2-focus { margin: var(--s-12) 0 0; padding-inline-start: var(--s-24); display: grid; gap: var(--s-4); }
+.cv2-sheet > .cv2-words-row { margin-top: 0; }
