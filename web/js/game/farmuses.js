@@ -146,7 +146,7 @@ export const RECIPES = [
     needs: [["grain", 2], [`fav_${type}`, 2]], text: `Your next egg from the shop hatches as a ${TYPES[type] ? TYPES[type].name : type} creature.` })),
   { id: "berry_tart", name: "Berry tart", needs: [["fruit", 3], ["grain", 1]], text: "Your creature turns a warm berry colour for a day. Only its look changes." },
   { id: "moon_jelly", name: "Moon jelly", needs: [["fruit", 2], ["honey", 1]], text: "Your creature turns a cool moonlit colour for a day. Only its look changes." },
-  { id: "lantern_soup", name: "Lantern soup", needs: [["gourd", 1], ["veg", 2]], text: "Tonight your creature glows in the village, and Muffles come over to say a word." },
+  { id: "lantern_soup", name: "Lantern soup", needs: [["gourd", 1], ["veg", 2]], text: "Tonight your creature glows in the village." }, // (no Muffle comes over by itself any more: they talk only when tapped; the owner, 2026-11-29: "remove it")
   { id: "feast", name: "Muffle feast", needs: [["veg", 3], ["fruit", 3], ["grain", 2]], when: "festival", text: "Only on a festival day. The Muffles feast with you and pay you 15 coins." }, // (FEAST_COINS)
   { id: "champion", name: "Champion's meal", needs: [["veg", 2], ["grain", 2], ["honey", 1]], text: "A boost for your next gym fight: 10% more attack and defence. Only against the game." },
   { id: "porridge", name: "Warm porridge", needs: [["grain", 2], ["honey", 1]], egg: true, text: "Fed to an egg, it raises the lowest talent the egg can roll." },

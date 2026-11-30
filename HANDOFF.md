@@ -10464,7 +10464,7 @@ from the same chat; 4 and 5 (uses, upgrades, Cropdex screen, talents, creature c
   the owner: it DECIDES the element of the next egg bought from the shop, `layEgg(..., {shop: true})` from
   idle.buySupply; eggs from growing up, rewards or battles leave it waiting; another pie replaces it), gyms-ui the
   Champion's meal x1.1 for one gym fight (vsGame), Picnic basket pushes fedAt 2 days ahead, Berry tart / Moon jelly a
-  hue for a day (habitat's ctx.filter, looks only), Lantern soup a glow outside at night and Muffles coming to talk, the
+  hue for a day (habitat's ctx.filter, looks only), Lantern soup a glow outside at night (no Muffle visit since 2026-11-29: they talk only when tapped), the
   Muffle feast on Sundays pays FEAST_COINS (15), Warm porridge calls talents.js warmPorridge); three Muffle orders a day
   (`ordersToday`, the same for everyone; a "!" over the Muffle; `fillOrder` pays ORDER_COINS). Since 2026-11-28
   neither wakes a Muffle word (the owner: only learning the word wakes it); words woken before stay woken

@@ -1620,14 +1620,10 @@ export function habitat() {
     if (inCave()) caveLight(ctx, { now, w: W, h: H, known: glyphHere().known || 0, tablets: glyphHere().tablets, minis: glyphHere().mini || [] }); // (always dark in there: its own light)
     if (inCave() && awakeOn()) awakenLight(ctx, now); // (the glyph awake: its ring's light, the cave brighter)
     if (fogOn()) { const fp = fogPlace(view); const fs = fp ? fogHere(fp) : 0; if (fs > 0) fogScene(ctx, { img: yimg, place: fp, strength: fs, now }); } // (last: over the night and the lights)
-    if (lanternNight()) { // (Lantern soup: the glow, and now and then a Muffle comes to say a word: the dish's promise, farmuses.js)
+    if (lanternNight()) { // (Lantern soup: the glow around it; no Muffle comes over by itself, the owner, 2026-11-29: "remove it")
       const g2 = ctx.createRadialGradient(pet.x, feet - 10, 2, pet.x, feet - 10, 34);
       g2.addColorStop(0, "rgba(255, 214, 120, 0.45)"); g2.addColorStop(1, "rgba(255, 214, 120, 0)");
       ctx.fillStyle = g2; ctx.fillRect(pet.x - 34, feet - 44, 68, 68);
-      if (inYard() && now - lanternTalk > 20000 && msay.hidden) {
-        const near = folkHere().filter((x) => !x.act).sort((a, b) => Math.abs(a.x - pet.x) - Math.abs(b.x - pet.x))[0];
-        if (near && Math.abs(near.x - pet.x) < 200) { lanternTalk = now; muffleSpeak(near); }
-      }
     }
     if (!oneStreak && ring.done && art.ready && ringShown >= 0.999 && Math.floor(now / 2400) % 3 === 0) drawSheet(ctx, art.ready, FX_FRAMES.ready, sparkle, cx, feet + 2);
     // (the ring's "4 / 10 min" is a chip in the bar below the window, beside the level: nothing in the scene under
@@ -1925,7 +1921,6 @@ export function habitat() {
    * few bright motes in summer, falling leaves in autumn, snow (and a paler ground) in winter. */
   /** Lantern soup tonight (slice 4): a warm glow round the creature outside after dark. */
   const lanternNight = () => farmOn() && outside() && !inHall() && buffsOf(game).lantern === dayKey() && (new Date().getHours() >= 18 || new Date().getHours() < 6);
-  let lanternTalk = 0;
   function seasonOverlay(now) {
     const season = seasonOf();
     if (season === "winter") { ctx.fillStyle = "rgba(235, 242, 255, 0.16)"; ctx.fillRect(0, 0, W, H); }
