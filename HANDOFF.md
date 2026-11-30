@@ -11078,3 +11078,38 @@ Which could, you know, open up by default the frequency word list."
   already ask every word, so the games' word choice there changes battles and the pond's fish words, not the cards.
 - Checked in a headless phone build: 390 x 844, 360 x 740, 1280 x 800, plain and pond. Not looked at on the farm page
   (same reviewer and box), on a real phone, or right to left. Tests: `tests/js/morewords.test.mjs`.
+
+## Decorating the cottage (prototype `cottage_decor`, 2026-11-29, NOT released; "Cottage decor" side session)
+The owner: "make assets for players to decorate their cottage. Like different floors, different walls, maybe like
+chandeliers, chairs, tables, beds ... some way for the user to actually interact with the customization of their
+cottage". Plan, mock-ups and his decisions: side-session notes `cottage-decor-plan.md`, `cottage-decor-decision-1..5.png`
+(D1 A floor spots, tap or drag; D2 C Dory's stall + story keepsakes + festival pieces + glyph chapter gifts; D3 B 16 floor
+pieces, 4 rugs, 6 wall, 2 lights; D4 A the room split by moving existing pixels; D5 all three styles, every piece).
+- **Rules** `web/js/game/cottage.js` (pure): `STYLES` (floors honey/oak/flag/tile, walls whitewash/paper/panel/stone,
+  windows gingham/velvet), `PIECES` (bed, table, chair x4, fern x3, candle stand x2, runner rug x2, bookshelf,
+  chandelier; kind floor / rug / hang), `CHAPTER_GIFTS` (lighthouse 1,000 chandelier, stories 1,500 bookshelf, awaken
+  3,000 velvet curtains: computed from `hasChapter`, never stored), `buy`, `setStyle`, `place`, `putAway`, `canPlace`
+  ("fire", "door", "overlap", "blocks": `roomOpen` checks the door still reaches 90% of the floor, "full"), `snap` (8 px).
+  Owned: `state.owned` "cottage/<id>", more copies "#2"...; layout: `state.home.cottage` {floor, wall, window, pieces
+  [{u, x, y, f}]}, so it syncs with the room's layout (the later `home.at` wins whole, merge.js / gamemerge.py: no
+  change needed). An old save: today's room.
+- **Screen** `web/js/game/cottage-ui.js`: `drawRoom` (room.png when nothing changed; else the lit wall and floor
+  layers, `game-art/cottage/room_shell.png` over them, curtains, rugs, hanging lights), `lightPixel` (room.py's dim()
+  and glow() in JS), `furnitureOf` / `drawPiece` (floor pieces among habitat.js's furniture, walked round), `after`
+  (glow after dark, the mode's dots and the piece in hand), `mountDecor` (the Decorate button, bottom right, and the
+  mode: tray role="dialog" with Floor / Wall / Window / Furniture tabs, Cancel / Done; a piece in hand has ◀▲▼▶, Turn,
+  Put away, Put here; drag or tap on the canvas, mouse wheel turns, arrows / R / Delete / Escape), `carpenterStall`
+  (market.js stall "carpenter", kept by the boatbuilder, only with the prototype). Old indoor decorations can be moved,
+  put away and placed from the tray too (their old 8-slot cap stays).
+- **habitat.js hooks**: the import, `furniture()` + `blocked()` widths, `mountDecor` after `blocked`, `drawDecorRoom` in
+  place of `ctx.drawImage(art.room)`, `drawPiece` branch, `decor.tick()` + `decorAfter` after the front furniture,
+  `decor.dispose()`.
+- **Art**: hand plans `game/art-src/room/decor/plans/` (furniture `.txt`, tiles typed in `.py` that write the `.txt`),
+  Aseprite sources beside them, exports `export/` (each 0 px off its plan: `tools/plan.py compare`); furniture and
+  curtains drawn with draw_pixels, the six tiles imported from their plan pictures (`plan-png/`, method B, the main
+  chat's OK). `tools/export_game_art.py` writes `web/game-art/cottage/` (the room split asserts the three layers add up
+  to room.png). Mock-up and decision pictures: `tools/compose.py`, `mockups.py`, `decisions.py` (move pixels only).
+- **Not yet**: moving the trophy cabinet, dresser and fish table in the mode (they stay where they are, as obstacles);
+  wall pieces (none drawn); today's braided rug stays part of the honey floor; never tried with a real controller (the
+  tray's buttons are what the pad highlight moves through). Translations `tools/i18n/tr/*/cottage-decor.txt`
+  (machine-made). Tests `tests/js/cottage.test.mjs`. Checked in a headless phone build (390 x 844, night, 1280 x 900).
