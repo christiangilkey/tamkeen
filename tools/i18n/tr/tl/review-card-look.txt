@@ -1,0 +1,12 @@
+# The Review box on the Vocab page, its colour following what is waiting (pages/vocab.js renderReview, 2026-11-30).
+1184aad2	card na dapat balikan
+2e5a9fb6	card na dapat balikan
+219bfc6f	at 1 bagong salita
+ac45db25	at {0} bagong salita
+6d556412	bagong salitang aaralin
+f7905c3c	mga bagong salitang aaralin
+abc00ae9	Wala nang bagong salita para sa iyong layunin
+7e6c333b	1 card ang babalik bukas
+3095a8dd	{0} card ang babalik bukas
+ff8cc422	1 card ang babalik sa loob ng {0}
+c66c6a0c	{0} card ang babalik sa loob ng {1}

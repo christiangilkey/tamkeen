@@ -1,0 +1,12 @@
+# The Review box on the Vocab page, its colour following what is waiting (pages/vocab.js renderReview, 2026-11-30).
+1184aad2	장 복습할 카드
+2e5a9fb6	장 복습할 카드
+219bfc6f	그리고 새 단어 1개
+ac45db25	그리고 새 단어 {0}개
+6d556412	배울 새 단어
+f7905c3c	배울 새 단어
+abc00ae9	목표에 쓸 새 단어가 더 없어요
+7e6c333b	내일 카드 1장이 돌아와요
+3095a8dd	내일 카드 {0}장이 돌아와요
+ff8cc422	{0} 후 카드 1장이 돌아와요
+c66c6a0c	{1} 후 카드 {0}장이 돌아와요

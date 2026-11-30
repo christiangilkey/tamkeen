@@ -1,0 +1,12 @@
+# The Review box on the Vocab page, its colour following what is waiting (pages/vocab.js renderReview, 2026-11-30).
+1184aad2	枚のカードが復習待ち
+2e5a9fb6	枚のカードが復習待ち
+219bfc6f	と新しい単語 1 個
+ac45db25	と新しい単語 {0} 個
+6d556412	覚える新しい単語
+f7905c3c	覚える新しい単語
+abc00ae9	目標に使える新しい単語はもうありません
+7e6c333b	明日 1 枚のカードが戻ります
+3095a8dd	明日 {0} 枚のカードが戻ります
+ff8cc422	{0}後に 1 枚のカードが戻ります
+c66c6a0c	{1}後に {0} 枚のカードが戻ります

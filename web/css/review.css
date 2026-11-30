@@ -3,21 +3,26 @@
    it follows the app's light or dark theme, so its back looks like a word on the Vocab page. */
 
 /* ---------- the banner on the Vocab page ---------- */
-/* The first thing on the Vocab page (the owner's layout, 2026-10-16), and its one main thing (DESIGN.md): a surface
-   with the day's task large and the screen's main button, teal, at its end. */
+/* The first thing on the Vocab page (the owner's layout, 2026-10-16), and its one main thing (DESIGN.md). Its colour
+   follows what is waiting (the owner's pick, 2026-11-30: "B solid colour agreed"; vocab.js renderReview): all of it teal,
+   the colour of acting, when cards are due; a softer plum, the new words' colour, when only new words are; a dashed
+   outline with a tick when all is done. The count is big, and Start sits right beside it, the group in the middle. */
 .review-banner {
-  display: flex; align-items: center; gap: var(--s-16); width: 100%; margin: 0 0 var(--s-12); padding: var(--s-24);
+  display: flex; align-items: center; justify-content: center; gap: var(--s-16); width: 100%; margin: 0 0 var(--s-12); padding: var(--s-24);
   border: 1px solid var(--line); border-radius: var(--r-s); background: var(--surface); color: var(--ink); text-align: start;
   position: relative; overflow: hidden; cursor: pointer; font-weight: 400;
 }
 .review-banner:hover:not(:disabled) { background: var(--surface); border-color: var(--teal); }
 .review-banner .rb-icon { flex: none; display: grid; place-items: center; color: var(--ink-2); }
-.review-banner .rb-text { display: flex; flex-direction: column; gap: var(--s-4); flex: 1; min-width: 0; }
-.review-banner strong { font-size: var(--fs-26); line-height: var(--lh-head); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.review-banner .rb-n { flex: none; font: 700 var(--fs-48)/1 var(--ui-font); font-variation-settings: "FLAR" var(--flair-num); font-variant-numeric: tabular-nums; }
+.review-banner .rb-n:empty, .review-banner strong:empty { display: none; }
+.review-banner .rb-text { display: flex; flex-direction: column; gap: var(--s-4); flex: 0 1 auto; min-width: 0; }
+.review-banner .rb-k { font-size: var(--fs-14); font-weight: 600; line-height: var(--lh-head); color: var(--ink-2); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.review-banner .rb-text strong { font-family: var(--ui-font); font-size: var(--fs-20); font-weight: 600; line-height: var(--lh-head); }
 /* The line under the title never runs under the button: it is cut where its room ends. When it
    is longer than that room (vocab.js measures, and adds "scroll"), it slides along to its end and
    back by itself so the rest can be read; for someone who has asked for less motion it ends in "…". */
-.review-banner .rb-sub { font-size: var(--fs-16); color: var(--ink-2); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.review-banner .rb-sub { font-size: var(--fs-14); color: var(--ink-2); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .review-banner .rb-sub.scroll { text-overflow: clip; }
 /* ...and the edge where words are cut off fades out (the owner, 2026-11-16), so it reads as "more this way": at the
    end while the line waits at its start, at the start while it waits at its end, moving with the slide below. */
@@ -36,8 +41,7 @@
 .review-banner .rb-sub.scroll .rb-run { display: inline-block; animation: rb-scroll var(--rb-time, 8s) ease-in-out infinite; }
 /* (a short wait at each end, a tenth of the cycle each, about a second: the owner found the longer waits too long) */
 @keyframes rb-scroll { 0%, 10% { transform: translateX(0); } 50%, 60% { transform: translateX(var(--rb-shift, 0)); } 100% { transform: translateX(0); } }
-.review-banner .rb-sub b { color: var(--ink); font-weight: 700; font-size: var(--fs-20); }
-.review-banner .rb-go { flex: none; padding: var(--s-12) var(--s-24); border-radius: var(--r-s); background: var(--teal); color: var(--teal-ink); font-weight: 600; font-size: var(--fs-16); }
+.review-banner .rb-go { flex: none; margin-inline-start: var(--s-8); padding: var(--s-12) var(--s-32); border-radius: var(--r-s); background: var(--teal); color: var(--teal-ink); font-weight: 700; font-size: var(--fs-16); }
 .review-banner.idle, .review-banner.idle:hover:not(:disabled) { background: var(--surface); color: var(--ink); border-color: var(--line); }
 .review-banner.idle .rb-go { background: transparent; color: var(--teal); border: 1px solid var(--line); }
 /* No words to review yet: the same box in its usual colour (vocab.js; the owner, 2026-10-25), with nothing to press */
@@ -46,6 +50,23 @@
 /* All done, and the goal wants new words that aren't there (vocab.js, the owner 2026-11-16): the same surface; its
    "Get words" button (to the Library's Words course) is the main button. */
 .review-banner.out, .review-banner.out:hover:not(:disabled) { border-color: var(--line); }
+/* Cards due: all of it teal, its words and Start the other way round */
+.review-banner.due, .review-banner.due:hover:not(:disabled) { background: var(--teal); border-color: var(--teal); color: var(--teal-ink); }
+.review-banner.due .rb-icon, .review-banner.due .rb-k, .review-banner.due .rb-sub { color: var(--teal-ink); opacity: .85; }
+.review-banner.due .rb-go { background: var(--teal-ink); color: var(--teal); }
+/* Only new words: a softer plum, the count in the new words' plum */
+.review-banner.fresh, .review-banner.fresh:hover:not(:disabled) { background: color-mix(in srgb, var(--plum-600) 20%, var(--surface)); border-color: transparent; }
+.review-banner.fresh:hover:not(:disabled) { border-color: var(--plum-600); }
+.review-banner.fresh .rb-icon, .review-banner.fresh .rb-n { color: var(--plum-600); }
+/* All done: no fill, a dashed outline and a tick */
+.review-banner.done, .review-banner.done:hover:not(:disabled) { background: transparent; border-style: dashed; }
+.review-banner.done .rb-icon { color: var(--teal); }
+/* A phone: the cards icon goes, the count leads and Start keeps to the end */
+@media (max-width: 560px) {
+  .review-banner { gap: var(--s-12); padding: var(--s-16); }
+  .review-banner.due .rb-icon, .review-banner.fresh .rb-icon { display: none; }
+  .review-banner .rb-go { margin-inline-start: auto; padding: var(--s-12) var(--s-24); }
+}
 .vocab-item .memo { border-style: dashed; }
 .folder-chip.active .ic .fill { opacity: .3; }  /* the open folder's icon is softly filled in */
 

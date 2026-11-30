@@ -1,0 +1,12 @@
+# The Review box on the Vocab page, its colour following what is waiting (pages/vocab.js renderReview, 2026-11-30).
+1184aad2	بطاقة مستحقة
+2e5a9fb6	بطاقات مستحقة
+219bfc6f	وكلمة جديدة واحدة
+ac45db25	و{0} كلمات جديدة
+6d556412	كلمة جديدة للتعلّم
+f7905c3c	كلمات جديدة للتعلّم
+abc00ae9	لم تبقَ كلمات جديدة لهدفك
+7e6c333b	بطاقة واحدة تعود غدًا
+3095a8dd	{0} بطاقات تعود غدًا
+ff8cc422	بطاقة واحدة تعود بعد {0}
+c66c6a0c	{0} بطاقات تعود بعد {1}

@@ -415,6 +415,16 @@
   "f": "tools/i18n/extra.txt"
  },
  {
+  "id": "1184aad2",
+  "k": "card due",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "2e5a9fb6",
+  "k": "cards due",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
   "id": "ce6bd09c",
   "k": "Friends, chat and guilds open when you turn {0}{1}. Everything else in Tamkeen works as usual.",
   "f": "web/js/agegate.js"
@@ -32515,28 +32525,28 @@
   "f": "web/js/pages/vocab.js"
  },
  {
-  "id": "30cdf73e",
-  "k": "due",
-  "f": "web/js/pages/vocab.js"
- },
- {
-  "id": "c2a6b03f",
-  "k": "new",
-  "f": "web/js/pages/vocab.js"
- },
- {
-  "id": "717fea49",
-  "k": "more for your goal",
-  "f": "web/js/pages/vocab.js"
- },
- {
-  "id": "81ce8acb",
-  "k": "new for your goal",
-  "f": "web/js/pages/vocab.js"
- },
- {
   "id": "3203743c",
   "k": "no new words left to learn",
+  "f": "web/js/pages/vocab.js"
+ },
+ {
+  "id": "219bfc6f",
+  "k": "and 1 new word",
+  "f": "web/js/pages/vocab.js"
+ },
+ {
+  "id": "ac45db25",
+  "k": "and {0} new words",
+  "f": "web/js/pages/vocab.js"
+ },
+ {
+  "id": "6d556412",
+  "k": "new word to learn",
+  "f": "web/js/pages/vocab.js"
+ },
+ {
+  "id": "f7905c3c",
+  "k": "new words to learn",
   "f": "web/js/pages/vocab.js"
  },
  {
@@ -32545,18 +32555,28 @@
   "f": "web/js/pages/vocab.js"
  },
  {
-  "id": "5e108a92",
-  "k": "All caught up · No new words left for your goal",
+  "id": "abc00ae9",
+  "k": "No new words left for your goal",
   "f": "web/js/pages/vocab.js"
  },
  {
-  "id": "b568b4b7",
-  "k": "· {0} word{1} back {2}{3}",
+  "id": "7e6c333b",
+  "k": "1 card back tomorrow",
   "f": "web/js/pages/vocab.js"
  },
  {
-  "id": "29a80ea8",
-  "k": "All caught up{0}",
+  "id": "3095a8dd",
+  "k": "{0} cards back tomorrow",
+  "f": "web/js/pages/vocab.js"
+ },
+ {
+  "id": "ff8cc422",
+  "k": "1 card back in {0}",
+  "f": "web/js/pages/vocab.js"
+ },
+ {
+  "id": "c66c6a0c",
+  "k": "{0} cards back in {1}",
   "f": "web/js/pages/vocab.js"
  },
  {

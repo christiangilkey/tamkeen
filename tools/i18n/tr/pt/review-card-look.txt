@@ -1,0 +1,12 @@
+# The Review box on the Vocab page, its colour following what is waiting (pages/vocab.js renderReview, 2026-11-30).
+1184aad2	cartão para revisar
+2e5a9fb6	cartões para revisar
+219bfc6f	e 1 palavra nova
+ac45db25	e {0} palavras novas
+6d556412	palavra nova para aprender
+f7905c3c	palavras novas para aprender
+abc00ae9	Não há mais palavras novas para a sua meta
+7e6c333b	1 cartão volta amanhã
+3095a8dd	{0} cartões voltam amanhã
+ff8cc422	1 cartão volta em {0}
+c66c6a0c	{0} cartões voltam em {1}

@@ -48,6 +48,8 @@ export function openGetWords({ chooseFolder = null } = {}) {
 }
 
 const DAY = 86400;
+// (the Review box when all is done: a tick in a circle, drawn like the cards beside it)
+const TICK_ICON = `<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.8 2.8 5.7-5.8"/></svg>`;
 const SORTS = {
   added_desc: ["Newest first", (a, b) => b.created_at - a.created_at],
   added_asc: ["Oldest first", (a, b) => a.created_at - b.created_at],
@@ -186,7 +188,8 @@ export async function render(view) {
     <section class="review-block">
       <button type="button" class="review-banner idle" id="review" hidden>
         <span class="rb-icon">${CARDS_ICON}</span>
-        <span class="rb-text"><strong>Review</strong><span class="rb-sub"></span></span>
+        <span class="rb-n"></span>
+        <span class="rb-text"><span class="rb-k">Review</span><strong></strong><span class="rb-sub"></span></span>
         <span class="rb-go"></span>
       </button>
       <div id="goal" hidden></div>
@@ -751,6 +754,18 @@ export async function render(view) {
     const banner = $("#review");
     banner.hidden = Boolean(st.q);
     renderProgress();
+    // The box's look follows what is waiting (the owner's pick, 2026-11-30: "B solid colour agreed"; review.css): all
+    // of it teal when cards are due, a softer plum when only new words are, a dashed outline with a tick when all is
+    // done. The count is big, and Start sits right beside it.
+    const look = (state, { n = "", head = "", line = "", tick = false } = {}) => {
+      banner.classList.remove("due", "fresh", "done");
+      if (state) banner.classList.add(state);
+      banner.querySelector(".rb-icon").innerHTML = tick ? TICK_ICON : CARDS_ICON;
+      banner.querySelector(".rb-n").textContent = n;
+      banner.querySelector("strong").textContent = head;
+      banner.querySelector(".rb-sub").innerHTML = `<span class="rb-run"></span>`;
+      banner.querySelector(".rb-run").textContent = line;
+    };
     // No words yet (or none in the open folder): the box stays where it always is, in its usual colour
     // (the owner: "colored as if it did have words"), with nothing to start.
     const none = !reviewWords().length;
@@ -760,10 +775,9 @@ export async function render(view) {
       if (banner.hidden) return;
       banner.classList.remove("idle", "out");
       getWords = false;
-      banner.querySelector("strong").textContent = "Review";
+      banner.querySelector(".rb-k").textContent = "Review";
       banner.querySelector(".rb-go").textContent = "";
-      banner.querySelector(".rb-sub").innerHTML = `<span class="rb-run"></span>`;
-      banner.querySelector(".rb-run").textContent = "No cards to study";
+      look("", { line: "No cards to study" });
       fitReview();
       return;
     }
@@ -782,19 +796,26 @@ export async function render(view) {
     // Everything done and the goal wants new words that aren't there: the banner turns the brand's purple and
     // its button takes the learner to the Library's Words course for more (the owner, 2026-11-16).
     getWords = !ready && o.askable && noneLeft;
-    banner.classList.toggle("idle", !ready && !getWords);
+    banner.classList.toggle("idle", !ready && !o.askable);
     banner.classList.toggle("out", getWords);
-    banner.querySelector("strong").textContent = scope ? `Review “${scope}”` : "Review";
-    banner.querySelector(".rb-go").textContent = ready ? "Start" : getWords ? "Get words" : "Open";
-    const parts = [];
-    if (o.due) parts.push(`<b>${o.due}</b> due`);
-    if (o.fresh) parts.push(`<b>${o.fresh}</b> new`);
-    if (extra) parts.push(o.fresh ? `<b>${extra}</b> more for your goal` : `<b>${extra}</b> new for your goal`);
-    if (noneLeft) parts.push("no new words left to learn");
-    banner.querySelector(".rb-sub").innerHTML = `<span class="rb-run">${ready ? parts.join(" · ")
-      : !o.askable ? "Words that have a meaning turn up here as flashcards."
-      : noneLeft ? "All caught up · No new words left for your goal"
-      : `All caught up${o.next ? ` · ${o.next.count} word${o.next.count === 1 ? "" : "s"} back ${o.next.days === 1 ? "" : "in "}${waitText(o.next.days)}` : ""}`}</span>`;
+    banner.querySelector(".rb-k").textContent = scope ? `Review “${scope}”` : "Review";
+    banner.querySelector(".rb-go").textContent = ready ? "Start" : getWords ? "Get words" : !o.askable ? "Open" : "";
+    const fresh = o.fresh + extra;  // (a "new words" goal's extra ones are new words too)
+    if (o.due) {
+      look("due", { n: String(o.due), head: o.due === 1 ? "card due" : "cards due",
+        line: noneLeft ? "no new words left to learn" : fresh === 1 ? "and 1 new word" : fresh ? `and ${fresh} new words` : "" });
+    } else if (ready) {
+      look("fresh", { n: String(fresh), head: fresh === 1 ? "new word to learn" : "new words to learn" });
+    } else if (!o.askable) {
+      look("", { line: "Words that have a meaning turn up here as flashcards." });
+    } else {
+      // all done: when the next cards come back, or, for a goal that wants new words, that none are left
+      const next = o.next;
+      look("done", { head: "All caught up", tick: true, line: noneLeft ? "No new words left for your goal"
+        : !next ? ""
+        : next.days === 1 ? (next.count === 1 ? "1 card back tomorrow" : `${next.count} cards back tomorrow`)
+        : next.count === 1 ? `1 card back in ${waitText(next.days)}` : `${next.count} cards back in ${waitText(next.days)}` });
+    }
     fitReview();
   }
 

@@ -1,0 +1,12 @@
+# The Review box on the Vocab page, its colour following what is waiting (pages/vocab.js renderReview, 2026-11-30).
+1184aad2	tarjeta pendiente
+2e5a9fb6	tarjetas pendientes
+219bfc6f	y 1 palabra nueva
+ac45db25	y {0} palabras nuevas
+6d556412	palabra nueva por aprender
+f7905c3c	palabras nuevas por aprender
+abc00ae9	No quedan palabras nuevas para tu objetivo
+7e6c333b	1 tarjeta vuelve mañana
+3095a8dd	{0} tarjetas vuelven mañana
+ff8cc422	1 tarjeta vuelve en {0}
+c66c6a0c	{0} tarjetas vuelven en {1}

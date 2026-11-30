@@ -1,0 +1,12 @@
+# The Review box on the Vocab page, its colour following what is waiting (pages/vocab.js renderReview, 2026-11-30).
+1184aad2	张卡片待复习
+2e5a9fb6	张卡片待复习
+219bfc6f	和 1 个新词
+ac45db25	和 {0} 个新词
+6d556412	个要学的新词
+f7905c3c	个要学的新词
+abc00ae9	没有可用于你目标的新词了
+7e6c333b	明天有 1 张卡片回来
+3095a8dd	明天有 {0} 张卡片回来
+ff8cc422	{0}后有 1 张卡片回来
+c66c6a0c	{1}后有 {0} 张卡片回来

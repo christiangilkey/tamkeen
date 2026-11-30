@@ -70,3 +70,6 @@ DEF
 BUFF
 GROUND
 Speed-up
+# the Review box on the Vocab page, beside its big count (pages/vocab.js renderReview)
+card due
+cards due

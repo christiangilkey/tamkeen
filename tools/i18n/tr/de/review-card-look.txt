@@ -1,0 +1,12 @@
+# The Review box on the Vocab page, its colour following what is waiting (pages/vocab.js renderReview, 2026-11-30).
+1184aad2	Karte fällig
+2e5a9fb6	Karten fällig
+219bfc6f	und 1 neues Wort
+ac45db25	und {0} neue Wörter
+6d556412	neues Wort zum Lernen
+f7905c3c	neue Wörter zum Lernen
+abc00ae9	Keine neuen Wörter mehr für dein Ziel
+7e6c333b	1 Karte kommt morgen wieder
+3095a8dd	{0} Karten kommen morgen wieder
+ff8cc422	1 Karte kommt in {0} wieder
+c66c6a0c	{0} Karten kommen in {1} wieder

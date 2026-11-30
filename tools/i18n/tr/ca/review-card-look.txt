@@ -1,0 +1,12 @@
+# The Review box on the Vocab page, its colour following what is waiting (pages/vocab.js renderReview, 2026-11-30).
+1184aad2	targeta pendent
+2e5a9fb6	targetes pendents
+219bfc6f	i 1 paraula nova
+ac45db25	i {0} paraules noves
+6d556412	paraula nova per aprendre
+f7905c3c	paraules noves per aprendre
+abc00ae9	No queden paraules noves per al teu objectiu
+7e6c333b	1 targeta torna demà
+3095a8dd	{0} targetes tornen demà
+ff8cc422	1 targeta torna d'aquí a {0}
+c66c6a0c	{0} targetes tornen d'aquí a {1}

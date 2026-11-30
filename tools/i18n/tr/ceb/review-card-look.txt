@@ -1,0 +1,12 @@
+# The Review box on the Vocab page, its colour following what is waiting (pages/vocab.js renderReview, 2026-11-30).
+1184aad2	ka kard nga angay na
+2e5a9fb6	ka kard nga angay na
+219bfc6f	ug 1 ka bag-ong pulong
+ac45db25	ug {0} ka bag-ong pulong
+6d556412	bag-ong pulong nga tun-an
+f7905c3c	bag-ong mga pulong nga tun-an
+abc00ae9	Wala nay bag-ong pulong para sa imong tumong
+7e6c333b	1 ka kard mobalik ugma
+3095a8dd	{0} ka kard mobalik ugma
+ff8cc422	1 ka kard mobalik sa {0}
+c66c6a0c	{0} ka kard mobalik sa {1}
