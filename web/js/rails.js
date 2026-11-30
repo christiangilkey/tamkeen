@@ -124,7 +124,8 @@ export async function matchIntent(text, intents, similar = null, lang = "") {
     const sims = await similar(text, intents);
     // (an intent marked needKeys, such as "could you repeat?", must also have one of its words: a short, general
     // meaning would otherwise draw in other questions)
-    const scored = intents.map((it, i) => ({ id: it.id, score: sims[i] + (kw[i] === 1 ? 0.03 : kw[i] > 0 ? 0.01 : 0) }))
+    // (and the answer to the complication, while it is open: it is what the conversation is about right now)
+    const scored = intents.map((it, i) => ({ id: it.id, score: sims[i] + (kw[i] === 1 ? 0.03 : kw[i] > 0 ? 0.01 : 0) + (it.twist && !it.reached ? 0.02 : 0) }))
       .filter((x, i) => !intents[i].needKeys || kw[i] > 0)
       .sort((a, b) => b.score - a.score);
     const [best, next] = scored;
@@ -135,10 +136,12 @@ export async function matchIntent(text, intents, similar = null, lang = "") {
   }
   const full = intents.map((it, i) => (kw[i] === 1 ? it.id : null)).filter(Boolean);
   if (full.length === 1) return { id: full[0], score: 1, how: "keys" };
-  if (full.length > 1) { // a goal still open first, then the one with more key groups, then more keys (the more specific)
+  if (full.length > 1) { // a goal still open first (the complication's first of all), then the one with more key groups,
+    // then more keys (the more specific)
     const count = new Map(intents.map((it, i) => [it.id, kh[i].count]));
+    const rank = (it) => (it.reached ? 2 : it.twist ? 0 : 1);
     const pick = intents.filter((it) => full.includes(it.id))
-      .sort((a, b) => (a.reached ? 1 : 0) - (b.reached ? 1 : 0) || (b.keys || []).length - (a.keys || []).length || count.get(b.id) - count.get(a.id))[0];
+      .sort((a, b) => rank(a) - rank(b) || (b.keys || []).length - (a.keys || []).length || count.get(b.id) - count.get(a.id))[0];
     return { id: pick.id, score: 1, how: "keys" };
   }
   return null;
@@ -216,6 +219,7 @@ export function localize(script, changes, variety = "") {
   const out = { ...script, open: lines(script.open), close: lines(script.close), intents: {}, nudge: {}, facts: {} };
   for (const [k, it] of Object.entries(script.intents)) out.intents[k] = { ...it, reply: it.reply && lines(it.reply), examples: (it.examples || []).map(lineOf) };
   for (const [k, v] of Object.entries(script.nudge || {})) out.nudge[k] = lines(v);
+  if (script.twist) out.twist = { ...script.twist, line: lines(script.twist.line) };
   for (const [k, v] of Object.entries(script.facts || {})) out.facts[k] = own[k] || v.map(lineOf);
   if (script.warmup) {
     out.warmup = { ...script.warmup, point: fix(script.warmup.point),

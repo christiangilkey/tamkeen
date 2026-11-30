@@ -32,7 +32,11 @@ test("the Spanish scripts are well formed: goals covered, facts filled, lines in
     const goals = goalsOf(scenario(id)).map((g) => g.id);
     const ticked = new Set(Object.values(sc.intents).map((it) => it.goal).filter(Boolean));
     for (const g of goals) assert.ok(ticked.has(g), `${id}: an intent ticks ${g}`);
-    const lines = [sc.open, sc.close, ...Object.values(sc.intents).map((it) => it.reply), ...Object.values(sc.nudge || {})].flat();
+    const lines = [sc.open, sc.close, ...Object.values(sc.intents).map((it) => it.reply).filter(Boolean), ...Object.values(sc.nudge || {}), ...(sc.twist ? [sc.twist.line] : [])].flat();
+    if (scenario(id).twist) {
+      assert.ok(sc.twist && sc.twist.line, `${id}: the complication is said`);
+      assert.ok(Object.values(sc.intents).some((it) => it.twist && it.goal === "tw"), `${id}: an answer to the complication ticks it`);
+    }
     for (const l of lines) {
       assert.ok(Array.isArray(l) && l.length === 2 && l[0] && l[1], `${id}: a line is [Spanish, meaning]: ${JSON.stringify(l)}`);
       for (const [, name] of `${l[0]} ${l[1]}`.matchAll(/\{(\w+)\}/g)) assert.ok(sc.facts && sc.facts[name], `${id}: the fact {${name}} exists`);
@@ -269,4 +273,44 @@ test("another way to say it never swaps what the learner said for something else
   assert.equal(nearestExample("lo que más me gustó fue la gente", es.scenarios.trip.intents.liked.examples), null);
   assert.equal(nearestExample("el año pasado fui a Japón", es.scenarios.trip.intents.where.examples), null);
   assert.ok(nearestExample("y el wifi", es.scenarios.hotel.intents.wifi.examples), "a fragment still gets a whole sentence");
+});
+
+test("Level 2 on rails: the complication comes once the talk is under way, is answered, and the talk closes", async () => {
+  const runs = {
+    luggage: ["hola, mi maleta no ha salido", "vengo de Londres en el vuelo BA 460", "es una maleta negra grande con ruedas", "pero no tengo nada de ropa, que hago?",
+      "me alojo en el hotel Atlantico cuatro noches", "me da un numero de referencia?"],
+    phone: ["buenos dias, cuanto cuesta el movil nuevo?", "que colores tienen?", "y cuantos años de garantia tiene?", "bueno, no pasa nada, me lo llevo en negro", "me lo pueden mandar a casa?"],
+    directions: ["sal por la puerta principal y gira a la izquierda", "vas a ver un hotel muy alto, mi casa esta al lado", "son quince minutos caminando", "tranquilo, dime qué ves y te explico"],
+    faulty: ["compre este movil el viernes y ya no carga", "quiero que me devuelvan el dinero", "vale, perfecto, tengo que firmar algo?", "pero lo necesito para trabajar, me pueden dejar otro?"],
+  };
+  for (const [id, lines] of Object.entries(runs)) {
+    const talk = newRails(id, { lang: "es", rand: dice() });
+    assert.equal(talk.twist, "waiting", `${id}: a complication is coming`);
+    railsOpening(talk);
+    let before = null;
+    for (const [i, l] of lines.entries()) {
+      const r = await say(talk, l);
+      if (talk.twist === "given" && before === null) {
+        before = i;
+        assert.ok(r.theirs.text.includes(talk.script.twist.line[0][0].slice(0, 20)), `${id}: the complication is said`);
+        assert.ok(talk.goals.some((g) => g.id === "tw"), `${id}: and becomes a goal`);
+      }
+    }
+    assert.ok(before >= 2, `${id}: not before the third message`);
+    assert.ok(talk.done.includes("tw"), `${id}: the complication was dealt with`);
+    assert.equal(talk.done.length, talk.goals.length, `${id}: every goal reached`);
+    assert.ok(talk.ended, `${id}: the conversation closes`);
+  }
+});
+
+test("Level 2 in Latin America's Spanish: the complication too, and pesos", () => {
+  const f = newRails("faulty", { lang: "es", variety: "es-419", rand: dice() });
+  assert.match(f.script.twist.line[0][0], /^Un momento… Mi gerente dice/);
+  assert.match(f.script.intents.insist.reply[0][0], /celular de préstamo/);
+  const b = newRails("borrowed", { lang: "es", variety: "es-419", rand: dice() });
+  assert.match(b.script.open[0][0], /con la laptop/);
+  const c = newRails("conference", { lang: "es", variety: "es-419", rand: dice() });
+  assert.match(c.facts.price[0], /pesos/);
+  assert.match(newRails("directions", { lang: "es", variety: "es-419", rand: dice() }).script.intents.route.examples[2][0], /^Toma la segunda calle/);
+  assert.match(newRails("faulty", { lang: "es", variety: "es-ES", rand: dice() }).script.twist.line[0][0], /Mi encargada/);
 });

@@ -8900,8 +8900,9 @@ the desktop app's own window, an iPhone. **Not built:** the link from the warm-u
 or with "Offline scripts" picked on the hub (`converse2Mode`), a scenario with a script in the language runs offline:
 `web/js/rails.js` (the engine; `RAILS_FIT` tags all 38: 24 on rails, 11 guided speaking tasks, 4 AI only), scripts in
 `web/js/rails/<lang>.js` (Spanish so far: ordinary talk, 18 grammar rules with explanations; Starter: the neighbour, café,
-market, taxi; Level 1: family, work, free time, a trip, why you learn, checking in, the train, the clinic; Level 2: the
-missing booking), and `web/js/understand.js`: the understanding model multilingual-e5-small (MIT, ~120 MB,
+market, taxi; Level 1: family, work, free time, a trip, why you learn, checking in, the train, the clinic; Level 2: all
+eleven role-plays, the complication included: `twist.line` is said once the talk is under way, as in the AI
+conversations, and an intent marked `twist` answers it and ticks "Deal with the surprise"), and `web/js/understand.js`: the understanding model multilingual-e5-small (MIT, ~120 MB,
 downloaded only from the hub's Download button, `railsModel`), run by Transformers.js 3.7.2 vendored in
 `web/vendor/transformers` (the desktop page may only run its own scripts; the model and the runtime's .wasm are fetched
 from Hugging Face and jsDelivr as data). Thresholds measured with the real model: accept ≥ 0.87, or ≥ 0.86 with a 0.012
