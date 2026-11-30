@@ -49,3 +49,6 @@ b5dacbbf	Passatoia
 cb60f5bb	Falegname
 9fc803d0	Mobili, pavimenti, pareti e tende per il tuo cottage
 25b5350f	Letti, tavoli, sedie, pavimenti e pareti nuovi. Poi arreda il tuo cottage come ti piace.
+27740e11	Vetrina dei trofei
+b7370ab6	Cassettiera
+b065c522	Questo non si può spostare.

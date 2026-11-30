@@ -49,3 +49,6 @@ b5dacbbf	Catifa de passadís
 cb60f5bb	Fustera
 9fc803d0	Mobles, terres, parets i cortines per a la teva caseta
 25b5350f	Llits, taules, cadires, terres i parets nous. Després decora la caseta com t'agradi.
+27740e11	Vitrina de trofeus
+b7370ab6	Calaixera
+b065c522	Això no es pot moure.

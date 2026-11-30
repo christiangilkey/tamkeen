@@ -49,3 +49,6 @@ b5dacbbf	Passadeira
 cb60f5bb	Carpinteira
 9fc803d0	Móveis, chãos, paredes e cortinas para a sua casinha
 25b5350f	Camas, mesas, cadeiras, chãos e paredes novos. Depois decore sua casinha do seu jeito.
+27740e11	Armário de troféus
+b7370ab6	Cómoda
+b065c522	Isso não pode ser movido.

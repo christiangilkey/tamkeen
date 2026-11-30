@@ -49,3 +49,6 @@ b5dacbbf	Tapis de couloir
 cb60f5bb	Menuisière
 9fc803d0	Meubles, sols, murs et rideaux pour ta chaumière
 25b5350f	Lits, tables, chaises, nouveaux sols et murs. Puis décore ta chaumière comme tu l'aimes.
+27740e11	Vitrine à trophées
+b7370ab6	Commode
+b065c522	Ça ne peut pas être déplacé.

@@ -49,3 +49,6 @@ b5dacbbf	Läufer
 cb60f5bb	Tischlerin
 9fc803d0	Möbel, Böden, Wände und Vorhänge für deine Hütte
 25b5350f	Betten, Tische, Stühle, neue Böden und Wände. Dann richte deine Hütte ein, wie du magst.
+27740e11	Pokalvitrine
+b7370ab6	Kommode
+b065c522	Das kann nicht verschoben werden.

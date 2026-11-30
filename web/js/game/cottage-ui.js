@@ -16,8 +16,9 @@ import { isIndoor } from "./room.js";
 import { putAway as putDecorAway, setSpot } from "./home.js";
 import { placeDecor } from "./rules.js";
 import { amount, art as artTag, block, grid, tile } from "./screenparts.js";
-import { CHAPTER_GIFTS, HANG_Y, LIMITS, PIECES, SNAP, STYLES, WHY, baseId, buy, canPlace, copies, cottageOf, countsOf, footprint,
-  freeSpotFor, hasStyle, inTray, isCottage, pieceById, place, putAway, setStyle, snap, styleById } from "./cottage.js";
+import { shelfHeight, shelfTiers } from "./trophyshelf.js";
+import { CHAPTER_GIFTS, FIXED, HANG_Y, LIMITS, PIECES, SNAP, STYLES, WHY, baseId, buy, canPlace, copies, cottageOf, countsOf, footprint,
+  fixedAt, freeSpotFor, hasStyle, inTray, isCottage, pieceById, place, placeFixed, putAway, setStyle, snap, styleById } from "./cottage.js";
 
 const ART = new URL("../../game-art/", import.meta.url).href;
 export const decorOn = () => feature("cottage_decor") && feature("habitat_room");
@@ -106,7 +107,19 @@ function litPiece(name, x0, y0, f = 0) {
 
 // ---------- in the room ----------
 let editing = null; // the Decorate mode while it is open: { held, snapshot, tab, ... }
-const heldU = () => (editing && editing.held ? editing.held.u || editing.held.old : null);
+const heldU = () => (editing && editing.held ? editing.held.u || editing.held.old || editing.held.fix : null);
+
+/** Where the trophy cabinet, the dresser or the aquarium stands (habitat.js reads `.x` and `.y` each time): moved in
+ * Decorate (with the prototype), carried while being moved, or where it always has (`def`). */
+export function fixedSpot(game, id, def) {
+  const now = () => {
+    if (!decorOn()) return def;
+    const h = editing && editing.held;
+    if (h && h.fix === id) return h;
+    return fixedAt(game, id) || def;
+  };
+  return { get x() { return now().x; }, get y() { return now().y; } };
+}
 
 /** Draw the room's back (in place of room.png): returns false when there is nothing to change (the caller draws
  * room.png as always). The rugs and the hanging lights go on here too, behind the creature. */
@@ -181,16 +194,17 @@ export function after(ctx, game, now, dark) {
   if (!held) return;
   const ok = !held.why;
   const col = ok ? "rgba(120,220,140," : "rgba(229,72,77,";
-  if (held.old) {
+  if (held.fix) { /* (the piece itself is drawn by habitat.js where it is carried) */ } else if (held.old) {
     const im = oldImg(held.old);
     if (im) { ctx.globalAlpha = 0.65; ctx.drawImage(im, Math.round(held.x - im.width / 2), Math.round(held.y - im.height + 2)); ctx.globalAlpha = 1; }
   } else drawAt(ctx, baseId(held.u), held.x, held.y, held.f, 0.65);
-  const b = box({ id: held.u || held.old, x: held.x, y: held.y });
+  const b = box({ id: held.u || held.old || held.fix, x: held.x, y: held.y });
   ctx.fillStyle = `${col}0.35)`;
   ctx.fillRect(b.x0, b.y0, b.x1 - b.x0, b.y1 - b.y0 + 1);
   ctx.fillStyle = `${col}1)`;
-  const w = pieceById(baseId(held.u)) ? pieceById(baseId(held.u)).w : (oldImg(held.old) || { width: 24 }).width;
-  const hh = pieceById(baseId(held.u)) ? pieceById(baseId(held.u)).h : (oldImg(held.old) || { height: 24 }).height;
+  const fx = held.fix && FIXED[held.fix];
+  const w = fx ? fx.w : pieceById(baseId(held.u)) ? pieceById(baseId(held.u)).w : (oldImg(held.old) || { width: 24 }).width;
+  const hh = held.fix === "trophy_shelf" ? shelfHeight(shelfTiers((game.badges || []).length)) : fx ? fx.h : pieceById(baseId(held.u)) ? pieceById(baseId(held.u)).h : (oldImg(held.old) || { height: 24 }).height;
   const x0 = Math.round(held.x - w / 2) - 2, y0 = Math.round(held.y - hh + 2) - 2, x1 = x0 + w + 3, y1 = Math.round(held.y) + 4;
   for (const [ax, ay, sx, sy] of [[x0, y0, 1, 1], [x1, y0, -1, 1], [x0, y1, 1, -1], [x1, y1, -1, -1]]) {
     ctx.fillRect(Math.min(ax, ax + 5 * sx), ay, 5, 1);
@@ -199,6 +213,7 @@ export function after(ctx, game, now, dark) {
 }
 function box(o) {
   if (pieceById(baseId(o.id))) return footprint(baseId(o.id), o.x, o.y);
+  if (FIXED[o.id]) return footprint(`fixed/${o.id}`, o.x, o.y);
   const w = o.w || (oldImg(o.id) || { width: 24 }).width;
   return { x0: o.x - w / 2, x1: o.x + w / 2, y0: o.y - Math.max(6, Math.round(w / 3)), y1: o.y };
 }
@@ -213,10 +228,12 @@ const TABS = [["floor", "Floor"], ["wall", "Wall"], ["window", "Window"], ["piec
  */
 export function mountDecor({ scene, section, canvas, game, fixed, inRoom, changed }) {
   const open = h(`<button type="button" class="habitat-name cd-open" hidden></button>`);
-  open.innerHTML = `${lineIcon("edit", 14)}<span></span>`;
-  open.querySelector("span").textContent = t("Decorate");
+  open.innerHTML = lineIcon("hammer", 18);
+  open.title = t("Decorate");
+  open.setAttribute("aria-label", t("Decorate"));
   scene.append(open);
   let tray = null;
+  let refocus = false; // (closed from the keyboard: the hammer gets the focus back once it shows)
   const oldPlaced = () => fixed().filter((o) => isIndoor(o.id));
   const others = (skip = heldU()) => [...fixed().filter((o) => o.id !== skip),
     ...cottageOf(game).pieces.filter((p) => p.u !== skip).map((p) => ({ id: p.u, x: p.x, y: p.y }))];
@@ -224,6 +241,7 @@ export function mountDecor({ scene, section, canvas, game, fixed, inRoom, change
   const point = (e) => { const r = canvas.getBoundingClientRect(); return { x: ((e.clientX - r.left) / r.width) * 320, y: ((e.clientY - r.top) / r.height) * 144 }; };
 
   function why(held) {
+    if (held.fix) return canPlace(`fixed/${held.fix}`, held.x, held.y, others(held.fix), {});
     if (held.old) {
       const b = box({ id: held.old, x: held.x, y: held.y });
       const solid = others(held.old).filter((o) => { const q = pieceById(baseId(o.id)); return !q || q.kind === "floor"; }).map(box);
@@ -238,7 +256,7 @@ export function mountDecor({ scene, section, canvas, game, fixed, inRoom, change
   function moveHeld(x, y) {
     const held = editing.held;
     if (!held) return;
-    const q = held.old ? { x: Math.max(14, Math.min(306, Math.round(x / SNAP) * SNAP)), y: Math.max(94, Math.min(141, 94 + Math.round((y - 94) / SNAP) * SNAP)) } : snap(baseId(held.u), x, y);
+    const q = held.fix ? snap(`fixed/${held.fix}`, x, y) : held.old ? { x: Math.max(14, Math.min(306, Math.round(x / SNAP) * SNAP)), y: Math.max(94, Math.min(141, 94 + Math.round((y - 94) / SNAP) * SNAP)) } : snap(baseId(held.u), x, y);
     held.x = q.x; held.y = q.y; held.why = why(held);
     paintHeld();
   }
@@ -247,7 +265,8 @@ export function mountDecor({ scene, section, canvas, game, fixed, inRoom, change
     if (!held) return;
     held.why = why(held);
     if (held.why) { toast(t(WHY[held.why])); paintHeld(); return; }
-    if (held.old) {
+    if (held.fix) placeFixed(game, held.fix, held.x, held.y);
+    else if (held.old) {
       if (!held.from) placeDecor(game, held.old, true);
       setSpot(game, held.old, { x: held.x, y: held.y });
     } else place(game, held.u, held.x, held.y, held.f);
@@ -257,7 +276,7 @@ export function mountDecor({ scene, section, canvas, game, fixed, inRoom, change
   function turn() { const held = editing.held; if (held && held.u) { held.f = held.f ? 0 : 1; paintHeld(); } }
   function away() {
     const held = editing.held;
-    if (!held) return;
+    if (!held || held.fix) return; // (the room's own furniture is never put away)
     if (held.old) putDecorAway(game, held.old); else putAway(game, held.u);
     editing.held = null;
     saveGame(); changed(); paint();
@@ -270,6 +289,9 @@ export function mountDecor({ scene, section, canvas, game, fixed, inRoom, change
     const floors = c.pieces.filter((q) => pieceById(baseId(q.u)).kind === "floor").sort((a, b) => b.y - a.y);
     const q = floors.find((x) => hit(x.u, x.x, x.y));
     if (q) return { u: q.u, x: q.x, y: q.y, f: q.f, from: { ...q } };
+    const fx = fixed().filter((d) => FIXED[d.id]).sort((a, b) => b.y - a.y).find((d) => { const k = FIXED[d.id];
+      const hh = d.id === "trophy_shelf" ? 44 : k.h; return p.x >= d.x - k.w / 2 && p.x <= d.x + k.w / 2 && p.y >= d.y - hh && p.y <= d.y + 2; });
+    if (fx) return { fix: fx.id, x: fx.x, y: fx.y, from: { x: fx.x, y: fx.y } };
     const o = oldPlaced().sort((a, b) => b.y - a.y).find((d) => { const im = oldImg(d.id); const w = im ? im.width : 24, hh = im ? im.height : 24; return p.x >= d.x - w / 2 && p.x <= d.x + w / 2 && p.y >= d.y - hh + 2 && p.y <= d.y + 2; });
     if (o) return { old: o.id, x: o.x, y: o.y, from: { x: o.x, y: o.y } };
     const flat = c.pieces.filter((x) => pieceById(baseId(x.u)).kind !== "floor").find((x) => hit(x.u, x.x, x.y));
@@ -284,7 +306,7 @@ export function mountDecor({ scene, section, canvas, game, fixed, inRoom, change
     const p = point(e);
     const held = editing.held;
     if (held) {
-      const b = box({ id: held.u || held.old, x: held.x, y: held.y });
+      const b = box({ id: held.u || held.old || held.fix, x: held.x, y: held.y });
       if (p.x >= b.x0 - 6 && p.x <= b.x1 + 6 && p.y >= b.y0 - 30 && p.y <= b.y1 + 6) { drag = { moved: false, start: p }; return; }
     }
     const got = pickAt(p);
@@ -313,11 +335,28 @@ export function mountDecor({ scene, section, canvas, game, fixed, inRoom, change
     if (held && KEYS[e.code] && !(e.target && e.target.closest && e.target.closest(".cd-tray"))) {
       e.preventDefault(); e.stopPropagation();
       moveHeld(held.x + KEYS[e.code][0] * SNAP, held.y + KEYS[e.code][1] * SNAP);
-    } else if (held && (e.key === "r" || e.key === "R")) { e.stopPropagation(); turn(); }
+    } else if (held && e.key === "Enter" && !(e.target && e.target.closest && e.target.closest(".cd-tray, button"))) { e.preventDefault(); e.stopPropagation(); putHere(); }
+    else if (held && (e.key === "r" || e.key === "R")) { e.stopPropagation(); turn(); }
     else if (held && (e.key === "Delete" || e.key === "Backspace")) { e.stopPropagation(); e.preventDefault(); away(); }
     else if (e.key === "Escape") { e.stopPropagation(); if (held) drop(); else close(true); }
-    else if (KEYS[e.code] && !(e.target && e.target.closest && e.target.closest(".cd-tray"))) e.stopPropagation(); // (no walking while decorating)
+    else if (KEYS[e.code] && e.target && e.target.closest && e.target.closest(".cd-tray")) { e.preventDefault(); e.stopPropagation(); trayStep(e.target, KEYS[e.code]); }
+    else if (KEYS[e.code]) e.stopPropagation(); // (no walking while decorating)
   };
+  /** The arrow keys in the tray: to the nearest button that way (the tabs, the tiles, Cancel and Done). */
+  function trayStep(from, [dx, dy]) {
+    const all = [...tray.querySelectorAll("button:not([disabled])")].filter((b) => b.offsetParent);
+    const a = from.getBoundingClientRect(), ax = a.left + a.width / 2, ay = a.top + a.height / 2;
+    let best = null, score = Infinity;
+    for (const b of all) {
+      if (b === from) continue;
+      const r = b.getBoundingClientRect(), bx = r.left + r.width / 2 - ax, by = r.top + r.height / 2 - ay;
+      const along = dx ? bx * dx : by * dy, across = dx ? Math.abs(by) : Math.abs(bx);
+      if (along <= 4 || (dx && across > a.height / 2 + 8)) continue; // (left and right keep to the row)
+      const k = along + across * 3;
+      if (k < score) { score = k; best = b; }
+    }
+    if (best) best.focus();
+  }
   scene.addEventListener("pointerdown", onDown, true);
   window.addEventListener("pointermove", onMove, true);
   window.addEventListener("pointerup", onUp, true);
@@ -335,10 +374,13 @@ export function mountDecor({ scene, section, canvas, game, fixed, inRoom, change
     section.classList.add("cd-editing");
     open.hidden = true;
     paint();
+    const tab = tray.querySelector('[role="tab"][aria-selected="true"]');
+    if (tab) tab.focus(); // (so the keyboard and the controller start in the tray)
   }
   function close(keep) {
     if (!editing) return;
     if (!keep) { const s = JSON.parse(editing.snapshot); game.home = s.home; game.decor = s.decor; }
+    refocus = !!(tray && (tray.contains(document.activeElement) || document.activeElement === document.body));
     editing = null;
     drag = null;
     if (tray) tray.remove();
@@ -416,7 +458,7 @@ export function mountDecor({ scene, section, canvas, game, fixed, inRoom, change
     const held = editing.held;
     if (!held) { at.hidden = true; return; }
     at.hidden = false;
-    const name = held.u ? t(pieceById(baseId(held.u)).name) : t((itemById(held.old) || { name: "" }).name);
+    const name = held.fix ? t(FIXED[held.fix].name) : held.u ? t(pieceById(baseId(held.u)).name) : t((itemById(held.old) || { name: "" }).name);
     const row = h(`<div class="cd-held-row"><strong class="cd-held-name"></strong><span class="cd-why"></span></div>`);
     row.querySelector(".cd-held-name").textContent = name;
     row.querySelector(".cd-why").textContent = held.why ? t(WHY[held.why]) : "";
@@ -427,7 +469,7 @@ export function mountDecor({ scene, section, canvas, game, fixed, inRoom, change
       b.setAttribute("aria-label", t({ ArrowLeft: "Move left", ArrowUp: "Move back", ArrowDown: "Move forward", ArrowRight: "Move right" }[code]));
     }
     if (held.u) btn(esc(t("Turn")), turn);
-    btn(esc(t("Put away")), away);
+    if (!held.fix) btn(esc(t("Put away")), away);
     btn(esc(t("Put here")), putHere, "primary");
     at.append(row, btns);
   }
@@ -438,6 +480,7 @@ export function mountDecor({ scene, section, canvas, game, fixed, inRoom, change
     tick() {
       const show = decorOn() && inRoom() && !editing;
       if (open.hidden === show) open.hidden = !show;
+      if (show && refocus) { refocus = false; open.focus(); }
       if (editing && !inRoom()) close(true);
     },
     editing: () => !!editing,

@@ -4959,7 +4959,11 @@ p.version-banner-list { padding-inline-start: var(--s-12); }
 .df-pop-ok { justify-content: center; }
 /* Decorating the cottage (prototype "cottage_decor", cottage-ui.js): the Decorate button over the room, bottom right;
    while decorating, the tray of what you own takes the place of the bar under the scene. */
-.habitat-name.cd-open { left: auto; top: auto; right: 8px; bottom: 8px; display: inline-flex; align-items: center; gap: var(--s-4); }
+/* the Decorate button: a small hammer in the room's corner, in the same frame as the creature's name (a 44px fingertip all the same) */
+.habitat-name.cd-open, .habitat-name.cd-open:hover:not(:disabled) { left: auto; top: auto; right: 6px; bottom: 6px; width: 32px; height: 32px; min-width: 0; min-height: 0; box-sizing: border-box;
+  padding: 0; display: grid; place-items: center; cursor: pointer; }
+.habitat-name.cd-open::after { content: ""; position: absolute; inset: -6px; }
+.habitat-name.cd-open:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
 .cd-editing .habitat-hud { display: none; }
 .cd-tray { display: flex; flex-direction: column; gap: var(--s-8); padding: var(--s-12); background: var(--surface); }
 .cd-head { display: flex; align-items: center; gap: var(--s-8); flex-wrap: wrap; }

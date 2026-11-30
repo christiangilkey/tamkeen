@@ -132,6 +132,8 @@ const PATHS = {
     <path d="M15.5 11.5h6"/>`,
   edit: `<path class="fill" d="M15.2 4.8a2 2 0 0 1 2.8 0l1.2 1.2a2 2 0 0 1 0 2.8L9 19l-4.5 1 1-4.5z"/>
     <path d="M15.2 4.8a2 2 0 0 1 2.8 0l1.2 1.2a2 2 0 0 1 0 2.8L9 19l-4.5 1 1-4.5z"/><path d="M13.5 6.5l4 4"/>`,
+  // a hammer: Decorate the cottage (game/cottage-ui.js)
+  hammer: `<path class="fill" d="M9.5 4.5h6l3 3-2 2-2-1.5h-5z"/><path d="M9.5 4.5h6l3 3-2 2-2-1.5h-5z"/><path d="M12.5 8L5.5 19.5"/>`,
   leave: `<path d="M10 4.5H6.5a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2H10"/><path d="M14.5 8l4 4-4 4"/><path d="M18.5 12H9.5"/>`,
   add: `<path d="M12 5.5v13M5.5 12h13"/>`,
   // The Settings sections (components/settingsui.js): look & feel, account & sync, apps, your data.

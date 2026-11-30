@@ -4,8 +4,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
-import { CHAPTER_GIFTS, LIMITS, PIECES, STYLES, buy, canPlace, copies, cottageOf, countsOf, footprint, freeSpotFor, hasStyle,
-  inTray, place, putAway, roomOpen, setStyle, snap } from "../../web/js/game/cottage.js";
+import { CHAPTER_GIFTS, FIXED, LIMITS, PIECES, STYLES, buy, canPlace, copies, cottageOf, countsOf, fixedAt, footprint, freeSpotFor,
+  hasStyle, inTray, place, placeFixed, putAway, roomOpen, setStyle, snap } from "../../web/js/game/cottage.js";
 import { normalize } from "../../web/js/game/rules.js";
 import { combine } from "../../web/js/game/merge.js";
 import { PROTOTYPES } from "../../web/js/prototype.js";
@@ -101,6 +101,25 @@ test("placing, moving and putting away; the tray holds what is not out", () => {
   assert.equal(place(s, "cottage/bed_quilt", 120, 118), "You don't have that yet.");
   const spot = freeSpotFor("cottage/fern_pot#2", 160, 126, [{ id: "cottage/bed_quilt", x: 160, y: 126 }], {});
   assert.ok(spot && !canPlace("cottage/fern_pot#2", spot.x, spot.y, [{ id: "cottage/bed_quilt", x: 160, y: 126 }]));
+});
+
+test("the trophy cabinet, the dresser and the aquarium can be moved, by the same rules, but never put away", () => {
+  const all = Object.entries(FIXED).map(([id, f]) => ({ id, x: f.x, y: f.y }));
+  for (const o of all) assert.equal(canPlace(`fixed/${o.id}`, o.x, o.y, all.filter((p) => p.id !== o.id)), "", `${o.id} where it always stood`);
+  assert.equal(canPlace("fixed/dresser", 280, 100), "door");
+  assert.equal(canPlace("fixed/tank", 40, 96), "fire");
+  assert.equal(canPlace("fixed/dresser", 184, 93, [{ id: "tank", x: 184, y: 93 }]), "overlap");
+  assert.equal(canPlace("fixed/tank", 160, 126, [], { floor: LIMITS.floor }), "", "not counted with the pieces");
+  assert.deepEqual(snap("fixed/trophy_shelf", FIXED.trophy_shelf.x, FIXED.trophy_shelf.y), { x: FIXED.trophy_shelf.x, y: FIXED.trophy_shelf.y });
+  const s = fresh();
+  assert.deepEqual(fixedAt(s, "dresser"), { x: 242, y: 92 }, "an old save: where it always stood");
+  assert.equal(placeFixed(s, "dresser", 160, 124, 5000), "");
+  assert.deepEqual(fixedAt(s, "dresser"), { x: 160, y: 124 });
+  assert.equal(s.home.at, 5);
+  assert.equal(placeFixed(s, "bed", 1, 1), "That can't be moved.");
+  assert.equal(inTray(s).some((u) => /dresser|tank|trophy/.test(u)), false, "never in the tray");
+  s.home.cottage.fixed = { dresser: { x: "x" }, spaceship: { x: 1, y: 1 } };
+  assert.deepEqual(cottageOf(s).fixed, {}, "nonsense is dropped");
 });
 
 test("pieces that aren't owned, or unknown, are dropped when the game loads", () => {

@@ -49,3 +49,6 @@ b5dacbbf	Taas nga alpombra
 cb60f5bb	Panday
 9fc803d0	Muwebles, salog, bongbong ug kurtina para sa imong payag
 25b5350f	Mga katre, lamesa, lingkuranan, bag-ong salog ug bongbong. Dayon dekorahi ang imong payag sumala sa gusto nimo.
+27740e11	Kabinet sa tropeo
+b7370ab6	Aparador
+b065c522	Dili na mabalhin.

@@ -16595,6 +16595,26 @@
   "f": "web/js/game/cottage.js"
  },
  {
+  "id": "27740e11",
+  "k": "Trophy cabinet",
+  "f": "web/js/game/cottage.js"
+ },
+ {
+  "id": "b7370ab6",
+  "k": "Dresser",
+  "f": "web/js/game/cottage.js"
+ },
+ {
+  "id": "bc89ab2a",
+  "k": "Aquarium",
+  "f": "web/js/game/cottage.js"
+ },
+ {
+  "id": "b065c522",
+  "k": "That can't be moved.",
+  "f": "web/js/game/cottage.js"
+ },
+ {
   "id": "934d6b63",
   "k": "That isn't for sale.",
   "f": "web/js/game/cottage.js"
@@ -21517,11 +21537,6 @@
  {
   "id": "baada136",
   "k": "Their aquarium is empty for now.",
-  "f": "web/js/game/fishscreen.js"
- },
- {
-  "id": "bc89ab2a",
-  "k": "Aquarium",
   "f": "web/js/game/fishscreen.js"
  },
  {

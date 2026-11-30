@@ -57,7 +57,7 @@ import { doorScene, drawKnock, knockLook } from "./intro-ui.js";
 import { arcsDone, questsNow } from "./quests.js";
 import { ROOM, blockedCells, cellKey, clampToFloor, depthScale, findPath, isIndoor, roomLayout, savedView, saveView, tapIn } from "./room.js";
 import { SHELF, TROPHY, onShelf, shelfOf } from "./trophyshelf.js";
-import { after as decorAfter, drawPiece as drawDecorPiece, drawRoom as drawDecorRoom, furnitureOf, mountDecor, pieceWidth } from "./cottage-ui.js";
+import { after as decorAfter, drawPiece as drawDecorPiece, drawRoom as drawDecorRoom, fixedSpot, furnitureOf, mountDecor, pieceWidth } from "./cottage-ui.js";
 import { SHRINE } from "./yard.js";
 import { BOAT_YARD, COTTAGE, PIER_CHAIR, PIER_RIPPLES, TROPHY_POST, YARD_DOOR_SPOT, YARD_EGG, boatAt, cameraFor, decorSpot, plotSpot, stationAt, stationById, tankSpot, tapYard, thingSpot, yardBlocked, yardMap, yardWalk } from "./yard.js";
 import { openTrophy, trophyAt, trophyOn, trophyScene } from "./trophy-ui.js";
@@ -588,19 +588,20 @@ export function habitat() {
   // Carrying a decoration (slice 2, home.js): {id, to, held, auto}: what it is fetching or holding, where it goes.
   let carry = null;
   // Using things (slice 4): the aquarium stands in the room once a fish is caught; the mailbox by the cottage's path.
-  const TANK_IN = { x: 184, y: 93 };
+  const TANK_IN = fixedSpot(game, "tank", { x: 184, y: 93 }); // (moved in Decorate: prototype "cottage_decor")
   const MAILBOX = { x: 92, y: 76 };
   const roomTank = () => (fishingOf(game).caught > 0 ? [{ id: "tank", x: TANK_IN.x, y: TANK_IN.y }] : []);
   // (prototype "market", the owner: "my things should be moved to the cottage in a dresser", and "the fish in the
   // cottage should be on a table": the dresser by the back wall, right of the window; the aquarium on a low table)
   const marketOn = () => feature("market");
-  const DRESSER = { x: 242, y: 92 };
+  const DRESSER = fixedSpot(game, "dresser", { x: 242, y: 92 });
   const roomDresser = () => (marketOn() ? [{ id: "dresser", x: DRESSER.x, y: DRESSER.y }] : []);
   // (prototype "trophy_shelf", the owner: "a trophy shelf in the cottage that fills up as you get trophies/achievements": the
   // cabinet against the back wall between the hearth and the window, a trophy per badge, a shelf more every four: trophyshelf.js)
   const shelfOn = () => feature("trophy_shelf");
   const SHELF_MID = SHELF.x0 + Math.floor(SHELF.w / 2);
-  const roomShelf = () => (shelfOn() ? [{ id: "trophy_shelf", x: SHELF_MID, y: SHELF.foot }] : []);
+  const SHELF_AT = fixedSpot(game, "trophy_shelf", { x: SHELF_MID, y: SHELF.foot }); // (where it stands; moved in Decorate)
+  const roomShelf = () => (shelfOn() ? [{ id: "trophy_shelf", x: SHELF_AT.x, y: SHELF_AT.y }] : []);
   /** How far up the aquarium stands: on its table with the Market, else on the floor. */
   const tankLift = () => (marketOn() && art.table ? art.table.height - 2 : 0);
   let rolling = null; // the ball, kicked: {id, from, to, t}
@@ -1469,6 +1470,7 @@ export function habitat() {
       if (d.id === "trophy_shelf") { // the trophy cabinet: the cornice on as many shelves as it needs, a trophy per badge
         const c = art.trophyCase, sh = shelfOf(game);
         if (!c) return;
+        ctx.save(); ctx.translate(d.x - SHELF_MID, d.y - SHELF.foot); // (moved in Decorate: prototype "cottage_decor")
         ctx.drawImage(c, 0, 0, SHELF.w, SHELF.cornice, sh.x, sh.y, SHELF.w, SHELF.cornice);
         ctx.drawImage(c, 0, sh.src, SHELF.w, c.height - sh.src, sh.x, sh.y + SHELF.cornice, SHELF.w, c.height - sh.src);
         sh.trophies.forEach((tr, k) => {
@@ -1476,6 +1478,7 @@ export function habitat() {
           // (earned since the badge case was last opened: it twinkles now and then until it is)
           if (tr.fresh && art.sparkle && Math.floor(now / 700 + k) % 3 === 0) drawSheet(ctx, art.sparkle, FX_FRAMES.sparkle, sparkle, tr.x + 3, tr.y + 2);
         });
+        ctx.restore();
         return;
       }
       if (d.id === "tank") { // the aquarium, its fish swimming (very small)
@@ -2296,8 +2299,8 @@ export function habitat() {
     if (inRoom() && !pressed && tapIn(x, y) === "door") { sfx("tick"); goThrough("yard"); return; } // (even with the creature in front of it)
     if (inRoom() && !pressed && !onCreature(x, y)) {
       // the trophy cabinet (prototype "trophy_shelf"): it walks over to it, and the badge case opens
-      if (roomShelf().length && onShelf(game, x, y)) {
-        if (isEgg()) go("badges"); else walkTo({ x: SHELF_MID, y: ROOM.walk.y0 }, "use:shelf");
+      if (roomShelf().length && onShelf(game, x - (SHELF_AT.x - SHELF_MID), y - (SHELF_AT.y - SHELF.foot))) {
+        if (isEgg()) go("badges"); else walkTo({ x: SHELF_AT.x, y: ROOM.walk.y0 + (SHELF_AT.y - SHELF.foot) }, "use:shelf");
         return;
       }
       // the aquarium: it walks over and watches the fish, then your basket opens

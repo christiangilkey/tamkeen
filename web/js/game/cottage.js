@@ -63,13 +63,21 @@ export const LIMITS = { floor: 16, rug: 4, wall: 6, hang: 2 };
 
 /** The room's geometry (room.js ROOM, room.py): where feet may be, the hearth's front, the doorway and its step, the beam. */
 export const AREA = { x0: 2, x1: 318, y0: 94, y1: 141 };
-export const FIRE_FRONT = { x0: 10, x1: 82, y0: 84, y1: 101 };
-export const DOOR_FRONT = { x0: 254, x1: 308, y0: 84, y1: 108 };
+export const FIRE_FRONT = { x0: 10, x1: 80, y0: 84, y1: 101 };
+export const DOOR_FRONT = { x0: 257, x1: 308, y0: 84, y1: 108 };
 export const DOOR_SPOT = { x: 280, y: 95 };
 export const MIDDLE = { x: 160, y: 126 };
 export const HANG_Y = 35; // a hanging light's bottom row (its chain from the beam, y 14)
 export const SNAP = 8;    // the floor's spots
 
+/** The room's own furniture, moved in Decorate but never put away (D3 B): where each stands today (its feet's
+ * middle, habitat.js), how wide it is. Kept as `state.home.cottage.fixed[id] = { x, y }` once moved. */
+export const FIXED = {
+  trophy_shelf: { x: 97, y: 91, w: 31, h: 66, name: "Trophy cabinet" },
+  dresser: { x: 242, y: 92, w: 26, h: 30, name: "Dresser" },
+  tank: { x: 184, y: 93, w: 34, h: 34, name: "Aquarium" },
+};
+const fixedOf = (u) => (String(u || "").startsWith("fixed/") ? FIXED[String(u).slice(6)] || null : null);
 export const pieceById = (id) => PIECES.find((p) => p.id === id) || null;
 export const styleById = (part, id) => (STYLES[part] || []).find((s) => s.id === id) || null;
 /** "cottage/chair_heart#2" -> "chair_heart". */
@@ -101,8 +109,25 @@ export function cottageOf(state) {
   c.pieces = (Array.isArray(c.pieces) ? c.pieces : []).filter((p) => p && typeof p.u === "string" && pieceById(baseId(p.u))
     && copies(state, baseId(p.u)).includes(p.u) && fin(p.x) && fin(p.y) && !seen.has(p.u) && seen.add(p.u))
     .map((p) => ({ u: p.u, x: Math.round(p.x), y: Math.round(p.y), f: p.f ? 1 : 0 }));
+  const fx = c.fixed && typeof c.fixed === "object" && !Array.isArray(c.fixed) ? c.fixed : {};
+  c.fixed = {};
+  for (const id of Object.keys(FIXED)) if (fx[id] && fin(fx[id].x) && fin(fx[id].y)) c.fixed[id] = { x: Math.round(fx[id].x), y: Math.round(fx[id].y) };
   home.cottage = c;
   return c;
+}
+/** Where one of the room's own pieces stands: moved, or where it always has. */
+export function fixedAt(state, id) {
+  const f = FIXED[id];
+  if (!f) return null;
+  const at = cottageOf(state).fixed[id];
+  return at || { x: f.x, y: f.y };
+}
+/** Move one of the room's own pieces (the trophy cabinet, the dresser, the aquarium). */
+export function placeFixed(state, id, x, y, now = Date.now()) {
+  if (!FIXED[id]) return "That can't be moved.";
+  cottageOf(state).fixed[id] = { x: Math.round(x), y: Math.round(y) };
+  stamp(state, now);
+  return "";
 }
 const stamp = (state, now) => { state.home.at = nowSec(now); };
 
@@ -134,7 +159,7 @@ export function setStyle(state, part, id, now = Date.now()) {
 /** A piece's footprint on the floor (what it stands on): as wide as it, about a third as deep. */
 export function footprint(id, x, y) {
   const p = pieceById(id);
-  const w = p ? p.w : 24;
+  const w = p ? p.w : (fixedOf(id) || { w: 24 }).w;
   const depth = p && p.kind === "rug" ? p.h - 2 : Math.max(6, Math.round(w / 3));
   return { x0: x - w / 2, x1: x + w / 2, y0: y - depth, y1: y };
 }
@@ -144,7 +169,13 @@ const inside = (a, b) => a.x0 >= b.x0 && a.x1 <= b.x1 && a.y0 >= b.y0 - 30 && a.
 /** A point on the floor's spots. A hanging light keeps to the beam. */
 export function snap(id, x, y) {
   const p = pieceById(id);
-  const half = p ? p.w / 2 : 12;
+  const fixed = fixedOf(id);
+  const half = p ? p.w / 2 : fixed ? fixed.w / 2 : 12;
+  if (fixed) {
+    const fy = Math.max(fixed.y, Math.min(AREA.y1, fixed.y + Math.round((y - fixed.y) / SNAP) * SNAP)); // (from where it always stood)
+    const fx = fixed.x + Math.round((x - fixed.x) / SNAP) * SNAP;
+    return { x: Math.max(Math.ceil(AREA.x0 + half), Math.min(Math.floor(AREA.x1 - half), fx)), y: fy };
+  }
   const sx = Math.max(AREA.x0 + half, Math.min(AREA.x1 - half, Math.round(x / 2) * 2));
   if (p && p.kind === "hang") return { x: Math.max(22, Math.min(298, sx)), y: HANG_Y };
   const sy = Math.max(AREA.y0, Math.min(AREA.y1, AREA.y0 + Math.round((y - AREA.y0) / SNAP) * SNAP));
@@ -183,17 +214,17 @@ export function roomOpen(boxes) {
  */
 export function canPlace(u, x, y, others = [], counts = {}) {
   const id = baseId(u);
-  const p = pieceById(id);
+  const p = pieceById(id) || (fixedOf(u) && { kind: "fixed", w: fixedOf(u).w });
   if (!p) return "overlap";
-  if ((counts[p.kind] || 0) >= LIMITS[p.kind]) return "full";
+  if (p.kind !== "fixed" && (counts[p.kind] || 0) >= LIMITS[p.kind]) return "full";
   if (p.kind === "hang") return others.some((o) => pieceById(baseId(o.id)) && pieceById(baseId(o.id)).kind === "hang" && Math.abs(o.x - x) < p.w) ? "overlap" : "";
-  const box = footprint(id, x, y);
+  const box = footprint(p.kind === "fixed" ? u : id, x, y);
   if (!inside(box, AREA)) return "overlap";
   if (p.kind === "rug") return meets(box, DOOR_FRONT) ? "door" : "";
   if (meets(box, FIRE_FRONT)) return "fire";
   if (meets(box, DOOR_FRONT)) return "door";
   const solid = others.filter((o) => { const q = pieceById(baseId(o.id)); return !q || q.kind === "floor"; });
-  const boxes = solid.map((o) => (pieceById(baseId(o.id)) ? footprint(baseId(o.id), o.x, o.y)
+  const boxes = solid.map((o) => (pieceById(baseId(o.id)) ? footprint(baseId(o.id), o.x, o.y) : FIXED[o.id] ? footprint(`fixed/${o.id}`, o.x, o.y)
     : { x0: o.x - (o.w || 24) / 2, x1: o.x + (o.w || 24) / 2, y0: o.y - Math.max(6, Math.round((o.w || 24) / 3)), y1: o.y }));
   if (boxes.some((b) => meets(box, b))) return "overlap";
   if (!roomOpen([...boxes, box])) return "blocks";

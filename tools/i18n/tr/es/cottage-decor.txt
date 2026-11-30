@@ -49,3 +49,6 @@ b5dacbbf	Alfombra de pasillo
 cb60f5bb	Carpintera
 9fc803d0	Muebles, suelos, paredes y cortinas para tu casita
 25b5350f	Camas, mesas, sillas, suelos y paredes nuevos. Luego decora tu casita a tu gusto.
+27740e11	Vitrina de trofeos
+b7370ab6	Cómoda
+b065c522	Eso no se puede mover.
