@@ -102,3 +102,26 @@ test("no patch of sun from a door (the owner, 2026-11-30: \"The light being let 
     assert.equal(windowLight("hall", h, nightShare(h)).length, 0);
   }
 });
+
+test("the sun's patch lies on the floor under the creature, cast from the window's panes (the owner, 2026-11-30)", () => {
+  // "the creature is walking in front of the light while the light is coming from the window but the light is shown in front of the creature"
+  const hab = src("game/habitat.js"), tav = src("game/tavern.js"), ui = src("game/indoor-ui.js");
+  const floor = hab.indexOf("else floorLight(ctx, { place: \"room\""), pieces = hab.indexOf("const pieces = inRoom() ? furniture() : [];");
+  assert.ok(floor > 0 && pieces > floor, "on the floor before the furniture and the creature");
+  assert.ok(tav.indexOf("floorLight(ctx, { place: \"tavern\"") < tav.indexOf("const things = [...PROPS.map("), "the tavern: before its tables and creatures");
+  const lit = ui.slice(ui.indexOf("export function indoorLight("));
+  assert.ok(!/soft-light/.test(lit.slice(0, lit.indexOf("// the window's beam"))), "nothing of the patch drawn over the lit room");
+  // its shape follows from the window above: each pane cast out from the foot of the wall, in front of the window
+  const W = PLACES.room.windows[0];
+  for (const h of [8.5, 13, 17.4]) {
+    const p = windowLight("room", h, nightShare(h));
+    assert.equal(p.length, 4, `${h}: the four panes`);
+    for (const { quad } of p) for (const [, y] of quad) assert.ok(y > W.floorLine && y < 144, `${h}: on the floor (${y})`);
+    const xs = p.flatMap((x) => x.quad.map(([x0]) => x0));
+    assert.ok(Math.min(...xs) > W.x0 - 40 && Math.max(...xs) < W.x1 + 40, `${h}: in front of the window`);
+  }
+  const reach = (h) => Math.max(...windowLight("room", h, nightShare(h)).flatMap((x) => x.quad.map(([, y]) => y)));
+  assert.ok(reach(17.4) > reach(13), "a low sun throws it further into the room");
+  const top = windowLight("room", 13, 0)[0].quad, bottom = windowLight("room", 13, 0)[2].quad;
+  assert.ok(Math.min(...top.map(([, y]) => y)) > Math.max(...bottom.map(([, y]) => y)), "the top panes' light lands further out than the bottom ones'");
+});

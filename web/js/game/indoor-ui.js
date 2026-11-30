@@ -16,6 +16,31 @@ function canvasOf(key, w, h) {
 }
 const hash = (k, n) => { const x = Math.sin(k * 127.1 + n * 311.7) * 43758.5453; return x - Math.floor(x); };
 
+/** The sun's patch on the floor under each window (indoorlight.js windowLight), drawn on the floor before the furniture,
+ * the Muffles and the creature (the owner, 2026-11-30: "the light is shown in front of the creature"): whatever stands
+ * in it is drawn over it, as on a real floor. In the art's own pixels, in `ctx`'s current transform. Each pane's light
+ * brightest at the foot of the wall, fading as it reaches into the room, with a soft rim. */
+export function floorLight(ctx, { place, hour, share = 0, lv = "full", style = STYLE }) {
+  if (lv === "off") return;
+  const patches = windowLight(place, hour, share, style);
+  if (!patches.length) return;
+  ctx.save();
+  for (const p of patches) {
+    const ys = p.quad.map(([, y]) => y), near = Math.min(...ys), far = Math.max(...ys);
+    const gr = ctx.createLinearGradient(0, near, 0, far + 1);
+    gr.addColorStop(0, `rgba(${p.rgb}, ${Math.min(1, p.a * 1.6)})`); gr.addColorStop(1, `rgba(${p.rgb}, ${Math.min(1, p.a * 0.8)})`);
+    ctx.fillStyle = gr;
+    const shape = (grow) => {
+      const cx = p.quad.reduce((t, [x]) => t + x, 0) / 4, cy = p.quad.reduce((t, [, y]) => t + y, 0) / 4;
+      ctx.beginPath();
+      p.quad.forEach(([x, y], i) => { const X = x + Math.sign(x - cx) * grow, Y = y + Math.sign(y - cy) * grow * 0.6; if (i) ctx.lineTo(X, Y); else ctx.moveTo(X, Y); });
+      ctx.closePath();
+    };
+    for (const [grow, op, k] of [[1.5, "soft-light", 0.45], [0, "soft-light", 1], [0, "screen", 0.3]]) { ctx.globalCompositeOperation = op; ctx.globalAlpha = k; shape(grow); ctx.fill(); }
+  }
+  ctx.restore();
+}
+
 /** Light `ctx`'s whole canvas as the room `place` (indoorlight.js PLACES) at `hour`. `w` x `h`: the room in art pixels
  * (the canvas may be drawn bigger: each art pixel lit as one). `lv`: "full" or "simple". `extra`: more lights
  * ([x, y, r, a, groundY?, rgb], a lamp put down in Decorate). */
@@ -30,16 +55,6 @@ export function indoorLight(ctx, { place, w, h, hour, share = 0, now = 0, calm =
   m.fillStyle = `rgb(${amb.join(",")})`;
   m.fillRect(0, 0, w, h);
   m.globalCompositeOperation = "lighter";
-  for (const p of patches) { // the sun's patch on the floor: brightest by the window, fading away from it
-    const gr = m.createLinearGradient(0, p.quad[0][1], 0, p.quad[3][1]);
-    gr.addColorStop(0, `rgba(${p.rgb}, ${p.a})`); gr.addColorStop(1, `rgba(${p.rgb}, ${p.a * 0.35})`);
-    m.fillStyle = gr;
-    m.beginPath(); p.quad.forEach(([x, y], i) => (i ? m.lineTo(x, y) : m.moveTo(x, y))); m.closePath(); m.fill();
-    // (a soft rim: the same patch a pixel bigger, fainter)
-    m.globalAlpha = 0.35;
-    m.beginPath(); p.quad.forEach(([x, y], i) => { const X = x + (i === 0 || i === 3 ? -2 : 2), Y = y + (i < 2 ? -1 : 2); if (i) m.lineTo(X, Y); else m.moveTo(X, Y); }); m.closePath(); m.fill();
-    m.globalAlpha = 1;
-  }
   for (const [x, y, r, a, gy, rgb] of lights) {
     const s = Math.min(1, a * 1.5), R = r;
     const gr = m.createRadialGradient(x, y, 0, x, y, R);
@@ -63,16 +78,6 @@ export function indoorLight(ctx, { place, w, h, hour, share = 0, now = 0, calm =
   ctx.globalCompositeOperation = "multiply";
   ctx.drawImage(c, 0, 0, W, H);
   ctx.globalCompositeOperation = "overlay"; ctx.globalAlpha = 0.12; ctx.drawImage(ctx.canvas, 0, 0); ctx.globalAlpha = 1; // (richer colour)
-  // the sun's patch again, over the lit room: light can't make the floor brighter than its own colour in the light
-  // map, so the patch also lifts it here (soft light, then a little screen), a soft rim first
-  for (const p of patches) {
-    const shape = (grow) => { ctx.beginPath(); p.quad.forEach(([x, y], i) => { const X = (x + (i === 0 || i === 3 ? -grow : grow)) * px, Y = (y + (i < 2 ? -grow / 2 : grow)) * px; if (i) ctx.lineTo(X, Y); else ctx.moveTo(X, Y); }); ctx.closePath(); };
-    const gr = ctx.createLinearGradient(0, p.quad[0][1] * px, 0, p.quad[3][1] * px);
-    gr.addColorStop(0, `rgba(${p.rgb}, ${Math.min(1, p.a * 1.6)})`); gr.addColorStop(1, `rgba(${p.rgb}, ${Math.min(1, p.a * 0.7)})`);
-    ctx.fillStyle = gr;
-    for (const [grow, op, k] of [[3, "soft-light", 0.45], [0, "soft-light", 1], [0, "screen", 0.3]]) { ctx.globalCompositeOperation = op; ctx.globalAlpha = k; shape(grow); ctx.fill(); }
-    ctx.globalAlpha = 1;
-  }
   // the air round each flame
   ctx.globalCompositeOperation = "lighter";
   const night = Math.min(1, share);

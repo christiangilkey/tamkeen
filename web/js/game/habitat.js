@@ -83,7 +83,7 @@ import { darkAt, hourOf, isNight, nightShare, rainyOn } from "./daylight.js";
 import { calm, glows, lightHook, nightShade, rainDrops, rainShade } from "./daylight-ui.js";
 import { FRAME_MIN_MS, frameWatch, lightingLevel, stepDown, upLevel as lightUpLevel } from "./lighting.js";
 import { finish as lightFinish, lightMap } from "./lighting-ui.js";
-import { indoorLight } from "./indoor-ui.js";
+import { floorLight, indoorLight } from "./indoor-ui.js";
 import { DECALS, ORNAMENTS, PROPS, ROOFS, ROOF_EXTRAS, SHEETS, TILE, drawCorners, propFrame, roofRows } from "./battlemap.js";
 import { marketStall } from "./market.js";
 import { VIEW_FILES, drawView, viewLights } from "./roomview.js";
@@ -1522,6 +1522,8 @@ export function habitat() {
         if (kl.start && kl.round < KNOCK_SOUNDS && n !== knockSounded && !document.hidden) { knockSounded = n; sfx("knock"); }
       }
       if (dark && indoorLv(now) === "off") nightShade(ctx, 0, 0, W, H, dark * 0.45); // (indoors, lamps: less dark)
+      // (lit inside: the window's sun on the floor, before the furniture and the creature stand on it)
+      else floorLight(ctx, { place: "room", hour, share: nightShare(hour), lv: indoorLv(now) });
     }
 
     ctx.save();

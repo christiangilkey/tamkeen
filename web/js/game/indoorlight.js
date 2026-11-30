@@ -40,7 +40,8 @@ export const PLACES = {
       { kind: "fire", x: 46, y: 70, gy: 92 },
       { kind: "candle", x: 17, y: 35 }, { kind: "candle", x: 76, y: 35 },
     ],
-    windows: [{ x0: 116, y0: 18, x1: 198, y1: 60, floor: 96 }],
+    // (its glass: four panes between the thick bars, room.png; the floor meets the back wall at row 84)
+    windows: [{ x0: 119, y0: 22, x1: 195, y1: 57, floorLine: 84, panes: [[119, 22, 154, 36], [158, 22, 195, 36], [119, 40, 154, 57], [158, 40, 195, 57]] }],
   },
   // the championship hall (hall.js: 20 x 9 tiles of 16; braziers 16 x 32 standing on their foot tile, the fire at the top)
   hall: {
@@ -56,7 +57,8 @@ export const PLACES = {
       { kind: "fire", x: 58, y: 100, gy: 122 },
       ...[[29, 61], [83, 61], [122, 49], [251, 49], [319, 87]].map(([x, y]) => ({ kind: "candle", x: x + 2, y: y + 3 })),
     ],
-    windows: [{ x0: 139, y0: 35, x1: 177, y1: 77, floor: 130 }],
+    // (its four panes, the art chat's window_*.png; the floor meets the wainscot at row 118)
+    windows: [{ x0: 139, y0: 35, x1: 177, y1: 77, floorLine: 118, panes: [[139, 35, 156, 54], [160, 35, 177, 54], [139, 58, 156, 77], [160, 58, 177, 77]] }],
   },
 };
 
@@ -99,9 +101,15 @@ export function placeLights(place, { now = 0, share = 0, style = STYLE, calm = f
   });
 }
 
-/** The day's light through a window onto the floor (decision 3: A none, B a patch of sun, C a patch and a beam):
- * [{ quad: [[x, y] x 4] on the floor, rgb, a, beam: bool, from: the window }]. The patch slides with the hour: the sun
- * low in the east at 7 throws it far one way, at 17 the other. At night a faint blue patch of moonlight. */
+/** The day's light through a window onto the floor (decision 3: A none, B a patch of sun, C a patch and a beam). The
+ * owner, 2026-11-30: "the creature is walking in front of the light while the light is coming from the window but the
+ * light is shown in front of the creature", and the patch should follow from the window: each pane of the glass is
+ * cast onto the floor from the foot of the back wall (`floorLine`): a point `up` pixels above the floor line lands
+ * `up * deep` rows into the room (the sun high: close to the wall; low: far out) and `up * slant` to the side (away from
+ * the sun: one way in the morning, the other in the evening), so the window's light lies on the floor in front of it,
+ * its panes and bars and all, longer and golden late in the day. At night a faint patch of moonlight, straight out.
+ * Returns [{ quad: [[x, y] x 4], rgb, a, beam, from: the window }], one to each pane. indoor-ui.js draws them on the
+ * floor, under whatever stands on it. */
 export function windowLight(place, hour, share, style = STYLE) {
   const P = PLACES[place];
   if (!P || style.window === "A") return [];
@@ -112,15 +120,14 @@ export function windowLight(place, hour, share, style = STYLE) {
   const rgb = day > 0.5 ? mix([255, 240, 210], [255, 188, 120], golden).map(Math.round) : [150, 170, 230];
   const a = day > 0.02 ? 0.42 * day * (0.6 + 0.4 * g.sun) + 0.14 * golden : 0.1 * clamp(share);
   if (!(a > 0.02)) return [];
-  return P.windows.map((w) => {
-    const wide = w.x1 - w.x0, deep = Math.max(6, (w.y1 - w.y0) * (w.door ? 0.35 : 0.55)) * (1 + golden * 0.6);
-    const shift = -lean * (14 + golden * 18); // (the patch falls away from the sun)
-    const y0 = w.floor, y1 = w.floor + deep;
-    return {
-      quad: [[w.x0 + shift * 0.4, y0], [w.x1 + shift * 0.4, y0], [w.x1 + shift, y1], [w.x0 + shift, y1]].map(([x, y]) => [Math.round(x), Math.round(y)]),
-      rgb, a: a * (w.door ? 0.7 : 1), beam: style.window === "C" && day > 0.3, from: w,
-    };
-  });
+  const sunny = day > 0.5;
+  const deep = sunny ? lerp(0.95, 0.4, clamp(g.sun)) : 0.6, slant = sunny ? -lean * 0.55 : 0;
+  const out = [];
+  for (const w of P.windows) for (const [x0, y0, x1, y1] of w.panes) {
+    const cast = ([x, y]) => { const up = w.floorLine - y; return [Math.round(x + up * slant), Math.round(w.floorLine + up * deep)]; };
+    out.push({ quad: [[x0, y0], [x1, y0], [x1, y1], [x0, y1]].map(cast), rgb, a, beam: style.window === "C" && day > 0.3, from: w });
+  }
+  return out;
 }
 
 /** The tavern's window by the time of day (the art chat's panes, 39 x 43 laid at 139, 35 over room.png, whose own panes
