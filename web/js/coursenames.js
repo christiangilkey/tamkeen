@@ -50,7 +50,47 @@ export const COURSE_VARIETIES = [
   "Central Catalan (Barcelona), in the current spelling (2017 rules: soc, dona)", "Iranian Persian (standard written)",
   "Everyday Hindi (India), in Devanagari",
 ];
-const VARIETIES = new Set(COURSE_VARIETIES), TITLE_KEYS = new Set(COURSE_TITLE_KEYS);
+// Content → Grammar's courses explained in English (docs/grammar/en-*/course.json; the ones for speakers of another
+// language, "ar-en", are written in it already): their titles by keys of their own too, and the varieties only they have.
+const GRAMMAR = "Grammar course title: ";
+export const GRAMMAR_TITLE_KEYS = [
+  "Grammar course title: Arabic grammar",
+  "Grammar course title: Egyptian grammar",
+  "Grammar course title: Levantine grammar",
+  "Grammar course title: Gulf Arabic grammar",
+  "Grammar course title: Iraqi Arabic grammar",
+  "Grammar course title: Moroccan grammar",
+  "Grammar course title: Spanish grammar",
+  "Grammar course title: German grammar",
+  "Grammar course title: French grammar",
+  "Grammar course title: Italian grammar",
+  "Grammar course title: Portuguese grammar",
+  "Grammar course title: Russian grammar",
+  "Grammar course title: Chinese grammar",
+  "Grammar course title: Japanese grammar",
+  "Grammar course title: Korean grammar",
+  "Grammar course title: Thai grammar",
+  "Grammar course title: Tagalog grammar",
+  "Grammar course title: Bisaya grammar",
+  "Grammar course title: Catalan grammar",
+  "Grammar course title: Persian grammar",
+  "Grammar course title: Hindi grammar",
+];
+export const GRAMMAR_VARIETIES = [
+  "Levantine Arabic (Damascus and Beirut)", "Iraqi Arabic, Baghdad style", "Mexican Spanish", "Italian (Italy)",
+  "Brazilian Portuguese (você)", "Standard Japanese", "Standard Korean (Seoul), polite 해요 style", "Central Catalan",
+];
+
+const VARIETIES = new Set([...COURSE_VARIETIES, ...GRAMMAR_VARIETIES]), TITLE_KEYS = new Set(COURSE_TITLE_KEYS);
+const GRAMMAR_KEYS = new Set(GRAMMAR_TITLE_KEYS);
+
+/** A grammar course's title in the app's language (as it is when it has no translation or isn't listed above: the
+ * courses written in another language already). */
+export function grammarTitle(title) {
+  if (!GRAMMAR_KEYS.has(GRAMMAR + title)) return title;
+  const out = t(GRAMMAR + title);
+  return out.startsWith(GRAMMAR) ? title : out;
+}
 
 /** A course's title in the app's language (as it is when it has no translation or isn't listed above). */
 export function courseTitle(title) {
@@ -59,5 +99,6 @@ export function courseTitle(title) {
   return out.startsWith(TITLE) ? title : out;
 }
 
-/** A course's variety in the app's language (as it is, if it isn't listed above). */
+/** A course's variety (a word course's or a grammar course's) in the app's language (as it is, if it isn't listed
+ * above). */
 export const courseVariety = (v) => (VARIETIES.has(v) ? t(v) : v);

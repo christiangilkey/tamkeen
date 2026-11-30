@@ -1,0 +1,31 @@
+# Content → Grammar in the app's language (the main chat, 2026-11-30): each grammar course's title (its own
+# key, "Grammar course title: …") and the varieties only the grammar courses have (web/js/coursenames.js).
+f0b6cf6d 阿拉伯语语法
+5a8cf5be 埃及方言语法
+dcda3206 黎凡特方言语法
+2f83c48d 海湾阿拉伯语语法
+3961e8d8 伊拉克阿拉伯语语法
+6c324afc 摩洛哥方言语法
+206f53c5 西班牙语语法
+9a1fd3fe 德语语法
+c298e439 法语语法
+fede0124 意大利语语法
+90545c20 葡萄牙语语法
+c1801452 俄语语法
+57b1cc0f 汉语语法
+40f3f144 日语语法
+c04a535b 韩语语法
+6efb6c2e 泰语语法
+a22f93ff 他加禄语语法
+57cbf39e 比萨扬语语法
+52589d57 加泰罗尼亚语语法
+697d9ed6 波斯语语法
+2631fe8d 印地语语法
+e69677f1 黎凡特阿拉伯语（大马士革和贝鲁特）
+6cdcdb5b 伊拉克阿拉伯语，巴格达风格
+b1f404ca 墨西哥西班牙语
+b9bc30a5 意大利语（意大利）
+9862b7c3 巴西葡萄牙语（você）
+0cb105bf 标准日语
+57aee7b0 标准韩语（首尔），礼貌的 해요 体
+b7b5d8e3 中部加泰罗尼亚语

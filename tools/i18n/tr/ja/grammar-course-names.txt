@@ -1,0 +1,31 @@
+# Content → Grammar in the app's language (the main chat, 2026-11-30): each grammar course's title (its own
+# key, "Grammar course title: …") and the varieties only the grammar courses have (web/js/coursenames.js).
+f0b6cf6d アラビア語の文法
+5a8cf5be エジプト方言の文法
+dcda3206 レバント方言の文法
+2f83c48d 湾岸アラビア語の文法
+3961e8d8 イラク方言の文法
+6c324afc モロッコ方言の文法
+206f53c5 スペイン語の文法
+9a1fd3fe ドイツ語の文法
+c298e439 フランス語の文法
+fede0124 イタリア語の文法
+90545c20 ポルトガル語の文法
+c1801452 ロシア語の文法
+57b1cc0f 中国語の文法
+40f3f144 日本語の文法
+c04a535b 韓国語の文法
+6efb6c2e タイ語の文法
+a22f93ff タガログ語の文法
+57cbf39e ビサヤ語の文法
+52589d57 カタルーニャ語の文法
+697d9ed6 ペルシャ語の文法
+2631fe8d ヒンディー語の文法
+e69677f1 レバント・アラビア語（ダマスカスとベイルート）
+6cdcdb5b イラク・アラビア語、バグダッド風
+b1f404ca メキシコのスペイン語
+b9bc30a5 イタリア語（イタリア）
+9862b7c3 ブラジルのポルトガル語（você）
+0cb105bf 標準語
+57aee7b0 標準韓国語（ソウル）、丁寧な 해요 体
+b7b5d8e3 中部カタルーニャ語

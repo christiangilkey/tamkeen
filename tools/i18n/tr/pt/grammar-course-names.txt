@@ -1,0 +1,31 @@
+# Content → Grammar in the app's language (the main chat, 2026-11-30): each grammar course's title (its own
+# key, "Grammar course title: …") and the varieties only the grammar courses have (web/js/coursenames.js).
+f0b6cf6d Gramática do árabe
+5a8cf5be Gramática do egípcio
+dcda3206 Gramática do levantino
+2f83c48d Gramática do árabe do Golfo
+3961e8d8 Gramática do árabe iraquiano
+6c324afc Gramática do marroquino
+206f53c5 Gramática do espanhol
+9a1fd3fe Gramática do alemão
+c298e439 Gramática do francês
+fede0124 Gramática do italiano
+90545c20 Gramática do português
+c1801452 Gramática do russo
+57b1cc0f Gramática do chinês
+40f3f144 Gramática do japonês
+c04a535b Gramática do coreano
+6efb6c2e Gramática do tailandês
+a22f93ff Gramática do tagalo
+57cbf39e Gramática do bisaya
+52589d57 Gramática do catalão
+697d9ed6 Gramática do persa
+2631fe8d Gramática do hindi
+e69677f1 Árabe levantino (Damasco e Beirute)
+6cdcdb5b Árabe iraquiano, no estilo de Bagdá
+b1f404ca Espanhol mexicano
+b9bc30a5 Italiano (Itália)
+9862b7c3 Português brasileiro (você)
+0cb105bf Japonês padrão
+57aee7b0 Coreano padrão (Seul), estilo educado 해요
+b7b5d8e3 Catalão central

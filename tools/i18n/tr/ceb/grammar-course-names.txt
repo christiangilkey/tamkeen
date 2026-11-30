@@ -1,0 +1,31 @@
+# Content → Grammar in the app's language (the main chat, 2026-11-30): each grammar course's title (its own
+# key, "Grammar course title: …") and the varieties only the grammar courses have (web/js/coursenames.js).
+f0b6cf6d Gramatika sa Arabic
+5a8cf5be Gramatika sa Egyptian
+dcda3206 Gramatika sa Levantine
+2f83c48d Gramatika sa Gulf Arabic
+3961e8d8 Gramatika sa Iraqi Arabic
+6c324afc Gramatika sa Moroccan
+206f53c5 Gramatika sa Espanyol
+9a1fd3fe Gramatika sa Aleman
+c298e439 Gramatika sa Pranses
+fede0124 Gramatika sa Italyano
+90545c20 Gramatika sa Portuges
+c1801452 Gramatika sa Ruso
+57b1cc0f Gramatika sa Intsik
+40f3f144 Gramatika sa Hapon
+c04a535b Gramatika sa Koreano
+6efb6c2e Gramatika sa Thai
+a22f93ff Gramatika sa Tagalog
+57cbf39e Gramatika sa Binisaya
+52589d57 Gramatika sa Catalan
+697d9ed6 Gramatika sa Persian
+2631fe8d Gramatika sa Hindi
+e69677f1 Levantine nga Arabic (Damascus ug Beirut)
+6cdcdb5b Iraqi nga Arabic, estilo sa Baghdad
+b1f404ca Espanyol sa Mexico
+b9bc30a5 Italyano (Italy)
+9862b7c3 Portuges sa Brazil (você)
+0cb105bf Standard nga Hapon
+57aee7b0 Standard nga Koreano (Seoul), matinahuron nga estilo 해요
+b7b5d8e3 Central Catalan

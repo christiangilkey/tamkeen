@@ -14810,6 +14810,151 @@
   "f": "web/js/coursenames.js"
  },
  {
+  "id": "f0b6cf6d",
+  "k": "Grammar course title: Arabic grammar",
+  "f": "web/js/coursenames.js"
+ },
+ {
+  "id": "5a8cf5be",
+  "k": "Grammar course title: Egyptian grammar",
+  "f": "web/js/coursenames.js"
+ },
+ {
+  "id": "dcda3206",
+  "k": "Grammar course title: Levantine grammar",
+  "f": "web/js/coursenames.js"
+ },
+ {
+  "id": "2f83c48d",
+  "k": "Grammar course title: Gulf Arabic grammar",
+  "f": "web/js/coursenames.js"
+ },
+ {
+  "id": "3961e8d8",
+  "k": "Grammar course title: Iraqi Arabic grammar",
+  "f": "web/js/coursenames.js"
+ },
+ {
+  "id": "6c324afc",
+  "k": "Grammar course title: Moroccan grammar",
+  "f": "web/js/coursenames.js"
+ },
+ {
+  "id": "206f53c5",
+  "k": "Grammar course title: Spanish grammar",
+  "f": "web/js/coursenames.js"
+ },
+ {
+  "id": "9a1fd3fe",
+  "k": "Grammar course title: German grammar",
+  "f": "web/js/coursenames.js"
+ },
+ {
+  "id": "c298e439",
+  "k": "Grammar course title: French grammar",
+  "f": "web/js/coursenames.js"
+ },
+ {
+  "id": "fede0124",
+  "k": "Grammar course title: Italian grammar",
+  "f": "web/js/coursenames.js"
+ },
+ {
+  "id": "90545c20",
+  "k": "Grammar course title: Portuguese grammar",
+  "f": "web/js/coursenames.js"
+ },
+ {
+  "id": "c1801452",
+  "k": "Grammar course title: Russian grammar",
+  "f": "web/js/coursenames.js"
+ },
+ {
+  "id": "57b1cc0f",
+  "k": "Grammar course title: Chinese grammar",
+  "f": "web/js/coursenames.js"
+ },
+ {
+  "id": "40f3f144",
+  "k": "Grammar course title: Japanese grammar",
+  "f": "web/js/coursenames.js"
+ },
+ {
+  "id": "c04a535b",
+  "k": "Grammar course title: Korean grammar",
+  "f": "web/js/coursenames.js"
+ },
+ {
+  "id": "6efb6c2e",
+  "k": "Grammar course title: Thai grammar",
+  "f": "web/js/coursenames.js"
+ },
+ {
+  "id": "a22f93ff",
+  "k": "Grammar course title: Tagalog grammar",
+  "f": "web/js/coursenames.js"
+ },
+ {
+  "id": "57cbf39e",
+  "k": "Grammar course title: Bisaya grammar",
+  "f": "web/js/coursenames.js"
+ },
+ {
+  "id": "52589d57",
+  "k": "Grammar course title: Catalan grammar",
+  "f": "web/js/coursenames.js"
+ },
+ {
+  "id": "697d9ed6",
+  "k": "Grammar course title: Persian grammar",
+  "f": "web/js/coursenames.js"
+ },
+ {
+  "id": "2631fe8d",
+  "k": "Grammar course title: Hindi grammar",
+  "f": "web/js/coursenames.js"
+ },
+ {
+  "id": "e69677f1",
+  "k": "Levantine Arabic (Damascus and Beirut)",
+  "f": "web/js/coursenames.js"
+ },
+ {
+  "id": "6cdcdb5b",
+  "k": "Iraqi Arabic, Baghdad style",
+  "f": "web/js/coursenames.js"
+ },
+ {
+  "id": "b1f404ca",
+  "k": "Mexican Spanish",
+  "f": "web/js/coursenames.js"
+ },
+ {
+  "id": "b9bc30a5",
+  "k": "Italian (Italy)",
+  "f": "web/js/coursenames.js"
+ },
+ {
+  "id": "9862b7c3",
+  "k": "Brazilian Portuguese (você)",
+  "f": "web/js/coursenames.js"
+ },
+ {
+  "id": "0cb105bf",
+  "k": "Standard Japanese",
+  "f": "web/js/coursenames.js"
+ },
+ {
+  "id": "57aee7b0",
+  "k": "Standard Korean (Seoul), polite 해요 style",
+  "f": "web/js/coursenames.js"
+ },
+ {
+  "id": "b7b5d8e3",
+  "k": "Central Catalan",
+  "f": "web/js/coursenames.js"
+ },
+ {
   "id": "7d390e86",
   "k": "The audio for these words came down incomplete.",
   "f": "web/js/coursepacks.js"
