@@ -657,7 +657,11 @@ export function openPond(opts = {}) {
       if (!boat) ctx.drawImage(art[sc.emote.id], ex, ey);
       else { ctx.save(); ctx.translate(Math.round(ex), Math.round(ey)); ctx.scale(K, K); ctx.drawImage(art[sc.emote.id], 0, 0); ctx.restore(); }
     }
-    if (rain) rainDrops(ctx, art.rain, 0, 0, W, H, now); // (the village's rain, over it all; still with "reduce motion")
+    if (rain) { // the village's rain, over it all (still with "reduce motion"): rings on the water, nothing on the far backdrop, the drops
+      // near a lit lamp (the scene's, the dock's) warm after dark
+      const lit = nightShare(hour), lamps = [...(SCENE_LIGHTS[pond.scene] || []).map(([x, y, r, a]) => [x, y - LIFT, r, a * lit]), ...(aboard() ? [] : [[DOCK[0] + DOCK_LAMP[0], DOCK[1] + DOCK_LAMP[1], 24, 0.55 * lit]])];
+      rainDrops(ctx, art.rain, 0, 0, W, H, now, { surface: (x, y) => (y >= WATER_Y ? "water" : null), lights: lamps, dark: lit });
+    }
   }
 
   // ----- casting -----

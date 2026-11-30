@@ -536,6 +536,12 @@ export function habitat() {
     return lightLv;
   };
   const lightWatch = frameWatch();
+  /** What a raindrop lands on at (x, y) of the scene: rings on the pond and the sea, splashes on everything else. */
+  const rainSurface = (x, y) => {
+    const m = sceneMap(), tx = Math.floor(x / TILE), ty = Math.floor(y / TILE);
+    const id = m && m.tiles ? m.tiles[ty * m.cols + tx] : null;
+    return id === "shallows" || id === "deep_water" ? "water" : "ground";
+  };
   const fogHere = (p) => ((p.view === "trail" ? inTrail() : p.view === "cave" ? inCave() : p.view === "cove" ? inCove() : false)
     ? fogStrength(glyphHere().known, p.at, hasChapter(game, p.chapter)) : 0);
   if ((view === "trail" || view === "cave") && !trailOn()) view = "yard";
@@ -1453,7 +1459,7 @@ export function habitat() {
     }
     // (in the room only the far view shows, through the window and the doorway, then the room over it)
     if (inRoom()) drawHillsFront();
-    if (art.rain && rainy() && !outside()) rainDrops(ctx, art.rain, 0, 0, W, H, now); // (not indoors; outside it falls over everything, below)
+    if (art.rain && rainy() && !outside()) rainDrops(ctx, art.rain, 0, 0, W, H, now, { splash: false }); // (not indoors: only seen through the window; outside it falls over everything, below)
     if (dark && !outside()) nightShade(ctx, 0, 0, W, H, dark); // (outside: over everything, below)
     if (doorT > 0) doorT -= dt;
     if (inRoom() && art.room) {
@@ -1624,12 +1630,14 @@ export function habitat() {
     // light of every lamp, lantern and lit window (nightLights, asked for them without drawing).
     const lv = outside() && !inHall() && !inCave() ? lightLevel(now) : "off";
     litNow = lv !== "off";
-    if (lv !== "off") {
-      const lights = [];
+    const lights = []; // (the lamps and lit windows: for the light map, and on a rainy night for the drops near them)
+    if (dark && outside() && !inHall() && !inCave() && (lv !== "off" || rainy())) {
       lightHook.collect = lights;
       const ga = ctx.globalAlpha;
       ctx.globalAlpha = 0; // (anything nightLights draws itself, the lighthouse's beam, stays unseen this time)
-      try { if (dark) nightLights(dark); } finally { lightHook.collect = null; ctx.globalAlpha = ga; }
+      try { nightLights(dark); } finally { lightHook.collect = null; ctx.globalAlpha = ga; }
+    }
+    if (lv !== "off") {
       lightMap(ctx, { w: W, h: H, cam: cam(), hour, lights, share: nightShare(hour), rain: rainy(), now, calm: calm(), lv });
     } else if (dark && outside() && !inCave()) nightShade(ctx, cam(), 0, W, H, inHall() ? dark * 0.45 : dark);
     if (outside() && !inHall() && !inCave() && rainy()) { // the rain: a grey sky over the whole scene, as the night is (every building, prop,
@@ -1643,7 +1651,7 @@ export function habitat() {
         nightLights(dark); // (then the lights on top, so they stay bright)
       } finally { lightHook.halo = false; }
     }
-    if (outside() && !inHall() && !inCave() && rainy() && art.rain) rainDrops(ctx, art.rain, cam(), 0, W, H, now); // (still with "reduce motion")
+    if (outside() && !inHall() && !inCave() && rainy() && art.rain) rainDrops(ctx, art.rain, cam(), 0, W, H, now, { surface: rainSurface, lights, dark: nightShare(hour) }); // (still with "reduce motion")
     if (outside() && !inHall() && !inCave() && farmOn()) { ctx.save(); ctx.translate(cam(), 0); seasonOverlay(now); ctx.restore(); } // (prototype "farm")
     if (inYard() && festOn()) festivalOverlay(ctx, { img: yimg, cam: cam(), w: W, h: H, dark, t: now }); // (the festival's snow or petals, its fireworks after dark)
     if (inCave()) caveLight(ctx, { now, w: W, h: H, known: glyphHere().known || 0, tablets: glyphHere().tablets, minis: glyphHere().mini || [] }); // (always dark in there: its own light)
@@ -1962,6 +1970,10 @@ export function habitat() {
     const look = { spring: [18, ["#ffc8dc", "#ffe0ea", "#f8a8c8"], 0.6], summer: [7, ["#fff4b0", "#ffe680"], 0.25],
       autumn: [16, ["#e8782a", "#c8501a", "#f0a838"], 0.8], winter: [30, ["#ffffff", "#e8f0ff"], 0.5] }[season];
     const [n, colours, sway] = look;
+    // (a rainy day brings the leaves, petals and flakes down: no drifting specks over the rain, the owner, 2026-11-30, of
+    // the rain's "stray orange specks"; after dark they dim with the night instead of glowing over it)
+    if (rainy()) return;
+    ctx.globalAlpha = 1 - nightShare(hourOf()) * 0.65;
     for (let i = 0; i < n; i++) {
       const speed = 9 + (i * 7) % 11;
       const y = ((now / 1000) * speed + i * 37) % (H + 10) - 5;
@@ -1970,6 +1982,7 @@ export function habitat() {
       ctx.fillRect(Math.round(x), Math.round(y), season === "summer" ? 1 : 2, season === "autumn" ? 1 : 2);
       if (season === "autumn") ctx.fillRect(Math.round(x) + 1, Math.round(y) + 1, 1, 1);
     }
+    ctx.globalAlpha = 1;
   }
   /** A spot of the field tapped (the creature has walked there): plant, water, harvest, or how it is doing. */
   let spotFlash = null; // {key, until}: the spot just tapped, outlined for a moment

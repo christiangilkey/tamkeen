@@ -87,8 +87,57 @@ test("one clock for all three: the village, the farm page and the pond draw from
   assert.ok(fish.lastIndexOf("rainDrops(ctx, art.rain") > fish.lastIndexOf("drawLine(tip, ["));
 });
 
-test("reduce motion: the rain hangs still", () => {
+// The rain, drawn on a stand-in canvas that keeps what is drawn (the owner, 2026-11-30: "I feel like the old rain looks
+// bad": a neon tile read as static).
+const fakeCtx = () => {
+  const rects = [];
+  const ctx = { fillStyle: "", globalCompositeOperation: "source-over", save() {}, restore() {}, fillRect(x, y, w, h) { rects.push({ x, y, w, h, style: ctx.fillStyle }); } };
+  return { ctx, rects };
+};
+const rainAt = async (now, opts = {}, reduce = false) => {
+  globalThis.matchMedia = () => ({ matches: reduce });
+  const { rainDrops } = await import("../../web/js/game/daylight-ui.js");
+  const { ctx, rects } = fakeCtx();
+  rainDrops(ctx, null, 0, 0, 320, 144, now, opts);
+  delete globalThis.matchMedia;
+  return rects;
+};
+const rgbaOf = (s) => (s.match(/[\d.]+/g) || []).map(Number);
+
+test("reduce motion: the rain hangs still, and nothing splashes", async () => {
+  assert.match(src("daylight-ui.js"), /prefers-reduced-motion: reduce/);
+  const a = await rainAt(1000, {}, true), b = await rainAt(5000, {}, true);
+  assert.deepEqual(a, b);
+  assert.ok(a.length > 50, "the streaks are still there");
+  const moving = await rainAt(1000), later = await rainAt(1300);
+  assert.notDeepEqual(moving, later, "it falls otherwise");
+});
+
+test("the rain: pale blue-grey streaks at two depths in whole pixels, splashes on the ground, rings on water, no neon", async () => {
+  const rects = await rainAt(123456);
+  for (const r of rects) {
+    assert.ok(Number.isInteger(r.x) && Number.isInteger(r.y) && Number.isInteger(r.w) && Number.isInteger(r.h), "whole art pixels: crisp");
+    const [R, G, B, A] = rgbaOf(r.style);
+    assert.ok(B >= G && G >= R - 10 && B - R <= 60, `blue-grey, not cyan or purple: ${r.style}`);
+    assert.ok(A <= 0.9);
+  }
+  const alphas = new Set(rects.filter((r) => r.h > 1).map((r) => rgbaOf(r.style)[3]));
+  assert.ok(alphas.size >= 2, "two depths: the far ones fainter");
+  assert.ok(rects.length < 600, "fewer than the old tile's evenly spread dashes");
+  const water = await rainAt(123456, { surface: () => "water" }), none = await rainAt(123456, { surface: () => null });
+  assert.ok(water.length > none.length, "rings where drops hit the water");
+  const warm = await rainAt(123456, { lights: [[160, 72, 400, 1]] });
+  assert.ok(warm.some((r) => rgbaOf(r.style)[0] > rgbaOf(r.style)[2]), "drops near a lit lamp catch its warm light");
+  const dry = await rainAt(123456, { splash: false });
+  assert.ok(dry.length < rects.length, "no splashes through the cottage's window");
+});
+
+const h0 = () => src("habitat.js");
+test("a rainy sky: cooler and a little darker, not a flat grey sheet", () => {
   const ui = src("daylight-ui.js");
-  assert.match(ui, /prefers-reduced-motion: reduce/);
-  assert.match(ui, /const fall = calm\(\) \? 0 :/);
+  assert.match(ui, /globalCompositeOperation = "source-atop";\n  ctx\.fillStyle = RAIN_TINT;/, "only over what is drawn: a layer of its own (the pond's front) stays see-through");
+  assert.match(h0(), /if \(rainy\(\)\) return;\n    ctx\.globalAlpha = 1 - nightShare/, "no leaves or petals drifting over the rain");
+  const h = src("habitat.js"), fish = src("fishing-ui.js");
+  assert.match(h, /rainDrops\(ctx, art\.rain, cam\(\), 0, W, H, now, \{ surface: rainSurface, lights, dark: nightShare\(hour\) \}\)/);
+  assert.match(fish, /rainDrops\(ctx, art\.rain, 0, 0, W, H, now, \{ surface: \(x, y\) => \(y >= WATER_Y \? "water" : null\)/);
 });
