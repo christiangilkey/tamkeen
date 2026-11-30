@@ -61,7 +61,7 @@ import { after as decorAfter, drawPiece as drawDecorPiece, drawRoom as drawDecor
 import { mountStamps } from "./stamps-ui.js";
 import { SHRINE } from "./yard.js";
 import { BOAT_YARD, COTTAGE, PIER_CHAIR, PIER_RIPPLES, TROPHY_POST, YARD_DOOR_SPOT, YARD_EGG, boatAt, cameraFor, decorSpot, plotSpot, stationAt, stationById, tankSpot, tapYard, thingSpot, yardBlocked, yardMap, yardWalk } from "./yard.js";
-import { openTrophy, trophyAt, trophyOn, trophyScene } from "./trophy-ui.js";
+import { openTrophy, trophyAt, trophyLine, trophyOn, trophyScene } from "./trophy-ui.js";
 import { HOME_POND, boatOn, boatPond } from "./boat.js";
 import { boatGlows, boatScene } from "./boat-ui.js";
 import { CAVE_IN, CAVE_UP, CAVE_WALK, GLYPH_FRONT, MOUTH_SPOT, NORTH_TOP, TRAIL_IN, TRAIL_UP, TRAIL_WALK, caveBlocked, caveMap, onNorthPath, tabletFront,
@@ -163,6 +163,8 @@ export function habitat() {
         <button type="button" class="hud-aq" id="g-aquarium" hidden>
           <span class="hud-aq-head"><span class="hud-aq-word">Aquarium</span><span class="hud-aq-n" translate="no"></span></span>
           <span class="hud-aq-tank"></span>
+          <span class="hud-aq-week" hidden><span class="hud-aq-week-k">Biggest catch this week</span><span class="hud-aq-week-v"><bdi class="hud-aq-who" translate="no"></bdi><span class="hud-aq-what"></span><bdi class="hud-aq-long" dir="ltr" translate="no"></bdi></span></span>
+          <span class="hud-aq-none" hidden>No catch this week yet</span>
           <span class="hud-aq-empty" hidden>Keep your best fish here. Your friends can see your aquarium.</span></button>
       </div>
     </div>
@@ -367,8 +369,14 @@ export function habitat() {
   function paintAquarium() {
     const F = fishingOf(game);
     const box = $("#g-aquarium");
+    if (!box) return; // (an answer arriving after the screen has gone)
     box.hidden = !(F.caught > 0 || F.tank.length);
     if (box.hidden) return;
+    // The week's biggest catch by anyone signed in, as at the pier's trophy post (trophy-ui.js trophyLine), in words.
+    const week = trophyOn() ? trophyLine(paintAquarium) : null;
+    box.querySelector(".hud-aq-week").hidden = !(week && week.who);
+    box.querySelector(".hud-aq-none").hidden = !(week && week.none);
+    if (week && week.who) { box.querySelector(".hud-aq-who").textContent = week.who; box.querySelector(".hud-aq-what").textContent = week.what; box.querySelector(".hud-aq-long").textContent = week.long; }
     const key = JSON.stringify(F.tank);
     if (key === tankShown) return;
     tankShown = key;

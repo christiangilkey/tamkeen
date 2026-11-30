@@ -23140,6 +23140,11 @@
   "f": "web/js/game/habitat.js"
  },
  {
+  "id": "c1346369",
+  "k": "No catch this week yet",
+  "f": "web/js/game/habitat.js"
+ },
+ {
   "id": "72ce9e1e",
   "k": "· {0}% to {1}",
   "f": "web/js/game/habitat.js"
@@ -26522,11 +26527,6 @@
  {
   "id": "0c948431",
   "k": "The biggest fish anyone catches this week hangs here, for players who are online and signed in.",
-  "f": "web/js/game/trophy-ui.js"
- },
- {
-  "id": "c1346369",
-  "k": "No catch this week yet",
   "f": "web/js/game/trophy-ui.js"
  },
  {

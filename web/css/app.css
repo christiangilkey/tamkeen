@@ -4092,13 +4092,18 @@ button.fr-boss:focus-visible { outline: 2px solid var(--teal); outline-offset: 4
 /* Home: the aquarium under the Fishing tile (habitat.js paintAquarium): its name and how full it is, then the tank. */
 .habitat .hud-aq { grid-column: 1 / -1; display: flex; flex-direction: column; align-items: stretch; gap: var(--s-8); padding: var(--s-12) var(--s-12) var(--s-16); border: 1px solid var(--line);
   border-radius: var(--r-s); background: var(--surface); color: var(--ink); white-space: normal; min-width: 0; }
-.habitat .hud-aq[hidden], .hud-aq-empty[hidden] { display: none; }
+.habitat .hud-aq[hidden], .hud-aq-empty[hidden], .hud-aq-week[hidden], .hud-aq-none[hidden] { display: none; }
 .habitat .hud-aq:hover { background: var(--surface); border-color: var(--teal); }
 .hud-aq-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s-8); font-size: var(--fs-16); font-weight: 700; }
 .hud-aq-n { color: var(--ink-2); font-size: var(--fs-14); font-weight: 600; font-variant-numeric: tabular-nums; direction: ltr; }
 .hud-aq-tank { display: grid; place-items: center; line-height: 0; min-width: 0; }
 .hud-aq-tank .aq-view { width: 100% !important; max-width: 480px; }
 .hud-aq-empty { color: var(--ink-2); font-size: var(--fs-14); font-weight: 400; line-height: var(--lh-text); text-align: center; }
+/* ...and the week's biggest catch by anyone (the pier's trophy fish), in words: who, the fish, its length. */
+.hud-aq-week { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--s-4) var(--s-12); font-size: var(--fs-14); line-height: var(--lh-text); text-align: start; }
+.hud-aq-week-k, .hud-aq-none { color: var(--ink-2); font-weight: 400; }
+.hud-aq-week-v { display: inline-flex; flex-wrap: wrap; gap: 0 var(--s-8); font-weight: 600; min-width: 0; }
+.hud-aq-none { font-size: var(--fs-14); line-height: var(--lh-text); text-align: center; }
 
 /* ----- Library → Conversation: speaking practice (components/conversepanel.js). Plain surfaces, no shadows. ----- */
 .library.converse-kind .lib-courses, .library:not(.converse-kind) .lib-converse { display: none; }

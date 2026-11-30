@@ -135,3 +135,21 @@ test("my biggest catch of the week is sent when it is caught, and the trophy pos
   assert.match(read("friends-game.js"), /if \(ok\) import\("\.\/trophy-ui\.js"\)\.then\(\(m\) => m\.trophyStale\(\)\)/);
   assert.match(read("trophy-ui.js"), /export function trophyStale\(\) \{ askedAt = 0; \}/);
 });
+
+test("the week's biggest catch is also a line on the Games screen's Aquarium card (the owner, 2026-11-30: he looked for it there)", () => {
+  const ui = read("web/js/game/trophy-ui.js"), hab = read("web/js/game/habitat.js");
+  // in words: who (me as "You"), the kind and its length; "no catch yet"; nothing when it can't be asked
+  assert.match(ui, /export function trophyLine\(changed\) \{\n {2}if \(changed\) lineWatch = changed;\n {2}const s = trophyNow\(\);\n {2}if \(s\.kind === "none"\) return \{ none: true \};\n {2}if \(s\.kind !== "trophy"\) return null;/);
+  assert.match(ui, /who: tr\.me \? t\("You"\) : tr\.username/);
+  assert.match(ui, /for \(const f of listeners\) f\(state\); if \(lineWatch\) lineWatch\(\);/, "the card is painted again when the answer arrives");
+  assert.match(hab, /const week = trophyOn\(\) \? trophyLine\(paintAquarium\) : null;/);
+  assert.match(hab, /<span class="hud-aq-week" hidden><span class="hud-aq-week-k">Biggest catch this week<\/span>/);
+  assert.match(hab, /<bdi class="hud-aq-who" translate="no"><\/bdi>/, "a name is never translated, and keeps its own direction");
+  assert.match(hab, /<bdi class="hud-aq-long" dir="ltr" translate="no"><\/bdi>/, "a length reads left to right in every language (148 cm, never cm 148)");
+  assert.match(hab, /<span class="hud-aq-none" hidden>No catch this week yet<\/span>/);
+  // the line is filled in before the tank's "nothing changed" early return, and a late answer finds no card
+  const paint = hab.slice(hab.indexOf("  function paintAquarium() {"), hab.indexOf('$("#g-aquarium").onclick'));
+  assert.ok(paint.indexOf("trophyLine(paintAquarium)") < paint.indexOf("if (key === tankShown) return;"));
+  assert.match(paint, /if \(!box\) return;/);
+  assert.match(read("web/css/app.css"), /\.hud-aq-week\[hidden\], \.hud-aq-none\[hidden\] \{ display: none; \}/);
+});
