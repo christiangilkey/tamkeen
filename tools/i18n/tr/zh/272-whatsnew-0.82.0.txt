@@ -1,0 +1,4 @@
+# What is new in v0.82.0 (web/js/whatsnew.js).
+68ff849e	户外昼夜都有温暖的光
+2fbffafd	新水族箱和重画的鱼
+29d924d6	泉水小径上的瀑布

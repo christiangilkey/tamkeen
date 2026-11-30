@@ -1,0 +1,4 @@
+# What is new in v0.82.0 (web/js/whatsnew.js).
+68ff849e	Llum càlida, de dia i de nit, a l'exterior
+2fbffafd	Un aquari nou i peixos redibuixats
+29d924d6	Una cascada al camí de la Font

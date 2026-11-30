@@ -1,0 +1,4 @@
+# What is new in v0.82.0 (web/js/whatsnew.js).
+68ff849e	屋外に昼も夜もあたたかい光
+2fbffafd	新しい水槽と描き直した魚
+29d924d6	泉の小道に滝

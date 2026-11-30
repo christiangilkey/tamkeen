@@ -11,7 +11,7 @@ const root = (f) => new URL(`../../${f}`, import.meta.url);
 const read = (f) => readFileSync(root(f), "utf8");
 
 test("only behind the prototype, and a sprite made with it on is kept apart from one made with it off", () => {
-  assert.equal(PROTOTYPES.aquarium_art.released, false);
+  assert.equal(PROTOTYPES.aquarium_art.released, true);
   const art = read("web/js/game/fishart.js");
   assert.match(art, /return REMADE_FISH\.has\(sp\) && feature\("aquarium_art"\) \? `fish\/remade\/\$\{sp\}\.png` : `fish\/\$\{sp\}\.png`;/);
   assert.match(art, /const key = `\$\{sp\}\|\$\{tier\}\|\$\{file\}`;/);

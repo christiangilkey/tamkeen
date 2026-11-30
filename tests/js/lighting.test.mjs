@@ -13,7 +13,7 @@ const mem = new Map();
 globalThis.localStorage = { getItem: (k) => (mem.has(k) ? mem.get(k) : null), setItem: (k, v) => mem.set(k, String(v)), removeItem: (k) => mem.delete(k) };
 
 test("a prototype until the owner releases it", () => {
-  assert.equal(PROTOTYPES.hd_lighting.released, false);
+  assert.equal(PROTOTYPES.hd_lighting.released, true);
   const h = src("game/habitat.js");
   assert.match(h, /feature\("hd_lighting"\) \? lightingLevel\(\) : "off"/);
   assert.match(src("components/gameswitch.js"), /if \(feature\("hd_lighting"\)\)/);

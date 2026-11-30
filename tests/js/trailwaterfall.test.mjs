@@ -11,7 +11,7 @@ const read = (f) => readFileSync(root(f), "utf8");
 const size = (f) => { const png = readFileSync(root(f)); return [png.readUInt32BE(16), png.readUInt32BE(20)]; };
 
 test("a prototype, drawn on the ground after the water tiles, held still with reduce motion", () => {
-  assert.equal(PROTOTYPES.trail_waterfall.released, false);
+  assert.equal(PROTOTYPES.trail_waterfall.released, true);
   const hab = read("web/js/game/habitat.js");
   assert.match(hab, /const waterfallOn = \(\) => trailOn\(\) && feature\("trail_waterfall"\);/);
   assert.match(hab, /yardTile\(ctx, l, c\.x - left, c\.y, f\);\n    \}\n    if \(inTrail\(\) && waterfallOn\(\)\) trailWater\(ctx, yimg, now, left\);/);

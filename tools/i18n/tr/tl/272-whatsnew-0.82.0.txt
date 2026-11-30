@@ -1,0 +1,4 @@
+# What is new in v0.82.0 (web/js/whatsnew.js).
+68ff849e	Mainit na liwanag sa labas, araw at gabi
+2fbffafd	Bagong aquarium at muling iginuhit na mga isda
+29d924d6	Isang talon sa Wellspring Trail

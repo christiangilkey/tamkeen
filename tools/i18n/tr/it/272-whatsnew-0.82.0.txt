@@ -1,0 +1,4 @@
+# What is new in v0.82.0 (web/js/whatsnew.js).
+68ff849e	Luce calda all'aperto, di giorno e di notte
+2fbffafd	Un nuovo acquario e pesci ridisegnati
+29d924d6	Una cascata sul Sentiero della Sorgente

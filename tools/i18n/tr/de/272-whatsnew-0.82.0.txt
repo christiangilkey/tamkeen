@@ -1,0 +1,4 @@
+# What is new in v0.82.0 (web/js/whatsnew.js).
+68ff849e	Warmes Licht draußen, bei Tag und Nacht
+2fbffafd	Ein neues Aquarium und neu gezeichnete Fische
+29d924d6	Ein Wasserfall am Quellpfad

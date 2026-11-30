@@ -1,0 +1,4 @@
+# What is new in v0.82.0 (web/js/whatsnew.js).
+68ff849e	낮과 밤, 바깥에 따뜻한 빛
+2fbffafd	새 수족관과 다시 그린 물고기
+29d924d6	샘물 오솔길에 폭포

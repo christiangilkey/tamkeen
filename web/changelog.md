@@ -14,6 +14,12 @@ The app was called **Arabic Podcast Studio** until v0.8.0.
 
 ## Unreleased
 
+## v0.82.0 — 2026-11-30
+
+- **New:** **Lighting and atmosphere outdoors.** The village, Lantern Cove, the farm and the trail now have warm, changing light: a strong golden afternoon, a cool blue night where each lamp lights the stones around it, soft light shafts, leaf shadows and haze at midday, a gentle sun glint and colour at the screen's edges, the top edge softly out of focus, dust by day and fireflies at night. The pixels stay sharp. Settings → Look → "Lighting effects: Full / Simple / Off"; a phone that can't keep up steps down by itself, and "reduce motion" holds it all still.
+- **Improved:** **A new aquarium and fish.** The aquarium's water is clean and smoothly moving, with rippling light and a shimmering surface, the kelp and sea grass are outlined and sway, and the 11 flattest fish are redrawn with richer shading and scales. Hand-drawn in Aseprite.
+- **Improved:** **A waterfall on the Wellspring Trail.** The stream now comes over the hill's ledge as a moving waterfall with foam, spray and ripples, and flows on past the bridge. Hand-drawn in Aseprite; still with "reduce motion".
+
 ## v0.81.0 — 2026-11-30
 
 - **Improved:** **Muffles talk only when you tap them.** Walking past no longer pops up their lines. Tap a Muffle (or press E or Enter beside it) and it speaks in a smaller bubble above its head, about half as wide as before and slightly see-through so the village shows behind it; it closes after a few seconds, or at once when you tap elsewhere or walk away. The "words you know" count is in a plain font (a 5 no longer looks like an 8), and a long line wraps as one sentence.

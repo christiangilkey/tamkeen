@@ -10,7 +10,7 @@ const read = (f) => readFileSync(root(f), "utf8");
 const SIZES = { aq_floor: [64, 12], aq_kelp: [216, 34], aq_grass: [216, 15], aq_rocks: [30, 16] };
 
 test("a prototype; the old look stays for everyone else and while the pieces load", () => {
-  assert.equal(PROTOTYPES.aquarium_art.released, false);
+  assert.equal(PROTOTYPES.aquarium_art.released, true);
   const aq = read("web/js/game/aquarium.js");
   assert.match(aq, /const art = feature\("aquarium_art"\) \? loadParts\(\) : null;/);
   assert.match(aq, /if \(art && PARTS\.every\(\(n\) => art\[n\]\)\) drawTank\(ctx, w, h, now, art, water\);\s*else \{/);

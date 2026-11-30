@@ -1,0 +1,4 @@
+# What is new in v0.82.0 (web/js/whatsnew.js).
+68ff849e	Luz cálida, de día y de noche, al aire libre
+2fbffafd	Un acuario nuevo y peces redibujados
+29d924d6	Una cascada en el Sendero del Manantial
