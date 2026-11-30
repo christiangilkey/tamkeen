@@ -89,4 +89,6 @@
 /* Dragging the bubbles (prototype "library_physics", components/homemap.js): a finger on a bubble moves it, not the
    page; the one held is drawn above the others and stops its settle animation. */
 .lh-physics .lh-b, .lh-physics .lh-r { touch-action: none; cursor: grab; }
+/* A phone where even the fitted map is taller than the room above the tab bar (homemap.js): up and down scroll the page. */
+.lh-physics.lh-scrolls .lh-b, .lh-physics.lh-scrolls .lh-r { touch-action: pan-y; }
 .lh-held { z-index: 1; cursor: grabbing; animation: none; }

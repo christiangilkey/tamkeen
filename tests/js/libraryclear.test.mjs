@@ -90,9 +90,9 @@ test("dragging: the bubble held stays under the finger while the others make roo
 
 test("the page: words measured as drawn, sized to their text, lines drawn where linksOf says; the drag is a prototype", () => {
   const map = readFileSync(new URL("../../web/js/components/homemap.js", import.meta.url), "utf8");
-  assert.match(map, /lw: words \? words\.offsetWidth : 0, lh: words \? words\.offsetHeight : 0/);
-  assert.match(map, /bodies = arrange\(start\.map\(/);
-  assert.match(map, /for \(const shrink of \[1, 0\.92, 0\.85, 0\.78\]\)/, "circles a little smaller only if nothing else clears it");
+  assert.match(map, /lw: w \? w\.offsetWidth : 0, lh: w \? w\.offsetHeight : 0/);
+  assert.match(map, /got = arrange\(start\.map\(/);
+  assert.match(map, /const got = tryIn\(room, \[1, 0\.92, 0\.85, 0\.78\]\);/, "circles a little smaller only if nothing else clears it");
   assert.match(map, /for \(const link of linksOf\(bodies\)\)/);
   assert.match(map, /const physics = feature\("library_physics"\) && !calm;/, "not with reduced motion");
   assert.match(map, /if \(!was\.moving\) return; \/\/ \(a tap: the link opens as usual\)/);
