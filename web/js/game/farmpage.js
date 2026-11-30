@@ -25,7 +25,7 @@ import { cropIcon, harvestLine, nextSeasonLine, openBarn, openFence, openPlotPla
 import { canHarvest, keepPlan, makeRoom, plantFor, seedFor, setPlan } from "./farmloop.js";
 import { friendOffers, pctLabel } from "./companions.js";
 import { shownCues } from "./cue.js";
-import { drawRing, openCueBox } from "./cue-ui.js";
+import { drawRing, openCueBox, ringsFor } from "./cue-ui.js";
 import { feature } from "../prototype.js";
 /** The farm loop (prototype "farm_loop", farmloop.js): the cards replant by plan, top up seeds, make room in the barn. */
 const loopOn = () => feature("farm_loop");
@@ -157,6 +157,7 @@ export function openFarm({ changed = () => {} } = {}) {
     pips.forEach((p, i) => p.classList.toggle("on", i < Math.min(chain, CHAIN_MAX)));
     $(".farmp-chain b").textContent = chain > 1 ? `×${chain}` : "";
     cues = shownCues(friendOffers(game, garden(game), seed));
+    ringsFor(wrap, cues.map((o) => ({ key: o.key, open: () => { flash = { key: o.plot, until: performance.now() + 420 }; sfx("tick"); friendBox(o); } }))); // (a controller's Y)
     changed();
   }
 
@@ -311,7 +312,7 @@ export function openFarm({ changed = () => {} } = {}) {
     const name = t(o.crop.name);
     const opts = [{ label: t("Plant {0} next", name), sub: o.own ? t("{0} growth here", pctLabel(o.pct)) : t("{0} growth here · a seed from the stand", pctLabel(o.pct)), on: true,
       run: () => { setPlan(game, o.plot, o.crop.id); saveGame(); sfx("tick"); paint(); } }];
-    if (o.was) opts.push({ label: t("Keep {0}", t(o.was.crop.name)), sub: o.was.pct ? t("{0} growth here", pctLabel(o.was.pct)) : t("No friends beside it"),
+    if (o.was) opts.push({ label: t("Plant {0} as usual", t(o.was.crop.name)), sub: o.was.pct ? t("{0} growth here", pctLabel(o.was.pct)) : t("No friends beside it"),
       run: () => { setPlan(game, o.plot, o.was.crop.id); saveGame(); paint(); } });
     openCueBox({ host: $(".farmp"), key: o.key, title: t("A friend for this plot"), art: h(cropIcon(o.crop, 32)),
       text: t("{0} and its neighbours here help each other grow. Your next card plants it.", name), options: opts });

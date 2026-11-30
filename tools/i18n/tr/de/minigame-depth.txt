@@ -32,3 +32,6 @@ ce124bdf	Glücksbringer: dreifaches Glück
 2e1a8050	Glücksbringer: Glück {0}, noch {1}.
 855fbd8d	Glücksbringer: Ab und zu startet ein Wurf {0} Minuten Glück {1}.
 30042acf	Glücksbringer! Glück ×{0} für {1} Minuten
+43278a0e	{0} wie gewohnt pflanzen
+a1255739	In einem Spiel: seine Wahl öffnen (ein goldener Ring), dann die nächste
+0682be26	Wahl

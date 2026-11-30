@@ -5,8 +5,9 @@
 // choices and "Not now". Leaving it alone keeps what the game does by itself.
 
 import { h } from "../app.js";
-import { t } from "../i18n.js";
+import { t, uiLanguage } from "../i18n.js";
 import { settle } from "./cue.js";
+import { highlightOn, padChoices, padInUse } from "../gamepad.js";
 
 const PULSE_MS = 600;  // one pulse
 const PULSES = 3;
@@ -49,6 +50,12 @@ export function drawRing(ctx, x, y, r, key, now = performance.now()) {
   ctx.restore();
 }
 
+/** Names joined as the app's language joins them: "beans, basil and corn", "فاصوليا وريحان وذرة", "豆、罗勒和玉米". */
+export function listOf(names) {
+  const ui = { en: "en-GB", tl: "fil", pt: "pt-BR" }[uiLanguage()] || uiLanguage();
+  try { return new Intl.ListFormat(ui, { type: "conjunction" }).format(names); } catch { return names.join(", "); }
+}
+
 /** A ring on an element (a chip): the "cue" class pulses it three times and leaves it glowing (app.css .cue). */
 export function markCue(el, offer) {
   if (!el) return;
@@ -75,6 +82,7 @@ function openPart(host) {
 }
 
 let current = null;
+let openKey = "";      // the offer whose box is open
 /**
  * The small choice box, in the game's part of the screen (`host`, less any of it under the cards), at its bottom:
  * a title, a line on what it is about, two or three choices ({label, sub, run}) and "Not now". `key`: the offer's (it
@@ -97,6 +105,7 @@ export function openCueBox({ host, key = "", title, text = "", options = [], art
   const close = () => {
     if (current !== close) return;
     current = null;
+    openKey = "";
     box.remove();
     document.removeEventListener("keydown", onKey, true);
     document.removeEventListener("pointerdown", onAway, true);
@@ -125,5 +134,31 @@ export function openCueBox({ host, key = "", title, text = "", options = [], art
   document.addEventListener("keydown", onKey, true);
   setTimeout(() => document.addEventListener("pointerdown", onAway, true), 0);
   current = close;
+  openKey = key;
+  // (opened with a controller: the highlight starts on the choice in use, so A keeps it and the D-pad moves on)
+  if (padInUse()) highlightOn(box.querySelector(".cue-option.on") || box.querySelector(".cue-option"));
   return close;
 }
+
+// ----- a controller (gamepad.js padChoices): Y opens the first ring's box, Y again the next one's, and after the last
+// one Y puts the box away. Where a screen has Y for itself (a card's back plays the sentence) that comes first. -----
+const rings = new Map(); // a game's part of the screen -> its rings now: [{key, open}]
+/** The rings `host` shows now, the best first, each with what opens its box as a tap on it would. */
+export function ringsFor(host, list) { if (host) rings.set(host, list || []); }
+function liveRings() {
+  const out = [];
+  for (const [host, list] of rings) {
+    if (!host.isConnected) rings.delete(host);
+    else if (host.getClientRects().length) out.push(...list);
+  }
+  return out;
+}
+padChoices({
+  can: () => liveRings().length > 0,
+  run: () => {
+    const list = liveRings();
+    const i = current ? list.findIndex((r) => r.key === openKey) : -1;
+    if (current && i === list.length - 1) { current(); return; }
+    list[i + 1].open();
+  },
+});

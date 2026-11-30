@@ -32,3 +32,6 @@ ce124bdf	Amuleto de la suerte: suerte triple
 2e1a8050	Amuleto de la suerte: suerte {0} durante {1} más.
 855fbd8d	Amuleto de la suerte: de vez en cuando, una tirada inicia {0} minutos de suerte {1}.
 30042acf	¡Amuleto de la suerte! Suerte ×{0} durante {1} minutos
+43278a0e	Plantar {0} como siempre
+a1255739	En un juego: abre su elección (un aro dorado), luego la siguiente
+0682be26	Elección

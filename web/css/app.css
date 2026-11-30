@@ -5079,7 +5079,7 @@ p.version-banner-list { padding-inline-start: var(--s-12); }
    ring on the thing itself, here a chip at the pond's top, that pulses three times and then glows still, and the small
    box of choices in the game's part of the screen. The rings on the game's canvases are drawn there (cue-ui.drawRing). */
 .cue { outline: 2px solid var(--gold); outline-offset: 2px; position: relative; }
-.cue::after { content: "!"; position: absolute; top: calc(-1 * var(--s-8)); right: calc(-1 * var(--s-4)); min-width: 14px; height: 14px; display: grid; place-items: center;
+.cue::after { content: "!"; position: absolute; top: calc(-1 * var(--s-8)); inset-inline-end: calc(-1 * var(--s-4)); min-width: 14px; height: 14px; display: grid; place-items: center;
   border-radius: var(--r-pill); background: var(--gold); color: var(--gold-ink); font: 700 var(--fs-12)/1 var(--fun-font); }
 .cue-pulse { animation: cue-pulse .6s ease-in-out 3; }
 @keyframes cue-pulse { 50% { outline-offset: 5px; outline-color: color-mix(in srgb, var(--gold) 40%, transparent); } }

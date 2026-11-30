@@ -30,6 +30,7 @@ import { amount, block, details, fact, fmt, row, switcher } from "./screenparts.
 import { openOrderCard } from "./ordercard.js";
 import { loopOf, planOf, setLoop, setPlan } from "./farmloop.js";
 import { companionAt, companionsOn, pctLabel } from "./companions.js";
+import { listOf } from "./cue-ui.js";
 import { feature } from "../prototype.js";
 import {
   CROPS, DECOR, DECOR_MAX, SPRINKLER_DAYS, UPGRADES, barnCap, barnCount, barnList, buyDecor, buySeeds, buyUpgrade, cropById,
@@ -333,7 +334,7 @@ export function openPlotPlan(key, { changed = () => {} } = {}) {
 function friendsLine(at) {
   if (!at.pct && !at.friends.length && !at.clashes.length) return t("No friends beside it");
   const names = [...at.friends, ...at.clashes].map((x) => t(x.crop.name).toLowerCase());
-  return `${pctLabel(at.pct)} · ${[...new Set(names)].join(", ")}`;
+  return `${pctLabel(at.pct)} · ${listOf([...new Set(names)])}`;
 }
 
 /** How far a plant has grown, in words: "Growing · 60%" (the stage the field shows, and how far to ripe). */

@@ -20690,6 +20690,11 @@
   "f": "web/js/game/farmpage.js"
  },
  {
+  "id": "43278a0e",
+  "k": "Plant {0} as usual",
+  "f": "web/js/game/farmpage.js"
+ },
+ {
   "id": "9cd4fa85",
   "k": "A friend for this plot",
   "f": "web/js/game/farmpage.js"
@@ -28152,6 +28157,16 @@
  {
   "id": "9bbc1141",
   "k": "How to use this screen (its guide)",
+  "f": "web/js/padmap.js"
+ },
+ {
+  "id": "a1255739",
+  "k": "In a game: open its choice (a gold ring), then the next",
+  "f": "web/js/padmap.js"
+ },
+ {
+  "id": "0682be26",
+  "k": "Choice",
   "f": "web/js/padmap.js"
  },
  {

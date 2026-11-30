@@ -32,3 +32,6 @@ ce124bdf	Portafortuna: fortuna tripla
 2e1a8050	Portafortuna: fortuna {0} ancora per {1}.
 855fbd8d	Portafortuna: ogni tanto un'estrazione fa partire {0} minuti di fortuna {1}.
 30042acf	Portafortuna! Fortuna ×{0} per {1} minuti
+43278a0e	Pianta {0} come al solito
+a1255739	In un gioco: apri la sua scelta (un anello dorato), poi la successiva
+0682be26	Scelta

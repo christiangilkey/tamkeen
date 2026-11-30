@@ -32,3 +32,6 @@ ce124bdf	Porte-bonheur : chance triplée
 2e1a8050	Porte-bonheur : chance {0} pendant encore {1}.
 855fbd8d	Porte-bonheur : de temps en temps, un tirage déclenche {0} minutes de chance {1}.
 30042acf	Porte-bonheur ! Chance ×{0} pendant {1} minutes
+43278a0e	Planter {0} comme d'habitude
+a1255739	Dans un jeu : ouvrir son choix (un anneau doré), puis le suivant
+0682be26	Choix

@@ -32,3 +32,6 @@ ce124bdf	Luck charm: triple ang suwerte
 2e1a8050	Luck charm: suwerte {0}, {1} pa.
 855fbd8d	Luck charm: paminsan-minsan, may bunot na nagsisimula ng {0} minuto ng suwerte {1}.
 30042acf	Luck charm! Suwerte ×{0} sa loob ng {1} minuto
+43278a0e	Itanim ang {0} gaya ng dati
+a1255739	Sa laro: buksan ang pagpipilian nito (gintong singsing), saka ang susunod
+0682be26	Pagpili

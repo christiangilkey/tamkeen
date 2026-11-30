@@ -111,16 +111,16 @@ test("seeds for glow: out of season refused, the rare packet from a weekly stock
 test("growth: every word studied grows every growing plant; a watering one plant more, right or wrong the same; no daily cap", () => {
   const s = planted("tomato"); // (75 to ripen: 3 x MATURITY_PER_DAY)
   assert.equal(buySeeds(s, glow(s), "basil", 1, day(0)), ""); // (all year, ripe at 50)
-  assert.equal(plant(s, "1,0", "basil", day(0)), "");
+  assert.equal(plant(s, "2,0", "basil", day(0)), ""); // (apart: an herb beside it would help it grow, planting with friends)
   let st = plantState(s, "0,0", day(0));
   assert.ok(st.thirsty && st.stage === 0 && st.m === 0 && st.need === needOf(cropById("tomato")) && st.need === 75);
-  assert.deepEqual(grow(s, 1, day(0)), { "0,0": GROW_PER_WORD, "1,0": GROW_PER_WORD }, "one word: every plant a little");
+  assert.deepEqual(grow(s, 1, day(0)), { "0,0": GROW_PER_WORD, "2,0": GROW_PER_WORD }, "one word: every plant a little");
   assert.deepEqual(water(s, "0,0", false, day(0)), { grew: true, ripe: false, revived: false, lantern: false }, "a wrong answer: a full watering");
   assert.equal(plantState(s, "0,0", day(0)).m, GROW_PER_WORD + WATER_BOOST);
   assert.equal(water(s, "0,0", true, day(0)).grew, true, "again the same day: no daily cap");
   assert.equal(plantState(s, "0,0", day(0)).m, GROW_PER_WORD + 2 * WATER_BOOST);
   grow(s, 49, day(0));
-  assert.ok(plantState(s, "1,0", day(0)).ripe, "50 words ripen a basil the same day");
+  assert.ok(plantState(s, "2,0", day(0)).ripe, "50 words ripen a basil the same day");
   assert.equal(plantState(s, "0,0", day(0)).stage, 3, "the tomato at 80%: growing (past the young plant, under 65%)");
   assert.deepEqual(grow(s, 1, day(0)), { "0,0": 1 }, "a ripe plant grows no more");
   grow(s, 100, day(0));
@@ -305,10 +305,10 @@ test("the farm by its entrance: the field just west of the barn and the building
 test("a question answered anywhere (the pond's, a battle's, the farm's) grows every plant: rules.answerQuestion's hook", async () => {
   const { answerQuestion, newState } = await import("../../web/js/game/rules.js");
   const s = newState();
-  s.farm = { plots: { "0,0": { crop: "tomato", m: 0, days: 0, last: 0, planted: 0 }, "1,0": { crop: "basil", m: 10, days: 0, last: 0, planted: 0 } }, seeds: {}, barn: {}, fence: 0, at: 7 };
+  s.farm = { plots: { "0,0": { crop: "tomato", m: 0, days: 0, last: 0, planted: 0 }, "2,0": { crop: "basil", m: 10, days: 0, last: 0, planted: 0 } }, seeds: {}, barn: {}, fence: 0, at: 7 }; // (apart: no friends)
   answerQuestion(s, "w1", false, day(0)); // (wrong or right, a word studied)
   answerQuestion(s, "w2", true, day(0));
-  assert.deepEqual([plantState(s, "0,0", day(0)).m, plantState(s, "1,0", day(0)).m], [2, 12]);
+  assert.deepEqual([plantState(s, "0,0", day(0)).m, plantState(s, "2,0", day(0)).m], [2, 12]);
   assert.equal(s.farm.at, 7, "growth isn't stamped as a farm change (merge.js keeps each plant's higher maturity)");
   assert.match(src("game.js"), /const grown = grow\(g, 1\);[\s\S]*ungrow\(g, grown\)/, "a flashcard grows the farm too, and its Undo takes it back");
 });

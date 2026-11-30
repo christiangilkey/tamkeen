@@ -40,7 +40,7 @@ import {
 import { SPRITE, fishPicture, fishSprite, fishTile } from "./fishart.js";
 import { BAITS, SPOTS, baitOffer, baitsOf, spotById, spotOffer, spotsOn } from "./fishspots.js";
 import { shownCues } from "./cue.js";
-import { markCue, openCueBox } from "./cue-ui.js";
+import { listOf, markCue, openCueBox, ringsFor } from "./cue-ui.js";
 import { rollTier } from "./farm.js";
 import { dockReview } from "./reviewplay.js";
 import { PRACTICE_TOP_TIER, practiceTurn } from "./spotcheck.js";
@@ -312,7 +312,7 @@ export function openPond(opts = {}) {
     const b = on ? baitsOf(game) : null;
     const total = b ? b.plain + BAITS.reduce((n, k) => n + b[k.id], 0) : 0;
     bait.hidden = !on || !total;
-    if (!on) return;
+    if (!on) { ringsFor($(".fish"), []); return; }
     const s = spotById(F.spot);
     where.querySelector("b").textContent = s.id ? t(s.name) : "";
     where.title = `${t("Where to cast")}: ${t(s.name)}`;
@@ -323,9 +323,10 @@ export function openPond(opts = {}) {
     offers = { spot: shown.find((o) => o.kind === "spot") || null, bait: shown.find((o) => o.kind === "bait") || null };
     markCue(where, offers.spot);
     markCue(bait, offers.bait);
+    ringsFor($(".fish"), [offers.spot && { key: offers.spot.key, open: () => where.click() }, offers.bait && { key: offers.bait.key, open: () => bait.click() }].filter(Boolean)); // (a controller's Y)
   }
   /** What a suggestion is for: the fish never caught here that it makes likelier. */
-  const missingLine = (o) => t("More of the fish you haven't caught here yet: {0}", o.missing.slice(0, 3).map((f) => t(f.name)).join(", "));
+  const missingLine = (o) => t("More of the fish you haven't caught here yet: {0}", listOf(o.missing.slice(0, 3).map((f) => t(f.name))));
   function choose(field, id) {
     F[field] = id;
     saveGame();

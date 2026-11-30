@@ -32,3 +32,6 @@ ce124bdf	Amulet de la sort: sort triple
 2e1a8050	Amulet de la sort: sort {0} durant {1} més.
 855fbd8d	Amulet de la sort: de tant en tant, una tirada fa començar {0} minuts de sort {1}.
 30042acf	Amulet de la sort! Sort ×{0} durant {1} minuts
+43278a0e	Planta {0} com sempre
+a1255739	En un joc: obre'n l'elecció (un anell daurat), després la següent
+0682be26	Elecció

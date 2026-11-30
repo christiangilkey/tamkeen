@@ -32,3 +32,6 @@ ce124bdf	Luck charm: triple ang suwerte
 2e1a8050	Luck charm: suwerte nga {0} sulod sa {1} pa.
 855fbd8d	Luck charm: usahay ang usa ka ripa mosugod og {0} ka minuto nga suwerte nga {1}.
 30042acf	Luck charm! Suwerte ×{0} sulod sa {1} ka minuto
+43278a0e	Itanom ang {0} sama sa naandan
+a1255739	Sa dula: ablihi ang pilianan niini (bulawan nga singsing), dayon ang sunod
+0682be26	Pilianan

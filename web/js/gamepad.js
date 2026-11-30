@@ -104,6 +104,16 @@ export function controllerArea(area, handlers) {
   };
 }
 
+/**
+ * The game's choices (its gold rings, game/cue-ui.js): Y opens the next one's box, wherever no screen has Y for
+ * itself (a card's front; on its back Y plays the sentence). `h`: {can, run, hint}; returns the function that takes it back.
+ */
+let choices = null;
+export function padChoices(h) {
+  choices = h;
+  return () => { if (choices === h) choices = null; };
+}
+
 /** Is the controller the last thing the learner used (not the mouse, a finger or the keys)? */
 export const padInUse = () => inUse && rawPads().length > 0;
 
@@ -949,6 +959,7 @@ const GENERAL = {
   pageUp: () => pageJump(-1), pageDown: () => pageJump(1),
   scrollUp: () => {}, scrollDown: () => {},
   guide: { can: () => !!guideButton(), run: () => guideButton().click() },
+  choice: { can: () => !!choices && !!choices.can(), run: () => choices.run(), hint: () => (choices && choices.hint ? choices.hint() : undefined) },
 };
 
 /** What padscreens.js may use to do its screens' actions. */

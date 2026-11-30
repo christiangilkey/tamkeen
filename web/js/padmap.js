@@ -205,6 +205,7 @@ export const ACTIONS = {
     { id: "more", label: "More options for the highlighted thing", short: "More", def: "b9" },
     { id: "menu", label: "Go to the main tabs", short: "Tabs", def: "" },
     { id: "guide", label: "How to use this screen (its guide)", short: "Guide", def: "" },
+    { id: "choice", label: "In a game: open its choice (a gold ring), then the next", short: "Choice", def: "b3" },
   ],
 };
 

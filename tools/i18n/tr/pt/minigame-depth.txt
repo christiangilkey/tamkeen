@@ -32,3 +32,6 @@ ce124bdf	Amuleto da sorte: sorte tripla
 2e1a8050	Amuleto da sorte: sorte {0} por mais {1}.
 855fbd8d	Amuleto da sorte: de vez em quando, um sorteio dá início a {0} minutos de sorte {1}.
 30042acf	Amuleto da sorte! Sorte ×{0} por {1} minutos
+43278a0e	Plantar {0} como de costume
+a1255739	Em um jogo: abrir a escolha (um anel dourado), depois a próxima
+0682be26	Escolha

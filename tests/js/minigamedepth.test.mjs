@@ -18,9 +18,14 @@ import { PROTOTYPES } from "../../web/js/prototype.js";
 import { newGenome } from "../../web/js/game/genome.js";
 
 const day = new Date(2026, 9, 28, 12); // (a Wednesday: summer that week)
+// on: as on the owner's devices; off: as before these features, released or not (so the "as before" checks still check
+// something once they are released)
+const IDS = ["decision_cues", "fish_spots", "farm_companions"];
+const RELEASED = Object.fromEntries(IDS.map((id) => [id, PROTOTYPES[id].released]));
 const prototypes = (on) => {
   if (on) globalThis.localStorage = { getItem: (k) => (k === "tamkeenPrototype" ? "1" : null), setItem() {}, removeItem() {} };
   else delete globalThis.localStorage;
+  for (const id of IDS) PROTOTYPES[id].released = on ? RELEASED[id] : false;
 };
 function game() {
   const c = newGenome(777, "grove");
@@ -253,4 +258,23 @@ test("a summer field the tests use has the crops they need in season", () => {
   assert.ok(inSeason(cropById("corn"), day) && inSeason(cropById("beans"), day));
   assert.deepEqual(fieldSize(game()), [3, 3]);
   assert.ok(CROPS.length > 30);
+});
+
+// ---------- a controller ----------
+
+test("a controller's Y opens the game's rings one after another (gamepad.js padChoices, cue-ui.js ringsFor)", async () => {
+  const { readFileSync } = await import("node:fs");
+  const src = (f) => readFileSync(new URL(`../../web/js/${f}`, import.meta.url), "utf8");
+  const { ACTIONS, actionFor, fullMap } = await import("../../web/js/padmap.js");
+  const full = fullMap(undefined);
+  assert.equal(full.general.choice, "b3", "Y, wherever a screen doesn't use it itself");
+  assert.ok(ACTIONS.general.find((a) => a.id === "choice").short.length <= 18);
+  assert.equal(actionFor(full, "dialog", "b3"), "", "a box open over the game (the game itself, a ring's box) leaves Y to it");
+  assert.match(src("gamepad.js"), /choice: \{ can: \(\) => !!choices && !!choices\.can\(\), run: \(\) => choices\.run\(\)/);
+  const cue = src("game/cue-ui.js");
+  assert.match(cue, /padChoices\(\{/);
+  assert.match(cue, /if \(current && i === list\.length - 1\) \{ current\(\); return; \}/, "after the last ring, Y puts the box away");
+  assert.match(cue, /if \(padInUse\(\)\) highlightOn\(box\.querySelector\("\.cue-option\.on"\)/, "the highlight starts on the choice in use");
+  assert.match(src("game/farmpage.js"), /ringsFor\(wrap, cues\.map\(/);
+  assert.match(src("game/fishing-ui.js"), /ringsFor\(\$\("\.fish"\), \[offers\.spot && /);
 });
