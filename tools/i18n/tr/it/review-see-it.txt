@@ -1,0 +1,11 @@
+# The line under "Remembered" on a card's back (web/js/review/seeit.js): one whole sentence for each case, in
+# place of the pieces "see it {0}{1}", "in" and "3 weeks", of which one stayed in English in every language.
+# Where the counted word changes with the number, several forms: "two: ... | few: ... | ..." (the form names are
+# Intl.PluralRules's for the language; the last, with no name, is for every other count).
+927f6af5	la rivedrai oggi
+bb015cea	la rivedrai domani
+ae030b8c	la rivedrai tra {0} giorni
+98a7a153	la rivedrai tra {0} settimane
+823b070d	la rivedrai tra {0} mesi
+28b98bee	la rivedrai tra 1 anno
+96d38f9f	la rivedrai tra {0} anni

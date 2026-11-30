@@ -35,7 +35,8 @@ import { vowelCard } from "../vowels.js";
 import { AGAIN, GOOD, dayNumber, nextWait } from "../review/fsrs.js";
 import { recordAnswer, regradeAnswer } from "../review/answerstep.js";
 import { controllerArea, highlightMove, highlightOn, highlightedEl, padInUse, padMenu, pressHighlighted } from "../gamepad.js";
-import { NEW_CHOICES, NEW_MAX, NEW_PER_DAY, cleanNewPerDay, forecast, plan, prompt, queue, requeue, reviewable, states, strength, uidOf, waitText } from "../review/deck.js";
+import { NEW_CHOICES, NEW_MAX, NEW_PER_DAY, cleanNewPerDay, forecast, plan, prompt, queue, requeue, reviewable, states, strength, uidOf } from "../review/deck.js";
+import { seeIt } from "../review/seeit.js";
 import { practise, practiseButton } from "../review/pronounce.js";
 import { cardScoring } from "../components/pronresult.js";
 import { addToNotes } from "../review/mnemonic.js";
@@ -912,9 +913,10 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
     cardPicture(face.querySelector(".rv-pic"), v, { onChange: () => more() });
 
     const wait = nextWait(cards.get(uidOf(v)) || null, dayNumber());
+    // ("see it in 2 days" is put in already translated, as one sentence: review/seeit.js says why)
     actions.innerHTML = `
       <button type="button" class="rv-no"><span>${ICON.no} Not remembered</span><small>comes back in a moment <kbd>1</kbd></small></button>
-      <button type="button" class="rv-yes"><span>${ICON.yes} Remembered</span><small>see it ${wait === 1 ? "" : "in "}${waitText(wait)} <kbd>2</kbd></small></button>`;
+      <button type="button" class="rv-yes"><span>${ICON.yes} Remembered</span><small translate="no">${esc(seeIt(wait))} <kbd>2</kbd></small></button>`;
     actions.querySelector(".rv-no").onclick = () => grade(AGAIN);
     actions.querySelector(".rv-yes").onclick = () => grade(GOOD);
   }

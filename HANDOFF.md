@@ -8755,6 +8755,36 @@ but centered".
   phone. (The script's test folder gives 50 new cards a day: wipe it when "no big reveal" comes back.)
 - No new interface strings. Tests: tests/js/loot.test.mjs (27; three new).
 
+### Flashcards: "see it in 2 days" is one sentence in every language (2026-11-30; the main chat's follow-up to the owner's Arabic screen)
+The small line under **Remembered** was built in the page as `see it ${wait === 1 ? "" : "in "}${waitText(wait)}` and
+translated by the page's translator piece by piece. In all 16 languages one piece stayed in English.
+- **Why**: i18n.js answers a text with the entry that has the most fixed letters. The farm's "{0} in {1} days" and
+  "{0} tomorrow" (v0.76.0) have more than the reviewer's "see it {0}{1}" had, so "see it in 2 days" was taken by the
+  farm's entry and "see it" stayed as its {0}: "see it بعد 2 أيام". For weeks, months and years nothing held the "in"
+  ("la verás in 3 semanas"; Russian's "Недель: {0}" gave "снова Недель: in 3"); that part was wrong from the start.
+  **Any sentence glued together from pieces in the page can be answered by a more general entry from another screen:
+  build it with `t()` as one string instead.** Not touched here: the Vocab page's "N cards back in 3 weeks"
+  (pages/vocab.js, around line 818) is glued the same way. It comes out whole today (its own entry has the most fixed
+  letters), but with one form of the counted word for every number (Arabic "بعد 2 يوم").
+- **Now** (`web/js/review/seeit.js`): seven sentences, each asked for by its own key with `t()`: "see it today", "see it
+  tomorrow", "see it in {0} days", "… weeks", "… months", "see it in 1 year", "see it in {0} years". The reviewer writes the
+  result in already translated (`<small translate="no">`), so the page's translator never matches it against anything.
+  The steps are deck.js `waitText`'s (a test checks the English is the same for every wait from 1 to 9000 days).
+- **Count forms** (new, and only read by seeit.js `countForm`): a translation of one of these may give several forms
+  separated by " | ", each but the last starting with a form's name and a colon; the names are `Intl.PluralRules`'s
+  for the language (zero, one, two, few, many, other), the last (no name) is for every other count:
+  `two: ستراها بعد يومين | few: ستراها بعد {0} أيام | ستراها بعد {0} يومًا`. Used by Arabic (dual, 3 to 10, 11 and up),
+  Russian (2 to 4, 5 to 20, 21 as 1, a part of a year), French and Brazilian Portuguese (1,5 an / 1,5 ano). The other
+  languages give one sentence. A count is written in the app's digits with the language's decimal mark
+  (`countText`: "1,5" in French, "1.5" in Arabic). tools/i18n/build.mjs needs nothing new: a form may leave {0} out.
+- **Not remembered's line** "comes back in a moment" has no pieces and was right in all 16 (checked, and a test).
+- Translations: `tools/i18n/tr/<code>/review-see-it.txt` (7 lines each, in each language's earlier wording for this
+  line). The old key "see it {0}{1}" is gone from strings.json; its lines in the older tr files are simply unused.
+- **Checked**: tests/js/seeit.test.mjs (5: every case in every language whole, the Arabic and Russian forms by name,
+  the English unchanged); on screen in a hidden browser on a test folder not signed in to Drive: Arabic phone and
+  desktop (the number sits between بعد and its noun; with a keyboard the key's "2" follows at the line's left end),
+  Persian, Russian, German on a 360 px phone, English: every case fits its button. Not on a real phone.
+
 ## DLI classes: students share a last name and weekly numbers; teachers see their classes; the owner sees everyone (2026-11-14; main chat; database NOT applied)
 The owner's decisions (2026-11-14): teacher access by a code he hands out, checked by the database; teachers see study
 numbers only; students show by last name; sharing with him is REQUIRED to use DLI content (so DLI now needs the Google

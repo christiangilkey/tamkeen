@@ -1,0 +1,11 @@
+# The line under "Remembered" on a card's back (web/js/review/seeit.js): one whole sentence for each case, in
+# place of the pieces "see it {0}{1}", "in" and "3 weeks", of which one stayed in English in every language.
+# Where the counted word changes with the number, several forms: "two: ... | few: ... | ..." (the form names are
+# Intl.PluralRules's for the language; the last, with no name, is for every other count).
+927f6af5	今天再见
+bb015cea	明天再见
+ae030b8c	{0}天后再见
+98a7a153	{0}周后再见
+823b070d	{0}个月后再见
+28b98bee	1年后再见
+96d38f9f	{0}年后再见

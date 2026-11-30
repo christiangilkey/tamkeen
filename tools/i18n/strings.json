@@ -31560,11 +31560,6 @@
   "f": "web/js/pages/review.js"
  },
  {
-  "id": "292bb5d7",
-  "k": "see it {0}{1}",
-  "f": "web/js/pages/review.js"
- },
- {
   "id": "c6084b94",
   "k": "Put a card right as you go",
   "f": "web/js/pages/review.js"
@@ -34798,6 +34793,41 @@
   "id": "7bea803a",
   "k": "The microphone couldn't be used just now.",
   "f": "web/js/review/pronounce.js"
+ },
+ {
+  "id": "927f6af5",
+  "k": "see it today",
+  "f": "web/js/review/seeit.js"
+ },
+ {
+  "id": "bb015cea",
+  "k": "see it tomorrow",
+  "f": "web/js/review/seeit.js"
+ },
+ {
+  "id": "ae030b8c",
+  "k": "see it in {0} days",
+  "f": "web/js/review/seeit.js"
+ },
+ {
+  "id": "98a7a153",
+  "k": "see it in {0} weeks",
+  "f": "web/js/review/seeit.js"
+ },
+ {
+  "id": "823b070d",
+  "k": "see it in {0} months",
+  "f": "web/js/review/seeit.js"
+ },
+ {
+  "id": "28b98bee",
+  "k": "see it in 1 year",
+  "f": "web/js/review/seeit.js"
+ },
+ {
+  "id": "96d38f9f",
+  "k": "see it in {0} years",
+  "f": "web/js/review/seeit.js"
  },
  {
   "id": "570374e4",

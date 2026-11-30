@@ -1,0 +1,11 @@
+# The line under "Remembered" on a card's back (web/js/review/seeit.js): one whole sentence for each case, in
+# place of the pieces "see it {0}{1}", "in" and "3 weeks", of which one stayed in English in every language.
+# Where the counted word changes with the number, several forms: "two: ... | few: ... | ..." (the form names are
+# Intl.PluralRules's for the language; the last, with no name, is for every other count).
+927f6af5	ستراها اليوم
+bb015cea	ستراها غدًا
+ae030b8c	two: ستراها بعد يومين | few: ستراها بعد {0} أيام | ستراها بعد {0} يومًا
+98a7a153	two: ستراها بعد أسبوعين | few: ستراها بعد {0} أسابيع | ستراها بعد {0} أسبوعًا
+823b070d	two: ستراها بعد شهرين | few: ستراها بعد {0} أشهر | ستراها بعد {0} شهرًا
+28b98bee	ستراها بعد سنة
+96d38f9f	two: ستراها بعد سنتين | few: ستراها بعد {0} سنوات | ستراها بعد {0} سنة

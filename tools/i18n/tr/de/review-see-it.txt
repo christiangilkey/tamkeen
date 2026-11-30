@@ -1,0 +1,11 @@
+# The line under "Remembered" on a card's back (web/js/review/seeit.js): one whole sentence for each case, in
+# place of the pieces "see it {0}{1}", "in" and "3 weeks", of which one stayed in English in every language.
+# Where the counted word changes with the number, several forms: "two: ... | few: ... | ..." (the form names are
+# Intl.PluralRules's for the language; the last, with no name, is for every other count).
+927f6af5	wieder: heute
+bb015cea	wieder: morgen
+ae030b8c	wieder: in {0} Tagen
+98a7a153	wieder: in {0} Wochen
+823b070d	wieder: in {0} Monaten
+28b98bee	wieder: in 1 Jahr
+96d38f9f	wieder: in {0} Jahren
