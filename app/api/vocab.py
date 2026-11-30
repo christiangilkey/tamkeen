@@ -48,7 +48,7 @@ class BatchCard(BaseModel):
     sentence: str = ""
     translation: str = ""  # may carry ⟦ ⟧ round the word's part, as a looked-up word's does
     notes: str = ""
-    memo: str = ""  # Memorization notes: "Add words" can put a mnemonic there (the free Mnemonic maker)
+    memo: str = ""  # Memorization notes: only what the learner typed in "Add words" (nothing makes one there)
     folders: list[str] = []
     source: str = ""  # where it came from, shown on the card ("Arabic basics · word 12": the basics course)
     language: str = ""  # the card's language when the caller knows it (a DLI deck: Farsi in Arabic letters); else its letters say

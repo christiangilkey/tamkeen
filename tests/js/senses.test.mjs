@@ -91,7 +91,7 @@ test("Add words asks, on one screen, before the cards are saved; nothing changes
   assert.match(b, /await chooseSenses\(asking\.map\(\(r\) => \(\{ word: r\.text\.trim\(\), senses: r\.senses \}\)\), \{ lang \}\)/, "one screen for all the words");
   assert.match(b, /r\.meaning\.auto && Array\.isArray\(r\.senses\) && r\.senses\.length > 1 && !r\.senseChosen/, "only filled-in meanings with several senses");
   assert.match(b, /row\.senses = null; \}/, "a meaning the learner typed asks nothing");
-  assert.match(b, /for \(const f of \["sentence", "translation", "memo"\]\) if \(r\[f\]\.auto\) r\[f\] = filled\(""\);/, "the sentence is made again for the chosen meaning");
+  assert.match(b, /for \(const f of \["sentence", "translation"\]\) if \(r\[f\]\.auto\) r\[f\] = filled\(""\);/, "the sentence is made again for the chosen meaning");
   const ui = read("web/js/components/sensechoice.js");
   assert.match(ui, /const choice = items\.map\(\(\) => "0"\);/, "the everyday meaning chosen to start with");
   assert.match(ui, /data-v="all"/);

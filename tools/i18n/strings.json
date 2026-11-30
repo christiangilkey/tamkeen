@@ -12140,21 +12140,6 @@
   "f": "web/js/components/wordbuilder.js"
  },
  {
-  "id": "b71ea427",
-  "k": "Mnemonic",
-  "f": "web/js/components/wordbuilder.js"
- },
- {
-  "id": "bfdd4dfe",
-  "k": "Make one for me",
-  "f": "web/js/components/wordbuilder.js"
- },
- {
-  "id": "bf5f2da9",
-  "k": "No mnemonic",
-  "f": "web/js/components/wordbuilder.js"
- },
- {
   "id": "0215f9a3",
   "k": "Add words",
   "f": "web/js/components/wordbuilder.js"
@@ -12287,31 +12272,6 @@
  {
   "id": "c6d69a2d",
   "k": "A short sentence that uses the word the way a native speaker would, with its translation.",
-  "f": "web/js/components/wordbuilder.js"
- },
- {
-  "id": "0b3975cf",
-  "k": "Words that sound like the word, put in Memorization notes. Made by your AI.",
-  "f": "web/js/components/wordbuilder.js"
- },
- {
-  "id": "f610a5c3",
-  "k": "Words of your language that sound like the word, put in Memorization notes. Made on this device, with no AI. <0>AI can make them instead</0>",
-  "f": "web/js/components/wordbuilder.js"
- },
- {
-  "id": "eb594599",
-  "k": "English words that sound like the word, put in Memorization notes. Made on this device, with no AI. <0>AI can make them instead</0>",
-  "f": "web/js/components/wordbuilder.js"
- },
- {
-  "id": "8f6f4361",
-  "k": "Words of your language that sound like the word, put in Memorization notes. Made on this device, with no AI.",
-  "f": "web/js/components/wordbuilder.js"
- },
- {
-  "id": "a08b3edb",
-  "k": "English words that sound like the word, put in Memorization notes. Made on this device, with no AI.",
   "f": "web/js/components/wordbuilder.js"
  },
  {
@@ -12452,11 +12412,6 @@
  {
   "id": "5e2b28b9",
   "k": "The sentence in your language",
-  "f": "web/js/components/wordbuilder.js"
- },
- {
-  "id": "13a0f8ff",
-  "k": "A mnemonic made for you",
   "f": "web/js/components/wordbuilder.js"
  },
  {
@@ -12717,11 +12672,6 @@
  {
   "id": "bf5d6eab",
   "k": "No example sentence was found for this phrase. Type one, or leave it empty.",
-  "f": "web/js/components/wordbuilder.js"
- },
- {
-  "id": "1b850af7",
-  "k": "No mnemonic: sound-alike keywords work for words and short phrases, not for one this long.",
   "f": "web/js/components/wordbuilder.js"
  },
  {
@@ -27782,6 +27732,11 @@
  {
   "id": "ff11b22c",
   "k": "Make a mnemonic for the word (the Mnemonic maker)",
+  "f": "web/js/padmap.js"
+ },
+ {
+  "id": "b71ea427",
+  "k": "Mnemonic",
   "f": "web/js/padmap.js"
  },
  {

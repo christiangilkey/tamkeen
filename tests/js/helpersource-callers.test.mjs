@@ -38,16 +38,16 @@ test("the Sentence tool of the Vocab list and the review card (review/sentencefi
   assert.match(tools, /freeChosen\(\) \? `<a class="vi-link vi-sent-source" href="\$\{SENTENCE_SOURCE\}">AI can write them instead<\/a>`/);
 });
 
-test("Add words (components/wordbuilder.js): sentences and mnemonics by the choice, meanings as before", () => {
+test("Add words (components/wordbuilder.js): sentences by the choice, meanings as before, and no mnemonics", () => {
   const src = read("web/js/components/wordbuilder.js");
   assert.match(src, /const makes = \(kind\) => aiMakes\(settings\(\), kind, aiReady\(\)\);/);
   assert.match(src, /if \(!makes\("sentence"\) && choices\.sentence === "auto"\)/, "the sentence's note");
   assert.match(src, /const found = !makes\("sentence"\);/, "Found for you / Written for you");
   assert.match(src, /const aiSentences = makes\("sentence"\);/);
-  assert.match(src, /const aiMnemonics = makes\("mnemonic"\);/);
   assert.match(src, /if \(!aiSentences\) \{/, "Free sentences are found, not written");
-  assert.match(src, /if \(aiMnemonics\) \{ try \{ got = await aiMemo\(r\); \}/, "Mnemonic → Make one for me");
+  // (no mnemonics at all: Memorization notes only get what the learner types; tests/js/notesonlyontap.test.mjs)
+  assert.doesNotMatch(src, /makes\("mnemonic"\)|aiMemo|freeMemo/);
   assert.match(src, /const usesDictionary = \(\) => lookupMode\(\) !== "ai" \|\| !aiReady\(\);/, "the meaning lookup keeps aiReady");
   assert.match(src, /show=sentencesource/);
-  assert.match(src, /show=mnemonicsource/);
+  assert.doesNotMatch(src, /show=mnemonicsource/);
 });

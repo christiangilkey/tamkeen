@@ -130,8 +130,21 @@ def test_a_wav_recording_from_a_phone_plays_as_wav(client):
 
 
 def test_a_batch_card_can_bring_its_memorization_notes(client):
-    """"Add words" can make a mnemonic (the free Mnemonic maker): it is the card's Memorization notes."""
+    """Memorization notes the learner typed in "Add words" are kept with the card."""
     card = client.post("/api/vocab/batch", json={"cards": [{"text": "pato", "memo": "POT — Picture a duck balanced on top of a POT."}]}).json()["cards"][0]
     assert card["memo"].startswith("POT — ")
     plain = client.post("/api/vocab/batch", json={"cards": [{"text": "mesa"}]}).json()["cards"][0]
     assert not plain.get("memo")
+
+
+def test_no_way_of_adding_a_word_fills_in_memorization_notes(client):
+    """The owner (2026-11-30): "it auto filled the mnemonic, that should never happen". The server never makes notes:
+    a word saved alone (a tap in Content, a lesson, a course) or in a batch (Add words, a course, a DLI deck) has
+    empty notes unless the learner wrote some (tests/js/notesonlyontap.test.mjs checks the pages that send them)."""
+    one = client.post("/api/vocab", json={"text": "platino", "meaning": "platinum", "sentence": "Un anillo de platino."}).json()
+    batch = client.post("/api/vocab/batch", json={"cards": [{"text": "plata", "meaning": "silver"}, {"text": "oro", "meaning": "gold"}]}).json()["cards"]
+    for card in [one, *batch]:
+        assert not card.get("memo"), card
+    saved = client.get("/api/vocab").json()
+    rows = saved if isinstance(saved, list) else saved.get("items", [])
+    assert rows and all(not r.get("memo") for r in rows if r["text"] in ("platino", "plata", "oro"))

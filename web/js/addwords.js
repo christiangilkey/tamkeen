@@ -30,24 +30,20 @@ export const CHOICES = {
   meaning: ["auto", "type"],             // "Fill in for me" / "I'll type it"
   sentence: ["auto", "none", "type"],    // "Write one for me" / "No sentence" / "I'll type it"
   audio: ["auto", "none", "own"],        // "Make it for me" / "No audio" / "I'll add my own"
-  mnemonic: ["auto", "none"],            // "Make one for me" / "No mnemonic" (Memorization notes: the free Mnemonic maker)
 };
-// Memorization notes are the learner's own: nothing is written there unless they ask (the owner, 2026-11-30:
-// "Memorization notes shouldn't be automatically filled in … that should be a personal choice by the user").
-// So "No mnemonic" is the default, and "Make one for me" only when picked.
-export const DEFAULT_CHOICES = { meaning: "auto", sentence: "auto", audio: "auto", mnemonic: "none", folder: "" };
-// The saved choices' version. Before 2 every save carried the old default mnemonic "auto" whether or not the learner
-// picked it, so an older save's mnemonic is not taken as a choice (the default "none" then); from 2 it is.
-export const CHOICES_VERSION = 2;
+// No choice for Memorization notes: they are the learner's own, and nothing ever writes a mnemonic there without the
+// learner's tap on that word (the owner, 2026-11-30: "Memorization notes shouldn't be automatically filled in … that
+// should be a personal choice by the user"; "I added those words and it auto filled the mnemonic, that should never
+// happen"). Add words used to offer "Mnemonic: Make one for me"; it is gone, and a choice an older version saved on
+// the device is ignored (cleanChoices keeps only the keys of CHOICES). A mnemonic is made on a card, with the Mnemonic
+// tile, and only its Use button puts one in the notes (review/cardtools.js). tests/js/notesonlyontap.test.mjs.
+export const DEFAULT_CHOICES = { meaning: "auto", sentence: "auto", audio: "auto", folder: "" };
 
 /** Choices kept on this device, made safe: anything unknown is the default. */
 export function cleanChoices(saved) {
   const s = saved && typeof saved === "object" ? saved : {};
   const out = { ...DEFAULT_CHOICES };
-  for (const [key, allowed] of Object.entries(CHOICES)) {
-    if (key === "mnemonic" && s.v !== CHOICES_VERSION) continue;  // (an old save: never picked, as far as we know)
-    if (allowed.includes(s[key])) out[key] = s[key];
-  }
+  for (const [key, allowed] of Object.entries(CHOICES)) if (allowed.includes(s[key])) out[key] = s[key];
   out.folder = typeof s.folder === "string" ? s.folder.slice(0, 40) : "";
   return out;
 }
@@ -85,9 +81,6 @@ export function needs(row, choices) {
 
 /** Does a row need anything filled in? */
 export const needsAny = (row, choices) => Object.values(needs(row, choices)).some(Boolean);
-
-/** Does a row still want a mnemonic in its Memorization notes (made on the device, no AI)? */
-export const needsMemo = (row, choices) => choices.mnemonic === "auto" && !hasValue(row.memo);
 
 // ---------------------------------------------------------------- comparing words
 
