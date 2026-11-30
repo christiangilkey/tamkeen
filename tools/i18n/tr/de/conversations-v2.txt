@@ -91,3 +91,8 @@ f652825f Was die KI geheim hielt
 c18994de Lateinamerika
 85e646fb Variante
 fe467bb7 Welches Spanisch gesprochen wird
+# Topic chats on rails
+499906f6 Hobbys
+4efb6cb7 Familie
+9203f8d2 Das Gespräch ist hier zu Ende.
+86a4f830 Wähle ein Thema für ein Gespräch offline, oder gib dein eigenes für eine KI ein.

@@ -91,3 +91,8 @@ f652825f Lo que la IA guardó en secreto
 c18994de Latinoamérica
 85e646fb Variedad
 fe467bb7 Qué español hablar
+# Topic chats on rails
+499906f6 Aficiones
+4efb6cb7 Familia
+9203f8d2 Aquí termina esta charla.
+86a4f830 Elige un tema para charlar sin conexión, o escribe el tuyo para una IA.

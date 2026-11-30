@@ -366,3 +366,24 @@ test("a guided task: too short asks for more, a real answer moves on with what T
   assert.equal(applyRules("la gente están en la calle", "es").text, "la gente está en la calle");
   assert.ok(r.mine.checks.some((c) => c.ok && /A clear position/.test(c.text)));
 });
+
+test("topic chats on rails (Free chat with no AI): a friend's questions, ¿y tú? answered, no goals or checklist", async () => {
+  assert.deepEqual(Object.keys(es.topics).sort(), ["chat", "family", "films", "food", "hobbies", "travel", "week", "work"]);
+  for (const id of Object.keys(es.topics)) {
+    const talk = newRails(`topic:${id}`, { lang: "es", variety: "es-419", rand: dice() });
+    assert.ok(talk && talk.free && talk.rails && talk.goals.length === 0, `${id}: a free chat on rails`);
+    const open = railsOpening(talk);
+    assert.match(open.text, /\?/, `${id}: opens with a question`);
+    assert.ok(railsHint(talk).full, `${id}: a hint to say`);
+    let r = await say(talk, "Bien, ¿y tú?");
+    assert.equal(r.mine.checks.length, 0, `${id}: no checklist`);
+    assert.equal(r.theirs.text.split(/[.!?]/)[0], talk.script.steps[0].own[0][0].split(/[.!?]/)[0], `${id}: ¿y tú? gets the friend's own answer`);
+    r = await say(talk, "ok");
+    assert.equal(r.mine.effort, "low", `${id}: too short asks for more`);
+    for (const l of ["Pues esta semana trabajé mucho y fui al cine", "Me gusta mucho porque es muy divertido", "No sé, quizás voy a ir a la playa con mis amigos"]) await say(talk, l);
+    assert.ok(talk.ended, `${id}: the chat comes to an end`);
+  }
+  assert.equal(railsFor("topic:nothing", "es"), null);
+  const ui = readFileSync(new URL("../../web/js/components/conversepanel2.js", import.meta.url), "utf8");
+  assert.match(ui, /if \(id && useRails\(id\)\) startRailsTopic\(/, "a topic chat runs on rails only where the learner talks offline or has no AI");
+});

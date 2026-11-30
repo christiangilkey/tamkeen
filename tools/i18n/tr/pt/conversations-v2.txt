@@ -91,3 +91,8 @@ f652825f O que a IA manteve em segredo
 c18994de América Latina
 85e646fb Variante
 fe467bb7 Qual espanhol falar
+# Topic chats on rails
+499906f6 Passatempos
+4efb6cb7 Família
+9203f8d2 A conversa termina aqui.
+86a4f830 Escolha um tema para conversar offline, ou escreva o seu para uma IA.

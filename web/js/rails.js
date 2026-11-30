@@ -42,7 +42,10 @@ const SCRIPTS = { es };
 /** The script for scenario `id` in language `lang`, or null. */
 export function railsFor(id, lang) {
   const pack = SCRIPTS[lang];
-  return (pack && (pack.scenarios[id] || (pack.guided || {})[id])) || null;
+  if (!pack) return null;
+  // (a topic chat for Free chat: "topic:week")
+  if (String(id).startsWith("topic:")) return (pack.topics || {})[String(id).slice(6)] || null;
+  return pack.scenarios[id] || (pack.guided || {})[id] || null;
 }
 /** Does language `lang` have any scripts? */
 export const railsLanguage = (lang) => !!SCRIPTS[lang];
@@ -190,7 +193,8 @@ const one = (v, rand) => (Array.isArray(v) ? v[Math.min(v.length - 1, Math.floor
 export function newRails(id, { lang, variety = "", rand = Math.random } = {}) {
   const written = railsFor(id, lang);
   const script = written && localize(written, (packOf(lang).variants || {})[variety], variety);
-  const s = scenario(id);
+  const topic = String(id).startsWith("topic:");
+  const s = topic ? { goals: [] } : scenario(id); // (a topic chat has no goals on screen, like Free chat)
   if (!script || !s) return null;
   const facts = {};
   for (const [k, list] of Object.entries(script.facts || {})) facts[k] = one(list, rand);
@@ -200,7 +204,7 @@ export function newRails(id, { lang, variety = "", rand = Math.random } = {}) {
     who: script.person || "",
     goals: goalsOf(s), done: [], turns: [],
     twist: script.twist ? "waiting" : "none", twistText: "",
-    guided: !!script.steps,
+    guided: !!script.steps, free: topic, topic: "", words: [],
     misses: 0, ended: false, warmup: script.warmup || null,
   };
 }
@@ -374,7 +378,11 @@ export function guidedChecks(text, step, script = {}) {
   return out;
 }
 
-/** A reply to a guided task: checked, and the next prompt (or the close). Returns as railsTurn does. */
+/** Does the reply ask the other person something back ("¿y tú?")? */
+const askedBack = (text) => /[?¿]|(?<!\p{L})y\s+(?:t[uú]|usted)(?!\p{L})/iu.test(String(text));
+
+/** A reply to a guided task: checked, and the next prompt (or the close). Returns as railsTurn does. A topic chat
+ * (Free chat on rails, `talk.free`) runs the same way, as a chat: no checklist, and "¿y tú?" is answered. */
 function guidedTurn(talk, said) {
   const step = stepNow(talk);
   const say = packOf(talk.lang).say || {};
@@ -387,7 +395,7 @@ function guidedTurn(talk, said) {
   else if (notInLanguage(said, talk.lang)) {
     mine.effort = "low";
     reply = line(talk, say.other_language || [["…", ""]]);
-  } else if (wordCount(said) < Math.ceil((step.min || 20) / 2)) {
+  } else if (wordCount(said) < Math.ceil((step.min || 20) / 2) && !(talk.free && askedBack(said) && wordCount(said) >= 2)) {
     // (much too short for the task: ask for more, and don't move on; after two, the hint shows a model answer)
     mine.effort = "low";
     talk.misses++;
@@ -395,11 +403,12 @@ function guidedTurn(talk, said) {
   } else {
     talk.misses = 0;
     mine.intent = step.goal;
-    mine.checks = guidedChecks(said, step, talk.script);
+    if (!talk.free) mine.checks = guidedChecks(said, step, talk.script); // (a topic chat is a chat: no checklist)
     talk.done.push(step.goal);
     ticked.push(step.goal);
     const next = stepNow(talk);
-    const r = line(talk, talk.script.react || [["", ""]]);
+    // (in a topic chat, "¿y tú?" gets the friend's own answer)
+    const r = talk.free && step.own && askedBack(said) ? line(talk, step.own) : line(talk, talk.script.react || [["", ""]]);
     const then = next ? line(talk, next.ask) : line(talk, talk.script.close);
     if (!next) talk.ended = true;
     reply = { text: `${r.text} ${then.text}`.trim(), meaning: `${r.meaning} ${then.meaning}`.trim() };
@@ -428,6 +437,12 @@ export function nearestExample(text, examples) {
 
 /** A hint for the next open goal: {clue, starter, full, meaning} (as converse.js cleanHint gives), or null. */
 export function railsHint(talk) {
+  if (talk.free && talk.guided) { // (a topic chat: a sentence to say, no goal to name)
+    const st = stepNow(talk);
+    if (!st) return null;
+    const { text: full, meaning } = line(talk, st.model);
+    return { clue: "", starter: full.split(/\s+/).slice(0, 3).join(" "), full, meaning };
+  }
   const open = talk.goals.find((g) => !talk.done.includes(g.id));
   if (!open) return null;
   if (talk.guided) { // (the step's model answer)

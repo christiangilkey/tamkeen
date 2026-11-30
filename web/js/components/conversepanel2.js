@@ -53,7 +53,9 @@ const MODE_KEY = "converse2Mode";        // "rails": Tamkeen's offline scripts w
 const TYPE_KEY = "converse2Type";        // "1": "Can't speak right now?" was pressed: answers are typed
 const CLOSE_ENOUGH = 0.85;               // said again: this much of the line heard counts as said
 const PRACTICE_OK = 0.6;                 // practice: this much of one model answer counts as said
-const TOPICS = ["Just chat", "My week", "Films and series", "Work", "Travel plans", "Food"];
+const TOPICS = ["Just chat", "My week", "Films and series", "Work", "Travel plans", "Food", "Hobbies", "Family"];
+// (each topic's chat on rails, for a learner with no AI: rails/<lang>.js `topics`)
+const TOPIC_IDS = { "Just chat": "chat", "My week": "week", "Films and series": "films", Work: "work", "Travel plans": "travel", Food: "food", Hobbies: "hobbies", Family: "family" };
 
 const read = (key, fallback = "") => { try { return localStorage.getItem(key) ?? fallback; } catch { return fallback; } };
 const write = (key, value) => { try { localStorage.setItem(key, value); } catch { /* storage off */ } };
@@ -288,14 +290,17 @@ export function conversePanel2(box, lang, { classic } = {}) {
       pick.onchange = () => { variety = pick.value; write(SPANISH_KEY, variety); };
     }
     // ----- Free chat: a topic, and words from folders -----
+    // (offline, the chips are chats on rails; a typed topic still needs an AI or Copy prompt)
+    if (railsLanguage(lang) && (mode() === "rails" || keyless)) $(".cv2-free .cv2-muted").textContent = t("Pick a topic for an offline chat, or type your own for an AI.");
     const input = $(".cv2-topic input");
     input.placeholder = t("Type a topic…");
-    let topic = "";
+    let topic = "", chosen = "Just chat";
     const chips = $(".cv2-topics");
     for (const name of TOPICS) {
       const c = h(`<button type="button" class="cv2-chip"></button>`);
       c.textContent = t(name);
       c.onclick = () => {
+        chosen = name;
         topic = name === "Just chat" ? "" : t(name);
         input.value = topic;
         for (const x of chips.children) x.classList.toggle("on", x === c);
@@ -303,8 +308,14 @@ export function conversePanel2(box, lang, { classic } = {}) {
       if (name === "Just chat") c.classList.add("on");
       chips.append(c);
     }
-    input.oninput = () => { for (const x of chips.children) x.classList.remove("on"); };
-    $(".cv2-topic").onsubmit = (e) => { e.preventDefault(); startChat(input.value.trim()); };
+    input.oninput = () => { chosen = ""; for (const x of chips.children) x.classList.remove("on"); };
+    $(".cv2-topic").onsubmit = (e) => {
+      e.preventDefault();
+      // (a chip's topic with a chat on rails, when the learner talks offline or has no AI; a typed topic needs an AI)
+      const id = chosen && TOPIC_IDS[chosen] ? `topic:${TOPIC_IDS[chosen]}` : "";
+      if (id && useRails(id)) startRailsTopic(id, chosen === "Just chat" ? "" : t(chosen));
+      else startChat(input.value.trim());
+    };
     paintWordsRow($(".cv2-words-name"));
     $(".cv2-words-row").onclick = () => wordsSheet(() => paintWordsRow($(".cv2-words-name")));
     // ----- the suggested scenario, and the list -----
@@ -493,6 +504,15 @@ export function conversePanel2(box, lang, { classic } = {}) {
     talk.started = Date.now();
     talk.explain = explain();
     showWarmup();
+  }
+  /** A topic chat on rails (rails.js: a friend's questions, any real answer moves on). */
+  function startRailsTopic(id, name) {
+    talk = newRails(id, { lang, variety });
+    if (!talk) return;
+    talk.topic = name;
+    talk.started = Date.now();
+    talk.explain = explain();
+    showTalk();
   }
   async function startChat(topic) {
     if (!aiReady()) { copySheet("chat", topic); return; }
@@ -778,6 +798,10 @@ export function conversePanel2(box, lang, { classic } = {}) {
         $(".cv2-allset").hidden = !allDone(talk);
       } else {
         goalsRow.hidden = true;
+        // (a topic chat on rails comes to an end: the way to the feedback)
+        const end = $(".cv2-allset");
+        end.hidden = !(talk.rails && talk.ended);
+        if (talk.rails) end.querySelector("span").textContent = t("That's the end of this chat.");
         const topic = h(`<h4>Topic</h4>`);
         const tp = h(`<p class="cv2-side-topic"></p>`);
         tp.textContent = talk.topic || t("Just chat");
@@ -1143,7 +1167,8 @@ export function conversePanel2(box, lang, { classic } = {}) {
       if (!b) return;
       if (b.dataset.act === "done") showHub();
       else if (b.dataset.act === "again") {
-        if (done && done.rails) startRails(done.id);
+        if (done && done.rails && done.free) startRailsTopic(done.id, done.topic);
+        else if (done && done.rails) startRails(done.id);
         else if (done && !free) startScenario(done.id);
         else if (done) { talk = newChat({ lang, variety, explain: explain(), topic: done.topic, words: done.words, level: done.level }); talk.started = Date.now(); showTalk(); }
         else showHub();

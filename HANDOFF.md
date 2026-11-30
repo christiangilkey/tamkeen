@@ -8925,6 +8925,12 @@ or phrases (`need`: si + imperfect subjunctive, the conditional, en resumen…),
 rules' fixes. The hint gives the step's model answer. `pick`: a question and its model answers chosen together for a
 run.
 
+**Topic chats on rails** (`es.topics`: just chat, my week, films and series, work, travel plans, food, hobbies,
+family; the owner's decision 4 B): with no AI, or "Offline scripts" picked, a Free chat chip starts a friend's questions
+on the topic (`newRails("topic:food")`, run by the guided engine with `talk.free`): no goals on screen and no checklist,
+any real answer moves on, and "¿y tú?" gets the friend's own answer (`own`). After four questions it ends ("That's the
+end of this chat." and See how it went). A typed topic still needs an AI or Copy prompt.
+
 **Which Spanish (the owner's decision 2 B, 2026-11-29).** Spanish learners pick Latin America (first, the default) or
 Spain on the hub, like Arabic's dialect picker (`converse2Spanish`: "es-419" / "es-ES"). The AI is told the language
 by that name (`languageName` in converse.js), and `BACKGROUND.es` in converse2.js says which forms to use and that the

@@ -91,3 +91,8 @@ f652825f Ang inilihim ng AI
 c18994de Latin America
 85e646fb Uri
 fe467bb7 Aling Espanyol ang gagamitin
+# Topic chats on rails
+499906f6 Mga libangan
+4efb6cb7 Pamilya
+9203f8d2 Dito nagtatapos ang usapang ito.
+86a4f830 Pumili ng paksa para sa usapang offline, o i-type ang sarili mong paksa para sa isang AI.

@@ -91,3 +91,8 @@ f652825f El que la IA guardava en secret
 c18994de Amèrica Llatina
 85e646fb Varietat
 fe467bb7 Quin castellà parlar
+# Topic chats on rails
+499906f6 Aficions
+4efb6cb7 Família
+9203f8d2 Aquí s'acaba aquesta conversa.
+86a4f830 Tria un tema per xerrar sense connexió, o escriu el teu per a una IA.

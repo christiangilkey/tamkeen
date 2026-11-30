@@ -91,3 +91,8 @@ f652825f Cosa teneva segreto l'IA
 c18994de America Latina
 85e646fb Variante
 fe467bb7 Quale spagnolo parlare
+# Topic chats on rails
+499906f6 Hobby
+4efb6cb7 Famiglia
+9203f8d2 La chiacchierata finisce qui.
+86a4f830 Scegli un argomento per una chiacchierata offline, o scrivi il tuo per un'IA.

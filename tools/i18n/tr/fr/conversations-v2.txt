@@ -91,3 +91,8 @@ f652825f Ce que l'IA gardait secret
 c18994de Amérique latine
 85e646fb Variante
 fe467bb7 Quel espagnol parler
+# Topic chats on rails
+499906f6 Loisirs
+4efb6cb7 Famille
+9203f8d2 Cette conversation est terminée.
+86a4f830 Choisissez un sujet pour discuter hors ligne, ou écrivez le vôtre pour une IA.

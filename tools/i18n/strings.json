@@ -4510,6 +4510,16 @@
   "f": "web/js/components/conversepanel2.js"
  },
  {
+  "id": "499906f6",
+  "k": "Hobbies",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
+  "id": "4efb6cb7",
+  "k": "Family",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
   "id": "c2338eb4",
   "k": "Save as a card",
   "f": "web/js/components/conversepanel2.js"
@@ -4567,6 +4577,11 @@
  {
   "id": "fe467bb7",
   "k": "Which Spanish to speak",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
+  "id": "86a4f830",
+  "k": "Pick a topic for an offline chat, or type your own for an AI.",
   "f": "web/js/components/conversepanel2.js"
  },
  {
@@ -4787,6 +4802,11 @@
  {
   "id": "d376f71d",
   "k": "Goals · {0} of {1}",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
+  "id": "9203f8d2",
+  "k": "That's the end of this chat.",
   "f": "web/js/components/conversepanel2.js"
  },
  {

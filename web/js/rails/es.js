@@ -1377,6 +1377,154 @@ const guided = {
   },
 };
 
+// ------------------------------------------------------------------ topic chats (Free chat on rails)
+// For a learner with no AI: a friend's questions on the topic, one after another (`steps`, as the guided tasks), any
+// real answer moves on, and "¿y tú?" gets the friend's own answer (`own`). No goals on screen and no checklist: it is a
+// chat. `model`: a sentence to say, for the hint. Tú: these are friends.
+const CHAT_REACT = [["¡Qué bien!", "Great!"], ["¡Anda!", "Oh wow!"], ["Me alegro.", "I'm glad."], ["¡Qué interesante!", "How interesting!"]];
+const CHAT_MORE = [["¿Ah, sí? Cuéntame un poco más.", "Oh yes? Tell me a bit more."]];
+const step = (n, ask, own, model, min = 5) => ({ goal: `t${n}`, min, ask: [ask], own: [own], model: [model] });
+
+const topics = {
+  chat: {
+    person: "Amiga",
+    open: [["¡Hola! ¡Qué alegría verte!", "Hi! So nice to see you!"]],
+    steps: [
+      step(1, ["¿Qué tal estás? ¿Cómo te va todo?", "How are you? How's everything going?"], ["Yo bien, aunque con mucho trabajo esta semana.", "I'm fine, though with a lot of work this week."],
+        ["Muy bien, gracias. Esta semana estoy un poco cansado, pero contento.", "Very well, thanks. This week I'm a bit tired, but happy."], 4),
+      step(2, ["¿Y qué hiciste hoy?", "And what did you do today?"], ["Yo hoy fui al mercado y después estuve leyendo en casa.", "Today I went to the market and then I was reading at home."],
+        ["Hoy trabajé por la mañana y por la tarde fui al gimnasio.", "Today I worked in the morning and in the afternoon I went to the gym."]),
+      step(3, ["¿Tienes algún plan para el fin de semana?", "Do you have any plans for the weekend?"], ["Yo voy a ir a la playa con mi hermana, si hace buen tiempo.", "I'm going to the beach with my sister, if the weather's good."],
+        ["Sí, el sábado voy a cenar con unos amigos y el domingo voy a descansar.", "Yes, on Saturday I'm having dinner with some friends and on Sunday I'm going to rest."]),
+      step(4, ["Oye, ¿y viste algo bueno últimamente? ¿Una serie, una película, un libro?", "Hey, and have you seen anything good lately? A series, a film, a book?"],
+        ["Yo estoy viendo una serie de detectives buenísima. ¡No puedo parar!", "I'm watching a brilliant detective series. I can't stop!"],
+        ["Sí, estoy leyendo una novela muy interesante sobre una familia en México.", "Yes, I'm reading a very interesting novel about a family in Mexico."]),
+    ],
+    react: CHAT_REACT, more: CHAT_MORE,
+    close: [["¡Qué bien hablar contigo! Hablamos pronto.", "Lovely talking with you! Talk soon."]],
+    phrases: [["¿Cómo te va?", "How's it going?"], ["Me alegro.", "I'm glad."], ["¡Hablamos!", "Talk soon!"]],
+  },
+  week: {
+    person: "Amigo",
+    open: [["¡Hola! Por fin es viernes.", "Hi! Friday at last."]],
+    steps: [
+      step(1, ["¿Qué tal tu semana?", "How was your week?"], ["La mía, un poco loca: tuve tres reuniones el mismo día.", "Mine was a bit crazy: I had three meetings on the same day."],
+        ["Bastante bien, aunque muy ocupada. Trabajé mucho, pero el miércoles fui al cine.", "Pretty good, though very busy. I worked a lot, but on Wednesday I went to the cinema."], 4),
+      step(2, ["¿Qué fue lo mejor de la semana?", "What was the best thing this week?"], ["Para mí, lo mejor fue el jueves: cené con una amiga que no veía desde hacía años.", "For me the best thing was Thursday: I had dinner with a friend I hadn't seen for years."],
+        ["Lo mejor fue el miércoles, porque vi a mis amigos y cenamos juntos.", "The best thing was Wednesday, because I saw my friends and we had dinner together."]),
+      step(3, ["¿Y hubo algo que no te gustó?", "And was there anything you didn't like?"], ["A mí no me gustó nada el tráfico del lunes: tardé una hora en llegar al trabajo.", "I didn't like Monday's traffic at all: it took me an hour to get to work."],
+        ["Sí, el lunes llovió todo el día y llegué tarde al trabajo.", "Yes, on Monday it rained all day and I was late for work."]),
+      step(4, ["¿Y qué vas a hacer este fin de semana?", "And what are you going to do this weekend?"], ["Yo voy a dormir mucho, y el domingo voy a comer con mis padres.", "I'm going to sleep a lot, and on Sunday I'm having lunch with my parents."],
+        ["Voy a descansar, y el sábado voy a ir al mercado con mi pareja.", "I'm going to rest, and on Saturday I'm going to the market with my partner."]),
+    ],
+    react: CHAT_REACT, more: CHAT_MORE,
+    close: [["¡Que disfrutes del fin de semana!", "Enjoy the weekend!"]],
+    phrases: [["¡Por fin es viernes!", "Friday at last!"], ["Fue una semana muy larga.", "It was a very long week."], ["Lo mejor fue…", "The best thing was…"]],
+  },
+  films: {
+    person: "Amiga",
+    open: [["Oye, necesito una recomendación.", "Hey, I need a recommendation."]],
+    steps: [
+      step(1, ["¿Qué estás viendo ahora? ¿Alguna serie o película?", "What are you watching now? Any series or film?"], ["Yo estoy viendo una serie coreana de cocina. ¡Estoy enganchada!", "I'm watching a Korean cooking series. I'm hooked!"],
+        ["Estoy viendo una serie policíaca muy buena. Es de un detective en Madrid.", "I'm watching a very good crime series. It's about a detective in Madrid."], 4),
+      step(2, ["¿De qué va?", "What's it about?"], ["La mía va de un chef que abre un restaurante en un pueblo muy pequeño.", "Mine is about a chef who opens a restaurant in a very small village."],
+        ["Va de una mujer que vuelve a su pueblo y descubre un secreto de su familia.", "It's about a woman who goes back to her village and discovers a family secret."]),
+      step(3, ["¿Y por qué te gusta?", "And why do you like it?"], ["A mí me gusta porque los personajes son muy reales y te ríes mucho.", "I like it because the characters are very real and you laugh a lot."],
+        ["Me gusta porque tiene mucha tensión y los actores son muy buenos.", "I like it because it's very tense and the actors are very good."]),
+      step(4, ["¿Me la recomiendas? ¿Para quién es?", "Would you recommend it to me? Who is it for?"], ["Pues yo te recomiendo la mía si te gusta cocinar.", "Well, I recommend mine if you like cooking."],
+        ["Sí, te la recomiendo, sobre todo si te gustan las historias de misterio.", "Yes, I recommend it, especially if you like mystery stories."]),
+    ],
+    react: CHAT_REACT, more: CHAT_MORE,
+    close: [["¡Me la apunto! Gracias por la recomendación.", "I'm noting it down! Thanks for the recommendation."]],
+    phrases: [["¿De qué va?", "What's it about?"], ["Estoy enganchado.", "I'm hooked."], ["Te la recomiendo.", "I recommend it to you."]],
+  },
+  work: {
+    person: "Amigo",
+    open: [["¡Hola! Cuánto tiempo.", "Hi! It's been a while."]],
+    steps: [
+      step(1, ["¿Qué tal el trabajo últimamente?", "How's work lately?"], ["Yo tengo muchísimo trabajo: estamos cambiando todo el sistema.", "I've got loads of work: we're changing the whole system."],
+        ["Bien, aunque estoy muy ocupado. Tenemos un proyecto nuevo.", "Fine, although I'm very busy. We have a new project."], 4),
+      step(2, ["¿Qué es lo que más te gusta de tu trabajo?", "What do you like most about your job?"], ["A mí, mis compañeros: son muy divertidos.", "For me, my colleagues: they're great fun."],
+        ["Lo que más me gusta es que aprendo cosas nuevas cada día.", "What I like most is that I learn new things every day."]),
+      step(3, ["¿Y lo que menos?", "And what do you like least?"], ["Lo que menos, las reuniones largas. ¡Odio las reuniones!", "Least of all, long meetings. I hate meetings!"],
+        ["Lo que menos me gusta es el horario: a veces termino muy tarde.", "What I like least is the hours: sometimes I finish very late."]),
+      step(4, ["¿Te ves en el mismo trabajo dentro de cinco años?", "Do you see yourself in the same job in five years?"], ["Yo no sé… Me gustaría trabajar por mi cuenta algún día.", "I don't know… I'd like to work for myself one day."],
+        ["Creo que sí, aunque me gustaría tener más responsabilidad.", "I think so, although I'd like to have more responsibility."]),
+    ],
+    react: CHAT_REACT, more: CHAT_MORE,
+    close: [["Bueno, ¡que vaya bien la semana!", "Well, have a good week!"]],
+    phrases: [["Tengo muchísimo trabajo.", "I've got loads of work."], ["Lo que menos me gusta es…", "What I like least is…"], ["trabajar por mi cuenta", "to work for myself"]],
+  },
+  travel: {
+    person: "Amiga",
+    open: [["¡Ya queda poco para las vacaciones!", "The holidays are nearly here!"]],
+    steps: [
+      step(1, ["¿Tienes planes de viaje?", "Do you have any travel plans?"], ["Yo quiero ir a Portugal en verano, en tren.", "I want to go to Portugal in summer, by train."],
+        ["Sí, en agosto quiero ir a Perú con mi pareja.", "Yes, in August I want to go to Peru with my partner."], 4),
+      step(2, ["¿Y qué quieres hacer allí?", "And what do you want to do there?"], ["Yo quiero comer mucho pescado y ver Lisboa y Oporto.", "I want to eat lots of fish and see Lisbon and Porto."],
+        ["Quiero ver Machu Picchu, probar la comida y caminar por los Andes.", "I want to see Machu Picchu, try the food and walk in the Andes."]),
+      step(3, ["¿Cómo vas a ir, y dónde vas a dormir?", "How are you going to get there, and where will you sleep?"], ["Yo voy en tren y voy a dormir en pensiones pequeñas.", "I'm going by train and I'll sleep in small guesthouses."],
+        ["Vamos en avión y vamos a dormir en hoteles pequeños y en casa de unos amigos.", "We're flying, and we'll sleep in small hotels and at some friends' house."]),
+      step(4, ["¿Hay algo que te preocupe del viaje?", "Is there anything about the trip that worries you?"], ["A mí, el calor. ¡En agosto en Portugal hace muchísimo calor!", "For me, the heat. In August it's really hot in Portugal!"],
+        ["Un poco la altura, porque Cusco está muy alto, y el idioma, claro.", "A bit the altitude, because Cusco is very high, and the language, of course."]),
+    ],
+    react: CHAT_REACT, more: CHAT_MORE,
+    close: [["¡Qué envidia! Mándame fotos.", "I'm so jealous! Send me photos."]],
+    phrases: [["Tengo ganas de…", "I'm looking forward to…"], ["hacer la maleta", "to pack"], ["¡Buen viaje!", "Have a good trip!"]],
+  },
+  food: {
+    person: "Amigo",
+    open: [["¡Tengo un hambre…!", "I'm starving…!"]],
+    steps: [
+      step(1, ["¿Cuál es tu comida favorita?", "What's your favourite food?"], ["La mía, la paella de mi abuela. ¡Ninguna es como la suya!", "Mine is my grandmother's paella. None is like hers!"],
+        ["Mi comida favorita es la pasta, sobre todo con tomate y albahaca.", "My favourite food is pasta, especially with tomato and basil."], 4),
+      step(2, ["¿Sabes cocinar? ¿Qué te sale bien?", "Can you cook? What do you make well?"], ["Yo cocino bastante mal, pero las tortillas me salen bien.", "I cook quite badly, but my omelettes turn out well."],
+        ["Sí, me gusta cocinar. Me sale muy bien el arroz con verduras.", "Yes, I like cooking. My rice with vegetables turns out really well."]),
+      step(3, ["¿Hay algo que no comas nunca?", "Is there anything you never eat?"], ["Yo no puedo con el cilantro. ¡Sabe a jabón!", "I can't stand coriander. It tastes like soap!"],
+        ["No me gusta nada el pescado crudo, y no como carne roja.", "I don't like raw fish at all, and I don't eat red meat."]),
+      step(4, ["¿Y un restaurante que me recomiendes?", "And a restaurant you'd recommend to me?"], ["Yo te recomiendo un sitio de tapas cerca de la plaza: barato y muy bueno.", "I recommend a tapas place near the square: cheap and very good."],
+        ["Te recomiendo un restaurante mexicano en el centro: los tacos son buenísimos.", "I recommend a Mexican restaurant in the centre: the tacos are delicious."]),
+    ],
+    react: CHAT_REACT, more: CHAT_MORE,
+    close: [["¡Ahora tengo más hambre! Vamos a comer algo.", "Now I'm even hungrier! Let's go and eat something."]],
+    phrases: [["¡Qué rico!", "How tasty!"], ["Me sale bien…", "I make … well."], ["No puedo con…", "I can't stand…"]],
+  },
+  hobbies: {
+    person: "Amiga",
+    open: [["¡Hola! Necesito ideas para el tiempo libre.", "Hi! I need ideas for my free time."]],
+    steps: [
+      step(1, ["¿Qué haces tú para desconectar?", "What do you do to switch off?"], ["Yo hago cerámica los martes. ¡Me relaja muchísimo!", "I do pottery on Tuesdays. It really relaxes me!"],
+        ["Yo corro por el parque y toco un poco la guitarra.", "I run in the park and play the guitar a bit."], 4),
+      step(2, ["¿Desde cuándo lo haces?", "How long have you been doing it?"], ["Yo empecé hace un año, por una amiga.", "I started a year ago, because of a friend."],
+        ["Empecé hace tres años, cuando me mudé a esta ciudad.", "I started three years ago, when I moved to this city."]),
+      step(3, ["¿Y qué es lo que más te gusta de eso?", "And what do you like most about it?"], ["A mí me encanta hacer algo con las manos, sin pantallas.", "I love making something with my hands, with no screens."],
+        ["Me gusta porque me olvido de todo y me siento libre.", "I like it because I forget about everything and feel free."]),
+      step(4, ["¿Hay algo nuevo que quieras probar?", "Is there anything new you'd like to try?"], ["Yo quiero aprender a bailar salsa. ¿Te apuntas?", "I want to learn to dance salsa. Want to join me?"],
+        ["Me gustaría aprender a nadar bien, o quizás a pintar.", "I'd like to learn to swim properly, or maybe to paint."]),
+    ],
+    react: CHAT_REACT, more: CHAT_MORE,
+    close: [["¡Qué buenas ideas! Gracias.", "What good ideas! Thanks."]],
+    phrases: [["para desconectar", "to switch off"], ["¿Te apuntas?", "Do you want to join?"], ["Me relaja mucho.", "It relaxes me a lot."]],
+  },
+  family: {
+    person: "Amigo",
+    open: [["¡Hola! El domingo comí con toda mi familia. ¡Qué ruido!", "Hi! On Sunday I had lunch with my whole family. What a noise!"]],
+    steps: [
+      step(1, ["¿Tu familia es grande?", "Is your family big?"], ["La mía es enorme: tengo once primos.", "Mine is huge: I have eleven cousins."],
+        ["No mucho: somos mis padres, mi hermano y yo.", "Not very: there's my parents, my brother and me."], 4),
+      step(2, ["¿Con quién te llevas mejor?", "Who do you get on with best?"], ["Yo me llevo genial con mi abuela: es mi mejor amiga.", "I get on brilliantly with my grandmother: she's my best friend."],
+        ["Me llevo muy bien con mi hermano, porque tenemos los mismos gustos.", "I get on very well with my brother, because we like the same things."]),
+      step(3, ["¿Y los ves a menudo?", "And do you see them often?"], ["Yo los veo casi todos los domingos.", "I see them almost every Sunday."],
+        ["No mucho, porque viven lejos, pero hablamos por teléfono cada semana.", "Not much, because they live far away, but we talk on the phone every week."]),
+      step(4, ["¿Hay alguna tradición en tu familia?", "Is there any tradition in your family?"], ["En la mía, siempre hacemos una comida enorme en Navidad y cantamos.", "In mine, we always have a huge meal at Christmas and sing."],
+        ["Sí, cada verano vamos todos juntos a la playa una semana.", "Yes, every summer we all go to the beach together for a week."]),
+    ],
+    react: CHAT_REACT, more: CHAT_MORE,
+    close: [["¡Qué bonito! Me encanta hablar de familias.", "How lovely! I love talking about families."]],
+    phrases: [["Me llevo muy bien con…", "I get on very well with…"], ["Somos cuatro.", "There are four of us."], ["en familia", "as a family"]],
+  },
+};
+
 /**
  * The language's word lists: words that mean the same here, Spain's and Latin America's (rails.js: a key also matches
  * the other words of its group). Folded when used, so accents don't matter.
@@ -1417,5 +1565,5 @@ const variants = {
   ],
 };
 
-export default { lang: "es", common, say, rules, words, variants, guided, scenarios: { cafe, taxi, hotel, booking, hello, market, train, clinic, family, work, freetime, trip, learning,
+export default { lang: "es", common, say, rules, words, variants, guided, topics, scenarios: { cafe, taxi, hotel, booking, hello, market, train, clinic, family, work, freetime, trip, learning,
   directions, conference, flight, phone, dinner, luggage, nocash, accident, borrowed, faulty } };
