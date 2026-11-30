@@ -1,5 +1,5 @@
 {
-  "id": "bunny", "name": "Cyber hare", "type": "grove", "set": "cyberpunk", "plan": "biped",
+  "id": "bunny", "name": "Clover hare", "type": "grove", "set": "cyberpunk", "plan": "biped",
   "art": "_ff2.txt",
   "palette": "4=#071c08 K=#061006 W=#ffffff H=#f0ffc0 1=#c6f46a 2=#8ed43a 3=#56a42a D=#2c6a1c R=#47a08c c=#f2fde0 y=#cde8a4 o=#8fb46c a=#6ffff0 r=#12a0a0 M=#2a3340",
   "head": [[30, -1], [61, -1], [61, 25], [45.5, 25], [45.5, 24], [42.5, 24], [42.5, 23], [40.8, 23], [40.8, 21], [38, 19.5], [38, 12], [31, 1]],

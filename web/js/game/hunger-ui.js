@@ -14,7 +14,7 @@ import { sheet } from "./info.js";
 /** How much weaker a hungry creature fights, as a percent: 15. */
 export const HUNGRY_PERCENT = Math.round((1 - HUNGRY_STRENGTH) * 100);
 
-/** A creature's name, or what it is when it has none ("Cyber seal"). */
+/** A creature's name, or what it is when it has none ("Selkie"). */
 const nameOf = (c) => c.name || beastById(describe(c).beast).name;
 
 /** The creature's favourite food (what its hungry sign shows it thinking of). */

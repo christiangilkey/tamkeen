@@ -1,5 +1,5 @@
 {
-  "id": "cat", "name": "Neon cat", "type": "dusk", "set": "cyberpunk", "plan": "quad",
+  "id": "cat", "name": "Rune cat", "type": "dusk", "set": "cyberpunk", "plan": "quad",
   "art": "_ff4.txt",
   "palette": "4=#030305 K=#020203 h=#465064 1=#2d3341 2=#20242d 3=#16191f d=#0d0f13 m=#4b6290 c=#e2ffe9 y=#3ff28a o=#14904c a=#a463ec r=#55208c W=#c8ccc6",
   "head": [[42, 16], [64, 16], [64, 45], [47, 45], [47, 46.5], [44, 46.5], [43, 44.5], [43, 30]],

@@ -14,6 +14,8 @@ The app was called **Arabic Podcast Studio** until v0.8.0.
 
 ## Unreleased
 
+- **Improved:** **Fantasy names for three creatures.** The Cyber seal is now the Selkie, the Cyber hare the Clover hare and the Neon cat the Rune cat, in every language. Only the names change: your creatures, saves and battles are as they were.
+
 ## v0.82.0 — 2026-11-30
 
 - **New:** **Lighting and atmosphere outdoors.** The village, Lantern Cove, the farm and the trail now have warm, changing light: a strong golden afternoon, a cool blue night where each lamp lights the stones around it, soft light shafts, leaf shadows and haze at midday, a gentle sun glint and colour at the screen's edges, the top edge softly out of focus, dust by day and fireflies at night. The pixels stay sharp. Settings → Look → "Lighting effects: Full / Simple / Off"; a phone that can't keep up steps down by itself, and "reduce motion" holds it all still.

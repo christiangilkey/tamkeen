@@ -1,0 +1,4 @@
+# The creatures' fantasy names (the owner, 2026-11-30: "I don't want the creature names to be cyber"): Selkie, Clover hare, Rune cat
+2e66501f	Шелки
+61406f54	Клеверный заяц
+3bd6b579	Рунный кот
