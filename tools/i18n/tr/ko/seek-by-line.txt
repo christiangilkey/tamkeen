@@ -1,0 +1,5 @@
+# The players' back and forward step by line (the owner, 2026-11-30; sentencestart.js lineBack, lineNext)
+7f274c09	이전 줄(←)
+9c3a814f	다음 줄(→)
+4efcda2d	한 줄 뒤로 또는 앞으로
+d56ec65d	그 줄을 다시 들어요(한 번 더 누르면 앞 줄). 또는 다음 줄로 가요. 대본이 없으면 5초.

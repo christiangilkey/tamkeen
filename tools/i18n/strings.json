@@ -7735,13 +7735,13 @@
   "f": "web/js/components/guideart.js"
  },
  {
-  "id": "d094b09b",
-  "k": "Back or forward 5 seconds",
+  "id": "4efcda2d",
+  "k": "Back or forward a line",
   "f": "web/js/components/guideart.js"
  },
  {
-  "id": "a1b42fd3",
-  "k": "Hear a bit again, or skip ahead.",
+  "id": "d56ec65d",
+  "k": "Hear the line again (a second tap: the one before), or go on to the next. Without a transcript, 5 seconds.",
   "f": "web/js/components/guideart.js"
  },
  {
@@ -30210,6 +30210,26 @@
   "f": "web/js/pages/player.js"
  },
  {
+  "id": "7f274c09",
+  "k": "Previous line (←)",
+  "f": "web/js/pages/player.js"
+ },
+ {
+  "id": "5c934b0d",
+  "k": "Back 5 seconds (←)",
+  "f": "web/js/pages/player.js"
+ },
+ {
+  "id": "9c3a814f",
+  "k": "Next line (→)",
+  "f": "web/js/pages/player.js"
+ },
+ {
+  "id": "addc5a24",
+  "k": "Forward 5 seconds (→)",
+  "f": "web/js/pages/player.js"
+ },
+ {
   "id": "9c3ebd2a",
   "k": "{0} · {1} words",
   "f": "web/js/pages/player.js"
@@ -30230,18 +30250,8 @@
   "f": "web/js/pages/player.js"
  },
  {
-  "id": "5c934b0d",
-  "k": "Back 5 seconds (←)",
-  "f": "web/js/pages/player.js"
- },
- {
   "id": "651b60e1",
   "k": "Play/Pause (Space)",
-  "f": "web/js/pages/player.js"
- },
- {
-  "id": "addc5a24",
-  "k": "Forward 5 seconds (→)",
   "f": "web/js/pages/player.js"
  },
  {

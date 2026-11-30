@@ -1,0 +1,5 @@
+# The players' back and forward step by line (the owner, 2026-11-30; sentencestart.js lineBack, lineNext)
+7f274c09	خط قبلی (←)
+9c3a814f	خط بعدی (→)
+4efcda2d	یک خط عقب یا جلو
+d56ec65d	خط را دوباره بشنوید (ضربهٔ دوم: خط قبل از آن)، یا به خط بعدی بروید. بدون متن، ۵ ثانیه.

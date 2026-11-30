@@ -1,0 +1,5 @@
+# The players' back and forward step by line (the owner, 2026-11-30; sentencestart.js lineBack, lineNext)
+7f274c09	Línia anterior (←)
+9c3a814f	Línia següent (→)
+4efcda2d	Enrere o endavant una línia
+d56ec65d	Torna a sentir la línia (un segon toc: l'anterior) o passa a la següent. Sense transcripció, 5 segons.

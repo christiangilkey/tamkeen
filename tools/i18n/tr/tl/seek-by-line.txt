@@ -1,0 +1,5 @@
+# The players' back and forward step by line (the owner, 2026-11-30; sentencestart.js lineBack, lineNext)
+7f274c09	Nakaraang linya (←)
+9c3a814f	Susunod na linya (→)
+4efcda2d	Bumalik o umabante nang isang linya
+d56ec65d	Pakinggan muli ang linya (ikalawang pindot: ang nauna), o pumunta sa susunod. Kung walang transcript, 5 segundo.

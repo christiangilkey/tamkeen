@@ -1,0 +1,5 @@
+# The players' back and forward step by line (the owner, 2026-11-30; sentencestart.js lineBack, lineNext)
+7f274c09	Ligne précédente (←)
+9c3a814f	Ligne suivante (→)
+4efcda2d	Reculer ou avancer d'une ligne
+d56ec65d	Réécoutez la ligne (un second appui : celle d'avant) ou passez à la suivante. Sans transcription, 5 secondes.

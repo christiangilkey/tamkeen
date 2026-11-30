@@ -1,0 +1,5 @@
+# The players' back and forward step by line (the owner, 2026-11-30; sentencestart.js lineBack, lineNext)
+7f274c09	Miaging linya (←)
+9c3a814f	Sunod nga linya (→)
+4efcda2d	Balik o abante og usa ka linya
+d56ec65d	Paminawa pag-usab ang linya (ikaduhang tuplok: ang nauna), o adto sa sunod. Kung walay transcript, 5 segundo.

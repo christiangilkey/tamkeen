@@ -1,0 +1,5 @@
+# The players' back and forward step by line (the owner, 2026-11-30; sentencestart.js lineBack, lineNext)
+7f274c09	Linha anterior (←)
+9c3a814f	Próxima linha (→)
+4efcda2d	Voltar ou avançar uma linha
+d56ec65d	Ouça a linha de novo (um segundo toque: a anterior) ou siga para a próxima. Sem transcrição, 5 segundos.

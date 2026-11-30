@@ -1,0 +1,5 @@
+# The players' back and forward step by line (the owner, 2026-11-30; sentencestart.js lineBack, lineNext)
+7f274c09	السطر السابق (←)
+9c3a814f	السطر التالي (→)
+4efcda2d	رجوع أو تقدّم سطرًا
+d56ec65d	اسمع السطر مرة أخرى (نقرة ثانية: السطر الذي قبله)، أو انتقل إلى التالي. من دون نص مكتوب: 5 ثوانٍ.
