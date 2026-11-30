@@ -32,8 +32,14 @@ export function setLightingLevel(level) {
   write(LEVEL_KEY, LEVELS.includes(level) ? level : "full");
   write(AUTO_KEY, null);
 }
-/** Step down one level by itself (a slow device); returns the new level. */
-export function stepDown() {
+/** Steps down closer together than this count as one: two scenes drawing at once (the village under the pond's sheet),
+ * each with its own watch, see the same slow spell. */
+export const STEP_GAP = 5000;
+let lastStep = -Infinity;
+/** Step down one level by itself (a slow device); returns the level now. `now`: ms, any steady clock. */
+export function stepDown(now = Date.now()) {
+  if (now - lastStep < STEP_GAP) return lightingLevel();
+  lastStep = now;
   const next = LEVELS[Math.min(LEVELS.length - 1, LEVELS.indexOf(lightingLevel()) + 1)];
   write(AUTO_KEY, next);
   return next;

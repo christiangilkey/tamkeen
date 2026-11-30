@@ -5,7 +5,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { AUTO_KEY, GRADE, KEYS, LEVELS, LEVEL_KEY, SLOW_FRAME, STEP_MS, WARM_MS, autoLevel, chosenLevel, dayOf, frameWatch, goldenOf,
-  gradeAt, lightingLevel, middayOf, rainyGrade, setLightingLevel, stepDown, FIREFLY_SPAN, fireflyShare, firefliesAt } from "../../web/js/game/lighting.js";
+  gradeAt, lightingLevel, middayOf, rainyGrade, setLightingLevel, stepDown, STEP_GAP, FIREFLY_SPAN, fireflyShare, firefliesAt } from "../../web/js/game/lighting.js";
 import { nightShare } from "../../web/js/game/daylight.js";
 import { PROTOTYPES } from "../../web/js/prototype.js";
 
@@ -24,11 +24,12 @@ test("Full unless changed; Settings picks a level; a slow device steps down by i
   mem.clear();
   assert.deepEqual(LEVELS, ["full", "simple", "off"]);
   assert.equal(lightingLevel(), "full");
-  assert.equal(stepDown(), "simple");
+  assert.equal(stepDown(1e6), "simple");
   assert.equal(lightingLevel(), "simple");
   assert.equal(chosenLevel(), "full", "the choice in Settings is kept");
-  assert.equal(stepDown(), "off");
-  assert.equal(stepDown(), "off", "no lower than off");
+  assert.equal(stepDown(1e6 + 1000), "simple", "two watches seeing the same slow spell (the village under the pond) step once");
+  assert.equal(stepDown(1e6 + STEP_GAP + 1), "off");
+  assert.equal(stepDown(1e6 + 3 * STEP_GAP), "off", "no lower than off");
   setLightingLevel("full"); // (picking by hand forgets the step-down)
   assert.equal(autoLevel(), null);
   assert.equal(lightingLevel(), "full");
