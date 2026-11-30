@@ -215,8 +215,7 @@ def _join_farm(x: Any, y: Any) -> Any:
         return x if x is not None else y
     # Which farm: the one further along (fence, upgrade levels, the Cropdex: none ever go down); between equals, the one
     # changed later. The later one alone let a fresh farm that had merely been opened replace a grown one (2026-11-30).
-    px, py = _farm_progress(x), _farm_progress(y)
-    win, other = (y, x) if py > px or (py == px and _num(y.get("at")) > _num(x.get("at"))) else (x, y)
+    win, other = (y, x) if _farther_farm(y, x) else (x, y)
     out: dict[str, Any] = {**win, "fence": _clean(max(_num(x.get("fence")), _num(y.get("fence"))))}
     if _obj(x.get("up")) is not None or _obj(y.get("up")) is not None:
         out["up"] = _max_numbers(x.get("up"), y.get("up"))
@@ -237,11 +236,17 @@ def _join_farm(x: Any, y: Any) -> Any:
     return {**out, "plots": grown}
 
 
-def _farm_progress(f: dict[str, Any]) -> float:
-    """How far along a farm is, by what never goes down: fence sections, upgrade levels and the Cropdex."""
+def _farther_farm(a: dict[str, Any], b: dict[str, Any]) -> bool:
+    """Is farm `a` further along than farm `b`? The field's size, then the buildings (upgrade levels), then the
+    Cropdex; only between equals, the one changed later. What is stored (seeds, barn, honey) never counts (as merge.js
+    fartherFarm)."""
     def total(o: Any) -> float:
         return sum(_num(v) for v in (_obj(o) or {}).values())
-    return _num(f.get("fence")) + total(f.get("up")) + total(f.get("dex"))
+    for p, q in ((_num(a.get("fence")), _num(b.get("fence"))), (total(a.get("up")), total(b.get("up"))),
+                 (total(a.get("dex")), total(b.get("dex"))), (_num(a.get("at")), _num(b.get("at")))):
+        if p != q:
+            return p > q
+    return False
 
 
 def _join_day_count(x: Any, y: Any) -> Any:

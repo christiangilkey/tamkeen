@@ -109,3 +109,39 @@ test("combine is the same whichever copy arrives", () => {
     for (const k of ["xp", "coins", "gems", "gyms", "idle", "roster", "badges", "stats"]) assert.deepEqual(two[k], one[k], `${c.name}: ${k}`);
   }
 });
+
+test("the owner's farm (2026-11-30): a fresh 9-plot copy that opens the farm later never replaces the real farm, and Find an older game brings it back", async () => {
+  const { farmOf, fieldSize, spots } = await import("../../web/js/game/farm.js");
+  // His real farm, as in Drive: a bigger field, buildings, a Cropdex; the barn just sold empty.
+  const real = normalize(newState(7));
+  Object.assign(real, { xp: 52000, updated_at: 1000 });
+  Object.assign(farmOf(real), { fence: 5, up: { barn: 2, hive: 1 }, dex: { carrot: 2, tomato: 1 }, barn: {}, at: 1000,
+    plots: { "0,0": { crop: "carrot", m: 40, days: 2, last: 5, planted: 5 }, "6,3": { crop: "tomato", m: 12, days: 1, last: 6, planted: 6 } } });
+  stamp(real, "web");
+  const drive = JSON.parse(JSON.stringify(real));
+  // A fresh copy elsewhere (another address's storage, or one wiped): a new egg, played a little; it opens the farm
+  // later, which stamps the farm (the day's seeds do), and it has the starting field: 9 plots.
+  const fresh = normalize(newState(99));
+  fresh.xp = 40;
+  Object.assign(farmOf(fresh), { seeds: { carrot: 2 }, at: 5000 });
+  stamp(fresh, "gh");
+  assert.equal(spots(fresh).length, 9, "the starting field");
+  // The fresh copy syncs: Drive's copy and its own are combined.
+  const { keep, state } = resolve(fresh, drive);
+  assert.equal(keep, "merged");
+  const merged = normalize(JSON.parse(JSON.stringify(state)));
+  assert.deepEqual(fieldSize(merged), fieldSize(real), "the real field is kept");
+  assert.equal(merged.farm.plots["6,3"].crop, "tomato");
+  assert.deepEqual(merged.farm.up, { barn: 2, hive: 1 });
+  assert.ok(spots(merged).length > 9);
+  // ...and the other way round (Drive gets the fresh copy first), the same.
+  assert.deepEqual(fieldSize(normalize(JSON.parse(JSON.stringify(resolve(drive, fresh).state)))), fieldSize(real));
+  // Before this fix the merge kept the farm changed last: the 9 plots replaced his farm in Drive, with a clock newer than
+  // the copy from before. Find an older game combines that copy back in, whatever the clocks say.
+  const reset = JSON.parse(JSON.stringify(state));
+  reset.farm = JSON.parse(JSON.stringify(fresh.farm));
+  assert.equal(resolve(reset, drive).keep, "mine", "by its clock the copy from before is just older");
+  const back = normalize(JSON.parse(JSON.stringify(combine(reset, drive))));
+  assert.deepEqual(fieldSize(back), fieldSize(real), "Find an older game brings the field back");
+  assert.equal(back.farm.plots["0,0"].crop, "carrot", "with its plants");
+});

@@ -93,3 +93,29 @@ def test_the_page_saving_an_older_copy_cannot_undo_a_sync(world):
         assert system._patch_settings({"game_state": newer})["game_state"]["gyms"]["beaten"] == 7
         # Settings that aren't a saved game are kept as sent.
         assert system._patch_settings({"game_state": {"level": 3}})["game_state"] == {"level": 3}
+
+
+def test_the_owners_farm_a_fresh_copy_that_opens_the_farm_later_never_replaces_the_real_one(world):
+    """The owner, 2026-11-30: "my farm reset". Computer A has the real farm, synced to Drive. Computer B starts afresh
+    (its storage wiped, or another address): a new egg played a little, and it opens the farm later, which stamps the
+    farm (the day's seeds do), with the starting 3 x 3 field. Both sync: the real farm is kept everywhere."""
+    drive, a, b = world
+    real_farm = {"at": 1000, "fence": 5, "up": {"barn": 2, "hive": 1}, "dex": {"carrot": 2}, "seeds": {}, "barn": {},
+                 "plots": {"0,0": {"crop": "carrot", "m": 40, "days": 2, "last": 5, "planted": 5},
+                           "6,3": {"crop": "tomato", "m": 12, "days": 1, "last": 6, "planted": 6}}}
+    with a:
+        db.set_settings({"game_state": {"v": 2, "xp": 52000, "updated_at": 1000.0, "active": 0, "clock": {"A": 30},
+                                        "roster": [{"seed": 7, "growth": 0.8}], "farm": real_farm}})
+    a.sync(drive)
+    with b:
+        db.set_settings({"game_state": {"v": 2, "xp": 40, "updated_at": 5000.0, "active": 0, "clock": {"B": 2},
+                                        "roster": [{"seed": 99, "growth": 0.01}],
+                                        "farm": {"at": 5000, "fence": 0, "plots": {}, "seeds": {"carrot": 2}, "barn": {}}}})
+    b.sync(drive)
+    a.sync(drive)
+    for device in (a, b):
+        with device:
+            farm = db.get_setting("game_state")["farm"]
+            assert farm["fence"] == 5, "the real field, not 9 plots"
+            assert farm["up"] == {"barn": 2, "hive": 1}
+            assert farm["plots"]["6,3"]["crop"] == "tomato"
