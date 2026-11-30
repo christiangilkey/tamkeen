@@ -66,7 +66,7 @@ import { HOME_POND, boatOn, boatPond } from "./boat.js";
 import { boatGlows, boatScene } from "./boat-ui.js";
 import { CAVE_IN, CAVE_UP, CAVE_WALK, GLYPH_FRONT, MOUTH_SPOT, NORTH_TOP, TRAIL_IN, TRAIL_UP, TRAIL_WALK, caveBlocked, caveMap, onNorthPath, tabletFront,
   tapCave, tapTrail, trailBlocked, trailCamera, trailMap } from "./glyphcave.js";
-import { caveLight, caveScene, caveWall, northScene, trailLights, trailScene } from "./glyphcave-ui.js";
+import { caveLight, caveScene, caveWall, northScene, trailLights, trailScene, trailWater } from "./glyphcave-ui.js";
 import { festivalNow, festivalOrder } from "./festival.js";
 import { FEST_HOST, festivalExtras, festivalLights, festivalOverlay, festivalScene, festivalSpot, festivalTap, openFestival } from "./festival-ui.js";
 import { celebrate, celebrateChapters, chaptersDue, glyphNow, newlyDone, openGlyph, openMini, openWall, refreshGlyph, waystoneNote } from "./glyph-ui.js";
@@ -507,6 +507,7 @@ export function habitat() {
   const festOn = () => farmOn() && feature("seasons_festival") && festivalNow();
   // (prototype "glyph_cave", glyphcave.js: the Wellspring Trail up the path north of the village, and its cave)
   const trailOn = () => roomOn() && feature("glyph_cave");
+  const waterfallOn = () => trailOn() && feature("trail_waterfall"); // the trail's moving waterfall and stream (prototype)
   const inTrail = () => trailOn() && view === "trail";
   const inCave = () => trailOn() && view === "cave";
   // The Wellspring Glyph's chapter rewards (glyphrewards.js; kept in the game once reached: glyph.js hasChapter).
@@ -806,6 +807,7 @@ export function habitat() {
       if (c.x + TILE < left || c.x > left + W) continue;
       for (const l of c.layers) yardTile(ctx, l, c.x - left, c.y, f);
     }
+    if (inTrail() && waterfallOn()) trailWater(ctx, yimg, now, left); // (the waterfall over the ledge, the stream flowing past the bridge)
   }
   /** A roof (the cottage's thatch, the tavern's, the hall's), put together once from its 16x16 pieces (as livebattle-ui's
    * roofImage). */

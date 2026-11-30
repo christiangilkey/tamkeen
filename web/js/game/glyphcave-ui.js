@@ -14,7 +14,7 @@ import { NIGHT_DARK } from "./daylight.js";
 import { calm, glows } from "./daylight-ui.js";
 import { GOAL, tabletLook } from "./glyph.js";
 import { CAVE_MOUTH, CAVE_PILLARS, GLYPH_SIGN, GLYPH_STONE, HILL_ROCKS, MINI_SPOTS, NORTH_WAYSTONE, NOTCHES, POOL, TABLET_COLS, TABLET_ROW,
-  TABLET_TILES, TRAIL_PILLARS, TRAIL_WAYSTONES, WALL_ROWS, WAY_OUT, footSpot } from "./glyphcave.js";
+  STREAM, TABLET_TILES, TRAIL_PILLARS, TRAIL_WAYSTONES, WALL_ROWS, WATERFALL, WAY_OUT, footSpot } from "./glyphcave.js";
 
 const CYAN = [110, 230, 255];
 /** The glyph's pulse frame (0 normal, 1 bright, 2 dim), and its light's strength with it. */
@@ -44,6 +44,15 @@ export function trailScene(out, { ctx, img, lit = 0 }) {
   for (const p of TRAIL_PILLARS) standing(out, ctx, img("cave/pillar.png"), p);
   standing(out, ctx, img("cave/hill_rocks.png"), HILL_ROCKS);
   standing(out, ctx, img("cave/cave_mouth.png"), CAVE_MOUTH);
+}
+/** The trail's moving water (prototype "trail_waterfall"): the stream's flow, then the waterfall over it, drawn on the
+ * ground just after the water tiles (`left`: the camera's left edge). With "reduce motion" both hold their first frame. */
+export function trailWater(ctx, img, now, left = 0) {
+  for (const [pic, p] of [[img("cave/stream.png"), STREAM], [img("cave/waterfall.png"), WATERFALL]]) {
+    if (!pic) continue;
+    const f = calm() ? 0 : Math.floor(now / p.ms) % p.frames;
+    ctx.drawImage(pic, f * p.w, 0, p.w, p.h, Math.round(p.x - left), p.y, p.w, p.h);
+  }
 }
 /** The trail's lights after dark (and the village's waystone): [x, y, radius, strength], cyan (habitat.js lays them on
  * with daylight-ui.js glows). */

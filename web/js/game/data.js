@@ -720,7 +720,7 @@ export function artFiles() {
   extra("habitat/rain.png", [32, 32]);
   // The Wellspring Trail and its cave (prototype "glyph_cave", glyphcave-ui.js; hand-drawn: game/art-src/cave/)
   for (const [id, size] of [["cave_wall", [176, 16]], ["wellspring", [288, 64]], ["waystone", [32, 32]], ["pillar", [20, 52]],
-    ["cave_mouth", [64, 56]], ["hill_rocks", [32, 24]], ["pool", [96, 24]], ["mini_glyph", [28, 20]]]) extra(`cave/${id}.png`, size);
+    ["cave_mouth", [64, 56]], ["hill_rocks", [32, 24]], ["pool", [96, 24]], ["mini_glyph", [28, 20]], ["waterfall", [384, 48]], ["stream", [352, 96]]]) extra(`cave/${id}.png`, size); // (waterfall, stream: prototype "trail_waterfall")
   // Lantern Cove (prototype "lantern_cove", glyphcove-ui.js; hand-drawn: game/art-src/cove/): the houses with windows in
   // two frames (by day; lit from inside), the lighthouse dark and lit (glyphcove.js COVE_PIECES, LIGHTHOUSE)
   for (const [id, size] of [["tall_house", [96, 61]], ["laundry", [46, 26]], ["cottage", [112, 44]], ["long_house", [156, 56]],
