@@ -17,6 +17,12 @@ import { cleanProfiles } from "./remote.js";
 import { animAt, beastHeight, composeCreature, drawLiving, loadImage } from "./render.js";
 import { getGame } from "./game.js";
 import { BANNER, FIRE, FLAMES, PROPS, ROOM, SPOTS, castOf, nextSpot, pickGuild } from "./tavernrules.js";
+import { feature } from "../prototype.js";
+import { hourOf, nightShare } from "./daylight.js";
+import { calm } from "./daylight-ui.js";
+import { FRAME_MIN_MS, frameWatch, lightingLevel, stepDown } from "./lighting.js";
+import { TAVERN_WINDOW, windowLooks } from "./indoorlight.js";
+import { indoorLight } from "./indoor-ui.js";
 
 const KEY = "tamkeenTavernGuild"; // the guild last looked at, on this device
 const SPEED = 24;                 // px a second a creature walks
@@ -116,6 +122,16 @@ export function tavernScene(box, inside, guild, statuses) {
 
   const art = {};
   const files = { room: "tavern/room.png", fire: "tavern/fire.png", flame: "tavern/flame.png", shadow: "fx/shadow_m.png" };
+  // (prototype "indoor_lighting", indoorlight.js: the light inside, by the village's clock; the window's panes by the time
+  // of day, drawn over room.png's own night sky, and the room lit by its hearth, its candles and the window)
+  const lit = () => feature("indoor_lighting");
+  if (lit()) for (const look of TAVERN_WINDOW.looks) files[`window_${look}`] = `tavern/window_${look}.png`;
+  let lightLv = "off", lightLvAt = -1e9;
+  const lightLevel = (now) => {
+    if (now - lightLvAt > 1000) { lightLvAt = now; lightLv = lit() ? lightingLevel() : "off"; }
+    return lightLv;
+  };
+  const lightWatch = frameWatch();
   for (const p of PROPS) files[p.id] = `tavern/${p.id}.png`;
   for (const [k, f] of Object.entries(files)) loadImage(f).then((img) => { art[k] = img; });
 
@@ -166,6 +182,12 @@ export function tavernScene(box, inside, guild, statuses) {
   function draw(now, dt) {
     ctx.clearRect(0, 0, W, H);
     if (art.room) ctx.drawImage(art.room, 0, 0);
+    const lv = lightLevel(now), hour = hourOf();
+    if (lv !== "off") for (const { look, a } of windowLooks(hour)) { // (the sky through the window: dawn, day, dusk, night)
+      const pane = art[`window_${look}`];
+      if (!pane) continue; // (not in yet: room.png's own night sky)
+      ctx.globalAlpha = a; ctx.drawImage(pane, TAVERN_WINDOW.x, TAVERN_WINDOW.y); ctx.globalAlpha = 1;
+    }
     if (art.fire) {
       const f = Math.floor(now / 110) % FIRE.frames;
       ctx.drawImage(art.fire, f * FIRE.w, 0, FIRE.w, FIRE.h, FIRE.x, FIRE.y, FIRE.w, FIRE.h);
@@ -190,6 +212,7 @@ export function tavernScene(box, inside, guild, statuses) {
       drawLiving(ctx, pic, c.look, now); // (as drawImage(pic, -FRAME / 2, -FRAME): render.js)
       ctx.restore();
     }
+    if (lv !== "off") indoorLight(ctx, { place: "tavern", w: W, h: H, hour, share: nightShare(hour), now, calm: calm(), lv }); // (under the name over a creature: that is the page's)
     if (shown) placeSay();
   }
 
@@ -224,14 +247,19 @@ export function tavernScene(box, inside, guild, statuses) {
   let last = performance.now();
   let disposed = false;
   let seen = false;
+  let lastTs = -1e9;
   function loop(now) {
     if (disposed) return;
     if (!canvas.isConnected && seen) { dispose(); return; } // the page was left
     seen = seen || canvas.isConnected;
-    const dt = Math.min(0.1, (now - last) / 1000);
-    last = now;
-    draw(now, dt);
     raf = requestAnimationFrame(loop);
+    if (now - lastTs < FRAME_MIN_MS) return; // (60 a second at most: lighting.js)
+    lastTs = now;
+    const dt = Math.min(0.1, (now - last) / 1000), t0 = performance.now();
+    draw(now, dt);
+    // (lit: a steady slow spell steps the lighting down a level, as everywhere)
+    if (lightLv !== "off" && !document.hidden && lightWatch.add(now - last, performance.now() - t0)) { stepDown(); lightLvAt = -1e9; }
+    last = now;
   }
   function dispose() { disposed = true; cancelAnimationFrame(raf); clearTimeout(sayTimer); }
   raf = requestAnimationFrame(loop);

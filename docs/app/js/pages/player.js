@@ -42,7 +42,7 @@ import { readingsReady } from "../lexicon/readings.js";
 import { icon } from "../icons.js";
 import { feature } from "../prototype.js";
 import { importantKeys, keptNotes, noteKey } from "../classnotes.js";
-import { sentenceStart } from "../sentencestart.js";
+import { lineBack, lineNext, sentenceStart } from "../sentencestart.js";
 import { actionHeld, controllerArea, focusMenu, padMenu } from "../gamepad.js";
 import { wordCursor } from "../padcursor.js";
 import { wordHtml } from "../wordface.js";
@@ -231,6 +231,10 @@ export async function render(view, { id, query }) {
   }
 
   const lang = episodeLanguage(ep);
+  // Back and forward go by line where there are lines (the owner, 2026-11-30: "back one would go to the line that was
+  // shown previously, and forward one would show the next line"); without lines, by 5 seconds as before. (Lines that
+  // arrive later, Netflix's subtitles, draw the page afresh.)
+  const byLine = data.segments.length > 0;
   const segTexts = new Map(data.segments.map((s) => [s.idx, s.text]));
   await readingsReady(lang); // Japanese and Chinese: the dictionary that splits them into words, if downloaded
   const W = regroupWords(data.words, lang, true, (s) => segTexts.get(s)); // real words for Japanese/Chinese
@@ -311,9 +315,11 @@ export async function render(view, { id, query }) {
         </div>
         <div class="btnrow">
           <span id="loop-chip" class="chip" hidden>⟲ Looping sentence <button type="button" id="loop-off" title="Stop looping">✕</button></span>
-          <button type="button" id="back5" title="Back 5 seconds (←)">⟲ 5s</button>
+          ${byLine ? `<button type="button" id="back5" class="by-line" title="Previous line (←)" aria-label="Previous line">${icon("lineprev", 18)}</button>`
+            : `<button type="button" id="back5" title="Back 5 seconds (←)">⟲ 5s</button>`}
           <button type="button" id="play" class="play primary" title="Play/Pause (Space)">▶</button>
-          <button type="button" id="fwd5" title="Forward 5 seconds (→)">5s ⟳</button>
+          ${byLine ? `<button type="button" id="fwd5" class="by-line" title="Next line (→)" aria-label="Next line">${icon("linenext", 18)}</button>`
+            : `<button type="button" id="fwd5" title="Forward 5 seconds (→)">5s ⟳</button>`}
           <select id="speed" title="Playback speed">${SPEEDS.map((s) => `<option value="${s}">${s}×</option>`).join("")}</select>
         </div>
       </div>
@@ -641,13 +647,22 @@ export async function render(view, { id, query }) {
     audio.paused ? play() : pause();
   };
   $("#play").onclick = playPressed;
-  $("#back5").onclick = () => (dict ? dict.back() : seekTo(audio.currentTime - 5, false)); // (typing: by the piece)
-  // Back to the start of the line being heard (again within a second: the line before): the R key. No button: every
-  // player's bar keeps only the 5-second ones (the owner, 2026-11-19 for YouTube: "the second rewind button should be
-  // removed"; 2026-11-20 the others, whose bar was cut off on a phone).
+  // Back to the start of the line being heard (again within a second: the line before): the R key. No button of its
+  // own (the owner, 2026-11-19 for YouTube: "the second rewind button should be removed"; 2026-11-20 the others, whose
+  // bar was cut off on a phone): Back does much the same now.
   const lineStarts = Float64Array.from(data.segments.map((s) => s.start)).sort();
   const lineAgain = () => seekTo(sentenceStart(lineStarts, audio.currentTime), false);
-  $("#fwd5").onclick = () => (dict ? dict.next() : seekTo(audio.currentTime + 5, false));
+  // Back: the start of the line being heard if more than 1.5 s into it, else the line before (sentencestart.js
+  // lineBack); Forward: the next line, nothing after the last. Without lines, 5 seconds. The arrow keys and the phone's
+  // skip buttons the same.
+  const stepBack = () => (byLine ? seekTo(lineBack(lineStarts, audio.currentTime), false) : seekTo(audio.currentTime - 5, false));
+  const stepFwd = () => {
+    if (!byLine) { seekTo(audio.currentTime + 5, false); return; }
+    const to = lineNext(lineStarts, audio.currentTime);
+    if (to !== null) seekTo(to, false);
+  };
+  $("#back5").onclick = () => (dict ? dict.back() : stepBack()); // (typing: by the piece)
+  $("#fwd5").onclick = () => (dict ? dict.next() : stepFwd());
   $("#speed").onchange = (e) => {
     speed = Number(e.target.value);
     audio.playbackRate = speed;
@@ -1449,8 +1464,8 @@ export async function render(view, { id, query }) {
     if (e.target.closest("input, select, textarea, button") && e.key === " ") return;
     if (e.target.closest("input, textarea, select")) return;
     if (e.key === " " ) { e.preventDefault(); playPressed(); }
-    else if (e.key === "ArrowLeft") { e.preventDefault(); seekTo(audio.currentTime - 5, false); }
-    else if (e.key === "ArrowRight") { e.preventDefault(); seekTo(audio.currentTime + 5, false); }
+    else if (e.key === "ArrowLeft") { e.preventDefault(); stepBack(); }
+    else if (e.key === "ArrowRight") { e.preventDefault(); stepFwd(); }
     else if ((e.key === "r" || e.key === "R") && !e.ctrlKey && !e.metaKey) { if (dict) dict.again(); else lineAgain(); }
     else if (dictShown && (e.key === "w" || e.key === "W") && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); dictBtn.click(); } // (not typed into its box)
     else if (e.key === "Escape") { if (bubble.open) bubble.hide(); else clearLoop(); }
@@ -1529,8 +1544,9 @@ export async function render(view, { id, query }) {
       if (cursor.stepOut(t.i, t.j, dir)) cursor.pick();
     },
     playPause: () => $("#play").click(),
-    back5: () => $("#back5").click(),
-    fwd5: () => $("#fwd5").click(),
+    // (the controller's LT / RT stay 5 seconds, as Settings → Controller says: LB / RB step by line)
+    back5: () => (dict ? dict.back() : seekTo(audio.currentTime - 5, false)),
+    fwd5: () => (dict ? dict.next() : seekTo(audio.currentTime + 5, false)),
     prevLine: () => { if (lineStarts.length) seekTo(lineStarts[Math.max(0, lineAt(audio.currentTime) - 1)], false); },
     nextLine: () => { const k = lineAt(audio.currentTime) + 1; if (k < lineStarts.length) seekTo(lineStarts[k], false); },
     replayLine: () => { if (dict) dict.again(); else if (lineStarts.length) seekTo(lineStarts[lineAt(audio.currentTime)], true); },
@@ -1571,8 +1587,8 @@ export async function render(view, { id, query }) {
         artwork: img ? [{ src: img }] : [] });
       navigator.mediaSession.setActionHandler("play", () => (dict && dict.pressGo() ? undefined : play())); // (typing: the check mark's way)
       navigator.mediaSession.setActionHandler("pause", pause);
-      navigator.mediaSession.setActionHandler("seekbackward", () => seekTo(audio.currentTime - 5, false));
-      navigator.mediaSession.setActionHandler("seekforward", () => seekTo(audio.currentTime + 5, false));
+      navigator.mediaSession.setActionHandler("seekbackward", stepBack);
+      navigator.mediaSession.setActionHandler("seekforward", stepFwd);
     } catch { /* unsupported */ }
   }
 

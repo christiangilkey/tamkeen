@@ -61,37 +61,81 @@ export function healArt() {
   askStuckAgain();
 }
 
-/** One download of a picture, waiting its turn so only AT_ONCE run at a time. Resolves to the image or null. */
-function fetchImage(src) {
+// Pictures fetched ahead, for scenes not on screen yet (warmArt): their own line, served only while nothing a scene
+// is drawing waits, AHEAD_AT_ONCE at a time, so they never hold up what is being looked at.
+export const AHEAD_AT_ONCE = 4;
+let aheadBusy = 0;
+const aheadWaiting = []; // [{src, run, promote}]
+function nextTurn() {
+  if (waiting.length) waiting.shift()();
+  else if (aheadWaiting.length && busy < AT_ONCE && aheadBusy < AHEAD_AT_ONCE) aheadWaiting.shift().run();
+}
+
+/** One download of a picture, waiting its turn so only AT_ONCE run at a time (`ahead`: fetched ahead, behind every
+ * other). The picture is decoded before it is handed over, so the first frame that draws it doesn't stall on that.
+ * Resolves to the image or null. */
+function fetchImage(src, ahead = false) {
   return new Promise((resolve) => {
-    const go = () => {
+    const go = (asAhead) => {
       busy++;
+      if (asAhead) aheadBusy++;
       const img = new Image();
       const done = (ok) => {
         img.onload = img.onerror = null;
         busy--;
-        if (waiting.length) waiting.shift()();
+        if (asAhead) aheadBusy--;
+        nextTurn();
         resolve(ok ? img : null);
       };
-      img.onload = () => done(true);
+      img.onload = () => {
+        if (typeof img.decode !== "function") { done(true); return; }
+        img.decode().then(() => done(true), () => done(true)); // (one that won't decode ahead still draws: kept)
+      };
       img.onerror = () => done(false);
       img.src = src;
     };
-    if (busy < AT_ONCE) go(); else waiting.push(go);
+    if (!ahead) { if (busy < AT_ONCE) go(false); else waiting.push(() => go(false)); return; }
+    const entry = { src, run: () => go(true), promote: () => go(false) };
+    if (busy < AT_ONCE && !waiting.length && aheadBusy < AHEAD_AT_ONCE) entry.run(); else aheadWaiting.push(entry);
   });
 }
+/** A picture still in the line of those fetched ahead, now wanted on screen: to the front of the main line. */
+function hurry(file) {
+  const k = aheadWaiting.findIndex((e) => e.src === ART + file);
+  if (k < 0) return;
+  const [e] = aheadWaiting.splice(k, 1);
+  artStats.warm.delete(file);
+  if (busy < AT_ONCE) e.promote(); else waiting.unshift(e.promote);
+}
+
+const settled = new Map(); // file -> the picture, or null when it couldn't be had (each loadImage, once it ends)
+/** Where a game-art picture stands: "ready" (loaded), "missing" (given up on: drawn without), "loading", or "none"
+ * (never asked for). */
+export function artState(file) {
+  if (settled.has(file)) return settled.get(file) ? "ready" : "missing";
+  return images.has(file) ? "loading" : "none";
+}
+/** What the timing checks read (the owner's slow scenes, 2026-11-30): the pictures fetched ahead (not asked for by
+ * what was on screen), and how many frames a scene held back for want of its pictures (sceneGate). */
+export const artStats = { warm: new Set(), held: 0 };
 
 /** A picture from game-art/ (cached: the same promise for the same file). Resolves to null only when the server
  * says the file is missing (a gap rather than a broken scene; asked for afresh FORGET_MS later) or after
- * PATIENCE.tries more tries for want of a network; until then the drawing waiting for it waits. */
-export function loadImage(file) {
+ * PATIENCE.tries more tries for want of a network; until then the drawing waiting for it waits. `ahead`: for a scene
+ * not on screen yet (warmArt): fetched only when nothing else waits; asked for again without, it moves up. */
+export function loadImage(file, ahead = false) {
   const failed = failedAt.get(file);
-  if (images.has(file) && !(failed && Date.now() - failed > FORGET_MS)) return images.get(file);
+  if (images.has(file) && !(failed && Date.now() - failed > FORGET_MS)) {
+    if (!ahead) hurry(file);
+    return images.get(file);
+  }
   failedAt.delete(file);
+  settled.delete(file);
+  if (ahead) artStats.warm.add(file);
   const p = (async () => {
     for (let i = 0; i <= RETRY_MS.length; i++) {
       if (i) await wait(RETRY_MS[i - 1]);
-      const img = await fetchImage(ART + file + (i === RETRY_MS.length ? `?retry=${Date.now()}` : ""));
+      const img = await fetchImage(ART + file + (i === RETRY_MS.length ? `?retry=${Date.now()}` : ""), ahead && i === 0);
       if (img) return img;
     }
     for (let round = 0; round < PATIENCE.tries && !(await isMissing(ART + file)); round++) {
@@ -103,27 +147,107 @@ export function loadImage(file) {
     return null;
   })();
   images.set(file, p);
+  p.then((img) => { if (images.get(file) === p) settled.set(file, img); });
   return p;
+}
+
+/** Fetch these game-art pictures ahead, for a scene that may be opened soon (the next place, the pond, a battle's
+ * ground): behind everything on screen, a few at a time, so the scene is whole the moment it opens. */
+export function warmArt(files) {
+  for (const f of files) if (f && !images.has(f)) loadImage(f, true);
+}
+/** True once every one of `files` has loaded (or been given up on), asking for any not asked for yet. */
+export function artReady(files) {
+  let ok = true;
+  for (const f of files) {
+    const s = artState(f);
+    if (s === "none") { loadImage(f); ok = false; } else if (s === "loading") { hurry(f); ok = false; }
+  }
+  return ok;
 }
 
 /**
  * A cache of game-art pictures for a scene drawn every frame: `get(file)` gives the picture once it has loaded (null
  * until then) and, after a load that failed (a network blip outlasting loadImage's own tries), asks for it again a
  * little after loadImage forgets the failure, so nothing stays missing until a reload. `loaded(file, img)` runs as
- * each arrives (to redraw what was drawn without it).
+ * each arrives (to redraw what was drawn without it). `missed(file)` runs each time it gives null for a picture still on
+ * its way (sceneGate's miss: the frame isn't whole); not for one given up on.
  */
-export function artCache(loaded = () => {}) {
+export function artCache(loaded = () => {}, missed = () => {}) {
   const got = new Map(), failed = new Map(); // file -> picture; file -> when it failed (0: being asked for)
   return (file) => {
     const img = got.get(file);
     if (img) return img;
+    if (settled.get(file)) { got.set(file, settled.get(file)); failed.delete(file); return got.get(file); } // (in already: fetched ahead)
     const when = failed.get(file);
     if (when === undefined || (when > 0 && Date.now() - when > FORGET_MS + 1000)) {
       failed.set(file, 0);
       loadImage(file).then((im) => { if (im) { got.set(file, im); failed.delete(file); loaded(file, im); } else failed.set(file, Date.now()); })
         .catch(() => failed.set(file, Date.now()));
     }
+    if (failed.get(file) === 0) missed(file);
     return null;
+  };
+}
+
+/**
+ * Never a scene with half its pictures (the owner, 2026-11-30: his creature stood on the water at Lantern Bay, the
+ * dock not drawn yet; "this is a problem everywhere it seems"). Wraps each frame drawn on `canvas`:
+ *   gate.begin(scene, now)  before drawing: which scene this is (any string; a new one starts its wait)
+ *   gate.miss()             while drawing: something this frame needed is still on its way
+ *   gate.end(now)           after drawing: a frame with a miss is taken back (the last whole frame stays up, or
+ *                           nothing before the first), so a half-drawn scene is never seen; once whole, a scene that
+ *                           had to wait comes in with a short fade from what was there. True if this frame showed.
+ * After HOLD_MS of waiting (a network that has gone) the scene shows with what it has, rather than not at all.
+ * Costs one copy of the canvas a frame (the last whole frame, kept to put back).
+ */
+export const HOLD_MS = 6000, FADE_MS = 200;
+export function sceneGate(canvas) {
+  const kept = document.createElement("canvas");
+  let have = false, scene = null, since = 0, missing = 0, waited = false, shown = null, fade = null; // fade: {from, at}
+  const raw = (c) => { const g = c.getContext("2d"); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = "source-over"; g.filter = "none"; return g; };
+  return {
+    begin(key, now = performance.now()) {
+      missing = 0;
+      if (key !== scene) { scene = key; since = now; waited = false; }
+    },
+    miss() { missing++; },
+    get waiting() { return missing > 0; },
+    end(now = performance.now()) {
+      const g = canvas.getContext("2d");
+      g.save();
+      const c = raw(canvas);
+      try {
+        if (missing && now - since < HOLD_MS) { // take this frame back
+          artStats.held++;
+          waited = true;
+          c.clearRect(0, 0, canvas.width, canvas.height);
+          if (have && shown !== null) c.drawImage(kept, 0, 0);
+          return false;
+        }
+        if (shown !== scene) { // the first whole frame of this scene
+          if (waited) {
+            const from = have ? document.createElement("canvas") : null;
+            if (from) { from.width = kept.width; from.height = kept.height; raw(from).drawImage(kept, 0, 0); }
+            fade = { from, at: now };
+          } else fade = null;
+          shown = scene;
+        }
+        // keep this frame, before the fade goes over it, to put back if a later one isn't whole
+        if (kept.width !== canvas.width || kept.height !== canvas.height) { kept.width = canvas.width; kept.height = canvas.height; }
+        const k = raw(kept);
+        k.globalCompositeOperation = "copy"; // (in place of what was kept: one pass, no clearing first)
+        k.drawImage(canvas, 0, 0);
+        have = true;
+        if (fade) {
+          const t = (now - fade.at) / FADE_MS;
+          if (t >= 1) fade = null;
+          else if (fade.from) { c.globalAlpha = 1 - t; c.drawImage(fade.from, 0, 0); }
+          else { c.globalCompositeOperation = "destination-out"; c.fillStyle = `rgba(0,0,0,${1 - t})`; c.fillRect(0, 0, canvas.width, canvas.height); }
+        }
+        return true;
+      } finally { g.restore(); }
+    },
   };
 }
 

@@ -9,6 +9,18 @@ const WHATS_NEW = new Map();
 // (A version named twice gets both lists, in order: a feature can add its line before the release notes are written.)
 const notes = (version, ...lines) => WHATS_NEW.set(version, [...(WHATS_NEW.get(version) || []), ...lines]);
 
+notes("0.83.0",
+  "Conversations rebuilt, with practice that works offline");
+notes("0.83.0",
+  "Six fishing spots redrawn, with their own weather");
+notes("0.83.0",
+  "Choices at the farm and the pond: where to cast, bait and planting with friends");
+notes("0.83.0",
+  "Your creature makes rounds on the farm");
+notes("0.83.0",
+  "Light inside the cottage, the hall and the tavern");
+notes("0.83.0",
+  "Lighting and weather in battles too");
 notes("0.82.0",
   "Warm lighting, day and night, outdoors");
 notes("0.82.0",

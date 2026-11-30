@@ -37,7 +37,8 @@ import { t, uiLanguage } from "../i18n.js";
 import { badgeToast, openBattleMenu, openWordChoice } from "./battle-ui.js";
 import { publishNow } from "./friends-game.js";
 import { FULLY_GROWN_COINS, GOALS, checkBadges, dayKey, levelOf, receiveGift } from "./rules.js";
-import { FRAME, animAt, artCache, beastHeight, composeCreature, drawLiving, drawSheet, drawingOf, dressEgg, icon, loadImage } from "./render.js";
+import { FRAME, animAt, artCache, artState, beastHeight, composeCreature, drawLiving, drawSheet, drawingOf, dressEgg, icon, loadImage, sceneGate, warmArt } from "./render.js";
+import { learntArt, noteArt, placesArt } from "./artahead.js";
 import { checkAnki, getGame, onGame, rollNumber, saveGame, sfx } from "./game.js";
 import { openShop } from "./shop.js";
 import { currencyTaps, openCurrency, openEarned, openEvolution } from "./info.js";
@@ -57,11 +58,11 @@ import { doorScene, drawKnock, knockLook } from "./intro-ui.js";
 import { arcsDone, questsNow } from "./quests.js";
 import { ROOM, blockedCells, cellKey, clampToFloor, depthScale, findPath, isIndoor, roomLayout, savedView, saveView, tapIn } from "./room.js";
 import { SHELF, TROPHY, onShelf, shelfOf } from "./trophyshelf.js";
-import { after as decorAfter, drawPiece as drawDecorPiece, drawRoom as drawDecorRoom, fixedSpot, furnitureOf, mountDecor, pieceWidth } from "./cottage-ui.js";
+import { after as decorAfter, artWaiting as decorArtWaiting, drawPiece as drawDecorPiece, drawRoom as drawDecorRoom, decorLights, fixedSpot, furnitureOf, mountDecor, pieceWidth } from "./cottage-ui.js";
 import { mountStamps } from "./stamps-ui.js";
 import { SHRINE } from "./yard.js";
 import { BOAT_YARD, COTTAGE, PIER_CHAIR, PIER_RIPPLES, TROPHY_POST, YARD_DOOR_SPOT, YARD_EGG, boatAt, cameraFor, decorSpot, plotSpot, stationAt, stationById, tankSpot, tapYard, thingSpot, yardBlocked, yardMap, yardWalk } from "./yard.js";
-import { openTrophy, trophyAt, trophyOn, trophyScene } from "./trophy-ui.js";
+import { openTrophy, trophyAt, trophyLine, trophyOn, trophyScene } from "./trophy-ui.js";
 import { HOME_POND, boatOn, boatPond } from "./boat.js";
 import { boatGlows, boatScene } from "./boat-ui.js";
 import { CAVE_IN, CAVE_UP, CAVE_WALK, GLYPH_FRONT, MOUTH_SPOT, NORTH_TOP, TRAIL_IN, TRAIL_UP, TRAIL_WALK, caveBlocked, caveMap, onNorthPath, tabletFront,
@@ -80,10 +81,12 @@ import { fogPlace, fogStrength } from "./glyphfog.js";
 import { fogScene } from "./glyphfog-ui.js";
 import { darkAt, hourOf, isNight, nightShare, rainyOn } from "./daylight.js";
 import { calm, glows, lightHook, nightShade, rainDrops, rainShade } from "./daylight-ui.js";
-import { frameWatch, lightingLevel, stepDown } from "./lighting.js";
+import { FRAME_MIN_MS, frameWatch, lightingLevel, stepDown, upLevel as lightUpLevel } from "./lighting.js";
 import { finish as lightFinish, lightMap } from "./lighting-ui.js";
+import { indoorLight } from "./indoor-ui.js";
 import { DECALS, ORNAMENTS, PROPS, ROOFS, ROOF_EXTRAS, SHEETS, TILE, drawCorners, propFrame, roofRows } from "./battlemap.js";
 import { marketStall } from "./market.js";
+import { VIEW_FILES, drawView, viewLights } from "./roomview.js";
 
 const [W, H] = HABITAT.size;
 const STAGE_LABEL = { egg: "Egg", hatchling: "Hatchling", juvenile: "Juvenile" };
@@ -152,9 +155,9 @@ export function habitat() {
         <button type="button" class="hud-count cur-coin" id="g-coins" title="Coins: tap to see how to get them, hold to learn more">${icon("coin")}<b></b></button>
         <button type="button" class="hud-count cur-gem" id="g-gems" title="Gems: tap to see how to get them, hold to learn more">${icon("gem")}<b></b></button>
         ${oneStreak ? `<button type="button" class="hud-count cur-streak hud-flame" id="g-streak">
-          <b></b><span class="streak-pic">${fireHtml(0)}<span class="freeze-badge" hidden>${icon("freeze_badge", 9)}</span></span></button>`
+          <b></b><span class="streak-pic">${fireHtml(0)}</span></button>`
     : `<button type="button" class="hud-count cur-streak" id="g-streak" title="Goal streak: days in a row you reached your daily goal">
-          <span class="streak-pic">${icon("streak")}<span class="freeze-badge" hidden>${icon("freeze_badge", 9)}</span></span><b></b></button>`}
+          <span class="streak-pic">${icon("streak")}</span><b></b></button>`}
       </div>
       <div class="hud-actions hud-tiles">
         ${tile("battle", "battle", "Battle")}${tile("creatures", "nav_roster", "Creatures")}
@@ -163,6 +166,8 @@ export function habitat() {
         <button type="button" class="hud-aq" id="g-aquarium" hidden>
           <span class="hud-aq-head"><span class="hud-aq-word">Aquarium</span><span class="hud-aq-n" translate="no"></span></span>
           <span class="hud-aq-tank"></span>
+          <span class="hud-aq-week" hidden><span class="hud-aq-week-k">Biggest catch this week</span><span class="hud-aq-week-v"><bdi class="hud-aq-who" translate="no"></bdi><span class="hud-aq-what"></span><bdi class="hud-aq-long" dir="ltr" translate="no"></bdi></span></span>
+          <span class="hud-aq-none" hidden>No catch this week yet</span>
           <span class="hud-aq-empty" hidden>Keep your best fish here. Your friends can see your aquarium.</span></button>
       </div>
     </div>
@@ -172,6 +177,9 @@ export function habitat() {
   const ctx = canvas.getContext("2d");
   ctx.imageSmoothingEnabled = false;
   ctx.scale(RES, RES); // (scene pixels from here on)
+  // A frame is shown only when every picture it draws is in: one still missing one is taken back, the last whole frame
+  // staying up, and a place that had to wait for its pictures comes in with a short fade (render.js sceneGate).
+  const frameGate = sceneGate(canvas);
   /** How big the creature is drawn: two thirds outside (2 screen pixels per pixel against the world's 3), else 1. */
   const creatureScale = () => (RES === 3 && outside() ? 2 / 3 : 1);
 
@@ -289,8 +297,7 @@ export function habitat() {
     name.textContent = game.creature.name || (stage.id === "egg" ? "Your egg" : "Name me ");
     if (!game.creature.name && stage.id !== "egg") name.append(h(icon("edit")));
     const streak = $("#g-streak");
-    const freezes = game.items.freeze || 0;
-    streak.querySelector(".freeze-badge").hidden = freezes < 1;
+    const freezes = game.items.freeze || 0; // (said in its label and its sheet, not on the flame: the owner, 2026-11-30)
     const s = (n) => (n === 1 ? "" : "s"); // (an English plural; other languages leave it out)
     if (oneStreak) paintFlame(streak, freezes, s);
     else {
@@ -368,8 +375,14 @@ export function habitat() {
   function paintAquarium() {
     const F = fishingOf(game);
     const box = $("#g-aquarium");
+    if (!box) return; // (an answer arriving after the screen has gone)
     box.hidden = !(F.caught > 0 || F.tank.length);
     if (box.hidden) return;
+    // The week's biggest catch by anyone signed in, as at the pier's trophy post (trophy-ui.js trophyLine), in words.
+    const week = trophyOn() ? trophyLine(paintAquarium) : null;
+    box.querySelector(".hud-aq-week").hidden = !(week && week.who);
+    box.querySelector(".hud-aq-none").hidden = !(week && week.none);
+    if (week && week.who) { box.querySelector(".hud-aq-who").textContent = week.who; box.querySelector(".hud-aq-what").textContent = week.what; box.querySelector(".hud-aq-long").textContent = week.long; }
     const key = JSON.stringify(F.tank);
     if (key === tankShown) return;
     tankShown = key;
@@ -462,8 +475,10 @@ export function habitat() {
   // the room's own sky, seen through its window and doorway: a plain sun and moon and white clouds (the owner: "normal
   // clouds and sun", not the old neon ones, which the other scenes keep)
   for (const k of ["sun", "moon", "cloud_1", "cloud_2"]) files[`room_${k}`] = `room/sky_${k}.png`;
+  Object.assign(files, VIEW_FILES); // the view through the window and doorway (roomview.js; the owner, 2026-11-30)
   files.mailbox = "room/mailbox.png"; files.mailboxFlag = "room/mailbox_flag.png"; // (slice 4) // (prototype "habitat_room")
   // (each asked for again after a failed load, as render.artCache does, until it comes: a blip never leaves a hole)
+  let fixedIn = false, warmed = false; // (all of `files` in; the other places' pictures asked for ahead)
   const loadArt = (k, f) => loadImage(f).then((img) => { if (img) art[k] = img; else setTimeout(() => { if (!disposed) loadArt(k, f); }, 21000); });
   for (const [k, f] of Object.entries(files)) loadArt(k, f);
   const eggArt = {};  // egg picture by element (a spare egg in the incubator)
@@ -530,12 +545,26 @@ export function habitat() {
   // The lighting and atmosphere outside (prototype "hd_lighting", lighting.js): the level this device draws at ("off":
   // the scenes as before), read once a second (Settings may change it); and the watch that steps it down by itself on a
   // device that can't keep up.
-  let lightLv = "off", lightLvAt = -1e9, litNow = false; // (litNow: this frame was drawn with it)
+  let lightLv = "off", lightLvAt = -1e9, litNow = false, canUp = false; // (litNow: this frame was drawn with it)
   const lightLevel = (now) => {
-    if (now - lightLvAt > 1000) { lightLvAt = now; lightLv = feature("hd_lighting") ? lightingLevel() : "off"; }
+    if (now - lightLvAt > 1000) { lightLvAt = now; lightLv = feature("hd_lighting") ? lightingLevel() : "off"; canUp = feature("hd_lighting") && !!lightUpLevel(); }
     return lightLv;
   };
+  // Inside (prototype "indoor_lighting", indoorlight.js: the owner, 2026-11-30, "there should be lighting effects inside
+  // as well"): the cottage and the hall lit by their fires and candles and the day through their windows and doors, in
+  // place of the flat night shade, over the furniture and the creature alike.
+  const indoorLv = (now) => ((inRoom() || inHall()) && feature("indoor_lighting") ? lightLevel(now) : "off");
+  // (watched while lit, or while stepped down by itself, to step back up when there is room)
   const lightWatch = frameWatch();
+  let watched = false;
+  /** A sheet over the whole window hides the scene (the pond, the farm, a live battle: .live-wrap, opaque). */
+  const covered = () => { for (const w of document.querySelectorAll(".live-wrap")) if (!w.contains(el)) return true; return false; };
+  /** What a raindrop lands on at (x, y) of the scene: rings on the pond and the sea, splashes on everything else. */
+  const rainSurface = (x, y) => {
+    const m = sceneMap(), tx = Math.floor(x / TILE), ty = Math.floor(y / TILE);
+    const id = m && m.tiles ? m.tiles[ty * m.cols + tx] : null;
+    return id === "shallows" || id === "deep_water" ? "water" : "ground";
+  };
   const fogHere = (p) => ((p.view === "trail" ? inTrail() : p.view === "cave" ? inCave() : p.view === "cove" ? inCove() : false)
     ? fogStrength(glyphHere().known, p.at, hasChapter(game, p.chapter)) : 0);
   if ((view === "trail" || view === "cave") && !trailOn()) view = "yard";
@@ -755,8 +784,11 @@ export function habitat() {
   // ----- the yard (prototype "habitat_room"): the battle terrain's own art, put together as the arenas are -----
   const yardImgs = {};
   let yardGround = null, yardDirty = true;
-  const yget = artCache(() => { yardDirty = true; }); // (asks again after a failed load: render.artCache)
+  let yardHoles = []; // pictures the ground was painted without, still on their way
+  const yget = artCache(() => { yardDirty = true; }, (f) => { frameGate.miss(); if (painting) yardHoles.push(f); }); // (asks again after a failed load: render.artCache)
+  let painting = false; // (the ground is being painted into its canvas)
   const yimg = (p) => {
+    noteArt(view, p); // (what this place draws: fetched ahead next time, artahead.js)
     yardImgs[p] = yget(p);
     return yardImgs[p];
   };
@@ -788,9 +820,14 @@ export function habitat() {
   function drawYard(now = performance.now()) {
     const which = inHall() ? "hall" : inFarm() ? `farm${fieldSize(game).join("x")}` : inTrail() ? "trail" : inCave() ? "cave" : inOverlook() ? "overlook" : inCove() ? "cove" : `${boatOn() ? "yard+boat" : "yard"}${trailOn() ? "+trail" : ""}${coveOn() ? "+cove" : ""}`;
     if (which !== groundOf) { groundOf = which; yardDirty = true; yardGround = null; }
+    if (!yardDirty && yardHoles.length) { // painted without some pictures: hold the frame until they are in, then paint again
+      if (yardHoles.some((f) => artState(f) === "loading")) frameGate.miss(); else yardDirty = true;
+    }
     if (yardDirty) {
       yardDirty = false;
       yardMoving = [];
+      yardHoles = [];
+      painting = true;
       const m = sceneMap();
       if (!yardGround) { yardGround = document.createElement("canvas"); yardGround.width = m.width; yardGround.height = H; }
       const g = yardGround.getContext("2d");
@@ -802,7 +839,12 @@ export function habitat() {
         const x = cx * TILE - TILE / 2, y = cy * TILE - TILE / 2;
         const k = layers.findIndex((l) => SHEETS[l.terrain] && SHEETS[l.terrain].anim);
         for (const l of k < 0 ? layers : layers.slice(0, k)) yardTile(g, l, x, y);
-        if (k >= 0) yardMoving.push({ x, y, layers: layers.slice(k) });
+        if (k >= 0) {
+          yardMoving.push({ x, y, layers: layers.slice(k) });
+          // (what moves is drawn only where the window shows it: its pictures asked for now, so the place is whole
+          // before it shows, not when the camera first reaches the water)
+          for (const l of layers.slice(k)) { const sh = SHEETS[l.terrain]; if (sh) for (const f of [sh.fill, sh.edges]) { yimg(f); if (sh.anim) yimg(f.replace(".png", "_anim.png")); } }
+        }
       }
       for (const d of m.decals) {
         const info = DECALS[d.id];
@@ -811,6 +853,7 @@ export function habitat() {
         const [w, hgt] = info.size || [16, 16];
         g.drawImage(img, (d.v || 0) * w, 0, w, hgt, d.x, d.y, w, hgt);
       }
+      painting = false;
     }
     ctx.drawImage(yardGround, -cam(), 0);
     const f = Math.floor(now / ANIM_MS) % 4, left = cam();
@@ -1239,7 +1282,7 @@ export function habitat() {
   let egg = null;
   let cracks = [];
   let disposed = false;
-  let last0 = performance.now();
+  let last0 = performance.now(), watchedView = null, lastTs = -1e9;
   let raf = 0;
   let timer = 0;
   let seen = false;
@@ -1262,7 +1305,7 @@ export function habitat() {
   const said = new Set(); // words shown this round: every saved word turns up once before any comes back
   let saidLast = "";      // the one shown last, so a new round never opens with the word just seen
   function placeSay(look) {
-    const top = look.stage === "egg" ? 36 : beastHeight(look) - 4;
+    const top = look.stage === "egg" ? 36 : beastHeight(look) * creatureScale() - 4;
     const x = (look.stage === "egg" ? W / 2 : pet.x) - cam();
     say.style.left = `${(Math.max(sayHalf + 2, Math.min(W - sayHalf - 2, x)) / W) * 100}%`;
     say.style.bottom = `${(Math.min(H - sayTall - 2, H - feetNow() + top + pet.hop) / H) * 100}%`;
@@ -1311,13 +1354,14 @@ export function habitat() {
   const acts = $(".hab-acts");
   function feedSheet() { closeActs(); openFeed(game, { changed: () => paintHud(), go }); }
   function dressSheet() { closeActs(); openDressUp(game, { changed: () => paintHud(), go }); }
-  function patNow() { // (a pat: in the cottage it says a word as before; outside it only shows it is pleased, the owner:
-    // "clicking the creature shouldnt give you word popup boxes once it leaves the house")
+  function patNow() { // (a pat says one of your words over its head, in every scene, the owner, 2026-11-30: "I think
+    // petting your creature anywhere should have the word thing pop up above his head, like it does in the cottage now";
+    // a plain tap outside still only walks it there. The line about it under its name tag is the cottage's.)
     pet.napUntil = 0;
     cheer("pet");
     sfx("pet");
-    if (outside()) emote("love", 1.6);
-    else { sayWord(); showAbout(); }
+    sayWord();
+    if (!outside()) showAbout();
   }
   function openActs(byKey = false) {
     acts.replaceChildren();
@@ -1437,6 +1481,11 @@ export function habitat() {
       camX = camReady ? camX + (want - camX) * Math.min(1, dt * 5) : want;
       camReady = true;
     } else camReady = false;
+    frameGate.begin(view, now);
+    if (!fixedIn) { // the cottage's and the creature's own pictures (`files`), the first time
+      fixedIn = Object.values(files).every((f) => { const s = artState(f); return s === "ready" || s === "missing"; });
+      if (!fixedIn) frameGate.miss();
+    }
     ctx.clearRect(0, 0, W, H);
     if (outside()) drawYard(now);
     else drawHills(hour);
@@ -1451,9 +1500,10 @@ export function habitat() {
       }
     }
     // (in the room only the far view shows, through the window and the doorway, then the room over it)
-    if (inRoom()) drawHillsFront();
-    if (art.rain && rainy() && !outside()) rainDrops(ctx, art.rain, 0, 0, W, H, now); // (not indoors; outside it falls over everything, below)
-    if (dark && !outside()) nightShade(ctx, 0, 0, W, H, dark); // (outside: over everything, below)
+    if (inRoom() && !drawView(ctx, art)) drawHillsFront(); // (the old hills stand in until the view has loaded)
+    if (art.rain && rainy() && !outside()) rainDrops(ctx, art.rain, 0, 0, W, H, now, { splash: false }); // (not indoors: only seen through the window; outside it falls over everything, below)
+    if (dark && !outside() && indoorLv(now) === "off") nightShade(ctx, 0, 0, W, H, dark); // (outside: over everything, below; lit inside: below)
+    if (inRoom() && dark) viewLights(ctx, art, dark);
     if (doorT > 0) doorT -= dt;
     if (inRoom() && art.room) {
       if (!drawDecorRoom(ctx, game)) ctx.drawImage(art.room, 0, 0); // (prototype "cottage_decor": its floor, wall, curtains, rugs, lights)
@@ -1471,7 +1521,7 @@ export function habitat() {
         const n = kl.round * 3 + kl.knock;
         if (kl.start && kl.round < KNOCK_SOUNDS && n !== knockSounded && !document.hidden) { knockSounded = n; sfx("knock"); }
       }
-      if (dark) nightShade(ctx, 0, 0, W, H, dark * 0.45); // (indoors, lamps: less dark)
+      if (dark && indoorLv(now) === "off") nightShade(ctx, 0, 0, W, H, dark * 0.45); // (indoors, lamps: less dark)
     }
 
     ctx.save();
@@ -1536,6 +1586,7 @@ export function habitat() {
       // Near hatching it shakes harder and twinkles: something is about to happen.
       const near = game.creature.growth / STAGES[1].from >= 0.85;
       const wobble = Math.sin(now / (near ? 90 : 260)) * (pet.mood ? 3 : near ? 2 : 1);
+      if (!egg) frameGate.miss(); // (its picture still on its way)
       if (egg) {
         ctx.save();
         ctx.translate(Math.round(cx + wobble), feet);
@@ -1559,6 +1610,7 @@ export function habitat() {
       if (asleep) pose.eyes = "sleepy";
       else if (pet.mood === "happy") pose.eyes = "happy";
       const frame = creatureFrame(look, pose);
+      if (!frame) frameGate.miss(); // (its first picture still being put together)
       const sink = pose.anim === "fly" ? Math.round((1 - pet.air) * FLY_UP) : 0; // (its fly frames hold it up: from the ground at take-off)
       const body = pet.x - pet.dir * 3; // the body sits 3px behind the middle of its frame (the head leans forward)
       const shadow = art.shadow_m; // (the creatures are all one size now)
@@ -1614,7 +1666,7 @@ export function habitat() {
     ctx.restore();
     for (const d of pieces) if (d.y > feet) drawPiece(d); // (the furniture in front of it)
     decor.tick(); // (prototype "cottage_decor": the Decorate button in the cottage only; the lights after dark, the mode's spots)
-    if (inRoom()) decorAfter(ctx, game, now, dark);
+    if (inRoom()) decorAfter(ctx, game, now, dark, indoorLv(now) === "off"); // (lit inside: its candles are lights in the light map instead)
     for (const it of yardItems) if (it.y > feet) it.draw(); // (and on the field)
     // Night outside falls on everything on the field alike (the ground, the buildings, the props, the Muffles, the
     // creature), as in the battles; inside the hall the lamps are lit (less dark).
@@ -1622,15 +1674,21 @@ export function habitat() {
     // in place of the night's flat shade, the scene is multiplied by its light map, the time of day's colour plus the
     // light of every lamp, lantern and lit window (nightLights, asked for them without drawing).
     const lv = outside() && !inHall() && !inCave() ? lightLevel(now) : "off";
-    litNow = lv !== "off";
-    if (lv !== "off") {
-      const lights = [];
+    const ilv = indoorLv(now);
+    litNow = lv !== "off" || ilv !== "off";
+    watched = litNow || (canUp && ((outside() && !inHall() && !inCave()) || (ilv === "off" && (inRoom() || inHall()) && feature("indoor_lighting"))));
+    const lights = []; // (the lamps and lit windows: for the light map, and on a rainy night for the drops near them)
+    if (dark && outside() && !inHall() && !inCave() && (lv !== "off" || rainy())) {
       lightHook.collect = lights;
       const ga = ctx.globalAlpha;
       ctx.globalAlpha = 0; // (anything nightLights draws itself, the lighthouse's beam, stays unseen this time)
-      try { if (dark) nightLights(dark); } finally { lightHook.collect = null; ctx.globalAlpha = ga; }
+      try { nightLights(dark); } finally { lightHook.collect = null; ctx.globalAlpha = ga; }
+    }
+    if (lv !== "off") {
       lightMap(ctx, { w: W, h: H, cam: cam(), hour, lights, share: nightShare(hour), rain: rainy(), now, calm: calm(), lv });
-    } else if (dark && outside() && !inCave()) nightShade(ctx, cam(), 0, W, H, inHall() ? dark * 0.45 : dark);
+    } else if (ilv !== "off") indoorLight(ctx, { place: inRoom() ? "room" : "hall", w: W, h: H, hour, share: nightShare(hour), now, calm: calm(), lv: ilv, champion: inHall() && championOn(),
+      extra: inRoom() ? decorLights(game, now, calm()) : [] }); // (prototype "cottage_decor": the candles and the chandelier put up)
+    else if (dark && outside() && !inCave()) nightShade(ctx, cam(), 0, W, H, inHall() ? dark * 0.45 : dark);
     if (outside() && !inHall() && !inCave() && rainy()) { // the rain: a grey sky over the whole scene, as the night is (every building, prop,
       // Muffle and the creature alike: the owner, "the shading of the day night or weather cycles dont seem to effect the
       // new assets"), then the drops over it all
@@ -1642,7 +1700,7 @@ export function habitat() {
         nightLights(dark); // (then the lights on top, so they stay bright)
       } finally { lightHook.halo = false; }
     }
-    if (outside() && !inHall() && !inCave() && rainy() && art.rain) rainDrops(ctx, art.rain, cam(), 0, W, H, now); // (still with "reduce motion")
+    if (outside() && !inHall() && !inCave() && rainy() && art.rain) rainDrops(ctx, art.rain, cam(), 0, W, H, now, { surface: rainSurface, lights, dark: nightShare(hour) }); // (still with "reduce motion")
     if (outside() && !inHall() && !inCave() && farmOn()) { ctx.save(); ctx.translate(cam(), 0); seasonOverlay(now); ctx.restore(); } // (prototype "farm")
     if (inYard() && festOn()) festivalOverlay(ctx, { img: yimg, cam: cam(), w: W, h: H, dark, t: now }); // (the festival's snow or petals, its fireworks after dark)
     if (inCave()) caveLight(ctx, { now, w: W, h: H, known: glyphHere().known || 0, tablets: glyphHere().tablets, minis: glyphHere().mini || [] }); // (always dark in there: its own light)
@@ -1677,12 +1735,26 @@ export function habitat() {
     }
     // Something earned while a sheet or a battle covered the card flies in once it is gone.
     ctx.restore();
+    if (inRoom() && decorArtWaiting()) frameGate.miss(); // (the cottage's new floor, wall or pieces still on their way)
+    const whole = frameGate.end(now);
+    if (!whole || view !== watchedView) { watchedView = view; lightWatch.rest(); } // (a place opening or loading: not judged on those frames)
+    if (whole && !warmed) { // shown whole: now fetch ahead what the other places are made of
+      warmed = true;
+      setTimeout(() => {
+        if (disposed) return;
+        let moves = []; // (and the creature's own other moves: its walk, its wing beat)
+        try { const me = drawingOf(describe(game.creature)); moves = Object.keys(me.anims || {}).filter((n) => n !== "cell").map((n) => `${me.dir}${n}.png`); } catch { /* none to add */ }
+        warmArt([...moves, ...placesArt(), ...learntArt()]);
+        // (the web app: its service worker keeps a copy of every picture of this build, webapp/sw.js "keep-art")
+        try { navigator.serviceWorker.controller.postMessage({ tamkeen: "keep-art" }); } catch { /* no service worker here */ }
+      }, 500);
+    }
     if (inHall() && championOn()) placeChampion(canvas, W, H); else hideChampion(canvas); // (the champion's name plate)
     if (pending && (pendingT -= dt) < 0) { pendingT = 0.5; if (!document.querySelector(OVERLAYS)) settle(); }
   }
 
   // Animation frames pause in a hidden window, so a slow timer keeps the scene honest there.
-  function loop() {
+  function loop(ts) {
     if (disposed) return;
     if (!el.isConnected && seen) { dispose(); return; } // the page was left
     seen = seen || el.isConnected;
@@ -1690,11 +1762,17 @@ export function habitat() {
     // The next frame is booked first: a frame that fails to draw is skipped, and the scene carries on
     // (it used to stop for good: the Home card looked frozen). The first failure is logged, for finding it.
     raf = requestAnimationFrame(loop);
+    if (ts != null) { if (ts - lastTs < FRAME_MIN_MS) return; lastTs = ts; } // (60 a second at most: a 120 Hz screen draws every other frame; by the screen's own frame times, so a late frame on a 60 Hz one is never skipped)
+    // Hidden under a sheet over the whole window (the pond, the farm, a live battle), it was drawn, lit, every frame as
+    // well as the sheet's own scene: now twice a second, enough to keep it going.
+    const under = covered();
+    if (under && now - last0 < 500) return;
     try {
       const t0 = performance.now();
       tick(Math.min(0.1, (now - last0) / 1000), now);
-      // (prototype "hd_lighting": too slow for a few seconds while lit, and busy drawing, steps the lighting down a level)
-      if (litNow && !document.hidden && lightWatch.add(now - last0, performance.now() - t0)) { stepDown(); lightLvAt = -1e9; }
+      // (the lighting: too slow for a while, drawing busily, steps down a level; room to spare steps back up)
+      if (under) lightWatch.rest();
+      else if (watched && !document.hidden && lightWatch.add(now - last0, performance.now() - t0)) { stepDown(); lightLvAt = -1e9; }
     }
     catch (err) { if (!loopFailed) { loopFailed = true; console.error("Habitat frame failed:", err); } }
     last0 = now;
@@ -1961,6 +2039,10 @@ export function habitat() {
     const look = { spring: [18, ["#ffc8dc", "#ffe0ea", "#f8a8c8"], 0.6], summer: [7, ["#fff4b0", "#ffe680"], 0.25],
       autumn: [16, ["#e8782a", "#c8501a", "#f0a838"], 0.8], winter: [30, ["#ffffff", "#e8f0ff"], 0.5] }[season];
     const [n, colours, sway] = look;
+    // (a rainy day brings the leaves, petals and flakes down: no drifting specks over the rain, the owner, 2026-11-30, of
+    // the rain's "stray orange specks"; after dark they dim with the night instead of glowing over it)
+    if (rainy()) return;
+    ctx.globalAlpha = 1 - nightShare(hourOf()) * 0.65;
     for (let i = 0; i < n; i++) {
       const speed = 9 + (i * 7) % 11;
       const y = ((now / 1000) * speed + i * 37) % (H + 10) - 5;
@@ -1969,6 +2051,7 @@ export function habitat() {
       ctx.fillRect(Math.round(x), Math.round(y), season === "summer" ? 1 : 2, season === "autumn" ? 1 : 2);
       if (season === "autumn") ctx.fillRect(Math.round(x) + 1, Math.round(y) + 1, 1, 1);
     }
+    ctx.globalAlpha = 1;
   }
   /** A spot of the field tapped (the creature has walked there): plant, water, harvest, or how it is doing. */
   let spotFlash = null; // {key, until}: the spot just tapped, outlined for a moment

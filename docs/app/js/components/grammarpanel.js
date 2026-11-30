@@ -23,6 +23,7 @@ import { checkPrompt, cleanProgress, costCents, courseFor, finished, grammarUrl,
          optionOrder, plainText, progressOf, reviewQuestions, richHtml, shuffled } from "../grammardata.js";
 import { courseKey, keep, kept, lessonKey, listKey } from "../grammarstore.js";
 import { ARABIC_VARIETIES } from "../coursedata.js";
+import { courseVariety, grammarTitle } from "../coursenames.js";
 import { sayText, stopSaying } from "../saytext.js";
 import { courseWords, tappable } from "./coursewords.js";
 
@@ -154,7 +155,8 @@ export function grammarPanel(box, lang, choice) {
     const p = progressOf(course, id, progress);
     const pct = p.total ? Math.round((p.count / p.total) * 100) : 0;
     const shownIn = mode() === "on" && list ? into : course.from;
-    const title = mode() === "on" && list ? list.title : course.title;
+    // (the course's own title in the app's language, coursenames.js; a translated list's title as the list has it)
+    const title = mode() === "on" && list ? list.title : grammarTitle(course.title);
     box.innerHTML = "";
     const head = h(`<section class="course-head grammar-head">
       <div class="ch-title"><h2 translate="no"></h2><span class="ch-sub"><span class="ch-variety" translate="no"></span><span>Explained in ${esc(uiName(shownIn))}</span></span></div>
@@ -163,8 +165,8 @@ export function grammarPanel(box, lang, choice) {
       ${p.next ? `<button type="button" class="primary ch-go">${icon("play", 16)} <span>${p.count ? `Continue: lesson ${course.lessons.indexOf(p.next) + 1}` : `Start: lesson ${course.lessons.indexOf(p.next) + 1}`}</span></button>` : ""}
     </section>`);
     head.querySelector("h2").textContent = title;
-    head.querySelector("h2").dir = listDir();
-    head.querySelector(".ch-variety").textContent = course.variety ? `${course.variety} · ` : "";
+    head.querySelector("h2").dir = title === course.title || (mode() === "on" && list) ? listDir() : "auto";
+    head.querySelector(".ch-variety").textContent = course.variety ? `${courseVariety(course.variety)} · ` : "";
     if (p.next) head.querySelector(".ch-go").onclick = () => drawLesson(p.next.id);
     box.append(head);
 

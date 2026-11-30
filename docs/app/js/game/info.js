@@ -26,11 +26,11 @@ export function sheet(title, pic, { over = false } = {}) {
   if (over) document.querySelector(".game-sheet-wrap.over")?.remove();
   else document.querySelector(".game-sheet-wrap")?.remove();
   const wrap = h(`<div class="game-sheet-wrap${over ? " over" : ""}"><div class="game-sheet info-sheet" role="dialog">
-    <div class="game-sheet-head"><strong class="info-title">${pic.startsWith("<") ? pic : icon(pic, 32)} <span></span></strong><span class="spacer"></span>
+    <div class="game-sheet-head"><strong class="info-title">${pic.startsWith("<") ? pic : icon(pic, 32)} <span class="info-name"></span></strong><span class="spacer"></span>
       <button type="button" class="ghost icon" data-close title="Close">${icon("close")}</button></div>
     <div class="game-sheet-body stack"></div>
   </div></div>`);
-  wrap.querySelector(".info-title span").textContent = title;
+  wrap.querySelector(".info-name").textContent = title; // (its own span: a picture made of spans, the streak's flame, comes first)
   wrap.querySelector(".game-sheet").setAttribute("aria-label", title);
   const close = () => { wrap.remove(); document.removeEventListener("keydown", onKey, over); };
   // (on top of another sheet it hears Escape first, and keeps it to itself)
@@ -99,6 +99,9 @@ const EARNED = {
       return {
         title: "Daily streak", pic: fireHtml(days, { still: !r || r.today === "open" }),
         now: `${plural(days, "day")} in a row. Your best is ${plural(Math.max(days, flameOf(game).best), "day")}.`,
+        // (the freezes held, quietly here rather than on the flame: the owner, 2026-11-30)
+        ready: !game.items.freeze ? "" : game.items.freeze === 1 ? `${fmt(1)} streak freeze ready: it covers a missed day.`
+          : `${fmt(game.items.freeze)} streak freezes ready: each covers a missed day.`,
         get: [
           "Finish the day's flashcards: every new word the day lets in learned, and every word that was due remembered. Each day you do adds one.",
           "A day with nothing to study doesn't break it. It lasts until the end of the next day, so there is all of today to keep it going.",
@@ -158,7 +161,7 @@ const EARNED = {
   },
   freeze(game) {
     return {
-      title: "Streak freeze", pic: icon("freeze_badge", 27), // (the snowflake on the streak flame; 9px art at 3x)
+      title: "Streak freeze", pic: icon("freeze_badge", 27), // (the snowflake; 9px art at 3x)
       now: `You have ${plural(game.items.freeze || 0, "streak freeze")}.`,
       get: [
         feature("one_streak") ? "Every 7th day in a row of finishing your flashcards gives one (up to 3 held this way)."
@@ -244,6 +247,7 @@ export function openEarned(id, game, go, opts = {}) {
   const c = EARNED[id](game);
   const { body, close } = sheet(c.title, c.pic, opts);
   body.append(h(`<p class="info-now">${c.now}</p>`));
+  if (c.ready) body.append(h(`<p class="muted">${c.ready}</p>`));
   body.append(h(`<div><strong>How you get it</strong>${list(c.get)}</div>`));
   body.append(h(`<div><strong>What it does</strong>${list(c.use)}</div>`));
   if (c.where) body.append(h(`<div><strong>Where</strong><p class="info-where">${c.where}</p></div>`));

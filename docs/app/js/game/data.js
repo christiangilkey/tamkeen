@@ -755,6 +755,11 @@ export function artFiles() {
   for (const f of FISH) extra(`fish/${f.id}.png`, FISH_ART);
   for (const id of REMADE_FISH) extra(`fish/remade/${id}.png`, FISH_ART); // (the fish redrawn by hand, prototype "aquarium_art")
   extra("fish/dock.png", [78, 52]);
+  // (the fishing spots' new hand-made pieces, prototype "pond_rework": pondscenes.js)
+  for (const [id, size] of [["shroom_bluecap", [16, 26]], ["shroom_amber", [20, 18]], ["shroom_parasol", [22, 22]], ["shroom_bells", [20, 24]], ["shroom_puff", [20, 14]],
+    ["shroom_shelf", [22, 22]], ["shroom_toadstool", [34, 40]], ["basalt", [30, 34]], ["vent", [20, 14]], ["lava_cracks", [72, 14]], ["watchtower", [48, 80]],
+    ["lily_pads", [48, 12]], ["reeds", [18, 28]], ["mooring_post", [12, 22]], ["lobster_pot", [20, 15]], ["crystal_spire", [34, 50]], ["crystal_spire_pink", [28, 38]],
+    ["geode", [34, 24]], ["stalactites", [96, 26]], ["crag", [160, 56]], ["stone_landing", [64, 20]]]) extra(`fish/pond/${id}.png`, size);
   for (const [id, size] of [["aq_floor", [64, 12]], ["aq_kelp", [216, 34]], ["aq_grass", [216, 15]], ["aq_rocks", [30, 16]]]) extra(`fish/${id}.png`, size); // (the aquarium's pieces, prototype "aquarium_art")
   extra("fish/bobber.png", [8, 8]);
   extra("fish/tank.png", [32, 24]);

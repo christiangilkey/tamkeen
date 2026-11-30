@@ -37,7 +37,7 @@ export function rewardView(reward) {
 
 /** What made the luck, in words: "Due ×2 · Streak ×3". */
 export function luckText(parts) {
-  const NAME = { due: "Due", extra: "Extra", streak: "Streak", golden: "Golden hour", bonus: "Bonus" };
+  const NAME = { due: "Due", extra: "Extra", streak: "Streak", golden: "Luck charm", bonus: "Bonus" };
   return (parts || []).map((p) => `${t(NAME[p.id] || "Bonus")} ×${Math.round(p.x * 100) / 100}`).join(" · ");
 }
 
@@ -81,6 +81,78 @@ export function cornerSlot({ card, host, badge = 0, free = Infinity, rtl = false
   const maxWidth = Math.max(CHIP.minWidth, Math.floor(card.width - CHIP.inset - taken));
   return rtl ? { top, left: Math.round(card.left + CHIP.inset), maxWidth, room, small }
     : { top, right: Math.round(host.width - card.left - card.width + CHIP.inset), maxWidth, room, small };
+}
+
+// ---------- a big find, in a card's place ----------
+/**
+ * Where a big reveal plays when a card's place is empty for it (the reviewer, between two cards): reveal()'s
+ * {top, box}. It starts at the top centre of the card's box, as far down as a chip would be, and plays inside that
+ * box, so nothing above the card (the speed streak's line) or under it (the answer buttons) is covered. The owner,
+ * 2026-11-30: "it should come from the center top, like right below where 23 is in the picture but centered".
+ *   card   {left, top, width, height}: the card's own box within the host (see cornerSlot)
+ */
+export function centreSlot({ card }) {
+  const box = { left: Math.round(card.left), top: Math.round(card.top), width: Math.round(card.width), height: Math.round(card.height) };
+  return { top: box.top + CHIP.top, box };
+}
+
+// At size 1 a big reveal is as it has always been: the tile twice as big, the tier's name large under it. In a box too
+// short for that (a card beside a game on a phone is some 270 px tall) the tile and the words shrink together toward
+// size 0, and the lines least needed go, in `drop`'s order. In a box too short even for that (the same card on a small
+// phone: 130 px) the tile goes to one side and the words beside it. Numbers in CSS pixels; `pill` is the chip before it
+// grows, `side` and `rowGap` what is left free before the tile and between it and its words when they are side by side.
+export const BIG = { pill: CHIP.height, scale: [1.1, 2], gap: [4, 14], pad: 6, rest: 0.34, keepHint: 0.6, drop: ["hint", "why", "odds"], side: 10, rowGap: 10 };
+const between = ([low, high], size) => low + (high - low) * size;
+/** How many times its chip's size the tile is at `size` (0 smallest … 1 full). */
+export const bigScale = (size) => between(BIG.scale, size);
+/** Side by side: how far from the box's starting edge the words begin at `size` (the tile is before them). */
+export const bigWordsX = (size, rim = 0) => Math.round(rim + BIG.pad + BIG.side + BIG.pill * bigScale(size) + BIG.rowGap);
+
+/**
+ * Fit a big reveal into its box: how big it can be, and where it rests.
+ *   height  the box's height; rim: the width of a frame round its inside that nothing may lie on
+ *   top     where the chip starts, from the box's top
+ *   words   (size, left, row) => {height, wide}: how tall the words are at `size`, with the lines named in `left`
+ *           left out, under the tile or (`row`) beside it, and whether any of them is too wide for the room they have
+ *           (measured on the page: reveal.js)
+ * It keeps full size where that fits; then a smaller one that still has room for "Tap to continue"; then leaves
+ * that line out, as big as fits. Where the tile and the rest of its words cannot stand one over the other even at
+ * the smallest size, they go side by side (`row`), as big as fits there, leaving out what made the luck and then the
+ * odds only if they must.
+ * Returns {size, left, row, scale, restY: the tile's centre at rest, wordsY: the words' top (under the tile), fits}.
+ * In a tall box the tile rests a little above the middle; in a short one, as high as it must for the words to end
+ * inside the box; side by side, in the middle of the box's height.
+ */
+export function bigFit({ height, rim = 0, top = 8, words }) {
+  const room = height - 2 * rim - 2 * BIG.pad;
+  const ok = (size, left, row) => {
+    const w = words(size, left, row);
+    const tile = BIG.pill * bigScale(size);
+    return !w.wide && (row ? Math.max(tile, w.height) : tile + between(BIG.gap, size) + w.height) <= room;
+  };
+  /** The largest size from `low` up that fits with `left` left out, or -1 when none does. */
+  const largest = (low, left, row) => {
+    if (ok(1, left, row)) return 1;
+    if (!ok(low, left, row)) return -1;
+    let fitting = low, over = 1;
+    for (let i = 0; i < 6; i++) { const mid = (fitting + over) / 2; if (ok(mid, left, row)) fitting = mid; else over = mid; }
+    return fitting;
+  };
+  let row = false;
+  let left = [];
+  let size = largest(BIG.keepHint, left, row);
+  if (size < 0) { left = BIG.drop.slice(0, 1); size = largest(0, left, row); }
+  // Too short for one over the other: side by side (never with "Tap to continue"), with as many lines as fit.
+  for (let i = 1; size < 0 && i <= BIG.drop.length; i++) { row = true; left = BIG.drop.slice(0, i); size = largest(0, left, row); }
+  const fits = size >= 0;
+  if (!fits) size = 0;
+  const w = words(size, left, row);  // (and the page is left at the size chosen)
+  const scale = bigScale(size), gap = between(BIG.gap, size), half = (BIG.pill * scale) / 2;
+  if (row) return { size, left, row, scale, restY: Math.round(height / 2), wordsY: Math.round(rim + BIG.pad), fits };
+  const highest = rim + BIG.pad + half;
+  const lowest = height - rim - BIG.pad - w.height - gap - half;
+  const restY = Math.round(Math.max(highest, Math.min(Math.max(top + BIG.pill / 2, height * BIG.rest), lowest)));
+  return { size, left, row, scale, restY, wordsY: Math.round(restY + half + gap), fits };
 }
 
 /** How long a big reveal stays up by itself once it has landed (a tap ends it sooner). */

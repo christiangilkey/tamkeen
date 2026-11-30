@@ -20,7 +20,7 @@ import { audioKey, canSay, failedHere, hasOwnAudio, loadError, voiceTimes } from
 import { cardLanguage, cardSayer, learnVoices, stopDevice, voiceHere } from "../voiceplay.js";
 import { snippetPlayer } from "../snippetplayer.js";
 import { CARDS_ICON, loadLog, openReview, overview } from "./review.js";
-import { waitText } from "../review/deck.js";
+import { cardsBack } from "../review/seeit.js";
 import { goalBar } from "../review/goalbar.js";
 import { heatmap } from "../review/heatmapview.js";
 import { goalOffer, longGoal } from "../review/longgoalview.js";
@@ -34,41 +34,23 @@ import { openWordBuilder } from "../components/wordbuilder.js";
 import { openVoiceAsk } from "../components/voiceask.js";
 import { openWordEditor, vocabIcon } from "../components/wordeditor.js";
 import { offerFix } from "../components/fixit.js";
+import { CONTENT_WORDS, openMoreWords } from "../review/morewords.js";
 import { openverseOn } from "../components/cardpic.js";
 
 /**
- * "Get words" on the Review banner, with no new words left for the goal: two ways to get more, in a small box (the owner,
- * 2026-11-28: "ask if you want to find content to sentence mine, which explains how to get words in the Content tab from
- * media, or send you to the Words tab in Content"). Learning from what you watch and read opens Content (with nothing
- * there yet, a kind with the + button's arrow); the most common words open Words on the next unit to learn.
+ * "Find words" on the Review banner (it was "Get words"; the owner, 2026-11-30: "Get words should be Find words"),
+ * with no new words left for the goal: the same "Get more words" box as the
+ * reviewer's "All caught up" (review/morewords.js: the same two ways, words and actions), in the app's plain look (the
+ * owner, 2026-11-30: "it should match exactly what the get more words button pulls up in the minigames but just in the
+ * more professional style"). `chooseFolder()`: the page's folder sheet.
  */
-export async function openGetWords() {
-  const m = openModal({ title: t("Get more words"), cls: "gw-back" });
-  m.body.append(h(`<div class="gw">
-    <button type="button" class="gw-opt" data-go="content">
-      <span class="gw-text"><strong>Learn from what you watch and read</strong>
-        <span>Open a video, podcast, reel or book in Content. Tap any word you don't know, then add it to your cards with the sentence it was in.</span>
-        <span class="gw-empty" hidden>Nothing in Content yet? Add something with the + button there.</span></span>
-      ${icon("chevron", 20)}
-    </button>
-    <button type="button" class="gw-opt" data-go="words">
-      <span class="gw-text"><strong>Learn the most common words</strong>
-        <span>The words you'll meet most, 50 at a time. Opens Words on your next unit.</span></span>
-      ${icon("chevron", 20)}
-    </button>
-  </div>`));
-  let empty = false;
-  m.body.querySelector('[data-go="content"]').onclick = () => { m.close(); location.hash = empty ? "#/library?show=youtube" : "#/library"; };
-  m.body.querySelector('[data-go="words"]').onclick = () => { m.close(); location.hash = "#/library?show=courses&unit=next"; };
-  // Anything in Content yet? (Nothing: the + button is pointed at, and Content opens on a kind that shows it.)
-  try {
-    const feeds = await api("/feeds");
-    empty = !(Array.isArray(feeds) && feeds.some((f) => (Number(f.episode_count) || 0) > 0));
-  } catch { /* as if there were something */ }
-  if (empty && m.el.isConnected) m.body.querySelector(".gw-empty").hidden = false;
+export function openGetWords({ chooseFolder = null } = {}) {
+  return openMoreWords({ look: "plain", chooseFolder, findWords: () => { location.hash = CONTENT_WORDS; } });
 }
 
 const DAY = 86400;
+// (the Review box when all is done: a tick in a circle, drawn like the cards beside it)
+const TICK_ICON = `<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.8 2.8 5.7-5.8"/></svg>`;
 const SORTS = {
   added_desc: ["Newest first", (a, b) => b.created_at - a.created_at],
   added_asc: ["Oldest first", (a, b) => a.created_at - b.created_at],
@@ -207,7 +189,8 @@ export async function render(view) {
     <section class="review-block">
       <button type="button" class="review-banner idle" id="review" hidden>
         <span class="rb-icon">${CARDS_ICON}</span>
-        <span class="rb-text"><strong>Review</strong><span class="rb-sub"></span></span>
+        <span class="rb-n"></span>
+        <span class="rb-text"><span class="rb-k">Review</span><strong></strong><span class="rb-sub"></span></span>
         <span class="rb-go"></span>
       </button>
       <div id="goal" hidden></div>
@@ -772,6 +755,18 @@ export async function render(view) {
     const banner = $("#review");
     banner.hidden = Boolean(st.q);
     renderProgress();
+    // The box's look follows what is waiting (the owner's pick, 2026-11-30: "B solid colour agreed"; review.css): all
+    // of it teal when cards are due, a softer plum when only new words are, a dashed outline with a tick when all is
+    // done. The count is big, and Start sits right beside it.
+    const look = (state, { n = "", head = "", line = "", tick = false } = {}) => {
+      banner.classList.remove("due", "fresh", "done");
+      if (state) banner.classList.add(state);
+      banner.querySelector(".rb-icon").innerHTML = tick ? TICK_ICON : CARDS_ICON;
+      banner.querySelector(".rb-n").textContent = n;
+      banner.querySelector("strong").textContent = head;
+      banner.querySelector(".rb-sub").innerHTML = `<span class="rb-run"></span>`;
+      banner.querySelector(".rb-run").textContent = line;
+    };
     // No words yet (or none in the open folder): the box stays where it always is, in its usual colour
     // (the owner: "colored as if it did have words"), with nothing to start.
     const none = !reviewWords().length;
@@ -781,10 +776,9 @@ export async function render(view) {
       if (banner.hidden) return;
       banner.classList.remove("idle", "out");
       getWords = false;
-      banner.querySelector("strong").textContent = "Review";
+      banner.querySelector(".rb-k").textContent = "Review";
       banner.querySelector(".rb-go").textContent = "";
-      banner.querySelector(".rb-sub").innerHTML = `<span class="rb-run"></span>`;
-      banner.querySelector(".rb-run").textContent = "No cards to study";
+      look("", { line: "No cards to study" });
       fitReview();
       return;
     }
@@ -803,19 +797,27 @@ export async function render(view) {
     // Everything done and the goal wants new words that aren't there: the banner turns the brand's purple and
     // its button takes the learner to the Library's Words course for more (the owner, 2026-11-16).
     getWords = !ready && o.askable && noneLeft;
-    banner.classList.toggle("idle", !ready && !getWords);
+    banner.classList.toggle("idle", !ready && !o.askable);
     banner.classList.toggle("out", getWords);
-    banner.querySelector("strong").textContent = scope ? `Review “${scope}”` : "Review";
-    banner.querySelector(".rb-go").textContent = ready ? "Start" : getWords ? "Get words" : "Open";
-    const parts = [];
-    if (o.due) parts.push(`<b>${o.due}</b> due`);
-    if (o.fresh) parts.push(`<b>${o.fresh}</b> new`);
-    if (extra) parts.push(o.fresh ? `<b>${extra}</b> more for your goal` : `<b>${extra}</b> new for your goal`);
-    if (noneLeft) parts.push("no new words left to learn");
-    banner.querySelector(".rb-sub").innerHTML = `<span class="rb-run">${ready ? parts.join(" · ")
-      : !o.askable ? "Words that have a meaning turn up here as flashcards."
-      : noneLeft ? "All caught up · No new words left for your goal"
-      : `All caught up${o.next ? ` · ${o.next.count} word${o.next.count === 1 ? "" : "s"} back ${o.next.days === 1 ? "" : "in "}${waitText(o.next.days)}` : ""}`}</span>`;
+    banner.querySelector(".rb-k").textContent = scope ? `Review “${scope}”` : "Review";
+    banner.querySelector(".rb-go").textContent = ready ? "Start" : getWords ? "Find words" : !o.askable ? "Open" : "";
+    const fresh = o.fresh + extra;  // (a "new words" goal's extra ones are new words too)
+    if (o.due) {
+      look("due", { n: String(o.due), head: o.due === 1 ? "card due" : "cards due",
+        line: noneLeft ? "no new words left to learn" : fresh === 1 ? "and 1 new word" : fresh ? `and ${fresh} new words` : "" });
+    } else if (ready) {
+      look("fresh", { n: String(fresh), head: fresh === 1 ? "new word to learn" : "new words to learn" });
+    } else if (!o.askable) {
+      look("", { line: "Words that have a meaning turn up here as flashcards." });
+    } else {
+      // all done: when the next cards come back, or, for a goal that wants new words, that none are left
+      const next = o.next;
+      look("done", { head: "All caught up", tick: true, line: noneLeft ? "No new words left for your goal"
+        : !next ? ""
+        : cardsBack(next.count, next.days) });
+      // ("3 cards back in 3 weeks" is one sentence, written in already in the reader's language: review/seeit.js)
+      if (!noneLeft && next) banner.querySelector(".rb-run").setAttribute("translate", "no");
+    }
     fitReview();
   }
 
@@ -854,7 +856,7 @@ export async function render(view) {
     calendar.update(all, log);
   }
 
-  let getWords = false;  // the banner is the purple "Get words" one (renderReview)
+  let getWords = false;  // the banner is the "Find words" one (renderReview)
   let reviewBonus = 0;  // the extra new words a "new words" goal wants today (renderReview works it out)
   /** Open the reviewer; `extra`: new words allowed today beyond the day's own number (a goal's). */
   function startReview(extra = reviewBonus) {
@@ -948,7 +950,7 @@ export async function render(view) {
   }
 
   // ----- wiring -----
-  $("#review").onclick = () => { if (getWords) openGetWords(); else startReview(); };
+  $("#review").onclick = () => { if (getWords) openGetWords({ chooseFolder: folderSheet }); else startReview(); };
   const pickedItems = () => all.filter((v) => selected.has(v.id));
   const below = (e) => { const r = e.currentTarget.getBoundingClientRect(); return [r.left, r.bottom + 4]; };
   $("#folder-pick").onclick = folderSheet;

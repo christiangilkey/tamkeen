@@ -9,15 +9,14 @@
 //   - Example sentences and their translations: the learner's AI (one request for many words); with no AI,
 //     or Free chosen in Settings → Word definitions (helpersource.js aiMakes), a real sentence from Tatoeba
 //     or Wiktionary with its English translation (examples.js, downloaded once).
-//   - A mnemonic in Memorization notes: only a keyword that sounds like the word, as its syllables ("MUR-DER"):
-//     the AI's when it makes them (the same choice), else made on the device (examples.js freeMnemonics,
-//     the review card's free Mnemonic maker).
+//   - Never a mnemonic: Memorization notes are only what the learner types (the owner, 2026-11-30: "it auto filled the
+//     mnemonic, that should never happen"). A mnemonic is made later on the card, with its Mnemonic tile and Use.
 //   - Audio: the card voice chosen in Settings → Card voices (made and kept now with Azure; the
 //     computer makes it with "My computer"; the device's voice says it live), or the learner's own
 //     recording or sound file for each card (cardaudio.js), kept with the card like a voice.
 // A card can be a phrase ("por favor", "إن شاء الله", addwords.js entryKind): its meaning is the dictionary's entry
 // for the whole phrase, else the AI's for it as one unit, else (no AI) word by word, marked so; a phrase that is
-// a sentence already is its own example; a long one gets no mnemonic (sound-alikes suit short ones).
+// a sentence already is its own example.
 // "Fill in" does the automatic parts now, so they can be looked over (and changed) before adding;
 // "Add N cards" does whatever is left, saves them all (POST /vocab/batch), keeps their audio and closes.
 //
@@ -26,12 +25,12 @@
 
 import { api, esc, h, platform, savePicture, saveRecording, saveSettings, showMenu, state, toast } from "../app.js";
 import { icon } from "../icons.js";
-import { UI_LANGUAGES, t, uiLanguage } from "../i18n.js";
+import { t } from "../i18n.js";
 import { langAttrs, langInfo, studyLanguage } from "../languages.js";
 import { askName, openModal } from "./modal.js";
 import { confirmBox } from "./settingsui.js";
 import { AI_CHUNK, MAX_ROWS, addable, bareText, batchPrompt, cardFor, cardOf, chunks, cleanChoices, coreText, duplicates, edited, entryKind,
-         filled, fillIn, firstSense, folderNames, fromMeaning, hasValue, isList, mnemonicFits, needs, needsAny, needsMemo, parseList, pool, readBatch,
+         filled, fillIn, firstSense, folderNames, fromMeaning, hasValue, isList, needs, needsAny, parseList, pool, readBatch,
          readReverse, reversePrompt, typed, usableSense, wordByWord, wordKey, wordsIn, SCRIPTS, applyKinds, bareLine, lineLanguage,
          listKinds } from "../addwords.js";
 import { toEnglish, translationsFor } from "../voiceask.js";
@@ -39,13 +38,13 @@ import { picturesOn, shrinkPicture } from "./cardpic.js";
 import { cleanMeta, pictureMeta } from "../cardpicture.js";
 import { commonWords } from "../commonwords.js";
 import { askListLanguage, chooseWords } from "./wordchoice.js";
-import { NO_EXAMPLES, OWN_KEYWORDS, examplesOf, freeExample, freeMnemonics } from "../examples.js";
+import { NO_EXAMPLES, examplesOf, freeExample } from "../examples.js";
 import { librarySentence } from "../review/sentencefind.js";
-import { makeMnemonics, noteText, varietyOf } from "../review/mnemonic.js";
-import { learnsOwn, ownExamples } from "../review/ownmnemonic.js";
+import { varietyOf } from "../review/mnemonic.js";
+import { learnsOwn } from "../review/ownmnemonic.js";
 import { learnFromNote } from "../review/cardtools.js";
 import { sortFolders } from "../review/vocabedit.js";
-import { askAi, askMnemonic, definerConfig, noAi } from "../define-service.js";
+import { askAi, definerConfig, noAi } from "../define-service.js";
 import { aiMakes, chosenSource } from "../helpersource.js";
 import { pickedCountry } from "../youtube-home.js";
 import { PROVIDERS, definerModeOf } from "../definer.js";
@@ -97,8 +96,8 @@ function keyRefusedPopup(provider) {
 
 const AI_SETTINGS = "#/settings?s=words&show=key";
 const MODE_SETTINGS = "#/settings?s=words&show=mode";
-// Who makes example sentences and mnemonics, Free or AI (Settings → Word definitions, components/freehelpers.js).
-const SOURCE_SETTINGS = { sentence: "#/settings?s=words&show=sentencesource", mnemonic: "#/settings?s=words&show=mnemonicsource" };
+// Who makes example sentences, Free or AI (Settings → Word definitions, components/freehelpers.js).
+const SOURCE_SETTINGS = { sentence: "#/settings?s=words&show=sentencesource" };
 const AZURE_SETTINGS = "#/settings?s=voices&show=azurekey";
 
 /** The words for each choice (the segmented buttons). */
@@ -106,7 +105,6 @@ const OPTIONS = {
   meaning: { label: "Meaning", items: [["auto", "Fill in for me"], ["type", "I'll type it"]] },
   sentence: { label: "Example sentence", items: [["auto", "Write one for me"], ["none", "No sentence"], ["type", "I'll type it"]] },
   audio: { label: "Audio", items: [["auto", "Make it for me"], ["none", "No audio"], ["own", "I'll add my own"]] },
-  mnemonic: { label: "Mnemonic", items: [["auto", "Make one for me"], ["none", "No mnemonic"]] },
 };
 
 const clean = (s) => String(s ?? "").replace(/[⟦⟧]/g, "");
@@ -187,7 +185,7 @@ export function openWordBuilder({ existing = () => [], folders = [], folder = ""
   // ---------------------------------------------------------------- the choices
 
   const aiReady = () => !noAi() && !!definerConfig().key && !refusedHere(definerConfig().key);
-  // Example sentences and mnemonics: the AI's only when it can be used and the learner hasn't chosen Free
+  // Example sentences: the AI's only when it can be used and the learner hasn't chosen Free
   // (helpersource.js aiMakes). The meaning lookup keeps to aiReady and the lookup setting.
   const makes = (kind) => aiMakes(settings(), kind, aiReady());
   /** Chose Free although the AI could make them: the note then has the way to that choice. */
@@ -285,18 +283,6 @@ export function openWordBuilder({ existing = () => [], folders = [], folder = ""
           : noAi() ? `A real sentence that uses the word, from Tatoeba or Wiktionary, with its English translation. <a href="${MODE_SETTINGS}" class="cb-go">AI can write them instead</a>`
           : `A real sentence that uses the word, from Tatoeba or Wiktionary, with its English translation. <a href="${AI_SETTINGS}" class="cb-go">Set up AI</a> to have them written for you.`;
       } else if (choices.sentence === "auto") html = "A short sentence that uses the word the way a native speaker would, with its translation.";
-    } else if (key === "mnemonic") {
-      if (choices.mnemonic === "auto" && makes("mnemonic")) {
-        html = "Words that sound like the word, put in Memorization notes. Made by your AI.";
-      } else if (choices.mnemonic === "auto") {
-        const own = OWN_KEYWORDS.has(uiLanguage()) && uiLanguage() !== lang;
-        // (chose Free in Settings although the AI could make them: the way back to that choice)
-        html = freeChosen("mnemonic")
-          ? (own ? `Words of your language that sound like the word, put in Memorization notes. Made on this device, with no AI. <a href="${SOURCE_SETTINGS.mnemonic}" class="cb-go">AI can make them instead</a>`
-            : `English words that sound like the word, put in Memorization notes. Made on this device, with no AI. <a href="${SOURCE_SETTINGS.mnemonic}" class="cb-go">AI can make them instead</a>`)
-          : own ? "Words of your language that sound like the word, put in Memorization notes. Made on this device, with no AI."
-          : "English words that sound like the word, put in Memorization notes. Made on this device, with no AI.";
-      }
     } else if (key === "audio") {
       const s = settings();
       if (choices.audio === "auto") {
@@ -505,14 +491,15 @@ export function openWordBuilder({ existing = () => [], folders = [], folder = ""
     if (input.value !== shown) input.value = shown;
     const auto = field.auto && hasValue(field);
     input.closest(".cb-field").classList.toggle("is-auto", auto);
-    const wants = f === "meaning" ? choices.meaning === "auto" : f === "memo" ? choices.mnemonic === "auto" : choices.sentence === "auto";
+    const wants = f === "meaning" ? choices.meaning === "auto" : f === "memo" ? false : choices.sentence === "auto";
     const found = !makes("sentence");  // (with no AI, or Free chosen, the sentence is found, not written)
     const ph = {
       meaning: wants ? "Filled in for you" : "Its meaning",
       sentence: wants ? (found ? "Found for you" : "Written for you") : "A sentence that uses it",
       translation: wants ? (found ? "Found for you" : "Written for you") : "The sentence in your language",
       // (with "Learn from my own mnemonics" on, a mnemonic typed here teaches the maker: its sound-alike in CAPITALS)
-      memo: wants ? "A mnemonic made for you" : learnsOwn(settings()) ? "Sound-alike in CAPITALS: MUR-DER…" : "A sound-alike",
+      // (never filled in: only what the learner types)
+      memo: learnsOwn(settings()) ? "Sound-alike in CAPITALS: MUR-DER…" : "A sound-alike",
     }[f];
     // (A text box's placeholder isn't translated again by itself when it changes, and the sentence box is in
     // the language being learned: so those are translated here.)
@@ -1172,7 +1159,6 @@ export function openWordBuilder({ existing = () => [], folders = [], folder = ""
     const cfg = definerConfig();
     const ai = aiReady();                  // meanings: the AI, by the lookup setting
     const aiSentences = makes("sentence");  // sentences: the AI's, unless Free was chosen (else found below)
-    const aiMnemonics = makes("mnemonic");
     // What the AI is asked for a row: with Free sentences, no sentence (and a translation only of a sentence it has).
     const askFor = (r) => {
       const want = needs(r, choices);
@@ -1184,7 +1170,7 @@ export function openWordBuilder({ existing = () => [], folders = [], folder = ""
       r.kind = entryKind(r.text, lang);
       if (r.kind === "sentence" && choices.sentence === "auto" && !hasValue(r.sentence)) r.sentence = fillIn(r.sentence, r.text.trim());
     }
-    const todo = list.filter((r) => needsAny(r, choices) || needsMemo(r, choices));
+    const todo = list.filter((r) => needsAny(r, choices));
     if (!todo.length) { for (const r of list) paintRow(r); return; }
     const refused = []; // rows whose AI request found the key refused: filled in again without AI at the end
     for (const r of todo) setStatus(r, { kind: "busy", text: t("Filling in…") });
@@ -1310,39 +1296,6 @@ export function openWordBuilder({ existing = () => [], folders = [], folder = ""
       }
     }
 
-    // 4. A mnemonic in Memorization notes: the AI's when it makes them (the review card's Mnemonic maker, a
-    // few words at a time), else made on this device (keywords that sound like the word); an AI that fails
-    // for a word leaves it to the free one.
-    // ("Learn from my own mnemonics": the learner's own sound-alikes offered again, their notes shown to the AI)
-    // A phrase too long for sound-alikes (addwords.js mnemonicFits) gets none, and a line that says why. A phrase's
-    // part of speech goes with it (which keywords fit its meaning).
-    const own = learnsOwn(settings()), prefs = settings().mnemonic_prefs;
-    const posOf = (r) => r.meaningPos || (r.kind !== "word" ? "phrase" : "");
-    const freeMemo = (r) => freeMnemonics({ text: r.text.trim(), meaning: meaningOf(r), pos: posOf(r) }, lang, { speaks: uiLanguage(), prefs, ownWords: own });
-    const aiMemo = (r) => makeMnemonics({ text: r.text.trim(), meaning: meaningOf(r) }, {
-      ask: askMnemonic, study: info.name, speaks: (UI_LANGUAGES[uiLanguage()] || UI_LANGUAGES.en).name,
-      variety: varietyOf(lang, pickedCountry(lang), info.name),
-      examples: own ? ownExamples(prefs) : [], lang,
-    });
-    const memoRows = todo.filter((r) => needsMemo(r, choices));
-    for (const r of memoRows) {
-      const fits = mnemonicFits(r.text, lang);
-      setNote(r, "memo", fits ? "" : t("No mnemonic: sound-alike keywords work for words and short phrases, not for one this long."));
-      if (!fits && r.status && r.status.kind === "busy") setStatus(r, null);
-    }
-    await pool(memoRows.filter((r) => mnemonicFits(r.text, lang)), aiMnemonics ? 2 : 1, async (r) => {
-      let got = null;
-      if (aiMnemonics) { try { got = await aiMemo(r); } catch { /* the free one instead */ } }
-      try { if (!got) got = await freeMemo(r); } catch { /* no keyword list (no connection the first time): the card is added without one */ }
-      // (the maker's own keywords: a note edited after it was filled in doesn't teach the maker its own words)
-      if (got) r.made = [...(r.made || []), ...got.items.map((s) => s.keyword), ...got.parts.map((s) => s.keyword)];
-      const best = got && (got.items[0] || got.parts[0]);
-      // (only the sound-alike, "MUR-DER": the free maker's say their language, the AI writes in the learner's)
-      if (best) r.memo = fillIn(r.memo, noteText(best, best.lang || uiLanguage()));
-      if (r.status && r.status.kind === "busy") setStatus(r, null);
-      paintRow(r);
-    });
-
     // 5. The key was refused: those rows again, now without AI (aiReady() is false for this key), and the popup.
     if (refused.length) {
       await fill(refused);
@@ -1361,7 +1314,7 @@ export function openWordBuilder({ existing = () => [], folders = [], folder = ""
   /**
    * "Which meaning?" (prototype sense_choice): the cards in `list` whose filled-in meaning has others that really differ
    * ask which one each card is for, all on one screen, the commonest chosen to start with. A choice other than the
-   * first: the sentence, its translation and the mnemonic were made for the first, so they are made again for the one
+   * first: the sentence and its translation were made for the first, so they are made again for the one
    * chosen. Asked on Add, and (prototype list_kinds) right after Fill in, so a word's meaning is chosen, not guessed.
    * False when the box was closed.
    */
@@ -1386,7 +1339,7 @@ export function openWordBuilder({ existing = () => [], folders = [], folder = ""
       // (the same sense, only its short form: the sentence and the rest were made for it, so they stay)
       if (meaning === plainMeaning(r.meaning.value)) { r.meaning = typed(meaning); paintRow(r); return; }
       r.meaning = typed(meaning);
-      for (const f of ["sentence", "translation", "memo"]) if (r[f].auto) r[f] = filled("");
+      for (const f of ["sentence", "translation"]) if (r[f].auto) r[f] = filled("");
       redo.push(r);
       paintRow(r);
     });
@@ -1493,7 +1446,7 @@ export function openWordBuilder({ existing = () => [], folders = [], folder = ""
     try {
       // 1. Whatever is still the app's to fill and empty (and, prototype meaning_first, the words of cards started
       // from their meaning).
-      if (list.some((r) => needsAny(r, choices) || needsMemo(r, choices) || fromMeaning(r))) {
+      if (list.some((r) => needsAny(r, choices) || fromMeaning(r))) {
         footNote(t("Filling in…"));
         if ((await fill(list)) === false) { footNote(t("Nothing was added. Choose the words, then press Add again.")); return; }
       }

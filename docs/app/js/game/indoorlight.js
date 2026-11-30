@@ -1,0 +1,134 @@
+// Light inside buildings (prototype "indoor_lighting"; the owner, 2026-11-30: "I feel like there should be lighting
+// effects inside as well, in the tavern, in the battle building, maybe we need a system for how light works inside
+// buildings"). The rules only, no page code (the tests run it without a browser); indoor-ui.js draws them with the
+// outdoor lighting's light map (lighting-ui.js), so every art pixel inside is lit as one sharp block too.
+//
+// How light works inside: every building lists its lights (PLACES: fires, candles, lamps, the windows and open doors
+// that let the day in); the room's own light is the dimness of an interior plus whatever daylight its openings let in at
+// this hour (the same clock and colours as outside: lighting.js gradeAt); fires flicker; a window lays a patch of sun on
+// the floor that moves with the hour. The owner's choices are STYLE's letters (decision pictures indoor-decision-1..5).
+
+import { gradeAt } from "./lighting.js";
+
+/** The owner's picks (decision pictures indoor-decision-1..4, 2026-11-30, through the main chat: "build with your
+ * recommended picks"): 1B cosy by day, 2B a gentle flicker, 3B a patch of sun on the floor, 4B a blue dark with warm
+ * pools of firelight. The other letters stay, so a changed pick is one letter here. */
+export const STYLE = { dim: "B", fire: "B", window: "B", night: "B" };
+
+const lerp = (a, b, t) => a + (b - a) * t;
+const mix = (p, q, t) => p.map((v, i) => lerp(v, q[i], t));
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+
+/** The colours of each kind of light: [rgb, how far it reaches (art px), how strong]. */
+export const KINDS = {
+  fire: { rgb: [255, 168, 88], r: 64, a: 0.85 },    // a hearth, a brazier: warm orange
+  candle: { rgb: [255, 206, 140], r: 26, a: 0.6 },  // a candle, a sconce: softer, yellower
+  lamp: { rgb: [255, 214, 150], r: 40, a: 0.7 },    // an oil lamp, a lantern
+  crystal: { rgb: [150, 200, 255], r: 34, a: 0.6 }, // a glowing stone
+};
+
+// The buildings (in their own art's pixels). `open`: how much daylight comes in (0 none .. 1 as outside: the window and
+// door area); `windows` (and open doors): where the day comes in, and `floor`, the row their light falls on.
+export const PLACES = {
+  // the cottage (room.js: 320 x 144; the hearth's fire is room.py FIRE_BOX, 36 x 32 at 28, 52)
+  room: {
+    open: 0.55,
+    lights: [
+      { kind: "fire", x: 46, y: 70, gy: 92 },
+      { kind: "candle", x: 17, y: 35 }, { kind: "candle", x: 76, y: 35 },
+    ],
+    windows: [{ x0: 116, y0: 18, x1: 198, y1: 60, floor: 96 }, { x0: 262, y0: 20, x1: 299, y1: 83, floor: 96, door: true }],
+  },
+  // the championship hall (hall.js: 20 x 9 tiles of 16; braziers 16 x 32 standing on their foot tile, the fire at the top)
+  hall: {
+    open: 0.12, // (no windows: only the open door at the bottom)
+    lights: [{ kind: "fire", x: 56, y: 84, gy: 110 }, { kind: "fire", x: 264, y: 84, gy: 110 }],
+    championLights: [{ kind: "fire", x: 56, y: 84, gy: 110 }, { kind: "fire", x: 296, y: 52, gy: 78 }],
+    windows: [{ x0: 152, y0: 136, x1: 184, y1: 144, floor: 140, door: true }],
+  },
+  // the guild tavern (tavernrules.js: 400 x 200; FIRE 32 x 26 at 42, 89; FLAMES 5 x 7, the candles on the walls)
+  tavern: {
+    open: 0.3,
+    lights: [
+      { kind: "fire", x: 58, y: 100, gy: 122 },
+      ...[[29, 61], [83, 61], [122, 49], [251, 49], [319, 87]].map(([x, y]) => ({ kind: "candle", x: x + 2, y: y + 3 })),
+    ],
+    windows: [{ x0: 139, y0: 35, x1: 177, y1: 77, floor: 130 }],
+  },
+};
+
+// The dimness of an interior by day (decision 1): A as bright as outside, B cosy (a little dimmer, warmer), C moody.
+const DIM = { A: { tint: [255, 255, 255], k: 0 }, B: { tint: [214, 186, 160], k: 0.55 }, C: { tint: [150, 122, 108], k: 0.85 } };
+// Inside at night (decision 4): A as by day, B a blue dark (the village's night, a touch warmer), C nearly dark.
+const NIGHTS = { A: null, B: [92, 96, 138], C: [44, 44, 66] };
+
+/** The room's own light at `hour` (0-24): the light map's base colour [r, g, b]. `share`: daylight.js nightShare (0 day,
+ * 1 night); `open`: how much daylight its openings let in. */
+export function indoorAmbient(hour, share, open, style = STYLE) {
+  const out = gradeAt(hour).amb; // (outside's light this hour)
+  const d = DIM[style.dim] || DIM.B;
+  // by day: outside's light, held back by the walls (less the more open the room), tinted warm by the room
+  const held = d.k * (1 - open * 0.6);
+  const day = mix(out, out.map((v, i) => (v * d.tint[i]) / 255), held);
+  const nightRgb = NIGHTS[style.night];
+  if (!nightRgb) return day.map(Math.round);
+  return mix(day, nightRgb, clamp(share)).map((v) => Math.round(clamp(v, 0, 255)));
+}
+
+/** A fire's breath at `now` (ms): 1 steady, around it when it flickers (decision 2: A steady, B gentle, C lively).
+ * Each light its own pace (`seed`). Still (1) with reduce motion. */
+export function flicker(now, seed, style = STYLE, calm = false) {
+  if (calm || style.fire === "A") return 1;
+  const t = now / 1000, amt = style.fire === "C" ? 0.2 : 0.09;
+  return 1 + amt * (0.6 * Math.sin(t * 7.3 + seed * 2.1) + 0.4 * Math.sin(t * 12.9 + seed * 5.3) * Math.sin(t * 1.7 + seed));
+}
+
+/** The lights of a place at this moment, as the light map wants them: [x, y, r, a, groundY?, rgb]. `k`: how far up the
+ * lights are (they are lit all day indoors, brighter as the room darkens). */
+export function placeLights(place, { now = 0, share = 0, style = STYLE, calm = false, champion = false } = {}) {
+  const P = PLACES[place];
+  if (!P) return [];
+  const list = champion && P.championLights ? P.championLights : P.lights;
+  const k = 0.55 + 0.45 * clamp(share); // (a fire by day still glows, but the room's own light outshines it)
+  return list.map((l, i) => {
+    const K = KINDS[l.kind], f = l.kind === "fire" || l.kind === "candle" ? flicker(now, i + 1, style, calm) : 1;
+    return [l.x, l.y, Math.round(K.r * (0.97 + 0.03 * f) * 10) / 10, K.a * k * f, l.gy, K.rgb];
+  });
+}
+
+/** The day's light through a window onto the floor (decision 3: A none, B a patch of sun, C a patch and a beam):
+ * [{ quad: [[x, y] x 4] on the floor, rgb, a, beam: bool, from: the window }]. The patch slides with the hour: the sun
+ * low in the east at 7 throws it far one way, at 17 the other. At night a faint blue patch of moonlight. */
+export function windowLight(place, hour, share, style = STYLE) {
+  const P = PLACES[place];
+  if (!P || style.window === "A") return [];
+  const h = ((hour % 24) + 24) % 24;
+  const day = 1 - clamp(share), g = gradeAt(h);
+  const lean = clamp((h - 12.5) / 5.5, -1, 1); // (-1 morning .. 1 evening)
+  const golden = clamp(1 - Math.abs(h - 17.4) / 1.6);
+  const rgb = day > 0.5 ? mix([255, 240, 210], [255, 188, 120], golden).map(Math.round) : [150, 170, 230];
+  const a = day > 0.02 ? 0.42 * day * (0.6 + 0.4 * g.sun) + 0.14 * golden : 0.1 * clamp(share);
+  if (!(a > 0.02)) return [];
+  return P.windows.map((w) => {
+    const wide = w.x1 - w.x0, deep = Math.max(6, (w.y1 - w.y0) * (w.door ? 0.35 : 0.55)) * (1 + golden * 0.6);
+    const shift = -lean * (14 + golden * 18); // (the patch falls away from the sun)
+    const y0 = w.floor, y1 = w.floor + deep;
+    return {
+      quad: [[w.x0 + shift * 0.4, y0], [w.x1 + shift * 0.4, y0], [w.x1 + shift, y1], [w.x0 + shift, y1]].map(([x, y]) => [Math.round(x), Math.round(y)]),
+      rgb, a: a * (w.door ? 0.7 : 1), beam: style.window === "C" && day > 0.3, from: w,
+    };
+  });
+}
+
+/** The tavern's window by the time of day (the art chat's panes, 39 x 43 laid at 139, 35 over room.png, whose own panes
+ * show the night): which look shows at `hour` and how much, [{ look, a }], the next one fading in over the last. */
+export const TAVERN_WINDOW = { x: 139, y: 35, looks: ["dawn", "day", "dusk", "night"] };
+const WINDOW_KEYS = [[0, "night"], [5, "night"], [6, "dawn"], [7.2, "dawn"], [8, "day"], [16.8, "day"], [17.8, "dusk"], [19.4, "dusk"], [20.4, "night"], [24, "night"]];
+export function windowLooks(hour) {
+  const h = ((Number(hour) % 24) + 24) % 24;
+  let i = 0;
+  while (i < WINDOW_KEYS.length - 2 && h >= WINDOW_KEYS[i + 1][0]) i++;
+  const [h0, a] = WINDOW_KEYS[i], [h1, b] = WINDOW_KEYS[i + 1];
+  const t = a === b ? 0 : Math.max(0, Math.min(1, (h - h0) / (h1 - h0)));
+  return t <= 0 ? [{ look: a, a: 1 }] : t >= 1 ? [{ look: b, a: 1 }] : [{ look: a, a: 1 }, { look: b, a: t }];
+}

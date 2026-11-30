@@ -27,7 +27,7 @@ import { canSay } from "../cardvoice.js";
 import { addReadings } from "../lexicon/readings.js";
 import { getGame, reward, rollCard, trackStudy } from "../game/game.js";
 import { BOSS_TIER, DUE_LUCK, EPIC, GOLDEN_LUCK, GOLDEN_MS, STREAK_STEPS, TIERS, golden, isBoss, lootState, luckFor } from "../game/loot.js";
-import { cornerSlot, notice, reveal, tierBadge } from "../game/reveal.js";
+import { centreSlot, cornerSlot, notice, reveal, tierBadge } from "../game/reveal.js";
 import { clock as luckClock, openLuck } from "../game/luck.js";
 import { gameOn } from "../components/gameswitch.js";
 import { icon as gameIcon } from "../game/render.js";
@@ -35,7 +35,8 @@ import { vowelCard } from "../vowels.js";
 import { AGAIN, GOOD, dayNumber, nextWait } from "../review/fsrs.js";
 import { recordAnswer, regradeAnswer } from "../review/answerstep.js";
 import { controllerArea, highlightMove, highlightOn, highlightedEl, padInUse, padMenu, pressHighlighted } from "../gamepad.js";
-import { NEW_CHOICES, NEW_MAX, NEW_PER_DAY, cleanNewPerDay, forecast, plan, prompt, queue, requeue, reviewable, states, strength, uidOf, waitText } from "../review/deck.js";
+import { NEW_CHOICES, NEW_MAX, NEW_PER_DAY, cleanNewPerDay, forecast, plan, prompt, queue, requeue, reviewable, states, strength, uidOf } from "../review/deck.js";
+import { seeIt } from "../review/seeit.js";
 import { practise, practiseButton } from "../review/pronounce.js";
 import { cardScoring } from "../components/pronresult.js";
 import { addToNotes } from "../review/mnemonic.js";
@@ -311,7 +312,8 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
   // What an answer earned is shown in the one place on a card that is always empty: its top corner on the far
   // side from the status badge, level with the badge (the owner: "so they do not cover any information on the
   // screen"). One chip at a time, each after the last. Turning the card puts them all away: the back has no
-  // empty corner. A big find doesn't go there: it plays on the empty table, between two cards.
+  // empty corner. A big find (Epic and better) doesn't go there: it plays in the card's own place, between two
+  // cards, starting at that place's top centre (bigSlot).
   let feed = [];                     // chips waiting their turn: (place) => the chip's Promise
   let feeding = null;                // the chip showing now
   const pause = (ms) => new Promise((done) => setTimeout(done, ms));
@@ -329,6 +331,17 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
       host: { width: all.width },
       badge: badge ? badge.offsetWidth : 0, free: first ? first.offsetTop - face.scrollTop : Infinity,
       rtl: getComputedStyle(el).direction === "rtl" });
+  }
+  /** Where a big find plays (game/lootview.js centreSlot): the card's own box, empty between two cards, its tile
+   * starting at that box's top centre, just under the speed streak's line. The owner, 2026-11-30: "When a big hit
+   * happens, it [shouldn't] come from the right corner like the normal rolls, it should come from the center top".
+   * Nothing round the card is covered: not that line, not the answer buttons. Null with no card's place there. */
+  function bigSlot() {
+    const wrap = $(".rv-wrap");
+    if (wrap.hidden) return null;
+    const w = wrap.getBoundingClientRect(), all = el.getBoundingClientRect();  // (the card's own box, as slot() takes it)
+    return centreSlot({ card: { left: w.left - all.left + card.offsetLeft, top: w.top - all.top + card.offsetTop,
+      width: card.offsetWidth, height: card.offsetHeight } });
   }
   /** Show the next chip waiting, if the card's front is there to show it on. */
   function nextChip() {
@@ -463,7 +476,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
     const toolPanel = flipped ? face.querySelector(".rv-tool-panel") : null;
     const line = flipped ? face.querySelector(".rv-details") : null;
     return {
-      overlay: !settings.hidden || Boolean(asking) || hold() || Boolean(document.querySelector(".tour, .game-sheet-wrap, .modal-back, [role=\"alertdialog\"]")),
+      overlay: !settings.hidden || Boolean(asking) || hold() || Boolean(document.querySelector(".tour, .game-sheet-wrap, .modal-back, [role=\"alertdialog\"], .cue-box")), // (.cue-box: a game's choice box, game/cue-ui.js)
       editing: Boolean(editing),
       typing: Boolean(f && f !== el && el.contains(f) && f.matches(TYPED)),
       flipped,
@@ -578,7 +591,6 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
       <span class="rv-kind ${kind[0]}">${kind[1]}</span>
       <div class="rv-meaning"${p.meaning.length > 34 ? ` style="font-size:clamp(22px, 5.8vw, 30px)"` : ""}>${esc(p.meaning)}</div>
       ${p.sentence.length ? `<div class="rv-sentence">${p.sentence.map(([text, hit]) => (hit ? `<b>${esc(text)}</b>` : esc(text))).join("")}</div>` : ""}
-      <div class="rv-hint">Say the word to yourself, then turn the card</div>
       ${boss ? `<div class="rv-boss-note">Remember it and it pays at least ${TIERS[BOSS_TIER].name}</div>` : ""}
     </div>`;
     actions.innerHTML = `<button type="button" class="rv-show"><span>Show the word <kbd>Space</kbd></span></button>`;
@@ -901,9 +913,10 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
     cardPicture(face.querySelector(".rv-pic"), v, { onChange: () => more() });
 
     const wait = nextWait(cards.get(uidOf(v)) || null, dayNumber());
+    // ("see it in 2 days" is put in already translated, as one sentence: review/seeit.js says why)
     actions.innerHTML = `
       <button type="button" class="rv-no"><span>${ICON.no} Not remembered</span><small>comes back in a moment <kbd>1</kbd></small></button>
-      <button type="button" class="rv-yes"><span>${ICON.yes} Remembered</span><small>see it ${wait === 1 ? "" : "in "}${waitText(wait)} <kbd>2</kbd></small></button>`;
+      <button type="button" class="rv-yes"><span>${ICON.yes} Remembered</span><small translate="no">${esc(seeIt(wait))} <kbd>2</kbd></small></button>`;
     actions.querySelector(".rv-no").onclick = () => grade(AGAIN);
     actions.querySelector(".rv-yes").onclick = () => grade(GOOD);
   }
@@ -1057,8 +1070,8 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
     stamp.style.opacity = "";
     // The answered card has gone. Until the next one is drawn, the table is empty (the card's box stays, unseen).
     card.style.visibility = "hidden";
-    if (told.big && !closed) {  // a big find plays here, where it covers nothing, and the next card waits for it
-      showing = reveal(lootHost, lucky, { ...(slot() || {}) });
+    if (told.big && !closed) {  // a big find plays in the card's place, where it covers nothing, and the next card waits for it
+      showing = reveal(lootHost, lucky, { ...(bigSlot() || {}) });
       await showing;
       showing = null;
     }
@@ -1119,8 +1132,8 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
     }
     if (lucky && lucky.golden) {
       const minutes = Math.round(GOLDEN_MS / 60000);
-      out.more.push({ chip: note("icon/luck", t("Golden hour"), `${t("Luck")} ×${GOLDEN_LUCK} · ${luckClock(GOLDEN_MS)}`, "#ffb11f", { hold: 2600 }),
-        shout: `Golden hour! Luck ×${GOLDEN_LUCK} for ${minutes} minutes` });
+      out.more.push({ chip: note("icon/luck", t("Luck charm"), `${t("Luck")} ×${GOLDEN_LUCK} · ${luckClock(GOLDEN_MS)}`, "#ffb11f", { hold: 2600 }),
+        shout: `Luck charm! Luck ×${GOLDEN_LUCK} for ${minutes} minutes` });
     }
     if (earned && earned.cleared) {
       const got = [earned.glow ? t("+{0} glow", earned.glow.toLocaleString()) : "", earned.both ? t("+{0} XP", earned.both.xp) : "",
@@ -1323,7 +1336,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
     cardWatch.stop();
     tick();
     const minutes = Math.max(1, Math.round(sessionWatch.ms() / 60000));
-    const dayName = (n) => (n === 1 ? "Tmrw" : new Date(Date.now() + n * 86400000).toLocaleDateString(undefined, { weekday: "short" }));
+    const dayName = (n) => (n === 1 ? "Tmrw" : new Date(Date.now() + n * 86400000).toLocaleDateString(uiLanguage() || undefined, { weekday: "short" })); // (in the app's language, not the browser's);
     const more = Math.min(MORE_NEW, p.waiting);
     // "Get more words" (prototype "more_words"): over the whole screen under the line it answers; docked beside a game,
     // with the buttons, which stay in view while the rest of the summary scrolls
@@ -1335,17 +1348,17 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
     panel.hidden = false;
     // (what is only read is in a body of its own: docked beside a game it scrolls, and the buttons under it stay in view)
     panel.innerHTML = `<div class="rv-panel-body">
-      <div class="rv-ring" style="--p:0"><div><b>${share == null ? "✓" : "0%"}</b><span>${studied ? "remembered first time" : share == null ? "nothing waiting" : "chance of recalling a learned word"}</span></div></div>
+      <div class="rv-ring" style="--p:0"><div><b>${share == null ? "✓" : "0%"}</b><span>${studied ? t("remembered first time") : share == null ? t("nothing waiting") : t("chance of recalling a learned word")}</span></div></div>
       <h2>${studied ? "Session complete" : "All caught up"}</h2>
       <p>${studied
         ? `${session.answered} card${session.answered === 1 ? "" : "s"} in about ${minutes} minute${minutes === 1 ? "" : "s"}${scope ? ` · ${esc(scope)}` : ""}.`
         : p.waiting ? "Nothing is due, and today's new words are done." : mem.learned ? "Nothing is due right now. Your words are resting." : "Save some words with a meaning and they will turn up here."}</p>
       ${getMoreShown && !dock ? `<button type="button" class="rv-get">Get more words</button>` : ""}
       <div class="rv-stats">
-        <div><b>${studied ? tried.size : mem.learned}</b><span>${studied ? "words reviewed" : "words learned"}</span></div>
-        <div><b>${studied ? session.started : mem.strong}</b><span>${studied ? "new words started" : "known for 3 weeks +"}</span></div>
-        <div><b>${studied ? session.best : p.waiting}</b><span>${studied ? "best run" : "new words waiting"}</span></div>
-        <div><b>${studied ? `+${session.xp}` : (cards.size)}</b><span>${studied ? "XP" : "words in review"}</span></div>
+        <div><b>${studied ? tried.size : mem.learned}</b><span>${studied ? t("words reviewed") : t("words learned")}</span></div>
+        <div><b>${studied ? session.started : mem.strong}</b><span>${studied ? t("new words started") : t("known for 3 weeks +")}</span></div>
+        <div><b>${studied ? session.best : p.waiting}</b><span>${studied ? t("best run") : t("new words waiting")}</span></div>
+        <div><b>${studied ? `+${session.xp}` : (cards.size)}</b><span>${studied ? t("XP") : t("words in review")}</span></div>
       </div>
       ${studied && finds.some(Boolean) ? `<div class="rv-coming">Found this session</div><div class="rv-finds" translate="no"></div>` : ""}
       <div class="rv-coming">Coming back to you</div>
@@ -1353,7 +1366,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
       </div>
       <div class="rv-panel-actions">
         ${more ? `<button type="button" class="rv-more">Learn ${more} more new word${more === 1 ? "" : "s"}</button>` : ""}
-        ${dock && onPractice ? `<button type="button" class="rv-practice">Keep playing</button>` : ""}
+        ${dock && onPractice ? `<button type="button" class="rv-practice">Review</button>` : ""}
         <button type="button" class="rv-done">Done</button>
         ${getMoreShown && dock ? `<button type="button" class="rv-get">Get more words</button>` : ""}
       </div>`;
@@ -1585,7 +1598,8 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
   document.addEventListener("keydown", onKey, !!dock);
 
   // ----- game controller (gamepad.js; Settings → Controller): the same as the keys above -----
-  const padReady = () => !document.querySelector(".tour") && !asking && !editing && !document.querySelector(".game-sheet-wrap");
+  // (docked, while a spot check covers the cards they wait: A presses the check's highlighted answer, gamepad.js select)
+  const padReady = () => !document.querySelector(".tour") && !asking && !editing && !document.querySelector(".game-sheet-wrap") && !hold();
   const padCard = () => (padReady() && panel.hidden ? todo[0] || null : null);
   const padSettled = () => flipped && Date.now() - flippedAt > KEY_GUARD_MS;
   // On the back, the D-pad's up and down walk through its boxes in order: the word, its meaning, the
@@ -1600,6 +1614,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
   });
   const offPad = controllerArea("review", {
     turn: {
+      can: () => !!showing || !hold(),
       run: () => {
         if (showing) { showing.skip(); return; }  // a big find on screen: the button puts it away
         if (!padReady()) return;

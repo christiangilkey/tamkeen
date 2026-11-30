@@ -18,6 +18,7 @@ import { icon } from "../icons.js";
 import { langAttrs, langInfo } from "../languages.js";
 import { markedSentenceHtml } from "../cardtext.js";
 import { cardOf, courseIdOf, courseTitles, courseUrl, markUpdates, markedHtml, progress, unitsOf } from "../coursedata.js";
+import { courseTitle, courseVariety } from "../coursenames.js";
 import { courseWords, tappable } from "./coursewords.js";
 import { clipOf, packStore } from "../coursepacks.js";
 import { dictationOn, dictationPanel } from "./dictation.js";
@@ -59,7 +60,7 @@ export async function hasCourse(lang) {
 /**
  * Draw the basics course of `lang` into `box`: the language's own, or the one named by `course` (an Arabic
  * dialect's, "ar-lev"). `onCards` runs after words were added (the page reloads its list and the Review
- * counts). `openNext`: open on the next unit to learn (the Review banner's "Get words": #/library?show=courses&unit=next).
+ * counts). `openNext`: open on the next unit to learn (the Review banner's "Find words": #/library?show=courses&unit=next).
  * Returns a function that tidies up (stops the audio).
  */
 export function coursePanel(box, lang, { onCards = () => {}, course: courseId = "", openNext = false } = {}) {
@@ -77,7 +78,7 @@ export function coursePanel(box, lang, { onCards = () => {}, course: courseId = 
   const doneIn = (u) => u.words.filter((w) => prog.have.has(w.n) || known.has(w.n)).length;
   async function refreshKnown() {
     if (!knownOn() || !course) return;
-    try { known = await knownOf(course.words || [], lang); } catch { /* as it was */ }
+    try { known = await knownOf(course.words || [], lang, course, courseIdOf(course)); } catch { /* as it was */ }
     if (repaint) repaint();
   }
   let unitsAt = null; // where the list of units was scrolled to when a unit opened: back comes to the same place
@@ -161,10 +162,10 @@ export function coursePanel(box, lang, { onCards = () => {}, course: courseId = 
         : `The ${prog.planned} most common words, 50 at a time`}</span></span></div>
       <div class="ch-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${prog.planned}" aria-valuenow="${inCards}"><span style="width:${Math.max(pct, inCards ? 1 : 0)}%"></span></div>
       <div class="ch-stats">${inCards} of ${prog.planned} words in your cards</div>
-      ${next ? `<button type="button" class="primary ch-go">${icon("play", 16)} <span>Continue: unit ${next.n}</span></button>` : ""}
+      ${next ? `<button type="button" class="primary ch-go">${icon("play", 16)} <span>${esc(t("Continue: Frequency {0}", next.n))}</span></button>` : ""}
     </section>`);
-    head.querySelector("h2").textContent = course.title;
-    head.querySelector(".ch-variety").textContent = course.variety ? `${course.variety} · ` : "";
+    head.querySelector("h2").textContent = courseTitle(course.title); // (in the app's language: coursenames.js)
+    head.querySelector(".ch-variety").textContent = course.variety ? `${courseVariety(course.variety)} · ` : "";
     if (next) head.querySelector(".ch-go").onclick = () => drawUnit(next.n);
     box.append(head);
     const grid = h(`<div class="course-units"></div>`);
@@ -173,9 +174,10 @@ export function coursePanel(box, lang, { onCards = () => {}, course: courseId = 
       const done = u.ready && have === u.count;
       const allCards = u.have === u.count;
       const tile = h(`<button type="button" class="cu-tile${u.ready ? "" : " soon"}${done ? " done" : have ? " started" : ""}" ${u.ready ? "" : "disabled"}>
+        <span class="cu-kind">${esc(t("Frequency"))}</span>
         <span class="cu-n">${u.n}</span>
         <span class="cu-range">Words ${u.from}–${u.to}</span>
-        <span class="cu-state">${!u.ready ? "Coming soon" : done ? (allCards ? `${icon("check", 14)} All in your cards` : `${icon("check", 14)} ${t("Done")}`) : `${have} of ${u.count}`}</span>
+        <span class="cu-state">${!u.ready ? "Coming soon" : done ? (allCards ? `${icon("check", 14)} ${esc(t("All in your cards"))}` : `${icon("check", 14)} ${t("Done")}`) : `${have} of ${u.count}`}</span>
         <span class="cu-meter"><span style="width:${u.count ? Math.round((have / u.count) * 100) : 0}%"></span></span>
       </button>`);
       if (u.ready) tile.onclick = () => drawUnit(u.n);
@@ -185,12 +187,12 @@ export function coursePanel(box, lang, { onCards = () => {}, course: courseId = 
       const all = unit.words.every((w) => known.has(w.n));
       const cell = h(`<div class="cu-cell"></div>`);
       const box2 = h(`<button type="button" class="cu-check${all ? " on" : ""}" role="checkbox" aria-checked="${all}">${icon("check", 16)}</button>`);
-      box2.title = all ? t("Every word of unit {0} is known", u.n) : t("Mark every word of unit {0} as known", u.n);
+      box2.title = all ? t("Every word of Frequency {0} is known", u.n) : t("Mark every word of Frequency {0} as known", u.n);
       box2.setAttribute("aria-label", box2.title);
       box2.onclick = async () => {
         if (all || !(await canMark(lang))) return;
         openUnitCheck({ unit, known, pool: course.words || [], lang, say: (w) => (sayable(w, course) ? play(w, "word") : null), onPass: async () => {
-          await setKnown(unit.words.filter((w) => !known.has(w.n)), lang, true);
+          await setKnown(unit.words.filter((w) => !known.has(w.n)), lang, true, course, courseIdOf(course));
           await refreshKnown();
           if (box.querySelector(".course-units")) drawCourse();
         } });
@@ -226,19 +228,22 @@ export function coursePanel(box, lang, { onCards = () => {}, course: courseId = 
     // The way back to the units stays at the top of the screen however far down the unit is scrolled (the owner,
     // 2026-11-28: "there should be an easy back button at all times, which will bring you back to the frequency lists").
     const bar = h(`<div class="cu-bar">
-      <button type="button" class="ghost cu-back">${icon("chevronLeft", 18)} <span>All units</span></button>
-      <h2>Unit ${n}</h2>
+      <button type="button" class="ghost cu-back">${icon("chevronLeft", 18)} <span>All Frequencies</span></button>
+      <h2>Frequency ${n}</h2>
     </div>`);
     const head = h(`<div class="cu-head">
       <span class="muted cu-count"></span>
-      <button type="button" class="ghost cu-dict-btn" aria-pressed="false" title="Type what you hear: the unit's words or sentences, one at a time">${icon("keyboard", 16)} Type what you hear</button>
+      <button type="button" class="ghost cu-dict-btn" aria-pressed="false" title="Type what you hear: these words or their sentences, one at a time">${icon("keyboard", 16)} Type what you hear</button>
       <button type="button" class="primary cu-addall"></button>
     </div>`);
     bar.querySelector(".cu-back").onclick = () => { if (closeDict) closeDict(); player.pause(); drawCourse(n); };
     const addAll = head.querySelector(".cu-addall");
     const paintHead = () => {
       const left = missing().length;
-      head.querySelector(".cu-count").textContent = `Words ${unit.from}–${unit.to} · ${unit.words.length - left} of ${unit.words.length} in your cards`
+      // In the app's language, through t(): a line mixing English with an already translated piece ("· 3 known") can't
+      // be matched as a whole by the page's translator, so it stayed English in Arabic (the owner's screenshot, 2026-11-30).
+      head.querySelector(".cu-count").textContent = t("Words {0}–{1} · {2} of {3} in your cards", unit.from, unit.to,
+        unit.words.length - left, unit.words.length)
         + (knownOn() ? ` · ${t("{0} known", unit.words.filter((w) => known.has(w.n)).length)}` : "");
       addAll.hidden = !left;
       addAll.textContent = left === unit.words.length ? `Add all ${left} to my cards` : `Add the other ${left}`;
@@ -274,7 +279,7 @@ export function coursePanel(box, lang, { onCards = () => {}, course: courseId = 
       if (kb) kb.onclick = async () => { // (marked again: no longer known)
         if (kb.disabled || !(await canMark(lang))) return;
         kb.disabled = true;
-        try { await setKnown([w], lang, !known.has(w.n)); await refreshKnown(); } finally { kb.disabled = false; }
+        try { await setKnown([w], lang, !known.has(w.n), course, courseIdOf(course)); await refreshKnown(); } finally { kb.disabled = false; }
       };
       rows.set(w.n, row);
       list.append(row);
@@ -286,7 +291,7 @@ export function coursePanel(box, lang, { onCards = () => {}, course: courseId = 
         const b = row.querySelector(".cw-add");
         b.disabled = inCards;
         b.className = inCards ? "cw-add done" : "cw-add";
-        b.innerHTML = inCards ? `${icon("check", 15)} In my cards` : `${icon("plus", 15)} Add`;
+        b.innerHTML = inCards ? `${icon("check", 15)} ${esc(t("In my cards"))}` : `${icon("plus", 15)} ${esc(t("Add"))}`; // (t(): the words on their own, beside the icon)
         const kb = row.querySelector(".cw-known");
         // (the owner, 2026-11-29: "have it say known. And the one that's not known, have it actually say not known"; the
         // label says the state and what a tap does, so it carries no aria-pressed as well)

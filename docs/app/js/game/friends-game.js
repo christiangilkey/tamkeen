@@ -47,6 +47,8 @@ export async function publishNow(force = false) {
     lastPublish = Date.now();
     const ok = await social.publishGame({ ...myPublicRow(), ...(flame || {}) });
     if (flame) lastFlame = JSON.stringify(flame);
+    // (my week's biggest catch went with it: the trophy post at the pier asks again, instead of up to two minutes later)
+    if (ok) import("./trophy-ui.js").then((m) => m.trophyStale()).catch(() => {});
     return ok;
   } catch {
     return false; // offline, or the online service isn't set up for the game yet

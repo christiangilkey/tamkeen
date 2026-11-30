@@ -3,21 +3,27 @@
    it follows the app's light or dark theme, so its back looks like a word on the Vocab page. */
 
 /* ---------- the banner on the Vocab page ---------- */
-/* The first thing on the Vocab page (the owner's layout, 2026-10-16), and its one main thing (DESIGN.md): a surface
-   with the day's task large and the screen's main button, teal, at its end. */
+/* The first thing on the Vocab page (the owner's layout, 2026-10-16), and its one main thing (DESIGN.md). Its colour
+   follows what is waiting (the owner's pick, 2026-11-30: "B solid colour agreed"; vocab.js renderReview): all of it teal,
+   the colour of acting, when cards are due; a softer plum, the new words' colour, when only new words are; a dashed
+   outline with a tick when all is done. The count is big, and Start sits right beside it, the group in the middle. */
 .review-banner {
-  display: flex; align-items: center; gap: var(--s-16); width: 100%; margin: 0 0 var(--s-12); padding: var(--s-24);
+  display: flex; align-items: center; justify-content: center; gap: var(--s-16); width: 100%; margin: 0 0 var(--s-12); padding: var(--s-24);
   border: 1px solid var(--line); border-radius: var(--r-s); background: var(--surface); color: var(--ink); text-align: start;
   position: relative; overflow: hidden; cursor: pointer; font-weight: 400;
 }
 .review-banner:hover:not(:disabled) { background: var(--surface); border-color: var(--teal); }
 .review-banner .rb-icon { flex: none; display: grid; place-items: center; color: var(--ink-2); }
-.review-banner .rb-text { display: flex; flex-direction: column; gap: var(--s-4); flex: 1; min-width: 0; }
-.review-banner strong { font-size: var(--fs-26); line-height: var(--lh-head); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-/* The line under the title never runs under the button: it is cut where its room ends. When it
-   is longer than that room (vocab.js measures, and adds "scroll"), it slides along to its end and
-   back by itself so the rest can be read; for someone who has asked for less motion it ends in "…". */
-.review-banner .rb-sub { font-size: var(--fs-16); color: var(--ink-2); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.review-banner .rb-n { flex: none; font: 700 var(--fs-48)/1 var(--ui-font); font-variation-settings: "FLAR" var(--flair-num); font-variant-numeric: tabular-nums; }
+.review-banner .rb-n:empty, .review-banner strong:empty { display: none; }
+.review-banner .rb-text { display: flex; flex-direction: column; gap: var(--s-4); flex: 0 1 auto; min-width: 0; }
+.review-banner .rb-k { font-size: var(--fs-14); font-weight: 600; line-height: var(--lh-head); color: var(--ink-2); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.review-banner .rb-text strong { font-family: var(--ui-font); font-size: var(--fs-20); font-weight: 600; line-height: var(--lh-head); text-wrap: balance; }
+/* The line under the count never runs under the button, and is never cut off: where its room ends it wraps onto the
+   next line (the owner, 2026-11-30, of "All caught up · No new wo…" on a phone). Only a word longer than the whole room
+   is still too wide: then (vocab.js measures, and adds "scroll") it slides along to its end and back by itself so the
+   rest can be read; for someone who has asked for less motion it ends in "…". */
+.review-banner .rb-sub { font-size: var(--fs-14); color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; text-wrap: pretty; }
 .review-banner .rb-sub.scroll { text-overflow: clip; }
 /* ...and the edge where words are cut off fades out (the owner, 2026-11-16), so it reads as "more this way": at the
    end while the line waits at its start, at the start while it waits at its end, moving with the slide below. */
@@ -36,16 +42,32 @@
 .review-banner .rb-sub.scroll .rb-run { display: inline-block; animation: rb-scroll var(--rb-time, 8s) ease-in-out infinite; }
 /* (a short wait at each end, a tenth of the cycle each, about a second: the owner found the longer waits too long) */
 @keyframes rb-scroll { 0%, 10% { transform: translateX(0); } 50%, 60% { transform: translateX(var(--rb-shift, 0)); } 100% { transform: translateX(0); } }
-.review-banner .rb-sub b { color: var(--ink); font-weight: 700; font-size: var(--fs-20); }
-.review-banner .rb-go { flex: none; padding: var(--s-12) var(--s-24); border-radius: var(--r-s); background: var(--teal); color: var(--teal-ink); font-weight: 600; font-size: var(--fs-16); }
+.review-banner .rb-go { flex: none; margin-inline-start: var(--s-8); padding: var(--s-12) var(--s-32); border-radius: var(--r-s); background: var(--teal); color: var(--teal-ink); font-weight: 700; font-size: var(--fs-16); }
 .review-banner.idle, .review-banner.idle:hover:not(:disabled) { background: var(--surface); color: var(--ink); border-color: var(--line); }
 .review-banner.idle .rb-go { background: transparent; color: var(--teal); border: 1px solid var(--line); }
 /* No words to review yet: the same box in its usual colour (vocab.js; the owner, 2026-10-25), with nothing to press */
 .review-banner:disabled { opacity: 1; cursor: default; }
 .review-banner .rb-go:empty { display: none; }
 /* All done, and the goal wants new words that aren't there (vocab.js, the owner 2026-11-16): the same surface; its
-   "Get words" button (to the Library's Words course) is the main button. */
+   "Find words" button (the Get more words box) is the main button. */
 .review-banner.out, .review-banner.out:hover:not(:disabled) { border-color: var(--line); }
+/* Cards due: all of it teal, its words and Start the other way round */
+.review-banner.due, .review-banner.due:hover:not(:disabled) { background: var(--teal); border-color: var(--teal); color: var(--teal-ink); }
+.review-banner.due .rb-icon, .review-banner.due .rb-k, .review-banner.due .rb-sub { color: var(--teal-ink); opacity: .85; }
+.review-banner.due .rb-go { background: var(--teal-ink); color: var(--teal); }
+/* Only new words: a softer plum, the count in the new words' plum */
+.review-banner.fresh, .review-banner.fresh:hover:not(:disabled) { background: color-mix(in srgb, var(--plum-600) 20%, var(--surface)); border-color: transparent; }
+.review-banner.fresh:hover:not(:disabled) { border-color: var(--plum-600); }
+.review-banner.fresh .rb-icon, .review-banner.fresh .rb-n { color: var(--plum-600); }
+/* All done: no fill, a dashed outline and a tick */
+.review-banner.done, .review-banner.done:hover:not(:disabled) { background: transparent; border-style: dashed; }
+.review-banner.done .rb-icon { color: var(--teal); }
+/* A phone: the cards icon goes, the count leads and Start keeps to the end */
+@media (max-width: 560px) {
+  .review-banner { gap: var(--s-12); padding: var(--s-16); }
+  .review-banner.due .rb-icon, .review-banner.fresh .rb-icon { display: none; }
+  .review-banner .rb-go { margin-inline-start: auto; padding: var(--s-12) var(--s-24); }
+}
 .vocab-item .memo { border-style: dashed; }
 .folder-chip.active .ic .fill { opacity: .3; }  /* the open folder's icon is softly filled in */
 
@@ -201,7 +223,6 @@ body.rv-open { overflow: hidden; }
 .rv-meaning { font-size: clamp(32px, 8vw, 48px); font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }
 .rv-sentence { font-size: clamp(16px, 3.6vw, 19px); line-height: 1.6; color: var(--ink-2); max-width: 30em; }
 .rv-sentence b { background: var(--hl); color: var(--gold-ink); border-radius: 5px; padding: 0 4px; font-weight: 600; }
-.rv-hint { margin-top: 6px; font-size: 13px; color: var(--ink-2); opacity: .8; }
 /* The back, in two parts with clear air between them. On top, alone and large: the answer (the
    word, the sentence it came from, and its audio). Below a hairline: everything else about the
    word (meaning, notes, the learner's own notes, where it came from), as quiet filled boxes. */
@@ -552,6 +573,17 @@ body.rv-open { overflow: hidden; }
    What an answer earned is shown in the card's empty top corner, across from its status badge and under the
    timer bar (game/lootview.js cornerSlot), so it never lies over the word, the sentence or the buttons. */
 .rv-loot { position: absolute; inset: 0; z-index: 7; pointer-events: none; }
+/* A big find (Epic and better) plays in the card's place, which is empty then (the answered card has gone, and the
+   next one waits for it): a dark panel the card's shape, its tile starting at the panel's top centre, just under the
+   speed streak's line (the owner, 2026-11-30: "it should come from the center top ... but centered"; lootview.js
+   centreSlot). That line and the answer buttons stay uncovered. The panel is there from the first moment, so the card's
+   place never looks left empty. Beside a game it wears the game's stepped frame, as the card there does. */
+.rv-loot .loot-box { border-radius: 24px; }
+.rv-loot .loot.show .loot-box::before { opacity: 1; animation: rv-find-in .2s ease-out both; }
+@keyframes rv-find-in { from { opacity: 0; } }
+.rv-docked .rv-loot .loot-box { border-radius: 0; --loot-rim: 8px; }
+.rv-docked .rv-loot .loot-box::before { background: none; border: 12px solid transparent; border-image: url("../game-art/ui/panel_step_dark.png") 3 fill / 12px stretch; image-rendering: pixelated; }
+@media (prefers-reduced-motion: reduce) { .rv-loot .loot.show .loot-box::before { animation: none; } }
 /* The top bar's chip: right answers in a row, what the card on the table rolls at, a Golden hour's time left. */
 .rv-top .rv-streak { width: auto; height: auto; display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 99px; corner-shape: round; background: rgba(255, 138, 61, .22); border: 1px solid rgba(255, 170, 90, .6); color: #ffd9a8; font-weight: 700; font-size: 13.5px; font-variant-numeric: tabular-nums; cursor: pointer; }
 .rv-top .rv-streak:hover:not(:disabled) { background: rgba(255, 138, 61, .34); }
@@ -948,7 +980,8 @@ body.rv-open { overflow: hidden; }
   .rp-practising .farmp-foot { flex: none; }
   .rp-practising .rp-doing { min-height: 18px; } /* (its place kept while it says nothing: the pond doesn't shift) */
 }
-/* "Get words" on the Review banner (pages/vocab.js openGetWords): two ways to get more words, as full-width rows */
+/* "Get more words" in the app's plain look (review/morewords.js look "plain": the Review banner's Get words on the Vocab
+   page): the same two ways as the game's box, as full-width rows */
 .gw { display: flex; flex-direction: column; margin: 0 calc(-1 * var(--s-24)); }
 .gw-opt { display: flex; align-items: center; gap: var(--s-12); width: 100%; min-height: 0; padding: var(--s-16) var(--s-24); border: 0; border-radius: 0;
   background: none; color: var(--ink); text-align: start; white-space: normal; }
@@ -958,6 +991,4 @@ body.rv-open { overflow: hidden; }
 .gw-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--s-4); }
 .gw-text strong { font-size: var(--fs-16); font-weight: 600; }
 .gw-text span { font-size: var(--fs-14); font-weight: 400; line-height: var(--lh-text); color: var(--ink-2); }
-.gw-text .gw-empty { color: var(--teal); font-weight: 600; }
-.gw-text .gw-empty[hidden] { display: none; }
 .rv-panel-actions .rv-practice { background: var(--teal); color: #fff; }

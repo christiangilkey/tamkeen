@@ -28,7 +28,7 @@ export const rainyOn = (d = new Date()) => (d.getDate() * 7 + d.getMonth()) % 4 
 
 /** The night's shade (laid over the whole scene at `darkAt`), and the grey of a rainy sky over it. */
 export const NIGHT_RGB = [20, 12, 48];
-export const RAIN_SHADE = "rgba(44, 54, 74, 0.24)";
+export const RAIN_SHADE = "rgba(44, 54, 74, 0.12)"; // (a thin veil over the cool tint, daylight-ui.js RAIN_TINT)
 /** The sky by day and at dusk, top to bottom (the room's window has the same). */
 export const SKY = { day: ["#6fb4e8", "#cfeaff"], dusk: ["#5a4a8a", "#f0a070"] };
 

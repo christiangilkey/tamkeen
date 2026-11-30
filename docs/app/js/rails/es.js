@@ -24,6 +24,7 @@ const say = {
   not_understood: [["Perdone, no le he entendido bien. ¿Me lo puede decir de otra manera?", "Sorry, I didn't quite understand. Could you say it another way?"],
     ["¿Perdón? No sé si le entiendo.", "Sorry? I'm not sure I understand you."]],
   other_language: [["¿Me lo puede decir en español?", "Could you say it in Spanish?"]],
+  more: [["¿Me puede contar un poco más?", "Could you tell me a bit more?"]],
 };
 
 /**
@@ -51,7 +52,13 @@ const rules = [
   { re: /\bmuy mucho\b/gi, to: "mucho", why: "mucho is never used with muy." },
   { re: /\bmi llamo\b/gi, to: "me llamo", why: "me llamo (I call myself): me, not mi." },
   { re: /\bes bien([.!?,]|$)/gi, to: "está bien$1", why: "\"It's fine\" is está bien." },
-  { re: /\bla gente (son|est[aá]n|tienen|quieren)\b/gi, to: (m, v) => `la gente ${{ son: "es", "están": "está", estan: "está", tienen: "tiene", quieren: "quiere" }[v.toLowerCase()]}`, why: "gente is singular: la gente es." },
+  // (son / están only when no plural adjective follows: "la gente es más felices" would still be wrong, and a half fix is
+  // worse than none)
+  { re: /\bla gente (son|est[aá]n)(?!\s+(?:(?:muy|m[aá]s|tan|bastante|tambi[eé]n|siempre|ahora)\s+)?\p{L}+s(?!\p{L}))/giu,
+    to: (m, v) => `la gente ${{ son: "es", "están": "está", estan: "está" }[v.toLowerCase()]}`, why: "gente is singular: la gente es." },
+  { re: /\bla gente (tienen|quieren|piensan|creen|dicen|viven|trabajan)\b/gi,
+    to: (m, v) => `la gente ${{ tienen: "tiene", quieren: "quiere", piensan: "piensa", creen: "cree", dicen: "dice", viven: "vive", trabajan: "trabaja" }[v.toLowerCase()]}`,
+    why: "gente is singular: la gente tiene, la gente piensa." },
   { re: /\b(mesa|habitaci[oó]n|reserva) (\p{L}+ )?por (dos|tres|cuatro|cinco|seis) personas\b/giu, to: (m, n, x, k) => `${n} ${x || ""}para ${k} personas`, why: "Who something is for takes para: una mesa para dos personas." },
   { re: /¿\s*(donde|cuando|como|cuanto|cuanta|cuantos|cuantas|que|quien|cual)\b/gi, to: (m, w) => `¿${ACCENT[w.toLowerCase()]}`, why: "Question words carry an accent: ¿dónde?, ¿cuánto?, ¿qué?" },
 ];
@@ -954,6 +961,570 @@ const faulty = {
   phrases: [["el tique de compra", "the receipt"], ["Tengo derecho a…", "I'm entitled to…"], ["un móvil de préstamo", "a loan phone"]],
 };
 
+// ------------------------------------------------------------------ guided speaking tasks
+// Level 2 tellings and Level 3-4 (rails.js guidedTurn): the listener's prompts, one step per goal, each with what
+// Tamkeen checks for sure: `min` words, `links` (linking words), `need` (the task's structure or phrases: `re` on the
+// reply as written, or `words`, folded), and a model answer for the hint. `pick`: facts that belong together (a
+// question and its model answers), one set per run.
+
+/** A pattern for whole words, accents included (JavaScript's \b doesn't know accented letters). */
+const W = (src) => new RegExp(`(?<!\\p{L})(?:${src})(?!\\p{L})`, "iu");
+const PAST = { re: W("fui|fue|fuimos|fueron|tuve|tuvo|tuvimos|hice|hizo|hicimos|estuve|estuvo|estuvimos|vi|vio|vimos|dije|dijo|pude|pudo|puse|vine|vino|era|eran|había|\\p{L}{2,}(?:é|ó|aron|ieron|aba|aban|ábamos|ía|ían|íamos)"),
+  ok: "In the past", try: "Keep to the past: fue, llegué, estaba…" };
+const COND = { re: W("\\p{L}{2,}(?:ría|rías|ríamos|ríais|rían)"),
+  words: ["haria", "tendria", "podria", "seria", "iria", "habria", "diria", "querria", "sabria", "saldria", "vendria", "pondria", "cambiaria", "gustaria", "viviria", "viajaria",
+    "compraria", "volveria", "aprenderia", "buscaria", "estaria", "hablariamos", "escribiriamos", "tendriamos", "podriamos", "viviriamos"],
+  ok: "The conditional", try: "Use the conditional for what would happen: sería, habría, cambiaría…" };
+const SUBJ = { re: W("si\\s+(?:\\p{L}+\\s+){0,2}?\\p{L}{2,}(?:iera|ieras|iéramos|ieran|ara|aras|áramos|aran|iese|ase)"),
+  ok: "si + the imperfect subjunctive", try: "Start with si + the imperfect subjunctive: si tuviera…, si pudiera…, si no existiera…" };
+const need = (ok, tryIt, list, re = null) => ({ ok, try: tryIt, words: list, re });
+const SIZE = need("The size", "Give a size: es bastante pequeña, mide unos tres metros por cuatro…", ["metros", "grande", "pequeña", "pequeño", "amplia", "amplio", "estrecha", "mide"]);
+const COLOUR = need("Colours", "Name colours: las paredes son blancas…", ["blanc", "azul", "verde", "gris", "negr", "roj", "amarill", "marrón", "beige", "rosa", "naranja", "morad", "color", "clar", "oscur"]);
+const FEEL = need("How you felt", "Say how you felt: me sentí…, estaba muy nervioso…", ["me sentí", "sentí", "nervios", "content", "triste", "feliz", "miedo", "alegr", "emocion",
+  "preocup", "orgullos", "sorprend", "alivi", "enfad", "asustad", "me reí", "lloré"]);
+const NEEDED = need("What's needed", "Say what's needed: necesitas…, hacen falta…", ["necesitas", "hace falta", "hacen falta", "ingredientes", "necesita", "gramos", "kilo", "litro",
+  "cucharada", "taza", "huevos", "harina", "aceite"]);
+const CHECKQ = need("You checked with the listener", "Check they follow: ¿Me sigues? ¿Está claro?", ["me sigues", "está claro", "entiendes", "lo tienes", "alguna duda", "alguna pregunta"], /¿[^?¿]{3,60}\?/u);
+const WHEN = need("When", "Say when: el martes, ayer, esta semana…", ["ayer", "anoche", "esta semana", "el lunes", "el martes", "el miércoles", "el jueves", "el viernes", "el sábado",
+  "el domingo", "esta mañana", "la semana pasada", "hace"]);
+const AHEAD = need("Looking ahead", "Say what may come next: va a…, habrá…, probablemente…", ["va a", "van a", "podría", "podrían", "se espera", "probablemente", "quizás", "tal vez", "seguramente"],
+  W("\\p{L}{2,}(?:rá|rán)"));
+const POSITION = need("A clear position", "State it clearly: en mi opinión…, creo que…", ["creo que", "pienso que", "en mi opinión", "para mí", "estoy a favor", "estoy en contra", "me parece que",
+  "considero que", "opino que"]);
+const EXAMPLE = need("An example", "Add an example: por ejemplo…, en mi caso…", ["por ejemplo", "un ejemplo", "en mi caso", "conozco", "como en"]);
+const GRANT = need("Granting a point", "Grant them a point, then answer: es verdad que…, sin embargo…", ["es verdad que", "es cierto que", "aunque", "sin embargo", "no obstante", "tienen razón",
+  "entiendo que", "reconozco que"]);
+const SUMUP = need("A summing-up phrase", "Sum up with en resumen… or en conclusión…", ["en resumen", "en conclusión", "en definitiva", "para terminar", "en pocas palabras", "resumiendo", "así que"]);
+const DEFINE = need("A definition", "Define it: para mí, … significa…", ["significa", "quiere decir", "consiste en", "es cuando", "se trata de", "para mí es"]);
+const TWOVIEWS = need("Two views side by side", "Set two views against each other: para algunos…, para otros…; en cambio…", ["para algunos", "para otros", "unos piensan", "otros piensan", "otros creen",
+  "por un lado", "por otro", "en cambio", "mientras que", "sin embargo"]);
+const LIFE = need("An example from life", "Give a real example: por ejemplo, una vez…, mi amigo…", ["por ejemplo", "un ejemplo", "en mi caso", "una vez", "conozco", "mi amigo", "mi amiga", "mi padre",
+  "mi madre", "mi tío", "mi tía", "mi hermano", "mi hermana"]);
+const CAUSE = need("Cause and effect", "Say what causes what: por eso…, hace que…", ["porque", "por eso", "hace que", "provoca", "causa", "debido a", "gracias a", "como resultado", "así que",
+  "de modo que", "ya que"]);
+const COMPARE = need("A comparison", "Compare it: es como…", ["es como", "como si", "parecido a", "se parece", "igual que", "imagina", "imagínate", "imaginemos"]);
+const RESTATE = need("The question in your own words", "Put it in your own words first: si lo entiendo bien, me preguntas…", ["si lo entiendo bien", "o sea", "es decir", "me preguntas",
+  "quieres saber", "la pregunta es", "nunca lo había pensado", "qué pregunta", "buena pregunta"]);
+const TIE = need("Tied to something you know", "Tie it to something you know: me recuerda a…", ["me recuerda", "me hace pensar", "como cuando", "se parece", "en mi caso", "por ejemplo", "conozco",
+  "pienso en"]);
+const VIEW = need("A clear answer", "Commit to an answer: yo diría que…, creo que…", ["creo que", "yo diría", "pienso que", "diría que", "me quedo con", "elegiría", "para mí"]);
+const CONDOL = need("Words of condolence", "Offer condolences: lo siento mucho, te acompaño en el sentimiento…", ["lo siento", "sentido pésame", "te acompaño en el sentimiento", "cuánto lo siento",
+  "mis condolencias", "siento mucho"]);
+const WARM = need("Warm words", "Say something warm: me lo imagino…, estoy aquí para lo que necesites…", ["me lo imagino", "me acuerdo", "recuerdo", "era una persona", "con cariño", "estoy aquí",
+  "estoy contigo", "debe de ser", "es normal", "te entiendo", "qué pena"]);
+const HELP = need("A real offer of help", "Offer something real: puedo encargarme de…, te ayudo con…", ["si necesitas", "puedo", "me encargo", "te ayudo", "cuenta conmigo", "lo que necesites",
+  "te llevo", "te traigo", "yo hago", "déjame"]);
+const GREET = need("A greeting and the reason", "Greet everyone and say why you're gathered: buenas noches a todos; hoy celebramos…", ["queridos", "queridas", "buenas noches", "buenas tardes",
+  "buenos días", "bienvenidos", "estamos aquí", "nos reunimos", "hoy celebramos", "gracias a todos", "gracias por venir", "gracias por estar"]);
+const THANKS = need("Thanks", "Thank someone: quiero dar las gracias a…", ["gracias a", "dar las gracias", "agradecer", "agradezco", "muchas gracias"]);
+const NAME = need("By name", "Name them: quiero dar las gracias a Carmen…", [], /(?:gracias\s+a|agradecer\s+a|agradezco\s+a)\s+(?:mi\s+|nuestra\s+|nuestro\s+)?(?:\p{Ll}+\s+){0,2}\p{Lu}\p{L}+/u);
+const SAYING = need("A saying", "Add a saying: como dice el refrán, «…»", ["como dice el refrán", "como dicen", "dice el refrán", "un refrán", "el refrán", "un dicho", "como decía", "como dijo", "una cita"]);
+const WISHES = need("Good wishes", "Close with wishes: os deseo…, ¡salud!", ["os deseo", "les deseo", "te deseo", "que seáis", "que sean", "que seas", "que tengas", "que tengan", "salud", "brindemos",
+  "brindo", "levantemos", "felicidad", "lo mejor", "mucha suerte"]);
+const FIRST_THEN = ["primero", "después", "luego", "a continuación", "mientras", "finalmente", "al final", "por último"];
+
+const guided = {
+  describe: {
+    person: "Oyente",
+    open: [["Quiero imaginarme el sitio donde trabajas o estudias.", "I want to picture the place where you work or study."]],
+    steps: [
+      { goal: "g1", min: 25, ask: [["Llévame por la habitación en orden: ¿qué ves al entrar? ¿Y después?", "Take me round the room in order: what do you see as you come in? And then?"]],
+        links: ["al entrar", "a la derecha", "a la izquierda", "al fondo", "enfrente", "al lado", "junto a", "encima", "debajo", "delante", "detrás", "luego", "después"],
+        model: [["Al entrar, a la derecha, hay una estantería llena de libros. Al fondo está la ventana y, delante de la ventana, mi mesa. A la izquierda hay un sofá pequeño y, encima, un cuadro de mi ciudad.",
+          "As you come in, on the right, there's a bookcase full of books. At the back is the window and, in front of the window, my desk. On the left there's a small sofa and, above it, a picture of my city."]] },
+      { goal: "g2", min: 25, ask: [["¿Y cómo es? Dime el tamaño, los colores y qué hay.", "And what's it like? Tell me the size, the colours and what's in it."]], need: [SIZE, COLOUR],
+        model: [["Es una habitación bastante pequeña, de unos tres metros por cuatro. Las paredes son blancas y el suelo es de madera clara. La mesa es grande y gris, y tengo una lámpara amarilla y muchas plantas.",
+          "It's quite a small room, about three metres by four. The walls are white and the floor is light wood. The desk is big and grey, and I have a yellow lamp and lots of plants."]] },
+      { goal: "g3", min: 20, ask: [["¿Qué es lo que más te gusta de ese sitio? ¿Y qué cambiarías?", "What do you like most about the place? And what would you change?"]], need: [COND],
+        model: [["Lo que más me gusta es la luz: por la mañana entra mucho sol. Pero cambiaría la silla, porque es muy incómoda, y pondría otra estantería, porque no tengo sitio para todo.",
+          "What I like most is the light: a lot of sun comes in in the morning. But I'd change the chair, because it's very uncomfortable, and I'd put in another bookcase, because I don't have room for everything."]] },
+    ],
+    react: [["Ajá.", "Uh-huh."], ["Ya me lo imagino.", "I can picture it."]],
+    more: [["¿Me lo cuentas con un poco más de detalle? Quiero imaginármelo bien.", "Can you tell me in a bit more detail? I want to picture it properly."]],
+    close: [["¡Gracias! Ahora me lo imagino perfectamente.", "Thanks! Now I can picture it perfectly."]],
+    words: ["estantería", "escritorio", "ventana", "pared", "suelo", "lámpara", "armario", "cuadro", "silla"],
+    warmup: { point: "hay · está · al fondo, a la derecha", meaning: "Placing things: hay (there is) for something new, está (is) for where a thing is; al fondo (at the back), a la derecha (on the right), encima de (on top of).",
+      examples: [{ text: "Al fondo hay una ventana grande.", meaning: "At the back there's a big window." }, { text: "La mesa está delante de la ventana.", meaning: "The desk is in front of the window." }],
+      practice: [{ prompt: "On the right there's a bookcase.", answer: "A la derecha hay una estantería.", meaning: "On the right there's a bookcase." },
+        { prompt: "The walls are white.", answer: "Las paredes son blancas.", meaning: "The walls are white." },
+        { prompt: "I'd change the chair.", answer: "Cambiaría la silla.", meaning: "I'd change the chair." }] },
+    phrases: [["Al entrar…", "As you come in…"], ["Mide unos tres metros por cuatro.", "It's about three metres by four."], ["Lo que más me gusta es…", "What I like most is…"]],
+  },
+
+  story: {
+    person: "Oyente",
+    open: [["Me encantan las historias. Cuéntame un día que no vas a olvidar nunca.", "I love stories. Tell me about a day you'll never forget."]],
+    steps: [
+      { goal: "g1", min: 20, ask: [["¿Cómo empezó ese día? ¿Dónde estabas?", "How did that day begin? Where were you?"]], need: [PAST],
+        model: [["Fue hace cinco años, en verano. Estaba de vacaciones en la costa con unos amigos y aquel día decidimos ir en barco a una isla pequeña.",
+          "It was five years ago, in summer. I was on holiday on the coast with some friends, and that day we decided to take a boat to a small island."]] },
+      { goal: "g2", min: 25, ask: [["¿Y qué pasó? ¿Hubo algún problema?", "And what happened? Was there a problem?"]], need: [PAST],
+        links: ["de repente", "entonces", "pero", "luego", "después", "al final", "por suerte"],
+        model: [["De repente, a medio camino, el motor se paró. Estuvimos casi dos horas en el mar, sin cobertura. Al final, un pescador nos vio y nos llevó a la isla. ¡Llegamos justo para ver la puesta de sol!",
+          "Suddenly, halfway there, the engine stopped. We spent almost two hours at sea, with no signal. In the end, a fisherman saw us and took us to the island. We got there just in time to see the sunset!"]] },
+      { goal: "g3", min: 20, ask: [["¿Y cómo te sentiste? ¿Por qué no lo vas a olvidar?", "And how did you feel? Why won't you forget it?"]], need: [FEEL],
+        model: [["Al principio estaba muy nervioso, pero luego me reí mucho. No lo voy a olvidar porque aprendí que los mejores días a veces empiezan mal.",
+          "At first I was very nervous, but then I laughed a lot. I won't forget it because I learnt that the best days sometimes start badly."]] },
+    ],
+    react: [["¡Vaya!", "Wow!"], ["¡No me digas!", "You don't say!"]],
+    more: [["¡Cuéntame más! ¿Qué pasó exactamente?", "Tell me more! What happened exactly?"]],
+    close: [["¡Qué historia! Me ha encantado.", "What a story! I loved it."]],
+    words: ["de repente", "al final", "por suerte", "aquel día", "me sentí"],
+    warmup: { point: "estaba… cuando… · de repente", meaning: "Telling a story: the imperfect for the scene (estaba, había), the preterite for what happened (pasó, llegamos), and de repente (suddenly) for the turn.",
+      examples: [{ text: "Estaba en la playa cuando empezó a llover.", meaning: "I was on the beach when it started to rain." }, { text: "De repente, el motor se paró.", meaning: "Suddenly, the engine stopped." }],
+      practice: [{ prompt: "I was on holiday with some friends.", answer: "Estaba de vacaciones con unos amigos.", meaning: "I was on holiday with some friends." },
+        { prompt: "Suddenly, it started to rain.", answer: "De repente, empezó a llover.", meaning: "Suddenly, it started to rain." },
+        { prompt: "In the end, everything went well.", answer: "Al final, todo salió bien.", meaning: "In the end, everything went well." }] },
+    phrases: [["Nunca lo voy a olvidar.", "I'll never forget it."], ["Por suerte…", "Luckily…"], ["Al final, todo salió bien.", "In the end, everything turned out fine."]],
+  },
+
+  howto: {
+    person: "Oyente",
+    open: [["¡Me dijeron que cocinas muy bien!", "I was told you cook really well!"]],
+    steps: [
+      { goal: "g1", min: 20, ask: [["¿Cuál es tu plato favorito, y qué necesito para hacerlo?", "What's your favourite dish, and what do I need to make it?"]], need: [NEEDED],
+        model: [["Mi plato favorito es la tortilla de patatas. Necesitas cinco huevos, tres patatas medianas, media cebolla, aceite de oliva y un poco de sal.",
+          "My favourite dish is Spanish omelette. You need five eggs, three medium potatoes, half an onion, olive oil and a little salt."]] },
+      { goal: "g2", min: 30, ask: [["De acuerdo, ¿y cómo se hace? Paso a paso, que yo no he cocinado nunca.", "All right, and how do you make it? Step by step, because I've never cooked."]],
+        links: FIRST_THEN,
+        model: [["Primero pelas y cortas las patatas y la cebolla. Después las fríes en aceite, a fuego lento, unos veinte minutos. Mientras tanto, bates los huevos con la sal. Luego lo mezclas todo y, por último, lo haces en la sartén por los dos lados.",
+          "First you peel and cut the potatoes and the onion. Then you fry them in oil, on a low heat, for about twenty minutes. Meanwhile, you beat the eggs with the salt. Then you mix it all and, finally, you cook it in the pan on both sides."]] },
+      { goal: "g3", min: 10, ask: [["Uf, son muchos pasos…", "Phew, that's a lot of steps…"]], need: [CHECKQ],
+        model: [["¿Me sigues? Si quieres, te lo repito. ¿Está claro lo de darle la vuelta?", "Are you following me? If you like, I'll say it again. Is the part about turning it over clear?"]] },
+    ],
+    react: [["Ajá, lo apunto.", "Uh-huh, I'm writing it down."], ["De acuerdo.", "All right."]],
+    more: [["¿Y qué más? Explícamelo un poco mejor.", "And what else? Explain it a bit better."]],
+    close: [["¡Gracias! Este fin de semana lo intento.", "Thanks! I'll try it this weekend."]],
+    words: ["sartén", "cazuela", "horno", "fuego", "mezclar", "cortar", "freír", "batir", "añadir"],
+    warmup: { point: "primero · después · luego · por último", meaning: "Giving steps in order, with the tú form: primero cortas (first you cut), después mezclas (then you mix)…",
+      examples: [{ text: "Primero cortas las patatas.", meaning: "First you cut the potatoes." }, { text: "Después lo mezclas todo.", meaning: "Then you mix it all." }],
+      practice: [{ prompt: "First you beat the eggs.", answer: "Primero bates los huevos.", meaning: "First you beat the eggs." },
+        { prompt: "Then you add the salt.", answer: "Luego añades la sal.", meaning: "Then you add the salt." },
+        { prompt: "Are you following me?", answer: "¿Me sigues?", meaning: "Are you following me?" }] },
+    phrases: [["a fuego lento", "on a low heat"], ["darle la vuelta", "to turn it over"], ["¿Me sigues?", "Are you following me?"]],
+  },
+
+  news: {
+    person: "Oyente",
+    open: [["Oye, cuéntame alguna noticia de esta semana.", "Hey, tell me some news from this week."]],
+    steps: [
+      { goal: "g1", min: 25, ask: [["¿Qué pasó? Dime quién, qué, dónde y cuándo.", "What happened? Tell me who, what, where and when."]], need: [WHEN],
+        model: [["El martes, en mi ciudad, el ayuntamiento cerró el centro a los coches. Desde ahora solo pueden entrar los autobuses, las bicis y los vecinos.",
+          "On Tuesday, in my city, the council closed the centre to cars. From now on only buses, bikes and residents can go in."]] },
+      { goal: "g2", min: 20, ask: [["¿Y por qué pasó?", "And why did it happen?"]], links: ["porque", "por eso", "debido a", "a causa de", "ya que", "como", "para"],
+        model: [["Lo hicieron porque había demasiada contaminación y mucho ruido. Además, muchos vecinos se quejaban, ya que no se podía pasear tranquilo.",
+          "They did it because there was too much pollution and a lot of noise. Also, many residents were complaining, since you couldn't walk around in peace."]] },
+      { goal: "g3", min: 15, ask: [["¿Y qué crees que va a pasar ahora?", "And what do you think will happen now?"]], need: [AHEAD],
+        model: [["Creo que al principio habrá protestas de algunas tiendas, pero con el tiempo la gente se va a acostumbrar. Probablemente otras ciudades harán lo mismo.",
+          "I think at first there'll be protests from some shops, but over time people will get used to it. Other cities will probably do the same."]] },
+    ],
+    react: [["¡No me digas!", "You don't say!"], ["Vaya.", "Wow."], ["Interesante.", "Interesting."]],
+    more: [["¿Y qué más? Cuéntamelo con más detalle.", "And what else? Tell me in more detail."]],
+    close: [["Gracias, no lo sabía. ¡Ya me contarás cómo sigue!", "Thanks, I didn't know. Let me know how it goes on!"]],
+    words: ["según", "las noticias", "el gobierno", "el ayuntamiento", "los vecinos", "la policía"],
+    warmup: { point: "según… · porque · va a…", meaning: "Reporting: según (according to), porque or debido a for why, va a or habrá for what comes next.",
+      examples: [{ text: "Según las noticias, el martes cerraron el centro.", meaning: "According to the news, they closed the centre on Tuesday." }, { text: "Probablemente habrá protestas.", meaning: "There will probably be protests." }],
+      practice: [{ prompt: "According to the news, it happened on Tuesday.", answer: "Según las noticias, pasó el martes.", meaning: "According to the news, it happened on Tuesday." },
+        { prompt: "They did it because of the pollution.", answer: "Lo hicieron debido a la contaminación.", meaning: "They did it because of the pollution." },
+        { prompt: "There will probably be protests.", answer: "Probablemente habrá protestas.", meaning: "There will probably be protests." }] },
+    phrases: [["Según las noticias…", "According to the news…"], ["Se espera que…", "It's expected that…"], ["Habrá que ver.", "We'll have to see."]],
+  },
+
+  opinion: {
+    person: "Oyente",
+    open: [["Me interesa mucho tu opinión.", "I'm very interested in your opinion."]],
+    pick: [
+      { q: ["¿Es mejor vivir en la ciudad o en el campo?", "Is it better to live in the city or in the countryside?"],
+        m1: ["En mi opinión, es mejor vivir en la ciudad, al menos cuando eres joven. Creo que ofrece más oportunidades.", "In my opinion, it's better to live in the city, at least when you're young. I think it offers more opportunities."],
+        m2: ["Lo pienso porque en la ciudad hay más trabajo, más cultura y mejor transporte. Por ejemplo, yo voy al trabajo en metro y no necesito coche.",
+          "I think so because in the city there's more work, more culture and better transport. For example, I go to work by underground and don't need a car."],
+        m3: ["Es verdad que el campo es más tranquilo y más barato. Sin embargo, si vives lejos de todo, pierdes muchas oportunidades y pasas horas en la carretera.",
+          "It's true that the countryside is quieter and cheaper. However, if you live far from everything, you miss a lot of opportunities and spend hours on the road."],
+        m4: ["En resumen, la ciudad es mejor para trabajar y estudiar, aunque el campo es ideal para descansar.", "In short, the city is better for working and studying, though the countryside is ideal for resting."] },
+      { q: ["¿Es bueno trabajar desde casa?", "Is working from home a good thing?"],
+        m1: ["Creo que sí: trabajar desde casa es bueno para la mayoría de la gente, aunque no para todos.", "I think so: working from home is good for most people, though not for everyone."],
+        m2: ["Lo pienso porque ahorras tiempo y dinero en transporte. Por ejemplo, mi hermana gana dos horas al día y ahora duerme mejor.",
+          "I think so because you save time and money on travel. For example, my sister gains two hours a day and now sleeps better."],
+        m3: ["Es cierto que puedes sentirte solo y que cuesta separar el trabajo de la vida. No obstante, eso se soluciona con un horario claro y algún día en la oficina.",
+          "It's true that you can feel lonely and that it's hard to separate work from life. Nevertheless, that's solved with clear hours and the odd day in the office."],
+        m4: ["En conclusión, trabajar desde casa es positivo, siempre que se combine con algo de contacto con los compañeros.", "In conclusion, working from home is positive, as long as it's combined with some contact with colleagues."] },
+    ],
+    steps: [
+      { goal: "g1", min: 20, ask: [["Te hago una pregunta en la que la gente no se pone de acuerdo: {q} ¿Cuál es tu postura?", "Here's a question people don't agree on: {q} What's your position?"]],
+        need: [POSITION], model: [["{m1}", "{m1}"]] },
+      { goal: "g2", min: 25, ask: [["¿Por qué piensas eso? Dame una razón y un ejemplo.", "Why do you think that? Give me a reason and an example."]],
+        links: ["porque", "ya que", "además", "por eso", "como"], need: [EXAMPLE], model: [["{m2}", "{m2}"]] },
+      { goal: "g3", min: 25, ask: [["Ya, pero mucha gente piensa justo lo contrario, y tiene sus razones. ¿Qué les dirías?", "Right, but a lot of people think exactly the opposite, and they have their reasons. What would you say to them?"]],
+        need: [GRANT], model: [["{m3}", "{m3}"]] },
+      { goal: "g4", min: 10, ask: [["Para terminar, resúmelo en una frase.", "To finish, sum it up in one sentence."]], need: [SUMUP], model: [["{m4}", "{m4}"]] },
+    ],
+    react: [["Entiendo.", "I see."], ["De acuerdo.", "All right."]],
+    more: [["Desarrolla un poco más tu idea, por favor.", "Develop your idea a bit more, please."]],
+    close: [["Casi me convences. ¡Gracias por tu opinión!", "You almost convince me. Thanks for your opinion!"]],
+    words: ["sin embargo", "por un lado", "por otro lado", "ventaja", "desventaja", "inconveniente", "depende"],
+    warmup: { point: "En mi opinión… · Es verdad que…, sin embargo…", meaning: "Defending a view: say it (en mi opinión, creo que), grant the other side a point (es verdad que…) and answer it (sin embargo…).",
+      examples: [{ text: "En mi opinión, es una buena idea.", meaning: "In my opinion, it's a good idea." }, { text: "Es verdad que es caro; sin embargo, merece la pena.", meaning: "It's true that it's expensive; however, it's worth it." }],
+      practice: [{ prompt: "In my opinion, it's a good idea.", answer: "En mi opinión, es una buena idea.", meaning: "In my opinion, it's a good idea." },
+        { prompt: "It's true that it's expensive.", answer: "Es verdad que es caro.", meaning: "It's true that it's expensive." },
+        { prompt: "However, it has more advantages.", answer: "Sin embargo, tiene más ventajas.", meaning: "However, it has more advantages." }] },
+    phrases: [["Por un lado…, por otro…", "On the one hand…, on the other…"], ["Depende de…", "It depends on…"], ["En resumen…", "In short…"]],
+  },
+
+  suppose: {
+    person: "Oyente",
+    open: [["Vamos a imaginar un poco.", "Let's imagine a little."]],
+    pick: [
+      { q: ["¿Qué pasaría si mañana desapareciera internet?", "What would happen if the internet disappeared tomorrow?"],
+        m1: ["Si mañana desapareciera internet, lo primero sería un caos: los bancos, las tiendas y los hospitales no podrían trabajar con normalidad.",
+          "If the internet disappeared tomorrow, the first thing would be chaos: banks, shops and hospitals couldn't work normally."],
+        m2: ["Entonces la gente tendría que volver a hacer las cosas a mano. Con el tiempo, escribiríamos cartas otra vez y habría más trabajo en las oficinas. Además, hablaríamos más con los vecinos.",
+          "Then people would have to go back to doing things by hand. In time, we'd write letters again and there'd be more work in offices. Also, we'd talk more with our neighbours."],
+        m3: ["En resumen, si no hubiera internet, viviríamos más despacio, pero también más cerca de la gente.", "In short, if there were no internet, we'd live more slowly, but also closer to people."] },
+      { q: ["¿Qué harías si no tuvieras que trabajar nunca más?", "What would you do if you never had to work again?"],
+        m1: ["Si no tuviera que trabajar, lo primero que haría sería viajar un año entero, sin prisa, por Sudamérica.", "If I didn't have to work, the first thing I'd do would be to travel for a whole year, unhurried, around South America."],
+        m2: ["Después volvería a casa y aprendería a tocar el piano. Al final, creo que buscaría un proyecto para ayudar a otros, porque me aburriría sin hacer nada.",
+          "Then I'd come home and learn to play the piano. In the end, I think I'd look for a project to help others, because I'd get bored doing nothing."],
+        m3: ["En resumen, si no tuviera que trabajar, primero viajaría y luego haría algo útil.", "In short, if I didn't have to work, I'd travel first and then do something useful."] },
+    ],
+    steps: [
+      { goal: "g1", min: 20, ask: [["Imagina esto: {q} ¿Qué sería lo primero?", "Imagine this: {q} What would come first?"]], need: [SUBJ, COND], model: [["{m1}", "{m1}"]] },
+      { goal: "g2", min: 25, ask: [["¿Y eso a qué llevaría después?", "And what would that lead to afterwards?"]], links: ["entonces", "por eso", "así que", "además", "con el tiempo", "al final", "después"],
+        need: [COND], model: [["{m2}", "{m2}"]] },
+      { goal: "g3", min: 10, ask: [["Interesante. Resúmelo en una frase.", "Interesting. Sum it up in one sentence."]], need: [SUBJ, COND], model: [["{m3}", "{m3}"]] },
+    ],
+    react: [["Hmm.", "Hmm."], ["¡Qué idea!", "What an idea!"]],
+    more: [["¿Y qué más pasaría? Sigue imaginando.", "And what else would happen? Keep imagining."]],
+    close: [["¡Qué interesante! Me hiciste pensar.", "How interesting! You made me think."]],
+    words: ["imaginemos", "supongamos", "en ese caso", "a la larga"],
+    warmup: { point: "si + imperfect subjunctive → conditional", meaning: "Imagining: si tuviera (if I had), si pudiera (if I could), si no existiera (if … didn't exist), then the conditional: haría, sería, viviríamos.",
+      examples: [{ text: "Si tuviera tiempo, aprendería a tocar el piano.", meaning: "If I had time, I'd learn to play the piano." }, { text: "Si no existiera internet, escribiríamos cartas.", meaning: "If the internet didn't exist, we'd write letters." }],
+      practice: [{ prompt: "If I had money, I'd travel.", answer: "Si tuviera dinero, viajaría.", meaning: "If I had money, I'd travel." },
+        { prompt: "If I could, I'd live by the sea.", answer: "Si pudiera, viviría junto al mar.", meaning: "If I could, I'd live by the sea." },
+        { prompt: "It would be chaos.", answer: "Sería un caos.", meaning: "It would be chaos." }] },
+    phrases: [["En ese caso…", "In that case…"], ["Lo primero que haría sería…", "The first thing I'd do would be…"], ["A la larga…", "In the long run…"]],
+  },
+
+  abstract: {
+    person: "Oyente",
+    open: [["Hoy no te pregunto por cosas, sino por una idea.", "Today I'm not asking you about things, but about an idea."]],
+    pick: [
+      { q: ["el éxito", "success"],
+        m1: ["Para mí, el éxito significa estar contento con lo que haces, no solo ganar mucho dinero. Es sentir que tu trabajo tiene sentido.",
+          "For me, success means being happy with what you do, not just earning a lot of money. It's feeling that your work makes sense."],
+        m2: ["Para algunos, el éxito es tener dinero, fama o un buen puesto. Para otros, en cambio, es tener tiempo para la familia y estar en paz. Por un lado se mide; por otro, se siente.",
+          "For some, success is having money, fame or a good position. For others, on the other hand, it's having time for family and being at peace. On the one hand it's measured; on the other, it's felt."],
+        m3: ["Por ejemplo, mi tío dejó un trabajo muy bien pagado para abrir una panadería en su pueblo. Gana menos, pero dice que nunca ha tenido tanto éxito.",
+          "For example, my uncle left a very well-paid job to open a bakery in his village. He earns less, but he says he's never been so successful."] },
+      { q: ["la amistad", "friendship"],
+        m1: ["Para mí, la amistad es poder contar con alguien sin tener que pedirlo. Significa confianza, sobre todo en los malos momentos.",
+          "For me, friendship is being able to count on someone without having to ask. It means trust, above all in bad times."],
+        m2: ["Unos piensan que un amigo es alguien con quien te diviertes. Otros, en cambio, creen que la amistad se ve en los problemas, cuando no es fácil estar ahí.",
+          "Some think a friend is someone you have fun with. Others, on the other hand, believe friendship shows in times of trouble, when it isn't easy to be there."],
+        m3: ["Por ejemplo, cuando me mudé de ciudad, una amiga vino desde muy lejos solo para ayudarme con la mudanza. Eso, para mí, es amistad.",
+          "For example, when I moved to another city, a friend came from very far away just to help me move. That, for me, is friendship."] },
+    ],
+    steps: [
+      { goal: "g1", min: 20, ask: [["Piensa en {q}. Para ti, ¿qué significa?", "Think about {q}. What does it mean to you?"]], need: [DEFINE], model: [["{m1}", "{m1}"]] },
+      { goal: "g2", min: 25, ask: [["No todo el mundo lo ve igual. ¿Puedes comparar dos formas de verlo?", "Not everyone sees it the same way. Can you compare two ways of seeing it?"]], need: [TWOVIEWS],
+        model: [["{m2}", "{m2}"]] },
+      { goal: "g3", min: 20, ask: [["¿Me das un ejemplo de la vida real?", "Can you give me a real-life example?"]], need: [LIFE], model: [["{m3}", "{m3}"]] },
+    ],
+    react: [["Interesante.", "Interesting."], ["Ya veo.", "I see."]],
+    more: [["¿Puedes explicarlo un poco más?", "Can you explain it a bit more?"]],
+    close: [["Gracias, nunca lo había pensado así.", "Thanks, I'd never thought of it like that."]],
+    words: ["significa", "en cambio", "mientras que", "por un lado", "por otro", "para algunos", "para otros"],
+    warmup: { point: "Para algunos…, para otros… · en cambio", meaning: "Setting two views against each other: para algunos… para otros (for some… for others), en cambio or mientras que (whereas).",
+      examples: [{ text: "Para algunos, el éxito es el dinero; para otros, el tiempo.", meaning: "For some, success is money; for others, time." }, { text: "Mi hermano, en cambio, piensa lo contrario.", meaning: "My brother, on the other hand, thinks the opposite." }],
+      practice: [{ prompt: "For me, success means being happy.", answer: "Para mí, el éxito significa ser feliz.", meaning: "For me, success means being happy." },
+        { prompt: "For some it's money; for others, time.", answer: "Para algunos es el dinero; para otros, el tiempo.", meaning: "For some it's money; for others, time." },
+        { prompt: "For example, my uncle opened a bakery.", answer: "Por ejemplo, mi tío abrió una panadería.", meaning: "For example, my uncle opened a bakery." }] },
+    phrases: [["Para mí, … significa…", "For me, … means…"], ["En cambio…", "On the other hand…"], ["Depende de cómo lo mires.", "It depends how you look at it."]],
+  },
+
+  explain: {
+    person: "Oyente",
+    open: [["Me encanta entender cómo funcionan las cosas.", "I love understanding how things work."]],
+    pick: [
+      { q: ["cómo llega el agua a tu casa", "how water gets to your home"],
+        m1: ["Primero, el agua de la lluvia se guarda en un embalse. Después pasa por una planta, donde la limpian. Luego viaja por tubos debajo de la ciudad y, por último, llega a cada casa.",
+          "First, rainwater is stored in a reservoir. Then it goes through a plant, where it's cleaned. Then it travels through pipes under the city and, finally, it reaches each home."],
+        m2: ["El agua llega a los pisos altos porque se bombea a depósitos que están en un lugar alto, y desde ahí baja con fuerza. Por eso, si se va la luz mucho tiempo, a veces no hay agua.",
+          "Water reaches the top floors because it's pumped up to tanks in a high place, and from there it comes down with force. That's why, if the power goes off for a long time, sometimes there's no water."],
+        m3: ["Es como la sangre en el cuerpo: el depósito es el corazón y los tubos son las venas que llegan a cada rincón.",
+          "It's like blood in the body: the tank is the heart and the pipes are the veins that reach every corner."] },
+      { q: ["cómo funciona una vacuna", "how a vaccine works"],
+        m1: ["Primero te ponen una parte pequeña de un virus, o un virus muy débil. Después, tu cuerpo lo reconoce como un enemigo. A continuación prepara defensas y, al final, las guarda en la memoria.",
+          "First you're given a small part of a virus, or a very weak virus. Then your body recognises it as an enemy. Next it prepares defences and, in the end, keeps them in its memory."],
+        m2: ["Como el cuerpo ya conoce el virus, si un día llega el de verdad, reacciona muy rápido. Por eso no te pones enfermo, o te pones mucho menos.",
+          "As the body already knows the virus, if the real one arrives one day, it reacts very fast. That's why you don't get ill, or you get much less ill."],
+        m3: ["Es como enseñar a un perro guardián la foto de un ladrón: cuando llega el ladrón de verdad, el perro ya sabe quién es.",
+          "It's like showing a guard dog a photo of a burglar: when the real burglar comes, the dog already knows who he is."] },
+    ],
+    steps: [
+      { goal: "g1", min: 25, ask: [["Explícame {q}, como si yo no supiera nada. ¿Cuáles son los pasos?", "Explain to me {q}, as if I knew nothing. What are the stages?"]], links: FIRST_THEN,
+        model: [["{m1}", "{m1}"]] },
+      { goal: "g2", min: 20, ask: [["¿Y qué hace que funcione así? ¿Qué causa qué?", "And what makes it work like that? What causes what?"]], need: [CAUSE], model: [["{m2}", "{m2}"]] },
+      { goal: "g3", min: 15, ask: [["Creo que lo entiendo… ¿Me lo comparas con algo de la vida diaria?", "I think I understand… Can you compare it with something from everyday life?"]], need: [COMPARE],
+        model: [["{m3}", "{m3}"]] },
+    ],
+    react: [["Ajá.", "Uh-huh."], ["Ah, ya veo.", "Ah, I see."]],
+    more: [["Espera, ¿me lo explicas con un poco más de detalle?", "Wait, can you explain it in a bit more detail?"]],
+    close: [["¡Ahora lo entiendo! Gracias por la explicación.", "Now I understand! Thanks for the explanation."]],
+    words: ["a continuación", "por eso", "hace que", "es como", "funciona"],
+    warmup: { point: "primero… a continuación… por eso… · es como…", meaning: "Explaining how something works: the stages in order (primero, a continuación, al final), cause and effect (por eso, hace que) and a comparison (es como…).",
+      examples: [{ text: "Primero se limpia el agua; a continuación, se guarda.", meaning: "First the water is cleaned; next, it's stored." }, { text: "Es como el corazón del cuerpo.", meaning: "It's like the body's heart." }],
+      practice: [{ prompt: "First, the water is cleaned.", answer: "Primero, se limpia el agua.", meaning: "First, the water is cleaned." },
+        { prompt: "That's why there's sometimes no water.", answer: "Por eso a veces no hay agua.", meaning: "That's why there's sometimes no water." },
+        { prompt: "It's like the heart.", answer: "Es como el corazón.", meaning: "It's like the heart." }] },
+    phrases: [["Funciona así:", "It works like this:"], ["Eso hace que…", "That makes…"], ["Es como si…", "It's as if…"]],
+  },
+
+  surprise: {
+    person: "Oyente",
+    open: [["Te voy a hacer una pregunta un poco rara.", "I'm going to ask you a slightly strange question."]],
+    pick: [
+      { q: ["Si los animales pudieran hablar, ¿cuál sería el más maleducado?", "If animals could talk, which would be the rudest?"],
+        m1: ["¡Qué pregunta! Si lo entiendo bien, quieres saber qué animal tendría peor carácter si pudiera hablar. Nunca lo había pensado.",
+          "What a question! If I understand you, you want to know which animal would have the worst manners if it could talk. I'd never thought about it."],
+        m2: ["Me recuerda a mi gato: cuando tiene hambre, me mira como si yo fuera su empleado. Los gatos ya hablan con los ojos.",
+          "It reminds me of my cat: when he's hungry, he looks at me as if I were his employee. Cats already talk with their eyes."],
+        m3: ["Creo que sería el gato, porque siempre hace lo que quiere y nunca da las gracias.", "I think it would be the cat, because it always does what it wants and never says thank you."] },
+      { q: ["¿De qué color es el lunes?", "What colour is Monday?"],
+        m1: ["Qué pregunta tan curiosa. O sea, me preguntas qué color asocio con el lunes. Nunca lo había pensado.", "What a curious question. So you're asking me what colour I link with Monday. I'd never thought about it."],
+        m2: ["Me hace pensar en las mañanas de invierno, cuando sales de casa y todavía está oscuro, y en el cielo nublado de mi ciudad.",
+          "It makes me think of winter mornings, when you leave home and it's still dark, and of the cloudy sky in my city."],
+        m3: ["Yo diría que el lunes es gris, porque es el día más pesado de la semana: el fin de semana ya pasó y el viernes está muy lejos.",
+          "I'd say Monday is grey, because it's the heaviest day of the week: the weekend is over and Friday is a long way off."] },
+    ],
+    steps: [
+      { goal: "g1", min: 12, ask: [["{q} Antes de contestar, dime con tus palabras qué te pregunto.", "{q} Before you answer, tell me in your own words what I'm asking."]], need: [RESTATE],
+        model: [["{m1}", "{m1}"]] },
+      { goal: "g2", min: 15, ask: [["¿Y eso te recuerda a algo que conozcas?", "And does that remind you of anything you know?"]], need: [TIE], model: [["{m2}", "{m2}"]] },
+      { goal: "g3", min: 12, ask: [["Entonces, ¿cuál es tu respuesta? Elige y dime por qué.", "So what's your answer? Choose and tell me why."]], links: ["porque", "ya que", "como"], need: [VIEW],
+        model: [["{m3}", "{m3}"]] },
+    ],
+    react: [["¡Ja, ja!", "Ha ha!"], ["Ya.", "Right."]],
+    more: [["Venga, ¡atrévete a decir un poco más!", "Come on, dare to say a bit more!"]],
+    close: [["¡Me encanta tu respuesta! Gracias por seguirme el juego.", "I love your answer! Thanks for playing along."]],
+    words: ["nunca lo había pensado", "me recuerda", "yo diría", "o sea"],
+    warmup: { point: "Si lo entiendo bien… · Me recuerda a… · Yo diría que…", meaning: "Handling a question you didn't expect: put it in your own words, tie it to something you know, then commit to an answer.",
+      examples: [{ text: "Si lo entiendo bien, me preguntas qué color tiene el lunes.", meaning: "If I understand you, you're asking me what colour Monday is." }, { text: "Yo diría que es gris.", meaning: "I'd say it's grey." }],
+      practice: [{ prompt: "I've never thought about it.", answer: "Nunca lo había pensado.", meaning: "I'd never thought about it." },
+        { prompt: "It reminds me of my cat.", answer: "Me recuerda a mi gato.", meaning: "It reminds me of my cat." },
+        { prompt: "I'd say it's grey.", answer: "Yo diría que es gris.", meaning: "I'd say it's grey." }] },
+    phrases: [["¡Qué pregunta!", "What a question!"], ["Déjame pensar…", "Let me think…"], ["Yo diría que…", "I'd say that…"]],
+  },
+
+  condolence: {
+    person: "Compañera de trabajo",
+    facts: { who: [["padre", "father"], ["abuela", "grandmother"], ["madre", "mother"]] },
+    open: [["Hola…", "Hi…"]],
+    steps: [
+      { goal: "g1", min: 4, ask: [["Gracias por venir a verme.", "Thanks for coming to see me."]], need: [CONDOL],
+        model: [["Lo siento muchísimo. Te acompaño en el sentimiento.", "I'm so very sorry. You have my deepest sympathy."]] },
+      { goal: "g2", min: 10, ask: [["Gracias… La verdad es que todavía no me lo creo. Mi {who} era muy especial para mí.", "Thanks… The truth is I still can't believe it. My {who} was very special to me."]],
+        need: [WARM], model: [["Me lo imagino. Siempre hablabas con mucho cariño de tu familia. Estoy aquí para lo que necesites, ¿vale?", "I can imagine. You always spoke so warmly about your family. I'm here for whatever you need, OK?"]] },
+      { goal: "g3", min: 10, ask: [["Es que hay tantas cosas que hacer estos días… papeles, la casa, todo.", "There's just so much to do these days… paperwork, the house, everything."]], need: [HELP],
+        model: [["Si necesitas algo, cuenta conmigo. Esta semana puedo encargarme de tus clientes, y el sábado te ayudo con los papeles.", "If you need anything, count on me. This week I can take care of your clients, and on Saturday I'll help you with the paperwork."]] },
+    ],
+    more: [["…", "(She looks at you, as if waiting for something more.)"]],
+    close: [["Muchas gracias. De verdad, significa mucho para mí.", "Thank you so much. Really, it means a lot to me."]],
+    words: ["te acompaño en el sentimiento", "cuenta conmigo", "si necesitas algo", "lo que necesites"],
+    warmup: { point: "Lo siento mucho · Te acompaño en el sentimiento · Cuenta conmigo", meaning: "Condolences in the proper words, and a real offer of help: cuenta conmigo (count on me), puedo + verb (I can…).",
+      examples: [{ text: "Lo siento muchísimo. Te acompaño en el sentimiento.", meaning: "I'm so very sorry. You have my deepest sympathy." }, { text: "Si necesitas algo, cuenta conmigo.", meaning: "If you need anything, count on me." }],
+      practice: [{ prompt: "I'm very sorry.", answer: "Lo siento mucho.", meaning: "I'm very sorry." },
+        { prompt: "I'm here for whatever you need.", answer: "Estoy aquí para lo que necesites.", meaning: "I'm here for whatever you need." },
+        { prompt: "I can help you with the paperwork.", answer: "Puedo ayudarte con los papeles.", meaning: "I can help you with the paperwork." }] },
+    phrases: [["Mi más sentido pésame.", "My deepest condolences."], ["Estoy aquí para lo que necesites.", "I'm here for whatever you need."], ["No te preocupes por el trabajo.", "Don't worry about work."]],
+  },
+
+  speech: {
+    person: "Los invitados",
+    open: [["Todos se callan y te miran: es tu turno.", "Everyone goes quiet and looks at you: it's your turn."]],
+    pick: [
+      { q: ["la jubilación de Carmen", "Carmen's retirement"],
+        m1: ["Buenas noches a todos y gracias por estar aquí. Hoy nos reunimos para celebrar la jubilación de Carmen, después de treinta años con nosotros.",
+          "Good evening, everyone, and thank you for being here. Today we're gathered to celebrate Carmen's retirement, after thirty years with us."],
+        m2: ["Quiero dar las gracias a Carmen por su paciencia, por sus consejos y por su buen humor, incluso los lunes.", "I want to thank Carmen for her patience, her advice and her good humour, even on Mondays."],
+        m3: ["Como dice el refrán, «quien tiene un amigo tiene un tesoro». Y nosotros hemos tenido a Carmen.", "As the saying goes, \"whoever has a friend has a treasure\". And we've had Carmen."],
+        m4: ["Carmen, te deseo muchos viajes, mucha salud y mucho tiempo para ti. ¡Levantemos las copas! ¡Salud!", "Carmen, I wish you lots of trips, good health and plenty of time for yourself. Let's raise our glasses! Cheers!"] },
+      { q: ["la boda de Ana y Luis", "Ana and Luis's wedding"],
+        m1: ["Queridos amigos y familia, buenas tardes. Estamos aquí para celebrar el amor de Ana y Luis, que hoy por fin se casan.", "Dear friends and family, good afternoon. We're here to celebrate the love of Ana and Luis, who are finally getting married today."],
+        m2: ["Quiero dar las gracias a los padres de Ana y de Luis por esta fiesta tan bonita, y a Ana y Luis por dejarnos compartir este día.", "I want to thank Ana's and Luis's parents for this lovely party, and Ana and Luis for letting us share this day."],
+        m3: ["Como dice el refrán, «el amor todo lo puede». Y Ana y Luis son la prueba.", "As the saying goes, \"love conquers all\". And Ana and Luis are the proof."],
+        m4: ["Os deseo una vida llena de risas, de viajes y de paciencia. ¡Por los novios! ¡Salud!", "I wish you a life full of laughter, travel and patience. To the bride and groom! Cheers!"] },
+      { q: ["el final del curso", "the end of the school year"],
+        m1: ["Buenas tardes a todos y gracias por venir. Hoy estamos aquí para celebrar el final de un curso largo, difícil y muy bonito.", "Good afternoon, everyone, and thank you for coming. Today we're here to celebrate the end of a long, hard and very lovely year."],
+        m2: ["Quiero dar las gracias a nuestra profesora, Elena, por su paciencia infinita y por hacernos reír cuando no entendíamos nada.", "I want to thank our teacher, Elena, for her endless patience and for making us laugh when we understood nothing."],
+        m3: ["Como dice el refrán, «poco a poco se va lejos». Y nosotros hemos llegado muy lejos.", "As the saying goes, \"slowly but surely you get far\". And we've come a very long way."],
+        m4: ["Os deseo a todos un verano feliz y mucha suerte el año que viene. ¡Salud!", "I wish you all a happy summer and lots of luck next year. Cheers!"] },
+    ],
+    steps: [
+      { goal: "g1", min: 12, ask: [["Empieza: saluda a todos y di por qué estamos aquí, en {q}.", "Begin: greet everyone and say why we're here, at {q}."]], need: [GREET], model: [["{m1}", "{m1}"]] },
+      { goal: "g2", min: 10, ask: [["Ahora da las gracias a alguien, por su nombre.", "Now thank someone, by name."]], need: [THANKS, NAME], model: [["{m2}", "{m2}"]] },
+      { goal: "g3", min: 8, ask: [["Añade un refrán o una cita.", "Add a saying or a quotation."]], need: [SAYING], model: [["{m3}", "{m3}"]] },
+      { goal: "g4", min: 8, ask: [["Y para terminar, tus buenos deseos.", "And to finish, your good wishes."]], need: [WISHES], model: [["{m4}", "{m4}"]] },
+    ],
+    more: [["Un poco más, que todos te escuchan.", "A little more; everyone's listening."]],
+    close: [["¡Muy bien dicho! Todos aplauden y levantan las copas.", "Very well said! Everyone applauds and raises their glasses."]],
+    words: ["queridos", "gracias a todos", "quiero dar las gracias", "como dice el refrán", "salud", "brindemos"],
+    warmup: { point: "Quiero dar las gracias a… · Como dice el refrán… · ¡Salud!", meaning: "A few words at an occasion: greet, say why you're gathered, thank someone by name, add a saying, close with good wishes.",
+      examples: [{ text: "Quiero dar las gracias a Carmen por todo.", meaning: "I want to thank Carmen for everything." }, { text: "Como dice el refrán, «poco a poco se va lejos».", meaning: "As the saying goes, \"slowly but surely you get far\"." }],
+      practice: [{ prompt: "Thank you all for coming.", answer: "Gracias a todos por venir.", meaning: "Thank you all for coming." },
+        { prompt: "I want to thank Elena.", answer: "Quiero dar las gracias a Elena.", meaning: "I want to thank Elena." },
+        { prompt: "I wish you all the best.", answer: "Os deseo lo mejor.", meaning: "I wish you all the best." }] },
+    phrases: [["Gracias a todos por venir.", "Thank you all for coming."], ["Como dice el refrán…", "As the saying goes…"], ["¡Levantemos las copas!", "Let's raise our glasses!"]],
+  },
+};
+
+// ------------------------------------------------------------------ topic chats (Free chat on rails)
+// For a learner with no AI: a friend's questions on the topic, one after another (`steps`, as the guided tasks), any
+// real answer moves on, and "¿y tú?" gets the friend's own answer (`own`). No goals on screen and no checklist: it is a
+// chat. `model`: a sentence to say, for the hint. Tú: these are friends.
+const CHAT_REACT = [["¡Qué bien!", "Great!"], ["¡Anda!", "Oh wow!"], ["Me alegro.", "I'm glad."], ["¡Qué interesante!", "How interesting!"]];
+const CHAT_MORE = [["¿Ah, sí? Cuéntame un poco más.", "Oh yes? Tell me a bit more."]];
+const step = (n, ask, own, model, min = 5) => ({ goal: `t${n}`, min, ask: [ask], own: [own], model: [model] });
+
+const topics = {
+  chat: {
+    person: "Amiga",
+    open: [["¡Hola! ¡Qué alegría verte!", "Hi! So nice to see you!"]],
+    steps: [
+      step(1, ["¿Qué tal estás? ¿Cómo te va todo?", "How are you? How's everything going?"], ["Yo bien, aunque con mucho trabajo esta semana.", "I'm fine, though with a lot of work this week."],
+        ["Muy bien, gracias. Esta semana estoy un poco cansado, pero contento.", "Very well, thanks. This week I'm a bit tired, but happy."], 4),
+      step(2, ["¿Y qué hiciste hoy?", "And what did you do today?"], ["Yo hoy fui al mercado y después estuve leyendo en casa.", "Today I went to the market and then I was reading at home."],
+        ["Hoy trabajé por la mañana y por la tarde fui al gimnasio.", "Today I worked in the morning and in the afternoon I went to the gym."]),
+      step(3, ["¿Tienes algún plan para el fin de semana?", "Do you have any plans for the weekend?"], ["Yo voy a ir a la playa con mi hermana, si hace buen tiempo.", "I'm going to the beach with my sister, if the weather's good."],
+        ["Sí, el sábado voy a cenar con unos amigos y el domingo voy a descansar.", "Yes, on Saturday I'm having dinner with some friends and on Sunday I'm going to rest."]),
+      step(4, ["Oye, ¿y viste algo bueno últimamente? ¿Una serie, una película, un libro?", "Hey, and have you seen anything good lately? A series, a film, a book?"],
+        ["Yo estoy viendo una serie de detectives buenísima. ¡No puedo parar!", "I'm watching a brilliant detective series. I can't stop!"],
+        ["Sí, estoy leyendo una novela muy interesante sobre una familia en México.", "Yes, I'm reading a very interesting novel about a family in Mexico."]),
+    ],
+    react: CHAT_REACT, more: CHAT_MORE,
+    close: [["¡Qué bien hablar contigo! Hablamos pronto.", "Lovely talking with you! Talk soon."]],
+    phrases: [["¿Cómo te va?", "How's it going?"], ["Me alegro.", "I'm glad."], ["¡Hablamos!", "Talk soon!"]],
+  },
+  week: {
+    person: "Amigo",
+    open: [["¡Hola! Por fin es viernes.", "Hi! Friday at last."]],
+    steps: [
+      step(1, ["¿Qué tal tu semana?", "How was your week?"], ["La mía, un poco loca: tuve tres reuniones el mismo día.", "Mine was a bit crazy: I had three meetings on the same day."],
+        ["Bastante bien, aunque muy ocupada. Trabajé mucho, pero el miércoles fui al cine.", "Pretty good, though very busy. I worked a lot, but on Wednesday I went to the cinema."], 4),
+      step(2, ["¿Qué fue lo mejor de la semana?", "What was the best thing this week?"], ["Para mí, lo mejor fue el jueves: cené con una amiga que no veía desde hacía años.", "For me the best thing was Thursday: I had dinner with a friend I hadn't seen for years."],
+        ["Lo mejor fue el miércoles, porque vi a mis amigos y cenamos juntos.", "The best thing was Wednesday, because I saw my friends and we had dinner together."]),
+      step(3, ["¿Y hubo algo que no te gustó?", "And was there anything you didn't like?"], ["A mí no me gustó nada el tráfico del lunes: tardé una hora en llegar al trabajo.", "I didn't like Monday's traffic at all: it took me an hour to get to work."],
+        ["Sí, el lunes llovió todo el día y llegué tarde al trabajo.", "Yes, on Monday it rained all day and I was late for work."]),
+      step(4, ["¿Y qué vas a hacer este fin de semana?", "And what are you going to do this weekend?"], ["Yo voy a dormir mucho, y el domingo voy a comer con mis padres.", "I'm going to sleep a lot, and on Sunday I'm having lunch with my parents."],
+        ["Voy a descansar, y el sábado voy a ir al mercado con mi pareja.", "I'm going to rest, and on Saturday I'm going to the market with my partner."]),
+    ],
+    react: CHAT_REACT, more: CHAT_MORE,
+    close: [["¡Que disfrutes del fin de semana!", "Enjoy the weekend!"]],
+    phrases: [["¡Por fin es viernes!", "Friday at last!"], ["Fue una semana muy larga.", "It was a very long week."], ["Lo mejor fue…", "The best thing was…"]],
+  },
+  films: {
+    person: "Amiga",
+    open: [["Oye, necesito una recomendación.", "Hey, I need a recommendation."]],
+    steps: [
+      step(1, ["¿Qué estás viendo ahora? ¿Alguna serie o película?", "What are you watching now? Any series or film?"], ["Yo estoy viendo una serie coreana de cocina. ¡Estoy enganchada!", "I'm watching a Korean cooking series. I'm hooked!"],
+        ["Estoy viendo una serie policíaca muy buena. Es de un detective en Madrid.", "I'm watching a very good crime series. It's about a detective in Madrid."], 4),
+      step(2, ["¿De qué va?", "What's it about?"], ["La mía va de un chef que abre un restaurante en un pueblo muy pequeño.", "Mine is about a chef who opens a restaurant in a very small village."],
+        ["Va de una mujer que vuelve a su pueblo y descubre un secreto de su familia.", "It's about a woman who goes back to her village and discovers a family secret."]),
+      step(3, ["¿Y por qué te gusta?", "And why do you like it?"], ["A mí me gusta porque los personajes son muy reales y te ríes mucho.", "I like it because the characters are very real and you laugh a lot."],
+        ["Me gusta porque tiene mucha tensión y los actores son muy buenos.", "I like it because it's very tense and the actors are very good."]),
+      step(4, ["¿Me la recomiendas? ¿Para quién es?", "Would you recommend it to me? Who is it for?"], ["Pues yo te recomiendo la mía si te gusta cocinar.", "Well, I recommend mine if you like cooking."],
+        ["Sí, te la recomiendo, sobre todo si te gustan las historias de misterio.", "Yes, I recommend it, especially if you like mystery stories."]),
+    ],
+    react: CHAT_REACT, more: CHAT_MORE,
+    close: [["¡Me la apunto! Gracias por la recomendación.", "I'm noting it down! Thanks for the recommendation."]],
+    phrases: [["¿De qué va?", "What's it about?"], ["Estoy enganchado.", "I'm hooked."], ["Te la recomiendo.", "I recommend it to you."]],
+  },
+  work: {
+    person: "Amigo",
+    open: [["¡Hola! Cuánto tiempo.", "Hi! It's been a while."]],
+    steps: [
+      step(1, ["¿Qué tal el trabajo últimamente?", "How's work lately?"], ["Yo tengo muchísimo trabajo: estamos cambiando todo el sistema.", "I've got loads of work: we're changing the whole system."],
+        ["Bien, aunque estoy muy ocupado. Tenemos un proyecto nuevo.", "Fine, although I'm very busy. We have a new project."], 4),
+      step(2, ["¿Qué es lo que más te gusta de tu trabajo?", "What do you like most about your job?"], ["A mí, mis compañeros: son muy divertidos.", "For me, my colleagues: they're great fun."],
+        ["Lo que más me gusta es que aprendo cosas nuevas cada día.", "What I like most is that I learn new things every day."]),
+      step(3, ["¿Y lo que menos?", "And what do you like least?"], ["Lo que menos, las reuniones largas. ¡Odio las reuniones!", "Least of all, long meetings. I hate meetings!"],
+        ["Lo que menos me gusta es el horario: a veces termino muy tarde.", "What I like least is the hours: sometimes I finish very late."]),
+      step(4, ["¿Te ves en el mismo trabajo dentro de cinco años?", "Do you see yourself in the same job in five years?"], ["Yo no sé… Me gustaría trabajar por mi cuenta algún día.", "I don't know… I'd like to work for myself one day."],
+        ["Creo que sí, aunque me gustaría tener más responsabilidad.", "I think so, although I'd like to have more responsibility."]),
+    ],
+    react: CHAT_REACT, more: CHAT_MORE,
+    close: [["Bueno, ¡que vaya bien la semana!", "Well, have a good week!"]],
+    phrases: [["Tengo muchísimo trabajo.", "I've got loads of work."], ["Lo que menos me gusta es…", "What I like least is…"], ["trabajar por mi cuenta", "to work for myself"]],
+  },
+  travel: {
+    person: "Amiga",
+    open: [["¡Ya queda poco para las vacaciones!", "The holidays are nearly here!"]],
+    steps: [
+      step(1, ["¿Tienes planes de viaje?", "Do you have any travel plans?"], ["Yo quiero ir a Portugal en verano, en tren.", "I want to go to Portugal in summer, by train."],
+        ["Sí, en agosto quiero ir a Perú con mi pareja.", "Yes, in August I want to go to Peru with my partner."], 4),
+      step(2, ["¿Y qué quieres hacer allí?", "And what do you want to do there?"], ["Yo quiero comer mucho pescado y ver Lisboa y Oporto.", "I want to eat lots of fish and see Lisbon and Porto."],
+        ["Quiero ver Machu Picchu, probar la comida y caminar por los Andes.", "I want to see Machu Picchu, try the food and walk in the Andes."]),
+      step(3, ["¿Cómo vas a ir, y dónde vas a dormir?", "How are you going to get there, and where will you sleep?"], ["Yo voy en tren y voy a dormir en pensiones pequeñas.", "I'm going by train and I'll sleep in small guesthouses."],
+        ["Vamos en avión y vamos a dormir en hoteles pequeños y en casa de unos amigos.", "We're flying, and we'll sleep in small hotels and at some friends' house."]),
+      step(4, ["¿Hay algo que te preocupe del viaje?", "Is there anything about the trip that worries you?"], ["A mí, el calor. ¡En agosto en Portugal hace muchísimo calor!", "For me, the heat. In August it's really hot in Portugal!"],
+        ["Un poco la altura, porque Cusco está muy alto, y el idioma, claro.", "A bit the altitude, because Cusco is very high, and the language, of course."]),
+    ],
+    react: CHAT_REACT, more: CHAT_MORE,
+    close: [["¡Qué envidia! Mándame fotos.", "I'm so jealous! Send me photos."]],
+    phrases: [["Tengo ganas de…", "I'm looking forward to…"], ["hacer la maleta", "to pack"], ["¡Buen viaje!", "Have a good trip!"]],
+  },
+  food: {
+    person: "Amigo",
+    open: [["¡Tengo un hambre…!", "I'm starving…!"]],
+    steps: [
+      step(1, ["¿Cuál es tu comida favorita?", "What's your favourite food?"], ["La mía, la paella de mi abuela. ¡Ninguna es como la suya!", "Mine is my grandmother's paella. None is like hers!"],
+        ["Mi comida favorita es la pasta, sobre todo con tomate y albahaca.", "My favourite food is pasta, especially with tomato and basil."], 4),
+      step(2, ["¿Sabes cocinar? ¿Qué te sale bien?", "Can you cook? What do you make well?"], ["Yo cocino bastante mal, pero las tortillas me salen bien.", "I cook quite badly, but my omelettes turn out well."],
+        ["Sí, me gusta cocinar. Me sale muy bien el arroz con verduras.", "Yes, I like cooking. My rice with vegetables turns out really well."]),
+      step(3, ["¿Hay algo que no comas nunca?", "Is there anything you never eat?"], ["Yo no puedo con el cilantro. ¡Sabe a jabón!", "I can't stand coriander. It tastes like soap!"],
+        ["No me gusta nada el pescado crudo, y no como carne roja.", "I don't like raw fish at all, and I don't eat red meat."]),
+      step(4, ["¿Y un restaurante que me recomiendes?", "And a restaurant you'd recommend to me?"], ["Yo te recomiendo un sitio de tapas cerca de la plaza: barato y muy bueno.", "I recommend a tapas place near the square: cheap and very good."],
+        ["Te recomiendo un restaurante mexicano en el centro: los tacos son buenísimos.", "I recommend a Mexican restaurant in the centre: the tacos are delicious."]),
+    ],
+    react: CHAT_REACT, more: CHAT_MORE,
+    close: [["¡Ahora tengo más hambre! Vamos a comer algo.", "Now I'm even hungrier! Let's go and eat something."]],
+    phrases: [["¡Qué rico!", "How tasty!"], ["Me sale bien…", "I make … well."], ["No puedo con…", "I can't stand…"]],
+  },
+  hobbies: {
+    person: "Amiga",
+    open: [["¡Hola! Necesito ideas para el tiempo libre.", "Hi! I need ideas for my free time."]],
+    steps: [
+      step(1, ["¿Qué haces tú para desconectar?", "What do you do to switch off?"], ["Yo hago cerámica los martes. ¡Me relaja muchísimo!", "I do pottery on Tuesdays. It really relaxes me!"],
+        ["Yo corro por el parque y toco un poco la guitarra.", "I run in the park and play the guitar a bit."], 4),
+      step(2, ["¿Desde cuándo lo haces?", "How long have you been doing it?"], ["Yo empecé hace un año, por una amiga.", "I started a year ago, because of a friend."],
+        ["Empecé hace tres años, cuando me mudé a esta ciudad.", "I started three years ago, when I moved to this city."]),
+      step(3, ["¿Y qué es lo que más te gusta de eso?", "And what do you like most about it?"], ["A mí me encanta hacer algo con las manos, sin pantallas.", "I love making something with my hands, with no screens."],
+        ["Me gusta porque me olvido de todo y me siento libre.", "I like it because I forget about everything and feel free."]),
+      step(4, ["¿Hay algo nuevo que quieras probar?", "Is there anything new you'd like to try?"], ["Yo quiero aprender a bailar salsa. ¿Te apuntas?", "I want to learn to dance salsa. Want to join me?"],
+        ["Me gustaría aprender a nadar bien, o quizás a pintar.", "I'd like to learn to swim properly, or maybe to paint."]),
+    ],
+    react: CHAT_REACT, more: CHAT_MORE,
+    close: [["¡Qué buenas ideas! Gracias.", "What good ideas! Thanks."]],
+    phrases: [["para desconectar", "to switch off"], ["¿Te apuntas?", "Do you want to join?"], ["Me relaja mucho.", "It relaxes me a lot."]],
+  },
+  family: {
+    person: "Amigo",
+    open: [["¡Hola! El domingo comí con toda mi familia. ¡Qué ruido!", "Hi! On Sunday I had lunch with my whole family. What a noise!"]],
+    steps: [
+      step(1, ["¿Tu familia es grande?", "Is your family big?"], ["La mía es enorme: tengo once primos.", "Mine is huge: I have eleven cousins."],
+        ["No mucho: somos mis padres, mi hermano y yo.", "Not very: there's my parents, my brother and me."], 4),
+      step(2, ["¿Con quién te llevas mejor?", "Who do you get on with best?"], ["Yo me llevo genial con mi abuela: es mi mejor amiga.", "I get on brilliantly with my grandmother: she's my best friend."],
+        ["Me llevo muy bien con mi hermano, porque tenemos los mismos gustos.", "I get on very well with my brother, because we like the same things."]),
+      step(3, ["¿Y los ves a menudo?", "And do you see them often?"], ["Yo los veo casi todos los domingos.", "I see them almost every Sunday."],
+        ["No mucho, porque viven lejos, pero hablamos por teléfono cada semana.", "Not much, because they live far away, but we talk on the phone every week."]),
+      step(4, ["¿Hay alguna tradición en tu familia?", "Is there any tradition in your family?"], ["En la mía, siempre hacemos una comida enorme en Navidad y cantamos.", "In mine, we always have a huge meal at Christmas and sing."],
+        ["Sí, cada verano vamos todos juntos a la playa una semana.", "Yes, every summer we all go to the beach together for a week."]),
+    ],
+    react: CHAT_REACT, more: CHAT_MORE,
+    close: [["¡Qué bonito! Me encanta hablar de familias.", "How lovely! I love talking about families."]],
+    phrases: [["Me llevo muy bien con…", "I get on very well with…"], ["Somos cuatro.", "There are four of us."], ["en familia", "as a family"]],
+  },
+};
+
 /**
  * The language's word lists: words that mean the same here, Spain's and Latin America's (rails.js: a key also matches
  * the other words of its group). Folded when used, so accents don't matter.
@@ -989,8 +1560,10 @@ const variants = {
     [/\bcarnet de identidad\b/gi, "identificación"], [/\bel portátil\b/gi, "la laptop"], [/\botro portátil\b/gi, "otra laptop"], [/\bportátil\b/gi, "laptop"],
     [/\btique\b/gi, "recibo"], [/\b(mi|su) encargada\b/gi, (m) => `${m.split(" ")[0]} gerente`], [/\bla matrícula\b/gi, "la placa"],
     [/\bme siento fatal\b/gi, "me siento muy mal"], [/\bel parte\b/gi, "el reporte"], [/\brellenen\b/gi, "llenen"], [/\brellenar\b/gi, "llenar"],
+    // (guided tasks)
+    [/\bpatatas\b/gi, "papas"], [/\bcoches\b/gi, "carros"], [/\bel ayuntamiento\b/gi, "la alcaldía"], [/¿vale\?/g, "¿sí?"], [/\bos deseo\b/gi, "les deseo"],
   ],
 };
 
-export default { lang: "es", common, say, rules, words, variants, scenarios: { cafe, taxi, hotel, booking, hello, market, train, clinic, family, work, freetime, trip, learning,
+export default { lang: "es", common, say, rules, words, variants, guided, topics, scenarios: { cafe, taxi, hotel, booking, hello, market, train, clinic, family, work, freetime, trip, learning,
   directions, conference, flight, phone, dinner, luggage, nocash, accident, borrowed, faulty } };

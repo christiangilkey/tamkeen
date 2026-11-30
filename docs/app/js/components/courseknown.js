@@ -12,29 +12,56 @@
 
 import { h } from "../app.js";
 import { t } from "../i18n.js";
-import { langAttrs, wordRanges } from "../languages.js";
-import { dictionaries, forgetLexemes, markLexemes, offerDictionaries, seenOf } from "../lexicon/seen.js";
-import { lexemesFor, needsDictionaries } from "../lexicon/words.js";
+import { langAttrs } from "../languages.js";
+import { dictionaries, forgetLexemes, markLexemes, offerDictionaries, seenKeys } from "../lexicon/seen.js";
+import { needsDictionaries } from "../lexicon/words.js";
 import { openModal } from "./modal.js";
 import { reviewAutoplay } from "../pages/review.js";
-import { QUIZ_SECONDS, needed, passed, quizFor } from "../courseknowndata.js";
+import { QUIZ_SECONDS, courseLexemes, doneKey, forgetKeys, knownIn, knownRows, markItems, needed, passed, pastReadings, quizFor,
+  rowKey } from "../courseknowndata.js";
 
 export { PASS_SHARE, QUIZ_SECONDS, QUIZ_SIZE, needed, passed, quizFor } from "../courseknowndata.js";
 
-const tokensOf = (text, lang) => {
-  const s = String(text ?? "");
-  return wordRanges(s, lang).map(([a, b]) => s.slice(a, b));
-};
+// A course's words read as dictionary words (courseLexemes, and what earlier versions marked: pastReadings), kept:
+// they don't change, and the list is counted again after every tap. By the words' list, the dictionaries, the dialect.
+const read = new WeakMap(), NONE = [];
+function readingsOf(words, lang, dicts, dialect, size) {
+  if (!dicts || !dicts.length) dicts = NONE; // (a language with nothing to download: a new [] each time)
+  let byDicts = read.get(words);
+  if (!byDicts) read.set(words, (byDicts = new WeakMap()));
+  const at = `${lang}|${dialect || ""}|${size}`;
+  let mine = byDicts.get(dicts);
+  if (!mine) byDicts.set(dicts, (mine = new Map()));
+  if (!mine.has(at)) {
+    const lex = courseLexemes(words, lang, dicts, dialect);
+    mine.set(at, { lex, past: lex ? pastReadings(words, lang, dicts, dialect, size, lex) : new Map() });
+  }
+  return mine.get(at);
+}
 
-/** Which of `words` (a course's: {n, word}) are known, every word of each in the seen list: a Set of their numbers. */
-export async function knownOf(words, lang) {
-  const flat = [], owner = [];
-  for (const w of words || []) for (const tk of tokensOf(w.word, lang)) { flat.push(tk); owner.push(w.n); }
-  if (!flat.length) return new Set();
-  const seen = await seenOf(flat, lang);
-  const all = new Set(owner), missing = new Set();
-  owner.forEach((n, i) => { if (!seen.has(i)) missing.add(n); });
-  return new Set([...all].filter((n) => !missing.has(n)));
+/** Which of `words` (all of course `id`'s, "ar", "ar-lev": {n, word}) are known, each by its own row mark
+ * (courseknowndata.js rowKey): a Set of their numbers. The first time, what earlier versions marked becomes row marks
+ * (migrate). `course`: its course.json (dialect, unit size). */
+export async function knownOf(words, lang, course = null, id = lang) {
+  if (!(words || []).length) return new Set();
+  const seen = await seenKeys([...words.map((w) => rowKey(id, w.n)), doneKey(id)]);
+  const rows = knownRows(words, seen, id);
+  if (seen.has(doneKey(id))) return rows;
+  const old = await migrate(words, lang, course, id);
+  return old ? new Set([...rows, ...old]) : rows;
+}
+
+/** Earlier versions marked a course word known by its dictionary words only: those still showing as known get their
+ * row's mark, once per course (doneKey, synced: once on every device). Null when that can't be told yet (Arabic's
+ * dictionaries not downloaded: it waits for them). */
+async function migrate(words, lang, course, id) {
+  const { lex, past } = readingsOf(words, lang, (await dictionaries(lang)) || [], course && course.dialect, (course && course.unit) || 50);
+  if (!lex) return null;
+  const keys = [...lex.flat().map((l) => l.key), ...[...past.values()].flat(2)];
+  const old = knownIn(words, lex, await seenKeys(keys), past);
+  const items = [...old].map((n) => ({ key: rowKey(id, n), lemma: String(n), pos: "course", root: "" }));
+  await markLexemes([...items, { key: doneKey(id), lemma: "known by row", pos: "course", root: "" }]);
+  return old;
 }
 
 /** Can words of `lang` be marked known here? Arabic needs its word lists (downloaded once): offered when missing. (Other
@@ -47,13 +74,18 @@ export async function canMark(lang) {
 
 /** Mark `words` known (`on`) or not known any more. Resolves to false when it couldn't be done (Arabic's word lists
  * not downloaded yet: they are offered). */
-export async function setKnown(words, lang, on = true) {
+export async function setKnown(words, lang, on = true, course = null, id = lang) {
+  if (!(words || []).length) return false;
   const dicts = await dictionaries(lang);
-  const lex = lexemesFor(words.flatMap((w) => tokensOf(w.word, lang)), lang, dicts);
+  // Each word read on its own (never the unit's words as one text), for the texts; the list reads the rows' marks.
+  const lex = courseLexemes(words, lang, dicts, course && course.dialect);
   if (!lex) { offerDictionaries(lang, true); return false; }
-  const items = lex.filter((l) => l && l.key);
-  if (!items.length) return false;
-  if (on) await markLexemes(items); else await forgetLexemes(items);
+  if (on) { await markLexemes(markItems(words, lex, id)); return true; }
+  // Not known any more: the row's mark, and its dictionary words unless a row still known has them.
+  const all = (course && course.words) || words;
+  const { lex: lexAll, past } = readingsOf(all, lang, dicts || [], course && course.dialect, (course && course.unit) || 50);
+  const seen = await seenKeys(all.map((w) => rowKey(id, w.n)));
+  await forgetLexemes(forgetKeys(words, all, lexAll, past, seen, id));
   return true;
 }
 
@@ -71,7 +103,7 @@ export function openUnitCheck({ unit, known, pool, lang, onPass, say = null }) {
     const b = /^[1-4]$/.test(e.key) ? m.body.querySelectorAll(".ck-opt:not(:disabled)")[Number(e.key) - 1] : null;
     if (b) { e.preventDefault(); b.click(); }
   };
-  const m = openModal({ title: t("Check unit {0}", unit.n), cls: "ck-back",
+  const m = openModal({ title: t("Check Frequency {0}", unit.n), cls: "ck-back",
     onClose: () => { stop(); document.removeEventListener("keydown", onKey, true); } });
   document.addEventListener("keydown", onKey, true);
   const attrs = langAttrs(lang);
@@ -138,8 +170,8 @@ export function openUnitCheck({ unit, known, pool, lang, onPass, say = null }) {
         <div class="confirm-buttons"></div>
       </div>`));
       m.body.querySelector(".ck-score").textContent = t("{0} of {1} right", right, qs.length);
-      m.body.querySelector(".ck-says").textContent = ok ? t("Every word in unit {0} is now marked as known.", unit.n)
-        : t("You need {0} of {1} right to mark the unit as known. Try again with another set of its words.", needed(qs.length), qs.length);
+      m.body.querySelector(".ck-says").textContent = ok ? t("Every word in Frequency {0} is now marked as known.", unit.n)
+        : t("You need {0} of {1} right to mark this whole Frequency as known. Try again with another set of its words.", needed(qs.length), qs.length);
       const row = m.body.querySelector(".confirm-buttons");
       if (ok) {
         const done = h(`<button type="button" class="primary">Done</button>`);

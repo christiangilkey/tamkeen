@@ -200,7 +200,7 @@ Press the round **?** button in the top bar (or the ? key on a computer) and Tam
 ### Courses
 - **Basics in Content**: Content → Basics holds a Grammar course and a Basics course for the language you're learning (every language but Latin).
 - **Basics**: the 1,000 most common words of the language, 50 at a time, each with an everyday sentence, its translation and audio of both.
-- **Add to your cards**: add one basics word, or a whole unit, to your cards in one tap, with its audio, and it goes into your reviews.
+- **Add to your cards**: add one basics word, or a whole Frequency (50 words), to your cards in one tap, with its audio, and it goes into your reviews.
 - **Grammar from zero**: 45 to 54 lessons for people who know no grammar, each named after something you'll be able to do ("Say what you want", "Tell a story"), from the very beginning to everyday conversation.
 - **How a lesson works**: each lesson opens with the sentence you'll be able to say and a short conversation, explains the grammar in plain words with examples and common mistakes, and ends with practice.
 - **Many kinds of practice**: multiple choice, fill the gap, put the words in order, choose your replies in a conversation, say it aloud, and "your turn", which your AI can check.
@@ -254,7 +254,7 @@ Press the round **?** button in the top bar (or the ? key on a computer) and Tam
 **Fishing**
 - **Fish for the words that are due**: the Fishing tile on Games says how many fish are waiting. Each word due for review is a fish shadow in the pond, bigger for words you often miss; tap the water to cast, and when a fish bites, pick the word that means what its card says. Right lands the fish, wrong or slow lets it get away, and every answer counts as a review.
 - **Rarity**: each fish is rolled on ten tiers, Common to Eternal. A Legendary or better fights back for one or two more right answers; one that breaks free waits in that pond all day.
-- **Six ponds**: one per element with three fish each (18 in all). Two are open at the start; the others open with gym leaders beaten or fish caught. Your creature is luckier in the water of its own element.
+- **Six fishing spots**: Lantern bay, Willow falls, Ember springs, Stormwatch tarn, Crystal grotto and Mistmere, one per element with three fish each (18 in all), each a place with its own weather. Two are open at the start; the others open with gym leaders beaten or fish caught. Your creature is luckier in the water of its own element.
 - **Basket, aquarium and Fishdex**: sell fish for coins, feed one to your creature for a heart, keep up to six in an aquarium friends can see, and fill the Fishdex with every fish at every tier.
 - **Pearls and rods**: rarer fish hold pearls, which buy better rods that make every cast luckier.
 

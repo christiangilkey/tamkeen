@@ -30,9 +30,27 @@ const listeners = new Set();
 /** What is known now; asks the server when it is old (`changed` runs when the answer arrives). */
 export function trophyNow(changed) {
   if (changed) listeners.add(changed);
-  if (!asking && Date.now() - askedAt > FRESH_MS) asking = ask().finally(() => { asking = null; askedAt = Date.now(); for (const f of listeners) f(state); });
+  if (!asking && Date.now() - askedAt > FRESH_MS) asking = ask().finally(() => { asking = null; askedAt = Date.now(); for (const f of listeners) f(state); if (lineWatch) lineWatch(); });
   return state;
 }
+/**
+ * The week's catch in words, for the Games screen's Aquarium card (the owner, 2026-11-30: "It doesn't look like the
+ * weekly fish got added ... nothing's showing there": he looked for it by the aquarium, and it was only at the pier):
+ * {who, what, long} (who caught it, "You" for me; its kind; its length), {none: true} when nobody has caught a fish this
+ * week, null when there is nothing to say (not asked yet, offline, signed out, a kind this app doesn't know).
+ * `changed` runs when the server's answer arrives (one watcher: the card on screen now).
+ */
+let lineWatch = null;
+export function trophyLine(changed) {
+  if (changed) lineWatch = changed;
+  const s = trophyNow();
+  if (s.kind === "none") return { none: true };
+  if (s.kind !== "trophy") return null;
+  const tr = s.trophy;
+  return { who: tr.me ? t("You") : tr.username, me: tr.me, what: t(fishById(tr.fish.sp).name), long: cm(tr.fish.cm) };
+}
+/** What is known is out of date (my own catch has just been sent): the next look asks the server again. */
+export function trophyStale() { askedAt = 0; }
 const missing = (e) => !!e && (e.code === "PGRST202" || e.code === "42883" || /could not find the function/i.test(e.message || ""));
 async function ask() {
   if ((await onlineStatus()) !== "ok") { state = { kind: "away", trophy: null }; return; }

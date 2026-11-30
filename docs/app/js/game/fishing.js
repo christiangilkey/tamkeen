@@ -23,6 +23,7 @@ import { rng } from "./genome.js";
 import { hideAnswer } from "../review/deck.js";
 import { feed } from "./idle.js";
 import { EPIC, LEGENDARY, TIERS, rollAnswer } from "./loot.js";
+import { spendBait, spotsOn, tiltFor, tiltOf } from "./fishspots.js";
 import "./boat.js"; // (with the steam boat, prototype "boat", the starting pond is Lantern bay: boat.js applyLanternBay)
 
 export { FISH, PONDS, RODS, TANKS, TANK_SIZE, fishById, fishOf, pondById };
@@ -56,6 +57,8 @@ const blank = () => ({
   escaped: null,         // the big one that got away today: {day, pond, sp, t}
   day: { key: "", n: 0 },       // catches today (selling price fades after CATCH_FULL)
   round: { day: "", n: 0, done: [], miss: [] }, // today's turns in the pond: who has had one, who was missed (roundOf)
+  spot: "",              // where in the pond the line goes, and the bait picked (fishspots.js, prototype "fish_spots");
+  bait: "",              // "" = open water, any bait (the usual mix)
 });
 
 /** A fish as saved: {sp, t, cm} (and `w` in the basket), or null when it isn't one the game has. */
@@ -86,6 +89,8 @@ export function cleanFishing(v) {
   }
   if (isObj(v.day) && typeof v.day.key === "string") f.day = { key: v.day.key.slice(0, 10), n: int(v.day.n, 0, 1e6, 0) };
   f.round = cleanRound(v.round);
+  if (["shallows", "deep", "reeds"].includes(v.spot)) f.spot = v.spot;
+  if (["root", "berry", "grain"].includes(v.bait)) f.bait = v.bait;
   return f;
 }
 
@@ -194,27 +199,29 @@ export function classify(state, v, { today, flashDue = null, boss = () => false 
 /**
  * The chance of each of the pond's fish for a shadow of class `cls`: {id: 0..1}, adding up to 1. First whether it is
  * the guardian (GUARDIAN_ODDS); if not, a size by the shadow's class (SHADOWS.kinds), then which fish of that size
- * (KIND_WEIGHT: the usual one most of the time).
+ * (KIND_WEIGHT: the usual one most of the time). `tilt`: where the line is cast and the bait ({spot, bait},
+ * fishspots.js tiltOf, prototype "fish_spots"): it changes only which kind, never the guardian's chance or the rarity.
  */
-export function kindOdds(pond, cls) {
+export function kindOdds(pond, cls, tilt = null) {
   const kinds = fishOf(pond);
   const guardian = kinds.find((f) => f.guardian);
   const g = guardian ? GUARDIAN_ODDS[cls] || 0 : 0;
-  const sizes = SHADOWS[cls].kinds;
+  const sizes = SHADOWS[cls].kinds.map((w, i) => w * tiltFor(kinds.find((f) => !f.guardian && f.size === i + 1), tilt)[0]);
   const all = sizes.reduce((a, b) => a + b, 0);
   const odds = {};
   if (guardian) odds[guardian.id] = g;
   sizes.forEach((w, i) => {
     const of = kinds.filter((f) => !f.guardian && f.size === i + 1);
-    const sum = of.reduce((a, f) => a + KIND_WEIGHT[f.rare || 0], 0);
-    for (const f of of) odds[f.id] = (1 - g) * (w / all) * (KIND_WEIGHT[f.rare || 0] / sum);
+    const weight = (f) => KIND_WEIGHT[f.rare || 0] * tiltFor(f, tilt)[1];
+    const sum = of.reduce((a, f) => a + weight(f), 0);
+    for (const f of of) odds[f.id] = (1 - g) * (all ? w / all : 0) * (sum ? weight(f) / sum : 0);
   });
   return odds;
 }
 
-/** Which of the pond's fish a shadow of class `cls` is (rand: 0..1). */
-export function pickKind(pond, cls, rand) {
-  const odds = Object.entries(kindOdds(pond, cls));
+/** Which of the pond's fish a shadow of class `cls` is (rand: 0..1; `tilt` as kindOdds). */
+export function pickKind(pond, cls, rand, tilt = null) {
+  const odds = Object.entries(kindOdds(pond, cls, tilt));
   let roll = rand();
   for (const [id, p] of odds) { roll -= p; if (roll < 0) return id; }
   return odds[odds.length - 1][0];
@@ -245,11 +252,12 @@ export function pondShadows(state, vocab, { pond = "tide", now = new Date(), fla
   const today = dayNumber(now);
   const words = quizzable(vocab).filter(askable);
   const base = luckOf(state, pond);
+  const tilt = tiltOf(state); // (where the line goes and the bait: fishspots.js; null = the usual mix)
   const all = words.map((v) => ({ v, ...classify(state, v, { today, flashDue, boss }) }));
   const due = all.filter((w) => w.due);
   const out = (w) => {
     const uid = uidOf(w.v);
-    return { uid, cls: w.cls, due: w.due, extra: w.extra, hard: w.hard, sp: pickKind(pond, w.cls, rng(seedOf(uid, today))),
+    return { uid, cls: w.cls, due: w.due, extra: w.extra, hard: w.hard, sp: pickKind(pond, w.cls, rng(seedOf(uid, today)), tilt),
              luck: Math.round(base * (w.hard ? HARD_LUCK : 1) * 1000) / 1000 };
   };
   const free = (w) => !(skip && skip.has(uidOf(w.v)));
@@ -400,7 +408,11 @@ export function land(state, { pond, sp, tier, back = false }, rand = Math.random
   if (f.day.key !== key) f.day = { key, n: 0 };
   const worth = Math.round(SELL[tier] * fade(f.day.n, CATCH_FULL, CATCH_FLOOR));
   f.day.n++;
-  if (state.farm && state.farm.bait > 0) { state.farm.bait--; state.farm.at = Math.floor(now.getTime() / 1000); } // (one bait a fish)
+  if (state.farm && state.farm.bait > 0) { // (one bait a fish: the kind picked first, fishspots.js)
+    if (spotsOn()) spendBait(state, f.bait);
+    state.farm.bait--;
+    state.farm.at = Math.floor(now.getTime() / 1000);
+  }
   const fish = { sp, t: tier, cm: lengthOf(sp, tier, rand), w: worth };
   const mask = f.dex[sp] || 0;
   const newKind = !mask;

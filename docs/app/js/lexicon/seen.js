@@ -71,6 +71,12 @@ export async function seenOf(words, lang) {
   return out;
 }
 
+/** Which of these lexeme keys are in the seen list: a Set of them (empty when the list can't be had). */
+export async function seenKeys(keys) {
+  try { await loadKnown(); } catch { return new Set(); }
+  return new Set((keys || []).filter((k) => known.has(k)));
+}
+
 export async function markLexemes(items) {
   items = (items || []).filter((it) => it && it.key);
   const fresh = [];

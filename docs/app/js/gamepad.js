@@ -104,6 +104,16 @@ export function controllerArea(area, handlers) {
   };
 }
 
+/**
+ * The game's choices (its gold rings, game/cue-ui.js): Y opens the next one's box, wherever no screen has Y for
+ * itself (a card's front; on its back Y plays the sentence). `h`: {can, run, hint}; returns the function that takes it back.
+ */
+let choices = null;
+export function padChoices(h) {
+  choices = h;
+  return () => { if (choices === h) choices = null; };
+}
+
 /** Is the controller the last thing the learner used (not the mouse, a finger or the keys)? */
 export const padInUse = () => inUse && rawPads().length > 0;
 
@@ -395,7 +405,9 @@ const BOXES = [".fix-back", ".tour", ".modal-back", "#ctxmenu:not([hidden])", ".
 
 /** The box open over the page, if any (the one on top): the controller moves inside it only. */
 function overlay() {
-  const all = Array.from(document.querySelectorAll(BOXES)).filter((el) => el.getClientRects().length);
+  // (a game's page with the reviewer docked in it, the farm or the fishing pond, is the reviewer's screen, not a box
+  // over it: its cards take A and the answer buttons as the plain reviewer's do; a choice box opened over it is one)
+  const all = Array.from(document.querySelectorAll(BOXES)).filter((el) => el.getClientRects().length && !dockedIn(el));
   if (!all.length) return null;
   // the one drawn last is on top (a guide opened from a popup; a box inside another comes after it)
   return all[all.length - 1];
@@ -558,7 +570,15 @@ function visible(el, offscreen = false) {
 }
 
 /** Where the highlight can go now: the box on top, else the review cards, else the page. */
-const padRoot = () => overlay() || document.querySelector(".rv") || document;
+/** Is `el` a game's page with the reviewer docked in it (game/reviewplay.js)? */
+function dockedIn(el) { return el.classList.contains("live-wrap") && !!el.querySelector(".rv.rv-docked"); }
+/** Where the highlight moves: the box on top, else the reviewer (docked: the whole game page, its buttons too). */
+const padRoot = () => {
+  const box = overlay();
+  if (box) return box;
+  const rv = document.querySelector(".rv");
+  return rv ? (rv.classList.contains("rv-docked") && rv.closest(".live-wrap")) || rv : document;
+};
 
 /** A radio or tick box drawn as its label (Settings → Theme, the transcription choices): the label is what is pressed. */
 function hiddenChoice(label) {
@@ -949,6 +969,7 @@ const GENERAL = {
   pageUp: () => pageJump(-1), pageDown: () => pageJump(1),
   scrollUp: () => {}, scrollDown: () => {},
   guide: { can: () => !!guideButton(), run: () => guideButton().click() },
+  choice: { can: () => !!choices && !!choices.can(), run: () => choices.run(), hint: () => (choices && choices.hint ? choices.hint() : undefined) },
 };
 
 /** What padscreens.js may use to do its screens' actions. */

@@ -67,6 +67,8 @@
 .cv2-hero-m { color: var(--ink-2); margin: var(--s-4) 0 0; }
 .cv2-example { margin-top: var(--s-24); padding-inline-start: var(--s-16); border-inline-start: 2px solid var(--teal); }
 .cv2-studied { font-family: var(--ar-font); font-size: var(--fs-20); line-height: var(--lh-text); }
+/* a right-to-left line (Arabic, Persian) takes its own line, so it starts from the right */
+.cv2-studied > .cv-line[dir="rtl"], .cv2-hero > .cv-line[dir="rtl"] { display: block; }
 .cv2-meaning { color: var(--ink-2); font-size: var(--fs-14); margin: var(--s-4) 0 0; }
 .cv2-meaning[hidden] { display: none; }
 .cv2-tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-4); margin-top: var(--s-4); margin-inline-start: calc(-1 * var(--s-8)); }
@@ -151,6 +153,11 @@
 .cv2-why { margin: var(--s-12) 0 0; padding-inline-start: var(--s-16); display: grid; gap: var(--s-4); font-size: var(--fs-14); }
 .cv2-why-note { display: flex; align-items: flex-start; gap: var(--s-4); margin: var(--s-8) 0 0; font-size: var(--fs-12); color: var(--ink-2); }
 .cv2-why-note .ic { flex: none; margin-top: var(--s-4); }
+/* a guided task (rails.js guidedChecks): what Tamkeen checked for sure, under the answer */
+.cv2-checks { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-4); font-size: var(--fs-14); color: var(--ink-2); }
+.cv2-checks li { display: flex; align-items: flex-start; gap: var(--s-8); }
+.cv2-checks li .ic { flex: none; margin-top: var(--s-4); }
+.cv2-checks li.ok .ic { color: var(--teal); }
 .cv2-better-tools { margin-top: var(--s-12); padding-top: var(--s-8); border-top: 1px solid var(--line); }
 .cv2-better-tools .cv2-reject { margin-inline-start: auto; }
 .cv2-said { margin-top: var(--s-8); }

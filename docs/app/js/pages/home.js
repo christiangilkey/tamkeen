@@ -51,6 +51,12 @@ export async function render(view) {
   </div>`));
   // Tamkeen's creator only (prototype "creator_bar"): people online and the nearest limit (components/creatorbar.js).
   if (feature("creator_bar")) creatorBar(view.querySelector("#home-creator"));
+  // With no greeting, no streak and nothing in progress the hero is empty, but it would still hold one of Home's gaps
+  // open above the game: hidden then (the owner's phone, 2026-11-30: a dark band over the cottage).
+  const tidyHero = () => {
+    const hero = view.querySelector(".hero"), streak = view.querySelector("#hero-streak"), main = view.querySelector(".hero-main");
+    if (hero && streak && main) hero.hidden = !greet && streak.hidden && main.hidden;
+  };
   // A class invitation waiting for me is said here, where a student looks (dliclass.js noticeInvites).
   if (feature("class_tab")) import("../dliclass.js").then(({ noticeInvites }) => noticeInvites()).catch(() => {});
   // Gifts from Tamkeen's creator waiting for me are added to my game (prototype "owner_gifts": giftsync.js).
@@ -70,6 +76,7 @@ export async function render(view) {
     el.setAttribute("aria-label", label);
     // (one streak, prototype "one_streak": it sits in the game's bar instead, beside coins and gems: game/habitat.js)
     el.hidden = feature("one_streak") && gameOn();
+    tidyHero();
   }).catch(() => {});
   // The creature's habitat lives at the bottom of Home (unless the game is switched off in Settings).
   if (gameOn()) view.querySelector("#habitat").append(habitat().el);
@@ -92,6 +99,7 @@ export async function render(view) {
     // (no "Start here" block with Basics, a video and a podcast for a new learner either: the owner, 2026-11-28,
     // "This section can be removed from games"; the Content tab is where to start)
     view.querySelector(".hero-main").hidden = true; // ("caught up" is the Library's to say now)
+    tidyHero();
     more.remove(); // (empty: no gap left where it was)
   } else {
     main.append(h(`<div class="caught-up">

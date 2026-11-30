@@ -10,6 +10,8 @@
 import { api, esc, h, on, toast, platform, buzz, reelSurface, fmtDuration, openInstagramSignIn } from "../app.js";
 import { voiceNewCard } from "../voiceplay.js";
 import { icon } from "../icons.js";
+import { lineBack, lineNext } from "../sentencestart.js";
+import { t } from "../i18n.js";
 import { activeWordIndex, isPunctuated, spokenSentence, formatTime, EDGE_PUNCT } from "../wordlookup.js";
 import { episodeLanguage, gap, joinWords, langInfo, regroupWords, vocabFromDefinition } from "../languages.js";
 import { createWordBubble } from "../components/wordbubble.js";
@@ -532,9 +534,9 @@ async function renderPlayer(view, { query }) {
         <div class="rc-btnrow">
           <span class="rc-side" id="rc-left"></span>
           <span class="rc-mid">
-            <button type="button" id="rc-back" title="Back 5 seconds">⟲ 5s</button>
+            <button type="button" id="rc-back" class="by-line" title="Previous line" aria-label="Previous line">${icon("lineprev", 18)}</button>
             <button type="button" id="rc-play" class="play primary" title="Play / pause">▶</button>
-            <button type="button" id="rc-fwd" title="Forward 5 seconds">5s ⟳</button>
+            <button type="button" id="rc-fwd" class="by-line" title="Next line" aria-label="Next line">${icon("linenext", 18)}</button>
           </span>
           <span class="rc-side" id="rc-right"></span>
         </div>
@@ -726,8 +728,38 @@ async function renderPlayer(view, { query }) {
     noClip();
     surface.do(playing ? "pause" : "play");
   };
-  $("#rc-back").onclick = () => (dict ? dict.back() : last && jumpTo(last.t - 5));
-  $("#rc-fwd").onclick = () => (dict ? dict.next() : last && jumpTo(last.t + 5));
+  // Back and forward go by line where the reel has words (the owner, 2026-11-30: "back one would go to the line that
+  // was shown previously, and forward one would show the next line"): Back to the start of the line being heard if
+  // more than 1.5 s into it, else the line before; Forward to the next line, nothing after the last. A reel with no
+  // words yet, 5 seconds as before. (Typing what you hear: by the piece.)
+  /** The start of each of this reel's lines. */
+  const lineStartsNow = () => {
+    if (!cur) return [];
+    const out = [];
+    for (let k = 0; k < cur.starts.length; k++) if (k === 0 || cur.segOf[k] !== cur.segOf[k - 1]) out.push(cur.starts[k]);
+    return out;
+  };
+  const stepBack = () => {
+    if (!last) return;
+    const ls = lineStartsNow();
+    jumpTo(ls.length ? lineBack(ls, last.t) : last.t - 5);
+  };
+  const stepFwd = () => {
+    if (!last) return;
+    const ls = lineStartsNow();
+    if (!ls.length) { jumpTo(last.t + 5); return; }
+    const to = lineNext(ls, last.t);
+    if (to !== null) jumpTo(to);
+  };
+  $("#rc-back").onclick = () => (dict ? dict.back() : stepBack());
+  $("#rc-fwd").onclick = () => (dict ? dict.next() : stepFwd());
+  /** The two buttons as this reel has them: line icons, or "5s" for a reel without words. */
+  function paintSteps() {
+    const byLine = !!(cur && cur.starts.length);
+    const set = (b, html, title) => { b.innerHTML = html; b.title = title; b.setAttribute("aria-label", title); b.classList.toggle("by-line", byLine); };
+    if (byLine) { set($("#rc-back"), icon("lineprev", 18), t("Previous line")); set($("#rc-fwd"), icon("linenext", 18), t("Next line")); }
+    else { set($("#rc-back"), "⟲ 5s", t("Back 5 seconds")); set($("#rc-fwd"), "5s ⟳", t("Forward 5 seconds")); }
+  }
   $("#rc-seek").addEventListener("input", (e) => { dragging = true; $("#rc-cur").textContent = formatTime(Number(e.target.value)); });
   $("#rc-seek").addEventListener("change", (e) => { dragging = false; jumpTo(Number(e.target.value)); });
   function paintControls(s) {
@@ -908,6 +940,7 @@ async function renderPlayer(view, { query }) {
         // every form of that word "seen" (js/lexicon/seen.js).
         seen = seenWords({ tokens: W.text, lang, els: cur.els });
       }
+      paintSteps(); // (before typing opens again: it keeps these to put back)
       if (dictOn && cur && !dict) { openDictation(false); dictWaiting = !!dict; } // (its first piece plays once the reel is loaded)
     }
     if (!surface) {
@@ -1012,12 +1045,6 @@ async function renderPlayer(view, { query }) {
   document.addEventListener("pointerdown", onOutside);
 
   // ----- game controller (gamepad.js; Settings → Controller) -----
-  const lineStartsNow = () => {
-    if (!cur) return [];
-    const out = [];
-    for (let k = 0; k < cur.starts.length; k++) if (k === 0 || cur.segOf[k] !== cur.segOf[k - 1]) out.push(cur.starts[k]);
-    return out;
-  };
   const lineAt = (ls, t) => { let k = 0; while (k + 1 < ls.length && ls[k + 1] <= t + 0.05) k++; return k; };
   const wordNow = () => (!cur || !cur.starts.length ? -1
     : curIdx >= 0 ? curIdx : Math.max(0, activeWordIndex(cur.starts, cur.ends, (last ? last.t : 0) + 0.01, 1e9)));
@@ -1048,8 +1075,9 @@ async function renderPlayer(view, { query }) {
       if (cursor.stepOut(t.i, t.j, dir)) cursor.pick();
     },
     playPause: () => $("#rc-play").click(),
-    back5: () => $("#rc-back").click(),
-    fwd5: () => $("#rc-fwd").click(),
+    // (the controller's LT / RT stay 5 seconds, as Settings → Controller says: line by line has its own buttons)
+    back5: () => (dict ? dict.back() : last && jumpTo(last.t - 5)),
+    fwd5: () => (dict ? dict.next() : last && jumpTo(last.t + 5)),
     prevLine: () => { const ls = lineStartsNow(); if (ls.length && last) jumpTo(ls[Math.max(0, lineAt(ls, last.t) - 1)]); },
     nextLine: () => { const ls = lineStartsNow(); const k = last ? lineAt(ls, last.t) + 1 : 0; if (k < ls.length) jumpTo(ls[k]); },
     replayLine: () => {

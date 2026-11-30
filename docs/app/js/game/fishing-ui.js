@@ -26,7 +26,7 @@ import { dayNumber as reviewDay } from "../review/fsrs.js";
 import { HABITAT, TYPES } from "./data.js";
 import { describe } from "./genome.js";
 import { dayNumber, markDue, pickQuestion } from "./rules.js";
-import { FRAME, animAt, beastHeight, beastOrigin, composeCreature, drawLiving, drawingOf, dressEgg, icon, loadImage } from "./render.js";
+import { FRAME, animAt, artReady, beastHeight, beastOrigin, composeCreature, drawLiving, drawingOf, dressEgg, icon, loadImage, sceneGate } from "./render.js";
 import { getGame, saveGame, sfx, trackStudy } from "./game.js";
 import { battleDictionary } from "./battle-ui.js";
 import { DUE_LUCK, EPIC, GOLDEN_LUCK, TIERS, golden, isBoss } from "./loot.js";
@@ -34,17 +34,24 @@ import { reveal } from "./reveal.js";
 import { RODS, SHADOWS, isGuardian } from "./fishdata.js";
 import { feature } from "../prototype.js";
 import {
-  canFish, classify, upgradeReady, escape, escapedIn, fightLength, fishById, fishingOf, hook, land, luckOf, nextShadows, pickKind, pondById, pondNeed, pondShadows, pondWords,
+  canFish, classify, upgradeReady, escape, escapedIn, fightLength, fishById, fishingOf, hook, kindOdds, land, luckOf, nextShadows, pickKind, pondById, pondNeed, pondShadows, pondWords,
   questionFor, record, roundOf, tierOfRoll, turnTaken, PONDS,
 } from "./fishing.js";
 import { SPRITE, fishPicture, fishSprite, fishTile } from "./fishart.js";
+import { BAITS, SPOTS, baitOffer, baitsOf, spotById, spotOffer, spotsOn } from "./fishspots.js";
+import { shownCues } from "./cue.js";
+import { listOf, markCue, openCueBox, ringsFor } from "./cue-ui.js";
 import { rollTier } from "./farm.js";
 import { dockReview } from "./reviewplay.js";
 import { PRACTICE_TOP_TIER, practiceTurn } from "./spotcheck.js";
 import { BOAT_ART, BOAT_DECK, BOAT_LINE, boatBob, boatOn, byBoat, tripAt, tripKind } from "./boat.js";
 import { boatLightsAt, drawBoat } from "./boat-ui.js";
-import { SCENE_LIGHTS, darkAt, hourOf, lookMix, nightShare, paintedAs, rainyOn, relightHex } from "./daylight.js";
-import { drawBackdrop, glows, nightShade, rainDrops, rainShade } from "./daylight-ui.js";
+import { NIGHT_DARK, SCENE_LIGHTS, darkAt, hourOf, lookMix, nightShare, paintedAs, rainyOn, relightHex } from "./daylight.js";
+import { calm, drawBackdrop, glows, nightShade, rainDrops, rainShade } from "./daylight-ui.js";
+import { spotOf, spotWeather } from "./pondscenes.js";
+import { makeScene } from "./pondscene-ui.js";
+import { FRAME_MIN_MS, frameWatch, gradeAt, lightingLevel, stepDown } from "./lighting.js";
+import { finish as lightFinish, halos, lightMap } from "./lighting-ui.js";
 
 const W = 320;
 const H = 180;
@@ -149,10 +156,12 @@ export function openPond(opts = {}) {
     <div class="fish-top">
       <button type="button" class="fish-pond" title="Change pond"><i class="fish-swatch"></i><span class="fish-pond-name"></span>${lineIcon("chevron", 16)}</button>
       <span class="fish-chips">
-        <span class="fish-chip fish-due" title="Words due for review: each one is a fish">${icon("fish_shadow")}<b></b></span>
+        <button type="button" class="fish-chip fish-due" title="Words due for review: each one is a fish">${icon("fish_shadow")}<b></b></button>
         <button type="button" class="fish-chip fish-luck" title="How lucky a cast is here">${icon("luck")}<b translate="no"></b></button>
-        <button type="button" class="fish-chip fish-pearls" data-cur="pearls" title="Pearls: tap to see how to get them">${icon("pearl")}<b translate="no"></b></button>
-        <span class="fish-chip fish-golden" hidden title="Golden hour: triple luck">${icon("star")}<b translate="no"></b></span>
+        <button type="button" class="fish-chip fish-pearls" data-cur="pearls" data-cur-own title="Pearls: tap to see how to get them">${icon("pearl")}<b translate="no"></b></button>
+        <span class="fish-chip fish-golden" hidden title="Luck charm: triple luck">${icon("star")}<b translate="no"></b></span>
+        <button type="button" class="fish-chip fish-where" hidden title="Where to cast">${icon("fishing")}<b></b></button>
+        <button type="button" class="fish-chip fish-bait" hidden title="Bait">${icon("food_berry")}<b translate="no"></b></button>
       </span>
       <button type="button" class="fish-basket">${icon("basket")}<b translate="no"></b><span class="fish-basket-word">Upgrades</span><i class="fish-basket-dot" hidden></i></button>
       <button type="button" class="ghost icon fish-close" title="Close" aria-label="Close">${icon("close")}</button>
@@ -173,6 +182,9 @@ export function openPond(opts = {}) {
   const canvas = $("canvas");
   const main = canvas.getContext("2d");
   main.imageSmoothingEnabled = false;
+  // (a frame is shown only once the spot, the dock and the creature are all in: render.js sceneGate; the owner's creature
+  // stood on the water at Lantern Bay, the dock not loaded yet)
+  const frameGate = sceneGate(canvas);
   let ctx = main; // (what is drawn on: the canvas, or `front` while the dock, boat and creature are drawn after dark)
   // After dark and on a rainy day the dock, the boat and the creature are drawn here first and shaded as the village
   // shades them, then laid on the scene (the fish shadows, the line, the bobber and a fish caught stay clear).
@@ -197,6 +209,16 @@ export function openPond(opts = {}) {
   const sc = { mode: "idle", t0: performance.now(), bob: null, cast: null, shadows: [], target: null, drops: [], rings: [], fish: null, emote: null, aura: null };
   const setMode = (m) => { sc.mode = m; sc.t0 = performance.now(); if (!closed && wrap.isConnected) hint(); };
   const art = {};
+  // A catch that is my biggest this week is sent at once (the owner, 2026-11-30: "It doesn't look like the weekly fish
+  // got added, and I've caught many fish today, but nothing's showing there"): it used to wait for the village to be
+  // opened again, and the trophy post at the pier had already asked by then. A few seconds after the last one, so a
+  // run of ever bigger fish is one send.
+  let shareTimer = 0;
+  const shareCatch = (got) => {
+    if (!got || !got.weekBest) return;
+    clearTimeout(shareTimer);
+    shareTimer = setTimeout(() => { import("./friends-game.js").then((m) => m.publishNow(true)).catch(() => {}); }, 2500);
+  };
   let waters = {}; // the pond's water in each look (waterArt), painted when first needed
   const waterLook = (look) => waters[look] || (waters[look] = waterArt(pond, look));
   const look = describe(game.creature);
@@ -204,9 +226,43 @@ export function openPond(opts = {}) {
   let eggPic = null;
   let frames = {};
 
-  for (const [key, file] of [["dock", "fish/dock.png"], ["bobber", "fish/bobber.png"], ["exclaim", "fx/emote_exclaim.png"], ["sweat", "fx/emote_sweat.png"],
-    ["love", "fx/emote_love.png"], ["shadow", "fx/shadow_m.png"], ["rain", "habitat/rain.png"], ...(boat ? [["boat", BOAT_ART]] : [])]) loadImage(file).then((img) => { art[key] = img; });
+  const OWN_ART = [["dock", "fish/dock.png"], ["bobber", "fish/bobber.png"], ["exclaim", "fx/emote_exclaim.png"], ["sweat", "fx/emote_sweat.png"],
+    ["love", "fx/emote_love.png"], ["shadow", "fx/shadow_m.png"], ["rain", "habitat/rain.png"], ...(boat ? [["boat", BOAT_ART]] : [])];
+  for (const [key, file] of OWN_ART) loadImage(file).then((img) => { art[key] = img; });
+  const ownFiles = OWN_ART.map(([, f]) => f);
+  // The spot as a place in the village's style (prototype "pond_rework", pondscenes.js): its ground, props and weather
+  // drawn by pondscene-ui.js, lit by the lighting (lighting-ui.js) as the village is. null: the old backdrop (the
+  // prototype off, or a spot not built yet).
+  let scene = null;
+  let lightLv = "off", lightLvAt = -1e9;
+  // (a device too slow for the lit scene steps the lighting down a level, as in the village: lighting.js frameWatch;
+  // the level is the device's, so the village is lighter for it too)
+  const lightWatch = frameWatch();
+  let litNow = false, framePrev = 0;
+  const lightLevelNow = (now) => {
+    if (now - lightLvAt > 1000) { lightLvAt = now; lightLv = feature("hd_lighting") ? lightingLevel() : "off"; }
+    return lightLv;
+  };
+  /** The lit scene: the time of day's colour and every lamp's light over all that is drawn so far (the bank, the water,
+   * the fish, the dock, the creature), then the spot's own coloured lights, the rain's grey, and the lamps' halos. In
+   * the grotto it is always night. `lamps`: [x, y, r, strength, ground line?] */
+  function lightScene(lamps, hour, gloom, rain, now, still, lv) {
+    const spot = scene ? scene.spot : {}, cave = !!spot.dark, k = Math.min(1, gloom / NIGHT_DARK);
+    // (the spot's coloured lights, crystals and the blue caps, are lights like any lamp, in their own colour: they
+    // light the ground and whoever stands near, lighting-ui.js)
+    const all = [...lamps, ...(spot.glows || []).map(([x, y, r, a, rgb]) => [x, y, r, a, undefined, rgb])];
+    // (an old backdrop, not reworked yet, is painted dark for the night already: its night light is lifted halfway to
+    // plain, so the night isn't darkened twice)
+    const old = scene ? null : gradeAt(hour).amb.map((v) => Math.round(v + (255 - v) * 0.5 * nightShare(hour)));
+    lightMap(ctx, { w: W, h: H, cam: 0, hour: cave ? 22.5 : hour, lights: all.map(([x, y, r, a, gy, rgb]) => [x, y, r, a * k, gy, rgb]), share: cave ? 1 : nightShare(hour),
+      rain, now, calm: still, lv, ...(spot.ambient ? { ambient: spot.ambient } : old ? { ambient: old } : {}) });
+    if (rain) rainShade(ctx, 0, 0, W, H);
+    halos(ctx, all, k);
+  }
   function loadScene() {
+    const spot = spotOf(pondId), at = pondId;
+    scene = spot ? makeScene(at, spot, () => closed || pondId !== at) : null;
+    if (scene) return;
     for (const layer of HABITAT.layers) { art[layer] = null; loadImage(`habitat/${pond.scene}/${layer}.png`).then((img) => { if (!closed) art[layer] = img; }); }
   }
   loadScene();
@@ -243,7 +299,53 @@ export function openPond(opts = {}) {
     const left = golden(game);
     $(".fish-golden").hidden = !left;
     if (left) $(".fish-golden b").textContent = `${Math.floor(left / 60000)}:${String(Math.floor((left % 60000) / 1000)).padStart(2, "0")}`;
+    paintChoices();
   }
+  // ----- where to cast and which bait (prototype "fish_spots", fishspots.js), and their rings (prototype "decision_cues") -----
+  // Both only change which kind of fish bites. Nobody has to choose: the pond plays as before, and a ring shows only when
+  // a choice would clearly help (a kind of fish never caught here becomes likelier).
+  let offers = { spot: null, bait: null };
+  function paintChoices() {
+    const on = spotsOn();
+    const where = $(".fish-where"), bait = $(".fish-bait");
+    where.hidden = !on;
+    const b = on ? baitsOf(game) : null;
+    const total = b ? b.plain + BAITS.reduce((n, k) => n + b[k.id], 0) : 0;
+    bait.hidden = !on || !total;
+    if (!on) { ringsFor($(".fish"), []); return; }
+    const s = spotById(F.spot);
+    where.querySelector("b").textContent = s.id ? t(s.name) : "";
+    where.title = `${t("Where to cast")}: ${t(s.name)}`;
+    const picked = BAITS.find((k) => k.id === F.bait && b[k.id] > 0);
+    bait.querySelector("b").textContent = `×${picked ? b[picked.id] : total}`;
+    bait.title = picked ? `${t("Bait")}: ${t(picked.name)}` : `${t("Bait")}: ${t("Any bait")}`;
+    const shown = shownCues([spotOffer(game, pondId, kindOdds), total ? baitOffer(game, pondId, kindOdds) : null]);
+    offers = { spot: shown.find((o) => o.kind === "spot") || null, bait: shown.find((o) => o.kind === "bait") || null };
+    markCue(where, offers.spot);
+    markCue(bait, offers.bait);
+    ringsFor($(".fish"), [offers.spot && { key: offers.spot.key, open: () => where.click() }, offers.bait && { key: offers.bait.key, open: () => bait.click() }].filter(Boolean)); // (a controller's Y)
+  }
+  /** What a suggestion is for: the fish never caught here that it makes likelier. */
+  const missingLine = (o) => t("More of the fish you haven't caught here yet: {0}", listOf(o.missing.slice(0, 3).map((f) => t(f.name))));
+  function choose(field, id) {
+    F[field] = id;
+    saveGame();
+    sfx("tick");
+    refresh(); // (the shadows swimming now are picked again by the new odds)
+  }
+  $(".fish-where").onclick = () => {
+    const o = offers.spot;
+    openCueBox({ host: $(".fish"), key: o ? o.key : "", title: t("Where to cast"), text: t("Only which kind of fish bites changes."),
+      options: SPOTS.map((s) => ({ label: t(s.name), sub: o && o.pick === s.id ? missingLine(o) : t(s.text), on: spotById(F.spot).id === s.id, run: () => choose("spot", s.id) })) });
+  };
+  $(".fish-bait").onclick = () => {
+    const o = offers.bait;
+    const b = baitsOf(game);
+    const opts = BAITS.filter((k) => b[k.id] > 0).map((k) => ({ label: `${t(k.name)} ×${b[k.id]}`, sub: o && o.pick === k.id ? missingLine(o) : t(k.text), on: F.bait === k.id,
+      run: () => choose("bait", k.id) }));
+    opts.push({ label: t("Any bait"), sub: t("The pond's usual mix."), on: !BAITS.some((k) => k.id === F.bait && b[k.id] > 0), run: () => choose("bait", "") });
+    openCueBox({ host: $(".fish"), key: o ? o.key : "", title: t("Bait"), text: t("Any bait brings a little more luck. Each kind pulls toward its own fish."), options: opts });
+  };
   function hint() {
     const el = $(".fish-hint");
     const cast = $(".fish-cast");
@@ -496,25 +598,49 @@ export function openPond(opts = {}) {
       sfx("tick");
       hint();
     }
+    const t0 = performance.now();
     draw(now);
+    if (litNow && !document.hidden && framePrev && lightWatch.add(now - framePrev, performance.now() - t0)) { stepDown(); lightLvAt = -1e9; }
+    framePrev = now;
   }
 
   function draw(now) {
     ctx = main;
+    frameGate.begin(pondId, now);
+    // (the spot's ground and pieces, the old backdrop's layers, the dock and the pond's own pictures)
+    if (scene ? !scene.ready() : HABITAT.layers.some((l) => art[l] === null)) frameGate.miss();
+    if (!artReady(ownFiles)) frameGate.miss();
+    try { drawFrame(now); } finally { frameGate.end(now); }
+  }
+  function drawFrame(now) {
     ctx.setTransform(S, 0, 0, S, 0, 0);
     ctx.clearRect(0, 0, W, H);
     // The village's day and night (daylight.js, the same clock): the backdrops are drawn by night, so by day they are
     // relit with the village's blue sky, at dusk the sky goes warm and the lights come on, at night they are as drawn,
     // their lamps glowing; the water follows. On a rainy day, the village's grey sky (not over the fish).
-    const hour = hourOf(), dark = darkAt(hour), mix = lookMix(nightShare(hour)), rain = rainyOn();
+    const hour = hourOf(), dark = darkAt(hour), mix = lookMix(nightShare(hour));
+    const wx = scene ? spotWeather(scene.spot, new Date(), dark) : null, rain = wx ? wx.rain : rainyOn(), still = calm();
+    const gloom = scene && scene.spot.dark ? NIGHT_DARK : dark; // (the grotto: always dark)
+    const lv = lightLevelNow(now), lit = lv !== "off"; // (the old backdrops lit too: the owner, 2026-11-30, "all the lighting effects should be present during the mini games")
+    litNow = lit;
+    if (scene) { // (prototype "pond_rework": the spot's own ground and water; unlit devices get the village's flat shade)
+      scene.draw(ctx, now, { night: gloom > 0, calm: still });
+      if (!lit && gloom > 0) nightShade(ctx, 0, 0, W, H, gloom);
+      if (!lit && rain) rainShade(ctx, 0, 0, W, H);
+      if (!lit) glows(ctx, scene.spot.lights.map(([x, y, r, a]) => [x, y, r, a]), gloom); // (lighting off: the spot's lamps, windows and lighthouse as the village's plain warm glow, as the old backdrops' were)
+      if (!lit) scene.glow(ctx, Math.min(1, gloom / NIGHT_DARK)); // (lighting off: the crystals and blue caps as a plain glow)
+      const hit = scene.drop(now, wx, still);
+      if (hit) sc.rings.push({ x: hit.x, y: hit.y, r: 1, life: 0.7 });
+    } else {
     if (!drawBackdrop(ctx, HABITAT.layers.map((l) => art[l]), mix, 0, -LIFT, HABITAT.layers.slice(1).map((l) => paintedAs(pond.scene, l)))) for (const layer of HABITAT.layers) if (art[layer]) ctx.drawImage(art[layer], 0, -LIFT);
-    glows(ctx, (SCENE_LIGHTS[pond.scene] || []).map(([x, y, r, a]) => [x, y - LIFT, r, a]), dark);
+    if (!lit) glows(ctx, (SCENE_LIGHTS[pond.scene] || []).map(([x, y, r, a]) => [x, y - LIFT, r, a]), dark); // (lit: they are lights in the light map, with halos)
     if (mix.t < 1) ctx.drawImage(waterLook(mix.from), 0, WATER_Y);
     if (mix.t > 0) { ctx.globalAlpha = mix.t < 1 ? mix.t : 1; ctx.drawImage(waterLook(mix.to), 0, WATER_Y); ctx.globalAlpha = 1; }
-    if (rain) rainShade(ctx, 0, 0, W, H);
+    if (rain && !lit) rainShade(ctx, 0, 0, W, H); // (lit: over the whole lit scene, lightScene)
+    }
     // glints: short light dashes drifting on the water, fewer far away
     const gold = golden(game) > 0;
-    ctx.fillStyle = gold ? "#ffd75c" : relightHex(pond.water[3], mix.t < 0.5 ? mix.from : mix.to);
+    ctx.fillStyle = gold ? "#ffd75c" : scene ? pond.water[3] : relightHex(pond.water[3], mix.t < 0.5 ? mix.from : mix.to);
     for (let i = 0; i < (gold ? 52 : 34); i++) {
       const y = WATER_Y + 3 + ((i * 37) % (H - WATER_Y - 5));
       const drift = (now / (60 + (i % 5) * 22) + i * 53) % (W + 40);
@@ -535,7 +661,7 @@ export function openPond(opts = {}) {
     ctx.globalAlpha = 1;
 
     // the dock, or at a pond reached by boat the steam boat (prototype "boat"), the creature on its foredeck
-    const shaded = dark > 0 || rain; // (drawn on `front`, then shaded and laid on the scene: below)
+    const shaded = !lit && (gloom > 0 || rain); // (drawn on `front`, then shaded and laid on the scene: below; with the lighting, the light map does it)
     if (shaded) { fctx.setTransform(1, 0, 0, 1, 0, 0); fctx.clearRect(0, 0, front.width, front.height); fctx.setTransform(S, 0, 0, S, 0, 0); ctx = fctx; }
     const lights = [];
     stand.x = CX;
@@ -544,7 +670,11 @@ export function openPond(opts = {}) {
       const going = !!trip;
       const bx = going ? tripAt(trip, now, BOAT_REST, W).x : BOAT_REST;
       const top = BOAT_WATER - BOAT_LINE + (going ? 0 : boatBob(now));
-      drawBoat(ctx, art.boat, bx, top, now, going);
+      if (art.boat) drawBoat(ctx, art.boat, bx, top, now, going);
+      else { // (its picture not here yet, or lost: a plain hull, so the creature never stands on bare water)
+        ctx.fillStyle = "#7a4e2c"; ctx.fillRect(bx + 6, top + BOAT_DECK.y, BOAT_DECK.x + 12, 4);
+        ctx.fillStyle = "#46291a"; ctx.fillRect(bx + 10, top + BOAT_DECK.y + 4, BOAT_DECK.x + 4, BOAT_LINE - BOAT_DECK.y - 4);
+      }
       stand.x = bx + BOAT_DECK.x;
       stand.y = top + BOAT_DECK.y;
       lights.push(...boatLightsAt(bx, top).slice(0, 2)); // (its cabin's windows, as in the village; the bow lantern is behind the creature here)
@@ -568,10 +698,12 @@ export function openPond(opts = {}) {
     hand[0] += lean; hand[1] -= hop;
     if (isEgg) {
       const wobble = sc.mode === "fight" || sc.mode === "card" ? Math.sin(now / 60) : 0;
+      if (!eggPic) frameGate.miss();
       if (eggPic && !boat) ctx.drawImage(eggPic, Math.round(CX - eggPic.width / 2 + wobble), FEET_Y - eggPic.height - hop);
       else if (eggPic) { ctx.save(); ctx.translate(stand.x + wobble, stand.y - hop); ctx.scale(K, K); ctx.drawImage(eggPic, -Math.round(eggPic.width / 2), -eggPic.height); ctx.restore(); }
     } else {
       const frame = creatureFrame(pose);
+      if (!frame) frameGate.miss();
       if (frame) {
         ctx.save();
         ctx.translate(stand.x + lean, stand.y - hop);
@@ -584,7 +716,7 @@ export function openPond(opts = {}) {
     if (shaded) { // the village's night shade and rainy grey on just what was drawn, then onto the scene, the lights over it
       fctx.setTransform(1, 0, 0, 1, 0, 0);
       fctx.globalCompositeOperation = "source-atop";
-      nightShade(fctx, 0, 0, front.width, front.height, dark);
+      nightShade(fctx, 0, 0, front.width, front.height, gloom);
       if (rain) rainShade(fctx, 0, 0, front.width, front.height);
       fctx.globalCompositeOperation = "source-over";
       ctx = main;
@@ -592,8 +724,9 @@ export function openPond(opts = {}) {
       ctx.drawImage(front, 0, 0);
       ctx.setTransform(S, 0, 0, S, 0, 0);
     }
-    glows(ctx, lights, dark);
-    if (!aboard()) glows(ctx, [[DOCK[0] + DOCK_LAMP[0], DOCK[1] + DOCK_LAMP[1], 24, 0.55]], dark); // (the dock's lamp post, warm as the village's)
+    if (lit) lightScene([...(scene ? scene.spot.lights : (SCENE_LIGHTS[pond.scene] || []).map(([x, y, r, a]) => [x, y - LIFT, r, a])), ...lights, ...(aboard() ? [] : [[DOCK[0] + DOCK_LAMP[0], DOCK[1] + DOCK_LAMP[1], 24, 0.55, FEET_Y]])], hour, gloom, rain, now, still, lv);
+    else glows(ctx, lights, gloom);
+    if (!lit && !aboard()) glows(ctx, [[DOCK[0] + DOCK_LAMP[0], DOCK[1] + DOCK_LAMP[1], 24, 0.55]], gloom); // (the dock's lamp post, warm as the village's)
     // the line and the bobber
     if (sc.mode === "cast" && sc.bob) {
       const q = clamp((p - 0.36) / 0.5, 0, 1);
@@ -647,7 +780,17 @@ export function openPond(opts = {}) {
       if (!boat) ctx.drawImage(art[sc.emote.id], ex, ey);
       else { ctx.save(); ctx.translate(Math.round(ex), Math.round(ey)); ctx.scale(K, K); ctx.drawImage(art[sc.emote.id], 0, 0); ctx.restore(); }
     }
-    if (rain) rainDrops(ctx, art.rain, 0, 0, W, H, now); // (the village's rain, over it all; still with "reduce motion")
+    if (rain) { // the village's rain, over it all (still with "reduce motion"): rings on the water, nothing on the far backdrop, the drops
+      // near a lit lamp (the scene's, the dock's) warm after dark
+      const far = nightShare(hour), src = scene ? scene.spot.lights : (SCENE_LIGHTS[pond.scene] || []).map(([x, y, r, a]) => [x, y - LIFT, r, a]);
+      const lamps = [...src.map(([x, y, r, a]) => [x, y, r, a * far]), ...(aboard() ? [] : [[DOCK[0] + DOCK_LAMP[0], DOCK[1] + DOCK_LAMP[1], 24, 0.55 * far]])];
+      rainDrops(ctx, art.rain, 0, 0, W, H, now, { surface: (x, y) => (y >= WATER_Y ? "water" : null), lights: lamps, dark: far });
+    }
+    if (scene) scene.weather(ctx, now, wx, still); // the spot's own weather (mist, fog, lightning, drips)
+    { // then the lighting's finish over the whole view (the old backdrops too)
+      const cave = !!(scene && scene.spot.dark);
+      if (lit) lightFinish(ctx, { hour: cave ? 22.5 : hour, share: cave ? 1 : nightShare(hour), cam: 0, now, calm: still, rain, lv, ...(cave ? { particles: false } : {}) }); // (no dust or fireflies in a cave)
+    }
   }
 
   // ----- casting -----
@@ -842,6 +985,7 @@ export function openPond(opts = {}) {
       const got = land(game, { pond: pondId, sp: hk.sp, tier: best, back: hk.back });
       saveGame();
       changed();
+      shareCatch(got);
       await reel(sh, hk.sp);
       if (closed) return;
       // Its tier, told by the shared reveal: a chip over the scene for the common ones, the whole scene for Epic and up.
@@ -971,7 +1115,7 @@ export function openPond(opts = {}) {
       $(".fish-act").hidden = true;
       $(".fish-foot").append(box);
       box.querySelector("button").focus({ preventScroll: true });
-      if (roll && roll.golden) say(t("Golden hour! Triple luck for 10 minutes."), 2600);
+      if (roll && roll.golden) say(t("Luck charm! Triple luck for 10 minutes."), 2600);
     });
   }
   let catchOpen = null;
@@ -1025,6 +1169,7 @@ export function openPond(opts = {}) {
       const got = land(game, { pond: pondId, sp, tier });
       saveGame();
       changed();
+      shareCatch(got);
       if (sh) sh.mode = "hooked";
       sc.emote = { id: "exclaim", until: performance.now() + 600 };
       splash(sc.bob.x, sc.bob.y, 8);
@@ -1108,6 +1253,19 @@ export function openPond(opts = {}) {
     const e = escapedIn(game, id);
     if (e) say(t("Something big got away here today. It is still out there…"), 2600);
   }
+  /** The fish count, tapped (the owner, 2026-11-30: "The fish icon doesn't seem to do anything here": it was the one
+   * chip of the three that wasn't a button): what the number is, in a box like the luck's. */
+  function dueBox() {
+    const m = openModal({ title: t("Fish in the water"), cls: "gs-detail-back" });
+    const box = h(`<div class="fish-luck-list"><div class="fish-luck-row"><span></span><b translate="no"></b></div></div>`);
+    box.querySelector("span").textContent = t("Words due for review");
+    box.querySelector("b").textContent = (info.practice ? 0 : info.due).toLocaleString(); // (the whole number: the chip stops at 99+)
+    const p = h(`<p class="gs-detail-text"></p>`);
+    p.textContent = info.practice
+      ? t("Nothing is due right now, so these are practice fish: words that aren't due yet. They carry less luck. New fish swim in as your words come due.")
+      : t("Each word that is due for review is a fish. Cast, answer its word, and you land it. When none are left you can keep playing with practice fish, which carry less luck.");
+    m.body.append(box, p);
+  }
   function luckBox() {
     const m = openModal({ title: t("Luck"), cls: "gs-detail-back" });
     const home = game.creature.type === pondId;
@@ -1126,7 +1284,7 @@ export function openPond(opts = {}) {
       box.append(r);
     }
     const p = h(`<p class="gs-detail-text"></p>`);
-    p.textContent = t("Luck makes the rarer tiers likelier. Right answers in a row add more, and so does a Golden hour. Better rods are bought with pearls, found inside rarer fish.");
+    p.textContent = t("Luck makes the rarer tiers likelier. Right answers in a row add more, and so does a Luck charm. Better rods are bought with pearls, found inside rarer fish.");
     m.body.append(box, p);
   }
 
@@ -1151,6 +1309,10 @@ export function openPond(opts = {}) {
   $(".fish-cast").onclick = () => (sc.mode === "idle" ? castAtBest() : reelIn());
   $(".fish-pond").onclick = pondBox;
   $(".fish-luck").onclick = luckBox;
+  $(".fish-due").onclick = dueBox;
+  // (the pearls' box is the currencies' own, opened from here: the game-wide tap for counters (info.js currencyTaps) is
+  // only listening once the Games screen has been shown, and the pond can be opened without it)
+  $(".fish-pearls").onclick = () => import("./info.js").then((m) => m.openCurrency("pearls", game, opts.sheet && !busy ? (tab) => { close(); opts.sheet(tab); } : null)).catch(() => {});
   $(".fish-basket").onclick = () => { if (busy) return; close(); if (opts.sheet) opts.sheet("basket"); };
   $(".fish-close").onclick = () => close();
   const onKey = (e) => {
@@ -1180,9 +1342,11 @@ export function openPond(opts = {}) {
   let raf = 0;
   let last = performance.now();
   let hudAt = 0;
-  function loop() {
+  let lastTs = -1e9;
+  function loop(ts) {
     if (closed) return;
     raf = requestAnimationFrame(loop);
+    if (ts != null) { if (ts - lastTs < FRAME_MIN_MS) return; lastTs = ts; } // (60 a second at most: a 120 Hz screen draws every other frame, lighting.js)
     const now = performance.now();
     const dt = Math.min(0.1, (now - last) / 1000);
     last = now;

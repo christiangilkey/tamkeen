@@ -29,6 +29,8 @@ import { getGame, saveGame, sfx } from "./game.js";
 import { amount, block, details, fact, fmt, row, switcher } from "./screenparts.js";
 import { openOrderCard } from "./ordercard.js";
 import { loopOf, planOf, setLoop, setPlan } from "./farmloop.js";
+import { companionAt, companionsOn, pctLabel } from "./companions.js";
+import { listOf } from "./cue-ui.js";
 import { feature } from "../prototype.js";
 import {
   CROPS, DECOR, DECOR_MAX, SPRINKLER_DAYS, UPGRADES, barnCap, barnCount, barnList, buyDecor, buySeeds, buyUpgrade, cropById,
@@ -291,6 +293,7 @@ export function plantCard(key, { water = null, dig = null, harvest = () => {}, p
       title: c.name,
       pic: cropIcon(c, 64),
       facts: [fact("Growth", `<span>${growthLine(s)}</span>`), fact("Season", `<span>${seasonTag(c)}</span>`),
+        ...(companionsOn() ? [fact("Neighbours", `<span>${friendsLine(companionAt(game, key))}</span>`)] : []),
         ...(plan ? [fact("Next here", `<span>${next ? t(next.name) : t("Any seed")}</span>`)] : [])],
       text,
       buttons: [...(dig && !s.ripe ? [{ word: "Dig up", run: () => { d.close(); dig(); } }] : []), ...(plan ? [{ word: "Next crop", run: () => { d.close(); plan(); } }] : []), ...act],
@@ -313,7 +316,9 @@ export function openPlotPlan(key, { changed = () => {} } = {}) {
     for (const c of crops) {
       const ok = inSeason(c) || underGlass(game, key);
       const have = f.seeds[c.id] || 0;
-      const sub = ok ? [daysLine(c), have ? t("You have {0}", have) : t("A seed costs {0} glow", fmt(seedPrice(c)))].join(" · ") : t("Its season: {0}", t(SEASON_NAME[c.season]));
+      const beside = companionsOn() && ok ? companionAt(game, key, c).pct : 0; // (planting with friends: what its neighbours here do for it)
+      const sub = ok ? [daysLine(c), have ? t("You have {0}", have) : t("A seed costs {0} glow", fmt(seedPrice(c))), ...(beside ? [t("{0} growth here", pctLabel(beside))] : [])].join(" · ")
+        : t("Its season: {0}", t(SEASON_NAME[c.season]));
       more.append(row({ pic: cropIcon(c, 32), name: t(c.name), sub, dim: !ok, end: plan === c ? chosen : "", open: () => pick(c.id) }));
     }
     return {
@@ -323,6 +328,13 @@ export function openPlotPlan(key, { changed = () => {} } = {}) {
       buttons: [{ word: "Close", run: () => d.close() }],
     };
   });
+}
+
+/** What a plant's neighbours do for it (planting with friends, companions.js): "+25% · beans, basil", or "None". */
+function friendsLine(at) {
+  if (!at.pct && !at.friends.length && !at.clashes.length) return t("No friends beside it");
+  const names = [...at.friends, ...at.clashes].map((x) => t(x.crop.name).toLowerCase());
+  return `${pctLabel(at.pct)} · ${listOf([...new Set(names)])}`;
 }
 
 /** How far a plant has grown, in words: "Growing · 60%" (the stage the field shows, and how far to ripe). */

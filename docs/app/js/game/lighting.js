@@ -18,46 +18,105 @@ export const AUTO_KEY = "tamkeen.lightingAuto";
 const store = () => { try { return typeof localStorage === "object" ? localStorage : null; } catch { return null; } };
 const read = (k) => { try { return store()?.getItem(k) || null; } catch { return null; } };
 const write = (k, v) => { try { if (v == null) store()?.removeItem(k); else store()?.setItem(k, v); } catch { /* private window */ } };
-/** The level picked in Settings (Full unless changed). */
-export const chosenLevel = () => (LEVELS.includes(read(LEVEL_KEY)) ? read(LEVEL_KEY) : "full");
+/** The choices in Settings (the owner, 2026-11-30: "A but add an auto button there too"): "auto", the game picks the
+ * level for this device and steps it down and back up by itself (the default, and everyone who never picked one), or a
+ * level picked by hand, which the game never changes. */
+export const CHOICES = ["auto", ...LEVELS];
+/** What is chosen in Settings: "auto" unless a level was picked by hand. */
+export const chosenSetting = () => (CHOICES.includes(read(LEVEL_KEY)) ? read(LEVEL_KEY) : "auto");
+/** The highest level allowed: Full on Auto, else the level picked by hand. */
+export const chosenLevel = () => (chosenSetting() === "auto" ? "full" : chosenSetting());
+// The automatic step-down. The owner, 2026-11-30: "I have a really beefy phone and I feel like I should be able to run
+// the full setting". It used to step down after any 3 seconds of slow frames (a place loading its pictures, the village
+// drawing on under the pond's sheet) and never came back up, so one slow moment cost Full for good. Now it judges only a
+// steady average once a place has opened and loaded, never lowers a level picked by hand in Settings, and tries the
+// level above again once the frames have room to spare. What it stepped down to is kept as {"v":2,"level":...}: a
+// step-down saved by the old rule (a bare level) is forgotten, so every device is judged again.
+/** Was a level picked by hand in Settings? (Auto, or none picked: the game decides.) */
+export const pickedByHand = () => chosenSetting() !== "auto";
 /** The level stepped down to by itself, or null. */
-export const autoLevel = () => (LEVELS.includes(read(AUTO_KEY)) ? read(AUTO_KEY) : null);
-/** The level in use: the one chosen, or lower if this device stepped down by itself. */
+export function autoLevel() {
+  try { const a = JSON.parse(read(AUTO_KEY)); return a && a.v === 2 && LEVELS.includes(a.level) ? a.level : null; } catch { return null; }
+}
+/** The level in use: the one chosen, or lower if this device stepped down by itself (not below one picked by hand). */
 export function lightingLevel() {
-  const c = chosenLevel(), a = autoLevel();
+  const c = chosenLevel(), a = pickedByHand() ? null : autoLevel();
   return a && LEVELS.indexOf(a) > LEVELS.indexOf(c) ? a : c;
 }
-/** Pick a level by hand (Settings): it also forgets any automatic step-down. */
+/** Choose in Settings: "auto" or a level picked by hand. Either way it forgets any automatic step-down (Auto starts
+ * again from Full and judges this device afresh). */
 export function setLightingLevel(level) {
-  write(LEVEL_KEY, LEVELS.includes(level) ? level : "full");
+  write(LEVEL_KEY, CHOICES.includes(level) ? level : "auto");
   write(AUTO_KEY, null);
 }
-/** Step down one level by itself (a slow device); returns the new level. */
-export function stepDown() {
-  const next = LEVELS[Math.min(LEVELS.length - 1, LEVELS.indexOf(lightingLevel()) + 1)];
-  write(AUTO_KEY, next);
+/** Steps closer together than this count as one: two scenes drawing at once, each with its own watch, see the same
+ * slow spell. */
+export const STEP_GAP = 5000;
+/** A level stepped back up to that can't keep up within this long is not tried again until the app is next opened. */
+export const RETRY_MS = 30000;
+let lastStep = -Infinity, lastUp = -Infinity;
+const failedUp = new Set(); // (levels tried again this session that couldn't keep up)
+/** Step down one level by itself (a slow device); returns the level now. `now`: ms, any steady clock. Never below a
+ * level picked by hand. */
+export function stepDown(now = Date.now()) {
+  if (pickedByHand() || now - lastStep < STEP_GAP) return lightingLevel();
+  const from = lightingLevel();
+  if (now - lastUp < RETRY_MS) failedUp.add(from); // (back up too soon: it can't hold it, this session)
+  lastStep = now;
+  const next = LEVELS[Math.min(LEVELS.length - 1, LEVELS.indexOf(from) + 1)];
+  write(AUTO_KEY, JSON.stringify({ v: 2, level: next }));
   return next;
 }
+/** The level a step back up would go to, or null (not stepped down, already tried this session). */
+export function upLevel() {
+  const a = pickedByHand() ? null : autoLevel();
+  if (!a) return null;
+  const up = LEVELS[LEVELS.indexOf(a) - 1];
+  return failedUp.has(up) ? null : up;
+}
+/** Step back up one level (the frames have room to spare); returns the level now. */
+export function stepUp(now = Date.now()) {
+  const up = upLevel();
+  if (!up || now - lastStep < STEP_GAP) return lightingLevel();
+  lastStep = lastUp = now;
+  write(AUTO_KEY, up === chosenLevel() ? null : JSON.stringify({ v: 2, level: up }));
+  return lightingLevel();
+}
+/** Forget this session's tries (tests). */
+export function resetSteps() { lastStep = lastUp = -Infinity; failedUp.clear(); }
+
+/** The scenes draw no more than about 60 frames a second: a frame comes at least this many ms after the last (a 120 Hz
+ * screen draws every other one; 60 and 90 Hz, every one). The art moves in whole pixels, so twice as many frames looked
+ * the same and cost twice as much. */
+export const FRAME_MIN_MS = 11;
 
 /** When to step down: frames slower than SLOW_FRAME ms on average (under ~40 a second) while the scene's own drawing
- * takes more than BUSY_MS of each (so a phone held at 30 a second by its battery saver, drawing quickly, is left alone),
- * for STEP_MS in a row; not in the first WARM_MS (pictures still loading). */
-export const SLOW_FRAME = 24, BUSY_MS = 9, STEP_MS = 3000, WARM_MS = 2500;
-/** A watch over the frames: `add(frameMs, workMs)` for each frame, true when it is time to step down (it then starts
- * over). A gap (a hidden window, a long pause) restarts the count. */
+ * takes more than BUSY_MS of each (so a phone held at 30 a second by its battery saver, drawing quickly, is left
+ * alone), in SLOW_SPANS spans of SPAN_MS in a row (one slow span, a card flip or a GC, is not enough), counted only
+ * WARM_MS after the place opened, loaded or came back into view. When to step back up: ROOMY_SPANS spans in a row
+ * with frames under ROOMY_FRAME ms and the drawing under ROOMY_BUSY ms. */
+export const SLOW_FRAME = 24, BUSY_MS = 9, SPAN_MS = 2000, SLOW_SPANS = 3, WARM_MS = 4000;
+export const ROOMY_FRAME = 20, ROOMY_BUSY = 6, ROOMY_SPANS = 10;
+/** A watch over the frames: `add(frameMs, workMs, now?)` for each frame, true when it is time to step down (the caller
+ * calls stepDown). Stepping back up it does itself (stepUp), when there is room. `rest()`: the place has just opened,
+ * is loading or came back into view: the next WARM_MS don't count. A gap (a hidden window, a long pause) is a rest. */
 export function frameWatch() {
-  let seen = 0, slowFor = 0, gap = 0, work = 0;
+  let warm = 0, span = 0, sumF = 0, sumW = 0, n = 0, slow = 0, roomy = 0;
+  const rest = () => { warm = span = sumF = sumW = n = slow = roomy = 0; };
   return {
-    add(frameMs, workMs) {
-      if (!(frameMs > 0) || frameMs > 250) { slowFor = 0; return false; } // (a gap, not a slow frame)
-      seen += frameMs;
-      gap = gap ? gap * 0.9 + frameMs * 0.1 : frameMs;
-      work = work ? work * 0.9 + workMs * 0.1 : workMs;
-      if (seen < WARM_MS) return false;
-      slowFor = gap > SLOW_FRAME && work > BUSY_MS ? slowFor + frameMs : 0;
-      if (slowFor < STEP_MS) return false;
-      slowFor = 0; seen = WARM_MS * 0.6; // (the next level gets a moment to settle before it is judged)
-      return true;
+    rest,
+    add(frameMs, workMs, now = Date.now()) {
+      if (!(frameMs > 0) || frameMs > 250) { rest(); return false; } // (a gap, not a slow frame)
+      if (warm < WARM_MS) { warm += frameMs; return false; }
+      span += frameMs; sumF += frameMs; sumW += workMs; n++;
+      if (span < SPAN_MS) return false;
+      const f = sumF / n, w = sumW / n; // (a span's steady average)
+      span = sumF = sumW = n = 0;
+      slow = f > SLOW_FRAME && w > BUSY_MS ? slow + 1 : 0;
+      roomy = f < ROOMY_FRAME && w < ROOMY_BUSY ? roomy + 1 : 0;
+      if (slow >= SLOW_SPANS) { rest(); warm = WARM_MS / 2; return true; } // (the next level gets a moment to settle)
+      if (roomy >= ROOMY_SPANS && upLevel()) { stepUp(now); rest(); }
+      return false;
     },
   };
 }
@@ -109,5 +168,75 @@ export const dayOf = (g, share) => (1 - share) * Math.max(0, Math.min(1, (g.sun 
 /** Golden hour (around 5:30 pm) and the morning (around 7 am), 0..1: the long, warm shafts of light. */
 export const goldenOf = (hour) => Math.max(0, 1 - Math.abs(hour - 17.6) / 1.8);
 export const morningOf = (hour) => Math.max(0, 1 - Math.abs(hour - 7.2) / 1.4);
+/** How far up the fireflies are (the owner, 2026-11-30: "they should only be a nighttime thing ... few and far
+ * between"): none by day, at golden hour or early dusk; they come out as the night falls (from about 7:30 pm) and are
+ * gone by about 6:45 am. `share`: daylight.js nightShare. */
+export const fireflyShare = (share) => Math.max(0, Math.min(1, (share - 0.6) / 0.3));
+/** One firefly to every FIREFLY_SPAN art pixels of the world (a phone-width scene, 320 px, holds 5 places, of which 2
+ * to 4 are lit at a time): each place glows softly for a few seconds, fades, and comes back somewhere else in its own
+ * stretch, so they never bunch up. */
+export const FIREFLY_SPAN = 64;
+const ffHash = (k, n) => { const x = Math.sin(k * 127.1 + n * 311.7) * 43758.5453; return x - Math.floor(x); };
+/** The fireflies lit at `now` (ms) in a view `w` x `h` art pixels starting at `cam` in the world: [{ x, y, a }] in the
+ * world's pixels, `a` how bright (0..1, before fireflyShare). */
+export function firefliesAt(now, cam, w, h) {
+  const out = [];
+  for (let k = Math.floor(cam / FIREFLY_SPAN) - 1; k <= Math.floor((cam + w) / FIREFLY_SPAN) + 1; k++) {
+    const period = 10000 + ffHash(k, 1) * 5000, t = now + ffHash(k, 2) * period;
+    const round = Math.floor(t / period), age = t % period;
+    const fadeIn = 1400, hold = 2500 + ffHash(k * 31 + round, 5) * 2500, fadeOut = 1600;
+    if (age > fadeIn + hold + fadeOut) continue; // (dark for the rest of its round)
+    const env = age < fadeIn ? age / fadeIn : age < fadeIn + hold ? 1 : 1 - (age - fadeIn - hold) / fadeOut;
+    const x = k * FIREFLY_SPAN + (0.25 + 0.5 * ffHash(k * 7 + round, 3)) * FIREFLY_SPAN + Math.sin(now / 2000 + k) * 4;
+    const y = 14 + ffHash(k * 13 + round, 4) * (h - 28) + Math.sin(now / 1400 + k * 1.3) * 3;
+    out.push({ x, y, a: env * (0.85 + 0.15 * Math.sin(now / 500 + k)) });
+  }
+  return out.filter((f) => f.x >= cam - 4 && f.x <= cam + w + 4);
+}
 /** The shafts at midday (paler, steeper), 0..0.9. */
 export const middayOf = (g, share) => Math.max(0, Math.min(1, (g.sun - 0.4) / 0.4)) * (1 - share) * 0.9;
+
+// ---- battles (the owner, 2026-11-30: "All the weather and lighting upgrades should be shown during battles too") ----
+// An arena's sky follows its theme (battlemap.js THEMES `light`): "day" arenas are outdoors, lit by the hour and rained on
+// on a rainy day (not the desert, the snowfield or the volcano); "night" is always night; "warm" (the volcano) never
+// rains; "dim" arenas (the dungeon, the crystal cave) are indoors: their own darkness, lit by their braziers, torches
+// and crystals, no sun and no weather. A battle on this device follows its clock and weather, as the village does; a
+// battle between two people takes both from the arena's seed, so it looks the same on both screens (each person's own
+// lighting setting aside).
+const NO_RAIN = new Set(["desert", "snow", "volcanic"]);
+/** The hours a battle between two people may fall at (picked by the arena's seed): mostly day, sometimes golden hour,
+ * dusk or night. */
+export const SHARED_HOURS = [9, 11, 13, 13, 15, 17.4, 19.2, 22];
+const seedHash = (n, k) => { const x = Math.sin((Number(n) || 0) * 12.9898 + k * 78.233) * 43758.5453; return x - Math.floor(x); };
+/** The sky over an arena: { indoor, hour, rain, ambient? }. `map`: battlemap.js's map (theme, light, seedNum);
+ * `shared`: a battle between two people (hour and rain from the seed); else `hour` and `rain` are this device's. */
+export function battleSky(map, { shared = false, hour = 12, rain = false } = {}) {
+  const light = map && map.light, theme = map && map.theme;
+  if (light === "dim") return { indoor: true, hour: 22.5, rain: false, ambient: theme === "cave" ? [92, 104, 150] : [96, 84, 92] };
+  const h = light === "night" ? 22 : shared ? SHARED_HOURS[Math.floor(seedHash(map && map.seedNum, 1) * SHARED_HOURS.length)] : hour;
+  const wet = !NO_RAIN.has(theme) && light !== "warm" && (shared ? seedHash(map && map.seedNum, 2) < 0.2 : !!rain);
+  return { indoor: false, hour: h, rain: wet };
+}
+/** What gives light in an arena, in its world pixels: [x, y, r, strength, groundY?, rgb?] (the light map's lights).
+ * Braziers, lamp posts and wall torches (lit after dark outside, always inside), crystal pillars (blue), and lava (one
+ * warm glow to each patch of up to 3 x 3 tiles of it). `tile`: battlemap.js TILE. */
+export function arenaLights(map, tile = 16) {
+  if (!map) return [];
+  const out = [];
+  for (const p of map.props || []) {
+    const x = p.x * tile + tile / 2, foot = (p.y + 1) * tile;
+    if (p.id === "brazier") out.push([x, foot - 28, 56, 0.8, foot - 2, [255, 168, 88]]);
+    else if (p.id === "lamp_post") out.push([x, foot - 44, 50, 0.7, foot - 2]);
+    else if (p.id === "crystal") out.push([x, foot - 18, 40, 0.6, foot - 2, [150, 200, 255]]);
+  }
+  for (const o of map.ornaments || []) if (o.id === "torch") out.push([o.x + 8, o.y + 10, 44, 0.7, undefined, [255, 176, 96]]);
+  const lava = new Map();
+  (map.tiles || []).forEach((t, i) => {
+    if (t !== "lava") return;
+    const c = i % map.cols, r = Math.floor(i / map.cols), key = `${Math.floor(c / 3)},${Math.floor(r / 3)}`;
+    const g = lava.get(key) || { x: 0, y: 0, n: 0 };
+    g.x += c; g.y += r; g.n++; lava.set(key, g);
+  });
+  for (const g of lava.values()) out.push([(g.x / g.n + 0.5) * tile, (g.y / g.n + 0.5) * tile, 30 + g.n * 3, 0.55, undefined, [255, 120, 50]]);
+  return out;
+}

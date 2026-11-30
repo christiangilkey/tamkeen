@@ -13,7 +13,7 @@ import { detectLanguage, setLang } from "../languages.js";
 import { t } from "../i18n.js";
 import { MOVE_STYLES, TYPES, moveById, moveIcon } from "./data.js";
 import { WELL_KNOWN_XP, answerQuestion, battleWordsFor, finishBattle, pickQuestion } from "./rules.js";
-import { FRAME, animAt, composeCreature, drawLiving, drawingOf, FORGET_MS, icon, iconEl, loadImage } from "./render.js";
+import { FRAME, HOLD_MS, animAt, artReady, composeCreature, drawLiving, drawingOf, FORGET_MS, icon, iconEl, loadImage, sceneGate } from "./render.js";
 import { isType } from "./remote.js";
 import { announce, getGame, saveGame, sfx } from "./game.js";
 import { HUNGRY_PERCENT, wantedFood } from "./hunger-ui.js";
@@ -21,7 +21,10 @@ import * as social from "../social.js";
 import { badgeToast, battleDictionary, moveHelp, moveLine, moveTagText, openBattleMenu } from "./battle-ui.js";
 import * as arena from "./battlemap.js";
 import { HAZARDS, ORNAMENTS, PROPS, ROOFS, ROOF_EXTRAS, TERRAIN, drawLayers, generateMap, propFrame, roofRows } from "./battlemap.js";
-import { calm } from "./daylight-ui.js";
+import { calm, rainDrops, rainShade } from "./daylight-ui.js";
+import { NIGHT_DARK, darkAt, hourOf, nightShare, rainyOn } from "./daylight.js";
+import { FRAME_MIN_MS, arenaLights, battleSky, frameWatch, lightingLevel, stepDown, upLevel } from "./lighting.js";
+import { finish as lightFinish, halos, lightMap } from "./lighting-ui.js";
 import { AIM_S, COMBO, answer, axeAngle, battleResult, crackAt, fire, input, newLiveBattle, spendHint, spikeFrame, step, usePotion, view } from "./livebattle.js";
 import { leaderById } from "./gyms.js";
 import { isChallengeWord } from "./challenge.js";
@@ -175,6 +178,25 @@ export function runLiveBattle(setup, vocab) {
   const viewport = { w: Math.min(W, 480), h: Math.min(H + TOP, 300), s: 1 }; // set by fit()
   const cam = { x: 0, y: -TOP, vx: 0, vy: 0, at: null, ready: false }; // the window's top left, in world px
   let drawn = { x: 0, y: -TOP };  // where the last frame's window was (whole pixels): clicks and labels go through it
+  // The arena's light and weather (prototype "hd_lighting", lighting.js; the owner, 2026-11-30: "All the weather and
+  // lighting upgrades should be shown during battles too"): outdoor arenas by the hour and the day's weather (this
+  // device's clock; a ranked battle between two people from the arena's seed, the same on both screens), the dungeon and
+  // the cave by their braziers, torches and crystals. Only the drawing: the battle itself is the same at any setting.
+  const ARENA_LIGHTS = arenaLights(map, TILE);
+  const LEAFY = new Set(["meadow", "forest", "ruins", "village", "fortress"]); // (arenas with trees about: leaf shadows by day)
+  let lightLv = "off", lightLvAt = -1e9, canUp = false, litNow = false, lastTs = -1e9, framePrev = 0;
+  const lightLevel = (now) => {
+    if (now - lightLvAt > 1000) { lightLvAt = now; lightLv = feature("hd_lighting") ? lightingLevel() : "off"; canUp = feature("hd_lighting") && !!upLevel(); }
+    return lightLv;
+  };
+  const lightWatch = frameWatch();
+  /** What a raindrop lands on: rings on water, splashes on the ground, nothing on a wall. */
+  const rainSurface = (x, y) => {
+    const tx = Math.floor(x / TILE), ty = Math.floor(y / TILE);
+    if (tx < 0 || ty < 0 || tx >= map.cols || ty >= map.rows) return null;
+    const id = map.tiles[ty * map.cols + tx];
+    return id === "shallows" || id === "deep_water" || id === "spring" ? "water" : /wall|fence/.test(id || "") ? null : "ground";
+  };
 
   document.querySelector(".live-wrap")?.remove();
   const el = h(`<div class="live-wrap"><div class="lb">
@@ -217,6 +239,7 @@ export function runLiveBattle(setup, vocab) {
   };
   for (const el of Object.keys(TYPES)) for (const k of NEW_FX) fx(k, el);
   fx("burrow");
+  const fxFiles = new Set(art.keys()); // (the effects: not waited for)
   const ARENA_TERRAIN = new Set([...map.tiles, map.base, "spring", "coals", "mud"]);
   for (const id of [...ARENA_TERRAIN]) if (TERRAIN[id] && TERRAIN[id].under) ARENA_TERRAIN.add(TERRAIN[id].under);
   if (arena.SHEETS && arena.SHEETS.bridge_v && ARENA_TERRAIN.has("bridge")) ARENA_TERRAIN.add("bridge_v");
@@ -239,6 +262,13 @@ export function runLiveBattle(setup, vocab) {
   if ((map.hazards || []).length) want(HAZARDS.axe.art);
   want("fx/shadow_m.png");
   want("ui/digits.png");
+  // The arena shows, and the battle starts, only once its ground, props and roofs are all in (render.js sceneGate; the
+  // owner, 2026-11-30: scenes "sometimes load in very slowly"), or after HOLD_MS on a network that has gone. A battle
+  // against a person on another device runs on regardless (the two must stay in step); only its picture waits.
+  const arenaFiles = [...art.keys()].filter((f) => !fxFiles.has(f));
+  const gate = sceneGate(canvas);
+  const arenaAsked = performance.now();
+  let arenaIn = false;
 
   // ----- the ground: drawn once into its own canvas, the moving tiles (water, lava…) every frame -----
   const ground = document.createElement("canvas");
@@ -595,7 +625,21 @@ export function runLiveBattle(setup, vocab) {
     fadeCovers(dt);
     crackHint();
 
-    // Where something is about to land, on the ground: a wind-up, a beam or an area warning (gold yours, red theirs).
+    const lv = lightLevel(now);
+    litNow = lv !== "off";
+    if (!litNow) drawMarks(now);
+
+    // Props and creatures, back to front.
+    drawThings(now, ox, oy, seen);
+    if (litNow) lightArena(now, lv, ox, oy);
+    else if (LIGHT[map.light]) { ctx.fillStyle = LIGHT[map.light]; ctx.fillRect(ox, oy, viewport.w, viewport.h); }
+    if (litNow) drawMarks(now);
+    drawEffects(now, dt);
+  }
+
+  /** The marks on the ground: where something is about to land (a wind-up, a beam or an area warning: gold yours, red
+   * theirs), the aim, the target ring. */
+  function drawMarks(now) {
     const pulse = 0.22 + 0.16 * Math.sin(now / 110);
     const moveEl = (side, id) => { const m = moveById(id); return m.own ? v[side].type : m.element || null; };
     for (const side of ["me", "foe"]) {
@@ -623,8 +667,29 @@ export function runLiveBattle(setup, vocab) {
       ctx.ellipse(target.x, target.y, 5 + Math.sin(now / 120), 3, 0, 0, Math.PI * 2);
       ctx.stroke();
     }
+  }
 
-    // Props and creatures, back to front.
+  /** The arena lit (lightArena's light map over all that stands in it, the lamps' halos, the rain, the finish), each
+   * creature with a soft light of its own so neither is ever lost in the dark. */
+  function lightArena(now, lv, ox, oy) {
+    const sky = battleSky(map, { shared: !!NET, hour: hourOf(), rain: rainyOn() });
+    const share = sky.indoor ? 1 : nightShare(sky.hour), k = sky.indoor ? 1 : Math.min(1, darkAt(sky.hour) / NIGHT_DARK);
+    // (indoors every lamp is lit and the glow is at its strongest: softer and smaller there, so the room isn't blown out)
+    const kk = sky.indoor ? 0.45 : k, rr = sky.indoor ? 0.8 : 1;
+    const lamps = kk > 0 ? ARENA_LIGHTS.map(([x, y, r, a, gy, rgb]) => [x, y, r * rr, a * kk, gy, rgb]) : [];
+    const own = share > 0.05 ? ["me", "foe"].filter((sd) => !v[sd].fainted).map((sd) => [v[sd].x, v[sd].y - 12, 34, 0.5 * share, undefined, [255, 240, 220]]) : [];
+    lightMap(ctx, { w: viewport.w, h: viewport.h, cam: ox, camY: oy, hour: sky.hour, lights: [...lamps, ...own], share, rain: sky.rain, now, calm: calm(), lv,
+      ambient: sky.ambient || null, leafMode: LEAFY.has(map.theme) ? "all" : "none", pop: false }); // (no "pop" or glow pass in a battle: its canvas can be the screen's own pixels, four times the village's)
+    if (map.light === "warm") { ctx.fillStyle = LIGHT.warm; ctx.fillRect(ox, oy, viewport.w, viewport.h); } // (the volcano's glow)
+    if (sky.rain) rainShade(ctx, ox, oy, viewport.w, viewport.h);
+    if (lamps.length) halos(ctx, lamps, 1);
+    if (sky.rain) rainDrops(ctx, null, ox, oy, viewport.w, viewport.h, now, { surface: rainSurface, lights: lamps, dark: share });
+    // (no lens fringe or soft top edge in a battle: a creature at the edge of the view stays sharp)
+    lightFinish(ctx, { hour: sky.hour, share, cam: ox, camY: oy, now, calm: calm(), rain: sky.rain, lv, px: RES(), lens: false, worldH: H, particles: !sky.indoor, glow: false });
+  }
+
+  /** Props and creatures, back to front. */
+  function drawThings(now, ox, oy, seen) {
     const things = [];
     for (const p of map.props) {
       const px = p.x * TILE, py = (p.y + 1) * TILE;
@@ -644,9 +709,10 @@ export function runLiveBattle(setup, vocab) {
     for (const p of v.fx) if (!p.warn) things.push({ y: p.y + (p.kind === "area" ? 0 : 2), draw: () => drawFlying(p, now) });
     things.sort((a, c) => a.y - c.y);
     for (const th of things) th.draw();
-    if (LIGHT[map.light]) { ctx.fillStyle = LIGHT[map.light]; ctx.fillRect(ox, oy, viewport.w, viewport.h); }
+  }
 
-    // Effects over the world.
+  /** Effects over the world: trails, hits, waves, the numbers (over the light: never darkened). */
+  function drawEffects(now, dt) {
     for (let i = trails.length - 1; i >= 0; i--) {
       const tr = trails[i];
       tr.t += dt;
@@ -1782,9 +1848,13 @@ export function runLiveBattle(setup, vocab) {
   function frame(now) {
     if (closed) return;
     if (!el.isConnected) { close(); return; } // its screen was taken away without closing it (another battle opened): stop
+    if (now - lastTs < FRAME_MIN_MS) { requestAnimationFrame(frame); return; } // (60 a second at most: lighting.js)
+    lastTs = now;
     const dt = last ? Math.min(0.05, (now - last) / 1000) : 0;
     last = now;
-    if (!paused() && (now >= holdUntil || (NET && NET.guest))) {
+    // (both creatures too: a first picture of each, so neither pops in after the arena shows)
+    if (!arenaIn) arenaIn = (artReady(arenaFiles) && ["me", "foe"].every((side) => [...frames].some(([k, f]) => f && k.startsWith(`${side}|`)))) || now - arenaAsked > HOLD_MS;
+    if (!paused() && (arenaIn || NET) && (now >= holdUntil || (NET && NET.guest))) {
       if (pending) { show(pending); pending = null; }
       const s = b.quiz ? null : steer();
       if (s) { target = null; E.input(b, { move: s }); } else E.input(b, { move: null });
@@ -1803,7 +1873,16 @@ export function runLiveBattle(setup, vocab) {
       if (!target || Math.hypot(to.x - target.x, to.y - target.y) >= 4) { target = to; E.input(b, { goTo: target }); }
     }
     paintQuizTimer();
-    draw(now, paused() ? 0 : dt);
+    gate.begin("arena", now);
+    if (!arenaIn) gate.miss();
+    const t0 = performance.now();
+    let whole = false;
+    try { draw(now, paused() ? 0 : dt); } finally { whole = gate.end(now); }
+    // (the lighting: a steady slow spell, drawing busily, steps it down; room to spare steps it back up; not judged while
+    // the arena loads or the battle is paused)
+    if (!whole || paused() || !arenaIn) lightWatch.rest();
+    else if ((litNow || canUp) && !document.hidden && framePrev && lightWatch.add(now - framePrev, performance.now() - t0)) { stepDown(); lightLvAt = -1e9; }
+    framePrev = now;
     placeFloats();
     if (Math.floor(now / 50) !== Math.floor((now - dt * 1000) / 50) || !miniBase) paintMini();
     paintHud();

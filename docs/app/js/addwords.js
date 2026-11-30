@@ -30,9 +30,14 @@ export const CHOICES = {
   meaning: ["auto", "type"],             // "Fill in for me" / "I'll type it"
   sentence: ["auto", "none", "type"],    // "Write one for me" / "No sentence" / "I'll type it"
   audio: ["auto", "none", "own"],        // "Make it for me" / "No audio" / "I'll add my own"
-  mnemonic: ["auto", "none"],            // "Make one for me" / "No mnemonic" (Memorization notes: the free Mnemonic maker)
 };
-export const DEFAULT_CHOICES = { meaning: "auto", sentence: "auto", audio: "auto", mnemonic: "auto", folder: "" };
+// No choice for Memorization notes: they are the learner's own, and nothing ever writes a mnemonic there without the
+// learner's tap on that word (the owner, 2026-11-30: "Memorization notes shouldn't be automatically filled in … that
+// should be a personal choice by the user"; "I added those words and it auto filled the mnemonic, that should never
+// happen"). Add words used to offer "Mnemonic: Make one for me"; it is gone, and a choice an older version saved on
+// the device is ignored (cleanChoices keeps only the keys of CHOICES). A mnemonic is made on a card, with the Mnemonic
+// tile, and only its Use button puts one in the notes (review/cardtools.js). tests/js/notesonlyontap.test.mjs.
+export const DEFAULT_CHOICES = { meaning: "auto", sentence: "auto", audio: "auto", folder: "" };
 
 /** Choices kept on this device, made safe: anything unknown is the default. */
 export function cleanChoices(saved) {
@@ -76,9 +81,6 @@ export function needs(row, choices) {
 
 /** Does a row need anything filled in? */
 export const needsAny = (row, choices) => Object.values(needs(row, choices)).some(Boolean);
-
-/** Does a row still want a mnemonic in its Memorization notes (made on the device, no AI)? */
-export const needsMemo = (row, choices) => choices.mnemonic === "auto" && !hasValue(row.memo);
 
 // ---------------------------------------------------------------- comparing words
 

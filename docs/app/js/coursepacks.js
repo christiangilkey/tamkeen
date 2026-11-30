@@ -38,7 +38,7 @@ export function packsOf(words) {
 /** The clip cut out of its pack (or the word's own file as it is), as Ogg audio. */
 export function cut(blob, clip) {
   if (clip.at === undefined) return blob.type === "audio/ogg" ? blob : blob.slice(0, blob.size, "audio/ogg");
-  if (blob.size < clip.at + clip.size) throw new Error("This unit's audio came down incomplete.");
+  if (blob.size < clip.at + clip.size) throw new Error("The audio for these words came down incomplete.");
   return blob.slice(clip.at, clip.at + clip.size, "audio/ogg");
 }
 

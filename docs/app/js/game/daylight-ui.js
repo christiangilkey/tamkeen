@@ -14,29 +14,88 @@ export function nightShade(ctx, x, y, w, h, dark) {
   ctx.fillStyle = `rgba(${NIGHT_RGB.join(", ")}, ${dark})`;
   ctx.fillRect(x, y, w, h);
 }
-/** A rainy day's grey sky over a rectangle. */
+/** A rainy day's sky over a rectangle: a little darker and cooler (a deep blue laid only over what is drawn there, so a
+ * layer of its own, the pond's front, stays see-through), and a thin grey veil. */
 export function rainShade(ctx, x, y, w, h) {
+  ctx.save();
+  ctx.globalCompositeOperation = "source-atop";
+  ctx.fillStyle = RAIN_TINT;
+  ctx.fillRect(x, y, w, h);
+  ctx.restore();
   ctx.fillStyle = RAIN_SHADE;
   ctx.fillRect(x, y, w, h);
 }
-/** The rain (`img`: habitat/rain.png, a 32 x 32 tile of drops) over a rectangle, falling (still with reduce motion). */
-export function rainDrops(ctx, img, x, y, w, h, now) {
-  if (!img) return;
-  const fall = calm() ? 0 : Math.floor(now / 14) % 32;
-  const x0 = Math.floor(x / 32) * 32;
-  for (let tx = x0; tx < x + w + 32; tx += 32) for (let ty = y - 32; ty < y + h; ty += 32) ctx.drawImage(img, tx - Math.floor(fall / 2), ty + fall);
+/** The rain's cool, darker tint under its veil (RAIN_SHADE). */
+export const RAIN_TINT = "rgba(22, 34, 64, 0.16)";
+
+// The rain (the owner, 2026-11-30: "I feel like the old rain looks bad": a neon cyan and purple tile repeated evenly
+// over everything, read as static). Now drawn here in whole art pixels, in the game's own way: two depths of pale
+// blue-grey streaks, slanting a little in the wind (the far ones short, faint and slow, the near ones longer, brighter
+// and faster, and each depth sliding at its own speed as the camera pans), small splashes where drops land on the ground
+// and rings on water, and drops near a lamp catching its warm light. With "reduce motion" the streaks hang still and
+// nothing splashes.
+const RAIN_LAYERS = [ // per 320 x 144 of scene: how many, length (px), speed (px/s), colour, alpha, parallax
+  { n: 70, len: 3, speed: 150, rgb: [168, 186, 212], a: 0.38, par: 0.9 },
+  { n: 34, len: 6, speed: 260, rgb: [206, 220, 238], a: 0.64, par: 1.15 },
+];
+const SLANT = 3; // one pixel to the left for every 3 down
+const hashOf = (i, n) => { const v = Math.sin(i * 127.1 + n * 311.7) * 43758.5453; return v - Math.floor(v); };
+/** The rain over a rectangle (`x`, `y`, `w`, `h` in the scene's pixels; `x` is also how far the view has panned, for the
+ * depths). `img` is no longer used (the old tile). `opts`: `surface(x, y)` says what a drop lands on there, "water"
+ * (a ring), "ground" (a splash) or null (nothing: sky, a far backdrop); none: the ground everywhere; `splash: false`
+ * none at all (the room's window); `lights` ([x, y, r, strength] in the scene's pixels) make the drops near them warm;
+ * `dark` (0..1): at night the drops are dimmer. */
+export function rainDrops(ctx, img, x, y, w, h, now, opts = {}) {
+  const still = calm(), t = still ? 0 : now / 1000;
+  const { surface = null, splash = true, lights = [], dark = 0 } = opts;
+  const dim = 1 - Math.min(1, dark) * 0.35, area = (w * h) / (320 * 144);
+  const near = (px, py) => { for (const [lx, ly, r, s] of lights) { const d = Math.hypot(px - lx, py - ly); if (d < r * 1.3 && s > 0.05) return Math.min(1, s * 1.6) * (1 - d / (r * 1.3)); } return 0; };
+  ctx.save();
+  RAIN_LAYERS.forEach((L, li) => {
+    const n = Math.round(L.n * area), span = w + 24, fallSpan = h + L.len + 8;
+    const plain = `rgba(${L.rgb.join(",")}, ${Math.min(0.9, L.a * dim)})`; // (a drop away from the lamps: the same every time)
+    for (let i = 0; i < n; i++) {
+      const fx = ((hashOf(i, li * 7 + 1) * span - x * L.par - t * L.speed / SLANT) % span + span) % span - 12;
+      const fy = (hashOf(i, li * 7 + 2) * fallSpan + t * L.speed * (0.85 + hashOf(i, li * 7 + 3) * 0.3)) % fallSpan - L.len - 4;
+      const px = Math.round(x + fx), py = Math.round(y + fy);
+      const warm = lights.length ? near(px, py) : 0;
+      ctx.fillStyle = warm ? `rgba(${L.rgb.map((c, k) => Math.round(c + ([255, 214, 160][k] - c) * warm)).join(",")}, ${Math.min(0.9, L.a * dim + warm * 0.35)})` : plain;
+      for (let j = 0; j < L.len; j += SLANT) ctx.fillRect(px - j / SLANT, py + j, 1, Math.min(SLANT, L.len - j)); // (stepped: crisp)
+    }
+  });
+  if (splash && !still) { // splashes and rings: each spot lands a drop now and then, a different place every time
+    const slots = Math.round(26 * area), life = 380, period = 1100;
+    for (let i = 0; i < slots; i++) {
+      const age = (now + hashOf(i, 9) * period) % period, round = Math.floor((now + hashOf(i, 9) * period) / period);
+      if (age > life) continue;
+      const sx = Math.round(x + hashOf(i * 31 + round, 10) * w), sy = Math.round(y + 4 + hashOf(i * 17 + round, 11) * (h - 6));
+      const on = surface ? surface(sx, sy) : "ground";
+      if (!on) continue;
+      const f = Math.min(2, Math.floor((age / life) * 3)), a = (0.6 - f * 0.18) * dim;
+      ctx.fillStyle = `rgba(214, 226, 240, ${a})`;
+      if (on === "water") { // a ring spreading: a dot, then a small oval, then a wider one
+        const rw = f + 1;
+        if (!f) ctx.fillRect(sx, sy, 1, 1);
+        else { ctx.fillRect(sx - rw, sy, 1, 1); ctx.fillRect(sx + rw, sy, 1, 1); ctx.fillRect(sx - rw + 1, sy - 1, 2 * rw - 1, 1); ctx.fillRect(sx - rw + 1, sy + 1, 2 * rw - 1, 1); }
+      } else if (!f) ctx.fillRect(sx, sy, 1, 1); // a splash: the drop, then a little crown, then two specks flying out
+      else if (f === 1) { ctx.fillRect(sx - 1, sy - 1, 1, 1); ctx.fillRect(sx + 1, sy - 1, 1, 1); ctx.fillRect(sx, sy, 1, 1); }
+      else { ctx.fillRect(sx - 2, sy - 1, 1, 1); ctx.fillRect(sx + 2, sy - 1, 1, 1); }
+    }
+  }
+  ctx.restore();
 }
 /** How `glows` behaves while a scene is drawn with the lighting (prototype "hd_lighting"): `collect`, an array to put
- * each light in ([x, y, r, strength as far up as the night is, ground line?]) instead of drawing it; `halo`, draw them
+ * each light in ([x, y, r, strength as far up as the night is, ground line?, its own colour?]) instead of drawing it; `halo`, draw them
  * as lighting-ui.js halos. Both off: the plain glow, as before. */
 export const lightHook = { collect: null, halo: false };
 /** The lights after dark: a warm glow (or `rgb`) round each [x, y, radius, strength], as bright as the night is far
  * on (`dark`), added to the picture so they shine through the night's shade. */
-export function glows(ctx, lights, dark, rgb = [255, 210, 130]) {
+const WARM = [255, 210, 130]; // (the lights' usual warm glow)
+export function glows(ctx, lights, dark, rgb = WARM) {
   const k = Math.min(1, dark / NIGHT_DARK);
   // (prototype "hd_lighting", lighting-ui.js: the scene first asks for its lights, for its light map, then draws them
   // again as halos over the lit scene)
-  if (lightHook.collect) { if (k > 0) for (const l of lights) lightHook.collect.push([l[0], l[1], l[2], l[3] * k, l[4]]); return; }
+  if (lightHook.collect) { if (k > 0) for (const l of lights) lightHook.collect.push([l[0], l[1], l[2], l[3] * k, l[4], l[5] || (rgb === WARM ? undefined : rgb)]); return; }
   if (lightHook.halo) { halos(ctx, lights, k, rgb); return; }
   if (!(k > 0) || !lights.length) return;
   ctx.save();

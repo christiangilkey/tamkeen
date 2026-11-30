@@ -4,15 +4,16 @@
 // The waiting is the point. The tile lands face down and climbs the tiers one colour at a time, a note
 // higher each step, and nobody can tell where it will stop:
 //   - Common, Uncommon and Rare stop quickly and stay small (a chip that doesn't hold anything up);
-//   - anything better "breaks out": the screen dims, the tile comes to the middle, and each further tier
-//     takes longer and trembles harder before it either stops or climbs again.
+//   - anything better "breaks out": its box goes dark, the tile grows and comes to rest, and each further tier
+//     takes longer and trembles harder before it either stops or climbs again. Its box is all of its host, or the
+//     part it was given (a card's place: lootview.js centreSlot), and it is made to fit that box (bigFit).
 // Someone who has asked for less motion sees the result at once.
 
 import { buzz } from "../app.js";
 import { gameOn, soundOn } from "../components/gameswitch.js";
 import { t } from "../i18n.js";
 import { EPIC, LEGENDARY, MYTHIC, RARE, TIERS } from "./loot.js";
-import { climb, cornerSlot, grantView, holdFor, luckText, rewardView } from "./lootview.js";
+import { BIG, bigFit, bigScale, bigWordsX, centreSlot, climb, cornerSlot, grantView, holdFor, luckText, rewardView } from "./lootview.js";
 import { appOut } from "../appvolume.js";
 
 const ART = new URL("../../game-art/", import.meta.url).href;
@@ -23,7 +24,7 @@ if (typeof Image !== "undefined") {
 }
 const calm = () => typeof window !== "undefined" && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-export { climb, cornerSlot, grantView, holdFor, luckText, rewardView };
+export { centreSlot, climb, cornerSlot, grantView, holdFor, luckText, rewardView };
 
 const BREAKOUT_MS = 400;
 const CHIP_HOLD_MS = 1500;
@@ -135,6 +136,9 @@ function fit(root, room = Infinity) {
   };
   const cut = () => words.scrollWidth > words.clientWidth
     || [...words.querySelectorAll(".loot-name, .loot-text, .loot-got, .loot-also")].some((e) => e.getClientRects().length && wide(e));
+  // (`fitting`: each change of size is made at once, so that what is measured next is the new size. With less motion
+  // asked for, the app makes every change over a hundredth of a millisecond, and the old size was read back.)
+  root.classList.add("fitting");
   if (!root.classList.contains("small")) {
     if (cut()) root.classList.add("stack");
     if (cut()) root.classList.add("tight");
@@ -142,6 +146,7 @@ function fit(root, room = Infinity) {
   }
   if (root.classList.contains("small") && cut()) root.classList.add("tight");
   if (cut()) root.classList.add("brief");
+  root.classList.remove("fitting");
 }
 
 /** A small square in a tier's colour with a number or a picture in it (the luck sheet, a session's finds). */
@@ -199,6 +204,9 @@ export function notice(host, { art = "", name = "", text = "", colour = "#aab4c3
  *           left, right   put the chip's corner that many pixels in from that edge of the host, instead of
  *                   centring it (a card's empty corner: lootview.cornerSlot gives all of these); a big
  *                   reveal starts there and comes to the middle
+ *           box     {left, top, width, height} within the host: the part a big reveal plays in and darkens,
+ *                   instead of all of it (a card's place: lootview.centreSlot gives it, with `top`). The reveal is
+ *                   made to fit it. A tap anywhere on the host still hurries it or puts it away
  *           maxWidth      the widest the chip may be (its words are made to fit: the XP on its own line, then
  *                   smaller letters); room: how tall it may be (taller, it becomes the one-line chip);
  *                   small: the one-line chip from the start, for where there is little room
@@ -224,17 +232,27 @@ export function reveal(host, result, opts = {}) {
   root.className = `loot${big ? " show" : ""}`;
   root.setAttribute("translate", "no"); // (its words are translated here, with t())
   root.setAttribute("role", "status");
+  // A big reveal plays in `opts.box`, a part of its host (a card's place), or in all of the host. Its chip is placed
+  // from that box's corner; the caller gave its place in the host.
+  const hostW = host ? host.getBoundingClientRect().width : window.innerWidth;
+  const num = (v) => Math.round(Number(v) || 0);
+  const area = big && opts.box ? { left: num(opts.box.left), top: num(opts.box.top), width: num(opts.box.width), height: num(opts.box.height) } : null;
+  const at = !area ? opts : { ...opts, top: (opts.top ?? 8) - area.top, left: opts.left == null ? null : opts.left - area.left,
+    right: opts.right == null ? null : opts.right - (hostW - area.left - area.width) };
   // (a chip never wider than where it plays: its words are fitted to that, so none run off a phone's edges; the owner,
   // 2026-11-28: "pop-ups sometimes go beyond the screen on mobile, like when crops are done")
-  const roomW = Math.floor((host ? host.getBoundingClientRect().width : window.innerWidth) - 16);
+  const roomW = Math.floor((area ? area.width : hostW) - 16);
   const maxWidth = opts.maxWidth ?? (opts.left == null && opts.right == null && roomW > 0 ? roomW : null);
-  const cornered = place(root, { ...opts, maxWidth, small: opts.small && !big });
-  root.innerHTML = `<div class="loot-flash"></div><div class="loot-rays"></div>
-    <div class="loot-pill"><div class="loot-tile"><div class="loot-flip">
+  const cornered = place(root, { ...at, maxWidth, small: opts.small && !big });
+  if (area) for (const [name, v] of [["bx", area.left], ["by", area.top], ["bw", area.width], ["bh", area.height]]) root.style.setProperty(`--loot-${name}`, `${v}px`);
+  const chip = `<div class="loot-pill"><div class="loot-tile"><div class="loot-flip">
       <div class="loot-face loot-back"></div><div class="loot-face loot-front"></div>
-    </div></div><div class="loot-words"><div class="loot-name"></div><div class="loot-text"></div></div></div>
+    </div></div><div class="loot-words"><div class="loot-name"></div><div class="loot-text"></div></div></div>`;
+  // (a big one: the box it plays in, and inside that the part its flash, rays and burst keep to)
+  root.innerHTML = !big ? chip : `<div class="loot-box"><div class="loot-clip"><div class="loot-flash"></div><div class="loot-rays"></div></div>
+    ${chip}
     <div class="loot-big" hidden><div class="loot-rank"></div><div class="loot-odds"></div><div class="loot-title"></div>
-      <div class="loot-prize"></div><div class="loot-why"></div><div class="loot-hint"></div></div>`;
+      <div class="loot-prize"></div><div class="loot-why"></div><div class="loot-hint"></div></div></div>`;
   const $ = (s) => root.querySelector(s);
   $(".loot-back").append(picture("fx/question", 24));
   $(".loot-front").append(picture(opts.art || view.art || "icon/gift", 32));
@@ -320,20 +338,51 @@ export function reveal(host, result, opts = {}) {
   }
 
   where.append(root);
-  // Where the tile comes to rest in a big reveal: a little above the middle of the host.
-  const size = root.getBoundingClientRect();
-  const top = Math.max(0, Number(opts.top ?? 8) || 0);
-  const restY = Math.round(Math.max(top + 30, size.height * 0.34));
-  root.style.setProperty("--loot-cy", `${restY}px`);
-  root.style.setProperty("--loot-dy", `${restY - top - 30}px`);
-  /** The tile leaves the chip's place for the middle (from a corner: measured, so it lands dead centre). */
+  // Where the tile comes to rest in a big reveal, and how big it and its words can be there (lootview.js bigFit): at
+  // full size a little above the middle of its box; in a short box (a card's place beside a game, on a phone) smaller
+  // and higher, so that all of it shows; in one shorter still, to one side with its words beside it. Measured now,
+  // with the words it will land on, while none of them show.
+  const top = Math.max(0, Number(at.top ?? 8) || 0);
+  const boxEl = $(".loot-box");
+  let rest = { x: 0, y: top + BIG.pill / 2, rim: 0 };  // (x: how far from the box's middle)
+  if (big && boxEl.offsetHeight > 0) {
+    const words = $(".loot-big");
+    const rim = Math.max(0, (boxEl.offsetHeight - $(".loot-clip").offsetHeight) / 2);
+    root.classList.add("fitting");  // (sizes change at once while they are measured: see fit)
+    paint(tier);
+    words.hidden = false;
+    words.style.visibility = "hidden";
+    const fitted = bigFit({ height: boxEl.offsetHeight, rim, top, words: (size, left, row) => {
+      root.style.setProperty("--loot-f", String(Math.round(size * 1000) / 1000));
+      for (const line of BIG.drop) root.classList.toggle(`no-${line}`, left.includes(line));
+      root.classList.toggle("row", !!row);
+      if (row) root.style.setProperty("--loot-wx", `${bigWordsX(size, rim)}px`);
+      // (beside the tile the words' block is as tall as the box: their own height is from the first line to the last)
+      const lines = [...words.children].filter((e) => e.offsetHeight);
+      const tall = lines.length ? lines.at(-1).offsetTop + lines.at(-1).offsetHeight - lines[0].offsetTop : 0;
+      return { height: row ? tall : words.offsetHeight, wide: lines.some((e) => e.scrollWidth > e.clientWidth + 1) };
+    } });
+    words.hidden = true;
+    words.style.visibility = "";
+    root.classList.remove("fitting");
+    // (side by side, the tile is on the side the reading starts from: the left, or the right in Arabic)
+    const from = getComputedStyle(root).direction === "rtl" ? 1 : -1;
+    const x = fitted.row ? from * Math.round(boxEl.offsetWidth / 2 - (rim + BIG.pad + BIG.side + (BIG.pill * bigScale(fitted.size)) / 2)) : 0;
+    rest = { x, y: fitted.restY, rim };
+    root.style.setProperty("--loot-s", String(Math.round(fitted.scale * 1000) / 1000));
+    root.style.setProperty("--loot-rx", `${x}px`);
+    root.style.setProperty("--loot-cy", `${fitted.restY}px`);
+    root.style.setProperty("--loot-wy", `${fitted.wordsY}px`);
+    root.style.setProperty("--loot-dy", `${Math.round(fitted.restY - top - BIG.pill / 2)}px`);
+  }
+  /** The tile leaves the chip's place for where it rests (from a corner: measured, so it lands dead on it). */
   const breakOut = () => {
     if (root.classList.contains("big")) return;
     if (cornered) {
       const pill = $(".loot-pill").getBoundingClientRect();
-      const box = root.getBoundingClientRect();
-      root.style.setProperty("--loot-dx", `${Math.round(box.width / 2 - (pill.left - box.left + pill.width / 2))}px`);
-      root.style.setProperty("--loot-dy", `${Math.round(restY - (pill.top - box.top + pill.height / 2))}px`);
+      const box = boxEl.getBoundingClientRect();
+      root.style.setProperty("--loot-dx", `${Math.round(box.width / 2 + rest.x - (pill.left - box.left + pill.width / 2))}px`);
+      root.style.setProperty("--loot-dy", `${Math.round(rest.y - (pill.top - box.top + pill.height / 2))}px`);
     }
     root.classList.add("big");
   };
@@ -364,11 +413,15 @@ export function reveal(host, result, opts = {}) {
     hasLanded();
     if (sound) SOUND.land(tier, big);
     if (tier >= RARE) buzz("tick");
-    const tile = $(".loot-tile").getBoundingClientRect();
-    const box = root.getBoundingClientRect();
     const count = big ? 26 + (tier - EPIC) * 10 : [0, 6, 12][tier] || 0;
-    bits(root, tile.left - box.left + tile.width / 2, tile.top - box.top + tile.height / 2, count, TIERS[tier].colour, big ? 170 + tier * 22 : 56,
-      cornered && !big);
+    if (big) {
+      // (from where the tile rests, not where it is this instant: hurried, it is still on its way there)
+      bits($(".loot-clip"), boxEl.offsetWidth / 2 + rest.x - rest.rim, rest.y - rest.rim, count, TIERS[tier].colour, 170 + tier * 22);
+    } else {
+      const tile = $(".loot-tile").getBoundingClientRect();
+      const box = root.getBoundingClientRect();
+      bits(root, tile.left - box.left + tile.width / 2, tile.top - box.top + tile.height / 2, count, TIERS[tier].colour, 56, cornered);
+    }
     if (big && tier >= MYTHIC && !still) { root.classList.add("quake"); setTimeout(() => root.classList.remove("quake"), 520); }
     // It stays a while, then goes by itself; a tap (skip) ends the wait.
     hurried = false;
