@@ -1,0 +1,51 @@
+# Decorating the cottage (prototype cottage_decor), 2026-11-29; machine-made
+7db82f74	Pavimento
+41dfc0a6	Finestra
+fe8691c1	Mobili
+a8b609dc	Arreda
+21f3337d	Arreda il tuo cottage
+ada41bcf	Tutto ciò che hai è nella stanza. La falegname Dory ne vende altri al mercato.
+4c822f30	Capitolo del glifo: {0}
+2f163fed	Da Dory
+a0f38be4	Quello di ora
+8cc09b10	Trascina un pezzo, oppure toccalo e poi un punto. La rotella del mouse lo gira.
+52a18c9f	Non c'è più posto per quello. Prima sposta o metti via qualcosa.
+525df57d	A sinistra
+935eda19	Indietro
+66ad0e3d	Avanti
+3a43e56f	A destra
+4c8b835d	Mettilo qui
+3a3231e3	{0} è tuo. Sistemalo con Arreda nel tuo cottage.
+697a49a3	Mobili e luci
+e623d4fb	Pavimenti
+d7a58e57	Pareti
+3b649ba2	Tende
+e0e44ab5	Assi color miele
+224b52f0	Assi di rovere scuro
+7e433ea6	Lastre di pietra
+833166f2	Piastrelle rosse e crema
+3f614cb3	Calce bianca
+3104e1f1	Carta da parati a rametti
+0c843f29	Pannelli di legno
+4e323ad6	Pietra di campo
+33402317	Tende a quadretti
+e972fc91	Tende di velluto muschio
+bd2f07e4	Letto con trapunta
+ca150a65	Tavolo da fattoria
+35c68e8a	Sedia col cuore
+6bd50f97	Felce in vaso
+1d3148f2	Candelabro a stelo
+b5dacbbf	Passatoia
+2b2d17c5	Libreria del cottage
+82b06cb5	Lampadario di ferro
+3386b043	Ne hai quanti ne entrano nel tuo cottage.
+3b768e21	Non ce l'hai ancora.
+5ab4756b	Non davanti al fuoco.
+2abcf075	Lascia libera la strada verso la porta.
+2c5e1c64	C'è già qualcosa lì.
+2532f609	Chiuderebbe una parte della stanza.
+04be9e72	Il tuo cottage ne ha già quanti ne può contenere.
+3fa3b981	Dory la falegname
+cb60f5bb	Falegname
+9fc803d0	Mobili, pavimenti, pareti e tende per il tuo cottage
+25b5350f	Letti, tavoli, sedie, pavimenti e pareti nuovi. Poi arreda il tuo cottage come ti piace.

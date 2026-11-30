@@ -1,0 +1,67 @@
+# bed_quilt: a cottage bed with a patchwork quilt (cottage decor mock-up), planned by hand to game/ART-STYLE.md.
+# 44 x 30, long side to us: the headboard (cols 0-7) and footboard (36-43) in PLANK, a feather pillow against the
+# headboard, the quilt's top seen from above (rows 9-12, lit) and its front hanging down in two rows of patches
+# (rows 13-20, in shade), a scalloped hem over the side rail, the legs, the ground shadow.
+# Light from the top left; the outline only round the outside.
+SIZE 44 30
+O=#120c18
+0=#1e120e
+1=#2e1c14
+2=#46291a
+3=#5e3a22
+4=#7a4e2c
+5=#966636
+6=#b28048
+7=#cc9e62
+8=#e2bc84
+R=#4c0c1e
+a=#8c1c2a
+b=#ac2a30
+c=#c8443a
+d=#de6a50
+u=#164c56
+v=#1e6870
+w=#2a868a
+x=#3ea6a2
+y=#62c6bc
+k=#6e6270
+l=#968a92
+m=#bcb2b2
+n=#dcd4cc
+p=#f2ece2
+q=#fffaf2
+h=#6a481c
+j=#ac802e
+g=#c69c3c
+f=#dcb652
+S=#140a266e
+.OOOOOO.....................................
+O887876O....................................
+O766564O....................................
+O753433O....................................
+O765453O....................................
+O865543OOOOOOOOO............................
+O7655432qqpqpqpnpO..........................
+O8654532qpppnppnmO...................OOOOOO.
+O7656432pnpppnpmmOOOOOOOOOOOOOOOOOOOO887876O
+O7546433pppnpnnmlddcddcqpqqpqyyxyyxf6765564O
+O8655432npnnnnmmlcdcccdpqppnpxyxxyxg6765453O
+O7645433nnmnmmlllccbcdcpnpppnxxwxyxf5755433O
+O7655432mmlmlllkkddddcdqqqpqqyyyxyyf6865543O
+O6545433wxwxwbcbbcbpnpnpnfgfgffxwxwx5766453O
+O7554432wwvwwbbabbbnnmnnpggjgfgwwvwx5755432O
+O7466333vwwvwabbbabnmnnmngjggjgvwwwv4654433O
+O6533322vvwvuaabaaamnmmnmjjgjjjvvuvv4755432O
+O7655432cbcbbgfggfgwxwwxwcbcbbcnnpnn5865543O
+O8654532bbabbgjggjgwwvwwwbbabbbnmnnm5765453O
+O7645433abbabjgjjgjvwwvwvabbaabmnmmm4755433O
+O7655432aaRaajjhjjjvvuvvvaaRaaammlmm4765432O
+O6545433R4R4Rh4hh4hu4uu4uR4RR4Rl4l4l4755433O
+O765543233433343334333433343334333433865543O
+O864543354655455654565546565455654564765453O
+O765543243434434344343443434434434343755432O
+O64OO43OOOOOOOOOOOOOOOOOOOOOOOOOOOOOO64OO43O
+O53..32OSSSSSSSSSSSSSSSSSSSSSSSSSSSSO53..32O
+.OO..OO.SSSSSSSSSSSSSSSSSSSSSSSSSSSS.OO..OO.
+..SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS..
+....SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS..

@@ -57,6 +57,7 @@ import { doorScene, drawKnock, knockLook } from "./intro-ui.js";
 import { arcsDone, questsNow } from "./quests.js";
 import { ROOM, blockedCells, cellKey, clampToFloor, depthScale, findPath, isIndoor, roomLayout, savedView, saveView, tapIn } from "./room.js";
 import { SHELF, TROPHY, onShelf, shelfOf } from "./trophyshelf.js";
+import { after as decorAfter, drawPiece as drawDecorPiece, drawRoom as drawDecorRoom, furnitureOf, mountDecor, pieceWidth } from "./cottage-ui.js";
 import { SHRINE } from "./yard.js";
 import { BOAT_YARD, COTTAGE, PIER_CHAIR, PIER_RIPPLES, TROPHY_POST, YARD_DOOR_SPOT, YARD_EGG, boatAt, cameraFor, decorSpot, plotSpot, stationAt, stationById, tankSpot, tapYard, thingSpot, yardBlocked, yardMap, yardWalk } from "./yard.js";
 import { openTrophy, trophyAt, trophyOn, trophyScene } from "./trophy-ui.js";
@@ -603,13 +604,17 @@ export function habitat() {
   /** How far up the aquarium stands: on its table with the Market, else on the floor. */
   const tankLift = () => (marketOn() && art.table ? art.table.height - 2 : 0);
   let rolling = null; // the ball, kicked: {id, from, to, t}
-  const furniture = () => [...roomLayout(game.decor, homeOf(game).spots, shelfOn()).filter((d) => !(carry && carry.held && carry.id === d.id)), ...roomTank(), ...roomDresser(), ...roomShelf()];
-  const blocked = () => (inRoom() ? blockedCells(furniture(), (id) => (decorArt[id] && decorArt[id].width) || 32)
+  const furniture = () => [...roomLayout(game.decor, homeOf(game).spots, shelfOn()).filter((d) => !(carry && carry.held && carry.id === d.id)), ...roomTank(), ...roomDresser(), ...roomShelf(), ...furnitureOf(game)];
+  const blocked = () => (inRoom() ? blockedCells(furniture(), (id) => pieceWidth(id) || (decorArt[id] && decorArt[id].width) || 32)
     : inHall() ? hallBlocked((p) => cellKey(p, HALL_WALK), undefined, championOn())
     : inFarm() ? farmBlocked(...fieldSize(game), (p) => cellKey(p, FARM_WALK), blockedCells([...buildingsOn(game).map((b) => ({ id: b.id, x: b.x, y: b.y })), ...farmStanding().map(([id, at]) => ({ id, x: at.x, y: at.y }))], () => 26, FARM_WALK))
     : inTrail() ? trailBlocked((p) => cellKey(p, TRAIL_WALK)) : inCave() ? caveBlocked((p) => cellKey(p, CAVE_WALK), shownMinis())
     : inOverlook() ? overlookBlocked((p) => cellKey(p, OVERLOOK_WALK)) : inCove() ? coveBlocked((p) => cellKey(p, COVE_WALK))
     : yardBlocked((p) => cellKey(p, YARD_WALK_NOW()), blockedCells([...yardStanding(), ...circlePieces()], standWidth, YARD_WALK_NOW()), trophyOn(), boatOn(), trailOn(), coveOn()));
+  // Decorating the cottage (prototype "cottage_decor", cottage-ui.js): its Decorate button and mode; what else stands in
+  // the room is what a piece must keep clear of (the old decorations, the trophy cabinet, the dresser, the aquarium).
+  const decor = mountDecor({ scene: $(".habitat-scene"), section: el, canvas, game, inRoom: () => inRoom(), changed: () => {},
+    fixed: () => furniture().filter((d) => !pieceWidth(d.id)).map((d) => ({ ...d, w: (decorArt[d.id] && decorArt[d.id].width) || { dresser: 26, trophy_shelf: 31, tank: 34 }[d.id] || 24 })) });
   /** The Story Circle's fire and logs, walked round (1,500 known words). */
   function circlePieces() {
     return inYard() && storiesOn() ? [{ id: "glyph/campfire", x: FIRE.x, y: FIRE.y }, ...LOGS.map((l) => ({ id: "glyph/log", x: l.x, y: l.y }))] : [];
@@ -1433,7 +1438,7 @@ export function habitat() {
     if (dark && !outside()) nightShade(ctx, 0, 0, W, H, dark); // (outside: over everything, below)
     if (doorT > 0) doorT -= dt;
     if (inRoom() && art.room) {
-      ctx.drawImage(art.room, 0, 0);
+      if (!drawDecorRoom(ctx, game)) ctx.drawImage(art.room, 0, 0); // (prototype "cottage_decor": its floor, wall, curtains, rugs, lights)
       if (art.fire) { // the hearth's fire flickers (room.py FIRE_BOX: 36 x 32 at 28, 52; 4 frames)
         const fw = art.fire.width / 4, ff = Math.floor(now / 140) % 4;
         ctx.drawImage(art.fire, ff * fw, 0, fw, art.fire.height, 28, 52, fw, art.fire.height);
@@ -1459,6 +1464,7 @@ export function habitat() {
     const feet = feetNow();
     const pieces = inRoom() ? furniture() : [];
     const drawPiece = (d) => {
+      if (pieceWidth(d.id)) { drawDecorPiece(ctx, d); return; } // (a piece placed in Decorate: prototype "cottage_decor")
       if (d.id === "dresser") { if (art.dresser) ctx.drawImage(art.dresser, Math.round(d.x - art.dresser.width / 2), d.y - art.dresser.height + 2); return; }
       if (d.id === "trophy_shelf") { // the trophy cabinet: the cornice on as many shelves as it needs, a trophy per badge
         const c = art.trophyCase, sh = shelfOf(game);
@@ -1587,6 +1593,8 @@ export function habitat() {
     if (!oneStreak) ctx.drawImage(ringPic.front, rx0, ry0);
     ctx.restore();
     for (const d of pieces) if (d.y > feet) drawPiece(d); // (the furniture in front of it)
+    decor.tick(); // (prototype "cottage_decor": the Decorate button in the cottage only; the lights after dark, the mode's spots)
+    if (inRoom()) decorAfter(ctx, game, now, dark);
     for (const it of yardItems) if (it.y > feet) it.draw(); // (and on the field)
     // Night outside falls on everything on the field alike (the ground, the buildings, the props, the Muffles, the
     // creature), as in the battles; inside the hall the lamps are lit (less dark).
@@ -2374,6 +2382,7 @@ export function habitat() {
     window.removeEventListener("blur", keysLetGo);
     window.removeEventListener("tamkeen-farm-move", onMove);
     window.removeEventListener("tamkeen:flame", onFlame);
+    decor.dispose();
     cancelAnimationFrame(raf);
     clearInterval(timer);
     clearInterval(gardenTimer);

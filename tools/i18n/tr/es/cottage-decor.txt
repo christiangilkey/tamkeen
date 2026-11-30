@@ -1,0 +1,51 @@
+# Decorating the cottage (prototype cottage_decor), 2026-11-29; machine-made
+7db82f74	Suelo
+41dfc0a6	Ventana
+fe8691c1	Muebles
+a8b609dc	Decorar
+21f3337d	Decora tu casita
+ada41bcf	Todo lo que tienes está en la habitación. Dory la carpintera vende más en el mercado.
+4c822f30	Capítulo del glifo: {0}
+2f163fed	Donde Dory
+a0f38be4	El de ahora
+8cc09b10	Arrastra una pieza, o tócala y luego un sitio. La rueda del ratón la gira.
+52a18c9f	Ya no queda sitio para eso. Mueve o guarda algo primero.
+525df57d	Mover a la izquierda
+935eda19	Mover atrás
+66ad0e3d	Mover adelante
+3a43e56f	Mover a la derecha
+4c8b835d	Ponerlo aquí
+3a3231e3	{0} es tuyo. Colócalo con Decorar en tu casita.
+697a49a3	Muebles y luces
+e623d4fb	Suelos
+d7a58e57	Paredes
+3b649ba2	Cortinas
+e0e44ab5	Tablas de miel
+224b52f0	Tablas de roble oscuro
+7e433ea6	Losas de piedra
+833166f2	Baldosas rojas y crema
+3f614cb3	Encalado
+3104e1f1	Papel pintado de ramitas
+0c843f29	Paneles de madera
+4e323ad6	Piedra de campo
+33402317	Cortinas de cuadros
+e972fc91	Cortinas de terciopelo musgo
+bd2f07e4	Cama con colcha
+ca150a65	Mesa de granja
+35c68e8a	Silla del corazón
+6bd50f97	Helecho en maceta
+1d3148f2	Candelabro de pie
+b5dacbbf	Alfombra de pasillo
+2b2d17c5	Estantería de la casita
+82b06cb5	Lámpara de hierro
+3386b043	Tienes todos los que caben en tu casita.
+3b768e21	Todavía no lo tienes.
+5ab4756b	Delante del fuego no.
+2abcf075	Deja libre el camino a la puerta.
+2c5e1c64	Ya hay algo ahí.
+2532f609	Eso cerraría el paso a una parte de la habitación.
+04be9e72	Tu casita ya tiene todos los que caben.
+3fa3b981	Dory la carpintera
+cb60f5bb	Carpintera
+9fc803d0	Muebles, suelos, paredes y cortinas para tu casita
+25b5350f	Camas, mesas, sillas, suelos y paredes nuevos. Luego decora tu casita a tu gusto.

@@ -1,0 +1,40 @@
+# chair_heart: a cottage chair with a heart cut in its back (cottage decor mock-up), planned by hand to ART-STYLE.md.
+# 16 x 26, facing us: the solid back (rows 0-10, the heart a hole in the darkest shade), the seat seen from above
+# (rows 11-14, lit), its front edge (15-16), front legs with a rung, the back legs behind, the ground shadow.
+SIZE 16 26
+O=#120c18
+1=#2e1c14
+2=#46291a
+3=#5e3a22
+4=#7a4e2c
+5=#966636
+6=#b28048
+7=#cc9e62
+8=#e2bc84
+S=#140a266e
+..OOOOOOOOOOOO..
+.O888787878776O.
+.O787878787765O.
+.O786766767654O.
+.O766511511543O.
+.O765611111443O.
+.O676551114533O.
+.O765654145442O.
+.O766565454432O.
+.O656545444322O.
+.O545444343221O.
+.O878787877876O.
+O88787878787766O
+O78787787877665O
+O77676767666554O
+O55454545444332O
+O44343434333221O
+O6512O....O2143O
+O6512O....O2143O
+O75111OOOO11143O
+O65565654544343O
+O641OOOOOOOO132O
+O64O........O32O
+O53O........O32O
+.OOSSSSSSSSSSOOS
+..SSSSSSSSSSSSSS

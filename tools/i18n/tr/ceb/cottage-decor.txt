@@ -1,0 +1,51 @@
+# Decorating the cottage (prototype cottage_decor), 2026-11-29; machine-made
+7db82f74	Salog
+41dfc0a6	Bintana
+fe8691c1	Muwebles
+a8b609dc	Dekorasyon
+21f3337d	Dekorahi ang imong payag
+ada41bcf	Anaa na sa kuwarto ang tanan nimong gipanag-iya. Si Dory nga panday nagbaligya pa og daghan sa merkado.
+4c822f30	Kapitulo sa glyph: {0}
+2f163fed	Kang Dory
+a0f38be4	Ang karon
+8cc09b10	Guyora ang usa ka butang, o i-tap kini ug dayon ang usa ka dapit. Ang ligid sa mouse mopatuyok niini.
+52a18c9f	Wala nay lugar alang niana. Ibalhin o tipigi una ang usa ka butang.
+525df57d	Ngadto sa wala
+935eda19	Paatras
+66ad0e3d	Paabante
+3a43e56f	Ngadto sa tuo
+4c8b835d	Ibutang dinhi
+3a3231e3	Imo na ang {0}. Ibutang kini gamit ang Dekorasyon sa imong payag.
+697a49a3	Muwebles ug suga
+e623d4fb	Mga salog
+d7a58e57	Mga bongbong
+3b649ba2	Mga kurtina
+e0e44ab5	Tabla nga kolor-dugos
+224b52f0	Tabla nga itom nga oak
+7e433ea6	Mga lapad nga bato
+833166f2	Pula ug krema nga tile
+3f614cb3	Puti nga apog
+3104e1f1	Wallpaper nga may sanga
+0c843f29	Kahoy nga panel
+4e323ad6	Bato sa uma
+33402317	Kurtina nga gingham
+e972fc91	Kurtina nga pelus nga kolor-lumot
+bd2f07e4	Katre nga may habol nga tagpi
+ca150a65	Lamesa sa uma
+35c68e8a	Lingkuranan nga may kasingkasing
+6bd50f97	Pako sa paso
+1d3148f2	Tungtunganan sa kandila
+b5dacbbf	Taas nga alpombra
+2b2d17c5	Estante sa libro sa payag
+82b06cb5	Puthaw nga aranya
+3386b043	Naa na nimo ang tanan nga kasakto sa imong payag.
+3b768e21	Wala pa kini nimo.
+5ab4756b	Dili atubangan sa kalayo.
+2abcf075	Biyai nga hawan ang dalan paingon sa pultahan.
+2c5e1c64	Naa nay butang didto.
+2532f609	Masirhan niana ang usa ka bahin sa kuwarto.
+04be9e72	Puno na ang imong payag niini.
+3fa3b981	Si Dory nga panday
+cb60f5bb	Panday
+9fc803d0	Muwebles, salog, bongbong ug kurtina para sa imong payag
+25b5350f	Mga katre, lamesa, lingkuranan, bag-ong salog ug bongbong. Dayon dekorahi ang imong payag sumala sa gusto nimo.

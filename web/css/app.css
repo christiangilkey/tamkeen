@@ -4953,3 +4953,16 @@ p.version-banner-list { padding-inline-start: var(--s-12); }
 .df-prize { display: flex; align-items: center; gap: var(--s-8); }
 .df-prize-pic { flex: none; line-height: 0; }
 .df-pop-ok { justify-content: center; }
+/* Decorating the cottage (prototype "cottage_decor", cottage-ui.js): the Decorate button over the room, bottom right;
+   while decorating, the tray of what you own takes the place of the bar under the scene. */
+.habitat-name.cd-open { left: auto; top: auto; right: 8px; bottom: 8px; display: inline-flex; align-items: center; gap: var(--s-4); }
+.cd-editing .habitat-hud { display: none; }
+.cd-tray { display: flex; flex-direction: column; gap: var(--s-8); padding: var(--s-12); background: var(--surface); }
+.cd-head { display: flex; align-items: center; gap: var(--s-8); flex-wrap: wrap; }
+.cd-held { display: flex; flex-direction: column; gap: var(--s-8); padding-bottom: var(--s-8); border-bottom: 1px solid var(--line); }
+.cd-held-row { display: flex; align-items: baseline; gap: var(--s-8); flex-wrap: wrap; }
+.cd-why { color: var(--alert); font-size: var(--fs-14); }
+.cd-held-btns { display: flex; gap: var(--s-8); flex-wrap: wrap; }
+.cd-nudge { min-width: 44px; }
+.cd-today { font-size: var(--fs-12); color: var(--ink-2); }
+.cd-none, .cd-hint { margin: 0; color: var(--ink-2); font-size: var(--fs-14); }

@@ -1,0 +1,36 @@
+# rug_runner: a woven runner rug (cottage decor mock-up), planned by hand to game/ART-STYLE.md.
+# 56 x 16, lying flat (no outline, no shadow, like the ground): a dark back and front edge, a red border, cream
+# stripes, a deep teal field with three cream diamonds (each with a red heart), fringes at both ends. The field is
+# lighter at the back left, darker to the front right. Rows typed out; the diamonds typed once and set at body
+# columns 4, 19 and 34.
+SIZE 56 16
+O=#120c18
+R=#4c0c1e
+a=#8c1c2a
+b=#ac2a30
+c=#c8443a
+d=#de6a50
+u=#10343c
+v=#164c56
+w=#1e6870
+x=#2a868a
+l=#968a92
+m=#bcb2b2
+n=#dcd4cc
+p=#f2ece2
+...RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR...
+.n.cbbabbcbbabbbabbcbbabbabbbcbbabbabbbabbcbabbabbaba.mn
+nm.pnnmnnpnnmnnnmnpnnmnnnmnnpnmnnmnnnmnnpnmnnmnnmnnml.nm
+.mnxwvwwvwvwwvvwvwwvuvwwvwvvwwvwvvuwvwwvvwvwvvwvvuvvumn.
+nm.wvwvvwvvwvbuvvwvvvwvvwvvubvwvvvwvvwvvuvvbvvvwvvuvu.mn
+.nmvwvvwvvvbnnnbvwvvvwvvwvbnnnbvvvwvvwvvubnnnbvwvvwvunm.
+mn.wvvuvvbnnnbnnnbvuvvwvbnnnbnnnbvvwvvvbnnnbnnnbwvvuu.mn
+.mnvvwvbnnnnbdbnnnnbvvbnnnnbdbnnnnbwvbnnnnbdbnnnnbvuvmn.
+nm.wvvwvvbnnnbnnnbvwvvuvbnnnbnnnbvvuvvwbnnnbnnnbuvvuu.nm
+.nmvwvvvwvvbnnnbvwvvvwvvwvbnnnbvvvwvvwvvubnnnbvwvvuvunm.
+nm.vvuvvwvvvwbvwvvuvvwvvvwvvbvvuvvwvvvwvvwvbuvvwvvuuu.mn
+.mnuvvwvvvwvvwvvuvvwvvvwvvwvvuvvwvvvwvvwvvuvvwvvuvuuumn.
+nm.mnmnnmnmnnmnmnnmnmmnmnnmnmnnmnmmnmnnmnmnnmlmnmllml.nm
+.nmabbabaabbabaabbaabbabaabbabaababbabaabbaabbabaaRaRmn.
+mn.RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR.mn
+........................................................

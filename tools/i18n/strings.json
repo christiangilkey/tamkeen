@@ -39663,5 +39663,255 @@
   "id": "c4277de7",
   "k": "Privacy policy of the extension",
   "f": "extension/install.html"
+ },
+ {
+  "id": "7db82f74",
+  "k": "Floor",
+  "f": "web/js/game/cottage-ui.js"
+ },
+ {
+  "id": "41dfc0a6",
+  "k": "Window",
+  "f": "web/js/game/cottage-ui.js"
+ },
+ {
+  "id": "fe8691c1",
+  "k": "Furniture",
+  "f": "web/js/game/cottage-ui.js"
+ },
+ {
+  "id": "a8b609dc",
+  "k": "Decorate",
+  "f": "web/js/game/cottage-ui.js"
+ },
+ {
+  "id": "21f3337d",
+  "k": "Decorate your cottage",
+  "f": "web/js/game/cottage-ui.js"
+ },
+ {
+  "id": "ada41bcf",
+  "k": "Everything you own is out in the room. Dory the carpenter sells more in the market.",
+  "f": "web/js/game/cottage-ui.js"
+ },
+ {
+  "id": "4c822f30",
+  "k": "Glyph chapter: {0}",
+  "f": "web/js/game/cottage-ui.js"
+ },
+ {
+  "id": "2f163fed",
+  "k": "At Dory's",
+  "f": "web/js/game/cottage-ui.js"
+ },
+ {
+  "id": "a0f38be4",
+  "k": "Today's",
+  "f": "web/js/game/cottage-ui.js"
+ },
+ {
+  "id": "8cc09b10",
+  "k": "Drag a piece, or tap it and then a spot. A mouse wheel turns it.",
+  "f": "web/js/game/cottage-ui.js"
+ },
+ {
+  "id": "52a18c9f",
+  "k": "There's no room left for that. Move or put away something first.",
+  "f": "web/js/game/cottage-ui.js"
+ },
+ {
+  "id": "525df57d",
+  "k": "Move left",
+  "f": "web/js/game/cottage-ui.js"
+ },
+ {
+  "id": "935eda19",
+  "k": "Move back",
+  "f": "web/js/game/cottage-ui.js"
+ },
+ {
+  "id": "66ad0e3d",
+  "k": "Move forward",
+  "f": "web/js/game/cottage-ui.js"
+ },
+ {
+  "id": "3a43e56f",
+  "k": "Move right",
+  "f": "web/js/game/cottage-ui.js"
+ },
+ {
+  "id": "4c8b835d",
+  "k": "Put here",
+  "f": "web/js/game/cottage-ui.js"
+ },
+ {
+  "id": "3a3231e3",
+  "k": "{0} is yours. Place it with Decorate in your cottage.",
+  "f": "web/js/game/cottage-ui.js"
+ },
+ {
+  "id": "697a49a3",
+  "k": "Furniture and lights",
+  "f": "web/js/game/cottage-ui.js"
+ },
+ {
+  "id": "e623d4fb",
+  "k": "Floors",
+  "f": "web/js/game/cottage-ui.js"
+ },
+ {
+  "id": "d7a58e57",
+  "k": "Walls",
+  "f": "web/js/game/cottage-ui.js"
+ },
+ {
+  "id": "3b649ba2",
+  "k": "Curtains",
+  "f": "web/js/game/cottage-ui.js"
+ },
+ {
+  "id": "e0e44ab5",
+  "k": "Honey boards",
+  "f": "web/js/game/cottage.js"
+ },
+ {
+  "id": "224b52f0",
+  "k": "Dark oak boards",
+  "f": "web/js/game/cottage.js"
+ },
+ {
+  "id": "7e433ea6",
+  "k": "Flagstones",
+  "f": "web/js/game/cottage.js"
+ },
+ {
+  "id": "833166f2",
+  "k": "Red and cream tiles",
+  "f": "web/js/game/cottage.js"
+ },
+ {
+  "id": "3f614cb3",
+  "k": "Whitewash",
+  "f": "web/js/game/cottage.js"
+ },
+ {
+  "id": "3104e1f1",
+  "k": "Sprig wallpaper",
+  "f": "web/js/game/cottage.js"
+ },
+ {
+  "id": "0c843f29",
+  "k": "Wood panelling",
+  "f": "web/js/game/cottage.js"
+ },
+ {
+  "id": "4e323ad6",
+  "k": "Fieldstone",
+  "f": "web/js/game/cottage.js"
+ },
+ {
+  "id": "33402317",
+  "k": "Gingham curtains",
+  "f": "web/js/game/cottage.js"
+ },
+ {
+  "id": "e972fc91",
+  "k": "Moss velvet curtains",
+  "f": "web/js/game/cottage.js"
+ },
+ {
+  "id": "bd2f07e4",
+  "k": "Quilted bed",
+  "f": "web/js/game/cottage.js"
+ },
+ {
+  "id": "ca150a65",
+  "k": "Farmhouse table",
+  "f": "web/js/game/cottage.js"
+ },
+ {
+  "id": "35c68e8a",
+  "k": "Heart chair",
+  "f": "web/js/game/cottage.js"
+ },
+ {
+  "id": "6bd50f97",
+  "k": "Potted fern",
+  "f": "web/js/game/cottage.js"
+ },
+ {
+  "id": "1d3148f2",
+  "k": "Candle stand",
+  "f": "web/js/game/cottage.js"
+ },
+ {
+  "id": "b5dacbbf",
+  "k": "Runner rug",
+  "f": "web/js/game/cottage.js"
+ },
+ {
+  "id": "2b2d17c5",
+  "k": "Cottage bookshelf",
+  "f": "web/js/game/cottage.js"
+ },
+ {
+  "id": "82b06cb5",
+  "k": "Iron chandelier",
+  "f": "web/js/game/cottage.js"
+ },
+ {
+  "id": "3386b043",
+  "k": "You have as many as fit in your cottage.",
+  "f": "web/js/game/cottage.js"
+ },
+ {
+  "id": "3b768e21",
+  "k": "You don't have that yet.",
+  "f": "web/js/game/cottage.js"
+ },
+ {
+  "id": "5ab4756b",
+  "k": "Not in front of the fire.",
+  "f": "web/js/game/cottage.js"
+ },
+ {
+  "id": "2abcf075",
+  "k": "Keep the way to the door clear.",
+  "f": "web/js/game/cottage.js"
+ },
+ {
+  "id": "2c5e1c64",
+  "k": "Something is already there.",
+  "f": "web/js/game/cottage.js"
+ },
+ {
+  "id": "2532f609",
+  "k": "That would shut off part of the room.",
+  "f": "web/js/game/cottage.js"
+ },
+ {
+  "id": "04be9e72",
+  "k": "Your cottage has as many of these as it can hold.",
+  "f": "web/js/game/cottage.js"
+ },
+ {
+  "id": "3fa3b981",
+  "k": "Dory the carpenter",
+  "f": "web/js/game/market.js"
+ },
+ {
+  "id": "cb60f5bb",
+  "k": "Carpenter",
+  "f": "web/js/game/market.js"
+ },
+ {
+  "id": "9fc803d0",
+  "k": "Furniture, floors, walls and curtains for your cottage",
+  "f": "web/js/game/market.js"
+ },
+ {
+  "id": "25b5350f",
+  "k": "Beds, tables, chairs, new floors and walls. Then decorate your cottage just as you like it.",
+  "f": "web/js/game/market.js"
  }
 ]

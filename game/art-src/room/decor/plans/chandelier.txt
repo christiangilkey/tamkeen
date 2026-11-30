@@ -1,0 +1,42 @@
+# chandelier: an iron candle-bar chandelier hanging from the beam (cottage decor mock-up), planned by hand.
+# 40 x 21: a chain, a crown and a rod down to a long bar with four candles in cups (flames unoutlined), a turned
+# finial under the middle. Iron lit on the left and on top, darker to the right. Outline only round the outside.
+SIZE 40 21
+O=#120c18
+1=#1a1a26
+2=#2a2a38
+3=#3e3e4e
+4=#565666
+5=#727282
+6=#9496a2
+7=#bcbec6
+8=#e4e6ea
+v=#bcb2b2
+w=#dcd4cc
+x=#f2ece2
+y=#fffaf2
+h=#fff6c0
+f=#fce47c
+g=#f0cc4a
+r=#d8aa30
+..................O65O..................
+..................O43O..................
+..................O65O..................
+....h.......h.....O43O.....h.......h....
+...hf......hf.....O65O.....hf......hf...
+...hg......hg....O7654O....hg......hg...
+...rg......rg.....O54O.....rg......rg...
+..OyxO....OyxO....O65O....OyxO....OyxO..
+..OxvO....OxvO....O54O....OxvO....OxvO..
+..OxvO....OwvO....O65O....OxvO....OwvO..
+..OwvO....OwvO....O54O....OwvO....OwvO..
+..OwvO....OvvO....O65O....OwvO....OvvO..
+.O7765OOOO7654OOOO3543OOOO7654OOOO6543O.
+O77878787878787878787878787877776766565O
+O65656565655656565656555454545454443433O
+.OOOOOOOOOOOOOOOOO3333OOOOOOOOOOOOOOOOO.
+..................O54O..................
+.................O7654O.................
+.................O6543O.................
+..................O43O..................
+...................OO...................

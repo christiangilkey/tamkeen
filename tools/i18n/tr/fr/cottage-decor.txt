@@ -1,0 +1,51 @@
+# Decorating the cottage (prototype cottage_decor), 2026-11-29; machine-made
+7db82f74	Sol
+41dfc0a6	Fenêtre
+fe8691c1	Meubles
+a8b609dc	Décorer
+21f3337d	Décore ta chaumière
+ada41bcf	Tout ce que tu possèdes est dans la pièce. Dory la menuisière en vend d'autres au marché.
+4c822f30	Chapitre du glyphe : {0}
+2f163fed	Chez Dory
+a0f38be4	L'actuel
+8cc09b10	Fais glisser une pièce, ou touche-la puis un emplacement. La molette de la souris la tourne.
+52a18c9f	Il n'y a plus de place pour ça. Déplace ou range quelque chose d'abord.
+525df57d	Vers la gauche
+935eda19	Vers le fond
+66ad0e3d	Vers l'avant
+3a43e56f	Vers la droite
+4c8b835d	Poser ici
+3a3231e3	{0} est à toi. Place-le avec Décorer dans ta chaumière.
+697a49a3	Meubles et lumières
+e623d4fb	Sols
+d7a58e57	Murs
+3b649ba2	Rideaux
+e0e44ab5	Planches couleur miel
+224b52f0	Planches de chêne sombre
+7e433ea6	Dalles de pierre
+833166f2	Carreaux rouges et crème
+3f614cb3	Chaux blanche
+3104e1f1	Papier peint à brins
+0c843f29	Lambris
+4e323ad6	Pierre des champs
+33402317	Rideaux vichy
+e972fc91	Rideaux de velours mousse
+bd2f07e4	Lit à courtepointe
+ca150a65	Table de ferme
+35c68e8a	Chaise au cœur
+6bd50f97	Fougère en pot
+1d3148f2	Chandelier sur pied
+b5dacbbf	Tapis de couloir
+2b2d17c5	Bibliothèque de la chaumière
+82b06cb5	Lustre en fer
+3386b043	Tu en as autant qu'il en tient dans ta chaumière.
+3b768e21	Tu ne l'as pas encore.
+5ab4756b	Pas devant le feu.
+2abcf075	Laisse le chemin de la porte libre.
+2c5e1c64	Il y a déjà quelque chose là.
+2532f609	Cela fermerait une partie de la pièce.
+04be9e72	Ta chaumière en a autant qu'elle peut en contenir.
+3fa3b981	Dory la menuisière
+cb60f5bb	Menuisière
+9fc803d0	Meubles, sols, murs et rideaux pour ta chaumière
+25b5350f	Lits, tables, chaises, nouveaux sols et murs. Puis décore ta chaumière comme tu l'aimes.

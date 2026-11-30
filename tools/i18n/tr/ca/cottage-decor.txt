@@ -1,0 +1,51 @@
+# Decorating the cottage (prototype cottage_decor), 2026-11-29; machine-made
+7db82f74	Terra
+41dfc0a6	Finestra
+fe8691c1	Mobles
+a8b609dc	Decorar
+21f3337d	Decora la teva caseta
+ada41bcf	Tot el que tens ja és a l'habitació. La fustera Dory en ven més al mercat.
+4c822f30	Capítol del glif: {0}
+2f163fed	A cal Dory
+a0f38be4	L'actual
+8cc09b10	Arrossega una peça, o toca-la i després un lloc. La roda del ratolí la gira.
+52a18c9f	Ja no hi ha lloc per a això. Primer mou o desa alguna cosa.
+525df57d	A l'esquerra
+935eda19	Enrere
+66ad0e3d	Endavant
+3a43e56f	A la dreta
+4c8b835d	Posa-ho aquí
+3a3231e3	{0} és teu. Col·loca'l amb Decorar a la teva caseta.
+697a49a3	Mobles i llums
+e623d4fb	Terres
+d7a58e57	Parets
+3b649ba2	Cortines
+e0e44ab5	Taulons color mel
+224b52f0	Taulons de roure fosc
+7e433ea6	Lloses de pedra
+833166f2	Rajoles vermelles i crema
+3f614cb3	Emblanquinat
+3104e1f1	Paper pintat de branquetes
+0c843f29	Plafons de fusta
+4e323ad6	Pedra de camp
+33402317	Cortines de quadres
+e972fc91	Cortines de vellut molsa
+bd2f07e4	Llit amb vànova
+ca150a65	Taula de masia
+35c68e8a	Cadira del cor
+6bd50f97	Falguera en test
+1d3148f2	Canelobre de peu
+b5dacbbf	Catifa de passadís
+2b2d17c5	Prestatgeria de la caseta
+82b06cb5	Aranya de ferro
+3386b043	Ja en tens tants com en caben a la teva caseta.
+3b768e21	Encara no ho tens.
+5ab4756b	Davant del foc, no.
+2abcf075	Deixa lliure el camí fins a la porta.
+2c5e1c64	Ja hi ha alguna cosa allà.
+2532f609	Això tancaria una part de l'habitació.
+04be9e72	La teva caseta ja en té tants com en caben.
+3fa3b981	La fustera Dory
+cb60f5bb	Fustera
+9fc803d0	Mobles, terres, parets i cortines per a la teva caseta
+25b5350f	Llits, taules, cadires, terres i parets nous. Després decora la caseta com t'agradi.

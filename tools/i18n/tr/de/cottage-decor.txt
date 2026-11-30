@@ -1,0 +1,51 @@
+# Decorating the cottage (prototype cottage_decor), 2026-11-29; machine-made
+7db82f74	Boden
+41dfc0a6	Fenster
+fe8691c1	Möbel
+a8b609dc	Einrichten
+21f3337d	Richte deine Hütte ein
+ada41bcf	Alles, was du hast, steht schon im Zimmer. Tischlerin Dory verkauft mehr auf dem Markt.
+4c822f30	Glyphen-Kapitel: {0}
+2f163fed	Bei Dory
+a0f38be4	Wie jetzt
+8cc09b10	Zieh ein Stück, oder tippe es an und dann einen Platz. Das Mausrad dreht es.
+52a18c9f	Dafür ist kein Platz mehr. Verschiebe oder räume zuerst etwas weg.
+525df57d	Nach links
+935eda19	Nach hinten
+66ad0e3d	Nach vorn
+3a43e56f	Nach rechts
+4c8b835d	Hierhin stellen
+3a3231e3	{0} gehört dir. Stell es mit Einrichten in deiner Hütte auf.
+697a49a3	Möbel und Lichter
+e623d4fb	Böden
+d7a58e57	Wände
+3b649ba2	Vorhänge
+e0e44ab5	Honigfarbene Dielen
+224b52f0	Dunkle Eichendielen
+7e433ea6	Steinplatten
+833166f2	Rote und cremefarbene Fliesen
+3f614cb3	Kalkweiß
+3104e1f1	Tapete mit Zweigen
+0c843f29	Holzvertäfelung
+4e323ad6	Feldstein
+33402317	Karierte Vorhänge
+e972fc91	Vorhänge aus Moossamt
+bd2f07e4	Bett mit Quilt
+ca150a65	Bauerntisch
+35c68e8a	Herzstuhl
+6bd50f97	Farn im Topf
+1d3148f2	Kerzenständer
+b5dacbbf	Läufer
+2b2d17c5	Bücherregal für die Hütte
+82b06cb5	Eiserner Kronleuchter
+3386b043	Du hast so viele, wie in deine Hütte passen.
+3b768e21	Das hast du noch nicht.
+5ab4756b	Nicht vor dem Feuer.
+2abcf075	Halte den Weg zur Tür frei.
+2c5e1c64	Dort steht schon etwas.
+2532f609	Das würde einen Teil des Zimmers absperren.
+04be9e72	Deine Hütte hat schon so viele davon, wie hineinpassen.
+3fa3b981	Tischlerin Dory
+cb60f5bb	Tischlerin
+9fc803d0	Möbel, Böden, Wände und Vorhänge für deine Hütte
+25b5350f	Betten, Tische, Stühle, neue Böden und Wände. Dann richte deine Hütte ein, wie du magst.

@@ -1,0 +1,51 @@
+# Decorating the cottage (prototype cottage_decor), 2026-11-29; machine-made
+7db82f74	Chão
+41dfc0a6	Janela
+fe8691c1	Móveis
+a8b609dc	Decorar
+21f3337d	Decore sua casinha
+ada41bcf	Tudo o que você tem já está no quarto. A carpinteira Dory vende mais no mercado.
+4c822f30	Capítulo do glifo: {0}
+2f163fed	Na Dory
+a0f38be4	O de agora
+8cc09b10	Arraste uma peça, ou toque nela e depois num lugar. A roda do mouse a gira.
+52a18c9f	Não há mais espaço para isso. Mova ou guarde algo primeiro.
+525df57d	Para a esquerda
+935eda19	Para trás
+66ad0e3d	Para a frente
+3a43e56f	Para a direita
+4c8b835d	Pôr aqui
+3a3231e3	{0} é seu. Coloque-o com Decorar na sua casinha.
+697a49a3	Móveis e luzes
+e623d4fb	Chãos
+d7a58e57	Paredes
+3b649ba2	Cortinas
+e0e44ab5	Tábuas cor de mel
+224b52f0	Tábuas de carvalho escuro
+7e433ea6	Lajes de pedra
+833166f2	Ladrilhos vermelhos e creme
+3f614cb3	Caiação
+3104e1f1	Papel de parede de raminhos
+0c843f29	Painéis de madeira
+4e323ad6	Pedra do campo
+33402317	Cortinas xadrez
+e972fc91	Cortinas de veludo musgo
+bd2f07e4	Cama com colcha
+ca150a65	Mesa de fazenda
+35c68e8a	Cadeira de coração
+6bd50f97	Samambaia no vaso
+1d3148f2	Castiçal de pé
+b5dacbbf	Passadeira
+2b2d17c5	Estante da casinha
+82b06cb5	Lustre de ferro
+3386b043	Você tem tantos quanto cabem na sua casinha.
+3b768e21	Você ainda não tem isso.
+5ab4756b	Na frente do fogo não.
+2abcf075	Deixe livre o caminho até a porta.
+2c5e1c64	Já tem algo ali.
+2532f609	Isso fecharia parte do quarto.
+04be9e72	Sua casinha já tem tantos quanto cabem.
+3fa3b981	Dory, a carpinteira
+cb60f5bb	Carpinteira
+9fc803d0	Móveis, chãos, paredes e cortinas para a sua casinha
+25b5350f	Camas, mesas, cadeiras, chãos e paredes novos. Depois decore sua casinha do seu jeito.

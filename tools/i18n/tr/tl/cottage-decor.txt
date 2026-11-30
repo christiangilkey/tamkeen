@@ -1,0 +1,51 @@
+# Decorating the cottage (prototype cottage_decor), 2026-11-29; machine-made
+7db82f74	Sahig
+41dfc0a6	Bintana
+fe8691c1	Muwebles
+a8b609dc	Palamutian
+21f3337d	Palamutian ang iyong kubo
+ada41bcf	Nasa kuwarto na ang lahat ng pag-aari mo. Marami pang ibinebenta si Dory na karpintero sa palengke.
+4c822f30	Kabanata ng glyph: {0}
+2f163fed	Kay Dory
+a0f38be4	Ang ngayon
+8cc09b10	I-drag ang isang piraso, o i-tap ito at saka ang isang puwesto. Iniikot ito ng gulong ng mouse.
+52a18c9f	Wala nang puwang para diyan. Maglipat o magligpit muna ng isang bagay.
+525df57d	Pakaliwa
+935eda19	Paurong
+66ad0e3d	Pasulong
+3a43e56f	Pakanan
+4c8b835d	Ilagay dito
+3a3231e3	Sa iyo na ang {0}. Ilagay ito gamit ang Palamutian sa iyong kubo.
+697a49a3	Muwebles at ilaw
+e623d4fb	Mga sahig
+d7a58e57	Mga dingding
+3b649ba2	Mga kurtina
+e0e44ab5	Tablang kulay-pulot
+224b52f0	Tablang madilim na oak
+7e433ea6	Mga batong laryo
+833166f2	Pula at kremang tisa
+3f614cb3	Puting apog
+3104e1f1	Wallpaper na may sanga
+0c843f29	Kahoy na panel
+4e323ad6	Batong parang
+33402317	Kurtinang gingham
+e972fc91	Kurtinang pelus na kulay-lumot
+bd2f07e4	Kama na may kubrekama
+ca150a65	Mesa ng bukid
+35c68e8a	Upuang may puso
+6bd50f97	Pakong nakapaso
+1d3148f2	Tayuang kandila
+b5dacbbf	Mahabang alpombra
+2b2d17c5	Aparador ng aklat ng kubo
+82b06cb5	Bakal na aranya
+3386b043	Mayroon ka na ng kasya sa iyong kubo.
+3b768e21	Wala ka pa nito.
+5ab4756b	Huwag sa harap ng apoy.
+2abcf075	Panatilihing malinaw ang daan papunta sa pinto.
+2c5e1c64	May nakalagay na diyan.
+2532f609	Mahaharangan nito ang bahagi ng kuwarto.
+04be9e72	Puno na ang iyong kubo ng mga ito.
+3fa3b981	Si Dory na karpintero
+cb60f5bb	Karpintero
+9fc803d0	Muwebles, sahig, dingding at kurtina para sa iyong kubo
+25b5350f	Mga kama, mesa, upuan, bagong sahig at dingding. Saka palamutian ang kubo mo ayon sa gusto mo.

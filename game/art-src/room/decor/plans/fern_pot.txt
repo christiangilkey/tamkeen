@@ -1,0 +1,42 @@
+# fern_pot: a potted fern (cottage decor mock-up), planned by hand to game/ART-STYLE.md.
+# 18 x 23: arching fronds in the props' LEAF ramp, lit tips up and to the left, darker at the heart and on the right;
+# a terracotta pot (the room's CLAY ramp) with a lit rim, round-shaded body, the ground shadow.
+SIZE 18 23
+O=#120c18
+A=#12322a
+B=#1a4a30
+C=#246236
+D=#317c3c
+E=#469644
+F=#66b04e
+G=#92ca62
+H=#c0e07c
+p=#3a1a10
+q=#5e2a18
+r=#9a4a2a
+s=#c26a3e
+t=#de8a58
+S=#140a266e
+........O..O......
+..OO...OGOOFO..OO.
+.OHGO.OGFAFEDOOEDO
+.OGFEOAFEDFEDAEDCO
+..OFEDAFEDEDCADCO.
+OO.OEDCAEDEDCDCAAO
+OGOAAEDCEDCDCCAACO
+OHGFAAEDCDCDCAADCO
+.OGFEEDDCDCDCCDCO.
+..OAFEEDDCCDCCCO..
+.OGFFEEDDCDCBCCDO.
+OHGFEOADDCCBAOCDCO
+OGFOO.OEDCCBO.OODO
+.OO...OAEDCBO...O.
+...OtstssssrrqO...
+...OsrsrrrrqqpO...
+....OsrsrrrqqO....
+....OtsrsrrqqO....
+....OsrsrrqrpO....
+.....OsrrrqqO.....
+.....OrsrqqpO.....
+.....OOOOOOOOSS...
+......SSSSSSSSS...
