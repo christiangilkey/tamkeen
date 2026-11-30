@@ -230,3 +230,13 @@ test("each counter above the water opens something when tapped (the owner, 2026-
   assert.match(pond, /\$\("\.fish-pearls"\)\.onclick = \(\) => import\("\.\/info\.js"\)\.then\(\(m\) => m\.openCurrency\("pearls", game,/, "also when the Games screen was never shown");
   assert.match(pond, /\(info\.practice \? 0 : info\.due\)\.toLocaleString\(\)/, "the whole number, not 99+");
 });
+
+test("with the lighting off, a spot's lamps still glow after dark (seen 2026-11-30: Lantern bay's lamps and lighthouse were dark)", () => {
+  const ui = read("web/js/game/fishing-ui.js");
+  const at = ui.indexOf("if (!lit) glows(ctx, scene.spot.lights.map(([x, y, r, a]) => [x, y, r, a]), gloom);");
+  assert.ok(at > 0, "the plain warm glow, as bright as the night is far on");
+  assert.ok(at > ui.indexOf("if (!lit && gloom > 0) nightShade(ctx, 0, 0, W, H, gloom);"), "over the night's shade, so they shine through it");
+  assert.ok(at < ui.indexOf("if (!lit) scene.glow(ctx,"), "then the spot's coloured glows");
+  assert.ok(SPOTS.tide.lights.length >= 5, "Lantern bay has its lamps");
+  for (const spot of Object.values(SPOTS)) assert.ok(Array.isArray(spot.lights));
+});

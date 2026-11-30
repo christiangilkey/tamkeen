@@ -627,6 +627,7 @@ export function openPond(opts = {}) {
       scene.draw(ctx, now, { night: gloom > 0, calm: still });
       if (!lit && gloom > 0) nightShade(ctx, 0, 0, W, H, gloom);
       if (!lit && rain) rainShade(ctx, 0, 0, W, H);
+      if (!lit) glows(ctx, scene.spot.lights.map(([x, y, r, a]) => [x, y, r, a]), gloom); // (lighting off: the spot's lamps, windows and lighthouse as the village's plain warm glow, as the old backdrops' were)
       if (!lit) scene.glow(ctx, Math.min(1, gloom / NIGHT_DARK)); // (lighting off: the crystals and blue caps as a plain glow)
       const hit = scene.drop(now, wx, still);
       if (hit) sc.rings.push({ x: hit.x, y: hit.y, r: 1, life: 0.7 });
