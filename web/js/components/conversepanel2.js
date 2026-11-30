@@ -840,6 +840,7 @@ export function conversePanel2(box, lang, { classic } = {}) {
     function markMine(el, turn) {
       const slot = el.querySelector(".cv2-studied");
       const card = h(`<div class="cv2-better"></div>`);
+      if (turn.checks && turn.checks.length) el.append(checksEl(turn.checks));
       if (turn.effort === "low") el.append(h(`<p class="cv2-note">${icon("question", 14)} <span>Say a little more</span></p>`));
       else if (turn.off) el.append(h(`<p class="cv2-note">${icon("target", 14)} <span>Back to the subject</span></p>`));
       if (turn.natural) {
@@ -880,6 +881,17 @@ export function conversePanel2(box, lang, { classic } = {}) {
       }
       card.append(meaning, tools, out);
       el.append(card);
+    }
+    /** A guided task's checks (rails.js guidedChecks): done ones ticked, the rest as a thing to try. In English for now,
+     * like the grammar rules' explanations. */
+    function checksEl(checks) {
+      const ul = h(`<ul class="cv2-checks" translate="no"></ul>`);
+      for (const c of checks) {
+        const li = h(`<li class="${c.ok ? "ok" : "try"}">${icon(c.ok ? "check" : "target", 14)} <span></span></li>`);
+        li.querySelector("span").textContent = c.text;
+        ul.append(li);
+      }
+      return ul;
     }
     function betterLine(text, marks = null) {
       const div = h(`<div class="cv2-studied"></div>`);

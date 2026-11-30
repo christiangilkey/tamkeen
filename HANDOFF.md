@@ -8917,6 +8917,14 @@ otherwise the closest example is "another way to say it". Script meanings and ru
 (about 15 s to download; a café understood start to end). Next: more Spanish scripts, then the other languages (plans
 and per-language tuning in the side notes `conversations-v2-local-ai.md`).
 
+**Guided speaking tasks** (`es.guided`, the eleven tagged "guided": Level 2 describe, story, how-to, news; Level 3
+opinion, what if, an idea, how it works, the unexpected; Level 4 condolences, a few words): a listener's prompts, one
+step per goal (`steps`); any real answer in the language, long enough, moves on (under half the step's `min` words
+asks for more); under it `guidedChecks` lists only what is sure: the word count, linking words, the task's structure
+or phrases (`need`: si + imperfect subjunctive, the conditional, en resumen…), words for the task, plus the grammar
+rules' fixes. The hint gives the step's model answer. `pick`: a question and its model answers chosen together for a
+run.
+
 **Which Spanish (the owner's decision 2 B, 2026-11-29).** Spanish learners pick Latin America (first, the default) or
 Spain on the hub, like Arabic's dialect picker (`converse2Spanish`: "es-419" / "es-ES"). The AI is told the language
 by that name (`languageName` in converse.js), and `BACKGROUND.es` in converse2.js says which forms to use and that the

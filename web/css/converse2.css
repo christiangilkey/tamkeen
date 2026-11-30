@@ -151,6 +151,11 @@
 .cv2-why { margin: var(--s-12) 0 0; padding-inline-start: var(--s-16); display: grid; gap: var(--s-4); font-size: var(--fs-14); }
 .cv2-why-note { display: flex; align-items: flex-start; gap: var(--s-4); margin: var(--s-8) 0 0; font-size: var(--fs-12); color: var(--ink-2); }
 .cv2-why-note .ic { flex: none; margin-top: var(--s-4); }
+/* a guided task (rails.js guidedChecks): what Tamkeen checked for sure, under the answer */
+.cv2-checks { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-4); font-size: var(--fs-14); color: var(--ink-2); }
+.cv2-checks li { display: flex; align-items: flex-start; gap: var(--s-8); }
+.cv2-checks li .ic { flex: none; margin-top: var(--s-4); }
+.cv2-checks li.ok .ic { color: var(--teal); }
 .cv2-better-tools { margin-top: var(--s-12); padding-top: var(--s-8); border-top: 1px solid var(--line); }
 .cv2-better-tools .cv2-reject { margin-inline-start: auto; }
 .cv2-said { margin-top: var(--s-8); }

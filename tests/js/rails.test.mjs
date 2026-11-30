@@ -196,7 +196,9 @@ test("the screens offer rails only where a script exists, and the model is the l
   assert.match(und, /dtype: "q8"/);
   const lic = JSON.parse(readFileSync(new URL("../../licenses/index.json", import.meta.url), "utf8"));
   for (const f of ["transformers-js.txt", "onnxruntime-web.txt", "multilingual-e5-small.txt"]) assert.ok(lic.some((l) => l.file === f), `${f} is listed`);
-  assert.ok(railsFor("cafe", "es") && !railsFor("cafe", "fr") && !railsFor("opinion", "es"));
+  assert.ok(railsFor("cafe", "es") && !railsFor("cafe", "fr"));
+  assert.ok(railsFor("opinion", "es").steps, "a guided task has its prompts");
+  for (const id of ["partner", "neighbour", "persuade", "proverb"]) assert.equal(railsFor(id, "es"), null, `${id} needs an AI`);
 });
 
 test("Spanish varieties: the scripts in Latin America's Spanish or Spain's, both accepted in what the learner says", async () => {
@@ -313,4 +315,54 @@ test("Level 2 in Latin America's Spanish: the complication too, and pesos", () =
   assert.match(c.facts.price[0], /pesos/);
   assert.match(newRails("directions", { lang: "es", variety: "es-419", rand: dice() }).script.intents.route.examples[2][0], /^Toma la segunda calle/);
   assert.match(newRails("faulty", { lang: "es", variety: "es-ES", rand: dice() }).script.twist.line[0][0], /Mi encargada/);
+});
+
+test("guided speaking tasks: every one well formed, a step per goal, and a model answer for each", () => {
+  const guidedIds = Object.entries(RAILS_FIT).filter(([, v]) => v === "guided").map(([k]) => k);
+  assert.deepEqual(Object.keys(es.guided).sort(), guidedIds.sort(), "a script for every guided task");
+  for (const [id, sc] of Object.entries(es.guided)) {
+    const goals = goalsOf(scenario(id)).map((g) => g.id);
+    assert.deepEqual(sc.steps.map((st) => st.goal), goals, `${id}: one step per goal, in order`);
+    for (const variety of ["es-ES", "es-419"]) {
+      for (let k = 0; k < 6; k++) {
+        const talk = newRails(id, { lang: "es", variety, rand: dice(k + 1) });
+        const open = railsOpening(talk);
+        assert.ok(!/\{\w+\}/.test(open.text + open.meaning), `${id}: the opening is filled in`);
+        for (const st of talk.script.steps) {
+          const m = railsHint({ ...talk, done: talk.goals.map((g) => g.id).filter((g) => g < st.goal) });
+          assert.ok(m && m.full && !/\{\w+\}/.test(m.full + m.meaning), `${id} ${st.goal}: a model answer, filled in`);
+        }
+      }
+    }
+    assert.ok(sc.warmup && sc.warmup.practice.length === 3 && sc.phrases.length === 3, `${id}: warm-up and phrases`);
+  }
+});
+
+test("a guided task: too short asks for more, a real answer moves on with what Tamkeen checked", async () => {
+  const talk = newRails("suppose", { lang: "es", rand: dice(2) });
+  railsOpening(talk);
+  let r = await say(talk, "sí");
+  assert.deepEqual(r.ticked, []);
+  assert.equal(r.mine.effort, "low");
+  assert.match(r.theirs.text, /Sigue imaginando/);
+  r = await say(talk, "Si mañana desapareciera internet, la gente no podría trabajar y los bancos cerrarían durante unos días, sería un caos total");
+  assert.deepEqual(r.ticked, ["g1"]);
+  const text = r.mine.checks.map((c) => `${c.ok ? "+" : "-"}${c.text}`).join(" | ");
+  assert.match(text, /\+si \+ the imperfect subjunctive: Si mañana desapareciera/);
+  assert.match(text, /\+The conditional: podría/);
+  r = await say(talk, "Entonces volveríamos a escribir cartas y con el tiempo hablaríamos más con los vecinos, así que la vida sería más lenta");
+  assert.match(r.mine.checks.map((c) => c.text).join(" "), /Linking words: entonces/);
+  r = await say(talk, "I think it would be fine");
+  assert.equal(r.mine.effort, "low", "English is asked for in Spanish");
+  r = await say(talk, "En resumen, si no hubiera internet, viviríamos más tranquilos");
+  assert.ok(talk.ended && talk.done.length === 3);
+  // a rule still corrects inside a long answer
+  const o = newRails("opinion", { lang: "es", rand: dice() });
+  railsOpening(o);
+  r = await say(o, "Yo pienso que la gente tienen una vida mejor en el campo, porque es más tranquila y hay menos ruido");
+  assert.match(r.mine.better, /la gente tiene una vida/);
+  // (never half a fix: with a plural adjective after it, "la gente son" is left as it is)
+  assert.equal(applyRules("la gente son más felices en el campo", "es").text, "la gente son más felices en el campo");
+  assert.equal(applyRules("la gente están en la calle", "es").text, "la gente está en la calle");
+  assert.ok(r.mine.checks.some((c) => c.ok && /A clear position/.test(c.text)));
 });

@@ -42,7 +42,7 @@ const SCRIPTS = { es };
 /** The script for scenario `id` in language `lang`, or null. */
 export function railsFor(id, lang) {
   const pack = SCRIPTS[lang];
-  return (pack && pack.scenarios[id]) || null;
+  return (pack && (pack.scenarios[id] || (pack.guided || {})[id])) || null;
 }
 /** Does language `lang` have any scripts? */
 export const railsLanguage = (lang) => !!SCRIPTS[lang];
@@ -194,11 +194,13 @@ export function newRails(id, { lang, variety = "", rand = Math.random } = {}) {
   if (!script || !s) return null;
   const facts = {};
   for (const [k, list] of Object.entries(script.facts || {})) facts[k] = one(list, rand);
+  if (script.pick) Object.assign(facts, one(script.pick, rand)); // (facts that belong together: a question and its model answers)
   return {
     id, rails: true, lang, variety, explain: "English", script, facts, rand,
     who: script.person || "",
     goals: goalsOf(s), done: [], turns: [],
     twist: script.twist ? "waiting" : "none", twistText: "",
+    guided: !!script.steps,
     misses: 0, ended: false, warmup: script.warmup || null,
   };
 }
@@ -217,9 +219,13 @@ export function localize(script, changes, variety = "") {
   const lineOf = (l) => (Array.isArray(l) && typeof l[0] === "string" ? [fix(l[0]), l[1]] : l);
   const lines = (v) => (Array.isArray(v) && Array.isArray(v[0]) ? v.map(lineOf) : lineOf(v));
   const out = { ...script, open: lines(script.open), close: lines(script.close), intents: {}, nudge: {}, facts: {} };
-  for (const [k, it] of Object.entries(script.intents)) out.intents[k] = { ...it, reply: it.reply && lines(it.reply), examples: (it.examples || []).map(lineOf) };
+  for (const [k, it] of Object.entries(script.intents || {})) out.intents[k] = { ...it, reply: it.reply && lines(it.reply), examples: (it.examples || []).map(lineOf) };
   for (const [k, v] of Object.entries(script.nudge || {})) out.nudge[k] = lines(v);
   if (script.twist) out.twist = { ...script.twist, line: lines(script.twist.line) };
+  if (script.steps) out.steps = script.steps.map((st) => ({ ...st, ask: lines(st.ask), model: lines(st.model) }));
+  if (script.pick) out.pick = script.pick.map((set) => Object.fromEntries(Object.entries(set).map(([k, v]) => [k, lineOf(v)])));
+  if (script.react) out.react = lines(script.react);
+  if (script.more) out.more = lines(script.more);
   for (const [k, v] of Object.entries(script.facts || {})) out.facts[k] = own[k] || v.map(lineOf);
   if (script.warmup) {
     out.warmup = { ...script.warmup, point: fix(script.warmup.point),
@@ -239,6 +245,10 @@ export function line(talk, v) {
 /** The other person's opening line, added to the conversation. */
 export function railsOpening(talk) {
   const l = line(talk, talk.script.open);
+  if (talk.guided) { // (a guided task says its first prompt with the opening)
+    const ask = line(talk, talk.script.steps[0].ask);
+    Object.assign(l, { text: `${l.text} ${ask.text}`, meaning: `${l.meaning} ${ask.meaning}` });
+  }
   talk.turns.push({ who: "partner", ...l });
   return l;
 }
@@ -246,6 +256,7 @@ export function railsOpening(talk) {
 /** The intents the learner can express now: the goals' (once what they wait for is done), the complication's once
  * it is given, and ordinary talk. */
 export function intentsNow(talk) {
+  if (talk.guided) return []; // (a guided task takes any real answer: guidedTurn)
   const common = packOf(talk.lang).common || {};
   const list = [];
   for (const [id, it] of Object.entries(talk.script.intents)) {
@@ -263,6 +274,7 @@ export function intentsNow(talk) {
  */
 export function railsTurn(talk, text, match) {
   const said = String(text).replace(/\s+/g, " ").trim();
+  if (talk.guided) return guidedTurn(talk, said);
   const intents = intentsNow(talk);
   const it = match && intents.find((x) => x.id === match.id);
   const say = packOf(talk.lang).say || {};
@@ -311,6 +323,92 @@ export function railsTurn(talk, text, match) {
   return { ticked, matched: it ? it.id : "", understood: !!it };
 }
 
+// ------------------------------------------------------------------ guided speaking tasks
+// Level 2 tellings and Level 3-4 (RAILS_FIT "guided"): an opinion, a "what if", a speech can't be scripted as a
+// dialogue, so on rails they are a short series of prompts (script.steps, one per goal). Any real answer in the
+// language, long enough, moves on; under it Tamkeen lists only what it can check for sure: the length, linking words,
+// the task's structure (si + the imperfect subjunctive…), words for the task, and its grammar rules' fixes. Nothing is
+// marked wrong for being unexpected; the full back-and-forth stays with an AI.
+
+/** The step being answered now, or null when all are done. */
+export const stepNow = (talk) => (talk.script.steps || []).find((st) => !talk.done.includes(st.goal)) || null;
+/** How many words a reply has. */
+export const wordCount = (text) => String(text || "").trim().split(/\s+/).filter(Boolean).length;
+
+/** What a step's `need` ({re, words, ok, try}) finds in the reply: the words that show it, or "". `re` is tried on
+ * the reply as written; `words` (folded, so a missing accent doesn't matter) one by one. */
+function found(text, need) {
+  const m = need.re ? String(text).match(need.re) : null;
+  if (m) return m[0].trim();
+  const t = words(text);
+  const k = (need.words || []).find((x) => hits(t, x));
+  if (!k) return "";
+  if (fold(k).includes(" ")) return k;
+  // (a one-word key is shown as the learner wrote it: "content" found as "contenta")
+  const parts = String(text).match(/[\p{L}\p{M}]+/gu) || [];
+  return parts.find((p) => fold(p).startsWith(fold(k))) || k;
+}
+
+/**
+ * What Tamkeen can say for sure about an answer to a guided step: [{ok, text}], in English for now (like the rules'
+ * explanations). `script.words`: words for the task, noted when used (never asked for).
+ */
+export function guidedChecks(text, step, script = {}) {
+  const t = words(text);
+  const n = wordCount(text);
+  const min = step.min || 20;
+  const out = [n >= min ? { ok: true, text: `${n} words` } : { ok: false, text: `${n} words: aim for about ${min}` }];
+  if (step.links && step.links.length) {
+    const used = step.links.filter((k) => hits(t, k));
+    out.push(used.length ? { ok: true, text: `Linking words: ${used.slice(0, 4).join(", ")}` }
+      : { ok: false, text: `Link your ideas, for example with ${step.links.slice(0, 3).join(", ")}` });
+  }
+  for (const need of step.need || []) {
+    const f = found(text, need);
+    out.push(f ? { ok: true, text: `${need.ok}: ${f}` } : { ok: false, text: need.try });
+  }
+  // (words for the task, unless another check already shows them)
+  const shown = fold(out.map((c) => c.text).join(" "));
+  const own = (script.words || []).filter((k) => hits(t, k) && !shown.includes(fold(k)));
+  if (own.length) out.push({ ok: true, text: `Words for this task: ${own.slice(0, 5).join(", ")}` });
+  return out;
+}
+
+/** A reply to a guided task: checked, and the next prompt (or the close). Returns as railsTurn does. */
+function guidedTurn(talk, said) {
+  const step = stepNow(talk);
+  const say = packOf(talk.lang).say || {};
+  const fixed = applyRules(said, talk.lang);
+  const mine = { who: "you", text: said, better: "", betterMeaning: "", why: [], natural: true, effort: "ok", off: false, intent: "", checks: [] };
+  if (fixed.text !== said) Object.assign(mine, { better: fixed.text, why: fixed.why, natural: false });
+  const ticked = [];
+  let reply;
+  if (!step) reply = line(talk, talk.script.close);
+  else if (notInLanguage(said, talk.lang)) {
+    mine.effort = "low";
+    reply = line(talk, say.other_language || [["…", ""]]);
+  } else if (wordCount(said) < Math.ceil((step.min || 20) / 2)) {
+    // (much too short for the task: ask for more, and don't move on; after two, the hint shows a model answer)
+    mine.effort = "low";
+    talk.misses++;
+    reply = line(talk, talk.script.more || say.more || [["…", ""]]);
+  } else {
+    talk.misses = 0;
+    mine.intent = step.goal;
+    mine.checks = guidedChecks(said, step, talk.script);
+    talk.done.push(step.goal);
+    ticked.push(step.goal);
+    const next = stepNow(talk);
+    const r = line(talk, talk.script.react || [["", ""]]);
+    const then = next ? line(talk, next.ask) : line(talk, talk.script.close);
+    if (!next) talk.ended = true;
+    reply = { text: `${r.text} ${then.text}`.trim(), meaning: `${r.meaning} ${then.meaning}`.trim() };
+  }
+  talk.turns.push(mine);
+  talk.turns.push({ who: "partner", text: reply.text, meaning: reply.meaning });
+  return { ticked, matched: mine.intent, understood: !!mine.intent };
+}
+
 /** The example closest to the reply by shared words: [text, meaning] or null. Only an example that keeps every
  * content word of the reply (four letters or more) counts, so "another way to say it" never swaps what the learner
  * said for something else ("fue la gente" is not "fue la comida"). */
@@ -332,6 +430,12 @@ export function nearestExample(text, examples) {
 export function railsHint(talk) {
   const open = talk.goals.find((g) => !talk.done.includes(g.id));
   if (!open) return null;
+  if (talk.guided) { // (the step's model answer)
+    const st = stepNow(talk);
+    if (!st) return null;
+    const { text: full, meaning } = line(talk, st.model);
+    return { clue: open.text, starter: full.split(/\s+/).slice(0, 3).join(" "), full, meaning, goal: true };
+  }
   const it = Object.values(talk.script.intents).find((x) => x.goal === open.id && (!x.after || x.after.every((g) => talk.done.includes(g))));
   if (!it || !it.examples || !it.examples.length) return null;
   const [full, meaning] = Array.isArray(it.examples[0]) ? it.examples[0] : [it.examples[0], ""];
