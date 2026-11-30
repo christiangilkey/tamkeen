@@ -8834,6 +8834,49 @@ microphone.
 **Ideas not built.** A timer or a visible part name while the interview scrolls; the last few estimates as a small
 history; the interview's result sent to a DLI teacher (that would be a new shared number: the Teachers chat's area).
 
+## Conversations v2: for intermediate learners and above (2026-11-29; side chat "Conversations v2"; prototype `conversations_v2`; NOT yet tried with a real AI)
+
+**What the owner asked for** (2026-11-29): "use the vocab in context and allow people to get more comfortable with
+actually speaking… intermediate stage and above", a free conversation mode, and words from the folders he picks. Plan,
+mock-ups and his decisions: the side notes `conversations-v2-plan.md` (his 8 answers at the top) and
+`conversations-v2-local-ai.md` (the downloadable AI and grammar rules: decisions still open). His choices: the study
+side's calm look and **no game art** ("no Muffles or anything like that"); a setting line with a line icon; a better
+version after **every** reply; the learner's changed words in the app's purple struck through, the new ones in its blue
+underlined; folder words in **Free chat only**; words used never count as flashcard reviews; a little XP; warm-up and
+practice with Skip; Copy prompt plus pasting the conversation back.
+
+**What it is.** With the prototype on, Content → Conversation shows `components/conversepanel2.js` instead of the
+first version (`conversepanel.js` hands over at its top; its `classic` option keeps the old screens, which the Mock
+OPI row opens). The hub: a suggested scenario of the chosen level, Free chat (topic chips or a typed topic, and "Words
+to bring in": the folder picker, `converse2Words`/`converse2Count`), and the scenario rows. A scenario: warm-up (AI:
+one point, two examples, three things to say) → practice (checked with `closeness`, 60%) → the conversation → feedback.
+Free chat skips the first two. On a computer-wide panel the goals and the words sit in a side panel (container query
+820px); on a phone they are a row and a drawer.
+
+**The rules the app keeps** (`web/js/converse2.js`, left out of the translations like converse.js):
+- `wordDiff`: which words changed, by the app (a longest-common-run of bare words; by character for ja/zh/th). The AI
+  only sends its better sentence (`TURN2_SCHEMA`: better, better_meaning, why ≤ 2, natural) and the reasons, which the
+  screen labels as possibly wrong. Its own words again = no suggestion.
+- `spotWords` / `wordsSummary`: which folder words came up and who said them (articles dropped; a word plus at most
+  two letters; Arabic prefixes و ف ب ل ك and ال dropped; inside the line for unspaced languages). It errs on not counting.
+- Scenarios keep converse.js's facts, goals, effort lock and complication (`system(talk, {last})` swaps only the last
+  instruction; `applyTurn2` wraps `applyTurn`).
+- `pastePrompt2` / `chatPastePrompt` ask the AI for "✎" better versions every turn and a closing block
+  `TAMKEEN … ME/BETTER/WHY … PHRASE … GOALS … END` that `parsePasted` reads leniently (the last block wins).
+- XP: `game/rules.js` event `conversation` (key once, 3+ replies, 20 + 2 a reply up to 20, fading after 4 a day; not for
+  pasted conversations).
+
+**Files.** `web/js/converse2.js` · `web/js/components/conversepanel2.js` · `web/css/converse2.css` (linked in both
+index pages and in `mobile/scripts/build-www.mjs`) · translations `tools/i18n/tr/*/conversations-v2.txt` · tests
+`tests/js/converse2.test.mjs` (9).
+
+**Tested.** The 9 tests, all JS tests, i18n `--check`. In a headless Edge on the phone build (390 px and 1280 px) with
+stand-in AI answers: a whole scenario (warm-up, practice typed, a reply with its purple/blue marks and goal tick,
+feedback with summary and phrases), a free chat with folder words (ticked and "came up"), and with no key the Copy
+prompt sheet and a pasted block's feedback page. **Not tested:** a real AI, a real microphone (Say it, the big button),
+the desktop app's own window, an iPhone. **Not built:** the link from the warm-up to a matching Grammar lesson,
+"Slower", the downloadable AI and grammar rules (the second notes file).
+
 ## Courses: tap any word to hear it, see its meaning and save it (2026-11-15; forked chat)
 
 The owner: "clicked words in courses to be able to be added to vocab list as cards, tapping them plays the sound can
