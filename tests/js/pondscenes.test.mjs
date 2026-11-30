@@ -18,7 +18,7 @@ const pngSize = (f) => { const b = readFileSync(root(f)); return [b.readUInt32BE
 const PIECES = [["shroom_bluecap", 16, 26], ["shroom_amber", 20, 18], ["shroom_parasol", 22, 22], ["shroom_bells", 20, 24], ["shroom_puff", 20, 14],
   ["shroom_shelf", 22, 22], ["shroom_toadstool", 34, 40], ["basalt", 30, 34], ["vent", 20, 14], ["lava_cracks", 72, 14], ["watchtower", 48, 80],
   ["lily_pads", 48, 12], ["reeds", 18, 28], ["mooring_post", 12, 22], ["lobster_pot", 20, 15], ["crystal_spire", 34, 50], ["crystal_spire_pink", 28, 38],
-  ["geode", 34, 24], ["stalactites", 96, 26]];
+  ["geode", 34, 24], ["stalactites", 96, 26], ["crag", 160, 56], ["stone_landing", 64, 20]];
 
 test("it is a prototype: off for everyone until the owner releases it", () => {
   assert.equal(PROTOTYPES.pond_rework.released, false);
@@ -27,8 +27,9 @@ test("it is a prototype: off for everyone until the owner releases it", () => {
   assert.equal(PONDS.find((p) => p.id === "grove").name, "Lily pond", "names as they were");
 });
 
-test("five spots are built, each a 20 x 13 map of known ground with the water where it always was", () => {
-  assert.deepEqual(Object.keys(SPOTS).sort(), ["dusk", "grove", "spark", "stone", "tide"], "Ember springs waits for its scene to be agreed");
+test("all six spots are built, each a 20 x 13 map of known ground with the water where it always was", () => {
+  assert.deepEqual(Object.keys(SPOTS).sort(), ["dusk", "ember", "grove", "spark", "stone", "tide"]);
+  assert.deepEqual(Object.keys(SPOTS).sort(), PONDS.map((p) => p.id).sort(), "every pond has its spot");
   for (const [id, spot] of Object.entries(SPOTS)) {
     assert.ok(PONDS.some((p) => p.id === id), `${id} is a pond`);
     assert.equal(spot.rows.length, SPOT_ROWS);
@@ -113,6 +114,11 @@ test("each spot's own water colour: only the water's blues change", () => {
   const grey = tintPixel(20, 60, 140, SPOTS.spark.tint);
   assert.ok(grey[2] < 140 && grey[2] - grey[0] < 120, "the tarn's is greyer and darker");
   assert.equal(SPOTS.tide.tint, undefined, "Lantern bay's is the village sea as it is");
+  // Ember springs (the owner, round 3: "A, the dark green-teal mineral spring"): green over blue over red, dark; its glints pale
+  const deep = tintPixel(10, 29, 64, SPOTS.ember.tint), glint = tintPixel(162, 206, 230, SPOTS.ember.tint);
+  assert.ok(deep[1] > deep[2] && deep[2] > deep[0] && deep[1] < 90, `dark green-teal: ${deep}`);
+  assert.ok(glint.every((c) => c > 200), `pale glints: ${glint}`);
+  assert.deepEqual(tintPixel(32, 91, 150, SPOTS.ember.tint), [48, 130, 117], "as the picture he chose (pond_scenes.py ember_teal)");
 });
 
 test("weather: the village's rain, more of it at the tarn, never in the grotto; lightning only in rain after dark", () => {
@@ -128,6 +134,8 @@ test("weather: the village's rain, more of it at the tarn, never in the grotto; 
   assert.equal(spotWeather(SPOTS.spark, dry, 0.5).lightning, false, "not without rain");
   assert.equal(spotWeather(SPOTS.spark, dry).mist, true);
   assert.equal(spotWeather(SPOTS.dusk, dry).fog, true);
+  assert.equal(spotWeather(SPOTS.ember, rainy).rain, true, "Ember springs: the village's rain");
+  assert.equal(spotWeather(SPOTS.tide, dry).steam, null);
 });
 
 test("Mistmere: seven new kinds of mushroom, and only the blue caps glow (the owner, 2026-11-30)", () => {
@@ -181,4 +189,27 @@ test("a slow device steps the lighting down at the pond too, one level at a time
   const pond = read("web/js/game/fishing-ui.js");
   assert.match(pond, /const t0 = performance\.now\(\);\n {4}draw\(now\);\n {4}if \(litNow && !document\.hidden && framePrev && lightWatch\.add\(now - framePrev, performance\.now\(\) - t0\)\) \{ stepDown\(\); lightLvAt = -1e9; \}\n {4}framePrev = now;/);
   assert.match(pond, /litNow = lit;/, "only while the scene is lit");
+});
+
+test("Ember springs as the owner asked: a crag and no volcano, steam where lava meets water, no lava by the dock or the boat", () => {
+  const spot = SPOTS.ember, ui = read("web/js/game/pondscene-ui.js");
+  assert.ok(spot.props.some((q) => q.art === "fish/pond/crag.png"), "a crag of rocks as the background");
+  assert.ok(!JSON.stringify(spot).includes("volcano"));
+  // "lava shouldn't be touching the wood on the dock": no lava tile in the left half (the dock and the boat stand at
+  // x 0-110), flat stone on the near shore, and the lava's cracks only on the far side
+  for (const [y, row] of spot.rows.entries()) assert.ok(row.indexOf("l") === -1 || row.indexOf("l") >= 10, `row ${y}: lava only on the far side`);
+  assert.equal(spot.flat.filter((q) => q.art === "fish/pond/stone_landing.png").length, 2);
+  for (const q of spot.flat) if (q.art === "fish/pond/lava_cracks.png") assert.ok(q.x >= 160, "cracks far from the dock");
+  // "steam coming off from where the lava touches the water": every plume's foot is on a lava tile at the waterline
+  const steam = spotWeather(spot, new Date(2026, 0, 1)).steam;
+  assert.ok(steam.length >= 4);
+  for (const [x, y] of steam) {
+    const near = [-8, 0, 8].some((d) => spot.rows[7][Math.floor((x + d) / 16)] === "l");
+    assert.ok(near && y >= 104 && y <= 112, `a plume at ${x},${y} rises from where lava meets water`);
+  }
+  assert.match(ui, /if \(w\.steam\) \{/);
+  assert.match(ui, /\(calm \? 0 : now \/ \(5200 \+ hash\(i \+ px, 53\) \* 2600\)\)/, "the steam holds still with reduce motion");
+  // the lava's light is a coloured light like the crystals' (fishing-ui.js lightScene), in one colour, never on the near shore
+  for (const [x, , , , rgb] of spot.glows) { assert.deepEqual(rgb, [255, 132, 48]); assert.ok(x >= 60); }
+  assert.equal(spot.lights.length, 0);
 });

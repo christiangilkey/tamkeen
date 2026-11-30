@@ -10660,12 +10660,14 @@ the glyph pool, Mistmere's mushrooms with only the blue caps glowing.
   (`{art, x, y}` the middle of the foot; `fw`/`frame`, `crop`, `flip`, `lit` = second frame after dark, `anim`),
   `lights` (warm, `[x, y, r, a, ground line?]`), `glows` (coloured, `[x, y, r, a, rgb]`), `tint` (the water's colour),
   `water` (the four colours every pond has: swatch and glints), `weather`, `dark` (the grotto: always night).
-  Built: `tide` Lantern bay, `grove` Willow falls, `spark` Stormwatch tarn, `stone` Crystal grotto, `dusk` Mistmere.
-  **`ember` is not built**: the owner turned the volcano down ("it should just be like a crag of rocks ... steam
-  coming off from where the lava touches the water ... lava shouldn't be touching the wood on the dock"); it has its
-  new name and its old picture until `pond-rework-r3-decision-1-ember-springs.png` is answered. Its crag and stone
-  landing are planned (`plans/crag.txt`, `stone_landing.txt`) but not drawn in Aseprite; `basalt`, `vent` and
-  `lava_cracks` are drawn and wait for it.
+  Built: `tide` Lantern bay, `grove` Willow falls, `spark` Stormwatch tarn, `stone` Crystal grotto, `dusk` Mistmere,
+  `ember` Ember springs was built last (the owner's round 3, decision 1 A, 2026-11-30: "the dark green-teal mineral
+  spring"): a crag of rock twice across the back in place of the volcano he turned down, lava only on the far side
+  (tiles `l`, columns 12 on), two stone landings on the near shore ("lava shouldn't be touching the wood on the
+  dock"), steam plumes where lava meets water (`weather.steam`: each plume's foot; drawn by `pondscene-ui.js weather`,
+  still with "reduce motion"), the lava's light as coloured `glows`, and the water recoloured by a ramp
+  (`tint: {ramp}`: `tintPixel` takes the old five factors or a ramp, since no multiplying of blue gives a dark
+  green-teal). `crag` and `stone_landing` were drawn in Aseprite pixel by pixel from their plans like the rest.
 - **Drawing**: `pondscene-ui.js makeScene(id, spot, gone)`: the ground with `battlemap.js drawCorners` and the terrain
   sheets (as habitat.js drawYard), the water recoloured once pixel by pixel (`tintPixel`, only pixels `isWater`), the
   still props painted into one 320 x 180 picture; each frame only the waterfall and the `lit` things. `glow()` the

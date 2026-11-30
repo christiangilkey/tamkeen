@@ -7,8 +7,9 @@
 // above like the village, looking across the water at the far bank (2 A); the village's rain plus each spot's own
 // weather (3 B); new names from the world (4 B); the cyberpunk-sounding fish and rod renamed (5 A); the sixth spot a
 // crystal grotto ("I don't like the glyph pool idea"); Mistmere with many new mushrooms, only the blue caps glowing at
-// night ("the rest shouldn't. It's too much"). Ember springs is still being reworked (its volcano was turned down), so
-// it has its new name and keeps its old picture until its scene is agreed.
+// night ("the rest shouldn't. It's too much"). Ember springs (round 3, decision 1 A: "the dark green-teal mineral
+// spring"): no volcano ("it should just be like a crag of rocks as the background"), steam "from where the lava touches
+// the water", and stone between the lava and anything wooden ("lava shouldn't be touching the wood on the dock").
 //
 // A spot is a small tile map (20 x 13 tiles of 16 px, drawn 8 px up so its seventh row ends on the waterline, y 104)
 // laid with the battle terrain's own tiles, the game's props standing on it, and the new hand-made pieces of
@@ -27,7 +28,7 @@ export const reworkOn = () => feature("pond_rework");
 /** A row's letters -> terrain ids (battlemap.js TERRAIN). */
 export const SPOT_TILES = {
   g: "grass", f: "forest_floor", t: "tall_grass", w: "deep_water", s: "shallows", h: "high", c: "cave_floor", n: "sand",
-  d: "dirt", x: "crystals", F: "flowers", D: "dungeon_wall", z: "stone_floor",
+  d: "dirt", x: "crystals", F: "flowers", D: "dungeon_wall", z: "stone_floor", a: "ash", o: "coals", l: "lava",
 };
 
 const T = "battle/terrain/prop_", N = "fish/pond/";
@@ -35,7 +36,7 @@ const T = "battle/terrain/prop_", N = "fish/pond/";
  * which one); `crop`: [x0, y0, x1, y1] of the picture; `flip`: mirrored; `lit`: its second frame after dark (lamps and
  * windows lit); `anim`: {frames, ms} played in turn. */
 const p = (art, x, y, o = {}) => ({ art: `${art}.png`, x, y, ...o });
-const VIOLET = [150, 130, 255], BLUE = [110, 190, 255], PINK = [255, 120, 230], GEODE = [200, 120, 255];
+const VIOLET = [150, 130, 255], BLUE = [110, 190, 255], PINK = [255, 120, 230], GEODE = [200, 120, 255], LAVA = [255, 132, 48];
 
 export const SPOTS = {
   // Lantern bay: Lantern Cove's shore, its houses, lamps and lighthouse; mooring posts and lobster pots by the water.
@@ -68,6 +69,29 @@ export const SPOTS = {
       p(`${N}reeds`, 118, 112), p(`${N}reeds`, 222, 114, { flip: true }), p(`${N}reeds`, 300, 110)],
     lights: [],
     water: ["#0a1d40", "#13396e", "#205b96", "#a2cee6"],
+  },
+  // Ember springs: a hot mineral spring under a crag of dark rock. Ash, charred trees, obsidian and basalt; lava only
+  // on the far side, running into the water in two places, steam rising where it does; flat stones on the near shore
+  // (nothing wooden near the lava). Its water is dark green-teal, its glints pale.
+  ember: {
+    base: "ash",
+    rows: ["aaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaoaaaaa", "aaaaaaaaaaaaaaaaaaaa",
+      "aaaaaaaaaaaalaaaaaoa", "aaaaaaaaaaaallaaalla", "wwwwwwwwwwwwllwwwllw", "wwwwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwwwww",
+      "wwwwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwwwww"],
+    flat: [p(`${N}stone_landing`, 70, 106), p(`${N}stone_landing`, 132, 108, { flip: true }),
+      p(`${N}lava_cracks`, 232, 70, { crop: [0, 0, 36, 14] }), p(`${N}lava_cracks`, 290, 66, { crop: [36, 0, 72, 14] }),
+      p(`${N}lava_cracks`, 170, 62, { crop: [36, 0, 72, 14], flip: true })],
+    props: [p(`${N}crag`, 80, 50), p(`${N}crag`, 240, 52, { flip: true }), p(`${N}basalt`, 150, 84), p(`${N}basalt`, 304, 96, { flip: true }),
+      p(`${N}vent`, 250, 88), p(`${N}vent`, 104, 66), p(`${T}tree_charred`, 24, 72), p(`${T}tree_charred`, 296, 66, { flip: true }),
+      p(`${T}obsidian_big`, 60, 84), p(`${T}obsidian`, 122, 78), p(`${T}rock_big_cracked`, 180, 72), p(`${T}obsidian`, 226, 100),
+      p(`${T}boulder`, 110, 98), p(`${T}tree_dead`, 204, 60)],
+    lights: [],
+    // (the lava's own light after dark: where it runs into the water, the two vents, the cracks, the crag's seams)
+    glows: [[200, 100, 30, 0.42, LAVA], [286, 102, 30, 0.42, LAVA], [200, 84, 18, 0.3, LAVA], [250, 80, 14, 0.55, LAVA], [104, 58, 14, 0.55, LAVA],
+      [232, 64, 16, 0.4, LAVA], [290, 60, 16, 0.4, LAVA], [170, 56, 16, 0.4, LAVA], [60, 30, 12, 0.3, LAVA], [150, 26, 12, 0.3, LAVA], [270, 32, 12, 0.3, LAVA]],
+    tint: { ramp: [[8, 120, 520], [30, 300, 300], [34, 250, 0]] }, water: ["#08201f", "#124a40", "#2c8068", "#d2f4dc"],
+    // (steam: [x, y] of each plume's foot, where lava meets water)
+    weather: { rain: "village", steam: [[188, 106], [204, 110], [214, 106], [276, 106], [292, 110], [304, 106]] },
   },
   // Stormwatch tarn: a mountain lake under a rock wall, pines, the ruined watchtower. Mist, more rain, lightning.
   spark: {
@@ -142,17 +166,24 @@ export const spotArt = (spot) => [...new Set([...(spot.flat || []), ...spot.prop
 
 /**
  * A water pixel in a spot's own colour: [r, g, b] -> [r, g, b]. `tint`: [red, green, blue factors, how much colour is
- * kept (1 = all), violet added by the pixel's blue]. Only the water's blues are changed (isWater).
+ * kept (1 = all), violet added by the pixel's blue]. Only the water's blues are changed (isWater). Or `{ramp}`: the
+ * water redrawn in a colour of its own by how light each pixel is (0..1): per channel [dark, slope, glint], the value
+ * dark + light * slope + (light over 0.45) * glint (Ember springs: a blue can't be multiplied into dark green-teal).
  */
 export const isWater = (r, g, b) => b > r + 18 && b >= g - 6;
-export function tintPixel(r, g, b, [kr, kg, kb, sat, violet]) {
+export function tintPixel(r, g, b, tint) {
+  if (!Array.isArray(tint)) {
+    const light = (r * 0.3 + g * 0.5 + b * 0.2) / 255, over = Math.max(0, light - 0.45);
+    return tint.ramp.map(([dark, slope, glint]) => Math.min(255, Math.floor(dark + light * slope + over * glint)));
+  }
+  const [kr, kg, kb, sat, violet] = tint;
   const grey = (r + g + b) / 3;
   const s = [r, g, b].map((c) => grey + (c - grey) * sat);
   return [Math.min(255, Math.floor(s[0] * kr + violet * (b / 255))), Math.min(255, Math.floor(s[1] * kg)), Math.min(255, Math.floor(s[2] * kb))];
 }
 
 /**
- * A spot's weather on a day and at a time: {rain, mist, fog, lightning, drips}. Rain is the village's (daylight.js
+ * A spot's weather on a day and at a time: {rain, mist, fog, lightning, drips, steam}. Rain is the village's (daylight.js
  * rainyOn: the same days for everyone); "often" adds every other remaining day (Stormwatch tarn: about 5 days in 8);
  * "never": a cave. Lightning only with rain, after dark.
  */
@@ -160,7 +191,7 @@ export function spotWeather(spot, date = new Date(), dark = 0) {
   const w = (spot && spot.weather) || {};
   const village = rainyOn(date);
   const rain = w.rain === "never" ? false : w.rain === "often" ? village || date.getDate() % 2 === 0 : village;
-  return { rain, mist: !!w.mist, fog: !!w.fog, lightning: !!w.lightning && rain && dark > 0, drips: w.drips || null };
+  return { rain, mist: !!w.mist, fog: !!w.fog, lightning: !!w.lightning && rain && dark > 0, drips: w.drips || null, steam: w.steam || null };
 }
 
 // ---------- the names (the owner's decisions 4 B and 5 A: display names only, every id as it was) ----------

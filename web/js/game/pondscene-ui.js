@@ -92,7 +92,8 @@ export function makeScene(id, spot, gone = () => false) {
   }
 
   /** The spot's own weather over the scene (the rain itself is daylight-ui.js rainDrops, drawn by the pond): mist lying
-   * on the water, The Forgetting's fog and its wisps, lightning, drips from the grotto's roof. `w`: pondscenes.js
+   * on the water, The Forgetting's fog and its wisps, lightning, drips from the grotto's roof, steam where lava meets
+ * water. `w`: pondscenes.js
    * spotWeather. With "reduce motion" nothing drifts, nothing flashes, nothing falls. */
   function weather(ctx, now, w, calm = false) {
     if (w.mist || w.fog) {
@@ -126,6 +127,18 @@ export function makeScene(id, spot, gone = () => false) {
         ctx.fillStyle = "rgba(236,242,255,0.95)";
         let x = [236, 52, 150][n % 3], y = 0;
         for (let i = 0; i < 18; i++) { ctx.fillRect(x, y, 1, 2); y += 2; x += [1, 0, -1, 1, 1, -1, 0, 1, -1][(i + n) % 9]; if (i === 9) { ctx.fillRect(x - 3, y, 3, 1); ctx.fillRect(x - 5, y + 1, 2, 2); } }
+      }
+    }
+    if (w.steam) { // (Ember springs, the owner: "steam coming off from where the lava touches the water") a column of
+      // pale puffs from each foot, rising, widening, swaying and thinning out; whole pixels. Held still with "reduce motion".
+      for (const [px, py] of w.steam) for (let i = 0; i < 16; i++) {
+        const up = ((hash(i + px, 41) + (calm ? 0 : now / (5200 + hash(i + px, 53) * 2600))) % 1) * 52;
+        const sway = Math.round(Math.sin(up / 9 + px) * 3 + (hash(i + px, 43) - 0.5) * 8 + up * 0.12);
+        const x = Math.round(px + sway), y = Math.round(py - up), wide = 3 + Math.round(up / 9 + hash(i, 47) * 3);
+        ctx.fillStyle = `rgba(244,248,246,${(0.5 * Math.min(1, up / 5) * (1 - up / 56)).toFixed(3)})`;
+        ctx.fillRect(x - (wide >> 1), y, wide, 2);
+        ctx.fillRect(x - (wide >> 1) + 1, y - 1, Math.max(1, wide - 2), 1);
+        ctx.fillRect(x - (wide >> 1) + 1, y + 2, Math.max(1, wide - 2), 1);
       }
     }
     if (w.drips && !calm) { // a drop from a stalactite's tip now and then; where it lands is the pond's to ring (drop)
