@@ -3,13 +3,16 @@ Its old look was drawn by code: flat bands of water, a flat sand strip and one-p
 several sizes (aquarium.js aquariumView: 160 x 44 in the habitat's bar, 136 x 64 in a friend's box, 160 x 64 and taller
 as it grows), so it is made of hand-planned pieces that aquarium.js lays out at any size:
 
-  aq_surface  32 x 16  the top of the water: the lit surface line, light falling in from the top left (tiles across)
-  aq_water    32 x 16  the open water between (tiles across and down)
-  aq_deep     32 x 16  the water darkening towards the bottom (tiles across, just above the floor)
   aq_floor    64 x 12  the bottom: wet dark sand at its back edge, sand, pebbles and shells (tiles across)
-  aq_kelp     4 frames of 12 x 32  a tall kelp, swaying
-  aq_grass    4 frames of 14 x 14  a clump of sea grass, swaying
+  aq_kelp     12 frames of 18 x 34  a tall kelp, swaying smoothly (one loop; every frame outlined after it sways)
+  aq_grass    12 frames of 18 x 15  a clump of sea grass, swaying the same way
   aq_rocks    30 x 16  a heap of rocks with moss
+
+The water itself is drawn by code in aquarium.js (the owner, 2026-11-29, of the textured water this file first planned:
+"The water in the new aquarium is really bad ... Just have it animated. It should be smooth"): a clean gradient with
+soft moving caustics, light shafts and a shimmering surface line, so it has no piece here. The greenery got wider frames
+so no leaf is cut off at a frame's edge, and its outline is put on after each frame's sway ("the greenery in it probably
+just needs borders").
 
 The rules: long ramps from the terrain recipes (DEEP and SHALLOW for the water, SAND, ROCK, LEAF, MOSS), at least 4
 shades a part, 1-2 px specks, light from the top left, the #120c18 outline only round the outside of the things standing
@@ -102,38 +105,6 @@ def write(name, pic):
     return len(colours)
 
 
-# ------------------------------------------------------------------ the water: surface, open water, deep
-def water(kind):
-    p = Pic(32, 16)
-    for y in range(16):
-        for x in range(32):
-            if kind == "surface":
-                i = 5 if y <= 3 else 4 if y <= 9 else 3   # lit at the top, easing to the open water
-                if y == 0:
-                    c = SHALLOW[7] if (x // 3 + (x // 7)) % 3 else SHALLOW[8]  # the bright surface line, glinting
-                    p.put(x, y, c)
-                    continue
-                if y == 1:
-                    p.put(x, y, SHALLOW[6] if speck(x % 32, 1, 3) < 0.4 else DEEP[7])
-                    continue
-                c = fleck(DEEP, i, x, y, lit=0.35, s=11, w=32)
-                # light falling in from the top left: soft diagonal bands a shade lighter
-                if (x - y * 0.6) % 16 < 2 and y < 12 and speck(x, y, 4) < 0.6:
-                    c = DEEP[min(8, DEEP.index(c) + 1)] if c in DEEP else c
-            elif kind == "water":
-                c = fleck(DEEP, 3, x, y, lit=0.1, s=12, w=32)
-                if (x - y * 0.6) % 16 < 1 and speck(x, y, 5) < 0.35:
-                    c = DEEP[4]
-            else:  # deep: from the open water down to the dark at the bottom, dithered between
-                band = 3 if y < 5 else 2 if y < 11 else 1
-                if y in (3, 4, 9, 10) and speck(x % 32, y, 9) < 0.5:
-                    band += 1
-                c = fleck(DEEP, band, x, y, lit=0.1, s=13, w=32)
-            p.put(x, y, c)
-    return p
-
-
-# ------------------------------------------------------------------ the floor
 def floor():
     p = Pic(64, 12)
     for y in range(12):
@@ -162,37 +133,52 @@ def floor():
 
 
 # ------------------------------------------------------------------ kelp and sea grass, swaying
+FRAMES = 12  # one sway, there and back: frame k leans sin(2 pi k / FRAMES)
+
+
+def lean(k):
+    return math.sin(2 * math.pi * k / FRAMES)
+
+
 def kelp(frame):
-    p = Pic(12, 32)
-    sway = [0, 1, 0, -1][frame]
-    for y in range(31, 1, -1):
-        h = (31 - y) / 30  # 0 at its foot, 1 at its tip
-        cx = 5 + round(sway * h * 2 + math.sin(h * 5) * 1.2)
-        half = 1 if y < 6 else 2
+    """A kelp 34 px tall standing in an 18 px frame (its stem at x 8), leaning with the frame; the tip moves most."""
+    p = Pic(18, 34)
+    sway = lean(frame)
+    for y in range(33, 2, -1):
+        h = (33 - y) / 30  # 0 at its foot, 1 at its tip
+        cx = 8 + round(sway * h * h * 2.4 + math.sin(h * 5) * 1.2)
+        half = 1 if y < 7 else 2
         for x in range(cx - half, cx + half + 1):
             rel = (x - cx + half) / (2 * half)
             i = 5 if rel < 0.4 else 4 if rel < 0.8 else 3
-            p.put(x, y, fleck(LEAF, i - (1 if y > 27 else 0), x, y, lit=1 - rel, s=31 + frame))
+            p.put(x, y, fleck(LEAF, i - (1 if y > 29 else 0), x, y - round(sway * h), lit=1 - rel, s=31))
         p.put(cx, y, LEAF[6] if y % 4 else LEAF[5])  # the stem's lit middle
-        if y % 6 == 2 and y < 28:  # a leaf blade off to one side, alternating
+        if y % 6 == 4 and y < 30:  # a leaf blade off to one side, alternating, its tip lifting as it trails
             side = 1 if (y // 6) % 2 else -1
+            lift = 1 if side * sway < -0.3 else 0
             for k in range(1, 4):
-                p.put(cx + side * (half + k), y - k // 2, LEAF[5] if k < 3 else LEAF[4])
-                p.put(cx + side * (half + k), y - k // 2 + 1, LEAF[3])
-    p.put(5, 31, LEAF[2]); p.put(6, 31, LEAF[2])
+                p.put(cx + side * (half + k), y - k // 2 - (lift if k == 3 else 0), LEAF[5] if k < 3 else LEAF[4])
+                p.put(cx + side * (half + k), y - k // 2 + 1 - (lift if k == 3 else 0), LEAF[3])
+    p.put(8, 33, LEAF[2]); p.put(9, 33, LEAF[2])
     p.outline()
     return p
 
 
 def grass(frame):
-    p = Pic(14, 14)
-    sway = [0, 1, 0, -1][frame]
-    for (x0, tall, shade) in ((3, 10, 0), (6, 12, 1), (9, 9, 0), (11, 7, 1), (5, 7, 1)):
+    """A clump of five blades in an 18 px frame, leaning with the frame (the tips most)."""
+    p = Pic(18, 15)
+    sway = lean(frame)
+    # (back blades first, in the darker moss; each blade 2 px wide below its tip: lit left, shaded right)
+    for (x0, tall, shade) in ((8, 12, 1), (13, 8, 1), (4, 10, 0), (11, 10, 0), (7, 7, 0)):
         for k in range(tall):
-            y = 13 - k
-            x = x0 + round(sway * (k / tall) * 1.5 + (k / tall) * (1 if x0 > 6 else -1))
-            i = 5 - shade - (1 if k < 2 else 0) + (1 if k > tall - 3 else 0)
-            p.put(x, y, MOSS[max(0, min(4, i - 1))] if shade else LEAF[i])
+            y = 14 - k
+            f = k / tall
+            x = x0 + round(sway * f * f * 1.8 + f * (1.5 if x0 > 8 else -1.5))
+            i = 5 - (1 if k < 2 else 0) + (1 if k > tall - 4 else 0)
+            ramp = (lambda j: MOSS[max(0, min(4, j - 2))]) if shade else (lambda j: LEAF[max(0, min(8, j))])
+            p.put(x, y, ramp(i))
+            if k < tall - 2:
+                p.put(x + 1, y, ramp(i - 2))
     p.outline()
     return p
 
@@ -219,12 +205,9 @@ def rocks():
 
 if __name__ == "__main__":
     counts = {
-        "aq_surface": write("aq_surface", water("surface")),
-        "aq_water": write("aq_water", water("water")),
-        "aq_deep": write("aq_deep", water("deep")),
         "aq_floor": write("aq_floor", floor()),
-        "aq_kelp": write("aq_kelp", strip([kelp(k) for k in range(4)])),
-        "aq_grass": write("aq_grass", strip([grass(k) for k in range(4)])),
+        "aq_kelp": write("aq_kelp", strip([kelp(k) for k in range(FRAMES)])),
+        "aq_grass": write("aq_grass", strip([grass(k) for k in range(FRAMES)])),
         "aq_rocks": write("aq_rocks", rocks()),
     }
     print(counts)

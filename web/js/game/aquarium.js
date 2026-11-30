@@ -13,9 +13,13 @@ const SAND = ["#8a7350", "#6b5638"];
 
 // The tank redrawn to game/ART-STYLE.md (prototype "aquarium_art"; the owner, 2026-11-29: "Needs to be remade too"):
 // hand-drawn pieces laid out at any size (game-art/fish/aq_*.png, from game/art-src/fish/aq_*.aseprite, planned in
-// game/art-src/fish/plans/aquarium_parts.py): the water's surface, its open water, the deep above the floor, the sandy
-// floor, a heap of rocks, two swaying kelps and a clump of sea grass (4 frames each; still with "reduce motion").
-const PARTS = ["aq_surface", "aq_water", "aq_deep", "aq_floor", "aq_kelp", "aq_grass", "aq_rocks"];
+// game/art-src/fish/plans/aquarium_parts.py): the sandy floor, a heap of rocks, two kelps and a clump of sea grass, each
+// plant outlined and swaying smoothly in 12 frames. The water is drawn here, by code (the owner, of the textured water
+// first drawn: "The water in the new aquarium is really bad ... Just have it animated. It should be smooth"): a clean
+// gradient, a soft net of light (caustics) moving over it, three faint light shafts and a shimmering surface line.
+// Everything in the water turns in whole turns of LOOP, so it loops with no seam; with "reduce motion" all of it, the
+// plants too, holds still.
+const PARTS = ["aq_floor", "aq_kelp", "aq_grass", "aq_rocks"];
 let parts = null; // name -> its picture, once loaded
 function loadParts() {
   if (!parts) {
@@ -24,18 +28,84 @@ function loadParts() {
   }
   return parts;
 }
-/** The tank's water, floor and plants from the hand-drawn pieces, `w` x `h`. */
-function drawTank(ctx, w, h, now, a) {
-  const f = calm() ? 0 : Math.floor(now / 420) % 4;
-  for (let y = 0; y < h; y += 16) for (let x = 0; x < w; x += 32) ctx.drawImage(a.aq_water, x, y);
-  for (let x = 0; x < w; x += 32) ctx.drawImage(a.aq_surface, x, 0);
-  for (let x = 0; x < w; x += 32) ctx.drawImage(a.aq_deep, x, h - 26);
+const LOOP = 12000; // ms
+const WATER_STOPS = [[0, [44, 134, 176]], [0.25, [33, 103, 154]], [0.6, [24, 75, 128]], [1, [16, 50, 94]]]; // top to bottom
+const LIGHT = [191, 238, 240], LINE = [127, 214, 230], GLINT = [240, 255, 248], LIP = [95, 188, 214];
+const SHAFTS = [[0.18, 7, 0.55], [0.52, 10, 0.45], [0.83, 6, 0.5]]; // where along the top, how wide, how bright
+const KELP = [18, 34], GRASS = [18, 15], PLANT_FRAMES = 12;
+
+/** The water's own canvas for a tank `w` x `h` (one per tank on the page: they can be different sizes). */
+function waterFor(w, h) {
+  const c = document.createElement("canvas");
+  c.width = w;
+  c.height = h;
+  const g = c.getContext("2d");
+  const img = g.createImageData(w, h);
+  const n = h - 6, base = new Float32Array(h * 3); // the gradient, row by row, to just under the sand's top
+  for (let y = 0; y < h; y++) {
+    const t = Math.min(y, n - 1) / Math.max(1, n - 1);
+    let k = 0;
+    while (k < WATER_STOPS.length - 2 && t > WATER_STOPS[k + 1][0]) k++;
+    const [a, ca] = WATER_STOPS[k], [b, cb] = WATER_STOPS[k + 1], m = (t - a) / (b - a);
+    for (let i = 0; i < 3; i++) base[y * 3 + i] = ca[i] * (1 - m) + cb[i] * m;
+  }
+  return { c, g, img, base, w, h, at: -1 };
+}
+
+/** Paint the water for time `now` into its canvas (at most 30 times a second; once only with reduce motion). */
+function paintWater(wt, now) {
+  const still = calm();
+  if (still ? wt.at === 0 : wt.at >= 0 && now - wt.at < 33) return;
+  wt.at = still ? 0 : now;
+  const { w, h, base, img } = wt, d = img.data, floor = h - 12;
+  const T = still ? 0 : (2 * Math.PI * (now % LOOP)) / LOOP;
+  const sx = new Float32Array(w);
+  for (let x = 0; x < w; x++) sx[x] = 0.5 + 0.5 * Math.sin(x * 0.31 - 3 * T) * Math.sin(x * 0.13 + 2 * T);
+  const glow = SHAFTS.map((_, k) => 0.6 + 0.4 * Math.sin(2 * T + k * 1.7));
+  const sway = SHAFTS.map((_, k) => 3 * Math.sin(T * (k + 1) + k * 2));
+  for (let y = 0; y < h; y++) {
+    const depth = Math.max(0, Math.min(1, 1 - y / (floor + 2)));
+    const net = 0.03 + 0.3 * depth ** 2.2, shaft = 0.16 * depth ** 1.2;
+    const cx = SHAFTS.map(([x0], k) => x0 * w + y * 0.45 + sway[k]);
+    const r0 = base[y * 3], g0 = base[y * 3 + 1], b0 = base[y * 3 + 2];
+    const wy1 = Math.sin(y * 0.09 - 2 * T);
+    for (let x = 0; x < w; x++) {
+      const o = (y * w + x) * 4;
+      let r, g, b;
+      if (y === 0) { // the surface line, glinting along
+        const s = sx[x] * 0.7;
+        r = LINE[0] * (1 - s) + GLINT[0] * s; g = LINE[1] * (1 - s) + GLINT[1] * s; b = LINE[2] * (1 - s) + GLINT[2] * s;
+      } else {
+        const u = x * 0.13 + 1.3 * Math.sin(y * 0.21 + x * 0.05 + T) + 0.6 * wy1;
+        const v = y * 0.2 - x * 0.03 + 1.3 * Math.sin(x * 0.17 - y * 0.06 - T) + 0.6 * Math.sin(x * 0.07 + 3 * T);
+        const line = Math.min(Math.abs(Math.sin(u)), Math.abs(Math.sin(v)));
+        let a = Math.max(0, 1 - line / 0.26) ** 1.8 * net;
+        let sh = 0;
+        for (let k = 0; k < 3; k++) sh += Math.max(0, 1 - Math.abs(x - cx[k]) / SHAFTS[k][1]) ** 2 * SHAFTS[k][2] * glow[k];
+        a += sh * shaft;
+        r = r0 * (1 - a) + LIGHT[0] * a; g = g0 * (1 - a) + LIGHT[1] * a; b = b0 * (1 - a) + LIGHT[2] * a;
+        if (y === 1) { // the lit water just under it
+          const l = 0.45 * (0.7 + 0.3 * sx[x]);
+          r = r * 0.55 + LIP[0] * l; g = g * 0.55 + LIP[1] * l; b = b * 0.55 + LIP[2] * l;
+        }
+      }
+      d[o] = r; d[o + 1] = g; d[o + 2] = b; d[o + 3] = 255;
+    }
+  }
+  wt.g.putImageData(img, 0, 0);
+}
+
+/** The tank's water, floor and plants, `w` x `h`. */
+function drawTank(ctx, w, h, now, a, wt) {
+  paintWater(wt, now);
+  ctx.drawImage(wt.c, 0, 0);
+  const f = calm() ? 0 : Math.floor(now / 250) % PLANT_FRAMES;
   for (let x = 0; x < w; x += 64) ctx.drawImage(a.aq_floor, x, h - 12);
   ctx.drawImage(a.aq_rocks, 4, h - 18);
-  const kelp = (k, x, y) => ctx.drawImage(a.aq_kelp, k * 12, 0, 12, 32, x, y, 12, 32);
-  kelp(f, w - 22, h - 36);
-  kelp((f + 2) % 4, w - 34, h - 34);
-  ctx.drawImage(a.aq_grass, f * 14, 0, 14, 14, Math.round(w * 0.45), h - 17, 14, 14);
+  const kelp = (k, x, y) => ctx.drawImage(a.aq_kelp, k * KELP[0], 0, KELP[0], KELP[1], x, y, KELP[0], KELP[1]);
+  kelp(f, w - 25, h - 38);
+  kelp((f + PLANT_FRAMES / 2) % PLANT_FRAMES, w - 37, h - 36);
+  ctx.drawImage(a.aq_grass, f * GRASS[0], 0, GRASS[0], GRASS[1], Math.round(w * 0.45) - 1, h - 18, GRASS[0], GRASS[1]);
 }
 
 /** A number 0..1 from two whole numbers (the same every time), to place things without Math.random. */
@@ -63,6 +133,7 @@ export function aquariumView(fish, { w = 160, h = 64, scale = 2 } = {}) {
   // A pond guardian stands out: a soft light round it in its pond's colour, and little lights that follow it.
   if (feature("fish_guardians")) for (const s of list) { const k = fishById(s.f.sp); if (k && k.guardian) s.glow = pondById(k.pond).water[3]; }
   const art = feature("aquarium_art") ? loadParts() : null;
+  const water = art ? waterFor(w, h) : null;
   let seen = false;
   let last = performance.now();
   function frame(now) {
@@ -70,7 +141,7 @@ export function aquariumView(fish, { w = 160, h = 64, scale = 2 } = {}) {
     requestAnimationFrame(frame);
     const dt = Math.min(0.1, (now - last) / 1000);
     last = now;
-    if (art && PARTS.every((n) => art[n])) drawTank(ctx, w, h, now, art);
+    if (art && PARTS.every((n) => art[n])) drawTank(ctx, w, h, now, art, water);
     else { // (the old look: flat water, a lighter line at the surface, sand, two plants; also while the pieces load)
       ctx.fillStyle = WATER[1];
       ctx.fillRect(0, 0, w, h);

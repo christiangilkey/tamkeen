@@ -720,7 +720,7 @@ export function artFiles() {
   extra("habitat/rain.png", [32, 32]);
   // The Wellspring Trail and its cave (prototype "glyph_cave", glyphcave-ui.js; hand-drawn: game/art-src/cave/)
   for (const [id, size] of [["cave_wall", [176, 16]], ["wellspring", [288, 64]], ["waystone", [32, 32]], ["pillar", [20, 52]],
-    ["cave_mouth", [64, 56]], ["hill_rocks", [32, 24]], ["pool", [96, 24]], ["mini_glyph", [28, 20]], ["waterfall", [384, 48]], ["stream", [352, 96]]]) extra(`cave/${id}.png`, size); // (waterfall, stream: prototype "trail_waterfall")
+    ["cave_mouth", [64, 56]], ["hill_rocks", [32, 24]], ["pool", [96, 24]], ["mini_glyph", [28, 20]]]) extra(`cave/${id}.png`, size);
   // Lantern Cove (prototype "lantern_cove", glyphcove-ui.js; hand-drawn: game/art-src/cove/): the houses with windows in
   // two frames (by day; lit from inside), the lighthouse dark and lit (glyphcove.js COVE_PIECES, LIGHTHOUSE)
   for (const [id, size] of [["tall_house", [96, 61]], ["laundry", [46, 26]], ["cottage", [112, 44]], ["long_house", [156, 56]],
@@ -755,7 +755,7 @@ export function artFiles() {
   for (const f of FISH) extra(`fish/${f.id}.png`, FISH_ART);
   for (const id of REMADE_FISH) extra(`fish/remade/${id}.png`, FISH_ART); // (the fish redrawn by hand, prototype "aquarium_art")
   extra("fish/dock.png", [78, 52]);
-  for (const [id, size] of [["aq_surface", [32, 16]], ["aq_water", [32, 16]], ["aq_deep", [32, 16]], ["aq_floor", [64, 12]], ["aq_kelp", [48, 32]], ["aq_grass", [56, 14]], ["aq_rocks", [30, 16]]]) extra(`fish/${id}.png`, size); // (the aquarium's pieces, prototype "aquarium_art")
+  for (const [id, size] of [["aq_floor", [64, 12]], ["aq_kelp", [216, 34]], ["aq_grass", [216, 15]], ["aq_rocks", [30, 16]]]) extra(`fish/${id}.png`, size); // (the aquarium's pieces, prototype "aquarium_art")
   extra("fish/bobber.png", [8, 8]);
   extra("fish/tank.png", [32, 24]);
   for (const id of ["fishing", "fish_shadow", "luck", "pearl", "basket", "fishdex", "aquarium", ...RODS.map((r) => `rod_${r.id}`)]) extra(`icon/${id}.png`, [16, 16]);
