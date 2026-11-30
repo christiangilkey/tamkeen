@@ -1,7 +1,7 @@
 b5ffacdb Nilo-load ang kurso…
 e5cfdce4 Paparating na ang batayang kurso sa {0}. Habang wala pa, magdagdag ng mga salita gamit ang “Magdagdag ng mga salita” sa tab na Mga salita ko.
 3284ffc7 Hindi ma-load ang kurso. Tingnan ang koneksyon mo at subukan ulit.
-353a0114 Ituloy: yunit {0}
+171688ce Ituloy: Frequency {0}
 5fa8930e Ang {0} pinakakaraniwang salita, 50 bawat pagkakataon
 593fcfbb {0} sa {1} salita ang nasa mga card mo
 e4115be2 Malapit na
@@ -9,8 +9,9 @@ da1dc06f {0} Lahat nasa mga card mo
 2375cfe0 Mga salita {0}–{1}
 920a5ea0 text to speech
 598fe0cb Boses ng computer ang audio ({0}). Nasa English muna ang mga kahulugan at salin.
-be6dabee Lahat ng yunit
-e4688281 Yunit {0}
+a14c53b4 Lahat ng Frequency
+1dc22a18 Frequency {0}
+89836a87 Frequency
 56459cba Mga salita {0}–{1} · {2} sa {3} ang nasa mga card mo
 9b5def44 Idagdag ang lahat ng {0} sa mga card ko
 9ebfbf8f Idagdag ang iba pang {0}

@@ -1,10 +1,10 @@
 # "Known" in Basics: a word's Known button and a unit's check (prototype course_known, 2026-11-28).
 28d7146c	Kahibalo
 3c2bbf67	{0} kahibalo
-fe5ceb32	Markahi ang tanang pulong sa yunit {0} nga kahibalo
-418befa9	Kahibalo na ang tanang pulong sa yunit {0}
-cb89acdc	Susiha ang yunit {0}
+32eb218b	Markahi ang tanang pulong sa Frequency {0} nga kahibalo
+5023e425	Kahibalo na ang tanang pulong sa Frequency {0}
+134069b0	Susiha ang Frequency {0}
 8bc9f0fc	Unsa ang kahulogan niini?
 0f30f57e	{0} sa {1} sakto
-9ba5f075	Ang tanang pulong sa yunit {0} gimarkahan na nga kahibalo.
-1c866328	Kinahanglan nimo ang {0} sa {1} nga sakto aron markahan ang yunit nga kahibalo. Sulayi pag-usab sa laing hugpong sa mga pulong niini.
+34d5b093	Ang tanang pulong sa Frequency {0} gimarkahan na nga kahibalo.
+6fa05fe6	Kinahanglan nimo ang {0} sa {1} nga sakto aron markahan ang tibuok Frequency nga kahibalo. Sulayi pag-usab sa laing hugpong sa mga pulong niini.

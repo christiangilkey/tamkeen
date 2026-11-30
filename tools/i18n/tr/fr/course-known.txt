@@ -1,10 +1,10 @@
 # "Known" in Basics: a word's Known button and a unit's check (prototype course_known, 2026-11-28).
 28d7146c	Je connais
 3c2bbf67	{0} connus
-fe5ceb32	Marquer tous les mots de l'unité {0} comme connus
-418befa9	Tous les mots de l'unité {0} sont connus
-cb89acdc	Vérifier l'unité {0}
+32eb218b	Marquer tous les mots de la Fréquence {0} comme connus
+5023e425	Tous les mots de la Fréquence {0} sont connus
+134069b0	Vérifier la Fréquence {0}
 8bc9f0fc	Quel est le sens ?
 0f30f57e	{0} sur {1} justes
-9ba5f075	Tous les mots de l'unité {0} sont maintenant marqués comme connus.
-1c866328	Il te faut {0} sur {1} justes pour marquer l'unité comme connue. Réessaie avec d'autres mots de l'unité.
+34d5b093	Tous les mots de la Fréquence {0} sont maintenant marqués comme connus.
+6fa05fe6	Il te faut {0} sur {1} justes pour marquer toute cette Fréquence comme connue. Réessaie avec d'autres mots.

@@ -32,7 +32,7 @@ export const AREAS = [
   // (their names follow the tabs': Games and Content with the prototype "games_content", tabnames.js)
   { id: "home", get title() { return tabName("home", "Home"); }, about: "The first screen." },
   { id: "library", get title() { return tabName("library", "Library"); }, about: "Basics, podcasts, YouTube, reels, books and web pages." },
-  { id: "lesson", title: "Basics lessons", about: "A unit of words or a grammar lesson in Basics, with its exercises." },
+  { id: "lesson", title: "Basics lessons", about: "A Frequency word list or a grammar lesson in Basics, with its exercises." },
   { id: "vocab", title: "Vocab", about: "Your saved words." },
   { id: "friends", title: "Friends and chat", about: "Friends, guilds and messages." },
   { id: "battle", title: "Creature battles", about: "A live battle in the creature game: the left stick walks, the buttons use moves and answer." },

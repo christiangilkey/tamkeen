@@ -12,5 +12,5 @@ fe31e600	Novo no idioma? Palavras ensina as palavras mais comuns, 50 por vez, e 
 e4ad1f32	Abra um vídeo, podcast, reel ou livro em Conteúdo. Toque em qualquer palavra que você não conhece e adicione-a aos seus cartões com a frase em que estava.
 0202f46d	Ainda nada em Conteúdo? Adicione algo com o botão + de lá.
 df976f3b	Aprenda as palavras mais comuns
-1557c0f1	As palavras que você mais vai encontrar, 50 por vez. Abre Palavras na sua próxima unidade.
+52e9957d	As palavras que você mais vai encontrar, 50 por vez. Abre Palavras na sua próxima Frequência.
 b5e91ad7	<0>Encontre algo para aprender.</0> Em Conteúdo, comece por Palavras e Gramática se o idioma for novo para você, ou aperte <1>+</1> para vídeos do YouTube, podcasts, páginas da web e livros.

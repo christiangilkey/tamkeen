@@ -12,7 +12,7 @@ af8ab26b	Toutes les leçons coûtent environ {0} cents américains.
 8fda55f1	Les mots des dialectes arabes sont lus par une voix de ce dialecte : les mots levantins des Bases par Amany (Syrie), les égyptiens par Salma (Égypte), les irakiens par Bassel (Irak), qui prononce le g et le tch irakiens, et ceux du Golfe par Hamed (Arabie saoudite). Les autres mots suivent le dialecte choisi dans Bibliothèque → Bases, ou la voix ci-dessous pour l’arabe standard. Les mots marocains gardent la voix ci-dessous : aucune voix Azure ne prononce encore bien l’arabe marocain.
 2f50b579	Bases, podcasts, YouTube, reels, livres et pages web.
 ebff1d66	Leçons des Bases
-9642b2fa	Une unité de mots ou une leçon de grammaire des Bases, avec ses exercices.
+97e4d0d2	Une liste de mots fréquents ou une leçon de grammaire des Bases, avec ses exercices.
 24b660a5	Le type précédent (Bases, Podcasts, YouTube…)
 0cf9eb7f	Débutant dans la langue ? Commencez par les Bases
 03bbbf30	Les premiers mots et un peu de grammaire, pour vous préparer aux vrais contenus

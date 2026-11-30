@@ -53,7 +53,7 @@ export async function openGetWords() {
     </button>
     <button type="button" class="gw-opt" data-go="words">
       <span class="gw-text"><strong>Learn the most common words</strong>
-        <span>The words you'll meet most, 50 at a time. Opens Words on your next unit.</span></span>
+        <span>The words you'll meet most, 50 at a time. Opens Words at your next Frequency.</span></span>
       ${icon("chevron", 20)}
     </button>
   </div>`));

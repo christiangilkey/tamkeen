@@ -10,7 +10,7 @@ b6fffc5a	Recommencer
 825401d6	(rien d'écrit)
 a1c12a4d	Il n'y a pas encore de phrases à écrire ici.
 ea54afdd	Écrivez ce que vous entendez (activé / désactivé)
-70c05707	Écrivez ce que vous entendez : les mots ou les phrases de l'unité, un à un
+26e109dd	Écrivez ce que vous entendez : ces mots ou leurs phrases, un à un
 46f80905	L'essentiel
 8076f8c5	Lire plus lentement
 d01da89d	Combien à la fois

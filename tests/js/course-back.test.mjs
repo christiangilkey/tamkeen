@@ -12,7 +12,7 @@ const src = read("web/js/components/coursepanel.js");
 const css = read("web/css/app.css");
 
 test("the unit's bar holds the way back and stays on screen", () => {
-  assert.match(src, /<div class="cu-bar">\s*<button type="button" class="ghost cu-back">\$\{icon\("chevronLeft", 18\)\} <span>All units<\/span><\/button>/);
+  assert.match(src, /<div class="cu-bar">\s*<button type="button" class="ghost cu-back">\$\{icon\("chevronLeft", 18\)\} <span>All Frequencies<\/span><\/button>/);
   assert.match(src, /bar\.querySelector\("\.cu-back"\)\.onclick = \(\) => \{ if \(closeDict\) closeDict\(\); player\.pause\(\); drawCourse\(n\); \};/);
   assert.match(css, /\.cu-bar \{ position: sticky; top: var\(--cu-top, 0px\);/);
   assert.match(src, /querySelector\("\.lib-bar"\)/, "under the library's own sticky bar");

@@ -1,10 +1,10 @@
 # "Known" in Basics: a word's Known button and a unit's check (prototype course_known, 2026-11-28).
 28d7146c	Alam ko
 3c2bbf67	{0} alam
-fe5ceb32	Markahan ang lahat ng salita sa yunit {0} bilang alam
-418befa9	Alam na ang lahat ng salita sa yunit {0}
-cb89acdc	Suriin ang yunit {0}
+32eb218b	Markahan ang lahat ng salita sa Frequency {0} bilang alam
+5023e425	Alam na ang lahat ng salita sa Frequency {0}
+134069b0	Suriin ang Frequency {0}
 8bc9f0fc	Ano ang kahulugan nito?
 0f30f57e	{0} sa {1} tama
-9ba5f075	Minarkahan na bilang alam ang lahat ng salita sa yunit {0}.
-1c866328	Kailangan mo ng {0} sa {1} na tama para markahang alam ang yunit. Subukan ulit sa ibang hanay ng mga salita nito.
+34d5b093	Minarkahan na bilang alam ang lahat ng salita sa Frequency {0}.
+6fa05fe6	Kailangan mo ng {0} sa {1} na tama para markahang alam ang buong Frequency na ito. Subukan ulit sa ibang hanay ng mga salita nito.

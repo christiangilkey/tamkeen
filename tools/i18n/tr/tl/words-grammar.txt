@@ -12,5 +12,5 @@ fe31e600	Bago sa wika? Itinuturo ng Mga salita ang pinakakaraniwang mga salita, 
 e4ad1f32	Magbukas ng video, podcast, reel o libro sa Nilalaman. I-tap ang anumang salitang hindi mo alam, saka idagdag ito sa iyong mga card kasama ang pangungusap na pinanggalingan nito.
 0202f46d	Wala pang laman ang Nilalaman? Magdagdag gamit ang + na button doon.
 df976f3b	Matutunan ang pinakakaraniwang mga salita
-1557c0f1	Ang mga salitang pinakamadalas mong makikita, 50 bawat pagkakataon. Binubuksan ang Mga salita sa susunod mong unit.
+52e9957d	Ang mga salitang pinakamadalas mong makikita, 50 bawat pagkakataon. Binubuksan ang Mga salita sa susunod mong Frequency.
 b5e91ad7	<0>Humanap ng pag-aaralan.</0> Sa Nilalaman, magsimula sa Mga salita at Grammar kung bago ka sa wika, o pindutin ang <1>+</1> para sa mga video sa YouTube, podcast, web page at libro.

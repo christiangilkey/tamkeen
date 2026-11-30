@@ -200,7 +200,7 @@ Press the round **?** button in the top bar (or the ? key on a computer) and Tam
 ### Courses
 - **Basics in Content**: Content → Basics holds a Grammar course and a Basics course for the language you're learning (every language but Latin).
 - **Basics**: the 1,000 most common words of the language, 50 at a time, each with an everyday sentence, its translation and audio of both.
-- **Add to your cards**: add one basics word, or a whole unit, to your cards in one tap, with its audio, and it goes into your reviews.
+- **Add to your cards**: add one basics word, or a whole Frequency (50 words), to your cards in one tap, with its audio, and it goes into your reviews.
 - **Grammar from zero**: 45 to 54 lessons for people who know no grammar, each named after something you'll be able to do ("Say what you want", "Tell a story"), from the very beginning to everyday conversation.
 - **How a lesson works**: each lesson opens with the sentence you'll be able to say and a short conversation, explains the grammar in plain words with examples and common mistakes, and ends with practice.
 - **Many kinds of practice**: multiple choice, fill the gap, put the words in order, choose your replies in a conversation, say it aloud, and "your turn", which your AI can check.

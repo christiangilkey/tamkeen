@@ -71,7 +71,7 @@ export function openUnitCheck({ unit, known, pool, lang, onPass, say = null }) {
     const b = /^[1-4]$/.test(e.key) ? m.body.querySelectorAll(".ck-opt:not(:disabled)")[Number(e.key) - 1] : null;
     if (b) { e.preventDefault(); b.click(); }
   };
-  const m = openModal({ title: t("Check unit {0}", unit.n), cls: "ck-back",
+  const m = openModal({ title: t("Check Frequency {0}", unit.n), cls: "ck-back",
     onClose: () => { stop(); document.removeEventListener("keydown", onKey, true); } });
   document.addEventListener("keydown", onKey, true);
   const attrs = langAttrs(lang);
@@ -138,8 +138,8 @@ export function openUnitCheck({ unit, known, pool, lang, onPass, say = null }) {
         <div class="confirm-buttons"></div>
       </div>`));
       m.body.querySelector(".ck-score").textContent = t("{0} of {1} right", right, qs.length);
-      m.body.querySelector(".ck-says").textContent = ok ? t("Every word in unit {0} is now marked as known.", unit.n)
-        : t("You need {0} of {1} right to mark the unit as known. Try again with another set of its words.", needed(qs.length), qs.length);
+      m.body.querySelector(".ck-says").textContent = ok ? t("Every word in Frequency {0} is now marked as known.", unit.n)
+        : t("You need {0} of {1} right to mark this whole Frequency as known. Try again with another set of its words.", needed(qs.length), qs.length);
       const row = m.body.querySelector(".confirm-buttons");
       if (ok) {
         const done = h(`<button type="button" class="primary">Done</button>`);

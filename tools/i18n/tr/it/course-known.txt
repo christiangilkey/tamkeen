@@ -1,10 +1,10 @@
 # "Known" in Basics: a word's Known button and a unit's check (prototype course_known, 2026-11-28).
 28d7146c	La so
 3c2bbf67	{0} sapute
-fe5ceb32	Segna tutte le parole dell'unità {0} come sapute
-418befa9	Tutte le parole dell'unità {0} sono sapute
-cb89acdc	Verifica l'unità {0}
+32eb218b	Segna tutte le parole della Frequenza {0} come sapute
+5023e425	Tutte le parole della Frequenza {0} sono sapute
+134069b0	Verifica la Frequenza {0}
 8bc9f0fc	Qual è il significato?
 0f30f57e	{0} su {1} giuste
-9ba5f075	Tutte le parole dell'unità {0} ora sono segnate come sapute.
-1c866328	Ti servono {0} risposte giuste su {1} per segnare l'unità come saputa. Riprova con un altro gruppo di sue parole.
+34d5b093	Tutte le parole della Frequenza {0} ora sono segnate come sapute.
+6fa05fe6	Ti servono {0} risposte giuste su {1} per segnare tutta questa Frequenza come saputa. Riprova con un altro gruppo di sue parole.

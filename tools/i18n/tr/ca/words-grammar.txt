@@ -12,5 +12,5 @@ fe31e600	Nou en l’idioma? Paraules ensenya les paraules més corrents, de 50 e
 e4ad1f32	Obre un vídeo, un pòdcast, un reel o un llibre a Contingut. Toca qualsevol paraula que no coneguis i afegeix-la a les teves targetes amb la frase on era.
 0202f46d	Encara no tens res a Contingut? Afegeix-hi alguna cosa amb el botó + d’allà.
 df976f3b	Aprèn les paraules més corrents
-1557c0f1	Les paraules que trobaràs més sovint, de 50 en 50. Obre Paraules a la teva propera unitat.
+52e9957d	Les paraules que trobaràs més sovint, de 50 en 50. Obre Paraules a la teva propera Freqüència.
 b5e91ad7	<0>Troba alguna cosa per aprendre.</0> A Contingut, comença per Paraules i Gramàtica si ets nou en l’idioma, o prem <1>+</1> per a vídeos de YouTube, pòdcasts, pàgines web i llibres.

@@ -10,7 +10,7 @@ b6fffc5a	Empezar de nuevo
 825401d6	(no escribiste nada)
 a1c12a4d	Aquí todavía no hay frases para escribir.
 ea54afdd	Escribe lo que oyes (sí / no)
-70c05707	Escribe lo que oyes: las palabras o las frases de la unidad, una por una
+26e109dd	Escribe lo que oyes: estas palabras o sus frases, una por una
 46f80905	Idea general
 8076f8c5	Reproducir más despacio
 d01da89d	Cuánto cada vez

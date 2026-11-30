@@ -12,7 +12,7 @@ af8ab26b	Totes les lliçons costen uns {0} cèntims de dòlar.
 8fda55f1	Les paraules dels dialectes àrabs les llegeix una veu d’aquell dialecte: les llevantines del Bàsic, l’Amany (Síria); les egípcies, la Salma (Egipte); les iraquianes, en Bassel (Iraq), que diu la g i la ch iraquianes; i les del Golf, en Hamed (Aràbia Saudita). Les altres paraules segueixen el dialecte triat a Biblioteca → Bàsic, o la veu de sota per a l’àrab estàndard. Les paraules marroquines es queden amb la veu de sota: encara cap veu d’Azure no diu bé l’àrab marroquí.
 2f50b579	Bàsic, pòdcasts, YouTube, reels, llibres i pàgines web.
 ebff1d66	Lliçons del Bàsic
-9642b2fa	Una unitat de paraules o una lliçó de gramàtica del Bàsic, amb els seus exercicis.
+97e4d0d2	Una llista de paraules freqüents o una lliçó de gramàtica del Bàsic, amb els seus exercicis.
 24b660a5	El tipus anterior (Bàsic, Pòdcasts, YouTube…)
 0cf9eb7f	Nou en l’idioma? Comença pel Bàsic
 03bbbf30	Les primeres paraules i una mica de gramàtica, per preparar-te per al contingut real

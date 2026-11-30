@@ -10,7 +10,7 @@ b6fffc5a	Ricomincia
 825401d6	(niente scritto)
 a1c12a4d	Qui non ci sono ancora frasi da scrivere.
 ea54afdd	Scrivi quello che senti (sì / no)
-70c05707	Scrivi quello che senti: le parole o le frasi dell'unità, una alla volta
+26e109dd	Scrivi quello che senti: queste parole o le loro frasi, una alla volta
 46f80905	Senso generale
 8076f8c5	Riproduci più lentamente
 d01da89d	Quanto alla volta

@@ -12,5 +12,5 @@ fe31e600	Neu in der Sprache? Wörter bringt dir die häufigsten Wörter bei, 50 
 e4ad1f32	Öffne unter Inhalte ein Video, einen Podcast, ein Reel oder ein Buch. Tippe auf ein Wort, das du nicht kennst, und füge es mit seinem Satz zu deinen Karten hinzu.
 0202f46d	Noch nichts unter Inhalte? Füge dort etwas mit der Taste + hinzu.
 df976f3b	Lerne die häufigsten Wörter
-1557c0f1	Die Wörter, die dir am häufigsten begegnen, 50 auf einmal. Öffnet „Wörter“ bei deiner nächsten Einheit.
+52e9957d	Die Wörter, die dir am häufigsten begegnen, 50 auf einmal. Öffnet „Wörter“ bei deiner nächsten Häufigkeitsstufe.
 b5e91ad7	<0>Finde etwas zum Lernen.</0> Fang unter Inhalte mit Wörtern und Grammatik an, wenn die Sprache neu für dich ist, oder tippe auf <1>+</1> für YouTube-Videos, Podcasts, Webseiten und Bücher.

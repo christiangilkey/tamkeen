@@ -12,5 +12,5 @@ fe31e600	Bag-o pa sa pinulongan? Ang Mga pulong nagtudlo sa labing komon nga mga
 e4ad1f32	Ablihi ang usa ka video, podcast, reel o libro sa Sulod. Pindota ang bisan unsang pulong nga wala nimo kahibalo, unya idugang kini sa imong mga card uban sa sentence nga nahimutangan niini.
 0202f46d	Wala pay sulod sa Sulod? Pagdugang og usa gamit ang + nga button didto.
 df976f3b	Tun-i ang labing komon nga mga pulong
-1557c0f1	Ang mga pulong nga kanunay nimong makit-an, 50 matag higayon. Ablihan ang Mga pulong sa imong sunod nga unit.
+52e9957d	Ang mga pulong nga kanunay nimong makit-an, 50 matag higayon. Ablihan ang Mga pulong sa imong sunod nga Frequency.
 b5e91ad7	<0>Pangitag butang nga tun-an.</0> Sa Sulod, sugdi sa Mga pulong ug Grammar kon bag-o ka pa sa pinulongan, o pindota ang <1>+</1> para sa YouTube video, podcast, web page ug libro.

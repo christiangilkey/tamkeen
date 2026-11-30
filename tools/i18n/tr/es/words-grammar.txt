@@ -12,5 +12,5 @@ fe31e600	¿Nuevo en el idioma? Palabras enseña las palabras más comunes, de 50
 e4ad1f32	Abre un vídeo, un pódcast, un reel o un libro en Contenido. Toca cualquier palabra que no conozcas y añádela a tus tarjetas con la frase en la que estaba.
 0202f46d	¿Aún no hay nada en Contenido? Añade algo con el botón + de allí.
 df976f3b	Aprende las palabras más comunes
-1557c0f1	Las palabras que más vas a encontrar, de 50 en 50. Abre Palabras en tu próxima unidad.
+52e9957d	Las palabras que más vas a encontrar, de 50 en 50. Abre Palabras en tu próxima Frecuencia.
 b5e91ad7	<0>Encuentra algo con lo que aprender.</0> En Contenido, empieza por Palabras y Gramática si eres nuevo en el idioma, o pulsa <1>+</1> para vídeos de YouTube, pódcasts, páginas web y libros.

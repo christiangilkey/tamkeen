@@ -161,7 +161,7 @@ export function coursePanel(box, lang, { onCards = () => {}, course: courseId = 
         : `The ${prog.planned} most common words, 50 at a time`}</span></span></div>
       <div class="ch-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${prog.planned}" aria-valuenow="${inCards}"><span style="width:${Math.max(pct, inCards ? 1 : 0)}%"></span></div>
       <div class="ch-stats">${inCards} of ${prog.planned} words in your cards</div>
-      ${next ? `<button type="button" class="primary ch-go">${icon("play", 16)} <span>Continue: unit ${next.n}</span></button>` : ""}
+      ${next ? `<button type="button" class="primary ch-go">${icon("play", 16)} <span>${esc(t("Continue: Frequency {0}", next.n))}</span></button>` : ""}
     </section>`);
     head.querySelector("h2").textContent = course.title;
     head.querySelector(".ch-variety").textContent = course.variety ? `${course.variety} · ` : "";
@@ -173,6 +173,7 @@ export function coursePanel(box, lang, { onCards = () => {}, course: courseId = 
       const done = u.ready && have === u.count;
       const allCards = u.have === u.count;
       const tile = h(`<button type="button" class="cu-tile${u.ready ? "" : " soon"}${done ? " done" : have ? " started" : ""}" ${u.ready ? "" : "disabled"}>
+        <span class="cu-kind">${esc(t("Frequency"))}</span>
         <span class="cu-n">${u.n}</span>
         <span class="cu-range">Words ${u.from}–${u.to}</span>
         <span class="cu-state">${!u.ready ? "Coming soon" : done ? (allCards ? `${icon("check", 14)} All in your cards` : `${icon("check", 14)} ${t("Done")}`) : `${have} of ${u.count}`}</span>
@@ -185,7 +186,7 @@ export function coursePanel(box, lang, { onCards = () => {}, course: courseId = 
       const all = unit.words.every((w) => known.has(w.n));
       const cell = h(`<div class="cu-cell"></div>`);
       const box2 = h(`<button type="button" class="cu-check${all ? " on" : ""}" role="checkbox" aria-checked="${all}">${icon("check", 16)}</button>`);
-      box2.title = all ? t("Every word of unit {0} is known", u.n) : t("Mark every word of unit {0} as known", u.n);
+      box2.title = all ? t("Every word of Frequency {0} is known", u.n) : t("Mark every word of Frequency {0} as known", u.n);
       box2.setAttribute("aria-label", box2.title);
       box2.onclick = async () => {
         if (all || !(await canMark(lang))) return;
@@ -226,12 +227,12 @@ export function coursePanel(box, lang, { onCards = () => {}, course: courseId = 
     // The way back to the units stays at the top of the screen however far down the unit is scrolled (the owner,
     // 2026-11-28: "there should be an easy back button at all times, which will bring you back to the frequency lists").
     const bar = h(`<div class="cu-bar">
-      <button type="button" class="ghost cu-back">${icon("chevronLeft", 18)} <span>All units</span></button>
-      <h2>Unit ${n}</h2>
+      <button type="button" class="ghost cu-back">${icon("chevronLeft", 18)} <span>All Frequencies</span></button>
+      <h2>Frequency ${n}</h2>
     </div>`);
     const head = h(`<div class="cu-head">
       <span class="muted cu-count"></span>
-      <button type="button" class="ghost cu-dict-btn" aria-pressed="false" title="Type what you hear: the unit's words or sentences, one at a time">${icon("keyboard", 16)} Type what you hear</button>
+      <button type="button" class="ghost cu-dict-btn" aria-pressed="false" title="Type what you hear: these words or their sentences, one at a time">${icon("keyboard", 16)} Type what you hear</button>
       <button type="button" class="primary cu-addall"></button>
     </div>`);
     bar.querySelector(".cu-back").onclick = () => { if (closeDict) closeDict(); player.pause(); drawCourse(n); };

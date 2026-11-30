@@ -12,7 +12,7 @@ af8ab26b	Todas as lições custam cerca de {0} centavos de dólar.
 8fda55f1	Palavras de dialetos árabes são lidas por uma voz daquele dialeto: as levantinas do Básico pela Amany (Síria), as egípcias pela Salma (Egito), as iraquianas pelo Bassel (Iraque), que diz o g e o ch iraquianos, e as do Golfo pelo Hamed (Arábia Saudita). As outras palavras seguem o dialeto escolhido em Biblioteca → Básico, ou a voz abaixo para o árabe padrão. As palavras marroquinas ficam com a voz abaixo: nenhuma voz do Azure fala bem o árabe marroquino ainda.
 2f50b579	Básico, podcasts, YouTube, reels, livros e páginas da web.
 ebff1d66	Lições do Básico
-9642b2fa	Uma unidade de palavras ou uma lição de gramática do Básico, com seus exercícios.
+97e4d0d2	Uma lista de palavras frequentes ou uma lição de gramática do Básico, com seus exercícios.
 24b660a5	O tipo anterior (Básico, Podcasts, YouTube…)
 0cf9eb7f	Novo no idioma? Comece pelo Básico
 03bbbf30	As primeiras palavras e um pouco de gramática, para você se preparar para conteúdo de verdade

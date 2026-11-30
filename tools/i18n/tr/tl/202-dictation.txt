@@ -10,7 +10,7 @@ b6fffc5a	Magsimula ulit
 825401d6	(walang naisulat)
 a1c12a4d	Wala pang pangungusap na isusulat dito.
 ea54afdd	Isulat ang naririnig mo (on / off)
-70c05707	Isulat ang naririnig mo: ang mga salita o pangungusap ng unit, isa-isa
+26e109dd	Isulat ang naririnig mo: ang mga salitang ito o ang mga pangungusap nila, isa-isa
 46f80905	Diwa
 8076f8c5	I-play nang mas mabagal
 d01da89d	Gaano karami bawat beses

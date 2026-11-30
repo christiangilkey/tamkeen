@@ -1,7 +1,7 @@
 b5ffacdb Carregando o curso…
 e5cfdce4 Um curso básico de {0:lower} está a caminho. Até lá, adicione palavras com “Adicionar palavras” na aba Minhas palavras.
 3284ffc7 Não foi possível carregar o curso. Verifique sua conexão e tente de novo.
-353a0114 Continuar: unidade {0}
+171688ce Continuar: Frequência {0}
 5fa8930e As {0} palavras mais comuns, 50 de cada vez
 593fcfbb {0} de {1} palavras nos seus cartões
 e4115be2 Em breve
@@ -9,8 +9,9 @@ da1dc06f {0} Todas nos seus cartões
 2375cfe0 Palavras {0}–{1}
 920a5ea0 voz sintética
 598fe0cb O áudio é uma voz de computador ({0}). Os significados e as traduções estão em inglês por enquanto.
-be6dabee Todas as unidades
-e4688281 Unidade {0}
+a14c53b4 Todas as Frequências
+1dc22a18 Frequência {0}
+89836a87 Frequência
 56459cba Palavras {0}–{1} · {2} de {3} nos seus cartões
 9b5def44 Adicionar todas as {0} aos meus cartões
 9ebfbf8f Adicionar as outras {0}

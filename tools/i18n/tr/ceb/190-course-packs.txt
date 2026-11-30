@@ -1,3 +1,3 @@
 # Course audio packs (web/js/coursepacks.js, components/coursepanel.js).
 995cb5b4	Dili ma-load ang audio niini nga pulong. Susiha ang imong koneksyon.
-9b2fdb5b	Ang audio niini nga unit wala makompleto pag-abot.
+7d390e86	Ang audio niining mga pulonga wala makompleto pag-abot.

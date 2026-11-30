@@ -12,5 +12,5 @@ fe31e600	Débutant dans la langue ? Mots vous apprend les mots les plus courants
 e4ad1f32	Ouvrez une vidéo, un podcast, un reel ou un livre dans Contenu. Touchez un mot que vous ne connaissez pas, puis ajoutez-le à vos cartes avec la phrase où il se trouvait.
 0202f46d	Rien dans Contenu pour l’instant ? Ajoutez quelque chose avec le bouton + là-bas.
 df976f3b	Apprenez les mots les plus courants
-1557c0f1	Les mots que vous rencontrerez le plus, 50 à la fois. Ouvre Mots sur votre prochaine unité.
+52e9957d	Les mots que vous rencontrerez le plus, 50 à la fois. Ouvre Mots sur votre prochaine Fréquence.
 b5e91ad7	<0>Trouvez de quoi apprendre.</0> Dans Contenu, commencez par Mots et Grammaire si la langue est nouvelle pour vous, ou appuyez sur <1>+</1> pour des vidéos YouTube, des podcasts, des pages web et des livres.

@@ -1,3 +1,3 @@
 # Course audio packs (web/js/coursepacks.js, components/coursepanel.js).
 995cb5b4	No se pudo cargar el audio de esta palabra. Revisa tu conexión.
-9b2fdb5b	El audio de esta unidad llegó incompleto.
+7d390e86	El audio de estas palabras llegó incompleto.

@@ -1,10 +1,10 @@
 # "Known" in Basics: a word's Known button and a unit's check (prototype course_known, 2026-11-28).
 28d7146c	La sé
 3c2bbf67	{0} sabudes
-fe5ceb32	Marca totes les paraules de la unitat {0} com a sabudes
-418befa9	Totes les paraules de la unitat {0} són sabudes
-cb89acdc	Comprova la unitat {0}
+32eb218b	Marca totes les paraules de la Freqüència {0} com a sabudes
+5023e425	Totes les paraules de la Freqüència {0} són sabudes
+134069b0	Comprova la Freqüència {0}
 8bc9f0fc	Quin significat té?
 0f30f57e	{0} de {1} correctes
-9ba5f075	Totes les paraules de la unitat {0} ara estan marcades com a sabudes.
-1c866328	Necessites {0} de {1} correctes per marcar la unitat com a sabuda. Torna-ho a provar amb un altre grup de paraules.
+34d5b093	Totes les paraules de la Freqüència {0} ara estan marcades com a sabudes.
+6fa05fe6	Necessites {0} de {1} correctes per marcar tota aquesta Freqüència com a sabuda. Torna-ho a provar amb un altre grup de paraules.

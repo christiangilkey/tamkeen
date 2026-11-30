@@ -12,7 +12,7 @@ af8ab26b	Todas las lecciones cuestan unos {0} centavos de dólar.
 8fda55f1	Las palabras de dialectos árabes las lee una voz de ese dialecto: las levantinas del Básico, Amany (Siria); las egipcias, Salma (Egipto); las iraquíes, Bassel (Irak), que dice la g y la ch iraquíes; y las del Golfo, Hamed (Arabia Saudí). Las demás palabras siguen el dialecto elegido en Biblioteca → Básico, o la voz de abajo para el árabe estándar. Las palabras marroquíes se quedan con la voz de abajo: todavía ninguna voz de Azure dice bien el árabe marroquí.
 2f50b579	Básico, pódcasts, YouTube, reels, libros y páginas web.
 ebff1d66	Lecciones del Básico
-9642b2fa	Una unidad de palabras o una lección de gramática del Básico, con sus ejercicios.
+97e4d0d2	Una lista de palabras frecuentes o una lección de gramática del Básico, con sus ejercicios.
 24b660a5	El tipo anterior (Básico, Pódcasts, YouTube…)
 0cf9eb7f	¿Nuevo en el idioma? Empieza por el Básico
 03bbbf30	Las primeras palabras y un poco de gramática, para prepararte para el contenido real

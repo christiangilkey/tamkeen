@@ -10,7 +10,7 @@ b6fffc5a	Começar de novo
 825401d6	(nada escrito)
 a1c12a4d	Ainda não há frases para escrever aqui.
 ea54afdd	Escreva o que você ouve (liga / desliga)
-70c05707	Escreva o que você ouve: as palavras ou frases da unidade, uma por vez
+26e109dd	Escreva o que você ouve: estas palavras ou as frases delas, uma por vez
 46f80905	Ideia geral
 8076f8c5	Tocar mais devagar
 d01da89d	Quanto de cada vez

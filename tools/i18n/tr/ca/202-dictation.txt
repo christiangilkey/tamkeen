@@ -10,7 +10,7 @@ b6fffc5a	Torna a començar
 825401d6	(no has escrit res)
 a1c12a4d	Encara no hi ha frases per escriure aquí.
 ea54afdd	Escriu el que sents (activa / desactiva)
-70c05707	Escriu el que sents: les paraules o les frases de la unitat, d'una en una
+26e109dd	Escriu el que sents: aquestes paraules o les seves frases, d'una en una
 46f80905	Idea general
 8076f8c5	Reprodueix-ho més a poc a poc
 d01da89d	Quant cada vegada

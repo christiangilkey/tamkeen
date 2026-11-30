@@ -10,7 +10,7 @@ b6fffc5a	Sugdi pag-usab
 825401d6	(walay gisulat)
 a1c12a4d	Wala pay sentence nga isulat dinhi.
 ea54afdd	Isulat ang imong madungog (on / off)
-70c05707	Isulat ang imong madungog: ang mga pulong o sentence sa unit, usa-usa
+26e109dd	Isulat ang imong madungog: kining mga pulong o ang ilang sentence, usa-usa
 46f80905	Kinatibuk-an
 8076f8c5	Hinayhinaya ang pagpatokar
 d01da89d	Pila matag higayon

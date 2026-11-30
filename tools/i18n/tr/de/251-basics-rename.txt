@@ -12,7 +12,7 @@ af8ab26b	Alle Lektionen zusammen kosten etwa {0} US-Cent.
 8fda55f1	Wörter aus arabischen Dialekten liest eine Stimme aus diesem Dialekt: levantinische Wörter aus den Grundlagen Amany (Syrien), ägyptische Salma (Ägypten), irakische Bassel (Irak), der das irakische g und tsch spricht, und Golf-Wörter Hamed (Saudi-Arabien). Andere Wörter folgen dem Dialekt, der unter Bibliothek → Grundlagen gewählt ist, oder der Stimme unten für Hocharabisch. Marokkanische Wörter behalten die Stimme unten: Noch spricht keine Azure-Stimme marokkanisches Arabisch gut.
 2f50b579	Grundlagen, Podcasts, YouTube, Reels, Bücher und Webseiten.
 ebff1d66	Lektionen der Grundlagen
-9642b2fa	Eine Worteinheit oder eine Grammatiklektion der Grundlagen, mit ihren Übungen.
+97e4d0d2	Eine Liste häufiger Wörter oder eine Grammatiklektion der Grundlagen, mit ihren Übungen.
 24b660a5	Die Art davor (Grundlagen, Podcasts, YouTube …)
 0cf9eb7f	Neu in der Sprache? Fang mit den Grundlagen an
 03bbbf30	Die ersten Wörter und ein wenig Grammatik, damit du bereit für echte Inhalte bist

@@ -4995,8 +4995,8 @@
   "f": "web/js/components/conversepanel2.js"
  },
  {
-  "id": "cb89acdc",
-  "k": "Check unit {0}",
+  "id": "134069b0",
+  "k": "Check Frequency {0}",
   "f": "web/js/components/courseknown.js"
  },
  {
@@ -5020,13 +5020,13 @@
   "f": "web/js/components/courseknown.js"
  },
  {
-  "id": "9ba5f075",
-  "k": "Every word in unit {0} is now marked as known.",
+  "id": "34d5b093",
+  "k": "Every word in Frequency {0} is now marked as known.",
   "f": "web/js/components/courseknown.js"
  },
  {
-  "id": "1c866328",
-  "k": "You need {0} of {1} right to mark the unit as known. Try again with another set of its words.",
+  "id": "6fa05fe6",
+  "k": "You need {0} of {1} right to mark this whole Frequency as known. Try again with another set of its words.",
   "f": "web/js/components/courseknown.js"
  },
  {
@@ -5050,13 +5050,18 @@
   "f": "web/js/components/coursepanel.js"
  },
  {
-  "id": "353a0114",
-  "k": "Continue: unit {0}",
+  "id": "171688ce",
+  "k": "Continue: Frequency {0}",
   "f": "web/js/components/coursepanel.js"
  },
  {
   "id": "593fcfbb",
   "k": "{0} of {1} words in your cards",
+  "f": "web/js/components/coursepanel.js"
+ },
+ {
+  "id": "89836a87",
+  "k": "Frequency",
   "f": "web/js/components/coursepanel.js"
  },
  {
@@ -5080,13 +5085,13 @@
   "f": "web/js/components/coursepanel.js"
  },
  {
-  "id": "418befa9",
-  "k": "Every word of unit {0} is known",
+  "id": "5023e425",
+  "k": "Every word of Frequency {0} is known",
   "f": "web/js/components/coursepanel.js"
  },
  {
-  "id": "fe5ceb32",
-  "k": "Mark every word of unit {0} as known",
+  "id": "32eb218b",
+  "k": "Mark every word of Frequency {0} as known",
   "f": "web/js/components/coursepanel.js"
  },
  {
@@ -5105,18 +5110,18 @@
   "f": "web/js/components/coursepanel.js"
  },
  {
-  "id": "be6dabee",
-  "k": "All units",
+  "id": "a14c53b4",
+  "k": "All Frequencies",
   "f": "web/js/components/coursepanel.js"
  },
  {
-  "id": "e4688281",
-  "k": "Unit {0}",
+  "id": "1dc22a18",
+  "k": "Frequency {0}",
   "f": "web/js/components/coursepanel.js"
  },
  {
-  "id": "70c05707",
-  "k": "Type what you hear: the unit's words or sentences, one at a time",
+  "id": "26e109dd",
+  "k": "Type what you hear: these words or their sentences, one at a time",
   "f": "web/js/components/coursepanel.js"
  },
  {
@@ -14590,8 +14595,8 @@
   "f": "web/js/coursedata.js"
  },
  {
-  "id": "9b2fdb5b",
-  "k": "This unit's audio came down incomplete.",
+  "id": "7d390e86",
+  "k": "The audio for these words came down incomplete.",
   "f": "web/js/coursepacks.js"
  },
  {
@@ -27395,8 +27400,8 @@
   "f": "web/js/padmap.js"
  },
  {
-  "id": "9642b2fa",
-  "k": "A unit of words or a grammar lesson in Basics, with its exercises.",
+  "id": "97e4d0d2",
+  "k": "A Frequency word list or a grammar lesson in Basics, with its exercises.",
   "f": "web/js/padmap.js"
  },
  {
@@ -32145,8 +32150,8 @@
   "f": "web/js/pages/vocab.js"
  },
  {
-  "id": "1557c0f1",
-  "k": "The words you'll meet most, 50 at a time. Opens Words on your next unit.",
+  "id": "52e9957d",
+  "k": "The words you'll meet most, 50 at a time. Opens Words at your next Frequency.",
   "f": "web/js/pages/vocab.js"
  },
  {

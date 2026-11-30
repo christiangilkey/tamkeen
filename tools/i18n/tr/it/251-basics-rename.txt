@@ -12,7 +12,7 @@ af8ab26b	Tutte le lezioni costano circa {0} centesimi di dollaro.
 8fda55f1	Le parole dei dialetti arabi sono lette da una voce di quel dialetto: quelle levantine della Base da Amany (Siria), le egiziane da Salma (Egitto), le irachene da Bassel (Iraq), che pronuncia la g e la ch irachene, e quelle del Golfo da Hamed (Arabia Saudita). Le altre parole seguono il dialetto scelto in Libreria → Base, o la voce qui sotto per l’arabo standard. Le parole marocchine restano con la voce qui sotto: nessuna voce Azure pronuncia ancora bene l’arabo marocchino.
 2f50b579	Base, podcast, YouTube, reel, libri e pagine web.
 ebff1d66	Lezioni della Base
-9642b2fa	Un’unità di parole o una lezione di grammatica della Base, con i suoi esercizi.
+97e4d0d2	Una lista di parole frequenti o una lezione di grammatica della Base, con i suoi esercizi.
 24b660a5	Il tipo precedente (Base, Podcast, YouTube…)
 0cf9eb7f	Nuovo alla lingua? Comincia dalla Base
 03bbbf30	Le prime parole e un po’ di grammatica, per prepararti ai contenuti veri

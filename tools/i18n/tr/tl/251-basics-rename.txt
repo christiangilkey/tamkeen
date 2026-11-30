@@ -12,7 +12,7 @@ af8ab26b	Mga {0} US cent ang lahat ng aralin.
 8fda55f1	Ang mga salita sa mga diyalekto ng Arabic ay binabasa ng boses mula sa diyalektong iyon: ang Levantine na salita mula sa Batayan ni Amany (Syria), ang Egyptian ni Salma (Egypt), ang Iraqi ni Bassel (Iraq), na bumibigkas ng Iraqi na g at ch, at ang Gulf ni Hamed (Saudi Arabia). Ang ibang salita ay sumusunod sa diyalektong pinili sa Library → Batayan, o sa boses sa ibaba para sa Standard Arabic. Nananatili sa boses sa ibaba ang Moroccan na salita: wala pang Azure na boses na mahusay bumigkas ng Moroccan Arabic.
 2f50b579	Batayan, mga podcast, YouTube, reels, libro at web page.
 ebff1d66	Mga aralin sa Batayan
-9642b2fa	Isang yunit ng mga salita o aralin sa grammar sa Batayan, kasama ang mga pagsasanay nito.
+97e4d0d2	Isang listahan ng madadalas na salita o aralin sa grammar sa Batayan, kasama ang mga pagsasanay nito.
 24b660a5	Ang naunang uri (Batayan, Podcast, YouTube…)
 0cf9eb7f	Bago sa wika? Magsimula sa Batayan
 03bbbf30	Ang mga unang salita at kaunting grammar, para handa ka sa totoong nilalaman

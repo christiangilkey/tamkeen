@@ -12,5 +12,5 @@ fe31e600	Nuovo alla lingua? Parole insegna le parole più comuni, 50 alla volta,
 e4ad1f32	Apri un video, un podcast, un reel o un libro in Contenuti. Tocca una parola che non conosci, poi aggiungila alle tue schede con la frase in cui si trovava.
 0202f46d	Ancora niente in Contenuti? Aggiungi qualcosa con il pulsante + lì.
 df976f3b	Impara le parole più comuni
-1557c0f1	Le parole che incontrerai di più, 50 alla volta. Apre Parole sulla tua prossima unità.
+52e9957d	Le parole che incontrerai di più, 50 alla volta. Apre Parole sulla tua prossima Frequenza.
 b5e91ad7	<0>Trova qualcosa da cui imparare.</0> In Contenuti, comincia da Parole e Grammatica se la lingua è nuova per te, o premi <1>+</1> per video di YouTube, podcast, pagine web e libri.
