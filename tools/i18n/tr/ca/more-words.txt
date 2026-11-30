@@ -2,4 +2,4 @@ af3575d7 Tria una altra carpeta
 5f1d8843 Repassa les paraules d'una altra carpeta.
 5c4f4bac Tria les paraules que pregunten els jocs: una carpeta, les teves paraules més noves o les que toca repassar.
 55748f1d Busca paraules a Contingut
-1351e573 Obre Paraules freqüents, les paraules que trobaràs més sovint, a la teva propera unitat. Afegeix les que vulguis aprendre.
+19146733 Busca a les llistes de paraules freqüents, al contingut autèntic o a qualsevol dels teus fitxers pujats. Afegeix les que vulguis aprendre.

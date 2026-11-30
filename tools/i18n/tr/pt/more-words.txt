@@ -2,4 +2,4 @@ af3575d7 Escolher outra pasta
 5f1d8843 Revise as palavras de outra pasta.
 5c4f4bac Escolha as palavras que os jogos perguntam: uma pasta, suas palavras mais novas ou as que estão para revisar.
 55748f1d Encontrar palavras em Conteúdo
-1351e573 Abre Palavras frequentes, as palavras que você mais vai encontrar, na sua próxima unidade. Adicione as que quiser aprender.
+19146733 Procure nas listas de palavras frequentes, em conteúdo nativo ou em qualquer um dos seus envios. Adicione as que quiser aprender.

@@ -2,4 +2,4 @@ af3575d7 Pili og laing folder
 5f1d8843 Balik-tan-awa ang mga pulong sa laing folder.
 5c4f4bac Pili sa mga pulong nga ipangutana sa mga dula: usa ka folder, ang imong pinakabag-ong mga pulong, o ang mga angay nang balik-tan-awon.
 55748f1d Pangita og mga pulong sa Sulod
-1351e573 Ablihan ang Mga kasagarang pulong, ang mga pulong nga kanunay nimong makit-an, sa imong sunod nga unit. Idugang ang gusto nimong tun-an.
+19146733 Pangita sa mga lista sa kasagarang pulong, sa lumad nga sulod o sa bisan unsa nimong gi-upload. Idugang ang gusto nimong tun-an.

@@ -9,7 +9,7 @@
 //                           asks the open folder's words); under a game the games' word choice (battle-ui.js
 //                           openWordChoice: the words battles and fishing ask)
 //   Find words in Content   the reviewer goes (and the game page under it), and Content opens on Words, the study
-//                           language's Frequency words, at the next unit to learn, ready to add words from
+//                           language's Frequency words, at the next Frequency list to learn, ready to add words from
 // The box wears the Keep playing box's arcade look, over the plain reviewer too (the owner, the same day: "I want the
 // popup it brings up to fit our games styling, specifically the styling of the continue playing screen"): the pixel
 // font, the stepped gold-rim panel on the game's night colour, a gold badge for its title, and the practice box's own
@@ -20,7 +20,7 @@ import { openModal } from "../components/modal.js";
 import { t } from "../i18n.js";
 import { icon as gameIcon } from "../game/render.js";
 
-/** Where "Find words in Content" goes: Content's Words (the Frequency words), on the next unit (coursepanel.js openNext). */
+/** Where "Find words in Content" goes: Content's Words (the Frequency words), on the next Frequency list (coursepanel.js openNext). */
 export const CONTENT_WORDS = "#/library?show=courses&unit=next";
 
 /** Whether the reviewer's end screen offers it: on "All caught up" (no card answered this time), with the prototype on. */
@@ -52,7 +52,7 @@ export function openMoreWords({ chooseFolder = null, inGame = false, findWords }
     </button>` : ""}
     <button type="button" class="rp-opt mw-opt" data-go="content" data-key="${n}"><span class="rp-key" translate="no">${n}</span>
       <span class="mw-text"><strong>Find words in Content</strong>
-        <span>Opens Frequency words, the words you'll meet most, on your next unit. Add the ones you want to learn.</span></span>
+        <span>Look in the Frequency lists, native content or any of your uploads. Add the ones you want to learn.</span></span>
     </button>
   </div>`));
   const folder = m.body.querySelector('[data-go="folder"]');

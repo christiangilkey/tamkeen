@@ -38,7 +38,7 @@ test("the button: on All caught up only; full screen under the line it answers, 
   assert.ok(line > 0 && full > line && actions > full, "full screen: after the All caught up line, before the buttons");
   // (docked, the summary scrolls and only its buttons stay in view: the owner, 2026-11-28, "the buttons stay visible";
   // at 360 x 740 under the pond the button under the line was below the fold)
-  assert.ok(done > actions && docked > done, "docked: in the buttons' row, after Keep playing and Done");
+  assert.ok(done > actions && docked > done, "docked: in the buttons' row, after Review and Done");
   assert.match(finish, /<h2>\$\{studied \? "Session complete" : "All caught up"\}<\/h2>/, "All caught up is the not-studied screen the button shows on");
   assert.match(finish, /getMore\.onclick = \(\) => openMoreWords\(\{/);
   assert.match(finish, /inGame: Boolean\(dock\)/);
@@ -99,7 +99,7 @@ test("its look: the brand's purple with white text, pixel corners under a game",
   assert.match(read("web/css/app.css"), /--plum-900: #360032;\s+\/\* the brand: the logo/);
   assert.doesNotMatch(css.slice(css.indexOf(".rv-panel .rv-get {"), css.indexOf(".rv-panel-body .rv-get")), /#[0-9a-f]{6}|rgba/i, "no colour of its own besides the white text");
   assert.match(css, /\.rv-panel-body \.rv-get \{ margin: 0 0 18px; \}/);
-  assert.match(css, /\.rv-panel-actions \.rv-get \{ min-height: 48px; \}/, "as tall as Keep playing and Done beside them");
+  assert.match(css, /\.rv-panel-actions \.rv-get \{ min-height: 48px; \}/, "as tall as Review and Done beside them");
   assert.match(css, /\.rv-docked :is\([^)]*\.rv-panel \.rv-get/);
 });
 
@@ -126,7 +126,7 @@ test("its words are translated in every app language", () => {
   const strings = JSON.parse(read("tools/i18n/strings.json"));
   const keys = ["Get more words", "Choose another folder", "Find words in Content", "Review the words in a different folder.",
     "Pick the words the games ask: a folder, your newest words or the ones due.",
-    "Opens Frequency words, the words you'll meet most, on your next unit. Add the ones you want to learn."];
+    "Look in the Frequency lists, native content or any of your uploads. Add the ones you want to learn."];
   for (const k of keys) assert.ok(strings.some((s) => s.k === k), `extracted: ${k}`);
   for (const code of ["ar", "ca", "ceb", "de", "es", "fa", "fr", "hi", "it", "ja", "ko", "pt", "ru", "th", "tl", "zh"]) {
     const dict = JSON.parse(read(`web/i18n/${code}.json`));

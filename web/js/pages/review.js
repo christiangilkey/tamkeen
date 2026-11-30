@@ -1352,7 +1352,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
       </div>
       <div class="rv-panel-actions">
         ${more ? `<button type="button" class="rv-more">Learn ${more} more new word${more === 1 ? "" : "s"}</button>` : ""}
-        ${dock && onPractice ? `<button type="button" class="rv-practice">Keep playing</button>` : ""}
+        ${dock && onPractice ? `<button type="button" class="rv-practice">Review</button>` : ""}
         <button type="button" class="rv-done">Done</button>
         ${getMoreShown && dock ? `<button type="button" class="rv-get">Get more words</button>` : ""}
       </div>`;

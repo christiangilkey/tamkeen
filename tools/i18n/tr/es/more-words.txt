@@ -2,4 +2,4 @@ af3575d7 Elegir otra carpeta
 5f1d8843 Repasa las palabras de otra carpeta.
 5c4f4bac Elige las palabras que preguntan los juegos: una carpeta, tus palabras más nuevas o las que toca repasar.
 55748f1d Buscar palabras en Contenido
-1351e573 Abre Palabras frecuentes, las palabras que más vas a encontrar, en tu próxima unidad. Añade las que quieras aprender.
+19146733 Busca en las listas de palabras frecuentes, en contenido nativo o en cualquiera de tus archivos subidos. Añade las que quieras aprender.
