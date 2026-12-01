@@ -99,3 +99,15 @@ export function holdFigures(el, text, { never = "", room = 1 } = {}) {
   }
   el.textContent = text;
 }
+
+/**
+ * Keep an element at least as wide and as tall as it is now, whatever it comes to hold (a button's place while the
+ * button says "Adding…" and then becomes a shorter "Open"; a row whose words would wrap again). `width: false`: its
+ * height only. Call it before changing what is in it.
+ */
+export function holdSize(el, { width = true } = {}) {
+  if (!el || !el.isConnected) return;
+  const r = el.getBoundingClientRect();
+  if (width && r.width > (parseFloat(el.style.minWidth) || 0)) el.style.minWidth = `${Math.ceil(r.width * 100) / 100}px`;
+  if (r.height > (parseFloat(el.style.minHeight) || 0)) el.style.minHeight = `${Math.ceil(r.height * 100) / 100}px`;
+}

@@ -17,6 +17,7 @@ import { gate, joined, refresh, serviceOn } from "../dliclass.js";
 import { openModal } from "./modal.js";
 import { mediaSound } from "../appvolume.js";
 import { feature } from "../prototype.js";
+import { holdSize } from "./steady.js";
 
 const settings = () => (state.status && state.status.settings) || {};
 /** localStorage: "hide" once the "Join your class" note was put away on this device. */
@@ -64,6 +65,10 @@ export function dliPanel(el, language) {
       : t("{0} episodes, already transcribed", pod.episodes.length);
     const act = row.querySelector(".dli-row-act");
     const paint = (feedId) => {
+      // (the button's place and the row never get smaller: "Open" is narrower than "Add to my podcasts", and the
+      // words beside it used to wrap again, the rows under this one moving with them; the owner, 2026-12-01)
+      holdSize(act);
+      holdSize(row, { width: false });
       act.innerHTML = "";
       if (feedId) {
         act.append(h(`<a class="btn" href="#/feed/${esc(feedId)}">${esc(t("Open"))}</a>`));
@@ -110,6 +115,8 @@ export function dliPanel(el, language) {
         : voiced >= deck.words ? t("With audio for every word.")
         : voiced ? t("Audio for {0} words so far; the rest comes with the next updates.", voiced.toLocaleString())
         : t("Audio comes with the next updates; until then this device's voice reads them.");
+      holdSize(act); // (as the podcasts' rows: the button's place and the row never get smaller while it adds)
+      holdSize(row, { width: false });
       act.innerHTML = "";
       if (busy) return;
       // (prototype "dli_words": the deck is in Content → Words, where each word is saved on its own, into its chapter's folder)

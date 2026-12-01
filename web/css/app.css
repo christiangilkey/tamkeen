@@ -2136,6 +2136,20 @@ button.big, .btn.big { min-height: 44px; padding: var(--s-12) var(--s-24); font-
 
 /* the three first-run boxes (components/onboarding.js) */
 .ob-nav { margin-top: var(--s-4); }
+/* The four first-run boxes are one height, with the dots, Back and Next on the bottom edge whatever the box holds;
+   what is long (the list of languages) scrolls under them. Each box used to be as tall as what was in it, so Next
+   landed 200 to 480px from where it had just been tapped (the owner's pick, 2026-12-01: "Fix all issues like this
+   where things shift when selecting a response"). */
+.ob-box { height: min(92vh, 640px); }
+.ob-box .modal-body { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; padding-bottom: 0; }
+.ob-box .modal-body > .stack { flex: 1 0 auto; display: flex; flex-direction: column; }
+.ob-box .ob-nav { margin-top: auto; position: sticky; bottom: 0; z-index: 1; padding: var(--s-12) 0 var(--s-24); background: var(--surface); }
+@media (max-width: 640px) { .ob-box { height: 94vh; } }
+/* (Next and the last box's Got it are one button of one width: the word not shown lies in it unseen.) */
+.ob-nav .primary { display: inline-grid; justify-items: center; }
+.ob-word { grid-area: 1 / 1; }
+.ob-word-other { visibility: hidden; }
+.ob-helprow { margin-bottom: 0; }
 .ob-speak { display: grid; gap: var(--s-4); text-align: center; margin-top: calc(-1 * var(--s-8)); }
 .ob-speak p { margin: 0; font-size: var(--fs-16); line-height: var(--lh-text); font-weight: 600; }
 .ob-steps { display: flex; gap: var(--s-8); }
@@ -3000,6 +3014,10 @@ html.sel-sheets select { pointer-events: none; }
 .cw-actions .cw-play { min-height: 34px; padding: var(--s-4) var(--s-12); font-size: var(--fs-14); }
 .cw-add { min-height: 36px; padding: var(--s-4) var(--s-12); font-size: var(--fs-14); border-radius: var(--r-s); background: var(--teal); color: var(--teal-ink); border: 1px solid var(--teal); font-weight: 600; }
 .cw-add.done { background: transparent; color: var(--teal); border: 1px solid var(--line); }
+/* (its three wordings lie in it, one seen: one width whatever it says; coursepanel.js addWords) */
+.cw-add, .cw-add.fx-pop { display: inline-grid; justify-items: center; align-items: center; } /* (.fx-pop: the XP's pop makes a button a flex box, and the three wordings then stood side by side for a third of a second) */
+.cw-add > span { grid-area: 1 / 1; display: inline-flex; align-items: center; gap: var(--s-4); white-space: nowrap; }
+.cw-add > .cw-add-room { visibility: hidden; }
 /* Known (prototype course_known, components/courseknown.js): a word marked known, its button teal; a unit's box in its
    tile's corner marks all of it known after a check on its words. */
 /* The button of a word says its state (the owner, 2026-11-29: not just a grey Known): Not known with an
@@ -4016,6 +4034,11 @@ button.bt-member.empty { gap: var(--s-4); background: none; cursor: pointer; }
 .gs-block .bt-folder-pick, .gs-block .bt-folder-pick:hover:not(:disabled) { background: var(--surface-2); }
 .bt-folder-pick span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: start; }
 .bt-words-note { margin: 0; font-size: var(--fs-14); line-height: var(--lh-text); text-align: center; }
+/* (The folder's row keeps its place while another choice is made, and the tick has its place in every row of the rows'
+   picker: nothing comes in or goes when a choice is tapped; battle-ui.js wordModePicker.) */
+.bt-folder-pick.bt-away { visibility: hidden; }
+.wp-check { flex: none; display: inline-flex; color: var(--teal); visibility: hidden; }
+.wp-row.on .wp-check { visibility: visible; }
 /* The games' word choice as rows, each with its own Play (prototype "word_play", battle-ui.js wordModePicker
    paintRows; the owner, 2026-12-01: "a play button on each which allows the user to jump back into the game. It also
    needs to be redesigned for our new style"). The app's plain box: the four rows on its surface with a line between
@@ -4933,7 +4956,8 @@ button.cv-chip.fix { color: var(--ink); cursor: pointer; }
 .mk-part + .mk-part { margin-top: var(--s-12); }
 /* (the farm's screens drawn into a stall, screenparts.inline: no box of their own) */
 .gs-detail-inline { padding: 0; }
-.gs-detail-inline .gs-detail-note:empty { display: none; }
+/* (a box drawn in a stall keeps the line for its note while it is empty, as a box over the screen does: when
+   "You need 20 more coins" came and went, the buttons under it moved by a line) */
 
 /* The ranked champion in the championship hall (game/champion-ui.js, prototype ranked_champion): the name plate in
    front of the dais (gold: the top place is earned), and the card a tap opens. */
@@ -5195,7 +5219,9 @@ p.version-banner-list { padding-inline-start: var(--s-12); }
 .st-day.today { outline: 2px solid var(--teal); outline-offset: 2px; }
 .st-day.just::after { animation: st-press .45s cubic-bezier(.2, 1.6, .4, 1) both; }
 @keyframes st-press { from { transform: scale(1.8); opacity: 0; } }
-.st-today { display: flex; flex-direction: column; align-items: center; gap: var(--s-8); text-align: center; }
+.st-today { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--s-8); text-align: center; min-height: 68px; } /* (68px: "Stamped!" over one row of gifts, so the Stamp today button's part is as tall as what replaces it; stamps-ui.js) */
+.st-today.st-mile { min-height: 98px; } /* (a month's milestone: a row of gifts more) */
+.st-today.st-piece { min-height: 142px; } /* (the 28th: the month's piece as well) */
 .st-stamp { min-width: 60%; min-height: 48px; font-size: var(--fs-16); }
 .st-got { margin: 0; font-family: var(--fun-font); font-variant-ligatures: none; font-size: var(--fs-20); color: var(--gold-ink); background: var(--gold); padding: var(--s-4) var(--s-12); border-radius: var(--r-pill); corner-shape: round; }
 .st-gifts { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s-8) var(--s-16); }

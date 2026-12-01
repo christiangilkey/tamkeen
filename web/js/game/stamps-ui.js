@@ -150,6 +150,12 @@ export function openStamps(game, opts = {}) {
 
   // Today.
   const now = h(`<div class="st-today"></div>`);
+  // Today's part is as tall before the stamp as after it ("Stamped!" over a row of gifts: app.css). The stamp puts
+  // the card away and opens it again, and everything above this part used to come up 19px (the owner, 2026-12-01:
+  // "Fix all issues like this where things shift when selecting a response"). A month's milestone gives more, so on
+  // such a day the part is taller from the start (by about what it gives: a row more, and the month's piece).
+  const mile = just ? MONTH[just.total] : !done && c.why === "" ? MONTH[c.total + 1] : null;
+  if (mile) now.classList.add(mile.piece ? "st-piece" : "st-mile");
   if (just) {
     const lines = just.grants.map(grantView);
     const piece = just.piece ? itemById(just.piece) : null;

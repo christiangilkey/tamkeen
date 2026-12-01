@@ -8850,6 +8850,50 @@ translated by the page's translator piece by piece. In all 16 languages one piec
   back in {1}" are gone. tests/js/seeit.test.mjs now has 9 tests (the English unchanged for 5 card counts x 4000 waits;
   every case whole in 16 languages; the Arabic and Russian forms of both counts by name).
 
+### Answers no longer jump: batch 6, onboarding, stamps, the Market, the game words picker, tapped rows (2026-12-01)
+The sixth batch of the owner's "Fix all issues like this where things shift when selecting a response" (batches 5 to 1
+follow). The main chat asked for these after batch 5; the cottage's panel, the grammar explanations and the font are
+with the owner.
+- **The first-run boxes** (components/onboarding.js, the four-box flow; not the prototype quick_start's one box): each
+  box was as tall as what was in it, so Next landed 200 to 480 px from where it had just been tapped, and on the first
+  two boxes it sat under the list, below a phone's screen. Now `.ob-box` is one height (640 px, 94vh on a phone), the
+  dots, Back and Next are on its bottom edge (sticky) and what is long scrolls under them. Next and the last box's
+  Got it are one button of one width (the other word lies in it unseen), and the last box's "How do I get a key?" is
+  with its words above instead of a third button that made the row wrap on a phone. **Look:** the two short boxes have
+  empty room between their words and the buttons.
+- **The daily stamps card** (game/stamps-ui.js): the stamp puts the card away and opens it again; today's part was a
+  48 px button before and 67 px ("Stamped!" over the gifts) after, so everything above came up 19 px. The part is
+  68 px either way now (`.st-today`), taller from the start on a month's milestone (`.st-mile`, `.st-piece`: estimates;
+  a milestone day could not be driven).
+- **The Market** (game/market.js, game/shop.js): the strip of keepers is made anew whenever a stall is drawn; it
+  started from its first keeper and centred the open stall's a frame later, so the keeper tapped slid 12 to 80 px.
+  `placeTabs()` puts the strip back where it was scrolled to and only brings the open keeper into view when it isn't.
+  A stall that fills in a moment later (the carpenter's, the fisher's: their code is fetched first) threw the page
+  back to its top after every purchase, because the page was too short to be scrolled back at that moment: a blank
+  as tall as the page was holds its length for 300 ms (`overflow-anchor: none` on it, or the browser scrolls with
+  it). A box drawn in a stall keeps its note's line while empty (`.gs-detail-inline .gs-detail-note:empty` is gone).
+- **The game words picker** (game/battle-ui.js `wordModePicker`, both looks): the line that says a choice has too few
+  words came and went with the choice (54 to 58 px on a phone, in a bottom sheet). `shortLine()` gives it a place that
+  is there whichever choice is made, holding unseen the line each short choice would bring; no choice short, no room
+  taken. The switch look's folder row keeps its place (`.bt-away`), and in the rows look (prototype word_play) the
+  tick has its place in every row.
+- **Rows that are tapped:** a friend's gift opened keeps its row, dimmed, until the page is drawn again
+  (game/friends-game.js); a DLI podcast's or deck's row keeps its button's place and its own height while it adds
+  (components/dlipanel.js, new `holdSize()` in steady.js); a course word's Add button holds "Add", "Adding…" and "In
+  my cards" at once, one seen, so it is one width (it was 75 px, then 121 px) and its row never wraps differently
+  (components/coursepanel.js `addWords`; `.cw-add.fx-pop` because the XP's pop makes a button a flex box).
+- **The measured check** has `onboarding`, `stamps`, `market`, `words`, `wordsrows` and `courseword`. Three things
+  about the tool itself: positions add each box's border on the way up (a sheet with a 12 px frame read 12 px off when
+  an animation made it one of those boxes); a part counts as moved only when its place on the screen differs as well
+  as its whole-pixel offsets (a sheet opened again read 1 px off by rounding); and a strip that scrolls sideways is
+  measured on the screen (offsets don't see scrolling). All of it measured at 0 px, 21 runs: the first-run
+  boxes at 412x915, 1280x800, 360x640 and in German; the stamps card, the Market and a course word at those three
+  sizes; the picker's two looks at 412x915 and 1280x800; and I know this, Feed, the cottage and a battle again at
+  412x915 (nothing earlier came loose).
+- **Not driven on screen:** the gift row and the DLI rows (they need a signed-in account with friends, and DLI
+  content); a milestone day's stamp.
+- Tests: tests/js/steady.test.mjs (`holdSize` run for real).
+
 ### Answers no longer jump: batch 5, Type what you hear, and three small ones (2026-12-01)
 The fifth batch of the owner's "Fix all issues like this where things shift when selecting a response" (batches 4 to
 1 follow). **What is left of the sweep is listed at the end of this section.**
@@ -8886,14 +8930,8 @@ The fifth batch of the owner's "Fix all issues like this where things shift when
   - The pronunciation score on a flashcard's back (pages/review.js, components/pronresult.js): it is added under the
     listen buttons in a column that is centred, so the word and its meaning move up; tapping a scored word adds a
     note. Needs an Azure key to show; a kept place would be large.
-  - Onboarding's steps (components/onboarding.js): each step is a box of another height, so Next and Back land
-    somewhere new on every step (centred box, a bottom sheet on a phone).
-  - Daily stamps (game/stamps-ui.js: the sheet closes and reopens taller after "Stamp today"); the Market's stalls
-    (game/market.js, shop.js: the tab strip re-centres a frame late, and a stall fills in after the scroll is put
-    back); the game words picker (game/battle-ui.js, prototype word_play, not released).
-  - Lists where the tapped row itself changes or leaves: a friend's gift row is removed when opened
-    (game/friends-game.js); a DLI deck or podcast row's button becomes "Adding..." then "Open" (components/
-    dlipanel.js); a word-course row's Add / Adding / In my cards (components/coursepanel.js).
+  - (Done in batch 6, above: onboarding's boxes, the daily stamps card, the Market's stalls, the game words picker,
+    and the rows that change when tapped.)
   - Left as they are on purpose: the Class tab's "Invite a student" message (pages/class.js: it is written under the
     box at the owner's request of 2026-11-25, and the box itself doesn't move); the reviewer's settings popover (rows
     under the Speed / Calm chip come and go; the chip stays); the farm page's seed chips.

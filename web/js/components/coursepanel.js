@@ -35,6 +35,11 @@ const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch { /* storage
 // A word with its own audio (every word, except in a course built without any: build_course.py --voice none):
 // its clip in the unit's pack, or its own file in a course from before the packs (coursepacks.js clipOf).
 const hasAudio = (w) => !!clipOf(w);
+/** What a word's Add button says, as markup: "Add", "Adding…" and "In my cards" all lie in it, one of them seen
+ * (app.css .cw-add), so the button is one width whatever it says and its row of buttons never wraps differently after
+ * a tap (the owner, 2026-12-01: "Fix all issues like this where things shift when selecting a response"). */
+const addWords = (state) => [["add", `${icon("plus", 15)} ${esc(t("Add"))}`], ["adding", esc(t("Adding…"))], ["done", `${icon("check", 15)} ${esc(t("In my cards"))}`]]
+  .map(([id, html]) => (id === state ? `<span>${html}</span>` : `<span class="cw-add-room" aria-hidden="true">${html}</span>`)).join("");
 // A word written before its audio is made (Frequency words 1001-3000, built with build_course.py --no-new-audio) in a
 // course that has a voice: the app's own voice says it meanwhile (saytext.js sayText). A course with no voice at all
 // (Moroccan) has no buttons.
@@ -341,7 +346,7 @@ export function coursePanel(box, lang, { onCards = () => {}, course: courseId = 
         const b = row.querySelector(".cw-add");
         b.disabled = inCards;
         b.className = inCards ? "cw-add done" : "cw-add";
-        b.innerHTML = inCards ? `${icon("check", 15)} ${esc(t("In my cards"))}` : `${icon("plus", 15)} ${esc(t("Add"))}`; // (t(): the words on their own, beside the icon)
+        b.innerHTML = addWords(inCards ? "done" : "add"); // (t(): the words on their own, beside the icon)
         const kb = row.querySelector(".cw-known");
         // (the owner, 2026-11-29: "have it say known. And the one that's not known, have it actually say not known"; the
         // label says the state and what a tap does, so it carries no aria-pressed as well)
@@ -416,7 +421,7 @@ export function coursePanel(box, lang, { onCards = () => {}, course: courseId = 
       if (!words.length) return;
       adding = true;
       addAll.disabled = true;
-      for (const w of words) { const b = rows.get(w.n).querySelector(".cw-add"); b.disabled = true; b.textContent = "Adding…"; }
+      for (const w of words) { const b = rows.get(w.n).querySelector(".cw-add"); b.disabled = true; b.innerHTML = addWords("adding"); }
       try {
         const n = await addToCards(words, unit);
         if (n) earnXp({ type: "basics", keys: words.slice(0, n).map((w) => `${courseIdOf(course)}:${w.n}`) }, anchor);

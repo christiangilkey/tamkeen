@@ -98,12 +98,24 @@ export function openShop(tab, changed = () => {}, opts = {}) {
   /** Draw a section. `keep`: the same section again after a change, scrolled where it was. */
   function paint(id, keep = false) {
     const top = body.scrollTop;
+    const was = body.scrollHeight;
     current = sectionOf(id);
     // (prototype "market": every way to the shop leads to the Market, the whole of it; the bag is the cottage's dresser)
     if (current === "shop" && feature("market")) { marketStall(null); current = "market"; }
     head();
     body.replaceChildren();
     PANELS[current](body, game, onChange, go);
+    // Some of the Market's stalls fill in a moment later (their part of the app is fetched first). Until then the
+    // page is too short to be put back where it was, and after every purchase it jumped to its top. A blank as tall
+    // as the page was keeps its length for that moment (the owner, 2026-12-01: "Fix all issues like this where
+    // things shift when selecting a response").
+    if (keep && top > 0) {
+      const hold = h(`<div aria-hidden="true"></div>`);
+      hold.style.height = `${was}px`;
+      hold.style.overflowAnchor = "none"; // (or the browser keeps the blank in view when the stall's things arrive above it, and scrolls down with it)
+      body.append(hold);
+      setTimeout(() => hold.remove(), 300);
+    }
     body.scrollTop = keep ? top : 0;
   }
 

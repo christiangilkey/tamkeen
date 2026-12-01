@@ -122,6 +122,11 @@ function ask() {
   return new Promise((resolve) => {
     const modal = openModal({ canClose: false });
     if (feature("quick_start")) { quick(modal, resolve); return; }
+    // The four boxes are one height, with Next and Back on the bottom edge (app.css .ob-box; the owner's pick,
+    // 2026-12-01: "Fix all issues like this where things shift when selecting a response"): each box used to be as
+    // tall as what was in it, so Next landed 200 to 480px away from where it had just been tapped, and on the first
+    // two boxes it sat under the list, below the screen.
+    modal.el.querySelector(".modal-box").classList.add("ob-box");
     const settings = () => state.status.settings;
     let speaks = isUiLanguage(settings().ui_language) ? settings().ui_language : "";
     let lang = isLanguage(settings().study_language) && settings().study_language !== speaks ? settings().study_language : "";
@@ -143,7 +148,7 @@ function ask() {
             `<p lang="${c}" dir="${UI_LANGUAGES[c].dir}">${esc(SPEAK_QUESTION[c])}</p>`).join("")}</div>
           <div id="ob-speak"></div>
           <div class="row ob-nav">${dots()}<span class="spacer"></span>
-            <button type="button" class="primary big" id="ob-next" ${speaks ? "" : "disabled"}>Next →</button></div>
+            <button type="button" class="primary big" id="ob-next" ${speaks ? "" : "disabled"}><span class="ob-word">Next →</span><span class="ob-word ob-word-other" aria-hidden="true">Got it</span></button></div>
         </div>`);
         box.querySelector("#ob-speak").append(speakPicker(speaks, async (code) => {
           speaks = code;
@@ -163,7 +168,7 @@ function ask() {
           <p class="small muted">By continuing, you agree to Tamkeen's <a href="https://christiangilkey.github.io/tamkeen/terms.html" target="_blank" rel="noopener">Terms of Service</a> and <a href="https://christiangilkey.github.io/tamkeen/privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.</p>
           <div class="row ob-nav">${dots()}<span class="spacer"></span>
             <button type="button" class="ghost" id="ob-back">← Back</button>
-            <button type="button" class="primary big" id="ob-next" ${lang ? "" : "disabled"}>Next →</button></div>
+            <button type="button" class="primary big" id="ob-next" ${lang ? "" : "disabled"}><span class="ob-word">Next →</span><span class="ob-word ob-word-other" aria-hidden="true">Got it</span></button></div>
         </div>`);
         box.querySelector("#ob-lang").append(languagePicker(lang, async (code) => {
           lang = code;
@@ -189,7 +194,7 @@ function ask() {
           </div>
           <div class="row ob-nav">${dots()}<span class="spacer"></span>
             <button type="button" class="ghost" id="ob-back">← Back</button>
-            <button type="button" class="primary big" id="ob-next" ${level ? "" : "disabled"}>Next →</button></div>
+            <button type="button" class="primary big" id="ob-next" ${level ? "" : "disabled"}><span class="ob-word">Next →</span><span class="ob-word ob-word-other" aria-hidden="true">Got it</span></button></div>
         </div>`);
         commonWords(lang).then((words) => {
           // (a right-to-left language's own comma: و، به، در)
@@ -216,10 +221,10 @@ function ask() {
             (${esc(names.slice(0, -1).join(", "))} or ${esc(names[names.length - 1])}). You pay the provider directly, a fraction of a cent
             a word, and <strong>Gemini has a free allowance</strong>.</p>
           <p class="ob-where">Add a key now or later in <strong>Settings → Word definitions (AI)</strong>.</p>
+          <p class="ob-helprow"><button type="button" id="ob-help">How do I get a key?</button></p>
           <div class="row ob-nav">${dots()}<span class="spacer"></span>
             <button type="button" class="ghost" id="ob-back">← Back</button>
-            <button type="button" id="ob-help">How do I get a key?</button>
-            <button type="button" class="primary big" id="ob-done">Got it</button></div>
+            <button type="button" class="primary big" id="ob-done"><span class="ob-word">Got it</span><span class="ob-word ob-word-other" aria-hidden="true">Next →</span></button></div>
         </div>`);
         box.querySelector("#ob-back").onclick = () => go(2);
         // (Gemini first, for its free allowance, unless a key is already set for the chosen provider)

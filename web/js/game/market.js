@@ -104,7 +104,9 @@ export function marketPanel(body, game, { changed, go, repaint, shelf, supplies 
   if (stall && !open.some((s) => s.id === stall)) stall = null;
   if (!stall) { overview(body, game, open, go, repaint); return; }
   const s = STALLS.find((x) => x.id === stall);
-  body.append(tabs(open, s, repaint));
+  const strip = tabs(open, s, repaint);
+  body.append(strip);
+  placeTabs(strip);
   const back = h(`<button type="button" class="ghost cr-back mk-back">${lineIcon("chevron", 18)}<span></span></button>`);
   back.querySelector("span").textContent = t("All stalls");
   back.onclick = () => { stall = null; repaint(); };
@@ -169,8 +171,25 @@ function tabs(open, s, repaint) {
     b.onclick = () => { if (x.id !== s.id) { stall = x.id; repaint(); } };
     el.append(b);
   }
-  requestAnimationFrame(() => el.querySelector(".mk-tab.on")?.scrollIntoView({ block: "nearest", inline: "center" }));
   return el;
+}
+
+let tabsAt = 0; // how far along the strip of keepers was scrolled, the last time it was on screen
+/**
+ * The strip of keepers, where it was. It is made anew each time a stall is drawn, and used to start from its first
+ * keeper and then, a frame later, bring the open stall's to its middle: at every tap the keepers slid sideways under
+ * the finger (the owner, 2026-12-01: "Fix all issues like this where things shift when selecting a response"). Now it
+ * is put back where it was scrolled to, and the open stall's keeper is brought into view only when it isn't in it.
+ */
+function placeTabs(el) {
+  el.scrollLeft = tabsAt;
+  const on = el.querySelector(".mk-tab.on");
+  if (on) {
+    const a = on.getBoundingClientRect(), b = el.getBoundingClientRect();
+    if (a.left < b.left || a.right > b.right) on.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }
+  tabsAt = el.scrollLeft;
+  el.addEventListener("scroll", () => { tabsAt = el.scrollLeft; }, { passive: true });
 }
 
 /** The whole Market: every counter, today's orders first (what needs you), then a row for each stall. */

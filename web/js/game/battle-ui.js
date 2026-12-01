@@ -16,6 +16,7 @@ import { dayNumber } from "../review/fsrs.js";
 import { sortFolders } from "../review/vocabedit.js";
 import { NONE, livePicks, pickList, picksName } from "../review/folderpicks.js";
 import { openModal } from "../components/modal.js";
+import { steady } from "../components/steady.js";
 import { BADGES, BATTLE_UNLOCK_WORDS, LIVE_FORMS, LIVE_STYLE_TEXT, MOVE_STYLES, TYPES, beastById, liveNow, powerNow, said } from "./data.js";
 import { describe, stageOf } from "./genome.js";
 import { t } from "../i18n.js";
@@ -297,6 +298,24 @@ export function wordModePicker(game, onChange = () => {}, { vocab = [], folders 
   }
 
   const paint = () => (play ? paintRows() : paintSwitch());
+  /**
+   * The line that says the choice has too few words ("Only 3 words are due for review..."), in a place of its own
+   * that is there whichever choice is made: the line each short choice would bring lies in it unseen, so picking a
+   * choice never makes the box taller or shorter (the owner, 2026-12-01: "Fix all issues like this where things shift
+   * when selecting a response"). No choice short: no place, and no room taken.
+   */
+  function shortLine(w, cls, look) {
+    const dueNow = sizeOf("due");
+    const folder = picked().length ? picksName(picked(), nameOf, t("Not in a folder")) : "";
+    const dueSays = dueNow ? t("Only {0} words are due for review. The games need {1}, so until then they ask your newest words.", fmt(dueNow), fmt(MIN_SET))
+      : t("No words are due for review right now. The games need {0}, so until then they ask your newest words.", fmt(MIN_SET));
+    const folderSays = folder ? t("“{0}” has fewer than {1} words with a meaning now, so the games ask your newest words.", folder, fmt(MIN_SET))
+      : t("Choose a folder with at least {0} words.", fmt(MIN_SET));
+    const line = h(`<p class="${cls} ${look}"></p>`);
+    line.hidden = !w.short;
+    if (w.short) line.textContent = w.set === "due" ? dueSays : folderSays;
+    return steady(line, [dueNow < MIN_SET ? [look, dueSays] : null, folder && sizeOf("folder") < MIN_SET ? [look, folderSays] : null].filter(Boolean));
+  }
   // (prototype "word_play") Each choice a row: its line icon, its name and what it holds, and its own Play. A tap on
   // the row picks it, as the switch did (a folder: the folders' list when none is ready, or to change them); Play
   // picks it and goes. Under the rows what the choice means, as plain facts, and the line about both games.
@@ -317,7 +336,7 @@ export function wordModePicker(game, onChange = () => {}, { vocab = [], folders 
     const list = h(`<div class="wp-list"></div>`);
     for (const id of WORD_MODES) {
       const on = w.mode === id;
-      const row = h(`<div class="wp-row${on ? " on" : ""}"><button type="button" class="wp-pick" aria-pressed="${on}">${lineIcon(ROW_ICON[id], 22)}<span class="wp-text"><strong></strong><span></span></span>${on ? lineIcon("check", 18) : ""}</button><button type="button" class="wp-play">${lineIcon("play", 16)}<span>Play</span></button></div>`);
+      const row = h(`<div class="wp-row${on ? " on" : ""}"><button type="button" class="wp-pick" aria-pressed="${on}">${lineIcon(ROW_ICON[id], 22)}<span class="wp-text"><strong></strong><span></span></span><span class="wp-check">${lineIcon("check", 18)}</span></button><button type="button" class="wp-play">${lineIcon("play", 16)}<span>Play</span></button></div>`);
       row.querySelector("strong").textContent = MODE_NAME[id];
       const sub = row.querySelector(".wp-text > span");
       sub.textContent = holds(id);
@@ -344,18 +363,7 @@ export function wordModePicker(game, onChange = () => {}, { vocab = [], folders 
     add("Questions from", fromWords(w, picked().length));
     if (battle) add("Strength", w.all ? `×${w.strength.toFixed(2)}` : t("Same for all"));
     add("Words due", fmt(reviewSummary(game, battleWordsFor(vocab, game)).due));
-    const parts = [list, facts];
-    if (w.short) {
-      const line = h(`<p class="wp-note wp-warn"></p>`);
-      const dueNow = w.set === "due" ? sizeOf("due") : 0;
-      const folder = w.set === "folder" ? picksName(picked(), nameOf, t("Not in a folder")) : "";
-      line.textContent = w.set === "due"
-        ? dueNow ? t("Only {0} words are due for review. The games need {1}, so until then they ask your newest words.", fmt(dueNow), fmt(MIN_SET))
-          : t("No words are due for review right now. The games need {0}, so until then they ask your newest words.", fmt(MIN_SET))
-        : folder ? t("“{0}” has fewer than {1} words with a meaning now, so the games ask your newest words.", folder, fmt(MIN_SET))
-        : t("Choose a folder with at least {0} words.", fmt(MIN_SET));
-      parts.push(line);
-    }
+    const parts = [list, facts, shortLine(w, "wp-note", "wp-warn")];
     parts.push(h(`<p class="wp-note">Battles and fishing both ask these words.</p>`));
     box.replaceChildren(...parts);
   }
@@ -369,12 +377,15 @@ export function wordModePicker(game, onChange = () => {}, { vocab = [], folders 
     }, "bt-seg");
     const parts = [sw];
     const folder = w.set === "folder" ? picksName(picked(), nameOf, t("Not in a folder")) : "";
-    if (w.set === "folder") {
+    {
+      // (The folder's row is there whichever choice is made, unseen and out of reach unless Folder is chosen: it used
+      // to come in under the switch and push the facts down, and go again with the next choice.)
       const pick = h(`<button type="button" class="bt-folder-pick" title="Choose other folders">${lineIcon("folder", 18)}<span></span>${lineIcon("chevron", 16)}</button>`);
       const label = pick.querySelector("span");
       label.textContent = folder || t("Choose a folder");
       if (folder) label.setAttribute("translate", "no"); // (folder names are the learner's; "Not in a folder" came translated)
       pick.onclick = pickFolder;
+      if (w.set !== "folder") { pick.classList.add("bt-away"); pick.disabled = true; pick.setAttribute("aria-hidden", "true"); }
       parts.push(pick);
     }
     const from = fromWords(w, picked().length);
@@ -383,16 +394,7 @@ export function wordModePicker(game, onChange = () => {}, { vocab = [], folders 
       ...(battle ? [fact("Strength", w.all ? `×${w.strength.toFixed(2)}` : t("Same for all"))] : []), // (how strong creatures fight)
       fact("Words due", fmt(reviewSummary(game, battleWordsFor(vocab, game)).due)),
     ]));
-    if (w.short) {
-      const line = h(`<p class="bt-words-note muted"></p>`);
-      const dueNow = w.set === "due" ? sizeOf("due") : 0;
-      line.textContent = w.set === "due"
-        ? dueNow ? t("Only {0} words are due for review. The games need {1}, so until then they ask your newest words.", fmt(dueNow), fmt(MIN_SET))
-          : t("No words are due for review right now. The games need {0}, so until then they ask your newest words.", fmt(MIN_SET))
-        : folder ? t("“{0}” has fewer than {1} words with a meaning now, so the games ask your newest words.", folder, fmt(MIN_SET))
-        : t("Choose a folder with at least {0} words.", fmt(MIN_SET));
-      parts.push(line);
-    }
+    parts.push(shortLine(w, "bt-words-note", "muted"));
     if (!battle) parts.push(h(`<p class="bt-words-note muted">Battles and fishing both ask these words.</p>`));
     box.replaceChildren(...parts);
   }

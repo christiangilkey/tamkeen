@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { fitSteps, holdFigures, steady } from "../../web/js/components/steady.js";
+import { fitSteps, holdFigures, holdSize, steady } from "../../web/js/components/steady.js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const read = (rel) => readFileSync(join(root, rel), "utf8");
@@ -258,4 +258,82 @@ test("a lesson's check mark, the DLI form's error and Conversation's 'Show me ho
   const cv = read("web/js/components/conversepanel2.js");
   const link = cv.indexOf('<button type="button" class="cv2-link" data-act="show">'), heard = cv.indexOf('<p class="cv2-heard" aria-live="polite"></p>'), answer = cv.indexOf('<div class="cv2-answer" hidden></div>');
   assert.ok(link > 0 && link < heard && heard < answer, "the link first, then what was heard, how it went, and one way to say it");
+});
+
+test("the first-run boxes are one height, with Next and Back on the bottom edge", () => {
+  // Each box used to be as tall as what was in it: Next landed 200 to 480px from where it had just been tapped, and on
+  // the first two boxes it sat under the list, below a phone's screen.
+  const js = read("web/js/components/onboarding.js"), css = read("web/css/app.css");
+  assert.match(js, /if \(feature\("quick_start"\)\) \{ quick\(modal, resolve\); return; \}[\s\S]{0,700}modal\.el\.querySelector\("\.modal-box"\)\.classList\.add\("ob-box"\);/);
+  assert.match(css, /\n\.ob-box \{ height: min\(92vh, 640px\); \}/);
+  assert.match(css, /\n\.ob-box \.ob-nav \{ margin-top: auto; position: sticky; bottom: 0;/, "what is long scrolls under them");
+  assert.match(css, /\n@media \(max-width: 640px\) \{ \.ob-box \{ height: 94vh; \} \}/);
+  // Next and the last box's Got it: one button of one width (the other word lies in it unseen)
+  assert.equal(js.split('<span class="ob-word">Next →</span><span class="ob-word ob-word-other" aria-hidden="true">Got it</span>').length - 1, 3, "the three Next buttons");
+  assert.match(js, /id="ob-done"><span class="ob-word">Got it<\/span><span class="ob-word ob-word-other" aria-hidden="true">Next →<\/span><\/button>/);
+  assert.match(css, /\n\.ob-nav \.primary \{ display: inline-grid; justify-items: center; \}\n\.ob-word \{ grid-area: 1 \/ 1; \}\n\.ob-word-other \{ visibility: hidden; \}/);
+  // the last box's third button made the row wrap on a phone: it is with its words above now
+  const last = js.slice(js.indexOf('modal.setTitle("Tap any word to see what it means");'));
+  assert.ok(last.indexOf('<p class="ob-helprow"><button type="button" id="ob-help">') < last.indexOf('<div class="row ob-nav">'), "How do I get a key? is above the row");
+});
+
+test("the daily stamps card, the Market and the game words picker hold still", () => {
+  const css = read("web/css/app.css");
+  // stamps: today's part is as tall before the stamp as after it (the card is put away and opened again)
+  const stamps = read("web/js/game/stamps-ui.js");
+  assert.match(css, /\n\.st-today \{[^}]*justify-content: center;[^}]*min-height: 68px; \}/);
+  assert.match(stamps, /const mile = just \? MONTH\[just\.total\] : !done && c\.why === "" \? MONTH\[c\.total \+ 1\] : null;\n\s*if \(mile\) now\.classList\.add\(mile\.piece \? "st-piece" : "st-mile"\);/, "a milestone's part is taller from the start");
+  // the Market: the strip of keepers stays where it was scrolled to (the keeper tapped used to slide 12 to 80px)
+  const market = read("web/js/game/market.js");
+  assert.match(market, /const strip = tabs\(open, s, repaint\);\n\s*body\.append\(strip\);\n\s*placeTabs\(strip\);/);
+  const place = market.slice(market.indexOf("function placeTabs(el)"));
+  assert.match(place, /el\.scrollLeft = tabsAt;/);
+  assert.match(place, /if \(a\.left < b\.left \|\| a\.right > b\.right\) on\.scrollIntoView\(\{ block: "nearest", inline: "nearest" \}\);/, "brought into view only when it isn't in it");
+  assert.doesNotMatch(market, /inline: "center"/, "never to the middle: that slid it from under the finger");
+  // ... and a stall that fills in a moment later keeps the page's place after a purchase (it jumped to the top)
+  const shop = read("web/js/game/shop.js");
+  assert.match(shop, /if \(keep && top > 0\) \{\n\s*const hold = h\(`<div aria-hidden="true"><\/div>`\);\n\s*hold\.style\.height = `\$\{was\}px`;\n\s*hold\.style\.overflowAnchor = "none";/);
+  assert.doesNotMatch(css, /\.gs-detail-inline \.gs-detail-note:empty \{ display: none; \}/, "a box drawn in a stall keeps its note's line");
+  // the game words picker: the line about too few words has its place; the folder's row and the tick keep theirs
+  const battle = read("web/js/game/battle-ui.js");
+  const short = battle.slice(battle.indexOf("function shortLine(w, cls, look)"), battle.indexOf("const ROW_ICON"));
+  assert.match(short, /return steady\(line, \[dueNow < MIN_SET \? \[look, dueSays\] : null, folder && sizeOf\("folder"\) < MIN_SET \? \[look, folderSays\] : null\]\.filter\(Boolean\)\);/);
+  assert.match(battle, /const parts = \[list, facts, shortLine\(w, "wp-note", "wp-warn"\)\];/);
+  assert.match(battle, /parts\.push\(shortLine\(w, "bt-words-note", "muted"\)\);/);
+  assert.match(battle, /<span class="wp-check">\$\{lineIcon\("check", 18\)\}<\/span><\/button>/, "the tick's place is in every row");
+  assert.match(battle, /if \(w\.set !== "folder"\) \{ pick\.classList\.add\("bt-away"\); pick\.disabled = true; pick\.setAttribute\("aria-hidden", "true"\); \}/);
+  assert.match(css, /\n\.bt-folder-pick\.bt-away \{ visibility: hidden; \}\n\.wp-check \{[^}]*visibility: hidden; \}\n\.wp-row\.on \.wp-check \{ visibility: visible; \}/);
+});
+
+test("a row that is tapped stays a row: a gift opened, a DLI deck added, a course word added", () => {
+  // a gift opened keeps its row (the rows under it came up under the finger)
+  const friends = read("web/js/game/friends-game.js");
+  assert.match(friends, /r\.classList\.add\("dim", "fr-opened"\);\n\s*open\.style\.visibility = "hidden";/);
+  assert.doesNotMatch(friends.slice(friends.indexOf("function waitingBlock("), friends.indexOf("function leagueBlock(")), /r\.remove\(\)|b\.remove\(\)/);
+  // a DLI row's button place and the row never get smaller while it adds
+  const dli = read("web/js/components/dlipanel.js");
+  assert.equal(dli.split("holdSize(act);").length - 1, 2, "the podcast's row and the deck's");
+  assert.equal(dli.split("holdSize(row, { width: false });").length - 1, 2);
+  // holdSize for real: never smaller, and nothing for a part that isn't on the page
+  const el = { isConnected: true, style: {}, w: 120.4, h: 44, getBoundingClientRect() { return { width: this.w, height: this.h }; } };
+  holdSize(el);
+  assert.deepEqual(el.style, { minWidth: "120.4px", minHeight: "44px" });
+  el.w = 60; el.h = 30;
+  holdSize(el);
+  assert.deepEqual(el.style, { minWidth: "120.4px", minHeight: "44px" }, "a narrower button later doesn't let go of the room");
+  const off = { isConnected: false, style: {}, getBoundingClientRect() { return { width: 10, height: 10 }; } };
+  holdSize(off);
+  assert.deepEqual(off.style, {});
+  const tall = { isConnected: true, style: {}, getBoundingClientRect() { return { width: 300, height: 80 }; } };
+  holdSize(tall, { width: false });
+  assert.deepEqual(tall.style, { minHeight: "80px" });
+  // a course word's Add button: its three wordings lie in it, one seen (it was 75px, then 121px)
+  const course = read("web/js/components/coursepanel.js"), css = read("web/css/app.css");
+  assert.match(course, /const addWords = \(state\) => \[\["add", [^\n]*\["adding", esc\(t\("Adding…"\)\)\], \["done", [^\n]*\n\s*\.map\(\(\[id, html\]\) => \(id === state \? `<span>\$\{html\}<\/span>` : `<span class="cw-add-room" aria-hidden="true">\$\{html\}<\/span>`\)\)\.join\(""\);/);
+  assert.match(course, /b\.innerHTML = addWords\(inCards \? "done" : "add"\);/);
+  assert.match(course, /b\.disabled = true; b\.innerHTML = addWords\("adding"\);/);
+  assert.match(css, /\n\.cw-add, \.cw-add\.fx-pop \{ display: inline-grid;/, "also during the XP's pop, which makes a button a flex box");
+  assert.match(css, /\n\.cw-add > \.cw-add-room \{ visibility: hidden; \}/);
+  const tool = read("tools/design/steady.py");
+  for (const name of ["onboarding", "stamps", "market", "words", "wordsrows", "courseword"]) assert.match(tool, new RegExp(`\\nasync def case_${name}\\(page\\):`), name);
 });

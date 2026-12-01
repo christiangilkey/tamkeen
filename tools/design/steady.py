@@ -1,7 +1,7 @@
 """Does anything move when an answer is picked? A measured check, in a hidden browser (Edge or Chrome over its
 debugging port). The owner, 2026-12-01: "Fix all issues like this where things shift when selecting a response".
 
-    python -u tools/design/steady.py OUTDIR --case practice|spot|known|farm|senses|battle|delete|review|reviewgolden|feed|dress|cottage|dictation|dictationplayer
+    python -u tools/design/steady.py OUTDIR --case practice|spot|known|farm|senses|battle|delete|review|reviewgolden|feed|dress|cottage|dictation|dictationplayer|onboarding|stamps|market|words|wordsrows|courseword
         [--width 412] [--height 915] [--lang en] [--data FOLDER] [--repo PATH] [--browser PATH] [--tag NAME]
 
 For each screen it records where the answer buttons and everything round them are laid out (their layout boxes, which
@@ -123,16 +123,24 @@ class Page:
 
 
 # The measuring part, in the page. A layout box is where an element is laid out (offsets summed up to the page), so a
-# shake or a pop played with a transform doesn't count as moving: only a real change of layout does.
+# shake or a pop played with a transform doesn't count as moving: only a real change of layout does. (Each step up adds
+# the border of the box the offset is measured from: an offset starts inside it. Without that, a sheet with a 12px
+# frame read 12px off whenever an animation's transform made it one of those boxes.) Offsets are whole pixels, each
+# rounded from its own box, so the same layout can read a pixel off when those boxes change (a sheet put away and
+# opened again): a part counts as moved only when its place on the screen, to the hundredth of a pixel, differs as well.
 MEASURE = """window.__st = (() => {
   const vis = (e) => e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden';
-  const box = (e) => { let x = 0, y = 0; for (let n = e; n; n = n.offsetParent) { x += n.offsetLeft - (n === e ? 0 : n.scrollLeft); y += n.offsetTop - (n === e ? 0 : n.scrollTop); }
-    return [x, y, e.offsetWidth, e.offsetHeight]; };
+  const box = (e) => { let x = 0, y = 0; for (let n = e; n; n = n.offsetParent) { const p = n.offsetParent;
+      x += n.offsetLeft - (n === e ? 0 : n.scrollLeft) + (p ? p.clientLeft : 0); y += n.offsetTop - (n === e ? 0 : n.scrollTop) + (p ? p.clientTop : 0); }
+    const r = e.getBoundingClientRect();
+    return [x, y, e.offsetWidth, e.offsetHeight, r.left, r.top, r.width, r.height]; };
   const snap = (sels) => Object.fromEntries(sels.map((s) => [s, [...document.querySelectorAll(s)].filter(vis).map(box)]));
-  const diff = (a, b) => { let max = 0; const notes = [];
+  const diff = (a, b, least = 1) => { let max = 0; const notes = [];
     for (const s of Object.keys(a)) {
       if (a[s].length !== b[s].length) { notes.push(s + ': ' + a[s].length + ' -> ' + b[s].length + ' on screen'); max = Math.max(max, 999); continue; }
-      a[s].forEach((r, i) => r.forEach((n, k) => { const d = Math.abs(n - b[s][i][k]); if (d > max) max = d; if (d > 0) notes.push(s + '[' + i + '] ' + ['left', 'top', 'width', 'height'][k] + ' ' + n + ' -> ' + b[s][i][k]); })); }
+      a[s].forEach((r, i) => [0, 1, 2, 3].forEach((k) => { const n = r[k], m = b[s][i][k]; const d = Math.abs(n - m);
+        if (d < least || Math.abs(r[k + 4] - b[s][i][k + 4]) < 0.5) return; // (laid out in the same place, or a whole-pixel reading of it only)
+        if (d > max) max = d; notes.push(s + '[' + i + '] ' + ['left', 'top', 'width', 'height'][k] + ' ' + n + ' -> ' + m); })); }
     return { max, notes: notes.slice(0, 5) }; };
   return { snap, diff };
 })(); return 1;"""
@@ -147,9 +155,11 @@ async def picked(page, name, parts, pick_js, settle=0.45, shots=True):
         await page.shot(f"{name}-1-before")
     await page.js(pick_js + "; return 1;")
     worst, notes, after, looks = 0, [], before, 0
-    for wait in (0.05, 0.15, settle):
+    # (While a sheet is still animating in, its place on the screen differs anyway, so a one-pixel reading can't be
+    # told from rounding: the two early looks count two pixels and more, the last look every pixel.)
+    for wait, least in ((0.05, 2), (0.15, 2), (settle, 1)):
         await asyncio.sleep(wait)
-        out = json.loads(await page.js(f"const now = window.__st.snap({sels}); return JSON.stringify({{ d: window.__st.diff({before}, now), now }});"))
+        out = json.loads(await page.js(f"const now = window.__st.snap({sels}); return JSON.stringify({{ d: window.__st.diff({before}, now, {least}), now }});"))
         if not any(out["now"].values()):
             break  # (the whole box has closed by itself, as a battle's does soon after an answer: nothing to compare)
         looks += 1
@@ -481,6 +491,151 @@ async def case_dictation(page):
 async def case_dictationplayer(page):
     """Type what you hear in the player (a panel of one height under the picture)."""
     await dictation(page, "player")
+
+
+async def case_onboarding(page):
+    """The first-run questions (four boxes): Next, Back and the step dots are in one place on every box, and picking
+    an answer moves nothing."""
+    await page.js(MEASURE)
+    await page.js("const m = await import('/js/components/onboarding.js'); window.__ob = m.runOnboarding(); await new Promise((r) => setTimeout(r, 900)); return 1;")
+    if not await page.js("return !!document.querySelector('.ob-nav');"):
+        RESULTS.append(("onboarding", 999, ["it did not open"]))
+        return
+    parts = [".ob-nav .primary", ".ob-steps", ".modal-box"]  # (not the title: each box asks its own question, in one or two lines)
+    step = "return [...document.querySelectorAll('.ob-steps i')].findIndex((i) => i.classList.contains('on')) + 1;"
+    click = lambda sel: f"document.querySelector({json.dumps(sel)}).click()"
+    print("  it opens on box", await page.js(step))
+    # back to the first box, then forward through all four, answering on the way
+    while await page.js("return !!document.querySelector('#ob-back');"):
+        await picked(page, f"Back from box {await page.js(step)}", parts, click("#ob-back"), settle=0.4, shots=False)
+    await picked(page, "box 1: a language picked", parts, "(document.querySelector('#ob-speak [aria-checked=true]') || document.querySelector('#ob-speak button')).click()", settle=0.5)
+    await picked(page, "box 1 to box 2", parts, click("#ob-next"), settle=0.5)
+    await picked(page, "box 2: a language picked", parts, "(document.querySelector('#ob-lang [aria-checked=true]') || document.querySelector('#ob-lang button')).click()", settle=0.5, shots=False)
+    await picked(page, "box 2 to box 3", parts, click("#ob-next"), settle=0.5)
+    await picked(page, "box 3: beginner picked", parts, click(".ob-choice[data-level=beginner]"), settle=0.4)
+    await picked(page, "box 3: started picked", parts, click(".ob-choice[data-level=started]"), settle=0.4, shots=False)
+    await picked(page, "box 3 to box 4", parts, click("#ob-next"), settle=0.5)
+    await picked(page, "Back to box 3", parts, click("#ob-back"), settle=0.4, shots=False)
+    print("        the box:", await page.js("const b = document.querySelector('.modal-box'); return b.offsetWidth + ' x ' + b.offsetHeight + ' of ' + innerWidth + ' x ' + innerHeight;"))
+    await page.js("const x = document.querySelector('.modal-back'); if (x) x.remove(); return 1;")
+
+
+async def case_stamps(page):
+    """The daily stamps card: "Stamp today" (the card is put away and opened again with what the stamp gave)."""
+    await page.js(MEASURE)
+    print("  stamps:", await page.js("""const { getGame } = await import('/js/game/game.js'); const m = await import('/js/game/stamps-ui.js');
+        m.openStamps(getGame(), {}); await new Promise((r) => setTimeout(r, 900));
+        return document.querySelector('.st-sheet .st-stamp') ? 'the button is there' : 'no button: ' + (document.querySelector('.st-sheet .st-today') || { textContent: 'no card' }).textContent.trim();"""))
+    if not await page.js("return !!document.querySelector('.st-sheet .st-stamp');"):
+        RESULTS.append(("stamps", 999, ["no Stamp today button"]))
+        return
+    parts = [".st-sheet .st-week", ".st-sheet .st-line", ".st-sheet .st-note", ".st-sheet .st-today", ".st-sheet .st-month", ".st-sheet"]
+    await picked(page, "Stamp today", parts, "document.querySelector('.st-sheet .st-stamp').click()", settle=0.6)
+    print("        it says:", await page.js("const t = document.querySelector('.st-sheet .st-today'); return t ? t.textContent.trim().slice(0, 80) + ' [' + t.offsetHeight + 'px]' : '';"))
+    await page.js("const x = document.querySelector('.game-sheet-wrap'); if (x) x.remove(); return 1;")
+
+
+async def case_market(page):
+    """The Market: going from stall to stall by the strip of keepers (the keeper tapped stays under the finger: the
+    strip is one that scrolls sideways, so this is measured on the screen), and a stall drawn again after something is
+    bought (the page stays where it was scrolled to)."""
+    await page.js(MEASURE)
+    print("  market:", await page.js("""const { getGame, saveGame } = await import('/js/game/game.js'); const g = getGame(); g.coins = 99999; g.gems = 999; saveGame();
+        const market = await import('/js/game/market.js'); const shop = await import('/js/game/shop.js'); market.marketStall('baker'); shop.openShop('market');
+        await new Promise((r) => setTimeout(r, 1200)); return [...document.querySelectorAll('.mk-tabs .mk-tab')].map((b) => b.textContent.trim() + (b.classList.contains('on') ? '*' : '')).join(' ');"""))
+    if not await page.js("return !!document.querySelector('.mk-tabs .mk-tab');"):
+        RESULTS.append(("market", 999, ["no strip of keepers"]))
+        return
+    frame = [".mk-tabs", ".mk-back", ".game-sheet"]
+    count = await page.js("return document.querySelectorAll('.mk-tabs .mk-tab').length;")
+    for i in [1, 2, 3, count - 1, count - 2, 1, 0]:
+        if i < 0 or i >= count:
+            continue
+        # (a keeper out of view is first scrolled to, as a person would: that is their own move)
+        out = json.loads(await page.js(f"""const tab = () => document.querySelectorAll('.mk-tabs .mk-tab')[{i}]; const strip = () => document.querySelector('.mk-tabs');
+            const seen = () => {{ const b = tab().getBoundingClientRect(), s = strip().getBoundingClientRect(); return b.left >= s.left - 1 && b.right <= s.right + 1; }};
+            if (!seen()) {{ tab().scrollIntoView({{ block: 'nearest', inline: 'nearest' }}); await new Promise((r) => setTimeout(r, 300)); }}
+            const name = tab().textContent.trim(); const was = tab().getBoundingClientRect().left; const frame = window.__st.snap({json.dumps(frame)});
+            tab().click(); let worst = 0; const lefts = [];
+            for (const wait of [20, 60, 150, 400]) {{ await new Promise((r) => setTimeout(r, wait)); const now = tab().getBoundingClientRect().left; lefts.push(Math.round(now)); worst = Math.max(worst, Math.abs(now - was)); }}
+            return JSON.stringify({{ name, was: Math.round(was), lefts, worst: Math.round(worst), d: window.__st.diff(frame, window.__st.snap({json.dumps(frame)})) }});"""))
+        moved = max(out["worst"], out["d"]["max"])
+        RESULTS.append((f"the stall {out['name']} chosen", moved, out["d"]["notes"]))
+        print(f"  {'the stall ' + out['name'] + ' chosen':34s} {'OK   its keeper stayed at ' + str(out['was']) if not moved else 'MOVED ' + str(moved) + ' px: its keeper ' + str(out['was']) + ' -> ' + str(out['lefts'])}")
+        for n in out["d"]["notes"]:
+            print("        " + n)
+    await page.shot("market-strip")
+    # the carpenter's stall fills in a moment later: scrolled down, a piece bought, the page where it was
+    await page.js("""const market = await import('/js/game/market.js'); const shop = await import('/js/game/shop.js'); const x = document.querySelector('.game-sheet-wrap'); if (x) x.remove();
+        market.marketStall('carpenter'); shop.openShop('market'); await new Promise((r) => setTimeout(r, 1300)); return 1;""")
+    info = json.loads(await page.js("""const body = document.querySelector('.game-sheet-body'); const tiles = [...body.querySelectorAll('.mk-stall .gs-tile:not(:disabled)')];
+        if (tiles.length < 4) return JSON.stringify({ none: 'no pieces' }); const tile = tiles[Math.min(5, tiles.length - 1)]; tile.scrollIntoView({ block: 'center' });
+        await new Promise((r) => setTimeout(r, 300)); const top = body.scrollTop; const word = tile.textContent.trim().slice(0, 24);
+        tile.click(); // (a tap on a piece there buys it, and the stall is drawn again)
+        const tops = []; for (const wait of [30, 120, 300, 500, 600]) { await new Promise((r) => setTimeout(r, wait)); tops.push(body.scrollTop); }
+        return JSON.stringify({ top, tops, word, can: body.scrollHeight - body.clientHeight });"""))
+    if info.get("none"):
+        print("  the carpenter's stall:", info["none"])
+    elif info["top"] <= 0:
+        print("  the carpenter's stall fits without scrolling")
+    else:
+        worst = max(abs(t - info["top"]) for t in info["tops"])
+        RESULTS.append(("bought at the carpenter's: the page's place", worst, [f"scrolled to {info['top']}, then {info['tops']}"]))
+        print(f"  {'bought at the carpenter' + chr(39) + 's':34s} {'OK   the page stayed at ' + str(info['top']) if not worst else 'MOVED ' + str(worst) + ' px: ' + str(info['top']) + ' -> ' + str(info['tops'])}   ({info['word']})")
+    await page.js("for (const x of document.querySelectorAll('.game-sheet-wrap')) x.remove(); return 1;")
+
+
+async def game_words(page, rows):
+    """The game words picker (the game's home, Words): a tap on a choice. `rows`: the prototype's look (word_play:
+    each choice a row with its own Play), else the released switch."""
+    await page.js(MEASURE)
+    await page.js(f"localStorage.{'setItem' if rows else 'removeItem'}('tamkeenPrototype'{', ' + chr(39) + '1' + chr(39) if rows else ''}); return 1;")
+    await page.js("const m = await import('/js/game/battle-ui.js'); m.openWordChoice({}); await new Promise((r) => setTimeout(r, 1600)); return 1;")
+    choice = ".wp-row .wp-pick" if rows else ".bt-words .seg-btn"
+    if not await page.js(f"return document.querySelectorAll({json.dumps(choice)}).length >= 3;"):
+        RESULTS.append(("game words", 999, ["the picker did not open"]))
+        await page.js("localStorage.removeItem('tamkeenPrototype'); return 1;")
+        return
+    parts = ([".wp-row", ".wp-row .wp-pick", ".wp-row .wp-play", ".wp-row .wp-text", ".wp-facts", ".modal-box"] if rows
+             else [".bt-words .seg-btn", ".bt-words .gs-facts", ".bt-words", ".modal-box"])
+    for n, i in enumerate([1, 2, 0, 2, 1]):  # (the third choice is "Due for review": with few words due it has a line to say)
+        name = await page.js(f"return document.querySelectorAll({json.dumps(choice)})[{i}].textContent.trim().slice(0, 30);")
+        await picked(page, f"words: {name}", parts, f"document.querySelectorAll({json.dumps(choice)})[{i}].click()", settle=0.5, shots=n < 2)
+    print("        it says:", await page.js("return [...document.querySelectorAll('.wp-note, .bt-words-note')].filter((e) => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden' && !e.hidden).map((e) => e.textContent.trim().slice(0, 50)).join(' | ');"))
+    await page.js("localStorage.removeItem('tamkeenPrototype'); const x = document.querySelector('.modal-back'); if (x) x.remove(); return 1;")
+
+
+async def case_words(page):
+    """The game words picker as released (a switch)."""
+    await game_words(page, False)
+
+
+async def case_wordsrows(page):
+    """The game words picker's prototype look (rows, each with its own Play)."""
+    await game_words(page, True)
+
+
+async def case_courseword(page):
+    """A word course's unit (Content, Words): a word's Add button says Add, Adding… and In my cards in turn; the
+    buttons beside it and the rows under it stay where they are. (It needs the course's words: the app fetches them.)"""
+    await page.js(MEASURE)
+    opened = await page.js("""const m = await import('/js/components/coursepanel.js'); const over = document.createElement('div');
+        over.style.cssText = 'position:fixed;inset:0;z-index:99999;background:var(--paper);overflow:auto;padding:16px'; over.className = 'steady-over'; document.body.append(over);
+        const box = document.createElement('div'); over.append(box);
+        try { await m.coursePanel(box, 'ar', {}); } catch (e) { return 'error: ' + e.message; }
+        await new Promise((r) => setTimeout(r, 2500));
+        const unit = box.querySelector('.cu-tile, .cu-unit, [data-unit], .cu-open'); if (!unit) return 'no unit to open';
+        unit.click(); await new Promise((r) => setTimeout(r, 2500)); return box.querySelectorAll('.cw-add').length + ' words';""")
+    print("  course:", opened)
+    if not await page.js("return document.querySelectorAll('.steady-over .cw-add:not(:disabled)').length > 2;"):
+        RESULTS.append(("course word", 999, [opened]))
+        return
+    near = ".steady-over .cw:nth-child(-n+5)"
+    parts = [near, near + " .cw-add", near + " .cw-play", near + " .cw-known", near + " .cw-actions"]
+    for n in (1, 2):
+        await picked(page, f"word {n} added", parts, f"document.querySelectorAll('.steady-over .cw-add')[{n - 1}].click()", settle=1.6)
+        print("        it says:", await page.js(f"const b = document.querySelectorAll('.steady-over .cw-add')[{n - 1}]; return [...b.children].filter((x) => getComputedStyle(x).visibility !== 'hidden').map((x) => x.textContent.trim()).join('') + ' [' + b.offsetWidth + 'px]';"))
+    await page.js("const x = document.querySelector('.steady-over'); if (x) x.remove(); return 1;")
 
 
 async def case_reviewgolden(page):
