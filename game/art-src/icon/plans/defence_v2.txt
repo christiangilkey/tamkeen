@@ -1,0 +1,28 @@
+# defence_v2 (planned by hand in game/art-src/icon/plans/items_v2.py)
+SIZE 16 16
+A=#120c18
+B=#1f6040
+C=#2c8458
+D=#52a874
+E=#86d4a4
+F=#c4f0d4
+G=#d8aa30
+H=#f0cc4a
+I=#fce47c
+J=#fff6c0
+................
+..AAAAAAAAAAAA..
+.AEFFEEDEEEEEDA.
+.AFFEEFFEFDECDA.
+.AFEFFFFEEEEDDA.
+.AEFFFFDDFDDCDA.
+.AEDFFEJIEDEDCA.
+.AEEEEEHGEDDBCA.
+.AEEFDEEDDDDCCA.
+..ADDEEEDDDCCA..
+...ADDDECDCCA...
+....ADDDDCCA....
+.....ABCCCA.....
+......ACCA......
+.......AA.......
+................

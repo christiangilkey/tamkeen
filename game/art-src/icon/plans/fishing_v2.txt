@@ -1,0 +1,26 @@
+# fishing_v2 (planned by hand in game/art-src/icon/plans/items_v2.py)
+SIZE 16 16
+A=#120c18
+B=#2a8ca2
+C=#44a8b4
+D=#72c6c6
+E=#7a4e2c
+F=#966636
+G=#b28048
+H=#dcd4cc
+................
+...........AA...
+..........AFGAA.
+.........AFFAAHA
+........AFGA.AHA
+.......AFFA..AHA
+......AEFA...AHA
+.....AFFA....AHA
+....AFFA.....AHA
+...AFFA......AHA
+..AGFA......ADA.
+.AFFA......ADCCA
+AEFA.......ACCBA
+.AA.........ACA.
+...........ACABA
+............A.A.

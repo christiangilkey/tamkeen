@@ -1,0 +1,27 @@
+# combo_v2 (planned by hand in game/art-src/icon/plans/items_v2.py)
+SIZE 16 16
+A=#120c18
+B=#9a3e26
+C=#b4e6de
+D=#cc6e40
+E=#e09a34
+F=#f0fff8
+G=#f8c868
+H=#fff0b8
+I=#fffbe8
+........A....A..
+.......AGA..ACA.
+......AEGGAAFCCA
+......AGHGDAACA.
+.....AEGGEEAEA..
+....AGEDEEEEEA..
+..A.AEDDEEEEEDA.
+.AGAAEEEEEEDDDA.
+.AGGAEDEHEDDDDA.
+.AGDGEEHIHBBDDA.
+.AEEDEHHHGHBDA..
+..AEEEHHHHHDBA..
+..AEEEGHHHGDDA..
+...AEDDHHGDDA...
+....AADDDDAA....
+......AAAA......

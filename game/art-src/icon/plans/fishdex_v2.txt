@@ -1,0 +1,29 @@
+# fishdex_v2 (planned by hand in game/art-src/icon/plans/items_v2.py)
+SIZE 16 16
+A=#120c18
+B=#18587a
+C=#1f7290
+D=#2a8ca2
+E=#44a8b4
+F=#5e3a0e
+G=#72c6c6
+H=#f0cc4a
+I=#fce47c
+J=#fcf8ea
+K=#fff6c0
+................
+..AAAAAAAAAAAA..
+.ABDGGDEEEECDDA.
+.ABEDDEEDECDDJA.
+.ABEEEEEEDDDCJA.
+.ABEEEECCECCDJA.
+.ABEGEKKKDIDCJA.
+.ABEDKFIIIIDDJA.
+.ABDECHHHCHCBJA.
+.ABEEDDDCDCCCJA.
+.ABECDCDCCCCCJA.
+.ABDDDCCCCCCCJA.
+.ABCDDCCCCBCCJA.
+.ABDDBCCCCCBCBA.
+..AAAAAAAAAAAA..
+................

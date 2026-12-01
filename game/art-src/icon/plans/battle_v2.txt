@@ -1,0 +1,29 @@
+# battle_v2 (planned by hand in game/art-src/icon/plans/items_v2.py)
+SIZE 16 16
+A=#120c18
+B=#727282
+C=#7a4e2c
+D=#9496a2
+E=#966636
+F=#b28048
+G=#bcbec6
+H=#d8aa30
+I=#f0cc4a
+J=#fce47c
+K=#fff6c0
+..AA........AA..
+.AGGA......ADDA.
+.AGGDA....ADDDA.
+..AGGDA..ADDDA..
+...ADDGAADDBA...
+....ADBBDDDA....
+...AJADBBDAHA...
+...AIKDBBBIIA...
+....AJIDBIHA....
+...AFEIHHIFFA...
+..AFCAAHIAAEEA..
+.AEEA..AA..ACCA.
+AKJA........AKIA
+AJIA........AJIA
+.AA..........AA.
+................
