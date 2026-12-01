@@ -1,0 +1,5 @@
+be17fc99	Keine Antwort nach {0} Sekunden. Prüfe deine Verbindung und versuche es noch einmal.
+4ccc4e44	Deine KI hat nicht geantwortet ({0}), daher nutzt dieses Gespräch Tamkeens Offline-Skript.
+997a009a	Du hast gesagt: {0}
+62e8cdff	Stattdessen tippen
+b1e98fff	Deine KI hat nicht rechtzeitig geantwortet, daher nutzt dieses Gespräch Tamkeens Offline-Skript.

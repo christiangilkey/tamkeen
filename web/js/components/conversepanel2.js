@@ -61,6 +61,19 @@ const read = (key, fallback = "") => { try { return localStorage.getItem(key) ??
 const write = (key, value) => { try { localStorage.setItem(key, value); } catch { /* storage off */ } };
 const results = () => { try { return JSON.parse(read(DONE_KEY, "{}")) || {}; } catch { return {}; } };
 const aiReady = () => !noAi() && !!definerConfig().key;
+// How long a screen waits for the learner's AI or transcription service before saying so (the owner, 2026-11-30: a
+// warm-up stuck on "Getting your warm-up ready…" for good, because a request that never answered was awaited forever).
+const AI_WAIT_MS = 15000;     // a warm-up, a hint, the summary
+const TURN_WAIT_MS = 30000;   // the opening line and each reply (a longer prompt, and someone's answer is waiting)
+const HEAR_WAIT_MS = 25000;   // writing down a spoken message
+/** `p`, or a "took too long" failure after `ms`. (The request itself may still finish; its answer is then ignored.) */
+function timed(p, ms) {
+  let timer;
+  const slow = new Promise((_, no) => {
+    timer = setTimeout(() => no(Object.assign(new Error(t("No answer after {0} seconds. Check your connection, then try again.", Math.round(ms / 1000))), { slow: true })), ms);
+  });
+  return Promise.race([p, slow]).finally(() => clearTimeout(timer));
+}
 function problem(e) {
   if (e instanceof DefinerError && e.message === "NO_KEY") return t("Add an AI key in Settings → Word definitions first.");
   return (e && e.message) || String(e);
@@ -82,9 +95,10 @@ export function conversePanel2(box, lang, { classic } = {}) {
   let level = LEVELS.some((l) => l.id === read(LEVEL_KEY)) ? read(LEVEL_KEY) : "2";
   let sound = read(SOUND_KEY, "1") !== "0";
   let typing = read(TYPE_KEY) === "1";
-  // On rails (Tier 0, rails.js): a scenario with a script in this language runs offline, with no AI, when the learner
-  // picks "Offline scripts", or always when there is no AI key.
-  const mode = () => (read(MODE_KEY) || (aiReady() ? "ai" : "rails"));
+  // On rails (Tier 0, rails.js): a scenario with a script in this language runs offline, with no AI, unless the learner
+  // picked "Your AI" (the owner, 2026-11-30: scripts by default wherever the language has them), and always when there
+  // is no AI key. In a language without scripts, the AI when there is a key.
+  const mode = () => (read(MODE_KEY) || (railsLanguage(lang, variety) || !aiReady() ? "rails" : "ai"));
   const useRails = (id) => !!railsFor(id, lang, variety) && (mode() === "rails" || !aiReady());
   const launch = (id) => (useRails(id) ? startRails(id) : !aiReady() ? copySheet("talk", id) : startScenario(id));
   let folders = null; // the Vocab page's folders ({uid, name}), fetched when Free chat's words are chosen
@@ -208,20 +222,22 @@ export function conversePanel2(box, lang, { classic } = {}) {
         out.innerHTML = "";
         if (score) {
           const speech = trimToSpeech(await decodeToMono(blob), MIC_RATE);
-          const result = speech ? await score(speech.samples, MIC_RATE) : { heard: false, words: [] };
+          const result = speech ? await timed(score(speech.samples, MIC_RATE), HEAR_WAIT_MS) : { heard: false, words: [] };
           if (live()) out.append(scoreView(result, { lang, dialect: lang === "ar" ? variety : "" }));
           if (result.overall != null && result.overall >= 80) buzz("success");
           return;
         }
-        const { text } = await hear(blob, lang);
+        out.append(h(`<span class="cv2-verdict"><span class="spinner" aria-hidden="true"></span> <span>Writing down what you said…</span></span>`));
+        const { text } = await timed(hear(blob, lang), HEAR_WAIT_MS);
         if (!live()) return;
+        out.innerHTML = "";
         const c = closeness(text, line, lang);
         const verdict = h(`<span class="cv2-verdict${c.score >= CLOSE_ENOUGH ? " ok" : ""}"></span>`);
         verdict.textContent = c.score >= CLOSE_ENOUGH ? t("That's it.") : t("Not quite yet. Listen once more, then say it again.");
         out.append(verdict);
         if (c.score >= CLOSE_ENOUGH) buzz("success");
       } catch (e) {
-        if (live()) toast(e.message || String(e), { error: true });
+        if (live()) { out.innerHTML = ""; const v = h(`<span class="cv2-verdict" translate="no"></span>`); v.textContent = e.message || String(e); out.append(v); }
       } finally { b.disabled = false; }
     };
     return b;
@@ -510,6 +526,16 @@ export function conversePanel2(box, lang, { classic } = {}) {
     talk.explain = explain();
     showWarmup();
   }
+  /** The AI conversation `was` couldn't get its warm-up (`why`): the same scenario on rails instead, saying so. */
+  function offline(was, why) {
+    const r = newRails(was.id, { lang, variety });
+    if (!r) { showHub(); return; }
+    r.started = was.started;
+    r.explain = was.explain;
+    r.fellBack = why;
+    talk = r;
+    showWarmup();
+  }
   /** A topic chat on rails (rails.js: a friend's questions, any real answer moves on). */
   function startRailsTopic(id, name) {
     talk = newRails(id, { lang, variety });
@@ -559,21 +585,29 @@ export function conversePanel2(box, lang, { classic } = {}) {
     fresh();
     const mine = talk;
     const s = scenario(talk.id);
-    const page = h(`<div class="cv2-step"><div class="cv2-body"><p class="cv2-wait">Getting your warm-up ready…</p></div>
+    const page = h(`<div class="cv2-step"><div class="cv2-body"></div>
       <div class="cv2-foot"><button type="button" class="cv2-link cv2-big" data-act="skip">Skip to the conversation</button><button type="button" class="primary cv2-big" data-act="go" disabled>Practise it</button></div></div>`);
     stepFrame(page, 0, { title: t(s.title), onClose: () => showHub() });
     const body = page.querySelector(".cv2-body");
     const live = () => !closed && talk === mine && page.isConnected;
     page.querySelector('[data-act="skip"]').onclick = () => showTalk();
     box.append(page);
+    const waiting = () => {
+      body.innerHTML = "";
+      body.append(h(`<p class="cv2-wait" role="status"><span class="spinner" aria-hidden="true"></span> <span>Getting your warm-up ready…</span></p>`));
+    };
     (async function load() {
       let w;
-      try { w = mine.rails ? mine.warmup : cleanWarmup(await askAi(warmupPrompt(mine))); } catch (e) {
+      if (!mine.rails) waiting();
+      try { w = mine.rails ? mine.warmup : cleanWarmup(await timed(askAi(warmupPrompt(mine)), AI_WAIT_MS)); } catch (e) {
         if (!live()) return;
+        // The AI didn't answer (or failed): Tamkeen's own script for this scenario takes over where there is one.
+        if (railsFor(mine.id, lang, variety)) { offline(mine, e.slow ? "" : problem(e)); return; }
         body.innerHTML = "";
-        const row = h(`<div class="cv-error"><span translate="no"></span> <button type="button">Try again</button></div>`);
+        const row = h(`<div class="cv-error"><span translate="no"></span> <button type="button" data-act="again">Try again</button> <button type="button" data-act="skip">Skip</button></div>`);
         row.firstElementChild.textContent = problem(e);
-        row.querySelector("button").onclick = load;
+        row.querySelector('[data-act="again"]').onclick = load;
+        row.querySelector('[data-act="skip"]').onclick = () => showTalk();
         body.append(row);
         return;
       }
@@ -581,6 +615,12 @@ export function conversePanel2(box, lang, { classic } = {}) {
       if (!w) { showTalk(); return; }
       mine.warmup = w;
       body.innerHTML = "";
+      if (mine.fellBack != null) {
+        const note = h(`<p class="cv2-muted cv2-fallback" role="status"><span translate="no"></span></p>`);
+        note.firstElementChild.textContent = mine.fellBack ? t("Your AI didn't answer ({0}), so this conversation uses Tamkeen's offline script.", mine.fellBack)
+          : t("Your AI didn't answer in time, so this conversation uses Tamkeen's offline script.");
+        body.append(note);
+      }
       const head = h(`<div><p class="cv2-kicker">One thing to use in this conversation</p><p class="cv2-hero"></p><p class="cv2-hero-m" translate="no"></p></div>`);
       head.querySelector(".cv2-hero").append(lineEl(w.point));
       head.querySelector(".cv2-hero-m").textContent = bidi(w.meaning);
@@ -611,8 +651,9 @@ export function conversePanel2(box, lang, { classic } = {}) {
         <p class="cv2-kicker"></p>
         <p class="cv2-prompt" translate="no"></p>
         <p class="cv2-muted cv2-use"></p>
-        <div class="cv2-answer" hidden></div>
+        <p class="cv2-heard" aria-live="polite"></p>
         <p class="cv2-result" aria-live="polite" hidden></p>
+        <div class="cv2-answer" hidden></div>
         <button type="button" class="cv2-link" data-act="show">${icon("question", 18)} <span>Show me how</span></button>
       </div>
       <div class="cv2-dock">
@@ -666,38 +707,63 @@ export function conversePanel2(box, lang, { classic } = {}) {
       else if (act === "keys") { typing = !typing; paintMode(); if (typing) input.focus(); }
       else if (act === "cant") { typing = true; write(TYPE_KEY, "1"); paintMode(); input.focus(); }
       else if (act === "mic") {
-        const text = await record(b, live);
-        if (text && live()) { input.value = text; check(text); }
+        const heard = $(".cv2-heard");
+        const typeIt = () => { typing = true; write(TYPE_KEY, "1"); paintMode(); input.focus(); };
+        const text = await record(b, live, (msg, o = {}) => heardLine(heard, msg, { ...o, onType: typeIt }));
+        // (what was heard is shown, then checked: it used to go into the hidden typing box only)
+        if (text && live()) { input.value = text; heardLine(heard, t("You said: {0}", text)); check(text); }
       }
     });
     box.append(page);
   }
 
   /** Record one spoken answer on `btn` and write it down. Returns the text ("" when nothing was heard). */
-  async function record(btn, live) {
+  // `tell(message, {busy, fix, settings})` shows each stage on the screen: listening, writing it down (with a spinner),
+  // and what went wrong with a way on (the owner, 2026-11-30: after speaking, nothing appeared at all).
+  async function record(btn, live, tell = () => {}) {
     if (mic) { mic.stop(); return ""; }
-    if (!canRecord()) { toast(t("This device can't record sound here."), { error: true }); return ""; }
+    if (!canRecord()) { tell(t("This device can't record sound here."), { fix: true }); return ""; }
     if (!hearInfo().can) { noHearing(); return ""; }
     stopSaying();
     let me;
-    try { me = mic = await listen({ onLevel: (v) => btn.style.setProperty("--level", String(v)) }); } catch (e) { toast(e.message, { error: true }); return ""; }
+    try { me = mic = await listen({ onLevel: (v) => btn.style.setProperty("--level", String(v)) }); } catch (e) { tell(e.message || String(e), { fix: true }); return ""; }
     btn.dataset.state = "rec";
+    tell(t("Listening… press the microphone again when you have finished."));
     const blob = await me.done;
     if (mic === me) mic = null;
     btn.dataset.state = "idle";
     btn.style.removeProperty("--level");
     if (!live()) return "";
-    if (!blob) { toast(t("I couldn't hear you. Try again, a little closer to the microphone.")); return ""; }
+    if (!blob) { tell(t("I couldn't hear you. Try again, a little closer to the microphone."), { fix: true }); return ""; }
     btn.dataset.state = "wait";
     btn.disabled = true;
+    tell(t("Writing down what you said…"), { busy: true });
     try {
-      const { text } = await hear(blob, lang);
-      if (!text && live()) toast(t("I couldn't hear you. Try again, a little closer to the microphone."));
-      return text || "";
+      const { text } = await timed(hear(blob, lang), HEAR_WAIT_MS);
+      if (!live()) return "";
+      if (!text) { tell(t("I couldn't hear you. Try again, a little closer to the microphone."), { fix: true }); return ""; }
+      tell("");
+      return text;
     } catch (e) {
-      if (live()) toast(e.message || String(e), { error: true });
+      if (live()) tell(e.message || String(e), { fix: true, settings: !e.slow });
       return "";
     } finally { btn.dataset.state = "idle"; btn.disabled = false; }
+  }
+  /** Fill `el` with a spoken answer's progress or problem (see record): a spinner while `busy`; "Type it instead"
+   * (`onType`) and a way to Settings → Listening & transcripts when it went wrong. Empty `msg` clears it. */
+  function heardLine(el, msg, { busy = false, fix = false, settings = false, onType = null } = {}) {
+    el.innerHTML = "";
+    if (!msg) return;
+    if (busy) el.append(h(`<span class="spinner" aria-hidden="true"></span>`), " ");
+    const s = h(`<span translate="no"></span>`);
+    s.textContent = bidi(msg);
+    el.append(s);
+    if (fix && onType) {
+      const b = h(`<button type="button" class="cv2-link">Type it instead</button>`);
+      b.onclick = onType;
+      el.append(" ", b);
+    }
+    if (settings) el.append(" ", h(`<a class="cv2-link" href="#/settings?s=listening">Settings</a>`));
   }
   function noHearing() {
     const m = openModal({ title: t("Answering by voice") });
@@ -950,7 +1016,7 @@ export function conversePanel2(box, lang, { classic } = {}) {
           // (on rails: the script's line; the understanding model, if downloaded, prepares the examples meanwhile)
           railsOpening(talk);
           if (modelDownloaded()) loadModel().then(() => prepare(examplesOf(talk).map((x) => x.text))).catch(() => {});
-        } else applyOpening2(talk, await askAi(openingPrompt2(talk)));
+        } else applyOpening2(talk, await timed(askAi(openingPrompt2(talk)), TURN_WAIT_MS));
         if (!live()) return;
         const turn = talk.turns[talk.turns.length - 1];
         partnerLine(turn, "");
@@ -981,7 +1047,7 @@ export function conversePanel2(box, lang, { classic } = {}) {
           if (!live()) return;
           a = railsTurn(talk, text, m);
         } else {
-          const answer = await askAi(turnPrompt2(talk, text, { twist }));
+          const answer = await timed(askAi(turnPrompt2(talk, text, { twist })), TURN_WAIT_MS);
           if (!live()) return;
           a = applyTurn2(talk, text, answer, { twist });
         }
@@ -1010,7 +1076,7 @@ export function conversePanel2(box, lang, { classic } = {}) {
         hintBox.hidden = false;
         hintBox.textContent = t("Thinking of a hint…");
         try {
-          hint = talk.rails ? railsHint(talk) : cleanHint(await askAi(free ? chatHintPrompt(talk) : hintPrompt(talk)));
+          hint = talk.rails ? railsHint(talk) : cleanHint(await timed(askAi(free ? chatHintPrompt(talk) : hintPrompt(talk)), AI_WAIT_MS));
         } catch (e) {
           if (live()) { hintBox.hidden = true; toast(problem(e), { error: true }); }
           return;
@@ -1056,11 +1122,9 @@ export function conversePanel2(box, lang, { classic } = {}) {
       else if (act === "finish") finish();
       else if (act === "mic") {
         if (busy || talk.ended) return;
-        status.textContent = t("Listening… press the microphone again when you have finished.");
-        const text = await record(micBtn, live);
-        if (!live()) return;
-        status.textContent = "";
-        if (!text) return;
+        const typeIt = () => { typing = true; paintMode(); input.focus(); };
+        const text = await record(micBtn, live, (msg, o = {}) => heardLine(status, msg, { ...o, onType: typeIt }));
+        if (!live() || !text) return; // (record left its message on the status line)
         // (what was heard goes in the box to check and put right before it is sent)
         input.value = `${input.value ? `${input.value.trim()} ` : ""}${text}`;
         typing = true;
@@ -1158,7 +1222,7 @@ export function conversePanel2(box, lang, { classic } = {}) {
     if (pasted) paintPhrases(pasted.phrases);
     else {
       $(".cv2-summary").textContent = t("Looking back over what you said…");
-      (done.rails ? Promise.resolve({ summary: "", phrases: railsSummary(done).phrases.map((p) => ({ text: p.text, meaning: p.meaning })) }) : askAi(summaryPrompt(done))).then((a) => {
+      (done.rails ? Promise.resolve({ summary: "", phrases: railsSummary(done).phrases.map((p) => ({ text: p.text, meaning: p.meaning })) }) : timed(askAi(summaryPrompt(done)), AI_WAIT_MS)).then((a) => {
         if (!live()) return;
         const sm = cleanSummary(a);
         $(".cv2-summary").textContent = sm.summary;

@@ -1,0 +1,5 @@
+be17fc99	Cap resposta després de {0} segons. Comprova la connexió i torna-ho a provar.
+4ccc4e44	La teva IA no ha respost ({0}), així que aquesta conversa fa servir el guió sense connexió de Tamkeen.
+997a009a	Has dit: {0}
+62e8cdff	Escriu-ho
+b1e98fff	La teva IA no ha respost a temps, així que aquesta conversa fa servir el guió sense connexió de Tamkeen.

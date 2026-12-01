@@ -1,0 +1,5 @@
+be17fc99	Walang sagot pagkalipas ng {0} segundo. Tingnan ang iyong koneksyon, saka subukan ulit.
+4ccc4e44	Hindi sumagot ang iyong AI ({0}), kaya gagamitin ng usapang ito ang offline na script ng Tamkeen.
+997a009a	Sinabi mo: {0}
+62e8cdff	I-type na lang
+b1e98fff	Hindi sumagot agad ang iyong AI, kaya gagamitin ng usapang ito ang offline na script ng Tamkeen.

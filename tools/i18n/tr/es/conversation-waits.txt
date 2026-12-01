@@ -1,0 +1,5 @@
+be17fc99	Sin respuesta después de {0} segundos. Revisa tu conexión y vuelve a intentarlo.
+4ccc4e44	Tu IA no respondió ({0}), así que esta conversación usa el guion sin conexión de Tamkeen.
+997a009a	Dijiste: {0}
+62e8cdff	Escríbelo
+b1e98fff	Tu IA no respondió a tiempo, así que esta conversación usa el guion sin conexión de Tamkeen.

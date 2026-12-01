@@ -4570,6 +4570,11 @@
   "f": "web/js/components/conversepanel2.js"
  },
  {
+  "id": "be17fc99",
+  "k": "No answer after {0} seconds. Check your connection, then try again.",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
   "id": "c2338eb4",
   "k": "Save as a card",
   "f": "web/js/components/conversepanel2.js"
@@ -4740,11 +4745,6 @@
   "f": "web/js/components/conversepanel2.js"
  },
  {
-  "id": "dac1b564",
-  "k": "Getting your warm-up ready…",
-  "f": "web/js/components/conversepanel2.js"
- },
- {
   "id": "5d807943",
   "k": "Skip to the conversation",
   "f": "web/js/components/conversepanel2.js"
@@ -4752,6 +4752,26 @@
  {
   "id": "eddbf535",
   "k": "Practise it",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
+  "id": "dac1b564",
+  "k": "Getting your warm-up ready…",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
+  "id": "3da47453",
+  "k": "Skip",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
+  "id": "4ccc4e44",
+  "k": "Your AI didn't answer ({0}), so this conversation uses Tamkeen's offline script.",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
+  "id": "b1e98fff",
+  "k": "Your AI didn't answer in time, so this conversation uses Tamkeen's offline script.",
   "f": "web/js/components/conversepanel2.js"
  },
  {
@@ -4817,6 +4837,21 @@
  {
   "id": "2dd63e83",
   "k": "Type your answer",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
+  "id": "997a009a",
+  "k": "You said: {0}",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
+  "id": "62e8cdff",
+  "k": "Type it instead",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
+  "id": "c7f73bb5",
+  "k": "Settings",
   "f": "web/js/components/conversepanel2.js"
  },
  {
@@ -10565,11 +10600,6 @@
   "f": "web/js/components/settingsui.js"
  },
  {
-  "id": "c7f73bb5",
-  "k": "Settings",
-  "f": "web/js/components/settingsui.js"
- },
- {
   "id": "9a6f37a7",
   "k": "Search settings",
   "f": "web/js/components/settingsui.js"
@@ -11077,11 +11107,6 @@
  {
   "id": "f5d438c5",
   "k": "Tap any button to try it: nothing is lost by exploring. The ? at the top shows a guide on the screens that have one.",
-  "f": "web/js/components/tour.js"
- },
- {
-  "id": "3da47453",
-  "k": "Skip",
   "f": "web/js/components/tour.js"
  },
  {
@@ -23620,13 +23645,13 @@
   "f": "web/js/game/habitat.js"
  },
  {
-  "id": "993750ae",
-  "k": "Your creature's habitat",
+  "id": "87f949fc",
+  "k": "Its name and how it grows",
   "f": "web/js/game/habitat.js"
  },
  {
-  "id": "87f949fc",
-  "k": "Its name and how it grows",
+  "id": "993750ae",
+  "k": "Your creature's habitat",
   "f": "web/js/game/habitat.js"
  },
  {

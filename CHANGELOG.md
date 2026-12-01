@@ -14,6 +14,10 @@ The app was called **Arabic Podcast Studio** until v0.8.0.
 
 ## Unreleased
 
+- **Fixed:** **A Conversation's warm-up no longer hangs on "Getting your warm-up ready…".** It waited for your AI with no time limit, so an AI that never answered left the screen stuck. Now a spinner shows it is working; after 15 seconds a conversation with an offline script switches to it and says why, and one without shows the problem with Try again and Skip. The opening line, replies, hints and the summary stop waiting after 15-30 seconds too, and conversations in languages with offline scripts now start on the scripts unless you picked "Your AI".
+- **Fixed:** **Speaking an answer in Conversation always shows something.** In the practice step what you said went into the hidden typing box, so nothing appeared; and when it couldn't be written down (no answer, nothing heard, a key problem) the only sign was a brief pop-up. Now you see "Writing down what you said…", then "You said: …" with the check, or what went wrong with "Type it instead" and a way to Settings. Writing it down gives up after 25 seconds.
+- **Fixed:** **The microphone button turns the brand purple while it records,** with a ring that grows as you speak. On phones it stayed teal with a red ring.
+
 ## v0.83.1 — 2026-11-30
 
 - **Fixed:** **A farm is never replaced by an emptier one.** When two devices or browser tabs had played apart, the farm changed last was kept whole, and just opening the farm counts as a change, so a fresh or older farm could replace a grown one everywhere. Now the farm further along is kept (its field, buildings and Cropdex), and both copies keep their best field, buildings and Cropdex.

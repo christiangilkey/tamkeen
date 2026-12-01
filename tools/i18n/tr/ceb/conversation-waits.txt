@@ -1,0 +1,5 @@
+be17fc99	Walay tubag human sa {0} ka segundo. Susiha ang imong koneksyon, unya sulayi pag-usab.
+4ccc4e44	Wala motubag ang imong AI ({0}), busa kini nga panag-istorya mogamit sa offline nga script sa Tamkeen.
+997a009a	Miingon ka: {0}
+62e8cdff	I-type na lang
+b1e98fff	Wala motubag dayon ang imong AI, busa kini nga panag-istorya mogamit sa offline nga script sa Tamkeen.

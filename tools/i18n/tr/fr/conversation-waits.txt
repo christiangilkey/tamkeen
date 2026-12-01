@@ -1,0 +1,5 @@
+be17fc99	Aucune réponse après {0} secondes. Vérifiez votre connexion, puis réessayez.
+4ccc4e44	Votre IA n'a pas répondu ({0}), cette conversation utilise donc le script hors ligne de Tamkeen.
+997a009a	Vous avez dit : {0}
+62e8cdff	Le taper plutôt
+b1e98fff	Votre IA n'a pas répondu à temps, cette conversation utilise donc le script hors ligne de Tamkeen.

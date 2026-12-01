@@ -1,0 +1,5 @@
+be17fc99	Sem resposta após {0} segundos. Verifique a sua conexão e tente de novo.
+4ccc4e44	A sua IA não respondeu ({0}), então esta conversa usa o roteiro offline do Tamkeen.
+997a009a	Você disse: {0}
+62e8cdff	Digitar em vez disso
+b1e98fff	A sua IA não respondeu a tempo, então esta conversa usa o roteiro offline do Tamkeen.

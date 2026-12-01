@@ -1,0 +1,5 @@
+be17fc99	Nessuna risposta dopo {0} secondi. Controlla la connessione, poi riprova.
+4ccc4e44	La tua IA non ha risposto ({0}), quindi questa conversazione usa il copione offline di Tamkeen.
+997a009a	Hai detto: {0}
+62e8cdff	Scrivilo invece
+b1e98fff	La tua IA non ha risposto in tempo, quindi questa conversazione usa il copione offline di Tamkeen.
