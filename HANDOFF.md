@@ -717,22 +717,51 @@ used**, so the new default models have never answered a real lookup: press "Test
   with Arabic picked, the offer once the third box is answered.
 - Tests: 124 JS (`tests/js/wordlists.test.mjs` is new), 141 pytest.
 
-### Three lines on the first visit (prototype `first_lines`, 2026-12-01; side chat "Tamkeen onboarding review for new users")
+### Onboarding v2: three lines, a one-question start, a map that fits (prototypes `first_lines`, `quick_start`, `map_fit`, 2026-12-01; side chat "Tamkeen onboarding review for new users")
 - The owner (2026-12-01): many users leave during onboarding and "a common consensus is that it's overwhelming"; instead
   of "flooding them with boxes on sections showing them what things do", "3 lines": Vocab "Manage words here", Content
-  "Get words here", Games "Play games here".
-- `web/js/components/firstlines.js`: the first time the Games screen (#/) shows on a device (localStorage
-  `tamkeenFirstLines`), once no popup is up, everything but the tab bar dims and three lines run from short labels to the
-  Games, Content and Vocab tabs (the phones' and web app's bottom bar, or the computer's top bar), one row apart so no
-  line crosses a label; mirrored right to left. One tap anywhere closes it; a tap on a tab also opens that tab; a tap on
-  the dim presses nothing under it. Styles: `.first-lines` / `.fl-*` in app.css (always-dark dim, `--media-ink`).
-- With the prototype on, Games, Content, Vocab and Friends don't open their guides by themselves (`tour.js`
-  `QUIET_START`); the "?" still shows each, and the reviewer's one tip stays. Settings' "Show the guides again"
-  (`resetTours`) shows the lines again too.
-- Translations: `tools/i18n/tr/*/277-first-lines.txt`. Checked at 390x844 (English, Arabic) and 1280x800 (dark, light);
-  with the prototype off everything is as before.
-- The research, today's first-run map and the proposed trimmed first run (decision pictures): side-session notes
-  `local_baaec0af-…/onboarding-v2/`.
+  "Get words here", Games "Play games here". His answers to the six decision pictures (side-session notes
+  `local_baaec0af-…/onboarding-v2/`, decision-1..6): 1 B, 2 B (with a prompt only where a platform would block a
+  download: none does), 3 drop the welcome page, 4 the map but filling the page with no scrolling and every bubble
+  draggable, 5 C, 6 B. Commits 25d7bb612 (first try) and c9d9120f0 (his answers).
+- **`first_lines`** (`web/js/components/firstlines.js`). His word on the first try: "I don't like how it blacks out the
+  background and says tap here to start ... instead maybe it should be animated, automatic and temporary (like 4
+  seconds)". So nothing dims and nothing takes a tap. The first time the Games screen (#/) shows on a device
+  (localStorage `tamkeenFirstLines`), once no popup is up (`POPUPS`, which includes the day's stamp `.st-join`),
+  three lines draw themselves toward the Games, Content and Vocab tabs, 150 ms apart (`STAGGER`), and their labels
+  fade in as small floating notes. After `STAY` (4 s) it all fades out. If a popup opens meanwhile, they close and
+  come back for their full time once it has gone. They step one row away from the bar each, so no line crosses a
+  label, and they mirror right to left. Styles `.first-lines` / `.fl-*` in app.css; reduced motion shows them
+  without animating.
+  - With it on, Games, Content, Vocab and Friends don't open their guides by themselves (`tour.js` `QUIET_START`); the
+    "?" still shows each. Settings' "Show the guides again" (`resetTours`) shows the lines and tips again.
+  - Two one-line tips at the moment of need (pick 5 "C"), each once per device (`firsttips.js`, localStorage
+    `tamkeenFirstTips`). In the first word popup: "Tap Save to keep it for review.", then, with no AI key and AI not
+    switched off, where a key adds the meaning in context (`wordbubble.js`, `.wb-tip`). On the first flashcard: "Think
+    of the word, then tap Show the word." (`review.js`, `.rv-tip`).
+- **`quick_start`** (`onboarding.js` `quick`). The first box asks only "Which language are you learning?"; the app's own
+  language comes from the device (`deviceUiLanguage`, "fil" read as "tl"), with a small "App language" switch on the
+  same box (`.ob-applang`). The prototype switch (5 taps) is on the box's heading. No welcome page (desktop and phone
+  `welcome.js` go straight to Games) and no desktop setup redirect (`app.js`).
+  - "Already know some {language}?" moves to Content's Words page while there are under 50 cards and no
+    `study_level` (`knowsome.js`, in `coursepanel.js`): Count them (`addCommonWords`) or Not now.
+  - The dictionaries download quietly (`seen.js` `quietly`): meanings, then the word forms, 1.5 s after the language is
+    picked; never Arabic (its own offer stays) or a language that needs the GPL tables; skipped on data saver or 2G;
+    a failure is logged and tried again at the next start. No platform prompts for this: the computer fetches
+    through Python, the phones and the web app into their own storage.
+  - On the computer, the speech model is offered the first time something is sent to be transcribed with no model
+    (`modeloffer.js` `readyToTranscribe`, called from `library.js` `transcribe` and `player.js`'s Transcribe): "Download
+    it" (small, about 485 MB; `POST /models/small/download`, polled, chosen when none is) and the transcription starts
+    by itself, or "Other choices" (#/setup). These two routes are listed as computer-only in `parity.test.mjs`.
+- **`map_fit`** (`homemap.js`, `libraryhome.css` `.lh-fill`). Content's map is exactly the room from its top to the tab
+  bar or the window's bottom (`fullRoom`), on every screen size, never scrolling: the fit search tries bigger circles
+  first (1.4, 1.25, 1.12, then the usual shrinks, down to 0.36), and when nothing fits it presses the map down
+  (`squeezeIn`). Every bubble drags (as before); positions are kept per device and width band (`lhPlaced`), and a
+  small "Reset layout" (`.lh-reset`) shows once one has moved. The page keeps no padding or empty Load-more row under
+  it (`:has()` rules).
+- Translations: `tools/i18n/tr/*/277-first-lines.txt` and `278-onboarding-v2.txt`. Checked in the phone build at
+  390x844 (English, Arabic), 820x1180 (Arabic), and the computer at 1280x800; with the prototypes off everything is as
+  before. Screenshots and a GIF of the lines: side-session notes `local_baaec0af-…/onboarding-v2/v2/`.
 
 ### Seen words by dictionary form, and the XP popup's multiplier (2026-10-11; on main, NOT committed, NOT released)
 Built in the chat "Parser XP display and word tracking". Checked in a desktop preview and a phone-size preview
