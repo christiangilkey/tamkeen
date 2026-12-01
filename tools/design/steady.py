@@ -117,7 +117,7 @@ class Page:
 
     async def shot(self, name):
         r = await self.send("Page.captureScreenshot", {"format": "png"})
-        path = OUT / f"{TAG}-{name}.png"
+        path = OUT / (f"{TAG}-{name}".translate({ord(ch): None for ch in r'<>:"/\|?*'}) + ".png")  # (a name Windows takes)
         path.write_bytes(base64.b64decode(r["result"]["data"]))
         return path
 
