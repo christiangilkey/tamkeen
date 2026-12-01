@@ -1,0 +1,29 @@
+# rod_star_v2 (planned by hand in game/art-src/icon/plans/items_v2.py)
+SIZE 16 16
+A=#120c18
+B=#727282
+C=#9496a2
+D=#9a3ec0
+E=#c870e4
+F=#d8aa30
+G=#dcd4cc
+H=#ecb4fa
+I=#f0cc4a
+J=#fce47c
+K=#fff6c0
+...........AKA..
+..........AKKKA.
+..........AIKAA.
+.........AIIAAGA
+........AIJA.AGA
+.......AIIA..AGA
+......AFIA...AGA
+.....AIIA....AGA
+....AIIA.....AGA
+...AIIA......AGA
+..AHEA.......ACA
+.AEEA.......AABA
+ADEA.......ACABA
+.AA.........ACA.
+.............A..
+................

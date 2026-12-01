@@ -1,0 +1,30 @@
+# form_twin_v2 (planned by hand in game/art-src/icon/plans/items_v2.py)
+SIZE 16 16
+A=#0e2c48
+B=#120c18
+C=#2a8ca2
+D=#44a8b4
+E=#4a1030
+F=#72c6c6
+G=#a8406a
+H=#b4e6de
+I=#d06e8e
+J=#f0a2b6
+K=#f0fff8
+L=#ffd2dc
+................
+................
+................
+................
+..BBBB....BBBB..
+.BLLLLB..BHHHHB.
+BLLLJJJBBFHKFFDB
+BLEIEJJBBHAFAFDB
+BLEJEIIBBFAFADCB
+BIJLIGIBBDFKDDCB
+.BIIIIB..BDCCDB.
+..BBBB....BBBB..
+................
+................
+................
+................

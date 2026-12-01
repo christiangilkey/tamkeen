@@ -1,0 +1,24 @@
+# form_echo_v2 (planned by hand in game/art-src/icon/plans/items_v2.py)
+SIZE 16 16
+A=#120c18
+B=#1f7290
+C=#2a8ca2
+D=#44a8b4
+E=#72c6c6
+F=#b4e6de
+............A...
+.........A.ADA..
+........ADA.ACA.
+......A..ACAACA.
+.....AEA.ADAACA.
+..AA..AEAACAACA.
+.AFEA.AEAACAABA.
+AFEEEAADAACAACA.
+ADDEDAAEAADAACA.
+.ADCA.AEAADAACA.
+..AA..AEAADAACA.
+.....AEA.ADAABA.
+......A..ACAABA.
+........ADA.ACA.
+.........A.ACA..
+............A...

@@ -1,0 +1,28 @@
+# rod_neon_v2 (planned by hand in game/art-src/icon/plans/items_v2.py)
+SIZE 16 16
+A=#120c18
+B=#1f7290
+C=#2a8ca2
+D=#44a8b4
+E=#727282
+F=#9496a2
+G=#d06e8e
+H=#dcd4cc
+I=#f0a2b6
+J=#ffd2dc
+................
+...........AA...
+..........ACDAA.
+.........ACCAAHA
+........ACDA.AHA
+.......ACCA..AHA
+......ABCA...AHA
+.....ACCA....AHA
+....ACCA.....AHA
+...ACCA......AHA
+..AJIA.......AFA
+.AIIA.......AAEA
+AGIA.......AFAEA
+.AA.........AFA.
+.............A..
+................

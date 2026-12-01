@@ -1,0 +1,33 @@
+# form_synth_v2 (planned by hand in game/art-src/icon/plans/items_v2.py)
+SIZE 16 16
+A=#120c18
+B=#44a8b4
+C=#72c6c6
+D=#a8406a
+E=#b4e6de
+F=#cc6e40
+G=#d06e8e
+H=#d8aa30
+I=#e08e58
+J=#f0a2b6
+K=#f0cc4a
+L=#f4b88a
+M=#fce47c
+N=#ffd2dc
+O=#fff6c0
+................
+.....AAAAAA.....
+...AAOOOMMOAA...
+..AMMMMMMMMMMA..
+.AMKKMMHKKKKKKA.
+.ALLLLLIIIIIIFA.
+AIIIIIFIIFFFFFFA
+ANJNNNNJNJGJGGJA
+AJJJJJJJJDGGGGGA
+.AAAAAAAAAAAAAA.
+.AEECBCCCCECCCA.
+.AAAACAAAACAAAA.
+ABCCCBBCCBCBCCBA
+.AAAAAAAAAAAAAA.
+................
+................

@@ -1,0 +1,26 @@
+# rod_twig_v2 (planned by hand in game/art-src/icon/plans/items_v2.py)
+SIZE 16 16
+A=#120c18
+B=#46291a
+C=#727282
+D=#7a4e2c
+E=#9496a2
+F=#966636
+G=#b28048
+H=#dcd4cc
+................
+...........AA...
+..........AFGAA.
+.........AFFAAHA
+........AFGA.AHA
+.......ABFA..AHA
+......ADFA...AHA
+.....AFFA....AHA
+....AFFA.....AHA
+...AFFA......AHA
+..AGFA.......AEA
+.AFFA.......AACA
+ADFA.......AEACA
+.AA.........AEA.
+.............A..
+................

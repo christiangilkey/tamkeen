@@ -1,0 +1,27 @@
+# form_champion_v2 (planned by hand in game/art-src/icon/plans/items_v2.py)
+SIZE 16 16
+A=#120c18
+B=#b48420
+C=#b4e6de
+D=#c870e4
+E=#d8aa30
+F=#f0604a
+G=#f0cc4a
+H=#fce47c
+I=#fff6c0
+................
+................
+..A....AA....A..
+.AIA..AIIA..AIA.
+.AHHAAHHHHAAEGA.
+.AHHHAHGEHAEGGA.
+.AHHIHGEGGEGEEA.
+.AHHEGGGGGEGEBA.
+.AHGFEGCCEEDBEA.
+.AGHGGGGBEEEEBA.
+.AGGEGBEBEEEEBA.
+.AGGEEBEEEEBBBA.
+..AAAAAAAAAAAA..
+................
+................
+................

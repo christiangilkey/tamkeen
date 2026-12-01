@@ -1,0 +1,16 @@
+# freeze_badge_v2 (planned by hand in game/art-src/icon/plans/items_v2.py)
+SIZE 9 9
+A=#0e2c48
+B=#120c18
+C=#134060
+D=#18587a
+E=#fffaf2
+...BBB...
+..BDCCB..
+.BEDECEB.
+BDCEEEAAB
+BCEEEEECB
+BCDEEECAB
+.BECEAEB.
+..BCAAB..
+...BBB...

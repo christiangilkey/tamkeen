@@ -1,0 +1,25 @@
+# fish_shadow_v2 (planned by hand in game/art-src/icon/plans/items_v2.py)
+SIZE 16 16
+A=#0e2c48
+B=#120c18
+C=#134060
+D=#18587a
+E=#1f7290
+F=#72c6c6
+G=#b4e6de
+................
+..BBB...........
+.BGGGB..........
+..BBB...........
+....BBBBBB...BB.
+..BBEEEEEEBBBDCB
+.BDEEEEDCCDCDBB.
+BEDDCEDDDDDDDB..
+BDCDDEDDDDCDCB..
+.BEDDDDDCCCCCBB.
+..BBDAAACCBBBCCB
+....BBBBBB...BB.
+..........BBBB..
+.........BGGGFB.
+..........BBBB..
+................

@@ -1,0 +1,28 @@
+# rod_bamboo_v2 (planned by hand in game/art-src/icon/plans/items_v2.py)
+SIZE 16 16
+A=#120c18
+B=#1a4a30
+C=#317c3c
+D=#469644
+E=#727282
+F=#7a4e2c
+G=#9496a2
+H=#966636
+I=#b28048
+J=#dcd4cc
+................
+...........AA...
+..........ACDAA.
+.........ABCAAJA
+........ACDA.AJA
+.......ACCA..AJA
+......ABCA...AJA
+.....ACCA....AJA
+....ACCA.....AJA
+...ABCA......AJA
+..AIHA.......AGA
+.AHHA.......AAEA
+AFHA.......AGAEA
+.AA.........AGA.
+.............A..
+................

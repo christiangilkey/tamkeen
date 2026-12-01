@@ -1,0 +1,28 @@
+# form_keeper_v2 (planned by hand in game/art-src/icon/plans/items_v2.py)
+SIZE 16 16
+A=#120c18
+B=#2a8ca2
+C=#44a8b4
+D=#72c6c6
+E=#a8406a
+F=#b4e6de
+G=#d06e8e
+H=#f0a2b6
+I=#f0fff8
+J=#ffd2dc
+..........AA....
+.........AFFA...
+........ADIFCA..
+....AA.AFIIDDDA.
+...AJHAAFIFDDDA.
+..AJJJHAFIDFCDA.
+..AJJGHAFDDDCCA.
+.AJJHJHHIFDDDCA.
+.AJHHHHGFCDDCCA.
+.AHHHHHEDDDDCCA.
+.AGHHHGGCDDCCCA.
+.AHHHGGGDDDCCCA.
+.AHHGGEGCDCBCCA.
+..AEGGGAACCCCA..
+...AAAA..AAAA...
+................
