@@ -11422,7 +11422,7 @@ pieces, 4 rugs, 6 wall, 2 lights; D4 A the room split by moving existing pixels;
 - **Screen** `web/js/game/cottage-ui.js`: `drawRoom` (room.png when nothing changed; else the lit wall and floor
   layers, `game-art/cottage/room_shell.png` over them, curtains, rugs, hanging lights), `lightPixel` (room.py's dim()
   and glow() in JS), `furnitureOf` / `drawPiece` (floor pieces among habitat.js's furniture, walked round), `after`
-  (glow after dark, the mode's dots and the piece in hand), `mountDecor` (the Decorate button, bottom right, and the
+  (glow after dark, the mode's dots and the piece in hand), `mountDecor` (the Decorate button, in the `.habitat-bar` row above the scene since e0fa4a841, and the
   mode: tray role="dialog" with Floor / Wall / Window / Furniture tabs, Cancel / Done; a piece in hand has ◀▲▼▶, Turn,
   Put away, Put here; drag or tap on the canvas, mouse wheel turns, arrows / R / Delete / Escape), `carpenterStall`
   (market.js stall "carpenter", kept by the boatbuilder, only with the prototype). Old indoor decorations can be moved,
