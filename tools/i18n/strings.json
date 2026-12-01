@@ -19315,6 +19315,21 @@
   "f": "web/js/game/data.js"
  },
  {
+  "id": "a68635df",
+  "k": "The user jumps up, over shots and beams, and lands on the other creature. Get out from under the circle.",
+  "f": "web/js/game/data.js"
+ },
+ {
+  "id": "09f28b6c",
+  "k": "Sky orb",
+  "f": "web/js/game/data.js"
+ },
+ {
+  "id": "0f1c0631",
+  "k": "The user hops up out of reach and throws an orb from the top; it bursts on whatever it meets.",
+  "f": "web/js/game/data.js"
+ },
+ {
   "id": "388db1fb",
   "k": "The user digs underground and bursts up where it aimed. Watch the earth moving toward you.",
   "f": "web/js/game/data.js"
@@ -19392,11 +19407,6 @@
  {
   "id": "a62b81cb",
   "k": "Changes the ground under you or the other creature.",
-  "f": "web/js/game/data.js"
- },
- {
-  "id": "a36ef8ab",
-  "k": "Light",
   "f": "web/js/game/data.js"
  },
  {
@@ -24925,6 +24935,11 @@
   "f": "web/js/game/livebattle-ui.js"
  },
  {
+  "id": "a102956e",
+  "k": "Hold it to make it stronger.",
+  "f": "web/js/game/livebattle-ui.js"
+ },
+ {
   "id": "96129a87",
   "k": "Stunned",
   "f": "web/js/game/livebattle-ui.js"
@@ -24980,6 +24995,11 @@
   "f": "web/js/game/livebattle-ui.js"
  },
  {
+  "id": "6484803a",
+  "k": "Hold a move's button to make it stronger: a bigger hit, then a longer wait.",
+  "f": "web/js/game/livebattle-ui.js"
+ },
+ {
   "id": "5ec797f3",
   "k": "Dodge {0}: answer before your rival",
   "f": "web/js/game/livebattle-ui.js"
@@ -24987,6 +25007,11 @@
  {
   "id": "3df57032",
   "k": "Your rival",
+  "f": "web/js/game/livebattle-ui.js"
+ },
+ {
+  "id": "bc6880b3",
+  "k": "You attack: heavy",
   "f": "web/js/game/livebattle-ui.js"
  },
  {
@@ -25157,6 +25182,11 @@
  {
   "id": "e51f4099",
   "k": "{0} steps in!",
+  "f": "web/js/game/livebattle-ui.js"
+ },
+ {
+  "id": "84d298fc",
+  "k": "Heavy {0}",
   "f": "web/js/game/livebattle-ui.js"
  },
  {
@@ -25800,6 +25830,21 @@
   "f": "web/js/game/movepick.js"
  },
  {
+  "id": "13cf88b3",
+  "k": "Three attacking moves at most",
+  "f": "web/js/game/movesui.js"
+ },
+ {
+  "id": "64495ce0",
+  "k": "One move that isn't an attack",
+  "f": "web/js/game/movesui.js"
+ },
+ {
+  "id": "81513126",
+  "k": "Tap a move to see it or swap it. Up to three attacking moves and one other.",
+  "f": "web/js/game/movesui.js"
+ },
+ {
   "id": "eb10a5c1",
   "k": "Tap a move to see it or swap it. Keep at least one attacking move.",
   "f": "web/js/game/movesui.js"
@@ -25827,6 +25872,11 @@
  {
   "id": "34dbd5c4",
   "k": "Wait",
+  "f": "web/js/game/movesui.js"
+ },
+ {
+  "id": "bca04c17",
+  "k": "Held in a battle: power {0}, ready again in {1} s.",
   "f": "web/js/game/movesui.js"
  },
  {
@@ -32337,6 +32387,11 @@
  {
   "id": "bc0792d8",
   "k": "System",
+  "f": "web/js/pages/settings.js"
+ },
+ {
+  "id": "a36ef8ab",
+  "k": "Light",
   "f": "web/js/pages/settings.js"
  },
  {

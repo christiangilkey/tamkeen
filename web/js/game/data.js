@@ -453,6 +453,8 @@ export const LIVE_FORMS = {
   slash: { name: "Slash", text: "The user cuts straight through the other creature and out past it. Sidestep it." },
   throw: { name: "Throw", text: "The user rushes in, grabs the other creature and throws it: the landing hurts. Sidestep the rush." },
   skydive: { name: "Sky dive", text: "The user flies up out of reach and crashes down where it aimed. Get out from under the circle." },
+  leap: { name: "Leap", text: "The user jumps up, over shots and beams, and lands on the other creature. Get out from under the circle." },
+  skyorb: { name: "Sky orb", text: "The user hops up out of reach and throws an orb from the top; it bursts on whatever it meets." },
   burrow: { name: "Burrow", text: "The user digs underground and bursts up where it aimed. Watch the earth moving toward you." },
   orb: { name: "Orb", text: "The user gathers a ball of energy, then sends it slowly forward; it bursts on whatever it meets." },
   cone: { name: "Cone wave", text: "A wave fans out in front of the user. Step out of the cone or out of its reach." },
@@ -540,8 +542,9 @@ const LIVE_AIM_FORM = { line: "shot", column: "drop", burst: "burst", homing: "h
 // We need to rebalance them to be more fun, useful, and fair." Every attack keeps its own cooldown (no shared wait after a
 // move), and every attack is tuned so the damage it can be expected to do a second, once its chance of landing is
 // counted, is about the same: moves that reach far and are easy to land hit softer, moves that must be aimed well hit
-// harder (tools/game_sim/move-audit.mjs measures it). Every attack comes in three versions (VERSIONS): the same damage
-// a second, in fewer, bigger hits or more, smaller ones. Buying a move adds a way to fight, never strength.
+// harder (tools/game_sim/move-audit.mjs measures it). Every attack has a heavy version too (VERSIONS; the owner, 2026-12-01:
+// "hold to make it stronger"): hold its button and it hits about twice as hard, then waits about twice as long. Buying a
+// move adds a way to fight, never strength.
 export const V2_FORM_STATS = {
   ...LIVE_FORM_STATS,
   shot: { range: 220, speed: 330, r: 5 },            // a bolt: flies straight and fast, and has to land
@@ -564,7 +567,7 @@ export const LIVE_V2 = {
   quick_jab: { form: "shot", power: 25, cooldown: 1.4, range: 150, speed: 380 },
   trip: { form: "shot", power: 20, cooldown: 3.5 },
   // Easy to land from far away: soft.
-  seeker: { form: "homing", power: 20, cooldown: 2.4 }, startle: { form: "homing", power: 16, cooldown: 4 },
+  seeker: { form: "homing", power: 21, cooldown: 2.4 }, startle: { form: "homing", power: 16, cooldown: 4 },
   dawn_ray: { form: "beam", power: 30, cooldown: 2.6, width: 14 }, focus_beam: { form: "beam", power: 30, cooldown: 2.6, width: 14 },
   rockslide: { form: "drop", power: 25, cooldown: 2.6 }, thunderclap: { form: "drop", power: 25, cooldown: 2.6 },
   nightfall: { form: "drop", power: 25, cooldown: 2.6 }, night_strike: { form: "drop", power: 25, cooldown: 2.6 },
@@ -577,28 +580,56 @@ export const LIVE_V2 = {
   body_slam: { form: "slam", power: 37, cooldown: 3 }, slash_through: { form: "slash", power: 32, cooldown: 2.6 },
   pounce: { form: "slash", power: 25, cooldown: 1.4, range: 120 }, grapple_toss: { form: "throw", power: 43, cooldown: 4 },
   // Jumps: up out of reach of shots and beams, then down where the other creature was at the top of the jump.
-  leap: { form: "leap", power: 25, cooldown: 3 }, sky_dive: { form: "skydive", power: 41, cooldown: 4 },
+  leap: { form: "leap", power: 25, cooldown: 3 }, sky_dive: { form: "skydive", power: 44, cooldown: 4 },
   sky_orb: { form: "skyorb", power: 61, cooldown: 3.2 },
   // Hard to land: they hit hard.
-  burrow: { form: "burrow", power: 73, cooldown: 4, speed: 260 }, energy_orb: { form: "orb", power: 77, cooldown: 3.4, speed: 230 },
+  burrow: { form: "burrow", power: 68, cooldown: 4, speed: 260 }, energy_orb: { form: "orb", power: 77, cooldown: 3.4, speed: 230 },
   charge: { form: "slam", power: 95, cooldown: 5, range: 170, speed: 560, cast: 0.35 },
   thunderhead: { form: "beam", power: 89, cooldown: 5.5, width: 20, cast: 0.5 },
   meteor: { form: "drop", power: 84, cooldown: 6, r: 56, cast: 0.7 },
 };
-// The three versions of every attack (the owner: "a stronger version of each move with a much longer cooldown, and a
-// weaker version with a shorter cooldown"): the same damage a second, in bigger, rarer hits or smaller, quicker ones.
-// Up close (rings, cones, rushes: CLOSE) the chances to hit, not the cooldown, are what run out, so there the versions
-// change the power less (simulated: a Heavy ring at double power won 9 fights in 10 against a Light one).
+// The two versions of every attack (the owner asked for "a stronger version of each move with a much longer cooldown, and
+// a weaker version with a shorter cooldown", then chose, 2026-12-01: "hold to make it stronger"). A tap is the normal
+// version; holding the button (livebattle.js HOLD_S) the heavy one: about the same damage a second, in bigger, rarer hits.
+// Up close (rings, cones, rushes: CLOSE) the chances to hit, not the cooldown, are what run out, so there the heavy
+// version adds less power (simulated: a ring at double power won 9 fights in 10 against a weaker one).
 export const VERSIONS = {
-  light: { name: "Light", power: 0.5, cooldown: 0.5 },
   normal: { name: "Normal", power: 1, cooldown: 1 },
   heavy: { name: "Heavy", power: 2, cooldown: 2.1 },
 };
-const RUSHED = { light: 0.6, normal: 1, heavy: 1.7 };
-const CLOSE = { ring: { light: 0.75, normal: 1, heavy: 1.3 }, cone: RUSHED, slam: RUSHED, slash: RUSHED, throw: RUSHED, dash: RUSHED };
+// The heavy version by shape (or by move), where twice the power and 2.1 times the wait isn't fair. Tuned by simulation
+// (tools/game_sim/move-audit.mjs versions: a side that only taps against one that always holds wins about half, 45-55%):
+// holding costs a moment, a big hit that misses wastes a long wait, and up close a hit lands less often once the other
+// creature has seen the first one (there the heavy version adds less power and waits less).
+export const HEAVY_TUNE = {
+  shot: { power: 2, cooldown: 1.9 }, quick_jab: { power: 2, cooldown: 2.2 }, beam: { power: 2, cooldown: 1.8 },
+  burrow: { power: 2, cooldown: 1.8 }, orb: { power: 2, cooldown: 1.7 },
+  ring: { power: 1.7, cooldown: 1.9 }, cone: { power: 1.7, cooldown: 1.8 }, slam: { power: 1.7, cooldown: 1.6 },
+  slash: { power: 1.7, cooldown: 1.5 }, throw: { power: 1.7, cooldown: 1.4 }, dash: { power: 1.7, cooldown: 1.6 },
+};
+/** Whether a move has a heavy version: attacks, but not the two there for what they do to the other creature (Trip slows
+ * it, Startle cuts a wind-up short), nor the three that already wind up for a huge hit (Charge, Thunderhead, Meteor:
+ * simulated, holding them first only lost). */
+export const hasHeavy = (m) => !!m && m.kind === "attack" && m.style !== "delay" && m.style !== "interrupt" && m.style !== "charge";
 // Moves that aren't attacks, with the rebalanced moves (by style): heals give back a little less, and the ground and
 // power-ups are ready again sooner (simulated: heals won the most, ground moves the least, in the one slot they share).
 export const V2_SUPPORT = { heal: { power: 0.8 }, terrain: { cooldown: 6 }, power: { cooldown: 8 } };
+// A creature brings at most three attacks and one move that isn't an attack (the owner's pick, 2026-12-01): with every
+// attack on its own cooldown, more attacks meant more damage (simulated: four attacks won 63%, two attacks 36%).
+export const V2_ATTACKS = 3;
+/** (v2) The moves a creature brings: at most V2_ATTACKS attacks and one other move, in the order given (a fourth attack, or
+ * a second other move, stays behind). battle.js loadout fills a set in this shape for the player. */
+export function fitMoves(ids) {
+  let attacks = 0, others = 0;
+  return ids.filter((id) => {
+    const m = MOVES.find((x) => x.id === id);
+    if (!m) return false;
+    const isAttack = m.kind === "attack";
+    if (isAttack ? attacks >= V2_ATTACKS : others >= 1) return false;
+    if (isAttack) attacks++; else others++;
+    return true;
+  });
+}
 const MIN_COOLDOWN = 0.7;
 export const MAX_HIT_POWER = 130; // no one hit of any version stronger: about half a grown creature's health at most
 /** The rebalanced live form of a move (prototype "battle_moves_v2"): as liveMove, plus `power` (this version's). */
@@ -612,11 +643,12 @@ function liveMoveV2(m, version) {
   const stats = { ...V2_FORM_STATS[form], ...t };
   if (stats.speed) stats.speed *= LIVE_PACE;
   for (const k of ["warn", "rise", "fall", "last"]) if (stats[k]) stats[k] /= LIVE_PACE;
-  const v = VERSIONS[version] || VERSIONS.normal;
-  const k = CLOSE[form] ? CLOSE[form][VERSIONS[version] ? version : "normal"] : v.power;
+  const heavy = version === "heavy" && hasHeavy(m);
+  const v = heavy ? { ...VERSIONS.heavy, ...(HEAVY_TUNE[m.id] || HEAVY_TUNE[form] || {}) } : VERSIONS.normal;
+  const k = v.power;
   const rush = form === "dash" || form === "slam";
   return {
-    id: m.id, terrain: null, where: null, ...stats, form, version: VERSIONS[version] ? version : "normal",
+    id: m.id, terrain: null, where: null, ...stats, form, version: heavy ? "heavy" : "normal",
     // (a version that would hit harder than MAX_HIT_POWER hits that hard, and is ready again that much sooner)
     power: Math.round(Math.min(MAX_HIT_POWER, t.power * k)),
     cooldown: Math.max(MIN_COOLDOWN, Math.round(t.cooldown * v.cooldown * Math.min(1, MAX_HIT_POWER / (t.power * k)) * 10) / 10),
@@ -624,9 +656,13 @@ function liveMoveV2(m, version) {
   };
 }
 
+/** A move as it works in battles on this device now: the rebalanced move while prototype "battle_moves_v2" is on. */
+export const liveNow = (m) => liveMove(m, { v2: feature("battle_moves_v2") });
+/** An attack's power as battles use it now (the rebalanced moves' own numbers while that prototype is on). */
+export const powerNow = (m) => (feature("battle_moves_v2") ? liveMove(m, { v2: true }).power : m.power);
+
 /** How a move works in a live battle: {id, form, cooldown, windup (a charge's wind-up), range, ...form numbers, terrain}.
- * With `v2` (prototype "battle_moves_v2"), the rebalanced move, in `version` ("light", "normal" or "heavy"), with its
- * `power`. */
+ * With `v2` (prototype "battle_moves_v2"), the rebalanced move, in `version` ("normal" or "heavy"), with its `power`. */
 export function liveMove(m, { v2 = false, version = null } = {}) {
   if (v2) return liveMoveV2(m, version);
   const tuned = { ...(LIVE_TUNING[m.id] || {}), ...(LIVE_RESHAPE[m.id] && feature("move_variety") ? LIVE_RESHAPE[m.id] : {}) };

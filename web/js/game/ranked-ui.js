@@ -254,7 +254,7 @@ export async function startRankedBattle(match, vocab, refresh = () => {}) {
     // this player is the best, unless they switched that off in Settings; no harm if the server can't take it yet)
     if (feature("ranked_champion")) ranked.showcase(team, showTeamOn(state.status && state.status.settings)).catch(() => {});
     link = rankedLink({
-      host: match.host, seed: match.seed, team, cards: vocab.length, rival: { name }, transport,
+      host: match.host, seed: match.seed, team, cards: vocab.length, rival: { name }, transport, v2: feature("battle_moves_v2"),
       report: (said) => ranked.report(match.match, said).catch(() => null).finally(refresh),
       finish: async (said, lines) => { // the end card: the server's answer, once both have reported
         const line = document.createElement("div");

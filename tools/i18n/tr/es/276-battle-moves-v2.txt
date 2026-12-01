@@ -1,0 +1,11 @@
+a68635df	Tu criatura salta por encima de disparos y rayos y cae sobre la otra criatura. Sal de debajo del círculo.
+09f28b6c	Orbe celeste
+0f1c0631	Tu criatura salta fuera de alcance y lanza un orbe desde arriba; estalla contra lo primero que toca.
+a102956e	Mantenlo pulsado para hacerlo más fuerte.
+6484803a	Mantén pulsado el botón de un movimiento para hacerlo más fuerte: un golpe mayor y luego una espera más larga.
+bc6880b3	Atacas tú: pesado
+84d298fc	Pesado {0}
+13cf88b3	Tres movimientos de ataque como máximo
+64495ce0	Un movimiento que no sea de ataque
+81513126	Toca un movimiento para verlo o cambiarlo. Hasta tres movimientos de ataque y uno más.
+bca04c17	Mantenido en un combate: poder {0}, listo de nuevo en {1} s.

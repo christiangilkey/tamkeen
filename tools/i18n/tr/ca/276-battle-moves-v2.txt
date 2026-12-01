@@ -1,0 +1,11 @@
+a68635df	La criatura salta per sobre de trets i raigs i cau sobre l'altra criatura. Surt de sota el cercle.
+09f28b6c	Orbe celeste
+0f1c0631	La criatura fa un salt fora d'abast i llança un orbe des de dalt; esclata contra el primer que toca.
+a102956e	Mantén-lo premut per fer-lo més fort.
+6484803a	Mantén premut el botó d'un moviment per fer-lo més fort: un cop més gran i després una espera més llarga.
+bc6880b3	Ataques tu: pesant
+84d298fc	Pesant {0}
+13cf88b3	Tres moviments d'atac com a màxim
+64495ce0	Un moviment que no sigui d'atac
+81513126	Toca un moviment per veure'l o canviar-lo. Fins a tres moviments d'atac i un altre.
+bca04c17	Mantingut en un combat: poder {0}, a punt de nou en {1} s.

@@ -1,0 +1,11 @@
+a68635df	Molukso ang binuhat ibabaw sa mga tira ug silaw ug motugpa sa pikas nga binuhat. Pahawa sa ilalom sa lingin.
+09f28b6c	Bola sa Langit
+0f1c0631	Molukso ang binuhat nga dili maabot ug manglabay og bola gikan sa ibabaw; mobuto kini sa una nga maigo.
+a102956e	Pugngi og dugay aron molig-on.
+6484803a	Pugngi og dugay ang button sa usa ka lihok aron molig-on kini: mas dakong igo, unya mas dugay nga paghulat.
+bc6880b3	Ikaw ang moatake: bug-at
+84d298fc	Bug-at {0}
+13cf88b3	Hangtod tulo ka lihok nga pang-atake
+64495ce0	Usa ka lihok nga dili pang-atake
+81513126	I-tap ang usa ka lihok aron makita o ilisan kini. Hangtod tulo ka lihok nga pang-atake ug usa pa.
+bca04c17	Kon pugngan og dugay sa away: kusog {0}, andam pag-usab sulod sa {1} s.

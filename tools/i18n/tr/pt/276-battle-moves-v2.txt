@@ -1,0 +1,11 @@
+a68635df	A criatura salta por cima de disparos e raios e cai sobre a outra criatura. Saia de baixo do círculo.
+09f28b6c	Orbe celeste
+0f1c0631	A criatura salta para fora do alcance e lança um orbe lá de cima; ele explode no que tocar primeiro.
+a102956e	Segure para deixá-lo mais forte.
+6484803a	Segure o botão de um movimento para deixá-lo mais forte: um golpe maior e depois uma espera mais longa.
+bc6880b3	Você ataca: pesado
+84d298fc	Pesado {0}
+13cf88b3	No máximo três movimentos de ataque
+64495ce0	Um movimento que não seja de ataque
+81513126	Toque num movimento para vê-lo ou trocá-lo. Até três movimentos de ataque e mais um.
+bca04c17	Segurado numa batalha: poder {0}, pronto de novo em {1} s.

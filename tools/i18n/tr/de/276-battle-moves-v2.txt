@@ -1,0 +1,11 @@
+a68635df	Das Wesen springt über Schüsse und Strahlen hinweg und landet auf dem anderen Wesen. Raus aus dem Kreis.
+09f28b6c	Himmelskugel
+0f1c0631	Das Wesen hüpft außer Reichweite und wirft von oben eine Kugel; sie platzt an allem, was sie trifft.
+a102956e	Gedrückt halten, um ihn stärker zu machen.
+6484803a	Halte die Taste eines Angriffs gedrückt, um ihn stärker zu machen: ein größerer Treffer, danach eine längere Wartezeit.
+bc6880b3	Du greifst an: schwer
+84d298fc	Schwer {0}
+13cf88b3	Höchstens drei Angriffe
+64495ce0	Eine Fähigkeit, die kein Angriff ist
+81513126	Tippe auf eine Fähigkeit, um sie anzusehen oder zu tauschen. Bis zu drei Angriffe und eine weitere.
+bca04c17	Im Kampf gehalten: Stärke {0}, wieder bereit in {1} s.

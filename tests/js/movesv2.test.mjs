@@ -1,23 +1,26 @@
 // Run with: node --test tests/js/
 // The rebalanced battle moves (prototype "battle_moves_v2", livebattle.js `v2`): every attack has only its own cooldown,
-// three versions of each attack, a full beam, quicker drops, a cone that pushes back, jumps that aim until the top,
-// Leap and Sky Orb. Switched off, battles work exactly as before (the other battle tests).
+// a heavy version of each attack (hold the button), at most three attacks and one other move, a full beam, quicker drops,
+// a cone that pushes back, jumps that aim until the top, Leap and Sky Orb. Switched off, battles work exactly as before
+// (the other battle tests).
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { LIVE_V2, MAX_HIT_POWER, MOVES, VERSIONS, liveMove, moveById } from "../../web/js/game/data.js";
-import { rng } from "../../web/js/game/genome.js";
-import { RECOVER_S, TILE, V2_RECOVER, current, newLiveBattle, step, useNow, whyNot } from "../../web/js/game/livebattle.js";
+import { newGenome, rng } from "../../web/js/game/genome.js";
+import { knownMoves, loadout } from "../../web/js/game/battle.js";
+import { useMove, whyNot as slotWhy } from "../../web/js/game/movepick.js";
+import { HOLD_S, RECOVER_S, TILE, V2_RECOVER, current, fitMoves, input, newLiveBattle, step, useNow, view, whyNot } from "../../web/js/game/livebattle.js";
 
 const DT = 1 / 60;
 const at = (c, r) => ({ x: c * TILE + 8, y: r * TILE + 8 });
-const mk = (type, moves, versions = {}) => ({ name: "", look: { species: "biped", beast: "test", type }, type, max: 400, hp: 400, atk: 20, def: 20, spd: 20, moves, heals: 2, versions });
+const mk = (type, moves) => ({ name: "", look: { species: "biped", beast: "test", type }, type, max: 400, hp: 400, atk: 20, def: 20, spd: 20, moves, heals: 2 });
 function field(cols = 34, rows = 13, me = at(4, 6), foe = at(12, 6)) {
   const tiles = [];
   for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) tiles.push("grass");
   return { seed: 1, theme: "meadow", cols, rows, width: cols * TILE, height: rows * TILE, base: "grass", tiles, props: [], propTiles: tiles.map(() => null), starts: { me, foe } };
 }
-function duel(moves, { foeAt = at(12, 6), foeMoves = ["tackle"], v2 = true, versions = {} } = {}) {
-  const b = newLiveBattle({ mine: [mk("ember", moves, versions)], theirs: [mk("grove", foeMoves)], map: field(34, 13, at(4, 6), foeAt), rand: rng(5), v2 });
+function duel(moves, { foeAt = at(12, 6), foeMoves = ["tackle"], v2 = true } = {}) {
+  const b = newLiveBattle({ mine: [mk("ember", moves)], theirs: [mk("grove", foeMoves)], map: field(34, 13, at(4, 6), foeAt), rand: rng(5), v2 });
   b.ai.foe = null; // the rival stands still unless a test moves it
   return b;
 }
@@ -45,19 +48,16 @@ test("every attack has a rebalanced shape, power and cooldown; the two jumps are
   assert.equal(liveMove(moveById("sky_orb"), { v2: true }).form, "skyorb");
 });
 
-test("three versions: light hits softer and is ready sooner, heavy the other way; no version hits past the cap", () => {
+test("two versions: the heavy one hits about twice as hard and waits about twice as long; none hits past the cap", () => {
   const m = moveById("cinder");
-  const [l, n, h] = ["light", "normal", "heavy"].map((version) => liveMove(m, { v2: true, version }));
-  assert.ok(l.power < n.power && n.power < h.power);
-  assert.ok(l.cooldown < n.cooldown && n.cooldown < h.cooldown);
-  assert.equal(l.power, Math.round(n.power * VERSIONS.light.power));
+  const [n, h] = ["normal", "heavy"].map((version) => liveMove(m, { v2: true, version }));
+  assert.ok(n.power < h.power && n.cooldown < h.cooldown);
   assert.equal(h.power, Math.round(n.power * VERSIONS.heavy.power));
   // about the same damage a second, a long way off
-  assert.ok(Math.abs(l.power / l.cooldown - n.power / n.cooldown) / (n.power / n.cooldown) < 0.1);
   assert.ok(Math.abs(h.power / h.cooldown - n.power / n.cooldown) / (n.power / n.cooldown) < 0.1);
   for (const x of MOVES.filter((mm) => mm.kind === "attack")) assert.ok(liveMove(x, { v2: true, version: "heavy" }).power <= MAX_HIT_POWER, x.id);
-  // an unknown version is the normal one
-  assert.equal(liveMove(m, { v2: true, version: "huge" }).power, n.power);
+  // any other version is the normal one
+  for (const other of ["light", "huge", null]) assert.equal(liveMove(m, { v2: true, version: other }).power, n.power);
 });
 
 test("each attack has only its own cooldown: another ready attack can go almost at once", () => {
@@ -75,12 +75,62 @@ test("each attack has only its own cooldown: another ready attack can go almost 
   assert.equal(current(old, "me").recover, RECOVER_S);
 });
 
-test("a creature's chosen versions are used, and anything else is dropped", () => {
-  const b = duel(["cinder", "wildfire"], { versions: { cinder: "heavy", wildfire: "giant", tackle: "light" } });
+test("holding a move's button makes it heavy: it shows on the creature, and the move waits its heavy cooldown", () => {
+  const b = duel(["cinder", "guard"]);
   const f = current(b, "me");
-  assert.deepEqual(f.versions, { cinder: "heavy" });
-  useNow(b, "me", "cinder");
-  assert.equal(f.cd.cinder, liveMove(moveById("cinder"), { v2: true, version: "heavy" }).cooldown);
+  input(b, { hold: "cinder" });
+  assert.equal(view(b).me.hold.move, "cinder");
+  run(b, HOLD_S);
+  assert.equal(view(b).me.hold.t, 1, "held long enough");
+  input(b, { attack: "cinder", heavy: true });
+  const ev = run(b, DT);
+  assert.equal(kinds(ev, "attack")[0].heavy, true);
+  assert.equal(f.hold, null, "let go");
+  const heavyCd = liveMove(moveById("cinder"), { v2: true, version: "heavy" }).cooldown;
+  assert.ok(Math.abs(f.cd.cinder - heavyCd) < 0.05, "it waits the heavy cooldown");
+  assert.equal(view(b).moves.find((m) => m.id === "cinder").total, heavyCd, "the button's clock runs from the heavy cooldown");
+  const hit = kinds(run(b, 1.5), "hit")[0];
+  // a tap: the normal version
+  const n = duel(["cinder", "guard"]);
+  input(n, { attack: "cinder" });
+  assert.equal(kinds(run(n, DT), "attack")[0].heavy, undefined);
+  assert.ok(Math.abs(current(n, "me").cd.cinder - liveMove(moveById("cinder"), { v2: true }).cooldown) < 0.05);
+  const nHit = kinds(run(n, 1.5), "hit")[0];
+  assert.ok(hit.dmg > nHit.dmg * 1.6, `heavy ${hit.dmg} against ${nHit.dmg}`);
+  // only attacks have a heavy version, and only with the rebalanced moves
+  input(b, { hold: "guard" });
+  assert.equal(f.hold, null);
+  const old = duel(["cinder"], { v2: false });
+  input(old, { hold: "cinder" });
+  assert.equal(current(old, "me").hold, null);
+  input(old, { attack: "cinder", heavy: true });
+  run(old, DT);
+  assert.ok(Math.abs(current(old, "me").cd.cinder - liveMove(moveById("cinder")).cooldown) < 0.05);
+});
+
+test("the computer holds now and then for a heavy hit, and waits the hold out first", () => {
+  const b = newLiveBattle({ mine: [mk("ember", ["tackle"])], theirs: [mk("grove", ["cinder"])], map: field(34, 13, at(4, 6), at(12, 6)), rand: rng(9), v2: true,
+    brain: { heavy: 1, eager: 1, dodge: 0 } });
+  b.ai.me = null;
+  let held = 0, heavy = 0, normal = 0;
+  for (let t = 0; t < 8; t += DT) {
+    if (current(b, "foe").hold) held += DT;
+    for (const e of step(b, DT)) if (e.kind === "attack" && e.side === "foe") { if (e.heavy) heavy++; else normal++; }
+  }
+  assert.ok(heavy >= 1, "it went heavy");
+  assert.equal(normal, 0, "every time, with heavy always chosen");
+  assert.ok(held >= heavy * HOLD_S - 0.05, `held ${held.toFixed(2)} s for ${heavy}`);
+});
+
+test("a creature brings at most three attacks and one other move", () => {
+  assert.deepEqual(fitMoves(["guard", "cinder", "wildfire", "zap", "tackle"]), ["guard", "cinder", "wildfire", "zap"]);
+  assert.deepEqual(fitMoves(["cinder", "guard", "mend", "zap"]), ["cinder", "guard", "zap"]);
+  assert.deepEqual(fitMoves(["cinder", "zap", "tackle", "wildfire"]), ["cinder", "zap", "tackle"]);
+  const b = duel(["cinder", "zap", "tackle", "wildfire"]);
+  assert.deepEqual(current(b, "me").moves, ["cinder", "zap", "tackle"]);
+  assert.deepEqual(view(b).moves.map((m) => m.id), ["cinder", "zap", "tackle"]);
+  // switched off: four attacks, as before
+  assert.deepEqual(current(duel(["cinder", "zap", "tackle", "wildfire"], { v2: false }), "me").moves, ["cinder", "zap", "tackle", "wildfire"]);
 });
 
 test("a beam is a full beam held for a moment: stepping into it while it lasts still gets hit", () => {
@@ -159,8 +209,46 @@ test("a sky orb hops straight up, throws an orb at the top and lands where it wa
 });
 
 test("without the switch, the new moves and versions change nothing", () => {
-  const b = duel(["cinder"], { v2: false, versions: { cinder: "heavy" } });
-  useNow(b, "me", "cinder");
+  const b = duel(["cinder"], { v2: false });
+  useNow(b, "me", "cinder", 1, "heavy");
   assert.equal(current(b, "me").cd.cinder, liveMove(moveById("cinder")).cooldown);
   assert.equal(b.v2, false);
+});
+
+test("the move list keeps three attacks and one other move", () => {
+  const slots = ["cinder", "zap", "tackle", "guard"];
+  const v2 = { v2: true };
+  assert.equal(slotWhy(slots, "wildfire", null, v2), "full", "no free place: ask which to replace");
+  assert.equal(slotWhy(slots, "wildfire", 3, v2), "attacks", "in the guard's place it would make four attacks");
+  assert.equal(slotWhy(slots, "wildfire", 0, v2), "", "an attack for an attack");
+  assert.equal(slotWhy(slots, "mend", 0, v2), "other", "two moves that aren't attacks");
+  assert.equal(slotWhy(slots, "mend", 3, v2), "", "one other for another");
+  assert.equal(slotWhy(["cinder", "zap", "guard"], "tackle", null, v2), "", "room for a third attack");
+  assert.equal(slotWhy(["cinder", "zap", "guard"], "mend", null, v2), "full", "but not a second other move");
+  assert.deepEqual(useMove(slots, "wildfire", 3, v2).slots, slots, "refused: nothing changes");
+  assert.equal(slotWhy(slots, "wildfire", 3), "", "without the rebalanced moves, any mix");
+});
+
+test("a creature's set is filled in the new shape: its picks that fit, its strongest attacks, then a guard or heal", () => {
+  globalThis.localStorage = { getItem: (k) => (k === "tamkeenPrototype" ? "1" : null), setItem() {}, removeItem() {} };
+  try {
+    const state = { tags: [], attacks: ["quick_jab", "seeker", "mend", "leap"] };
+    const g = { ...newGenome(5, "ember"), growth: 1 };
+    const known = knownMoves(state, g).map((m) => m.id);
+    g.moves = ["cinder", "wildfire", "leap", "seeker"]; // four attacks: the fourth stays behind, and a guard or heal comes in
+    const set = loadout(state, g);
+    assert.deepEqual(set.slice(0, 3), ["cinder", "wildfire", "leap"]);
+    assert.equal(set.length, 4);
+    assert.ok(["guard", "mend"].includes(set[3]), set[3]);
+    g.moves = ["guard", "mend"]; // two others: one stays, and three attacks come in
+    const set2 = loadout(state, g);
+    assert.equal(set2[0], "guard");
+    assert.equal(set2.filter((id) => moveById(id).kind === "attack").length, 3);
+    assert.ok(!set2.includes("mend"));
+    for (const id of [...set, ...set2]) assert.ok(known.includes(id), `${id} is one it knows`);
+  } finally { delete globalThis.localStorage; }
+  // switched off: four moves, any mix
+  const state = { tags: [], attacks: ["quick_jab", "seeker", "leap"] };
+  const g = { ...newGenome(5, "ember"), growth: 1, moves: ["cinder", "wildfire", "leap", "seeker"] };
+  assert.deepEqual(loadout(state, g), ["cinder", "wildfire", "leap", "seeker"]);
 });

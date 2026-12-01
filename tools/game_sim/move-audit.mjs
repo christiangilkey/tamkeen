@@ -3,9 +3,13 @@
 //   node tools/game_sim/move-audit.mjs duels [fights a pair = 12] [skill = 0.7]
 //       every attack move against every other, one move each, the same creature on both sides (no elements, no
 //       ground bonus that only one has): which moves win, and each move's uses, hit rate and damage a second
-//   node tools/game_sim/move-audit.mjs mixed [fights = 2000] [skill = 0.7]
+//   node tools/game_sim/move-audit.mjs mixed [fights = 2000] [skill = 0.7] [--slots 3+1]
 //       random teams of creatures with random elements and four random moves each (as players pick them): each
-//       move's and element's win rate, uses, hit rate and damage
+//       move's and element's win rate, uses, hit rate and damage; with --v2, each side holds for heavy hits never,
+//       sometimes or always (its win rate shown as "taps", "mixed" and "holds")
+//   node tools/game_sim/move-audit.mjs versions [fights = 30] [skill = 0.7]
+//       (v2) each attack alone, a side that only taps against a side that always holds for the heavy version
+//   add --v2 for the rebalanced moves (prototype "battle_moves_v2")
 //
 // Both sides play with the same brain (brainOf(skill)) and answer 95% of their questions right; a question freezes the
 // world, so it costs no battle time. Prints a table (and writes JSON next to it with --json <file>).
@@ -27,16 +31,18 @@ const K = 1.5; // a grown creature's strength next to its body plan's base numbe
 export const ATTACKS = MOVES.filter((m) => m.kind === "attack").map((m) => m.id);
 export const OTHERS = MOVES.filter((m) => m.kind !== "attack").map((m) => m.id);
 
-function creature(species, type, moves, versions = {}) {
+function creature(species, type, moves) {
   const s = BODY[species];
-  return { versions, name: "", look: { species }, species, type, max: Math.round(s.hp * K), hp: Math.round(s.hp * K), atk: s.atk * K, def: s.def * K, spd: s.spd, moves, heals: 2 };
+  return { name: "", look: { species }, species, type, max: Math.round(s.hp * K), hp: Math.round(s.hp * K), atk: s.atk * K, def: s.def * K, spd: s.spd, moves, heals: 2 };
 }
 
-/** Play one battle to the end; returns {won, time, over, stats} (stats per side: move -> {uses, hits, misses, dmg}). */
-export function fight(mine, theirs, seed, { skill = 0.7, cols = 90, rows = 54, v2 = false } = {}) {
+/** Play one battle to the end; returns {won, time, over, stats} (stats per side: move -> {uses, hits, misses, dmg}).
+ * `heavy` {me, foe}: how often each side holds for the heavy version (v2; brainOf's 0.3 when not given). */
+export function fight(mine, theirs, seed, { skill = 0.7, cols = 90, rows = 54, v2 = false, heavy = null } = {}) {
   const rand = rng(seed);
   const map = generateMap(seed, { cols, rows });
   const b = newLiveBattle({ mine, theirs, map, rand, auto: true, autoSkill: skill, foeForm: RIGHT, brain: brainOf(skill), ask: () => QUESTION, v2 });
+  if (heavy) { b.brain.me.heavy = heavy.me; b.brain.foe.heavy = heavy.foe; }
   const stats = { me: {}, foe: {} };
   const of = (side, move) => (stats[side][move] ||= { uses: 0, hits: 0, misses: 0, dmg: 0 });
   const take = (events) => {
@@ -75,27 +81,27 @@ export function duels(n = 12, skill = 0.7, ids = ATTACKS, opts = {}) {
   return per;
 }
 
-/** Each attack's three versions against each other (v2): light against normal, normal against heavy, light against heavy. */
+/** (v2) Each attack alone, the same creature on both sides: one side only taps (normal), the other always holds for the
+ * heavy version. Returns {moveId: share of fights the holder won}. */
 export function versionDuels(n = 30, skill = 0.7, ids = ATTACKS, opts = {}) {
   const out = {};
   let seed = 4242;
-  const pairs = [["light", "normal"], ["normal", "heavy"], ["light", "heavy"]];
   for (const id of ids) {
-    const w = { light: 0, normal: 0, heavy: 0, games: { light: 0, normal: 0, heavy: 0 } };
-    for (const [x, y] of pairs) for (let k = 0; k < n; k++) {
-      const flip = k % 2 === 1;
-      const a = flip ? y : x, c = flip ? x : y;
-      const r = fight([creature("biped", null, [id], { [id]: a })], [creature("biped", null, [id], { [id]: c })], (seed += 11), { skill, v2: true, ...opts });
-      w.games[a]++; w.games[c]++;
-      if (r.won === null) { w[a] += 0.5; w[c] += 0.5; } else if (r.won) w[a]++; else w[c]++;
+    let held = 0;
+    for (let k = 0; k < n; k++) {
+      const holderMe = k % 2 === 0;
+      const r = fight([creature("biped", null, [id])], [creature("biped", null, [id])], (seed += 11),
+        { skill, v2: true, heavy: { me: holderMe ? 1 : 0, foe: holderMe ? 0 : 1 }, ...opts });
+      held += r.won === null ? 0.5 : r.won === holderMe ? 1 : 0;
     }
-    out[id] = { light: w.light / w.games.light, normal: w.normal / w.games.normal, heavy: w.heavy / w.games.heavy };
+    out[id] = held / n;
   }
   return out;
 }
 
 /** Random teams of three creatures with random elements, body plans and four moves each. `slots` "any": any four
- * (about one in three not an attack); "3+1": three attacks and one other. With v2, each attack in a random version. */
+ * (about one in three not an attack); "3+1": three attacks and one other. With v2, each side holds for heavy hits never
+ * ("taps"), sometimes ("mixed", the computer's usual) or always ("holds"). */
 export function mixed(n = 2000, skill = 0.7, { slots = "any", ...opts } = {}) {
   const per = {}, el = {}, ver = {};
   let time = 0;
@@ -108,19 +114,19 @@ export function mixed(n = 2000, skill = 0.7, { slots = "any", ...opts } = {}) {
       else while (moves.size < 4) moves.add(rand() < 0.3 ? pick(rand, OTHERS) : pick(rand, ATTACKS));
       if (![...moves].some((id) => moveById(id).kind === "attack")) moves.add("tackle");
       const ids = [...moves].slice(0, 4);
-      const versions = {};
-      if (opts.v2) for (const id of ids) versions[id] = pick(rand, ["light", "normal", "heavy"]);
-      return creature(pick(rand, Object.keys(BODY)), pick(rand, TYPES), ids, versions);
+      return creature(pick(rand, Object.keys(BODY)), pick(rand, TYPES), ids);
     });
     const mine = team(), theirs = team();
-    const r = fight(mine, theirs, 5000 + k * 17, { skill, ...opts });
+    const STYLES = { taps: 0, mixed: 0.3, holds: 1 };
+    const style = { me: pick(rand, Object.keys(STYLES)), foe: pick(rand, Object.keys(STYLES)) };
+    const r = fight(mine, theirs, 5000 + k * 17, { skill, ...(opts.v2 ? { heavy: { me: STYLES[style.me], foe: STYLES[style.foe] } } : {}), ...opts });
     time += r.time;
     add(per, r.stats.me); add(per, r.stats.foe);
     for (const [t, side] of [[mine, "me"], [theirs, "foe"]]) {
       const won = r.won === null ? 0.5 : (side === "me") === r.won ? 1 : 0;
       for (const ids of new Set(t.flatMap((c) => c.moves))) { const s = row(per, ids); s.games++; s.wins += won; s.time += r.time; }
       for (const ty of new Set(t.map((c) => c.type))) { const s = (el[ty] ||= { wins: 0, games: 0 }); s.games++; s.wins += won; }
-      if (opts.v2) for (const c of t) for (const id of c.moves) if (moveById(id).kind === "attack") { const s = (ver[c.versions[id]] ||= { wins: 0, games: 0 }); s.games++; s.wins += won; }
+      if (opts.v2) { const s = (ver[style[side]] ||= { wins: 0, games: 0 }); s.games++; s.wins += won; }
       const nAtk = Math.round(t.reduce((a, c) => a + c.moves.filter((id) => moveById(id).kind === "attack").length, 0) / 3);
       const s = (ver[`${nAtk} attacks`] ||= { wins: 0, games: 0 }); s.games++; s.wins += won;
     }
@@ -160,8 +166,8 @@ if (process.argv[1] && process.argv[1].endsWith("move-audit.mjs")) {
     Object.assign(out, { el, ver, time });
   } else if (mode === "versions") {
     out = versionDuels(Number(nArg) || 30, skill);
-    console.log(`Each attack's versions against each other, ${Number(nArg) || 30} fights a pair, skill ${skill}\nmove            light normal heavy`);
-    for (const [id, w] of Object.entries(out)) console.log(`${id.padEnd(15)} ${[w.light, w.normal, w.heavy].map((x) => (Math.round(x * 100) + "%").padStart(6)).join(" ")}`);
+    console.log(`Each attack alone, a side that only taps against one that always holds for heavy, ${Number(nArg) || 30} fights, skill ${skill}\nmove            holder won`);
+    for (const [id, w] of Object.entries(out)) console.log(`${id.padEnd(15)} ${(Math.round(w * 100) + "%").padStart(6)}`);
   } else {
     out = table(duels(Number(nArg) || 12, skill, ATTACKS, { v2 }), `One move each, ${tag}, every pair ${Number(nArg) || 12} times, skill ${skill}`, v2);
     console.log(out.text);

@@ -21,7 +21,7 @@ const genome = (seed, type) => ({ ...newGenome(seed, type), growth: 0.9, loadout
 const asker = (who) => { let n = 0; return () => ({ uid: `${who}${++n}`, prompt: "palabra", sentence: "", options: ["right", "b", "c", "d"], answer: 0, reverse: false }); };
 
 /** Two links on one stand-in channel, one clock. `cut` stops what one side sends from arriving. */
-function pair({ hostTeam = [genome(11, "ember")], guestTeam = [genome(22, "tide")] } = {}) {
+function pair({ hostTeam = [genome(11, "ember")], guestTeam = [genome(22, "tide")], v2 = { host: false, guest: false } } = {}) {
   const clock = { t: 100 };
   const queues = { host: [], guest: [] }; // what is on its way TO each side
   const cut = { host: false, guest: false }; // true: what this side sends is lost
@@ -35,7 +35,7 @@ function pair({ hostTeam = [genome(11, "ember")], guestTeam = [genome(22, "tide"
   });
   const reports = { host: [], guest: [] };
   const closed = { host: [], guest: [] };
-  const make = (me, them, team, host) => rankedLink({ host, seed: 5, team, cards: host ? 900 : 300, rival: { name: them }, transport: transport(me, them),
+  const make = (me, them, team, host) => rankedLink({ host, seed: 5, team, cards: host ? 900 : 300, rival: { name: them }, transport: transport(me, them), v2: v2[me],
     now: () => clock.t, makeMap: field, rand: () => 0.5,
     report: async (said) => { reports[me].push(said); }, finish: async (said) => { reports[me].push(said); } });
   const host = make("host", "guest", hostTeam, true);
@@ -332,4 +332,22 @@ test("teams come only from what the game can make: a sent team is checked as a f
 test("the host's own remoteAnswer does nothing in a battle against the computer", () => {
   const b = { remote: false, quiz: { side: "me" } };
   assert.deepEqual(remoteAnswer(b, true), []);
+});
+
+test("the rebalanced moves only when both apps have them on; a held move from the guest arrives heavy", async () => {
+  for (const [host, guest, on] of [[true, true, true], [true, false, false], [false, true, false], [false, false, false]]) {
+    const p = await started({ v2: { host, guest } });
+    try {
+      assert.equal(p.hb.v2, on, `host ${host}, guest ${guest}`);
+      assert.equal(p.gb.v2, on, "both devices make the same battle");
+    } finally { stopAll(p); }
+  }
+  const p = await started({ v2: { host: true, guest: true }, guestTeam: [{ ...genome(22, "tide"), loadout: ["cinder", "zap", "tackle", "pebble"] }] });
+  try {
+    assert.deepEqual(current(p.hb, "foe").moves, ["cinder", "zap", "tackle"], "three attacks at most, on the host");
+    assert.deepEqual(current(p.gb, "me").moves, ["cinder", "zap", "tackle"], "and on the guest");
+    p.guest.engine.input(p.gb, { attack: "cinder", heavy: true });
+    p.run(0.2);
+    assert.ok(p.hb.quiz && p.hb.quiz.side === "foe" && p.hb.quiz.version === "heavy", "the host's question is for a heavy attack");
+  } finally { stopAll(p); }
 });

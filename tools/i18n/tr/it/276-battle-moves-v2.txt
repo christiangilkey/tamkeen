@@ -1,0 +1,11 @@
+a68635df	La creatura salta sopra colpi e raggi e ricade sull'altra creatura. Esci da sotto il cerchio.
+09f28b6c	Sfera celeste
+0f1c0631	La creatura salta fuori portata e lancia una sfera dall'alto; esplode su ciò che tocca per primo.
+a102956e	Tienilo premuto per renderlo più forte.
+6484803a	Tieni premuto il pulsante di una mossa per renderla più forte: un colpo più grande, poi un'attesa più lunga.
+bc6880b3	Attacchi tu: pesante
+84d298fc	Pesante {0}
+13cf88b3	Al massimo tre mosse d'attacco
+64495ce0	Una mossa che non sia d'attacco
+81513126	Tocca una mossa per vederla o cambiarla. Fino a tre mosse d'attacco e un'altra.
+bca04c17	Tenuta premuta in battaglia: potenza {0}, di nuovo pronta in {1} s.

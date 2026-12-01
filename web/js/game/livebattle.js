@@ -25,7 +25,7 @@
 //
 // World units are pixels (a tile is 16x16). A creature's x, y is the point between its feet.
 
-import { LIVE_PACE, MOVES, liveMove, matchup, moveById } from "./data.js";
+import { LIVE_PACE, MOVES, fitMoves, hasHeavy, liveMove, matchup, moveById } from "./data.js";
 import { rng } from "./genome.js";
 import { battleWords, pickQuestion } from "./rules.js";
 import * as battlemap from "./battlemap.js";
@@ -47,6 +47,7 @@ export const DAMAGE = 0.6;          // a move's power times this, times attack o
 export const RECOVER_S = 1.5;       // after any move, this long before another can start (any of the four)
 export const V2_RECOVER = 0.3;      // with the rebalanced moves (v2): every attack has only its own cooldown; this is the move's moment
 export const V2_DAMAGE = 0.6;       // ...and, as more attacks go off, each does this share of the damage: battles last about as long
+export const HOLD_S = 0.4;          // (v2) a move's button held this long: its heavy version (the owner: "hold to make it stronger")
 export const GRACE_S = 0.8;         // a creature that has just stepped in can't be hit for this long
 export const FAINT_S = 0.9;         // a fainted creature's next steps in after this
 /** How much of the arena the player sees round their creature (world px; the screen passes its own camera's,
@@ -138,30 +139,27 @@ const inSight = (b, p, o) => Math.abs(p.x - o.x) <= b.sight.w / 2 - 30 && Math.a
 const away = (f) => !!(f.air || f.under);
 const RUSH = new Set(["dash", "slam", "slash", "throw"]); // forms where the user itself rushes at the rival
 const JUMPS = new Set(["leap", "skyorb", "skydive"]); // forms that take the user up out of reach of shots and beams
-/** A move as it works for this creature in this battle: the rebalanced move in the creature's chosen version (v2). */
-const lmOf = (b, f, id) => liveMove(moveById(id), { v2: !!b.v2, version: b.v2 && f && f.versions ? f.versions[id] : null });
-const VERSION_IDS = new Set(["light", "normal", "heavy"]);
-/** A creature's versions of its moves, checked: {moveId: "light" | "heavy"} (normal is left out). */
-function cleanVersions(v, moves) {
-  const out = {};
-  if (v && typeof v === "object") for (const id of moves) if (typeof v[id] === "string" && VERSION_IDS.has(v[id]) && v[id] !== "normal") out[id] = v[id];
-  return out;
-}
+/** A move as it works in this battle: the rebalanced move (v2), in its heavy version when `version` is "heavy". */
+const lmOf = (b, f, id, version = null) => liveMove(moveById(id), { v2: !!b.v2, version: b.v2 && version === "heavy" ? "heavy" : null });
+/** The version a use of a move goes in: "heavy" (held, v2, an attack) or null (the normal one). */
+const versionOf = (b, id, version) => (b.v2 && version === "heavy" && hasHeavy(moveById(id)) ? "heavy" : null);
+export { fitMoves }; // (v2: at most three attacks and one other move, data.js)
 const touching = (a, c, pad = 0) => ((c.x - a.x) / (2 * BODY.rx + pad)) ** 2 + ((c.y - a.y) / (2 * BODY.ry + pad)) ** 2 <= 1;
 
 // ---------- starting ----------
-function liveFighter(f, side, index, scale) {
+function liveFighter(f, side, index, scale, v2 = false) {
   const k = Number.isFinite(scale) && scale > 0 ? Math.min(2, scale) : 1;
   const look = f.look || {};
   const max = Math.max(1, Math.round((f.max || f.hp || 100) * k));
-  const moves = (Array.isArray(f.moves) ? f.moves : []).filter((id) => MOVES.some((m) => m.id === id)).slice(0, 4);
+  const known = (Array.isArray(f.moves) ? f.moves : []).filter((id) => MOVES.some((m) => m.id === id)).slice(0, 4);
+  const moves = v2 ? fitMoves(known) : known;
   return { side, index, name: f.name || "", look, type: f.type, species: look.species || f.species || null, max,
            hp: f.hp < f.max ? Math.max(1, Math.round(f.hp * k)) : max, atk: (f.atk || 20) * k, def: (f.def || 20) * k, spd: f.spd || 20,
-           moves: moves.length ? moves : ["tackle"], versions: cleanVersions(f.versions, moves), heals: Number.isFinite(f.heals) ? f.heals : 2, hungry: !!f.hungry,
-           x: 0, y: 0, vx: 0, vy: 0, face: side === "me" ? 1 : -1, cd: {}, recover: 0, guard: 0, guardLeft: 0, boost: 0, boostMult: 1, boostLeft: 0,
+           moves: moves.length ? moves : ["tackle"], heals: Number.isFinite(f.heals) ? f.heals : 2, hungry: !!f.hungry,
+           x: 0, y: 0, vx: 0, vy: 0, face: side === "me" ? 1 : -1, cd: {}, cdOf: {}, hold: null, recover: 0, guard: 0, guardLeft: 0, boost: 0, boostMult: 1, boostLeft: 0,
            haste: 0, slow: 0, stun: 0, grace: 0, charging: null, dash: null, act: null, stride: 0, tick: 0, speed: 0, groundHealed: 0, fainted: false };
 }
-const newControl = () => ({ move: null, dest: null, path: null, attack: null, stuck: 0, tries: 0, open: null, aim: null });
+const newControl = () => ({ move: null, dest: null, path: null, attack: null, heavy: false, stuck: 0, tries: 0, open: null, aim: null });
 const newAi = () => ({ think: 0, replan: 0, dodgeUntil: 0, lastMove: 0 });
 
 /**
@@ -178,11 +176,12 @@ const newAi = () => ({ think: 0, replan: 0, dodgeUntil: 0, lastMove: 0 });
  *   heal      chance it heals when low
  *   extras    chance a thought goes on a guard, power-up or terrain move
  *   fast      chance a move of the rival's counts as a fast answer (stronger, and its combo grows)
+ *   heavy     (v2) chance it holds an attack for its heavy version (more often when the other creature is easy to hit)
  */
 export function brainOf(skill = 0.7, over = null) {
   const k = Math.max(0, Math.min(1, Number(skill) || 0));
   const base = { react: 0.2 + (1 - k) * 0.2, dodge: 0.15 + 0.6 * k, eager: 0.5 + 0.4 * k, pick: 0.7, types: 1, ground: 1, lead: 0,
-                 interrupt: 0.8, heal: 0.6, extras: 0.12, fast: 0.4 };
+                 interrupt: 0.8, heal: 0.6, extras: 0.12, fast: 0.4, heavy: 0.3 };
   if (over && typeof over === "object") for (const key of Object.keys(base)) if (Number.isFinite(over[key])) base[key] = over[key];
   return base;
 }
@@ -206,6 +205,8 @@ export function brainOf(skill = 0.7, over = null) {
  *   remote        the rival is a person on another device (rankedlive.js): no computer plays it; its controls come
  *                 through input(b, cmd, "foe") and its answers through remoteAnswer
  *   aimMoment     false: no aim moment after a right answer (aiming still points the moves)
+ *   v2            the rebalanced moves (prototype "battle_moves_v2"): own cooldowns, held moves go heavy (HOLD_S), at most
+ *                 three attacks and one other move (fitMoves), the new shapes (data.js LIVE_V2)
  */
 export function newLiveBattle({ mine, theirs, map = null, mode = "wild", wordMode = "last100", cards = {}, ask = null, words = null, game = null,
   foeForm = 0.7, rival = null, rule = null, rand = Math.random, ground = DEFAULT_GROUND, auto = false, autoSkill = 0.7, sight = SIGHT,
@@ -217,7 +218,7 @@ export function newLiveBattle({ mine, theirs, map = null, mode = "wild", wordMod
     v2: !!v2, mode, rule, rival, wordMode: wm, rand, ground, sight: sightOf(sight), foeForm: Math.max(0.35, Math.min(0.95, Number(foeForm) || 0.7)), autoSkill,
     quizS: Math.max(2, Math.min(10, Number(quizSeconds) || QUIZ_S)),
     map: { ...arena, tiles: arena.tiles.slice(), under: Array.isArray(arena.under) ? arena.under.slice() : arena.under }, // terrain moves repaint the copy
-    mine: mine.map((f, i) => liveFighter(f, "me", i, scale("me"))), theirs: theirs.map((f, i) => liveFighter(f, "foe", i, scale("foe"))),
+    mine: mine.map((f, i) => liveFighter(f, "me", i, scale("me"), !!v2)), theirs: theirs.map((f, i) => liveFighter(f, "foe", i, scale("foe"), !!v2)),
     me: 0, foe: 0, time: 0, over: false, won: null, brink: false, combo: 0, foeCombo: 0, answers: { right: 0, wrong: 0, fast: 0 },
     quiz: null, aimMode: !!aim, aimMoment: aimMoment !== false, aiming: null, race: !!race, autoDodge: !!autoDodge, remote: !!remote, fx: [], nextId: 1, swap: { me: null, foe: null }, potionUsed: false, asked: [], spikesUp: true,
     hints: 0, pickups: [], nextHint: 0, // hint cards held (this battle only) and lying on the ground
@@ -274,7 +275,7 @@ function enter(b, side, atStart = false) {
   const at = atStart ? b.starts[side] : entryPoint(b, f, o, side);
   let p = nearestFit(b, f, at.x, at.y);
   if (o && o !== f && !o.fainted && touching(p, o, 4)) p = nearestFit(b, f, p.x + (side === "me" ? -24 : 24), p.y);
-  Object.assign(f, { x: p.x, y: p.y, vx: 0, vy: 0, grace: GRACE_S, charging: null, dash: null, act: null });
+  Object.assign(f, { x: p.x, y: p.y, vx: 0, vy: 0, grace: GRACE_S, charging: null, dash: null, act: null, hold: null });
   f.face = o && o.x < f.x ? -1 : 1;
   b.ctl[side] = newControl();
   if (b.ai[side]) b.ai[side] = newAi();
@@ -285,7 +286,8 @@ function enter(b, side, atStart = false) {
  * The player's controls. Only the keys given change anything:
  *   move   {x, y} each -1..1 (a stick or keys): runs that way, and cancels a goTo; null lets go
  *   goTo   {x, y} in world px (a click or a finger): walks there around obstacles; null cancels it
- *   attack a move id: if it is ready, the next step opens its question (b.quiz)
+ *   attack a move id: if it is ready, the next step opens its question (b.quiz); with `heavy` (v2) its heavy version
+ *   hold   (v2) a move id while its button is held down (shown on the creature; the screen times it, HOLD_S), null when let go
  *   sight  {w, h}: the camera's view in world px, when it changes (a phone turned round)
  */
 export function input(b, cmd = {}, side = "me") {
@@ -306,7 +308,11 @@ export function input(b, cmd = {}, side = "me") {
     const tiles = crackAt(b, cmd.open.x, cmd.open.y);
     if (tiles) { c.open = { tiles, walking: false }; c.move = null; }
   }
-  if (cmd.attack) c.attack = cmd.attack;
+  if (cmd.attack) { c.attack = cmd.attack; c.heavy = !!(cmd.heavy && b.v2); }
+  if ("hold" in cmd) {
+    const f = current(b, side);
+    f.hold = b.v2 && cmd.hold && f.moves.includes(cmd.hold) && hasHeavy(moveById(cmd.hold)) ? { move: cmd.hold, t: 0, ai: false } : null;
+  }
   if ("aim" in cmd) { // a point in the world the player's attacks go at (null: at the rival)
     const p = cmd.aim;
     c.aim = p && Number.isFinite(p.x) && Number.isFinite(p.y) ? { x: p.x, y: p.y } : null;
@@ -435,19 +441,21 @@ export function reachOf(lm, ux, uy) {
 }
 
 // ---------- the question ----------
-function pressAttack(b, moveId, events) {
+function pressAttack(b, moveId, events, version = null) {
   const f = current(b, "me");
+  f.hold = null;
   const why = whyNot(b, "me", moveId);
   if (why) { events.push({ kind: "refused", side: "me", move: moveId, why, x: f.x, y: f.y }); return false; }
+  version = versionOf(b, moveId, version);
   const q = b.ask ? b.ask(moveId, b) : null;
   if (q && Array.isArray(q.options) && q.options.length) {
     // The answer race: the rival tries to answer too (only an attack has anything to dodge).
     const rivalAt = b.race && moveById(moveId).kind === "attack" && b.rand() < b.foeForm ? rivalTime(b, "foe", b.rand() < b.brain.foe.fast) : null;
-    b.quiz = { side: "me", move: moveId, q, timeLeft: b.quizS, total: b.quizS, rivalAt };
-    events.push({ kind: "quiz", side: "me", move: moveId, x: f.x, y: f.y });
+    b.quiz = { side: "me", move: moveId, q, timeLeft: b.quizS, total: b.quizS, rivalAt, version };
+    events.push({ kind: "quiz", side: "me", move: moveId, x: f.x, y: f.y, heavy: !!version });
     return true;
   }
-  use(b, "me", moveId, 1, events); // nothing to ask: the move just goes
+  use(b, "me", moveId, 1, events, { version }); // nothing to ask: the move just goes
   return false;
 }
 
@@ -469,9 +477,9 @@ export function answer(b, choice) {
     b.combo = 0;
     const events = [{ kind: "answer", side: "me", move: m.id, uid: qz.q.uid, correct: false, rival: true, fast: false, choice: null, right: qz.q.answer, x: f.x, y: f.y }];
     if (b.aimMode && b.aimMoment && m.kind === "attack") {
-      b.aiming = { move: m.id, power, surged: false, half: true, timeLeft: AIM_S, total: AIM_S };
+      b.aiming = { move: m.id, power, surged: false, half: true, timeLeft: AIM_S, total: AIM_S, version: qz.version || null };
       events.push({ kind: "aim", side: "me", move: m.id, x: f.x, y: f.y });
-    } else use(b, "me", m.id, power, events, { half: true });
+    } else use(b, "me", m.id, power, events, { half: true, version: qz.version || null });
     return events;
   }
   const picked = Number.isInteger(choice) && choice >= 0 ? choice : null;
@@ -484,10 +492,10 @@ export function answer(b, choice) {
   const surged = correct && b.combo >= COMBO.length - 1;
   b.combo = fast ? Math.min(COMBO.length - 1, b.combo + 1) : 0;
   if (correct && b.aimMode && b.aimMoment && m.kind === "attack") { // the player aims it now: the world keeps waiting
-    b.aiming = { move: m.id, power, surged, timeLeft: AIM_S, total: AIM_S };
+    b.aiming = { move: m.id, power, surged, timeLeft: AIM_S, total: AIM_S, version: qz.version || null };
     events.push({ kind: "aim", side: "me", move: m.id, x: f.x, y: f.y });
-  } else if (correct) use(b, "me", m.id, power, events, { surged });
-  else fail(b, f, m, picked === null ? "time" : "wrong", events);
+  } else if (correct) use(b, "me", m.id, power, events, { surged, version: qz.version || null });
+  else fail(b, f, m, picked === null ? "time" : "wrong", events, qz.version);
   return events;
 }
 
@@ -497,7 +505,7 @@ export function fire(b) {
   if (!a) return [];
   b.aiming = null;
   const events = [];
-  use(b, "me", a.move, a.power, events, { surged: a.surged, half: !!a.half });
+  use(b, "me", a.move, a.power, events, { surged: a.surged, half: !!a.half, version: a.version || null });
   return events;
 }
 
@@ -531,15 +539,16 @@ function dodgeAnswer(b, choice) {
   const events = [{ kind: "answer", side: "me", dodge: true, move: m.id, uid: qz.q.uid, correct, rival, fast: false, choice: picked, right: qz.q.answer, x: f.x, y: f.y }];
   if (!rival) { if (correct) b.answers.right++; else b.answers.wrong++; }
   const why = whyNot(b, "foe", m.id);
-  if (!why) use(b, "foe", m.id, correct ? qz.power * DODGE : qz.power, events, { half: correct });
+  if (!why) use(b, "foe", m.id, correct ? qz.power * DODGE : qz.power, events, { half: correct, version: qz.version || null });
   return events;
 }
 
 /** The rival on another device pressed a move (b.remote): if it can go, the race opens, my dodge question against
  * their own question on their device. Returns whether a question opened (the world then waits). */
 export const REMOTE_LAG_S = 0.5;
-function pressRemote(b, moveId, events) {
+function pressRemote(b, moveId, events, version = null) {
   const f = current(b, "foe");
+  f.hold = null;
   const why = whyNot(b, "foe", moveId) || (b.quiz || b.aiming ? "busy" : null);
   if (why) { events.push({ kind: "refused", side: "foe", move: moveId, why, x: f.x, y: f.y }); return false; }
   const m = moveById(moveId);
@@ -547,9 +556,9 @@ function pressRemote(b, moveId, events) {
   const ok = !!(q && Array.isArray(q.options) && q.options.length);
   // (nothing for me to dodge, or no word to ask me: only their answer counts)
   b.quiz = { side: "foe", move: moveId, q: ok ? q : null, timeLeft: b.quizS, total: b.quizS, rivalAt: null,
-             power: COMBO[Math.min(b.foeCombo, COMBO.length - 1)], remote: true, done: !ok, lag: REMOTE_LAG_S };
+             power: COMBO[Math.min(b.foeCombo, COMBO.length - 1)], remote: true, done: !ok, lag: REMOTE_LAG_S, version: versionOf(b, moveId, version) };
   faceToward(f, current(b, "me"));
-  events.push({ kind: "quiz", side: "foe", move: moveId, x: f.x, y: f.y });
+  events.push({ kind: "quiz", side: "foe", move: moveId, x: f.x, y: f.y, heavy: !!b.quiz.version });
   return true;
 }
 
@@ -572,37 +581,40 @@ export function remoteAnswer(b, correct, fast = false) {
   if (correct === true) {
     const power = (fast ? 1.1 : 1) * COMBO[Math.min(b.foeCombo, COMBO.length - 1)];
     b.foeCombo = fast ? Math.min(COMBO.length - 1, b.foeCombo + 1) : 0;
-    if (!whyNot(b, "foe", m.id)) use(b, "foe", m.id, power, events);
+    if (!whyNot(b, "foe", m.id)) use(b, "foe", m.id, power, events, { version: qz.version || null });
   } else {
     b.foeCombo = 0;
-    fail(b, f, m, correct === false ? "wrong" : "time", events);
+    fail(b, f, m, correct === false ? "wrong" : "time", events, qz.version);
   }
   return events;
 }
 
-/** Use a move for either side at once, with no question (tests, demos, replays). Returns the events. */
-export function useNow(b, side, moveId, power = 1) {
+/** Use a move for either side at once, with no question (tests, demos, replays); `version` "heavy" (v2) its heavy
+ * version. Returns the events. */
+export function useNow(b, side, moveId, power = 1, version = null) {
   const events = [];
   const why = whyNot(b, side, moveId);
   const f = current(b, side);
   if (why) events.push({ kind: "refused", side, move: moveId, why, x: f.x, y: f.y });
-  else use(b, side, moveId, power, events);
+  else use(b, side, moveId, power, events, { version });
   return events;
 }
 
-/** A move that didn't come off: it still has to cool down. */
-function fail(b, f, m, why, events) {
-  f.cd[m.id] = lmOf(b, f, m.id).cooldown;
+/** A move that didn't come off: it still has to cool down (as long as the version it was going in). */
+function fail(b, f, m, why, events, version = null) {
+  f.hold = null;
+  f.cd[m.id] = f.cdOf[m.id] = lmOf(b, f, m.id, versionOf(b, m.id, version)).cooldown;
   f.recover = b.v2 ? V2_RECOVER : RECOVER_S;
   events.push({ kind: "failed", side: f.side, move: m.id, name: m.name, why, x: f.x, y: f.y });
 }
 
 /** The rival uses a move: it comes off as often as its owner answers their own words right. */
-function rivalUse(b, side, moveId, events) {
+function rivalUse(b, side, moveId, events, version = null) {
   const f = current(b, side);
   const m = moveById(moveId);
+  version = versionOf(b, moveId, version);
   const right = b.rand() < b.foeForm;
-  if (!right) { b.foeCombo = 0; fail(b, f, m, "wrong", events); return; }
+  if (!right) { b.foeCombo = 0; fail(b, f, m, "wrong", events, version); return; }
   const fast = b.rand() < b.brain[side].fast;
   const power = (fast ? 1.1 : 1) * COMBO[Math.min(b.foeCombo, COMBO.length - 1)];
   b.foeCombo = fast ? Math.min(COMBO.length - 1, b.foeCombo + 1) : 0;
@@ -610,12 +622,12 @@ function rivalUse(b, side, moveId, events) {
   // (`autoDodge`: the computer playing for the player gets them too: trials, tools/game_sim/gym-trials.mjs)
   const q = b.race && side === "foe" && (!b.ai.me || b.autoDodge) && m.kind === "attack" && b.ask ? b.ask(moveId, b) : null;
   if (q && Array.isArray(q.options) && q.options.length) {
-    b.quiz = { side: "foe", move: moveId, q, timeLeft: b.quizS, total: b.quizS, rivalAt: rivalTime(b, side, fast), power };
+    b.quiz = { side: "foe", move: moveId, q, timeLeft: b.quizS, total: b.quizS, rivalAt: rivalTime(b, side, fast), power, version };
     faceToward(f, current(b, "me"));
-    events.push({ kind: "quiz", side: "foe", move: moveId, x: f.x, y: f.y });
+    events.push({ kind: "quiz", side: "foe", move: moveId, x: f.x, y: f.y, heavy: !!version });
     return;
   }
-  use(b, side, moveId, power, events);
+  use(b, side, moveId, power, events, { version });
 }
 
 // ---------- moves ----------
@@ -670,16 +682,19 @@ function use(b, side, moveId, power, events, extra = {}) {
   const f = current(b, side);
   const o = current(b, other(side));
   const m = moveById(moveId);
-  const lm = lmOf(b, f, moveId);
-  f.cd[m.id] = lm.cooldown;
+  const version = versionOf(b, moveId, extra.version);
+  const lm = lmOf(b, f, moveId, version);
+  f.cd[m.id] = f.cdOf[m.id] = lm.cooldown;
   f.recover = b.v2 ? V2_RECOVER : RECOVER_S;
+  f.hold = null;
   const aimed = playerAim(b, f);
   faceToward(f, aimed || o);
   f.act = { kind: "lunge", t: 0, dur: 0.3 };
   const element = m.own ? f.type : m.element || null;
-  events.push({ kind: "attack", side, move: m.id, name: m.name, style: m.style, form: lm.form, element: element || "plain", power, x: f.x, y: f.y, ...extra });
+  const { version: _v, ...said } = extra;
+  events.push({ kind: "attack", side, move: m.id, name: m.name, style: m.style, form: lm.form, element: element || "plain", power, x: f.x, y: f.y, ...said, ...(version ? { heavy: true } : {}) });
   if (m.kind === "attack") {
-    const shot = { side, move: m.id, element, atype: f.type, atk: attackOf(b, f), power, style: m.style, mpower: b.v2 ? lm.power : m.power, delay: m.delay || 0, half: !!extra.half };
+    const shot = { side, move: m.id, element, atype: f.type, atk: attackOf(b, f), power, style: m.style, mpower: b.v2 ? lm.power : m.power, delay: m.delay || 0, half: !!extra.half, heavy: !!version };
     if (f.boost > 0 && --f.boost === 0) f.boostLeft = 0;
     const aim = aimed ? aimTo(b, f, aimed, lm) : aimFor(b, f, o, lm);
     if (lm.windup) {
@@ -825,7 +840,7 @@ function miss(b, p, why, events, x = p.x, y = p.y) {
 /** A creature faints: the next of its team steps in after FAINT_S, or the battle is over. */
 function faint(b, d, events) {
   if (d.fainted) return;
-  Object.assign(d, { hp: 0, fainted: true, charging: null, dash: null, air: null, under: null, thrown: null, vx: 0, vy: 0, act: { kind: "faint", t: 0, dur: FAINT_S } });
+  Object.assign(d, { hp: 0, fainted: true, charging: null, dash: null, air: null, under: null, thrown: null, hold: null, vx: 0, vy: 0, act: { kind: "faint", t: 0, dur: FAINT_S } });
   events.push({ kind: "faint", side: d.side, index: d.index, x: d.x, y: d.y });
   for (const p of b.fx) if (p.side === d.side && p.kind !== "projectile" && !p.landed) p.done = true; // its wind-ups don't land
   b.ctl[d.side] = newControl();
@@ -877,9 +892,9 @@ export function step(b, dt) {
 
 function tick(b, h, events) {
   const press = b.ctl.me.attack;
-  if (press) { b.ctl.me.attack = null; if (pressAttack(b, press, events)) return; }
+  if (press) { const heavy = b.ctl.me.heavy; b.ctl.me.attack = null; b.ctl.me.heavy = false; if (pressAttack(b, press, events, heavy ? "heavy" : null)) return; }
   const far = b.remote && b.ctl.foe.attack; // (the rival on another device pressed a move)
-  if (far) { b.ctl.foe.attack = null; if (pressRemote(b, far, events)) return; }
+  if (far) { const heavy = b.ctl.foe.heavy; b.ctl.foe.attack = null; b.ctl.foe.heavy = false; if (pressRemote(b, far, events, heavy ? "heavy" : null)) return; }
   b.time += h;
   for (const side of SIDES) if (b.swap[side] != null && b.time >= b.swap[side]) swapIn(b, side, events);
   for (const side of SIDES) if (b.ai[side]) think(b, side, h, events);
@@ -912,6 +927,14 @@ function timers(b, f, h, events) {
   if (f.guardLeft > 0 && (f.guardLeft -= h) <= 0) { f.guardLeft = 0; f.guard = 0; }
   if (f.boostLeft > 0 && (f.boostLeft -= h) <= 0) { f.boostLeft = 0; f.boost = 0; }
   acts(f, h);
+  if (f.hold) { // (v2) a button held down: the computer's own, once held long enough and the move can go, goes heavy
+    f.hold.t += h;
+    if (f.hold.ai && f.hold.t >= HOLD_S && !whyNot(b, f.side, f.hold.move)) {
+      const id = f.hold.move;
+      f.hold = null;
+      if (f.side === "me") { b.ctl.me.attack = id; b.ctl.me.heavy = true; } else rivalUse(b, f.side, id, events, "heavy");
+    }
+  }
   if (f.charging && f.stun <= 0) {
     f.charging.t += h;
     // (v2) a drop that winds up (Meteor) follows the other creature for three quarters of its wind-up, then stays put and
@@ -1074,7 +1097,7 @@ function airOn(b, f, o, h, events) {
       a.thrown = true;
       const lm = { ...a.orb, form: "orb" };
       const at = playerAim(b, f) || (o.fainted ? null : ahead(b, f, o, a.orb));
-      if (at) launch(b, f, lm, aimTo(b, f, at, lm), a.shot, events, false);
+      if (at) { launch(b, f, lm, aimTo(b, f, at, lm), a.shot, events, false); b.fx[b.fx.length - 1].from = { x: f.x, y: f.y }; } // (drawn coming down from the top)
     }
     if (a.t >= a.total) { f.air = null; f.recover = Math.max(f.recover, 0.15); events.push({ kind: "step", side: f.side, x: f.x, y: f.y, terrain: null }); }
     return;
@@ -1332,7 +1355,7 @@ function think(b, side, h, events) {
   const threat = threatTo(b, f);
   if (threat && b.rand() < brain.dodge) {
     // (v2) a shot or a beam coming: jump over it, when a jump is ready and it would reach
-    const jump = b.v2 && threat.line && !f.charging && !f.dash && f.recover <= 0 && f.stun <= 0 &&
+    const jump = b.v2 && threat.line && !f.hold && !f.charging && !f.dash && f.recover <= 0 && f.stun <= 0 &&
       f.moves.find((id) => JUMPS.has(lmOf(b, f, id).form) && !whyNot(b, side, id) && (lmOf(b, f, id).form === "skyorb" || inRange(b, side, id)));
     if (jump && b.rand() < 0.6) {
       if (side === "me") b.ctl.me.attack = jump; else rivalUse(b, side, jump, events);
@@ -1343,11 +1366,14 @@ function think(b, side, h, events) {
     if (p) { setDest(b, side, p); ai.dodgeUntil = b.time + 0.45; ai.replan = b.time + 0.7; return; }
   }
   if (b.time < ai.dodgeUntil) return;
-  if (!f.charging && !f.dash && f.recover <= 0 && f.stun <= 0) {
+  if (!f.hold && !f.charging && !f.dash && f.recover <= 0 && f.stun <= 0) {
     const id = choose(b, f, o);
     if (id && b.rand() < brain.eager) {
-      if (side === "me") b.ctl.me.attack = id; else rivalUse(b, side, id, events);
       ai.lastMove = b.time;
+      // (v2) now and then it holds the button for the heavy version: more often when the other creature is easy to hit
+      const easy = o.stun > 0 || o.slow > 0 || !!o.charging;
+      if (b.v2 && hasHeavy(moveById(id)) && b.rand() < (easy ? 0.7 : brain.heavy)) { f.hold = { move: id, t: 0, ai: true }; return; }
+      if (side === "me") b.ctl.me.attack = id; else rivalUse(b, side, id, events);
       return;
     }
   }
@@ -1513,9 +1539,10 @@ function fighterView(b, side) {
     statuses: statusesOf(b, f), terrain: g.id, ground: g,
     charging: f.charging ? { move: f.charging.move, form: f.charging.lm.form, t: Math.min(1, f.charging.t / f.charging.total), area: f.charging.aim } : null,
     dashing: !!f.dash, dash: f.dash ? { form: f.dash.form || "dash", dir: { x: f.dash.dx, y: f.dash.dy } } : null,
-    air: f.air ? { t: Math.min(1, f.air.t / f.air.total), rise: f.air.rise / f.air.total, to: f.air.to, r: f.air.r, from: f.air.from } : null,
+    air: f.air ? { t: Math.min(1, f.air.t / f.air.total), rise: f.air.rise / f.air.total, to: f.air.to, r: f.air.r, from: f.air.from, hop: !!f.air.hop } : null,
     under: f.under ? { to: f.under.to, r: f.under.r } : null, thrown: f.thrown ? { t: Math.min(1, f.thrown.t / f.thrown.total) } : null,
     fainted: f.fainted, grace: f.grace > 0, waiting: b.swap[side] != null,
+    hold: f.hold ? { move: f.hold.move, t: Math.min(1, f.hold.t / HOLD_S) } : null,
   };
 }
 
@@ -1526,7 +1553,8 @@ function movesView(b) {
     const lm = lmOf(b, f, id);
     const why = whyNot(b, "me", id);
     return { id, name: m.name, style: m.style, kind: m.kind, element: m.own ? f.type : m.element || null, form: lm.form, range: lm.range,
-             left: f.cd[id] || 0, total: lm.cooldown, ready: !why, why, inRange: inRange(b, "me", id), uses: m.kind === "heal" ? f.heals : null };
+             left: f.cd[id] || 0, total: f.cdOf[id] || lm.cooldown, ready: !why, why, inRange: inRange(b, "me", id), uses: m.kind === "heal" ? f.heals : null,
+             power: b.v2 ? lm.power : m.power, heavy: b.v2 && hasHeavy(m) ? lmOf(b, f, id, "heavy").power : null };
   });
 }
 
@@ -1541,7 +1569,7 @@ function aimingView(b) {
 
 function fxView(p) {
   const v = { id: p.id, kind: p.kind, form: p.form, side: p.side, move: p.move, element: p.element, x: p.x, y: p.y };
-  if (p.kind === "projectile") return { ...v, dir: { x: p.dx, y: p.dy }, r: p.r, blast: p.blast || 0 };
+  if (p.kind === "projectile") return { ...v, dir: { x: p.dx, y: p.dy }, r: p.r, blast: p.blast || 0, from: p.from || null };
   if (p.kind === "cone") return { ...v, dir: { x: p.dx, y: p.dy }, len: p.len, half: p.half, warn: !p.landed, t: p.landed ? Math.min(1, (p.t - p.warn) / SHOW_S) : Math.min(1, p.t / p.warn) };
   if (p.kind === "beam") return { ...v, dir: { x: p.dx, y: p.dy }, len: p.len, width: p.width, warn: !p.landed, t: p.landed ? Math.min(1, (p.t - p.warn) / SHOW_S) : Math.min(1, p.t / p.warn) };
   return { ...v, r: p.r, warnS: p.warn, warn: !p.landed, t: p.landed ? Math.min(1, (p.t - p.warn) / SHOW_S) : Math.min(1, p.t / p.warn) };

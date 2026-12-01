@@ -7,7 +7,8 @@
 // beginner's three creatures can beat a veteran's twelve. In "Unlimited" battles a creature's
 // numbers grow with how many words its owner knows (knownScale).
 
-import { BASE_STATS, MOVES, TERRAIN, TYPE_IDS, aimOf, matchup, moveById } from "./data.js";
+import { BASE_STATS, MOVES, TERRAIN, TYPE_IDS, V2_ATTACKS, aimOf, fitMoves, matchup, moveById } from "./data.js";
+import { feature } from "../prototype.js";
 import { describe, newGenome, rng, stageOf } from "./genome.js";
 import { retention, wildBonus, weekNumber, raidDamage, dayKey, showcaseOf } from "./rules.js";
 import { cleanGenome, isType } from "./remote.js";
@@ -48,10 +49,29 @@ export function loadout(state, g, rule = null) {
   if (rule && rule.id === "no_heal") known = known.filter((m) => m.kind !== "heal");
   if (rule && rule.id === "basic") known = known.filter((m) => !m.price);
   const picked = (g.moves || []).map((id) => known.find((m) => m.id === id)).filter(Boolean).slice(0, 4);
+  if (feature("battle_moves_v2")) return fitted(picked, known);
   const rest = known.filter((m) => !picked.includes(m)).sort((a, b) => (b.kind === "attack") - (a.kind === "attack") || b.power - a.power);
   while (picked.length < 4 && rest.length) picked.push(rest.shift());
   if (!picked.some((m) => m.kind === "attack")) picked[picked.length - 1] = MOVES[0];
   return picked.map((m) => m.id);
+}
+
+/**
+ * (prototype "battle_moves_v2") The set in the new shape, at most three attacks and one other move: the chosen moves that
+ * fit, in their places, then the strongest attacks it knows up to three, then its first guard or heal (or any other move).
+ * A creature that knows fewer fights with what it has.
+ */
+function fitted(picked, known) {
+  const keep = fitMoves(picked.map((m) => m.id)).map((id) => known.find((m) => m.id === id));
+  const rest = known.filter((m) => !keep.includes(m));
+  const attacks = rest.filter((m) => m.kind === "attack").sort((a, b) => b.power - a.power);
+  while (keep.filter((m) => m.kind === "attack").length < V2_ATTACKS && attacks.length) keep.push(attacks.shift());
+  if (!keep.some((m) => m.kind !== "attack")) {
+    const other = rest.find((m) => m.kind === "guard" || m.kind === "heal") || rest.find((m) => m.kind !== "attack");
+    if (other) keep.push(other);
+  }
+  if (!keep.some((m) => m.kind === "attack")) keep.unshift(MOVES[0]);
+  return keep.map((m) => m.id);
 }
 
 /** A friend's published moves, checked: only real moves, at most four, at least one attack. */

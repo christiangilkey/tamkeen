@@ -1,0 +1,11 @@
+a68635df	La créature bondit par-dessus les tirs et les rayons et retombe sur l'autre créature. Sortez de sous le cercle.
+09f28b6c	Orbe céleste
+0f1c0631	La créature saute hors d'atteinte et lance un orbe d'en haut ; il éclate sur ce qu'il touche en premier.
+a102956e	Maintenez-le pour le rendre plus fort.
+6484803a	Maintenez le bouton d'une attaque pour la rendre plus forte : un coup plus gros, puis une attente plus longue.
+bc6880b3	Vous attaquez : lourd
+84d298fc	Lourd {0}
+13cf88b3	Trois attaques au plus
+64495ce0	Une capacité qui n'est pas une attaque
+81513126	Touchez une capacité pour la voir ou l'échanger. Jusqu'à trois attaques et une autre.
+bca04c17	Maintenue en combat : puissance {0}, de nouveau prête en {1} s.

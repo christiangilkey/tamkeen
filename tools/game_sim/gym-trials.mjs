@@ -19,7 +19,7 @@
 import { fighters, wildTeam } from "../../web/js/game/battle.js";
 import { generateMap } from "../../web/js/game/battlemap.js";
 import { rng } from "../../web/js/game/genome.js";
-import { LEADERS, gymSetup, leaderTeam } from "../../web/js/game/gyms.js";
+import { LEADERS, gymSetup, leaderScale, leaderTeam } from "../../web/js/game/gyms.js";
 import { RIVAL, answer, newLiveBattle, step } from "../../web/js/game/livebattle.js";
 import { wildSetup } from "../../web/js/game/battlescreen.js";
 
@@ -56,7 +56,7 @@ export function gymBattle(leader, seed, { right = 0.8, pace = "ordinary", skill 
   const mine = playerTeam(rand, {}, hungry);
   // `same`: every leader fights with this one leader's team, stats and arena, so only how it plays differs
   const body = same || leader;
-  const theirs = fighters(null, leaderTeam(body), { scale: body.scale });
+  const theirs = fighters(null, leaderTeam(body), { scale: leaderScale(body, v2) });
   const map = generateMap(seed, { theme: body.theme || undefined, cols, rows });
   const b = newLiveBattle({ ...gymSetup(leader), mine, theirs, map, rand, auto: true, autoSkill: skill, race: true, autoDodge: true, ask: () => QUESTION, v2 });
   return play(b, rand, right, pace);

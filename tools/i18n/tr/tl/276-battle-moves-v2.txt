@@ -1,0 +1,11 @@
+a68635df	Lumulundag ang nilalang sa ibabaw ng mga tira at sinag at bumabagsak sa kabilang nilalang. Umalis sa ilalim ng bilog.
+09f28b6c	Orb ng Langit
+0f1c0631	Tumatalon ang nilalang nang hindi maabot at naghahagis ng orb mula sa itaas; sumasabog ito sa unang matamaan.
+a102956e	Pindutin nang matagal para lumakas.
+6484803a	Pindutin nang matagal ang button ng isang galaw para lumakas ito: mas malaking tama, saka mas matagal na paghihintay.
+bc6880b3	Ikaw ang aatake: mabigat
+84d298fc	Mabigat {0}
+13cf88b3	Hanggang tatlong galaw na pang-atake
+64495ce0	Isang galaw na hindi pang-atake
+81513126	I-tap ang isang galaw para makita o palitan ito. Hanggang tatlong galaw na pang-atake at isa pa.
+bca04c17	Kapag pinindot nang matagal sa laban: lakas {0}, handa ulit sa loob ng {1} s.
