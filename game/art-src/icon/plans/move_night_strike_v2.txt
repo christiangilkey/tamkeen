@@ -1,0 +1,25 @@
+# move/night_strike_v2 (planned by hand in game/art-src/icon/plans/items_v2.py)
+SIZE 16 16
+A=#120c18
+B=#7a2448
+C=#9a5ab8
+D=#a8406a
+E=#d06e8e
+F=#f0a2b6
+G=#ffd2dc
+CAA...AA...AA...
+AGGA.AFGA.AFFA..
+.AGEA.AFFA.AEEA.
+..AFEA.AEEA.AEDA
+..AFFA.AEEA.AEEA
+...AFFA.AFDA.AEA
+...AGEA.AEDA.ABA
+....AEEA.ADDA.A.
+....ADEA.ADDA...
+.....AEEA.ADDA..
+.....ADDA.ADDA..
+......ADA..ADA..
+......ADA..ABA..
+.......A....A...
+................
+................

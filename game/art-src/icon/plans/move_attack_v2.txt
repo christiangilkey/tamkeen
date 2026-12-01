@@ -1,0 +1,23 @@
+# move_attack_v2 (planned by hand in game/art-src/icon/plans/items_v2.py)
+SIZE 16 16
+A=#120c18
+B=#8c1c2a
+C=#ac2a30
+D=#c8443a
+E=#de6a50
+.AA...AA...AA...
+AEEA.AEEA.AEDA..
+.AEDA.AEEA.ADDA.
+..AEDA.ADDA.ADCA
+..AEEA.ADDA.ADDA
+...AEDA.AECA.ADA
+...AEDA.ADCA.ABA
+....ADDA.ACDA.A.
+....ACDA.ADCA...
+.....ADDA.ACCA..
+.....ACCA.ACCA..
+......ACA..ACA..
+......ACA..ACA..
+.......A....A...
+................
+................

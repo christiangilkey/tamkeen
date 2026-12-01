@@ -1,0 +1,24 @@
+# move/pebble_v2 (planned by hand in game/art-src/icon/plans/items_v2.py)
+SIZE 16 16
+A=#120c18
+B=#463a4e
+C=#5a4c60
+D=#706070
+E=#8a7a86
+F=#a8989e
+............AA..
+...........AFEA.
+........AA.AEDA.
+.......AFFA.AA..
+......AFEDDA....
+.......ADDA.....
+..AAA...AA......
+.AFEEA..........
+ADDDDCA....AAA..
+ADDCCCA...AEEDA.
+.ABCBA...AEEFDDA
+..AAA....AEEDDCA
+.........ADDBCCA
+..........ACCBA.
+...........AAA..
+................

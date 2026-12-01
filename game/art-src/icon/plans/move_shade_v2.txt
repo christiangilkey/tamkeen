@@ -1,0 +1,27 @@
+# move/shade_v2 (planned by hand in game/art-src/icon/plans/items_v2.py)
+SIZE 16 16
+A=#120c18
+B=#24103a
+C=#3a1250
+D=#4e1c68
+E=#66208a
+F=#7e3aa0
+G=#9a5ab8
+H=#b884d0
+I=#ffa088
+.....AAAAAA.....
+...AAFGEEEEAA...
+..AFFGDEDEEDEA..
+.AEFEDEEDDDDCDA.
+.AFFEDEECDDCDCA.
+.AEEHEHDIDIDCBA.
+.AEEDCDCDDCCCCA.
+.AFDDDDDCBCCCCA.
+.ADDDDDCCCCCBBA.
+.ACADCABBABBABA.
+.ACAACAACAABAA..
+..A..A..A..A....
+................
+................
+................
+................

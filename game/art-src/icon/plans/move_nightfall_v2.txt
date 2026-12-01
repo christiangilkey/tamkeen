@@ -1,0 +1,29 @@
+# move/nightfall_v2 (planned by hand in game/art-src/icon/plans/items_v2.py)
+SIZE 16 16
+A=#120c18
+B=#3a1250
+C=#4e1c68
+D=#66208a
+E=#7e3aa0
+F=#9a5ab8
+G=#b48420
+H=#d8aa30
+I=#f0cc4a
+J=#fce47c
+K=#fff6c0
+....AAAA........
+...AJKJJA.A.....
+..AKJKKA.AJA....
+.AKKKKA...A.....
+.AKKKJA.........
+.AKKJJA......A..
+.AKJJJJAA...AJA.
+..AJJJIIIA...A..
+...AJIIIIGA.....
+....AIIIHA......
+.....AAAAA......
+AAAAAAAAAJAAAAAA
+FFEEEEEEEEFEDDCD
+ADDBCBBCBCCCCCCA
+.AAAAAAAAAAAAAA.
+................

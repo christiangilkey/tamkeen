@@ -1,0 +1,28 @@
+# move/tackle_v2 (planned by hand in game/art-src/icon/plans/items_v2.py)
+SIZE 16 16
+A=#120c18
+B=#968a92
+C=#bcb2b2
+D=#d8aa30
+E=#dcd4cc
+F=#f0cc4a
+G=#f2ece2
+H=#fce47c
+I=#fff6c0
+J=#fffaf2
+......A.........
+....AAIAA.......
+...AIAFAHA......
+..AAAIFFA.......
+.AIFIHHHFA......
+..AAAHFFA.......
+...AHADAFA.AAAA.
+....AADAA.AGGGEA
+......A..AJJEECE
+........AEGEGECC
+.......AGEGCCCCB
+........AECCCCCA
+.........ABBBBA.
+..........AAAA..
+................
+................

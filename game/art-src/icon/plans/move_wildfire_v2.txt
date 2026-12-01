@@ -1,0 +1,26 @@
+# move/wildfire_v2 (planned by hand in game/art-src/icon/plans/items_v2.py)
+SIZE 16 16
+A=#120c18
+B=#5c1e18
+C=#9a3e26
+D=#cc6e40
+E=#e09a34
+F=#f8c868
+G=#fff0b8
+H=#fffbe8
+................
+.....A.....A....
+....AHA...AFA...
+...AGFA..AFFA.A.
+..AHFEA.AFFDAAEA
+.AFFFFAAEFDEADCA
+.AFFFEEAEEEEDDA.
+AGGFEFEEEDDDDDDA
+AFEEEGHEDFGDDDCA
+AEDEHHFCHFGGBCCA
+.ADEHGGGGGFECBA.
+..ADDGFFFEFCCA..
+...AAAAAAAAAA...
+................
+................
+................

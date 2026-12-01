@@ -1,0 +1,26 @@
+# move/rockslide_v2 (planned by hand in game/art-src/icon/plans/items_v2.py)
+SIZE 16 16
+A=#120c18
+B=#342a3c
+C=#463a4e
+D=#5a4c60
+E=#706070
+F=#8a7a86
+G=#a8989e
+H=#c8b8b4
+...AAAA.........
+..AGGFFA....AA..
+.AFFFFEEA..AHGA.
+AFFGDEEEDAAFFFEA
+AGEFDEDDDA.AEEA.
+.AEEDDDDAAAAAA..
+..ADDDCAFFEEEA..
+...AAAAFDDEECDA.
+.....AEEEECDDDCA
+.....ADEDDDDDCCA
+.....AECCDDCCCCA
+......ADCCBCBBA.
+.......ACCCBBA..
+........AAAAA...
+................
+................

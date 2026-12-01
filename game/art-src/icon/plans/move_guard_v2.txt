@@ -1,0 +1,30 @@
+# move_guard_v2 (planned by hand in game/art-src/icon/plans/items_v2.py)
+SIZE 16 16
+A=#120c18
+B=#18587a
+C=#1f7290
+D=#2a8ca2
+E=#3e3e4e
+F=#44a8b4
+G=#565666
+H=#727282
+I=#72c6c6
+J=#9496a2
+K=#b4e6de
+L=#bcbec6
+..AAAAAAAAAAAA..
+.ALLJJLJJJJJHJA.
+.AJJJLHJHJHHJJA.
+.AHJFIKFFIFDGHA.
+.ALLFIFFFDCDHHA.
+..AJFFFDDDDCGA..
+..AJHDFCCBCGGA..
+...AHHDCCCGGA...
+....AHHBCGGA....
+.....AGEEGA.....
+......AGGA......
+.......AA.......
+................
+................
+................
+................

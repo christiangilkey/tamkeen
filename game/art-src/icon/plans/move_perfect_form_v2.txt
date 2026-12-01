@@ -1,0 +1,26 @@
+# move/perfect_form_v2 (planned by hand in game/art-src/icon/plans/items_v2.py)
+SIZE 16 16
+A=#120c18
+B=#5e3a0e
+C=#8a5c16
+D=#b48420
+E=#d8aa30
+F=#f0cc4a
+G=#fce47c
+H=#fff6c0
+.....AAAAAA.....
+...AAHFGFEGAA...
+..AFGGEFFFFEEA..
+.AFFEEFHHFDEEEA.
+AEEFFFFHHEEEDEEA
+AFFFHHHHHHHHEEDA
+AFFFGHHGGGHECDCA
+AGFFDEHHHHDDDCDA
+AEEEFHHEDHHDCDDA
+ADEFEEEECDDDDCDA
+.AEEDECDCDDDDCA.
+..AEDDCDDDDDCA..
+...AADDDDDBAA...
+.....AAAAAA.....
+................
+................
