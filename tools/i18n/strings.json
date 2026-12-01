@@ -27685,8 +27685,23 @@
   "f": "web/js/localstt.js"
  },
  {
+  "id": "9f93e7ab",
+  "k": "Listening on this device stopped. Try again, or choose a smaller size in Settings.",
+  "f": "web/js/localstt.js"
+ },
+ {
   "id": "23dc9f32",
   "k": "Couldn't write it down.",
+  "f": "web/js/localstt.js"
+ },
+ {
+  "id": "00ddb318",
+  "k": "This browser can't use fast graphics here, which this size needs. Choose Better (249 MB) in Settings → Listening & transcripts.",
+  "f": "web/js/localstt.js"
+ },
+ {
+  "id": "2b1cfcec",
+  "k": "Listening on this device took too long. Try again, or choose a smaller size in Settings.",
   "f": "web/js/localstt.js"
  },
  {

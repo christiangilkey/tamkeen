@@ -1,0 +1,3 @@
+9f93e7ab	L'ascolto su questo dispositivo si è interrotto. Riprova o scegli una dimensione più piccola in Impostazioni.
+00ddb318	Questo browser qui non può usare la grafica veloce, che serve a questa dimensione. Scegli Migliore (249 MB) in Impostazioni → Ascolto e trascrizioni.
+2b1cfcec	L'ascolto su questo dispositivo ha richiesto troppo tempo. Riprova o scegli una dimensione più piccola in Impostazioni.

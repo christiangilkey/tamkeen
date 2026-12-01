@@ -1,0 +1,3 @@
+9f93e7ab	L'escolta en aquest dispositiu s'ha aturat. Torna-ho a provar o tria una mida més petita a Configuració.
+00ddb318	Aquest navegador no pot fer servir gràfics ràpids aquí, i aquesta mida els necessita. Tria Bo (249 MB) a Configuració → Escolta i transcripcions.
+2b1cfcec	L'escolta en aquest dispositiu ha trigat massa. Torna-ho a provar o tria una mida més petita a Configuració.

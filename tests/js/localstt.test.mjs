@@ -120,3 +120,16 @@ test("episodes, own files and reels go to the device when its model is there, an
   assert.match(reels, /model: localModelLabel\(\)/);
   assert.match(read("web/js/pages/library.js"), /if \(device && localTier\(\) && localLanguage\(studyLanguage\(\)\)\) return null;/);
 });
+
+test("nothing hangs (Safari and browsers without fast graphics): WebGPU asked in the worker, a lost worker answers everyone", () => {
+  const lib = read("web/js/localstt.js");
+  const worker = read("web/js/localstt-worker.js");
+  assert.match(worker, /m\.type === "gpu"/, "the worker says whether WebGPU works where the model runs");
+  assert.match(lib, /worker\.onerror = /);
+  assert.match(lib, /function workerLost\(/);
+  assert.match(lib, /PIECE_LIMIT_MS/, "a stalled piece stops with a message");
+  assert.match(lib, /noGpu: true/, "a graphics-only size in a browser without them is refused plainly");
+  assert.ok(!/new AudioContext/.test(lib), "decoding needs no user gesture (an offline context only)");
+  const panel = read("web/js/components/localsttpanel.js");
+  assert.match(panel, /webgpu \? \["turbo", "small"\] : \["small-cpu"\]/, "Best is offered only where it can run");
+});

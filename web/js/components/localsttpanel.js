@@ -18,7 +18,8 @@ const ABOUT = {
 export function localSttPanel(box, lang) {
   let gone = false, busy = false, webgpu = false, picked = "";
   const offer = () => {
-    const out = ["turbo", webgpu ? "small" : "small-cpu", "base"].filter((t) => !localBroken().includes(t));
+    // (Best needs fast graphics in the browser: without them it isn't offered, and Better runs without them)
+    const out = [...(webgpu ? ["turbo", "small"] : ["small-cpu"]), "base"].filter((t) => !localBroken().includes(t));
     return lang === "ar" ? out.filter((t) => t !== "base") : out;
   };
   const sizeName = (x) => t("{0} ({1} MB)", t(LOCAL_TIERS[x].name), LOCAL_TIERS[x].mb);

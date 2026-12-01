@@ -114,12 +114,25 @@ let worker = null, ready = "", readying = null, next = 1;
 const waiting = new Map();
 let onProgressNow = () => {};
 
+/** The worker failed or was stopped by the browser (out of memory, or it couldn't start): every call waiting on it
+ * gets the error instead of waiting for ever, and the next call starts a fresh worker. */
+function workerLost(message) {
+  const err = new Error(message || "Listening on this device stopped. Try again, or choose a smaller size in Settings.");
+  for (const w of waiting.values()) { try { w.rej(err); } catch { /* gone */ } }
+  waiting.clear();
+  try { if (worker) worker.terminate(); } catch { /* gone */ }
+  worker = null; ready = ""; readying = null;
+}
+
 function talk() {
   if (worker) return worker;
   worker = new Worker(new URL("./localstt-worker.js", import.meta.url), { type: "module" });
+  worker.onerror = (e) => { if (e && e.preventDefault) e.preventDefault(); workerLost(); };
+  worker.onmessageerror = () => workerLost();
   worker.onmessage = (e) => {
     const m = e.data || {};
     if (m.type === "progress") { onProgressNow(m.p); return; }
+    if (m.type === "gpu") { const w = waiting.get("gpu"); waiting.delete("gpu"); if (w) w.res(!!m.ok); return; }
     if (m.type === "ready" || (m.type === "error" && m.id == null)) { const w = waiting.get("load"); waiting.delete("load"); if (w) (m.type === "ready" ? w.res() : w.rej(new Error(m.message))); return; }
     const w = waiting.get(m.id);
     if (!w) return;
@@ -132,6 +145,16 @@ function talk() {
 /** Load tier `tier` (downloading it the first time; `onProgress(0..1)` follows the download). */
 export function loadTier(tier, onProgress = () => {}) {
   if (ready === tier) return Promise.resolve();
+  if (LOCAL_TIERS[tier] && LOCAL_TIERS[tier].device === "webgpu") {
+    // (a size made for fast graphics, in a browser that has none here: said plainly, not left to fail deep inside)
+    return hasWebGpu().then((ok) => {
+      if (!ok) throw Object.assign(new Error("This browser can't use fast graphics here, which this size needs. Choose Better (249 MB) in Settings → Listening & transcripts."), { noGpu: true });
+      return loadWorker(tier, onProgress);
+    });
+  }
+  return loadWorker(tier, onProgress);
+}
+function loadWorker(tier, onProgress) {
   if (readying && readying.tier === tier) return readying.p;
   onProgressNow = onProgress;
   const p = new Promise((res, rej) => { waiting.set("load", { res, rej }); talk().postMessage({ type: "load", tier: LOCAL_TIERS[tier] }); })
@@ -166,9 +189,16 @@ async function forget(model) {
 }
 
 /** Run one piece (at most 30 s of 16 kHz samples). */
+// A piece is at most 30 s of sound: even the slowest device writes it in a few minutes. Past this, the worker is
+// taken to be stuck (a browser that stalled it) and the work stops with a message rather than hanging.
+const PIECE_LIMIT_MS = 8 * 60 * 1000;
 function runPiece(audio, language) {
   const id = next++;
-  return new Promise((res, rej) => { waiting.set(id, { res, rej }); talk().postMessage({ type: "run", id, audio, language }, [audio.buffer]); });
+  return new Promise((res, rej) => {
+    const timer = setTimeout(() => workerLost("Listening on this device took too long. Try again, or choose a smaller size in Settings."), PIECE_LIMIT_MS);
+    waiting.set(id, { res: (v) => { clearTimeout(timer); res(v); }, rej: (e) => { clearTimeout(timer); rej(e); } });
+    talk().postMessage({ type: "run", id, audio, language }, [audio.buffer]);
+  });
 }
 
 /**
@@ -230,7 +260,11 @@ export async function decodeTo16k(blob) {
 
 /** Does this device have WebGPU (for the size to suggest)? */
 export async function hasWebGpu() {
-  try { return !!(navigator.gpu && (await navigator.gpu.requestAdapter())); } catch { return false; }
+  // Asked inside the worker, where the model runs: a browser can have WebGPU on the page but not in a worker.
+  try {
+    const answer = new Promise((res) => { waiting.set("gpu", { res, rej: () => res(false) }); talk().postMessage({ type: "gpu" }); });
+    return await Promise.race([answer, new Promise((res) => setTimeout(() => res(false), 5000))]);
+  } catch { return false; }
 }
 
 // ------------------------------------------------------------------ the transcript's shape (pure: tested)

@@ -1,0 +1,3 @@
+9f93e7ab	Huminto ang pakikinig sa device na ito. Subukan ulit, o pumili ng mas maliit na laki sa Settings.
+00ddb318	Hindi magamit ng browser na ito ang mabilis na graphics dito, na kailangan ng laking ito. Piliin ang Mas mahusay (249 MB) sa Settings → Pakikinig at mga transcript.
+2b1cfcec	Masyadong natagalan ang pakikinig sa device na ito. Subukan ulit, o pumili ng mas maliit na laki sa Settings.

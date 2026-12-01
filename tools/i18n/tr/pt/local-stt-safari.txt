@@ -1,0 +1,3 @@
+9f93e7ab	A escuta neste aparelho parou. Tente de novo ou escolha um tamanho menor em Configurações.
+00ddb318	Este navegador não consegue usar gráficos rápidos aqui, e este tamanho precisa deles. Escolha Melhor (249 MB) em Configurações → Escuta e transcrições.
+2b1cfcec	A escuta neste aparelho demorou demais. Tente de novo ou escolha um tamanho menor em Configurações.

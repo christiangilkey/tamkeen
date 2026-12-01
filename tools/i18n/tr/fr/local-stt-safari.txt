@@ -1,0 +1,3 @@
+9f93e7ab	L'écoute sur cet appareil s'est arrêtée. Réessayez, ou choisissez une taille plus petite dans Réglages.
+00ddb318	Ce navigateur ne peut pas utiliser de graphisme rapide ici, et cette taille en a besoin. Choisissez Meilleur (249 Mo) dans Réglages → Écoute et transcriptions.
+2b1cfcec	L'écoute sur cet appareil a pris trop de temps. Réessayez, ou choisissez une taille plus petite dans Réglages.

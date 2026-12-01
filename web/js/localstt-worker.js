@@ -1,6 +1,7 @@
 // The worker that runs Whisper for localstt.js (prototype local_stt), off the page's own thread so the screen stays
 // smooth while it listens. Transformers.js 3.7.2 (Apache 2.0, web/vendor/transformers) with ONNX Runtime Web (MIT);
 // the models are OpenAI's Whisper (MIT) as ONNX from huggingface.co/onnx-community, kept in the browser's cache.
+//   {type: "gpu"}                             -> {type: "gpu", ok}: can WebGPU be used here, in the worker?
 //   {type: "load", tier}                      -> {type: "progress", p} ..., then {type: "ready"} or {type: "error"}
 //   {type: "run", id, audio, language}        -> {type: "done", id, text, words: [{text, start, end}]} or {type: "error", id}
 // `audio` is 16 kHz mono (a Float32Array, at most 30 s: localstt.js cuts longer audio first).
@@ -37,6 +38,13 @@ async function load(tier) {
 
 onmessage = async (e) => {
   const m = e.data || {};
+  if (m.type === "gpu") {
+    // (WebGPU here, in the worker: Safari and some phones have it on the page only)
+    let ok = false;
+    try { ok = !!(self.navigator && navigator.gpu && (await navigator.gpu.requestAdapter())); } catch { ok = false; }
+    postMessage({ type: "gpu", ok });
+    return;
+  }
   if (m.type === "load") {
     try { await load(m.tier); postMessage({ type: "ready" }); } catch (err) { postMessage({ type: "error", message: String((err && err.message) || err) }); }
     return;
