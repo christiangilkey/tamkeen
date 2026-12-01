@@ -1,7 +1,7 @@
 """Does anything move when an answer is picked? A measured check, in a hidden browser (Edge or Chrome over its
 debugging port). The owner, 2026-12-01: "Fix all issues like this where things shift when selecting a response".
 
-    python -u tools/design/steady.py OUTDIR --case practice|spot|known|farm|senses|battle|delete
+    python -u tools/design/steady.py OUTDIR --case practice|spot|known|farm|senses|battle|delete|review|reviewgolden
         [--width 412] [--height 915] [--lang en] [--data FOLDER] [--repo PATH] [--browser PATH] [--tag NAME]
 
 For each screen it records where the answer buttons and everything round them are laid out (their layout boxes, which
@@ -346,6 +346,46 @@ async def case_delete(page):
     for n in out["worst"]["notes"]:
         print("        " + n)
     await page.key("Escape")
+
+
+async def case_reviewgolden(page):
+    """The flashcards in a Golden hour: the chip then shows a run and the luck side by side."""
+    await case_review(page, golden=True)
+
+
+async def case_review(page, golden=False):
+    """The flashcards themselves (Vocab, Review): the top bar, the card and the row of answer buttons stay where they
+    are when a card is turned, when it is answered (remembered or not) and on the next card."""
+    await page.js("localStorage.setItem('reviewNewPerDay', '50'); return 1;")
+    if golden:
+        await page.js("""const { getGame, saveGame } = await import('/js/game/game.js'); const { lootState } = await import('/js/game/loot.js');
+            const L = lootState(getGame()); L.golden = Date.now() + 9 * 60000; L.goldenDay = L.day && L.day.key; saveGame(); return 1;""")
+    await page.send("Page.reload", {"ignoreCache": True})
+    await asyncio.sleep(3.5)
+    await page.js(MEASURE)
+    opened = await page.js("""const go = document.querySelector('.rb-go'); const b = go && go.closest('button, [role=button], .review-banner, a') || go;
+        if (b) b.click(); await new Promise((r) => setTimeout(r, 1800)); return document.querySelector('.rv:not(.rv-docked)') ? 'open' : 'no reviewer';""")
+    print("  reviewer:", opened)
+    if opened != "open":
+        RESULTS.append(("reviewer", 999, ["it did not open"]))
+        return
+    bar = [".rv-top .rv-x", ".rv-top .rv-progress", ".rv-top .rv-clock", ".rv-top .rv-left", ".rv-top .rv-streak", ".rv-top .rv-undo", ".rv-top .rv-gear"]
+    frame = [".rv-actions", ".rv-wrap", ".rv-top", ".rv-speedline .rv-speed", ".rv-speedline .rv-mid", ".rv-speedline .rv-boost"]  # (not the card itself: a find's reveal plays in its place for a moment)
+    key = lambda k: f"document.dispatchEvent(new KeyboardEvent('keydown', {{ key: {json.dumps(k)}, bubbles: true }}))"
+    last = None
+    for n in range(1, 11):
+        if await page.js("return !document.querySelector('.rv') || document.querySelector('.rv-wrap').hidden;"):
+            break
+        if last is not None:
+            await compare(page, f"card {n} against card {n - 1}", bar + frame, last)
+        await picked(page, f"card {n} turned over", bar + frame, key(" "), settle=0.5, shots=n <= 2)
+        await asyncio.sleep(0.5)
+        last = await page.js(f"return JSON.stringify(window.__st.snap({json.dumps(bar + frame)}));")
+        # (remembered mostly, so that a run builds up in the chip; the fourth and the eighth not, which ends it)
+        await picked(page, f"card {n} answered ({'not ' if n % 4 == 0 else ''}remembered)", bar + frame, key("1" if n % 4 == 0 else "2"), settle=0.6, shots=n <= 2)
+        print("        the chip says:", await page.js("const c = document.querySelector('.rv-streak'); return c ? (c.hidden ? '(hidden)' : c.textContent.trim() + ' [' + c.offsetWidth + 'px]') : 'none';"))
+        await asyncio.sleep(1.4)
+    await page.js("const x = document.querySelector('.rv-x'); if (x) x.click(); return 1;")
 
 
 async def case_senses(page):

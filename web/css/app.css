@@ -2660,7 +2660,7 @@ button.trouble-btn { min-height: 0; padding: var(--s-4) var(--s-12); font-size: 
 /* "My own meaning" is a row like the others with the typing box in it, there from the start: choosing it brings
    nothing new onto the sheet, so the meanings above it don't move (the owner, 2026-12-01: "Fix all issues like this
    where things shift when selecting a response"). Until it is chosen its words read like the other rows'. */
-.sc-opt-own { cursor: text; }
+.sc-opt-own { cursor: text; font-weight: 600; }
 .sc-opt-own .sc-own { flex: 1; min-width: 0; width: auto; min-height: 0; height: calc(var(--lh-text) * 1em); margin: 0; padding: 0; border: 0; border-radius: 0;
   background: none; color: inherit; font: inherit; line-height: var(--lh-text); outline: none; }
 .sc-opt-own .sc-own::placeholder { color: var(--ink); opacity: 1; }

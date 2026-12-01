@@ -197,10 +197,17 @@ body.rv-open { overflow: hidden; }
 .rv-speedline[hidden] { display: none; }
 /* A few words about the streak take the place of the line's "Best today" words for a moment (review.js speedSay):
    said here, above the card, they lie over nothing. The count and the +10 s button stay. Two lines at most fit. */
-.rv-speedmsg { display: none; flex: 0 1 auto; min-width: 0; font-size: 13px; font-weight: 700; line-height: 1.12; text-align: center; color: #ffe9a8; }
-.rv-speedline.saying > .rv-best { display: none; }
-.rv-speedline.saying > .rv-speedmsg { display: block; animation: rv-pop .36s cubic-bezier(.3, 1.9, .5, 1); }
-@media (prefers-reduced-motion: reduce) { .rv-speedline.saying > .rv-speedmsg { animation: none; } }
+/* (They lie in the "Best" words' own place, .rv-mid, and never make it wider or narrower: the count before it and the
+   button after it used to slide sideways each time the words came and went. The owner, 2026-12-01: "Fix all issues
+   like this where things shift when selecting a response". The numbers keep their widths: steady.js holdFigures.) */
+.rv-mid { display: grid; align-items: center; align-self: stretch; flex: 0 1 auto; min-width: 0; overflow: hidden; }
+.rv-mid > * { grid-area: 1 / 1; min-width: 0; }
+.rv-speedmsg { visibility: hidden; width: 0; min-width: 100%; font-size: 13px; font-weight: 700; line-height: 1.12; text-align: center; color: #ffe9a8; }
+.rv-speedline.saying .rv-best { visibility: hidden; }
+.rv-speedline.saying .rv-speedmsg { visibility: visible; animation: rv-pop .36s cubic-bezier(.3, 1.9, .5, 1); }
+@media (prefers-reduced-motion: reduce) { .rv-speedline.saying .rv-speedmsg { animation: none; } }
+.rv-speed b, .rv-boost i { display: inline-block; text-align: center; }
+.rv-mid > .rv-best { text-align: center; }
 .rv-speed { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; color: #ffe9a8; }
 .rv-speed b { font-size: 16px; }
 .rv-best { opacity: .78; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
@@ -621,7 +628,22 @@ body.rv-open { overflow: hidden; }
 .rv-top .rv-streak { width: auto; height: auto; display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 99px; corner-shape: round; background: rgba(255, 138, 61, .22); border: 1px solid rgba(255, 170, 90, .6); color: #ffd9a8; font-weight: 700; font-size: 13.5px; font-variant-numeric: tabular-nums; cursor: pointer; }
 .rv-top .rv-streak:hover:not(:disabled) { background: rgba(255, 138, 61, .34); }
 .rv-top .rv-streak:disabled { opacity: 1; cursor: default; }
-.rv-top .rv-streak[hidden] { display: none; }
+/* The top bar holds still from card to card (the owner, 2026-12-01: "Fix all issues like this where things shift when
+   selecting a response"): the chip keeps one width whether it shows the luck ("×2") or a run of right answers (the
+   flame and up to two figures), and keeps its place while it has nothing to show; "N left" never gets narrower
+   (review.js header). The progress bar between them used to stretch and shrink by 13px when a run began or ended. */
+.rv-top .rv-streak { min-width: 60px; justify-content: center; }
+.rv-top .rv-streak[hidden] { display: inline-flex !important; visibility: hidden; }
+@media (max-width: 420px) { .rv-top .rv-streak { min-width: 54px; } }
+/* (The run, the flame and its count: one piece. Beside the luck, in a Golden hour or on an extra card, where both
+   show, its place is kept while there is no run and has room for two figures, so the chip stays one width there too.) */
+.rv-streak em { font-style: normal; display: inline-flex; align-items: center; gap: 5px; }
+.rv-streak em:not(:last-child) { min-width: 40px; }
+.rv-streak em[hidden] { display: inline-flex !important; visibility: hidden; }
+.rv-streak i { display: inline-block; }
+/* (the session clock's number and "N left" are given the width of their widest figures by steady.js holdFigures: the
+   font's figures are not all one width, and the bar grew and shrank by a pixel or two every second) */
+.rv-clock > span { display: inline-block; }
 .rv-streak b { font-weight: 800; }
 .rv-streak span { color: #fff; }
 .rv-streak i { font-style: normal; opacity: .9; }

@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { fitSteps, steady } from "../../web/js/components/steady.js";
+import { fitSteps, holdFigures, steady } from "../../web/js/components/steady.js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const read = (rel) => readFileSync(join(root, rel), "utf8");
@@ -112,7 +112,7 @@ test("one layout from question to question: fixed places for the word and the an
 
 test("the measured check knows each of these screens", () => {
   const tool = read("tools/design/steady.py");
-  for (const name of ["practice", "spot", "known", "farm", "senses", "battle", "delete"]) assert.match(tool, new RegExp(`\\nasync def case_${name}\\(page\\):`), name);
+  for (const name of ["practice", "spot", "known", "farm", "senses", "battle", "delete", "reviewgolden"]) assert.match(tool, new RegExp(`\\nasync def case_${name}\\(page\\):`), name);
   assert.match(tool, /STOPPED: the data folder \{DATA\} is signed in to Google Drive/, "never on a data folder that syncs to a real Drive");
   assert.match(read("DESIGN.md"), /\*\*Nothing moves when you answer\*\*/);
 });
@@ -128,4 +128,54 @@ test("a box that asks comes up whole: the delete-word box looks up Anki's card b
   assert.ok(whole > race && whole < shown, "the warning is in the box, and Delete ready, before the box is on the page");
   assert.match(ask, /asking = waiting;[^\n]*\n[^\n]*\n\s*if \(asking !== waiting\) return;/, "one box at a time; Escape gives the look-up up");
   assert.match(ask, /if \(soon === undefined\) \{[^\n]*\n\s*anki = await looking;\n\s*if \(!asking\) return;\n\s*warn\(\);\n\s*del\.disabled = false;/, "a slow look-up: Delete still waits for it");
+});
+
+test("holdFigures(): a number changes without changing its width", () => {
+  // The app's font has figures of different widths (a 1 is two thirds of a 0, and tabular-nums does nothing in it):
+  // measured, the session clock was 47.3px at 0:01 and 49.6px at 0:08, and the bar beside it moved every second.
+  const widths = { 0: 9, 1: 6, 2: 8, 3: 8, 4: 8, 5: 8, 6: 8, 7: 7, 8: 8, 9: 8 };
+  const el = { dataset: {}, style: {}, _t: "", measured: 0,
+    set textContent(v) { this._t = v; }, get textContent() { return this._t; },
+    getBoundingClientRect() { this.measured++; return { width: [...this._t].reduce((w, ch) => w + (widths[ch] ?? 4), 0) }; } };
+  holdFigures(el, "0:11");
+  assert.equal(el.textContent, "0:11");
+  assert.equal(el.style.minWidth, "31px", "as wide as 0:00, its widest figures");
+  holdFigures(el, "0:18");
+  assert.equal(el.measured, 1, "the same shape of number: not measured again");
+  assert.equal(el.style.minWidth, "31px");
+  holdFigures(el, "10:00");
+  assert.equal(el.style.minWidth, "40px", "a figure more: wider");
+  holdFigures(el, "9:59");
+  assert.equal(el.style.minWidth, "31px", "and back, for a clock");
+  // "N left": never narrower within a session, and room for two figures from the start where asked
+  const left = { ...el, dataset: {}, style: {}, measured: 0 };
+  Object.defineProperty(left, "textContent", { set(v) { this._t = v; }, get() { return this._t; } });
+  holdFigures(left, "12", { never: "narrower" });
+  holdFigures(left, "9", { never: "narrower" });
+  assert.equal(left.style.minWidth, "18px", "10 → 9 loses a figure, not its width");
+  assert.equal(left.textContent, "9");
+  const count = { ...el, dataset: {}, style: {}, measured: 0 };
+  Object.defineProperty(count, "textContent", { set(v) { this._t = v; }, get() { return this._t; } });
+  holdFigures(count, "3", { never: "narrower", room: 2 });
+  assert.equal(count.style.minWidth, "18px", "room for two figures before the count reaches 10");
+});
+
+test("the flashcards' top bar and speed line hold still from card to card", () => {
+  const js = read("web/js/pages/review.js"), css = read("web/css/review.css");
+  // the chip: one width for the luck and for a run, its place kept while it shows nothing
+  assert.match(css, /\n\.rv-top \.rv-streak \{ min-width: 60px; justify-content: center; \}\n\.rv-top \.rv-streak\[hidden\] \{ display: inline-flex !important; visibility: hidden; \}/);
+  assert.doesNotMatch(css, /\.rv-top \.rv-streak\[hidden\] \{ display: none; \}/);
+  assert.match(js, /const odd = next\.luck !== DUE_LUCK;\n\s*chip\.innerHTML = `\$\{run \|\| odd \? `<em\$\{run \? "" : " hidden"\}>/, "beside other luck, the run's place is kept while there is no run");
+  assert.match(css, /\n\.rv-streak em:not\(:last-child\) \{ min-width: 40px; \}\n\.rv-streak em\[hidden\] \{ display: inline-flex !important; visibility: hidden; \}/);
+  // the numbers: "N left", the session clock, the speed streak, the best ones, the boosts
+  assert.match(js, /holdFigures\(\$\("\.rv-left"\), todo\.length \? t\("\{0\} left", todo\.length\) : "", \{ never: "narrower" \}\);/);
+  assert.match(js, /if \(!clock\.hidden\) holdFigures\(clock\.lastElementChild, clockText\(sessionWatch\.ms\(\)\)\);/);
+  assert.match(css, /\n\.rv-clock > span \{ display: inline-block; \}/, "a plain inline span takes no width");
+  assert.match(js, /holdFigures\(\$\("\.rv-speed b"\), String\(record\.streak\), \{ never: "narrower", room: 2 \}\);/);
+  assert.match(js, /holdFigures\(\$\("\.rv-best"\), t\("Best today \{0\} · Best \{1\}", today, record\.best\), \{ never: "narrower", room: 2 \}\);/);
+  // the words said about the streak lie in the "Best" words' own place, and never change its width
+  assert.match(js, /<span class="rv-mid"><span class="rv-best" translate="no"><\/span><span class="rv-speedmsg" role="status"><\/span><\/span>/);
+  assert.match(css, /\n\.rv-mid > \* \{ grid-area: 1 \/ 1; min-width: 0; \}\n\.rv-speedmsg \{ visibility: hidden; width: 0; min-width: 100%;/);
+  assert.match(css, /\n\.rv-speedline\.saying \.rv-best \{ visibility: hidden; \}/);
+  assert.doesNotMatch(css, /\.rv-speedline\.saying > \.rv-best \{ display: none; \}/, "hidden, not taken away: its room stays");
 });

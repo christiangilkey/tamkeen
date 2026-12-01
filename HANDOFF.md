@@ -8850,6 +8850,42 @@ translated by the page's translator piece by piece. In all 16 languages one piec
   back in {1}" are gone. tests/js/seeit.test.mjs now has 9 tests (the English unchanged for 5 card counts x 4000 waits;
   every case whole in 16 languages; the Arabic and Russian forms of both counts by name).
 
+### Answers no longer jump: batch 3, the flashcards' top bar and speed line (2026-12-01)
+The third batch of the owner's "Fix all issues like this where things shift when selecting a response" (batches 2 and
+1 are the next two sections). The card itself and its answer buttons were already steady (measured: 0 px when a card
+is turned, answered, and on the next card); the lines above the card were not.
+- **The luck chip** (`.rv-streak`, pages/review.js `paintLuck`): "×2" was 34 px and the flame with a count 46 px, so
+  each time a run of right answers began or ended the progress bar, the clock and "N left" slid 13 px. The chip now
+  has one width (60 px, 54 px on a narrow phone) with its words in the middle, and keeps its place while it has nothing
+  to show (game off: `[hidden]` is `visibility: hidden` there). In a Golden hour or on an extra card the run and the
+  luck show side by side: the run is one piece (`<em>`) whose place is kept while there is no run, with room for two
+  figures. The chip also never gets narrower within a session (beside a run the luck's own figures change, "×6" to
+  "×6.6"), and the Golden hour's countdown in it keeps its width. One change is left on purpose: at the moment a
+  Golden hour begins the chip grows once (it starts showing both), with the whole screen turning gold.
+- **Numbers that change without changing width:** new `holdFigures(el, text, { never, room })` in
+  `web/js/components/steady.js`. **The app's font has figures of different widths and `tabular-nums` does nothing in
+  it** (measured in Commissioner at 13.5 px: 0 is 8.92 px, 1 is 6.00 px, the rest 7.3 to 8.3), so every counter that
+  sits beside something moved it: the session clock was 47.3 px at 0:01 and 49.6 px at 0:08, and the progress bar
+  wobbled every second. `holdFigures` shows the text and gives the element the width of the same text with every
+  figure a 0 (the widest); `never: "narrower"` keeps the widest width seen (10 → 9), `room: 2` gives every number
+  room for two figures from the start. Used for the clock, "N left" (now through `t()`, `translate="no"`), the speed
+  streak's count, "Best today N · Best N" and the boosts. **For a later chat:** a Commissioner file that has the
+  `tnum` feature would make `font-variant-numeric: tabular-nums` work everywhere at once (it is written in a dozen
+  rules already); until then use `holdFigures` where a changing number sits beside something.
+- **The speed line** (`.rv-speedline`): the words said about the streak ("Speed streak 5!") took the place of "Best
+  today ..." with `display: none`, so the count before it and the +10 s button after it slid sideways for two seconds
+  after an answer. They now lie in the "Best" words' own place (`.rv-mid`, one grid cell; the message is `width: 0;
+  min-width: 100%`, so it never changes the cell's width) and the "Best" words are hidden with `visibility`.
+- "Which meaning?": "My own meaning" is as heavy as the other rows' words (the row is a label, not a button).
+- **The measured check** has `review` and `reviewgolden` (the Vocab page's Review button, ten cards, turned and
+  answered, every fourth not remembered; the bar's parts, the speed line, the card's frame and the answer row).
+  Measured on 2026-12-01: 0 px when a card is turned, when it is answered and on the next card, over ten cards, at
+  1280 x 800, 412 x 915 and 360 x 640, in a Golden hour at 1280 x 800 and 412 x 915, and in German and Arabic at
+  412 x 915; the spot check, the practice round, the delete box and "Which meaning?" measured again, 0 px. Before: the
+  bar's parts 13 px at each start and end of a run, and 1 to 6 px with the clock.
+- Tests: tests/js/steady.test.mjs (holdFigures run for real against a stand-in element; the chip, the numbers, the
+  speed line).
+
 ### Answers no longer jump: batch 2, one layout from question to question, "Which meaning?" and the delete box (2026-12-01)
 The second batch of the owner's "Fix all issues like this where things shift when selecting a response" (batch 1 is the
 next section; DESIGN.md section 10 has the rule).

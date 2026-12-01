@@ -80,3 +80,22 @@ export function fitQuestion(prompt, texts) {
   const one = prompt || texts[0];
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (one && one.isConnected) fit(); }).catch(() => {});
 }
+
+/**
+ * A number that changes without changing its width (a clock, "32 left"): `el` shows `text` and is kept as wide as the
+ * same text with every figure the widest one. The app's font has figures of different widths (1 is two thirds of 0;
+ * `tabular-nums` does nothing in it), so whatever sat beside a counter moved a pixel or two each time it changed.
+ * `never: "narrower"`: nor does it get narrower when the number loses a figure (10 → 9). `room: 2`: every number has
+ * room for two figures from the start, so nothing moves when a count reaches 10. `el` must be able to take a width
+ * (not a plain inline span: inline-block, or a flex item).
+ */
+export function holdFigures(el, text, { never = "", room = 1 } = {}) {
+  const wide = text.replace(/\d+/g, (number) => "0".repeat(Math.max(number.length, room)));
+  if (el.dataset.wide !== wide) {
+    el.dataset.wide = wide;
+    el.textContent = wide;
+    const w = Math.ceil(el.getBoundingClientRect().width * 100) / 100;
+    if (never !== "narrower" || w > (parseFloat(el.style.minWidth) || 0)) el.style.minWidth = `${w}px`;
+  }
+  el.textContent = text;
+}
