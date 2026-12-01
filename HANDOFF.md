@@ -11698,3 +11698,36 @@ Owner's pick "A" (2026-12-01: "DLI agree and continue go with A"): most students
 - Supabase: nothing to run. No server rule ties the content to agreeing (the content is the sealed files in web/dli,
   opened on the device with the password's key); teacher and owner views list only `dli_students` rows, made only by
   agreeing (`dli_agree`, or v10's `dli_register`). Test: tests/js/dli-join.test.mjs. Pictures: side-session notes `local_baaec0af-…/dli-unlock/`.
+
+## DLI decks in Content → Words (prototype `dli_words`, 2026-12-01, NOT released; the "DLI unlock" side session)
+
+Owner (2026-12-01): "I want the DLI decks to appear in words now, and be the default selected, I really like how the
+frequency words is setup and I want DLI decks to be setup the exact same way, except when a student saves a word from
+one it automatically gets added to a folder that's named after what it came from... As the admin I also want access to
+see it in the same way that my DLI students can, make that a togglable switch for me. I still want DLI students to have
+access to the frequency words too. But maybe put a sepeaater between the DLI decks and the frequency list for them".
+- `web/js/dliwords.js` (new): `dliWordsFor(lang)` (the decks Words shows: a DLI student's own language, or the admin's
+  view), `deckSource(deck, lang, key)` (a deck as coursePanel's `source`), `adminCard` (Settings → DLI students, both
+  Settings pages). `coursedata.js dliCourseOf` turns a deck into a course (a unit per chapter, `ns` = its words;
+  `unitsOf` takes `ns`); course id `dli_ar_icpt` (no dash: a dash means an Arabic dialect). `dlicontent.js deckLists` /
+  `chapterAudio` open the chapters and recordings once.
+- `components/coursepanel.js` takes `source`: every Frequency line is as it was (the tests pin many); the DLI parts sit
+  beside them (chapter tiles "Chapter 1 · Unit 1", "All chapters", "Continue: Unit 1", no "Already know some?").
+- Words page (`pages/library.js pickList`): the "Word list" drop-down, group "DLI decks" first (chosen when Words opens,
+  each visit; sessionStorage remembers a change for the visit), then group "Frequency words" (each kind of Arabic). The
+  groups' headings are the divider. DLI students get Words and MSA again (dli_basics' "dialects only" is off while
+  `dli_words` is on). Grammar is unchanged.
+- Saving: "+ Add" / "Add all" put cards in the folder of the chapter they're saved from (`dli.deckFolderName`:
+  "DLI Arabic · Unit 1", "DLI Arabic ICPT · Military & security · Level 1–1+", the same names the old whole-deck adding
+  used), source `dli.deckSource` (so `addDeck` still finds them for audio), with the chapter's recording when voiced. A
+  word saved by tapping a deck's sentence goes in that folder too (`coursewords.js tappable` `folder`). While the
+  prototype is on, `addDeck` no longer puts chapters in the Vocab tab whole (it still voices cards already there), and
+  the DLI page's deck rows say "Open in Words".
+- Known: a deck word's tick is a row of its own (`course|dli_ar_basic|n`); `source.onKnown` ticks the same Frequency word
+  (vowelled match for Arabic) and calls `countCourseWords`, so it counts on the Glyph and the colouring; `knownAlso`
+  shows a Frequency word known as known in the decks. Checked with Spanish "casa" both ways.
+- Admin: creators only (`creatorbar.js isCreator`, now exported). Off by default, kept on the device
+  (`tamkeenDliAdminView`). The decks are encrypted: it uses the device's student key if there is one, else asks for the
+  DLI password once and keeps only the key (`tamkeenDliAdminKey`). Not tried with a real creator sign-in (headless).
+- Test: tests/js/dli-words.test.mjs; tests/js/dli.test.mjs's dli_basics lines updated. Pictures: side-session notes
+  `local_baaec0af-…/dli-words/`. To release: `released: true`, then a CHANGELOG line and a whatis-special bullet.

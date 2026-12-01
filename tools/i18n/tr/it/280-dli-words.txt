@@ -1,0 +1,20 @@
+# DLI decks in Content → Words (prototype dli_words, the owner, 2026-12-01) and the admin's switch.
+7d1e7809	Non è stato possibile aprire i mazzi DLI. Controlla la connessione e riprova.
+840b75b8	{0} parole in {1} capitoli
+46b00590	Capitolo
+eb8e7fad	Tutte le parole di {0} sono sapute
+03a41c60	Segna tutte le parole di {0} come sapute
+ee4c2155	Verifica {0}
+d96d62af	L'audio è una voce del computer. Le parole di un capitolo non ancora registrato le legge la voce di questo dispositivo.
+519aa2ee	Tutti i capitoli
+d9b2d199	{0} su {1} nelle tue carte
+63a399cd	Aggiunta alle tue carte, in {0}.
+2c813670	{0} parole aggiunte alle tue carte, in {1}.
+0e572b98	Apri in Parole
+d81b7bf8	Vedi i mazzi DLI come uno studente
+569a4ab0	Solo per l'amministratore. Contenuti → Parole mostra i mazzi DLI della lingua che studi, come li vede uno studente del DLI.
+85609524	Password DLI
+38dd583e	I mazzi sono bloccati con questa. Inseriscila una volta su questo dispositivo; qui si tiene solo la chiave che ne deriva.
+928a6947	I mazzi DLI sono in Contenuti → Parole finché studi una lingua del DLI.
+131df7eb	Quale lista di parole
+e5aaa5b5	Lista di parole

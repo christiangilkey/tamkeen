@@ -1,0 +1,20 @@
+# DLI decks in Content → Words (prototype dli_words, the owner, 2026-12-01) and the admin's switch.
+7d1e7809	Die DLI-Decks konnten nicht geöffnet werden. Prüfe deine Verbindung und versuche es noch einmal.
+840b75b8	{0} Wörter in {1} Kapiteln
+46b00590	Kapitel
+eb8e7fad	Alle Wörter von {0} sind gekonnt
+03a41c60	Alle Wörter von {0} als gekonnt markieren
+ee4c2155	{0} prüfen
+d96d62af	Die Audios sind eine Computerstimme. Wörter eines Kapitels ohne Audio liest die Stimme dieses Geräts vor.
+519aa2ee	Alle Kapitel
+d9b2d199	{0} von {1} in deinen Karten
+63a399cd	Zu deinen Karten hinzugefügt, in {0}.
+2c813670	{0} Wörter zu deinen Karten hinzugefügt, in {1}.
+0e572b98	In Wörter öffnen
+d81b7bf8	DLI-Decks wie ein Studierender sehen
+569a4ab0	Nur für den Admin. Inhalte → Wörter zeigt die DLI-Decks der Sprache, die du lernst, so wie DLI-Studierende sie sehen.
+85609524	DLI-Passwort
+38dd583e	Die Decks sind damit gesperrt. Gib es auf diesem Gerät einmal ein; hier wird nur der Schlüssel daraus gespeichert.
+928a6947	DLI-Decks findest du unter Inhalte → Wörter, solange du eine DLI-Sprache lernst.
+131df7eb	Welche Wortliste
+e5aaa5b5	Wortliste

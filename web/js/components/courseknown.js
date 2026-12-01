@@ -102,15 +102,16 @@ export async function setKnown(words, lang, on = true, course = null, id = lang)
  * words), and nothing is marked. `unit` {n, words}, `known` a Set of word numbers, `pool` the course's words.
  * `say(w)` says a word as its Word button does (null: the course has no audio): once a question is answered, never
  * while its time runs, and only when the reviewer plays audio by itself (the owner, 2026-11-28, as in the spot check).
+ * `title`: the box's title when the unit isn't a Frequency one (a DLI deck's chapter: "Check Unit 1").
  */
-export function openUnitCheck({ unit, known, pool, lang, onPass, say = null }) {
+export function openUnitCheck({ unit, known, pool, lang, onPass, say = null, title = "" }) {
   let timer = 0;
   const stop = () => { clearInterval(timer); timer = 0; };
   const onKey = (e) => {
     const b = /^[1-4]$/.test(e.key) ? m.body.querySelectorAll(".ck-opt:not(:disabled)")[Number(e.key) - 1] : null;
     if (b) { e.preventDefault(); b.click(); }
   };
-  const m = openModal({ title: t("Check Frequency {0}", unit.n), cls: "ck-back",
+  const m = openModal({ title: title || t("Check Frequency {0}", unit.n), cls: "ck-back",
     onClose: () => { stop(); document.removeEventListener("keydown", onKey, true); } });
   document.addEventListener("keydown", onKey, true);
   const attrs = langAttrs(lang);

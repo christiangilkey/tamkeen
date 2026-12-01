@@ -44,10 +44,42 @@ const hasMarks = (text) => /[ً-ْ]/.test(String(text ?? ""));
 /** A course's id, which names its folder: "ar", or an Arabic dialect's "ar-lev" (whose `lang` is "ar"). */
 export const courseIdOf = (course) => String((course && (course.id || course.lang)) || "");
 
-/** The course's units: [{n, from, to, ready, words: [...]}] (a unit not made yet has no words). */
+/** The course's units: [{n, from, to, ready, words: [...]}] (a unit not made yet has no words). A unit with `ns` (a DLI
+ *  deck's chapter: dliCourseOf) has exactly those words, in that order; a Frequency unit has the numbers from..to. */
 export function unitsOf(course) {
   const words = (course && course.words) || [];
-  return ((course && course.units) || []).map((u) => ({ ...u, words: words.filter((w) => w.n >= u.from && w.n <= u.to) }));
+  const byN = new Map(words.map((w) => [w.n, w]));
+  return ((course && course.units) || []).map((u) => ({ ...u,
+    words: Array.isArray(u.ns) ? u.ns.map((n) => byN.get(n)).filter(Boolean) : words.filter((w) => w.n >= u.from && w.n <= u.to) }));
+}
+
+/**
+ * A DLI vocabulary deck (dli.js: the index's deck and each chapter's opened word list, dli.chapterWords) as a course
+ * Content → Words can show the way it shows the Frequency words (prototype "dli_words"; the owner, 2026-12-01: "I want
+ * DLI decks to be setup the exact same way"). A unit is a chapter, with the words it lists (a word met again in a later
+ * chapter is in that one too; its sentence is written where it is first met). `lists`: the chapters' word lists in the
+ * deck's order (null for one that couldn't be read: it shows as coming soon). Each word keeps where it is written
+ * (`ch`, the chapter id, for its card's source and its audio).
+ */
+export function dliCourseOf(deck, lists, lang) {
+  const written = new Map();
+  deck.chapters.forEach((ch, i) => {
+    for (const w of ((lists[i] && lists[i].words) || [])) {
+      if (w.also || written.has(w.n)) continue;
+      written.set(w.n, { n: w.n, word: w.text, meaning: w.meaning, sentence: w.sentence, translation: w.translation, note: w.notes, ch: ch.id });
+    }
+  });
+  const units = deck.chapters.map((ch, i) => {
+    const ns = ((lists[i] && lists[i].words) || []).map((w) => w.n).filter((n) => written.has(n));
+    return { n: i + 1, id: ch.id, title: ch.title, ns: [...new Set(ns)], ready: ns.length > 0 };
+  });
+  const words = [...written.values()].sort((a, b) => a.n - b.n);
+  // (its id without dashes, "dli_ar_icpt": a course id with a dash is an Arabic dialect's, "ar-lev")
+  return { id: dliCourseId(deck), lang, title: deck.title, short: deck.short, kind: "dli", words, units, planned: Math.max(1, words.length) };
+}
+/** The id a DLI deck has as a course (its Known ticks are kept under it): "ar-icpt" → "dli_ar_icpt". */
+export function dliCourseId(deck) {
+  return `dli_${String((deck && deck.id) || "").replace(/-/g, "_")}`;
 }
 
 /**

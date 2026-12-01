@@ -5180,6 +5180,11 @@
   "f": "web/js/components/courseknown.js"
  },
  {
+  "id": "7d1e7809",
+  "k": "The DLI decks couldn't be opened. Check your connection and try again.",
+  "f": "web/js/components/coursepanel.js"
+ },
+ {
   "id": "37d230eb",
   "k": "A word list for {0} is on its way. Until then, add words with “Add words” on the Vocab page.",
   "f": "web/js/components/coursepanel.js"
@@ -5187,6 +5192,11 @@
  {
   "id": "61c2864d",
   "k": "This couldn't be loaded. Check your connection and try again.",
+  "f": "web/js/components/coursepanel.js"
+ },
+ {
+  "id": "840b75b8",
+  "k": "{0} words in {1} chapters",
   "f": "web/js/components/coursepanel.js"
  },
  {
@@ -5235,6 +5245,11 @@
   "f": "web/js/components/coursepanel.js"
  },
  {
+  "id": "46b00590",
+  "k": "Chapter",
+  "f": "web/js/components/coursepanel.js"
+ },
+ {
   "id": "5023e425",
   "k": "Every word of Frequency {0} is known",
   "f": "web/js/components/coursepanel.js"
@@ -5242,6 +5257,26 @@
  {
   "id": "32eb218b",
   "k": "Mark every word of Frequency {0} as known",
+  "f": "web/js/components/coursepanel.js"
+ },
+ {
+  "id": "eb8e7fad",
+  "k": "Every word of {0} is known",
+  "f": "web/js/components/coursepanel.js"
+ },
+ {
+  "id": "03a41c60",
+  "k": "Mark every word of {0} as known",
+  "f": "web/js/components/coursepanel.js"
+ },
+ {
+  "id": "ee4c2155",
+  "k": "Check {0}",
+  "f": "web/js/components/coursepanel.js"
+ },
+ {
+  "id": "d96d62af",
+  "k": "The audio is a computer voice. Words of a chapter not voiced yet are read by this device's voice.",
   "f": "web/js/components/coursepanel.js"
  },
  {
@@ -5280,6 +5315,11 @@
   "f": "web/js/components/coursepanel.js"
  },
  {
+  "id": "519aa2ee",
+  "k": "All chapters",
+  "f": "web/js/components/coursepanel.js"
+ },
+ {
   "id": "56459cba",
   "k": "Words {0}–{1} · {2} of {3} in your cards",
   "f": "web/js/components/coursepanel.js"
@@ -5287,6 +5327,11 @@
  {
   "id": "3c2bbf67",
   "k": "{0} known",
+  "f": "web/js/components/coursepanel.js"
+ },
+ {
+  "id": "d9b2d199",
+  "k": "{0} of {1} in your cards",
   "f": "web/js/components/coursepanel.js"
  },
  {
@@ -5332,6 +5377,16 @@
  {
   "id": "bbb70a0c",
   "k": "Not known, tap to mark as known",
+  "f": "web/js/components/coursepanel.js"
+ },
+ {
+  "id": "63a399cd",
+  "k": "Added to your cards, in {0}.",
+  "f": "web/js/components/coursepanel.js"
+ },
+ {
+  "id": "2c813670",
+  "k": "{0} words added to your cards, in {1}.",
   "f": "web/js/components/coursepanel.js"
  },
  {
@@ -5797,6 +5852,11 @@
  {
   "id": "eae0afc7",
   "k": "Audio comes with the next updates; until then this device's voice reads them.",
+  "f": "web/js/components/dlipanel.js"
+ },
+ {
+  "id": "0e572b98",
+  "k": "Open in Words",
   "f": "web/js/components/dlipanel.js"
  },
  {
@@ -10682,6 +10742,11 @@
  {
   "id": "7dfbd052",
   "k": "Korean readings",
+  "f": "web/js/components/settingsui.js"
+ },
+ {
+  "id": "d81b7bf8",
+  "k": "Show DLI decks as a student",
   "f": "web/js/components/settingsui.js"
  },
  {
@@ -15783,6 +15848,26 @@
   "id": "4d3ebfca",
   "k": "Remembered",
   "f": "web/js/dliweeks.js"
+ },
+ {
+  "id": "569a4ab0",
+  "k": "Admin only. Content → Words shows the DLI decks of the language you're studying, as a DLI student sees them.",
+  "f": "web/js/dliwords.js"
+ },
+ {
+  "id": "85609524",
+  "k": "DLI password",
+  "f": "web/js/dliwords.js"
+ },
+ {
+  "id": "38dd583e",
+  "k": "The decks are locked with it. Enter it once on this device; only the key it makes is kept here.",
+  "f": "web/js/dliwords.js"
+ },
+ {
+  "id": "928a6947",
+  "k": "DLI decks are in Content → Words while you study a DLI language.",
+  "f": "web/js/dliwords.js"
  },
  {
   "id": "a2211902",
@@ -30992,6 +31077,21 @@
  {
   "id": "6aace519",
   "k": "There is no word list for this language yet.",
+  "f": "web/js/pages/library.js"
+ },
+ {
+  "id": "0a3ae550",
+  "k": "DLI decks",
+  "f": "web/js/pages/library.js"
+ },
+ {
+  "id": "131df7eb",
+  "k": "Which word list",
+  "f": "web/js/pages/library.js"
+ },
+ {
+  "id": "e5aaa5b5",
+  "k": "Word list",
   "f": "web/js/pages/library.js"
  },
  {

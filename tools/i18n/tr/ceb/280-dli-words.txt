@@ -1,0 +1,20 @@
+# DLI decks in Content → Words (prototype dli_words, the owner, 2026-12-01) and the admin's switch.
+7d1e7809	Dili maablihan ang mga deck sa DLI. Susiha ang imong koneksyon ug sulayi pag-usab.
+840b75b8	{0} ka pulong sa {1} ka kapitulo
+46b00590	Kapitulo
+eb8e7fad	Kahibalo na sa tanang pulong sa {0}
+03a41c60	Markahi nga kahibalo ang tanang pulong sa {0}
+ee4c2155	Susiha ang {0}
+d96d62af	Tingog sa kompyuter ang audio. Ang mga pulong sa kapitulo nga wala pay audio basahon sa tingog niini nga device.
+519aa2ee	Tanang kapitulo
+d9b2d199	{0} sa {1} anaa sa imong mga card
+63a399cd	Nadugang sa imong mga card, sa {0}.
+2c813670	{0} ka pulong ang nadugang sa imong mga card, sa {1}.
+0e572b98	Ablihi sa Mga pulong
+d81b7bf8	Ipakita ang mga deck sa DLI isip estudyante
+569a4ab0	Para sa admin lang. Ang Sulod → Mga pulong magpakita sa mga deck sa DLI sa pinulongan nga imong gitun-an, sama sa makita sa estudyante sa DLI.
+85609524	Password sa DLI
+38dd583e	Naka-lock ang mga deck niini. Isulod kini makausa niini nga device; ang key ra nga mahimo niini ang itago dinhi.
+928a6947	Ang mga deck sa DLI anaa sa Sulod → Mga pulong samtang nagtuon ka og pinulongan sa DLI.
+131df7eb	Unsang lista sa pulong
+e5aaa5b5	Lista sa pulong

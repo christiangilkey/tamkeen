@@ -16,6 +16,7 @@ import { addPodcast, loadIndex, onDeckProgress, openFile, runDli } from "../dlic
 import { gate, joined, refresh, serviceOn } from "../dliclass.js";
 import { openModal } from "./modal.js";
 import { mediaSound } from "../appvolume.js";
+import { feature } from "../prototype.js";
 
 const settings = () => (state.status && state.status.settings) || {};
 /** localStorage: "hide" once the "Join your class" note was put away on this device. */
@@ -111,6 +112,11 @@ export function dliPanel(el, language) {
         : t("Audio comes with the next updates; until then this device's voice reads them.");
       act.innerHTML = "";
       if (busy) return;
+      // (prototype "dli_words": the deck is in Content → Words, where each word is saved on its own, into its chapter's folder)
+      if (feature("dli_words")) {
+        act.append(h(`<a class="btn primary" href="#/library?show=courses">${esc(t("Open in Words"))}</a>`));
+        return;
+      }
       if (all) {
         act.append(h(`<a class="btn" href="#/vocab">${esc(t("Open Vocab"))}</a>`));
         return;

@@ -1,0 +1,20 @@
+# DLI decks in Content → Words (prototype dli_words, the owner, 2026-12-01) and the admin's switch.
+7d1e7809	Hindi mabuksan ang mga deck ng DLI. Tingnan ang koneksyon mo at subukan ulit.
+840b75b8	{0} salita sa {1} kabanata
+46b00590	Kabanata
+eb8e7fad	Alam na ang lahat ng salita ng {0}
+03a41c60	Markahang alam ang lahat ng salita ng {0}
+ee4c2155	Suriin ang {0}
+d96d62af	Boses ng computer ang audio. Ang mga salita ng kabanatang wala pang audio ay binabasa ng boses ng device na ito.
+519aa2ee	Lahat ng kabanata
+d9b2d199	{0} sa {1} ang nasa mga card mo
+63a399cd	Naidagdag sa mga card mo, sa {0}.
+2c813670	{0} salita ang naidagdag sa mga card mo, sa {1}.
+0e572b98	Buksan sa Mga salita
+d81b7bf8	Ipakita ang mga deck ng DLI bilang estudyante
+569a4ab0	Para sa admin lang. Ipinapakita ng Nilalaman → Mga salita ang mga deck ng DLI ng wikang pinag-aaralan mo, gaya ng nakikita ng estudyante ng DLI.
+85609524	Password ng DLI
+38dd583e	Naka-lock dito ang mga deck. Ilagay ito nang isang beses sa device na ito; ang key lang na gawa nito ang itinatago rito.
+928a6947	Nasa Nilalaman → Mga salita ang mga deck ng DLI habang nag-aaral ka ng wika ng DLI.
+131df7eb	Aling listahan ng salita
+e5aaa5b5	Listahan ng salita

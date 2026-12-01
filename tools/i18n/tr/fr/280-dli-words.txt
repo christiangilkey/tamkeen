@@ -1,0 +1,20 @@
+# DLI decks in Content → Words (prototype dli_words, the owner, 2026-12-01) and the admin's switch.
+7d1e7809	Impossible d'ouvrir les paquets DLI. Vérifiez votre connexion et réessayez.
+840b75b8	{0} mots en {1} chapitres
+46b00590	Chapitre
+eb8e7fad	Tous les mots de {0} sont connus
+03a41c60	Marquer tous les mots de {0} comme connus
+ee4c2155	Vérifier {0}
+d96d62af	L'audio est une voix d'ordinateur. Les mots d'un chapitre pas encore enregistré sont lus par la voix de cet appareil.
+519aa2ee	Tous les chapitres
+d9b2d199	{0} sur {1} dans vos cartes
+63a399cd	Ajouté à vos cartes, dans {0}.
+2c813670	{0} mots ajoutés à vos cartes, dans {1}.
+0e572b98	Ouvrir dans Mots
+d81b7bf8	Voir les paquets DLI comme un étudiant
+569a4ab0	Administrateur seulement. Contenu → Mots montre les paquets DLI de la langue que vous étudiez, comme un étudiant du DLI les voit.
+85609524	Mot de passe DLI
+38dd583e	Les paquets sont verrouillés avec. Saisissez-le une fois sur cet appareil ; seule la clé qu'il produit est gardée ici.
+928a6947	Les paquets DLI sont dans Contenu → Mots tant que vous étudiez une langue du DLI.
+131df7eb	Quelle liste de mots
+e5aaa5b5	Liste de mots

@@ -264,6 +264,7 @@ const SHARED = [
   // DLI students (dli.js): the card in Settings, the Library tab, and the encrypted material itself
   "js/dli.js",
   "js/dlicontent.js",
+  "js/dliwords.js",
   "js/components/dlicard.js",
   "js/components/dlipanel.js",
   // DLI classes: the sharing step, the teacher's and the owner's screens, the weekly numbers

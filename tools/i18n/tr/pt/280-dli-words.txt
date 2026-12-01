@@ -1,0 +1,20 @@
+# DLI decks in Content → Words (prototype dli_words, the owner, 2026-12-01) and the admin's switch.
+7d1e7809	Não foi possível abrir os baralhos do DLI. Verifique sua conexão e tente de novo.
+840b75b8	{0} palavras em {1} capítulos
+46b00590	Capítulo
+eb8e7fad	Todas as palavras de {0} são sabidas
+03a41c60	Marcar todas as palavras de {0} como sabidas
+ee4c2155	Verificar {0}
+d96d62af	O áudio é uma voz de computador. As palavras de um capítulo ainda sem áudio são lidas pela voz deste aparelho.
+519aa2ee	Todos os capítulos
+d9b2d199	{0} de {1} nos seus cartões
+63a399cd	Adicionada aos seus cartões, em {0}.
+2c813670	{0} palavras adicionadas aos seus cartões, em {1}.
+0e572b98	Abrir em Palavras
+d81b7bf8	Ver os baralhos do DLI como aluno
+569a4ab0	Só para o administrador. Conteúdo → Palavras mostra os baralhos do DLI do idioma que você estuda, como um aluno do DLI os vê.
+85609524	Senha do DLI
+38dd583e	Os baralhos estão trancados com ela. Digite-a uma vez neste aparelho; aqui só fica guardada a chave que ela gera.
+928a6947	Os baralhos do DLI ficam em Conteúdo → Palavras enquanto você estuda um idioma do DLI.
+131df7eb	Qual lista de palavras
+e5aaa5b5	Lista de palavras

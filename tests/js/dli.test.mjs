@@ -307,9 +307,10 @@ test("a DLI student's Basics keeps only the Arabic dialects (prototype dli_basic
   assert.equal(varietyChoice(dialectsOnly(offered), "egy"), "egy");
   const library = readFileSync(new URL("../../web/js/pages/library.js", import.meta.url), "utf8");
   assert.ok(library.includes('const dliStudent = () => feature("dli_basics") && dliShown(studyLanguage());'));
-  assert.ok(library.includes('const noBasics = () => dliStudent() && studyLanguage() !== "ar";'), "Basics stays for a DLI Arabic student");
+  // (prototype "dli_words", the owner, 2026-12-01: DLI students keep the Frequency words, under their DLI decks)
+  assert.ok(library.includes('const noBasics = () => dliStudent() && studyLanguage() !== "ar" && !feature("dli_words");'), "Basics stays for a DLI Arabic student");
   assert.ok(library.includes('href: "#/library?show=courses", when: () => !noBasics() }'), "and goes for other DLI students");
-  assert.ok(library.includes("const offered = dliStudent() ? dialectsOnly(all) : all;"));
+  assert.ok(library.includes('const offered = dliStudent() && !feature("dli_words") ? dialectsOnly(all) : all;'));
   const { PROTOTYPES } = await import("../../web/js/prototype.js");
   assert.equal(PROTOTYPES.dli_basics.released, true, "released for everybody in v0.78.0");
 });

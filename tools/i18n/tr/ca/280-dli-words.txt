@@ -1,0 +1,20 @@
+# DLI decks in Content → Words (prototype dli_words, the owner, 2026-12-01) and the admin's switch.
+7d1e7809	No s'han pogut obrir les baralles del DLI. Comprova la connexió i torna-ho a provar.
+840b75b8	{0} paraules en {1} capítols
+46b00590	Capítol
+eb8e7fad	Totes les paraules de {0} són sabudes
+03a41c60	Marca totes les paraules de {0} com a sabudes
+ee4c2155	Comprova {0}
+d96d62af	L'àudio és una veu d'ordinador. Les paraules d'un capítol encara sense àudio les llegeix la veu d'aquest dispositiu.
+519aa2ee	Tots els capítols
+d9b2d199	{0} de {1} a les teves targetes
+63a399cd	Afegida a les teves targetes, a {0}.
+2c813670	{0} paraules afegides a les teves targetes, a {1}.
+0e572b98	Obre a Paraules
+d81b7bf8	Mostra les baralles del DLI com un estudiant
+569a4ab0	Només per a l'administrador. Contingut → Paraules mostra les baralles del DLI de la llengua que estudies, tal com les veu un estudiant del DLI.
+85609524	Contrasenya del DLI
+38dd583e	Les baralles hi estan tancades. Introdueix-la una vegada en aquest dispositiu; aquí només es guarda la clau que en surt.
+928a6947	Les baralles del DLI són a Contingut → Paraules mentre estudiïs una llengua del DLI.
+131df7eb	Quina llista de paraules
+e5aaa5b5	Llista de paraules

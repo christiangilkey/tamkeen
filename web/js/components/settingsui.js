@@ -52,6 +52,8 @@ export const FINDS = [
   { s: "languages", id: "reading", label: "Korean readings", words: "romanization romanisation pronunciation hangul", langs: ["ko"] },
   { s: "dli", id: "dli", label: "DLI students", words: "defense language institute dli student military password unlock content course class code username share" },
   { s: "dli", id: "dliteacher", label: "I'm a DLI teacher", words: "defense language institute dli teacher instructor class classes students progress code" },
+  // (the admin's switch, creators only, prototype "dli_words": dliwords.js adminCard)
+  { s: "dli", id: "dliadmin", label: "Show DLI decks as a student", words: "dli admin creator decks words student view as see" },
   { s: "words", id: "mode", label: "AI explanations or built-in dictionary", words: "offline wiktionary free definitions meanings" },
   { s: "words", id: "key", label: "AI provider and API key", words: "claude gemini openai chatgpt grok key test" },
   { s: "words", id: "aimodel", label: "AI model", words: "price cost tokens cheaper faster" },

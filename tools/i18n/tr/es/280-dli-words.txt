@@ -1,0 +1,20 @@
+# DLI decks in Content → Words (prototype dli_words, the owner, 2026-12-01) and the admin's switch.
+7d1e7809	No se pudieron abrir los mazos del DLI. Revisa tu conexión y vuelve a intentarlo.
+840b75b8	{0} palabras en {1} capítulos
+46b00590	Capítulo
+eb8e7fad	Todas las palabras de {0} son sabidas
+03a41c60	Marcar todas las palabras de {0} como sabidas
+ee4c2155	Comprobar {0}
+d96d62af	El audio es una voz de computadora. Las palabras de un capítulo aún sin audio las lee la voz de este dispositivo.
+519aa2ee	Todos los capítulos
+d9b2d199	{0} de {1} en tus tarjetas
+63a399cd	Añadida a tus tarjetas, en {0}.
+2c813670	{0} palabras añadidas a tus tarjetas, en {1}.
+0e572b98	Abrir en Palabras
+d81b7bf8	Ver los mazos del DLI como estudiante
+569a4ab0	Solo para el administrador. Contenido → Palabras muestra los mazos del DLI del idioma que estudias, como los ve un estudiante del DLI.
+85609524	Contraseña del DLI
+38dd583e	Los mazos están cerrados con ella. Escríbela una vez en este dispositivo; aquí solo se guarda la clave que genera.
+928a6947	Los mazos del DLI están en Contenido → Palabras mientras estudies un idioma del DLI.
+131df7eb	Qué lista de palabras
+e5aaa5b5	Lista de palabras
