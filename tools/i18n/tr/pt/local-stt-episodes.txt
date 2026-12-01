@@ -1,0 +1,11 @@
+a651d626	As transcrições precisam de um modelo de escuta ou de uma chave
+88e0efa6	Não trazem palavras para ler, então são escritas a partir do som: pelo modelo de escuta do Tamkeen neste aparelho (um download, sem chave, o som fica aqui) ou por um serviço de voz para texto com a sua chave.
+40fae241	Configurar
+b24a2b8f	o som não pôde ser lido neste aparelho
+1b1af217	Escrevendo neste aparelho…
+b25f9f7a	{0} palavras{1}
+64c13da9	falta menos de um minuto
+01cbdc1b	faltam cerca de {0} min
+ed648784	Escrevendo {0}–{1} neste aparelho{2}
+139beecd	O som deste arquivo não pôde ser lido neste aparelho. Seu computador pode transcrevê-lo.
+46235e1c	Escrevendo neste aparelho{0}

@@ -22,6 +22,8 @@ import { drive } from "./drive.js";
 import { NativeHttp, finalUrl, isNative, webFetch } from "./native.js";
 import { kv, lib, now, saveLibrary, settings, transcripts } from "./store.js";
 import { driveFileId, requestSync } from "./sync.js";
+import { feature } from "./prototype.js";
+import { decodeTo16k, localLanguage, localModelLabel, localSpeed, localTier, transcribeLocal, wordsToSegments } from "./localstt.js";
 
 const USE_KEY = "sttUse";
 const PARTIAL = (uid) => `stt_partial:${uid}`; // kv: what a long episode's last try finished (sttjob.js canResume)
@@ -40,6 +42,11 @@ const PROMPTS = {
 };
 
 export const cloudOn = () => sttConfig(settings).on;
+/** Tamkeen's own listening model is on this device and knows `lang` (prototype local_stt, localstt.js): episodes,
+ * the learner's own files and reels are then written down here, with no key, and the sound never leaves the device. */
+export const localOn = (lang = settings.study_language || "ar") => feature("local_stt") && !!localTier() && !!localLanguage(lang);
+/** Does this phone (or the web app) transcribe by itself: on the device, or through the learner's cloud provider? */
+export const hereOn = () => localOn() || cloudOn();
 
 // ---------------------------------------------------------------------------------- small tools
 
@@ -306,6 +313,116 @@ async function hearOwnFile(cfg, ep, language, job) {
   return { segments: parsed.segments, seconds: parsed.duration };
 }
 
+// ------------------------------------------------------------------- written down on this device
+
+const LOCAL_PIECE_SECONDS = 120;   // an MP3 is decoded and written two minutes at a time (each kept: a reload carries on)
+const LOCAL_MAX_BYTES = 300 * 1048576; // a file bigger than this is too much to decode in one go here: the computer does it
+const clock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+/** "about 12 min left" from the speed this device was measured at (localstt.js), or "" before it is known. */
+function timeLeft(seconds) {
+  const speed = localSpeed();
+  if (!speed || !(seconds > 0)) return "";
+  const min = Math.ceil(seconds / speed / 60);
+  return min <= 1 ? "less than a minute left" : `about ${min} min left`;
+}
+
+/** Write down 16 kHz `samples` here: sentences with word times from `offset` seconds on. */
+async function hearSamples(samples, language, offset, job) {
+  const r = await transcribeLocal(samples, language, { onPiece: () => { if (job.cancelled) throw new Cancelled(); } });
+  return wordsToSegments(r.words, offset);
+}
+
+/** An episode, one of the learner's own files, or a web file, written down on this device (prototype local_stt).
+ * Resolves to {segments, seconds}. An MP3 on the web goes two minutes at a time, each kept as it is done. */
+async function hearLocally(uid, ep, language, job) {
+  const own = String(ep.audio_url || "").startsWith("drive:") || job.file;
+  if (own) {
+    let file = job.file || null;
+    if (!file) {
+      job.set("downloading", 0);
+      const id = await driveFileId(ep.audio_url.slice("drive:".length));
+      if (!id) throw new Error("The file isn't in your Google Drive any more.");
+      const meta = await drive.get(id);
+      if (Number(meta.size) > LOCAL_MAX_BYTES) throw new LeaveToComputer();
+      file = await drive.downloadBlob(id);
+    }
+    if (file.size > LOCAL_MAX_BYTES) throw new LeaveToComputer();
+    return hearWholeHere(file, ep, language, job);
+  }
+  const ctx = tryingFor(job);
+  const address = ep.audio_url;
+  job.set("downloading", 0);
+  const head = await throughDrops(async () => {
+    try { return await fetchRange(address, 0, HEAD_BYTES - 1); }
+    catch (e) { e.where = "the episode's server"; throw e; }
+  }, ctx);
+  if (head.status >= 400 || !head.bytes.length) throw new Error(`The audio couldn't be downloaded (the server answered ${head.status}).`);
+  const whole = head.status === 200;
+  const first = { ...head, src: head.url };
+  if (!looksLikeMp3(head.bytes)) {
+    if (head.total && head.total > LOCAL_MAX_BYTES && !whole) throw new LeaveToComputer();
+    const parts = await fetchWhole({ first, fetchRange, job, ctx });
+    return hearWholeHere(new Blob(parts, { type: head.type || "audio/mp4" }), ep, language, job);
+  }
+  const model = localModelLabel();
+  let saved = null;
+  try { saved = await kv.get(PARTIAL(uid)); } catch { saved = null; }
+  if (whole || !canResume(saved, { address, model, language, total: head.total, src: first.src })) saved = null;
+  const total = ep.duration || 0;
+  const hear = async (p) => {
+    if (job.cancelled) throw new Cancelled();
+    // (the bar follows the writing, not the download, which is far ahead of it here)
+    if (total) job.set("transcribing", Math.min(99, (100 * p.start) / total));
+    const left = timeLeft(total ? total - p.start : p.seconds);
+    job.say(`Writing ${clock(p.start)}–${clock(p.start + p.seconds)} on this device${left ? ` · ${left}` : ""}`);
+    const samples = await decodeTo16k(new Blob([p.bytes], { type: "audio/mpeg" }));
+    return { segments: await hearSamples(samples, language, p.start, job) };
+  };
+  const keep = (state) => kv.set(PARTIAL(uid), { address, model, language, total: head.total, src: first.src, at: Date.now(), ...state })
+    .catch((e) => console.warn("Couldn't keep the transcript so far", e));
+  const heard = await streamMp3({ first, fetchRange, hear, keep, saved, job, ctx, pieceSeconds: LOCAL_PIECE_SECONDS });
+  await kv.set(PARTIAL(uid), null).catch(() => {});
+  job.say("");
+  return heard;
+}
+
+/** A whole file (not an MP3 on the web, or the learner's own), decoded and written down here. */
+async function hearWholeHere(blob, ep, language, job) {
+  job.set("transcribing", 5);
+  let samples;
+  try { samples = await decodeTo16k(blob); }
+  catch { throw new Error("This file's sound couldn't be read on this device. Your computer can transcribe it."); }
+  const seconds = samples.length / 16000;
+  const left = timeLeft(seconds);
+  job.say(`Writing it down on this device${left ? ` · ${left}` : ""}`);
+  const r = await transcribeLocal(samples, language, {
+    onPiece: (done, all) => {
+      if (job.cancelled) throw new Cancelled();
+      job.set("transcribing", Math.min(99, 5 + (94 * done) / all));
+      const rest = timeLeft(seconds * (1 - done / all));
+      job.say(`Writing it down on this device${rest ? ` · ${rest}` : ""}`);
+    },
+  });
+  job.say("");
+  return { segments: wordsToSegments(r.words), seconds };
+}
+
+// Episodes being written down here are remembered (kv), so a reload or a restarted app carries on with them (an
+// MP3 from the piece it had reached: stt_partial). Only on-device work starts again by itself: it costs nothing.
+const LOCAL_QUEUE = "stt_local_queue";
+async function rememberQueue() {
+  const mine = [...jobs.entries()].filter(([, j]) => j.local && (j.status === "queued" || j.status === "transcribing" || j.status === "downloading")).map(([uid]) => uid);
+  await kv.set(LOCAL_QUEUE, mine).catch(() => {});
+}
+/** Carry on with what was being written down here before the app was closed or the page reloaded. */
+export async function resumeLocal() {
+  if (!localOn()) return [];
+  let uids = [];
+  try { uids = (await kv.get(LOCAL_QUEUE)) || []; } catch { uids = []; }
+  const left = uids.filter((uid) => lib.episodes.some((e) => e.uid === uid && !e.deleted && !e.transcript_rev));
+  return left.length ? enqueue(left) : [];
+}
+
 /** Keep a finished transcript: on the phone, and (at the next sync) in Drive for the other devices. */
 export async function storeTranscript(uid, segments, model, fields = {}) {
   const t = now();
@@ -346,11 +463,12 @@ export function enqueue(uids, files = {}) {
   for (const uid of uids) {
     const now_ = jobs.get(uid);
     if (now_ && now_.status !== "failed") continue;
-    jobs.set(uid, { status: "queued", progress: 0, error: null, waiting: null, cancelled: false, file: files[uid] || null });
+    jobs.set(uid, { status: "queued", progress: 0, error: null, waiting: null, cancelled: false, file: files[uid] || null, local: localOn() });
     queue.push(uid);
     queued.push(uid);
     tell(uid);
   }
+  if (localOn()) rememberQueue();
   run();
   return queued;
 }
@@ -359,7 +477,7 @@ export function cancel(uid) {
   const j = jobs.get(uid);
   if (!j) return;
   j.cancelled = true;
-  if (j.status === "queued" || j.status === "failed") { jobs.delete(uid); tell(uid, { status: "new" }); }
+  if (j.status === "queued" || j.status === "failed") { jobs.delete(uid); tell(uid, { status: "new" }); if (j.local) rememberQueue(); }
 }
 
 async function run() {
@@ -377,15 +495,21 @@ async function run() {
       try {
         if (!ep) throw new Cancelled();
         const cfg = sttConfig(settings);
-        if (!cfg.on) throw new Error("Cloud transcription is switched off. Turn it on in Settings.");
         const language = settings.study_language || "ar";
-        const heard = String(ep.audio_url || "").startsWith("drive:") || job.file
-          ? await hearOwnFile(cfg, ep, language, job)
-          : await hearFromWeb(cfg, uid, ep.audio_url, language, job);
+        // On this device when its own model is there (prototype local_stt); else the learner's cloud provider.
+        const here = localOn(language);
+        if (!here && !cfg.on) throw new Error("Cloud transcription is switched off. Turn it on in Settings.");
+        job.local = here;
+        if (here) await rememberQueue();
+        const heard = here ? await hearLocally(uid, ep, language, job)
+          : String(ep.audio_url || "").startsWith("drive:") || job.file
+            ? await hearOwnFile(cfg, ep, language, job)
+            : await hearFromWeb(cfg, uid, ep.audio_url, language, job);
         if (job.cancelled) throw new Cancelled();
-        const words = await storeTranscript(uid, heard.segments, sttModelLabel(cfg),
+        const words = await storeTranscript(uid, heard.segments, here ? localModelLabel() : sttModelLabel(cfg),
           { language, duration: ep.duration || Math.round(heard.seconds) || null });
         jobs.delete(uid);
+        if (here) await rememberQueue();
         tell(uid, { status: "done", progress: 100, title: ep.title, words });
       } catch (e) {
         if (e instanceof Cancelled) {
@@ -404,6 +528,7 @@ async function run() {
           tell(uid, { title: ep ? ep.title : "" });
         }
       }
+      if (job.local) await rememberQueue(); // (what is left to carry on with after a reload)
     }
   } finally {
     working = false;

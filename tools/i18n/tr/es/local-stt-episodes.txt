@@ -1,0 +1,11 @@
+a651d626	Las transcripciones necesitan un modelo de escucha o una clave
+88e0efa6	No traen palabras que leer, así que se escriben a partir del sonido: con el modelo de escucha de Tamkeen en este dispositivo (una descarga, sin clave, el sonido se queda aquí) o con un servicio de voz a texto con tu propia clave.
+40fae241	Configurarlo
+b24a2b8f	no se pudo leer su sonido en este dispositivo
+1b1af217	Escribiéndolo en este dispositivo…
+b25f9f7a	{0} palabras{1}
+64c13da9	queda menos de un minuto
+01cbdc1b	quedan unos {0} min
+ed648784	Escribiendo {0}–{1} en este dispositivo{2}
+139beecd	No se pudo leer el sonido de este archivo en este dispositivo. Tu ordenador puede transcribirlo.
+46235e1c	Escribiéndolo en este dispositivo{0}

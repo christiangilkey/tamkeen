@@ -232,3 +232,39 @@ export async function decodeTo16k(blob) {
 export async function hasWebGpu() {
   try { return !!(navigator.gpu && (await navigator.gpu.requestAdapter())); } catch { return false; }
 }
+
+// ------------------------------------------------------------------ the transcript's shape (pure: tested)
+
+/** The model label a transcript made here carries, as the desktop's ("faster-whisper:large-v3:cuda") and the
+ * cloud's ("cloud:whisper-large-v3:groq") do: "device:whisper-large-v3-turbo:webgpu". */
+export function localModelLabel(tier = localTier()) {
+  const t = LOCAL_TIERS[tier];
+  if (!t) return "device:whisper";
+  return `device:whisper-${t.model.replace(/^onnx-community\/whisper-/, "").replace(/_timestamped$/, "")}:${t.device}`;
+}
+
+/**
+ * Words with times (`stitch`) as sentences for the player and the transcript (stt.js toTranscript):
+ * [{start, end, text, words}]. A sentence ends after . ? ! ؟ (and their CJK forms), at a pause of more than
+ * 1.2 s, or after 30 words. `offset` (seconds) moves every time, for a piece cut from a longer file.
+ */
+export function wordsToSegments(words, offset = 0) {
+  const r = (x) => Math.round(x * 1000) / 1000;
+  const out = [];
+  let cur = null, last = 0;
+  for (const w of words || []) {
+    const text = String(w.text || "").trim();
+    if (!text) continue;
+    const start = r((w.start == null ? last : w.start) + offset);
+    const end = r(Math.max(start, (w.end == null ? (w.start == null ? last : w.start) : w.end) + offset));
+    if (cur && (start - cur.end > 1.2 || cur.words.length >= 30)) { out.push(cur); cur = null; }
+    if (!cur) cur = { start, end, text: "", words: [] };
+    cur.words.push({ start, end, text });
+    cur.end = end;
+    cur.text = cur.text ? `${cur.text} ${text}` : text;
+    last = end - offset;
+    if (/[.?!؟。？！]["'»”)]*$/.test(text)) { out.push(cur); cur = null; }
+  }
+  if (cur) out.push(cur);
+  return out;
+}

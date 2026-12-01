@@ -21,7 +21,8 @@ import { heardAs, parseTranscription, sttConfig, sttModelLabel, MAX_UPLOAD_BYTES
 import { kv, lib, now, saveSettingsPatch, settings } from "./store.js";
 import { requestSync } from "./sync.js";
 import { ALL_SAVED, chooseCollection, cleanCollections, foundCollections } from "./igcollections.js";
-import { Cancelled, cloudOn, fetchWholeB64, postAudio, storeTranscript } from "./transcribe-service.js";
+import { Cancelled, b64ToBytes, fetchWholeB64, hereOn, localOn, postAudio, storeTranscript } from "./transcribe-service.js";
+import { decodeTo16k, localModelLabel, transcribeLocal, wordsToSegments } from "./localstt.js";
 
 const SITE = "https://www.instagram.com";
 export const REELS_FEED_URL = "local:reels";
@@ -280,7 +281,7 @@ export const BISAYA_REELS = "Bisaya reels can't be transcribed on a phone. Get t
 async function job(target, work) {
   if ((settings.study_language || "") === "ceb") throw new Error(BISAYA_REELS);
   if (status.running) throw new Error("Busy with Instagram already. Try again when that has finished.");
-  if (!cloudOn()) throw new Error("Turn on cloud transcription in Settings first: it is what lets this phone listen to reels.");
+  if (!hereOn()) throw new Error("Turn on cloud transcription in Settings first: it is what lets this phone listen to reels.");
   cancelled = false;
   say("starting", "Opening Instagram…", { kept: 0, target, checked: 0, log: [], running: true, needs_signin: false });
   (async () => {
@@ -454,6 +455,27 @@ async function tryReel(ig, cfg, known) {
   };
   let file = await fetched(false);
   if (typeof file === "string") return [false, file];
+  // On this device (prototype local_stt): the sound is written down here in the language being learned.
+  const study0 = settings.study_language || "ar";
+  if (localOn(study0)) {
+    let samples;
+    try { samples = await decodeTo16k(new Blob([b64ToBytes(file.b64)], { type: file.type })); }
+    catch {
+      if (!file.audioOnly || !p.src) return [false, "its sound couldn't be read on this device"];
+      file = await fetched(true);
+      if (typeof file === "string") return [false, file];
+      try { samples = await decodeTo16k(new Blob([b64ToBytes(file.b64)], { type: file.type })); }
+      catch { return [false, "its sound couldn't be read on this device"]; }
+    }
+    if (cancelled) throw new Cancelled();
+    say(null, "Writing it down on this device…");
+    const heardHere = await transcribeLocal(samples, study0);
+    const segments = wordsToSegments(heardHere.words);
+    if (!segments.length) return [false, "nothing is said in it"];
+    const count = await saveReel({ code, creator: p.user, caption: p.caption, segments, language: study0,
+                                   model: localModelLabel(), seconds: p.seconds || Math.round(heardHere.seconds), signin: p.music });
+    return [true, `${count} words${p.music ? " (plays when signed in to Instagram)" : ""}`];
+  }
   // The provider isn't told the language: it writes down what it hears and says which language that was.
   // A "slow down" from the provider is shown, and only a short one is waited out (see PROVIDER_WAIT).
   const job = { get cancelled() { return cancelled; }, say: (message) => say(null, message), longestWait: PROVIDER_WAIT };
@@ -540,7 +562,7 @@ export async function reelsView() {
   const known = collectionsNow();
   const lang = settings.study_language || "ar";
   return {
-    phone: true, web: isWeb, available: cloudOn() && lang !== "ceb", computer_only: lang === "ceb" ? BISAYA_REELS : "", model_ready: true, mode: "saved", modes: isWeb ? [] : ["saved"], mine: [], selected: [], popular: [],
+    phone: true, web: isWeb, available: hereOn() && lang !== "ceb", computer_only: lang === "ceb" ? BISAYA_REELS : "", model_ready: true, mode: "saved", modes: isWeb ? [] : ["saved"], mine: [], selected: [], popular: [],
     collections: known.items, collection: known.chosen, language: lang, language_name: (LANGUAGES[lang] || {}).name || lang,
     status: reelsStatus(),
   };

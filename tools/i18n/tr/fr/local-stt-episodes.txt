@@ -1,0 +1,11 @@
+a651d626	Les transcriptions demandent un modèle d'écoute ou une clé
+88e0efa6	Ils n'ont pas de mots à lire, ils sont donc écrits à partir du son : par le modèle d'écoute de Tamkeen sur cet appareil (un téléchargement, sans clé, le son reste ici) ou par un service de reconnaissance vocale avec votre propre clé.
+40fae241	Le configurer
+b24a2b8f	son son n'a pas pu être lu sur cet appareil
+1b1af217	Écriture sur cet appareil…
+b25f9f7a	{0} mots{1}
+64c13da9	moins d'une minute restante
+01cbdc1b	environ {0} min restantes
+ed648784	Écriture de {0}–{1} sur cet appareil{2}
+139beecd	Le son de ce fichier n'a pas pu être lu sur cet appareil. Votre ordinateur peut le transcrire.
+46235e1c	Écriture sur cet appareil{0}

@@ -9079,7 +9079,10 @@ or q8 (249 MB, no WebGPU), Fast = base q8 (77 MB, not offered for Arabic). fp16/
 (measured on the owner's RTX 5070 Ti; numbers in the side-session notes, local-whisper-measurements.md), so none are
 used; two nonsense results in a row set that size aside. Settings → Listening & transcripts → "Listening on this
 device" (`components/localsttpanel.js`) says the size before downloading, shows the measured speed and removes it.
-Still to do for `local_stt`: episodes, videos and reels written on the device (sttjob.js pieces → `transcribeLocal`).
+Episodes, the learner's own files and reels are written on the device too (transcribe-service.js `localOn`/`hereOn`,
+`hearLocally`: an MP3 two minutes at a time through sttjob.js `streamMp3`, each piece kept in `stt_partial:<uid>`;
+other files decoded whole up to 300 MB; kv `stt_local_queue` + `resumeLocal()` 4 s after start carry on after a reload);
+model label `device:whisper-<size>:<webgpu|wasm>`; the job line says "about N min left" from the measured speed.
 
 **Which Spanish (the owner's decision 2 B, 2026-11-29).** Spanish learners pick Latin America (first, the default) or
 Spain on the hub, like Arabic's dialect picker (`converse2Spanish`: "es-419" / "es-ES"). The AI is told the language

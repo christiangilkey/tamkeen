@@ -1,0 +1,11 @@
+a651d626	Le trascrizioni richiedono un modello di ascolto o una chiave
+88e0efa6	Non hanno parole da leggere, quindi vengono scritte dal suono: dal modello di ascolto di Tamkeen su questo dispositivo (un download, nessuna chiave, il suono resta qui) o da un servizio di trascrizione vocale con la tua chiave.
+40fae241	Configuralo
+b24a2b8f	il suo audio non è leggibile su questo dispositivo
+1b1af217	Scrittura su questo dispositivo…
+b25f9f7a	{0} parole{1}
+64c13da9	manca meno di un minuto
+01cbdc1b	mancano circa {0} min
+ed648784	Scrittura di {0}–{1} su questo dispositivo{2}
+139beecd	L'audio di questo file non è leggibile su questo dispositivo. Il tuo computer può trascriverlo.
+46235e1c	Scrittura su questo dispositivo{0}

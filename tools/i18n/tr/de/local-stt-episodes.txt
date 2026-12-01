@@ -1,0 +1,11 @@
+a651d626	Transkripte brauchen ein Hörmodell oder einen Schlüssel
+88e0efa6	Diese haben keine Wörter zum Lesen, also werden sie aus dem Ton aufgeschrieben: von Tamkeens eigenem Hörmodell auf diesem Gerät (ein Download, kein Schlüssel, der Ton bleibt hier) oder von einem Sprache-zu-Text-Dienst mit deinem eigenen Schlüssel.
+40fae241	Einrichten
+b24a2b8f	sein Ton konnte auf diesem Gerät nicht gelesen werden
+1b1af217	Wird auf diesem Gerät aufgeschrieben …
+b25f9f7a	{0} Wörter{1}
+64c13da9	weniger als eine Minute übrig
+01cbdc1b	noch etwa {0} Min.
+ed648784	{0}–{1} wird auf diesem Gerät aufgeschrieben{2}
+139beecd	Der Ton dieser Datei konnte auf diesem Gerät nicht gelesen werden. Dein Computer kann sie transkribieren.
+46235e1c	Wird auf diesem Gerät aufgeschrieben{0}

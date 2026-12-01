@@ -85,3 +85,38 @@ test("the phone and web builds carry the files", () => {
   const b = read("mobile/scripts/build-www.mjs");
   for (const f of ["js/localstt.js", "js/localstt-worker.js", "js/components/localsttpanel.js", "js/livehear.js"]) assert.ok(b.includes(`"${f}"`), f);
 });
+
+test("words become sentences: ending punctuation, a long pause or 30 words; times moved for a piece of a long file", () => {
+  const w = (text, start, end) => ({ text, start, end });
+  const segs = L.wordsToSegments([w("Hola", 0, 0.4), w("amigo.", 0.5, 1), w("¿Qué", 1.2, 1.4), w("tal?", 1.5, 1.8), w("Bien", 4, 4.3), w("gracias", 4.4, 5)], 120);
+  assert.deepEqual(segs.map((s) => [s.text, s.start, s.end]), [["Hola amigo.", 120, 121], ["¿Qué tal?", 121.2, 121.8], ["Bien gracias", 124, 125]]);
+  assert.equal(segs[0].words[1].start, 120.5);
+  const ar = L.wordsToSegments([w("كيف", 0, 0.3), w("حالك؟", 0.4, 0.9), w("بخير", 1, 1.4)]);
+  assert.deepEqual(ar.map((s) => s.text), ["كيف حالك؟", "بخير"]);
+  const many = L.wordsToSegments(Array.from({ length: 65 }, (_, i) => w(`w${i}`, i * 0.3, i * 0.3 + 0.2)));
+  assert.deepEqual(many.map((s) => s.words.length), [30, 30, 5]);
+  const gaps = L.wordsToSegments([w("a", 0, 0.2), w("b", null, null), w("c", 0.5, 0.7)]);
+  assert.deepEqual(gaps[0].words.map((x) => x.start), [0, 0.2, 0.5], "a word without times takes the one before's end");
+});
+
+test("a transcript made here says so, as the desktop's and the cloud's do", () => {
+  assert.equal(L.localModelLabel("turbo"), "device:whisper-large-v3-turbo:webgpu");
+  assert.equal(L.localModelLabel("small-cpu"), "device:whisper-small:wasm");
+  assert.equal(L.localModelLabel("nothing"), "device:whisper");
+});
+
+test("episodes, own files and reels go to the device when its model is there, and pick up after a reload", () => {
+  const ts = read("mobile/src/js/transcribe-service.js");
+  assert.match(ts, /export const localOn = \(lang = settings\.study_language \|\| "ar"\) => feature\("local_stt"\) && !!localTier\(\) && !!localLanguage\(lang\)/);
+  assert.match(ts, /const here = localOn\(language\);/);
+  assert.match(ts, /here \? localModelLabel\(\) : sttModelLabel\(cfg\)/, "the transcript says how it was made");
+  assert.match(ts, /streamMp3\(\{ first, fetchRange, hear, keep, saved, job, ctx, pieceSeconds: LOCAL_PIECE_SECONDS \}\)/, "two minutes at a time, each kept");
+  assert.match(ts, /export async function resumeLocal\(\)/);
+  assert.match(read("mobile/src/js/app.js"), /resumeLocal\(\)\.catch/);
+  const be = read("mobile/src/js/backend.js");
+  assert.ok(!be.includes("cloud.cloudOn()"), "the backend asks whether this device transcribes at all (hereOn)");
+  const reels = read("mobile/src/js/reels-phone.js");
+  assert.match(reels, /if \(localOn\(study0\)\)/);
+  assert.match(reels, /model: localModelLabel\(\)/);
+  assert.match(read("web/js/pages/library.js"), /if \(device && localTier\(\) && localLanguage\(studyLanguage\(\)\)\) return null;/);
+});

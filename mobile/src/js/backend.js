@@ -424,7 +424,7 @@ export async function addUploadedVideo({ uid, title, driveName, mime, duration, 
                transcribe_requested_at: transcribe ? t : null, remote_audio: 1, deleted: 0, created_at: t, updated_at: t };
   lib.episodes.push(ep);
   changed();
-  const here = transcribe && !!file && cloud.cloudOn() && file.size <= MAX_UPLOAD_BYTES && studyLanguage() !== "ceb"; // (Bisaya: the computer)
+  const here = transcribe && !!file && cloud.hereOn() && (cloud.localOn() || file.size <= MAX_UPLOAD_BYTES) && studyLanguage() !== "ceb"; // (Bisaya: the computer; on the device a file isn't sent, so no upload limit)
   if (here) cloud.enqueue([uid], { [uid]: file });
   return { ...episodeOut(ep), here };
 }
@@ -639,7 +639,7 @@ const routes = [
     // With a cloud provider set up (Settings), the phone transcribes them itself, starting now. A reel goes to the
     // reels' own listener (reels-phone.js), which fetches its sound from Instagram first: its address is a page, and
     // sent as it was the provider answered "could not process file" (the owner, 2026-11-18: Retry on a failed reel).
-    if (cloud.cloudOn() && !bisaya) {
+    if (cloud.hereOn() && !bisaya) {
       const reels = wanted.filter((id) => episodeOf(id).audio_type === "video/instagram");
       const rest = wanted.filter((id) => !reels.includes(id));
       if (reels.length) {

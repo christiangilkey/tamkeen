@@ -30180,6 +30180,21 @@
   "f": "web/js/pages/library.js"
  },
  {
+  "id": "a651d626",
+  "k": "Transcripts need a listening model or a key",
+  "f": "web/js/pages/library.js"
+ },
+ {
+  "id": "88e0efa6",
+  "k": "These come with no words to read, so they are written down from the sound: by Tamkeen's own listening model on this device (a download, no key, the sound stays here), or by a speech-to-text service with your own key.",
+  "f": "web/js/pages/library.js"
+ },
+ {
+  "id": "40fae241",
+  "k": "Set it up",
+  "f": "web/js/pages/library.js"
+ },
+ {
   "id": "4439d2e5",
   "k": "Transcripts need a transcription key",
   "f": "web/js/pages/library.js"
@@ -39635,18 +39650,33 @@
   "f": "mobile/src/js/reels-phone.js"
  },
  {
+  "id": "b24a2b8f",
+  "k": "its sound couldn't be read on this device",
+  "f": "mobile/src/js/reels-phone.js"
+ },
+ {
+  "id": "1b1af217",
+  "k": "Writing it down on this device…",
+  "f": "mobile/src/js/reels-phone.js"
+ },
+ {
   "id": "b5adf68f",
   "k": "nothing is said in it",
   "f": "mobile/src/js/reels-phone.js"
  },
  {
-  "id": "ed162d4b",
-  "k": ", in {0}",
+  "id": "c14398dc",
+  "k": "(plays when signed in to Instagram)",
   "f": "mobile/src/js/reels-phone.js"
  },
  {
-  "id": "c14398dc",
-  "k": "(plays when signed in to Instagram)",
+  "id": "b25f9f7a",
+  "k": "{0} words{1}",
+  "f": "mobile/src/js/reels-phone.js"
+ },
+ {
+  "id": "ed162d4b",
+  "k": ", in {0}",
   "f": "mobile/src/js/reels-phone.js"
  },
  {
@@ -39782,6 +39812,31 @@
  {
   "id": "b9a6cf4a",
   "k": "The file isn't in your Google Drive any more.",
+  "f": "mobile/src/js/transcribe-service.js"
+ },
+ {
+  "id": "64c13da9",
+  "k": "less than a minute left",
+  "f": "mobile/src/js/transcribe-service.js"
+ },
+ {
+  "id": "01cbdc1b",
+  "k": "about {0} min left",
+  "f": "mobile/src/js/transcribe-service.js"
+ },
+ {
+  "id": "ed648784",
+  "k": "Writing {0}–{1} on this device{2}",
+  "f": "mobile/src/js/transcribe-service.js"
+ },
+ {
+  "id": "139beecd",
+  "k": "This file's sound couldn't be read on this device. Your computer can transcribe it.",
+  "f": "mobile/src/js/transcribe-service.js"
+ },
+ {
+  "id": "46235e1c",
+  "k": "Writing it down on this device{0}",
   "f": "mobile/src/js/transcribe-service.js"
  },
  {

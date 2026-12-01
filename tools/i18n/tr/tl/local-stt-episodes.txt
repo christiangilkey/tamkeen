@@ -1,0 +1,11 @@
+a651d626	Kailangan ng mga transcript ang modelo ng pakikinig o key
+88e0efa6	Walang mababasang salita ang mga ito, kaya isinusulat mula sa tunog: ng sariling modelo ng pakikinig ng Tamkeen sa device na ito (isang download, walang key, dito lang ang tunog), o ng serbisyong speech-to-text gamit ang sarili mong key.
+40fae241	I-set up
+b24a2b8f	hindi mabasa ang tunog nito sa device na ito
+1b1af217	Isinusulat sa device na ito…
+b25f9f7a	{0} salita{1}
+64c13da9	wala nang isang minuto
+01cbdc1b	mga {0} minuto pa
+ed648784	Isinusulat ang {0}–{1} sa device na ito{2}
+139beecd	Hindi mabasa ang tunog ng file na ito sa device na ito. Kaya itong i-transcribe ng computer mo.
+46235e1c	Isinusulat sa device na ito{0}

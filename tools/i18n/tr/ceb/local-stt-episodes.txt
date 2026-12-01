@@ -1,0 +1,11 @@
+a651d626	Ang mga transcript nagkinahanglan og modelo sa pagpaminaw o key
+88e0efa6	Wala kini mga pulong nga mabasa, busa isulat kini gikan sa tingog: sa kaugalingong modelo sa pagpaminaw sa Tamkeen niini nga device (usa ka download, walay key, ang tingog magpabilin dinhi), o sa usa ka speech-to-text nga serbisyo gamit ang imong key.
+40fae241	I-set up
+b24a2b8f	dili mabasa ang tingog niini niini nga device
+1b1af217	Ginasulat niini nga device…
+b25f9f7a	{0} ka pulong{1}
+64c13da9	ubos sa usa ka minuto ang nahabilin
+01cbdc1b	mga {0} ka minuto ang nahabilin
+ed648784	Ginasulat ang {0}–{1} niini nga device{2}
+139beecd	Dili mabasa ang tingog niini nga file niini nga device. Ang imong kompyuter makahimo niini.
+46235e1c	Ginasulat niini nga device{0}

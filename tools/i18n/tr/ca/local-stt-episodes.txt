@@ -1,0 +1,11 @@
+a651d626	Les transcripcions necessiten un model d'escolta o una clau
+88e0efa6	No porten paraules per llegir, així que s'escriuen a partir del so: amb el model d'escolta de Tamkeen en aquest dispositiu (una descàrrega, sense clau, el so es queda aquí) o amb un servei de veu a text amb la teva clau.
+40fae241	Configura-ho
+b24a2b8f	no se n'ha pogut llegir el so en aquest dispositiu
+1b1af217	S'està escrivint en aquest dispositiu…
+b25f9f7a	{0} paraules{1}
+64c13da9	queda menys d'un minut
+01cbdc1b	queden uns {0} min
+ed648784	S'està escrivint {0}–{1} en aquest dispositiu{2}
+139beecd	No s'ha pogut llegir el so d'aquest fitxer en aquest dispositiu. El teu ordinador el pot transcriure.
+46235e1c	S'està escrivint en aquest dispositiu{0}
