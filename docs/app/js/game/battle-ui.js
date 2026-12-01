@@ -16,7 +16,7 @@ import { dayNumber } from "../review/fsrs.js";
 import { sortFolders } from "../review/vocabedit.js";
 import { NONE, livePicks, pickList, picksName } from "../review/folderpicks.js";
 import { openModal } from "../components/modal.js";
-import { BADGES, BATTLE_UNLOCK_WORDS, LIVE_FORMS, LIVE_STYLE_TEXT, MOVE_STYLES, TYPES, beastById, liveMove, said } from "./data.js";
+import { BADGES, BATTLE_UNLOCK_WORDS, LIVE_FORMS, LIVE_STYLE_TEXT, MOVE_STYLES, TYPES, beastById, liveNow, powerNow, said } from "./data.js";
 import { describe, stageOf } from "./genome.js";
 import { t } from "../i18n.js";
 import {
@@ -48,8 +48,8 @@ const MODE_NAME = { last100: `Last ${LAST_WORDS} words`, unlimited: "All-time", 
 /** A move in a few words, each translated on its own: "Strike · Power 45 · Shot" (how it works in a live
  * battle: livebattle.js, data.liveMove). `extra` replaces the power for moves that don't attack. */
 export function moveLine(m, extra = null) {
-  const form = liveMove(m).form;
-  const what = m.kind === "attack" ? t("Power {0}", m.power) : extra || "";
+  const form = liveNow(m).form;
+  const what = m.kind === "attack" ? t("Power {0}", powerNow(m)) : extra || "";
   return [t(MOVE_STYLES[m.style].name), what, form === "self" ? "" : t(LIVE_FORMS[form].name)].filter(Boolean).join(" · ");
 }
 /** A move's label (prototype "move_labels"), each piece translated: "ATK · Beam · Long" (`short`, for the battle's
@@ -61,7 +61,7 @@ export function moveTagText(m, short = false) {
 }
 /** What a move does and how it reaches, in full (for a tooltip). */
 export const moveHelp = (m) => {
-  const form = liveMove(m).form;
+  const form = liveNow(m).form;
   return `${t(LIVE_STYLE_TEXT[m.style] || MOVE_STYLES[m.style].text)} ${t(LIVE_FORMS[form].name)}: ${t(LIVE_FORMS[form].text)}`;
 };
 

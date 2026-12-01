@@ -84,10 +84,12 @@ export async function realtimeLink(client, matchId) {
  * Returns {connect, start, engine, attach, quit, stop, guest, host}: connect() resolves once both sides have each
  * other's team; start(opts) makes the battle the screen shows (opts: ask, aim, as livebattle-ui gives).
  */
-export function rankedLink({ host, seed, team, cards = 0, rival = {}, transport, report = async () => {}, finish = async () => {},
+export function rankedLink({ host, seed, team, cards = 0, rival = {}, transport, report = async () => {}, finish = async () => {}, v2 = false,
   now = () => performance.now() / 1000, rand = Math.random, makeMap = generateMap, online = () => (typeof navigator === "undefined" || navigator.onLine !== false) }) {
-  const mine = { team: Array.isArray(team) ? team : [], cards: cardsFrom(cards) };
-  let theirs = null;            // {team, cards} once their hello came
+  // (v2: this app has the rebalanced moves on, prototype "battle_moves_v2"; the battle uses them only when both have them on,
+  // so both devices make the same battle. An app without them sends no v2 in its hello: the battle is as before.)
+  const mine = { team: Array.isArray(team) ? team : [], cards: cardsFrom(cards), v2: !!v2 };
+  let theirs = null;            // {team, cards, v2} once their hello came
   let theyHaveMine = false;     // their hello said they have my team
   let lastHeard = now(), lastSent = -1e9, lastSnap = now();
   let b = null, done = false;
@@ -104,9 +106,9 @@ export function rankedLink({ host, seed, team, cards = 0, rival = {}, transport,
     if (m.v !== PROTOCOL) { if (connected) connected.fail("version"); return; }
     if (m.t === "hello") {
       const first = !theirs;
-      if (first) theirs = { team: Array.isArray(m.team) ? m.team.slice(0, 12) : [], cards: cardsFrom(m.cards) };
+      if (first) theirs = { team: Array.isArray(m.team) ? m.team.slice(0, 12) : [], cards: cardsFrom(m.cards), v2: m.v2 === true };
       if (m.have) theyHaveMine = true;
-      if (first || !m.have) send({ t: "hello", team: mine.team, cards: mine.cards, have: true }); // (at once: I have theirs)
+      if (first || !m.have) send({ t: "hello", team: mine.team, cards: mine.cards, v2: mine.v2, have: true }); // (at once: I have theirs)
       if (connected) connected.check();
       return;
     }
@@ -119,12 +121,12 @@ export function rankedLink({ host, seed, team, cards = 0, rival = {}, transport,
       const started = now();
       const stopIt = () => { clearInterval(helloTimer); connected = null; };
       connected = {
-        check() { if (theirs && theyHaveMine) { send({ t: "hello", team: mine.team, cards: mine.cards, have: true }); stopIt(); ok({ cards: theirs.cards }); } },
+        check() { if (theirs && theyHaveMine) { send({ t: "hello", team: mine.team, cards: mine.cards, v2: mine.v2, have: true }); stopIt(); ok({ cards: theirs.cards }); } },
         fail(why) { stopIt(); no(new Error(why)); },
       };
       const hello = () => {
         if (now() - started > HELLO_S) { connected && connected.fail("timeout"); return; }
-        send({ t: "hello", team: mine.team, cards: mine.cards, have: !!theirs });
+        send({ t: "hello", team: mine.team, cards: mine.cards, v2: mine.v2, have: !!theirs });
       };
       hello();
       helloTimer = setInterval(hello, HELLO_EVERY_S * 1000);
@@ -139,7 +141,7 @@ export function rankedLink({ host, seed, team, cards = 0, rival = {}, transport,
     for (const f of them) f.name = f.name || rival.name || "";
     b = newLiveBattle({ mine: me, theirs: them, map: makeMap(seed >>> 0), mode: "ranked", wordMode: "alltime",
       cards: { me: mine.cards, foe: theirs.cards }, ask, rand, aim, aimMoment: false, race: true, remote: true,
-      rival: { id: null, name: rival.name || "" } });
+      rival: { id: null, name: rival.name || "" }, v2: mine.v2 && theirs.v2 });
     lastHeard = now();
     lastSnap = now();
     if (!host) { // the guest starts where the host has it: on the far side
@@ -191,7 +193,7 @@ export function rankedLink({ host, seed, team, cards = 0, rival = {}, transport,
     if ("move" in m) cmd.move = isObj(m.move) && finite(m.move.x) && finite(m.move.y) ? { x: clamp(m.move.x, -1, 1), y: clamp(m.move.y, -1, 1) } : null;
     if ("goTo" in m) cmd.goTo = isObj(m.goTo) && finite(m.goTo.x) && finite(m.goTo.y) ? { x: clamp(m.goTo.x, 0, b.width), y: clamp(m.goTo.y, 0, b.height) } : null;
     if ("aim" in m) cmd.aim = isObj(m.aim) && finite(m.aim.x) && finite(m.aim.y) ? { x: clamp(m.aim.x, 0, b.width), y: clamp(m.aim.y, 0, b.height) } : null;
-    if (typeof m.attack === "string" && current(b, "foe").moves.includes(m.attack)) cmd.attack = m.attack;
+    if (typeof m.attack === "string" && current(b, "foe").moves.includes(m.attack)) { cmd.attack = m.attack; if (m.heavy === true) cmd.heavy = true; } // (heavy: v2 only)
     if (Object.keys(cmd).length) input(b, cmd, "foe");
   }
   function theyQuit(out) {
@@ -414,7 +416,7 @@ export function rankedLink({ host, seed, team, cards = 0, rival = {}, transport,
       if (!same(v, "aim" in p ? p.aim : guest$.sentIn.aim)) p.aim = v;
     }
     if (cmd.sight) input(b, { sight: cmd.sight });
-    if (cmd.attack) { p.attack = cmd.attack; flushInput(true); }
+    if (cmd.attack) { p.attack = cmd.attack; if (cmd.heavy && b.v2) p.heavy = true; flushInput(true); }
   }
   function flushInput(force = false) {
     const p = guest$.pendingIn;

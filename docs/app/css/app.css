@@ -1816,6 +1816,12 @@ canvas { -webkit-tap-highlight-color: transparent; }
   clip-path: polygon(0 0, calc(100% - 1px) 0, calc(100% - var(--cut) + 1px) 100%, 0 100%);
   transform-origin: right; transform: scaleX(var(--cd, 0)); pointer-events: none; }
 .lb-move.waiting::before { filter: saturate(.55) brightness(.82); }
+/* (the rebalanced moves, prototype battle_moves_v2) an attack held for its heavy version: a light fill sweeps across as it
+   charges (--hold 0..1, set as it is held); full, the move goes */
+.lb-charge { position: absolute; inset: 3px; z-index: -1; border-radius: var(--r-pill) 0 0 var(--r-pill); pointer-events: none;
+  clip-path: polygon(0 0, calc(100% - 1px) 0, calc(100% - var(--cut) + 1px) 100%, 0 100%);
+  background: color-mix(in srgb, var(--game-on) 40%, transparent); transform-origin: left; transform: scaleX(var(--hold, 0)); }
+.lb-move.holding::before { filter: brightness(1.15); }
 .lb-move.nope { animation: lb-nope .25s; }
 @keyframes lb-nope { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
 /* our six elements */

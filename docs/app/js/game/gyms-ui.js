@@ -8,7 +8,8 @@ import { t } from "../i18n.js";
 import { TYPES } from "./data.js";
 import { fighters } from "./battle.js";
 import { generateMap } from "./battlemap.js";
-import { GYM_COUNT, LEADERS, gymProgress, gymSetup, leaderElement, leaderTeam } from "./gyms.js";
+import { GYM_COUNT, LEADERS, gymProgress, gymSetup, leaderElement, leaderTeam, leaderScale } from "./gyms.js";
+import { feature } from "../prototype.js";
 import { getGame, saveGame } from "./game.js";
 import { feedFirst } from "./hunger-ui.js";
 import { icon } from "./render.js";
@@ -110,7 +111,7 @@ export async function fightLeader(leader, vocab, close = () => document.querySel
   const champion = !!(buffs && buffs.champion > 0);
   if (champion) { buffs.champion--; game.farm.at = Math.floor(Date.now() / 1000); saveGame(); }
   const mine = fighters(game, team.map((i) => game.roster[i]), { fed: new Date(), vsGame: true, champion }); // (talents count against the game)
-  const theirs = fighters(null, leaderTeam(leader), { scale: leader.scale });
+  const theirs = fighters(null, leaderTeam(leader), { scale: leaderScale(leader, feature("battle_moves_v2")) });
   const map = generateMap((Math.random() * 2 ** 32) >>> 0, leader.theme ? { theme: leader.theme } : {});
   // In an all-time battle the leader is as strong as the player's cards make the player: the words are harder, the fight as even as ever.
   runLiveBattle({ ...gymSetup(leader), mine, theirs, map, cards: { me: vocab.length, foe: vocab.length }, again: () => openGyms() }, vocab);

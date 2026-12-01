@@ -9,6 +9,10 @@ const WHATS_NEW = new Map();
 // (A version named twice gets both lists, in order: a feature can add its line before the release notes are written.)
 const notes = (version, ...lines) => WHATS_NEW.set(version, [...(WHATS_NEW.get(version) || []), ...lines]);
 
+notes("0.86.0",
+  "Decorate your creature's cottage");
+notes("0.86.0",
+  "Fairer battle moves: hold a move to hit harder");
 notes("0.85.0",
   "Choose who writes your transcripts: this device, your computer or the cloud");
 notes("0.85.0",

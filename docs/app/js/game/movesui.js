@@ -4,7 +4,7 @@
 // full the popup asks which move to replace, so nothing is ever dropped without asking. The rules are movepick.js.
 
 import { h } from "../app.js";
-import { MOVE_STYLES, SHOP_MOVES, TYPES, moveById, moveIcon } from "./data.js";
+import { MOVE_STYLES, SHOP_MOVES, TYPES, hasHeavy, liveMove, moveById, moveIcon, powerNow } from "./data.js";
 import { knownMoves, loadout } from "./battle.js";
 import { moveHelp, moveLine, moveTagText } from "./battle-ui.js";
 import { feature } from "../prototype.js";
@@ -14,6 +14,11 @@ import { t } from "../i18n.js";
 import { SLOT_ORDER, benched, moveElement, moveFacts, moveTag, onlyAttack, slotsOf, useMove, whyNot } from "./movepick.js";
 
 /** A small pill with an element's picture and name. */
+// The rebalanced moves (prototype "battle_moves_v2"): a creature brings at most three attacks and one other move.
+const V2 = () => feature("battle_moves_v2");
+// Why a move can't take a place, said on it (the rebalanced moves' rule).
+const NOTE = { attacks: "Three attacking moves at most", other: "One move that isn't an attack" };
+
 export function elementBadge(type) {
   const b = h(`<span class="el-badge tint-${type}">${icon(`type_${type}`)}<span></span></span>`);
   b.lastChild.textContent = TYPES[type].name;
@@ -23,7 +28,7 @@ export function elementBadge(type) {
 const tintOf = (m, g) => `tint-${moveElement(m, g) || "plain"}`;
 /** What a move does in a few words: for an attack its power, else "Blocks 50%", "Heals 36%", "Spring"... */
 function effectOf(m) {
-  if (m.kind === "attack") return t("Power {0}", m.power);
+  if (m.kind === "attack") return t("Power {0}", powerNow(m));
   const { effect } = moveFacts(m);
   return effect.name ? t(effect.value) : `${t(effect.label)} ${effect.value}`;
 }
@@ -100,7 +105,8 @@ export function movesBlocks(game, g, done, shop) {
     b.onclick = () => openMove(game, g, id, save);
     return b;
   }));
-  mine.append(h(`<p class="small muted mv-rule">Tap a move to see it or swap it. Keep at least one attacking move.</p>`));
+  mine.append(V2() ? h(`<p class="small muted mv-rule">Tap a move to see it or swap it. Up to three attacking moves and one other.</p>`)
+    : h(`<p class="small muted mv-rule">Tap a move to see it or swap it. Keep at least one attacking move.</p>`));
 
   const others = h(`<div class="gs-block"><div class="gs-label">Other moves it knows</div></div>`);
   if (rest.length) {
@@ -137,6 +143,10 @@ export function moveView(m, g) {
   if (!facts.effect.name) effect.querySelector("b").setAttribute("translate", "no"); // a number
   wait.querySelector("b").textContent = t("{0} s", String(facts.wait));
   view.querySelector(".mv-help").textContent = moveHelp(m);
+  if (V2() && hasHeavy(m)) { // (the rebalanced moves) what holding it in a battle does
+    const heavy = liveMove(m, { v2: true, version: "heavy" });
+    view.querySelector(".mv-help").after(Object.assign(h(`<p class="small muted mv-held"></p>`), { textContent: t("Held in a battle: power {0}, ready again in {1} s.", heavy.power, heavy.cooldown) }));
+  }
   if (LABELS()) { // its label over what it does: "Attack · Beam · Long range"
     const tag = h(`<p class="mv-tag mv-tag-big" translate="no"></p>`);
     tag.textContent = moveTagText(m, false);
@@ -171,7 +181,7 @@ export function openMove(game, g, id, save) {
     } else {
       act.textContent = "Use this move";
       act.onclick = () => {
-        const r = useMove(slots, id);
+        const r = useMove(slots, id, null, { v2: V2() });
         if (r.problem === "full") replace(); else if (!r.problem) done(r.slots);
       };
     }
@@ -185,10 +195,10 @@ export function openMove(game, g, id, save) {
     const view = h(`<div class="mv-detail"><p class="muted mv-ask"></p></div>`);
     view.firstChild.textContent = `${m.name} takes the place of the move you pick.`; // (the page translates the sentence and the name in it)
     view.append(slotGrid(slots, (old, i) => {
-      const why = whyNot(slots, id, i);
-      const b = slotTile(moveById(old), g, why === "attack" ? "Its only attacking move" : "");
+      const why = whyNot(slots, id, i, { v2: V2() });
+      const b = slotTile(moveById(old), g, why === "attack" ? "Its only attacking move" : NOTE[why] || "");
       b.disabled = !!why;
-      b.onclick = () => { const r = useMove(slots, id, i); if (!r.problem) done(r.slots); };
+      b.onclick = () => { const r = useMove(slots, id, i, { v2: V2() }); if (!r.problem) done(r.slots); };
       return b;
     }));
     const back = h(`<div class="confirm-buttons"><button type="button" class="ghost">Back</button></div>`);
@@ -212,11 +222,11 @@ function pickMove(game, g, at, save, inside) {
   box.setTitle(slots[at] ? "Swap for which move?" : "Choose a move");
   const view = h(`<div class="mv-detail"><div class="mv-list"></div></div>`);
   for (const m of rest) {
-    const why = whyNot(slots, m.id, at);
-    const b = moveRow(m, g, why === "attack" ? "Keep at least one attacking move." : "");
+    const why = whyNot(slots, m.id, at, { v2: V2() });
+    const b = moveRow(m, g, why === "attack" ? "Keep at least one attacking move." : NOTE[why] || "");
     b.disabled = !!why;
     b.onclick = () => {
-      const r = useMove(slots, m.id, at);
+      const r = useMove(slots, m.id, at, { v2: V2() });
       if (r.problem) return;
       if (!inside) box.close();
       save(r.slots);

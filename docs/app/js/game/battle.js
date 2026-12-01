@@ -7,7 +7,8 @@
 // beginner's three creatures can beat a veteran's twelve. In "Unlimited" battles a creature's
 // numbers grow with how many words its owner knows (knownScale).
 
-import { BASE_STATS, MOVES, TERRAIN, TYPE_IDS, aimOf, matchup, moveById } from "./data.js";
+import { BASE_STATS, MOVES, TERRAIN, TYPE_IDS, V2_ATTACKS, aimOf, fitMoves, matchup, moveById } from "./data.js";
+import { feature } from "../prototype.js";
 import { describe, newGenome, rng, stageOf } from "./genome.js";
 import { retention, wildBonus, weekNumber, raidDamage, dayKey, showcaseOf } from "./rules.js";
 import { cleanGenome, isType } from "./remote.js";
@@ -43,15 +44,39 @@ export function knownMoves(state, g) {
 }
 
 /** The (up to four) moves a creature fights with: its owner's picks, topped up with its strongest. */
-export function loadout(state, g, rule = null) {
+export function loadout(state, g, rule = null, { v2 = feature("battle_moves_v2") } = {}) {
   let known = knownMoves(state, g);
   if (rule && rule.id === "no_heal") known = known.filter((m) => m.kind !== "heal");
   if (rule && rule.id === "basic") known = known.filter((m) => !m.price);
   const picked = (g.moves || []).map((id) => known.find((m) => m.id === id)).filter(Boolean).slice(0, 4);
+  if (v2) return fitted(picked, known);
   const rest = known.filter((m) => !picked.includes(m)).sort((a, b) => (b.kind === "attack") - (a.kind === "attack") || b.power - a.power);
   while (picked.length < 4 && rest.length) picked.push(rest.shift());
   if (!picked.some((m) => m.kind === "attack")) picked[picked.length - 1] = MOVES[0];
   return picked.map((m) => m.id);
+}
+
+/**
+ * (the rebalanced moves, prototype "battle_moves_v2") The set in the new shape, at most three attacks and one other move:
+ * the chosen moves that fit stay in their places (so each keeps its button), and what is missing is filled in, first into
+ * the places of the picks that didn't fit: the strongest attacks it knows up to three, then its first guard or heal (or
+ * any other move). A creature that knows fewer fights with what it has.
+ */
+function fitted(picked, known) {
+  const fits = new Set(fitMoves(picked.map((m) => m.id)));
+  const slots = picked.map((m) => (fits.has(m.id) ? m : null));
+  const kept = slots.filter(Boolean);
+  const rest = known.filter((m) => !kept.includes(m));
+  const fill = rest.filter((m) => m.kind === "attack").sort((a, b) => b.power - a.power)
+    .slice(0, Math.max(0, V2_ATTACKS - kept.filter((m) => m.kind === "attack").length));
+  if (!kept.some((m) => m.kind !== "attack")) {
+    const other = rest.find((m) => m.kind === "guard" || m.kind === "heal") || rest.find((m) => m.kind !== "attack");
+    if (other) fill.push(other);
+  }
+  for (let i = 0; i < slots.length && fill.length; i++) if (!slots[i]) slots[i] = fill.shift();
+  const out = [...slots.filter(Boolean), ...fill];
+  if (!out.some((m) => m.kind === "attack")) out.unshift(MOVES[0]);
+  return out.map((m) => m.id);
 }
 
 /** A friend's published moves, checked: only real moves, at most four, at least one attack. */
@@ -123,8 +148,9 @@ export function showcaseGenome(profile) {
  * (talents.js, prototype "talents": up to +15% on each strength). Never set for battles between people (friends,
  * ranked), where everyone is evened out. (`talents`: true or false in place of the prototype's switch, for trials.)
  * Against the game also: Well fed (the farm, farmuses.js: a favourite crop in the last day, +5% attack and defence) and
- * `champion` (a Champion's meal eaten for this gym fight: +10%). */
-export function fighter(state, g, { wild = false, rule = null, scale = 1, fed = null, hunger = undefined, vsGame = false, talents = undefined, champion = false } = {}) {
+ * `champion` (a Champion's meal eaten for this gym fight: +10%). `v2`: true or false in place of the rebalanced moves' switch
+ * (their set of three attacks and one other move), for trials. */
+export function fighter(state, g, { wild = false, rule = null, scale = 1, fed = null, hunger = undefined, vsGame = false, talents = undefined, champion = false, v2 = undefined } = {}) {
   const look = describe(g);
   const base = BASE_STATS[look.species];
   const k = (wild ? wildBonus(g) : 1) * (Number.isFinite(scale) && scale > 0 ? Math.min(2, scale) : 1);
@@ -135,7 +161,7 @@ export function fighter(state, g, { wild = false, rule = null, scale = 1, fed = 
   const hp = Math.round(base.hp * k * tb.hp);
   // (a friend's creature is checked as it arrives, remote.js; an element the game doesn't have never gets this far)
   return { name: g.name || "", look, type: isType(g.type) ? g.type : TYPE_IDS[0], max: hp, hp, atk: base.atk * k * h * tb.atk * farm, def: base.def * k * h * tb.def * farm, spd: base.spd * tb.spd, hungry,
-           moves: Array.isArray(g.loadout) ? checkedMoves(g.loadout, rule) : loadout(state, g, rule), boost: 0, guard: 0, haste: 0, heals: 2,
+           moves: Array.isArray(g.loadout) ? checkedMoves(g.loadout, rule) : loadout(state, g, rule, { v2 }), boost: 0, guard: 0, haste: 0, heals: 2,
            pos: { c: 0, r: 0 }, next: 0, charging: null };
 }
 

@@ -6,7 +6,9 @@
 //            chart, stands on helpful ground, interrupts a wind-up
 //   form     how often its moves come off (as a rival's owner answers their own words)
 //   quiz     the seconds the player has for each question in this gym (5 everywhere else)
-//   scale    its creatures' health, attack and defence (1 = a fully grown creature of the player's)
+//   scale    its creatures' health, attack and defence (1 = a fully grown creature of the player's); `v2scale`, the same
+//            with the rebalanced moves (prototype "battle_moves_v2"), where the leaders that play well gain less from
+//            their moves than before (tools/game_sim/gym-trials.mjs --v2 keeps each leader's win rate where it was)
 //   team     one to three creatures, each a beast (beasts.js) with the moves it fights with, and its look: a colouring
 //            and things to wear, rarer the higher the gym (LOOKS below, gymlooks.js; only looks, no strength)
 //   theme    the arena it is fought in (battlemap.js THEMES; null = any)
@@ -94,7 +96,7 @@ export const LEADERS = [
     reward: { coins: 40, xp: 150 } },
   { id: "umbra", name: "Umbra", title: "Night Walker", element: "dusk", theme: "night",
     blurb: "Umbra hides in the shadows, slows you down and cancels your big moves while they wind up.",
-    form: 0.66, quiz: 5, scale: 0.82,
+    form: 0.66, quiz: 5, scale: 0.82, v2scale: 0.9,
     brain: { react: 0.27, dodge: 0.52, eager: 0.82, pick: 0.75, types: 0.8, ground: 1.15, lead: 0.6, interrupt: 0.75, heal: 0.65, extras: 0.14, fast: 0.42 },
     team: [ // night, masks and magic
       mon("winged_fox", 0.9, ["shade", "nightfall", "tailwind", "trip"], { colouring: "chorus", wear: ["hat/wizard", "held/wand"] }),
@@ -104,7 +106,7 @@ export const LEADERS = [
     reward: { coins: 50, xp: 200 } },
   { id: "rowan", name: "Rowan", title: "Old Grove", element: "grove", theme: "forest",
     blurb: "An old hand in a deep forest, with a stone creature to cover Grove's weak spots. Rowan picks the right move for each of yours.",
-    form: 0.7, quiz: 4.5, scale: 0.86,
+    form: 0.7, quiz: 4.5, scale: 0.86, v2scale: 0.97,
     brain: { react: 0.23, dodge: 0.6, eager: 0.86, pick: 0.82, types: 1, ground: 1.3, lead: 0.7, interrupt: 0.82, heal: 0.75, extras: 0.15, fast: 0.48 },
     team: [ // old tales of the deep forest
       mon("forest_deer", 0.95, ["vine", "overgrowth", "charge", "bloom"], { colouring: "papercut", wear: ["hat/bookworm", "back/leaf_cloak"] }),
@@ -114,7 +116,7 @@ export const LEADERS = [
     reward: { coins: 60, xp: 250 } },
   { id: "hale", name: "Hale", title: "Frost Pair", element: "tide", theme: "snow",
     blurb: "Tide and Stone on the ice, where you slide and they don't care. Hale dodges most of what you throw.",
-    form: 0.75, quiz: 4.5, scale: 0.94,
+    form: 0.75, quiz: 4.5, scale: 0.94, v2scale: 0.95,
     brain: { react: 0.19, dodge: 0.7, eager: 0.9, pick: 0.88, types: 1, ground: 1.45, lead: 0.8, interrupt: 0.9, heal: 0.8, extras: 0.16, fast: 0.55 },
     team: [ // dressed for the snow
       mon("jellyfish", 1, ["riptide", "splash", "tailwind", "mend"], { colouring: "champion", wear: ["hat/tiara"] }), // the ice queen
@@ -134,7 +136,7 @@ export const LEADERS = [
     reward: { coins: 90, xp: 400 } },
   { id: "zenith", name: "Zenith", title: "Champion", element: null, theme: null,
     blurb: "The champion: three elements that cover each other, on any arena. Quick, sharp, and 3.5 seconds a question.",
-    form: 0.82, quiz: 3.5, scale: 0.78,
+    form: 0.82, quiz: 3.5, scale: 0.78, v2scale: 0.88,
     brain: { react: 0.11, dodge: 0.9, eager: 0.97, pick: 0.96, types: 1, ground: 1.7, lead: 1, interrupt: 1, heal: 0.9, extras: 0.18, fast: 0.7 },
     team: [ // the rarest of all
       mon("moon_wolf", 1, ["nightfall", "night_strike", "charge", "startle"], { colouring: "molten", wear: ["back/raid_banner", "face/eye_patch"] }),
@@ -146,6 +148,9 @@ export const LEADERS = [
 
 export const GYM_COUNT = LEADERS.length;
 export const leaderById = (id) => LEADERS.find((l) => l.id === id) || null;
+
+/** How strong a leader's creatures are (fighters' `scale`): with the rebalanced moves (`v2`), its `v2scale` if it has one. */
+export const leaderScale = (leader, v2 = false) => (v2 && Number.isFinite(leader.v2scale) ? leader.v2scale : leader.scale);
 
 /** The leader's team as genomes (for battle.js fighters(); the same every time). */
 export const leaderTeam = (leader) => leader.team.map((m, i) => leaderGenome(m.beast, m.growth, m.moves, i, m.look));

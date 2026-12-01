@@ -6,12 +6,12 @@
 import { h, state as appState, toast } from "../app.js";
 import { icon as lineIcon } from "../icons.js";
 import { openModal } from "../components/modal.js";
-import { claimRightStick, controllerArea, controllerSetting, padAim, padInUse, padSteer, padStyle } from "../gamepad.js";
+import { actionHeld, claimRightStick, controllerArea, controllerSetting, padAim, padInUse, padSteer, padStyle } from "../gamepad.js";
 import { feature } from "../prototype.js";
 import { fullMap, inputName } from "../padmap.js";
 import { detectLanguage, setLang } from "../languages.js";
 import { t } from "../i18n.js";
-import { MOVE_STYLES, TYPES, moveById, moveIcon } from "./data.js";
+import { MOVE_STYLES, TYPES, hasHeavy, moveById, moveIcon } from "./data.js";
 import { WELL_KNOWN_XP, answerQuestion, battleWordsFor, finishBattle, pickQuestion } from "./rules.js";
 import { FRAME, HOLD_MS, animAt, artReady, composeCreature, drawLiving, drawingOf, FORGET_MS, icon, iconEl, loadImage, sceneGate } from "./render.js";
 import { isType } from "./remote.js";
@@ -25,7 +25,7 @@ import { calm, rainDrops, rainShade } from "./daylight-ui.js";
 import { NIGHT_DARK, darkAt, hourOf, nightShare, rainyOn } from "./daylight.js";
 import { FRAME_MIN_MS, arenaLights, battleSky, frameWatch, lightingLevel, stepDown, upLevel } from "./lighting.js";
 import { finish as lightFinish, halos, lightMap } from "./lighting-ui.js";
-import { AIM_S, COMBO, answer, axeAngle, battleResult, crackAt, fire, input, newLiveBattle, spendHint, spikeFrame, step, usePotion, view } from "./livebattle.js";
+import { AIM_S, COMBO, HOLD_S, answer, axeAngle, battleResult, crackAt, fire, input, newLiveBattle, spendHint, spikeFrame, step, usePotion, view } from "./livebattle.js";
 import { leaderById } from "./gyms.js";
 import { isChallengeWord } from "./challenge.js";
 import { snippetPlayer } from "../snippetplayer.js";
@@ -170,8 +170,15 @@ export function runLiveBattle(setup, vocab) {
   const RACING = feature("battle_race");
   const NET = setup.net || null; // (a ranked battle against a person on another device)
   const b = NET ? NET.start({ ask, aim: AIMING })
-    : newLiveBattle({ ...setup, map: setup.map || generateMap((Math.random() * 2 ** 32) >>> 0), wordMode: game.battleMode, rand: Math.random, ask, aim: AIMING, race: RACING });
+    : newLiveBattle({ ...setup, map: setup.map || generateMap((Math.random() * 2 ** 32) >>> 0), wordMode: game.battleMode, rand: Math.random, ask, aim: AIMING, race: RACING,
+      v2: feature("battle_moves_v2") });
   const E = NET ? NET.engine : { step, answer, input, fire };
+  // The rebalanced moves (prototype "battle_moves_v2"; in a ranked battle only when both players' apps have them): hold a
+  // move's button to make it stronger (the owner, 2026-12-01: "hold to make it stronger"). A tap is the normal version;
+  // held for HOLD_S, the button fills and the move goes in its heavy version: about twice the hit, about twice the wait.
+  const HOLDING = !!b.v2;
+  let pressing = null;  // {slot, id, at, pointer | key | pad}: an attack's button held down (see press())
+  let pressEnded = 0;   // when a finger or the mouse last let go of one
   const map = b.map; // the battle's own copy: terrain moves repaint its tiles
   const W = b.width;
   const H = b.height;
@@ -645,8 +652,8 @@ export function runLiveBattle(setup, vocab) {
     for (const side of ["me", "foe"]) {
       const c = v[side].charging;
       if (c && c.area) warnShape(side, c.area, pulse + (side === "foe" ? 0.08 : 0), false, moveEl(side, c.move));
-      const trip = v[side].air || v[side].under; // a sky dive or a burrow: where it will come down
-      if (trip) warnShape(side, { x: trip.to.x, y: trip.to.y, r: trip.r }, pulse + 0.1, false, v[side].type);
+      const trip = v[side].air || v[side].under; // a sky dive or a burrow: where it will come down (a sky orb's hop: nowhere)
+      if (trip && trip.r > 0) warnShape(side, { x: trip.to.x, y: trip.to.y, r: trip.r }, pulse + 0.1, false, v[side].type);
     }
     for (const p of v.fx) {
       if (p.warn && p.kind !== "projectile") warnShape(p.side, p, 0.18 + 0.3 * (p.t || 0), false, p.element);
@@ -1001,9 +1008,11 @@ export function runLiveBattle(setup, vocab) {
     if (img) drawLiving(ctx, img, f.look, now); // (as drawImage(img, -FRAME / 2, -FRAME), with a colouring's particles)
     ctx.restore();
     const orbing = c.charging && c.charging.form === "orb" && fx("orb", moveById(c.charging.move).own ? c.type : moveById(c.charging.move).element || c.type);
-    const charge = !orbing && c.charging && fx("charge", c.type);
+    const heldK = HOLDING && !c.charging ? heldShare(side) : 0; // (a move held for its heavy version: it gathers power as it charges)
+    const charge = !orbing && (c.charging || heldK > 0) && fx("charge", c.type);
     const up = BODY_UP * k; // its body's middle, at its size
-    if (charge) drawFx(charge, "charge", loopFrame("charge", charge, now), c.x, c.y - up);
+    if (charge && heldK > 0) { ctx.globalAlpha = 0.35 + 0.65 * heldK; drawFx(charge, "charge", loopFrame("charge", charge, now), c.x, c.y - up); ctx.globalAlpha = 1; }
+    else if (charge) drawFx(charge, "charge", loopFrame("charge", charge, now), c.x, c.y - up);
     if (orbing) { // an energy orb gathering in front of it
       ctx.globalAlpha = 0.35 + 0.65 * (c.charging.t || 0);
       drawFx(orbing, "orb", loopFrame("orb", orbing, now), c.x + c.face * 16 * k, c.y - up);
@@ -1036,7 +1045,9 @@ export function runLiveBattle(setup, vocab) {
       const f = fx("orb", p.element);
       ctx.fillStyle = "rgba(0, 0, 0, .25)";
       ctx.fillRect(Math.round(p.x) - 6, Math.round(p.y) - 1, 12, 3);
-      if (f) drawFx(f, "orb", loopFrame("orb", f, now), p.x, p.y - lift);
+      // (a sky orb's, thrown from the top of its hop: it starts up there and comes down over its first 90 px)
+      const high = p.from ? Math.max(0, (SKY * BODY() - lift) * (1 - Math.hypot(p.x - p.from.x, p.y - p.from.y) / 90)) : 0;
+      if (f) drawFx(f, "orb", loopFrame("orb", f, now), p.x, p.y - lift - high);
       const last = trailAt.get(p.id);
       if (!last || Math.hypot(p.x - last.x, p.y - last.y) >= 10) { trailAt.set(p.id, { x: p.x, y: p.y }); trails.push({ x: p.x, y: p.y - lift, t: 0, element: p.element }); }
       return;
@@ -1200,7 +1211,19 @@ export function runLiveBattle(setup, vocab) {
         tag.textContent = moveTagText(m, true);
         btn.querySelector(".lb-mt").append(tag);
       }
-      btn.addEventListener("click", () => use(place.slot));
+      if (HOLDING && hasHeavy(m)) { // the fill as it is held, under the words
+        btn.prepend(h(`<span class="lb-charge" aria-hidden="true"></span>`));
+        btn.title += ` ${t("Hold it to make it stronger.")}`;
+        btn.addEventListener("pointerdown", (e) => {
+          if (e.button !== 0 || !press(place.slot, { pointer: e.pointerId })) return;
+          try { btn.setPointerCapture(e.pointerId); } catch { /* it still ends on pointerup */ }
+        });
+        const up = (e) => { if (pressing && pressing.pointer === e.pointerId) { pressEnded = performance.now(); letGo(e.type === "pointercancel"); } };
+        btn.addEventListener("pointerup", up);
+        btn.addEventListener("pointercancel", up);
+      }
+      // (a press already went off from pointerdown/up: the click that follows it is not another press)
+      btn.addEventListener("click", (e) => { if (HOLDING && e.detail > 0 && performance.now() - pressEnded < 500) return; use(place.slot); });
       box.append(btn);
       return { btn, id, place, last: "" };
     });
@@ -1210,7 +1233,7 @@ export function runLiveBattle(setup, vocab) {
   const WHY = { stunned: "Stunned", "used up": "Used up", fainted: "", busy: "", over: "" };
   function paintMoves() {
     for (const m of moveEls) {
-      if (!m.id) continue;
+      if (!m.id || (pressing && pressing.id === m.id)) continue; // (a button held down says what it is charging: holdTick)
       const s = v.moves.find((x) => x.id === m.id);
       if (!s) continue;
       const cooling = s.why === "cooldown" || s.left > 0;
@@ -1227,7 +1250,7 @@ export function runLiveBattle(setup, vocab) {
       if (s.why === "cooldown") cd.innerHTML = `${icon("clock")} ${Math.ceil(s.left)}`;
       else cd.textContent = WHY[s.why] !== undefined ? t(WHY[s.why]) || ""
         : s.inRange === false ? t("Out of range") : s.uses !== null && s.uses !== undefined ? t("{0} left", s.uses)
-          : mv.kind === "attack" ? t("Power {0}", mv.power) : "";
+          : mv.kind === "attack" ? t("Power {0}", s.power ?? mv.power) : "";
     }
   }
 
@@ -1248,13 +1271,15 @@ export function runLiveBattle(setup, vocab) {
   function paintKeys() {
     for (const m of moveEls) m.btn.querySelector(".lb-key").innerHTML = keyLabel(m.place);
     for (const [i, btn] of quizButtons.entries()) btn.querySelector(".lb-key").innerHTML = keyLabel(PLACES[i]);
-    $(".lb-help").textContent = NET ? t("Walk, aim and use your moves as in any battle. When either of you attacks, you both get a question: the first right answer wins.")
+    const help = NET ? t("Walk, aim and use your moves as in any battle. When either of you attacks, you both get a question: the first right answer wins.")
       : AIMING ? (device === "touch" ? t("Drag on the arena to move; a second finger aims. Tap a move to use it, answer, then tap where to fire.")
       : device === "pad" ? t("Left stick: walk. Right stick: aim. The buttons use your moves; after a right answer, any of them fires.")
         : t("Walk with W A S D or the arrow keys; the mouse aims. Moves: U I J K (or 1 2 3 4). After a right answer, click where to fire (or press Space)."))
       : device === "touch" ? t("Drag on the arena to move. Tap a move to use it.")
       : device === "pad" ? t("Left stick or D-pad: walk. The buttons use your moves.")
         : t("Walk with W A S D or the arrow keys, or click where to go. Moves: U I J K (or 1 2 3 4).");
+    // (the rebalanced moves) how to make a move stronger, after the rest
+    $(".lb-help").textContent = HOLDING ? `${help} ${t("Hold a move's button to make it stronger: a bigger hit, then a longer wait.")}` : help;
   }
   function setDevice(d) { if (d !== device) { device = d; paintKeys(); } }
 
@@ -1286,7 +1311,7 @@ export function runLiveBattle(setup, vocab) {
     panel.querySelector(".lbq-move").append(" ", quiz.side === "foe" ? t("Dodge {0}: answer before your rival", m.name) : m.name);
     const fighterNow = view(b)[attacker];
     const whoName = ($(`.lb-card.${attacker} .lb-who`)?.textContent || "").trim() || t("Your rival");
-    panel.querySelector(".lbq-who").textContent = attacker === "me" ? t("You attack") : t("{0} attacks: defend!", whoName);
+    panel.querySelector(".lbq-who").textContent = attacker === "me" ? (quiz.version === "heavy" ? t("You attack: heavy") : t("You attack")) : t("{0} attacks: defend!", whoName);
     panel.querySelector(".lbq-why").textContent = attacker === "me" ? t("Answer right to hit.") : t("Answer right first to take half the damage.");
     const pic = panel.querySelector(".lbq-pic");
     if (fighterNow && fighterNow.look) composeCreature(fighterNow.look, { eyes: "open", mouth: attacker === "me" ? "smile" : "open" }).then((frame) => {
@@ -1448,6 +1473,8 @@ export function runLiveBattle(setup, vocab) {
         case "grab": float(t("Grabbed!"), x, y - 58, "strong"); play("dust", null, x, y); sfx("common"); break;
         case "land": play("dust", null, x, y); play("impact", ev.element, x, y - 8); shake = Math.max(shake, 0.12); break;
         case "skydive": play("dust", null, x, y); sfx("lucky"); break;
+        case "hop": play("dust", null, x, y); sfx("lucky"); break; // (a sky orb: straight up)
+        case "push": play("dust", null, x, y); play("dust", null, x - (ev.dir ? ev.dir.x : 0) * 10, y - (ev.dir ? ev.dir.y : 0) * 6); shake = Math.max(shake, 0.12); break; // (a cone's wave pushed it back)
         case "burrow": play("burrow", null, x, y); sfx("common"); break;
         case "crash": play("strike", ev.element, x, y, { range: [2, 5] }); ring(ev.element, x, y, ev.r || 30); play("dust", null, x, y); shake = Math.max(shake, 0.22); break;
         case "erupt":
@@ -1597,8 +1624,56 @@ export function runLiveBattle(setup, vocab) {
   }
 
   function nope(id) { const m = moveEls.find((x) => x.id === id); if (!m) return; m.btn.classList.remove("nope"); void m.btn.offsetWidth; m.btn.classList.add("nope"); }
-  /** A move's place pressed (a button, a key, the controller): its move, or in a question its answer. */
-  function use(slot) {
+
+  // ----- holding a move for its heavy version (the rebalanced moves) -----
+  /** An attack's place pressed down (HOLDING): starts the hold, or false when the press is something else (an answer, a
+   * move that isn't ready or isn't an attack: use() deals with it as before). */
+  function press(slot, via) {
+    if (!HOLDING || pressing || b.over || closed || b.quiz || b.aiming || quizShown || performance.now() < holdUntil) return false;
+    const id = b.mine[v.index.me].moves[slot];
+    const s = id && v.moves.find((x) => x.id === id);
+    if (!s || !s.heavy || !s.ready) return false;
+    pressing = { slot, id, at: performance.now(), ...via };
+    E.input(b, { hold: id });
+    return true;
+  }
+  function stopHold() {
+    const p = pressing;
+    pressing = null;
+    if (!p) return null;
+    E.input(b, { hold: null });
+    const m = moveEls.find((x) => x.id === p.id);
+    if (m) { m.btn.style.setProperty("--hold", "0"); m.btn.classList.remove("holding"); m.last = ""; }
+    return p;
+  }
+  /** Let go before the button filled: the normal version (or nothing, `cancel`). */
+  function letGo(cancel = false) {
+    const p = stopHold();
+    if (p && !cancel) use(p.slot);
+  }
+  /** Every frame: fill the held button; full, the heavy version goes; anything that stops the battle stops the hold. */
+  function holdTick(now) {
+    if (!pressing) return;
+    if (b.quiz || b.aiming || b.over || v.me.fainted || paused()) { stopHold(); return; }
+    if (pressing.pad && !actionHeld(pressing.pad)) { letGo(); return; }
+    const k = (now - pressing.at) / (HOLD_S * 1000);
+    if (k >= 1) { const p = stopHold(); use(p.slot, true); return; }
+    const m = moveEls.find((x) => x.id === pressing.id);
+    if (!m) return;
+    m.btn.style.setProperty("--hold", k.toFixed(3));
+    if (!m.btn.classList.contains("holding")) {
+      m.btn.classList.add("holding");
+      const s = v.moves.find((x) => x.id === pressing.id);
+      m.btn.querySelector(".lb-cd").textContent = t("Heavy {0}", s && s.heavy ? s.heavy : "");
+      m.last = "holding";
+    }
+  }
+  /** How far the player's creature has charged a held move, 0..1, for its glow (the screen's own hold, or the engine's). */
+  const heldShare = (side) => (side === "me" && pressing ? Math.min(1, (performance.now() - pressing.at) / (HOLD_S * 1000)) : v[side].hold ? v[side].hold.t : 0);
+
+  /** A move's place pressed (a button, a key, the controller): its move, or in a question its answer. `heavy`: it was
+   * held (HOLDING), its heavy version. */
+  function use(slot, heavy = false) {
     if (b.over || closed) return;
     if (b.quiz) { const i = PLACES.findIndex((p) => p.slot === slot); if (i >= 0) choose(i); return; }
     if (b.aiming) { aimNow(); shoot(); return; } // the aim moment: any move's button fires
@@ -1607,7 +1682,7 @@ export function runLiveBattle(setup, vocab) {
     if (!id) return;
     const s = v.moves.find((x) => x.id === id);
     if (s && !s.ready) { nope(id); return; }
-    E.input(b, { attack: id });
+    E.input(b, heavy ? { attack: id, heavy: true } : { attack: id });
   }
   const onKey = (e) => {
     if (closed || document.querySelector(".modal-back")) return;
@@ -1620,14 +1695,14 @@ export function runLiveBattle(setup, vocab) {
     if (e.repeat) return;
     const k = e.key.toLowerCase();
     const place = PLACES.find((p) => p.keys.includes(k));
-    if (place && !b.over) { setDevice("keys"); e.preventDefault(); use(place.slot); return; }
+    if (place && !b.over) { setDevice("keys"); e.preventDefault(); if (!press(place.slot, { key: e.code })) use(place.slot); return; }
     if (k === "h" && b.quiz) { e.preventDefault(); useHint(); return; }
     if (k === "p" && !b.quiz) { e.preventDefault(); drinkPotion(); return; }
     if (b.aiming && (e.key === " " || e.key === "Enter")) { e.preventDefault(); aimNow(); shoot(); return; }
     if (e.key === "Escape" && !b.over) { e.preventDefault(); pause(); }
   };
-  const onKeyUp = (e) => { held.delete(e.code); };
-  const onBlur = () => held.clear();
+  const onKeyUp = (e) => { held.delete(e.code); if (pressing && pressing.key === e.code) letGo(); };
+  const onBlur = () => { held.clear(); if (pressing) stopHold(); };
   window.addEventListener("keydown", onKey);
   window.addEventListener("keyup", onKeyUp);
   window.addEventListener("blur", onBlur);
@@ -1639,7 +1714,7 @@ export function runLiveBattle(setup, vocab) {
     const id = b.mine[v.index.me] && b.mine[v.index.me].moves[slotOf(action)];
     return id ? moveById(id).name : null;
   };
-  const padAction = (action) => ({ run: () => { setDevice("pad"); use(slotOf(action)); }, hint: moveHint(action) });
+  const padAction = (action) => ({ run: () => { setDevice("pad"); if (!press(slotOf(action), { pad: action })) use(slotOf(action)); }, hint: moveHint(action) });
   const walking = { run: () => setDevice("pad"), hint: () => null };
   let releasePad = controllerArea("battle", {
     move1: padAction("move1"), move2: padAction("move2"), move3: padAction("move3"), move4: padAction("move4"),
@@ -1856,6 +1931,7 @@ export function runLiveBattle(setup, vocab) {
     if (!arenaIn) arenaIn = (artReady(arenaFiles) && ["me", "foe"].every((side) => [...frames].some(([k, f]) => f && k.startsWith(`${side}|`)))) || now - arenaAsked > HOLD_MS;
     if (!paused() && (arenaIn || NET) && (now >= holdUntil || (NET && NET.guest))) {
       if (pending) { show(pending); pending = null; }
+      holdTick(performance.now());
       const s = b.quiz ? null : steer();
       if (s) { target = null; E.input(b, { move: s }); } else E.input(b, { move: null });
       if (AIMING && !b.quiz) aimNow();
