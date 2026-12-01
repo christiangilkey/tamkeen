@@ -1,0 +1,29 @@
+# trait_collector_v2 (planned by hand in game/art-src/icon/plans/items_v2.py)
+SIZE 16 16
+A=#120c18
+B=#5e3a22
+C=#7a4e2c
+D=#966636
+E=#b28048
+F=#b48420
+G=#cc9e62
+H=#d8aa30
+I=#f0cc4a
+J=#fce47c
+K=#fff6c0
+................
+................
+...AAAAAAAAAA...
+..AGEGEEGGEEEA..
+.AGEGGEEEEEEEEA.
+.AGEEEEEEEDDDCA.
+.AEEEDCKKDDDDCA.
+.AFHFHHJJHHHHHA.
+.AGEEEEIIDEDDEA.
+.AEGEDEEDDDDDDA.
+.ADEDDDDCDDDCCA.
+.ADEDDDCCCCCCCA.
+.ADDCCCCBCCBCBA.
+..AAAAAAAAAAAA..
+................
+................

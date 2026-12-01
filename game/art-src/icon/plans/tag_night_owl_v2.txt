@@ -1,0 +1,29 @@
+# tag_night_owl_v2 (planned by hand in game/art-src/icon/plans/items_v2.py)
+SIZE 16 16
+A=#120c18
+B=#140a26
+C=#24103a
+D=#3a1250
+E=#4e1c68
+F=#66208a
+G=#7e3aa0
+H=#9a5ab8
+I=#cc6e40
+J=#f4b88a
+K=#fff6c0
+................
+...A........A...
+..AGA......AFA..
+..AHFAAAAAAEDA..
+..AFFEFFFEDEEA..
+..AGEFEEDEEDDA..
+..AEGKKEEKKEEA..
+..AFFKBEEBKDCA..
+..AFFDEEEEDDDA..
+..AEEEEJJDDDDA..
+..AFEEEIICDDDA..
+...AEEEDDDDDA...
+....AECDDDDA....
+.....ADDDDA.....
+......AAAA......
+................

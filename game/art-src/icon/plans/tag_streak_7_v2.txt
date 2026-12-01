@@ -1,0 +1,28 @@
+# tag_streak_7_v2 (planned by hand in game/art-src/icon/plans/items_v2.py)
+SIZE 16 16
+A=#120c18
+B=#4a1030
+C=#7a2448
+D=#a8406a
+E=#d06e8e
+F=#f0a2b6
+G=#f0cc4a
+H=#fce47c
+I=#fff6c0
+J=#fffaf2
+........A.......
+.......AEA......
+......ADEEA.....
+......AEFDCAA...
+.....ADEEDDADA..
+....AEDCDDDDDA..
+..A.ADCCDDDDDDA.
+.AEAADDDDDDCDCA.
+.AEDADCDIDCDCCA.
+.ADCEDDICJJJCCA.
+.ADDCDIHHGHJCA..
+..ADDDHHCHJCBA..
+..ADDDGHHGJCCA..
+...ADDCHGGCCA...
+....AACCCCAA....
+......AAAA......

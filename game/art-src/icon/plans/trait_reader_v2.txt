@@ -1,0 +1,28 @@
+# trait_reader_v2 (planned by hand in game/art-src/icon/plans/items_v2.py)
+SIZE 16 16
+A=#120c18
+B=#66208a
+C=#847a6c
+D=#9a3ec0
+E=#aca08c
+F=#c870e4
+G=#d0c6ae
+H=#ece4cc
+I=#f0604a
+J=#fcf8ea
+................
+................
+.AAAAAAAAAAAAAA.
+AJHJHHJCCJHHHHGA
+AHHJJJJCCHHHGHHA
+AJEEEEJCCJEEEEHA
+AJJJJHHCCHGHGHGA
+AJEEEEHCCHEEEEGA
+AGHHJGHCCGHHEGGA
+AGEEEHHCCGEEEEGA
+AGHHGHGCCGGGGGGA
+AHHHHGECCGGGGGGA
+ABDDFDDDBDDIBDDA
+.AAAAAAAAAAIAAA.
+...........A....
+................
