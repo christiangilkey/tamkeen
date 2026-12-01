@@ -14,12 +14,16 @@
 //                           openWordChoice: the words battles and fishing ask)
 //   Find words in Content   the reviewer goes (and the game page under it), and Content opens on Words, the study
 //                           language's Frequency words, at the next Frequency list to learn, ready to add words from
+// Each way has its picture (the owner, 2026-11-30: "The selections here should have Icons, a Folder for the top one and
+// a TV for the bottom one"): `icon`, the same name for both looks (game-art/icon/<name>.png, drawn in Aseprite to
+// match the game's icons, and icons.js's line icon).
 // The looks:
 //   "game"   the Keep playing box's arcade look, over the plain reviewer too (the owner, 2026-11-29: "I want the popup it
 //            brings up to fit our games styling, specifically the styling of the continue playing screen"): the pixel
 //            font, the stepped gold-rim panel on the game's night colour, a gold badge for its title, and the practice
-//            box's own raised pixel buttons (.rp-opt) with gold number keys (.rp-key)
-//   "plain"  the app's own modal (DESIGN.md): rows on the plain surface, a line between them, a chevron
+//            box's own raised pixel buttons (.rp-opt); the pixel icon leads each, its gold number key (.rp-key) on its corner
+//   "plain"  the app's own modal (DESIGN.md): rows on the plain surface, a line between them, the line icon first and
+//            a chevron last
 // In both, 1 and 2 on the keyboard choose.
 
 import { h } from "../app.js";
@@ -35,17 +39,17 @@ export const CONTENT_WORDS = "#/library?show=courses&unit=next";
 export const moreWordsShown = (on, studied) => Boolean(on) && !studied;
 
 /**
- * The ways, in order, for both looks: [{ go, title, text, act }] (translated). `chooseFolder()`: opens the folder
+ * The ways, in order, for both looks: [{ go, icon, title, text, act }] (translated). `chooseFolder()`: opens the folder
  * picker (null: that way is left out); `inGame`: under a game (the folder way says what the games' word choice does);
  * `findWords()`: leaves for CONTENT_WORDS.
  */
 export function moreWordsChoices({ chooseFolder = null, inGame = false, findWords }) {
   return [
     ...(chooseFolder ? [{
-      go: "folder", act: chooseFolder, title: t("Choose another folder"),
+      go: "folder", icon: "folder", act: chooseFolder, title: t("Choose another folder"),
       text: inGame ? t("Pick the words the games ask: a folder, your newest words or the ones due.") : t("Review the words in a different folder."),
     }] : []),
-    { go: "content", act: findWords, title: t("Find words in Content"),
+    { go: "content", icon: "tv", act: findWords, title: t("Find words in Content"),
       text: t("Look in the Frequency lists, native content or any of your uploads. Add the ones you want to learn.") },
   ];
 }
@@ -67,9 +71,9 @@ export function openMoreWords({ chooseFolder = null, inGame = false, findWords, 
   const box = h(`<div class="${game ? "mw" : "gw"}"></div>`);
   moreWordsChoices({ chooseFolder, inGame, findWords }).forEach((c, i) => {
     const b = h(game
-      ? `<button type="button" class="rp-opt mw-opt" data-go="${c.go}" data-key="${i + 1}"><span class="rp-key" translate="no">${i + 1}</span>
+      ? `<button type="button" class="rp-opt mw-opt" data-go="${c.go}" data-key="${i + 1}"><span class="mw-ic">${gameIcon(c.icon, 32)}<span class="rp-key" translate="no">${i + 1}</span></span>
           <span class="mw-text"><strong></strong><span></span></span></button>`
-      : `<button type="button" class="gw-opt mw-opt" data-go="${c.go}" data-key="${i + 1}">
+      : `<button type="button" class="gw-opt mw-opt" data-go="${c.go}" data-key="${i + 1}"><span class="gw-ic">${lineIcon(c.icon, 24)}</span>
           <span class="gw-text"><strong></strong><span></span></span>${lineIcon("chevron", 20)}</button>`);
     b.querySelector("strong").textContent = c.title;
     b.querySelector("strong + span").textContent = c.text;

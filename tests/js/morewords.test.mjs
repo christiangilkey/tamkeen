@@ -4,7 +4,7 @@
 // up by default the frequency word list." He said no earlier to adding words by themselves when the queue runs dry.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { PROTOTYPES } from "../../web/js/prototype.js";
 
 const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), "utf8");
@@ -58,13 +58,23 @@ test("the box: Choose another folder and Find words in Content, from one list fo
   assert.match(more, /openModal\(\{ title: t\("Get more words"\), cls: game \? "mw-back" : "gw-back"/);
   const ways = part(more, "export function moreWordsChoices(", "/** The box,");
   assert.ok(ways.indexOf('go: "folder"') < ways.indexOf('go: "content"'), "the folder way first");
-  assert.match(ways, /\.\.\.\(chooseFolder \? \[\{\s+go: "folder", act: chooseFolder, title: t\("Choose another folder"\),/, "no folder way without a picker");
+  // (each with its picture, the same name in both looks: the owner, 2026-11-30, "The selections here should have Icons,
+  // a Folder for the top one and a TV for the bottom one")
+  assert.match(ways, /\.\.\.\(chooseFolder \? \[\{\s+go: "folder", icon: "folder", act: chooseFolder, title: t\("Choose another folder"\),/, "no folder way without a picker");
   assert.match(ways, /text: inGame \? t\("Pick the words the games ask: a folder, your newest words or the ones due\."\) : t\("Review the words in a different folder\."\),/);
-  assert.match(ways, /\{ go: "content", act: findWords, title: t\("Find words in Content"\),\s+text: t\("Look in the Frequency lists, native content or any of your uploads\. Add the ones you want to learn\."\) \}/);
+  assert.match(ways, /\{ go: "content", icon: "tv", act: findWords, title: t\("Find words in Content"\),\s+text: t\("Look in the Frequency lists, native content or any of your uploads\. Add the ones you want to learn\."\) \}/);
   const box = part(more, "export function openMoreWords(", "\n}\n");
   assert.match(box, /moreWordsChoices\(\{ chooseFolder, inGame, findWords \}\)\.forEach\(\(c, i\) => \{/, "both looks draw the same ways");
-  assert.match(box, /data-go="\$\{c\.go\}" data-key="\$\{i \+ 1\}"><span class="rp-key" translate="no">\$\{i \+ 1\}<\/span>/, "game: numbered 1, 2 (1 when alone)");
-  assert.match(box, /class="gw-opt mw-opt" data-go="\$\{c\.go\}" data-key="\$\{i \+ 1\}">/, "plain: the same keys, no badges");
+  assert.match(box, /data-go="\$\{c\.go\}" data-key="\$\{i \+ 1\}"><span class="mw-ic">\$\{gameIcon\(c\.icon, 32\)\}<span class="rp-key" translate="no">\$\{i \+ 1\}<\/span><\/span>/, "game: the pixel icon, numbered 1, 2 on its corner (1 when alone)");
+  assert.match(box, /class="gw-opt mw-opt" data-go="\$\{c\.go\}" data-key="\$\{i \+ 1\}"><span class="gw-ic">\$\{lineIcon\(c\.icon, 24\)\}<\/span>/, "plain: the line icon, the same keys, no badges");
+  for (const name of ["folder", "tv"]) {
+    assert.ok(existsSync(new URL(`../../web/game-art/icon/${name}.png`, import.meta.url)), `the pixel ${name}`);
+    assert.ok(existsSync(new URL(`../../game/art-src/icon/${name}.aseprite`, import.meta.url)), `the ${name}'s Aseprite file`);
+    assert.match(read("web/js/icons.js"), new RegExp(`^  ${name}: \``, "m"), `the line ${name}`);
+  }
+  const css = read("web/css/review.css");
+  assert.match(css, /\.mw-ic \.rp-key \{ position: absolute; top: auto; inset-inline-start: auto; inset-block-end: -6px; inset-inline-end: -8px;/, "the key on the icon's far corner (mirrored right to left)");
+  assert.match(css, /:dir\(rtl\) \.gw-opt > svg \{ transform: scaleX\(-1\); \}/, "right to left only the chevron turns, not the icon");
   assert.match(box, /b\.onclick = \(\) => \{ m\.close\(\); c\.act\(\); \};/, "the same actions");
   // Content opens on Words (the Frequency words of the study language), at the next Frequency list to learn
   assert.match(more, /export const CONTENT_WORDS = "#\/library\?show=courses&unit=next";/);
