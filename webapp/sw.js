@@ -125,6 +125,12 @@ async function network(request) {
     return fetch(request);
   }
 }
+/** The page's own files (its code, styles, dictionaries) are checked with the server each time ("no-cache": a short
+ * "not changed" when they aren't), never taken unasked from the browser's copy, which GitHub Pages lets it keep for 10
+ * minutes: a new build's files all arrive together, never half old, half new (the main chat, 2026-12-01: the owner's
+ * phone kept running an old version). A request that already says how to use the browser's copy (the update check's
+ * "no-store", web/js/webupdate.js) goes as it is, and so does opening the page itself. */
+const revalidate = (req) => (req.mode === "navigate" || req.cache !== "default" ? req : new Request(req, { cache: "no-cache" }));
 self.addEventListener("fetch", (e) => {
   const url = new URL(e.request.url);
   const drive = url.origin === location.origin && /\/_drive\/([\w-]+)$/.exec(url.pathname);
@@ -137,7 +143,7 @@ self.addEventListener("fetch", (e) => {
     if (want) { // this build's picture, kept: no network
       try { const kept = await keptArt(url.origin + url.pathname, want); if (kept) return kept; } catch { /* no cache: the network */ }
     }
-    const fresh = network(e.request).then(async (res) => {
+    const fresh = network(art ? e.request : revalidate(e.request)).then(async (res) => {
       if (res.ok && !shared) {
         // (a picture is kept by its address without the page's "?retry=…", so one copy whatever was asked)
         try {

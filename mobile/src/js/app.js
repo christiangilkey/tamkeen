@@ -1555,6 +1555,9 @@ async function boot() {
   mountLanguageSwitch(document.querySelector(".topbar .brand")); // "which language am I learning now"
   mountInstallButton(document.querySelector(".topbar")); // the web app: how to add it to the home screen
   versionBanner(); // a new version: say so, once per device (the phones too, since 2026-11-29)
+  // The web app: a new build put in place while it stays open (a phone brings it back from memory, never loading it
+  // again; webupdate.js). The apps update through their own installers (checkForUpdate).
+  if (isWeb) Promise.all([import("./webupdate.js"), import("./version.js")]).then(([m, v]) => m.startWebUpdates(v.APP_VERSION)).catch(() => {});
   // The Tamkeen browser extension (a computer): its settings, and the words and titles from Netflix.
   if (isWeb) startExtensionBridge({ api, toast, refresh: () => emit("feeds", { refreshed: true }) });
   // The web app opened by "Share → Tamkeen" from another app (Android, once installed): import that page.

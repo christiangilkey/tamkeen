@@ -7391,6 +7391,7 @@
 "✓ The vowel model is on this computer ({0} MB).{1}":"✓ مدل اعراب روی این رایانه است ({0} مگابایت).{1}",
 "Downloading the vowel model… {0}%":"در حال دانلود مدل اعراب… {0}٪",
 "Arabic vowel marks need a vowel model ({0} MB, Standard Arabic).{1}":"اعراب عربی به یک مدل اعراب نیاز دارد ({0} مگابایت، عربی فصیح).{1}",
+"Version {0} is ready":"نسخهٔ {0} آماده است",
 "Choose who writes your transcripts: this device, your computer or the cloud":"انتخاب کن چه کسی متن‌ها را بنویسد: همین دستگاه، رایانه‌ات یا ابر",
 "New art for the market, gems, eggs and battle moves":"تصویرهای تازه برای بازار، جواهرها، تخم‌ها و حرکت‌های نبرد",
 "Daily stamps, with gifts and Keepsake chests to open":"مهرهای روزانه، با هدیه‌ها و صندوق‌های یادگاری برای باز کردن",

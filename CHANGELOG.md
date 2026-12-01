@@ -14,6 +14,8 @@ The app was called **Arabic Podcast Studio** until v0.8.0.
 
 ## Unreleased
 
+- **Fixed:** **The web app updates itself while it stays open.** A phone brings the web app back from memory without loading it again, so it could go on running an old version for days after a new one was out (two reloads fixed it). Now it looks for a new version when it comes back to the front and every 10 minutes: with nothing under way it reloads into the new one by itself; in the middle of a review, a battle, a recording, a popup, something playing or typed text, a small notice says "Version … is ready · Update now" instead. A reload also brings all of the new version's files together, never some from the browser's old copy. *(web app)*
+
 ## v0.85.0 — 2026-12-01
 
 - **Improved:** **Three choices for who writes your transcripts.** Settings → Listening & transcripts now offers three equal choices on the phones and in the web app: **This device** (Tamkeen's own listening model: free, private and offline once downloaded; its sizes, download and Remove show under it), **Queue for my computer** (for a weaker phone or tablet: your computer running Tamkeen writes them and they sync back later) and **A cloud provider** (as before). The one you choose writes everything that needs a transcript: podcasts and episodes, your own recordings and videos, reels and your spoken answers in Conversation. When something can't go that way (a file too large for the device, a language its model doesn't know, the model not downloaded yet), it goes to your computer and says why. Live words as you speak stay a separate switch in Conversation. A device that downloaded the model in v0.84.0 keeps using it. *(web app, Android, iPhone)*

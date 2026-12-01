@@ -1,0 +1,2 @@
+# The web app's "a new version is ready" notice (web/js/webupdate.js)
+5b71bf60	Версия {0} готова

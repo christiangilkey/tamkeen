@@ -7391,6 +7391,7 @@
 "✓ The vowel model is on this computer ({0} MB).{1}":"✓ Le modèle de voyelles est sur cet ordinateur ({0} Mo). {1}",
 "Downloading the vowel model… {0}%":"Téléchargement du modèle de voyelles… {0} %",
 "Arabic vowel marks need a vowel model ({0} MB, Standard Arabic).{1}":"Les voyelles de l'arabe nécessitent un modèle de voyelles ({0} Mo, arabe standard). {1}",
+"Version {0} is ready":"La version {0} est prête",
 "Choose who writes your transcripts: this device, your computer or the cloud":"Choisis qui écrit tes transcriptions : cet appareil, ton ordinateur ou le cloud",
 "New art for the market, gems, eggs and battle moves":"De nouveaux dessins pour le marché, les gemmes, les œufs et les attaques",
 "Daily stamps, with gifts and Keepsake chests to open":"Tampons du jour, avec des cadeaux et des coffres à souvenirs à ouvrir",

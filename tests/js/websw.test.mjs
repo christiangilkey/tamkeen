@@ -35,25 +35,25 @@ function worker(name, { net, caches = new Map(), waitMs = 60, art = null } = {})
       return undefined;
     },
   };
-  const asked = [];
+  const asked = [], modes = [];
   const context = {
     self: { addEventListener: (type, fn) => { handlers[type] = fn; }, skipWaiting() {}, clients: { claim: async () => {} } },
     location: new URL(`${ORIGIN}/sw.js`),
     caches: storage,
-    fetch: async (req) => { asked.push(req.url); return net(req.url); },
+    fetch: async (req) => { asked.push(req.url); modes.push(req.cache); return net(req.url); },
     URL, Response, Request, Headers, crypto: globalThis.crypto, setTimeout, clearTimeout, console, Promise,
   };
   const code = SOURCE.replaceAll("__BUILD__", name).replace('"__ART__"', () => (art ? JSON.stringify(art) : '"__ART__"')).replace(/const ART_WAIT_MS = \d+;/, `const ART_WAIT_MS = ${waitMs};`)
     .replace(/const RETRY_GAP_MS = \d+;/, "const RETRY_GAP_MS = 5;");
   vm.runInNewContext(code, context);
-  const get = async (path) => {
+  const get = async (path, init) => {
     let answer = null;
-    handlers.fetch({ request: new Request(ORIGIN + path), respondWith: (p) => { answer = p; } });
+    handlers.fetch({ request: new Request(ORIGIN + path, init), respondWith: (p) => { answer = p; } });
     return answer && answer.then((res) => res);
   };
   const activate = async () => { let w; handlers.activate({ waitUntil: (p) => { w = p; } }); await w; };
   const message = async (data) => { let w; handlers.message({ data, waitUntil: (p) => { w = p; } }); await w; };
-  return { get, activate, message, caches, asked };
+  return { get, activate, message, caches, asked, modes };
 }
 const png = () => new Response(new Uint8Array([137, 80, 78, 71]), { status: 200, headers: { "Content-Type": "image/png" } });
 const offline = () => { throw new TypeError("Failed to fetch"); };
@@ -182,4 +182,19 @@ test("keep-art: every picture of the build is kept (a few at a time), and ones i
   const off = worker("1", { net: offline, caches, art });
   assert.equal((await off.get("/game-art/b.png")).status, 200);
   assert.equal(off.asked.length, 0);
+});
+
+// The main chat, 2026-12-01: the owner's phone kept running an old version of the web app. GitHub Pages lets the browser
+// keep each file 10 minutes, so the page's own code is checked with the server each time (web/js/webupdate.js asks for
+// js/version.js past every copy).
+test("the page's own files are checked with the server, not taken from the browser's copy", async () => {
+  const js = () => new Response("export const APP_VERSION = \"0.86.0\";", { status: 200, headers: { "Content-Type": "text/javascript" } });
+  const sw = worker("1", { net: js });
+  await sw.get("/js/app.js");
+  assert.equal(sw.modes.at(-1), "no-cache", "code: revalidated");
+  await sw.get("/js/version.js", { cache: "no-store" });
+  assert.equal(sw.modes.at(-1), "no-store", "the update check's own request goes as it is");
+  const art = worker("2", { net: png });
+  await art.get("/game-art/egg/spark.png");
+  assert.equal(art.modes.at(-1), "default", "pictures as before");
 });

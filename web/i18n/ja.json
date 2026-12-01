@@ -7391,6 +7391,7 @@
 "✓ The vowel model is on this computer ({0} MB).{1}":"✓ 母音モデルはこのパソコンにあります（{0} MB）。{1}",
 "Downloading the vowel model… {0}%":"母音モデルをダウンロード中… {0}%",
 "Arabic vowel marks need a vowel model ({0} MB, Standard Arabic).{1}":"アラビア語の母音記号には母音モデルが必要です（{0} MB、標準アラビア語）。{1}",
+"Version {0} is ready":"バージョン {0} の準備ができました",
 "Choose who writes your transcripts: this device, your computer or the cloud":"文字起こしの担当を選べる：この端末、パソコン、クラウド",
 "New art for the market, gems, eggs and battle moves":"市場、宝石、タマゴ、バトルの技の絵を新しく",
 "Daily stamps, with gifts and Keepsake chests to open":"毎日のスタンプ：プレゼントと開ける思い出の宝箱つき",

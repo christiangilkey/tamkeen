@@ -36965,6 +36965,11 @@
   "f": "web/js/vowels.js"
  },
  {
+  "id": "5b71bf60",
+  "k": "Version {0} is ready",
+  "f": "web/js/webupdate.js"
+ },
+ {
   "id": "a98713e9",
   "k": "Choose who writes your transcripts: this device, your computer or the cloud",
   "f": "web/js/whatsnew.js"
