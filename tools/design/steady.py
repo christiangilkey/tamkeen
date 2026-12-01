@@ -1,7 +1,7 @@
 """Does anything move when an answer is picked? A measured check, in a hidden browser (Edge or Chrome over its
 debugging port). The owner, 2026-12-01: "Fix all issues like this where things shift when selecting a response".
 
-    python -u tools/design/steady.py OUTDIR --case practice|spot|known|farm|senses|battle|delete|review|reviewgolden
+    python -u tools/design/steady.py OUTDIR --case practice|spot|known|farm|senses|battle|delete|review|reviewgolden|feed|dress|cottage
         [--width 412] [--height 915] [--lang en] [--data FOLDER] [--repo PATH] [--browser PATH] [--tag NAME]
 
 For each screen it records where the answer buttons and everything round them are laid out (their layout boxes, which
@@ -346,6 +346,96 @@ async def case_delete(page):
     for n in out["worst"]["notes"]:
         print("        " + n)
     await page.key("Escape")
+
+
+async def grown(page, extra=""):
+    """The game's own creature made a grown one (a fresh game's is an egg, which neither eats nor wears much)."""
+    return await page.js("""const { getGame, saveGame } = await import('/js/game/game.js'); const g = getGame(); const c = g.creature;
+        c.growth = Math.max(Number(c.growth) || 0, 5000); """ + extra + """ saveGame(); return 1;""")
+
+
+async def case_feed(page):
+    """The game's Feed sheet: three meals. The lines above the food (hungry, full for today) and the food's own
+    tile (the last one of a kind) must not move the rest."""
+    await page.js(MEASURE)
+    await grown(page, "c.fedAt = Date.now() / 1000 - 3 * 86400; g.items = g.items || {}; Object.assign(g.items, { food_berry: 1, food_leaf: 3, food_cake: 2, food_fish: 2 });")
+    print("  feed:", await page.js("""const { getGame } = await import('/js/game/game.js'); const m = await import('/js/game/dressfeed-ui.js');
+        m.openFeed(getGame(), {}); await new Promise((r) => setTimeout(r, 900));
+        return document.querySelectorAll('.df-sheet .df-grid .gs-tile').length + ' foods; hungry line: ' + !!document.querySelector('.df-sheet .df-hungry');"""))
+    parts = [".df-sheet .df-grid .gs-tile", ".df-sheet .df-feedtop", ".df-sheet .df-head", ".df-sheet .df-more", ".df-sheet"]
+    for n in range(1, 4):
+        if not await page.js("return !!document.querySelector('.df-sheet .df-grid .gs-tile:not(:disabled)');"):
+            RESULTS.append((f"meal {n}", 999, ["no food to tap"]))
+            break
+        await picked(page, f"meal {n}", parts, "document.querySelector('.df-sheet .df-grid .gs-tile:not(:disabled)').click()", settle=0.5)
+        print("        the sheet says:", await page.js("""return [...document.querySelectorAll('.df-sheet .df-hungry, .df-sheet .df-note, .df-sheet .df-meals, .df-sheet .df-sub')]
+            .filter((e) => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden' && e.textContent.trim()).map((e) => e.textContent.trim().slice(0, 40)).join(' | ');"""))
+        await asyncio.sleep(1.2)
+    await page.js("const x = document.querySelector('.game-sheet-wrap'); if (x) x.remove(); return 1;")
+
+
+async def case_dress(page):
+    """The game's Dress up sheet: putting things on and taking them off, and choosing another slot. The creature, its
+    slots and the tiles must stay where they are."""
+    await page.js(MEASURE)
+    await grown(page, """const { ITEMS } = await import('/js/game/data.js'); const of = (slot, n) => ITEMS.filter((x) => x.slot === slot).slice(0, n).map((x) => x.id);
+        g.owned = [...new Set([...(g.owned || []), ...of('hat', 7), ...of('neck', 2), ...of('face', 1)])]; c.equipped = {};""")
+    print("  dress up:", await page.js("""const { getGame } = await import('/js/game/game.js'); const m = await import('/js/game/dressfeed-ui.js');
+        m.openDressUp(getGame(), {}); await new Promise((r) => setTimeout(r, 900));
+        return document.querySelectorAll('.df-sheet .df-grid .gs-tile').length + ' tiles; ' + document.querySelectorAll('.df-sheet .df-slot').length + ' slots';"""))
+    frame = [".df-sheet .df-slot", ".df-sheet .df-pic", ".df-sheet .df-head", ".df-sheet .df-more", ".df-sheet"]
+    tiles = [".df-sheet .df-grid .gs-tile"]
+    tile = lambda i: f"document.querySelectorAll('.df-sheet .df-grid .gs-tile')[{i}].click()"
+    await picked(page, "a hat put on", frame + tiles, tile(2), settle=0.5)
+    await picked(page, "another hat instead", frame + tiles, tile(5), settle=0.5, shots=False)
+    await picked(page, "taken off (None)", frame + tiles, tile(0), settle=0.5, shots=False)
+    for i in range(1, 6):
+        name = await page.js(f"const b = document.querySelectorAll('.df-sheet .df-slot')[{i}]; return b ? b.textContent.trim() : '';")
+        if not name:
+            break
+        await picked(page, f"the slot {name} chosen", frame, f"document.querySelectorAll('.df-sheet .df-slot')[{i}].click()", settle=0.5, shots=i <= 2)
+    await picked(page, "back to the first slot", frame, "document.querySelectorAll('.df-sheet .df-slot')[0].click()", settle=0.5, shots=False)
+    await page.js("const x = document.querySelector('.game-sheet-wrap'); if (x) x.remove(); return 1;")
+
+
+async def case_cottage(page):
+    """Decorating the cottage (the game's home, the hammer): picking a piece from the tray, putting it down, picking
+    another and putting it away. The tiles must stay under the finger."""
+    print("  bought:", await page.js("""const { getGame, saveGame } = await import('/js/game/game.js'); const cottage = await import('/js/game/cottage.js');
+        const room = await import('/js/game/room.js'); const g = getGame(); g.coins = 99999; const out = [];
+        for (const id of ['bed_quilt', 'table_farm', 'chair_heart', 'chair_heart', 'fern_pot', 'candle_stand', 'rug_runner']) out.push(cottage.buy(g, id) || 'ok');
+        saveGame(); room.saveView('room'); await new Promise((r) => setTimeout(r, 1500)); return out.join(' ') + '; owned ' + (g.owned || []).length;"""))
+    await page.js("location.hash = '#/game'; return 1;")
+    await asyncio.sleep(1.0)
+    await page.send("Page.reload", {"ignoreCache": True})
+    await asyncio.sleep(4.5)
+    await page.js(MEASURE)
+    print("  after the reload:", await page.js("""const { getGame } = await import('/js/game/game.js'); const cottage = await import('/js/game/cottage.js'); const g = getGame();
+        return 'owned ' + (g.owned || []).length + ', in the tray ' + cottage.inTray(g).length + ', tabs ' + [...document.querySelectorAll('.cd-tabs button')].length;"""))
+    opened = await page.js("""const b = document.querySelector('.cd-open'); if (!b) return 'no hammer'; if (b.hidden) return 'the hammer is hidden';
+        b.click(); await new Promise((r) => setTimeout(r, 900)); return document.querySelector('.cd-tray') ? 'open, ' + document.querySelectorAll('.cd-tray .gs-grid .gs-tile').length + ' tiles; tabs: '
+          + [...document.querySelectorAll('.cd-tabs button')].map((x) => x.textContent.trim() + (x.classList.contains('on') ? '*' : '')).join(' ') : 'no tray';""")
+    if "open, 0 tiles" in opened:
+        await page.shot("cottage-empty-tray")
+    print("  decorating:", opened)
+    if not opened.startswith("open"):
+        RESULTS.append(("cottage decorating", 999, [opened]))
+        await page.shot("cottage-not-open")
+        return
+    parts = [".cd-tray .gs-grid .gs-tile", ".cd-tray .cd-head", ".cd-tray .gs-grid", ".cd-tray", ".habitat-scene"]
+    tile = lambda i: f"document.querySelectorAll('.cd-tray .gs-grid .gs-tile:not(:disabled)')[{i}].click()"
+    # (the piece in hand's buttons by their place, not their words: the app may be in any language)
+    real = "[...document.querySelectorAll('.cd-held .cd-held-btns')].find((b) => !b.closest('.steady-ghost'))"
+    plain = f"[...{real}.querySelectorAll('button:not(.cd-nudge):not(.primary)')]"
+    button = lambda word: {"Put here": f"{real}.querySelector('.primary').click()", "Turn": f"{plain}[0].click()", "Put away": f"{plain}.pop().click()"}[word]
+    await picked(page, "a piece picked from the tray", parts, tile(0), settle=0.5)
+    await picked(page, "put here", parts, button("Put here"), settle=0.5)
+    await picked(page, "another piece picked", parts, tile(1), settle=0.5)
+    await picked(page, "turned", parts, button("Turn"), settle=0.4, shots=False)
+    await picked(page, "put away", parts, button("Put away"), settle=0.5)
+    await picked(page, "a third piece picked", parts, tile(0), settle=0.5, shots=False)
+    await picked(page, "put here again", parts, button("Put here"), settle=0.5, shots=False)
+    print("        tiles now:", await page.js("return document.querySelectorAll('.cd-tray .gs-grid .gs-tile').length + ', the panel: ' + (document.querySelector('.cd-held') ? document.querySelector('.cd-held').offsetHeight : '-') + 'px';"))
 
 
 async def case_reviewgolden(page):

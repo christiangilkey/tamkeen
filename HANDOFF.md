@@ -8850,6 +8850,36 @@ translated by the page's translator piece by piece. In all 16 languages one piec
   back in {1}" are gone. tests/js/seeit.test.mjs now has 9 tests (the English unchanged for 5 card counts x 4000 waits;
   every case whole in 16 languages; the Arabic and Russian forms of both counts by name).
 
+### Answers no longer jump: batch 4, the game's Feed and Dress up sheets and cottage decorating (2026-12-01)
+The fourth batch of the owner's "Fix all issues like this where things shift when selecting a response" (batches 3, 2
+and 1 follow). These three are sheets and a tray in the game where a tap on a tile made the tiles themselves move.
+- **Feed** (game/dressfeed-ui.js `openFeed`; the sheet is centred, a bottom sheet on a phone): a meal took the
+  "Hungry: ..." line away and the day's third meal added "Full for today ...", so the creature above and the food
+  below moved (42 px on a phone at the first meal); the last one of a food took its tile away and the rest closed up.
+  Now the two lines share one place that is there from the start (`.steady.df-status`, the one that doesn't apply
+  unseen), "Tap one to feed it" keeps its room when hidden, and a food eaten up keeps its tile, dimmed with x0, until
+  the sheet is closed (`seen`: every food shown since the sheet opened, in the order it first showed).
+- **Dress up** (`openDressUp`): "Wearing" added a line to the worn tile only (`.gs-tile-sub:empty` was not shown), so
+  its row grew 22 px; choosing another slot rebuilt the tiles at another height and moved the creature and its slots
+  by up to 90 px on a phone. Now every tile in `.df-grid` is one height (two lines' room for the name, the line under
+  it kept while empty), and the tiles lie in a place as tall as the fullest slot's: an unseen grid of as many blank
+  tiles as the fullest slot holds lies in the same cell (`.steady.df-items`). **Cost:** the tiles are taller (117 px,
+  were 82 px with a one-line name), and a slot with few things has empty room under them.
+- **Cottage decorating** (game/cottage-ui.js): picking a piece opened the piece-in-hand panel between the tabs and
+  the tiles and pushed the tiles down (141 px on a phone), and putting the piece down took its tile away. Now the
+  panel has its place from the start (`.cd-held.steady`), as tall as its fullest set of buttons (`heldPanel(null)`:
+  an unseen copy with the longest name, the longest reason and every button), and **the tip ("Drag a piece, or tap it
+  and then a spot...") waits in that place while nothing is held** (it used to be under the tiles). A piece put down
+  keeps its tile, dimmed, until another tab is opened or decorating ends (`editing.shown`). **Cost, for the owner to
+  judge:** on a phone the tiles now always start about 160 px lower (two rows of tiles in view instead of three).
+  If that is too much, the alternatives are a more compact panel (icons for Turn / Put away) or the panel under the
+  tiles; both need his say.
+- **The measured check** has `feed`, `dress` and `cottage` (it makes the game's creature a grown one, gives it food
+  and things to wear, buys seven pieces and opens the cottage). Measured on 2026-12-01: 0 px for three meals, for putting on, changing and taking off a hat and choosing each slot, and for
+  picking, turning, putting down and putting away pieces, each at 1280 x 800, 412 x 915 and 360 x 640, and in German or
+  Arabic at 412 x 915; the Known check, the farm's question and "Which meaning?" measured again, 0 px.
+- Tests: tests/js/steady.test.mjs.
+
 ### Answers no longer jump: batch 3, the flashcards' top bar and speed line (2026-12-01)
 The third batch of the owner's "Fix all issues like this where things shift when selecting a response" (batches 2 and
 1 are the next two sections). The card itself and its answer buttons were already steady (measured: 0 px when a card

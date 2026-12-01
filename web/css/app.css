@@ -5067,9 +5067,18 @@ button.cv-chip.fix { color: var(--ink); cursor: pointer; }
 .df-grid { grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); }
 .df-grid .gs-tile { padding: var(--s-8) var(--s-4); }
 .df-grid .gs-tile-pic { height: 44px; }
-.df-grid .gs-tile-name { min-height: 0; font-size: var(--fs-12); }
-.df-grid .gs-tile-sub { min-height: 0; font-size: var(--fs-12); }
-.df-grid .gs-tile-sub:empty { display: none; }
+/* Nothing in these two sheets moves when a thing is put on or eaten (the owner, 2026-12-01: "Fix all issues like this
+   where things shift when selecting a response"). Every tile is one height: its name has two lines' room, and the
+   line under it is kept while it is empty ("Wearing" used to add a line to one tile and make its whole row 22px
+   taller). Dress up's tiles lie in a place as tall as the fullest slot's (dressfeed-ui.js: unseen blank tiles in the
+   same place), so choosing another slot moves neither the creature and its slots above nor what is below. Feed's line
+   about being hungry or full has its place from the start, and a food eaten up keeps its tile, empty, until the sheet
+   is closed. */
+.df-grid .gs-tile-name { min-height: 2.4em; font-size: var(--fs-12); }
+.df-grid .gs-tile-sub { min-height: 18px; font-size: var(--fs-12); }
+.df-items { align-items: start; }
+.df-status { justify-items: start; }
+.df-grid .gs-tile.df-gone { opacity: .45; }
 .df-grid .gs-tile-n { top: var(--s-4); inset-inline-end: var(--s-4); font-size: var(--fs-12); }
 .df-note { margin: 0; font-size: var(--fs-14); color: var(--ink-2); line-height: var(--lh-text); }
 .df-colours { display: flex; flex-wrap: wrap; gap: var(--s-8); }
@@ -5141,7 +5150,15 @@ p.version-banner-list { padding-inline-start: var(--s-12); }
 .cd-editing .habitat-hud { display: none; }
 .cd-tray { display: flex; flex-direction: column; gap: var(--s-8); padding: var(--s-12); background: var(--surface); }
 .cd-head { display: flex; align-items: center; gap: var(--s-8); flex-wrap: wrap; }
-.cd-held { display: flex; flex-direction: column; gap: var(--s-8); padding-bottom: var(--s-8); border-bottom: 1px solid var(--line); }
+/* The piece in hand's panel has its place from the start (.steady: one cell), as tall as its fullest set of buttons
+   (cottage-ui.js lays an unseen copy in it), and the tip waits there while nothing is held. Picking a piece used to
+   open the panel between the tabs and the tiles and push the tiles down 141px on a phone, under the finger (the
+   owner, 2026-12-01: "Fix all issues like this where things shift when selecting a response"). A piece put down
+   keeps its tile, dimmed, until another tab is opened. */
+.cd-held { padding-bottom: var(--s-8); border-bottom: 1px solid var(--line); }
+.cd-held-in { display: flex; flex-direction: column; gap: var(--s-8); }
+.cd-held > .cd-hint { text-align: center; text-wrap: balance; }
+.cd-tray .gs-tile.cd-out { opacity: .4; }
 .cd-held-row { display: flex; align-items: baseline; gap: var(--s-8); flex-wrap: wrap; }
 .cd-why { color: var(--alert); font-size: var(--fs-14); }
 .cd-held-btns { display: flex; gap: var(--s-8); flex-wrap: wrap; }

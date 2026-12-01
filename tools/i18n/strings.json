@@ -17340,11 +17340,6 @@
   "f": "web/js/game/cottage-ui.js"
  },
  {
-  "id": "8cc09b10",
-  "k": "Drag a piece, or tap it and then a spot. A mouse wheel turns it.",
-  "f": "web/js/game/cottage-ui.js"
- },
- {
   "id": "52a18c9f",
   "k": "There's no room left for that. Move or put away something first.",
   "f": "web/js/game/cottage-ui.js"
@@ -17382,6 +17377,11 @@
  {
   "id": "4c8b835d",
   "k": "Put here",
+  "f": "web/js/game/cottage-ui.js"
+ },
+ {
+  "id": "8cc09b10",
+  "k": "Drag a piece, or tap it and then a spot. A mouse wheel turns it.",
   "f": "web/js/game/cottage-ui.js"
  },
  {
@@ -20205,13 +20205,13 @@
   "f": "web/js/game/dressfeed-ui.js"
  },
  {
-  "id": "c0991c1a",
-  "k": "Hungry: it fights at {0}% strength until it eats.",
+  "id": "bad32b5f",
+  "k": "Full for today: it eats again tomorrow.",
   "f": "web/js/game/dressfeed-ui.js"
  },
  {
-  "id": "bad32b5f",
-  "k": "Full for today: it eats again tomorrow.",
+  "id": "c0991c1a",
+  "k": "Hungry: it fights at {0}% strength until it eats.",
   "f": "web/js/game/dressfeed-ui.js"
  },
  {

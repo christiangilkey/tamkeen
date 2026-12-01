@@ -179,3 +179,48 @@ test("the flashcards' top bar and speed line hold still from card to card", () =
   assert.match(css, /\n\.rv-speedline\.saying \.rv-best \{ visibility: hidden; \}/);
   assert.doesNotMatch(css, /\.rv-speedline\.saying > \.rv-best \{ display: none; \}/, "hidden, not taken away: its room stays");
 });
+
+test("the game's Feed and Dress up sheets: a thing put on or eaten moves nothing", () => {
+  const js = read("web/js/game/dressfeed-ui.js"), css = read("web/css/app.css");
+  // every tile one height: a name has two lines' room and the line under it is kept while empty ("Wearing" used to
+  // add a line to one tile and make its row 22px taller)
+  assert.match(css, /\n\.df-grid \.gs-tile-name \{ min-height: 2\.4em; font-size: var\(--fs-12\); \}\n\.df-grid \.gs-tile-sub \{ min-height: 18px; font-size: var\(--fs-12\); \}/);
+  assert.doesNotMatch(css, /\.df-grid \.gs-tile-sub:empty \{ display: none; \}/);
+  // Dress up: the things lie in a place as tall as the fullest slot's (choosing a slot moved the creature up to 90px)
+  const dress = js.slice(js.indexOf("export function openDressUp("), js.indexOf("const note = (text)"));
+  assert.match(dress, /const items = h\(`<div class="steady df-items"><\/div>`\);/);
+  assert.match(dress, /const most = Math\.max\(\.\.\.slots\.map\(\(slot\) => game\.owned\.map\(itemById\)\.filter\(\(it\) => it && it\.slot === slot\)\.length \+ 1\)\);\n\s*for \(let i = 0; i < most; i\+\+\) room\.append\(tile\(\{ pic: "", name: "", sub: "" \}\)\);/,
+    "as many unseen blank tiles as the fullest slot holds, None included");
+  assert.match(dress, /room\.classList\.add\("df-grid", "steady-ghost"\);\n\s*room\.setAttribute\("aria-hidden", "true"\);/);
+  assert.doesNotMatch(dress, /body\.append\(g\);|body\.append\(empty\);/, "the tiles and the 'nothing yet' note both go into that place");
+  // Feed: one place for "hungry" and "full for today"; a food eaten up keeps its tile
+  const feed = js.slice(js.indexOf("export function openFeed("), js.indexOf("export function actionsFor("));
+  assert.match(feed, /const state = h\(`<div class="steady df-status"><\/div>`\);/);
+  assert.match(feed, /line\.classList\.toggle\("steady-ghost", !on\);/, "the line that doesn't apply lies there unseen");
+  assert.doesNotMatch(feed, /if \(isHungry\(c, now\)\) \{|if \(full\) body\.append\(note\(/, "never added or taken away");
+  assert.match(feed, /const seen = new Map\(\);/);
+  assert.match(feed, /const foods = \[\.\.\.seen\.keys\(\)\]\.map\(\(key\) => have\.find\(\(e\) => e\.key === key\) \|\| \{ \.\.\.seen\.get\(key\), n: 0 \}\);/);
+  assert.match(feed, /open: full \|\| !e\.n \? null : \(\) => \{/, "an empty tile can't be tapped");
+  assert.match(feed, /if \(full\) head\.querySelector\("\.df-sub"\)\.style\.visibility = "hidden";/, "'Tap one to feed it' keeps its room");
+});
+
+test("cottage decorating: the piece in hand's panel has its place, and a piece put down keeps its tile", () => {
+  // Picking a piece opened the panel between the tabs and the tiles: the tiles dropped 141px on a phone, under the
+  // finger; putting it down took its tile away and the rest closed up.
+  const js = read("web/js/game/cottage-ui.js"), css = read("web/css/app.css");
+  assert.match(js, /tray\.append\(head, h\(`<div class="cd-held steady"><\/div>`\)\);/);
+  const held = js.slice(js.indexOf("function heldPanel(held)"), js.indexOf("const esc = (s)"));
+  assert.match(held, /const room = heldPanel\(null\);\n\s*room\.classList\.add\("steady-ghost"\);\n\s*room\.setAttribute\("aria-hidden", "true"\);/, "an unseen copy with every button keeps the place");
+  assert.match(held, /if \(!held \|\| held\.u\) btn\(esc\(t\("Turn"\)\), turn\);\n\s*if \(!held \|\| !held\.fix\) btn\(esc\(t\("Put away"\)\), away\);/);
+  assert.match(held, /if \(held\) b\.onclick = fn;/, "the copy's buttons do nothing");
+  assert.match(held, /if \(held\) \{ at\.append\(heldPanel\(held\), room\); return; \}\n\s*const tip = h\(`<p class="cd-hint"><\/p>`\);/, "the tip waits in the panel's place while nothing is held");
+  assert.doesNotMatch(js, /at\.hidden = true/);
+  assert.match(css, /\n\.cd-held \{ padding-bottom: var\(--s-8\); border-bottom: 1px solid var\(--line\); \}\n\.cd-held-in \{ display: flex; flex-direction: column; gap: var\(--s-8\); \}/);
+  const tray = js.slice(js.indexOf('if (editing.tab === "pieces") {'), js.indexOf("function fromTray(held)"));
+  assert.match(tray, /const shown = editing\.shown \|\| \(editing\.shown = new Map\(\)\);/);
+  assert.match(tray, /const out = !here\.has\(key\);/);
+  assert.match(tray, /if \(out\) b\.classList\.add\("cd-out"\);/);
+  assert.match(js, /b\.onclick = \(\) => \{ editing\.tab = id; editing\.shown = null; paint\(\); \};/, "another tab starts afresh");
+  const tool = read("tools/design/steady.py");
+  for (const name of ["feed", "dress", "cottage"]) assert.match(tool, new RegExp(`\\nasync def case_${name}\\(page\\):`), name);
+});

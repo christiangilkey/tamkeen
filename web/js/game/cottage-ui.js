@@ -420,27 +420,40 @@ export function mountDecor({ scene, bar, section, canvas, game, fixed, inRoom, c
       b.textContent = t(word);
       b.setAttribute("aria-selected", String(editing.tab === id));
       b.classList.toggle("on", editing.tab === id);
-      b.onclick = () => { editing.tab = id; paint(); };
+      b.onclick = () => { editing.tab = id; editing.shown = null; paint(); }; // (another tab: its own tiles, afresh)
       head.querySelector(".cd-tabs").append(b);
     }
     head.querySelector(".cd-cancel").textContent = t("Cancel");
     head.querySelector(".cd-done").textContent = t("Done");
     head.querySelector(".cd-cancel").onclick = () => close(false);
     head.querySelector(".cd-done").onclick = () => close(true);
-    tray.append(head, h(`<div class="cd-held"></div>`));
+    tray.append(head, h(`<div class="cd-held steady"></div>`));
     paintHeld();
     const g = grid();
     if (editing.tab === "pieces") {
-      const mine = inTray(game);
-      for (const { u, id } of mine) {
-        const p = pieceById(id);
-        g.append(tile({ pic: artTag({ file: `cottage/${id}.png`, w: p.w, h: p.h }, 56), name: t(p.name), rarity: `cottage/${id}`, open: () => fromTray({ u }) }));
-      }
+      // A piece put down keeps its tile, dimmed, until another tab is opened or decorating ends: the tiles after it
+      // used to close up under the finger (the owner, 2026-12-01: "Fix all issues like this where things shift when
+      // selecting a response"). `shown`: every tile since the tab was opened, in the order it first showed.
+      const here = new Map();
+      for (const { u, id } of inTray(game)) here.set(u, { u, id });
       for (const d of Array.isArray(game.owned) ? game.owned : []) {
         if (!String(d).startsWith("decor/") || !isIndoor(d) || game.decor.some((x) => x.id === d)) continue;
-        const it = itemById(d);
-        if (!it) continue;
-        g.append(tile({ pic: artTag({ file: `${d}.png`, w: it.size, h: it.size }, 56), name: t(it.name), rarity: it, open: () => fromTray({ old: d }) }));
+        if (itemById(d)) here.set(d, { old: d });
+      }
+      const shown = editing.shown || (editing.shown = new Map());
+      for (const [key, e] of here) if (!shown.has(key)) shown.set(key, e);
+      for (const [key, e] of shown) {
+        const out = !here.has(key);
+        let b;
+        if (e.old) {
+          const it = itemById(e.old);
+          b = tile({ pic: artTag({ file: `${e.old}.png`, w: it.size, h: it.size }, 56), name: t(it.name), rarity: it, open: out ? null : () => fromTray({ old: e.old }) });
+        } else {
+          const p = pieceById(e.id);
+          b = tile({ pic: artTag({ file: `cottage/${e.id}.png`, w: p.w, h: p.h }, 56), name: t(p.name), rarity: `cottage/${e.id}`, open: out ? null : () => fromTray({ u: e.u }) });
+        }
+        if (out) b.classList.add("cd-out");
+        g.append(b);
       }
       if (!g.children.length) {
         const none = h(`<p class="cd-none"></p>`);
@@ -457,9 +470,6 @@ export function mountDecor({ scene, bar, section, canvas, game, fixed, inRoom, c
       }
     }
     tray.append(g);
-    const hint = h(`<p class="cd-hint"></p>`);
-    hint.textContent = t("Drag a piece, or tap it and then a spot. A mouse wheel turns it.");
-    tray.append(hint);
   }
   function fromTray(held) {
     const u = held.u || held.old;
@@ -470,27 +480,44 @@ export function mountDecor({ scene, bar, section, canvas, game, fixed, inRoom, c
     if (!spot) { toast(t("There's no room left for that. Move or put away something first.")); return; }
     hold({ ...held, x: spot.x, y: spot.y, f: 0, from: null });
   }
-  function paintHeld() {
-    const at = tray && tray.querySelector(".cd-held");
-    if (!at || !editing) return;
-    at.replaceChildren();
-    const held = editing.held;
-    if (!held) { at.hidden = true; return; }
-    at.hidden = false;
-    const name = held.fix ? t(FIXED[held.fix].name) : held.u ? t(pieceById(baseId(held.u)).name) : t((itemById(held.old) || { name: "" }).name);
+  /** The piece in hand's name, what is wrong with where it is, and its buttons. `held` null: a copy with the longest
+   * name and words and every button, never seen, that keeps the panel's place as tall as it can get. */
+  function heldPanel(held) {
+    const longest = (list) => list.reduce((a, b) => (b.length > a.length ? b : a), "");
+    const name = !held ? longest(PIECES.map((x) => t(x.name)))
+      : held.fix ? t(FIXED[held.fix].name) : held.u ? t(pieceById(baseId(held.u)).name) : t((itemById(held.old) || { name: "" }).name);
+    const box = h(`<div class="cd-held-in"></div>`);
     const row = h(`<div class="cd-held-row"><strong class="cd-held-name"></strong><span class="cd-why"></span></div>`);
     row.querySelector(".cd-held-name").textContent = name;
-    row.querySelector(".cd-why").textContent = held.why ? t(WHY[held.why]) : "";
+    row.querySelector(".cd-why").textContent = !held ? longest(Object.values(WHY).map((w) => t(w))) : held.why ? t(WHY[held.why]) : "";
     const btns = h(`<div class="cd-held-btns"></div>`);
-    const btn = (label, fn, cls = "ghost") => { const b = h(`<button type="button" class="${cls}"></button>`); b.innerHTML = label; b.onclick = fn; btns.append(b); return b; };
+    const btn = (label, fn, cls = "ghost") => { const b = h(`<button type="button" class="${cls}"></button>`); b.innerHTML = label; if (held) b.onclick = fn; btns.append(b); return b; };
     for (const [code, arrow] of [["ArrowLeft", "◀"], ["ArrowUp", "▲"], ["ArrowDown", "▼"], ["ArrowRight", "▶"]]) {
       const b = btn(arrow, () => moveHeld(held.x + KEYS[code][0] * SNAP, held.y + KEYS[code][1] * SNAP), "ghost cd-nudge");
       b.setAttribute("aria-label", t({ ArrowLeft: "Move left", ArrowUp: "Move back", ArrowDown: "Move forward", ArrowRight: "Move right" }[code]));
     }
-    if (held.u) btn(esc(t("Turn")), turn);
-    if (!held.fix) btn(esc(t("Put away")), away);
+    if (!held || held.u) btn(esc(t("Turn")), turn);
+    if (!held || !held.fix) btn(esc(t("Put away")), away);
     btn(esc(t("Put here")), putHere, "primary");
-    at.append(row, btns);
+    box.append(row, btns);
+    return box;
+  }
+  function paintHeld() {
+    const at = tray && tray.querySelector(".cd-held");
+    if (!at || !editing) return;
+    // The panel has its place from the start, as tall as its fullest set of buttons (the unseen copy), with the tip
+    // in it while nothing is held: it used to open between the tabs and the tiles when a piece was picked, and push
+    // the tiles down under the finger (the owner, 2026-12-01: "Fix all issues like this where things shift when
+    // selecting a response").
+    at.replaceChildren();
+    const room = heldPanel(null);
+    room.classList.add("steady-ghost");
+    room.setAttribute("aria-hidden", "true");
+    const held = editing.held;
+    if (held) { at.append(heldPanel(held), room); return; }
+    const tip = h(`<p class="cd-hint"></p>`);
+    tip.textContent = t("Drag a piece, or tap it and then a spot. A mouse wheel turns it.");
+    at.append(tip, room);
   }
   const esc = (s) => s.replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
 
