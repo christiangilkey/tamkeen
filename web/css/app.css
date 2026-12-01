@@ -3930,6 +3930,33 @@ button.bt-member.empty { gap: var(--s-4); background: none; cursor: pointer; }
 .gs-block .bt-folder-pick, .gs-block .bt-folder-pick:hover:not(:disabled) { background: var(--surface-2); }
 .bt-folder-pick span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: start; }
 .bt-words-note { margin: 0; font-size: var(--fs-14); line-height: var(--lh-text); text-align: center; }
+/* The games' word choice as rows, each with its own Play (prototype "word_play", battle-ui.js wordModePicker
+   paintRows; the owner, 2026-12-01: "a play button on each which allows the user to jump back into the game. It also
+   needs to be redesigned for our new style"). The app's plain box: the four rows on its surface with a line between
+   them (no box inside the box), the one in use in the quiet teal tint with a check, Play the teal action on each;
+   what the choice means under them as plain facts, centred, and the line about both games. */
+.wp { display: flex; flex-direction: column; gap: var(--s-16); }
+.wp-list { display: flex; flex-direction: column; margin: 0 calc(-1 * var(--s-24)); }
+.wp-row { display: flex; align-items: center; gap: var(--s-12); padding: var(--s-4) var(--s-24); }
+.wp-row + .wp-row { border-top: 1px solid var(--line); }
+.wp-row.on { background: var(--teal-tint); }
+.wp-pick { flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--s-12); min-height: 56px; padding: var(--s-8) 0; border: 0;
+  border-radius: 0; background: none; color: var(--ink); text-align: start; white-space: normal; font-weight: 400; }
+.wp-pick:hover:not(:disabled) { background: none; }
+.wp-pick > svg { flex: none; color: var(--ink-2); }
+.wp-row.on .wp-pick > svg { color: var(--teal); }
+.wp-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--s-4); }
+.wp-text strong { font-size: var(--fs-16); font-weight: 600; line-height: var(--lh-head); }
+.wp-text span { font-size: var(--fs-14); line-height: var(--lh-head); color: var(--ink-2); overflow-wrap: anywhere; }
+.wp-play { flex: none; display: inline-flex; align-items: center; gap: var(--s-8); min-height: 40px; padding: 0 var(--s-16); border: 0;
+  border-radius: var(--r-s); background: var(--teal); color: var(--teal-ink); font-size: var(--fs-14); font-weight: 700; }
+.wp-play:hover:not(:disabled) { background: var(--teal); filter: brightness(1.08); }
+.wp-facts { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s-8) var(--s-32); margin: 0; text-align: center; }
+.wp-facts > div { display: flex; flex-direction: column; gap: var(--s-4); min-width: 0; }
+.wp-facts dt { font-size: var(--fs-12); color: var(--ink-2); }
+.wp-facts dd { margin: 0; font-size: var(--fs-16); font-weight: 700; font-variant-numeric: tabular-nums; }
+.wp-note { margin: 0; font-size: var(--fs-14); line-height: var(--lh-text); color: var(--ink-2); text-align: center; text-wrap: balance; }
+.wp-note.wp-warn { color: var(--ink); }
 .bt-folder-note { margin: 0 0 var(--s-12); font-size: var(--fs-14); line-height: var(--lh-text); }
 .bt-folder-list { display: flex; flex-direction: column; gap: var(--s-8); max-height: min(60vh, 480px); overflow-y: auto; }
 .bt-folder { display: flex; align-items: center; gap: var(--s-12); min-height: 46px; padding: var(--s-8) var(--s-16); border: 0; border-radius: var(--r-s);

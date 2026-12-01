@@ -196,14 +196,26 @@ export async function wordChoiceLine(game = getGame()) {
 }
 
 /** The games' words, in a box of their own (the Words tile on Home; the owner: "the words folder picker should be
- * here as a button", one choice for battles and fishing). `changed()` runs after a change. */
-export function openWordChoice({ changed = () => {} } = {}) {
+ * here as a button", one choice for battles and fishing). `changed()` runs after a change.
+ * With prototype "word_play" (the owner, 2026-12-01: "The game words that comes when selecting get more words, it
+ * should have a play button on each which allows the user to jump back into the game. It also needs to be redesigned
+ * for our new style") the four choices are rows in the app's plain look, each with its own Play: it picks that set
+ * and the box closes, then `play(uids)` runs with the words the games will ask (under the pond and the farm the
+ * practice round starts on them: reviewplay.js); without a `play` (the Words tile on Home) Play only closes the box,
+ * back on the game's Home. */
+export function openWordChoice({ changed = () => {}, play = null } = {}) {
   const game = getGame();
-  const m = openModal({ title: t("Game words"), cls: "bt-words-back" });
+  const rows = feature("word_play");
+  const m = openModal({ title: t("Game words"), cls: rows ? "wp-back" : "bt-words-back" });
   const wait = h(`<p class="gs-state muted">Loading your words…</p>`);
   m.body.append(wait);
   loadWords(game).then((vocab) => {
     if (!wait.isConnected) return;
+    if (rows) {
+      const go = (uids) => { m.close(); if (play) play(uids); };
+      wait.replaceWith(wordModePicker(game, changed, { vocab, folders: folderList, play: go }));
+      return;
+    }
     wait.replaceWith(wordModePicker(game, changed, { vocab, folders: folderList }),
       h(`<p class="bt-words-note muted">Battles and fishing both ask these words.</p>`));
   }).catch(() => { wait.textContent = t("Your words couldn't be loaded. Try again."); });
@@ -214,15 +226,23 @@ export function openWordChoice({ changed = () => {} } = {}) {
  * flashcards, folders'), and what the one chosen means, in facts that keep their place. The folders picked (one or
  * several, and "Not in a folder" among them) count once MIN_SET of their words together have a meaning (the owner:
  * "the folder must contain at least 20 words"); until then battles ask the newest words, and a line says so.
- * `vocab`: the saved words (loadWords: with the ones due marked); `folders`: the Vocab page's, in its order. */
-export function wordModePicker(game, onChange = () => {}, { vocab = [], folders = [], battle = true } = {}) {
+ * `vocab`: the saved words (loadWords: with the ones due marked); `folders`: the Vocab page's, in its order.
+ * `play(uids)` (prototype "word_play", openWordChoice): the four as rows, each with a Play that picks it and then
+ * calls it with the words the games will ask. */
+export function wordModePicker(game, onChange = () => {}, { vocab = [], folders = [], battle = true, play = null } = {}) {
   const box = h(`<div class="bt-words"></div>`);
   const meanings = quizzable(vocab).length;
   const due = vocab.reviewDue || null;
   const picked = () => pickList(livePicks(battlePicks(game), folders)); // (a folder since deleted drops out)
   const sizeOf = (mode, folder = picked()) => setWords(vocab, mode, { due, folder }).length;
   const nameOf = (uid) => (folders.find((f) => f.uid === uid) || {}).name;
-  const choose = (mode) => { game.battleMode = mode; saveGame(); paint(); onChange(); };
+  let then = null; // (a Play waiting for its choice: a folder's may wait for the folders to be picked)
+  const choose = (mode) => {
+    game.battleMode = mode; saveGame(); paint(); onChange();
+    const go = then;
+    then = null;
+    if (go) go(battleWordsFor(vocab, game).map((v) => String(v.uid || v.id)));
+  };
 
   /** The folders to choose from ("Not in a folder" first), each with how many of its words can be asked. A tap
    * ticks one or takes it off; their words together (each once) are counted live under the list, and "Use these
@@ -276,7 +296,70 @@ export function wordModePicker(game, onChange = () => {}, { vocab = [], folders 
     (list.querySelector(".bt-folder.on") || list.querySelector(".bt-folder"))?.focus({ preventScroll: true }); // (for the controller)
   }
 
-  const paint = () => {
+  const paint = () => (play ? paintRows() : paintSwitch());
+  // (prototype "word_play") Each choice a row: its line icon, its name and what it holds, and its own Play. A tap on
+  // the row picks it, as the switch did (a folder: the folders' list when none is ready, or to change them); Play
+  // picks it and goes. Under the rows what the choice means, as plain facts, and the line about both games.
+  const ROW_ICON = { last100: "recent", unlimited: "book", due: "calendar", folder: "folder" };
+  const folderReady = () => picked().length > 0 && sizeOf("folder") >= MIN_SET;
+  const words = (n) => (n === 1 ? t("1 word") : t("{0} words", fmt(n)));
+  const holds = (id) => {
+    if (id === "last100") return words(Math.min(LAST_WORDS, meanings));
+    if (id === "unlimited") return words(meanings);
+    if (id === "due") { const n = sizeOf("due"); return n ? t("{0} due", fmt(n)) : t("None due right now"); }
+    const name = picksName(picked(), nameOf, t("Not in a folder"));
+    return name ? `${name} · ${words(sizeOf("folder"))}` : t("Choose a folder");
+  };
+  function paintRows() {
+    const set = game.battleMode === "due" || game.battleMode === "folder";
+    const w = wordChoice(game.battleMode, { meanings, scale: cardScale(game.cards || 0), setSize: set ? sizeOf(game.battleMode) : 0 });
+    box.className = "wp";
+    const list = h(`<div class="wp-list"></div>`);
+    for (const id of WORD_MODES) {
+      const on = w.mode === id;
+      const row = h(`<div class="wp-row${on ? " on" : ""}"><button type="button" class="wp-pick" aria-pressed="${on}">${lineIcon(ROW_ICON[id], 22)}<span class="wp-text"><strong></strong><span></span></span>${on ? lineIcon("check", 18) : ""}</button><button type="button" class="wp-play">${lineIcon("play", 16)}<span>Play</span></button></div>`);
+      row.querySelector("strong").textContent = MODE_NAME[id];
+      const sub = row.querySelector(".wp-text > span");
+      sub.textContent = holds(id);
+      if (id === "folder" && picked().length) sub.setAttribute("translate", "no"); // (folder names are the learner's)
+      row.querySelector(".wp-pick").onclick = () => {
+        then = null;
+        if (id === "folder" && (on || !folderReady())) { pickFolder(); return; }
+        if (!on) choose(id);
+      };
+      row.querySelector(".wp-play").onclick = () => {
+        then = play;
+        if (id === "folder" && !folderReady()) { pickFolder(); return; }
+        choose(id);
+      };
+      list.append(row);
+    }
+    const facts = h(`<dl class="wp-facts"></dl>`);
+    const add = (label, value) => {
+      const d = h(`<div><dt></dt><dd></dd></div>`);
+      d.querySelector("dt").textContent = t(label);
+      d.querySelector("dd").textContent = value;
+      facts.append(d);
+    };
+    add("Questions from", fromWords(w, picked().length));
+    if (battle) add("Strength", w.all ? `×${w.strength.toFixed(2)}` : t("Same for all"));
+    add("Words due", fmt(reviewSummary(game, battleWordsFor(vocab, game)).due));
+    const parts = [list, facts];
+    if (w.short) {
+      const line = h(`<p class="wp-note wp-warn"></p>`);
+      const dueNow = w.set === "due" ? sizeOf("due") : 0;
+      const folder = w.set === "folder" ? picksName(picked(), nameOf, t("Not in a folder")) : "";
+      line.textContent = w.set === "due"
+        ? dueNow ? t("Only {0} words are due for review. The games need {1}, so until then they ask your newest words.", fmt(dueNow), fmt(MIN_SET))
+          : t("No words are due for review right now. The games need {0}, so until then they ask your newest words.", fmt(MIN_SET))
+        : folder ? t("“{0}” has fewer than {1} words with a meaning now, so the games ask your newest words.", folder, fmt(MIN_SET))
+        : t("Choose a folder with at least {0} words.", fmt(MIN_SET));
+      parts.push(line);
+    }
+    parts.push(h(`<p class="wp-note">Battles and fishing both ask these words.</p>`));
+    box.replaceChildren(...parts);
+  }
+  function paintSwitch() {
     const set = game.battleMode === "due" || game.battleMode === "folder";
     const w = wordChoice(game.battleMode, { meanings, scale: cardScale(game.cards || 0), setSize: set ? sizeOf(game.battleMode) : 0 });
     const sw = switcher(WORD_MODES.map((id) => ({ id, word: MODE_NAME[id] })), w.mode, (id) => {
@@ -312,7 +395,7 @@ export function wordModePicker(game, onChange = () => {}, { vocab = [], folders 
     }
     if (!battle) parts.push(h(`<p class="bt-words-note muted">Battles and fishing both ask these words.</p>`));
     box.replaceChildren(...parts);
-  };
+  }
   paint();
   return box;
 }

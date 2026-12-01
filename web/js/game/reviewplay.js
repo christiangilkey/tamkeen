@@ -292,10 +292,13 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended, practiceA
   // nothing: no review, no memory call, nothing toward the day's goal or the streak. A right answer is one game moment,
   // a smaller one (Common or Uncommon at most: the games' PRACTICE_TOP_TIER); a wrong one, nothing. At the pond the
   // answers take turns (practiceAct): one casts, the next reels in (the owner, 2026-11-28).
-  let practice = null; // {asked: uid -> times, last: uid, q, buttons, done, timer}
-  function startPractice() {
+  let practice = null; // {asked: uid -> times, last: uid, q, buttons, done, timer, only}
+  // `only` (prototype "word_play"): Play on one of the games' word choices (battle-ui.js openWordChoice) starts the
+  // practice on the words the games will now ask (the owner, 2026-12-01: "a play button on each which allows the user
+  // to jump back into the game"); when none of them is learned yet, on every learned word as before.
+  function startPractice(only = null) {
     if (closed || practice || checking) return;
-    practice = { asked: new Map(), last: "", q: null, buttons: [], done: true, timer: 0 };
+    practice = { asked: new Map(), last: "", q: null, buttons: [], done: true, timer: 0, only: only && only.length ? new Set(only.map(String)) : null };
     wrap.classList.add("rp-practising"); // (on a phone the box is only as tall as it needs: the game gets the rest)
     sfx("tick");
     practiceAsk();
@@ -303,7 +306,9 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended, practiceA
   }
   function practiceAsk() {
     if (closed || !practice) return;
-    const v = nextPractice(vocab, states(log), practice.asked, practice.last);
+    const only = practice.only;
+    let v = only ? nextPractice(vocab.filter((w) => only.has(String(w.uid || w.id))), states(log), practice.asked, practice.last) : null;
+    if (!v) v = nextPractice(vocab, states(log), practice.asked, practice.last);
     const q = v ? checkFor(v, vocab) : null;
     if (!q) { endPractice(); toast(t("Nothing to practise yet: learn a few words first.")); return; }
     practice.v = v;
@@ -451,7 +456,8 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended, practiceA
     onPractice: feature("practice_round") ? () => startPractice() : null, // ("Keep playing" on the summary)
     // ("Get more words" on "All caught up", prototype "more_words": the games' word choice opens over the game, which
     // stays; battle-ui.js loaded when asked for, so this file doesn't pull in the battle screens)
-    chooseFolder: () => { import("./battle-ui.js").then((m) => { if (!closed) m.openWordChoice(); }).catch(() => {}); },
+    // (prototype "word_play": each choice has a Play, which starts the practice round on that choice's words)
+    chooseFolder: () => { import("./battle-ui.js").then((m) => { if (!closed) m.openWordChoice({ play: (uids) => { if (!closed) startPractice(uids); } }); }).catch(() => {}); },
   });
   if (!handle) { end(true); return null; }
   paintCalls();

@@ -16115,8 +16115,8 @@
   "f": "web/js/game/battle-ui.js"
  },
  {
-  "id": "38132f5d",
-  "k": "Choose other folders",
+  "id": "8e3e5171",
+  "k": "None due right now",
   "f": "web/js/game/battle-ui.js"
  },
  {
@@ -16162,6 +16162,11 @@
  {
   "id": "e164f846",
   "k": "Choose a folder with at least {0} words.",
+  "f": "web/js/game/battle-ui.js"
+ },
+ {
+  "id": "38132f5d",
+  "k": "Choose other folders",
   "f": "web/js/game/battle-ui.js"
  },
  {

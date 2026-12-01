@@ -115,7 +115,7 @@ test("the folder picker for where the reviewer is", () => {
   assert.match(vocab, /chooseFolder: \(\{ close \}\) => \{ close\(\); if \(view\.isConnected\) folderSheet\(\); \},/);
   // under a game: the games' word choice, over the game, which stays
   const dock = read("web/js/game/reviewplay.js");
-  assert.match(dock, /chooseFolder: \(\) => \{ import\("\.\/battle-ui\.js"\)\.then\(\(m\) => \{ if \(!closed\) m\.openWordChoice\(\); \}\)/);
+  assert.match(dock, /chooseFolder: \(\) => \{ import\("\.\/battle-ui\.js"\)\.then\(\(m\) => \{ if \(!closed\) m\.openWordChoice\(\{ play: /); // (Play on each choice: wordplay.test.mjs)
   assert.match(read("web/js/game/battle-ui.js"), /export function openWordChoice\(/);
   assert.match(review, /onPractice = null, chooseFolder = null \}\) \{/);
   assert.match(review, /chooseFolder: chooseFolder \? \(\) => chooseFolder\(\{ close: \(\) => close\(\) \}\) : null,/);
