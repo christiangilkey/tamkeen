@@ -34,11 +34,13 @@ test("the button: on All caught up only; full screen under the line it answers, 
   const full = finish.indexOf('${getMoreShown && !dock ? `<button type="button" class="rv-get">Get more words</button>` : ""}');
   const actions = finish.indexOf('<div class="rv-panel-actions">');
   const done = finish.indexOf('<button type="button" class="rv-done">Done</button>');
-  const docked = finish.indexOf('${getMoreShown && dock ? `<button type="button" class="rv-get">Get more words</button>` : ""}');
+  const docked = finish.indexOf('${getMoreShown && dock ? `<button type="button" class="rv-get">Get more words</button><span class="rv-break"></span>` : ""}');
   assert.ok(line > 0 && full > line && actions > full, "full screen: after the All caught up line, before the buttons");
   // (docked, the summary scrolls and only its buttons stay in view: the owner, 2026-11-28, "the buttons stay visible";
   // at 360 x 740 under the pond the button under the line was below the fold)
-  assert.ok(done > actions && docked > done, "docked: in the buttons' row, after Review and Done");
+  // (the owner, 2026-11-30: "this is the button that they should press": first, on a row of its own, above Learn more, Review and Done)
+  assert.ok(docked > actions && done > docked && finish.indexOf('class="rv-more"') > docked, "docked: first in the buttons, on a row of its own");
+  assert.match(finish, /panel\.classList\.toggle\("rv-cta", getMoreShown\);/, "while it shows, the other buttons go quiet");
   assert.match(finish, /<h2>\$\{studied \? "Session complete" : "All caught up"\}<\/h2>/, "All caught up is the not-studied screen the button shows on");
   assert.match(finish, /getMore\.onclick = \(\) => openMoreWords\(\{/);
   assert.match(finish, /inGame: Boolean\(dock\)/);
@@ -109,14 +111,27 @@ test("the folder picker for where the reviewer is", () => {
   assert.match(review, /chooseFolder: chooseFolder \? \(\) => chooseFolder\(\{ close: \(\) => close\(\) \}\) : null,/);
 });
 
-test("its look: the brand's purple with white text, pixel corners under a game", () => {
+test("its look: the button to press, in the brand's purple with a gold rim, a pixel shine, a hop and a sparkle; still for reduce motion", () => {
   const css = read("web/css/review.css");
-  // (the owner, 2026-11-29: "I want the get more words button to be our brands purple": the logo's token, not a new hex)
-  assert.match(css, /\.rv-panel \.rv-get \{ min-height: 44px;[^}]*background: var\(--plum-900\); color: #fff;/);
-  assert.match(read("web/css/app.css"), /--plum-900: #360032;\s+\/\* the brand: the logo/);
-  assert.doesNotMatch(css.slice(css.indexOf(".rv-panel .rv-get {"), css.indexOf(".rv-panel-body .rv-get")), /#[0-9a-f]{6}|rgba/i, "no colour of its own besides the white text");
+  // (the owner, 2026-11-29: "I want the get more words button to be our brands purple": the logo's token, not a new hex;
+  // 2026-11-30: "I want the Get More Words button to be shiny, animated, and I want it to sort of seem like this is the
+  // button that they should press")
+  const get = css.slice(css.indexOf(".rv-panel .rv-get {"), css.indexOf(".rv-panel-body .rv-get"));
+  // (and "Also brightly colored. This is not the purple that I like. I want our brand purple for this button": the
+  // reviewer's own bright plum, its "Not remembered" button's, not the dark logo plum)
+  assert.match(get, /^\.rv-panel \.rv-get \{[^}]*min-height: 56px;[^}]*--get: #bd3fba; background: var\(--get\); color: var\(--plum-ink\);[^}]*inset 0 0 0 4px var\(--gold\)/, "bigger, the bright purple, a gold rim");
+  assert.match(css, /\.rv-no \{ background: #bd3fba;/, "the same purple as Not remembered");
+  assert.doesNotMatch(get, /var\(--plum-900\)/, "not the dark plum");
+  assert.equal((get.match(/#[0-9a-f]{3,6}\b|rgba/gi) || []).length, 1, "that one purple, the rest mixed from it");
+  assert.match(get, /\.rv-panel \.rv-get::after \{[^}]*animation: rv-get-shine 3\.4s steps\(14, end\) infinite;/, "the shine jumps across in pixel steps");
+  assert.match(get, /\.rv-panel \.rv-get::before \{[^}]*clip-path: polygon\([^}]*animation: rv-get-spark/, "the sparkle");
+  assert.match(get, /animation: rv-get-hop 2\.6s steps\(1, end\) infinite;/, "a two-step hop");
+  assert.match(get, /:dir\(rtl\) \.rv-panel \.rv-get::after \{ animation-name: rv-get-shine-rtl; \}/, "right to left, the shine runs the other way");
+  assert.match(get, /@media \(prefers-reduced-motion: reduce\) \{\s*\.rv-panel \.rv-get, \.rv-panel \.rv-get::before \{ animation: none; \}\s*\.rv-panel \.rv-get::after \{ animation: none; left: 62%; \}/, "reduce motion: still, the shine resting on it");
+  assert.doesNotMatch(get, /blur\(/, "crisp: no blur");
   assert.match(css, /\.rv-panel-body \.rv-get \{ margin: 0 0 18px; \}/);
-  assert.match(css, /\.rv-panel-actions \.rv-get \{ min-height: 48px; \}/, "as tall as Review and Done beside them");
+  assert.match(css, /\.rv-panel-actions \.rv-break \{ flex: 0 0 100%; height: 0; \}/, "docked, on a row of its own");
+  assert.match(css, /\.rv-cta \.rv-panel-actions :is\(\.rv-done, \.rv-practice, \.rv-more\) \{ background: rgba\(255, 255, 255, \.13\); color: #fff; \}/, "the others go quiet");
   assert.match(css, /\.rv-docked :is\([^)]*\.rv-panel \.rv-get/);
 });
 

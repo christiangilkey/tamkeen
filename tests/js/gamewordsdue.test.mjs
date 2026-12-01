@@ -42,11 +42,10 @@ test("one word is \"1 word\"; the footer says how many are chosen and how many a
   assert.doesNotMatch(pick, /"\{0\} of \{1\} words"/, "not \"81 of 20 words\" any more");
 });
 
-test("its look: the brand's purple (the same token as Get more words) with white text", () => {
+test("its look: the brand's purple with white text", () => {
   const css = read("web/css/app.css");
   assert.match(css, /\.bt-folder-due \{[^}]*background: var\(--plum-900\); color: var\(--plum-ink\);/);
   assert.match(css, /--plum-ink: #ffffff;/, "white on the purple in both themes");
-  assert.match(read("web/css/review.css"), /\.rv-panel \.rv-get \{[^}]*background: var\(--plum-900\)/, "Get more words' purple");
 });
 
 test("its words in every app language", () => {
