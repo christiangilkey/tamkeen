@@ -111,15 +111,18 @@ export function dictationPanel({ words = null, sentences = null, gist = false, l
       </div>
     </div>
     <div class="dict-body">
-      <div class="dict-real ar" ${attrs} translate="no" hidden></div>
-      <textarea class="dict-input ar" ${boxAttrs} rows="2" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
-      <div class="dict-yours ar" ${attrs} translate="no" hidden></div>
+      <div class="dict-text steady">
+        <div class="dict-said"><div class="dict-real ar" ${attrs} translate="no" hidden></div><div class="dict-yours ar" ${attrs} translate="no" hidden></div></div>
+        <textarea class="dict-input ar" ${boxAttrs} rows="2" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
+      </div>
+      <div class="dict-foot">
       <div class="dict-actions">
         <button type="button" class="dict-again">${icon("sound", 16)} Hear it again</button>
         ${slow ? `<button type="button" class="ghost dict-slow" aria-pressed="false" title="Play it slower">Slower</button>` : ""}
         <button type="button" class="ghost dict-hide" title="Hide what was said" aria-label="Hide what was said" hidden>${icon("eyeoff", 16)} <span>Hide</span></button>
       </div>
       <p class="dict-hint small muted"></p>
+      </div>
     </div>
     <div class="dict-done" hidden>
       <p class="dict-done-score"></p>
@@ -219,9 +222,36 @@ export function dictationPanel({ words = null, sentences = null, gist = false, l
     show(Math.max(0, k));
   }
 
+  /**
+   * The place of what was said is kept from the start (the owner, 2026-12-01: "Fix all issues like this where things
+   * shift when selecting a response"): showing it used to push "Hear it again" and "Slower" down, and the next piece
+   * pulled them back up. Unseen copies lie in the same place as the typing box (media.css .dict-text): this piece's
+   * words with as much again typed under them (`now`), and the three longest pieces of this way of listening (`far`),
+   * so that in a course the buttons are in one place for every piece. (In the player and a reel the buttons sit on
+   * the panel's bottom edge instead, and `far` isn't used: media.css.)
+   */
+  function keepRoom() {
+    const text = $(".dict-text");
+    const copy = (u, cls) => {
+      const room = h(`<div class="dict-said dict-room ${cls} steady-ghost" aria-hidden="true"><div class="dict-real ar" ${attrs} translate="no"></div><div class="dict-yours ar" ${attrs} translate="no"></div></div>`);
+      room.firstElementChild.innerHTML = wordsHtml(u.text, lang);
+      room.lastElementChild.textContent = mode === "gist" ? "…" : u.text; // (a gist is a few words of their own)
+      return room;
+    };
+    const key = `${mode}:${size}:${units.length}`;
+    if (text.dataset.far !== key) {
+      text.dataset.far = key;
+      for (const old of text.querySelectorAll(".dict-room.far")) old.remove();
+      for (const u of [...units].sort((a, b) => b.text.length - a.text.length).slice(0, 3)) text.append(copy(u, "far"));
+    }
+    for (const old of text.querySelectorAll(".dict-room.now")) old.remove();
+    if (units[k]) text.append(copy(units[k], "now"));
+  }
+
   function show(i, autoplayNow = true) {
     k = i;
     checked = false;
+    keepRoom();
     $(".dict-body").hidden = false;
     $(".dict-done").hidden = true;
     $(".dict-real").hidden = true;

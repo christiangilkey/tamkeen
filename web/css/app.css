@@ -4546,6 +4546,11 @@ button.cv-chip.fix { color: var(--ink); cursor: pointer; }
 .lsn-q.lsn-right, .lsn-ans.lsn-right { border-color: var(--teal); }
 .lsn-q.lsn-wrong, .lsn-ans.lsn-wrong { border-color: var(--danger); }
 .lsn-mark, .lsn-key { margin: 0; color: var(--ink-2); }
+/* DLI, "Join your class" (components/dlishare.js): the line that says what is wrong with the username keeps its place
+   while it has nothing to say, so "Agree and join" under it isn't pushed down when it speaks and pulled back when
+   you type again (the owner, 2026-12-01: "Fix all issues like this where things shift when selecting a response"). */
+.dls-form .dls-wrong { min-height: calc(var(--lh-text) * 1em); }
+.dls-form .dls-wrong[hidden] { display: block !important; visibility: hidden; }
 .lsn-q.lsn-wrong .lsn-mark { color: var(--danger); }
 .lsn-q.lsn-right .lsn-mark { color: var(--teal); }
 .lsn-foot { justify-content: center; flex-wrap: wrap; }

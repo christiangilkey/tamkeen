@@ -8850,6 +8850,58 @@ translated by the page's translator piece by piece. In all 16 languages one piec
   back in {1}" are gone. tests/js/seeit.test.mjs now has 9 tests (the English unchanged for 5 card counts x 4000 waits;
   every case whole in 16 languages; the Arabic and Russian forms of both counts by name).
 
+### Answers no longer jump: batch 5, Type what you hear, and three small ones (2026-12-01)
+The fifth batch of the owner's "Fix all issues like this where things shift when selecting a response" (batches 4 to
+1 follow). **What is left of the sweep is listed at the end of this section.**
+- **Type what you hear** (components/dictation.js, media.css): "Hear it again" and "Slower" sat under the typing box
+  and moved 28 px or more each time what was said showed, was hidden again, or the next piece came. Now what was
+  said, what they typed and the box share one place (`.dict-text.steady`), kept as tall before a piece is checked as
+  after by unseen copies of the words (`keepRoom()`: this piece's words with as much again typed under them, and the
+  three longest pieces of this way of listening, so that in a course the buttons are in one place for every piece);
+  the box fills the place. In the player and a reel the panel is one height and scrolls, so there the buttons and
+  their hint (`.dict-foot`) sit on the panel's bottom edge (sticky) and the copies of the longest pieces aren't used.
+  An audio player's panel was as tall as what was in it (`flex: 1 1 auto`), so it and the player's part above it
+  resized with each piece: it now has the same share of the height as under a video. **Look:** in a course whose
+  sentences differ a lot in length, the typing box is as tall as the longest one's answer for every sentence.
+- **A lesson's questions in checking mode** (components/lessonview.js): the "Right" / "Not right" line is there,
+  unseen, before a question with a key is answered, so picking an answer no longer pushes the questions under it
+  down a line. Not driven on screen (it needs a lesson bundle).
+- **DLI, "Join your class"** (components/dlishare.js; app.css only): the line that says what is wrong with the
+  username keeps its place while it says nothing, so "Agree and join" isn't pushed down and pulled back. Not driven
+  (it needs a signed-in DLI student).
+- **Conversation's practice step** (components/conversepanel2.js): "Show me how" is now over what comes after an
+  answer (what was heard, how it went, one way to say it), not under it, so it stays where it is. The speaking
+  buttons were already in a dock that doesn't move. Not driven (it needs a conversation under way).
+- **The measured check** has `dictation` (in a page, as a course shows it) and `dictationplayer` (in a panel of one
+  height, as the player shows it); it mounts the panel by itself with six sentences, one of them very long.
+  Measured on 2026-12-01: 0 px for checking a piece, hiding it again, checking again and going on, over four
+  pieces, in a page and in the player's panel, each at 1280 x 800, 412 x 915 and 360 x 640 (in a page also in
+  German); before, 28 px at every one of those steps, more for a long sentence.
+- **What is left of the sweep** (none of these moves the control being tapped; each needs either a design choice or
+  a way to drive it):
+  - Grammar questions (components/grammarpanel.js): the "Right! / Not quite." line and its explanation are added
+    under the answered question, pushing the next questions down; in "select the word" the gap's "..." becomes the
+    word and the sentence may re-wrap. A kept place would mean an empty gap as tall as each explanation under every
+    unanswered question: the owner's call.
+  - The pronunciation score on a flashcard's back (pages/review.js, components/pronresult.js): it is added under the
+    listen buttons in a column that is centred, so the word and its meaning move up; tapping a scored word adds a
+    note. Needs an Azure key to show; a kept place would be large.
+  - Onboarding's steps (components/onboarding.js): each step is a box of another height, so Next and Back land
+    somewhere new on every step (centred box, a bottom sheet on a phone).
+  - Daily stamps (game/stamps-ui.js: the sheet closes and reopens taller after "Stamp today"); the Market's stalls
+    (game/market.js, shop.js: the tab strip re-centres a frame late, and a stall fills in after the scroll is put
+    back); the game words picker (game/battle-ui.js, prototype word_play, not released).
+  - Lists where the tapped row itself changes or leaves: a friend's gift row is removed when opened
+    (game/friends-game.js); a DLI deck or podcast row's button becomes "Adding..." then "Open" (components/
+    dlipanel.js); a word-course row's Add / Adding / In my cards (components/coursepanel.js).
+  - Left as they are on purpose: the Class tab's "Invite a student" message (pages/class.js: it is written under the
+    box at the owner's request of 2026-11-25, and the box itself doesn't move); the reviewer's settings popover (rows
+    under the Speed / Calm chip come and go; the chip stays); the farm page's seed chips.
+  - Not driven on screen though fixed: the pond's own question card (fishing-ui.js `askCard`), a ranked or friend
+    battle, the lesson, DLI and Conversation items above.
+  - A finding for a font job: the Commissioner file has no equal-width figures (`tnum`), so `tabular-nums` does
+    nothing anywhere in the app (batch 3's section).
+
 ### Answers no longer jump: batch 4, the game's Feed and Dress up sheets and cottage decorating (2026-12-01)
 The fourth batch of the owner's "Fix all issues like this where things shift when selecting a response" (batches 3, 2
 and 1 follow). These three are sheets and a tray in the game where a tap on a tile made the tiles themselves move.

@@ -224,3 +224,38 @@ test("cottage decorating: the piece in hand's panel has its place, and a piece p
   const tool = read("tools/design/steady.py");
   for (const name of ["feed", "dress", "cottage"]) assert.match(tool, new RegExp(`\\nasync def case_${name}\\(page\\):`), name);
 });
+
+test("Type what you hear: showing what was said moves nothing", () => {
+  // "Hear it again" and "Slower" sat under the typing box and moved 28px or more each time what was said showed, was
+  // hidden again, or the next piece came.
+  const js = read("web/js/components/dictation.js"), css = read("web/css/media.css");
+  assert.match(js, /<div class="dict-text steady">\n\s*<div class="dict-said"><div class="dict-real ar" \$\{attrs\} translate="no" hidden><\/div><div class="dict-yours ar" \$\{attrs\} translate="no" hidden><\/div><\/div>\n\s*<textarea class="dict-input ar"/,
+    "what was said, what they typed and the box: one place");
+  const keep = js.slice(js.indexOf("function keepRoom()"), js.indexOf("function show(i, autoplayNow = true)"));
+  assert.match(keep, /class="dict-said dict-room \$\{cls\} steady-ghost" aria-hidden="true"/, "unseen copies keep the place as tall as it will be");
+  assert.match(keep, /for \(const u of \[\.\.\.units\]\.sort\(\(a, b\) => b\.text\.length - a\.text\.length\)\.slice\(0, 3\)\) text\.append\(copy\(u, "far"\)\);/, "the longest pieces: one place for every piece in a course");
+  assert.match(keep, /if \(units\[k\]\) text\.append\(copy\(units\[k\], "now"\)\);/);
+  assert.match(js, /function show\(i, autoplayNow = true\) \{\n\s*k = i;\n\s*checked = false;\n\s*keepRoom\(\);/);
+  assert.match(css, /\n\.dict-text \{ align-items: stretch; \}\n\.dict-said \{ display: flex; flex-direction: column; gap: var\(--s-12\); min-width: 0; \}/, "the box fills the place");
+  // the player and a reel: the panel is one height, so the buttons sit on its bottom edge
+  assert.match(css, /\n\.player \.dict-foot, \.reelplay \.dict-foot \{ margin-top: auto; position: sticky; bottom: 0;/);
+  assert.match(css, /\n\.player \.dict-room\.far, \.reelplay \.dict-room\.far \{ display: none; \}/);
+  assert.match(js, /<div class="dict-foot">\n\s*<div class="dict-actions">/, "the buttons and their hint: one foot");
+  const tool = read("tools/design/steady.py");
+  for (const name of ["dictation", "dictationplayer"]) assert.match(tool, new RegExp(`\\nasync def case_${name}\\(page\\):`), name);
+});
+
+test("a lesson's check mark, the DLI form's error and Conversation's 'Show me how' keep their places", () => {
+  // a lesson in checking mode: the Right / Not right line is there, unseen, before the question is answered
+  const lesson = read("web/js/components/lessonview.js");
+  assert.match(lesson, /\} else if \(checking && q\.kind !== "text" && rec\.key && rec\.key\[q\.id\] !== undefined\) \{/);
+  assert.match(lesson, /const tag = h\(`<p class="small lsn-mark" aria-hidden="true" style="visibility: hidden"><\/p>`\);\n\s*tag\.textContent = t\("Not right"\);/);
+  // DLI, Join your class: the line over "Agree and join" keeps its place while it says nothing
+  const css = read("web/css/app.css");
+  assert.match(css, /\n\.dls-form \.dls-wrong \{ min-height: calc\(var\(--lh-text\) \* 1em\); \}\n\.dls-form \.dls-wrong\[hidden\] \{ display: block !important; visibility: hidden; \}/);
+  assert.match(read("web/js/components/dlishare.js"), /<p class="small dls-wrong" role="alert" hidden><\/p>\n\s*<div class="set-actions"><button type="submit" class="primary">Agree and join<\/button>/, "it is the line right over the button");
+  // Conversation's practice step: "Show me how" over what comes after an answer, not under it
+  const cv = read("web/js/components/conversepanel2.js");
+  const link = cv.indexOf('<button type="button" class="cv2-link" data-act="show">'), heard = cv.indexOf('<p class="cv2-heard" aria-live="polite"></p>'), answer = cv.indexOf('<div class="cv2-answer" hidden></div>');
+  assert.ok(link > 0 && link < heard && heard < answer, "the link first, then what was heard, how it went, and one way to say it");
+});

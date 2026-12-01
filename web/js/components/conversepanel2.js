@@ -665,10 +665,10 @@ export function conversePanel2(box, lang, { classic } = {}) {
         <p class="cv2-kicker"></p>
         <p class="cv2-prompt" translate="no"></p>
         <p class="cv2-muted cv2-use"></p>
+        <button type="button" class="cv2-link" data-act="show">${icon("question", 18)} <span>Show me how</span></button>
         <p class="cv2-heard" aria-live="polite"></p>
         <p class="cv2-result" aria-live="polite" hidden></p>
         <div class="cv2-answer" hidden></div>
-        <button type="button" class="cv2-link" data-act="show">${icon("question", 18)} <span>Show me how</span></button>
       </div>
       <div class="cv2-dock">
         <form class="cv2-type" hidden><textarea rows="1" ${langAttrs(lang)}></textarea><button type="submit" class="primary">Check</button></form>

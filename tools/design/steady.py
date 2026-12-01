@@ -1,7 +1,7 @@
 """Does anything move when an answer is picked? A measured check, in a hidden browser (Edge or Chrome over its
 debugging port). The owner, 2026-12-01: "Fix all issues like this where things shift when selecting a response".
 
-    python -u tools/design/steady.py OUTDIR --case practice|spot|known|farm|senses|battle|delete|review|reviewgolden|feed|dress|cottage
+    python -u tools/design/steady.py OUTDIR --case practice|spot|known|farm|senses|battle|delete|review|reviewgolden|feed|dress|cottage|dictation|dictationplayer
         [--width 412] [--height 915] [--lang en] [--data FOLDER] [--repo PATH] [--browser PATH] [--tag NAME]
 
 For each screen it records where the answer buttons and everything round them are laid out (their layout boxes, which
@@ -436,6 +436,51 @@ async def case_cottage(page):
     await picked(page, "a third piece picked", parts, tile(0), settle=0.5, shots=False)
     await picked(page, "put here again", parts, button("Put here"), settle=0.5, shots=False)
     print("        tiles now:", await page.js("return document.querySelectorAll('.cd-tray .gs-grid .gs-tile').length + ', the panel: ' + (document.querySelector('.cd-held') ? document.querySelector('.cd-held').offsetHeight : '-') + 'px';"))
+
+
+SAID = ["ذهب الولد إلى المدرسة في الصباح", "أين الكتاب؟", "اشترت أمي خبزا وحليبا وقهوة من السوق القريب من بيتنا ثم عادت إلى البيت قبل المساء لأن الطريق طويل",
+        "شكرا", "البحر جميل في الليل", "هذا صديقي من المدينة"]
+
+
+async def dictation(page, host):
+    """Type what you hear in one of its homes: `host` "course" (in the page, as tall as it needs) or "player" (a panel
+    of one height under the picture, which scrolls). Each piece: typed, checked, hidden again, checked, and the next."""
+    await page.js(MEASURE)
+    await page.js("""const m = await import('/js/components/dictation.js'); const said = """ + json.dumps(SAID, ensure_ascii=False) + """;
+        const sentences = said.map((text, i) => ({ text, start: i * 5, end: i * 5 + 4 }));
+        const words = said.flatMap((text) => text.split(' ')).slice(0, 12).map((text, i) => ({ text, start: i, end: i + 0.8 }));
+        const over = document.createElement('div');
+        over.style.cssText = 'position:fixed;inset:0;z-index:99999;background:var(--paper);overflow:auto;';
+        const dict = m.dictationPanel({ words, sentences, gist: true, lang: 'ar', play() {}, stop() {}, slow() {}, autoplay: false });
+        if (""" + json.dumps(host) + """ === 'player') {
+          over.style.overflow = 'hidden';
+          const player = document.createElement('div'); player.className = 'player dictating'; player.style.cssText = 'display:flex;flex-direction:column;height:100%;';
+          const stage = document.createElement('div'); stage.className = 'stage'; player.append(stage, dict.el); over.append(player);
+        } else {
+          const wrap = document.createElement('div'); wrap.className = 'cu-dict'; wrap.style.cssText = 'max-width:760px;margin:0 auto;padding:16px;'; wrap.append(dict.el);
+          const after = document.createElement('p'); after.className = 'after-dict'; after.textContent = 'The page goes on under the panel.'; wrap.append(after); over.append(wrap);
+        }
+        document.body.append(over); window.__dict = dict; await new Promise((r) => setTimeout(r, 600)); return 1;""")
+    parts = [".dict .dict-again", ".dict .dict-slow", ".dict .dict-go", ".dict .dict-head", ".dict .dict-modes", ".dict", ".after-dict"]
+    go = "document.querySelector('.dict .dict-go').click()"
+    for n in range(1, 5):
+        await page.js("const i = document.querySelector('.dict .dict-input'); i.value = " + json.dumps(SAID[(n + 2) % len(SAID)], ensure_ascii=False) + "; i.dispatchEvent(new Event('input', { bubbles: true })); return 1;")
+        await picked(page, f"{host}: piece {n} checked", parts, go, settle=0.4, shots=n <= 3)
+        if n == 1:
+            await picked(page, f"{host}: hidden again", parts, "document.querySelector('.dict .dict-hide').click()", settle=0.4, shots=False)
+            await picked(page, f"{host}: checked again", parts, go, settle=0.4, shots=False)
+        await picked(page, f"{host}: on to piece {n + 1}", parts, go, settle=0.4, shots=False)
+    await page.js("document.querySelector('.dict').closest('div[style]').remove(); return 1;")
+
+
+async def case_dictation(page):
+    """Type what you hear in a course unit (in the page)."""
+    await dictation(page, "course")
+
+
+async def case_dictationplayer(page):
+    """Type what you hear in the player (a panel of one height under the picture)."""
+    await dictation(page, "player")
 
 
 async def case_reviewgolden(page):
