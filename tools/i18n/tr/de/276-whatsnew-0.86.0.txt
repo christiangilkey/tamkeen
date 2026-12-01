@@ -1,0 +1,3 @@
+# What is new in v0.86.0 (web/js/whatsnew.js).
+0e8f2c53	Fairere Kampfzüge: halte einen Zug gedrückt für einen stärkeren Treffer
+d380b0a8	Richte das Häuschen deines Wesens ein

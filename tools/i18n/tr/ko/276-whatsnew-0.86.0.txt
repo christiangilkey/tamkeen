@@ -1,0 +1,3 @@
+# What is new in v0.86.0 (web/js/whatsnew.js).
+0e8f2c53	더 공정한 전투 기술: 기술을 길게 누르면 더 강하게 공격
+d380b0a8	내 생물의 오두막 꾸미기

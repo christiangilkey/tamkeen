@@ -1,0 +1,3 @@
+# What is new in v0.86.0 (web/js/whatsnew.js).
+0e8f2c53	より公平なバトルの技：技を長押しすると強い一撃に
+d380b0a8	クリーチャーの小屋を飾ろう

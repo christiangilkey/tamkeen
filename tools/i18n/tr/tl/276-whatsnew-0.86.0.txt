@@ -1,0 +1,3 @@
+# What is new in v0.86.0 (web/js/whatsnew.js).
+0e8f2c53	Mas patas na mga galaw sa laban: pindutin nang matagal ang galaw para mas malakas ang tama
+d380b0a8	Palamutian ang kubo ng nilalang mo

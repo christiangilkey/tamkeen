@@ -1,0 +1,3 @@
+# What is new in v0.86.0 (web/js/whatsnew.js).
+0e8f2c53	Mas patas nga mga lihok sa away: kupti ang lihok aron mas kusog ang igo
+d380b0a8	Dayandayani ang payag sa imong binuhat

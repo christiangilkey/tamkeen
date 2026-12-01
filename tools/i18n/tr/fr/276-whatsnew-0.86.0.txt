@@ -1,0 +1,3 @@
+# What is new in v0.86.0 (web/js/whatsnew.js).
+0e8f2c53	Des attaques plus équilibrées : maintiens une attaque pour frapper plus fort
+d380b0a8	Décore la maisonnette de ta créature

@@ -36970,6 +36970,16 @@
   "f": "web/js/webupdate.js"
  },
  {
+  "id": "d380b0a8",
+  "k": "Decorate your creature's cottage",
+  "f": "web/js/whatsnew.js"
+ },
+ {
+  "id": "0e8f2c53",
+  "k": "Fairer battle moves: hold a move to hit harder",
+  "f": "web/js/whatsnew.js"
+ },
+ {
   "id": "a98713e9",
   "k": "Choose who writes your transcripts: this device, your computer or the cloud",
   "f": "web/js/whatsnew.js"

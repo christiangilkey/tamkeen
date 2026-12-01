@@ -1,0 +1,3 @@
+# What is new in v0.86.0 (web/js/whatsnew.js).
+0e8f2c53	Mosse di battaglia più equilibrate: tieni premuta una mossa per colpire più forte
+d380b0a8	Arreda la casetta della tua creatura

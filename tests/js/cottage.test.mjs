@@ -14,7 +14,7 @@ const fresh = () => normalize({});
 
 test("a prototype, not yet released", () => {
   assert.ok(PROTOTYPES.cottage_decor);
-  assert.equal(PROTOTYPES.cottage_decor.released, false);
+  assert.equal(PROTOTYPES.cottage_decor.released, true);
 });
 
 test("an old save is today's room: honey boards, whitewash, gingham, nothing placed", () => {

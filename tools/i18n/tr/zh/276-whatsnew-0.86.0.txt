@@ -1,0 +1,3 @@
+# What is new in v0.86.0 (web/js/whatsnew.js).
+0e8f2c53	更公平的战斗招式：长按招式打出更强一击
+d380b0a8	装饰你的小生物的小屋
