@@ -104,3 +104,16 @@ test("publishing lays out the front page at the top and the app in /app/, every 
 test("the app's Arabic font is found wherever the app is served from", () => {
   assert.match(read("web/css/app.css"), /url\("\.\.\/fonts\/NotoNaskhArabic\.woff2"\)/);
 });
+
+test("the front page names the 17 languages and keeps its live word and card working without the network", () => {
+  const html = read("webapp/site/index.html");
+  const langs = [...html.matchAll(/<li lang="([a-z]+)">/g)].map((m) => m[1]);
+  assert.equal(langs.length, 17);
+  assert.equal(new Set(langs).size, 17);
+  assert.match(html, /17 languages/);
+  assert.match(html, /Books, podcasts, videos <span>and much more<\/span>/); // above the tappable word (the owner's ask)
+  for (const w of html.matchAll(/class="n[^"]*" role="button" tabindex="0" data-hw="([^"]+)" data-mn="([^"]+)"/g)) assert.ok(w[1] && w[2]);
+  assert.match(html, /<script src="site\.js" defer><\/script>/);
+  const js = read("webapp/site/site.js");
+  assert.doesNotMatch(js, /fetch\(|import\(|https?:/); // nothing loaded from elsewhere
+});

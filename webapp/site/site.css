@@ -16,7 +16,9 @@
   --teal: #0a7580; --teal-ink: #ffffff; --teal-tint: #d4edf0; --plum-900: #360032; --plum-600: #8f1d84;
   --gold: #f1cf7b; --gold-ink: #2a1d00; --hl: #f6dc94; --danger: #b42318;
   --brand-grad: linear-gradient(45deg, #360032 0%, #1b526d 52%, #0b8693 100%);
-  --game-night: #1b1420; --game-on: #fff; --game-grey: #aab4c3;
+  --game-night: #1b1420;
+  /* the flashcard reviewer's own colours (web/css/review.css .rv-yes, .rv-no, .rv-card), which it keeps by the owner's choice */
+  --rv-yes: #0b8693; --rv-no: #bd3fba; --rv-new: #e08ade; --rv-hl: #22c7d6; --game-on: #fff; --game-grey: #aab4c3;
   --fs-12: 12px; --fs-14: 14px; --fs-16: 16px; --fs-20: 20px; --fs-26: 26px; --fs-34: 34px; --fs-48: 48px;
   --lh-text: 1.5; --lh-head: 1.2; --flair-head: 50; --flair-num: 100;
   --s-4: 4px; --s-8: 8px; --s-12: 12px; --s-16: 16px; --s-24: 24px; --s-32: 32px; --s-48: 48px; --s-64: 64px;
@@ -75,7 +77,9 @@ img { display: block; }
 .btn[disabled] { opacity: .45; cursor: not-allowed; filter: none; }
 .btn .g { width: 20px; height: 20px; flex: none; }
 
-/* ---------- the landing page ---------- */
+/* ---------- the landing page: "everything at once" (the owner's pick B, 2026-11-30) ----------
+   The app's own look, always dark like the web app, showing more than telling: one headline, the 17 languages, then a
+   grid of uneven tiles, each a real piece of the app with a short label. The word and the card are live (site.js). */
 .wrap { max-width: 1120px; margin: 0 auto; padding: 0 var(--s-24); }
 .top { display: flex; align-items: center; gap: var(--s-16); height: 72px; }
 .brand { display: flex; align-items: center; gap: var(--s-12); color: var(--ink); font: 700 var(--fs-20) / 1 var(--display-font); }
@@ -84,76 +88,79 @@ img { display: block; }
 .top .push { margin-inline-start: auto; }
 .top .signin-link { font-weight: 600; }
 
-.hero { display: grid; grid-template-columns: 1.05fr 1fr; gap: var(--s-64); align-items: center; padding-block: var(--s-48) var(--s-64); }
-.hero h1 { font-size: var(--fs-48); letter-spacing: -.01em; }
-.hero .lede { margin-top: var(--s-24); font-size: var(--fs-20); color: var(--ink-2); max-width: 34em; }
-.hero .ctas { display: flex; flex-wrap: wrap; gap: var(--s-12); margin-top: var(--s-32); }
-.hero .where { margin-top: var(--s-16); font-size: var(--fs-14); color: var(--ink-2); }
+.intro { text-align: center; padding-block: var(--s-32) var(--s-32); }
+.intro h1 { font-size: var(--fs-48); letter-spacing: -.01em; }
+.intro .ctas { display: flex; justify-content: center; flex-wrap: wrap; gap: var(--s-12); margin-top: var(--s-24); }
+.langs { margin-top: var(--s-32); }
+.langs .count { font: 700 var(--fs-20) / 1 var(--ui-font); font-variation-settings: "FLAR" var(--flair-num); }
+.langs .count span { color: var(--ink-2); font-weight: 400; font-size: var(--fs-16); }
+.langs ul { list-style: none; margin: var(--s-12) auto 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s-8); max-width: 820px; }
+.langs li { background: var(--surface-2); border-radius: var(--r-pill); padding: var(--s-4) var(--s-12); font-size: var(--fs-14); }
+.langs li[lang="ar"], .langs li[lang="fa"] { font-family: var(--ar-font); font-size: var(--fs-16); line-height: 1.3; }
 
-/* The reader specimen: the studied words are the hero (DESIGN section 1), in their word-state colours. */
-.reader { position: relative; margin: 0 0 var(--s-48); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-s); corner-shape: squircle; padding: var(--s-32) var(--s-32) 168px; }
-.reader .meta { font-size: var(--fs-14); color: var(--ink-2); display: flex; justify-content: space-between; gap: var(--s-12); }
-.reader .line { direction: rtl; font: 400 var(--fs-34) / 1.9 var(--ar-font); margin-top: var(--s-24); }
-.reader .tr { margin-top: var(--s-8); color: var(--ink-2); }
-.w-new { color: var(--plum-600); }
-.w-now { background: var(--hl); color: var(--gold-ink); border-radius: var(--r-s); corner-shape: squircle; padding: 0 var(--s-4); }
-.w-tapped { color: var(--plum-600); text-decoration: underline 2px; text-underline-offset: 10px; }
-/* The tapped word's popup floats over the reader's lower edge (a popup: --r-l and the one shadow). */
-.pop {
-  position: absolute; inset-inline-end: var(--s-32); bottom: calc(-1 * var(--s-48)); width: 260px;
-  background: var(--surface); border-radius: var(--r-l); corner-shape: squircle; box-shadow: var(--shadow-float);
-  padding: var(--s-16) var(--s-24) var(--s-24);
-}
-.pop .hw { direction: rtl; text-align: start; font: 400 var(--fs-34) / 1.6 var(--ar-font); color: var(--plum-600); }
-.pop .mean { font-weight: 600; }
-.pop .root { margin-top: var(--s-4); font-size: var(--fs-14); color: var(--ink-2); }
-.pop .root bdi { font-family: var(--ar-font); font-size: var(--fs-16); }
-.pop .save { margin-top: var(--s-12); font-weight: 600; font-size: var(--fs-14); }
+/* The tiles: each one thing you act on, so a surface; what's inside sits straight on it (no box in a box). */
+.bento { display: grid; gap: var(--s-16); padding-bottom: var(--s-48);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-areas: "read read vill vill" "read read farm find" "card card rep rep"; }
+figure.tile { margin: 0; }
+.tile { background: var(--surface); border-radius: var(--r-s); corner-shape: squircle; overflow: hidden; display: flex; flex-direction: column; min-width: 0; }
+.tile > .lab { padding: var(--s-12) var(--s-16); font-weight: 600; font-size: var(--fs-14); margin-top: auto; }
+.tile > .lab span { color: var(--ink-2); font-weight: 400; }
+.tile .pic { display: block; width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; min-height: 0; flex: 1; }
+.t-read { grid-area: read; padding: var(--s-24); }
+.t-read .word { margin-block: auto; }
+.t-read .tip { padding-top: var(--s-16); }
+.t-vill { grid-area: vill; }
+.t-farm { grid-area: farm; }
+.t-find { grid-area: find; }
+.t-card { grid-area: card; background: var(--brand-grad); padding: var(--s-24); }
+.t-rep { grid-area: rep; padding: var(--s-24); }
+.t-farm .pic, .t-find .pic { aspect-ratio: 4 / 3; }
+.t-find .pic { object-position: center 40%; }
+.t-vill .pic { aspect-ratio: 958 / 428; }
 
-.langs { border-block: 1px solid var(--line); padding: var(--s-24) 0; }
-.langs .wrap { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s-8) var(--s-24); }
-.langs .count { font: 700 var(--fs-20) / 1 var(--ui-font); font-variation-settings: "FLAR" var(--flair-num); margin-inline-end: var(--s-8); }
-.langs span[lang] { font-size: var(--fs-16); color: var(--ink-2); }
-.langs span[lang="ar"], .langs span[lang="fa"] { font-family: var(--ar-font); font-size: var(--fs-20); }
+/* Where the words come from, then a line of real text with its words tappable (the app's transcript look). */
+.from { font-weight: 600; color: var(--teal); font-size: var(--fs-14); }
+.from span { color: var(--ink-2); font-weight: 400; }
+.line { direction: rtl; font: 400 var(--fs-34) / 1.9 var(--ar-font); margin-top: var(--s-16); }
+.line .n { color: var(--plum-600); cursor: pointer; border-radius: var(--r-s); }
+.line .n:focus-visible { outline: 2px solid var(--teal); }
+.line .on { text-decoration: underline 2px; text-underline-offset: 9px; }
+.line .now { background: var(--hl); color: var(--gold-ink); border-radius: var(--r-s); corner-shape: squircle; padding: 0 var(--s-4); }
+.word { margin-top: var(--s-16); background: var(--surface-2); border-radius: var(--r-l); corner-shape: squircle; box-shadow: var(--shadow-float); padding: var(--s-16) var(--s-24); max-width: 300px; }
+.word .hw { direction: rtl; text-align: right; font: 400 30px / 1.5 var(--ar-font); color: var(--plum-600); }
+.word .mn { font-weight: 600; }
+.word .sv { margin-top: var(--s-4); color: var(--teal); font-weight: 600; font-size: var(--fs-14); }
+.tip { font-size: var(--fs-12); color: var(--ink-2); }
+.tr { margin-top: var(--s-4); color: var(--ink-2); }
 
-section.band { padding: var(--s-64) 0; }
-section.band + section.band { border-top: 1px solid var(--line); }
-.split { display: grid; grid-template-columns: 1fr 1.25fr; gap: var(--s-64); align-items: start; }
-.band h2 { font-size: var(--fs-34); }
-.band .intro { margin-top: var(--s-16); color: var(--ink-2); font-size: var(--fs-20); }
-.rows { list-style: none; margin: 0; padding: 0; }
-.rows li { padding: var(--s-16) 0; border-bottom: 1px solid var(--line); display: grid; grid-template-columns: 11em 1fr; gap: var(--s-16); }
-.rows li:first-child { border-top: 1px solid var(--line); }
-.rows b { font-weight: 600; }
-.rows span { color: var(--ink-2); }
+/* The flashcard in the reviewer's own look (its gradient, its two answer colours): tap to turn it. */
+.card { background: var(--surface); border-radius: var(--r-s); corner-shape: squircle; text-align: center; padding: var(--s-24) var(--s-16); cursor: pointer; display: block; width: 100%; border: 0; color: var(--ink); font: inherit; }
+.card span { display: block; }
+.card .s b { display: inline; }
+.card .back[hidden] { display: none; }
+.card .w { font: 400 56px / 1.3 var(--ar-font); }
+.card .m { color: var(--rv-new); font-weight: 600; margin-top: var(--s-4); }
+.card .s { direction: rtl; font: 400 22px / 1.6 var(--ar-font); color: var(--rv-new); margin-top: var(--s-8); }
+.card .s b { background: var(--rv-hl); color: var(--gold-ink); border-radius: var(--r-s); padding: 0 var(--s-4); font-weight: 400; }
+.card .turn { margin-top: var(--s-16); font-size: var(--fs-14); color: var(--ink-2); }
+.answers { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-8); margin-top: var(--s-12); }
+.answers span { border-radius: var(--r-s); corner-shape: squircle; padding: var(--s-12); text-align: center; color: var(--game-on); font-weight: 700; font-size: var(--fs-14); }
+.answers small { display: block; font-weight: 400; font-size: var(--fs-12); opacity: .9; }
+.a-no { background: var(--rv-no); } .a-yes { background: var(--rv-yes); }
+.t-card .lab { padding: var(--s-12) 0 0; color: var(--game-on); }
+.t-card .lab span { color: var(--game-grey); }
 
-.bignum { font: 700 var(--fs-48) / 1 var(--ui-font); font-variation-settings: "FLAR" var(--flair-num); letter-spacing: -.01em; }
-.bignum + p { margin-top: var(--s-12); font-size: var(--fs-20); max-width: 20em; }
+/* A Conversation's corrected reply: what was crossed out in plum, the fix underlined in teal (the app's marks). */
+.rep { font: 400 var(--fs-20) / 1.5 var(--display-font); }
+.rep s { color: var(--plum-600); text-decoration-thickness: 2px; }
+.rep u { color: var(--teal); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.rep + .rep { margin-top: var(--s-8); }
+.why { margin-top: var(--s-12); color: var(--ink-2); font-size: var(--fs-14); }
+.t-rep .kicker { font-size: var(--fs-14); color: var(--ink-2); margin-bottom: var(--s-12); }
 
-/* The game band: where the game side meets the study side (DESIGN section 1): pixel art, the stepped pixel frame
-   and the pixel font, the same as the game's own panels. */
-.game { background: var(--game-night); color: var(--game-on); }
-.game .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s-48); align-items: center; }
-.game h2 { font: 700 var(--fs-34) / var(--lh-head) var(--fun-font); }
-.game p { margin-top: var(--s-16); color: var(--game-grey); font-size: var(--fs-16); max-width: 30em; }
-.game p + p { margin-top: var(--s-12); }
-.stage { border: 12px solid transparent; border-image: url("app/game-art/ui/panel_step_dark.png") 3 fill / 12px stretch; padding: var(--s-24); display: flex; justify-content: space-around; align-items: flex-end; gap: var(--s-8); min-height: 220px; image-rendering: pixelated; }
-/* A creature's idle strip: 4 frames side by side, the box one frame (shown at 1.5x). */
-.critter { flex: none; background-repeat: no-repeat; background-size: 400% auto; image-rendering: pixelated; animation: critter 1s steps(4) infinite; }
-@keyframes critter { from { background-position: 0 0; } to { background-position: 133.333% 0; } }
-@media (prefers-reduced-motion: reduce) { .critter { animation: none; } }
-
-.quiet { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s-48); margin-top: var(--s-48); }
-.quiet h3 { font-size: var(--fs-20); }
-.quiet p { margin-top: var(--s-8); color: var(--ink-2); }
-
-.teach .wrap { display: grid; grid-template-columns: 1.25fr 1fr; gap: var(--s-64); align-items: center; }
-.teach blockquote { margin: 0; font: 400 var(--fs-34) / var(--lh-head) var(--display-font); }
-.teach .rows li { grid-template-columns: 1fr; gap: var(--s-4); }
-
-.close { text-align: center; padding: var(--s-64) 0; border-top: 1px solid var(--line); }
+.close { text-align: center; padding: var(--s-48) 0 var(--s-64); }
 .close h2 { font-size: var(--fs-34); }
-.close p { margin-top: var(--s-12); color: var(--ink-2); }
 .close .ctas { display: flex; justify-content: center; flex-wrap: wrap; gap: var(--s-12); margin-top: var(--s-24); }
 
 footer { border-top: 1px solid var(--line); padding: var(--s-24) 0 var(--s-48); font-size: var(--fs-14); color: var(--ink-2); }
@@ -164,22 +171,20 @@ footer .push { margin-inline-start: auto; }
   .wrap { padding: 0 var(--s-16); }
   .top { height: 64px; }
   .top .open-top { display: none; }
-  .hero, .split, .game .wrap, .teach .wrap { grid-template-columns: minmax(0, 1fr); gap: var(--s-48); }
-  .stage { min-height: 0; padding: var(--s-12); }
-  .critter { zoom: .7; }
-  .hero { padding-block: var(--s-24) var(--s-64); }
-  .hero h1 { font-size: var(--fs-34); }
-  .hero .lede { font-size: var(--fs-16); margin-top: var(--s-16); }
-  .hero .ctas .btn { flex: 1 1 100%; }
-  .reader { padding: var(--s-24) var(--s-16) 168px; }
-  .reader .line { font-size: var(--fs-26); }
-  .pop { width: 240px; inset-inline-end: var(--s-16); }
-  section.band { padding: var(--s-48) 0; }
-  .band h2, .close h2, .game h2 { font-size: var(--fs-26); }
-  .band .intro { font-size: var(--fs-16); }
-  .rows li { grid-template-columns: 1fr; gap: var(--s-4); }
-  .quiet { grid-template-columns: 1fr; gap: var(--s-24); margin-top: var(--s-32); }
-  .teach blockquote { font-size: var(--fs-26); }
+  .intro { padding-block: var(--s-16) var(--s-24); }
+  .intro h1 { font-size: var(--fs-34); }
+  .intro .ctas .btn { flex: 1 1 100%; }
+  .langs { margin-top: var(--s-24); }
+  /* A phone: every tile the full width and sized by what it holds, the two small game tiles side by side. */
+  .bento { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s-12);
+    grid-template-areas: "read read" "vill vill" "card card" "farm find" "rep rep"; }
+  .t-read, .t-card, .t-rep { padding: var(--s-16); }
+  .t-farm .pic, .t-find .pic { aspect-ratio: 1; }
+  .t-read .word { margin-block: var(--s-16) 0; }
+  .line { font-size: 26px; }
+  .word { max-width: none; }
+  .card .w { font-size: 48px; }
+  .close h2 { font-size: var(--fs-26); }
   .close .ctas .btn { flex: 1 1 100%; }
 }
 

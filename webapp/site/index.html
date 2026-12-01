@@ -1,8 +1,9 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
   <title>Tamkeen: learn a language from what you love</title>
   <meta name="description" content="Podcasts, YouTube, Netflix, books and web pages become your lessons. Tap any word for its meaning, save it from the line it was said in, and review it before you forget. 17 languages, free.">
   <link rel="icon" href="app/icons/icon-64.png">
@@ -12,6 +13,7 @@
   <link rel="stylesheet" href="site.css">
   <!-- Old links to the app (it lived here until it moved to /app/) still open it: see forward.js. -->
   <script src="forward.js"></script>
+  <script src="site.js" defer></script>
 </head>
 <body>
   <header class="wrap top">
@@ -20,126 +22,74 @@
     <a class="btn second open-top" href="app/">Open the app</a>
   </header>
 
-  <main>
-    <div class="wrap hero">
-      <div>
-        <h1>Learn a language from the things you already love.</h1>
-        <p class="lede">Podcasts, YouTube, Netflix, books and web pages become your lessons. Tap any word for its meaning,
-          save it from the line it was said in, and Tamkeen brings it back before you forget it.</p>
-        <div class="ctas">
-          <a class="btn main" href="app/">Open the app</a>
-          <a class="btn second" href="signin/">Sign in with Google</a>
-        </div>
-        <p class="where">Free. In your browser, and as an app for Windows, Android and iPhone.</p>
+  <main class="wrap">
+    <div class="intro">
+      <h1>Learn from what you love.<br>Play with what you learn.</h1>
+      <div class="ctas">
+        <a class="btn main" href="app/">Open the app</a>
+        <a class="btn second" href="signin/">Sign in with Google</a>
       </div>
+      <div class="langs">
+        <p class="count">17 languages <span>to learn</span></p>
+        <ul aria-label="Languages you can learn">
+          <li lang="ar">العربية</li><li lang="es">Español</li><li lang="zh">中文</li><li lang="ja">日本語</li>
+          <li lang="ko">한국어</li><li lang="fa">فارسی</li><li lang="ru">Русский</li><li lang="hi">हिन्दी</li>
+          <li lang="th">ไทย</li><li lang="fr">Français</li><li lang="de">Deutsch</li><li lang="it">Italiano</li>
+          <li lang="pt">Português</li><li lang="ca">Català</li><li lang="tl">Tagalog</li><li lang="ceb">Bisaya</li>
+          <li lang="en">English</li>
+        </ul>
+      </div>
+    </div>
 
-      <figure class="reader" aria-label="An Arabic podcast line in Tamkeen, with the word being said highlighted and a new word tapped">
-        <div class="meta"><span>A news podcast</span><span>12:04</span></div>
-        <p class="line" lang="ar">ذهبتُ إلى <span class="w-tapped">المكتب</span> <span class="w-now">صباحًا</span> لأكتب <span class="w-new">رسالة</span></p>
-        <p class="tr">I went to the office in the morning to write a letter.</p>
-        <div class="pop" aria-hidden="true">
-          <div class="hw" lang="ar">مَكْتَب</div>
-          <div class="mean">office, desk</div>
-          <div class="root">From the root <bdi lang="ar">ك ت ب</bdi>, to write</div>
-          <div class="save">+ Save the word</div>
-        </div>
+    <div class="bento">
+      <section class="tile t-read" aria-label="Tap any word">
+        <p class="from">Books, podcasts, videos <span>and much more</span></p>
+        <p class="line" lang="ar"><span class="now">ذهب</span> أحمد إلى
+          <span class="n on" role="button" tabindex="0" data-hw="سُوق" data-mn="market">السوق</span> في الصباح
+          <span class="n" role="button" tabindex="0" data-hw="بَاكِر" data-mn="early">الباكر</span> ليشتري
+          <span class="n" role="button" tabindex="0" data-hw="خُبْز" data-mn="bread">الخبز</span> والحليب</p>
+        <p class="tr">Ahmad went to the market early in the morning to buy bread and milk.</p>
+        <div class="word" aria-live="polite"><div class="hw" lang="ar">سُوق</div><div class="mn">market</div><div class="sv">+ Save the word</div></div>
+        <p class="tip">Tap a purple word.</p>
+      </section>
+
+      <figure class="tile t-vill">
+        <img class="pic" src="shots/village.png" alt="The village in Tamkeen's game: hooded Muffles at the market stalls and a creature by the fountain" width="958" height="428" loading="lazy">
+        <figcaption class="lab">The village <span>· your creature lives here</span></figcaption>
       </figure>
+
+      <figure class="tile t-farm">
+        <img class="pic" src="shots/farm.png" alt="The farm: nine plots with sprouts and a deer creature watering them" width="300" height="358" loading="lazy">
+        <figcaption class="lab">Farm <span>· review to grow</span></figcaption>
+      </figure>
+
+      <figure class="tile t-find">
+        <img class="pic" src="shots/bigfind.png" alt="A Legendary big find on a flashcard: a fish, one in 180" width="388" height="449" loading="lazy">
+        <figcaption class="lab">Big finds <span>· on cards you remember</span></figcaption>
+      </figure>
+
+      <section class="tile t-card" aria-label="Flashcards">
+        <button class="card" type="button" aria-expanded="true">
+          <span class="w" lang="ar">كتاب</span>
+          <span class="back"><span class="m">book</span><span class="s" lang="ar">ذهبت إلى <b>كتاب</b> في الصباح</span></span>
+          <span class="turn">Tap the card</span>
+        </button>
+        <div class="answers" aria-hidden="true"><span class="a-no">Not remembered<small>comes back in a moment</small></span><span class="a-yes">Remembered<small>see it in 2 days</small></span></div>
+        <p class="lab">Flashcards <span>· back just before you'd forget</span></p>
+      </section>
+
+      <section class="tile t-rep" aria-label="Conversations">
+        <p class="kicker">Your reply, corrected</p>
+        <p class="rep" lang="es">Sí, <s>yo</s> hice la reserva ayer por teléfono, <s>por</s> dos personas.</p>
+        <p class="rep" lang="es">Sí, hice la reserva ayer por teléfono, <u>para</u> dos personas.</p>
+        <p class="why">"Para" says who it's for. Spanish usually leaves out "yo": "hice" already says it was you.</p>
+        <p class="lab" style="padding:var(--s-16) 0 0">Conversations <span>· see what to fix</span></p>
+      </section>
     </div>
-
-    <div class="langs">
-      <div class="wrap">
-        <span class="count">17 languages</span>
-        <span lang="ar">العربية</span><span lang="es">Español</span><span lang="zh">中文</span><span lang="ja">日本語</span>
-        <span lang="ko">한국어</span><span lang="fa">فارسی</span><span lang="ru">Русский</span><span lang="hi">हिन्दी</span>
-        <span lang="th">ไทย</span><span lang="fr">Français</span><span lang="de">Deutsch</span><span lang="it">Italiano</span>
-        <span lang="pt">Português</span><span lang="ca">Català</span><span lang="tl">Tagalog</span><span lang="ceb">Bisaya</span>
-        <span lang="en">English</span>
-      </div>
-    </div>
-
-    <section class="band">
-      <div class="wrap split">
-        <div>
-          <h2>Your shows are the lessons.</h2>
-          <p class="intro">Textbook dialogues are written to teach a word list. Tamkeen adds help around real material
-            instead: every word can be tapped, and the words you save come from things you would have watched or read anyway.</p>
-        </div>
-        <ul class="rows">
-          <li><b>Podcasts</b><span>Follow a show and its new episodes arrive with a transcript, each word lighting up as it is said.</span></li>
-          <li><b>YouTube</b><span>Clickable captions, word by word, on YouTube's own player.</span></li>
-          <li><b>Netflix and Prime Video</b><span>Clickable subtitles on the computer, without touching their players.</span></li>
-          <li><b>Books</b><span>Ebooks in every common format, and a free shelf of classics ready to read.</span></li>
-          <li><b>Web pages</b><span>The article without the menus and adverts.</span></li>
-          <li><b>Class handouts</b><span>A teacher's PDF or Word file becomes a lesson to answer, sound buttons and all.</span></li>
-        </ul>
-      </div>
-    </section>
-
-    <section class="band">
-      <div class="wrap split">
-        <div>
-          <div class="bignum">1,000</div>
-          <p>most common words in every language's Basics course, each recording checked by ear.</p>
-        </div>
-        <ul class="rows">
-          <li><b>Flashcards that adapt</b><span>Each card comes back just before you would forget it, and the timer never marks an honest "I don't know" as a failure.</span></li>
-          <li><b>Memory tricks by sound</b><span>A word in your own language that sounds like the new one, found without AI.</span></li>
-          <li><b>Sentences you can read</b><span>Example sentences picked for the words you already know.</span></li>
-          <li><b>Say it</b><span>Compare your voice with a native one. Nothing you record is kept.</span></li>
-        </ul>
-      </div>
-    </section>
-
-    <section class="band game">
-      <div class="wrap">
-        <div>
-          <h2>Battles that are vocabulary reviews</h2>
-          <p>Hatch a creature and raise it by remembering your words. Every move in a battle needs a right answer about
-            a word you saved yourself, so playing is studying.</p>
-          <p>Between reviews: farm, fish and build up a village. Nothing to buy, and no way to pay to win.</p>
-        </div>
-        <div class="stage" aria-hidden="true">
-          <div class="critter" style="width:102px;height:124px;background-image:url('app/game-art/creature/beast/dragon_whelp/idle.png')"></div>
-          <div class="critter" style="width:96px;height:106px;background-image:url('app/game-art/creature/beast/axolotl/idle.png');animation-delay:-.3s"></div>
-          <div class="critter" style="width:105px;height:138px;background-image:url('app/game-art/creature/beast/winged_fox/idle.png');animation-delay:-.6s"></div>
-        </div>
-      </div>
-    </section>
-
-    <section class="band">
-      <div class="wrap">
-        <h2>Private by design.</h2>
-        <div class="quiet">
-          <div><h3>Your library stays yours</h3><p>Your words, library and progress sync through a private folder in your
-            own Google Drive. No company server holds them.</p></div>
-          <div><h3>A dictionary first, AI only if you want it</h3><p>Every language has a large built-in dictionary,
-            so you never need a paid AI key to learn.</p></div>
-          <div><h3>Online from 16, without your birthday</h3><p>Friends, chat and classes open at 16. Tamkeen keeps only
-            whether you can use them, never your date of birth.</p></div>
-        </div>
-      </div>
-    </section>
-
-    <section class="band teach">
-      <div class="wrap">
-        <blockquote>A teacher sees the effort, never the words.</blockquote>
-        <div>
-          <ul class="rows">
-            <li><b>Classes by username</b><span>No real names are asked for. Students choose what to share, and can stop at any time.</span></li>
-            <li><b>How the week went</b><span>Days studied, minutes listening and reading, cards reviewed. Never anyone's word list.</span></li>
-            <li><b>Lessons and corrected transcripts</b><span>Send audio with a corrected transcript, and questions to hand in.</span></li>
-          </ul>
-          <p class="note" style="margin-top:var(--s-16)"><a href="signin/">Students: sign in here</a></p>
-        </div>
-      </div>
-    </section>
 
     <section class="close">
-      <div class="wrap">
-        <h2>Start with something you'd watch anyway.</h2>
-        <p>No account needed to try it. Sign in to sync your words between devices.</p>
-        <div class="ctas"><a class="btn main" href="app/">Open the app</a></div>
-      </div>
+      <h2>Try it now, free.</h2>
+      <div class="ctas"><a class="btn main" href="app/">Open the app</a><a class="btn second" href="signin/">Sign in with Google</a></div>
     </section>
   </main>
 
