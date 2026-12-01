@@ -1,0 +1,4 @@
+# Content → Conversation: the Copy prompt button at the top right of every screen (web/js/components/conversepanel2.js).
+2fc279d9	स्क्रीन पर जो है उसके लिए प्रॉम्प्ट कॉपी करें, किसी भी AI चैट में पेस्ट करने के लिए
+0968694a	प्रॉम्प्ट कॉपी हो गया: {0}. इसे किसी भी AI चैट में पेस्ट करें।
+4b1d7449	वापस पेस्ट करें

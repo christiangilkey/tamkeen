@@ -1,0 +1,4 @@
+# Content → Conversation: the Copy prompt button at the top right of every screen (web/js/components/conversepanel2.js).
+2fc279d9	复制适合当前屏幕内容的提示词，粘贴到任意 AI 聊天中
+0968694a	提示词已复制：{0}。粘贴到任意 AI 聊天中。
+4b1d7449	粘贴回来

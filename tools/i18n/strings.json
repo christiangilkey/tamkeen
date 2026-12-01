@@ -5040,6 +5040,21 @@
   "f": "web/js/components/conversepanel2.js"
  },
  {
+  "id": "0968694a",
+  "k": "Prompt copied: {0}. Paste it into any AI chat.",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
+  "id": "4b1d7449",
+  "k": "Paste back",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
+  "id": "2fc279d9",
+  "k": "Copy a prompt for what's on screen, to paste into any AI chat",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
   "id": "56490456",
   "k": "Copy the prompt and paste it into any AI chat (ChatGPT, Claude, Gemini…).",
   "f": "web/js/components/conversepanel2.js"

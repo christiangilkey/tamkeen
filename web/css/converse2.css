@@ -240,3 +240,15 @@ ins.cv2-new { color: var(--teal); text-decoration: underline 2px var(--teal); te
 .cv2-kind { margin: 0; font-size: var(--fs-14); font-weight: 600; }
 .cv2-focus { margin: var(--s-12) 0 0; padding-inline-start: var(--s-24); display: grid; gap: var(--s-4); }
 .cv2-sheet > .cv2-words-row { margin-top: 0; }
+
+/* ---------- Copy prompt, top right of every screen (the owner, 2026-11-30: one button, whatever is selected) ---------- */
+.cv2-hub-head { display: flex; align-items: center; gap: var(--s-12); }
+.cv2-hub-head > .cv2-title { flex: 1; min-width: 0; }
+.cv2-copytop { flex: none; min-height: 44px; min-width: 44px; justify-content: center; }
+.cv2-copytop-ico { display: inline-grid; place-items: center; }
+.cv2-top > .cv2-copytop { margin-inline-start: auto; }
+@media (max-width: 560px) {
+  /* (a step's top bar is full on a phone: the icon alone there, its name in the tooltip and for screen readers) */
+  .cv2-top > .cv2-copytop .cv2-copytop-label { display: none; }
+  .cv2-top > .cv2-copytop { padding-inline: var(--s-8); }
+}

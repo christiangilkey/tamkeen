@@ -1,0 +1,4 @@
+# Content → Conversation: the Copy prompt button at the top right of every screen (web/js/components/conversepanel2.js).
+2fc279d9	Скопировать запрос для того, что на экране, чтобы вставить его в любой чат с ИИ
+0968694a	Запрос скопирован: {0}. Вставьте его в любой чат с ИИ.
+4b1d7449	Вставить обратно

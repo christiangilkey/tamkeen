@@ -1,0 +1,4 @@
+# Content → Conversation: the Copy prompt button at the top right of every screen (web/js/components/conversepanel2.js).
+2fc279d9	Copier une invite pour ce qui est à l'écran, à coller dans n'importe quel chat d'IA
+0968694a	Invite copiée : {0}. Colle-la dans n'importe quel chat d'IA.
+4b1d7449	Recoller ici

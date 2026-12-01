@@ -1,0 +1,4 @@
+# Content → Conversation: the Copy prompt button at the top right of every screen (web/js/components/conversepanel2.js).
+2fc279d9	画面の内容に合わせたプロンプトをコピーして、好きなAIチャットに貼り付ける
+0968694a	プロンプトをコピーしました：{0}。好きなAIチャットに貼り付けてください。
+4b1d7449	会話を貼り付ける

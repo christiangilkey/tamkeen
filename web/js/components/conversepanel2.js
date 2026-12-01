@@ -258,7 +258,7 @@ export function conversePanel2(box, lang, { classic } = {}) {
     fresh();
     const keyless = !aiReady();
     const page = h(`<div class="cv2-hub">
-      <h2 class="cv2-title">Conversation</h2>
+      <div class="cv2-hub-head"><h2 class="cv2-title">Conversation</h2></div>
       <p class="cv2-sub"></p>
       <aside class="key-note cv-need" role="note" hidden>
         <span class="kn-ico" aria-hidden="true">${icon("copy", 18)}</span>
@@ -292,6 +292,7 @@ export function conversePanel2(box, lang, { classic } = {}) {
       </div>
     </div>`);
     const $ = (s) => page.querySelector(s);
+    $(".cv2-hub-head").append(copyTop()); // (here: Free chat as set below, with its topic, words and level)
     $(".cv2-sub").textContent = t("Speak {0} with an AI partner: a short warm-up, the conversation, and a better version of every reply.", t(langInfo(lang).name));
     $(".cv-need").hidden = !keyless;
     if (lang === "ar") {
@@ -560,6 +561,7 @@ export function conversePanel2(box, lang, { classic } = {}) {
     const top = h(`<div class="cv2-top"><button type="button" class="ghost icon" data-act="close" title="Back to Conversation" aria-label="Back to Conversation">${icon("close", 20)}</button><span class="cv2-top-title"></span></div>`);
     top.querySelector(".cv2-top-title").textContent = title;
     if (extra) top.append(...extra);
+    top.append(copyTop()); // (the same Copy prompt, top right, on every step)
     top.querySelector('[data-act="close"]').onclick = onClose;
     page.prepend(top);
     if (at < 0) return top;
@@ -1304,6 +1306,56 @@ export function conversePanel2(box, lang, { classic } = {}) {
     }
   }
 
+  // ================================================================================== Copy prompt, top right
+  // One button in the same place on every screen (the owner, 2026-11-30: "one copy prompt button at the top right, no
+  // matter what options I select ... it will give me a custom prompt tailored towards what I have selected to paste
+  // into another AI"). It copies a prompt for what is on screen: on the hub, Free chat as set there (the topic box,
+  // the folders' words, the level tab, the dialect); inside a scenario at any step, that scenario; inside a free chat,
+  // its topic and its words. One tap copies; the toast offers the paste back (which stays as it was).
+  let pastedFrom = null; // what the last copied prompt was for: the feedback page of a pasted conversation copies it again
+  /** What is selected now: {id} for a scenario or {topic}, with the words, the level and a title for the toast. */
+  async function selection() {
+    const hub = box.querySelector(".cv2-hub");
+    const now = hub ? null : talk || pastedFrom;
+    const s = now && now.id ? scenario(now.id) : null;
+    if (s) return { id: s.id, title: t(s.title), words: await chatWords(), level };
+    // (a free chat, a chat on rails about a topic, or the hub: the topic as typed or picked there)
+    const topic = now ? now.topic || "" : ((hub && hub.querySelector(".cv2-topic input")) || { value: "" }).value.trim();
+    const words = now && now.words && now.words.length ? now.words : await chatWords();
+    return { id: "", topic, words, level: (now && now.level) || level, title: topic ? `${t("Free chat")} · ${topic}` : t("Free chat") };
+  }
+  /** Puts the prompt for `sel` on the clipboard. True when it was copied. */
+  async function copyPrompt(sel, { offerPaste = false } = {}) {
+    const explainIn = (UI_LANGUAGES[uiLanguage()] || UI_LANGUAGES.en).name;
+    const text = promptV3({ id: sel.id || "", lang, variety, explain: explainIn, topic: sel.topic || "", words: sel.words || [], level: sel.level || level });
+    if (!text) return false;
+    if (!(await copyText(text))) { toast(t("That couldn't be copied here."), { error: true }); return false; }
+    pastedFrom = sel;
+    buzz("tick");
+    if (offerPaste) toast(t("Prompt copied: {0}. Paste it into any AI chat.", sel.title), { timeout: 6000, action: { label: t("Paste back"), run: () => pasteSheet(sel.title) } });
+    else toast(t("Prompt copied. Paste it into any AI chat."), { timeout: 2500 });
+    return true;
+  }
+  /** The button itself: the copy icon and "Copy prompt" (the words hide in a step's narrow top bar on a phone). */
+  function copyTop() {
+    const b = h(`<button type="button" class="cv2-link cv2-copytop" title="Copy a prompt for what's on screen, to paste into any AI chat" aria-label="Copy a prompt for what's on screen, to paste into any AI chat"><span class="cv2-copytop-ico" aria-hidden="true">${icon("copy", 20)}</span><span class="cv2-copytop-label">Copy prompt</span></button>`);
+    const ico = b.querySelector(".cv2-copytop-ico"), label = b.querySelector(".cv2-copytop-label");
+    let timer = 0;
+    b.onclick = async () => {
+      if (b.dataset.busy) return;
+      b.dataset.busy = "1";
+      try {
+        if (!(await copyPrompt(await selection(), { offerPaste: true }))) return;
+        ico.innerHTML = icon("check", 20);
+        label.textContent = t("Copied");
+        b.classList.add("copied");
+        clearTimeout(timer);
+        timer = setTimeout(() => { ico.innerHTML = icon("copy", 20); label.textContent = t("Copy prompt"); b.classList.remove("copied"); }, 2000);
+      } finally { delete b.dataset.busy; }
+    };
+    return b;
+  }
+
   // ================================================================================== no key: Copy prompt + paste back
   async function copySheet(kind, id) {
     const s = kind === "talk" ? scenario(id) : null;
@@ -1332,13 +1384,8 @@ export function conversePanel2(box, lang, { classic } = {}) {
     body.querySelector(".cv2-words-row").onclick = () => wordsSheet(() => paintWordsRow(wordsName));
     const main = body.querySelector(".cv2-copy-main");
     main.onclick = async () => {
-      const explainIn = (UI_LANGUAGES[uiLanguage()] || UI_LANGUAGES.en).name;
-      const text = promptV3({ id: s ? id : "", lang, variety, explain: explainIn, topic: s ? "" : id || "", words: await chatWords(), level });
-      if (!text) return;
-      if (!(await copyText(text))) { toast(t("That couldn't be copied here."), { error: true }); return; }
-      buzz("tick");
-      toast(t("Prompt copied. Paste it into any AI chat."), { timeout: 2500 });
-      main.querySelector(".cv2-copy-label").textContent = t("Copied");
+      const sel = { id: s ? id : "", topic: s ? "" : id || "", words: await chatWords(), level, title: s ? t(s.title) : t("Free chat") };
+      if (await copyPrompt(sel)) main.querySelector(".cv2-copy-label").textContent = t("Copied");
     };
     body.querySelector(".cv2-paste").onclick = () => { m.close(); pasteSheet(s ? t(s.title) : t("Free chat")); };
     body.querySelector("a").onclick = () => m.close();

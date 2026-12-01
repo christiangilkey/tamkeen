@@ -1,0 +1,4 @@
+# Content → Conversation: the Copy prompt button at the top right of every screen (web/js/components/conversepanel2.js).
+2fc279d9	Einen Prompt für das, was gerade zu sehen ist, kopieren, um ihn in einen beliebigen KI-Chat einzufügen
+0968694a	Prompt kopiert: {0}. Füge ihn in einen beliebigen KI-Chat ein.
+4b1d7449	Zurück einfügen

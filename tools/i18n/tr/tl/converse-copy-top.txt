@@ -1,0 +1,4 @@
+# Content → Conversation: the Copy prompt button at the top right of every screen (web/js/components/conversepanel2.js).
+2fc279d9	Kopyahin ang prompt para sa nasa screen, para i-paste sa kahit anong AI chat
+0968694a	Nakopya ang prompt: {0}. I-paste ito sa kahit anong AI chat.
+4b1d7449	I-paste pabalik

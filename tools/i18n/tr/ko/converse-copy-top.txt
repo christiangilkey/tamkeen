@@ -1,0 +1,4 @@
+# Content → Conversation: the Copy prompt button at the top right of every screen (web/js/components/conversepanel2.js).
+2fc279d9	화면에 있는 내용에 맞는 프롬프트를 복사해 아무 AI 채팅에나 붙여넣기
+0968694a	프롬프트를 복사했어요: {0}. 아무 AI 채팅에나 붙여넣으세요.
+4b1d7449	대화 붙여넣기

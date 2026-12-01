@@ -1,0 +1,4 @@
+# Content → Conversation: the Copy prompt button at the top right of every screen (web/js/components/conversepanel2.js).
+2fc279d9	คัดลอกพรอมต์สำหรับสิ่งที่อยู่บนหน้าจอ เพื่อวางในแชท AI ใดก็ได้
+0968694a	คัดลอกพรอมต์แล้ว: {0} วางในแชท AI ใดก็ได้
+4b1d7449	วางกลับมา

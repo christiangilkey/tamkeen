@@ -1,0 +1,4 @@
+# Content → Conversation: the Copy prompt button at the top right of every screen (web/js/components/conversepanel2.js).
+2fc279d9	Copia un prompt per ciò che è sullo schermo, da incollare in qualsiasi chat di IA
+0968694a	Prompt copiato: {0}. Incollalo in qualsiasi chat di IA.
+4b1d7449	Incolla qui
