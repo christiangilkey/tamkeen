@@ -902,7 +902,9 @@ body.rv-open { overflow: hidden; }
   transition: transform .06s, border-bottom-width .06s; } /* (raised: a darker bottom edge; pressed, it sinks) */
 .rp-opt:disabled { opacity: 1; cursor: default; }
 .rp-opt:disabled:not(.right):not(.wrong) { opacity: .5; }
-.rp-opt:active:not(:disabled) { transform: translateY(3px); border-bottom-width: 2px; }
+/* (pressed, it is 3px shorter: the same 3px under it, so the rows below don't come up while a finger is on it) */
+.rp-opt, .rp-practice-done { --rp-sink: 3px; }
+.rp-opt:active:not(:disabled) { transform: translateY(3px); border-bottom-width: 2px; margin-bottom: var(--rp-sink); }
 /* (a mouse over one: a little brighter, its own colour kept; app.css's button:hover would turn it the light --surface-2) */
 .rp-opt:hover:not(:disabled) { background: var(--game-night-3); filter: brightness(1.2); }
 .rp-key { position: static; flex: none; display: inline-grid; place-items: center; width: 22px; height: 22px; background: var(--gold); color: var(--gold-ink);
@@ -933,7 +935,7 @@ body.rv-open { overflow: hidden; }
     calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 4px), 0 calc(100% - 4px));
   background: var(--game-night-3); color: var(--game-on); border-bottom: 5px solid color-mix(in srgb, var(--game-black) 45%, var(--game-night-3));
   font: inherit; font-size: var(--fs-14); font-weight: 700; transition: transform .06s, border-bottom-width .06s; }
-.rp-practice-done:active { transform: translateY(3px); border-bottom-width: 2px; }
+.rp-practice-done:active { transform: translateY(3px); border-bottom-width: 2px; margin-bottom: var(--rp-sink); }
 .rp-practice-done:hover:not(:disabled) { background: var(--game-night-3); filter: brightness(1.2); } /* (as the meanings' hover) */
 @media (prefers-reduced-motion: reduce) { .rp-practice-done { transition: none; } }
 /* The Get more words box (review/morewords.js, prototype "more_words") in this box's arcade look, over the plain
@@ -966,6 +968,21 @@ body.rv-open { overflow: hidden; }
 .mw-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--s-4); }
 .mw-text strong { font-size: var(--fs-16); font-weight: 700; }
 .mw-text span { font-size: var(--fs-14); font-weight: 400; line-height: var(--lh-text); color: color-mix(in srgb, var(--game-on) 72%, transparent); }
+/* One layout for every question (the owner, 2026-12-01: "Fix all issues like this where things shift when selecting a
+   response"): the word's place and each meaning's button are one height whatever they say, so the answers are in
+   the same places before an answer, after it and on the next question, beside the game on a computer and in a spot
+   check too. Text too long for its place steps down a size (reviewplay.js fitText sets data-fit 1, 2, 3): the word
+   34, 26, 20, 16px; a meaning 16px, 14px, then 12px in the plain narrower font, and only what still doesn't fit is cut
+   with "…". (A phone's compact practice box has its own, tighter sizes further down.) */
+.rp-check-word { height: 48px; display: grid; place-items: center; overflow: hidden; }
+.rp-check-word[data-fit="1"] { font-size: var(--fs-26); }
+.rp-check-word[data-fit="2"] { font-size: var(--fs-20); }
+.rp-check-word[data-fit="3"] { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; font-size: var(--fs-16); }
+.rp-check-options { grid-auto-rows: 72px; }
+.rp-opt { min-height: 0; line-height: 19px; overflow: hidden; }
+.rp-opt-text[data-fit="1"] { font-size: var(--fs-14); line-height: 17px; }
+.rp-opt-text[data-fit="2"], .rp-opt-text[data-fit="3"] { font-family: var(--ui-font); font-size: var(--fs-12); line-height: 14px; font-weight: 600; overflow-wrap: break-word; }
+.rp-opt-text[data-fit="3"] { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
 /* On a phone the box fits under the game, so the game's own line (what it is doing, the meter) stays in view over it
    (the owner, 2026-11-28: it was half hidden behind the box's top): the four meanings two across, a long one wrapping
    in its button, and a little less room between the parts. Taller than that still (a short phone), the box rises only
@@ -978,8 +995,13 @@ body.rv-open { overflow: hidden; }
 /* (a short phone, 667px and under: tighter still, so Done shows without scrolling) */
 @media (max-width: 899px) and (max-height: 700px) {
   .rp-check { gap: var(--s-4); }
-  .rp-check-word { font-size: var(--fs-26); }
-  .rp-opt { min-height: 44px; }
+  .rp-check-word { font-size: var(--fs-26); height: 40px; }
+  .rp-opt { min-height: 44px; padding-block: var(--s-4) var(--s-8); }
+  /* (a spot check there: rows as short as they were, so the verdict under them stays on the screen; a long meaning
+     in two small lines) */
+  .rp-check-options { grid-auto-rows: 44px; }
+  .rp-opt-text[data-fit="2"], .rp-opt-text[data-fit="3"] { line-height: 13px; }
+  .rp-opt-text[data-fit="3"] { -webkit-line-clamp: 2; line-clamp: 2; }
 }
 /* Keep playing on a phone, compact (the owner, 2026-11-29: "Right now in the keep playing, it covers a lot of the
    minigame"; the box took over half the screen and squeezed the pond): the box sits in the page under the game, only
@@ -1011,7 +1033,7 @@ body.rv-open { overflow: hidden; }
   .rp-practising .rp-opt-text[data-fit="3"] { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; line-clamp: 4; overflow: hidden; }
   .rp-practising .rp-opt:has(.rp-opt-text[data-fit="3"]) .rp-key { display: none; } /* (the longest: its number gives way to the words) */
   .rp-practising .rp-practice-note { font-size: var(--fs-12); line-height: 16px; }
-  .rp-practising .rp-check-verdict { display: none; }
+  .rp-practising .rp-check-verdict, .rp-practising .rp-check-slot { display: none; }
   .rp-practising .rp-check-head .rp-check-said:not([hidden]) { display: inline; margin-inline-start: auto; font-size: var(--fs-16); font-weight: 700; }
   .rp-practising .rp-check-head .rp-check-said.ok { color: var(--gold); }
   .rp-practising .rp-check-head .rp-check-said.no { color: var(--game-hurt-soft); }

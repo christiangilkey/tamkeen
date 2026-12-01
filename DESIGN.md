@@ -187,6 +187,11 @@ welcome.
 - **Game side:** playful. Pops, bounces, little shakes on a rare find, particles on a harvest.
 - Rewards always fly to their counter.
 - Respect "reduce motion": then only fades.
+- **Nothing moves when you answer** (the owner, 2026-12-01: "Fix all issues like this where things shift when selecting
+  a response"). Picking or sending an answer never moves the answers, the question or anything round them: not when the
+  feedback shows, not when it goes, not on the next question. Keep a feedback line's place from the start (`steady()`
+  in `web/js/components/steady.js`), give answer rows one height and step long text down a size instead of letting a
+  row grow, and never change a border's thickness, a padding or a font's weight on select.
 
 ## 11. Words on screen
 
@@ -205,6 +210,8 @@ no "successfully". The owner's rule for every chat applies to the app too: expla
 8. Works right to left (try Arabic) and at 390px wide (a phone), in light and dark.
 9. The studied words are the hero where they appear, in their word-state colours.
 10. Checked in the real app, with a picture to the owner for anything he will notice.
+11. Nothing moves when an answer is picked or sent (section 10). Measure it where the screen can be driven:
+    `python -u tools/design/steady.py`.
 
 **A test guards this list:** `tests/js/design.test.mjs` counts what this document forbids in the stylesheets and the
 scripts' styles (typed colours, off-list corners, shadows, off-scale sizes and spacing, a card inside a card) and fails

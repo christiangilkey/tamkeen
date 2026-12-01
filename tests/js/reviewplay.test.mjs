@@ -401,7 +401,9 @@ test("the spot check's arcade look, for the real check and practice (the owner's
   const css = src("css/review.css");
   assert.match(css, /\.rp-check \{ background: var\(--game-night\); color: var\(--game-on\); border: 12px solid transparent;[^}]*panel_step_dark\.png/, "the game panels' stepped frame");
   assert.match(css, /\.rp-check-bar \{ display: grid; grid-template-columns: repeat\(8, 1fr\);/, "eight time blocks");
-  assert.match(css, /\.rp-opt:active:not\(:disabled\) \{ transform: translateY\(3px\); border-bottom-width: 2px; \}/, "a button sinks when pressed");
+  assert.match(css, /\.rp-opt:active:not\(:disabled\) \{ transform: translateY\(3px\); border-bottom-width: 2px; margin-bottom: var\(--rp-sink\); \}/,
+    "a button sinks when pressed, and the 3px it loses stay under it: the rows below don't come up");
+  assert.match(css, /\.rp-opt, \.rp-practice-done \{ --rp-sink: 3px; \}/);
   assert.match(css, /\.rp-no \.rp-opt\.wrong \{ animation: rp-shake/, "a wrong one shakes");
   assert.match(css, /\.rp-ok \.rp-opt\.right \{ animation: rp-flash/, "a right one flashes");
   assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{ \.rp-ok \.rp-opt\.right, \.rp-ok \.rp-check-verdict, \.rp-no \.rp-opt\.wrong/, "still for those who ask for less motion");
@@ -439,7 +441,7 @@ test("Keep playing on a phone is compact: one slim top row with Done, and the ga
   assert.match(block, /\.live-wrap\.rp-practising > \.rp-dock \{ flex: 0 1 auto; display: flex; flex-direction: column; max-height: 50%; \}/, "never over half the screen");
   assert.match(block, /\.rp-practising \.rp-check \{ position: relative; inset: auto; flex: 0 1 auto; min-height: 0;/, "as tall as it needs; more than half scrolls");
   // on a phone the verdict takes the time left's place in the top row: the note stays, the box is no taller, nothing moves
-  assert.match(block, /\.rp-practising \.rp-check-verdict \{ display: none; \}/);
+  assert.match(block, /\.rp-practising \.rp-check-verdict, \.rp-practising \.rp-check-slot \{ display: none; \}/);
   assert.match(block, /\.rp-practising \.rp-check-head \.rp-check-said:not\(\[hidden\]\) \{ display: inline; margin-inline-start: auto;/);
   assert.match(block, /\.rp-practising \.rp-check-said:not\(\[hidden\]\) \+ \.rp-check-left \{ display: none; \}/);
   assert.doesNotMatch(block, /rp-practice-note \{[^}]*display: none/, "the note is never hidden");
@@ -455,7 +457,7 @@ test("Keep playing on a phone is compact: one slim top row with Done, and the ga
 test("Keep playing on a phone is one height for every question: long text steps down a size, the box never grows (the owner, 2026-11-29)", () => {
   const js = src("js/game/reviewplay.js");
   const fit = js.slice(js.indexOf("function fitText("), js.indexOf("/** A spot check on `word`"));
-  assert.match(fit, /const compact = getComputedStyle\(box\)\.position !== "absolute";/, "only where the box sits in the page: a phone, in practice");
+  assert.doesNotMatch(fit, /compact/, "everywhere the box shows (2026-12-01): beside the game on a computer and in a spot check too");
   assert.match(fit, /for \(const step of \["1", "2", "3"\]\) \{ if \(!over\(\)\) return; el\.dataset\.fit = step; \}/, "a size down at a time, only while it doesn't fit");
   assert.match(fit, /text\.title = text\.textContent;/, "the whole meaning stays readable");
   const ask = js.slice(js.indexOf("function practiceAsk("), js.indexOf("function practiceChoose("));
@@ -470,6 +472,19 @@ test("Keep playing on a phone is one height for every question: long text steps 
     assert.match(css, new RegExp(`\\.rp-practising \\.rp-opt-text\\[data-fit="${n}"\\]`), `meaning step ${n}`);
   }
   assert.match(css, /\.rp-practising \.rp-opt-text\[data-fit="3"\] \{[^}]*-webkit-line-clamp: 4;/, "cut only as the last step");
+  // The same on a computer and in a spot check (the owner, 2026-12-01: answers must not move on the next question
+  // either): one height for the word's place and for every meaning's button, the same steps down for long text.
+  assert.match(css, /\n\.rp-check-word \{ height: 48px; display: grid; place-items: center; overflow: hidden; \}/);
+  assert.match(css, /\n\.rp-check-options \{ grid-auto-rows: 72px; \}/);
+  assert.match(css, /\n\.rp-opt \{ min-height: 0; line-height: 19px; overflow: hidden; \}/);
+  for (const n of [1, 2, 3]) {
+    assert.match(css, new RegExp(`\\n\\.rp-check-word\\[data-fit="${n}"\\]`), `word step ${n}, everywhere`);
+    assert.match(css, new RegExp(`\\.rp-opt-text\\[data-fit="${n}"\\]`), `meaning step ${n}, everywhere`);
+  }
+  // (a short phone: rows as short as they were, 44px, so the spot check's verdict under them stays on the screen)
+  assert.match(css, /@media \(max-width: 899px\) and \(max-height: 700px\) \{[\s\S]*?\n {2}\.rp-check-options \{ grid-auto-rows: 44px; \}/);
+  const spot = js.slice(js.indexOf("function ask(word)"), js.indexOf("function choose(i)"));
+  assert.match(spot, /placeBox\(\);\n {4}fitText\(\);/, "a spot check's long text is fitted too");
 });
 
 test("Keep playing's compact box on the farm page: the field is fitted again to the room it gets (the owner, 2026-11-29)", () => {
@@ -488,4 +503,21 @@ test("a mouse over a spot check's or Keep playing's buttons keeps their pixel co
   assert.match(css, /\n\.rp-opt:hover:not\(:disabled\) \{ background: var\(--game-night-3\); filter: brightness\(1\.2\); \}/);
   assert.match(css, /\n\.rp-practice-done:hover:not\(:disabled\) \{ background: var\(--game-night-3\); filter: brightness\(1\.2\); \}/);
   assert.match(src("css/app.css"), /button:hover:not\(:disabled\), \.btn:hover \{ background: var\(--surface-2\);/, "the rule they beat");
+});
+
+test("nothing moves when the verdict shows: its place is kept from the start (the owner, 2026-12-01: \"I hate stuff like that\")", () => {
+  // A user: "when you get the right answer, the 'Right!' moves the entire answer selection bit and it's slightly
+  // stressful". The box is centred beside the game, so a line appearing under the meanings moved everything up.
+  const js = src("js/game/reviewplay.js");
+  assert.match(js, /import \{ steady \} from "\.\.\/components\/steady\.js";/);
+  const check = js.slice(js.indexOf("function ask(word)"), js.indexOf("function choose(i)"));
+  assert.match(check, /steady\(box\.querySelector\("\.rp-check-verdict"\), \[/, "the spot check's verdict");
+  for (const line of ["Sharp! Your next harvest is luckier.", "Sharp! Your next catch is luckier.", "Out of time: that card comes back for another look.",
+    "Not quite: that card comes back for another look."]) assert.ok(check.includes(`t("${line}")`), `its place is as tall as "${line}"`);
+  const practice = js.slice(js.indexOf("function practiceAsk("), js.indexOf("function practiceChoose("));
+  assert.match(practice, /steady\(box\.querySelector\("\.rp-check-verdict"\), \[\["ok", t\("Right!"\)\], \["no", t\("Not quite"\)\]\]\)\.classList\.add\("rp-check-slot"\);/);
+  // every line the verdict is given is one its place was made for
+  const said = [...js.slice(js.indexOf("function choose(i)"), js.indexOf("function endPractice(")).matchAll(/verdict\.textContent = ([^;]+);/g)].flatMap((m) => [...m[1].matchAll(/t\("([^"]+)"\)/g)].map((x) => x[1]));
+  assert.ok(said.length >= 6);
+  for (const line of said) assert.ok(check.includes(`t("${line}")`) || practice.includes(`t("${line}")`), `a place was kept for "${line}"`);
 });

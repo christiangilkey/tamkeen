@@ -19,6 +19,7 @@
 import { api, h, toast } from "../app.js";
 import { t } from "../i18n.js";
 import { askName } from "../components/modal.js";
+import { steady } from "../components/steady.js";
 import { detectLanguage, setLang } from "../languages.js";
 import { snippetPlayer } from "../snippetplayer.js";
 import { cardSayer, stopDevice } from "../voiceplay.js";
@@ -188,18 +189,19 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended, practiceA
   }
 
   /**
-   * Keep playing on a phone: the box is the same height for every question (the owner, 2026-11-29: "It also seems to
-   * change height with some of the different words"), so a long word or a long meaning steps its text down a size
-   * until it fits its place (`data-fit` 1, 2, 3: review.css), never growing the box over the game. The last step
-   * cuts what still doesn't fit with "…" (the whole text is its title). Beside the game on a computer: nothing.
+   * Every question is laid out the same: the word's place and each meaning's button are one height whatever they say
+   * (the owner, 2026-11-29, of Keep playing on a phone: "It also seems to change height with some of the different
+   * words"; and 2026-12-01, of every screen: "Fix all issues like this where things shift when selecting a response").
+   * So a long word or a long meaning steps its text down a size until it fits its place (`data-fit` 1, 2, 3:
+   * review.css), and the answers are in the same places on the next question, beside the game on a computer and in a
+   * spot check as well as in a phone's compact box. The last step cuts what still doesn't fit with "…" (the whole
+   * text is its title).
    */
   function fitText() {
     if (box.hidden) return;
-    const compact = getComputedStyle(box).position !== "absolute";
     const word = box.querySelector(".rp-check-word");
     const fit = (el, over) => {
       el.dataset.fit = "";
-      if (!compact) return;
       for (const step of ["1", "2", "3"]) { if (!over()) return; el.dataset.fit = step; }
     };
     if (word) fit(word, () => word.scrollHeight > word.clientHeight + 1 || word.scrollWidth > word.clientWidth + 1);
@@ -222,6 +224,11 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended, practiceA
       <p class="rp-check-ask">You said you remembered this. Which meaning is it?</p>
       <div class="rp-check-options"></div>
       <p class="rp-check-verdict" role="status" hidden></p>`;
+    // (the verdict's place is kept from the start, as tall as its longest line: nothing moves when it shows)
+    steady(box.querySelector(".rp-check-verdict"), [
+      ["ok", kind === "farm" ? t("Sharp! Your next harvest is luckier.") : t("Sharp! Your next catch is luckier.")],
+      ["no", t("Out of time: that card comes back for another look.")],
+      ["no", t("Not quite: that card comes back for another look.")]]);
     const shown = box.querySelector(".rp-check-word");
     shown.textContent = q.word;
     setLang(shown, detectLanguage(q.word));
@@ -236,6 +243,8 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended, practiceA
     box.classList.remove("rp-ok", "rp-no");
     box.hidden = false;
     placeBox();
+    fitText();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (checking && checking.q === q && !checking.done) fitText(); }).catch(() => {});
     dock.classList.add("rp-held"); // (the cards wait, out of sight under it, while it is open)
     sfx("tick");
     const c = checking;
@@ -331,6 +340,9 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended, practiceA
       <div class="rp-check-options"></div>
       <p class="rp-check-verdict" role="status" hidden></p>`;
     box.querySelector(".rp-practice-note").textContent = t("Practice · doesn't count toward your card review schedule");
+    // (the verdict's place under the meanings is kept from the start: nothing moves when "Right!" shows; a phone's
+    // compact box has no such place, its verdict being in the top row)
+    steady(box.querySelector(".rp-check-verdict"), [["ok", t("Right!")], ["no", t("Not quite")]]).classList.add("rp-check-slot");
     const shown = box.querySelector(".rp-check-word");
     shown.textContent = q.word;
     setLang(shown, detectLanguage(q.word));

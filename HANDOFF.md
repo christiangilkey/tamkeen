@@ -8850,6 +8850,73 @@ translated by the page's translator piece by piece. In all 16 languages one piec
   back in {1}" are gone. tests/js/seeit.test.mjs now has 9 tests (the English unchanged for 5 card counts x 4000 waits;
   every case whole in 16 languages; the Arabic and Russian forms of both counts by name).
 
+### Answers no longer jump when you pick one: batch 1, the games' questions and the Known check (2026-12-01; the owner's request)
+A user wrote: "when you get the right answer, the 'Right!' moves the entire answer selection bit and it's slightly
+stressful". The owner: "I hate stuff like that. Will fix", then, widened: "Fix all issues like this where things shift
+when selecting a response". The rule is now in DESIGN.md (section 10 and checklist item 11): picking or sending an
+answer never moves the answers, the question or anything round them, not when the feedback shows, not when it goes,
+not on the next question.
+- **Why it moved.** A hidden feedback line under the answers (`<p hidden>`) took no room until it showed. The question
+  boxes are centred in their place (or sit on the bottom of a phone's screen), so the new line pushed everything above
+  it up: 17 px in the spot check, 32 to 56 px in the farm's question on a phone, 33 px in the Known check on a phone.
+  And from one question to the next a long meaning made its button taller (52 px to 145 px beside the game), so the
+  whole column re-centred by up to 117 px.
+- **The tool: `web/js/components/steady.js`** (in the phone build's shared list). `steady(line, says)` wraps a
+  feedback line in a one-cell grid (`.steady`, app.css) and lays every line it may come to say in the same cell,
+  unseen (`.steady-ghost`: `visibility: hidden`, `aria-hidden`, each with the class it would have), so the place is as
+  tall as the tallest of them at any width and in any language, and showing the real line moves nothing. The real line
+  stays the first child, so `querySelector(".xxx-verdict")` still finds it. `holdHeight(el)` gives an element its
+  present height as a minimum, for a row that loses a button or a line that changes its words. Use them for any new
+  feedback line; give the candidates through `t()`, in the look they will have.
+- **Where** (each call lists every line that screen can say; a test checks the games' box against the code that says
+  them): game/reviewplay.js `ask` (spot check: the "Sharp!" line of the game it is docked to, "Out of time...", "Not
+  quite...") and `practiceAsk` ("Right!", "Not quite"; `.rp-check-slot`, not shown in a phone's compact box, whose
+  verdict is in the top row); game/farm-ui.js `farmCard` (by job: planted / watered / "It and {0} more are watered" /
+  dug up; `holdHeight` on the line over the question, which changes or empties on an answer); game/fishing-ui.js
+  `askCard`; game/livebattle-ui.js `showQuiz` (the lines about the rival are a size smaller, `.lbq-verdict.long`, so
+  the place stays one line on a phone; `holdHeight` on the row the Hint button leaves); components/courseknown.js
+  `openUnitCheck`. A pressed pixel button (`.rp-opt:active`, `.rp-practice-done:active`) lost 3 px of height and the
+  rows under it came up while a finger was on it: the same 3 px are now a margin under it (`--rp-sink`).
+- **One layout for every question in the games' box** (`.rp-check`, review.css; `fitText()` in reviewplay.js now runs
+  everywhere and for the spot check too, not only in a phone's compact practice box): the word's place is 48 px tall
+  (40 px on a short phone) and every answer row 72 px (44 px on a phone under 700 px tall, as short as the rows were,
+  so the spot check's verdict stays on the screen). Text too long for its place steps down a size (`data-fit` 1, 2,
+  3): the word 34, 26, 20, then 16 px in two lines; a meaning 16, 14, then 12 px in the plain font, and only what
+  still doesn't fit is cut with "..." (the whole meaning is the button's title). Before, a long meaning on a 360 px
+  phone made two rows fill the screen and pushed the other two answers and the verdict out of view.
+- **The measured check: `python -u tools/design/steady.py OUTDIR --case practice|spot|known|farm [--width W --height H
+  --lang xx --data FOLDER --repo PATH]`.** It starts the app on a data folder of its own (and stops if that folder is
+  signed in to Google Drive), opens the screen in a hidden Edge, records the layout boxes of the answers and everything
+  round them, picks an answer, records again three times while the feedback shows, and compares with the next
+  question; exit code 1 if anything differs. Its top comment says how to add a screen. Measured on
+  2026-12-01, each run on a fresh data folder: 17 runs (the practice round and the spot check at 1280 x 800, 412 x 915
+  and 360 x 640, the spot check also at 375 x 667, the Known check and the farm's question at the same three sizes;
+  the practice round also in Arabic and German, the spot check and the farm's question also in German): 0 px on every
+  answer, and in the practice round 0 px from one question to the next. The same tool on a clean copy of the commit
+  before (`--repo`): the practice round 17 to 21 px on every answer and up to 93 px between questions at 1280 x 800 (a
+  phone's compact practice box was already steady), the spot check 17 px at 1280 x 800, the Known check 33 px, the
+  farm's question 32 px (watering) and 56 px (digging up) on a phone.
+- **Not driven on screen** (fixed by the same code, read through, not measured): the battle question
+  (`livebattle-ui.js showQuiz`; it needs a running battle) and the fishing question card (`fishing-ui.js askCard`; the
+  pond now opens docked to the cards, which use the spot check instead).
+- **Still to do in this sweep** (found by reading the code, most certain first; this chat goes on with them in further
+  batches): one layout from question to question for the Known check, the farm's and the battle's question cards
+  (their rows still grow with a long meaning, so the next question's answers can sit a little higher or lower);
+  Type what you hear (components/dictation.js: the transcript appears above the box, the buttons under it
+  move); the pronunciation score on a flashcard's back (pages/review.js, components/pronresult.js); the "Which
+  meaning?" sheet's own-meaning box (components/sensechoice.js); the reviewer's delete-word box (the Anki warning
+  arrives late); grammar questions (components/grammarpanel.js); Conversation's practice step and "Say it" result
+  (conversepanel2.js, conversepanel.js); lesson questions in checking mode (components/lessonview.js); smaller ones
+  (knowsome.js, the DLI password line, word-course rows, the vocab list's Say it label) and the selected states that
+  change size by style alone (font weight or padding on select: `.sel-opt.on`, `.g-offer.on`, `.cv-chip.ok`,
+  `.cv2-chip.on` and others). A second reading found more, in sheets that are centred (a bottom sheet on a phone),
+  where anything that grows moves what is above it: the Feed and Dress up sheets (game/dressfeed-ui.js: lines and
+  tiles come and go after a pick), cottage decorating (cottage-ui.js: the held-piece panel opens between the tabs and
+  the tiles), the Market's stalls (market.js, shop.js), the daily stamps sheet (stamps-ui.js: it reopens taller),
+  onboarding's steps (onboarding.js: Next lands somewhere new on each step), the reviewer's top bar chip and
+  speed-streak line (review.js `paintLuck`, `speedSay`), the DLI "Join your class" and "Invite a student" messages
+  (dlishare.js, pages/class.js), the game words picker (battle-ui.js, prototype word_play).
+
 ### The games' practice round says it doesn't count toward the card schedule (2026-12-01; the owner's request)
 His words, with a photo of the practice box on the computer ("Which meaning is it?", "Not quite", and under it the teal
 pill "Practice · doesn't change your schedule"): "Review should have a note that says doesn't count towards card review

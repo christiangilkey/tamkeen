@@ -1466,6 +1466,14 @@ canvas { -webkit-tap-highlight-color: transparent; }
 @keyframes fx-shake { 0%, 100% { transform: none; } 20% { transform: translate(-4px, 2px); } 40% { transform: translate(4px, -2px); } 60% { transform: translate(-3px, -1px); } 80% { transform: translate(2px, 2px); } }
 @media (prefers-reduced-motion: reduce) { .fx-p, .fx-shake, .fx-pop { animation: none; } .fx-p { display: none; } }
 
+/* ---------- a line that comes and goes without moving anything (js/components/steady.js) ---------- */
+/* The place of a feedback line ("Right!", "Not quite") is kept from the start: every line it may come to say lies in
+   it unseen, each in the look it would have, so the place is as tall as the tallest of them and showing the real one
+   moves nothing (the owner, 2026-12-01: "Fix all issues like this where things shift when selecting a response"). */
+.steady { display: grid; align-items: center; min-width: 0; }
+.steady > * { grid-area: 1 / 1; min-width: 0; }
+.steady > .steady-ghost { visibility: hidden; pointer-events: none; -webkit-user-select: none; user-select: none; animation: none; }
+
 /* ---------- creature game: the reveal of a roll (js/game/reveal.js) ---------- */
 /* A tile that lands face down, climbs the tiers one colour at a time and turns over. Small ones are a chip at
    the top of their host; Epic and better darken their box (the host, or the part of it reveal() was given) and
@@ -1892,6 +1900,7 @@ canvas { -webkit-tap-highlight-color: transparent; }
 .lbq-foot { display: flex; align-items: center; justify-content: center; min-height: 34px; }
 .lbq-hint { display: inline-flex; align-items: center; gap: var(--s-8); color: var(--game-on); }
 .lbq-verdict { font-size: var(--fs-20); font-weight: 700; }
+.lbq-verdict.long { font-size: var(--fs-16); } /* (a battle's longer lines, "Blaze answered quicker: half damage": their place stays one line tall on a phone) */
 .lbq-verdict.ok { color: var(--game-heal); }
 .lbq-verdict.no { color: var(--alert); }
 .lb-end-card h2 { margin: 0; font-size: var(--fs-26); }

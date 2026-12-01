@@ -50,6 +50,7 @@ import { NIGHT_DARK, SCENE_LIGHTS, darkAt, hourOf, lookMix, nightShare, paintedA
 import { calm, drawBackdrop, glows, nightShade, rainDrops, rainShade } from "./daylight-ui.js";
 import { spotOf, spotWeather } from "./pondscenes.js";
 import { makeScene } from "./pondscene-ui.js";
+import { steady } from "../components/steady.js";
 import { FRAME_MIN_MS, frameWatch, gradeAt, lightingLevel, stepDown } from "./lighting.js";
 import { finish as lightFinish, halos, lightMap } from "./lighting-ui.js";
 
@@ -852,6 +853,9 @@ export function openPond(opts = {}) {
         <div class="lbq-options"></div>
         <div class="lbq-foot"><span class="lbq-verdict" hidden></span></div>
       </div>`);
+      // (the verdict's place is kept from the start, as tall as its longest line: nothing moves when it shows)
+      steady(panel.querySelector(".lbq-verdict"), [["ok", t("Right!")], ["no", t("Too slow: it got away")],
+        ["no", t("Wrong answer: it got away")]]);
       panel.querySelector(".lbq-move").textContent = head;
       const prompt = panel.querySelector(".lbq-prompt");
       prompt.textContent = q.prompt;

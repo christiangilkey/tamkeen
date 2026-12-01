@@ -161,6 +161,7 @@ const SHARED = [
   "js/sharetext.js",
   "js/components/avatar.js",
   "js/components/modal.js",
+  "js/components/steady.js",
   "js/components/geminicaptions.js",
   "js/components/fixit.js",
   "js/fixes.js",

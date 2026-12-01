@@ -18,6 +18,7 @@ import { langAttrs } from "../languages.js";
 import { dictionaries, forgetLexemes, markLexemes, offerDictionaries, removedKeys, seenBeforeKeys, seenKeys } from "../lexicon/seen.js";
 import { needsDictionaries } from "../lexicon/words.js";
 import { openModal } from "./modal.js";
+import { steady } from "./steady.js";
 import { reviewAutoplay } from "../pages/review.js";
 import { QUIZ_SECONDS, courseLexemes, doneKey, forgetKeys, knownIn, knownRows, markItems, needed, passed, pastReadings, quizFor, toConvert,
   rowKey } from "../courseknowndata.js";
@@ -130,6 +131,8 @@ export function openUnitCheck({ unit, known, pool, lang, onPass, say = null }) {
         <p class="ck-verdict" role="status" hidden></p>
       </div>`));
       const $ = (s) => m.body.querySelector(s);
+      // (the verdict's place is kept from the start: the popup doesn't grow, and its answers don't move, when it shows)
+      steady($(".ck-verdict"), [["ok", t("Right!")], ["no", t("Not quite")]]);
       $(".ck-count").textContent = `${i + 1} / ${qs.length}`;
       $(".ck-word").textContent = q.w.word;
       $(".ck-word").classList.toggle("long", [...q.w.word].length > 13); // (smaller, so "desafortunadamente" fits a phone whole)

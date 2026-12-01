@@ -20605,11 +20605,6 @@
   "f": "web/js/game/farm-ui.js"
  },
  {
-  "id": "bfd6bf51",
-  "k": "Which of your words means this?",
-  "f": "web/js/game/farm-ui.js"
- },
- {
   "id": "60c86633",
   "k": "Right! It's planted.",
   "f": "web/js/game/farm-ui.js"
@@ -20630,18 +20625,23 @@
   "f": "web/js/game/farm-ui.js"
  },
  {
-  "id": "97ea1ca3",
-  "k": "Right! It and {0} more are watered.",
-  "f": "web/js/game/farm-ui.js"
- },
- {
   "id": "261e21e2",
   "k": "Right! It's watered.",
   "f": "web/js/game/farm-ui.js"
  },
  {
+  "id": "97ea1ca3",
+  "k": "Right! It and {0} more are watered.",
+  "f": "web/js/game/farm-ui.js"
+ },
+ {
   "id": "892257df",
   "k": "Not quite, but it's watered all the same.",
+  "f": "web/js/game/farm-ui.js"
+ },
+ {
+  "id": "bfd6bf51",
+  "k": "Which of your words means this?",
   "f": "web/js/game/farm-ui.js"
  },
  {
@@ -25155,31 +25155,6 @@
   "f": "web/js/game/livebattle-ui.js"
  },
  {
-  "id": "3a33aabc",
-  "k": "{0} got it wrong: no damage",
-  "f": "web/js/game/livebattle-ui.js"
- },
- {
-  "id": "8ace904b",
-  "k": "Too slow",
-  "f": "web/js/game/livebattle-ui.js"
- },
- {
-  "id": "5e6c2844",
-  "k": "Wrong answer",
-  "f": "web/js/game/livebattle-ui.js"
- },
- {
-  "id": "030980a1",
-  "k": "{0} answered quicker: full damage",
-  "f": "web/js/game/livebattle-ui.js"
- },
- {
-  "id": "02e0ad9e",
-  "k": "{0} answered quicker: half damage",
-  "f": "web/js/game/livebattle-ui.js"
- },
- {
   "id": "712c09e4",
   "k": "Dodged: half damage",
   "f": "web/js/game/livebattle-ui.js"
@@ -25195,6 +25170,11 @@
   "f": "web/js/game/livebattle-ui.js"
  },
  {
+  "id": "030980a1",
+  "k": "{0} answered quicker: full damage",
+  "f": "web/js/game/livebattle-ui.js"
+ },
+ {
   "id": "55ba9644",
   "k": "Too slow: failed",
   "f": "web/js/game/livebattle-ui.js"
@@ -25202,6 +25182,26 @@
  {
   "id": "42a01001",
   "k": "Wrong answer: failed",
+  "f": "web/js/game/livebattle-ui.js"
+ },
+ {
+  "id": "02e0ad9e",
+  "k": "{0} answered quicker: half damage",
+  "f": "web/js/game/livebattle-ui.js"
+ },
+ {
+  "id": "8ace904b",
+  "k": "Too slow",
+  "f": "web/js/game/livebattle-ui.js"
+ },
+ {
+  "id": "5e6c2844",
+  "k": "Wrong answer",
+  "f": "web/js/game/livebattle-ui.js"
+ },
+ {
+  "id": "3a33aabc",
+  "k": "{0} got it wrong: no damage",
   "f": "web/js/game/livebattle-ui.js"
  },
  {

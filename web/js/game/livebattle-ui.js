@@ -30,6 +30,7 @@ import { leaderById } from "./gyms.js";
 import { isChallengeWord } from "./challenge.js";
 import { snippetPlayer } from "../snippetplayer.js";
 import { cardSayer, stopDevice } from "../voiceplay.js";
+import { holdHeight, steady } from "../components/steady.js";
 
 const ART = new URL("../../game-art/", import.meta.url).href;
 const TILE = 16;
@@ -1338,6 +1339,17 @@ export function runLiveBattle(setup, vocab) {
       panel.querySelector(".lbq-options").append(btn);
       return btn;
     });
+    // The verdict's place is kept from the start, as tall as the longest thing this question may come to say: the
+    // box sits on the bottom of a phone's screen (in the middle of a computer's), and a line growing under the
+    // answers pushed them up (components/steady.js). The lines about the rival are the long ones: a size smaller.
+    const foe = quiz.side === "foe";
+    steady(panel.querySelector(".lbq-verdict"), [
+      ...(foe ? [["ok", t("Dodged: half damage")], ["no", t("Too slow: full damage")], ["no", t("Wrong answer: full damage")],
+        ["no", t("{0} answered quicker: full damage", rivalName()), "long"]]
+        : [["ok", t("Right!")], ["no", t("Too slow: failed")], ["no", t("Wrong answer: failed")],
+          ["no", t("{0} answered quicker: half damage", rivalName()), "long"]]),
+      ...(NET ? [["ok", t("Right!")], ["no", t("Too slow")], ["no", t("Wrong answer")],
+        ["no", t("{0} got it wrong: no damage", rivalName()), "long"]] : [])]);
     const hint = panel.querySelector(".lbq-hint");
     if (b.hints > 0) { // the hint cards picked up on the arena this battle
       hint.hidden = false;
@@ -1347,6 +1359,7 @@ export function runLiveBattle(setup, vocab) {
     }
     box.append(panel);
     box.hidden = false;
+    holdHeight(panel.querySelector(".lbq-foot")); // (the Hint button leaves this row when it is used: the row keeps its height)
     paintKeys();
     paintQuizTimer();
   }
@@ -1392,7 +1405,7 @@ export function runLiveBattle(setup, vocab) {
     if (choice !== null && !correct) quizButtons[choice]?.classList.add("wrong");
     const verdict = $(".lbq-verdict");
     verdict.hidden = false;
-    verdict.className = `lbq-verdict ${correct ? "ok" : "no"}`;
+    verdict.className = `lbq-verdict ${correct ? "ok" : "no"}${rival ? " long" : ""}`; // (the lines about the rival: a size smaller)
     verdict.textContent = missed ? t("{0} got it wrong: no damage", rivalName())
       : plain && !rival ? (correct ? t("Right!") : choice === null ? t("Too slow") : t("Wrong answer"))
       : rival ? (dodging ? t("{0} answered quicker: full damage", rivalName()) : t("{0} answered quicker: half damage", rivalName()))

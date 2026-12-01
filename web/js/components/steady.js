@@ -1,0 +1,48 @@
+// Nothing moves when you pick an answer.
+//
+// The owner, 2026-12-01, after a user wrote that "when you get the right answer, the 'Right!' moves the entire answer
+// selection bit and it's slightly stressful": "I hate stuff like that", and "Fix all issues like this where things
+// shift when selecting a response". A line that is hidden and then shown ("Right!", "Not quite") makes whatever holds
+// it taller; in a box that is centred, or a sheet that sits on the bottom of a phone, everything above it then moves.
+//
+// So the line's place is kept from the start, exactly as tall as the tallest thing it will ever say, at the width and
+// in the language it is shown in: every one of its possible lines lies in that place unseen (the "ghosts"), each in the
+// look it would have, and the line that really speaks lies over them. Showing it, changing it or hiding it again moves
+// nothing, by any number of pixels, whatever the words wrap to. (app.css: .steady)
+
+/**
+ * Keep the place of `line` (an element that is hidden for now and will be shown with some words).
+ *   says   every thing it may come to say: [state, text] or [state, text, more], the state ("ok", "no") and any more
+ *          class names being what the line will wear, after its own first class, when it says that (its size may
+ *          differ: a gold "Right!" is larger than a quiet "Not quite"); the texts as they will be shown (translated).
+ *          (The state alone, not "my-verdict no": the string finder would take that for a sentence to translate.)
+ * The line stays the first thing in its place, so that a querySelector for its class still finds it and not a ghost.
+ * Returns the place (a div.steady that has taken the line's spot).
+ */
+export function steady(line, says) {
+  const place = document.createElement("div");
+  place.className = "steady";
+  const base = line.classList[0] || "";
+  line.replaceWith(place);
+  place.append(line);
+  for (const [state, text, more] of says) {
+    if (!text) continue;
+    const ghost = document.createElement(line.tagName);
+    ghost.className = [base, state, more, "steady-ghost"].filter(Boolean).join(" ");
+    ghost.setAttribute("aria-hidden", "true");
+    ghost.setAttribute("translate", "no"); // (already in the reader's language)
+    ghost.textContent = text;
+    place.append(ghost);
+  }
+  return place;
+}
+
+/**
+ * Keep an element at least as tall as it is now, whatever it comes to say or hold (a line whose words change when an
+ * answer is given and may become none; a row a button leaves). Call it once the element is on the page.
+ */
+export function holdHeight(el) {
+  if (!el) return;
+  const h = el.getBoundingClientRect().height;
+  if (h > 0) el.style.minHeight = `${Math.ceil(h * 100) / 100}px`;
+}
