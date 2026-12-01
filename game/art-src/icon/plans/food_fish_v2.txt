@@ -1,0 +1,28 @@
+# food_fish_v2 (planned by hand in game/art-src/icon/plans/items_v2.py)
+SIZE 16 16
+A=#120c18
+B=#134060
+C=#18587a
+D=#1a1a26
+E=#1f7290
+F=#2a8ca2
+G=#44a8b4
+H=#72c6c6
+I=#b4e6de
+J=#bcbec6
+................
+................
+........AAA.....
+AA.....AHHHAAA..
+HHA...AGGEFFFFA.
+IGHA.AHHHHGGGAA.
+AGGGAHGIGGGGJFFA
+.AFFHHFGGFFFDFEA
+AEFEFGGFFFEFEEEA
+FFEAAFEFFEEEECCA
+FCA..AHHHHHHCAA.
+AA....AECCBCA...
+.......AAAAA....
+................
+................
+................

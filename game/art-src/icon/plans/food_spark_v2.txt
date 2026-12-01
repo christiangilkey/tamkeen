@@ -1,0 +1,32 @@
+# food_spark_v2 (planned by hand in game/art-src/icon/plans/items_v2.py)
+SIZE 16 16
+1=#5e3a0e
+2=#8a5c16
+3=#b48420
+4=#d8aa30
+5=#f0cc4a
+6=#fce47c
+7=#fff6c0
+O=#120c18
+b=#6e6270
+c=#968a92
+d=#bcb2b2
+e=#dcd4cc
+f=#f2ece2
+w=#fff6c0
+................
+................
+................
+.....OOOOOO.....
+O...O667554O...O
+OfOO67555w44OOdO
+OefO6555w443OdcO
+OdeO55wwww33OcbO
+OcdO544w3333OcbO
+OcOO44w33332OObO
+OO.O43333222O.OO
+....O332221O....
+.....OOOOOO.....
+................
+................
+................

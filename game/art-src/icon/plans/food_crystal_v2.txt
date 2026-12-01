@@ -1,0 +1,30 @@
+# food_crystal_v2 (planned by hand in game/art-src/icon/plans/items_v2.py)
+SIZE 16 16
+1=#24103a
+2=#3a1250
+3=#66208a
+4=#9a3ec0
+5=#c870e4
+6=#ecb4fa
+7=#fbeaff
+D=#7a4e2c
+E=#966636
+F=#b28048
+G=#cc9e62
+O=#120c18
+......OO........
+.....O76O.......
+.....O764O..OO..
+....O6764O.O65O.
+....O66543O6543O
+..OOO65543O5543O
+.O76O55433O5432O
+.O665O5432O4432O
+.O6543O433O4321O
+.O55432O32O3321O
+..O4432OO2O321O.
+...O3322GE211O..
+....OO11FDOOO...
+......O.FDO.....
+........EDO.....
+........OO......
