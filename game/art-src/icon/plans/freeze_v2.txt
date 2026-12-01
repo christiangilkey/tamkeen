@@ -1,0 +1,25 @@
+# freeze_v2 (planned by hand in game/art-src/icon/plans/items_v2.py)
+SIZE 16 16
+A=#120c18
+B=#18587a
+C=#2a8ca2
+D=#72c6c6
+E=#b4e6de
+F=#f0fff8
+G=#fffaf2
+................
+......AAAAAAAA..
+.....AFEFFEFEEA.
+....AEEFGEEDDEA.
+...ADFEEEEECDDA.
+..AEDEDDDDCDCDA.
+..AFEEDFEDDEDCA.
+..AEFEDDCCDCCCA.
+..AEFDDDDDCCCCA.
+..AECFCDDDCCBCA.
+..ADDDDCCCCCCBA.
+..AEDCDCBCBCCA..
+..ADDCBBCCCCA...
+...AAAAAAAAA....
+................
+................

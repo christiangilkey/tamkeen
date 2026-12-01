@@ -1,0 +1,24 @@
+# coin_v2 (planned by hand in game/art-src/icon/plans/items_v2.py)
+SIZE 16 16
+A=#120c18
+B=#b48420
+C=#d8aa30
+D=#f0cc4a
+E=#fce47c
+F=#fff6c0
+................
+.....AAAAAA.....
+...AAFEFFEEAA...
+..AFFFFEEDEEDA..
+..AFEFEEEECDDA..
+.AEFEEEEFDDDDCA.
+.AEFEEEFBBDCCBA.
+.ADDDFFFBBBBCCA.
+.ADEDEBBBBBBCBA.
+.AFEDDDBBBCCBBA.
+..ADDCBBBBBBBA..
+..ADCCCCCBBBBA..
+...AACCBBBBAA...
+.....AAAAAA.....
+................
+................

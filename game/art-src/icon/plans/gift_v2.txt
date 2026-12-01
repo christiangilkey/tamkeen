@@ -1,0 +1,29 @@
+# gift_v2 (planned by hand in game/art-src/icon/plans/items_v2.py)
+SIZE 16 16
+A=#120c18
+B=#4c0c1e
+C=#6c1424
+D=#8c1c2a
+E=#ac2a30
+F=#c8443a
+G=#d8aa30
+H=#de6a50
+I=#f0cc4a
+J=#fce47c
+K=#fff6c0
+................
+...AA...AA......
+..AKKA.AJJA.....
+..AKKKAKJJA.....
+...AIJJIIA......
+.AAAAIGIAAAAAAA.
+ADDDDDDKIDDDDDDA
+AHFFEHEIIFFDFDEA
+AFFEFFHKIDEEEDEA
+AFHFFFEJIEEEDDCA
+AFFFEEEJGEDCDDDA
+ADFEEEEJGDDDCDDA
+AEEDEDDGGDCCDCCA
+AEEDDDDIGDCBCCCA
+.AAAAAAAAAAAAAA.
+................
