@@ -27,10 +27,11 @@ test("the docked cards do the jobs (no question panel of the page's own since 20
   assert.match(src("farm-ui.js"), /buttons: \[\.\.\.\(dig && !s\.ripe \? \[\{ word: "Dig up"/, "the card's Dig up (never on a ripe plant)");
 });
 
-test("the watering chain is a sound, never pay; nothing pays for speed; the harvest gets its rarity reveal", () => {
+test("no watering chain (the owner, 2026-11-30: \"it takes up space for no reason\"); nothing pays for speed; the harvest gets its rarity reveal", () => {
   const p = src("farmpage.js");
   assert.doesNotMatch(p, /coins|gems|\.glow \+=|glow \+=/, "no pay anywhere on the page");
-  assert.match(p, /sfx\(`chain\$\{Math\.min\(chain, CHAIN_MAX\)\}`\)/);
+  assert.doesNotMatch(p, /farmp-chain|CHAIN_MAX|chain\+\+/, "no chain: no bar, no count, no rising note");
+  assert.match(p, /sfx\("chain1"\); \} \/\/ \(one note: no rising chain\)/, "a right watering still makes its one sound");
   assert.match(p, /const field = \$\("\.farmp-field"\);\n\s+const shown = reveal\(r\.tier >= EPIC \? null : field, \{ rolled: true, tier: r\.tier, reward: null \}/, "a big find over the whole screen, where it fits");
   // (a chip is never wider than where it plays: reveal.js fits its words to that, so none run off a phone's edges)
   assert.match(src("reveal.js"), /const maxWidth = opts\.maxWidth \?\? \(opts\.left == null && opts\.right == null && roomW > 0 \? roomW : null\);/);
@@ -39,7 +40,9 @@ test("the watering chain is a sound, never pay; nothing pays for speed; the harv
 
 test("big plots: at most about four columns across a phone, never under a fingertip; a near miss counts", () => {
   const p = src("farmpage.js");
-  assert.match(p, /Math\.max\(44, Math\.min\(box\.width \/ Math\.min\(w, 4\.2\)/);
+  assert.match(p, /const cell = Math\.max\(rp \? 24 : 44, Math\.min\(W \/ \(Math\.min\(w, 4\.2\) \+ \(EDGE \* 2\) \/ CELL\), \(H \/ fieldH\(\)\) \* CELL, \(\(H - TOP_CHIPS - BOTTOM_CHIPS\) \/ plotsH\) \* CELL, 120\)\);/,
+    "the plots always between the chips on the field's grass");
+  assert.match(p, /const k = Math\.max\(1, Math\.floor\(\(cell \/ CELL\) \* dpr\)\) \/ dpr;/, "whole screen pixels to an art pixel: crisp");
   assert.match(p, /return bd < CELL \? best : null;/);
 });
 
@@ -110,8 +113,20 @@ test("the harvest card sits over the field, not at the top of the page over the 
   const read = (f) => readFileSync(new URL(`../../web/${f}`, import.meta.url), "utf8");
   // the shared reveal sits at the top of its host, which must be positioned: the field was not, so the card went to
   // the top of the page
-  assert.match(read("css/app.css"), /\n\.farmp-field \{ position: relative; flex: none; overflow-x: auto;/);
+  assert.match(read("css/app.css"), /\n\.farmp-field \{ position: absolute; inset: 0; overflow-x: auto;/); // (positioned: absolute in the stage since layout B)
   const js = read("js/game/farmpage.js");
   assert.match(js, /reveal\(r\.tier >= EPIC \? null : field, \{ rolled: true, tier: r\.tier, reward: null \}/, "a big find still takes the whole screen");
   assert.match(js, /card\.style\.left = `\$\{Math\.round\(field\.scrollLeft \+ field\.clientWidth \/ 2\)\}px`;/, "in the middle of what is on screen, however far a wide field is scrolled");
+});
+
+test("layout B (the owner, 2026-11-30): the field fills the room above the cards, its meadow round it, the chips on its grass", () => {
+  const p = src("farmpage.js");
+  assert.match(p, /<div class="farmp-stage">\n\s+<div class="farmp-field"><canvas[^>]*><\/canvas><\/div>\n\s+<div class="farmp-today"><\/div>\n\s+<div class="farmp-tools">/);
+  assert.match(p, /<\/div>\n {4}<div class="farmp-foot"><\/div>/, "the cards' line under the field, the cards themselves untouched");
+  assert.match(p, /const sceneW = \(\) => fieldW\(\) \+ padX \* 2, sceneH = \(\) => fieldH\(\) \+ padT \+ padB;/, "the meadow is in the picture: the light and rain cover it");
+  assert.match(p, /x: padX \+ EDGE \+ \(w - 1 - c\) \* CELL \+ CELL \/ 2, y: padT \+ EDGE \+ 14 \+ r \* CELL \+ CELL \/ 2/);
+  const css = readFileSync(new URL("../../web/css/app.css", import.meta.url), "utf8");
+  assert.match(css, /\.farmp-stage \{ position: relative; flex: 1 1 auto;/);
+  assert.match(css, /\.farmp-tools \{ position: absolute; inset-inline: var\(--s-8\); bottom: var\(--s-8\);/);
+  assert.doesNotMatch(css, /\.farmp-chain/);
 });

@@ -2,13 +2,15 @@
 // farming page, which allows more real estate to make a dedicated farming type game, purchasing seeds should be able to
 // be done there and all the watering planting harvesting ... visually interesting, fun satisfying and addicting", and
 // "each interaction with them should require a question answered"). Full screen, like the fishing pond: the season,
-// glow and barn at the top, what needs doing today, the field with big plots and your creature among the rows, the
-// watering chain, the seed tray and the seed stand. Since 2026-11-28 the docked flashcards (review_play) do the jobs:
+// glow and barn at the top, then the field with big plots and your creature among the rows, as big as the room allows,
+// with what needs doing today, the seed tray and the seed stand on its grass (the owner, 2026-11-30, layout B: "it
+// pushes it all in that tiny box and everything else is taking over"; the watering chain went: "it takes up space for
+// no reason"). Since 2026-11-28 the docked flashcards (review_play) do the jobs:
 // each card answered plants, waters or harvests (the page's own question panel is gone with Quick play); a growing plant
 // can be dug up by hand from its card. Each job's moment plays on the plot (game-art/farm/card.png): planting
 // digs, drops the seed and a sprout pops up; watering pours the can, the soil darkens and the plant grows; a wrong
 // watering drizzles; a harvest pops out with its rarity reveal (reveal.js, as fishing's catch). The owner's rules hold:
-// nothing pays for speed (the chain is a sound, not a reward), every word studied grows every plant, nothing dies.
+// nothing pays for speed, every word studied grows every plant, nothing dies.
 
 import { h, toast } from "../app.js";
 import { t } from "../i18n.js";
@@ -41,7 +43,6 @@ import { SOIL_X, newRounds, roundPick, roundsOn, soilLook, tick, untill, watered
 const SEASON_NAME = { spring: "Spring", summer: "Summer", autumn: "Autumn", winter: "Winter", all: "All year" };
 const CELL = 26;            // a plot's square in the scene, in pixels (its soil 22 across)
 const EDGE = 8;             // grass round the field
-const CHAIN_MAX = 5;        // pips on the watering chain
 const pic = artCache(); // (asks again after a failed load)
 
 /** Open the farm page. `changed()` runs after anything changes (for the Home screen's numbers). Returns close(). */
@@ -55,16 +56,16 @@ export function openFarm({ changed = () => {} } = {}) {
       <button type="button" class="farmp-chip farmp-barn" title="Your barn">${icon("basket")}<b translate="no"></b></button>
       <button type="button" class="ghost icon farmp-close" title="Close (Esc)" aria-label="Close">${lineIcon("close", 20)}</button>
     </div>
-    <div class="farmp-today"></div>
-    <div class="farmp-field"><canvas aria-label="Your field: tap a plot"></canvas></div>
-    <div class="farmp-chain" aria-hidden="true"><span></span><i></i><i></i><i></i><i></i><i></i><b translate="no"></b></div>
-    <div class="farmp-foot">
+    <div class="farmp-stage">
+      <div class="farmp-field"><canvas aria-label="Your field: tap a plot"></canvas></div>
+      <div class="farmp-today"></div>
       <div class="farmp-tools">
         <p class="farmp-tray-head"></p>
         <div class="farmp-tray" role="listbox" aria-label="Seeds"></div>
         <div class="farmp-actions"><button type="button" class="farmp-stand"></button></div>
       </div>
     </div>
+    <div class="farmp-foot"></div>
   </div></div>`);
   const $ = (q) => wrap.querySelector(q);
   document.body.append(wrap);
@@ -72,10 +73,9 @@ export function openFarm({ changed = () => {} } = {}) {
   const ctx = canvas.getContext("2d");
   $(".farmp-title b").textContent = t("Farm");
   $(".farmp-stand").textContent = t("Seed stand");
-  $(".farmp-chain span").textContent = t("Watering chain");
   $(".farmp-season").onclick = () => { sfx("tick"); openSeasonPeek(); }; // (the next season, and the seeds it brings)
 
-  let alive = true, busy = false, seed = null, chain = 0;
+  let alive = true, busy = false, seed = null;
   // The vocab reviewer docked over the field (review_play). It is the only way to play: no plot is tapped and no question
   // of the field's own is asked (the owner, 2026-11-28: "There shouldn't be a Quick play
   // button to bring it back to how it was", and "That entire option shouldn't be available"). Until it has come up,
@@ -94,19 +94,36 @@ export function openFarm({ changed = () => {} } = {}) {
 
   // ----- the field's size and where each plot is -----
   const size = () => fieldSize(game);
-  const sceneW = () => size()[0] * CELL + EDGE * 2, sceneH = () => size()[1] * CELL + EDGE * 2 + 18;
+  // The meadow round the field (layout B, the owner, 2026-11-30): the scene grows by padX of grass on each side and padT /
+  // padB above and below, so the picture fills the room it has; the light, the night and the rain cover it all. The plots
+  // sit in the middle of the room between the chips on the top and bottom grass, never under them.
+  let padX = 0, padT = 0, padB = 0;
+  const TOP_CHIPS = 40, BOTTOM_CHIPS = 56; // (css px: today's counts over the top grass; the seeds and the seed stand over the bottom)
+  const fieldW = () => size()[0] * CELL + EDGE * 2, fieldH = () => size()[1] * CELL + EDGE * 2 + 18;
+  const sceneW = () => fieldW() + padX * 2, sceneH = () => fieldH() + padT + padB;
   /** The middle of plot (c, r) in the scene. Columns count from the field's right edge, as farmmap.spotXY. */
-  const plotXY = (c, r) => { const [w] = size(); return { x: EDGE + (w - 1 - c) * CELL + CELL / 2, y: EDGE + 14 + r * CELL + CELL / 2 }; };
+  const plotXY = (c, r) => { const [w] = size(); return { x: padX + EDGE + (w - 1 - c) * CELL + CELL / 2, y: padT + EDGE + 14 + r * CELL + CELL / 2 }; };
+  /** The field as big as the room between the top and the cards' line allows (the cards keep their size: the owner, "It
+   * shouldn't make the reviewer smaller"): about four columns across a phone, never under a fingertip away from the
+   * cards (44 px a plot; 24 beside them, where the cards do the jobs), at most 120 px a plot on a big screen, and a whole
+   * number of the screen's pixels to each of the art's, so it stays crisp. The meadow fills the rest. */
   function fit() {
     const [w, hh] = size();
+    const stage = $(".farmp-stage");
+    const W = Math.max(1, stage.clientWidth), H = Math.max(1, stage.clientHeight);
+    const dpr = window.devicePixelRatio || 1;
+    const plotsH = hh * CELL + 4; // (the plots and their fence posts: always between the chips)
+    const cell = Math.max(rp ? 24 : 44, Math.min(W / (Math.min(w, 4.2) + (EDGE * 2) / CELL), (H / fieldH()) * CELL, ((H - TOP_CHIPS - BOTTOM_CHIPS) / plotsH) * CELL, 120));
+    const k = Math.max(1, Math.floor((cell / CELL) * dpr)) / dpr;
+    const was = canvas.style.width, wasX = padX, wasT = padT;
+    padX = Math.max(0, Math.floor((W / k - fieldW()) / 2));
+    // (the plots in the middle of the room between the chips, the meadow above and below)
+    const plotsTop = (TOP_CHIPS + (H - BOTTOM_CHIPS - TOP_CHIPS) / 2) / k - (hh * CELL) / 2;
+    padT = Math.max(0, Math.floor(plotsTop - EDGE - 14));
+    padB = Math.max(0, Math.floor(H / k) - fieldH() - padT);
+    // (your creature stays on the same plot when the meadow round it changes)
+    pet.x += padX - wasX; pet.tx += padX - wasX; pet.y += padT - wasT; pet.ty += padT - wasT;
     canvas.width = sceneW() * 3; canvas.height = sceneH() * 3;
-    const box = $(".farmp-field").getBoundingClientRect();
-    const room = Math.max(160, window.innerHeight - 420); // (the rest of the page: the top, chips, chain, tray, buttons)
-    const cell = rp // (beside the cards the field fits the room the page has left, its plots never tapped)
-      ? Math.max(24, Math.min(box.width / Math.min(w, 4.2), ($(".farmp").clientHeight - 250) / (Math.max(3, hh) + 1.4)))
-      : Math.max(44, Math.min(box.width / Math.min(w, 4.2), room / Math.max(3, hh))) ; // (a fingertip at least; four columns across a phone)
-    const k = cell / CELL;
-    const was = canvas.style.width;
     canvas.style.width = `${Math.round(sceneW() * k)}px`;
     canvas.style.height = `${Math.round(sceneH() * k)}px`;
     ctx.imageSmoothingEnabled = false;
@@ -156,9 +173,6 @@ export function openFarm({ changed = () => {} } = {}) {
       tray.append(b);
     }
     if (!have.length) { const p = h(`<p class="farmp-empty"></p>`); p.textContent = t("No seeds yet: the seed stand sells them for glow."); tray.append(p); }
-    const pips = [...wrap.querySelectorAll(".farmp-chain i")];
-    pips.forEach((p, i) => p.classList.toggle("on", i < Math.min(chain, CHAIN_MAX)));
-    $(".farmp-chain b").textContent = chain > 1 ? `×${chain}` : "";
     cues = shownCues(friendOffers(game, garden(game), seed));
     ringsFor(wrap, cues.map((o) => ({ key: o.key, open: () => { flash = { key: o.plot, until: performance.now() + 420 }; sfx("tick"); friendBox(o); } }))); // (a controller's Y)
     changed();
@@ -186,7 +200,7 @@ export function openFarm({ changed = () => {} } = {}) {
     if (grass) for (let y = 0; y < sceneH(); y += 16) for (let x = 0; x < sceneW(); x += 16) ctx.drawImage(grass, ((x / 16 + y / 16) % 4) * 16, 0, 16, 16, x, y, 16, 16);
     // the fence round the field (its posts and rails, the planks of the farm's gate)
     const [w, hh] = size();
-    const fx0 = EDGE - 3, fy0 = EDGE + 11, fx1 = EDGE + w * CELL + 2, fy1 = EDGE + 14 + hh * CELL + 2;
+    const fx0 = padX + EDGE - 3, fy0 = padT + EDGE + 11, fx1 = padX + EDGE + w * CELL + 2, fy1 = padT + EDGE + 14 + hh * CELL + 2;
     ctx.fillStyle = "#5e3a22"; ctx.fillRect(fx0, fy0, fx1 - fx0, 2); ctx.fillRect(fx0, fy0, 2, fy1 - fy0); ctx.fillRect(fx1 - 2, fy0, 2, fy1 - fy0);
     ctx.fillRect(fx0, fy1, (fx1 - fx0) / 2 - 8, 2); ctx.fillRect(fx0 + (fx1 - fx0) / 2 + 8, fy1, (fx1 - fx0) / 2 - 8, 2);
     ctx.fillStyle = "#b28048"; for (let x = fx0; x <= fx1 - 2; x += 8) ctx.fillRect(x, fy0 - 3, 2, 5); for (let y = fy0; y <= fy1; y += 8) { ctx.fillRect(fx0, y, 2, 3); ctx.fillRect(fx1 - 2, y, 2, 3); }
@@ -341,7 +355,7 @@ export function openFarm({ changed = () => {} } = {}) {
     finish("dig", key, s.crop, true, err || { stage: s.wilted ? WILTED : s.stage });
   }
 
-  /** The job done: its moment, its sound, the chain, the harvest's reveal. */
+  /** The job done: its moment, its sound, the harvest's reveal. */
   function finish(kind, key, crop, correct, r) {
     if (r === null || r === undefined || typeof r === "string") { if (typeof r === "string") toast(t(r), { error: true }); paint(); return; }
     saveGame();
@@ -352,8 +366,8 @@ export function openFarm({ changed = () => {} } = {}) {
     else if (kind === "water") { // (a full watering either way: a right answer's splash, a wrong one's drizzle and the right word)
       const was = rounds.wateredAt.has(key) ? soilLook(rounds, key, true) : "dry"; // (its look until the splash lands: prototype "farm_rounds")
       watered(rounds, key);
-      if (correct) { chain++; moments.push({ kind: "water", key, t0: now, from: r.from, was }); sfx(`chain${Math.min(chain, CHAIN_MAX)}`); }
-      else { chain = 0; moments.push({ kind: "drizzle", key, t0: now }); sfx("surprise"); }
+      if (correct) { moments.push({ kind: "water", key, t0: now, from: r.from, was }); sfx("chain1"); } // (one note: no rising chain)
+      else { moments.push({ kind: "drizzle", key, t0: now }); sfx("surprise"); }
     } else if (kind === "dig") { moments.push({ kind: "dig", key, t0: now, crop: crop.id, stage: r.stage }); sfx("tick"); setTimeout(() => alive && sfx("plant"), 450); }
     else if (kind === "harvest") {
       moments.push({ kind: "harvest", key, t0: now, crop: crop.id });
