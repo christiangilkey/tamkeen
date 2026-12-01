@@ -136,7 +136,7 @@ export const LEADERS = [
     reward: { coins: 90, xp: 400 } },
   { id: "zenith", name: "Zenith", title: "Champion", element: null, theme: null,
     blurb: "The champion: three elements that cover each other, on any arena. Quick, sharp, and 3.5 seconds a question.",
-    form: 0.82, quiz: 3.5, scale: 0.78, v2scale: 0.86,
+    form: 0.82, quiz: 3.5, scale: 0.78, v2scale: 0.88,
     brain: { react: 0.11, dodge: 0.9, eager: 0.97, pick: 0.96, types: 1, ground: 1.7, lead: 1, interrupt: 1, heal: 0.9, extras: 0.18, fast: 0.7 },
     team: [ // the rarest of all
       mon("moon_wolf", 1, ["nightfall", "night_strike", "charge", "startle"], { colouring: "molten", wear: ["back/raid_banner", "face/eye_patch"] }),

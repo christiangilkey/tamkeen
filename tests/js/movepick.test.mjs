@@ -4,7 +4,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
-import { LIVE_COOLDOWN, MOVES, TYPES, liveMove, moveIcon } from "../../web/js/game/data.js";
+import { LIVE_COOLDOWN, MOVES, TYPES, liveMove, liveNow, moveIcon } from "../../web/js/game/data.js";
+import { feature } from "../../web/js/prototype.js";
 import { newGenome } from "../../web/js/game/genome.js";
 import { newState } from "../../web/js/game/rules.js";
 import { knownMoves, loadout, publicProfile } from "../../web/js/game/battle.js";
@@ -79,7 +80,9 @@ test("the four picked are the four a battle uses, and friends receive them in th
   const now = slotsOf(loadout(s, g));
   assert.equal(now.length, 4);
   const extra = benched(known, now).find((m) => m.kind !== "attack");
-  const r = useMove(now, extra.id, 0);
+  // (in the place of the move that isn't an attack, if there is one: with the rebalanced moves, one such move at most)
+  const other = now.findIndex((id) => moveById(id).kind !== "attack");
+  const r = useMove(now, extra.id, other >= 0 ? other : 0, { v2: feature("battle_moves_v2") });
   assert.equal(r.problem, "");
   g.moves = r.slots;
   assert.deepEqual(loadout(s, g), r.slots, "battle.js loadout keeps the picks, in their slots");
@@ -106,8 +109,8 @@ test("every move has its numbers for the details popup", () => {
     assert.ok(f.kind && f.text, m.id);
     assert.ok(labels.has(f.effect.label), m.id);
     assert.ok(String(f.effect.value).length > 0, `${m.id} has a value`);
-    assert.equal(f.wait, liveMove(m).cooldown, m.id); // (the style's wait, or the move's own: LIVE_TUNING)
-    if (!liveMove(m).cooldown || !(m.id in { body_slam: 1, slash_through: 1, grapple_toss: 1, sky_dive: 1, burrow: 1, energy_orb: 1, cone_wave: 1, shockwave: 1, call_down: 1, focus_beam: 1 })) assert.equal(f.wait, LIVE_COOLDOWN[m.style], m.id);
+    assert.equal(f.wait, liveNow(m).cooldown, m.id); // (the style's wait, or the move's own: LIVE_TUNING; the rebalanced moves' own: LIVE_V2)
+    if (!feature("battle_moves_v2") && (!liveMove(m).cooldown || !(m.id in { body_slam: 1, slash_through: 1, grapple_toss: 1, sky_dive: 1, burrow: 1, energy_orb: 1, cone_wave: 1, shockwave: 1, call_down: 1, focus_beam: 1 }))) assert.equal(f.wait, LIVE_COOLDOWN[m.style], m.id);
     assert.ok(existsSync(new URL(`../../web/game-art/${moveIcon(m)}.png`, import.meta.url)), `${m.id} has an icon`);
   }
   assert.deepEqual(moveFacts(MOVES.find((m) => m.id === "guard")).effect, { label: "Blocks", value: "50%" });
@@ -140,7 +143,7 @@ test("every move has a label: what it is for, its shape, and its range from how 
     assert.ok(g.shape && typeof g.shape === "string", `${m.id} has a shape`);
     assert.ok(g.text && g.text.length > 10, `${m.id} says how it works`);
     if (g.range) {
-      assert.equal(g.reach, Math.round(reachOf(liveMove(m), 1, 0)), `${m.id}: its reach is the engine's`);
+      assert.equal(g.reach, Math.round(reachOf(liveNow(m), 1, 0)), `${m.id}: its reach is the engine's`);
       assert.equal(g.range, RANGES.find((r) => g.reach <= r.upTo), `${m.id}: the band its reach falls in`);
     } else assert.ok(m.kind !== "attack" && g.reach === 0, `${m.id}: only a move on the user itself has no range`);
   }

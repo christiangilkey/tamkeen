@@ -230,25 +230,27 @@ test("the move list keeps three attacks and one other move", () => {
 });
 
 test("a creature's set is filled in the new shape: its picks that fit, its strongest attacks, then a guard or heal", () => {
-  globalThis.localStorage = { getItem: (k) => (k === "tamkeenPrototype" ? "1" : null), setItem() {}, removeItem() {} };
-  try {
-    const state = { tags: [], attacks: ["quick_jab", "seeker", "mend", "leap"] };
-    const g = { ...newGenome(5, "ember"), growth: 1 };
-    const known = knownMoves(state, g).map((m) => m.id);
-    g.moves = ["cinder", "wildfire", "leap", "seeker"]; // four attacks: the fourth stays behind, and a guard or heal comes in
-    const set = loadout(state, g);
-    assert.deepEqual(set.slice(0, 3), ["cinder", "wildfire", "leap"]);
-    assert.equal(set.length, 4);
-    assert.ok(["guard", "mend"].includes(set[3]), set[3]);
-    g.moves = ["guard", "mend"]; // two others: one stays, and three attacks come in
-    const set2 = loadout(state, g);
-    assert.equal(set2[0], "guard");
-    assert.equal(set2.filter((id) => moveById(id).kind === "attack").length, 3);
-    assert.ok(!set2.includes("mend"));
-    for (const id of [...set, ...set2]) assert.ok(known.includes(id), `${id} is one it knows`);
-  } finally { delete globalThis.localStorage; }
-  // switched off: four moves, any mix
-  const state = { tags: [], attacks: ["quick_jab", "seeker", "leap"] };
-  const g = { ...newGenome(5, "ember"), growth: 1, moves: ["cinder", "wildfire", "leap", "seeker"] };
-  assert.deepEqual(loadout(state, g), ["cinder", "wildfire", "leap", "seeker"]);
+  const v2 = { v2: true };
+  const state = { tags: [], attacks: ["quick_jab", "seeker", "mend", "leap"] };
+  const g = { ...newGenome(5, "ember"), growth: 1 };
+  const known = knownMoves(state, g).map((m) => m.id);
+  g.moves = ["cinder", "wildfire", "leap", "seeker"]; // four attacks: the fourth stays behind, and a guard or heal takes its place
+  const set = loadout(state, g, null, v2);
+  assert.deepEqual(set.slice(0, 3), ["cinder", "wildfire", "leap"]);
+  assert.equal(set.length, 4);
+  assert.ok(["guard", "mend"].includes(set[3]), set[3]);
+  g.moves = ["guard", "mend"]; // two others: one stays, and three attacks come in (the first into Mend's place)
+  const set2 = loadout(state, g, null, v2);
+  assert.equal(set2[0], "guard");
+  assert.equal(moveById(set2[1]).kind, "attack");
+  assert.equal(set2.filter((id) => moveById(id).kind === "attack").length, 3);
+  assert.ok(!set2.includes("mend"));
+  g.moves = ["cinder", "mend", "guard", "wildfire"]; // a second other move: its place goes to an attack, the rest keep theirs
+  const set3 = loadout(state, g, null, v2);
+  assert.deepEqual([set3[0], set3[1], set3[3]], ["cinder", "mend", "wildfire"]);
+  assert.equal(moveById(set3[2]).kind, "attack");
+  for (const id of [...set, ...set2, ...set3]) assert.ok(known.includes(id), `${id} is one it knows`);
+  // the old rule: four moves, any mix
+  g.moves = ["cinder", "wildfire", "leap", "seeker"];
+  assert.deepEqual(loadout(state, g, null, { v2: false }), ["cinder", "wildfire", "leap", "seeker"]);
 });

@@ -22,6 +22,11 @@ import { rng } from "../../web/js/game/genome.js";
 import { LEADERS, gymSetup, leaderScale, leaderTeam } from "../../web/js/game/gyms.js";
 import { RIVAL, answer, newLiveBattle, step } from "../../web/js/game/livebattle.js";
 import { wildSetup } from "../../web/js/game/battlescreen.js";
+import { feature } from "../../web/js/prototype.js";
+
+// The rules battles are played by: the app's own (the rebalanced moves once prototype "battle_moves_v2" is released or on),
+// unless `v2` is given (--v2 or --v1 on the command line).
+const APP_V2 = feature("battle_moves_v2");
 
 const QUESTION = { uid: "w", prompt: "?", options: ["a", "b", "c", "d"], answer: 0 };
 const DT = 1 / 60;
@@ -51,9 +56,9 @@ const playerTeam = (rand, opts = {}, hungry = 0) => fighters({ tags: [], attacks
   { ...opts, fed: T_NOW, hunger: hungry > 0 });
 
 /** One battle against a leader. */
-export function gymBattle(leader, seed, { right = 0.8, pace = "ordinary", skill = 0.7, cols = 90, rows = 54, same = null, hungry = 0, v2 = false } = {}) {
+export function gymBattle(leader, seed, { right = 0.8, pace = "ordinary", skill = 0.7, cols = 90, rows = 54, same = null, hungry = 0, v2 = APP_V2 } = {}) {
   const rand = rng(seed);
-  const mine = playerTeam(rand, {}, hungry);
+  const mine = playerTeam(rand, { v2 }, hungry);
   // `same`: every leader fights with this one leader's team, stats and arena, so only how it plays differs
   const body = same || leader;
   const theirs = fighters(null, leaderTeam(body), { scale: leaderScale(body, v2) });
@@ -63,9 +68,9 @@ export function gymBattle(leader, seed, { right = 0.8, pace = "ordinary", skill 
 }
 
 /** One wild encounter, as the Battle screen starts it (battlescreen.js wildSetup). */
-export function wildBattle(seed, { right = 0.8, pace = "ordinary", skill = 0.7, cols = 90, rows = 54, hungry = 0, v2 = false } = {}) {
+export function wildBattle(seed, { right = 0.8, pace = "ordinary", skill = 0.7, cols = 90, rows = 54, hungry = 0, v2 = APP_V2 } = {}) {
   const rand = rng(seed);
-  const mine = playerTeam(rand, { wild: true }, hungry);
+  const mine = playerTeam(rand, { wild: true, v2 }, hungry);
   const theirs = fighters(null, wildTeam(rand, mine.length));
   const map = generateMap(seed, { cols, rows });
   const b = newLiveBattle({ ...wildSetup(rand), mine, theirs, map, rand, auto: true, autoSkill: skill, race: true, autoDodge: true, ask: () => QUESTION, v2 });
@@ -94,7 +99,7 @@ if (process.argv[1] && process.argv[1].endsWith("gym-trials.mjs")) {
   const arg = process.argv[4] || "";
   const skill = Number(process.argv[5]) || 0.7;
   const hungry = Number(process.argv[6]) || 0;
-  const v2 = process.argv.includes("--v2"); // the rebalanced moves (prototype "battle_moves_v2")
+  const v2 = process.argv.includes("--v2") || (!process.argv.includes("--v1") && APP_V2); // the rebalanced moves (prototype "battle_moves_v2")
   const pace = arg === "fast" ? "fast" : "ordinary";
   const same = arg && arg !== "fast" && arg !== "-" ? LEADERS.find((l) => l.id === arg) : null;
   const t0 = Date.now();

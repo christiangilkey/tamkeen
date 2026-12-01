@@ -235,7 +235,11 @@ test("studying adds choices, never power: same level for a hatchling and a fully
   assert.ok(fighter(s, old, { wild: true }).max > b.max, "against wild creatures only, age gives a small edge");
   assert.ok(wildBonus(old) <= 1.15);
   old.moves = ["resonance", "guard", "insight", "tackle"];
-  assert.deepEqual(loadout(s, old), ["resonance", "guard", "insight", "tackle"], "the owner's picks are kept");
+  assert.deepEqual(loadout(s, old, null, { v2: false }), ["resonance", "guard", "insight", "tackle"], "the owner's picks are kept");
+  // (the rebalanced moves: one move that isn't an attack, so Insight's place goes to an attack and the rest keep theirs)
+  const fit = loadout(s, old, null, { v2: true });
+  assert.deepEqual([fit[0], fit[1], fit[3]], ["resonance", "guard", "tackle"], "the picks that fit are kept, in their places");
+  assert.equal(MOVES.find((m) => m.id === fit[2]).kind, "attack");
   old.moves = ["guard"];
   assert.ok(loadout(s, old).length === 4 && loadout(s, old).some((id) => MOVES.find((m) => m.id === id).kind === "attack"));
   s.attacks.push("hoard");
