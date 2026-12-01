@@ -1,0 +1,2 @@
+# What is new in v0.84.0 (web/js/whatsnew.js).
+8a6e148e	더 넓은 농장, 줄어든 비, 말하는 동안 보이는 단어

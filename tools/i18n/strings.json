@@ -36860,6 +36860,21 @@
   "f": "web/js/vowels.js"
  },
  {
+  "id": "eeb0d3fc",
+  "k": "Daily stamps, with gifts and Keepsake chests to open",
+  "f": "web/js/whatsnew.js"
+ },
+ {
+  "id": "037ae668",
+  "k": "Transcripts written on your device, with no key",
+  "f": "web/js/whatsnew.js"
+ },
+ {
+  "id": "8a6e148e",
+  "k": "A bigger farm, less rain, and your words as you speak",
+  "f": "web/js/whatsnew.js"
+ },
+ {
   "id": "b7b8631e",
   "k": "Conversations rebuilt, with practice that works offline",
   "f": "web/js/whatsnew.js"

@@ -1,0 +1,2 @@
+# What is new in v0.84.0 (web/js/whatsnew.js).
+8a6e148e	Una fattoria più grande, meno pioggia e le tue parole mentre parli

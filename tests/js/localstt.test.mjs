@@ -65,7 +65,7 @@ test("Whisper's names for the languages; Bisaya has none (the computer writes it
 });
 
 test("a prototype, and the phone's hearing uses the model only once downloaded and for a language it knows", () => {
-  assert.equal(PROTOTYPES.local_stt.released, false);
+  assert.equal(PROTOTYPES.local_stt.released, true);
   const hs = read("mobile/src/js/hear-service.js");
   assert.match(hs, /feature\("local_stt"\) && !!localTier\(\) && \(!lang \|\| !!localLanguage\(lang\)\)/);
   assert.equal(L.localTier(), "");

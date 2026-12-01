@@ -1,0 +1,2 @@
+# What is new in v0.84.0 (web/js/whatsnew.js).
+8a6e148e	更大的农场、更少的雨，说话时文字随之出现
