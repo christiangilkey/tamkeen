@@ -1,0 +1,8 @@
+5be37f11	Ipakita ang mga salita ko habang nagsasalita
+a092d3b9	Ipinapadala ang boses mo sa {0} para isulat.
+17ee2e18	Mga salita habang nagsasalita ka
+71265938	Habang nagsasalita ka, lumalabas sa screen ang mga salita mo. Para isulat ang mga ito, ipinapadala ang boses mo sa {0}, gaya ng sa mikropono ng keyboard mo. Puwede mo itong patayin sa pahina ng Usapan: saka ire-record ng Tamkeen ang sagot mo at isusulat ito pagkatapos mong huminto.
+cab00585	Ipakita ang mga salita ko
+81d06d6f	Walang koneksyon: kailangan ng internet ang mga salita habang nagsasalita ka. I-type na lang, o subukan ulit.
+2ed06db8	Hindi maipakita ng device na ito ang wikang ito habang nagsasalita ka. Pindutin ulit ang mikropono para i-record ang sagot mo.
+4d4cce95	Hindi maisulat ng device na ito ang wikang ito habang nagsasalita ka.

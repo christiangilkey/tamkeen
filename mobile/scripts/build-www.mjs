@@ -229,6 +229,7 @@ const SHARED = [
   "vendor/transformers/transformers.min.js",
   "vendor/transformers/ort-wasm-simd-threaded.jsep.mjs",
   "js/hearmic.js",
+  "js/livehear.js",                  // (words as you speak in Conversation: the browser's or the phone's recogniser)
   // Vocab → Ask by voice, the microphone beside Add words (how do I say colorful in Spanish?)
   "js/voiceask.js",
   "js/voiceask-native.js",  // (questions in the learner's own language: prototype voice_ask_native)

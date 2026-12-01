@@ -1,19 +1,27 @@
 package io.github.christiangilkey.arabicpodcaststudio;
 
+import android.Manifest;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.speech.RecognitionListener;
 import android.speech.RecognizerIntent;
+import android.speech.SpeechRecognizer;
 import android.speech.tts.TextToSpeech;
 import android.speech.tts.UtteranceProgressListener;
 
 import com.getcapacitor.JSObject;
+import com.getcapacitor.PermissionState;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.ActivityCallback;
 import com.getcapacitor.annotation.CapacitorPlugin;
+import com.getcapacitor.annotation.Permission;
+import com.getcapacitor.annotation.PermissionCallback;
 
 import androidx.activity.result.ActivityResult;
 
@@ -38,8 +46,17 @@ import java.util.UUID;
  *                              own speech recognition (Google's on most phones, as the keyboard's microphone),
  *                              in its own small window. No key. Resolves {text, cancelled}; rejects
  *                              "NO_RECOGNIZER" when the phone has none. (Not on the iPhone: there it is typed.)
+ *   liveStart({lang})          words as the learner speaks (Library → Conversation, web/js/livehear.js): Android's
+ *                              SpeechRecognizer (Google's on most phones, as the keyboard's microphone) with partial
+ *                              results, no window. Sends "liveWords" {text} as the words grow, then "liveEnd" {text,
+ *                              error} once (error "", "NO_MATCH", "NO_PERMISSION", "LANGUAGE", "NETWORK" or "FAILED").
+ *                              Rejects "NO_PERMISSION" (microphone refused) or "NO_RECOGNIZER".
+ *   liveStop()                 ends the listening; what was heard comes in "liveEnd"
+ *   liveCancel()               ends it and drops what was heard
  */
-@CapacitorPlugin(name = "TamkeenSpeech")
+@CapacitorPlugin(name = "TamkeenSpeech", permissions = {
+    @Permission(strings = { Manifest.permission.RECORD_AUDIO }, alias = "microphone")
+})
 public class SpeechPlugin extends Plugin {
 
     private TextToSpeech tts;
@@ -193,8 +210,139 @@ public class SpeechPlugin extends Plugin {
         call.resolve(out);
     }
 
+
+    // ----- words as the learner speaks (liveStart / liveStop / liveCancel) -----
+
+    private SpeechRecognizer ears;
+    private String liveText = "";
+    private boolean liveEnded = true;
+    private final Handler main = new Handler(Looper.getMainLooper());
+
+    @PluginMethod
+    public void liveStart(PluginCall call) {
+        if (getPermissionState("microphone") != PermissionState.GRANTED) {
+            requestPermissionForAlias("microphone", call, "liveMicAnswered");
+            return;
+        }
+        beginLive(call);
+    }
+
+    @PermissionCallback
+    private void liveMicAnswered(PluginCall call) {
+        if (getPermissionState("microphone") == PermissionState.GRANTED) beginLive(call);
+        else call.reject("Tamkeen needs permission to use the microphone to hear you.", "NO_PERMISSION");
+    }
+
+    private void beginLive(PluginCall call) {
+        String tag = call.getString("lang", "");
+        main.post(() -> {
+            if (!SpeechRecognizer.isRecognitionAvailable(getContext())) {
+                call.reject("This phone has no speech recognition.", "NO_RECOGNIZER");
+                return;
+            }
+            dropEars();
+            try {
+                ears = SpeechRecognizer.createSpeechRecognizer(getContext());
+            } catch (RuntimeException e) {
+                call.reject("This phone has no speech recognition.", "NO_RECOGNIZER");
+                return;
+            }
+            liveText = "";
+            liveEnded = false;
+            ears.setRecognitionListener(listenerLive);
+            Intent intent = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+            intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+            intent.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
+            intent.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1);
+            intent.putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, getContext().getPackageName());
+            if (tag != null && !tag.isEmpty()) intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, tag);
+            ears.startListening(intent);
+            call.resolve();
+        });
+    }
+
+    /** The first hypothesis in a results bundle, or "". */
+    private static String first(Bundle b) {
+        if (b == null) return "";
+        ArrayList<String> got = b.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
+        return got != null && !got.isEmpty() && got.get(0) != null ? got.get(0) : "";
+    }
+
+    private void endLive(String text, String error) {
+        if (liveEnded) return;
+        liveEnded = true;
+        JSObject out = new JSObject();
+        out.put("text", text);
+        out.put("error", error);
+        notifyListeners("liveEnd", out);
+        main.post(this::dropEars);
+    }
+
+    private void dropEars() {
+        if (ears != null) {
+            try { ears.destroy(); } catch (RuntimeException ignored) { }
+            ears = null;
+        }
+    }
+
+    private final RecognitionListener listenerLive = new RecognitionListener() {
+        @Override public void onReadyForSpeech(Bundle params) { }
+        @Override public void onBeginningOfSpeech() { }
+        @Override public void onRmsChanged(float rmsdB) { }
+        @Override public void onBufferReceived(byte[] buffer) { }
+        @Override public void onEndOfSpeech() { }
+        @Override public void onEvent(int eventType, Bundle params) { }
+        @Override public void onPartialResults(Bundle partial) {
+            String text = first(partial);
+            if (text.isEmpty()) return;
+            liveText = text;
+            JSObject out = new JSObject();
+            out.put("text", text);
+            notifyListeners("liveWords", out);
+        }
+        @Override public void onResults(Bundle results) {
+            String text = first(results);
+            endLive(text.isEmpty() ? liveText : text, "");
+        }
+        @Override public void onError(int error) {
+            String code;
+            switch (error) {
+                case SpeechRecognizer.ERROR_NO_MATCH:
+                case SpeechRecognizer.ERROR_SPEECH_TIMEOUT:
+                case SpeechRecognizer.ERROR_CLIENT: code = "NO_MATCH"; break; // (ERROR_CLIENT: stopped by the app)
+                case SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS: code = "NO_PERMISSION"; break;
+                case SpeechRecognizer.ERROR_NETWORK:
+                case SpeechRecognizer.ERROR_NETWORK_TIMEOUT:
+                case SpeechRecognizer.ERROR_SERVER: code = "NETWORK"; break;
+                case 12: // ERROR_LANGUAGE_NOT_SUPPORTED (Android 12)
+                case 13: code = "LANGUAGE"; break; // ERROR_LANGUAGE_UNAVAILABLE
+                default: code = "FAILED";
+            }
+            endLive(liveText, code);
+        }
+    };
+
+    @PluginMethod
+    public void liveStop(PluginCall call) {
+        main.post(() -> {
+            if (ears != null) ears.stopListening();
+            call.resolve();
+        });
+    }
+
+    @PluginMethod
+    public void liveCancel(PluginCall call) {
+        main.post(() -> {
+            liveEnded = true;
+            if (ears != null) ears.cancel();
+            dropEars();
+            call.resolve();
+        });
+    }
+
     @Override
     protected void handleOnDestroy() {
+        main.post(this::dropEars);
         if (tts != null) {
             tts.shutdown();
             tts = null;

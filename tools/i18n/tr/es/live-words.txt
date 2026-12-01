@@ -1,0 +1,8 @@
+5be37f11	Mostrar mis palabras mientras hablo
+a092d3b9	Tu voz va a {0} para escribirla.
+17ee2e18	Palabras mientras hablas
+71265938	Mientras hablas, tus palabras aparecen en la pantalla. Para escribirlas, tu voz va a {0}, como con el micrófono de tu teclado. Puedes desactivarlo en la página de Conversación: entonces Tamkeen graba tu respuesta y la escribe cuando terminas.
+cab00585	Mostrar mis palabras
+81d06d6f	Sin conexión: las palabras mientras hablas necesitan internet. Escríbelo o vuelve a intentarlo.
+2ed06db8	Este dispositivo no puede mostrar este idioma mientras hablas. Pulsa otra vez el micrófono para grabar tu respuesta.
+4d4cce95	Este dispositivo no puede escribir este idioma mientras hablas.

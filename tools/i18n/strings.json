@@ -4590,6 +4590,11 @@
   "f": "web/js/components/conversepanel2.js"
  },
  {
+  "id": "5be37f11",
+  "k": "Show my words as I speak",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
   "id": "ba2e5ea0",
   "k": "Free chat",
   "f": "web/js/components/conversepanel2.js"
@@ -4622,6 +4627,11 @@
  {
   "id": "a060846a",
   "k": "Speak {0} with an AI partner: a short warm-up, the conversation, and a better version of every reply.",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
+  "id": "a092d3b9",
+  "k": "Your voice goes to {0} to be written down.",
   "f": "web/js/components/conversepanel2.js"
  },
  {
@@ -4842,6 +4852,41 @@
  {
   "id": "997a009a",
   "k": "You said: {0}",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
+  "id": "17ee2e18",
+  "k": "Words as you speak",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
+  "id": "71265938",
+  "k": "As you speak, your words appear on the screen. To write them down, your voice goes to {0}, as with your keyboard's microphone. You can switch this off on the Conversation page: then Tamkeen records your answer and writes it down after you stop.",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
+  "id": "cab00585",
+  "k": "Show my words",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
+  "id": "955e542c",
+  "k": "Tamkeen needs permission to use the microphone to hear you.",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
+  "id": "81d06d6f",
+  "k": "No connection: words as you speak need the internet. Type it instead, or try again.",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
+  "id": "2ed06db8",
+  "k": "This device can't show this language as you speak. Press the microphone again to record your answer instead.",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
+  "id": "4d4cce95",
+  "k": "This device can't write down this language as you speak.",
   "f": "web/js/components/conversepanel2.js"
  },
  {
@@ -11233,11 +11278,6 @@
   "id": "4b4de4e9",
   "k": "{0} key page ↗",
   "f": "web/js/components/troubleshoot.js"
- },
- {
-  "id": "955e542c",
-  "k": "Tamkeen needs permission to use the microphone to hear you.",
-  "f": "web/js/components/voiceask.js"
  },
  {
   "id": "8568953d",

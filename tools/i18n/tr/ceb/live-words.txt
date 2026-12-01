@@ -1,0 +1,8 @@
+5be37f11	Ipakita ang akong mga pulong samtang mosulti ko
+a092d3b9	Ang imong tingog ipadala sa {0} aron isulat.
+17ee2e18	Mga pulong samtang mosulti ka
+71265938	Samtang mosulti ka, makita ang imong mga pulong sa screen. Aron isulat kini, ang imong tingog ipadala sa {0}, sama sa mikropono sa imong keyboard. Mapalong nimo kini sa panid sa Panag-istorya: unya ang Tamkeen morekord sa imong tubag ug isulat kini human ka mohunong.
+cab00585	Ipakita ang akong mga pulong
+81d06d6f	Walay koneksyon: ang mga pulong samtang mosulti ka nagkinahanglan og internet. I-type na lang, o sulayi pag-usab.
+2ed06db8	Dili maipakita niini nga device kini nga pinulongan samtang mosulti ka. Pindota pag-usab ang mikropono aron irekord ang imong tubag.
+4d4cce95	Dili masulat niini nga device kini nga pinulongan samtang mosulti ka.

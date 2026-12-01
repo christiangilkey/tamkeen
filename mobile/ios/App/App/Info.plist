@@ -56,6 +56,8 @@
 	</dict>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Tamkeen uses the microphone when you record a voice note for a friend, practise saying a word, or record your own audio for a flashcard.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>In Conversation, Tamkeen shows your words on the screen as you speak. Apple's speech recognition writes them down; your voice is sent to Apple for that. You can switch this off on the Conversation page.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Tamkeen uses the camera only when you choose to take a photo: of a list of words to turn into flashcards (Add words, Scan), a picture for the back of a flashcard, or a photo or video to add to the app. The photo of a list is read and not kept.</string>
 	<key>NSPhotoLibraryUsageDescription</key>

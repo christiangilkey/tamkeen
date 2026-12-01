@@ -1,0 +1,8 @@
+5be37f11	Afficher mes mots pendant que je parle
+a092d3b9	Votre voix est envoyée à {0} pour être écrite.
+17ee2e18	Les mots pendant que vous parlez
+71265938	Pendant que vous parlez, vos mots s'affichent à l'écran. Pour les écrire, votre voix est envoyée à {0}, comme avec le micro de votre clavier. Vous pouvez désactiver cela sur la page Conversation : Tamkeen enregistre alors votre réponse et l'écrit quand vous avez fini.
+cab00585	Afficher mes mots
+81d06d6f	Pas de connexion : les mots en direct ont besoin d'Internet. Tapez-le plutôt, ou réessayez.
+2ed06db8	Cet appareil ne peut pas afficher cette langue pendant que vous parlez. Touchez à nouveau le micro pour enregistrer votre réponse.
+4d4cce95	Cet appareil ne peut pas écrire cette langue pendant que vous parlez.

@@ -1,0 +1,8 @@
+5be37f11	Mostra les meves paraules mentre parlo
+a092d3b9	La teva veu va a {0} perquè l'escriguin.
+17ee2e18	Paraules mentre parles
+71265938	Mentre parles, les teves paraules apareixen a la pantalla. Per escriure-les, la teva veu va a {0}, com amb el micròfon del teclat. Ho pots desactivar a la pàgina de Conversa: aleshores Tamkeen enregistra la teva resposta i l'escriu quan acabes.
+cab00585	Mostra les meves paraules
+81d06d6f	Sense connexió: les paraules mentre parles necessiten internet. Escriu-ho, o torna-ho a provar.
+2ed06db8	Aquest dispositiu no pot mostrar aquesta llengua mentre parles. Torna a prémer el micròfon per enregistrar la resposta.
+4d4cce95	Aquest dispositiu no pot escriure aquesta llengua mentre parles.

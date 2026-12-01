@@ -30,6 +30,7 @@ import { dliState } from "../dli.js";
 import { reward } from "../game/game.js";
 import { hear, hearInfo } from "../hear-service.js";
 import { canRecord, listen } from "../hearmic.js";
+import { liveCan, liveExists, liveIsOff, liveListen, liveMissing, liveOff, liveTag, liveTold, liveWhere } from "../livehear.js";
 import { decodeToMono, RATE as MIC_RATE, trimToSpeech } from "../cardaudio.js";
 import { scorer, scoreView } from "./pronresult.js";
 import { sortFolders } from "../review/vocabedit.js";
@@ -267,6 +268,7 @@ export function conversePanel2(box, lang, { classic } = {}) {
         <a class="kn-go" href="#/settings?s=words&amp;show=key">Add an AI key</a>
       </aside>
       <label class="course-variety" hidden><span>Dialect</span><select aria-label="Which Arabic to speak"></select></label>
+      <label class="cv2-live-row" hidden><input type="checkbox"> <span>Show my words as I speak</span> <small class="cv2-muted"></small></label>
       <div class="cv2-hub-grid">
         <div class="cv2-hub-main"></div>
         <div class="cv2-hub-side">
@@ -295,6 +297,14 @@ export function conversePanel2(box, lang, { classic } = {}) {
     $(".cv2-hub-head").append(copyTop()); // (here: Free chat as set below, with its topic, words and level)
     $(".cv2-sub").textContent = t("Speak {0} with an AI partner: a short warm-up, the conversation, and a better version of every reply.", t(langInfo(lang).name));
     $(".cv-need").hidden = !keyless;
+    // Live words (livehear.js): on unless switched off here; the note says where the voice goes.
+    if (liveExists()) {
+      const row = $(".cv2-live-row"), box2 = row.querySelector("input");
+      row.hidden = false;
+      box2.checked = !liveIsOff();
+      row.querySelector("small").textContent = t("Your voice goes to {0} to be written down.", liveWhere());
+      box2.onchange = () => { liveOff(!box2.checked); if (box2.checked) liveTold(true); };
+    }
     if (lang === "ar") {
       const label = $(".course-variety"), pick = label.querySelector("select");
       label.hidden = false;
@@ -722,9 +732,23 @@ export function conversePanel2(box, lang, { classic } = {}) {
   /** Record one spoken answer on `btn` and write it down. Returns the text ("" when nothing was heard). */
   // `tell(message, {busy, fix, settings})` shows each stage on the screen: listening, writing it down (with a spinner),
   // and what went wrong with a way on (the owner, 2026-11-30: after speaking, nothing appeared at all).
+  // Words as they are said, where the device can (livehear.js; the owner, 2026-11-30): the device's own recogniser,
+  // told once where the voice goes; else the recording, written down after (hear-service.js).
   async function record(btn, live, tell = () => {}) {
     if (mic) { mic.stop(); return ""; }
     if (!canRecord()) { tell(t("This device can't record sound here."), { fix: true }); return ""; }
+    const tag = liveTag(lang, variety);
+    if (liveCan(tag) && !liveTold()) {
+      liveTold(true);
+      const yes = await confirmBox(t("Words as you speak"),
+        t("As you speak, your words appear on the screen. To write them down, your voice goes to {0}, as with your keyboard's microphone. You can switch this off on the Conversation page: then Tamkeen records your answer and writes it down after you stop.", liveWhere()),
+        { ok: t("Show my words") });
+      if (!yes) liveOff(true);
+    }
+    if (liveCan(tag)) {
+      const said = await recordLive(btn, live, tell, tag);
+      if (said !== null) return said;
+    }
     if (!hearInfo().can) { noHearing(); return ""; }
     stopSaying();
     let me;
@@ -750,6 +774,31 @@ export function conversePanel2(box, lang, { classic } = {}) {
       if (live()) tell(e.message || String(e), { fix: true, settings: !e.slow });
       return "";
     } finally { btn.dataset.state = "idle"; btn.disabled = false; }
+  }
+  /** One answer heard live in language `tag`, its words shown with `tell` as they come. Its text ("" when nothing came
+   * of it, said with `tell`), or null when this device can't hear live after all (then it is recorded instead). */
+  async function recordLive(btn, live, tell, tag) {
+    stopSaying();
+    let me;
+    try { me = mic = await liveListen(tag, (words) => { if (live() && words) tell(words); }); } catch { liveMissing(tag); return null; }
+    btn.dataset.state = "rec";
+    tell(t("Listening… press the microphone again when you have finished."));
+    const { text, problem } = await me.done;
+    if (mic === me) mic = null;
+    btn.dataset.state = "idle";
+    if (!live()) return "";
+    if (problem === "mic") { tell(t("Tamkeen needs permission to use the microphone to hear you."), { fix: true }); return ""; }
+    if (problem === "network") { tell(t("No connection: words as you speak need the internet. Type it instead, or try again."), { fix: true }); return ""; }
+    if (problem) {
+      // (this language can't be heard live here: from now on it is recorded and written down, or typed)
+      liveMissing(tag);
+      tell(hearInfo().can ? t("This device can't show this language as you speak. Press the microphone again to record your answer instead.")
+        : t("This device can't write down this language as you speak."), { fix: true });
+      return "";
+    }
+    if (!text) { tell(t("I couldn't hear you. Try again, a little closer to the microphone."), { fix: true }); return ""; }
+    tell("");
+    return text;
   }
   /** Fill `el` with a spoken answer's progress or problem (see record): a spinner while `busy`; "Type it instead"
    * (`onType`) and a way to Settings → Listening & transcripts when it went wrong. Empty `msg` clears it. */
