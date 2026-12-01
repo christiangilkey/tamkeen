@@ -1,0 +1,6 @@
+# Three lines on the first visit (components/firstlines.js, prototype first_lines).
+106d4af9	อะไรอยู่ตรงไหน
+cc67acb6	แตะที่ใดก็ได้เพื่อเริ่ม
+e6b2b993	เล่นเกมที่นี่
+fd2dfdfb	หาคำศัพท์ที่นี่
+0972c672	จัดการคำศัพท์ที่นี่

@@ -1,0 +1,6 @@
+# Three lines on the first visit (components/firstlines.js, prototype first_lines).
+106d4af9	どこに何があるか
+cc67acb6	どこかをタップして始める
+e6b2b993	ここでゲーム
+fd2dfdfb	ここで単語を集める
+0972c672	ここで単語を管理

@@ -717,6 +717,23 @@ used**, so the new default models have never answered a real lookup: press "Test
   with Arabic picked, the offer once the third box is answered.
 - Tests: 124 JS (`tests/js/wordlists.test.mjs` is new), 141 pytest.
 
+### Three lines on the first visit (prototype `first_lines`, 2026-12-01; side chat "Tamkeen onboarding review for new users")
+- The owner (2026-12-01): many users leave during onboarding and "a common consensus is that it's overwhelming"; instead
+  of "flooding them with boxes on sections showing them what things do", "3 lines": Vocab "Manage words here", Content
+  "Get words here", Games "Play games here".
+- `web/js/components/firstlines.js`: the first time the Games screen (#/) shows on a device (localStorage
+  `tamkeenFirstLines`), once no popup is up, everything but the tab bar dims and three lines run from short labels to the
+  Games, Content and Vocab tabs (the phones' and web app's bottom bar, or the computer's top bar), one row apart so no
+  line crosses a label; mirrored right to left. One tap anywhere closes it; a tap on a tab also opens that tab; a tap on
+  the dim presses nothing under it. Styles: `.first-lines` / `.fl-*` in app.css (always-dark dim, `--media-ink`).
+- With the prototype on, Games, Content, Vocab and Friends don't open their guides by themselves (`tour.js`
+  `QUIET_START`); the "?" still shows each, and the reviewer's one tip stays. Settings' "Show the guides again"
+  (`resetTours`) shows the lines again too.
+- Translations: `tools/i18n/tr/*/277-first-lines.txt`. Checked at 390x844 (English, Arabic) and 1280x800 (dark, light);
+  with the prototype off everything is as before.
+- The research, today's first-run map and the proposed trimmed first run (decision pictures): side-session notes
+  `local_baaec0af-…/onboarding-v2/`.
+
 ### Seen words by dictionary form, and the XP popup's multiplier (2026-10-11; on main, NOT committed, NOT released)
 Built in the chat "Parser XP display and word tracking". Checked in a desktop preview and a phone-size preview
 (launch configs `tamkeen-seen-words` 8805, `tamkeen-seen-words-phone` 8806; the phone one read the dictionaries

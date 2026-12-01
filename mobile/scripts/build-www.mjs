@@ -246,6 +246,7 @@ const SHARED = [
   "js/filedrop.js",
   "js/components/troubleshoot.js",
   "js/components/tour.js",
+  "js/components/firstlines.js", // (three lines on the first visit)
   "js/components/guideart.js",
   "js/components/helpbutton.js",
   "js/chatnotify.js",

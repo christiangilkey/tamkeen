@@ -1,0 +1,6 @@
+# Three lines on the first visit (components/firstlines.js, prototype first_lines).
+106d4af9	أين تجد كل شيء
+cc67acb6	المس أي مكان للبدء
+e6b2b993	العب هنا
+fd2dfdfb	اجمع الكلمات من هنا
+0972c672	رتّب كلماتك هنا

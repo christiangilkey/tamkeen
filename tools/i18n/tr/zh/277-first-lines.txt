@@ -1,0 +1,6 @@
+# Three lines on the first visit (components/firstlines.js, prototype first_lines).
+106d4af9	各功能在哪里
+cc67acb6	点按任意位置开始
+e6b2b993	在这里玩游戏
+fd2dfdfb	在这里获取单词
+0972c672	在这里管理单词

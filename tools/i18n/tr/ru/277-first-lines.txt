@@ -1,0 +1,6 @@
+# Three lines on the first visit (components/firstlines.js, prototype first_lines).
+106d4af9	Что где
+cc67acb6	Коснитесь где угодно, чтобы начать
+e6b2b993	Играйте здесь
+fd2dfdfb	Берите слова здесь
+0972c672	Управляйте словами здесь

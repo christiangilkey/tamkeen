@@ -6785,6 +6785,31 @@
   "f": "web/js/components/favbutton.js"
  },
  {
+  "id": "e6b2b993",
+  "k": "Play games here",
+  "f": "web/js/components/firstlines.js"
+ },
+ {
+  "id": "fd2dfdfb",
+  "k": "Get words here",
+  "f": "web/js/components/firstlines.js"
+ },
+ {
+  "id": "0972c672",
+  "k": "Manage words here",
+  "f": "web/js/components/firstlines.js"
+ },
+ {
+  "id": "106d4af9",
+  "k": "What's where",
+  "f": "web/js/components/firstlines.js"
+ },
+ {
+  "id": "cc67acb6",
+  "k": "Tap anywhere to start",
+  "f": "web/js/components/firstlines.js"
+ },
+ {
   "id": "70afe9ef",
   "k": "Dismiss",
   "f": "web/js/components/fixit.js"
