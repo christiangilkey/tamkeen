@@ -4900,6 +4900,11 @@
   "f": "web/js/components/conversepanel2.js"
  },
  {
+  "id": "3631daa6",
+  "k": "Or download Tamkeen's own listening model in the same place: it writes down what you say on this device, with no key, and your voice never leaves it.",
+  "f": "web/js/components/conversepanel2.js"
+ },
+ {
   "id": "6c2bb735",
   "k": "Reply",
   "f": "web/js/components/conversepanel2.js"
@@ -9408,6 +9413,91 @@
   "id": "90e250a5",
   "k": "It hasn't been saved and can't be recovered.",
   "f": "web/js/components/listenbox.js"
+ },
+ {
+  "id": "b99bc885",
+  "k": "Whisper large-v3-turbo: the closest to the computer's own transcripts (Arabic and Spanish). Needs a recent phone or computer with fast graphics.",
+  "f": "web/js/components/localsttpanel.js"
+ },
+ {
+  "id": "f297ed74",
+  "k": "Whisper small: good for Spanish and similar languages; about four times as many Arabic words wrong as Best.",
+  "f": "web/js/components/localsttpanel.js"
+ },
+ {
+  "id": "b3bdce3e",
+  "k": "Whisper small, for devices without fast graphics: slower, the same words as Better.",
+  "f": "web/js/components/localsttpanel.js"
+ },
+ {
+  "id": "71699f2c",
+  "k": "Whisper base: quick and small, for European languages only (it writes half of Arabic wrong).",
+  "f": "web/js/components/localsttpanel.js"
+ },
+ {
+  "id": "50a1d248",
+  "k": "{0} ({1} MB)",
+  "f": "web/js/components/localsttpanel.js"
+ },
+ {
+  "id": "8fdd8f84",
+  "k": "Listening on this device",
+  "f": "web/js/components/localsttpanel.js"
+ },
+ {
+  "id": "727fdc30",
+  "k": "Tamkeen's own listening model writes down what you say in Conversation, with no key and no computer, and your voice never leaves this device. It is downloaded once and kept until you remove it.",
+  "f": "web/js/components/localsttpanel.js"
+ },
+ {
+  "id": "cbf52e78",
+  "k": "On this device: {0}.",
+  "f": "web/js/components/localsttpanel.js"
+ },
+ {
+  "id": "0fe1e93c",
+  "k": "It writes about {0} seconds of speech per second here.",
+  "f": "web/js/components/localsttpanel.js"
+ },
+ {
+  "id": "c0adea78",
+  "k": "That is slow for this device: {0} would keep up better.",
+  "f": "web/js/components/localsttpanel.js"
+ },
+ {
+  "id": "718a3677",
+  "k": "Choose another size",
+  "f": "web/js/components/localsttpanel.js"
+ },
+ {
+  "id": "3c3fd9af",
+  "k": "Removed from this device.",
+  "f": "web/js/components/localsttpanel.js"
+ },
+ {
+  "id": "45962f79",
+  "k": "Download {0}",
+  "f": "web/js/components/localsttpanel.js"
+ },
+ {
+  "id": "e49c76d8",
+  "k": "suggested for this device",
+  "f": "web/js/components/localsttpanel.js"
+ },
+ {
+  "id": "e8ba5393",
+  "k": "Downloading… keep this page open.",
+  "f": "web/js/components/localsttpanel.js"
+ },
+ {
+  "id": "e0e0d2bf",
+  "k": "Ready: the next thing you say in Conversation is written down on this device.",
+  "f": "web/js/components/localsttpanel.js"
+ },
+ {
+  "id": "ef78b1d0",
+  "k": "The download stopped: {0}",
+  "f": "web/js/components/localsttpanel.js"
  },
  {
   "id": "a70803bd",
@@ -27583,6 +27673,31 @@
   "id": "112eab9b",
   "k": "This Thai reading table is from a different version of the app.",
   "f": "web/js/lexicon/thai.js"
+ },
+ {
+  "id": "77003d07",
+  "k": "Best",
+  "f": "web/js/localstt.js"
+ },
+ {
+  "id": "8db6a2f1",
+  "k": "Fast",
+  "f": "web/js/localstt.js"
+ },
+ {
+  "id": "23dc9f32",
+  "k": "Couldn't write it down.",
+  "f": "web/js/localstt.js"
+ },
+ {
+  "id": "ed022e29",
+  "k": "No listening model on this device yet.",
+  "f": "web/js/localstt.js"
+ },
+ {
+  "id": "d46ff1a1",
+  "k": "This size doesn't work on this device. Choose another in Settings → Listening & transcripts.",
+  "f": "web/js/localstt.js"
  },
  {
   "id": "8d5aac96",

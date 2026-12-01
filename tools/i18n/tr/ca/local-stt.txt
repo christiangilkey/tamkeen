@@ -1,0 +1,23 @@
+3631daa6	O descarrega al mateix lloc el model d'escolta de Tamkeen: escriu el que dius en aquest dispositiu, sense clau, i la teva veu no en surt mai.
+b99bc885	Whisper large-v3-turbo: el més semblant a les transcripcions de l'ordinador (àrab i castellà). Necessita un telèfon o ordinador recent amb gràfics ràpids.
+f297ed74	Whisper small: bo per al castellà i llengües semblants; unes quatre vegades més paraules àrabs malament que Millor.
+b3bdce3e	Whisper small, per a dispositius sense gràfics ràpids: més lent, les mateixes paraules que Bo.
+71699f2c	Whisper base: ràpid i petit, només per a llengües europees (escriu malament la meitat de l'àrab).
+50a1d248	{0} ({1} MB)
+8fdd8f84	Escolta en aquest dispositiu
+727fdc30	El model d'escolta de Tamkeen escriu el que dius a Conversa, sense clau i sense ordinador, i la teva veu no surt mai d'aquest dispositiu. Es descarrega un cop i s'hi queda fins que el treguis.
+cbf52e78	En aquest dispositiu: {0}.
+0fe1e93c	Escriu uns {0} segons de parla per segon aquí.
+c0adea78	És lent per a aquest dispositiu: {0} aniria millor.
+718a3677	Tria una altra mida
+3c3fd9af	Tret d'aquest dispositiu.
+45962f79	Descarrega {0}
+e49c76d8	recomanat per a aquest dispositiu
+e8ba5393	Descarregant… deixa aquesta pàgina oberta.
+e0e0d2bf	A punt: el que diguis a Conversa s'escriurà en aquest dispositiu.
+ef78b1d0	La descàrrega s'ha aturat: {0}
+77003d07	Millor
+8db6a2f1	Ràpid
+23dc9f32	No s'ha pogut escriure.
+ed022e29	Encara no hi ha model d'escolta en aquest dispositiu.
+d46ff1a1	Aquesta mida no funciona en aquest dispositiu. Tria'n una altra a Configuració → Escolta i transcripcions.

@@ -12,7 +12,7 @@
 // What the AI is told, and the rules, are in converse2.js (on top of converse.js). DLI students' Mock OPI opens the
 // first version's screens (`classic`), unchanged.
 
-import { api, buzz, esc, h, state, toast } from "../app.js";
+import { api, buzz, esc, h, platform, state, toast } from "../app.js";
 import { icon } from "../icons.js";
 import { UI_LANGUAGES, t, uiLanguage } from "../i18n.js";
 import { langAttrs, langInfo, setLang, vocabFromDefinition, wordRanges } from "../languages.js";
@@ -67,6 +67,8 @@ const aiReady = () => !noAi() && !!definerConfig().key;
 const AI_WAIT_MS = 15000;     // a warm-up, a hint, the summary
 const TURN_WAIT_MS = 30000;   // the opening line and each reply (a longer prompt, and someone's answer is waiting)
 const HEAR_WAIT_MS = 25000;   // writing down a spoken message
+const LOCAL_WAIT_MS = 120000; // the same on this device (prototype local_stt): a slower phone, and the model to load first
+const hearWait = (lang) => (hearInfo(lang).local ? LOCAL_WAIT_MS : HEAR_WAIT_MS);
 /** `p`, or a "took too long" failure after `ms`. (The request itself may still finish; its answer is then ignored.) */
 function timed(p, ms) {
   let timer;
@@ -204,7 +206,7 @@ export function conversePanel2(box, lang, { classic } = {}) {
   /** "Say it": the learner says `line`; a pronunciation score with an Azure key, else how close it was. */
   function sayItTool(line, out, live) {
     const score = scorer({ text: line, lang, dialect: lang === "ar" ? variety : "" });
-    if (!canRecord() || (!score && !hearInfo().can)) return null;
+    if (!canRecord() || (!score && !hearInfo(lang).can)) return null;
     const b = tool("mic", "Say it", null, "cv2-say");
     b.dataset.state = "idle";
     b.onclick = async () => {
@@ -229,7 +231,7 @@ export function conversePanel2(box, lang, { classic } = {}) {
           return;
         }
         out.append(h(`<span class="cv2-verdict"><span class="spinner" aria-hidden="true"></span> <span>Writing down what you said…</span></span>`));
-        const { text } = await timed(hear(blob, lang), HEAR_WAIT_MS);
+        const { text } = await timed(hear(blob, lang), hearWait(lang));
         if (!live()) return;
         out.innerHTML = "";
         const c = closeness(text, line, lang);
@@ -749,7 +751,7 @@ export function conversePanel2(box, lang, { classic } = {}) {
       const said = await recordLive(btn, live, tell, tag);
       if (said !== null) return said;
     }
-    if (!hearInfo().can) { noHearing(); return ""; }
+    if (!hearInfo(lang).can) { noHearing(); return ""; }
     stopSaying();
     let me;
     try { me = mic = await listen({ onLevel: (v) => btn.style.setProperty("--level", String(v)) }); } catch (e) { tell(e.message || String(e), { fix: true }); return ""; }
@@ -765,7 +767,7 @@ export function conversePanel2(box, lang, { classic } = {}) {
     btn.disabled = true;
     tell(t("Writing down what you said…"), { busy: true });
     try {
-      const { text } = await timed(hear(blob, lang), HEAR_WAIT_MS);
+      const { text } = await timed(hear(blob, lang), hearWait(lang));
       if (!live()) return "";
       if (!text) { tell(t("I couldn't hear you. Try again, a little closer to the microphone."), { fix: true }); return ""; }
       tell("");
@@ -792,7 +794,7 @@ export function conversePanel2(box, lang, { classic } = {}) {
     if (problem) {
       // (this language can't be heard live here: from now on it is recorded and written down, or typed)
       liveMissing(tag);
-      tell(hearInfo().can ? t("This device can't show this language as you speak. Press the microphone again to record your answer instead.")
+      tell(hearInfo(lang).can ? t("This device can't show this language as you speak. Press the microphone again to record your answer instead.")
         : t("This device can't write down this language as you speak."), { fix: true });
       return "";
     }
@@ -822,7 +824,9 @@ export function conversePanel2(box, lang, { classic } = {}) {
       <p>Your keyboard has a microphone of its own: tap the reply box, then the microphone on the keyboard, and speak.</p>
       <p>Tamkeen can also write down what you say with an online service and your own key
         (<strong>Settings → Listening &amp; transcripts</strong>). On a computer, the desktop app does it by itself, and your voice never leaves it.</p>
+      <p class="cv2-local-offer" hidden>Or download Tamkeen's own listening model in the same place: it writes down what you say on this device, with no key, and your voice never leaves it.</p>
       <div class="row"><a class="btn" href="#/settings?s=listening">Open Settings</a><button type="button" class="primary">OK</button></div></div>`));
+    m.body.querySelector(".cv2-local-offer").hidden = !(feature("local_stt") && platform !== "desktop");
     m.body.querySelector("button").onclick = m.close;
     m.body.querySelector("a").onclick = () => m.close();
   }

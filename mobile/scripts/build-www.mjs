@@ -226,6 +226,8 @@ const SHARED = [
   "js/rails/ar.js",
   "js/rails/ar-lev.js",
   "js/understand.js",
+  "js/localstt.js",                  // (listening on this device: Whisper in the page, prototype local_stt)
+  "js/localstt-worker.js",
   "vendor/transformers/transformers.min.js",
   "vendor/transformers/ort-wasm-simd-threaded.jsep.mjs",
   "js/hearmic.js",
@@ -285,6 +287,7 @@ const SHARED = [
   "js/stt.js",
   "js/sttjob.js",
   "js/components/sttsetup.js",
+  "js/components/localsttpanel.js",
   "js/components/ownmodel.js",
   "js/components/onboarding.js",
   "js/commonwords.js",

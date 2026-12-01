@@ -1,0 +1,23 @@
+3631daa6	Oder lade dort Tamkeens eigenes Hörmodell herunter: Es schreibt auf diesem Gerät auf, was du sagst, ohne Schlüssel, und deine Stimme verlässt es nie.
+b99bc885	Whisper large-v3-turbo: am nächsten an den Transkripten des Computers (Arabisch und Spanisch). Braucht ein neueres Handy oder einen Computer mit schneller Grafik.
+f297ed74	Whisper small: gut für Spanisch und ähnliche Sprachen; etwa viermal so viele arabische Wörter falsch wie Beste.
+b3bdce3e	Whisper small für Geräte ohne schnelle Grafik: langsamer, dieselben Wörter wie Besser.
+71699f2c	Whisper base: schnell und klein, nur für europäische Sprachen (es schreibt die Hälfte des Arabischen falsch).
+50a1d248	{0} ({1} MB)
+8fdd8f84	Hören auf diesem Gerät
+727fdc30	Tamkeens eigenes Hörmodell schreibt auf, was du in Gesprächen sagst, ohne Schlüssel und ohne Computer, und deine Stimme verlässt dieses Gerät nie. Es wird einmal heruntergeladen und bleibt, bis du es entfernst.
+cbf52e78	Auf diesem Gerät: {0}.
+0fe1e93c	Es schreibt hier etwa {0} Sekunden Sprache pro Sekunde.
+c0adea78	Das ist langsam für dieses Gerät: {0} käme besser mit.
+718a3677	Andere Größe wählen
+3c3fd9af	Von diesem Gerät entfernt.
+45962f79	{0} herunterladen
+e49c76d8	für dieses Gerät empfohlen
+e8ba5393	Wird heruntergeladen … lass diese Seite offen.
+e0e0d2bf	Bereit: Was du als Nächstes im Gespräch sagst, wird auf diesem Gerät aufgeschrieben.
+ef78b1d0	Der Download wurde abgebrochen: {0}
+77003d07	Beste
+8db6a2f1	Schnell
+23dc9f32	Es konnte nicht aufgeschrieben werden.
+ed022e29	Noch kein Hörmodell auf diesem Gerät.
+d46ff1a1	Diese Größe funktioniert auf diesem Gerät nicht. Wähle eine andere unter Einstellungen → Hören und Transkripte.

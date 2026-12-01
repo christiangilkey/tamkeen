@@ -1,0 +1,23 @@
+3631daa6	O i-download didto ang kaugalingong modelo sa pagpaminaw sa Tamkeen: isulat niini ang imong isulti niini nga device, walay key, ug ang imong tingog dili mobiya niini.
+b99bc885	Whisper large-v3-turbo: ang labing duol sa mga transcript sa kompyuter (Arabic ug Spanish). Nagkinahanglan og bag-ong telepono o kompyuter nga paspas og graphics.
+f297ed74	Whisper small: maayo alang sa Spanish ug susamang pinulongan; mga upat ka pilo nga mas daghang sayop nga pulong sa Arabic kaysa Labing maayo.
+b3bdce3e	Whisper small, alang sa mga device nga walay paspas nga graphics: mas hinay, parehas nga mga pulong sa Mas maayo.
+71699f2c	Whisper base: paspas ug gamay, alang lang sa mga pinulongan sa Europe (masayop niini ang katunga sa Arabic).
+50a1d248	{0} ({1} MB)
+8fdd8f84	Pagpaminaw niini nga device
+727fdc30	Ang kaugalingong modelo sa pagpaminaw sa Tamkeen magsulat sa imong isulti sa Panag-istorya, walay key ug walay kompyuter, ug ang imong tingog dili mobiya niini nga device. I-download kini kausa ug magpabilin hangtod nimo kuhaon.
+cbf52e78	Niini nga device: {0}.
+0fe1e93c	Makasulat kini og mga {0} ka segundo nga sinultihan matag segundo dinhi.
+c0adea78	Hinay kini alang niini nga device: mas makaapas ang {0}.
+718a3677	Pili og laing gidak-on
+3c3fd9af	Gikuha na niini nga device.
+45962f79	I-download ang {0}
+e49c76d8	girekomenda alang niini nga device
+e8ba5393	Nag-download… ayaw sirad-i kini nga panid.
+e0e0d2bf	Andam na: ang sunod nimong isulti sa Panag-istorya isulat niini nga device.
+ef78b1d0	Mihunong ang pag-download: {0}
+77003d07	Labing maayo
+8db6a2f1	Paspas
+23dc9f32	Wala kini masulat.
+ed022e29	Wala pay modelo sa pagpaminaw niini nga device.
+d46ff1a1	Dili mogana kini nga gidak-on niini nga device. Pili og lain sa Settings → Pagpaminaw ug mga transcript.

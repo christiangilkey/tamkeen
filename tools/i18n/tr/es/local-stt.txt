@@ -1,0 +1,23 @@
+3631daa6	O descarga en el mismo sitio el modelo de escucha de Tamkeen: escribe lo que dices en este dispositivo, sin clave, y tu voz nunca sale de él.
+b99bc885	Whisper large-v3-turbo: el más parecido a las transcripciones del ordenador (árabe y español). Necesita un teléfono u ordenador reciente con gráficos rápidos.
+f297ed74	Whisper small: bueno para el español y lenguas parecidas; unas cuatro veces más palabras en árabe mal que Mejor.
+b3bdce3e	Whisper small, para dispositivos sin gráficos rápidos: más lento, las mismas palabras que Bueno.
+71699f2c	Whisper base: rápido y pequeño, solo para lenguas europeas (escribe mal la mitad del árabe).
+50a1d248	{0} ({1} MB)
+8fdd8f84	Escucha en este dispositivo
+727fdc30	El modelo de escucha de Tamkeen escribe lo que dices en Conversación, sin clave y sin ordenador, y tu voz nunca sale de este dispositivo. Se descarga una vez y se queda hasta que lo quites.
+cbf52e78	En este dispositivo: {0}.
+0fe1e93c	Escribe unos {0} segundos de habla por segundo aquí.
+c0adea78	Es lento para este dispositivo: {0} iría mejor.
+718a3677	Elegir otro tamaño
+3c3fd9af	Quitado de este dispositivo.
+45962f79	Descargar {0}
+e49c76d8	recomendado para este dispositivo
+e8ba5393	Descargando… deja esta página abierta.
+e0e0d2bf	Listo: lo próximo que digas en Conversación se escribe en este dispositivo.
+ef78b1d0	La descarga se detuvo: {0}
+77003d07	Mejor
+8db6a2f1	Rápido
+23dc9f32	No se pudo escribir.
+ed022e29	Aún no hay modelo de escucha en este dispositivo.
+d46ff1a1	Este tamaño no funciona en este dispositivo. Elige otro en Ajustes → Escucha y transcripciones.

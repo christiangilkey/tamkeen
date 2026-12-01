@@ -1,0 +1,23 @@
+3631daa6	Ou baixe no mesmo lugar o modelo de escuta do Tamkeen: ele escreve o que você diz neste aparelho, sem chave, e sua voz nunca sai dele.
+b99bc885	Whisper large-v3-turbo: o mais próximo das transcrições do computador (árabe e espanhol). Precisa de um celular ou computador recente com gráficos rápidos.
+f297ed74	Whisper small: bom para espanhol e línguas parecidas; cerca de quatro vezes mais palavras em árabe erradas que Melhor de todos.
+b3bdce3e	Whisper small, para aparelhos sem gráficos rápidos: mais lento, as mesmas palavras que Melhor.
+71699f2c	Whisper base: rápido e pequeno, só para línguas europeias (erra metade do árabe).
+50a1d248	{0} ({1} MB)
+8fdd8f84	Escuta neste aparelho
+727fdc30	O modelo de escuta do Tamkeen escreve o que você diz em Conversa, sem chave e sem computador, e sua voz nunca sai deste aparelho. Ele é baixado uma vez e fica até você removê-lo.
+cbf52e78	Neste aparelho: {0}.
+0fe1e93c	Ele escreve cerca de {0} segundos de fala por segundo aqui.
+c0adea78	Está lento para este aparelho: {0} acompanharia melhor.
+718a3677	Escolher outro tamanho
+3c3fd9af	Removido deste aparelho.
+45962f79	Baixar {0}
+e49c76d8	sugerido para este aparelho
+e8ba5393	Baixando… mantenha esta página aberta.
+e0e0d2bf	Pronto: o que você disser a seguir em Conversa será escrito neste aparelho.
+ef78b1d0	O download parou: {0}
+77003d07	Melhor de todos
+8db6a2f1	Rápido
+23dc9f32	Não foi possível escrever.
+ed022e29	Ainda não há modelo de escuta neste aparelho.
+d46ff1a1	Este tamanho não funciona neste aparelho. Escolha outro em Configurações → Escuta e transcrições.

@@ -1,0 +1,23 @@
+3631daa6	O i-download doon ang sariling modelo ng pakikinig ng Tamkeen: isinusulat nito ang sinasabi mo sa device na ito, walang key, at hindi umaalis ang boses mo rito.
+b99bc885	Whisper large-v3-turbo: pinakamalapit sa mga transcript ng computer (Arabic at Spanish). Kailangan ng bagong telepono o computer na mabilis ang graphics.
+f297ed74	Whisper small: mahusay para sa Spanish at mga katulad na wika; mga apat na beses na mas maraming maling salitang Arabic kaysa Pinakamahusay.
+b3bdce3e	Whisper small, para sa mga device na walang mabilis na graphics: mas mabagal, parehong mga salita ng Mas mahusay.
+71699f2c	Whisper base: mabilis at maliit, para lang sa mga wika sa Europe (mali ang kalahati ng Arabic).
+50a1d248	{0} ({1} MB)
+8fdd8f84	Pakikinig sa device na ito
+727fdc30	Isinusulat ng sariling modelo ng pakikinig ng Tamkeen ang sinasabi mo sa Usapan, walang key at walang computer, at hindi umaalis ang boses mo sa device na ito. Isang beses itong ida-download at mananatili hanggang alisin mo.
+cbf52e78	Sa device na ito: {0}.
+0fe1e93c	Nakakasulat ito ng mga {0} segundong pananalita bawat segundo rito.
+c0adea78	Mabagal ito para sa device na ito: mas makakasabay ang {0}.
+718a3677	Pumili ng ibang laki
+3c3fd9af	Inalis na sa device na ito.
+45962f79	I-download ang {0}
+e49c76d8	iminumungkahi para sa device na ito
+e8ba5393	Nagda-download… huwag isara ang pahinang ito.
+e0e0d2bf	Handa na: isusulat sa device na ito ang susunod mong sasabihin sa Usapan.
+ef78b1d0	Huminto ang pag-download: {0}
+77003d07	Pinakamahusay
+8db6a2f1	Mabilis
+23dc9f32	Hindi ito naisulat.
+ed022e29	Wala pang modelo ng pakikinig sa device na ito.
+d46ff1a1	Hindi gumagana ang laking ito sa device na ito. Pumili ng iba sa Settings → Pakikinig at mga transcript.

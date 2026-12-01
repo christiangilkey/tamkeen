@@ -2180,6 +2180,11 @@ button.big, .btn.big { min-height: 44px; padding: var(--s-12) var(--s-24); font-
 .stt-bar.own { background: var(--teal); }
 .stt-bar.cloud { background: color-mix(in srgb, var(--ink-2) 60%, var(--surface)); }
 .stt-bar-val { font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
+/* Listening on this device (prototype local_stt, components/localsttpanel.js): one size per row, its note under it */
+.stt-local-body { margin-top: var(--s-16); }
+.stt-local-choice { display: grid; grid-template-columns: auto 1fr; column-gap: var(--s-8); align-items: baseline; cursor: pointer; }
+.stt-local-choice .small { grid-column: 2; color: var(--ink-2); line-height: var(--lh-text); }
+.stt-local-body progress { width: 100%; }
 .stt-own-note { margin: var(--s-8) 0 0; font-size: var(--fs-12); color: var(--ink-2); line-height: var(--lh-text); }
 .stt-own-do { display: flex; gap: var(--s-8); align-items: flex-start; margin: var(--s-12) 0 0; padding-top: var(--s-12); border-top: 1px solid var(--line); font-size: var(--fs-14); line-height: var(--lh-text); }
 .stt-own-do .ic { color: var(--teal); margin-top: 1px; }

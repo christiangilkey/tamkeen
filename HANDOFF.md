@@ -9067,6 +9067,20 @@ and the eight topic chats (`ar.guided`, `ar.topics`); its checks look for لو w
 ومع ذلك…, and its word targets are about 30% lower than Spanish's (prefixes and pronouns are joined on). هذا/ذلك after
 مع، بعد، قبل، رغم (ومع ذلك "however") is never touched.
 
+**Words as you speak, and listening on this device (2026-11-30).** Conversation's microphone (conversepanel2 `record`)
+tries, in order: live words (`livehear.js`: the browser's SpeechRecognition in the web app, TamkeenSpeech `liveStart`
+on the phones: SpeechPlugin.java's SpeechRecognizer with partial results, SpeechPlugin.swift's SFSpeechRecognizer;
+none in the desktop app; told once where the voice goes, a switch on the hub; a language a device can't hear live is
+remembered in localStorage `liveWordsMissing` and recorded instead), then the recording written down by
+`hear-service.js` (desktop: its own model; phone/web: Tamkeen's own Whisper when downloaded, prototype `local_stt`,
+else the learner's Groq/OpenAI key). `localstt.js` runs Whisper in a worker (`localstt-worker.js`, Transformers.js 3.7.2,
+`onnx-community/whisper-*_timestamped`): Best = large-v3-turbo q4 (759 MB, WebGPU), Better = small q4 (299 MB, WebGPU)
+or q8 (249 MB, no WebGPU), Fast = base q8 (77 MB, not offered for Arabic). fp16/q4f16/int8 gave nonsense on WebGPU
+(measured on the owner's RTX 5070 Ti; numbers in the side-session notes, local-whisper-measurements.md), so none are
+used; two nonsense results in a row set that size aside. Settings → Listening & transcripts → "Listening on this
+device" (`components/localsttpanel.js`) says the size before downloading, shows the measured speed and removes it.
+Still to do for `local_stt`: episodes, videos and reels written on the device (sttjob.js pieces → `transcribeLocal`).
+
 **Which Spanish (the owner's decision 2 B, 2026-11-29).** Spanish learners pick Latin America (first, the default) or
 Spain on the hub, like Arabic's dialect picker (`converse2Spanish`: "es-419" / "es-ES"). The AI is told the language
 by that name (`languageName` in converse.js), and `BACKGROUND.es` in converse2.js says which forms to use and that the

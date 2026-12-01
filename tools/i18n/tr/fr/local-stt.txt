@@ -1,0 +1,23 @@
+3631daa6	Ou téléchargez au même endroit le modèle d'écoute de Tamkeen : il écrit ce que vous dites sur cet appareil, sans clé, et votre voix ne le quitte jamais.
+b99bc885	Whisper large-v3-turbo : le plus proche des transcriptions de l'ordinateur (arabe et espagnol). Demande un téléphone ou un ordinateur récent avec un processeur graphique rapide.
+f297ed74	Whisper small : bon pour l'espagnol et les langues proches ; environ quatre fois plus de mots arabes faux que Le meilleur.
+b3bdce3e	Whisper small, pour les appareils sans graphisme rapide : plus lent, les mêmes mots que Meilleur.
+71699f2c	Whisper base : rapide et léger, pour les langues européennes seulement (il écrit faux la moitié de l'arabe).
+50a1d248	{0} ({1} Mo)
+8fdd8f84	Écoute sur cet appareil
+727fdc30	Le modèle d'écoute de Tamkeen écrit ce que vous dites dans Conversation, sans clé et sans ordinateur, et votre voix ne quitte jamais cet appareil. Il est téléchargé une fois et reste jusqu'à ce que vous le supprimiez.
+cbf52e78	Sur cet appareil : {0}.
+0fe1e93c	Il écrit ici environ {0} secondes de parole par seconde.
+c0adea78	C'est lent pour cet appareil : {0} suivrait mieux.
+718a3677	Choisir une autre taille
+3c3fd9af	Supprimé de cet appareil.
+45962f79	Télécharger {0}
+e49c76d8	conseillé pour cet appareil
+e8ba5393	Téléchargement… gardez cette page ouverte.
+e0e0d2bf	Prêt : ce que vous direz ensuite dans Conversation sera écrit sur cet appareil.
+ef78b1d0	Le téléchargement s'est arrêté : {0}
+77003d07	Le meilleur
+8db6a2f1	Rapide
+23dc9f32	Impossible de l'écrire.
+ed022e29	Pas encore de modèle d'écoute sur cet appareil.
+d46ff1a1	Cette taille ne fonctionne pas sur cet appareil. Choisissez-en une autre dans Réglages → Écoute et transcriptions.

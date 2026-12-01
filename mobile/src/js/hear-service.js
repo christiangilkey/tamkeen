@@ -1,15 +1,22 @@
 // Phone and web app glue for hearing the learner (Library → Conversation): a spoken message is written
-// down by the online transcription service the learner set up (Settings → Listening & transcripts), with
-// their own key. Without one there is nothing here that can do it: the conversation says so and points to
-// the keyboard's own microphone instead.
+// down by Tamkeen's own listening model on this device when it has been downloaded (prototype local_stt,
+// localstt.js: the voice stays on the device), else by the online transcription service the learner set up
+// (Settings → Listening & transcripts), with their own key. Without either there is nothing here that can do it:
+// the conversation says so and points to the keyboard's own microphone instead.
 // (The computer has its own version of this file, which uses its transcription model.)
 
 import { STT_PROVIDERS, parseTranscription, sttConfig } from "./stt.js";
 import { postAudio } from "./transcribe-service.js";
 import { settings } from "./store.js";
+import { feature } from "./prototype.js";
+import { decodeTo16k, localLanguage, localTier, transcribeLocal } from "./localstt.js";
+
+/** Tamkeen's own model, downloaded here, for language `lang`? */
+const localFor = (lang) => feature("local_stt") && !!localTier() && (!lang || !!localLanguage(lang));
 
 /** Can a spoken message be written down here, and where: {can, local, provider}. */
-export function hearInfo() {
+export function hearInfo(lang = "") {
+  if (localFor(lang)) return { can: true, local: true, provider: "This device" };
   const cfg = sttConfig(settings);
   const can = !!cfg.key && !cfg.blocked;
   return { can, local: false, provider: can ? STT_PROVIDERS[cfg.provider].label : "" };
@@ -17,6 +24,10 @@ export function hearInfo() {
 
 /** Write down what was said in `blob` (a recording), in language `lang`: {text, local}. */
 export async function hear(blob, lang) {
+  if (localFor(lang)) {
+    const { text } = await transcribeLocal(await decodeTo16k(blob), lang);
+    return { text, local: true };
+  }
   const cfg = sttConfig(settings);
   const type = String(blob.type || "audio/webm").split(";")[0];
   const ext = /mp4|m4a|aac/.test(type) ? "m4a" : /ogg/.test(type) ? "ogg" : /wav/.test(type) ? "wav" : "webm";
