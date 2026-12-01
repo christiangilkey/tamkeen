@@ -1,0 +1,24 @@
+# streak_v2 (planned by hand in game/art-src/icon/plans/items_v2.py)
+SIZE 16 16
+A=#120c18
+B=#9a3e26
+C=#cc6e40
+D=#e09a34
+E=#f8c868
+F=#fff0b8
+......A.........
+.....AEA........
+.....AEDA...A...
+....AEEEA..ADA..
+....AEDEEAADDA..
+...AEEDCDADDDA..
+...AEDCCDDDDDA..
+..AEEDDDDDDCCA..
+.AEEDDCDDDCCCA..
+.AECEDDDEDBBCCA.
+.ADDCDCFFECBCCA.
+.ADDDDFFFFFCBCA.
+..ADDDFFFEECCA..
+...ADCCFFECCA...
+....ACCCCCCA....
+.....AAAAAA.....

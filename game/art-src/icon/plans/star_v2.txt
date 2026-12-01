@@ -1,0 +1,25 @@
+# star_v2 (planned by hand in game/art-src/icon/plans/items_v2.py)
+SIZE 16 16
+A=#120c18
+B=#8a5c16
+C=#b48420
+D=#d8aa30
+E=#f0cc4a
+F=#fce47c
+G=#fff6c0
+.......AA.......
+......AFFA......
+......AEFA......
+.....AEGFEA.....
+.AAAAAFFFEAAAAA.
+AFFGEFEDDEEDDEEA
+.AFEGFEEEEEEECA.
+..AFEEDEEEEECA..
+...AEDEEEEDDA...
+...AEEEEEDDDA...
+..AFEEEDDCDDDA..
+..AEEEDAADDDDA..
+.ADEDAA..AADCBA.
+.AEDA......ACCA.
+..AA........AA..
+................

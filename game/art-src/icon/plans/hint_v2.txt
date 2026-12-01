@@ -1,0 +1,27 @@
+# hint_v2 (planned by hand in game/art-src/icon/plans/items_v2.py)
+SIZE 16 16
+A=#120c18
+B=#24103a
+C=#3a1250
+D=#4e1c68
+E=#66208a
+F=#7e3aa0
+G=#f0cc4a
+H=#fce47c
+I=#fff6c0
+....AAAAAAAA....
+...AFEEEEEEDA...
+..AEEEEDEEDDEA..
+..AFEEIIHHEDCA..
+..AEEIIEDHHDDA..
+..AFDEDCCHHCCA..
+..ADFEDDHHDDDA..
+..AEEDCHHDDDBA..
+..AEDCDHHDDCCA..
+..ADDDDDDDCCCA..
+..AEDDDHGBCCCA..
+..AEDDDGGCCCCA..
+..ADDDCCCCCCCA..
+..ADCDCCCCCCCA..
+...ADCCCCBCCA...
+....AAAAAAAA....

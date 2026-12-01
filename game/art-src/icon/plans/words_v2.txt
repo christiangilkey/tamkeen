@@ -1,0 +1,28 @@
+# words_v2 (planned by hand in game/art-src/icon/plans/items_v2.py)
+SIZE 16 16
+A=#120c18
+B=#2c8458
+C=#7a2448
+D=#a8406a
+E=#d06e8e
+F=#d0c6ae
+G=#ece4cc
+H=#f0a2b6
+I=#fcf8ea
+J=#ffd2dc
+.....AAAAAAAAA..
+....AHEEHHEHEEA.
+....AHHHEJEEEEA.
+....AHHHEEEEEEA.
+..AAAHJEEEEDEEA.
+.AIIIIIIIIGEEDA.
+.AIIIIIGIIIECDA.
+.AIIIIIIIGIDCCA.
+.AIBIIIIIBIDDDA.
+.AIBBIIGBBIDDDA.
+.AGIBBBBBIFAAA..
+.AIIIIIIGGGA....
+.AIIIIBGGFGA....
+.AIGIIGGGGGA....
+.AIIIFGGGFGA....
+..AAAAAAAAA.....

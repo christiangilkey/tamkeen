@@ -1,0 +1,29 @@
+# raid_v2 (planned by hand in game/art-src/icon/plans/items_v2.py)
+SIZE 16 16
+A=#120c18
+B=#140a26
+C=#24103a
+D=#3a1250
+E=#4e1c68
+F=#66208a
+G=#7e3aa0
+H=#9a5ab8
+I=#b884d0
+J=#f0a2b6
+K=#fffaf2
+..A..........A..
+.AIA........AHA.
+.AIIA......AHHA.
+.AHHHA....AHGFA.
+.AHGGHAAAAGGGGA.
+.AGGFFEEFFFFFEA.
+AHFFFEEEFFFEFEEA
+AFFFFFFFFFEDEEEA
+AGFFJJEEEEJJEEEA
+.AFEJJJFEJJJEDA.
+.AFEDEDDEDECDDA.
+..AEFBBBBBBDCA..
+...AEEKCDKDDA...
+....ADDDDDDA....
+.....ADDDDA.....
+......AAAA......

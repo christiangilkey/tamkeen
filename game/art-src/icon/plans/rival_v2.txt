@@ -1,0 +1,29 @@
+# rival_v2 (planned by hand in game/art-src/icon/plans/items_v2.py)
+SIZE 16 16
+A=#120c18
+B=#1f7290
+C=#2a8ca2
+D=#44a8b4
+E=#72c6c6
+F=#7a2448
+G=#a8406a
+H=#d06e8e
+I=#f0a2b6
+J=#f0cc4a
+K=#fce47c
+................
+................
+.AA..........AA.
+AIIA........AEDA
+AIIIA......AEEEA
+.AIIHA.AA.AEDDA.
+..AHHHAKKAEDCA..
+...AHHGJJECDA...
+..AHHGAAAADDDA..
+.AHGGA....ADCCA.
+AHHGA......ACCCA
+AHFA........ACBA
+.AA..........AA.
+................
+................
+................

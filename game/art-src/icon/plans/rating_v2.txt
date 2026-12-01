@@ -1,0 +1,29 @@
+# rating_v2 (planned by hand in game/art-src/icon/plans/items_v2.py)
+SIZE 16 16
+A=#120c18
+B=#18587a
+C=#1f7290
+D=#2a8ca2
+E=#44a8b4
+F=#72c6c6
+G=#b4e6de
+H=#f0cc4a
+I=#f0fff8
+J=#fce47c
+K=#fff6c0
+................
+....A...........
+...AKA..........
+..AKJJA...AAA...
+.AKHHJHA.AIFGA..
+..AJJHA..AFGFA..
+.AJJAHHAAAGGFA..
+..AA.AEFDAGFFA..
+.....AFEEAIFFA..
+..AAAAEEEAFFDA..
+.ADFEAFDCAEFEA..
+.AEEDAFECAFFEA..
+.ADCBADDDAFEDA..
+.ADCCAECDAFEDA..
+..AAA.AAA.AAA...
+................
