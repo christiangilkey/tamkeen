@@ -241,16 +241,16 @@ function box(o) {
 const TABS = [["floor", "Floor"], ["wall", "Wall"], ["window", "Window"], ["pieces", "Furniture"]];
 
 /**
- * Put the Decorate button in the habitat and run the mode. `scene`: .habitat-scene; `section`: the habitat; `fixed()`:
+ * Put the Decorate button in the habitat and run the mode. `scene`: .habitat-scene; `bar`: where its button goes (the row above the scene); `section`: the habitat; `fixed()`:
  * what else stands in the room ([{ id, x, y, w }]: the old decorations out indoors, the trophy cabinet, the dresser,
  * the aquarium); `inRoom()`; `changed()` after any change. Returns { tick(), dispose() }.
  */
-export function mountDecor({ scene, section, canvas, game, fixed, inRoom, changed }) {
+export function mountDecor({ scene, bar, section, canvas, game, fixed, inRoom, changed }) {
   const open = h(`<button type="button" class="habitat-name cd-open" hidden></button>`);
   open.innerHTML = lineIcon("hammer", 18);
   open.title = t("Decorate");
   open.setAttribute("aria-label", t("Decorate"));
-  scene.append(open);
+  (bar || scene).append(open); // (in the row above the scene: the owner, 2026-11-30)
   let tray = null;
   let refocus = false; // (closed from the keyboard: the hammer gets the focus back once it shows)
   const oldPlaced = () => fixed().filter((o) => isIndoor(o.id));
