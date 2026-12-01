@@ -139,9 +139,9 @@ async function voiceOne(row, kind, s) {
 
 // ----- one calm message, never stacked -----
 let shown = null; // {text, el} of the message on screen
-function calm(text) {
+function calm(text, popup = true) {
   if (shown && shown.text === text && shown.el && shown.el.isConnected) return;
-  const el = toast(text, { timeout: 9000 });
+  const el = toast(text, { timeout: 9000, fix: popup }); // (popup false: a message only, never the fix popup over the page)
   shown = { text, el };
 }
 
@@ -150,8 +150,12 @@ const told = new Set(); // a voice that couldn't be made: said once per run, not
 /**
  * A function that says part ("word" or "sentence") of a card: (v, part) => Promise<{ended}>. It never
  * rejects. `playSnippet` is the page's player for cards with audio of their own (and their kept voices).
+ * `popup: false` (the games): a voice that can't be had is said in a message, never in the fix popup, which would
+ * cover the play (v0.83.2, a student on Safari on a Mac: "the 'review' button fully freezes the application"; with no
+ * voice for the study language the popup came up over the game, dimmed it, stopped the practice clock and took the
+ * keys, so the game looked frozen).
  */
-export function cardSayer(playSnippet) {
+export function cardSayer(playSnippet, { popup = true } = {}) {
   return async (v, part) => {
     try {
       return await sayCard(v, part, {
@@ -162,14 +166,14 @@ export function cardSayer(playSnippet) {
         onNote: (message) => {
           if (told.has(message)) return;
           told.add(message);
-          calm(`${message} This device's own voice is used meanwhile.`);
+          calm(`${message} This device's own voice is used meanwhile.`, popup);
         },
       });
     } catch (e) {
       if (e && e.nothing) return { ended: Promise.resolve() };  // no text behind a failed recording: nothing to say about it
       const message = e && e.message ? e.message : "This card can't be said on this device.";
       // A device without a voice for the language: said once, not again on every card of a review.
-      if (!(e && e.noVoice && told.has(message))) calm(message);
+      if (!(e && e.noVoice && told.has(message))) calm(message, popup);
       if (e && e.noVoice) told.add(message);
       return { ended: Promise.resolve() };
     }

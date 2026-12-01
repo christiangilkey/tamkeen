@@ -241,16 +241,16 @@ function box(o) {
 const TABS = [["floor", "Floor"], ["wall", "Wall"], ["window", "Window"], ["pieces", "Furniture"]];
 
 /**
- * Put the Decorate button in the habitat and run the mode. `scene`: .habitat-scene; `section`: the habitat; `fixed()`:
+ * Put the Decorate button in the habitat and run the mode. `scene`: .habitat-scene; `bar`: where its button goes (the row above the scene); `section`: the habitat; `fixed()`:
  * what else stands in the room ([{ id, x, y, w }]: the old decorations out indoors, the trophy cabinet, the dresser,
  * the aquarium); `inRoom()`; `changed()` after any change. Returns { tick(), dispose() }.
  */
-export function mountDecor({ scene, section, canvas, game, fixed, inRoom, changed }) {
+export function mountDecor({ scene, bar, section, canvas, game, fixed, inRoom, changed }) {
   const open = h(`<button type="button" class="habitat-name cd-open" hidden></button>`);
   open.innerHTML = lineIcon("hammer", 18);
   open.title = t("Decorate");
   open.setAttribute("aria-label", t("Decorate"));
-  scene.append(open);
+  (bar || scene).append(open); // (in the row above the scene: the owner, 2026-11-30)
   let tray = null;
   let refocus = false; // (closed from the keyboard: the hammer gets the focus back once it shows)
   const oldPlaced = () => fixed().filter((o) => isIndoor(o.id));
@@ -434,13 +434,13 @@ export function mountDecor({ scene, section, canvas, game, fixed, inRoom, change
       const mine = inTray(game);
       for (const { u, id } of mine) {
         const p = pieceById(id);
-        g.append(tile({ pic: artTag({ file: `cottage/${id}.png`, w: p.w, h: p.h }, 56), name: t(p.name), open: () => fromTray({ u }) }));
+        g.append(tile({ pic: artTag({ file: `cottage/${id}.png`, w: p.w, h: p.h }, 56), name: t(p.name), rarity: `cottage/${id}`, open: () => fromTray({ u }) }));
       }
       for (const d of Array.isArray(game.owned) ? game.owned : []) {
         if (!String(d).startsWith("decor/") || !isIndoor(d) || game.decor.some((x) => x.id === d)) continue;
         const it = itemById(d);
         if (!it) continue;
-        g.append(tile({ pic: artTag({ file: `${d}.png`, w: it.size, h: it.size }, 56), name: t(it.name), open: () => fromTray({ old: d }) }));
+        g.append(tile({ pic: artTag({ file: `${d}.png`, w: it.size, h: it.size }, 56), name: t(it.name), rarity: it, open: () => fromTray({ old: d }) }));
       }
       if (!g.children.length) {
         const none = h(`<p class="cd-none"></p>`);
@@ -453,7 +453,7 @@ export function mountDecor({ scene, section, canvas, game, fixed, inRoom, change
         const have = hasStyle(game, editing.tab, s.id);
         const sub = have ? "" : s.chapter ? t("Glyph chapter: {0}", t(chapterById(s.chapter).name)) : t("At Dory's");
         const pic = s.file ? artTag(styleArt(editing.tab, s), 56) : `<span class="cd-today">${t("Today's")}</span>`;
-        g.append(tile({ pic, name: t(s.name), sub, on: c[editing.tab] === s.id, open: have ? () => { setStyle(game, editing.tab, s.id); saveGame(); changed(); paint(); } : null }));
+        g.append(tile({ pic, name: t(s.name), sub, on: c[editing.tab] === s.id, rarity: `cottage/${s.id}`, open: have ? () => { setStyle(game, editing.tab, s.id); saveGame(); changed(); paint(); } : null }));
       }
     }
     tray.append(g);
@@ -535,7 +535,7 @@ export function carpenterStall(at, game, done, repaint) {
     const gift = Object.keys(CHAPTER_GIFTS).find((k) => CHAPTER_GIFTS[k] === p.id);
     const sub = gift ? (have ? t("Yours") : t("Glyph chapter: {0}", t(chapterById(gift).name)))
       : have >= p.max ? t("Yours") : amount("coins", p.price, (Number(game.coins) || 0) < p.price);
-    fg.append(tile({ pic: artTag({ file: `cottage/${p.id}.png`, w: p.w, h: p.h }, 56), name: t(p.name), sub,
+    fg.append(tile({ pic: artTag({ file: `cottage/${p.id}.png`, w: p.w, h: p.h }, 56), name: t(p.name), sub, rarity: `cottage/${p.id}`,
       count: p.max > 1 ? have : null, done: have >= p.max, open: !gift && have < p.max ? () => buyIt(p.id, t(p.name)) : null }));
   }
   furniture.append(fg);
@@ -546,7 +546,7 @@ export function carpenterStall(at, game, done, repaint) {
     for (const s of STYLES[part].slice(1)) {
       const have = hasStyle(game, part, s.id);
       const sub = have ? t("Yours") : s.chapter ? t("Glyph chapter: {0}", t(chapterById(s.chapter).name)) : amount("coins", s.price, (Number(game.coins) || 0) < s.price);
-      g.append(tile({ pic: artTag(styleArt(part, s), 56), name: t(s.name), sub, done: have,
+      g.append(tile({ pic: artTag(styleArt(part, s), 56), name: t(s.name), sub, done: have, rarity: `cottage/${s.id}`,
         open: !have && s.price ? () => buyIt(s.id, t(s.name)) : null }));
     }
     b.append(g);

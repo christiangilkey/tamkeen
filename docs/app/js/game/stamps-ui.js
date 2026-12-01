@@ -1,6 +1,7 @@
 // The daily stamps on screen (prototype "daily_stamps"; the rules are stamps.js, chests.js and rarity.js): a stamp button
-// in the corner of the cottage scene, the stamp card (it opens by itself once a day while today's stamp waits), opening
-// a Keepsake chest, the Chances sheet (the odds, published as the owner asked) and the spool shelf.
+// in the row above the cottage scene, the daily join moment (the first open of the day stamps the day with a short
+// animation of just the week's loop), the stamp card (the button's), opening a Keepsake chest, the Chances sheet (the
+// odds, published as the owner asked) and the spool shelf.
 //
 // Opening a chest: it drops in, rocks, and light leaks out under its lid, climbing the rarities' colours a note higher at
 // each step (the answer rolls' reveal does the same, reveal.js), then the lid bursts open and the keepsake rises out. A
@@ -14,17 +15,26 @@ import { icon as lineIcon } from "../icons.js";
 import { feature } from "../prototype.js";
 import { RARITIES, itemTier, rarityOf, thingById } from "./rarity.js";
 import { ODDS, PITY, PRICE, RIBBON, DUP, buyWithSpools, openChest, pityLeft, pool, shelf, spools } from "./chests.js";
-import { MILESTONES, MONTH, WEEK, card, noteTime, pastPieces, stamp } from "./stamps.js";
+import { MILESTONES, MONTH, WEEK, card as cardAt, noteTime, pastPieces, ready, stamp } from "./stamps.js";
 import { grantView } from "./lootview.js";
 import { icon } from "./render.js";
 import { art } from "./screenparts.js";
 import { sheet } from "./info.js";
 import { itemById } from "./data.js";
 import { equip, fits } from "./rules.js";
-import { saveGame } from "./game.js";
+import { onGame, saveGame } from "./game.js";
 
 const ART = new URL("../../game-art/", import.meta.url).href;
 const SHOWN_KEY = "tamkeen.stamps.shown"; // (this device: the day the card last opened by itself)
+/** Another box open over the page (as gamepad.js counts them): the card doesn't open by itself over it. */
+const BUSY = [".game-sheet-wrap", ".st-reveal", ".lex-offer-back", ".lex-offer", ".modal-back", ".fix-back", ".tour", "dialog[open]",
+  ".sel-sheet-back", ".battle-wrap", '[role="dialog"]:not(.rv):not(.word-bubble)', '[role="alertdialog"]'].join(", ");
+const SEEN_KEY = "tamkeen.stamps.seen";   // (this device: the latest time it has seen, for stamps.js's clock guard)
+/** The latest time this device has seen (kept on the device, never synced: stamps.js blocked). */
+function seenHere() { try { return Number(localStorage.getItem(SEEN_KEY)) || 0; } catch { return 0; } }
+function noteSeen() { try { localStorage.setItem(SEEN_KEY, String(noteTime(seenHere()))); } catch { /* no memory here: no guard */ } }
+/** The stamp card's state now, with this device's clock guard. */
+const card = (game) => cardAt(game, new Date(), seenHere());
 const on = () => gameOn() && feature("daily_stamps");
 const calm = () => typeof window !== "undefined" && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const cottageOn = () => feature("cottage_decor");
@@ -72,8 +82,8 @@ function tone(freq, start, length, type = "triangle", volume = 0.05) {
 const NOTE = [392, 440, 523, 587, 659, 784];
 
 // ---------- the button in the scene ----------
-/** The stamp button in the cottage scene's corner (bottom left), with a dot while today's stamp or a chest waits; the card
- * opens by itself once a day while today's stamp waits. Returns {tick(), dispose()}. */
+/** The stamp button (in `scene`: the row above the cottage scene), with a dot while today's stamp or a chest waits. The first
+ * open of the day makes the day's stamp, with its moment (joinMoment), once no other box is open. Returns {tick(), dispose()}. */
 export function mountStamps({ scene, game }) {
   const btn = h(`<button type="button" class="habitat-name st-open" hidden><span class="st-dot" hidden></span></button>`);
   btn.insertAdjacentHTML("afterbegin", lineIcon("calendar", 18));
@@ -82,28 +92,38 @@ export function mountStamps({ scene, game }) {
   btn.onclick = () => openStamps(game, { changed: paint });
   scene.append(btn);
   function paint() {
-    const show = on();
+    const show = on() && ready(game); // (not on an egg nobody has played: sync would throw its stamp away)
     btn.hidden = !show;
     if (!show) return;
     const c = card(game);
     btn.querySelector(".st-dot").hidden = !(c.why === "" || c.waiting.length);
   }
   paint();
+  // (another device's copy arrived, or the first XP made the game count: the button and its dot as they are now)
+  const stop = onGame(() => paint());
   let timer = 0;
-  if (on()) {
-    noteTime(game);
+  if (on() && ready(game)) {
+    noteSeen();
     const c = card(game);
     let shown = "";
     try { shown = localStorage.getItem(SHOWN_KEY) || ""; } catch { /* no memory here: it may open again */ }
     if (c.why === "" && shown !== String(c.today)) {
-      timer = setTimeout(() => {
-        if (!btn.isConnected || document.querySelector(".game-sheet-wrap, .st-reveal")) return;
+      // (never over another box: the one-time dictionary offer, a guide, a game screen; it waits for them to close)
+      const tryOpen = () => {
+        if (!btn.isConnected || card(game).why !== "") return;
+        if ([...document.querySelectorAll(BUSY)].some((el) => el.getClientRects().length)) { timer = setTimeout(tryOpen, 1500); return; }
         try { localStorage.setItem(SHOWN_KEY, String(c.today)); } catch { /* as above */ }
-        openStamps(game, { changed: paint });
-      }, 900);
+        // (the day's stamp is made as the game opens, with its moment: just the week's loop; the card is the button's)
+        const r = stamp(game, new Date(), Math.random, seenHere());
+        if (!r) return;
+        saveGame();
+        paint();
+        joinMoment(game, r, { changed: paint });
+      };
+      timer = setTimeout(tryOpen, 900);
     }
   }
-  return { tick: paint, dispose() { clearTimeout(timer); btn.remove(); } };
+  return { tick: paint, dispose() { clearTimeout(timer); stop(); btn.remove(); } };
 }
 
 // ---------- the stamp card ----------
@@ -149,7 +169,7 @@ export function openStamps(game, opts = {}) {
   } else if (c.why === "") {
     const b = h(`<button type="button" class="primary st-stamp">Stamp today</button>`);
     b.onclick = () => {
-      const r = stamp(game);
+      const r = stamp(game, new Date(), Math.random, seenHere());
       if (!r) return;
       saveGame();
       tone(NOTE[2], 0, 0.12); tone(NOTE[4], 0.08, 0.2);
@@ -202,6 +222,118 @@ export function openStamps(game, opts = {}) {
   const more = h(`<button type="button" class="ghost st-chances">Chances and how it works</button>`);
   more.onclick = () => openChances(game);
   body.append(more);
+  return { close };
+}
+
+// ---------- the daily join moment ----------
+/**
+ * The first open of the day (the owner, 2026-11-30: "The current week's loop should pop up immediately when the player
+ * joins ... an animation with just the loop ... like a daily join-in streak gift. And it should be satisfying looking"):
+ * only this week's seven days, the earlier ones already stamped; the rubber stamp winds up and slams onto today, with a
+ * burst, sparks, a shake and a thunk; today's gift pops up; on day 7 the chest at the end opens right there. A tap (or
+ * Enter, Space, the controller's B) skips to the end, and another closes it; it also closes by itself after a moment.
+ * Reduced motion: the end at once. Everything else stays behind the calendar button. `r`: the stamp just made
+ * (stamps.stamp).
+ */
+export function joinMoment(game, r, { changed = () => {} } = {}) {
+  const step = r.step || 1;
+  const chest = step === 7 ? (r.chests || []).find((c) => c.why === "week") : null;
+  const wrap = h(`<div class="st-join" role="dialog" aria-modal="true">
+    <p class="st-join-kicker"></p>
+    <p class="st-join-title"></p>
+    <div class="st-join-row"></div>
+    <div class="st-join-gifts" hidden></div>
+    <p class="st-skip"></p></div>`);
+  wrap.setAttribute("aria-label", t("Your daily stamp"));
+  wrap.querySelector(".st-join-kicker").textContent = t("Your daily stamp");
+  wrap.querySelector(".st-join-title").textContent = t("Day {0} of 7", String(step));
+  wrap.querySelector(".st-skip").textContent = t("Tap to close");
+  const row = wrap.querySelector(".st-join-row");
+  const cells = WEEK.map((g, i) => {
+    const cell = h(`<div class="st-jday${i < step - 1 ? " on" : ""}${i === step - 1 ? " today" : ""}${g.chest ? " big" : ""}">
+      <span class="st-n">${i + 1}</span><span class="st-jgift">${giftIcon(g)}</span></div>`);
+    if (i < step - 1) cell.append(h(`<span class="st-mark" aria-hidden="true"></span>`));
+    row.append(cell);
+    return cell;
+  });
+  const today = cells[step - 1];
+  const gifts = wrap.querySelector(".st-join-gifts");
+  for (const g of r.grants.map(grantView)) {
+    const el = h(`<span class="st-gift">${icon(g.art, 16)}<span></span></span>`);
+    el.querySelector("span").textContent = g.text;
+    gifts.append(el);
+  }
+  if (r.piece) {
+    const p = itemById(r.piece);
+    if (p) {
+      const el = h(`<span class="st-gift">${picOf(p, 24)}<span></span></span>`);
+      el.querySelector("span").textContent = r.pieceSpools ? t("{0}: you have it, +{1} spools", t(p.name), String(r.pieceSpools)) : t("The month's piece: {0}", t(p.name));
+      gifts.append(el);
+    }
+  }
+  document.body.append(wrap);
+
+  const timers = [];
+  const later = (ms, fn) => timers.push(setTimeout(fn, ms));
+  let landed = false, ended = false, closed = false;
+  function land(quiet) {
+    if (landed) return;
+    landed = true;
+    today.classList.add("on", quiet ? "still" : "inked");
+    today.append(h(`<span class="st-mark" aria-hidden="true"></span>`));
+    if (quiet) return;
+    today.append(h(`<span class="st-burst" aria-hidden="true"></span>`));
+    for (let k = 0; k < 10; k++) {
+      const a = (k / 10) * Math.PI * 2 + 0.3;
+      const d = 34 + (k % 3) * 10;
+      const s = h(`<i class="st-spark" aria-hidden="true"></i>`);
+      s.style.setProperty("--dx", `${Math.round(Math.cos(a) * d)}px`);
+      s.style.setProperty("--dy", `${Math.round(Math.sin(a) * d)}px`);
+      if (k % 2) s.classList.add("b");
+      today.append(s);
+    }
+    row.classList.add("thump");
+    tone(82, 0, 0.22, "sine", 0.2); tone(164, 0, 0.07, "square", 0.025);
+    tone(NOTE[3], 0.07, 0.22); tone(NOTE[5], 0.15, 0.36);
+  }
+  function showGifts() { gifts.hidden = false; }
+  function finish() {
+    if (ended) return;
+    ended = true;
+    timers.splice(0).forEach(clearTimeout);
+    wrap.querySelector(".st-tool")?.remove();
+    land(true);
+    showGifts();
+    if (chest) cells[6].classList.add("ready");
+    later(chest ? 1400 : 3200, close);
+  }
+  function close() {
+    if (closed) return;
+    closed = true;
+    timers.splice(0).forEach(clearTimeout);
+    document.removeEventListener("keydown", onKey, true);
+    wrap.remove();
+    changed();
+    if (chest) revealChest(game, chest, changed); // (day 7: the chest opens right there, its own reveal)
+  }
+  const onKey = (e) => {
+    if (!(e.key === "Escape" || e.key === "Enter" || e.code === "Space")) return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (e.key === "Escape" || ended) close(); else finish();
+  };
+  document.addEventListener("keydown", onKey, true);
+  wrap.addEventListener("click", () => (ended ? close() : finish()));
+  if (calm()) { finish(); return { close }; }
+
+  // Anticipation: the rubber stamp comes in over today and winds up; impact; the gift; on day 7, the chest wakes.
+  const tool = h(`<img class="st-tool" alt="" src="${ART}fx/stamp_tool.png" width="16" height="20">`);
+  today.append(tool);
+  wrap.classList.add("in");
+  later(860, () => land(false));
+  later(1150, showGifts);
+  if (chest) later(1500, () => { cells[6].classList.add("ready"); tone(NOTE[4], 0, 0.2); tone(NOTE[5] * 1.5, 0.1, 0.4); });
+  later(chest ? 1650 : 1700, () => { ended = true; tool.remove(); later(chest ? 1300 : 2600, close); });
   return { close };
 }
 

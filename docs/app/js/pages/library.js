@@ -2,6 +2,7 @@
 
 import { api, esc, h, fmtDate, fmtDuration, on, toast, requestNotifications, uploadVideo, ownFilesBlocked, openYouTube, platform, netflixSupport, openNetflix, state } from "../app.js";
 import { sttConfig } from "../stt.js";
+import { localLanguage, localTier } from "../localstt.js";
 import { settingsHref } from "../fixes.js";
 import { icon } from "../icons.js";
 import { studyLanguage } from "../languages.js";
@@ -187,6 +188,18 @@ function keyNote(kind) {
   if (!HEARD_KINDS.includes(kind) || platform === "desktop") return null;
   const cfg = sttConfig((state.status && state.status.settings) || {});
   if (cfg.on || cfg.blocked) return null;  // (a key is there, or this language is only heard on the computer)
+  // Tamkeen's own listening model on this device (prototype local_stt): downloaded, nothing is missing; not yet,
+  // the note offers it as well as a key.
+  const device = feature("local_stt");
+  if (device && localTier() && localLanguage(studyLanguage())) return null;
+  if (device) {
+    return h(`<aside class="key-note" role="note">
+    <span class="kn-ico" aria-hidden="true">${icon("lock", 18)}</span>
+    <span class="kn-text"><strong>Transcripts need a listening model or a key</strong>
+      <span>These come with no words to read, so they are written down from the sound: by Tamkeen's own listening model on this device (a download, no key, the sound stays here), or by a speech-to-text service with your own key.</span></span>
+    <a class="kn-go" href="${settingsHref("listening", "localstt")}">Set it up</a>
+  </aside>`);
+  }
   return h(`<aside class="key-note" role="note">
     <span class="kn-ico" aria-hidden="true">${icon("lock", 18)}</span>
     <span class="kn-text"><strong>Transcripts need a transcription key</strong>

@@ -9,6 +9,8 @@ import { icon } from "./render.js";
 import { artOf, fitScale } from "./sections.js";
 import { FEATS, VARIANTS } from "./data.js";
 import { t } from "../i18n.js";
+import { feature } from "../prototype.js";
+import { itemTier, rarityOf, thingById } from "./rarity.js";
 
 const ART = new URL("../../game-art/", import.meta.url).href;
 const attr = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -65,13 +67,28 @@ export const grid = () => h(`<div class="gs-grid"></div>`);
 /** A square tile: its picture, its name, and a line under it (`sub`: markup, such as a price). A tap runs `open`;
  * without one the tile is shown but can't be pressed. `on`: worn, or out in the habitat. `done`: bought already.
  * `count`: how many the owner has, in the tile's corner. */
-export function tile({ pic, name, sub = "", on = false, done = false, open = null, count = null }) {
+export function tile({ pic, name, sub = "", on = false, done = false, open = null, count = null, rarity = null }) {
   const b = h(`<button type="button" class="gs-tile${on ? " on" : ""}${done ? " done" : ""}"><span class="gs-tile-pic">${pic}</span>
     <span class="gs-tile-name"></span><span class="gs-tile-sub">${sub}</span></button>`);
   b.querySelector(".gs-tile-name").textContent = name;
+  const r = rarityMark(rarity);
+  if (r) {
+    const m = h(`<span class="gs-tile-rar" role="img" style="--tier:${r.colour}"></span>`);
+    m.title = t(r.name);
+    m.setAttribute("aria-label", t(r.name));
+    b.append(m);
+  }
   if (count != null) b.append(h(`<span class="gs-tile-n${count ? "" : " none"}" title="How many you have">×${fmt(count)}</span>`));
   if (open) b.onclick = open; else b.disabled = true;
   return b;
+}
+
+/** Thing `it`'s rarity (rarity.js; an item, a decoration, a cottage piece, or its id) for the small mark in its tile's
+ * corner, while the daily stamps' prototype is on; else null. Things only: never a creature or a colouring. */
+export function rarityMark(it) {
+  if (!it || !feature("daily_stamps")) return null;
+  const thing = typeof it === "string" ? thingById(it) : it;
+  return thing ? rarityOf(itemTier(thing)) : null;
 }
 
 /** A row in a block: a picture, a name with a line under it, and something at its end (a button, a count, an arrow).

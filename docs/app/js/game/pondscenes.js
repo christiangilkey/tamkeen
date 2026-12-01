@@ -18,7 +18,7 @@
 
 import { feature } from "../prototype.js";
 import { FISH, PONDS, RODS } from "./fishdata.js";
-import { rainyOn } from "./daylight.js";
+import { rainSpell, rainyOn } from "./daylight.js";
 
 export const SPOT_W = 320, SPOT_H = 180, SPOT_COLS = 20, SPOT_ROWS = 13;
 /** The map is drawn this much higher than its tiles say (row 0 shows its lower half). */
@@ -184,13 +184,13 @@ export function tintPixel(r, g, b, tint) {
 
 /**
  * A spot's weather on a day and at a time: {rain, mist, fog, lightning, drips, steam}. Rain is the village's (daylight.js
- * rainyOn: the same days for everyone); "often" adds every other remaining day (Stormwatch tarn: about 5 days in 8);
+ * rainyOn: the same showers for everyone); "often" adds a shower of its own on other days (Stormwatch tarn: about twice the village's rain);
  * "never": a cave. Lightning only with rain, after dark.
  */
 export function spotWeather(spot, date = new Date(), dark = 0) {
   const w = (spot && spot.weather) || {};
   const village = rainyOn(date);
-  const rain = w.rain === "never" ? false : w.rain === "often" ? village || date.getDate() % 2 === 0 : village;
+  const rain = w.rain === "never" ? false : w.rain === "often" ? village || (!rainSpell(date) && rainyOn(date, 1)) : village; // (the tarn: a shower of its own on days the village stays dry: still one spell a day at most)
   return { rain, mist: !!w.mist, fog: !!w.fog, lightning: !!w.lightning && rain && dark > 0, drips: w.drips || null, steam: w.steam || null };
 }
 

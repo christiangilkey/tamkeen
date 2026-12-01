@@ -272,7 +272,7 @@ export function openPond(opts = {}) {
   // voice). It plays on by itself: nothing waits for it, and the card closes as quickly as it always did. A new
   // answer takes over from a word still playing. Game sound off: not said.
   const player = snippetPlayer();
-  const sayCard = cardSayer(player.playSnippet);
+  const sayCard = cardSayer(player.playSnippet, { popup: false }); // (never a popup over the play: voiceplay.js)
   const sayAnswer = (q) => {
     const s = appState.status && appState.status.settings;
     if (s && s.game_sound === false) return;

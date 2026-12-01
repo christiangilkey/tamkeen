@@ -2180,6 +2180,11 @@ button.big, .btn.big { min-height: 44px; padding: var(--s-12) var(--s-24); font-
 .stt-bar.own { background: var(--teal); }
 .stt-bar.cloud { background: color-mix(in srgb, var(--ink-2) 60%, var(--surface)); }
 .stt-bar-val { font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
+/* Listening on this device (prototype local_stt, components/localsttpanel.js): one size per row, its note under it */
+.stt-local-body { margin-top: var(--s-16); }
+.stt-local-choice { display: grid; grid-template-columns: auto 1fr; column-gap: var(--s-8); align-items: baseline; cursor: pointer; }
+.stt-local-choice .small { grid-column: 2; color: var(--ink-2); line-height: var(--lh-text); }
+.stt-local-body progress { width: 100%; }
 .stt-own-note { margin: var(--s-8) 0 0; font-size: var(--fs-12); color: var(--ink-2); line-height: var(--lh-text); }
 .stt-own-do { display: flex; gap: var(--s-8); align-items: flex-start; margin: var(--s-12) 0 0; padding-top: var(--s-12); border-top: 1px solid var(--line); font-size: var(--fs-14); line-height: var(--lh-text); }
 .stt-own-do .ic { color: var(--teal); margin-top: 1px; }
@@ -3444,6 +3449,9 @@ button.primary .gs-amount { color: inherit; }
 .gs-tile { position: relative; }
 .gs-tile-n { position: absolute; top: 6px; inset-inline-end: 8px; font-size: var(--fs-14); font-weight: 700; font-variant-numeric: tabular-nums; color: var(--ink); }
 .gs-tile-n.none { color: var(--ink-2); font-weight: 600; }
+/* A thing's rarity (prototype "daily_stamps", screenparts.rarityMark): a small diamond in its rarity's colour in the tile's
+   top corner, opposite the count; its name on hover and for screen readers. */
+.gs-tile-rar { position: absolute; top: var(--s-8); inset-inline-start: var(--s-8); width: 8px; height: 8px; background: var(--tier); transform: rotate(45deg); }
 .gs-art { image-rendering: pixelated; image-rendering: crisp-edges; vertical-align: middle; }
 /* Rows: a picture, a name with a line under it, and a button, a count or an arrow at the end (the text never runs under it). */
 .gs-row { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; align-items: center; gap: var(--s-12); width: 100%; min-height: 64px; padding: var(--s-8) var(--s-12);
@@ -4713,41 +4721,39 @@ button.cv-chip.fix { color: var(--ink); cursor: pointer; }
 .farmp-chip { display: inline-flex; align-items: center; gap: var(--s-4); min-height: 32px; padding: var(--s-4) var(--s-12); border: 0;
   border-radius: var(--r-pill); background: var(--surface-2); color: var(--ink); font-weight: 700; font-size: var(--fs-14); font-variant-numeric: tabular-nums; }
 .farmp-close { flex: none; color: var(--ink); }
-.farmp-today { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s-8); flex: none; }
-.farmp-tag { display: inline-flex; align-items: center; gap: var(--s-4); font-size: var(--fs-14); font-weight: 600; color: var(--ink-2); }
-.farmp-tag.water, .farmp-tag.ripe { color: var(--ink); }
+/* Layout B (the owner, 2026-11-30: "it pushes it all in that tiny box and everything else is taking over"): the field is
+   the main thing. The stage takes all the room between the top and the cards' line; the field's picture fills it (its
+   meadow drawn round the field, farmpage.js fit), and what needs doing today, the seeds and the seed stand sit on its
+   grass in solid game panels, as the pond's counters do. The watering chain is gone ("it takes up space for no reason"). */
+.farmp-stage { position: relative; flex: 1 1 auto; min-height: 160px; overflow: hidden; border-radius: var(--r-s); background: var(--game-night-2); }
 /* (positioned: the harvest card sits over the field, by the crops it is about; the owner, 2026-11-29: it showed at the
    top of the page, over the "Farm" title and by the X) */
-.farmp-field { position: relative; flex: none; overflow-x: auto; overflow-y: hidden; display: flex; scrollbar-width: thin; }
-.farmp-field canvas { display: block; flex: none; margin-inline: auto; /* (centred when it fits; a wider field scrolls to every column, both ways) */ image-rendering: pixelated; image-rendering: crisp-edges; cursor: pointer; touch-action: pan-x; }
-.farmp-chain { display: flex; align-items: center; justify-content: center; gap: var(--s-4); flex: none; font-size: var(--fs-14); font-weight: 700; color: var(--ink-2); }
-.farmp-chain span { margin-inline-end: var(--s-4); }
-.farmp-chain i { width: 16px; height: 6px; background: var(--surface-2); }
-.farmp-chain i.on { background: var(--teal); }
-.farmp-chain b { min-width: 2ch; color: var(--teal); }
-.farmp-foot { flex: 1 0 auto; display: flex; flex-direction: column; }
-.farmp-tools { display: flex; flex-direction: column; gap: var(--s-12); }
+.farmp-field { position: absolute; inset: 0; overflow-x: auto; overflow-y: hidden; display: flex; align-items: center; scrollbar-width: none; }
+.farmp-field canvas { display: block; flex: none; margin: auto; /* (centred when it fits; a wider field scrolls to every column, both ways) */ image-rendering: pixelated; image-rendering: crisp-edges; cursor: pointer; touch-action: pan-x; }
+.farmp-today { position: absolute; top: var(--s-8); inset-inline-start: var(--s-8); z-index: 2; display: flex; flex-wrap: wrap; gap: var(--s-4); max-width: calc(100% - var(--s-16)); pointer-events: none; }
+.farmp-today:empty { display: none; }
+.farmp-tag { display: inline-flex; align-items: center; gap: var(--s-4); min-height: 28px; padding: 0 var(--s-8); border-radius: var(--r-pill); background: var(--game-night-2); color: var(--game-on);
+  font-size: var(--fs-14); font-weight: 600; }
+.farmp-foot { flex: none; display: flex; flex-direction: column; }
+.farmp-foot:empty { display: none; }
+.farmp-tools { position: absolute; inset-inline: var(--s-8); bottom: var(--s-8); z-index: 2; display: flex; align-items: center; gap: var(--s-8); pointer-events: none; }
+.farmp-tools > * { pointer-events: auto; }
 .farmp-tools[hidden] { display: none; }
-.farmp-tray-head { margin: 0 0 calc(-1 * var(--s-8)); font-size: var(--fs-14); font-weight: 600; color: var(--ink-2); }
-.farmp-tray { display: flex; gap: var(--s-8); overflow-x: auto; padding-block: var(--s-4); scrollbar-width: none; }
-.farmp-seed { flex: none; width: 72px; display: flex; flex-direction: column; align-items: center; gap: var(--s-4); padding: var(--s-8) 0;
-  border: 1px solid var(--line); border-radius: var(--r-s); background: var(--surface); color: var(--ink); font-size: var(--fs-12); font-weight: 600; }
-.farmp-seed b { font-size: var(--fs-12); font-weight: 600; color: var(--ink-2); }
-.farmp-seed.on { border-color: var(--teal); background: var(--teal-tint); }
-.farmp-seed.off { opacity: .5; }
-.farmp-empty { margin: 0; color: var(--ink-2); font-size: var(--fs-14); }
-.farmp-actions { display: grid; gap: var(--s-8); }
-.farmp-actions button { min-height: 48px; border-radius: var(--r-s); font-size: var(--fs-16); font-weight: 600; }
-.farmp-stand { background: none; border: 1px solid var(--line); color: var(--teal); }
-/* Beside the cards (review_play): the seeds and the seed stand in one row under the field, each seed its picture and count. */
-.rp-on .farmp-tools { flex-direction: row; align-items: center; gap: var(--s-8); flex: none; }
-.rp-on .farmp-tray-head { display: none; }
-.rp-on .farmp-tray { flex: 1 1 auto; min-width: 0; padding-block: 0; }
-.rp-on .farmp-seed { width: auto; flex-direction: row; gap: var(--s-4); padding: var(--s-4) var(--s-8); }
-.rp-on .farmp-seed-name { display: none; }
-.rp-on .farmp-empty { font-size: var(--fs-12); }
-.rp-on .farmp-actions { flex: none; }
-.rp-on .farmp-actions button { min-height: 44px; padding: 0 var(--s-12); }
+.farmp-tray-head { display: none; }
+.farmp-tray { flex: 1 1 auto; min-width: 0; display: flex; gap: var(--s-4); overflow-x: auto; scrollbar-width: none; }
+.farmp-seed { flex: none; display: flex; align-items: center; gap: var(--s-4); min-height: 44px; padding: var(--s-4) var(--s-8); border: 2px solid transparent;
+  border-radius: var(--r-s); background: var(--game-night-2); color: var(--game-on); font-size: var(--fs-12); font-weight: 600; }
+.farmp-seed b { font-size: var(--fs-12); font-weight: 600; color: var(--game-on); }
+.farmp-seed-name { display: none; }
+.farmp-seed.on { border-color: var(--teal); }
+.farmp-seed.off { opacity: .6; }
+.farmp-empty { margin: 0; align-self: center; padding: var(--s-4) var(--s-8); border-radius: var(--r-s); background: var(--game-night-2); color: var(--game-on); font-size: var(--fs-12); }
+.farmp-actions { flex: none; display: flex; }
+.farmp-actions button { min-height: 44px; padding: 0 var(--s-12); border-radius: var(--r-s); font-size: var(--fs-14); font-weight: 600; }
+.farmp-stand { background: var(--game-night-2); border: 0; color: var(--teal); }
+/* (the cards' line under the field on one row: the spot checks and what was just done) */
+.farmp-foot .rp-bar { flex-wrap: nowrap; }
+.farmp-foot .rp-doing { order: 0; flex: 1 1 auto; text-align: end; }
 
 /* The Market (prototype "market", market.js): every stall of the village market in one game sheet. The whole Market is a
    list of rows (each stall's keeper, its name, what it sells, what it takes), today's orders first; a stall open has its
@@ -5022,12 +5028,13 @@ p.version-banner-list { padding-inline-start: var(--s-12); }
 .st-note { margin: 0; font-size: var(--fs-14); color: var(--ink-2); }
 .st-week { display: grid; grid-template-columns: repeat(7, 1fr); gap: var(--s-8); }
 .st-day { position: relative; aspect-ratio: 1; display: grid; place-items: center; border-radius: var(--r-s); background: var(--surface-2); }
-.st-day .st-n { position: absolute; top: 2px; inset-inline-start: 6px; font-family: var(--fun-font); font-variant-ligatures: none; font-size: var(--fs-12); color: var(--ink-2); }
-.st-day.on::after { content: ""; position: absolute; inset: 14%; border: 3px solid var(--gold); border-radius: 50%; corner-shape: round; transform: rotate(-12deg); }
+.st-day .st-n { position: absolute; z-index: 1; top: 2px; inset-inline-start: 2px; padding-inline: var(--s-4); border-radius: var(--r-s); background: var(--surface-2); line-height: 1.3; font-family: var(--fun-font); font-variant-ligatures: none; font-size: var(--fs-12); color: var(--ink-2); } /* (over the stamp ring, on the cell's own colour) */
+/* (a stamped day: the inked stamp, drawn in Aseprite, game/art-src/fx/stamp_mark) */
+.st-day.on::after, .st-mark { content: ""; position: absolute; inset: 0; background: url("../game-art/fx/stamp_mark.png") center / 32px 32px no-repeat; image-rendering: pixelated; pointer-events: none; }
 .st-day.on > :not(.st-n) { opacity: .5; }
 .st-day.today { outline: 2px solid var(--teal); outline-offset: 2px; }
 .st-day.just::after { animation: st-press .45s cubic-bezier(.2, 1.6, .4, 1) both; }
-@keyframes st-press { from { transform: rotate(-12deg) scale(1.8); opacity: 0; } }
+@keyframes st-press { from { transform: scale(1.8); opacity: 0; } }
 .st-today { display: flex; flex-direction: column; align-items: center; gap: var(--s-8); text-align: center; }
 .st-stamp { min-width: 60%; min-height: 48px; font-size: var(--fs-16); }
 .st-got { margin: 0; font-family: var(--fun-font); font-variant-ligatures: none; font-size: var(--fs-20); color: var(--gold-ink); background: var(--gold); padding: var(--s-4) var(--s-12); border-radius: var(--r-pill); corner-shape: round; }
@@ -5084,7 +5091,45 @@ p.version-banner-list { padding-inline-start: var(--s-12); }
 .st-buttons button:not(.primary) { background: var(--game-night-3); color: var(--game-on); border-color: transparent; }
 .st-skip { position: absolute; bottom: var(--s-24); margin: 0; font-size: var(--fs-12); opacity: .6; }
 .st-skip[hidden] { display: none; }
-@media (prefers-reduced-motion: reduce) { .st-reveal *, .st-day.just::after { animation: none !important; } }
+/* the daily join moment (stamps-ui.joinMoment): just the week's loop on the dimmed page; the rubber stamp winds up over
+   today and slams down, the stamp lands with a burst and sparks, the row thumps, today's gift pops up */
+.st-join { font-family: var(--fun-font); font-variant-ligatures: none; position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: var(--s-12); padding: 0 var(--s-16); background: color-mix(in srgb, var(--game-black) 96%, transparent); color: var(--game-on); text-align: center; cursor: pointer; }
+.st-join-kicker { margin: 0; font-size: var(--fs-14); opacity: .75; }
+.st-join-title { margin: 0 0 var(--s-12); font-size: var(--fs-34); line-height: var(--lh-head); color: var(--gold); }
+.st-join.in .st-join-kicker, .st-join.in .st-join-title { animation: st-rise .4s cubic-bezier(.2, 1.4, .4, 1) both; }
+.st-join-row { display: grid; grid-template-columns: repeat(7, minmax(0, 56px)); gap: var(--s-8); width: 100%; justify-content: center; }
+.st-join.in .st-join-row { animation: st-rise .45s .05s cubic-bezier(.2, 1.3, .4, 1) both; }
+.st-join-row.thump { animation: st-thump .28s ease-out; }
+@keyframes st-thump { 30% { transform: translateY(3px); } 60% { transform: translateY(-1px); } }
+.st-jday { position: relative; aspect-ratio: 1; display: grid; place-items: center; border-radius: var(--r-s); background: var(--game-night-3); }
+.st-jday .st-n { position: absolute; z-index: 1; top: 2px; inset-inline-start: 2px; padding-inline: var(--s-4); border-radius: var(--r-s); background: var(--game-night-3); line-height: 1.3; font-size: var(--fs-12); opacity: .8; }
+.st-jday.on .st-jgift { opacity: .45; }
+.st-jday.today { outline: 2px solid var(--gold); outline-offset: 2px; }
+.st-jday.today:not(.on) { animation: st-wait 1s ease-in-out infinite; }
+@keyframes st-wait { 50% { outline-color: transparent; } }
+.st-jday.inked .st-mark { animation: st-ink .32s cubic-bezier(.2, 1.8, .4, 1) both; }
+@keyframes st-ink { from { transform: scale(1.7); opacity: 0; } 40% { opacity: 1; } }
+.st-tool { position: absolute; z-index: 3; left: 50%; bottom: 30%; width: 48px; height: 60px; image-rendering: pixelated; pointer-events: none; transform-origin: 50% 100%;
+  animation: st-tool 1.25s cubic-bezier(.3, 0, .3, 1) both; }
+@keyframes st-tool {
+  0% { transform: translate(-50%, -90px) rotate(-10deg); opacity: 0; }
+  22% { transform: translate(-50%, -56px) rotate(-6deg); opacity: 1; }
+  58% { transform: translate(-50%, -78px) rotate(-16deg); }  /* the wind-up */
+  68% { transform: translate(-50%, 6px) rotate(0) scale(1.08, .82); animation-timing-function: ease-out; }  /* impact */
+  78% { transform: translate(-50%, -4px) rotate(2deg) scale(1); opacity: 1; }
+  100% { transform: translate(-50%, -70px) rotate(10deg); opacity: 0; } }
+.st-burst { position: absolute; z-index: 2; left: 50%; top: 50%; width: 96px; height: 96px; translate: -50% -50%; pointer-events: none;
+  background: url("../game-art/fx/stamp_burst.png") 0 0 / 288px 96px no-repeat; image-rendering: pixelated; animation: st-burst .3s steps(3) forwards; }
+@keyframes st-burst { to { background-position: -288px 0; visibility: hidden; } }
+.st-spark { position: absolute; z-index: 2; left: 50%; top: 50%; width: 4px; height: 4px; translate: -50% -50%; background: var(--gold); pointer-events: none; animation: st-spark .55s ease-out forwards; }
+.st-spark.b { width: 3px; height: 3px; background: var(--game-on); }
+@keyframes st-spark { to { transform: translate(var(--dx), var(--dy)); opacity: 0; } }
+.st-jday.big.ready { outline: 2px solid var(--gold); outline-offset: 2px; animation: st-bob .5s cubic-bezier(.2, 1.8, .4, 1) 2; }
+@keyframes st-bob { 50% { transform: translateY(-6px) scale(1.12); } }
+.st-join-gifts { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s-8) var(--s-16); margin-top: var(--s-12); font-size: var(--fs-16); color: var(--gold); animation: st-rise .35s cubic-bezier(.2, 1.6, .4, 1) both; }
+.st-join-gifts[hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) { .st-reveal *, .st-join, .st-join *, .st-day.just::after { animation: none !important; } }
 
 /* the Chances sheet and the spool shelf */
 .st-odds { width: 100%; border-collapse: collapse; font-size: var(--fs-14); }
@@ -5122,3 +5167,16 @@ p.version-banner-list { padding-inline-start: var(--s-12); }
 .cue-label b { font-size: var(--fs-14); font-weight: 600; }
 .cue-label small { font-size: var(--fs-12); color: color-mix(in srgb, var(--game-on) 70%, transparent); }
 .cue-later { flex: none; min-height: 44px; padding: 0 var(--s-8); border: 0; background: none; color: color-mix(in srgb, var(--game-on) 75%, transparent); cursor: pointer; font-size: var(--fs-14); }
+/* The row above the habitat (the owner, 2026-11-30: "the buttons in the name are covering the screen for the cottage ...
+   the name to the top left and the buttons to the top right"): the creature's name at the start, the daily stamps' and
+   Decorate's 32px buttons at the end (each a 44px fingertip), the scene below uncovered. Mirrored in right-to-left.
+   It keeps its height when they hide (outside the cottage), so the scene doesn't jump at the door. */
+.habitat-bar { display: flex; align-items: center; gap: var(--s-8); min-height: 32px; margin-bottom: var(--s-8); }
+.habitat-bar-end { display: flex; align-items: center; gap: var(--s-12); margin-inline-start: auto; }
+.habitat-bar .habitat-name.habitat-name, .habitat-bar .habitat-name.habitat-name:hover:not(:disabled) { position: relative; inset: auto; height: 32px; min-height: 0;
+  box-sizing: border-box; display: inline-flex; align-items: center; gap: var(--s-4); white-space: nowrap; }
+.habitat-bar .habitat-name.habitat-name::after { content: ""; position: absolute; inset: -6px; }
+.habitat-bar .st-open { order: 1; }
+.habitat-bar .cd-open { order: 2; }
+.habitat-bar .habitat-name[hidden] { display: none; }
+.habitat-scene .habitat-about { top: 8px; }

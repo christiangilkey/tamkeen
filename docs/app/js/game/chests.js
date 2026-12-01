@@ -9,6 +9,9 @@
 // the spools it gave), and state.spoolsSpent (a number, kept per device in merge.js's tally like coins). Spools are
 // worked out (everything the opened chests gave, minus what was spent), so two devices never count one chest twice:
 // opened chests join by name (merge.js), and a chest already opened can't be opened again.
+//
+// Each chest's roll is fixed by its name and the player (chestRand): a chest opened on two devices before they synced
+// gives the same thing on both, so joining them gives one piece, not two (the release check, 2026-11-30).
 
 import { DECOR, ITEMS, itemById } from "./data.js";
 import { COTTAGE_THINGS, EPIC, LEGENDARY, MYTHIC, RARITIES, itemTier } from "./rarity.js";
@@ -60,9 +63,10 @@ export function spools(state) {
   return Math.max(0, got - Math.max(0, Number(state.spoolsSpent) || 0));
 }
 
-/** How many chests since the last of rarity `tier` or better (in the order they were opened). */
+/** How many chests since the last of rarity `tier` or better (in the order they were opened). (A month piece already
+ * owned, "p:<month>", is kept with them for its spools, but is no chest.) */
 export function since(state, tier) {
-  const list = Object.values(part(state).opened).sort((a, b) => a.t - b.t);
+  const list = Object.entries(part(state).opened).filter(([k]) => !k.startsWith("p:")).map(([, e]) => e).sort((a, b) => a.t - b.t);
   let n = 0;
   for (const e of list) n = e.r >= tier ? 0 : n + 1;
   return n;
@@ -91,14 +95,36 @@ export function give(state, id) {
   return true;
 }
 
+/** The player's own number for the rolls: the lowest seed of every creature hatched, kept or released (both only grow
+ * when two copies join, so two devices that have synced agree on it). */
+function playerSeed(state) {
+  const seeds = [...(Array.isArray(state.roster) ? state.roster : []), ...(Array.isArray(state.idle && state.idle.released) ? state.idle.released : [])]
+    .map((c) => (obj(c) && typeof c.seed === "number" ? c.seed : null)).filter((x) => x !== null);
+  return seeds.length ? Math.min(...seeds) : 0;
+}
+/** Chest `name`'s own random numbers for this player (the same on every device): [0, 1) one after another. */
+export function chestRand(state, name) {
+  let h = 2166136261;
+  for (const ch of `${playerSeed(state)}|${name}`) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); }
+  let a = h >>> 0;
+  return () => { // (mulberry32)
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
 /**
  * Open chest `name` (once: an opened one returns null). `floor`: the least rarity it may be (Rare for a 14th-stamp
  * chest and a welcome-back one). `cottage`: cottage pieces may come out (the decorating prototype is on).
  * Returns {name, tier, id ("" for a duplicate), spools, dup, pity}.
  */
-export function openChest(state, name, { floor = 0, cottage = false, rand = Math.random, now = Date.now() } = {}) {
+export function openChest(state, name, { floor = 0, cottage = false, rand = null, now = Date.now() } = {}) {
   const c = part(state);
   if (!NAME.test(name) || c.opened[name]) return null;
+  rand = rand || chestRand(state, name);
   let tier = draw(rand(), floor);
   let pity = false;
   for (const p of PITY) if (tier < p.tier && since(state, p.tier) + 1 >= p.every) { tier = Math.max(tier, p.tier); pity = true; }

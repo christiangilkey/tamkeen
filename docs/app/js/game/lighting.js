@@ -214,7 +214,7 @@ export function battleSky(map, { shared = false, hour = 12, rain = false } = {})
   const light = map && map.light, theme = map && map.theme;
   if (light === "dim") return { indoor: true, hour: 22.5, rain: false, ambient: theme === "cave" ? [92, 104, 150] : [96, 84, 92] };
   const h = light === "night" ? 22 : shared ? SHARED_HOURS[Math.floor(seedHash(map && map.seedNum, 1) * SHARED_HOURS.length)] : hour;
-  const wet = !NO_RAIN.has(theme) && light !== "warm" && (shared ? seedHash(map && map.seedNum, 2) < 0.2 : !!rain);
+  const wet = !NO_RAIN.has(theme) && light !== "warm" && (shared ? seedHash(map && map.seedNum, 2) < 0.06 : !!rain);
   return { indoor: false, hour: h, rain: wet };
 }
 /** What gives light in an arena, in its world pixels: [x, y, r, strength, groundY?, rgb?] (the light map's lights).

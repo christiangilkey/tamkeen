@@ -15,6 +15,8 @@ import { LANGUAGES } from "../languages.js";
 import { OWN_MODEL_LANGUAGES, STT_KEY_GUIDES, STT_PROVIDERS, cleanSttKey, describeAudioUse, forgetUnknownSttModels,
          hoursPerDollar, knownSttModel, perHourText, sttConfig, sttKeyProvider } from "../stt.js";
 import { ownModelPanel } from "./ownmodel.js";
+import { localSttPanel } from "./localsttpanel.js";
+import { feature } from "../prototype.js";
 import { showKeyHelp } from "./keyhelp.js";
 import { troubleshootButton } from "./troubleshoot.js";
 
@@ -46,6 +48,7 @@ export function sttSetup(section, { test, usage, onUsage, changed = () => {}, ow
         <strong>A cloud provider</strong><span class="stt-choice-line">${phone ? "Starts at once, on this phone. A few cents an hour." : "No strong computer needed. A few cents an hour."}</span></label>
     </div>
     <div id="stt-own"></div>
+    <div id="stt-device" hidden></div>
     <div class="stt-cloud" id="stt-fields">
       <h3>Cloud transcription</h3>
       <div class="ai-setup">
@@ -273,8 +276,16 @@ export function sttSetup(section, { test, usage, onUsage, changed = () => {}, ow
   Promise.resolve(usage ? usage() : null).then(paintUse).catch(() => {});
   const offUsage = onUsage ? onUsage(paintUse) : () => {};
 
+  // Tamkeen's own listening model on this device (prototype local_stt): the phone and the web app only.
+  let offDevice = () => {};
+  if (phone && feature("local_stt")) {
+    $("#stt-device").hidden = false;
+    offDevice = localSttPanel($("#stt-device"), cur().study_language);
+  }
+
   /** Call when the page goes away. */
   return () => {
+    offDevice();
     clearTimeout(keyTimer);
     offUsage();
     offOwn();

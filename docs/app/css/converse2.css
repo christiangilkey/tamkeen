@@ -59,7 +59,13 @@
 .cv2-bar-names span { flex: 1; }
 .cv2-bar-names span.on { color: var(--teal); font-weight: 600; }
 .cv2-body { flex: 1; padding: var(--s-16) 0; }
-.cv2-wait { color: var(--ink-2); }
+.cv2-wait { color: var(--ink-2); display: flex; align-items: center; gap: var(--s-8); }
+.cv2-heard { color: var(--ink-2); margin: var(--s-12) 0 0; }
+.cv2-heard:empty { display: none; }
+.cv2-heard .spinner, .cv2-status .spinner, .cv2-verdict .spinner { vertical-align: -3px; }
+.cv2-fallback { margin: 0 0 var(--s-12); }
+.cv2-live-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-8); margin: 0 0 var(--s-12); }
+.cv2-live-row small { flex-basis: 100%; padding-inline-start: calc(var(--s-24) + var(--s-4)); }
 .cv2-foot { position: sticky; bottom: 0; display: flex; align-items: center; justify-content: flex-end; gap: var(--s-12); padding: var(--s-12) 0 var(--s-16); border-top: 1px solid var(--line); background: var(--paper); }
 
 /* ---------- warm-up and practice ---------- */
@@ -88,7 +94,13 @@
 .cv2-round { width: 48px; height: 48px; min-height: 48px; padding: 0; border-radius: 50%; corner-shape: round; display: grid; place-items: center; color: var(--ink-2); }
 .cv2-round.primary { color: var(--teal-ink); }
 .cv2-mic { width: 72px; height: 72px; min-height: 72px; padding: 0; border-radius: 50%; corner-shape: round; display: grid; place-items: center; }
-.cv2-mic[data-state="rec"] { background: var(--alert); border-color: var(--alert); }
+/* Recording: the brand purple (the owner, 2026-11-30), with a halo that grows with the voice. The :hover rule is needed
+   too: on a phone the tapped button keeps :hover, and button.primary:hover painted it teal again (with a red ring). */
+.cv2-mic[data-state="rec"], .cv2-mic[data-state="rec"]:hover:not(:disabled) {
+  background: var(--plum-900); border-color: var(--plum-900); color: var(--plum-ink); filter: none;
+  outline: calc(3px + var(--level, 0) * 10px) solid color-mix(in srgb, var(--plum-900) 40%, transparent); outline-offset: 0;
+  transition: outline-width .06s linear;
+}
 .cv2-mic[data-state="wait"] { opacity: .6; }
 .cv2-dock-label { text-align: center; font-size: var(--fs-12); color: var(--ink-2); margin: var(--s-8) 0 0; min-height: 18px; }
 .cv2-dock-label .cv2-link { font-size: var(--fs-12); padding: 0; min-height: 0; }
@@ -230,3 +242,15 @@ ins.cv2-new { color: var(--teal); text-decoration: underline 2px var(--teal); te
 .cv2-kind { margin: 0; font-size: var(--fs-14); font-weight: 600; }
 .cv2-focus { margin: var(--s-12) 0 0; padding-inline-start: var(--s-24); display: grid; gap: var(--s-4); }
 .cv2-sheet > .cv2-words-row { margin-top: 0; }
+
+/* ---------- Copy prompt, top right of every screen (the owner, 2026-11-30: one button, whatever is selected) ---------- */
+.cv2-hub-head { display: flex; align-items: center; gap: var(--s-12); }
+.cv2-hub-head > .cv2-title { flex: 1; min-width: 0; }
+.cv2-copytop { flex: none; min-height: 44px; min-width: 44px; justify-content: center; }
+.cv2-copytop-ico { display: inline-grid; place-items: center; }
+.cv2-top > .cv2-copytop { margin-inline-start: auto; }
+@media (max-width: 560px) {
+  /* (a step's top bar is full on a phone: the icon alone there, its name in the tooltip and for screen readers) */
+  .cv2-top > .cv2-copytop .cv2-copytop-label { display: none; }
+  .cv2-top > .cv2-copytop { padding-inline: var(--s-8); }
+}

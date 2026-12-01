@@ -141,9 +141,11 @@ export function habitat() {
   // 20 minutes a day thing for game streak should be removed"): the bar's streak is the flashcard streak with its flame
   // (review/flame.js), with no minutes goal beside the level and no goal ring round the creature's feet.
   const oneStreak = feature("one_streak");
+  // (the owner, 2026-11-30: "the buttons in the name are covering the screen for the cottage ... the name to the top left
+  // and the buttons to the top right": a slim row above the scene, the daily stamps' and Decorate's buttons at its end)
   const el = h(`<section class="habitat">
+    <div class="habitat-bar"><button type="button" class="habitat-name" title="Its name and how it grows"></button><span class="habitat-bar-end"></span></div>
     <div class="habitat-scene"><canvas width="${W * RES}" height="${H * RES}" aria-label="Your creature's habitat" role="button" tabindex="0"></canvas>
-      <button type="button" class="habitat-name" title="Its name and how it grows"></button>
       <span class="habitat-about" hidden></span>
       <button type="button" class="habitat-name intro-skip" style="left: auto; right: 8px" hidden>${t("Skip")}</button>
       <div class="pet-word" hidden><b></b><span></span></div><div class="pet-word muffle-say" hidden><b></b><span></span></div><span class="hab-hungry" hidden></span><div class="hab-acts" role="menu" hidden></div></div>
@@ -656,11 +658,11 @@ export function habitat() {
     : yardBlocked((p) => cellKey(p, YARD_WALK_NOW()), blockedCells([...yardStanding(), ...circlePieces()], standWidth, YARD_WALK_NOW()), trophyOn(), boatOn(), trailOn(), coveOn()));
   // Decorating the cottage (prototype "cottage_decor", cottage-ui.js): its Decorate button and mode; what else stands in
   // the room is what a piece must keep clear of (the old decorations, the trophy cabinet, the dresser, the aquarium).
-  const decor = mountDecor({ scene: $(".habitat-scene"), section: el, canvas, game, inRoom: () => inRoom(), changed: () => {},
+  const decor = mountDecor({ scene: $(".habitat-scene"), bar: $(".habitat-bar-end"), section: el, canvas, game, inRoom: () => inRoom(), changed: () => {},
     fixed: () => furniture().filter((d) => !pieceWidth(d.id)).map((d) => ({ ...d, w: (decorArt[d.id] && decorArt[d.id].width) || { dresser: 26, trophy_shelf: 31, tank: 34 }[d.id] || 24 })) });
   // The daily stamps (prototype "daily_stamps", stamps-ui.js): a stamp button in the scene's corner; the card opens by
   // itself once a day while today's stamp waits.
-  const stamps = mountStamps({ scene: $(".habitat-scene"), game });
+  const stamps = mountStamps({ scene: $(".habitat-bar-end"), game }); // (in the row above the scene)
   /** The Story Circle's fire and logs, walked round (1,500 known words). */
   function circlePieces() {
     return inYard() && storiesOn() ? [{ id: "glyph/campfire", x: FIRE.x, y: FIRE.y }, ...LOGS.map((l) => ({ id: "glyph/log", x: l.x, y: l.y }))] : [];

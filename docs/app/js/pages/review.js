@@ -1346,6 +1346,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
     lean(0);
     header();
     panel.hidden = false;
+    panel.classList.toggle("rv-cta", getMoreShown); // (Get more words is the button to press: the others go quiet)
     // (what is only read is in a body of its own: docked beside a game it scrolls, and the buttons under it stay in view)
     panel.innerHTML = `<div class="rv-panel-body">
       <div class="rv-ring" style="--p:0"><div><b>${share == null ? "✓" : "0%"}</b><span>${studied ? t("remembered first time") : share == null ? t("nothing waiting") : t("chance of recalling a learned word")}</span></div></div>
@@ -1365,10 +1366,10 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
       <div class="rv-forecast">${ahead.map((n, i) => `<div class="${n ? "" : "none"}"><b>${n || ""}</b><i style="height:${Math.round((n / top) * 100)}%;animation-delay:${i * 60}ms"></i><span>${dayName(i + 1)}</span></div>`).join("")}</div>
       </div>
       <div class="rv-panel-actions">
+        ${getMoreShown && dock ? `<button type="button" class="rv-get">Get more words</button><span class="rv-break"></span>` : ""}
         ${more ? `<button type="button" class="rv-more">Learn ${more} more new word${more === 1 ? "" : "s"}</button>` : ""}
         ${dock && onPractice ? `<button type="button" class="rv-practice">Review</button>` : ""}
         <button type="button" class="rv-done">Done</button>
-        ${getMoreShown && dock ? `<button type="button" class="rv-get">Get more words</button>` : ""}
       </div>`;
     panel.querySelector(".rv-done").onclick = () => close();
     // (docked beside a game, prototype "practice_round": practice on words already learned, game/reviewplay.js)

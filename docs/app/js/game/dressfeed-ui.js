@@ -101,7 +101,7 @@ export function openDressUp(game, { changed = () => {}, go = null } = {}) {
       for (const it of mine) {
         const worn = on[lastSlot] === it.id;
         const cant = worn ? "" : wearProblem(c, it);
-        const b = tile({ pic: art(it, 48), name: it.name, on: worn, sub: worn ? `${icon("check")}<span>${t("Wearing")}</span>` : "",
+        const b = tile({ pic: art(it, 48), name: it.name, on: worn, rarity: it, sub: worn ? `${icon("check")}<span>${t("Wearing")}</span>` : "",
           open: worn ? () => wear(null) : cant ? () => cantWear(c, it, cant) : () => wear(it.id) });
         g.append(b);
       }
