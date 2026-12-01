@@ -8850,6 +8850,36 @@ translated by the page's translator piece by piece. In all 16 languages one piec
   back in {1}" are gone. tests/js/seeit.test.mjs now has 9 tests (the English unchanged for 5 card counts x 4000 waits;
   every case whole in 16 languages; the Arabic and Russian forms of both counts by name).
 
+### The games' practice round says it doesn't count toward the card schedule (2026-12-01; the owner's request)
+His words, with a photo of the practice box on the computer ("Which meaning is it?", "Not quite", and under it the teal
+pill "Practice · doesn't change your schedule"): "Review should have a note that says doesn't count towards card review
+schedule".
+- **What was there** (game/reviewplay.js `practiceAsk`, the round the summary's **Review** button opens; prototype
+  `practice_round`, live): the pill was the last thing in the box, under the meanings and the verdict. Beside the game on
+  a computer it always showed; on a phone the verdict took its place after every answer (review.css, so that nothing
+  moved). Its words did not say which schedule.
+- **Now**: one calm line, no pill (`.rp-practice-note`, 14 px, the muted colour of "Which meaning is it?"; 12 px in a
+  phone's compact box, where it fits one line at 412 px): "Practice · doesn't count toward your card review schedule". It
+  sits right under the top row and its time bar, before the word, so it is read first, and it is never hidden. On a
+  phone the verdict's words show in the top row instead, where the time left was (`.rp-check-said`, filled by
+  `practiceChoose` with the verdict's own words; hidden everywhere else), so the compact box is 8 px shorter than it was
+  and the same height before and after an answer. Beside the game on a computer the verdict is under the meanings, as
+  before. The wording is the owner's ("card review schedule") rather than the main chat's suggestion ("flashcard review
+  schedule"): shorter, so it stays on one line on his phone.
+- **Which rounds change the schedule** (and so carry no such note): (1) the cards themselves, docked under the game:
+  Remembered / Not remembered are real reviews; (2) a **spot check** (`ask`, "You said you remembered this. Which meaning
+  is it?"): a miss or running out of time turns that card into "Not remembered" (`handle.regrade`), a right answer
+  changes nothing in the schedule. Only the practice round records nothing at all (no review, no memory call, nothing
+  toward the day's goal or the streak). The same box also opens from the new Play on a word choice (prototype
+  `word_play`, another chat's, in progress): it is the same round, so it shows the note too.
+- Translations: `tools/i18n/tr/<code>/practice-note.txt`; "Practice · doesn't change your schedule" is gone from
+  strings.json (its lines in `practice-round.txt` are unused). Tests: tests/js/reviewplay.test.mjs, in "Keep playing on a
+  phone is compact" (the note's place and words, that a spot check has none, that a practice answer records nothing).
+- **Checked** on screen in a hidden browser on a test folder not signed in to Drive, the app run from a clean copy of
+  the commit: under the pond at 412 x 915 (English, Arabic, German) and 360 x 640, and beside it at 1280 x 800; before
+  and after wrong and right answers the note is shown, uncut, inside the box, over nothing, and the box keeps its
+  height. Not on a real phone.
+
 ## DLI classes: students share a last name and weekly numbers; teachers see their classes; the owner sees everyone (2026-11-14; main chat; database NOT applied)
 The owner's decisions (2026-11-14): teacher access by a code he hands out, checked by the database; teachers see study
 numbers only; students show by last name; sharing with him is REQUIRED to use DLI content (so DLI now needs the Google

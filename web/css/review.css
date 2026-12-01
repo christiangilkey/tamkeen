@@ -920,9 +920,13 @@ body.rv-open { overflow: hidden; }
 @keyframes rp-pop { from { transform: scale(.6); opacity: 0; } }
 @keyframes rp-shake { 0%, 100% { transform: none; } 20%, 60% { transform: translateX(-5px); } 40%, 80% { transform: translateX(5px); } }
 @media (prefers-reduced-motion: reduce) { .rp-ok .rp-opt.right, .rp-ok .rp-check-verdict, .rp-no .rp-opt.wrong, .rp-opt { animation: none; transition: none; } }
-/* Practice ("Keep playing", prototype practice_round): marked as practice in teal (plum means a new word), and a Done. */
-.rp-practice-tag { align-self: center; padding: var(--s-4) var(--s-12); border-radius: var(--r-pill); corner-shape: round; background: var(--teal); color: var(--teal-ink);
-  font-size: var(--fs-12); font-weight: 700; }
+/* Practice (the "Review" round, prototype practice_round). One calm line under its top row says that it is practice
+   and counts for nothing in the flashcards' schedule (the owner, 2026-12-01: "Review should have a note that says
+   doesn't count towards card review schedule"): plain words, no pill, there from the first question to the last.
+   A spot check has no such line: a miss there does change the schedule. */
+.rp-practice-note { margin: 0; font-size: var(--fs-14); text-align: center; text-wrap: balance; color: color-mix(in srgb, var(--game-on) 72%, transparent); }
+/* (the verdict's words again, in the top row: only a phone's compact box shows them there, below) */
+.rp-check-head .rp-check-said { display: none; }
 /* Done: a raised pixel button like the meanings (the owner, 2026-11-28: it was a plain outlined button), small, at the
    end of the top row beside the time left (the owner, 2026-11-29: the box covered a lot of the game) */
 .rp-practice-done { flex: none; align-self: center; min-height: 36px; padding: 0 var(--s-12); border: 0; border-radius: 0; clip-path: polygon(0 4px, 4px 4px, 4px 0, calc(100% - 4px) 0, calc(100% - 4px) 4px, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) calc(100% - 4px),
@@ -980,9 +984,10 @@ body.rv-open { overflow: hidden; }
 /* Keep playing on a phone, compact (the owner, 2026-11-29: "Right now in the keep playing, it covers a lot of the
    minigame"; the box took over half the screen and squeezed the pond): the box sits in the page under the game, only
    as tall as it needs and never over half the screen (more than that scrolls), and the game gets all the rest. One
-   slim top row (badge, time, Done), a smaller word, no "Which meaning is it?" line, the four meanings two across in
-   shorter buttons (a long one still wraps in its button), and the verdict takes the practice note's place, so
-   nothing moves when it shows. Beside the game on a computer it is as before. */
+   slim top row (badge, time, Done), the practice note, a smaller word, no "Which meaning is it?" line, and the four
+   meanings two across in shorter buttons (a long one still wraps in its button). The verdict shows in the top row,
+   where the time left was, so the note stays and nothing moves when it shows. Beside the game on a computer the
+   verdict is under the meanings, as before. */
 @media (max-width: 899px) {
   .live-wrap.rp-practising > .rp-dock { flex: 0 1 auto; display: flex; flex-direction: column; max-height: 50%; }
   .live-wrap.rp-practising > .fish, .live-wrap.rp-practising > .farmp { flex: 1 1 0; }
@@ -1005,9 +1010,15 @@ body.rv-open { overflow: hidden; }
   .rp-practising .rp-opt-text[data-fit="2"], .rp-practising .rp-opt-text[data-fit="3"] { font-family: var(--ui-font); font-size: var(--fs-12); line-height: 14px; font-weight: 600; overflow-wrap: break-word; }
   .rp-practising .rp-opt-text[data-fit="3"] { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; line-clamp: 4; overflow: hidden; }
   .rp-practising .rp-opt:has(.rp-opt-text[data-fit="3"]) .rp-key { display: none; } /* (the longest: its number gives way to the words) */
-  .rp-practising .rp-practice-tag { padding-block: 0; line-height: 24px; }
-  .rp-practising .rp-check-verdict:not([hidden]) { font-size: var(--fs-16); line-height: 24px; }
-  .rp-practising .rp-check-verdict:not([hidden]) + .rp-practice-tag { display: none; }
+  .rp-practising .rp-practice-note { font-size: var(--fs-12); line-height: 16px; }
+  .rp-practising .rp-check-verdict { display: none; }
+  .rp-practising .rp-check-head .rp-check-said:not([hidden]) { display: inline; margin-inline-start: auto; font-size: var(--fs-16); font-weight: 700; }
+  .rp-practising .rp-check-head .rp-check-said.ok { color: var(--gold); }
+  .rp-practising .rp-check-head .rp-check-said.no { color: var(--game-hurt-soft); }
+  .rp-practising .rp-check-said:not([hidden]) + .rp-check-left { display: none; }
+  /* (a short phone, 360 x 640: the note takes two lines there, and the box, half the screen at most, was already full.
+     The meanings' rows give those 16px back, so the last row is not pushed out of the box.) */
+  @media (max-height: 700px) { .rp-practising .rp-check-options { grid-auto-rows: 64px; } }
   /* (the pond in the middle of the room it gets, its line just over the box: no empty band between them. The stage
      stays the picture's own size, so the catch card over it sits where it always does; the picture is as wide as the
      screen unless the screen is too short for it over the 322px box) */

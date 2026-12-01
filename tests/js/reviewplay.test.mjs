@@ -414,10 +414,21 @@ test("the spot check's arcade look, for the real check and practice (the owner's
 test("Keep playing on a phone is compact: one slim top row with Done, and the game gets at least half the screen (the owner, 2026-11-29)", () => {
   const js = src("js/game/reviewplay.js");
   const ask = js.slice(js.indexOf("function practiceAsk("), js.indexOf("function practiceChoose("));
-  // the badge, the time left and Done share the top row; the practice note comes last, after the verdict
-  assert.match(ask, /<div class="rp-check-head"><b>\$\{icon\("type_spark", 16\)\}<span>Review<\/span><\/b><span class="rp-check-left" translate="no"><\/span><button type="button" class="rp-practice-done">Done<\/button><\/div>/);
-  assert.ok(ask.indexOf('<p class="rp-check-verdict"') < ask.indexOf('<div class="rp-practice-tag">'), "the note under the meanings");
-  assert.match(ask, /t\("Practice · doesn't change your schedule"\)/, "still marked as practice");
+  // the badge, the time left and Done share the top row (with a place for the verdict, which a phone shows there)
+  assert.match(ask, /<div class="rp-check-head"><b>\$\{icon\("type_spark", 16\)\}<span>Review<\/span><\/b><span class="rp-check-said" role="status" hidden><\/span><span class="rp-check-left" translate="no"><\/span><button type="button" class="rp-practice-done">Done<\/button><\/div>/);
+  // The practice note (the owner, 2026-12-01: "Review should have a note that says doesn't count towards card review
+  // schedule"): one line right under the top row, before the word, so it is read first and is there for every question.
+  assert.ok(ask.indexOf('<div class="rp-check-bar">') < ask.indexOf('<p class="rp-practice-note">') && ask.indexOf('<p class="rp-practice-note">') < ask.indexOf('<div class="rp-check-word"'),
+    "the note under the top row, before the word");
+  assert.match(ask, /t\("Practice · doesn't count toward your card review schedule"\)/, "it says what it doesn't count toward");
+  assert.doesNotMatch(js, /class="rp-practice-tag"|t\("Practice · doesn't change your schedule"\)/, "the pill and its vaguer words are gone");
+  // A spot check is no practice: a miss there turns the card into "Not remembered", so it carries no such note.
+  const check = js.slice(js.indexOf("function ask(word)"), js.indexOf("function choose(i)"));
+  assert.doesNotMatch(check, /rp-practice-note|doesn't count/);
+  assert.match(js, /else if \(handle\) handle\.regrade\(c\.word\);/, "a missed spot check changes the schedule");
+  const chosen = js.slice(js.indexOf("function practiceChoose("), js.indexOf("function endPractice("));
+  assert.doesNotMatch(chosen, /regrade|noteCall|api\(/, "a practice answer records nothing");
+  assert.match(chosen, /said\.textContent = verdict\.textContent;/, "the verdict's words for the top row too");
   assert.match(js, /wrap\.classList\.add\("rp-practising"\);/);
   assert.equal(js.match(/wrap\.classList\.remove\("rp-practising"\);/g).length, 2, "gone at Done and when the game closes");
   assert.match(js, /if \(getComputedStyle\(box\)\.position !== "absolute"\) \{ box\.style\.top = ""; return; \}/, "in the page on a phone: it never rises over the game");
@@ -427,7 +438,17 @@ test("Keep playing on a phone is compact: one slim top row with Done, and the ga
   assert.match(block, /^@media \(max-width: 899px\) \{/, "phones only: beside the game on a computer it is as before");
   assert.match(block, /\.live-wrap\.rp-practising > \.rp-dock \{ flex: 0 1 auto; display: flex; flex-direction: column; max-height: 50%; \}/, "never over half the screen");
   assert.match(block, /\.rp-practising \.rp-check \{ position: relative; inset: auto; flex: 0 1 auto; min-height: 0;/, "as tall as it needs; more than half scrolls");
-  assert.match(block, /\.rp-practising \.rp-check-verdict:not\(\[hidden\]\) \+ \.rp-practice-tag \{ display: none; \}/, "the verdict takes the note's place: nothing moves");
+  // on a phone the verdict takes the time left's place in the top row: the note stays, the box is no taller, nothing moves
+  assert.match(block, /\.rp-practising \.rp-check-verdict \{ display: none; \}/);
+  assert.match(block, /\.rp-practising \.rp-check-head \.rp-check-said:not\(\[hidden\]\) \{ display: inline; margin-inline-start: auto;/);
+  assert.match(block, /\.rp-practising \.rp-check-said:not\(\[hidden\]\) \+ \.rp-check-left \{ display: none; \}/);
+  assert.doesNotMatch(block, /rp-practice-note \{[^}]*display: none/, "the note is never hidden");
+  assert.match(block, /\.rp-practising \.rp-practice-note \{ font-size: var\(--fs-12\); line-height: 16px; \}/, "the caption size there: one line on a 412 px phone");
+  assert.match(block, /@media \(max-height: 700px\) \{ \.rp-practising \.rp-check-options \{ grid-auto-rows: 64px; \} \}/, "a short phone: the note's second line comes off the meanings' rows");
+  // and beside the game on a computer the top row's copy of the verdict stays out of sight; the note is one calm line, no pill
+  assert.match(css, /\.rp-check-head \.rp-check-said \{ display: none; \}/);
+  assert.match(css, /\.rp-practice-note \{ margin: 0; font-size: var\(--fs-14\); text-align: center; text-wrap: balance; color: color-mix\(in srgb, var\(--game-on\) 72%, transparent\); \}/);
+  assert.doesNotMatch(css, /rp-practice-tag/);
   assert.match(css, /\.rp-opt-text \{ min-width: 0; white-space: normal; overflow-wrap: anywhere; \}/, "a long meaning still wraps");
 });
 

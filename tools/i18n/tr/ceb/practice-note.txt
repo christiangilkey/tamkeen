@@ -1,0 +1,4 @@
+# The practice round under a game ("Review"): the line under its top row (web/js/game/reviewplay.js). The owner,
+# 2026-12-01: "Review should have a note that says doesn't count towards card review schedule". It takes the place of
+# "Practice · doesn't change your schedule" (practice-round.txt), which said less.
+664c5bf9	Praktis · dili kini maapil sa imong iskedyul sa review sa mga kard

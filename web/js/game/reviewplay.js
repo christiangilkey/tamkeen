@@ -288,8 +288,8 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended, practiceA
   // ----- practice ("Keep playing", prototype "practice_round") -----
   // The owner, 2026-11-28: with the cards done, the summary under a game offers "Keep playing": words already learned,
   // spot-check style, the weakest and the ones just missed first (spotcheck.js nextPractice), never the same twice in a
-  // row, until Done. Marked as practice at the top of each question, in teal (plum means a new word). It records
-  // nothing: no review, no memory call, nothing toward the day's goal or the streak. A right answer is one game moment,
+  // row, until Done. It records nothing: no review, no memory call, nothing toward the day's goal or the streak, and
+  // one line under the top row of every question says so (below). A right answer is one game moment,
   // a smaller one (Common or Uncommon at most: the games' PRACTICE_TOP_TIER); a wrong one, nothing. At the pond the
   // answers take turns (practiceAct): one casts, the next reels in (the owner, 2026-11-28).
   let practice = null; // {asked: uid -> times, last: uid, q, buttons, done, timer, only}
@@ -314,17 +314,23 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended, practiceA
     practice.v = v;
     practice.last = q.uid;
     practice.asked.set(q.uid, (practice.asked.get(q.uid) || 0) + 1);
-    // One slim top row: the badge, the time left and Done; the practice note last, under the meanings (the owner,
-    // 2026-11-29: "Right now in the keep playing, it covers a lot of the minigame"). Its title is "Review", as the
-    // summary's button that opens it (the owner, 2026-11-30: "Keep playing should be called Review", and the box too).
-    box.innerHTML = `<div class="rp-check-head"><b>${icon("type_spark", 16)}<span>Review</span></b><span class="rp-check-left" translate="no"></span><button type="button" class="rp-practice-done">Done</button></div>
+    // One slim top row: the badge, the time left and Done (the owner, 2026-11-29: "Right now in the keep playing, it
+    // covers a lot of the minigame"). Its title is "Review", as the summary's button that opens it (the owner,
+    // 2026-11-30: "Keep playing should be called Review", and the box too).
+    // Right under that row, one calm line says that this round is practice and counts for nothing in the flashcards'
+    // schedule (the owner, 2026-12-01: "Review should have a note that says doesn't count towards card review
+    // schedule"). It was a teal pill last in the box, "Practice · doesn't change your schedule", and on a phone it gave
+    // its place to the verdict after every answer. Now it is there from the first question to the last: on a phone the
+    // verdict shows in the top row instead, where the time left was (.rp-check-said, review.css), so the box is no
+    // taller and nothing moves. A spot check (ask, above) has no such line: a miss there does change the schedule.
+    box.innerHTML = `<div class="rp-check-head"><b>${icon("type_spark", 16)}<span>Review</span></b><span class="rp-check-said" role="status" hidden></span><span class="rp-check-left" translate="no"></span><button type="button" class="rp-practice-done">Done</button></div>
       <div class="rp-check-bar">${TIME_BLOCKS}</div>
+      <p class="rp-practice-note"></p>
       <div class="rp-check-word" translate="no"></div>
       <p class="rp-check-ask">Which meaning is it?</p>
       <div class="rp-check-options"></div>
-      <p class="rp-check-verdict" role="status" hidden></p>
-      <div class="rp-practice-tag"></div>`;
-    box.querySelector(".rp-practice-tag").textContent = t("Practice · doesn't change your schedule");
+      <p class="rp-check-verdict" role="status" hidden></p>`;
+    box.querySelector(".rp-practice-note").textContent = t("Practice · doesn't count toward your card review schedule");
     const shown = box.querySelector(".rp-check-word");
     shown.textContent = q.word;
     setLang(shown, detectLanguage(q.word));
@@ -368,6 +374,11 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended, practiceA
     verdict.hidden = false;
     verdict.className = `rp-check-verdict ${ok ? "ok" : "no"}`;
     verdict.textContent = ok ? t("Right!") : t("Not quite");
+    // (the same words for the top row: a phone's compact box shows them there, and not under the meanings)
+    const said = box.querySelector(".rp-check-said");
+    said.hidden = false;
+    said.className = `rp-check-said ${ok ? "ok" : "no"}`;
+    said.textContent = verdict.textContent;
     box.classList.add(ok ? "rp-ok" : "rp-no");
     placeBox(false); // (the verdict under the meanings: still on screen)
     sfx(ok ? "common" : "surprise");
