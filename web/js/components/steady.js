@@ -46,3 +46,37 @@ export function holdHeight(el) {
   const h = el.getBoundingClientRect().height;
   if (h > 0) el.style.minHeight = `${Math.ceil(h * 100) / 100}px`;
 }
+
+/**
+ * One size of place for text of any length: step `el`'s text down a size until it fits (`data-fit` "", "1", "2", "3":
+ * the stylesheet gives each step its size, and the last one cuts what still doesn't fit). `over()` says whether it
+ * overflows as it is now.
+ */
+export function fitSteps(el, over, steps = 3) {
+  el.dataset.fit = "";
+  for (let n = 1; n <= steps && over(); n++) el.dataset.fit = String(n);
+}
+
+/**
+ * One layout for a question whatever it says, so that the next question's answers are where this one's were: the
+ * stylesheet gives the prompt's place and every answer's row one height, and text too long for its place steps down a
+ * size (fitSteps). Call it once the question is on the page; it fits again when the fonts are in.
+ *   prompt   the element holding the word or the meaning asked (or null)
+ *   texts    the elements holding each answer's words, each inside its button (the whole answer becomes its title,
+ *            for the rare one that is cut)
+ */
+export function fitQuestion(prompt, texts) {
+  const fit = () => {
+    if (prompt) fitSteps(prompt, () => prompt.scrollHeight > prompt.clientHeight + 1 || prompt.scrollWidth > prompt.clientWidth + 1);
+    for (const text of texts) {
+      const box = text.closest("button") || text.parentElement;
+      const cs = getComputedStyle(box);
+      const room = box.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+      text.title = text.textContent;
+      fitSteps(text, () => text.scrollHeight > room + 1);
+    }
+  };
+  fit();
+  const one = prompt || texts[0];
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (one && one.isConnected) fit(); }).catch(() => {});
+}

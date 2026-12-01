@@ -10580,11 +10580,6 @@
   "f": "web/js/components/sensechoice.js"
  },
  {
-  "id": "ecdc356f",
-  "k": "Type the meaning",
-  "f": "web/js/components/sensechoice.js"
- },
- {
   "id": "9d8e886f",
   "k": "Your own meaning for {0}",
   "f": "web/js/components/sensechoice.js"
@@ -10597,6 +10592,11 @@
  {
   "id": "8834e61f",
   "k": "Add the cards",
+  "f": "web/js/components/sensechoice.js"
+ },
+ {
+  "id": "ecdc356f",
+  "k": "Type the meaning",
   "f": "web/js/components/sensechoice.js"
  },
  {

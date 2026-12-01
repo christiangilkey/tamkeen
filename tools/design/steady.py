@@ -1,7 +1,7 @@
 """Does anything move when an answer is picked? A measured check, in a hidden browser (Edge or Chrome over its
 debugging port). The owner, 2026-12-01: "Fix all issues like this where things shift when selecting a response".
 
-    python -u tools/design/steady.py OUTDIR --case practice|spot|known|farm
+    python -u tools/design/steady.py OUTDIR --case practice|spot|known|farm|senses|battle|delete
         [--width 412] [--height 915] [--lang en] [--data FOLDER] [--repo PATH] [--browser PATH] [--tag NAME]
 
 For each screen it records where the answer buttons and everything round them are laid out (their layout boxes, which
@@ -19,6 +19,9 @@ The screens it knows (`--case`):
   spot      the games' spot check over the docked cards
   known     the check before a unit of a word course is marked known (Content, Words)
   farm      the farm's question for watering and digging up
+  senses    Add words, "Which meaning?": choosing "My own meaning"
+  battle    a battle's questions (a wild battle between wild creatures)
+  delete    the reviewer's "Delete this word?" box, for a word with a card in a synced Anki deck (faked)
 To add a screen: write an `async def case_xxx(page)` that opens it and calls
 `await picked(page, name, parts, pick_js)` for each answer (`parts`: CSS selectors of everything that must stay
 put), and `await compare(...)` against the record of the question before.
@@ -143,19 +146,25 @@ async def picked(page, name, parts, pick_js, settle=0.45, shots=True):
     if shots:
         await page.shot(f"{name}-1-before")
     await page.js(pick_js + "; return 1;")
-    worst, notes, after = 0, [], before
+    worst, notes, after, looks = 0, [], before, 0
     for wait in (0.05, 0.15, settle):
         await asyncio.sleep(wait)
         out = json.loads(await page.js(f"const now = window.__st.snap({sels}); return JSON.stringify({{ d: window.__st.diff({before}, now), now }});"))
+        if not any(out["now"].values()):
+            break  # (the whole box has closed by itself, as a battle's does soon after an answer: nothing to compare)
+        looks += 1
         after = json.dumps(out["now"])
         if out["d"]["max"] > worst:
             worst, notes = out["d"]["max"], out["d"]["notes"]
     if shots:
         await page.shot(f"{name}-2-after")
     counts = {s: len(v) for s, v in json.loads(before).items()}
-    RESULTS.append((name, worst, notes))
     first = (json.loads(before).get(parts[0]) or [[0, 0, 0, 0]])[0]
-    print(f"  {name:34s} {'OK   nothing moved' if worst == 0 else 'MOVED ' + str(worst) + ' px'}   ({sum(counts.values())} parts measured; the first answer's top: {first[1]})")
+    if not looks:  # (closed before the first look: neither a pass nor a jump)
+        print(f"  {name:34s} NOT MEASURED: its box closed before it could be looked at again")
+        return after
+    RESULTS.append((name, worst, notes))
+    print(f"  {name:34s} {'OK   nothing moved' if worst == 0 else 'MOVED ' + str(worst) + ' px'}   ({sum(counts.values())} parts measured, {looks} looks; the first answer's top: {first[1]})")
     for n in notes:
         print("        " + n)
     return after
@@ -260,12 +269,17 @@ async def case_known(page):
     await page.js("const m = await import('/js/components/courseknown.js'); const words = " + json.dumps(words, ensure_ascii=False) + """;
         m.openUnitCheck({ unit: { n: 1, words }, known: new Set(), pool: words, lang: 'ar', onPass() {} }); await new Promise((r) => setTimeout(r, 700)); return 1;""")
     parts = [".ck .ck-opt", ".ck .ck-word", ".ck .ck-ask", ".ck .ck-bar", ".ck .ck-head", ".modal-box"]
-    for n in range(1, 5):
+    same = [".ck .ck-opt", ".ck .ck-word", ".modal-box"]
+    last = None
+    for n in range(1, 9):
         if not await page.js("return !!document.querySelector('.ck .ck-opt');"):
             RESULTS.append(("known check", 999, ["it did not open"]))
             print("  no known check")
             return
+        if last is not None:
+            await compare(page, f"question {n} against question {n - 1}", same, last)
         await picked(page, f"known check question {n}", parts, "document.querySelectorAll('.ck .ck-opt')[" + str(n % 4) + "].click()", settle=0.35, shots=n <= 2)
+        last = await page.js(f"return JSON.stringify(window.__st.snap({json.dumps(same)}));")
         await asyncio.sleep(1.6)
     await page.js("const x = document.querySelector('.modal-back'); if (x) x.remove(); return 1;")
 
@@ -281,15 +295,119 @@ async def case_farm(page):
     print("  farm:", key)
     key = json.loads(key)["key"]
     parts = [".farm-q .lbq-opt", ".farm-q .lbq-prompt", ".farm-q .lbq-ask", ".farm-q .farm-q-title", ".farm-q .farm-q-scene", ".farm-q .farm-q-progress", ".farm-q"]
-    for n, (job, fn) in enumerate([("watering", "askToWater"), ("watering again", "askToWater"), ("digging up", "askToDig")], 1):
+    same = [".farm-q .lbq-opt", ".farm-q .lbq-prompt", ".farm-q"]
+    last = None
+    for n, (job, fn) in enumerate([("watering", "askToWater"), ("watering again", "askToWater"), ("watering 3", "askToWater"), ("watering 4", "askToWater"),
+                                   ("watering 5", "askToWater"), ("digging up", "askToDig")], 1):
         await page.js(f"const m = await import('/js/game/farm-ui.js'); window.__job = m.{fn}({json.dumps(key)}); await new Promise((r) => setTimeout(r, 900)); return 1;")
         if not await page.js("return !!document.querySelector('.farm-q .lbq-opt');"):
             RESULTS.append((f"farm {job}", 999, ["no question card"]))
             print(f"  no farm card for {job}")
             continue
-        await picked(page, f"farm {job}", parts, "document.querySelectorAll('.farm-q .lbq-opt')[" + str(n % 4) + "].click()", settle=0.5)
+        if last is not None and fn == "askToWater":
+            await compare(page, f"question {n} against question {n - 1}", same, last)
+        last = await page.js(f"return JSON.stringify(window.__st.snap({json.dumps(same)}));")
+        await picked(page, f"farm {job}", parts, "document.querySelectorAll('.farm-q .lbq-opt')[" + str(n % 4) + "].click()", settle=0.5, shots=n <= 2 or fn == "askToDig")
         print("        it said:", await page.js("const v = document.querySelector('.farm-q .lbq-verdict:not(.steady-ghost)'); return v && !v.hidden ? v.textContent.trim() : '';"))
         await asyncio.sleep(3.8)
+
+
+async def case_delete(page):
+    """The reviewer's "Delete this word?" box, for a word that has a card in a synced Anki deck (faked here: the two
+    look-ups answer after a quarter of a second): the box comes up whole, and Keep it and Delete stay where they are."""
+    print("  pond:", await open_pond(page, 50))
+    await page.js("""const real = window.fetch; const json = (o) => new Response(JSON.stringify(o), { headers: { 'Content-Type': 'application/json' } });
+        window.fetch = async (url, opts) => { const u = String((url && url.url) || url);
+          if (u.includes('/anki/sync/status')) { await new Promise((r) => setTimeout(r, 150)); return json({ enabled: true, deck: 'Tamkeen', delete_ok: false }); }
+          if (u.includes('/anki/linked/')) { await new Promise((r) => setTimeout(r, 100)); return json({ linked: true }); }
+          return real(url, opts); }; return 1;""")
+    await page.key(" ")  # (the card's back, where the bin is)
+    await asyncio.sleep(1.3)
+    if not await page.js("return !!document.querySelector('.rv-trash');"):
+        RESULTS.append(("delete box", 999, ["no card to delete"]))
+        return
+    await page.shot("delete box-0-card")
+    out = json.loads(await page.js("""document.querySelector('.rv-trash').click();
+        const parts = ['.rv-ask .rv-keep', '.rv-ask .rv-delete', '.rv-ask h3', '.rv-ask-box'];
+        let first = null; const t0 = performance.now();
+        while (performance.now() - t0 < 2500) { await new Promise((r) => requestAnimationFrame(r)); if (document.querySelector('.rv-ask .rv-keep')) { first = window.__st.snap(parts); break; } }
+        if (!first) return JSON.stringify({ none: true });
+        const shown = Math.round(performance.now() - t0);
+        let worst = { max: 0, notes: [] };
+        for (let i = 0; i < 40; i++) { await new Promise((r) => setTimeout(r, 25)); const d = window.__st.diff(first, window.__st.snap(parts)); if (d.max > worst.max) worst = d; }
+        return JSON.stringify({ worst, shown, warned: !document.querySelector('.rv-ask-anki').hidden, canDelete: !document.querySelector('.rv-ask .rv-delete').disabled });"""))
+    if out.get("none"):
+        RESULTS.append(("delete box", 999, ["it did not open"]))
+        return
+    await page.shot("delete box-1-open")
+    RESULTS.append(("delete box", out["worst"]["max"], out["worst"]["notes"]))
+    print(f"  {'delete box (for a second after it shows)':34s} {'OK   nothing moved' if not out['worst']['max'] else 'MOVED ' + str(out['worst']['max']) + ' px'}"
+          f"   (shown {out['shown']} ms after the tap; Anki warning shown: {out['warned']}; Delete ready: {out['canDelete']})")
+    for n in out["worst"]["notes"]:
+        print("        " + n)
+    await page.key("Escape")
+
+
+async def case_senses(page):
+    """Add words, "Which meaning?": choosing "My own meaning" (and another meaning after it) moves nothing."""
+    await page.js(MEASURE)
+    items = [{"word": "بيت", "senses": [{"text": "house", "pos": "noun"}, {"text": "verse (of a poem), a line of poetry in two halves", "pos": "noun"}, {"text": "home"}]},
+             {"word": "عين", "senses": [{"text": "eye"}, {"text": "spring (of water)"}]}]
+    await page.js("const m = await import('/js/components/sensechoice.js'); window.__senses = m.chooseSenses(" + json.dumps(items, ensure_ascii=False)
+                  + ", { lang: 'ar' }); await new Promise((r) => setTimeout(r, 700)); return 1;")
+    if not await page.js("return !!document.querySelector('.sc .sc-opt');"):
+        RESULTS.append(("which meaning", 999, ["it did not open"]))
+        return
+    parts = [".sc .sc-opt", ".sc .sc-head", ".sc .sc-lead", ".sc .sc-ok", ".sc-box"]
+    first = "document.querySelector('.sc .sc-word')"
+    await picked(page, "my own meaning chosen", parts, first + ".querySelector('[data-v=own]').click()")
+    await picked(page, "another meaning chosen", parts, first + ".querySelectorAll('.sc-opt')[1].click()")
+    await picked(page, "all of these chosen", parts, first + ".querySelector('[data-v=all]').click()", shots=False)
+    await picked(page, "my own meaning, by its box", parts, "document.querySelectorAll('.sc .sc-own')[1].focus()", shots=False)
+    print("        rows:", await page.js("return [...document.querySelectorAll('.sc .sc-opt')].map((o) => o.offsetHeight).join(' ');"))
+    await page.js("const x = document.querySelector('.modal-back'); if (x) x.remove(); return 1;")
+
+
+async def case_battle(page):
+    """A battle's question (yours when you attack, the rival's when it does): the answer, then the next question."""
+    await page.js(MEASURE)
+    await page.js("""const { fighters, wildTeam } = await import('/js/game/battle.js'); const { wildSetup } = await import('/js/game/battlescreen.js');
+        const { runLiveBattle } = await import('/js/game/livebattle-ui.js'); const { api } = await import('/js/app.js');
+        const v = await api('/vocab'); const vocab = Array.isArray(v) ? v : v.vocab; const rand = Math.random;
+        const mine = fighters(null, wildTeam(rand, 3)), theirs = fighters(null, wildTeam(rand, 3));
+        runLiveBattle({ ...wildSetup(rand), mode: 'wild', mine, theirs, cards: { me: vocab.length } }, vocab);
+        await new Promise((r) => setTimeout(r, 2500)); return 1;""")
+    parts = [".lb-quiz .lbq-opt", ".lb-quiz .lbq-prompt", ".lb-quiz .lbq-sentence", ".lb-quiz .lbq-ask", ".lb-quiz .lbq-head", ".lb-quiz .lbq-turn", ".lb-quiz .lbq-bar",
+             ".lb-quiz .lbq-foot", ".lb-quiz .lbq"]
+    same = [".lb-quiz .lbq-opt", ".lb-quiz .lbq-q", ".lb-quiz .lbq-turn", ".lb-quiz .lbq-head", ".lb-quiz .lbq"]
+    seen, last = 0, None
+    for _ in range(90):
+        state = await page.js("""const q = document.querySelector('.lb-quiz'); if (!q || q.hidden) return document.querySelector('.lb-end:not([hidden])') ? 'over' : '';
+            return q.querySelector('.lbq-opt:not(:disabled)') && !q.querySelector('.lbq-opt.right') ? 'open' : 'answered';""")
+        if state == "over":
+            break
+        if state == "open":
+            seen += 1
+            who = await page.js("const t = document.querySelector('.lb-quiz .lbq-turn'); return t ? t.className.replace('lbq-turn', '').trim() : '';")
+            if last is not None:
+                await compare(page, f"question {seen} against question {seen - 1}", same, last)
+            last = await page.js(f"return JSON.stringify(window.__st.snap({json.dumps(same)}));")
+            await picked(page, f"battle question {seen} ({who})", parts, "document.querySelectorAll('.lb-quiz .lbq-opt')[" + str(seen % 4) + "].click()", settle=0.2, shots=seen <= 3)
+            print("        it said:", await page.js("const v = document.querySelector('.lb-quiz .lbq-verdict:not(.steady-ghost)'); return v && !v.hidden ? v.textContent.trim() : '';"))
+            if seen >= 6:
+                break
+            await asyncio.sleep(1.2)
+            continue
+        if state == "":
+            # no question up: use a move (a tap on its button; aimed moves fire on Enter), or wait for the rival's
+            await page.js("""const b = [...document.querySelectorAll('.lb-move')].find((x) => !x.disabled); if (b) b.click(); return 1;""")
+            await asyncio.sleep(0.5)
+            await page.key("Enter")
+        await asyncio.sleep(0.7)
+    if not seen:
+        RESULTS.append(("battle question", 999, ["none came up"]))
+        print("  no battle question came up")
+    await page.shot("battle-end")
 
 
 def quiet(loop, context):

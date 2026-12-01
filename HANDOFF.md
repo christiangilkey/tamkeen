@@ -8850,6 +8850,49 @@ translated by the page's translator piece by piece. In all 16 languages one piec
   back in {1}" are gone. tests/js/seeit.test.mjs now has 9 tests (the English unchanged for 5 card counts x 4000 waits;
   every case whole in 16 languages; the Arabic and Russian forms of both counts by name).
 
+### Answers no longer jump: batch 2, one layout from question to question, "Which meaning?" and the delete box (2026-12-01)
+The second batch of the owner's "Fix all issues like this where things shift when selecting a response" (batch 1 is the
+next section; DESIGN.md section 10 has the rule).
+- **One layout for every question** in the Known check (`.ck`), and in a battle's, the pond's and the farm's question
+  cards (`.lbq`): new `fitQuestion(prompt, texts)` and `fitSteps(el, over)` in `web/js/components/steady.js`, called
+  once the card is on the page (courseknown.js, farm-ui.js, fishing-ui.js, livebattle-ui.js). The stylesheet gives the
+  word's place and every answer's row one height, and text too long for its place steps down a size (`data-fit` 1, 2,
+  3; only what still doesn't fit at the last step is cut with "...", and the whole text is the title). Known check:
+  word 48 px, rows 60 px (they were 52 px and grew). Question cards: `--lbq-size` is the word's size and `--lbq-row`
+  the row's height, set once per layout in app.css (76 px in a battle on a computer, 66 px on a phone, 52 px on a phone
+  on its side, 60 px at the pond and on the farm): no rule gives `.lbq-opt` a min-height or `.lbq-prompt` a font-size
+  of its own any more (tests/js/steady.test.mjs fails if one comes back). The design guard's `fontSize` count went from
+  34 to 32 with that, because two typed sizes moved into `--lbq-size`; they are the same sizes as before.
+- **A battle's box is the same on your turn and on the rival's.** It was 63 px taller on the rival's turn on a phone
+  ("Wild creature attacks: defend!" and "Dodge Tackle: answer before your rival" each wrapped to two lines), so on a
+  computer, where the box is centred, the answers sat 31 px lower or higher from one question to the next. Now who
+  attacks and the move's name each stay on one line, a size smaller when long (`.lbq-who`, the new `.lbq-move-text`);
+  the band has one height (62 px, 84 px on a phone, where the line under the name may take two lines); the word and its
+  sentence share one place (`.lbq-q`: the pair sits in its middle, the word alone when a question has no sentence; the
+  sentence has two lines, one on a phone on its side, the rest in its title). `.lbq { min-width: 0 }` matters: a
+  line kept to one line otherwise makes the box wider than a phone's screen.
+- **"Which meaning?"** (Add words, components/sensechoice.js): "My own meaning" was a button that un-hid a typing box
+  under the list, which pushed every meaning up in the bottom sheet. It is now a row like the others with the typing
+  box in it (`label.sc-opt.sc-opt-own > input.sc-own`), there from the start: tapping or tabbing into it chooses it, its
+  placeholder reads "My own meaning" and, once chosen, "Type the meaning". Same height as the other rows (52 px).
+- **The reviewer's "Delete this word?" box** (pages/review.js `askDelete`): whether the word has a card in a synced
+  Anki deck is now looked up before the box shows (600 ms at most; a slower look-up shows the box and adds the warning
+  as before), so the box comes up whole. Measured with the two look-ups faked to take a quarter of a second: Keep it
+  and Delete used to drop 107 px when the warning arrived; now 0.
+- **The measured check** (`tools/design/steady.py`) has three more screens: `senses`, `battle` (it starts a wild battle
+  between wild creatures and answers six questions, yours and the rival's) and `delete`; `known` and `farm` now also
+  compare each question with the one before. Each run starts on a fresh temp data folder and free ports (a reused
+  folder leaves cards due, and then the Review round is not offered), and closes its browser with `Browser.close`.
+  Measured on 2026-12-01, 20 runs, 0 px on every answer and from one question to the next: the Known check, the
+  farm's question and the "Which meaning?" sheet at 1280 x 800, 412 x 915 and 360 x 640; a battle at those three and
+  at 800 x 380 (a phone on its side), six questions each, yours and the rival's; the delete box at 412 x 915 and
+  1280 x 800; the Known check and a battle also in German, the farm's question in Arabic; and the practice round and
+  the spot check once more after the stylesheet's changes.
+- Tests: `tests/js/steady.test.mjs` (new: the helpers run for real against a stand-in page; every card names each
+  line its verdict can say; the fixed places; the delete box's order of work), tests/js/senses.test.mjs.
+- **Not driven on screen:** the pond's own question card (`fishing-ui.js askCard`: the pond opens docked to the cards
+  now); a ranked or friend battle (the same box as the wild battle measured, with a rival's name in the band).
+
 ### Answers no longer jump when you pick one: batch 1, the games' questions and the Known check (2026-12-01; the owner's request)
 A user wrote: "when you get the right answer, the 'Right!' moves the entire answer selection bit and it's slightly
 stressful". The owner: "I hate stuff like that. Will fix", then, widened: "Fix all issues like this where things shift
@@ -8896,16 +8939,14 @@ not on the next question.
   before (`--repo`): the practice round 17 to 21 px on every answer and up to 93 px between questions at 1280 x 800 (a
   phone's compact practice box was already steady), the spot check 17 px at 1280 x 800, the Known check 33 px, the
   farm's question 32 px (watering) and 56 px (digging up) on a phone.
-- **Not driven on screen** (fixed by the same code, read through, not measured): the battle question
-  (`livebattle-ui.js showQuiz`; it needs a running battle) and the fishing question card (`fishing-ui.js askCard`; the
-  pond now opens docked to the cards, which use the spot check instead).
+- **Not driven on screen** in batch 1 (fixed by the same code, read through): the battle question (driven since batch
+  2, above) and the fishing question card (`fishing-ui.js askCard`; the pond now opens docked to the cards, which use
+  the spot check instead).
 - **Still to do in this sweep** (found by reading the code, most certain first; this chat goes on with them in further
-  batches): one layout from question to question for the Known check, the farm's and the battle's question cards
-  (their rows still grow with a long meaning, so the next question's answers can sit a little higher or lower);
+  batches; batch 2, above, did the question cards' one layout, the "Which meaning?" sheet and the delete-word box):
   Type what you hear (components/dictation.js: the transcript appears above the box, the buttons under it
-  move); the pronunciation score on a flashcard's back (pages/review.js, components/pronresult.js); the "Which
-  meaning?" sheet's own-meaning box (components/sensechoice.js); the reviewer's delete-word box (the Anki warning
-  arrives late); grammar questions (components/grammarpanel.js); Conversation's practice step and "Say it" result
+  move); the pronunciation score on a flashcard's back (pages/review.js, components/pronresult.js); grammar
+  questions (components/grammarpanel.js); Conversation's practice step and "Say it" result
   (conversepanel2.js, conversepanel.js); lesson questions in checking mode (components/lessonview.js); smaller ones
   (knowsome.js, the DLI password line, word-course rows, the vocab list's Say it label) and the selected states that
   change size by style alone (font weight or padding on select: `.sel-opt.on`, `.g-offer.on`, `.cv-chip.ok`,

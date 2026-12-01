@@ -30,7 +30,7 @@ import { leaderById } from "./gyms.js";
 import { isChallengeWord } from "./challenge.js";
 import { snippetPlayer } from "../snippetplayer.js";
 import { cardSayer, stopDevice } from "../voiceplay.js";
-import { holdHeight, steady } from "../components/steady.js";
+import { fitQuestion, fitSteps, holdHeight, steady } from "../components/steady.js";
 
 const ART = new URL("../../game-art/", import.meta.url).href;
 const TILE = 16;
@@ -1304,12 +1304,14 @@ export function runLiveBattle(setup, vocab) {
       <div class="lbq-head"><span class="lbq-move"></span><span class="lbq-left" translate="no"></span></div>
       <div class="lbq-bar"><i></i></div>
       <div class="lbq-ask"></div>
-      <div class="lbq-prompt"></div><div class="lbq-sentence" dir="auto"></div>
+      <div class="lbq-q"><div class="lbq-prompt"></div><div class="lbq-sentence" dir="auto"></div></div>
       <div class="lbq-options"></div>
       <div class="lbq-foot"><button type="button" class="ghost small lbq-hint" hidden></button><span class="lbq-verdict" hidden></span></div>
     </div>`);
     panel.querySelector(".lbq-move").innerHTML = icon(moveIcon(m), 16);
-    panel.querySelector(".lbq-move").append(" ", quiz.side === "foe" ? t("Dodge {0}: answer before your rival", m.name) : m.name);
+    const moveText = h(`<span class="lbq-move-text"></span>`);
+    moveText.textContent = moveText.title = quiz.side === "foe" ? t("Dodge {0}: answer before your rival", m.name) : m.name;
+    panel.querySelector(".lbq-move").append(moveText);
     const fighterNow = view(b)[attacker];
     const whoName = ($(`.lb-card.${attacker} .lb-who`)?.textContent || "").trim() || t("Your rival");
     panel.querySelector(".lbq-who").textContent = attacker === "me" ? (quiz.version === "heavy" ? t("You attack: heavy") : t("You attack")) : t("{0} attacks: defend!", whoName);
@@ -1329,6 +1331,7 @@ export function runLiveBattle(setup, vocab) {
     prompt.textContent = q.prompt;
     setLang(prompt, detectLanguage(q.prompt));
     panel.querySelector(".lbq-sentence").textContent = q.sentence || "";
+    panel.querySelector(".lbq-sentence").title = q.sentence || ""; // (its place is two lines: the rare longer one in full)
     quizButtons = PLACES.map((place, i) => {
       const btn = h(`<button type="button" class="lbq-opt"><span class="lb-key"></span><span class="lbq-text" dir="auto"></span></button>`);
       const text = btn.querySelector(".lbq-text");
@@ -1360,6 +1363,10 @@ export function runLiveBattle(setup, vocab) {
     box.append(panel);
     box.hidden = false;
     holdHeight(panel.querySelector(".lbq-foot")); // (the Hint button leaves this row when it is used: the row keeps its height)
+    // One layout for every question, on your turn and on the rival's (app.css): long text steps down a size in its
+    // place instead of making the box taller; who attacks and the move's name each keep to one line.
+    fitQuestion(prompt, quizButtons.map((btn) => btn.querySelector(".lbq-text")));
+    for (const line of [panel.querySelector(".lbq-who"), moveText]) { line.title = line.textContent; fitSteps(line, () => line.scrollWidth > line.clientWidth + 1); }
     paintKeys();
     paintQuizTimer();
   }

@@ -50,7 +50,7 @@ import { NIGHT_DARK, SCENE_LIGHTS, darkAt, hourOf, lookMix, nightShare, paintedA
 import { calm, drawBackdrop, glows, nightShade, rainDrops, rainShade } from "./daylight-ui.js";
 import { spotOf, spotWeather } from "./pondscenes.js";
 import { makeScene } from "./pondscene-ui.js";
-import { steady } from "../components/steady.js";
+import { fitQuestion, steady } from "../components/steady.js";
 import { FRAME_MIN_MS, frameWatch, gradeAt, lightingLevel, stepDown } from "./lighting.js";
 import { finish as lightFinish, halos, lightMap } from "./lighting-ui.js";
 
@@ -871,6 +871,7 @@ export function openPond(opts = {}) {
       });
       box.replaceChildren(panel);
       box.hidden = false;
+      fitQuestion(prompt, buttons.map((b) => b.querySelector(".lbq-text"))); // (one layout for every question: app.css)
       $(".fish-act").hidden = true;
       card = { q, buttons, panel, shownAt: performance.now(), left: QUIZ_S, done: false, resolve };
       panel.tabIndex = -1;

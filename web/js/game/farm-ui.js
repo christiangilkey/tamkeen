@@ -7,7 +7,7 @@ import { api, h, state as appState, toast } from "../app.js";
 import { snippetPlayer } from "../snippetplayer.js";
 import { cardSayer } from "../voiceplay.js";
 import { openModal } from "../components/modal.js";
-import { holdHeight, steady } from "../components/steady.js";
+import { fitQuestion, holdHeight, steady } from "../components/steady.js";
 import { t } from "../i18n.js";
 import { detectLanguage, setLang } from "../languages.js";
 import { plan, states } from "../review/deck.js";
@@ -428,6 +428,7 @@ function farmCard({ kind, key, crop, q, act, vocab = [] }) {
       return bt;
     });
     m.body.replaceChildren(panel);
+    fitQuestion(prompt, buttons.map((bt) => bt.querySelector(".lbq-text"))); // (one layout for every question: app.css)
 
     // the scene
     const canvas = panel.querySelector(".farm-q-scene");

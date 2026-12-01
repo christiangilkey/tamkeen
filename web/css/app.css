@@ -1889,7 +1889,7 @@ canvas { -webkit-tap-highlight-color: transparent; }
 .lbq-sentence { font-size: var(--fs-16); color: color-mix(in srgb, var(--game-on) 70%, transparent); unicode-bidi: plaintext; }
 .lbq-sentence:empty { display: none; }
 .lbq-options { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-12); margin-top: var(--s-8); }
-.lbq-opt { position: relative; display: flex; align-items: center; justify-content: center; min-height: 76px; padding: var(--s-12) var(--s-16); border: 0; border-radius: var(--r-s);
+.lbq-opt { position: relative; display: flex; align-items: center; justify-content: center; padding: var(--s-12) var(--s-16); border: 0; border-radius: var(--r-s);
   background: var(--game-night-3); color: var(--game-on); font-size: var(--fs-20); font-weight: 600; line-height: var(--lh-head); white-space: normal; text-align: center; overflow-wrap: anywhere; }
 .lbq-opt:hover:not(:disabled) { background: var(--game-night-3); }
 .lbq-opt:disabled { opacity: 1; cursor: default; }
@@ -1903,6 +1903,39 @@ canvas { -webkit-tap-highlight-color: transparent; }
 .lbq-verdict.long { font-size: var(--fs-16); } /* (a battle's longer lines, "Blaze answered quicker: half damage": their place stays one line tall on a phone) */
 .lbq-verdict.ok { color: var(--game-heal); }
 .lbq-verdict.no { color: var(--alert); }
+/* One layout for every question, in a battle, at the pond and on the farm (the owner, 2026-12-01: "Fix all issues like
+   this where things shift when selecting a response"): the place of the word asked, of its sentence and of each answer
+   is one height whatever they say, so the answers are in the same places on the next question. --lbq-size is the
+   word's size and --lbq-row an answer row's height (each layout below sets its own); text too long for its place
+   steps down a size (steady.js fitQuestion sets data-fit 1, 2, 3) and only what still doesn't fit is cut with "…". */
+.lbq-prompt, .lbq-q { --lbq-size: clamp(28px, 7vw, 44px); }
+.lbq-prompt { flex: none; font-size: var(--lbq-size); height: calc(var(--lbq-size) * 1.4); display: grid; place-items: center; overflow: hidden; }
+.lbq-prompt[data-fit="1"] { font-size: calc(var(--lbq-size) * .74); }
+.lbq-prompt[data-fit="2"] { font-size: calc(var(--lbq-size) * .56); }
+.lbq-prompt[data-fit="3"] { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; font-size: calc(var(--lbq-size) * .5); }
+/* (a battle: the word and its sentence are one place, two lines of sentence tall; the pair sits in its middle, and the
+   word alone does when the question has no sentence) */
+.lbq-q { display: flex; flex-direction: column; justify-content: center; height: calc(var(--lbq-size) * 1.4 + 44px); }
+.lbq-sentence { flex: none; max-height: 44px; line-height: 22px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+.lbq-options { --lbq-row: 76px; --lbq-lines: 3; grid-auto-rows: var(--lbq-row); }
+.lbq-opt { min-height: 0; overflow: hidden; }
+.lbq-text { min-width: 0; }
+.lbq-text[data-fit="1"] { font-size: var(--fs-16); line-height: 19px; }
+.lbq-text[data-fit="2"] { font-size: var(--fs-14); line-height: 17px; }
+.lbq-text[data-fit="3"] { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: var(--lbq-lines); line-clamp: var(--lbq-lines); overflow: hidden; font-size: var(--fs-12); line-height: 14px; }
+/* (a battle's band and the move's name are one height on your turn and on the rival's: who attacks and the move each
+   stay on one line, a size smaller when long; what a right answer does has one line, two on a phone) */
+.lbq { min-width: 0; } /* (a line kept to one line must not make the box wider than the screen) */
+.lbq-turn { min-height: 62px; min-width: 0; }
+.lbq-head, .lbq-q { min-width: 0; }
+.lbq-who { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lbq-who[data-fit="1"] { font-size: var(--fs-16); }
+.lbq-who[data-fit="2"], .lbq-who[data-fit="3"] { font-size: var(--fs-14); }
+.lbq-why { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; line-clamp: 1; overflow: hidden; }
+.lbq-move { min-width: 0; }
+.lbq-move-text { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lbq-move-text[data-fit="1"] { font-size: var(--fs-14); }
+.lbq-move-text[data-fit="2"], .lbq-move-text[data-fit="3"] { font-size: var(--fs-12); }
 .lb-end-card h2 { margin: 0; font-size: var(--fs-26); }
 .lb-end-lines { display: flex; flex-direction: column; gap: var(--s-8); font-size: var(--fs-16); }
 .lb-end-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-12); margin-top: var(--s-8); }
@@ -1935,8 +1968,14 @@ canvas { -webkit-tap-highlight-color: transparent; }
   .lbq-pic { width: 40px; height: 40px; margin: calc(-1 * var(--s-8)) 0 calc(-1 * var(--s-4)); }
   .lbq-who { font-size: var(--fs-16); }
   .lbq-why { display: none; }
-  .lbq-prompt { font-size: var(--fs-26); }
-  .lbq-opt { min-height: 52px; font-size: var(--fs-16); }
+  .lbq-prompt, .lbq-q { --lbq-size: var(--fs-26); }
+  .lbq-q { height: calc(var(--lbq-size) * 1.4 + 22px); }
+  .lbq-sentence { max-height: 22px; -webkit-line-clamp: 1; line-clamp: 1; } /* (a phone on its side: one line of it) */
+  .lbq-turn { min-height: 0; }
+  .lbq-options { --lbq-row: 52px; --lbq-lines: 2; }
+  .lbq-opt { font-size: var(--fs-16); }
+  .lbq-text[data-fit="1"] { font-size: var(--fs-14); line-height: 17px; }
+  .lbq-text[data-fit="2"] { font-size: var(--fs-12); line-height: 14px; }
 }
 @media (max-width: 600px) {
   .lb { gap: var(--s-8); }
@@ -1944,7 +1983,12 @@ canvas { -webkit-tap-highlight-color: transparent; }
   .lb-move { --cut: 12px; min-height: 58px; gap: var(--s-8); padding-inline-start: var(--s-8); }
   .lb-quiz, .lb-end { place-items: end center; padding: var(--s-12); }
   .lbq, .lb-end-card { padding: var(--s-16); gap: var(--s-8); }
-  .lbq-opt { min-height: 66px; font-size: var(--fs-16); padding: var(--s-12) var(--s-16); }
+  .lbq-turn { min-height: 84px; }
+  .lbq-why { -webkit-line-clamp: 2; line-clamp: 2; }
+  .lbq-options { --lbq-row: 66px; }
+  .lbq-opt { font-size: var(--fs-16); padding: var(--s-12) var(--s-16); }
+  .lbq-text[data-fit="1"] { font-size: var(--fs-14); line-height: 17px; }
+  .lbq-text[data-fit="2"] { font-size: var(--fs-12); line-height: 14px; }
   .lb-move strong { font-size: var(--fs-16); }
   .lb-mi { display: none; } /* the colour and the pill say which it is; the name gets the room */
   .lb-sub { gap: var(--s-4); }
@@ -2613,7 +2657,15 @@ button.trouble-btn { min-height: 0; padding: var(--s-4) var(--s-12); font-size: 
 .sc-text { flex: 1; min-width: 0; overflow-wrap: anywhere; white-space: normal; }
 .sc-opt { white-space: normal; }
 .sc-pos { font-size: var(--fs-14); white-space: nowrap; }
-.sc-own { width: 100%; }
+/* "My own meaning" is a row like the others with the typing box in it, there from the start: choosing it brings
+   nothing new onto the sheet, so the meanings above it don't move (the owner, 2026-12-01: "Fix all issues like this
+   where things shift when selecting a response"). Until it is chosen its words read like the other rows'. */
+.sc-opt-own { cursor: text; }
+.sc-opt-own .sc-own { flex: 1; min-width: 0; width: auto; min-height: 0; height: calc(var(--lh-text) * 1em); margin: 0; padding: 0; border: 0; border-radius: 0;
+  background: none; color: inherit; font: inherit; line-height: var(--lh-text); outline: none; }
+.sc-opt-own .sc-own::placeholder { color: var(--ink); opacity: 1; }
+.sc-opt-own.on .sc-own::placeholder { color: var(--ink-2); }
+.sc-opt-own:focus-within { border-color: var(--teal); }
 .sc-foot { display: flex; justify-content: center; }
 .sc-ok { min-width: 200px; }
 /* The word popup's folder button and its menu (components/savefolder.js): New folder first, then Not in a folder and
@@ -2971,11 +3023,26 @@ html.sel-sheets select { pointer-events: none; }
 .ck-bar i { display: block; height: 100%; width: 100%; background: var(--teal); }
 .ck-word { font-family: var(--ar-font); font-size: var(--fs-34); line-height: var(--lh-head); overflow-wrap: anywhere; }
 .ck-word.long { font-size: var(--fs-26); }
+/* One layout for every question (the owner, 2026-12-01: "Fix all issues like this where things shift when selecting a
+   response"): the word's place and each meaning's row are one height whatever they say, so the answers are in the same
+   places on the next question. Text too long for its place steps down a size (steady.js fitQuestion sets data-fit 1,
+   2, 3): the word 34, 26, 20, then 16px in two lines; a meaning 16, 14, then 12px, three lines of it, and only what
+   still doesn't fit is cut with "…" (the whole meaning is the button's title). */
+.ck-word { height: 48px; display: grid; place-items: center; overflow: hidden; }
+.ck-word[data-fit="1"] { font-size: var(--fs-26); }
+.ck-word[data-fit="2"] { font-size: var(--fs-20); }
+.ck-word[data-fit="3"] { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; font-size: var(--fs-16); }
 .ck-ask { margin: 0; font-size: var(--fs-14); color: var(--ink-2); }
 .ck-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: var(--s-8); }
 .ck-opt { position: relative; min-width: 0; display: flex; align-items: center; justify-content: center; min-height: 52px; padding: var(--s-8) var(--s-24);
   border: 0; border-radius: var(--r-s); background: var(--surface-2); color: var(--ink); font-size: var(--fs-16); font-weight: 600; }
 .ck-opt-text { min-width: 0; white-space: normal; overflow-wrap: anywhere; text-align: center; } /* (buttons don't wrap by default: a long meaning was cut off, the owner 2026-11-28) */
+.ck-options { grid-auto-rows: 60px; }
+.ck-opt { min-height: 0; overflow: hidden; }
+.ck-opt-text { line-height: 20px; }
+.ck-opt-text[data-fit="1"] { font-size: var(--fs-14); line-height: 17px; }
+.ck-opt-text[data-fit="2"], .ck-opt-text[data-fit="3"] { font-size: var(--fs-12); line-height: 14px; }
+.ck-opt-text[data-fit="3"] { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
 .ck-opt:disabled { cursor: default; }
 .ck-opt.right { background: var(--teal); color: var(--teal-ink); }
 .ck-opt.wrong { background: var(--danger-tint); color: var(--danger); }
@@ -4100,8 +4167,8 @@ button.fr-boss:focus-visible { outline: 2px solid var(--teal); outline-offset: 4
 .fish-card { width: 100%; display: grid; place-items: start center; }
 .fish-card .lbq { padding: var(--s-16); gap: var(--s-8); outline: none; }
 .fish-cast[hidden] { display: none; }
-.fishq .lbq-prompt { font-size: clamp(22px, 5.5vw, 34px); }
-.fishq .lbq-opt { min-height: 60px; }
+.fishq .lbq-prompt { --lbq-size: clamp(22px, 5.5vw, 34px); }
+.fishq .lbq-options { --lbq-row: 60px; --lbq-lines: 2; }
 .fishq-key { position: absolute; top: 6px; inset-inline-start: 9px; font-size: var(--fs-12); font-weight: 700; opacity: .45; }
 @media (hover: none) { .fishq-key { display: none; } }
 /* The catch: the fish, its tier in the tier colour, its length, what is new about it, what it holds. */
@@ -4765,8 +4832,8 @@ button.cv-chip.fix { color: var(--ink); cursor: pointer; }
 .farm-q-scene { display: block; width: 100%; height: auto; aspect-ratio: 2 / 1; image-rendering: pixelated; image-rendering: crisp-edges; border-radius: var(--r-s); }
 .farm-q-title { font-size: var(--fs-20); font-weight: 700; }
 .farm-q-progress { margin-top: calc(-1 * var(--s-8)); font-size: var(--fs-14); color: color-mix(in srgb, var(--game-on) 65%, transparent); }
-.farm-q .lbq-prompt { font-size: clamp(24px, 6.5vw, 34px); }
-.farm-q .lbq-opt { min-height: 60px; }
+.farm-q .lbq-prompt { --lbq-size: clamp(24px, 6.5vw, 34px); }
+.farm-q .lbq-options { --lbq-row: 60px; --lbq-lines: 2; }
 .farm-q .lbq-verdict { font-size: var(--fs-16); }
 .farm-q .lbq-verdict[hidden] { display: none; }
 @media (max-width: 640px) { /* (a phone: the card is the sheet along the bottom, its corners rounded at the top only) */

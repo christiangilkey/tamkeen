@@ -18,7 +18,7 @@ import { langAttrs } from "../languages.js";
 import { dictionaries, forgetLexemes, markLexemes, offerDictionaries, removedKeys, seenBeforeKeys, seenKeys } from "../lexicon/seen.js";
 import { needsDictionaries } from "../lexicon/words.js";
 import { openModal } from "./modal.js";
-import { steady } from "./steady.js";
+import { fitQuestion, steady } from "./steady.js";
 import { reviewAutoplay } from "../pages/review.js";
 import { QUIZ_SECONDS, courseLexemes, doneKey, forgetKeys, knownIn, knownRows, markItems, needed, passed, pastReadings, quizFor, toConvert,
   rowKey } from "../courseknowndata.js";
@@ -144,6 +144,9 @@ export function openUnitCheck({ unit, known, pool, lang, onPass, say = null, tit
         $(".ck-options").append(b);
         return b;
       });
+      // (one layout for every question: the word's place and each meaning's row are one height, and long text steps
+      // down a size, so the next question's answers are where this one's were)
+      fitQuestion($(".ck-word"), buttons.map((b) => b.lastElementChild));
       const shownAt = performance.now();
       let done = false;
       function choose(k) {

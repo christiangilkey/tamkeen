@@ -1216,6 +1216,17 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
   async function askDelete(v) {
     if (asking || busy || !flipped || todo[0] !== v) return;
     flushEdits();
+    // The box comes up whole (the owner, 2026-12-01: "Fix all issues like this where things shift when selecting a
+    // response"): whether Anki loses a card too is looked up first. Its warning used to arrive a moment after the
+    // box, which sits in the middle of the card, and pushed Keep it and Delete down under the finger. The look-up is
+    // on this device and quick; a slow one is waited for 600 ms at most, and its warning then comes as it did.
+    const looking = ankiCardOf(v);
+    const waiting = () => { asking = null; };
+    asking = waiting; // (a second tap while it is looked up opens nothing more; Escape gives it up)
+    const soon = await Promise.race([looking, new Promise((done) => setTimeout(() => done(undefined), 600))]);
+    if (asking !== waiting) return;
+    asking = null;
+    if (busy || !flipped || todo[0] !== v) return;
     const box = h(`<div class="rv-ask" role="alertdialog" aria-modal="true" aria-labelledby="rv-ask-title">
       <div class="rv-ask-box">
         <div class="rv-ask-icon">${ICON.trash}</div>
@@ -1231,22 +1242,22 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
     </div>`);
     box.querySelector(".rv-ask-word").textContent = v.text;
     const keep = box.querySelector(".rv-keep"), del = box.querySelector(".rv-delete");
+    let anki = soon || null;
+    const warn = () => {
+      if (!anki) return;
+      const name = platform === "desktop" ? "Anki" : "AnkiDroid";
+      const note = box.querySelector(".rv-ask-anki");
+      note.hidden = false;
+      note.innerHTML = `Its card in your ${esc(anki.deck || "synced")} deck in ${name} is removed at the next sync too, <strong>with that card's review history in ${name}. That cannot be undone.</strong>`
+        + (anki.delete_ok ? "" : " From now on, deleting a word removes its card without asking about this again.");
+    };
+    if (soon !== undefined) { warn(); del.disabled = false; } // (known already: the box is complete before it shows)
     asking = () => { asking = null; box.remove(); el.focus({ preventScroll: true }); };
     keep.onclick = () => asking && asking();
     box.addEventListener("pointerdown", (e) => { if (e.target === box && asking) asking(); });  // a tap outside the box keeps the word
     el.append(box);
     keep.focus({ preventScroll: true });
 
-    const anki = await ankiCardOf(v);  // "Delete" waits for this, so the box never undersells what goes
-    if (!asking) return;
-    if (anki) {
-      const name = platform === "desktop" ? "Anki" : "AnkiDroid";
-      const note = box.querySelector(".rv-ask-anki");
-      note.hidden = false;
-      note.innerHTML = `Its card in your ${esc(anki.deck || "synced")} deck in ${name} is removed at the next sync too, <strong>with that card's review history in ${name}. That cannot be undone.</strong>`
-        + (anki.delete_ok ? "" : " From now on, deleting a word removes its card without asking about this again.");
-    }
-    del.disabled = false;
     del.onclick = async () => {
       del.disabled = keep.disabled = true;
       try {
@@ -1260,6 +1271,12 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
       if (asking) asking();
       removeWord(v);
     };
+    if (soon === undefined) { // (the slow look-up: "Delete" waits for it, so the box never undersells what goes)
+      anki = await looking;
+      if (!asking) return;
+      warn();
+      del.disabled = false;
+    }
   }
 
   /** The word is gone: take its card off the table and out of what is left of the session. */

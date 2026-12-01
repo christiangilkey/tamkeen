@@ -96,6 +96,11 @@ test("Add words asks, on one screen, before the cards are saved; nothing changes
   assert.match(ui, /const choice = items\.map\(\(\) => "0"\);/, "the everyday meaning chosen to start with");
   assert.match(ui, /data-v="all"/);
   assert.match(ui, /data-v="own"/);
+  // Choosing "My own meaning" shows nothing new (the owner, 2026-12-01: nothing moves when a response is picked): its
+  // row is the typing box itself, there from the start, not a box un-hidden under the meanings.
+  assert.match(ui, /<label class="sc-opt sc-opt-own" data-v="own">\s*<span class="sc-tick"[^>]*>[^<]*<\/span>\s*<input type="text" class="sc-own" autocomplete="off"/);
+  assert.doesNotMatch(ui, /sc-own"\)\.hidden|class="sc-own" hidden/, "never hidden and shown");
+  assert.match(ui, /\.placeholder = choice\[i\] === "own" \? t\("Type the meaning"\) : t\("My own meaning"\);/);
   const build = read("mobile/scripts/build-www.mjs");
   assert.match(build, /"js\/senses\.js"/);
   assert.match(build, /"js\/components\/sensechoice\.js"/);
