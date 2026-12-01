@@ -143,7 +143,7 @@ export function runLiveBattle(setup, vocab) {
   // The right answer's word is said as soon as a choice is made (its own recording, else the card voice).
   // It plays on by itself: the question closes as quickly as it always did. Game sound off: not said.
   const player = snippetPlayer();
-  const sayCard = cardSayer(player.playSnippet);
+  const sayCard = cardSayer(player.playSnippet, { popup: false }); // (never a popup over the play: voiceplay.js)
   const sayAnswer = (q) => {
     const s = appState.status && appState.status.settings;
     if (s && s.game_sound === false) return;

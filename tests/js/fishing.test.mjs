@@ -380,7 +380,7 @@ test("Home shows the aquarium under the Fishing tile once a fish has been caught
 test("the pond says the right answer's word when a choice is made, as battles do, and never waits for it", () => {
   const src = readFileSync(new URL("../../web/js/game/fishing-ui.js", import.meta.url), "utf8");
   assert.match(src, /import \{ snippetPlayer \} from "\.\.\/snippetplayer\.js";/);
-  assert.match(src, /const sayCard = cardSayer\(player\.playSnippet\);/, "the shared player: one word at a time");
+  assert.match(src, /const sayCard = cardSayer\(player\.playSnippet, \{ popup: false \}\);/, "the shared player: one word at a time");
   assert.match(src, /game_sound === false\) return;/, "game sound off: not said");
   assert.match(src, /sayCard\(v, "word"\)\.catch\(\(\) => \{\}\);/, "not awaited: the card moves on at once");
   assert.doesNotMatch(src, /await sayCard|await sayAnswer/);

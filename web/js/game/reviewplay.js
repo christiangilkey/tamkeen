@@ -88,7 +88,7 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended, practiceA
   const waiting = p.due.length + p.fresh.length; // (none: the reviewer says "All caught up")
   const folders = sortFolders(Array.isArray(fl) ? fl : []);
   const player = snippetPlayer();
-  const say = cardSayer(player.playSnippet);
+  const say = cardSayer(player.playSnippet, { popup: false }); // (never a popup over the play: voiceplay.js)
   /** Once a spot check (or a practice question) is answered, right, wrong or out of time, the word is said as its card
    * says it: its own recording, or the voice for cards without one (the owner, 2026-11-28: "the audio should still play
    * the correct answer's audio in this screen after an answer is selected"). Never while the time is running, and not

@@ -365,7 +365,7 @@ export function sayAnswer(q, vocab) {
   if (s && s.game_sound === false) return;
   const v = (vocab || []).find((w) => String(w.uid || w.id) === String(q.uid));
   if (!v) return;
-  if (!farmPlayer.said) farmPlayer.said = cardSayer(snippetPlayer().playSnippet);
+  if (!farmPlayer.said) farmPlayer.said = cardSayer(snippetPlayer().playSnippet, { popup: false }); // (never a popup over the play)
   farmPlayer.said(v, "word").catch(() => {});
 }
 

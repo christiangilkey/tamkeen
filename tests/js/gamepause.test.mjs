@@ -38,3 +38,15 @@ test("a game step that goes wrong is logged with a tag, not swallowed; the cards
   assert.equal((rp.match(/\.catch\(\(e\) => stepFailed\(kind, e\)\)/g) || []).length, 2, "the card's step and practice's step");
   assert.doesNotMatch(rp, /catch\(\(\) => \{ \/\* a moment that went wrong/, "no silent catch left");
 });
+
+test("in the games a missing voice is a message, never the fix popup over the play (v0.83.2: Safari on a Mac froze practice)", () => {
+  // The popup came up over the pond or the farm when the browser had no voice for the study language: it dimmed the
+  // game, stopped the practice clock and took the keys, so Review looked frozen (reproduced in WebKit).
+  const vp = readFileSync(new URL("../../web/js/voiceplay.js", import.meta.url), "utf8");
+  assert.match(vp, /export function cardSayer\(playSnippet, \{ popup = true \} = \{\}\)/);
+  assert.match(vp, /const el = toast\(text, \{ timeout: 9000, fix: popup \}\);/, "popup false: a plain message");
+  assert.equal((vp.match(/calm\([^;]*, popup\);/g) || []).length, 2, "both of the sayer's notes follow it");
+  for (const f of ["game/reviewplay.js", "game/fishing-ui.js", "game/livebattle-ui.js", "game/farm-ui.js"]) {
+    assert.match(src(`js/${f}`), /cardSayer\(.*playSnippet, \{ popup: false \}\)/, f);
+  }
+});
