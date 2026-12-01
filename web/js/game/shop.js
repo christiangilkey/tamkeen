@@ -180,7 +180,7 @@ function shopPanel(body, game, changed, today, repaint, only = null) {
     for (const it of shelf.items) {
       const bought = game.owned.includes(it.id);
       g.append(tile({
-        pic: art(it), name: it.name, done: bought,
+        pic: art(it), name: it.name, done: bought, rarity: it,
         sub: bought ? `${icon("check")}<span>Yours</span>` : amount("coins", it.price, game.coins < it.price),
         open: bought ? null : () => itemToBuy(game, it, changed, repaint),
       }));
@@ -311,7 +311,7 @@ function minePanel(body, game, changed, go, repaint) {
     for (const it of bl.items) {
       const on = isOn(game, it);
       g.append(tile({
-        pic: art(it), name: it.name, on,
+        pic: art(it), name: it.name, on, rarity: it,
         sub: on && it.slot !== "decor" ? `${icon("check")}<span>Wearing</span>` : "",
         open: () => itemInBag(game, it, changed, repaint),
       }));

@@ -6,9 +6,9 @@ import { newState, normalize, dayNumber } from "../../web/js/game/rules.js";
 import { DECOR, ITEMS } from "../../web/js/game/data.js";
 import { combine } from "../../web/js/game/merge.js";
 import {
-  AWAY_DAYS, MONTH_PIECES, PIECE_SPOOLS, WEEK, blocked, card, chestsWon, monthOf, noteTime, stamp, stepOn, waiting,
+  AWAY_DAYS, MONTH_PIECES, PIECE_SPOOLS, WEEK, blocked, card, chestsWon, monthOf, noteTime, ready, stamp, stepOn, waiting,
 } from "../../web/js/game/stamps.js";
-import { DUP, ODDS, PITY, PRICE, RIBBON, buyWithSpools, draw, openChest, pityLeft, pool, shelf, since, spools } from "../../web/js/game/chests.js";
+import { DUP, ODDS, PITY, PRICE, RIBBON, buyWithSpools, chestRand, draw, openChest, pityLeft, pool, shelf, since, spools } from "../../web/js/game/chests.js";
 import { COTTAGE_THINGS, EPIC, LEGENDARY, MYTHIC, RARE, RARITIES, itemTier, thingById } from "../../web/js/game/rarity.js";
 import { TIERS } from "../../web/js/game/loot.js";
 
@@ -89,9 +89,12 @@ test("stamps: back after two weeks away brings a welcome-back chest, Rare or bet
 test("stamps: the clock: set back, no stamp until real time passes the latest seen; 4 hours between stamps", () => {
   const g = game();
   stamp(g, at("2026-12-10T09:00:00"));
-  noteTime(g, at("2026-12-10T22:00:00"));
-  assert.equal(blocked(g, at("2026-12-09T10:00:00")), "behind", "the clock set back a day");
-  assert.equal(blocked(g, at("2026-12-11T00:30:00")), "", "just after midnight, 15 hours on: fine");
+  const seen = noteTime(noteTime(0, at("2026-12-10T22:00:00")), at("2026-12-10T12:00:00")); // (the latest of the two)
+  assert.equal(seen, at("2026-12-10T22:00:00").getTime());
+  assert.equal(blocked(g, at("2026-12-09T10:00:00"), seen), "behind", "the clock set back a day");
+  assert.equal(stamp(g, at("2026-12-09T10:00:00"), Math.random, seen), null);
+  assert.equal(card(g, at("2026-12-09T10:00:00"), seen).why, "behind");
+  assert.equal(blocked(g, at("2026-12-11T00:30:00"), seen), "", "just after midnight, 15 hours on: fine");
   const h = game();
   stamp(h, at("2026-12-10T23:00:00"));
   assert.equal(blocked(h, at("2026-12-11T01:00:00")), "soon", "two hours later across midnight");
@@ -186,6 +189,54 @@ test("chests: the spool shelf sells what is missing, rarest first, and spools ar
   assert.match(buyWithSpools(g, dear.id), /more spools/);
 });
 
+test("stamps: the latest time seen is each device's own: a device with its clock days ahead holds back no other", () => {
+  const a = game();
+  stamp(a, at("2026-12-10T09:00:00"));
+  const b = JSON.parse(JSON.stringify(a));
+  a.clock = { pc: 3 };
+  b.clock = { phone: 3 };
+  stamp(b, at("2027-03-01T09:00:00")); // (the phone's clock is three months ahead)
+  const m = combine(a, b);
+  assert.equal(m.stamps.seen, undefined, "never joined");
+  assert.equal(blocked(m, at("2026-12-11T09:00:00"), noteTime(0, at("2026-12-11T08:00:00"))), "", "the computer stamps the next day");
+});
+
+test("stamps: an egg nobody has played doesn't count yet (sync would throw its stamp away)", () => {
+  const g = game();
+  assert.equal(ready(g), false);
+  g.xp = 3;
+  assert.equal(ready(g), true);
+});
+
+test("chests: a chest's roll is fixed by its name and the player: two devices opening it apart get the same thing", () => {
+  const a = game();
+  days(a, "2026-12-01T09:00:00", 7);
+  const b = JSON.parse(JSON.stringify(a));
+  const name = waiting(a)[0].name;
+  const ra = openChest(a, name, { now: 10 });
+  const rb = openChest(b, name, { now: 20 });
+  assert.equal(ra.id, rb.id);
+  assert.equal(ra.tier, rb.tier);
+  assert.equal(ra.spools, rb.spools);
+  const x = chestRand(a, "w:1"), y = chestRand(b, "w:1"), z = chestRand(a, "w:2");
+  const u = [x(), x()];
+  assert.deepEqual([y(), y()], u, "the same numbers on both");
+  assert.notDeepEqual([z(), z()], u, "another chest, other numbers");
+  assert.notDeepEqual((() => { const o = chestRand(normalize(newState(12)), "w:1"); return [o(), o()]; })(), u, "another player, other numbers");
+  // and over many chests the fixed rolls still keep to the odds
+  const tiers = ODDS.map(() => 0);
+  for (let i = 0; i < 20000; i++) tiers[draw(chestRand(a, `w:${i}`)())]++;
+  ODDS.forEach((p, i) => assert.ok(Math.abs(tiers[i] / 20000 - p) < Math.max(0.006, p * 0.35), `${RARITIES[i].name}: ${tiers[i] / 20000} vs ${p}`));
+});
+
+test("chests: a month piece already owned (its spools kept as \"p:<month>\") is no chest for the pity", () => {
+  const g = game();
+  openChest(g, "w:1", { rand: () => 0.9999, now: 1 });
+  const before = since(g, EPIC);
+  g.chests.opened["p:2026-12"] = { t: 2, r: 0, i: "", s: PIECE_SPOOLS };
+  assert.equal(since(g, EPIC), before);
+});
+
 test("stamps and chests: two devices stamping and opening apart, then meeting, count each day and chest once", () => {
   const a = game();
   days(a, "2026-12-01T09:00:00", 7);
@@ -199,6 +250,7 @@ test("stamps and chests: two devices stamping and opening apart, then meeting, c
   const m = combine(a, b);
   assert.equal(m.stamps.days.length, 8);
   assert.equal(Object.keys(m.chests.opened).length, 1);
+  assert.equal(m.owned.length, a.owned.length, "one piece, not two");
   assert.equal(m.chests.opened[`w:${dayNumber(at("2026-12-07T09:00:00"))}`].t, 10, "the earlier opening");
   assert.equal(waiting(m).length, 0);
 });

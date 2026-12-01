@@ -12,16 +12,16 @@
 //     14 a chest, Rare or better; 28 the month's piece and a chest). It starts again on the 1st.
 //   - and a stamp after 14 days or more away gives a Welcome-back chest (Rare or better).
 //
-// Saved: state.stamps = {days: [day numbers stamped], seen: the latest time any device has seen (ms), at: when the last
-// stamp was made (ms)}. Everything else is worked out from the days: the loop's step, the month's total, the chests won
+// Saved: state.stamps = {days: [day numbers stamped], at: when the last stamp was made (ms)}. Everything else is worked out from the days: the loop's step, the month's total, the chests won
 // (each with a name, "w:<day>", "m:<yyyy-mm>:14", "m:<yyyy-mm>:28", "back:<day>"; chests.js opens each once). Two copies
 // of the game join their days (merge.js), so a day stamped on two devices is one stamp and its chests are the same chests.
 // The day's small gifts (glow, food, a Streak shield) are paid when the stamp is made: the same day stamped on two
-// devices that were both offline would pay those twice; they are small, and accepted.
+// devices that were both offline keeps one device's (the game's food and glow come from one copy when two join).
 //
-// The clock: a device whose clock is set back before the latest time seen gets no stamp until real time passes it, and
-// a new stamp needs 4 hours since the last (a flight across midnight is not two days). Setting the clock forward only
-// takes tomorrow's stamp early: tomorrow is then already stamped.
+// The clock: a device whose clock is set back before the latest time it has seen gets no stamp until real time passes
+// it, and a new stamp needs 4 hours since the last (a flight across midnight is not two days). Setting the clock forward
+// only takes tomorrow's stamp early: tomorrow is then already stamped. The latest time seen is kept on each device, never
+// synced (the release check, 2026-11-30): shared, one device with a clock days ahead held back the stamps on all of them.
 
 import { FOODS } from "./data.js";
 import { totalRate } from "./idle.js";
@@ -66,7 +66,7 @@ const num = (v) => (typeof v === "number" && Number.isFinite(v) ? v : 0);
 export function cleanStamps(v) {
   const s = obj(v) || {};
   const days = [...new Set((Array.isArray(s.days) ? s.days : []).filter((d) => Number.isInteger(d) && d > 0 && d < 1e6))].sort((a, b) => a - b).slice(-KEPT);
-  return { days, seen: Math.max(0, num(s.seen)), at: Math.max(0, num(s.at)) };
+  return { days, at: Math.max(0, num(s.at)) };
 }
 /** state.stamps, made safe the first time it is needed (cleaned once: then the same object, so changes stick). */
 const cleanOnce = new WeakSet();
@@ -94,21 +94,23 @@ export function monthTotal(state, d) {
   return part(state).days.filter((x) => x <= d && monthOf(x) === m).length;
 }
 
-/** Why a stamp can't be made now: "" (it can), "done" (today's is made), "behind" (the clock was set back), "soon". */
-export function blocked(state, now = new Date()) {
+/** Why a stamp can't be made now: "" (it can), "done" (today's is made), "behind" (the clock was set back), "soon".
+ * `seen`: the latest time this device has seen (noteTime), kept on the device. */
+export function blocked(state, now = new Date(), seen = 0) {
   const s = part(state);
   const ms = now.getTime();
   if (s.days.includes(dayNumber(now))) return "done";
-  if (s.seen && ms < s.seen - BEHIND_MS) return "behind";
+  if (seen && ms < num(seen) - BEHIND_MS) return "behind";
   if (s.at && ms >= s.at && ms - s.at < GAP_MS) return "soon";
   return "";
 }
 
-/** The game has been opened (or looked at) now: remember the latest time seen. */
-export function noteTime(state, now = new Date()) {
-  const s = part(state);
-  s.seen = Math.max(s.seen, now.getTime());
-}
+/** The game has been opened (or looked at) now: the latest time this device has seen, from the one kept before. */
+export const noteTime = (seen, now = new Date()) => Math.max(num(seen), now.getTime());
+
+/** Does the game count yet? Not an egg nobody has played: sync throws such a game away when the real one arrives (merge.js
+ * resolve), and its stamp with it, so a fresh install or a new web address shows the stamps once the game is played. */
+export const ready = (state) => num(state && state.xp) > 0 || Object.keys(obj(state && state.gifts) || {}).length > 0;
 
 /** The chests stamped day `d` won: [{name, floor, why: "week" | "month" | "back"}]. */
 function chestsOn(days, d) {
@@ -150,13 +152,12 @@ function grantsOf(state, g, rand) {
  * piece on the 28th. Returns null, or {day, step, total, month, grants (as paid), chests: [{name, floor, why}],
  * piece: an item id or null, pieceSpools}.
  */
-export function stamp(state, now = new Date(), rand = Math.random) {
-  if (blocked(state, now)) return null;
+export function stamp(state, now = new Date(), rand = Math.random, seen = 0) {
+  if (blocked(state, now, seen)) return null;
   const s = part(state);
   const d = dayNumber(now);
   s.days = [...s.days, d].sort((a, b) => a - b).slice(-KEPT);
   s.at = now.getTime();
-  s.seen = Math.max(s.seen, s.at);
   const step = stepOn(state, d);
   const total = monthTotal(state, d);
   const grants = grantsOf(state, WEEK[step - 1], rand);
@@ -180,7 +181,7 @@ export function stamp(state, now = new Date(), rand = Math.random) {
 }
 
 /** What the stamp card shows now: today's day and whether it is stamped, the loop's steps done, the month's total. */
-export function card(state, now = new Date()) {
+export function card(state, now = new Date(), seen = 0) {
   const s = part(state);
   const today = dayNumber(now);
   const done = s.days.includes(today);
@@ -188,7 +189,7 @@ export function card(state, now = new Date()) {
   const n = done ? run(new Set(s.days), today) : run(new Set(s.days), today - 1);
   const step = done ? ((n - 1) % 7) + 1 : n % 7; // steps done in this round of the loop
   const total = done ? monthTotal(state, today) : monthTotal(state, today - 1) * (monthOf(today - 1) === monthOf(today) ? 1 : 0);
-  return { today, done, step, total, month: monthOf(today), monthNumber: monthNumber(today), why: blocked(state, now),
+  return { today, done, step, total, month: monthOf(today), monthNumber: monthNumber(today), why: blocked(state, now, seen),
     piece: MONTH_PIECES[monthNumber(today)], waiting: waiting(state) };
 }
 

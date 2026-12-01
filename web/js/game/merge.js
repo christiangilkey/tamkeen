@@ -379,14 +379,15 @@ export function combine(mine, theirs) {
   const farm = joinFarm(a.farm, b.farm);
   if (farm) out.farm = farm;
   // Daily stamps (stamps.js, prototype "daily_stamps"): the days stamped on either copy (a day stamped on both is one
-  // stamp), and the later of the latest time seen and of the last stamp. Keepsake chests (chests.js): opened on either
-  // copy; one opened on both keeps the earlier opening (what it gave went into `owned` on both, already joined).
+  // stamp), and the later last stamp (the latest time seen is each device's own, never joined: stamps.js). Keepsake
+  // chests (chests.js): opened on either copy; one opened on both keeps the earlier opening (what it gave went into
+  // `owned` on both, already joined; its roll is fixed by its name, so both gave the same thing).
   const stA = obj(a.stamps);
   const stB = obj(b.stamps);
   if (stA || stB) {
     const days = (st) => (st && Array.isArray(st.days) ? st.days : []).filter((d) => Number.isInteger(d) && d > 0);
     out.stamps = { days: [...new Set([...days(stA), ...days(stB)])].sort((x, y) => x - y).slice(-400),
-      seen: Math.max(num(stA && stA.seen), num(stB && stB.seen)), at: Math.max(num(stA && stA.at), num(stB && stB.at)) };
+      at: Math.max(num(stA && stA.at), num(stB && stB.at)) };
   }
   const chA = obj(a.chests);
   const chB = obj(b.chests);

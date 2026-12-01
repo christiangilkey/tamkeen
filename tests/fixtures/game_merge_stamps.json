@@ -26,7 +26,6 @@
       "keep": "merged",
       "expect": {
         "stamps.days": [20419, 20420, 20421, 20422],
-        "stamps.seen": 1764500000000,
         "stamps.at": 1764480000000,
         "chests.opened.w:20421.i": "neck/bell",
         "chests.opened.m:2025-11:14.s": 32,
@@ -48,7 +47,7 @@
         "stamps": { "days": [20500], "seen": 1771000000000, "at": 1771000000000 }
       },
       "keep": "merged",
-      "expect": { "stamps.days": [20500], "stamps.seen": 1771000000000 }
+      "expect": { "stamps.days": [20500], "stamps.at": 1771000000000 }
     }
   ]
 }

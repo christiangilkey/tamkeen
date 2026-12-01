@@ -421,14 +421,14 @@ def combine(mine: dict[str, Any], theirs: dict[str, Any]) -> dict[str, Any]:
     if farm is not None:
         out["farm"] = farm
     # Daily stamps and Keepsake chests (web/js/game/stamps.js, chests.js; prototype "daily_stamps"), as merge.js: the days
-    # stamped on either copy, the later times; chests opened on either, one opened on both keeping the earlier opening.
+    # stamped on either copy, the later last stamp (the latest time seen is each device's own, never joined); chests opened
+    # on either, one opened on both keeping the earlier opening.
     st_a, st_b = _obj(a.get("stamps")), _obj(b.get("stamps"))
     if st_a is not None or st_b is not None:
         def days(st: dict[str, Any] | None) -> list[int]:
             v = st.get("days") if st is not None else None
             return [d for d in (v if isinstance(v, list) else []) if isinstance(d, int) and not isinstance(d, bool) and d > 0]
         out["stamps"] = {"days": sorted(set(days(st_a)) | set(days(st_b)))[-400:],
-                         "seen": _clean(max(_num((st_a or {}).get("seen")), _num((st_b or {}).get("seen")))),
                          "at": _clean(max(_num((st_a or {}).get("at")), _num((st_b or {}).get("at"))))}
     ch_a, ch_b = _obj(a.get("chests")), _obj(b.get("chests"))
     if ch_a is not None or ch_b is not None:

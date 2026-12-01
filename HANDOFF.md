@@ -11456,12 +11456,14 @@ login reward: his own exception to "game rewards only from studying", for the ch
 monthly totals; D3 "6 tiers"; D4 A rarity on things you own, never creatures or colourings; D5 A no repeats until a
 rarity is complete, then spools; D6 A the month's own piece, back the next year and sold for spools.
 - **Rules** `web/js/game/stamps.js` (pure): one stamp a day, the first time the game is open that day (`blocked`:
-  "done", "behind" a clock set back an hour or more before the latest time seen, "soon" under 4 hours since the last
-  stamp). The week's loop (`WEEK`: glow, food, glow, Streak shield, glow, 2 foods, a chest on day 7; days in a row,
+  "done", "behind" a clock set back an hour or more before the latest time this device has seen (kept on the device in
+  localStorage `tamkeen.stamps.seen`, never synced: shared, one device with its clock days ahead held back every
+  device), "soon" under 4 hours since the last stamp). Hidden until the game counts (`ready`: XP or a creator's gift),
+  since sync throws away an egg nobody has played, and its stamp with it. The week's loop (`WEEK`: glow, food, glow, Streak shield, glow, 2 foods, a chest on day 7; days in a row,
   a missed day back to 1) and the month's total (`MONTH`: 7 glow, 14 a chest Rare or better, 21 food and a shield,
   28 the month's piece and a chest; any days this calendar month). Away 14 days or more: a welcome-back chest (Rare or
   better). `MONTH_PIECES` are stand-ins from today's wardrobe until the twelve are drawn (owned already: 30 spools).
-  Saved: `state.stamps = {days, seen, at}`; the chests won are worked out from the days, each with a name
+  Saved: `state.stamps = {days, at}`; the chests won are worked out from the days, each with a name
   (`w:<day>`, `m:<yyyy-mm>:14|28`, `back:<day>`).
 - **Rarity** `web/js/game/rarity.js`: six rarities, the answer rolls' first six tiers (names and colours from
   loot.js TIERS). `itemTier`: things to wear by price (20 / 35 / 50 / 65), a colouring's prize Legendary, a badge's
@@ -11472,27 +11474,35 @@ rarity is complete, then spools; D6 A the month's own piece, back the next year 
 - **Chests** `web/js/game/chests.js`: `ODDS` 50 / 29 / 14 / 5 / 1.6 / 0.4 %; `PITY` Epic+ by the 10th, Legendary+ by the
   50th, Mythic by the 150th (from the opened chests in order); a rarity with no pieces gives the best one below that
   has some; no repeats until that rarity is all owned; spools: `RIBBON` 2 a chest, `DUP` by rarity for a repeat,
-  `PRICE` at the spool shelf (`shelf`, `buyWithSpools`: chest pieces and past month pieces). Never in a chest: a
+  `PRICE` at the spool shelf (`shelf`, `buyWithSpools`: chest pieces and past month pieces). Each chest's roll is fixed by
+  its name and the player (`chestRand`: the lowest creature seed, kept or released), so a chest opened on two devices
+  before they synced gives the same piece on both. A month piece's spools (`p:<month>`) don't count toward pity. Never in a chest: a
   colouring's prize, keepsakes, chapter gifts, a badge's thing, the month pieces; cottage pieces only with
   `cottage_decor`. Saved: `state.chests.opened` {name: {t, r, i, s}} and `state.spoolsSpent`; spools = what the opened
   chests gave minus what was spent.
-- **Two devices**: `merge.js` / `gamemerge.py` join `stamps.days` (union), `seen`/`at` (max), `chests.opened` (by name;
+- **Two devices**: `merge.js` / `gamemerge.py` join `stamps.days` (union), `at` (max), `chests.opened` (by name;
   one opened on both keeps the earlier), and `spoolsSpent` is a tally counter (`COUNTERS`). Fixture
-  `tests/fixtures/game_merge_stamps.json` (run through both). Known and accepted: the day's small gifts can pay twice
-  if the same day is stamped on two devices both offline; a chest opened on two offline devices can give two pieces.
+  `tests/fixtures/game_merge_stamps.json` (run through both). The same day stamped on two offline devices is one stamp,
+  and its gifts are one device's (food and glow come from one copy when two join).
 - **Screen** `web/js/game/stamps-ui.js`: `mountStamps` (a calendar button bottom left of the cottage scene, the
   Decorate hammer's twin, with a red dot while today's stamp or a chest waits; the card opens by itself once a day per
-  device while today's stamp waits, localStorage `tamkeen.stamps.shown`), `openStamps` (the loop, Stamp today, the
+  device while today's stamp waits, localStorage `tamkeen.stamps.shown`, and waits while another box is open, such as the
+  one-time dictionary offer; repainted on every game change, a synced copy included), `openStamps` (the loop, Stamp today, the
   month's bar and milestones, chests waiting, spools), `revealChest` (drops, rocks, light under the lid climbing the
   rarity colours with rising notes, the lid opens, rays from Rare, the keepsake rises; tap or Space/Enter skips;
   reduced motion shows the end; Put it on for something wearable), `openChances` (the odds, owned counts, pity left,
-  the rules), `openShelf`. habitat.js: the import, the mount after `mountDecor`, `stamps.dispose()`. Styles: app.css
-  "Daily stamps and Keepsake chests" (classes `st-`).
+  the rules), `openShelf`. habitat.js: the import, the mount after `mountDecor` (in the row above the scene,
+  `.habitat-bar-end`, since the cottage chat's 2026-11-30 change), `stamps.dispose()`. Styles: app.css "Daily stamps
+  and Keepsake chests" (classes `st-`). **Rarity marks**: `screenparts.tile({rarity})` / `rarityMark` puts a small
+  diamond in the rarity's colour in the tile's corner (`.gs-tile-rar`) in the tailor's shop, the bag, the wardrobe
+  and the cottage's tray and Dory's stall, only while `daily_stamps` is on.
 - **Art**: the chest's three frames (closed, light at the seam, open) drawn in Aseprite through the MCP from the
   dungeon's `prop_chest.png`: `game/art-src/fx/keepsake_chest.aseprite`, grids in `keepsake_chest_frames.py`, export
   `web/game-art/fx/keepsake_chest.png` (48 x 20). The light pixels are recoloured per rarity in the page.
-- **Not yet**: the twelve month pieces and Mythic chest-only pieces (art); rarity edges on the shop, My things and the
-  cottage tray's tiles; a study-based chest (the daily goal 5 days a week: another chest name); a server time check.
+- **Not yet**: the twelve month pieces and Mythic chest-only pieces (art, needing the owner's picks); a study-based chest (the daily goal 5 days a week: another chest name); a server time check.
   Tests `tests/js/stamps.test.mjs`. Translations `tools/i18n/tr/*/daily-stamps.txt` (16 languages). Checked in a
   headless phone build (390 x 844, light and dark): the card, a stamp, the Chances sheet, an Epic chest's opening, the
-  spool shelf.
+  spool shelf. Release check on v0.83.1 (2026-11-30): Arabic right to left, 390 and 1280 wide, reduced motion, the
+  controller (gamepad.js closeTopBox closes the card; B skips an opening, B again puts it away), an old save without
+  stamps, an unplayed egg (no button), the first open of the day (once; after the dictionary offer). Release texts:
+  `tools/i18n/tr/*/daily-stamps-release.txt` (the what's-new line).

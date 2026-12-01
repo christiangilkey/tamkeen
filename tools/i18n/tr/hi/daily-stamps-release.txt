@@ -1,0 +1,2 @@
+# What's new, for the release of the daily stamps (daily_stamps): the line whatsnew.js gets at that release ("Daily stamps, with gifts and Keepsake chests to open")
+eeb0d3fc	रोज़ की मुहरें, तोहफ़ों और खोलने के लिए यादगार संदूकों के साथ

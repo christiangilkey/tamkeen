@@ -14,17 +14,26 @@ import { icon as lineIcon } from "../icons.js";
 import { feature } from "../prototype.js";
 import { RARITIES, itemTier, rarityOf, thingById } from "./rarity.js";
 import { ODDS, PITY, PRICE, RIBBON, DUP, buyWithSpools, openChest, pityLeft, pool, shelf, spools } from "./chests.js";
-import { MILESTONES, MONTH, WEEK, card, noteTime, pastPieces, stamp } from "./stamps.js";
+import { MILESTONES, MONTH, WEEK, card as cardAt, noteTime, pastPieces, ready, stamp } from "./stamps.js";
 import { grantView } from "./lootview.js";
 import { icon } from "./render.js";
 import { art } from "./screenparts.js";
 import { sheet } from "./info.js";
 import { itemById } from "./data.js";
 import { equip, fits } from "./rules.js";
-import { saveGame } from "./game.js";
+import { onGame, saveGame } from "./game.js";
 
 const ART = new URL("../../game-art/", import.meta.url).href;
 const SHOWN_KEY = "tamkeen.stamps.shown"; // (this device: the day the card last opened by itself)
+/** Another box open over the page (as gamepad.js counts them): the card doesn't open by itself over it. */
+const BUSY = [".game-sheet-wrap", ".st-reveal", ".lex-offer-back", ".lex-offer", ".modal-back", ".fix-back", ".tour", "dialog[open]",
+  ".sel-sheet-back", ".battle-wrap", '[role="dialog"]:not(.rv):not(.word-bubble)', '[role="alertdialog"]'].join(", ");
+const SEEN_KEY = "tamkeen.stamps.seen";   // (this device: the latest time it has seen, for stamps.js's clock guard)
+/** The latest time this device has seen (kept on the device, never synced: stamps.js blocked). */
+function seenHere() { try { return Number(localStorage.getItem(SEEN_KEY)) || 0; } catch { return 0; } }
+function noteSeen() { try { localStorage.setItem(SEEN_KEY, String(noteTime(seenHere()))); } catch { /* no memory here: no guard */ } }
+/** The stamp card's state now, with this device's clock guard. */
+const card = (game) => cardAt(game, new Date(), seenHere());
 const on = () => gameOn() && feature("daily_stamps");
 const calm = () => typeof window !== "undefined" && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const cottageOn = () => feature("cottage_decor");
@@ -82,28 +91,33 @@ export function mountStamps({ scene, game }) {
   btn.onclick = () => openStamps(game, { changed: paint });
   scene.append(btn);
   function paint() {
-    const show = on();
+    const show = on() && ready(game); // (not on an egg nobody has played: sync would throw its stamp away)
     btn.hidden = !show;
     if (!show) return;
     const c = card(game);
     btn.querySelector(".st-dot").hidden = !(c.why === "" || c.waiting.length);
   }
   paint();
+  // (another device's copy arrived, or the first XP made the game count: the button and its dot as they are now)
+  const stop = onGame(() => paint());
   let timer = 0;
-  if (on()) {
-    noteTime(game);
+  if (on() && ready(game)) {
+    noteSeen();
     const c = card(game);
     let shown = "";
     try { shown = localStorage.getItem(SHOWN_KEY) || ""; } catch { /* no memory here: it may open again */ }
     if (c.why === "" && shown !== String(c.today)) {
-      timer = setTimeout(() => {
-        if (!btn.isConnected || document.querySelector(".game-sheet-wrap, .st-reveal")) return;
+      // (never over another box: the one-time dictionary offer, a guide, a game screen; it waits for them to close)
+      const tryOpen = () => {
+        if (!btn.isConnected || card(game).why !== "") return;
+        if ([...document.querySelectorAll(BUSY)].some((el) => el.getClientRects().length)) { timer = setTimeout(tryOpen, 1500); return; }
         try { localStorage.setItem(SHOWN_KEY, String(c.today)); } catch { /* as above */ }
         openStamps(game, { changed: paint });
-      }, 900);
+      };
+      timer = setTimeout(tryOpen, 900);
     }
   }
-  return { tick: paint, dispose() { clearTimeout(timer); btn.remove(); } };
+  return { tick: paint, dispose() { clearTimeout(timer); stop(); btn.remove(); } };
 }
 
 // ---------- the stamp card ----------
@@ -149,7 +163,7 @@ export function openStamps(game, opts = {}) {
   } else if (c.why === "") {
     const b = h(`<button type="button" class="primary st-stamp">Stamp today</button>`);
     b.onclick = () => {
-      const r = stamp(game);
+      const r = stamp(game, new Date(), Math.random, seenHere());
       if (!r) return;
       saveGame();
       tone(NOTE[2], 0, 0.12); tone(NOTE[4], 0.08, 0.2);
