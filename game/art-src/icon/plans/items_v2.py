@@ -428,6 +428,14 @@ M["move_boost"] = [(2, 1, [".....##.....", "....####....", "...######...", "..##
 M["move_heal"] = [(2, 2, ["....####....", "....####....", "....####....", "....####....", "############", "############",
                           "############", "############", "....####....", "....####....", "....####....", "....####...."], MINT, 4, 1.6),
                   (6, 3, ["6", "6", "6"], MINT, 6, 0)]
+# the two new own-element moves (the battle chat, 2026-12-01; data.js MOVES): neutral colours like Tackle and Charge
+BALL = [".####.", "######", "######", "######", ".####."]                       # the creature, as in Tackle
+M["leap"] = [(1, 13, ["##", "##"], CANVAS, 5, 1), (2, 9, ["##", "##"], CANVAS, 5, 1), (4, 5, ["##", "##"], CANVAS, 5, 1),  # the arc
+             (7, 1, BALL, CANVAS, 4, 1.6),                                         # at the top of the jump
+             (8, 8, ["...#...", ".#.#.#.", "..###..", "#######", "..###..", ".#.#.#.", "...#..."], GOLD, 5, 1.2)]  # landing
+M["sky_orb"] = [(1, 1, BALL, CANVAS, 4, 1.6), (3, 8, ["##", "##"], CANVAS, 5, 1), (3, 12, ["##", "##"], CANVAS, 4, 1),  # hopped up
+                (8, 2, ["##"], LILAC, 6, 0), (11, 3, ["##"], LILAC, 5, 0),        # thrown from the top...
+                (9, 7, [".####.", "######", "######", "######", "######", ".####."], LILAC, 4, 1.8), (10, 8, ["6"], LILAC, 6, 0)]  # the orb
 for _id, _parts in M.items():
     PIECES[_id if _id.startswith("move_") else f"move/{_id}"] = built(_parts)
 

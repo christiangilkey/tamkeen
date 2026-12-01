@@ -1,0 +1,30 @@
+# move/sky_orb_v2 (planned by hand in game/art-src/icon/plans/items_v2.py)
+SIZE 16 16
+A=#120c18
+B=#3a1250
+C=#66208a
+D=#968a92
+E=#9a3ec0
+F=#bcb2b2
+G=#c870e4
+H=#dcd4cc
+I=#ecb4fa
+J=#f2ece2
+K=#fbeaff
+L=#fffaf2
+..AAAA..........
+.ALJJHA.AA......
+AJLLJHHAKKAAA...
+AJJHHFFAAAAIIA..
+AHHFDFFA...AA...
+.ADFFDA.........
+..AAAA....AAAA..
+...AA....AKKIIA.
+..ALJA..AKKKGGEA
+..AJHA..AGIGIGCA
+...AA...AIIEEEEA
+...AA...AGEEEECA
+..AJHA...ACCBCA.
+..AFFA....AAAA..
+...AA...........
+................

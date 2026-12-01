@@ -1,0 +1,28 @@
+# move/leap_v2 (planned by hand in game/art-src/icon/plans/items_v2.py)
+SIZE 16 16
+A=#120c18
+B=#968a92
+C=#bcb2b2
+D=#d8aa30
+E=#dcd4cc
+F=#f0cc4a
+G=#f2ece2
+H=#fce47c
+I=#fff6c0
+J=#fffaf2
+........AAAA....
+.......AJGGGA...
+......AGEGGGEA..
+......AGGEECCA..
+....AAACEECCCA..
+...AJGAACCCBA...
+...AGEA.AAAA....
+....AA.....A....
+..AA.....AAIAA..
+.AJGA...AIAIAHA.
+.AGEA...AAIHHAA.
+..AA...AHHFHFHDA
+.AA.....AAHHFAA.
+AJGA....AHAFADA.
+AGEA.....AAFAA..
+.AA........A....
