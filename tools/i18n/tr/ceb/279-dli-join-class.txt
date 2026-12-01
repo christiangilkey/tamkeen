@@ -1,0 +1,14 @@
+# DLI: the content opens with the password; Join your class is optional (the owner's pick A, 2026-12-01).
+0a0d9af9	Tagoa kini
+2299aa7e	Gusto ba nimo nga makita sa imong mga magtutudlo ang imong semana-semana nga pag-uswag?
+9c1813cb	Apil sa imong klase
+2823974b	Code kana sa klase. Apil una sa imong klase sa Settings → Mga estudyante sa DLI, dayon isulod kini didto.
+76376fa6	Opsyonal. Makita sa imong mga magtutudlo sa DLI ang imong semana-semana nga numero sa pagtuon ubos sa username nga imong pilion. Abli ang imong DLI content bisan unsa pa.
+dff10001	Pag-sign in una gamit ang imong Google account. Walay ipaambit hangtod mouyon ka sa sunod nga screen.
+69715f09	Uyon ug apil
+88295ae2	Ang imong ipaambit kon moapil ka
+413bef7f	Makahunong ka bisan kanus-a dinhi sa Settings. Tangtangon dayon ang gipaambit. Magpabiling abli ang imong DLI content bisan unsa pa.
+973b178e	Tangtangon na karon online ang imong mga klase ug semana-semana nga numero. Magpabiling abli ang imong DLI content, ug makaapil ka pag-usab bisan kanus-a.
+026c642d	Wala pay estudyante sa DLI. Makita sila dinhi kon moapil na sila sa ilang klase sa Settings → Mga estudyante sa DLI.
+3c457b25	Tangtangon ang iyang rekord, mga klase ug semana-semana nga numero. Magpabiling abli ang iyang DLI content.
+47344237	Apil una sa imong klase sa Settings → Mga estudyante sa DLI.

@@ -11609,3 +11609,25 @@ rarity is complete, then spools; D6 A the month's own piece, back the next year 
   controller (gamepad.js closeTopBox closes the card; B skips an opening, B again puts it away), an old save without
   stamps, an unplayed egg (no button), the first open of the day (once; after the dictionary offer). Release texts:
   `tools/i18n/tr/*/daily-stamps-release.txt` (the what's-new line).
+
+## DLI: the content opens with the password; "Join your class" is optional (2026-12-01; a fix, no prototype)
+
+Owner's pick "A" (2026-12-01: "DLI agree and continue go with A"): most students never noticed the old second step
+(username + "Agree and continue") after the password, so their DLI decks never opened.
+- `dliclass.js gate()` is now only "open" (password right and a DLI language chosen) or "closed"; the old "share"
+  state is gone, and `joined()` says whether this device's account shares. `dlicontent.js` and the DLI tab follow
+  the gate as before, so they open at once.
+- `dlishare.js sharePart` (Settings → DLI students, under "Open DLI content"): not joined → "Join your class"
+  (optional, one outlined button); pressing it → sign in → the same username rules (nickname, never a real name) and
+  the same SHARE_TEXT (heading now "What you share by joining", last line "Your DLI content stays open either way") →
+  "Agree and join" / "Not now". Joined → as before (Sharing as …, classes, What is shared). `WORDING` stays 2: what is
+  shared didn't change, so students who agreed keep sharing and aren't asked again.
+- `dlipanel.js`: the content shows at once; above it one quiet line "Want your teachers to see your weekly progress?
+  Join your class ×" (link `#/settings?s=dli&join=1`, which opens the joining step straight away). Hidden for a
+  student who joined, while the online service has no DLI classes, and for good on this device once × is pressed
+  (localStorage `tamkeenDliJoinNote` = "hide").
+- Stop sharing (and the owner's "Delete this student's DLI record") only stop sharing and delete what was shared;
+  nothing locks. Privacy policy (docs/privacy.html) says so.
+- Supabase: nothing to run. No server rule ties the content to agreeing (the content is the sealed files in web/dli,
+  opened on the device with the password's key); teacher and owner views list only `dli_students` rows, made only by
+  agreeing (`dli_agree`, or v10's `dli_register`). Test: tests/js/dli-join.test.mjs. Pictures: side-session notes `local_baaec0af-…/dli-unlock/`.

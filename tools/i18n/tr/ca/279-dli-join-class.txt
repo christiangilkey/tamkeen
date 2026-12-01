@@ -1,0 +1,14 @@
+# DLI: the content opens with the password; Join your class is optional (the owner's pick A, 2026-12-01).
+0a0d9af9	Amaga-ho
+2299aa7e	Vols que els teus professors vegin el teu progrés setmanal?
+9c1813cb	Uneix-te a la teva classe
+2823974b	Això és un codi de classe. Primer uneix-te a la teva classe a Configuració → Estudiants del DLI i després introdueix-lo allà.
+76376fa6	Opcional. Els teus professors del DLI veuen les teves xifres d'estudi setmanals amb un nom d'usuari que tries tu. El contingut del DLI és obert igualment.
+dff10001	Primer inicia la sessió amb el teu compte de Google. No es comparteix res fins que no ho acceptes a la pantalla següent.
+69715f09	Accepto i m'uneixo
+88295ae2	Què comparteixes en unir-te
+413bef7f	Pots parar quan vulguis aquí a Configuració. Llavors s'esborra el que s'ha compartit. El contingut del DLI continua obert igualment.
+973b178e	Les teves classes i les teves xifres setmanals s'esborren en línia ara mateix. El contingut del DLI continua obert i et pots tornar a unir quan vulguis.
+026c642d	Encara no hi ha estudiants del DLI. Apareixen aquí quan s'uneixen a la seva classe a Configuració → Estudiants del DLI.
+3c457b25	S'esborren el seu registre, les seves classes i les seves xifres setmanals. El seu contingut del DLI continua obert.
+47344237	Primer uneix-te a la teva classe a Configuració → Estudiants del DLI.

@@ -398,7 +398,7 @@ export function openOwner() {
     const shown = report.students.filter((s) => (!language || s.language === language)
       && (!klass || (klass === " none " ? !s.classes.length : s.classes.includes(klass))));
     if (!report.students.length) {
-      view.append(h(`<div class="dli-soon"><p>No DLI students yet. They show here once they agree to share in Settings → DLI students.</p></div>`));
+      view.append(h(`<div class="dli-soon"><p>No DLI students yet. They show here once they join their class in Settings → DLI students.</p></div>`));
     } else if (!shown.length) {
       view.append(h(`<div class="dli-soon"><p>No students match.</p></div>`));
     } else {
@@ -407,7 +407,7 @@ export function openOwner() {
         more: [{ label: "Language", get: (s) => (s.language ? t(dliLanguageName(s.language)) : "") }, { label: "Class", get: (s) => s.classes.join(", ") }],
         open: (s) => studentBox(s, { changed: load,
           remove: { label: t("Delete this student's DLI record"), title: t("Delete {0}'s DLI record?", s.username),
-            text: t("Their record, classes and weekly numbers are deleted. Their DLI content locks until they share again."), ok: t("Delete"),
+            text: t("Their record, classes and weekly numbers are deleted. Their DLI content stays open."), ok: t("Delete"),
             run: () => cls.ownerRemoveStudent(s.id) } }) }));
     }
 

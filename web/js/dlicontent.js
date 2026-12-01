@@ -93,7 +93,7 @@ export async function addPodcast(pod, language, key, { follow = true } = {}) {
 export async function addDliPodcasts({ quiet = false } = {}) {
   let s = await settingsNow();
   const st = dli.dliState(s);
-  if (!st.ready || !dliOpen(s)) return { added: 0, stored: 0 }; // (nothing is added before the sharing step)
+  if (!st.ready || !dliOpen(s)) return { added: 0, stored: 0 }; // (nothing is added before the password is right)
   const index = await loadIndex(st.key);
   let added = 0, stored = 0;
   for (const pod of dli.contentFor(index, st.language).filter((x) => x.kind === "podcast")) {

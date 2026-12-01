@@ -1,0 +1,14 @@
+# DLI: the content opens with the password; Join your class is optional (the owner's pick A, 2026-12-01).
+0a0d9af9	Ausblenden
+2299aa7e	Sollen deine Lehrkräfte deinen wöchentlichen Fortschritt sehen?
+9c1813cb	Deiner Klasse beitreten
+2823974b	Das ist ein Klassencode. Tritt zuerst unter Einstellungen → DLI-Studierende deiner Klasse bei und gib ihn dann dort ein.
+76376fa6	Freiwillig. Deine DLI-Lehrkräfte sehen deine wöchentlichen Lernzahlen unter einem Benutzernamen, den du wählst. Deine DLI-Inhalte sind so oder so offen.
+dff10001	Melde dich zuerst mit deinem Google-Konto an. Geteilt wird nichts, bis du auf dem nächsten Bildschirm zustimmst.
+69715f09	Zustimmen und beitreten
+88295ae2	Was du mit dem Beitritt teilst
+413bef7f	Du kannst jederzeit hier in den Einstellungen aufhören. Was geteilt wurde, wird dann gelöscht. Deine DLI-Inhalte bleiben so oder so offen.
+973b178e	Deine Klassen und deine wöchentlichen Zahlen werden jetzt online gelöscht. Deine DLI-Inhalte bleiben offen, und du kannst jederzeit wieder beitreten.
+026c642d	Noch keine DLI-Studierenden. Sie erscheinen hier, sobald sie unter Einstellungen → DLI-Studierende ihrer Klasse beitreten.
+3c457b25	Eintrag, Klassen und wöchentliche Zahlen werden gelöscht. Die DLI-Inhalte bleiben für sie offen.
+47344237	Tritt zuerst unter Einstellungen → DLI-Studierende deiner Klasse bei.

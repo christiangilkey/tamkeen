@@ -5655,11 +5655,6 @@
   "f": "web/js/components/dlicard.js"
  },
  {
-  "id": "546ff74e",
-  "k": "One more step to open it",
-  "f": "web/js/components/dlicard.js"
- },
- {
   "id": "b3da7025",
   "k": "Unlocked",
   "f": "web/js/components/dlicard.js"
@@ -5727,11 +5722,6 @@
  {
   "id": "c5aedd6b",
   "k": "Choose your DLI language above to see its content.",
-  "f": "web/js/components/dlicard.js"
- },
- {
-  "id": "fd197d1b",
-  "k": "One more step below, then your DLI content opens.",
   "f": "web/js/components/dlicard.js"
  },
  {
@@ -5840,6 +5830,21 @@
   "f": "web/js/components/dlipanel.js"
  },
  {
+  "id": "0a0d9af9",
+  "k": "Hide this",
+  "f": "web/js/components/dlipanel.js"
+ },
+ {
+  "id": "2299aa7e",
+  "k": "Want your teachers to see your weekly progress?",
+  "f": "web/js/components/dlipanel.js"
+ },
+ {
+  "id": "9c1813cb",
+  "k": "Join your class",
+  "f": "web/js/components/dlipanel.js"
+ },
+ {
   "id": "bdc752c9",
   "k": "Vocabulary",
   "f": "web/js/components/dlipanel.js"
@@ -5935,8 +5940,8 @@
   "f": "web/js/components/dlishare.js"
  },
  {
-  "id": "096ea37c",
-  "k": "That's a class code. Finish the sharing step first, then join the class.",
+  "id": "2823974b",
+  "k": "That's a class code. Join your class in Settings → DLI students first, then enter it there.",
   "f": "web/js/components/dlishare.js"
  },
  {
@@ -5945,13 +5950,18 @@
   "f": "web/js/components/dlishare.js"
  },
  {
-  "id": "a9123adf",
-  "k": "One more step",
+  "id": "76376fa6",
+  "k": "Optional. Your DLI teachers see your weekly study numbers under a username you choose. Your DLI content is open either way.",
   "f": "web/js/components/dlishare.js"
  },
  {
-  "id": "ffcfef58",
-  "k": "DLI content is for DLI students, so it asks you to sign in and say who you are. Sign in with your Google account to go on.",
+  "id": "dff10001",
+  "k": "Sign in with your Google account first. Nothing is shared until you agree on the next screen.",
+  "f": "web/js/components/dlishare.js"
+ },
+ {
+  "id": "e4571490",
+  "k": "Not now",
   "f": "web/js/components/dlishare.js"
  },
  {
@@ -5970,8 +5980,8 @@
   "f": "web/js/components/dlishare.js"
  },
  {
-  "id": "b812e8fe",
-  "k": "Agree and continue",
+  "id": "69715f09",
+  "k": "Agree and join",
   "f": "web/js/components/dlishare.js"
  },
  {
@@ -6055,8 +6065,8 @@
   "f": "web/js/components/dlishare.js"
  },
  {
-  "id": "f2d20c13",
-  "k": "What you share by going on",
+  "id": "88295ae2",
+  "k": "What you share by joining",
   "f": "web/js/components/dlishare.js"
  },
  {
@@ -6090,8 +6100,8 @@
   "f": "web/js/components/dlishare.js"
  },
  {
-  "id": "8e6f9549",
-  "k": "You can stop at any time here in Settings. What was shared is then deleted, and the DLI content is locked again.",
+  "id": "413bef7f",
+  "k": "You can stop at any time here in Settings. What was shared is then deleted. Your DLI content stays open either way.",
   "f": "web/js/components/dlishare.js"
  },
  {
@@ -6140,8 +6150,8 @@
   "f": "web/js/components/dlishare.js"
  },
  {
-  "id": "b1dc793f",
-  "k": "Your classes and your weekly numbers are deleted online now. The DLI content is locked on all your devices until you share again. Anything already added to your library stays.",
+  "id": "973b178e",
+  "k": "Your classes and your weekly numbers are deleted online now. Your DLI content stays open, and you can join again at any time.",
   "f": "web/js/components/dlishare.js"
  },
  {
@@ -6485,8 +6495,8 @@
   "f": "web/js/components/dliteach.js"
  },
  {
-  "id": "e6c36594",
-  "k": "No DLI students yet. They show here once they agree to share in Settings → DLI students.",
+  "id": "026c642d",
+  "k": "No DLI students yet. They show here once they join their class in Settings → DLI students.",
   "f": "web/js/components/dliteach.js"
  },
  {
@@ -6510,8 +6520,8 @@
   "f": "web/js/components/dliteach.js"
  },
  {
-  "id": "ce519f7a",
-  "k": "Their record, classes and weekly numbers are deleted. Their DLI content locks until they share again.",
+  "id": "3c457b25",
+  "k": "Their record, classes and weekly numbers are deleted. Their DLI content stays open.",
   "f": "web/js/components/dliteach.js"
  },
  {
@@ -7157,11 +7167,6 @@
  {
   "id": "aa17a967",
   "k": "YouTube's terms don't let Tamkeen download a video's sound to make captions, but Google's Gemini can watch the video itself and write them.",
-  "f": "web/js/components/geminicaptions.js"
- },
- {
-  "id": "e4571490",
-  "k": "Not now",
   "f": "web/js/components/geminicaptions.js"
  },
  {
@@ -15705,8 +15710,8 @@
   "f": "web/js/dliclass.js"
  },
  {
-  "id": "9560706d",
-  "k": "Finish the sharing step in Settings → DLI students first.",
+  "id": "47344237",
+  "k": "Join your class in Settings → DLI students first.",
   "f": "web/js/dliclass.js"
  },
  {

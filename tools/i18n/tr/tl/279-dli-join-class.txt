@@ -1,0 +1,14 @@
+# DLI: the content opens with the password; Join your class is optional (the owner's pick A, 2026-12-01).
+0a0d9af9	Itago ito
+2299aa7e	Gusto mo bang makita ng mga guro mo ang lingguhang progreso mo?
+9c1813cb	Sumali sa klase mo
+2823974b	Code ng klase iyan. Sumali muna sa klase mo sa Settings → Mga estudyante ng DLI, saka mo ito ilagay doon.
+76376fa6	Opsyonal. Nakikita ng mga guro mo sa DLI ang lingguhang numero ng pag-aaral mo sa ilalim ng username na pipiliin mo. Bukas ang DLI content mo kahit ano pa.
+dff10001	Mag-sign in muna gamit ang Google account mo. Walang ibinabahagi hangga't hindi ka pumapayag sa susunod na screen.
+69715f09	Pumayag at sumali
+88295ae2	Ang ibinabahagi mo kapag sumali ka
+413bef7f	Puwede kang huminto anumang oras dito sa Settings. Pagkatapos, buburahin ang naibahagi. Mananatiling bukas ang DLI content mo kahit ano pa.
+973b178e	Buburahin na online ngayon ang mga klase mo at lingguhang numero. Mananatiling bukas ang DLI content mo, at puwede kang sumali ulit anumang oras.
+026c642d	Wala pang estudyante ng DLI. Lalabas sila rito kapag sumali sila sa klase nila sa Settings → Mga estudyante ng DLI.
+3c457b25	Buburahin ang record, mga klase at lingguhang numero niya. Mananatiling bukas ang DLI content niya.
+47344237	Sumali muna sa klase mo sa Settings → Mga estudyante ng DLI.

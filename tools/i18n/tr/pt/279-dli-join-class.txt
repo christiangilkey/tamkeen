@@ -1,0 +1,14 @@
+# DLI: the content opens with the password; Join your class is optional (the owner's pick A, 2026-12-01).
+0a0d9af9	Ocultar
+2299aa7e	Quer que seus professores vejam seu progresso semanal?
+9c1813cb	Entrar na sua turma
+2823974b	Esse é um código de turma. Primeiro entre na sua turma em Configurações → Alunos do DLI e depois digite-o lá.
+76376fa6	Opcional. Seus professores do DLI veem seus números de estudo semanais com um nome de usuário que você escolhe. Seu conteúdo do DLI fica aberto de qualquer forma.
+dff10001	Primeiro entre com sua conta do Google. Nada é compartilhado até você concordar na próxima tela.
+69715f09	Concordar e entrar
+88295ae2	O que você compartilha ao entrar
+413bef7f	Você pode parar a qualquer momento aqui em Configurações. O que foi compartilhado é então apagado. Seu conteúdo do DLI continua aberto de qualquer forma.
+973b178e	Suas turmas e seus números semanais são apagados online agora. Seu conteúdo do DLI continua aberto, e você pode entrar de novo quando quiser.
+026c642d	Ainda não há alunos do DLI. Eles aparecem aqui quando entram na turma em Configurações → Alunos do DLI.
+3c457b25	O registro, as turmas e os números semanais dele são apagados. O conteúdo do DLI dele continua aberto.
+47344237	Primeiro entre na sua turma em Configurações → Alunos do DLI.

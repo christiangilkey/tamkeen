@@ -1,0 +1,14 @@
+# DLI: the content opens with the password; Join your class is optional (the owner's pick A, 2026-12-01).
+0a0d9af9	Masquer
+2299aa7e	Vous voulez que vos professeurs voient vos progrès de la semaine ?
+9c1813cb	Rejoindre votre classe
+2823974b	C'est un code de classe. Rejoignez d'abord votre classe dans Réglages → Étudiants du DLI, puis saisissez-le là.
+76376fa6	Facultatif. Vos professeurs du DLI voient vos chiffres d'étude de la semaine sous un nom d'utilisateur que vous choisissez. Votre contenu du DLI est ouvert dans tous les cas.
+dff10001	Connectez-vous d'abord avec votre compte Google. Rien n'est partagé tant que vous n'acceptez pas sur l'écran suivant.
+69715f09	Accepter et rejoindre
+88295ae2	Ce que vous partagez en rejoignant
+413bef7f	Vous pouvez arrêter à tout moment ici, dans Réglages. Ce qui a été partagé est alors supprimé. Votre contenu du DLI reste ouvert dans tous les cas.
+973b178e	Vos classes et vos chiffres de la semaine sont supprimés en ligne dès maintenant. Votre contenu du DLI reste ouvert, et vous pouvez revenir quand vous voulez.
+026c642d	Pas encore d'étudiants du DLI. Ils apparaissent ici dès qu'ils rejoignent leur classe dans Réglages → Étudiants du DLI.
+3c457b25	Son dossier, ses classes et ses chiffres de la semaine sont supprimés. Son contenu du DLI reste ouvert.
+47344237	Rejoignez d'abord votre classe dans Réglages → Étudiants du DLI.

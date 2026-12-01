@@ -1,0 +1,14 @@
+# DLI: the content opens with the password; Join your class is optional (the owner's pick A, 2026-12-01).
+0a0d9af9	Nascondi
+2299aa7e	Vuoi che i tuoi insegnanti vedano i tuoi progressi della settimana?
+9c1813cb	Entra nella tua classe
+2823974b	Questo è un codice di classe. Prima entra nella tua classe in Impostazioni → Studenti del DLI, poi inseriscilo lì.
+76376fa6	Facoltativo. I tuoi insegnanti del DLI vedono i tuoi numeri di studio settimanali con un nome utente che scegli tu. I contenuti del DLI sono aperti in ogni caso.
+dff10001	Prima accedi con il tuo account Google. Non si condivide nulla finché non accetti nella schermata successiva.
+69715f09	Accetto ed entro
+88295ae2	Cosa condividi entrando
+413bef7f	Puoi smettere quando vuoi qui in Impostazioni. Quello che è stato condiviso viene allora eliminato. I contenuti del DLI restano aperti in ogni caso.
+973b178e	Le tue classi e i tuoi numeri settimanali vengono eliminati online adesso. I contenuti del DLI restano aperti e puoi rientrare quando vuoi.
+026c642d	Ancora nessuno studente del DLI. Compaiono qui quando entrano nella loro classe in Impostazioni → Studenti del DLI.
+3c457b25	Vengono eliminati il suo profilo, le sue classi e i suoi numeri settimanali. I suoi contenuti del DLI restano aperti.
+47344237	Prima entra nella tua classe in Impostazioni → Studenti del DLI.

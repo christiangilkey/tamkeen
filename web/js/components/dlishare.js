@@ -1,12 +1,14 @@
-// A DLI student's sharing step and classes (the online side is dliclass.js; the rules are in
-// supabase/v10-dli-classes.sql). Shown in Settings → DLI students (components/dlicard.js) once the content is
-// unlocked, and in place of the content in Library → Courses → DLI (components/dlipanel.js) until it is done:
+// "Join your class": a DLI student's optional sharing step and classes (the online side is dliclass.js; the rules
+// are in supabase/v10-dli-classes.sql). Shown in Settings → DLI students (components/dlicard.js) once the content
+// is unlocked. The content itself opens with the password alone (the owner's pick "A", 2026-12-01: most students
+// never noticed the old "Agree and continue" step and so never got their decks); Library → Courses → DLI only
+// carries a small reminder that can be put away (components/dlipanel.js). Joining, when the student chooses it:
 //   1. sign in with Google (the same sign-in as Friends);
 //   2. agree to what is shared, said in plain words (SHARE_TEXT), choosing a username first if they have none.
 //      Never a real name: students show to their teachers by username (the owner's rule, 2026-11-16);
 //   3. then: "Sharing as …", the classes joined, a box for a class code, and "What is shared" (the numbers
 //      exactly as the teachers and the developer see them, a way to change the name and to stop sharing).
-// While the online service has no DLI classes yet, the part hides itself and the content opens as before.
+// Nothing is shared before step 2. While the online service has no DLI classes yet, the part hides itself.
 // Shared by the computer, the phones and the web app.
 
 import { esc, h, state, toast } from "../app.js";
@@ -15,7 +17,7 @@ import { icon } from "../icons.js";
 import * as social from "../social.js";
 import { onlineStatus, youngNote } from "../agegate.js";
 import { dliLanguageName, dliState } from "../dli.js";
-import { gate, leaveClass, myWeekNow, refresh, register, reportWeeks, shareInfo, thisWeek, unregister, useCode } from "../dliclass.js";
+import { joined, leaveClass, myWeekNow, refresh, register, reportWeeks, shareInfo, thisWeek, unregister, useCode } from "../dliclass.js";
 import { confirmBox, openModal } from "./modal.js";
 
 const settings = () => (state.status && state.status.settings) || {};
@@ -110,46 +112,60 @@ export function codeProblem(status) {
     no: "That code isn't right. Check it and try again.",
     wait: "Too many wrong codes today. Try again tomorrow.",
     full: "That class is full.",
-    need_student: "That's a class code. Finish the sharing step first, then join the class.",
+    need_student: "That's a class code. Join your class in Settings → DLI students first, then enter it there.",
     need_teacher: "That's a code for teachers. Enter your teacher code first.",
   }[status] || "";
 }
 
-/** The sharing step and the classes, in `el`. `onChange` runs whenever sharing was switched on or off (the
- *  caller shows or hides the content). Returns a cleanup function. */
-export function sharePart(el, { onChange = () => {} } = {}) {
+/** "Join your class" and, once joined, the classes, in `el`. Optional: the DLI content is open either way.
+ *  `open`: start with the joining step showing (Settings opened from the DLI page's reminder). `onChange` runs
+ *  whenever sharing was switched on or off. Returns a cleanup function. */
+export function sharePart(el, { onChange = () => {}, open = false } = {}) {
   el.classList.add("dls");
   let alive = true;
+  let opened = open; // (the student pressed "Join your class": the steps show)
 
   async function paint() {
     el.innerHTML = `<p class="small muted">Checking…</p>`;
-    const before = gate(settings());
+    const before = joined();
     const r = await refresh();
     if (!alive) return;
-    // (asking found something out: the service has DLI classes after all, or sharing was stopped on another device)
-    if (gate(settings()) !== before) setTimeout(onChange, 0);
+    // (asking found something out: sharing was switched on or stopped on another device)
+    if (joined() !== before) setTimeout(onChange, 0);
     el.innerHTML = "";
-    el.hidden = !!r.notReady; // (no DLI classes online yet: nothing to ask, the content opens as before)
+    el.hidden = !!r.notReady; // (no DLI classes online yet: nothing to offer)
     if (r.notReady) return;
+    if (r.me && r.me.student && shareInfo()) { shared(r.me); return; }
+    if (!opened) { invite(); return; }
     if (!r.signedIn) { signIn(); return; }
     if (!r.me) { unreachable(r.error); return; }
-    if (!r.me.student || !shareInfo()) form();
-    else shared(r.me);
+    form();
+  }
+
+  /** Not joined: what joining is, said once, and a button. Nothing is asked or shared until it is pressed. */
+  function invite() {
+    const box = h(`<div class="dls-step"><h3>Join your class</h3>
+      <p class="set-hint">Optional. Your DLI teachers see your weekly study numbers under a username you choose. Your DLI content
+        is open either way.</p>
+      <div class="set-actions"><button type="button" class="dls-join">Join your class</button></div></div>`);
+    box.querySelector(".dls-join").onclick = () => { opened = true; paint(); };
+    el.append(box);
   }
 
   function signIn() {
-    const box = h(`<div class="dls-step"><h3>One more step</h3>
-      <p class="set-hint">DLI content is for DLI students, so it asks you to sign in and say who you are. Sign in with your Google
-        account to go on.</p>
-      <div class="dls-signin"></div></div>`);
+    const box = h(`<div class="dls-step"><h3>Join your class</h3>
+      <p class="set-hint">Sign in with your Google account first. Nothing is shared until you agree on the next screen.</p>
+      <div class="dls-signin"></div>
+      <div class="set-actions"><button type="button" class="link dls-later">Not now</button></div></div>`);
+    box.querySelector(".dls-later").onclick = () => { opened = false; paint(); };
     el.append(box);
-    signInSpot(box.querySelector(".dls-signin"), () => { if (alive) paint().then(onChange); });
+    signInSpot(box.querySelector(".dls-signin"), () => { if (alive) paint(); });
   }
 
   function unreachable(error) {
     const box = h(`<div class="dls-step"><p class="set-hint"></p><div class="set-actions"><button type="button">Try again</button></div></div>`);
     box.querySelector("p").textContent = (error && error.message) || "Couldn't reach the online service. Check your internet connection.";
-    box.querySelector("button").onclick = () => paint().then(onChange);
+    box.querySelector("button").onclick = () => paint();
     el.append(box);
   }
 
@@ -160,17 +176,20 @@ export function sharePart(el, { onChange = () => {} } = {}) {
     if (!alive) return;
     const has = !!(profile && profile.username);
     const box = h(`<form class="dls-step dls-form">
+      <h3>Join your class</h3>
       <div class="dls-uname">
-        <h3><label for="dls-uname">Choose a username</label></h3>
+        <p class="dls-uname-q"><label for="dls-uname">Choose a username</label></p>
         <p class="set-hint">Your teachers see you by it. Pick a nickname, not your real name.</p>
         <input type="text" id="dls-uname" maxlength="20" autocomplete="off" autocapitalize="none" spellcheck="false" translate="no" placeholder="e.g. layla_learns">
       </div>
       <p class="set-hint dls-as-will"></p>
       <div class="dls-terms">${SHARE_TEXT}</div>
       <p class="small dls-wrong" role="alert" hidden></p>
-      <div class="set-actions"><button type="submit" class="primary">Agree and continue</button></div>
+      <div class="set-actions"><button type="submit" class="primary">Agree and join</button>
+        <button type="button" class="link dls-later">Not now</button></div>
       <p class="small muted dls-policy"><a href="${PRIVACY}" target="_blank" rel="noopener">Privacy policy</a></p>
     </form>`);
+    box.querySelector(".dls-later").onclick = () => { opened = false; paint(); };
     const input = box.querySelector("#dls-uname");
     const wrong = box.querySelector(".dls-wrong");
     const button = box.querySelector("button[type=submit]");
@@ -198,7 +217,7 @@ export function sharePart(el, { onChange = () => {} } = {}) {
         wrong.textContent = err.message;
         wrong.hidden = false;
         button.disabled = false;
-        button.textContent = t("Agree and continue");
+        button.textContent = t("Agree and join");
       }
     };
     el.append(box);
@@ -214,7 +233,7 @@ export function sharePart(el, { onChange = () => {} } = {}) {
       <p class="set-hint">Your teacher gives you a class code. In a class, its teachers see your numbers from the week you joined.</p>
     </div>`);
     box.querySelector(".dls-as").textContent = t("Sharing as {0}", me.student.username || "–");
-    box.querySelector(".dls-what").onclick = () => whatIsShared(me, { onChange: () => { if (alive) paint().then(onChange); } });
+    box.querySelector(".dls-what").onclick = () => whatIsShared(me, { onChange: () => { if (alive) { opened = false; paint().then(onChange); } } });
     const list = box.querySelector(".dls-list");
     const mine = me.classes.filter((c) => c.role === "student");
     if (!mine.length) list.append(h(`<p class="small muted dls-none">You aren't in a class yet.</p>`));
@@ -247,13 +266,13 @@ export function sharePart(el, { onChange = () => {} } = {}) {
 }
 
 /** What a student agrees to, in plain words. Changing what is shared here means raising dliclass.js WORDING. */
-export const SHARE_TEXT = `<p><strong>What you share by going on</strong></p>
+export const SHARE_TEXT = `<p><strong>What you share by joining</strong></p>
   <ul><li>Your username and your DLI language (never your real name)</li>
     <li>Your weekly study numbers: days studied; minutes on flashcards and minutes listening, watching and reading in your DLI language; reviews, how many you remembered, new words and words known</li></ul>
   <p><strong>Who sees it</strong></p>
   <ul><li>Tamkeen's developer</li><li>The teachers of the classes you join</li></ul>
   <p>Never shared: your words, your library, your recordings or anything else you study.</p>
-  <p>You can stop at any time here in Settings. What was shared is then deleted, and the DLI content is locked again.</p>`;
+  <p>You can stop at any time here in Settings. What was shared is then deleted. Your DLI content stays open either way.</p>`;
 
 /** The box "What is shared": my record as the others see it, and stopping. */
 export function whatIsShared(me, { onChange = () => {} } = {}) {
@@ -293,7 +312,7 @@ export function whatIsShared(me, { onChange = () => {} } = {}) {
   });
   view.querySelector(".dls-stop").onclick = async () => {
     if (!(await confirmBox(t("Stop sharing?"),
-      t("Your classes and your weekly numbers are deleted online now. The DLI content is locked on all your devices until you share again. Anything already added to your library stays."),
+      t("Your classes and your weekly numbers are deleted online now. Your DLI content stays open, and you can join again at any time."),
       { ok: t("Stop sharing"), danger: true }))) return;
     try {
       await unregister();
@@ -315,6 +334,8 @@ if (typeof document !== "undefined" && !document.getElementById("dls-css")) {
     .dls-step { display: flex; flex-direction: column; gap: var(--s-12); }
     .dls-step h3, .dls-step .set-hint, .dls-what-box h3 { margin: 0; }
     .dls-step h3 { margin-top: var(--s-8); }
+    .dls-uname { display: flex; flex-direction: column; gap: var(--s-8); }
+    .dls-uname-q { margin: 0; font-weight: 600; }
     .dls-form input, .dls-code input { min-height: 44px; font-size: var(--fs-16); min-width: 0; }
     .dls-terms { border: 1px solid var(--line); border-radius: var(--r-s); padding: var(--s-12) var(--s-16); background: var(--surface-2); font-size: var(--fs-14); }
     .dls-terms p { margin: 0 0 var(--s-8); }
