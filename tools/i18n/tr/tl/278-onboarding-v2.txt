@@ -1,0 +1,17 @@
+# Onboarding v2 (prototypes first_lines, quick_start, map_fit): tips, Already know some?, the speech-model offer, Reset layout.
+06f9f6ce	I-tap ang I-save para itabi ito para sa review.
+f1a82737	Idinadagdag ng AI key kung ano ang ibig sabihin ng salita sa pangungusap na ito: Settings → Kahulugan ng mga salita.
+cda5a940	Isipin ang salita, saka i-tap ang Ipakita ang salita.
+5179087c	I-reset ang ayos
+ec4560b6	May alam ka na bang {0}? Bilangin ang {1} pinakakaraniwang salita bilang alam mo na, para hindi sila lumabas na bago.
+0528743a	Bilangin
+2d8c6290	Tapos na: ang pinakakaraniwang mga salita ay bilang na alam mo.
+f759ba1a	Hindi natuloy ang download.
+d59abd6d	Huminto ang download.
+0f07f3cd	Dina-download ang speech model (mga 485 MB). Kusang magsisimula ang transcription kapag handa na.
+f4405e3b	Handa na ang speech model. Nagta-transcribe na.
+818a95ea	Kailangan nito ng speech model
+602af421	Isinusulat ng computer na ito ang sinasabi gamit ang speech model na isang beses lang dina-download (mga 485 MB). Pagkatapos, gumagana ito kahit offline at libre.
+0f8c4a48	I-download ito
+7c6c91c3	Iba pang pagpipilian
+01e1787a	Wika ng app

@@ -92,3 +92,15 @@
 /* A phone where even the fitted map is taller than the room above the tab bar (homemap.js): up and down scroll the page. */
 .lh-physics.lh-scrolls .lh-b, .lh-physics.lh-scrolls .lh-r { touch-action: pan-y; }
 .lh-held { z-index: 1; cursor: grabbing; animation: none; }
+/* The map fits the screen (prototype "map_fit", homemap.js): the stage is exactly the room between the bars at every
+   size, the map using all of its width; while a fit is being found nothing spills out to make the page scroll; "Reset
+   layout" waits in the stage's corner (away from the + button) once bubbles have been moved. Under the map nothing else
+   takes room (the page keeps none for the + button there, which floats over the stage, and the empty "Load more" row
+   goes), so the page is exactly one screen. */
+.lib-main:has(> #lib-home:not([hidden]) .lh-fill) { padding-bottom: 0; }
+.lib-main:has(> #lib-home:not([hidden]) .lh-fill) > .row:has(> #more[hidden]) { display: none; }
+.lh-fill { position: relative; overflow: hidden; }
+.lh-fill .lh-map { max-width: none; }
+.lh-reset { position: absolute; inset-block-end: var(--s-4); inset-inline-start: var(--s-16); min-height: 0; padding: var(--s-4) var(--s-8);
+  border: 0; background: none; color: var(--ink-2); font-size: var(--fs-12); font-weight: 600; }
+.lh-reset:hover:not(:disabled) { background: none; color: var(--ink); }

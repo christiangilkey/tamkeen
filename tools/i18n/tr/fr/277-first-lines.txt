@@ -1,6 +1,5 @@
 # Three lines on the first visit (components/firstlines.js, prototype first_lines).
 106d4af9	Où trouver quoi
-cc67acb6	Touchez n'importe où pour commencer
 e6b2b993	Jouez ici
 fd2dfdfb	Trouvez des mots ici
 0972c672	Gérez vos mots ici

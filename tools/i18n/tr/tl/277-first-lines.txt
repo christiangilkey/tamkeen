@@ -1,6 +1,5 @@
 # Three lines on the first visit (components/firstlines.js, prototype first_lines).
 106d4af9	Ano ang nasaan
-cc67acb6	Pindutin kahit saan para magsimula
 e6b2b993	Maglaro rito
 fd2dfdfb	Kumuha ng mga salita rito
 0972c672	Ayusin ang mga salita rito

@@ -15,6 +15,7 @@ import { meaningSenses, withSense } from "./dictpick.js";
 import { showPos } from "../senses.js";
 import { folderState, hasFolders, lastFolder, pickFolder } from "./savefolder.js";
 import { feature } from "../prototype.js";
+import { tipShown, wordTip } from "./firsttips.js";
 import { teacherNote } from "../classnotes.js";
 
 // ----- what happens after a tapped word has played: pause there, or keep playing -----
@@ -93,6 +94,7 @@ export function createWordBubble(host, actions) {
   let ipa = ""; // English: US pronunciation from the downloaded word table (lexicon/seen.js); Thai: how it is said
   let token = 0;
   let saved = false;
+  let tip = null; // a one-line tip under the meaning, shown once on this device (firsttips.js, prototype "first_lines")
   // Quick lookup (see lookupmode.js): this popup shows only the meaning, with "More" to open
   // the full explanation for this one word. The Word and Sentence play buttons stay (the owner
   // wanted them in quick mode too); Continue and Ask again are left to the full view.
@@ -403,6 +405,7 @@ export function createWordBubble(host, actions) {
         ${d.sentence_translation ? `<details class="wb-trans"><summary>Sentence translation</summary>${esc(d.sentence_translation)}</details>` : ""}
         ${downloadingNote()}`;
     }
+    if (tip && state === "ready") { body += `<p class="wb-muted wb-tip">${esc(t(tip.text))}</p>`; tipShown(tip); }
     const shown = def && state === "ready" && def.vocalized && L().reading === "replace" ? def.vocalized : word;
     el.classList.toggle("quick", quick);
     el.innerHTML = `
@@ -620,6 +623,7 @@ export function createWordBubble(host, actions) {
     menuOpen = false;
     phraseOpen = false;
     saved = !!opts.saved;
+    tip = wordTip({ saved });
     Object.assign(shelf, { target: lastFolder(context.lang || "ar"), folders: [], card: null, second: false });
     quick = typeof opts.quick === "boolean" ? opts.quick : lookupMode() === "quick";
     xpSlot.hidden = true;

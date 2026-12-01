@@ -1,10 +1,12 @@
 // Three lines on the first visit (prototype "first_lines"). The owner, 2026-12-01: "instead of flooding them with
-// boxes on sections showing them what things do, there could be like 3 lines".
+// boxes on sections showing them what things do, there could be like 3 lines", and then, on the first try: "I don't like
+// how it blacks out the background and says tap here to start ... instead maybe it should be animated, automatic and
+// temporary (like 4 seconds)".
 //
-// The first time the Games screen shows on a device, the page dims, the tabs stay bright, and three lines point at
-// them: Content "Get words here", Vocab "Manage words here", Games "Play games here". One tap anywhere closes it, and a
-// tap on a tab also goes there. With it on, Games, Content, Vocab and Friends no longer open their guides by themselves;
-// the "?" still shows each one (tour.js).
+// The first time the Games screen shows on a device, three lines draw themselves toward the tabs and their labels fade
+// in: Content "Get words here", Vocab "Manage words here", Games "Play games here". They stay about four seconds and fade
+// away on their own. Nothing dims and nothing catches a tap: the app works underneath the whole time. With it on, Games,
+// Content, Vocab and Friends no longer open their guides by themselves; the "?" still shows each one (tour.js).
 //
 // The lines find the tabs wherever they are: the phones' and web app's tab bar at the bottom, the computer's top bar.
 // They step away from the bar one row each (the first tab's label farthest), so no line crosses another label, and they
@@ -14,6 +16,8 @@ import { h } from "../app.js";
 import { t } from "../i18n.js";
 
 const KEY = "tamkeenFirstLines";
+const STAY = 4000; // ms on the screen before they fade (the owner: "like 4 seconds")
+const STAGGER = 150; // ms between one line starting to draw and the next
 // In the tabs' order: Games, Content, Vocab.
 const LINES = [["home", "Play games here"], ["library", "Get words here"], ["vocab", "Manage words here"]];
 const SVG = "http://www.w3.org/2000/svg";
@@ -36,31 +40,38 @@ function findTabs() {
 }
 
 let open = null;
+// Anything that asks for the screen first: a popup, a sheet, a guide, the day's stamp (game/stamps-ui.js). The lines wait
+// for it, and step aside if one opens while they are up, coming back for their full time once it has gone.
+const POPUPS = ".modal-back, .lex-offer-back, .tour, .game-sheet-wrap, .st-join, [role=dialog][aria-modal=true]";
+const onGames = () => /^#?\/?$/.test(location.hash);
 
 /** Show the three lines if this device hasn't seen them. Waits for any popup on the screen to go first. */
 export function firstLines() {
   if (seen() || open) return;
   let tries = 0;
   const attempt = () => {
-    if (seen() || open || !location.hash.match(/^#?\/?$/)) return; // (left the Games screen)
-    if (document.querySelector(".modal-back, .lex-offer-back, .tour, .game-sheet-wrap")) {
-      if (++tries < 20) setTimeout(attempt, 700); // (a popup first: the lines wait for it)
+    if (seen() || open || !onGames()) return; // (left the Games screen)
+    if (document.querySelector(POPUPS)) {
+      if (++tries < 60) setTimeout(attempt, 700); // (a popup first: the lines wait for it)
       return;
     }
-    if (show()) markSeen();
+    const shown = show(() => { // (a popup opened over them: shown again once it has gone)
+      forgetFirstLines();
+      tries = 0;
+      setTimeout(attempt, 700);
+    });
+    if (shown) markSeen();
   };
   setTimeout(attempt, 500);
 }
 
-function show() {
+function show(interrupted) {
   const found = findTabs();
   if (!found) return false;
   const { bar, tabs } = found;
   const rtl = getComputedStyle(document.documentElement).direction === "rtl";
-  const layer = h(`<div class="first-lines" role="dialog" aria-label="${t("What's where")}">
-    <div class="fl-dim"></div>
+  const layer = h(`<div class="first-lines" role="status" aria-label="${t("What's where")}">
     <svg class="fl-svg" aria-hidden="true"></svg>
-    <p class="fl-hint">${t("Tap anywhere to start")}</p>
   </div>`);
   const labels = LINES.map(([, text]) => {
     const p = h(`<p class="fl-label"></p>`);
@@ -76,10 +87,6 @@ function show() {
     const W = innerWidth, H = innerHeight;
     const barBox = bar.getBoundingClientRect();
     const atBottom = barBox.top + barBox.height / 2 > H / 2;
-    // The dim: everything but the bar the lines point at.
-    const dim = layer.querySelector(".fl-dim");
-    dim.style.top = atBottom ? "0px" : `${barBox.bottom}px`;
-    dim.style.bottom = atBottom ? `${H - barBox.top}px` : "0px";
     // Where each line ends: just off the bar, over the tab's icon (phones) or under the tab's name (the computer).
     const ends = tabs.map((a) => {
       const box = (a.querySelector(".ico") || a).getBoundingClientRect();
@@ -119,36 +126,36 @@ function show() {
       line.setAttribute("d", `M ${x} ${from} L ${x} ${y}`);
       line.setAttribute("class", "fl-line");
       line.style.setProperty("--len", `${Math.abs(y - from)}`);
+      // (the first tab's line draws first, then the next: each label fades in as its line starts)
+      const delay = `${order.indexOf(i) * STAGGER}ms`;
+      line.style.setProperty("--delay", delay);
+      label.style.setProperty("--delay", delay);
       if (drawn) line.style.animation = "none"; // (redrawn for a new size: no replay)
       const dot = document.createElementNS(SVG, "circle");
       dot.setAttribute("cx", x); dot.setAttribute("cy", y); dot.setAttribute("r", 4);
       dot.setAttribute("class", "fl-dot");
+      dot.style.setProperty("--delay", delay);
       svg.append(line, dot);
       reach = atBottom ? top - 32 : top + lh + 32; // the next label one row farther from the bar
     }
-    // "Tap anywhere to start": centred, a row beyond the farthest label.
-    const hint = layer.querySelector(".fl-hint");
-    const hh = hint.getBoundingClientRect().height;
-    hint.style.top = `${atBottom ? Math.max(16, reach - hh - 16) : Math.min(H - hh - 16, reach + 16)}px`;
     drawn = true;
   };
   place();
 
+  // Gone by themselves after about four seconds; at once if the screen changes. Nothing here takes a tap.
+  let timer = 0, watch = 0;
   const close = () => {
     if (!open) return;
     open = null;
+    clearTimeout(timer);
+    clearInterval(watch);
     layer.classList.add("closing");
-    setTimeout(() => layer.remove(), 160);
-    document.removeEventListener("pointerdown", onDown, true);
-    document.removeEventListener("keydown", close, true);
+    setTimeout(() => layer.remove(), 450);
     removeEventListener("hashchange", close);
     removeEventListener("resize", place);
   };
-  // A tap on the dimmed page only closes the lines; a tap on a tab (bright) also opens it.
-  const onDown = (e) => { if (e.target.closest(".fl-dim, .first-lines")) { e.preventDefault(); e.stopPropagation(); } close(); };
-  layer.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); }); // (nothing under the dim is pressed)
-  document.addEventListener("pointerdown", onDown, true);
-  document.addEventListener("keydown", close, true);
+  timer = setTimeout(close, STAY);
+  watch = setInterval(() => { if (document.querySelector(POPUPS)) { close(); interrupted(); } }, 250);
   addEventListener("hashchange", close);
   addEventListener("resize", place);
   return true;

@@ -54,6 +54,7 @@ import { icon } from "../icons.js";
 import { appOut } from "../appvolume.js";
 import { cardPicture } from "../components/cardpic.js";
 import { feature } from "../prototype.js";
+import { cardTip } from "../components/firsttips.js";
 import { CONTENT_WORDS, moreWordsShown, openMoreWords } from "../review/morewords.js";
 
 const MORE_NEW = 10;      // "Learn 10 more new words" at the end of a session
@@ -585,6 +586,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
     const p = prompt(v), state = cards.get(uidOf(v));
     const boss = bossWord(v);
     const kind = boss ? ["bossword", "Boss word"] : !state ? ["new", "New word"] : state.learning ? ["again", "Once more"] : ["", "Review"];
+    const tip = cardTip(); // (the first card on this device: how to answer, one quiet line: firsttips.js, prototype "first_lines")
     face.classList.remove("more");
     face.onscroll = null;
     face.innerHTML = `<div class="rv-front">
@@ -592,6 +594,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
       <div class="rv-meaning"${p.meaning.length > 34 ? ` style="font-size:clamp(22px, 5.8vw, 30px)"` : ""}>${esc(p.meaning)}</div>
       ${p.sentence.length ? `<div class="rv-sentence">${p.sentence.map(([text, hit]) => (hit ? `<b>${esc(text)}</b>` : esc(text))).join("")}</div>` : ""}
       ${boss ? `<div class="rv-boss-note">Remember it and it pays at least ${TIERS[BOSS_TIER].name}</div>` : ""}
+      ${tip ? `<p class="rv-tip">${esc(t(tip))}</p>` : ""}
     </div>`;
     actions.innerHTML = `<button type="button" class="rv-show"><span>Show the word <kbd>Space</kbd></span></button>`;
     actions.querySelector(".rv-show").onclick = flip;

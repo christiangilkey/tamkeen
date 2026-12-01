@@ -2477,21 +2477,31 @@ button.trouble-btn { min-height: 0; padding: var(--s-4) var(--s-12); font-size: 
   .tour-hand, .tour-hand .tour-ring, .tour-sweep { animation: none !important; }
   .tour-hand { opacity: 1; } .tour-sweep { transform: none; }
 }
-/* Three lines on the first visit (components/firstlines.js, prototype "first_lines"): the page dims, the tabs stay
-   bright, and a line runs from each short label to its tab. Labels in the heading font, on the always-dark dim. */
-.first-lines { position: fixed; inset: 0; z-index: 85; pointer-events: none; animation: fl-in 200ms var(--ease-out); }
-.first-lines.closing { opacity: 0; transition: opacity 150ms var(--ease-out); }
-.fl-dim { position: fixed; inset-inline: 0; background: color-mix(in srgb, var(--media-black) 80%, transparent); pointer-events: auto; }
+/* Three lines on the first visit (components/firstlines.js, prototype "first_lines"): lines draw themselves toward the
+   tabs and their labels fade in, then all of it fades away after about four seconds. Nothing dims and nothing takes a tap.
+   The labels are small floating notes, so they read over any page. */
+.first-lines { position: fixed; inset: 0; z-index: 85; pointer-events: none; }
+.first-lines.closing { opacity: 0; transition: opacity 400ms var(--ease-out); }
 .fl-svg { position: fixed; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.fl-line { fill: none; stroke: var(--media-ink); stroke-width: 2; stroke-linecap: round;
-  stroke-dasharray: var(--len); animation: fl-draw 300ms var(--ease-out) 120ms backwards; }
-.fl-dot { fill: var(--media-ink); }
-.fl-label { position: fixed; margin: 0; color: var(--media-ink); font-family: var(--display-font); font-size: var(--fs-20);
-  font-weight: 600; line-height: var(--lh-head); overflow-wrap: anywhere; }
-.fl-hint { position: fixed; inset-inline: 0; margin: 0; text-align: center; color: var(--media-ink-2); font-size: var(--fs-14); }
+.fl-line { fill: none; stroke: var(--teal); stroke-width: 2; stroke-linecap: round;
+  stroke-dasharray: var(--len); animation: fl-draw 450ms var(--ease-out) var(--delay, 0ms) backwards; }
+.fl-dot { fill: var(--teal); animation: fl-in 200ms var(--ease-out) calc(var(--delay, 0ms) + 400ms) backwards; }
+.fl-label { position: fixed; margin: 0; padding: var(--s-4) var(--s-12); background: var(--surface); color: var(--ink);
+  border: 1px solid var(--line); border-radius: var(--r-s); box-shadow: var(--shadow-float); font-size: var(--fs-16);
+  font-weight: 600; line-height: var(--lh-text); overflow-wrap: anywhere; animation: fl-in 250ms var(--ease-out) var(--delay, 0ms) backwards; }
 @keyframes fl-in { from { opacity: 0; } }
 @keyframes fl-draw { from { stroke-dashoffset: var(--len); } }
-@media (prefers-reduced-motion: reduce) { .fl-line { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .fl-line, .fl-dot, .fl-label { animation: none; } }
+/* The quick first run (prototype "quick_start"): the app's language as a small switch on the one box (onboarding.js),
+   "Already know some?" on Content's Words page (knowsome.js), and the word popup's one-line tip (firsttips.js). */
+.ob-applang { display: flex; align-items: center; justify-content: flex-end; gap: var(--s-8); font-size: var(--fs-14); color: var(--ink-2); }
+.ob-applang select { width: auto; }
+.know-some { margin: var(--s-12) 0 0; font-size: var(--fs-14); line-height: var(--lh-text); color: var(--ink-2); }
+.know-some button { display: inline; min-height: 0; padding: 0; margin-inline-start: var(--s-8); border: 0; background: none;
+  color: var(--teal); font: inherit; font-weight: 600; }
+.know-some button.quiet { color: var(--ink-2); }
+.know-some button:hover:not(:disabled) { background: none; text-decoration: underline; }
+.wb-tip { margin: var(--s-8) 0 0; font-size: var(--fs-14); }
 /* The drawings (components/guideart.js): a small word popup, its buttons, the source menu, the switch. */
 .ga-pop { border: 1px solid var(--line); border-radius: var(--r-s); background: var(--surface-2); padding: var(--s-12) var(--s-12); }
 .ga-head { display: flex; align-items: center; gap: var(--s-8); }

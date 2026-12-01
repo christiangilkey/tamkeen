@@ -1,0 +1,17 @@
+# Onboarding v2 (prototypes first_lines, quick_start, map_fit): tips, Already know some?, the speech-model offer, Reset layout.
+06f9f6ce	Toca Guardar para conservarla para repasar.
+f1a82737	Una clave de IA añade lo que significa la palabra en esta frase: Ajustes → Definiciones de palabras.
+cda5a940	Piensa en la palabra y luego toca Mostrar la palabra.
+5179087c	Restablecer la disposición
+ec4560b6	¿Ya sabes algo de {0}? Cuenta las {1} palabras más comunes como sabidas, para que no salgan como nuevas.
+0528743a	Contarlas
+2d8c6290	Listo: las palabras más comunes ya cuentan como sabidas.
+f759ba1a	La descarga falló.
+d59abd6d	La descarga se detuvo.
+0f07f3cd	Descargando el modelo de voz (unos 485 MB). La transcripción empezará sola cuando esté listo.
+f4405e3b	El modelo de voz está listo. Transcribiendo ahora.
+818a95ea	Esto necesita un modelo de voz
+602af421	Este ordenador escribe lo que se dice con un modelo de voz que se descarga una sola vez (unos 485 MB). Después funciona sin conexión y gratis.
+0f8c4a48	Descargarlo
+7c6c91c3	Otras opciones
+01e1787a	Idioma de la app

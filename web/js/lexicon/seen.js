@@ -26,6 +26,7 @@ import { ChineseDictionary } from "./chinese.js";
 import { KoreanWords, romanize } from "./korean.js";
 import { stressed } from "./russian.js";
 import { lexemeOf, lexemesFor, markedTokens, needsDictionaries, pieceRanges, usesDictionaries, wholeTextOptions } from "./words.js";
+import { feature } from "../prototype.js";
 
 const settings = () => (state.status && state.status.settings) || {};
 
@@ -366,9 +367,42 @@ const firstRunShowing = () => !settings().onboarded && !settings().welcome_seen;
 onStudyLanguage((code) => {
   if (typeof document === "undefined") return;
   warmSoon(code);
+  if (quietly(code)) return;
   if (!usesDictionaries(code)) return;
   setTimeout(() => { if (!firstRunShowing()) offerDictionaries(code); }, 900);
 });
+
+// ---------- the quick first run: the dictionaries come by themselves ----------
+// Prototype "quick_start" (the owner's pick, 2026-12-01: "B, unless this is auto blocked by the users computer maybe it
+// will need a permissions prompt"): no box. Once the language is chosen, its word forms and its free meanings dictionary
+// (meanings.js: a few MB, from Tamkeen's own site) download in the background. Nothing here asks the device for
+// permission on any version: the computer app fetches them itself, the phones and the web app with an ordinary web
+// request, and they are stored in the app's own storage, well under any limit. If a download fails anyway (offline, a
+// firewall, the browser refusing storage in a private window), nothing is said: it is tried again the next time the app
+// starts, and the word popup's own "Download the dictionary" button still works meanwhile. A phone saving data is left
+// alone (the button is there). Arabic's dictionaries (CAMeL, their own licence) still ask, as before.
+const quietTried = new Set();
+const savingData = () => {
+  const c = typeof navigator !== "undefined" ? navigator.connection : null;
+  return !!c && (c.saveData === true || /(^|-)2g$/.test(String(c.effectiveType || "")));
+};
+/** True when the quick first run takes care of this language's dictionaries (then there is no offer box). */
+function quietly(lang) {
+  if (!feature("quick_start") || needsDictionaries(lang) || lang === "ar") return false;
+  if (firstRunShowing() || quietTried.has(lang) || savingData()) return true;
+  quietTried.add(lang);
+  setTimeout(async () => {
+    try {
+      const { downloadMeanings, meaningsStatus } = await import("../meanings.js");
+      if (!(await meaningsStatus(lang)).installed) await downloadMeanings(lang); // (its word forms come with it)
+      else if (usesDictionaries(lang)) {
+        const st = await lexiconStatus(lang);
+        if (!st.installed) await downloadDictionaries(lang);
+      }
+    } catch (e) { console.warn("The dictionaries will be tried again at the next start", e); }
+  }, 1500);
+  return true;
+}
 // The list of seen words and the language's dictionaries (Arabic's four are 15 MB, about a second to read on a
 // phone) are read once the app has started and is idle, so the first thing opened is coloured at once instead
 // of after them. Nothing is downloaded here: dictionaries() reads only those already on the device.
@@ -380,7 +414,7 @@ function warmSoon(code) {
 if (typeof window !== "undefined") {
   window.addEventListener("tamkeen:onboarded", (e) => {
     const lang = (e.detail && e.detail.lang) || settings().study_language;
-    setTimeout(() => offerDictionaries(lang), 500);
+    setTimeout(() => { if (!quietly(lang)) offerDictionaries(lang); }, 500);
   });
 }
 

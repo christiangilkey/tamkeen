@@ -636,6 +636,8 @@ body.rv-open { overflow: hidden; }
 .rv-card.rv-bossed { outline: 3px solid #ffb11f; outline-offset: -3px; }
 .rv-kind.bossword { background: #ffb11f; color: #2b1a00; font-weight: 800; }  /* (its status badge says so; the corner beside it is for what an answer earned) */
 .rv-boss-note { font-size: 13px; font-weight: 700; color: #9a6200; }
+/* The first card on a device: one quiet line on how to answer (components/firsttips.js, prototype "first_lines"). */
+.rv-tip { margin: var(--s-24) 0 0; font-size: var(--fs-12); color: var(--ink); opacity: .6; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .rv-boss-note { color: #ffb11f; } }
 :root[data-theme="dark"] .rv-boss-note { color: #ffb11f; }
 /* The end of a session: what its rolls found, best first. */

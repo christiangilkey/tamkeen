@@ -1,6 +1,5 @@
 # Three lines on the first visit (components/firstlines.js, prototype first_lines).
 106d4af9	무엇이 어디에 있는지
-cc67acb6	아무 곳이나 탭해서 시작
 e6b2b993	여기서 게임해요
 fd2dfdfb	여기서 단어를 얻어요
 0972c672	여기서 단어를 관리해요

@@ -1,6 +1,5 @@
 # Three lines on the first visit (components/firstlines.js, prototype first_lines).
 106d4af9	Unsa ang naa asa
-cc67acb6	Pindota bisan asa aron magsugod
 e6b2b993	Pagdula dinhi
 fd2dfdfb	Pagkuhag mga pulong dinhi
 0972c672	Atimana ang mga pulong dinhi

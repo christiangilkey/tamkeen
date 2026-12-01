@@ -170,6 +170,8 @@ const COMPUTER_ONLY_REQUESTS = {
   "POST /reels/batch": "a batch of reels needs the computer's own Instagram window; reels.js offers it on the computer only",
   "POST /vowels/download": "the Arabic vowel model runs in the computer's Python; phones get the vowels inside synced transcripts (vowels.js checks status.phone)",
   "POST /vowels/remove": "as /vowels/download",
+  "POST /models/small/download": "the speech model is the computer's own; modeloffer.js offers it only on the computer (platform desktop, prototype quick_start)",
+  "GET /models": "as /models/small/download",
 };
 /** Requests only the phone answers, and why. */
 const PHONE_ONLY_REQUESTS = {

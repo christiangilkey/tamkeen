@@ -21,6 +21,7 @@ import { detectLanguage, setLang, setStudyLanguage, studyLanguage } from "./lang
 import { chosenCountry, handmadeOnly, youtubeHome } from "./youtube-home.js";
 import { startTranslating } from "./i18n.js";
 import { applyTabNames } from "./tabnames.js";
+import { feature } from "./prototype.js";
 import { startListenSync } from "./listensync.js";
 import { applyPageSize, applyPixelNumberSize, isAbsurdPageSize, PAGE_SIZE_DEFAULT } from "./textsize.js";
 import { initScrollHints } from "./scrollhint.js";
@@ -752,7 +753,8 @@ async function boot() {
     await startTranslating(s.settings.ui_language); // the app's own words in the user's language
     if (!s.settings.welcome_seen || !s.settings.study_language) { // first run: choose a language first
       if (!location.hash.startsWith("#/welcome") && !location.hash.startsWith("#/setup")) location.hash = "#/welcome";
-    } else if (!s.model_ready && !setupLater() && !location.hash.startsWith("#/settings") && !location.hash.startsWith("#/about")) {
+    } else if (!s.model_ready && !setupLater() && !feature("quick_start") // (quick first run: offered when needed, modeloffer.js)
+      && !location.hash.startsWith("#/settings") && !location.hash.startsWith("#/about")) {
       location.hash = "#/setup";
     }
   } catch (e) {

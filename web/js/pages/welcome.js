@@ -6,8 +6,17 @@ import { modelManager, gpuPanel } from "../components/models.js";
 import { needsOnboarding, runOnboarding } from "../components/onboarding.js";
 import { sttSetup } from "../components/sttsetup.js";
 import { LANGUAGES, isLanguage, setLang } from "../languages.js";
+import { feature } from "../prototype.js";
 
 export async function render(view, { step }) {
+  // The quick first run (prototype "quick_start", the owner's picks, 2026-12-01): no welcome page and no transcription
+  // page; the one box, then straight to Games (the speech model is offered when a podcast first needs it: modeloffer.js).
+  if (step === "welcome" && feature("quick_start")) {
+    const finish = async () => { await saveSettings({ welcome_seen: true }); location.hash = "#/"; };
+    if (needsOnboarding(state.status.settings)) runOnboarding().then(finish);
+    else finish();
+    return;
+  }
   if (step === "welcome") {
     view.append(h(`<div class="welcome">
       <div class="hero"><img src="/icons/icon-256.png" alt=""><div>

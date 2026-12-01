@@ -1,6 +1,5 @@
 # Three lines on the first visit (components/firstlines.js, prototype first_lines).
 106d4af9	Què hi ha a cada lloc
-cc67acb6	Toca on vulguis per començar
 e6b2b993	Juga aquí
 fd2dfdfb	Aconsegueix paraules aquí
 0972c672	Gestiona les paraules aquí

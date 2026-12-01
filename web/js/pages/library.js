@@ -11,6 +11,7 @@ import { watchedIds, watchedPill } from "../watched.js";
 import { NETFLIX_FEED, extensionLink, isNetflix, unavailableText } from "../netflix.js";
 import { isYouTube, loadFollows, unfollowChannel, videoId as youTubeId } from "../youtube.js";
 import { feature } from "../prototype.js";
+import { readyToTranscribe } from "../components/modeloffer.js";
 import { clock, scrollPreviews, startAt } from "../ytpreview.js";
 import { STATES, addedAt, arrange, changedCount, cleanChoice, stateOf } from "../libsort.js";
 import { channelAddress, followedChannels, smallImage } from "../ytfollow.js";
@@ -1247,6 +1248,8 @@ export async function render(view, { feedId: routeFeed, query }) {
   }
 
   async function transcribe(ids) {
+    // (the quick first run: on the computer with no speech model yet, it is offered first: modeloffer.js)
+    if (!(await readyToTranscribe(() => transcribe(ids)))) return;
     requestNotifications();
     try {
       const r = await api("/episodes/transcribe", { method: "POST", body: { ids } });

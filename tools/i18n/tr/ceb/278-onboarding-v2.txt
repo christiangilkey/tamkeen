@@ -1,0 +1,17 @@
+# Onboarding v2 (prototypes first_lines, quick_start, map_fit): tips, Already know some?, the speech-model offer, Reset layout.
+06f9f6ce	I-tap ang I-save aron itago kini para sa review.
+f1a82737	Ang AI key modugang kon unsay buot ipasabot sa pulong niining sentence: Settings → Kahulogan sa pulong.
+cda5a940	Hunahunaa ang pulong, dayon i-tap ang Ipakita ang pulong.
+5179087c	I-reset ang ayo
+ec4560b6	Kahibalo na ba ka og pipila ka {0}? Iapil ang {1} ka labing komon nga pulong isip nahibaw-an na, aron dili na sila makita nga bag-o.
+0528743a	Iapil sila
+2d8c6290	Nahuman: ang labing komon nga mga pulong naihap na nga nahibaw-an nimo.
+f759ba1a	Napakyas ang pag-download.
+d59abd6d	Mihunong ang pag-download.
+0f07f3cd	Gi-download ang speech model (mga 485 MB). Magsugod ra ang transcription kon andam na.
+f4405e3b	Andam na ang speech model. Nag-transcribe na karon.
+818a95ea	Nagkinahanglan kini og speech model
+602af421	Kining kompyuter mosulat sa gisulti gamit ang speech model, nga ma-download makausa (mga 485 MB). Human niana molihok kini bisan walay internet ug libre.
+0f8c4a48	I-download kini
+7c6c91c3	Ubang pilianan
+01e1787a	Pinulongan sa app

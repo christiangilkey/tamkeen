@@ -109,6 +109,8 @@ function saveFit(sig, found) {
 const PLACED = "lhPlaced";
 const band = (W) => String(Math.round(W / 40) * 40);
 function placedFor(W) { try { return (JSON.parse(localStorage.getItem(PLACED) || "{}") || {})[band(W)] || null; } catch { return null; } }
+/** "Reset layout" (prototype "map_fit"): every dragged arrangement forgotten, on every width. */
+function forgetPlaced() { try { localStorage.removeItem(PLACED); } catch { /* storage off */ } }
 function savePlaced(W, bodies, hub) {
   try {
     const all = JSON.parse(localStorage.getItem(PLACED) || "{}") || {};
@@ -148,8 +150,34 @@ export function homeMap(box, { kinds, uses, shares = null, days = 7, rings = {},
   const hubEl = stage.querySelector(".lh-hub");
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const physics = feature("library_physics") && !calm;
+  // The map fits the screen (prototype "map_fit"; the owner, 2026-12-01: "it shouldnt be scrollable at all, it should
+  // fill the page, and each bubble should be dragable"): at every size the stage is exactly the room between the bars,
+  // the bubbles as big as that room allows (bigger than usual where there is space, smaller where there isn't), and
+  // the page never scrolls. Dragged bubbles are kept as before; "Reset layout" puts them back.
+  const fill = feature("map_fit");
+  stage.classList.toggle("lh-fill", fill);
   map.classList.toggle("lh-physics", physics);
   let lastKey = "", bodies = [], els = new Map(), W = 0, H = 0, searching = 0;
+  // "Reset layout": shown while bubbles stand where they were dragged (map_fit with the dragging on).
+  const reset = h(`<button type="button" class="lh-reset" hidden>${t("Reset layout")}</button>`);
+  if (fill && physics) {
+    stage.append(reset);
+    reset.onclick = () => { forgetPlaced(); reset.hidden = true; lastKey = ""; draw(); };
+  }
+  const showReset = () => { if (fill && physics) reset.hidden = !placedFor(W); };
+
+  /** With map_fit: the whole room for the map, from its top to the bottom of the page or the tab bar, less the stage's
+   *  own bottom padding, at every size (never below 200: a very short window squeezes it instead). */
+  function fullRoom() {
+    const view = map.closest("#view");
+    const vr = view ? view.getBoundingClientRect() : { top: 0, bottom: innerHeight };
+    const bar = document.querySelector(".tabbar");
+    const br = bar && bar.offsetParent ? bar.getBoundingClientRect() : null;
+    const bottom = Math.min(vr.bottom, innerHeight, br && br.top > vr.top ? br.top : Infinity);
+    const top = map.getBoundingClientRect().top + (view ? view.scrollTop : scrollY);
+    const pad = parseFloat(getComputedStyle(stage).paddingBottom) || 0;
+    return Math.max(200, Math.floor(bottom - top - pad - 4));
+  }
 
   /** On a phone, how tall the map can be and still show whole above the tab bar with the page at its top (the owner,
    *  2026-11-29: "This page gets cut off on mobile"): from the map's top to the bottom of the page's scrolling area or
@@ -228,11 +256,12 @@ export function homeMap(box, { kinds, uses, shares = null, days = 7, rings = {},
   function draw() {
     W = Math.round(map.clientWidth);
     const small = W < 560; // (by the room there is: the web app on a computer is the phone build at full width)
-    const fitH = small ? roomAbove() : 0;
+    const fitH = fill ? fullRoom() : small ? roomAbove() : 0;
     if (!W || `${W}:${fitH}` === lastKey) return;
     lastKey = `${W}:${fitH}`;
     hubEl.classList.toggle("narrow", W < 370); // (a narrow phone: the language's name a size smaller)
-    const room = small ? Math.round(W * 1.9) : Math.min(1100, Math.max(760, Math.round(W * 0.9))); // (room to arrange in: the stage is then cut to fit)
+    // (room to arrange in: the stage is then cut to fit; with map_fit, the room there is)
+    const room = fill ? Math.max(176, fitH - 24) : small ? Math.round(W * 1.9) : Math.min(1100, Math.max(760, Math.round(W * 0.9)));
     map.style.height = `${room}px`;
     const fit = small ? Math.min(1, W / 370) : 1; // (a narrow phone: a little smaller bubbles)
     const sized = bubbleSizes(kinds.map((k) => ({ ...k, note: !!ringLabel(rings[k.key]), share: shares ? shares[k.key] || 0 : 0 })), uses, { phone: small })
@@ -258,7 +287,8 @@ export function homeMap(box, { kinds, uses, shares = null, days = 7, rings = {},
     const kept = physics ? placedFor(W) : null;
     // Circles made smaller never go below a size a finger can tap (44px), nor one too small for the name inside it.
     const below = new Set(nodes.filter((n) => n.below).map((n) => n.key));
-    const least = (b) => (b.attach ? 14 : below.has(b.key) ? 22 : 42);
+    // (with map_fit a little smaller still before the page would scroll: still 52px across, more than a fingertip)
+    const least = (b) => (b.attach ? (fill ? 12 : 14) : below.has(b.key) ? (fill ? 18 : 22) : (fill ? 26 : 42));
     /** Every body laid out afresh in a stage `roomH` tall with its circle `shrink` times the size (libraryhome.js
      *  layoutBubbles), where it was dragged to if it was. */
     const startIn = (roomH, shrink = 1) => {
@@ -298,7 +328,10 @@ export function homeMap(box, { kinds, uses, shares = null, days = 7, rings = {},
     // runs a step at a time between frames; the first clean fit takes its place, and is remembered for this screen
     // (lhFit), so the next visit fits straight away. Where nothing fits (a very short screen with Continue and long
     // words), the taller map stays and the page scrolls.
-    if (!fitH || tall(got.bodies) <= fitH) return;
+    if (!fitH || (!fill && tall(got.bodies) <= fitH)) { showReset(); return; }
+    // (with map_fit the search goes on even when it fits: bigger circles first, so the map fills the room it has)
+    const sizes = fill ? [1.4, 1.25, 1.12, ...FIT_SHRINKS, 0.42, 0.36] : FIT_SHRINKS;
+    showReset();
     const roomH = fitH - 24, from = startIn(roomH), starts = new Map();
     // (what worked is kept for this screen and these sections, and tried first next time: checked again, since the
     // words and sizes change from day to day; "nothing fits" is kept only for exactly this map)
@@ -311,17 +344,22 @@ export function homeMap(box, { kinds, uses, shares = null, days = 7, rings = {},
     };
     const known = fitMemo(sig);
     if (known && known.shrink) { const set = fitWith(known.shrink, known.turn); if (set) { settle(set, fitH); return; } }
-    if (fitMemo(exact)) return; // (searched before: nothing fits this map here)
+    if (fitMemo(exact)) { if (fill) squeezeIn(fitH); return; } // (searched before: nothing fits this map here)
     // (first every turn at the size that worked last time and the next smaller, then a few turns at every size, which
-    // finds a fit soonest, then the other turns)
+    // finds a fit soonest, then the other turns; with map_fit the bigger sizes come first, so the first fit fills most)
     const steps = [], seen = new Set();
     const add = (shrink, turn) => { const k = `${shrink}:${turn}`; if (!seen.has(k)) { seen.add(k); steps.push([shrink, turn]); } };
-    if (known && known.shrink) {
-      const at = FIT_SHRINKS.indexOf(known.shrink);
-      for (const shrink of FIT_SHRINKS.slice(Math.max(0, at), at + 2)) for (const turn of FIT_TURNS) add(shrink, turn);
+    if (known && known.shrink && !fill) {
+      const at = sizes.indexOf(known.shrink);
+      for (const shrink of sizes.slice(Math.max(0, at), at + 2)) for (const turn of FIT_TURNS) add(shrink, turn);
     }
-    for (const turns of [FIT_TURNS.filter((t) => FIRST_TURNS.includes(t)), FIT_TURNS.filter((t) => !FIRST_TURNS.includes(t))]) {
-      for (const shrink of FIT_SHRINKS) for (const turn of turns) add(shrink, turn);
+    if (fill) {
+      // (biggest that fits wins; the bigger sizes are tried at fewer turns, so a fit is found sooner)
+      for (const shrink of sizes) for (const turn of (shrink > 1 ? FIRST_TURNS : FIT_TURNS)) add(shrink, turn);
+    } else {
+      for (const turns of [FIT_TURNS.filter((t) => FIRST_TURNS.includes(t)), FIT_TURNS.filter((t) => !FIRST_TURNS.includes(t))]) {
+        for (const shrink of sizes) for (const turn of turns) add(shrink, turn);
+      }
     }
     let i = 0;
     const step = () => {
@@ -331,9 +369,19 @@ export function homeMap(box, { kinds, uses, shares = null, days = 7, rings = {},
       const set = fitWith(shrink, turn);
       if (set) { saveFit(sig, { shrink, turn }); glide(set, fitH); return; }
       if (i < steps.length) setTimeout(step, 0);
-      else saveFit(exact, { none: 1 });
+      else { saveFit(exact, { none: 1 }); if (fill) squeezeIn(fitH); }
     };
     setTimeout(step, 0);
+  }
+
+  /** map_fit's last resort (a very short window where nothing fits even small): the map pressed down to the room,
+   *  so the page still doesn't scroll. */
+  function squeezeIn(fitH) {
+    const bs = bodies.map((b) => ({ ...b }));
+    const ext = bs.map(extentOf), top = Math.min(...ext.map((e) => e.t)), bottom = Math.max(...ext.map((e) => e.b));
+    const k = Math.min(1, (fitH - 24) / Math.max(1, bottom - top));
+    for (const b of bs) b.y = 12 + (b.y - top) * k;
+    settle(bs, fitH);
   }
 
   /** `bs` moved up so the stage is as tall as what is on it (12px clear above and below); returns that height. */
@@ -350,12 +398,19 @@ export function homeMap(box, { kinds, uses, shares = null, days = 7, rings = {},
       if (el && el.classList.contains("lh-b")) el.style.width = el.style.height = `${2 * b.r}px`;
     }
     H = cut(bodies);
+    // (map_fit: the stage is exactly the room, the map centred in it; while a fit is still being found, what doesn't fit
+    // yet is cut off rather than making the page scroll)
+    if (fill && fitH) {
+      const extra = Math.max(0, fitH - H) / 2;
+      for (const b of bodies) b.y += extra;
+      H = fitH;
+    }
     map.style.height = `${H}px`;
     lines.setAttribute("width", W);
     lines.setAttribute("height", H);
     // (where it is still taller than the room, a finger moved up or down on a bubble scrolls the page rather than
     // dragging it: libraryhome.css .lh-scrolls; sideways still drags)
-    map.classList.toggle("lh-scrolls", !!fitH && H > fitH);
+    map.classList.toggle("lh-scrolls", !fill && !!fitH && H > fitH);
     setHomes(bodies); // (each bubble's natural distance from its parent: this layout is at rest)
     for (const b of bodies) if (!b.attach) b.rest = b.home;
     place();
@@ -471,6 +526,7 @@ export function homeMap(box, { kinds, uses, shares = null, days = 7, rings = {},
       easeTo(goal, () => {
         for (const b of bodies) b.home = goal.find((g) => g.key === b.key).home;
         savePlaced(W, bodies, bodies.find((b) => b.hub));
+        showReset(); // (map_fit: "Reset layout" now that one has moved)
       });
     };
     map.addEventListener("pointerup", end);

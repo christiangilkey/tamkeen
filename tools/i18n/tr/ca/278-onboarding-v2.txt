@@ -1,0 +1,17 @@
+# Onboarding v2 (prototypes first_lines, quick_start, map_fit): tips, Already know some?, the speech-model offer, Reset layout.
+06f9f6ce	Toca Desa per guardar-la per repassar.
+f1a82737	Una clau d'IA hi afegeix què vol dir la paraula en aquesta frase: Configuració → Definicions de paraules.
+cda5a940	Pensa la paraula i després toca Mostra la paraula.
+5179087c	Restableix la disposició
+ec4560b6	Ja saps una mica de {0}? Compta les {1} paraules més comunes com a sabudes, perquè no surtin com a noves.
+0528743a	Compta-les
+2d8c6290	Fet: les paraules més comunes ja compten com a sabudes.
+f759ba1a	La baixada ha fallat.
+d59abd6d	La baixada s'ha aturat.
+0f07f3cd	S'està baixant el model de veu (uns 485 MB). La transcripció començarà sola quan estigui a punt.
+f4405e3b	El model de veu és a punt. Ara es transcriu.
+818a95ea	Això necessita un model de veu
+602af421	Aquest ordinador escriu el que es diu amb un model de veu, que es baixa una sola vegada (uns 485 MB). Després funciona sense connexió i no costa res.
+0f8c4a48	Baixa'l
+7c6c91c3	Altres opcions
+01e1787a	Llengua de l'app

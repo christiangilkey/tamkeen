@@ -15,7 +15,8 @@
 
 import { api, esc, h, platform, saveVoice, toast } from "../app.js";
 import { icon } from "../icons.js";
-import { langAttrs, langInfo } from "../languages.js";
+import { langAttrs, langInfo, studyLanguage } from "../languages.js";
+import { knowSome } from "./knowsome.js";
 import { markedSentenceHtml } from "../cardtext.js";
 import { cardOf, courseIdOf, courseTitles, courseUrl, markUpdates, markedHtml, progress, unitsOf } from "../coursedata.js";
 import { courseTitle, courseVariety } from "../coursenames.js";
@@ -179,6 +180,9 @@ export function coursePanel(box, lang, { onCards = () => {}, course: courseId = 
     head.querySelector("h2").textContent = courseTitle(course.title); // (in the app's language: coursenames.js)
     head.querySelector(".ch-variety").textContent = course.variety ? `${courseVariety(course.variety)} · ` : "";
     if (next) head.querySelector(".ch-go").onclick = () => drawUnit(next.n);
+    // (the quick first run: "Already know some?" lives here instead of in the first run: knowsome.js)
+    const some = inCards < 50 ? knowSome(studyLanguage()) : null;
+    if (some) head.append(some);
     box.append(head);
     const grid = h(`<div class="course-units"></div>`);
     for (const u of prog.units) {

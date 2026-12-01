@@ -15,6 +15,7 @@
 import { h } from "../app.js";
 import { feature } from "../prototype.js";
 import { forgetFirstLines } from "./firstlines.js";
+import { forgetFirstTips } from "./firsttips.js";
 
 const KEY = "tamkeenToursSeen";
 
@@ -28,6 +29,7 @@ function markSeen(page) {
 export function resetTours() {
   try { localStorage.removeItem(KEY); } catch { /* storage unavailable */ }
   forgetFirstLines(); // (and the three lines on the Games screen: firstlines.js)
+  forgetFirstTips(); // (and the one-line tips: firsttips.js)
 }
 
 const onScreen = (el) => !!el && el.isConnected && el.getClientRects().length > 0

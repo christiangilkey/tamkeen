@@ -1,0 +1,17 @@
+# Onboarding v2 (prototypes first_lines, quick_start, map_fit): tips, Already know some?, the speech-model offer, Reset layout.
+06f9f6ce	Tippe auf Speichern, um es zum Wiederholen zu behalten.
+f1a82737	Ein KI-Schlüssel ergänzt, was das Wort in diesem Satz bedeutet: Einstellungen → Worterklärungen.
+cda5a940	Denk an das Wort, dann tippe auf Das Wort zeigen.
+5179087c	Anordnung zurücksetzen
+ec4560b6	Kannst du schon etwas {0}? Zähle die {1} häufigsten Wörter als bekannt, damit sie nicht als neu erscheinen.
+0528743a	Zählen
+2d8c6290	Fertig: Die häufigsten Wörter gelten jetzt als bekannt.
+f759ba1a	Der Download ist fehlgeschlagen.
+d59abd6d	Der Download wurde abgebrochen.
+0f07f3cd	Das Sprachmodell wird geladen (etwa 485 MB). Die Transkription startet von selbst, sobald es bereit ist.
+f4405e3b	Das Sprachmodell ist bereit. Jetzt wird transkribiert.
+818a95ea	Dafür braucht es ein Sprachmodell
+602af421	Dieser Computer schreibt mit einem Sprachmodell auf, was gesagt wird. Es wird einmal heruntergeladen (etwa 485 MB) und arbeitet dann offline und kostenlos.
+0f8c4a48	Herunterladen
+7c6c91c3	Andere Möglichkeiten
+01e1787a	App-Sprache

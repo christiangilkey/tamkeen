@@ -6805,9 +6805,19 @@
   "f": "web/js/components/firstlines.js"
  },
  {
-  "id": "cc67acb6",
-  "k": "Tap anywhere to start",
-  "f": "web/js/components/firstlines.js"
+  "id": "06f9f6ce",
+  "k": "Tap Save to keep it for review.",
+  "f": "web/js/components/firsttips.js"
+ },
+ {
+  "id": "f1a82737",
+  "k": "An AI key adds what the word means in this sentence: Settings → Word definitions.",
+  "f": "web/js/components/firsttips.js"
+ },
+ {
+  "id": "cda5a940",
+  "k": "Think of the word, then tap Show the word.",
+  "f": "web/js/components/firsttips.js"
  },
  {
   "id": "70afe9ef",
@@ -8055,6 +8065,11 @@
   "f": "web/js/components/homemap.js"
  },
  {
+  "id": "5179087c",
+  "k": "Reset layout",
+  "f": "web/js/components/homemap.js"
+ },
+ {
   "id": "0fc51ab0",
   "k": "{0}% of your time in the last {1} days",
   "f": "web/js/components/homemap.js"
@@ -8373,6 +8388,21 @@
   "id": "26aacc31",
   "k": "Something went wrong?",
   "f": "web/js/components/keyhelp.js"
+ },
+ {
+  "id": "ec4560b6",
+  "k": "Already know some {0}? Count the {1} most common words as ones you know, so they don't show as new.",
+  "f": "web/js/components/knowsome.js"
+ },
+ {
+  "id": "0528743a",
+  "k": "Count them",
+  "f": "web/js/components/knowsome.js"
+ },
+ {
+  "id": "2d8c6290",
+  "k": "Done: the most common words count as ones you know.",
+  "f": "web/js/components/knowsome.js"
  },
  {
   "id": "ddb60451",
@@ -9580,6 +9610,46 @@
   "f": "web/js/components/modal.js"
  },
  {
+  "id": "f759ba1a",
+  "k": "The download failed.",
+  "f": "web/js/components/modeloffer.js"
+ },
+ {
+  "id": "d59abd6d",
+  "k": "The download stopped.",
+  "f": "web/js/components/modeloffer.js"
+ },
+ {
+  "id": "0f07f3cd",
+  "k": "Downloading the speech model (about 485 MB). Transcribing starts by itself when it's ready.",
+  "f": "web/js/components/modeloffer.js"
+ },
+ {
+  "id": "f4405e3b",
+  "k": "The speech model is ready. Transcribing now.",
+  "f": "web/js/components/modeloffer.js"
+ },
+ {
+  "id": "818a95ea",
+  "k": "This needs a speech model",
+  "f": "web/js/components/modeloffer.js"
+ },
+ {
+  "id": "602af421",
+  "k": "This computer writes down what is said with a speech model, downloaded once (about 485 MB). After that it works offline and costs nothing.",
+  "f": "web/js/components/modeloffer.js"
+ },
+ {
+  "id": "0f8c4a48",
+  "k": "Download it",
+  "f": "web/js/components/modeloffer.js"
+ },
+ {
+  "id": "7c6c91c3",
+  "k": "Other choices",
+  "f": "web/js/components/modeloffer.js"
+ },
+ {
   "id": "f0fbfe6e",
   "k": "Fastest. Good for clear speech; more mistakes on dialects, accents and fast talk.",
   "f": "web/js/components/models.js"
@@ -9730,23 +9800,28 @@
   "f": "web/js/components/onboarding.js"
  },
  {
-  "id": "defca688",
-  "k": "Step {0} of 4",
-  "f": "web/js/components/onboarding.js"
- },
- {
   "id": "03c88b2a",
   "k": "Which language are you learning?",
   "f": "web/js/components/onboarding.js"
  },
  {
-  "id": "05d17f2b",
-  "k": "This sets what the app listens for, how words are explained, and which way the text runs. You can change it later in Settings.",
+  "id": "01e1787a",
+  "k": "App language",
   "f": "web/js/components/onboarding.js"
  },
  {
   "id": "f330ad01",
   "k": "By continuing, you agree to Tamkeen's <0>Terms of Service</0> and <1>Privacy Policy</1>.",
+  "f": "web/js/components/onboarding.js"
+ },
+ {
+  "id": "defca688",
+  "k": "Step {0} of 4",
+  "f": "web/js/components/onboarding.js"
+ },
+ {
+  "id": "05d17f2b",
+  "k": "This sets what the app listens for, how words are explained, and which way the text runs. You can change it later in Settings.",
   "f": "web/js/components/onboarding.js"
  },
  {
@@ -12497,11 +12572,6 @@
  {
   "id": "a55c0ef6",
   "k": "Download it ({0} MB)",
-  "f": "web/js/components/wordbuilder.js"
- },
- {
-  "id": "0f8c4a48",
-  "k": "Download it",
   "f": "web/js/components/wordbuilder.js"
  },
  {
