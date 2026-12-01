@@ -3,7 +3,7 @@
 
 import { api, on, saveSettings, state as app, toast } from "../app.js";
 import { gameOn } from "../components/gameswitch.js";
-import { SESSION_GAP_MS, UNPAID_TIME, earn, earnAnki, finishedEpisode, flameDay, flameFreeze, flameOf, hearMultiplier, normalize, newState, readPage, rollDay, wordMultiplier } from "./rules.js";
+import { SESSION_GAP_MS, UNPAID_TIME, countCourseCards, earn, earnAnki, finishedEpisode, flameDay, flameFreeze, flameOf, hearMultiplier, normalize, newState, readPage, rollDay, wordMultiplier } from "./rules.js";
 import { VARIANTS, prizeOf } from "./data.js";
 import { t } from "../i18n.js";
 import { cardsGlow } from "./idle.js";
@@ -138,6 +138,8 @@ export function reward(event, anchor = null) {
   const repeat = event.type === "word" && g.day.words.includes(String(event.key || ""));
   const result = earn(g, event, { combo, session });
   if (!result) {
+    // (a saved or added word counts toward the Glyph colouring even when it pays nothing: keep that count)
+    if (event.type === "save" || event.type === "basics") saveGame();
     if (repeat) landXp(null, { from: anchor, repeat: true, next: comboAlive() ? comboNow().next : "", hot: comboAlive() });
     return null;
   }
@@ -282,6 +284,16 @@ export function tellColouring(id) {
   const text = prize ? t("{0} colouring earned! Pick it on the Creatures page. {1} is in My things too.", name, t(prize.name))
     : t("{0} colouring earned! Pick it on the Creatures page.", name);
   try { toast(text, { timeout: 6000 }); } catch { /* no toasts here */ }
+}
+
+/**
+ * The words added from a Basics course before they counted toward the Glyph colouring (rules.countCourseCards), given
+ * to the main creature once the vocab `cards` are to hand (the habitat loads them). Null when there was nothing new.
+ */
+export function countCourseWords(cards) {
+  if (!gameOn()) return null;
+  const res = countCourseCards(getGame(), cards);
+  return res ? featDone({ kind: "words", n: res.added, colouring: res.colouring }) : null;
 }
 
 /** Tell everyone listening about a feat's result, and the creature's new colouring if it earned one. */

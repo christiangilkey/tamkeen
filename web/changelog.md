@@ -15,6 +15,7 @@ The app was called **Arabic Podcast Studio** until v0.8.0.
 ## Unreleased
 
 - **Improved:** **Three choices for who writes your transcripts.** Settings → Listening & transcripts now offers three equal choices on the phones and in the web app: **This device** (Tamkeen's own listening model: free, private and offline once downloaded; its sizes, download and Remove show under it), **Queue for my computer** (for a weaker phone or tablet: your computer running Tamkeen writes them and they sync back later) and **A cloud provider** (as before). The one you choose writes everything that needs a transcript: podcasts and episodes, your own recordings and videos, reels and your spoken answers in Conversation. When something can't go that way (a file too large for the device, a language its model doesn't know, the model not downloaded yet), it goes to your computer and says why. Live words as you speak stay a separate switch in Conversation. A device that downloaded the model in v0.84.0 keeps using it. *(web app, Android, iPhone)*
+- **Fixed:** **Words added from the Frequency lists now count toward the Glyph colouring.** Saving 200 words with a creature out earns it the Glyph colouring, but words added to your cards with + Add or Add all in Content → Words paid XP and never counted. Now each one counts as a saved word, past the day's XP cap too. The words you added before are counted once for the creature that's out the next time you open the game. Words ticked Known still count only as known in the list, as before: they aren't cards.
 
 ## v0.84.0 — 2026-11-30
 
