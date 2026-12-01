@@ -23,8 +23,26 @@ export function darkAt(hour) {
 }
 /** The same as a share, 0 (day) to 1 (night): how far the lights are up. */
 export const nightShare = (hour) => darkAt(hour) / NIGHT_DARK;
-/** It rains on about one day in four (the same days for everyone, so it is weather and not a glitch). */
-export const rainyOn = (d = new Date()) => (d.getDate() * 7 + d.getMonth()) % 4 === 0;
+// Rain comes as showers (the owner, 2026-11-30: "It also seems like it rains far too much in the game"). It used to rain
+// all day long on one day in four. Now most days are dry; on about one day in four a single shower of an hour and a half
+// to three hours passes, and on about one day in fourteen a longer storm of four to six hours; never more than one
+// spell a day. Seeded by the date and the hour, so everyone sees the same weather at the same time (weather, not a
+// glitch). Rain is only seen: no catch, crop or reward depends on it.
+export const SHOWER_DAYS = 0.24, STORM_DAYS = 0.07;
+const dayHash = (key, n) => { const x = Math.sin(key * 12.9898 + n * 78.233) * 43758.5453; return x - Math.floor(x); };
+/** The day's spell of rain, or null on a dry day: { start, end (hours, 0-24), storm }. `salt`: another place's own
+ * extra weather (a stormy tarn), drawn apart from the village's. */
+export function rainSpell(d = new Date(), salt = 0) {
+  const key = d.getFullYear() * 372 + d.getMonth() * 31 + d.getDate(), r = dayHash(key, 1 + salt * 11);
+  if (r < STORM_DAYS) { const start = 6 + dayHash(key, 2 + salt * 11) * 13; return { start, end: Math.min(24, start + 4 + dayHash(key, 3 + salt * 11) * 2), storm: true }; }
+  if (r < STORM_DAYS + SHOWER_DAYS) { const start = 7 + dayHash(key, 4 + salt * 11) * 14; return { start, end: Math.min(24, start + 1.5 + dayHash(key, 5 + salt * 11) * 1.5), storm: false }; }
+  return null;
+}
+/** Is it raining at `d` (the village's weather; `salt`: a place's own extra spell)? */
+export function rainyOn(d = new Date(), salt = 0) {
+  const s = rainSpell(d, salt), h = d.getHours() + d.getMinutes() / 60;
+  return !!s && h >= s.start && h < s.end;
+}
 
 /** The night's shade (laid over the whole scene at `darkAt`), and the grey of a rainy sky over it. */
 export const NIGHT_RGB = [20, 12, 48];

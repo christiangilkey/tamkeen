@@ -21,11 +21,22 @@ test("the clock: dark at night, light by day, a dusk and a dawn between (the vil
   assert.ok(nightShare(19) > 0.3 && nightShare(19) < 0.5);
 });
 
-test("rain on about one day in four, the same days for everyone", () => {
-  let n = 0;
-  for (let d = 0; d < 365; d++) if (rainyOn(new Date(2026, 0, 1 + d))) n++;
-  assert.ok(n > 70 && n < 110, String(n));
-  assert.equal(rainyOn(new Date(2026, 10, 28, 1)), rainyOn(new Date(2026, 10, 28, 23)), "all day long");
+test("rain comes as showers, rarely (the owner, 2026-11-30: \"It also seems like it rains far too much in the game\")", async () => {
+  const { rainSpell, SHOWER_DAYS, STORM_DAYS } = await import("../../web/js/game/daylight.js");
+  let hours = 0, all = 0, wetDays = 0, storms = 0;
+  for (let i = 0; i < 730; i++) {
+    const day = new Date(2026, 0, 1 + i), s = rainSpell(day);
+    if (s) { wetDays++; if (s.storm) storms++; assert.ok(s.end > s.start && s.end <= 24 && s.end - s.start <= 6, "one spell, at most six hours"); }
+    let spells = 0, prev = false;
+    for (let m = 0; m < 1440; m += 15) { const r = rainyOn(new Date(2026, 0, 1 + i, 0, m)); all++; if (r) hours++; if (r && !prev) spells++; prev = r; }
+    assert.ok(spells <= 1, "never more than one spell a day");
+  }
+  assert.ok(hours / all < 0.07, `rarely: ${(100 * hours / all).toFixed(1)} % of the hours (it was a quarter)`);
+  assert.ok(wetDays / 730 > 0.2 && wetDays / 730 < 0.45, "a shower on some days, most days dry");
+  assert.ok(storms > 0 && storms / 730 < 0.12, "a storm now and then");
+  assert.ok(SHOWER_DAYS + STORM_DAYS < 0.4);
+  const d = new Date(2026, 10, 28, 15, 30);
+  assert.equal(rainyOn(d), rainyOn(new Date(d.getTime())), "the same for everyone at the same time");
 });
 
 test("a moment's look: day, then dusk, then the night as drawn, each fading into the next", () => {

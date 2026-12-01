@@ -2,6 +2,7 @@
 // Run: node --test tests/js/
 
 import { test } from "node:test";
+import { rainSpell, rainyOn } from "../../web/js/game/daylight.js";
 import assert from "node:assert/strict";
 import { readFileSync, existsSync } from "node:fs";
 import { PROTOTYPES } from "../../web/js/prototype.js";
@@ -126,10 +127,15 @@ test("each spot's own water colour: only the water's blues change", () => {
 });
 
 test("weather: the village's rain, more of it at the tarn, never in the grotto; lightning only in rain after dark", () => {
-  const rainy = new Date(2026, 0, 4), dry = new Date(2026, 0, 1), even = new Date(2026, 0, 2); // (daylight.js rainyOn: (date * 7 + month) % 4 === 0)
+  // (daylight.js rainSpell: showers by the date and the hour; find a moment in the village's shower, a dry moment, and a
+  // moment of the tarn's own shower on a day the village stays dry)
+  const at = (test) => { for (let i = 0; i < 400; i++) for (let h = 0; h < 24; h += 0.5) { const d = new Date(2026, 0, 1 + i, Math.floor(h), (h % 1) * 60); if (test(d)) return d; } return null; };
+  const rainy = at((d) => rainyOn(d)), dry = at((d) => !rainyOn(d) && !rainyOn(d, 1)), own = at((d) => !rainSpell(d) && rainyOn(d, 1));
+  assert.ok(rainy && dry && own);
   assert.equal(spotWeather(SPOTS.tide, rainy).rain, true);
   assert.equal(spotWeather(SPOTS.tide, dry).rain, false);
-  assert.equal(spotWeather(SPOTS.spark, even).rain, true, "Stormwatch tarn: also every even day");
+  assert.equal(spotWeather(SPOTS.spark, own).rain, true, "Stormwatch tarn: a shower of its own on a day the village stays dry");
+  assert.equal(spotWeather(SPOTS.tide, own).rain, false);
   assert.equal(spotWeather(SPOTS.spark, dry).rain, false);
   assert.equal(spotWeather(SPOTS.stone, rainy).rain, false, "a cave");
   assert.ok(SPOTS.stone.dark && spotWeather(SPOTS.stone, dry).drips.length >= 3);
