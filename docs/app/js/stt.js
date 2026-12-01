@@ -169,6 +169,10 @@ export function forgetUnknownSttModels(settings) {
   return Object.keys(out).length ? out : null;
 }
 
+/** Who writes the transcripts (Settings → Listening & transcripts): {mode, on, provider, key, model, borrowed, blocked}.
+ * `mode`: "cloud" (the learner's provider), "device" (Tamkeen's own Whisper on this phone or in this browser:
+ * localstt.js; the phone and the web app only) or "local" (the computer: on the phone, queued for it).
+ * `on` is whether the cloud is in use. */
 export function sttConfig(settings) {
   const s = settings || {};
   const provider = STT_PROVIDERS[s.stt_provider] ? s.stt_provider : "groq";
@@ -176,7 +180,7 @@ export function sttConfig(settings) {
   const key = own || (provider === "openai" ? s.llm_key_openai || "" : "");
   const model = knownSttModel(provider, s[`stt_model_${provider}`]);
   const blocked = cloudBlocked(s.study_language);
-  const mode = s.stt_mode === "cloud" && !blocked ? "cloud" : "local";
+  const mode = s.stt_mode === "cloud" && !blocked ? "cloud" : s.stt_mode === "device" ? "device" : "local";
   return { on: mode === "cloud" && !!key, mode, provider, key, model, borrowed: !own && !!key, blocked };
 }
 

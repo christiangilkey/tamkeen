@@ -2149,6 +2149,10 @@ button.big, .btn.big { min-height: 44px; padding: var(--s-12) var(--s-24); font-
 .stt-top { display: flex; align-items: center; gap: var(--s-12); margin-bottom: var(--s-12); }
 .stt-top h2 { flex: 1; margin: 0; }
 .stt-who { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-12); }
+/* The phone and the web app: three choices (this device, the computer, a cloud provider), one per row on a phone */
+.stt-who.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 560px) { .stt-who.three { grid-template-columns: minmax(0, 1fr); } .stt-who.three .stt-choice { padding: var(--s-12); } }
+.stt-what { margin: var(--s-12) 0 0; font-size: var(--fs-14); color: var(--ink-2); line-height: var(--lh-text); }
 .stt-choice { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--s-4);
   padding: var(--s-16) var(--s-12) var(--s-16); border: 1.5px solid var(--line); border-radius: var(--r-s); cursor: pointer; background: var(--surface); }
 .stt-choice input { position: absolute; opacity: 0; pointer-events: none; }

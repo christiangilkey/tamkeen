@@ -39,7 +39,7 @@ import { publishNow } from "./friends-game.js";
 import { FULLY_GROWN_COINS, GOALS, checkBadges, dayKey, levelOf, receiveGift } from "./rules.js";
 import { FRAME, animAt, artCache, artState, beastHeight, composeCreature, drawLiving, drawSheet, drawingOf, dressEgg, icon, loadImage, sceneGate, warmArt } from "./render.js";
 import { learntArt, noteArt, placesArt } from "./artahead.js";
-import { checkAnki, getGame, onGame, rollNumber, saveGame, sfx } from "./game.js";
+import { checkAnki, countCourseWords, getGame, onGame, rollNumber, saveGame, sfx } from "./game.js";
 import { openShop } from "./shop.js";
 import { currencyTaps, openCurrency, openEarned, openEvolution } from "./info.js";
 import { cleanName } from "./remote.js";
@@ -350,7 +350,11 @@ export function habitat() {
   const go = (tab) => openShop(tab, () => paintHud());
   let vocab = null; // the owner's saved words, once they have loaded
   const loadVocab = () => api("/vocab").then((words) => { vocab = words; return words; });
-  const vocabReady = loadVocab().then((words) => { checkBadges(game, { words: words.length }); gardenBeat(); }).catch(() => {});
+  const vocabReady = loadVocab().then((words) => {
+    checkBadges(game, { words: words.length });
+    countCourseWords(words); // (words added from the Frequency lists before they counted toward the Glyph colouring)
+    gardenBeat();
+  }).catch(() => {});
 
   // The level bar explains XP; coins and gems say in brief how to get them and what they're for (with a button to
   // where they're spent), and explain themselves in full when held. Any other counter marked data-cur does the same.

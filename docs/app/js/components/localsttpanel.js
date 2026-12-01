@@ -21,7 +21,7 @@ export function safariEvicts(ua = (typeof navigator !== "undefined" && navigator
 }
 
 /** Fill `box` (a div in the Listening card) for study language `lang`. Returns what to call when the page goes. */
-export function localSttPanel(box, lang) {
+export function localSttPanel(box, lang, { changed = () => {} } = {}) {
   let gone = false, busy = false, webgpu = false, picked = "";
   const offer = () => {
     // (Best needs fast graphics in the browser: without them it isn't offered, and Better runs without them)
@@ -38,7 +38,7 @@ export function localSttPanel(box, lang) {
         <div class="stt-own-head">
           <span class="stt-own-ico">${icon("audio", 22)}</span>
           <h3>Listening on this device</h3>
-          <p>Tamkeen's own listening model writes down what you say in Conversation, with no key and no computer, and your voice never leaves this device. It is downloaded once and kept until you remove it.</p>
+          <p>Tamkeen's own listening model writes down podcasts, your own recordings and videos, reels and what you say in Conversation, here on this device: no key, no computer, and the sound never leaves it. It is downloaded once and kept until you remove it.</p>
         </div>
         <p class="stt-own-note" hidden></p>
         <div class="stack stt-local-body"></div>
@@ -74,7 +74,7 @@ export function localSttPanel(box, lang) {
       row.innerHTML = `<button type="button" data-act="change">Choose another size</button><button type="button" class="ghost" data-act="remove">Remove</button>`;
       body.append(row);
       row.querySelector('[data-act="change"]').onclick = () => { picked = ""; choose(note); };
-      row.querySelector('[data-act="remove"]').onclick = async () => { await removeLocal(); paint(t("Removed from this device.")); };
+      row.querySelector('[data-act="remove"]').onclick = async () => { await removeLocal(); paint(t("Removed from this device.")); changed(); };
       if (note) { const n = document.createElement("p"); n.className = "small"; n.setAttribute("role", "status"); n.textContent = note; body.append(n); }
       return;
     }
@@ -122,7 +122,8 @@ export function localSttPanel(box, lang) {
       try {
         await downloadTier(picked, (p) => { bar.value = p; });
         busy = false;
-        paint(t("Ready: the next thing you say in Conversation is written down on this device."));
+        paint(t("Ready: transcripts and what you say in Conversation are now written down on this device."));
+        changed();
       } catch (e) {
         busy = false;
         button.disabled = false;

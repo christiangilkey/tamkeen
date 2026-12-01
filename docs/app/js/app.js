@@ -31,7 +31,7 @@ import { applyTabNames } from "./tabnames.js";
 import { startListenSync } from "./listensync.js";
 import { isSaved, savedSites, setSite } from "./browser-sites.js";
 import { addUploadedVideo, checkFeeds, fillLanguages, handle, wordLang } from "./backend.js";
-import { onJob, resumeLocal } from "./transcribe-service.js";
+import { keepDeviceChoice, onJob, resumeLocal } from "./transcribe-service.js";
 import { onReels } from "./reels-phone.js";
 import { anki, onAnki, requestAnkiSync } from "./anki-phone.js";
 import { CALENDAR_SCOPE, DRIVE_SCOPE, RECONNECT_EVENT, TASKS_SCOPE, accessToken, drive, signIn, useWebToken, webPassLeft } from "./drive.js";
@@ -1551,7 +1551,7 @@ async function boot() {
   startGamepad(); // a game controller, once one is connected (gamepad.js; Settings → Controller)
   route();
   // Episodes being written down on this device when the app was closed carry on (prototype local_stt).
-  setTimeout(() => resumeLocal().catch(() => {}), 4000);
+  setTimeout(() => keepDeviceChoice().then(resumeLocal).catch(() => {}), 4000);
   mountLanguageSwitch(document.querySelector(".topbar .brand")); // "which language am I learning now"
   mountInstallButton(document.querySelector(".topbar")); // the web app: how to add it to the home screen
   versionBanner(); // a new version: say so, once per device (the phones too, since 2026-11-29)

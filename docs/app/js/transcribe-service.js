@@ -20,7 +20,7 @@ import { Cancelled, HEAD_BYTES, PATIENT_PAUSES, PIECE_SECONDS, QUICK_PAUSES, ask
          throughDrops } from "./sttjob.js";
 import { drive } from "./drive.js";
 import { NativeHttp, finalUrl, isNative, webFetch } from "./native.js";
-import { kv, lib, now, saveLibrary, settings, transcripts } from "./store.js";
+import { kv, lib, now, saveLibrary, saveSettingsPatch, settings, transcripts } from "./store.js";
 import { driveFileId, requestSync } from "./sync.js";
 import { feature } from "./prototype.js";
 import { decodeTo16k, localLanguage, localModelLabel, localSpeed, localTier, transcribeLocal, wordsToSegments } from "./localstt.js";
@@ -44,7 +44,25 @@ const PROMPTS = {
 export const cloudOn = () => sttConfig(settings).on;
 /** Tamkeen's own listening model is on this device and knows `lang` (prototype local_stt, localstt.js): episodes,
  * the learner's own files and reels are then written down here, with no key, and the sound never leaves the device. */
-export const localOn = (lang = settings.study_language || "ar") => feature("local_stt") && !!localTier() && !!localLanguage(lang);
+export const localOn = (lang = settings.study_language || "ar") => feature("local_stt") && sttConfig(settings).mode === "device"
+  && !!localTier() && !!localLanguage(lang);
+/** "This device" is chosen (Settings → Listening & transcripts) but can't write `lang` here yet: why, for the note that
+ * says it went to the computer instead (the owner, 2026-11-30: never silently). "" when nothing is in the way. */
+export function deviceWhyNot(lang = settings.study_language || "ar") {
+  if (!feature("local_stt") || sttConfig(settings).mode !== "device") return "";
+  if (!localLanguage(lang)) return "This device's listening model doesn't know this language, so your computer will transcribe it.";
+  if (!localTier()) return "The listening model isn't downloaded yet (Settings → Listening & transcripts), so your computer will transcribe these meanwhile.";
+  return "";
+}
+/** Once, for a device that downloaded the model before the choice of three (v0.84.0, when a downloaded model was used
+ * whatever was chosen): "This device" becomes the choice, so nothing changes for it. */
+export async function keepDeviceChoice() {
+  try {
+    if (localStorage.getItem("sttDeviceChoice") === "1") return;
+    localStorage.setItem("sttDeviceChoice", "1");
+  } catch { return; }
+  if (feature("local_stt") && localTier() && (settings.stt_mode || "local") === "local") await saveSettingsPatch({ stt_mode: "device" }).catch(() => {});
+}
 /** Does this phone (or the web app) transcribe by itself: on the device, or through the learner's cloud provider? */
 export const hereOn = () => localOn() || cloudOn();
 
@@ -291,6 +309,7 @@ async function hearFromWeb(cfg, uid, address, language, job) {
   return { segments: parsed.segments, seconds: parsed.duration };
 }
 
+/** Left for the computer, with why (said on the episode: a file too big, or one this device can't read). */
 class LeaveToComputer extends Error {}
 
 /** One of the user's own files (a video or a recording), from the file itself or from their Drive. */
@@ -316,7 +335,8 @@ async function hearOwnFile(cfg, ep, language, job) {
 // ------------------------------------------------------------------- written down on this device
 
 const LOCAL_PIECE_SECONDS = 120;   // an MP3 is decoded and written two minutes at a time (each kept: a reload carries on)
-const LOCAL_MAX_BYTES = 300 * 1048576; // a file bigger than this is too much to decode in one go here: the computer does it
+const LOCAL_MAX_BYTES = 300 * 1048576;
+const TOO_BIG_HERE = "That file is too large to write down on this device, so your computer will transcribe it."; // a file bigger than this is too much to decode in one go here: the computer does it
 const clock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 /** "about 12 min left" from the speed this device was measured at (localstt.js), or "" before it is known. */
 function timeLeft(seconds) {
@@ -343,10 +363,10 @@ async function hearLocally(uid, ep, language, job) {
       const id = await driveFileId(ep.audio_url.slice("drive:".length));
       if (!id) throw new Error("The file isn't in your Google Drive any more.");
       const meta = await drive.get(id);
-      if (Number(meta.size) > LOCAL_MAX_BYTES) throw new LeaveToComputer();
+      if (Number(meta.size) > LOCAL_MAX_BYTES) throw new LeaveToComputer(TOO_BIG_HERE);
       file = await drive.downloadBlob(id);
     }
-    if (file.size > LOCAL_MAX_BYTES) throw new LeaveToComputer();
+    if (file.size > LOCAL_MAX_BYTES) throw new LeaveToComputer(TOO_BIG_HERE);
     return hearWholeHere(file, ep, language, job);
   }
   const ctx = tryingFor(job);
@@ -360,7 +380,7 @@ async function hearLocally(uid, ep, language, job) {
   const whole = head.status === 200;
   const first = { ...head, src: head.url };
   if (!looksLikeMp3(head.bytes)) {
-    if (head.total && head.total > LOCAL_MAX_BYTES && !whole) throw new LeaveToComputer();
+    if (head.total && head.total > LOCAL_MAX_BYTES && !whole) throw new LeaveToComputer(TOO_BIG_HERE);
     const parts = await fetchWhole({ first, fetchRange, job, ctx });
     return hearWholeHere(new Blob(parts, { type: head.type || "audio/mp4" }), ep, language, job);
   }
@@ -391,7 +411,7 @@ async function hearWholeHere(blob, ep, language, job) {
   job.set("transcribing", 5);
   let samples;
   try { samples = await decodeTo16k(blob); }
-  catch { throw new Error("This file's sound couldn't be read on this device. Your computer can transcribe it."); }
+  catch { throw new LeaveToComputer("This file's sound couldn't be read on this device, so your computer will transcribe it."); }
   const seconds = samples.length / 16000;
   const left = timeLeft(seconds);
   job.say(`Writing it down on this device${left ? ` · ${left}` : ""}`);
@@ -521,7 +541,7 @@ async function run() {
           saveLibrary();
           requestSync();
           jobs.delete(uid);
-          tell(uid, { status: "queued", note: "That file is too large to send from the phone, so your computer will transcribe it." });
+          tell(uid, { status: "queued", note: e.message || "That file is too large to send from the phone, so your computer will transcribe it." });
         } else {
           console.warn("Transcribing on the phone failed", uid, e);
           Object.assign(job, { status: "failed", error: stopMessage(e, { duration: ep && ep.duration }), waiting: null, file: null });

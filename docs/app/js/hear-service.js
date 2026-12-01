@@ -11,8 +11,14 @@ import { settings } from "./store.js";
 import { feature } from "./prototype.js";
 import { decodeTo16k, localLanguage, localTier, transcribeLocal } from "./localstt.js";
 
-/** Tamkeen's own model, downloaded here, for language `lang`? */
-const localFor = (lang) => feature("local_stt") && !!localTier() && (!lang || !!localLanguage(lang));
+/** Tamkeen's own model, downloaded here, for language `lang`? It writes the spoken answer when "This device" is
+ * chosen, and also when "Queue for my computer" is (a reply can't wait for the computer); with "A cloud provider"
+ * chosen the provider does, unless it has no key. */
+const localFor = (lang) => {
+  if (!feature("local_stt") || !localTier() || (lang && !localLanguage(lang))) return false;
+  const cfg = sttConfig(settings);
+  return cfg.mode !== "cloud" || !cfg.key;
+};
 
 /** Can a spoken message be written down here, and where: {can, local, provider}. */
 export function hearInfo(lang = "") {
