@@ -77,9 +77,21 @@ export function coursePanel(box, lang, { onCards = () => {}, course: courseId = 
   /** A unit's words done: in the cards, or (with "Known") marked known. */
   const doneIn = (u) => u.words.filter((w) => prog.have.has(w.n) || known.has(w.n)).length;
   async function refreshKnown() {
-    if (!knownOn() || !course) return;
-    try { known = await knownOf(course.words || [], lang, course, courseIdOf(course)); } catch { /* as it was */ }
-    if (repaint) repaint();
+    if (!course) return;
+    if (knownOn()) {
+      try { known = await knownOf(course.words || [], lang, course, courseIdOf(course)); } catch { /* as it was */ }
+      if (repaint) repaint();
+    }
+    countWords();
+  }
+  /** The course's words in the cards and ticked Known, counted toward the creature's Glyph colouring, each once (the
+   * owner, 2026-12-01: Known words count; game.js countCourseWords). Nothing when the game is off. */
+  async function countWords() {
+    if (!course) return;
+    try {
+      const { countCourseWords } = await import("../game/game.js");
+      countCourseWords(cards, knownOn() ? { [course.title]: [...known] } : {});
+    } catch { /* no game here */ }
   }
   let unitsAt = null; // where the list of units was scrolled to when a unit opened: back comes to the same place
   const scroller = () => box.closest("#view");
@@ -370,6 +382,7 @@ export function coursePanel(box, lang, { onCards = () => {}, course: courseId = 
         const n = await addToCards(words);
         if (n) earnXp({ type: "basics", keys: words.slice(0, n).map((w) => `${courseIdOf(course)}:${w.n}`) }, anchor);
         await refreshCards();
+        if (n) countWords();
         const voiced = words.some(hasAudio);
         toast(n === 1 ? (voiced ? "Added to your cards, with its audio." : "Added to your cards.")
           : voiced ? `${n} words added to your cards, with their audio.` : `${n} words added to your cards.`);

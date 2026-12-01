@@ -23525,8 +23525,18 @@
   "f": "web/js/game/glyph-ui.js"
  },
  {
-  "id": "4d443208",
-  "k": "Only the 3,000 most common words count: the ones that carry a conversation. A word counts once you've remembered it in your flashcards, or know it well from battles. Tap a tablet on the wall to see its words.",
+  "id": "7ef0fef5",
+  "k": "{0} known: {1} marked Known in Words, {2} learned in flashcards or battles.",
+  "f": "web/js/game/glyph-ui.js"
+ },
+ {
+  "id": "98238704",
+  "k": "{0} more are in your cards and light up once you remember them.",
+  "f": "web/js/game/glyph-ui.js"
+ },
+ {
+  "id": "4e7f26d2",
+  "k": "Only the 3,000 most common words count: the ones that carry a conversation. A word counts once you've marked it Known in Words, remembered it in your flashcards, or know it well from battles. Tap a tablet on the wall to see its words.",
   "f": "web/js/game/glyph-ui.js"
  },
  {

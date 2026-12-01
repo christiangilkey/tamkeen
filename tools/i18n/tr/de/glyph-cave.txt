@@ -7,7 +7,6 @@ afb91971	Dieser Stein leuchtete auf, als du {0} der 3.000 Wörter kanntest: {1}.
 5b051959	Die Wortliste konnte nicht geladen werden. Prüfe deine Verbindung und versuch es noch einmal.
 bad1395c	Du kennst die Wörter von etwa {0} % des Alltagsgesprächs auf {1}.
 d2bff3d0	Lerne ein Wort aus den Häufigen Wörtern in den Grundlagen, und eine Marke der Glyphe leuchtet auf.
-4d443208	Nur die 3.000 häufigsten Wörter zählen: die, die ein Gespräch tragen. Ein Wort zählt, sobald du es in deinen Karteikarten gewusst hast oder es aus Kämpfen gut kennst. Tippe auf eine Tafel an der Wand, um ihre Wörter zu sehen.
 3ab93e69	Die Grundlagen haben bisher {0} davon für {1}.
 83d88a52	Noch {0}
 295d4098	Wörterwand
@@ -29,3 +28,6 @@ e8c04d47	Die Lieder kehren zurück
 58bba440	Die Worte der Ältesten
 64f4300d	Die Glyphe erwacht
 debd1fc5	Erreicht
+7ef0fef5	{0} bekannt: {1} unter Wörter mit „Kann ich“ markiert, {2} in Karteikarten oder Kämpfen gelernt.
+98238704	{0} weitere sind in deinen Karten und leuchten auf, sobald du sie gewusst hast.
+4e7f26d2	Nur die 3.000 häufigsten Wörter zählen: die, die ein Gespräch tragen. Ein Wort zählt, sobald du es unter Wörter mit „Kann ich“ markiert, in deinen Karteikarten gewusst hast oder es aus Kämpfen gut kennst. Tippe auf eine Tafel an der Wand, um ihre Wörter zu sehen.

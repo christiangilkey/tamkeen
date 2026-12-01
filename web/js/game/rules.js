@@ -638,13 +638,8 @@ export function earn(state, event, ctx = {}) {
     // sent (the course leaves them out). No combo and no coins: it is one tap from a ready-made list.
     if (!Array.isArray(day.basics)) day.basics = [];
     const keys = [...new Set([].concat(event.keys ?? event.key ?? []).map((k) => String(k ?? "").trim()).filter(Boolean))].slice(0, 5000);
-    // Every word added is a word saved to vocab, so each counts toward the Glyph colouring as a saved word does, past the
-    // day's cap too (the owner, 2026-11-30: "the words I've added from the frequency list haven't counted towards the
-    // words for the glyph skin"). stats.courseCards keeps how many have counted, so the recount never counts them again.
-    if (keys.length) {
-      out.colouring = featUp(state, "words", keys.length);
-      state.stats.courseCards = (Number(state.stats.courseCards) || 0) + keys.length;
-    }
+    // (Toward the Glyph colouring each word counts once, past the day's cap too, but not here: countCourseCards counts
+    // it with the cards in view, so a word ticked Known before it was added is never counted twice.)
     let paid = 0;
     for (const k of keys) {
       if (day.basics.length >= BASICS_DAY_CAP) break;
@@ -652,7 +647,7 @@ export function earn(state, event, ctx = {}) {
       day.basics.push(k);
       paid++;
     }
-    if (!paid) return onlyColouring(state, out, now);
+    if (!paid) return null;
     out.words = paid;
     out.tier = paid >= 10 ? "lucky" : "common"; // (a whole unit gets the bigger fountain)
     out.xp = Math.round(paid * BASICS_XP * boost(state, now));
@@ -739,26 +734,53 @@ export function featUp(state, kind, n = 1) {
 // and the word's number, "Arabic words · word 12" (coursedata.js cardOf; " basics" before 2026-11-29). A DLI deck's has
 // a chapter between ("DLI Arabic · Chapter 1 (Unit 1) · word 209"), so it never matches.
 const COURSE_CARD = /^([^·]+) (?:words|basics) · word (\d{1,6})$/u;
+/** A course's name without " words" (or the old " basics"): "Arabic words" -> "Arabic", the key its words count under. */
+export const courseStem = (title) => String(title ?? "").trim().replace(/ (?:words|basics)$/u, "");
+/** The stats key keeping how many of a course's words have counted toward the Glyph colouring. */
+const STEM = "course:";
 
 /**
- * Words added from a Basics course before v0.84.1 never counted toward the Glyph colouring (the "basics" event paid XP
- * only). Once they are in view (`cards`: the vocab), the main creature is given the course words in the cards that have
- * not counted yet: how many there are beyond stats.courseCards (every word added since counts as it is added, earn
- * "basics", so none counts twice). A word added under the course's old title and again under its new one counts once.
+ * The Frequency words a learner has, counted toward the Glyph colouring (feat "words"): each word of a Basics course
+ * once, whether it was added as a card (`cards`: the vocab), ticked Known in Content → Words (`ticks`: {"Arabic":
+ * [n, …]}, by courseStem; the owner, 2026-12-01: Known words count), or both. Kept per course in stats ("course:Arabic":
+ * how many have counted, never less), so a word taken off and put back, a card deleted and added again or a tick
+ * undone and made again never counts twice; a course whose ticks aren't in view counts its cards alone, which never
+ * reach past what it has counted. stats.courseCards is their sum (what v0.85-0.86 counted, by cards only: the first
+ * count takes it as the cards in view, so none of those counts again).
  * Returns {added, colouring} (colouring: the one just earned, or null), or null when there was nothing to count.
  */
-export function countCourseCards(state, cards) {
-  if (!state || !state.stats) return null;
-  const words = new Set();
+export function countCourseCards(state, cards, ticks = {}) {
+  if (!state || !state.stats || !state.creature) return null;
+  const s = state.stats;
+  const by = new Map();
+  const put = (stem, n) => {
+    if (!stem || !(n > 0)) return;
+    if (!by.has(stem)) by.set(stem, new Set());
+    by.get(stem).add(n);
+  };
   for (const c of Array.isArray(cards) ? cards : []) {
     if (!c || typeof c !== "object" || c.deleted) continue;
     const m = COURSE_CARD.exec(String(c.episode_title || c.source || "").trim());
-    if (m) words.add(`${m[1]}|${c.language || ""}|${Number(m[2])}`);
+    if (m) put(m[1].trim(), Number(m[2]));
   }
-  const had = Number(state.stats.courseCards) || 0;
-  if (words.size <= had || !state.creature) return null;
-  state.stats.courseCards = words.size;
-  return { added: words.size - had, colouring: featUp(state, "words", words.size - had) };
+  const first = !Object.keys(s).some((k) => k.startsWith(STEM));
+  let added = 0;
+  if (first) { // (the cards counted before: as many as stats.courseCards says, the rest now)
+    let inCards = 0;
+    for (const [stem, set] of by) { s[STEM + stem] = set.size; inCards += set.size; }
+    added += Math.max(0, inCards - (Number(s.courseCards) || 0));
+  }
+  for (const [stem, list] of Object.entries(ticks && typeof ticks === "object" ? ticks : {})) {
+    for (const n of list || []) put(courseStem(stem), Math.trunc(Number(n)));
+  }
+  for (const [stem, set] of by) {
+    const had = Math.max(0, Number(s[STEM + stem]) || 0);
+    if (set.size > had) { added += set.size - had; s[STEM + stem] = set.size; }
+  }
+  if (first && !by.size) s[STEM] = 0; // (counted once: nothing of a course yet)
+  s.courseCards = Object.entries(s).reduce((t, [k, v]) => t + (k.startsWith(STEM) && k !== STEM ? Number(v) || 0 : 0), 0);
+  if (!added) return null;
+  return { added, colouring: featUp(state, "words", added) };
 }
 
 /** A study event that paid nothing still tells of a colouring it has just earned. */

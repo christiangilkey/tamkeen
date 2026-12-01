@@ -14,6 +14,7 @@ The app was called **Arabic Podcast Studio** until v0.8.0.
 
 ## Unreleased
 
+- **Fixed:** **Words you tick Known now count on the Wellspring Glyph and toward the Glyph colouring.** A Frequency deck in Content → Words shows Done when each word is in your cards or ticked Known, but the glyph counted only words remembered in your flashcards, so a learner with decks 1-10 Done could see 10 of 3,000. Ticked words now count as known there, each word once: a word ticked and added as a card, or a tick undone and made again, never counts twice. The glyph's card says where its number comes from ("500 known: 490 marked Known in Words, 10 learned in flashcards or battles") and how many words in your cards are still waiting to be remembered, and the Muffles' lines that wait for a number of known words count the ticked ones too. Ticking still pays no XP or coins.
 ## v0.86.0 — 2026-12-01
 
 - **New:** **Decorate the cottage.** A Decorate button in your creature's room opens a tray of what you own: drag a piece onto the floor's spots or tap it and then a spot (green where it fits, red in front of the fire or the door), turn it or put it away, and choose the floor (dark oak, flagstones, red and cream tiles), the wall (sprig wallpaper, wood panelling, fieldstone) and the curtains. Dory the carpenter sells pieces and styles in the market for coins, and the Wellspring Glyph's chapters give the chandelier (1,000 known words), the bookshelf (1,500) and velvet curtains (3,000). Candles and the chandelier glow after dark. Up to 16 floor pieces, 4 rugs and 2 hanging lights.

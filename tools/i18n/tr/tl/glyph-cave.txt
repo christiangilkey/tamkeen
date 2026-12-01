@@ -7,7 +7,6 @@ afb91971	Sumindi ang batong ito nang malaman mo ang {0} sa 3,000 salita: {1}.
 5b051959	Hindi ma-load ang listahan ng mga salita. Suriin ang iyong koneksyon at subukang muli.
 bad1395c	Alam mo ang mga salita sa mga {0}% ng pang-araw-araw na {1}.
 d2bff3d0	Matuto ng salita mula sa Mga madalas na salita ng Batayan at sisindi ang isang marka sa glyph.
-4d443208	Ang 3,000 pinakakaraniwang salita lang ang binibilang: ang mga nagdadala ng usapan. Bibilangin ang isang salita kapag naalala mo na ito sa iyong mga flashcard, o kilala mo ito nang husto mula sa mga laban. I-tap ang isang tableta sa pader para makita ang mga salita nito.
 3ab93e69	May {0} na nito ang Batayan para sa {1} sa ngayon.
 83d88a52	{0} pa
 295d4098	Pader ng mga salita
@@ -29,3 +28,6 @@ e8c04d47	Ang Pagbabalik ng mga Awit
 58bba440	Ang mga Salita ng Matatanda
 64f4300d	Ang Paggising ng Glyph
 debd1fc5	Naabot
+7ef0fef5	{0} ang alam: {1} minarkahang "Alam ko" sa Mga salita, {2} natutunan sa mga flashcard o laban.
+98238704	{0} pa ang nasa iyong mga card at sisindi kapag naalala mo na.
+4e7f26d2	Ang 3,000 pinakakaraniwang salita lang ang binibilang: ang mga nagdadala ng usapan. Bibilangin ang isang salita kapag minarkahan mo itong "Alam ko" sa Mga salita, naalala mo na ito sa iyong mga flashcard, o kilala mo ito nang husto mula sa mga laban. I-tap ang isang tableta sa pader para makita ang mga salita nito.

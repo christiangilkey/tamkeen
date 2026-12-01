@@ -7,7 +7,6 @@ afb91971	Esta piedra se encendió cuando sabías {0} de las 3.000 palabras: {1}.
 5b051959	No se pudo cargar la lista de palabras. Comprueba tu conexión e inténtalo de nuevo.
 bad1395c	Sabes las palabras de alrededor del {0}% del {1} de todos los días.
 d2bff3d0	Aprende una palabra de las Palabras frecuentes de Básico y una marca del glifo se encenderá.
-4d443208	Solo cuentan las 3.000 palabras más comunes: las que sostienen una conversación. Una palabra cuenta cuando la has recordado en tus tarjetas, o la conoces bien de las batallas. Toca una tablilla del muro para ver sus palabras.
 3ab93e69	Básico tiene {0} de ellas para {1} por ahora.
 83d88a52	Faltan {0}
 295d4098	Muro de palabras
@@ -29,3 +28,6 @@ e8c04d47	Vuelven las canciones
 58bba440	Las palabras de los ancianos
 64f4300d	El glifo despierta
 debd1fc5	Alcanzado
+7ef0fef5	{0} conocidas: {1} marcadas con «La sé» en Palabras, {2} aprendidas en tus tarjetas o en batallas.
+98238704	{0} más están en tus tarjetas y se encenderán cuando las recuerdes.
+4e7f26d2	Solo cuentan las 3.000 palabras más comunes: las que sostienen una conversación. Una palabra cuenta cuando la has marcado con «La sé» en Palabras, la has recordado en tus tarjetas, o la conoces bien de las batallas. Toca una tablilla del muro para ver sus palabras.

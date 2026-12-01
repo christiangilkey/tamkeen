@@ -7,7 +7,6 @@ afb91971	Aquesta pedra es va encendre quan vas saber {0} de les 3.000 paraules: 
 5b051959	No s'ha pogut carregar la llista de paraules. Comprova la connexió i torna-ho a provar.
 bad1395c	Saps les paraules de prop del {0}% del {1} de cada dia.
 d2bff3d0	Aprèn una paraula de les Paraules freqüents de Bàsic i s'encendrà una marca del glif.
-4d443208	Només compten les 3.000 paraules més comunes: les que sostenen una conversa. Una paraula compta quan l'has recordada a les targetes, o la saps bé de les batalles. Toca una tauleta del mur per veure'n les paraules.
 3ab93e69	Bàsic en té {0} per a {1} de moment.
 83d88a52	En falten {0}
 295d4098	Mur de paraules
@@ -29,3 +28,6 @@ e8c04d47	Tornen les cançons
 58bba440	Les paraules dels ancians
 64f4300d	El glif es desperta
 debd1fc5	Assolit
+7ef0fef5	{0} conegudes: {1} marcades amb «La sé» a Paraules, {2} apreses a les targetes o a les batalles.
+98238704	{0} més són a les teves targetes i s'encendran quan les recordis.
+4e7f26d2	Només compten les 3.000 paraules més comunes: les que sostenen una conversa. Una paraula compta quan l'has marcada amb «La sé» a Paraules, l'has recordada a les targetes, o la saps bé de les batalles. Toca una tauleta del mur per veure'n les paraules.

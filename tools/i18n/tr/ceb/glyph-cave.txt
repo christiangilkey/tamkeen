@@ -7,7 +7,6 @@ afb91971	Nagsiga kining bato dihang nakahibalo ka og {0} sa 3,000 ka pulong: {1}
 5b051959	Wala ma-load ang listahan sa mga pulong. Susiha ang imong koneksyon ug sulayi pag-usab.
 bad1395c	Kahibalo ka sa mga pulong sa mga {0}% sa adlaw-adlaw nga {1}.
 d2bff3d0	Pagkat-on og pulong gikan sa Mga kasagarang pulong sa Batakan ug mosiga ang usa ka marka sa glyph.
-4d443208	Ang 3,000 lang ka labing kasagarang pulong ang maihap: ang nagdala sa panag-istorya. Maihap ang usa ka pulong kon nahinumdoman na nimo kini sa imong mga flashcard, o kahibalo ka niini pag-ayo gikan sa mga gubat. Tuplia ang usa ka papan sa bungbong aron makita ang mga pulong niini.
 3ab93e69	Ang Batakan adunay {0} niini para sa {1} sa pagkakaron.
 83d88a52	{0} pa
 295d4098	Bungbong sa mga pulong
@@ -29,3 +28,6 @@ e8c04d47	Mibalik ang mga Kanta
 58bba440	Ang mga Pulong sa mga Tigulang
 64f4300d	Ang Pagmata sa Glyph
 debd1fc5	Naabot
+7ef0fef5	{0} ang nahibaloan: {1} gimarkahan og "Kahibalo" sa Mga pulong, {2} natun-an sa mga flashcard o mga gubat.
+98238704	{0} pa ang anaa sa imong mga kard ug mosiga kon mahinumdoman na nimo.
+4e7f26d2	Ang 3,000 lang ka labing kasagarang pulong ang maihap: ang nagdala sa panag-istorya. Maihap ang usa ka pulong kon gimarkahan nimo kini og "Kahibalo" sa Mga pulong, nahinumdoman na nimo kini sa imong mga flashcard, o kahibalo ka niini pag-ayo gikan sa mga gubat. Tuplia ang usa ka papan sa bungbong aron makita ang mga pulong niini.

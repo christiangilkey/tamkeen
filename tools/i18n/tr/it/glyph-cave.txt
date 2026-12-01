@@ -7,7 +7,6 @@ afb91971	Questa pietra si è accesa quando conoscevi {0} delle 3.000 parole: {1}
 5b051959	Non è stato possibile caricare la lista di parole. Controlla la connessione e riprova.
 bad1395c	Conosci le parole di circa il {0}% dell'{1} di tutti i giorni.
 d2bff3d0	Impara una parola dalle Parole frequenti di Base e un segno del glifo si accende.
-4d443208	Contano solo le 3.000 parole più comuni: quelle che reggono una conversazione. Una parola conta quando l'hai ricordata nelle tue schede, o la conosci bene dalle battaglie. Tocca una tavoletta del muro per vederne le parole.
 3ab93e69	Base ne ha {0} per l'{1} finora.
 83d88a52	Ne mancano {0}
 295d4098	Muro delle parole
@@ -29,3 +28,6 @@ e8c04d47	Tornano le canzoni
 58bba440	Le parole degli anziani
 64f4300d	Il glifo si risveglia
 debd1fc5	Raggiunto
+7ef0fef5	{0} conosciute: {1} segnate «La so» in Parole, {2} imparate nelle schede o in battaglia.
+98238704	Altre {0} sono nelle tue schede e si accenderanno quando le ricorderai.
+4e7f26d2	Contano solo le 3.000 parole più comuni: quelle che reggono una conversazione. Una parola conta quando l'hai segnata «La so» in Parole, l'hai ricordata nelle tue schede, o la conosci bene dalle battaglie. Tocca una tavoletta del muro per vederne le parole.

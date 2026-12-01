@@ -7,7 +7,6 @@ afb91971	Cette pierre s'est allumée quand tu connaissais {0} des 3 000 mots : {
 5b051959	La liste de mots n'a pas pu être chargée. Vérifie ta connexion et réessaie.
 bad1395c	Tu connais les mots d'environ {0} % de l'{1} de tous les jours.
 d2bff3d0	Apprends un mot des Mots fréquents des Bases et une marque du glyphe s'allume.
-4d443208	Seuls comptent les 3 000 mots les plus courants : ceux qui portent une conversation. Un mot compte dès que tu t'en es souvenu dans tes cartes, ou que tu le connais bien grâce aux combats. Touche une tablette du mur pour voir ses mots.
 3ab93e69	Les Bases en ont {0} pour l'{1} pour l'instant.
 83d88a52	Encore {0}
 295d4098	Mur des mots
@@ -29,3 +28,6 @@ e8c04d47	Le retour des chansons
 58bba440	Les paroles des anciens
 64f4300d	Le glyphe s'éveille
 debd1fc5	Atteint
+7ef0fef5	{0} connus : {1} marqués « Je connais » dans Mots, {2} appris dans tes cartes ou en combat.
+98238704	{0} autres sont dans tes cartes et s'allumeront dès que tu t'en souviendras.
+4e7f26d2	Seuls comptent les 3 000 mots les plus courants : ceux qui portent une conversation. Un mot compte dès que tu l'as marqué « Je connais » dans Mots, que tu t'en es souvenu dans tes cartes, ou que tu le connais bien grâce aux combats. Touche une tablette du mur pour voir ses mots.

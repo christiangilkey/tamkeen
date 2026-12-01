@@ -287,12 +287,14 @@ export function tellColouring(id) {
 }
 
 /**
- * The words added from a Basics course before they counted toward the Glyph colouring (rules.countCourseCards), given
- * to the main creature once the vocab `cards` are to hand (the habitat loads them). Null when there was nothing new.
+ * The Frequency words of the Basics courses not counted yet toward the Glyph colouring (rules.countCourseCards): those
+ * in the vocab `cards` and those ticked Known (`ticks`: {"Arabic words": [n, …]}, by course title), each once, given
+ * to the main creature. Called wherever they are to hand: the habitat (the cards), Content → Words (a course's cards
+ * and ticks, after each Add or tick) and the Wellspring Glyph's count (every course's). Null when nothing was new.
  */
-export function countCourseWords(cards) {
+export function countCourseWords(cards, ticks = {}) {
   if (!gameOn()) return null;
-  const res = countCourseCards(getGame(), cards);
+  const res = countCourseCards(getGame(), cards, ticks);
   return res ? featDone({ kind: "words", n: res.added, colouring: res.colouring }) : null;
 }
 

@@ -54,7 +54,7 @@ test("80% right marks the whole unit; less marks nothing", () => {
   assert.match(ui, /again\.onclick = \(\) => round\(\);/, "Try again: another set");
 });
 
-test("Known is the reader's mark (the words met), counts in a unit's progress, and pays nothing", () => {
+test("Known is the reader's mark (the words met), counts in a unit's progress and on the Glyph, and pays nothing", () => {
   const ui = read("web/js/components/courseknown.js");
   assert.match(ui, /if \(on\) \{ await markLexemes\(markItems\(words, lex, id\)\); return true; \}/);
   assert.match(ui, /await forgetLexemes\(forgetKeys\(words, all, lexAll, past, seen, id\)\);/);
@@ -63,7 +63,13 @@ test("Known is the reader's mark (the words met), counts in a unit's progress, a
   const panel = read("web/js/components/coursepanel.js");
   assert.match(panel, /const doneIn = \(u\) => u\.words\.filter\(\(w\) => prog\.have\.has\(w\.n\) \|\| known\.has\(w\.n\)\)\.length;/);
   assert.match(panel, /<span class="cu-meter"><span style="width:\$\{u\.count \? Math\.round\(\(have \/ u\.count\) \* 100\) : 0\}%"><\/span><\/span>/, "the bar counts it");
-  assert.doesNotMatch(read("web/js/game/glyph.js"), /courseknown|markLexemes/, "the Glyph stays words actually learned");
+  // A word ticked Known is known on the Wellspring Glyph and toward the Glyph colouring (the owner, 2026-12-01, his pick
+  // "A": "they should count as known"), read from the row marks, never written by the game
+  const gui = read("web/js/game/glyph-ui.js");
+  assert.match(gui, /await knownOf\(/, "the Glyph reads the ticks");
+  assert.match(gui, /glyphCount\(course, vocab, isKnown, ticked\)/, "and counts them as known");
+  assert.match(gui, /countCourseWords\(vocab, ticks\)/, "and toward the colouring");
+  assert.doesNotMatch(gui + read("web/js/game/glyph.js"), /markLexemes|forgetLexemes|setKnown/, "the game never ticks or unticks a word");
 });
 
 test("a word's button says its state: \"Known\" with the tick, or \"Not known\" with an empty ring", () => {

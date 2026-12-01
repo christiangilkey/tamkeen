@@ -7,8 +7,10 @@
 //
 // A word marked known goes in the reader's list of words already met (lexicon/seen.js: drawn white, not purple, in
 // every text; it travels with the library to the other devices), every word of it for a phrase ("la tienda"). Known
-// words count in a unit's progress as words in the cards do. Nothing pays for it: no coins, XP or game reward (the
-// owner's rules: rewards come from studying, never from fast taps).
+// words count in a unit's progress as words in the cards do. Nothing pays for it: no coins or XP (the owner's rules:
+// rewards come from studying, never from fast taps). It is a word known all the same (the owner, 2026-12-01, his pick
+// "A"): it counts as known on the Wellspring Glyph (glyph-ui.js) and toward the Glyph colouring (game.js
+// countCourseWords), once, as a card of it would.
 
 import { h } from "../app.js";
 import { t } from "../i18n.js";
