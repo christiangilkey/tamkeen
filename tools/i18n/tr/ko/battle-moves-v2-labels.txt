@@ -1,0 +1,6 @@
+# Battle moves v2 (prototype battle_moves_v2): the two new moves and the Light/Normal/Heavy versions.
+32afe1b9	도약
+f2ab0eab	하늘 구슬
+a36ef8ab	가벼움
+45e118d0	보통
+84d7adf0	무거움

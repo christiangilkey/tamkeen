@@ -1,0 +1,6 @@
+# Battle moves v2 (prototype battle_moves_v2): the two new moves and the Light/Normal/Heavy versions.
+32afe1b9	กระโดด
+f2ab0eab	ลูกแก้วฟ้า
+a36ef8ab	เบา
+45e118d0	ปกติ
+84d7adf0	หนัก

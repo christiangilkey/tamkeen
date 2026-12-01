@@ -1,0 +1,6 @@
+# Battle moves v2 (prototype battle_moves_v2): the two new moves and the Light/Normal/Heavy versions.
+32afe1b9	Salto
+f2ab0eab	Orbe celeste
+a36ef8ab	Leve
+45e118d0	Normal
+84d7adf0	Pesado

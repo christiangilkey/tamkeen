@@ -1,0 +1,6 @@
+# Battle moves v2 (prototype battle_moves_v2): the two new moves and the Light/Normal/Heavy versions.
+32afe1b9	Balzo
+f2ab0eab	Sfera celeste
+a36ef8ab	Leggero
+45e118d0	Normale
+84d7adf0	Pesante

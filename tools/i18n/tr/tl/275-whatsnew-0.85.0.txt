@@ -1,0 +1,3 @@
+# What is new in v0.85.0 (web/js/whatsnew.js).
+a98713e9	Piliin kung sino ang susulat ng transcript mo: ang device na ito, ang computer mo o ang cloud
+3d5f7f56	Bagong art para sa palengke, mga hiyas, mga itlog at mga galaw sa laban

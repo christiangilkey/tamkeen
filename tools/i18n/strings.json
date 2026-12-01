@@ -19215,6 +19215,16 @@
   "f": "web/js/game/data.js"
  },
  {
+  "id": "32afe1b9",
+  "k": "Leap",
+  "f": "web/js/game/data.js"
+ },
+ {
+  "id": "f2ab0eab",
+  "k": "Sky Orb",
+  "f": "web/js/game/data.js"
+ },
+ {
   "id": "bfe6177c",
   "k": "Shot",
   "f": "web/js/game/data.js"
@@ -19382,6 +19392,21 @@
  {
   "id": "a62b81cb",
   "k": "Changes the ground under you or the other creature.",
+  "f": "web/js/game/data.js"
+ },
+ {
+  "id": "a36ef8ab",
+  "k": "Light",
+  "f": "web/js/game/data.js"
+ },
+ {
+  "id": "45e118d0",
+  "k": "Normal",
+  "f": "web/js/game/data.js"
+ },
+ {
+  "id": "84d7adf0",
+  "k": "Heavy",
   "f": "web/js/game/data.js"
  },
  {
@@ -32315,11 +32340,6 @@
   "f": "web/js/pages/settings.js"
  },
  {
-  "id": "a36ef8ab",
-  "k": "Light",
-  "f": "web/js/pages/settings.js"
- },
- {
   "id": "ae1ef014",
   "k": "Dark",
   "f": "web/js/pages/settings.js"
@@ -36888,6 +36908,16 @@
   "id": "2820e9e6",
   "k": "Arabic vowel marks need a vowel model ({0} MB, Standard Arabic).{1}",
   "f": "web/js/vowels.js"
+ },
+ {
+  "id": "a98713e9",
+  "k": "Choose who writes your transcripts: this device, your computer or the cloud",
+  "f": "web/js/whatsnew.js"
+ },
+ {
+  "id": "3d5f7f56",
+  "k": "New art for the market, gems, eggs and battle moves",
+  "f": "web/js/whatsnew.js"
  },
  {
   "id": "eeb0d3fc",

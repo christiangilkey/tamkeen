@@ -1,0 +1,6 @@
+# Battle moves v2 (prototype battle_moves_v2): the two new moves and the Light/Normal/Heavy versions.
+32afe1b9	छलांग
+f2ab0eab	आकाश गोला
+a36ef8ab	हल्का
+45e118d0	सामान्य
+84d7adf0	भारी

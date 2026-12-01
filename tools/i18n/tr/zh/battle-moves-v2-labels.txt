@@ -1,0 +1,6 @@
+# Battle moves v2 (prototype battle_moves_v2): the two new moves and the Light/Normal/Heavy versions.
+32afe1b9	跃击
+f2ab0eab	天空之球
+a36ef8ab	轻
+45e118d0	普通
+84d7adf0	重

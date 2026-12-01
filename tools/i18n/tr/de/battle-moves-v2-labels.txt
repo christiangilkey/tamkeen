@@ -1,0 +1,6 @@
+# Battle moves v2 (prototype battle_moves_v2): the two new moves and the Light/Normal/Heavy versions.
+32afe1b9	Sprung
+f2ab0eab	Himmelskugel
+a36ef8ab	Leicht
+45e118d0	Normal
+84d7adf0	Schwer

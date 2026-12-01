@@ -1,0 +1,6 @@
+# Battle moves v2 (prototype battle_moves_v2): the two new moves and the Light/Normal/Heavy versions.
+32afe1b9	Прыжок
+f2ab0eab	Небесная сфера
+a36ef8ab	Лёгкий
+45e118d0	Обычный
+84d7adf0	Тяжёлый
