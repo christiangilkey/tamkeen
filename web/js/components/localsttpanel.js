@@ -14,6 +14,12 @@ const ABOUT = {
   base: "Whisper base: quick and small, for European languages only (it writes half of Arabic wrong).",
 };
 
+/** The web app in Safari, in a browser tab (an app added to the Dock or Home Screen keeps its files). Exported for tests. */
+export function safariEvicts(ua = (typeof navigator !== "undefined" && navigator.userAgent) || "", web = typeof window !== "undefined" && window.TAMKEEN_WEB === true,
+  standalone = typeof window !== "undefined" && ((window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true)) {
+  return web && !standalone && /Safari\//.test(ua) && !/Chrome|Chromium|CriOS|FxiOS|EdgiOS|Edg\/|OPR\/|Android/.test(ua);
+}
+
 /** Fill `box` (a div in the Listening card) for study language `lang`. Returns what to call when the page goes. */
 export function localSttPanel(box, lang) {
   let gone = false, busy = false, webgpu = false, picked = "";
@@ -34,8 +40,16 @@ export function localSttPanel(box, lang) {
           <h3>Listening on this device</h3>
           <p>Tamkeen's own listening model writes down what you say in Conversation, with no key and no computer, and your voice never leaves this device. It is downloaded once and kept until you remove it.</p>
         </div>
+        <p class="stt-own-note" hidden></p>
         <div class="stack stt-local-body"></div>
       </div>`;
+    // Safari (the web app, not added to the Dock or Home Screen) deletes a site's stored files after 7 days without
+    // a visit, the model with them (the owner, 2026-11-30: said once, in Safari only).
+    if (safariEvicts()) {
+      const n = box.querySelector(".stt-own-note");
+      n.hidden = false;
+      n.textContent = t("Safari clears a site's downloads after 7 days without a visit. Add Tamkeen to your Dock (or Home Screen) to keep the model.");
+    }
     const body = box.querySelector(".stt-local-body");
     if (have) {
       const speed = localSpeed();

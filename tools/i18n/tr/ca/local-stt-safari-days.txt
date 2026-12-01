@@ -1,0 +1,1 @@
+e75761df	Safari esborra les descàrregues d'un lloc després de 7 dies sense visitar-lo. Afegeix Tamkeen al Dock (o a la pantalla d'inici) per conservar el model.

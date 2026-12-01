@@ -1,0 +1,1 @@
+e75761df	Binubura ng Safari ang mga download ng isang site pagkalipas ng 7 araw na hindi ito binibisita. Idagdag ang Tamkeen sa Dock (o Home Screen) para manatili ang modelo.

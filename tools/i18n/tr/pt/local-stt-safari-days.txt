@@ -1,0 +1,1 @@
+e75761df	O Safari apaga os downloads de um site após 7 dias sem visita. Adicione o Tamkeen ao Dock (ou à tela de início) para manter o modelo.

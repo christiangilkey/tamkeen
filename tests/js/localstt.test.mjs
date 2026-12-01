@@ -133,3 +133,17 @@ test("nothing hangs (Safari and browsers without fast graphics): WebGPU asked in
   const panel = read("web/js/components/localsttpanel.js");
   assert.match(panel, /webgpu \? \["turbo", "small"\] : \["small-cpu"\]/, "Best is offered only where it can run");
 });
+
+test("Safari's 7-day limit is said only in Safari's tab (not other browsers, not an app added to the Dock)", async () => {
+  const { safariEvicts } = await import("../../web/js/components/localsttpanel.js");
+  const safariMac = "Mozilla/5.0 (Macintosh; Intel Mac OS X 15_6) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.1 Safari/605.1.15";
+  const safariIphone = "Mozilla/5.0 (iPhone; CPU iPhone OS 26_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.1 Mobile/15E148 Safari/604.1";
+  const chromeMac = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0 Safari/537.36";
+  const chromeIphone = "Mozilla/5.0 (iPhone; CPU iPhone OS 26_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/141.0 Mobile/15E148 Safari/604.1";
+  assert.ok(safariEvicts(safariMac, true, false));
+  assert.ok(safariEvicts(safariIphone, true, false));
+  assert.ok(!safariEvicts(safariMac, true, true), "added to the Dock: its files stay");
+  assert.ok(!safariEvicts(safariMac, false, false), "not the web app (the iPhone app)");
+  assert.ok(!safariEvicts(chromeMac, true, false));
+  assert.ok(!safariEvicts(chromeIphone, true, false));
+});

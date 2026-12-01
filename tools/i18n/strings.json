@@ -9435,6 +9435,11 @@
   "f": "web/js/components/localsttpanel.js"
  },
  {
+  "id": "a11dbc0f",
+  "k": "(display-mode: standalone)",
+  "f": "web/js/components/localsttpanel.js"
+ },
+ {
   "id": "50a1d248",
   "k": "{0} ({1} MB)",
   "f": "web/js/components/localsttpanel.js"
@@ -9447,6 +9452,11 @@
  {
   "id": "727fdc30",
   "k": "Tamkeen's own listening model writes down what you say in Conversation, with no key and no computer, and your voice never leaves this device. It is downloaded once and kept until you remove it.",
+  "f": "web/js/components/localsttpanel.js"
+ },
+ {
+  "id": "e75761df",
+  "k": "Safari clears a site's downloads after 7 days without a visit. Add Tamkeen to your Dock (or Home Screen) to keep the model.",
   "f": "web/js/components/localsttpanel.js"
  },
  {
@@ -39913,11 +39923,6 @@
   "id": "c4b42e1e",
   "k": "Copy the article's address in the other tab (or share it to Tamkeen from there), then tap this button again.",
   "f": "mobile/src/js/web-import.js"
- },
- {
-  "id": "a11dbc0f",
-  "k": "(display-mode: standalone)",
-  "f": "mobile/src/js/web-install.js"
  },
  {
   "id": "e165040b",

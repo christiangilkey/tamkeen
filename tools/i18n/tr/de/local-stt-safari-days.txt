@@ -1,0 +1,1 @@
+e75761df	Safari löscht die Downloads einer Website nach 7 Tagen ohne Besuch. Lege Tamkeen ins Dock (oder auf den Home-Bildschirm), um das Modell zu behalten.

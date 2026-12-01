@@ -1,0 +1,1 @@
+e75761df	Safari borra las descargas de un sitio tras 7 días sin visitarlo. Añade Tamkeen al Dock (o a la pantalla de inicio) para conservar el modelo.
