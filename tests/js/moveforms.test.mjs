@@ -45,7 +45,7 @@ test("the new moves: released (released in v0.63.0, the owner, 2026-11-18), boug
   for (const id of Object.keys(LIVE_RESHAPE)) assert.equal(liveMove(moveById(id)).form, LIVE_RESHAPE[id].form, id);
   assert.equal(liveMove(moveById("wildfire")).form, "cone");
   assert.equal(liveMove(moveById("energy_orb")).windup, 0.5, "an orb gathers before it flies");
-  assert.equal(MOVES.filter((m) => m.proto).length, NEW.length);
+  assert.equal(MOVES.filter((m) => m.proto === "move_variety").length, NEW.length);
 });
 
 test("a body slam knocks the rival back hard and dazes it, in the user's own element", () => {

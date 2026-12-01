@@ -51,24 +51,24 @@ const playerTeam = (rand, opts = {}, hungry = 0) => fighters({ tags: [], attacks
   { ...opts, fed: T_NOW, hunger: hungry > 0 });
 
 /** One battle against a leader. */
-export function gymBattle(leader, seed, { right = 0.8, pace = "ordinary", skill = 0.7, cols = 90, rows = 54, same = null, hungry = 0 } = {}) {
+export function gymBattle(leader, seed, { right = 0.8, pace = "ordinary", skill = 0.7, cols = 90, rows = 54, same = null, hungry = 0, v2 = false } = {}) {
   const rand = rng(seed);
   const mine = playerTeam(rand, {}, hungry);
   // `same`: every leader fights with this one leader's team, stats and arena, so only how it plays differs
   const body = same || leader;
   const theirs = fighters(null, leaderTeam(body), { scale: body.scale });
   const map = generateMap(seed, { theme: body.theme || undefined, cols, rows });
-  const b = newLiveBattle({ ...gymSetup(leader), mine, theirs, map, rand, auto: true, autoSkill: skill, race: true, autoDodge: true, ask: () => QUESTION });
+  const b = newLiveBattle({ ...gymSetup(leader), mine, theirs, map, rand, auto: true, autoSkill: skill, race: true, autoDodge: true, ask: () => QUESTION, v2 });
   return play(b, rand, right, pace);
 }
 
 /** One wild encounter, as the Battle screen starts it (battlescreen.js wildSetup). */
-export function wildBattle(seed, { right = 0.8, pace = "ordinary", skill = 0.7, cols = 90, rows = 54, hungry = 0 } = {}) {
+export function wildBattle(seed, { right = 0.8, pace = "ordinary", skill = 0.7, cols = 90, rows = 54, hungry = 0, v2 = false } = {}) {
   const rand = rng(seed);
   const mine = playerTeam(rand, { wild: true }, hungry);
   const theirs = fighters(null, wildTeam(rand, mine.length));
   const map = generateMap(seed, { cols, rows });
-  const b = newLiveBattle({ ...wildSetup(rand), mine, theirs, map, rand, auto: true, autoSkill: skill, race: true, autoDodge: true, ask: () => QUESTION });
+  const b = newLiveBattle({ ...wildSetup(rand), mine, theirs, map, rand, auto: true, autoSkill: skill, race: true, autoDodge: true, ask: () => QUESTION, v2 });
   return play(b, rand, right, pace);
 }
 
@@ -94,12 +94,13 @@ if (process.argv[1] && process.argv[1].endsWith("gym-trials.mjs")) {
   const arg = process.argv[4] || "";
   const skill = Number(process.argv[5]) || 0.7;
   const hungry = Number(process.argv[6]) || 0;
+  const v2 = process.argv.includes("--v2"); // the rebalanced moves (prototype "battle_moves_v2")
   const pace = arg === "fast" ? "fast" : "ordinary";
   const same = arg && arg !== "fast" && arg !== "-" ? LEADERS.find((l) => l.id === arg) : null;
   const t0 = Date.now();
   console.log(`${n} battles a row, ${Math.round(right * 100)}% answered right, ${pace} answers, moving skill ${skill}, answer race on` +
-    (same ? `; every leader with ${same.name}'s team, stats and arena` : "") + (hungry ? `; ${hungry} of 3 creatures hungry` : ""));
-  for (const r of [wildTrials(n, { right, pace, skill, hungry }), ...gymTrials(n, { right, pace, skill, same, hungry })]) {
+    (same ? `; every leader with ${same.name}'s team, stats and arena` : "") + (hungry ? `; ${hungry} of 3 creatures hungry` : "") + (v2 ? "; rebalanced moves (v2)" : ""));
+  for (const r of [wildTrials(n, { right, pace, skill, hungry, v2 }), ...gymTrials(n, { right, pace, skill, same, hungry, v2 })]) {
     console.log(`${r.name.padEnd(8)} won ${String(Math.round(r.rate * 100)).padStart(3)}%   ~${r.time.toFixed(0)} s a battle${r.stuck ? `   ${r.stuck} didn't end` : ""}`);
   }
   console.log(`(${((Date.now() - t0) / 1000).toFixed(0)} s)`);

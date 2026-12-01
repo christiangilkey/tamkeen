@@ -45,6 +45,8 @@ export const BODY = { rx: 10, ry: 5 };
 export const HURT = { rx: 12, ry: 9, lift: 4 };
 export const DAMAGE = 0.6;          // a move's power times this, times attack over defence, is its damage
 export const RECOVER_S = 1.5;       // after any move, this long before another can start (any of the four)
+export const V2_RECOVER = 0.3;      // with the rebalanced moves (v2): every attack has only its own cooldown; this is the move's moment
+export const V2_DAMAGE = 0.6;       // ...and, as more attacks go off, each does this share of the damage: battles last about as long
 export const GRACE_S = 0.8;         // a creature that has just stepped in can't be hit for this long
 export const FAINT_S = 0.9;         // a fainted creature's next steps in after this
 /** How much of the arena the player sees round their creature (world px; the screen passes its own camera's,
@@ -135,6 +137,16 @@ const inSight = (b, p, o) => Math.abs(p.x - o.x) <= b.sight.w / 2 - 30 && Math.a
 /** Out of reach for a moment: up in the air (a sky dive) or underground (a burrow). */
 const away = (f) => !!(f.air || f.under);
 const RUSH = new Set(["dash", "slam", "slash", "throw"]); // forms where the user itself rushes at the rival
+const JUMPS = new Set(["leap", "skyorb", "skydive"]); // forms that take the user up out of reach of shots and beams
+/** A move as it works for this creature in this battle: the rebalanced move in the creature's chosen version (v2). */
+const lmOf = (b, f, id) => liveMove(moveById(id), { v2: !!b.v2, version: b.v2 && f && f.versions ? f.versions[id] : null });
+const VERSION_IDS = new Set(["light", "normal", "heavy"]);
+/** A creature's versions of its moves, checked: {moveId: "light" | "heavy"} (normal is left out). */
+function cleanVersions(v, moves) {
+  const out = {};
+  if (v && typeof v === "object") for (const id of moves) if (typeof v[id] === "string" && VERSION_IDS.has(v[id]) && v[id] !== "normal") out[id] = v[id];
+  return out;
+}
 const touching = (a, c, pad = 0) => ((c.x - a.x) / (2 * BODY.rx + pad)) ** 2 + ((c.y - a.y) / (2 * BODY.ry + pad)) ** 2 <= 1;
 
 // ---------- starting ----------
@@ -145,7 +157,7 @@ function liveFighter(f, side, index, scale) {
   const moves = (Array.isArray(f.moves) ? f.moves : []).filter((id) => MOVES.some((m) => m.id === id)).slice(0, 4);
   return { side, index, name: f.name || "", look, type: f.type, species: look.species || f.species || null, max,
            hp: f.hp < f.max ? Math.max(1, Math.round(f.hp * k)) : max, atk: (f.atk || 20) * k, def: (f.def || 20) * k, spd: f.spd || 20,
-           moves: moves.length ? moves : ["tackle"], heals: Number.isFinite(f.heals) ? f.heals : 2, hungry: !!f.hungry,
+           moves: moves.length ? moves : ["tackle"], versions: cleanVersions(f.versions, moves), heals: Number.isFinite(f.heals) ? f.heals : 2, hungry: !!f.hungry,
            x: 0, y: 0, vx: 0, vy: 0, face: side === "me" ? 1 : -1, cd: {}, recover: 0, guard: 0, guardLeft: 0, boost: 0, boostMult: 1, boostLeft: 0,
            haste: 0, slow: 0, stun: 0, grace: 0, charging: null, dash: null, act: null, stride: 0, tick: 0, speed: 0, groundHealed: 0, fainted: false };
 }
@@ -197,12 +209,12 @@ export function brainOf(skill = 0.7, over = null) {
  */
 export function newLiveBattle({ mine, theirs, map = null, mode = "wild", wordMode = "last100", cards = {}, ask = null, words = null, game = null,
   foeForm = 0.7, rival = null, rule = null, rand = Math.random, ground = DEFAULT_GROUND, auto = false, autoSkill = 0.7, sight = SIGHT,
-  brain = null, quizSeconds = QUIZ_S, aim = false, race = false, autoDodge = false, remote = false, aimMoment = true } = {}) {
+  brain = null, quizSeconds = QUIZ_S, aim = false, race = false, autoDodge = false, remote = false, aimMoment = true, v2 = false } = {}) {
   const wm = wordModeOf(wordMode);
   const scale = (side) => (wm === "alltime" && cards && cards[side] != null ? cardScale(cards[side]) : 1);
   const arena = map || ground.generateMap((rand() * 2 ** 32) >>> 0);
   const b = {
-    mode, rule, rival, wordMode: wm, rand, ground, sight: sightOf(sight), foeForm: Math.max(0.35, Math.min(0.95, Number(foeForm) || 0.7)), autoSkill,
+    v2: !!v2, mode, rule, rival, wordMode: wm, rand, ground, sight: sightOf(sight), foeForm: Math.max(0.35, Math.min(0.95, Number(foeForm) || 0.7)), autoSkill,
     quizS: Math.max(2, Math.min(10, Number(quizSeconds) || QUIZ_S)),
     map: { ...arena, tiles: arena.tiles.slice(), under: Array.isArray(arena.under) ? arena.under.slice() : arena.under }, // terrain moves repaint the copy
     mine: mine.map((f, i) => liveFighter(f, "me", i, scale("me"))), theirs: theirs.map((f, i) => liveFighter(f, "foe", i, scale("foe"))),
@@ -398,7 +410,7 @@ export function whyNot(b, side, moveId) {
  * and dashOn()), so the button's "Out of range" and the rival's choice of moves agree with what really lands. */
 export function inRange(b, side, moveId) {
   const f = current(b, side), o = current(b, other(side));
-  const lm = liveMove(moveById(moveId));
+  const lm = lmOf(b, f, moveId);
   if (lm.form === "self" || (lm.form === "terrain" && lm.where === "self")) return true;
   const d = dist(f, o);
   return d <= reachOf(lm, d > 0 ? (o.x - f.x) / d : 1, d > 0 ? (o.y - f.y) / d : 0) - 1;
@@ -411,12 +423,12 @@ export function reachOf(lm, ux, uy) {
   const across = (a, c) => 1 / Math.hypot(ux / a, uy / c); // an ellipse's radius in this direction
   const hurt = (pad) => across(HURT.rx + pad, HURT.ry + pad) + HURT.lift * uy; // its middle sits `lift` above the feet
   switch (lm.form) {
-    case "shot": case "homing": case "orb": return 8 + lm.range + hurt(lm.r || 0); // it starts 8 px out
+    case "shot": case "homing": case "orb": case "skyorb": return 8 + lm.range + hurt(lm.r || 0); // it starts 8 px out
     case "beam": return lm.range + hurt((lm.width || 0) / 2);
     case "cone": return lm.range + hurt(0);
     case "burst": return (lm.reach || 0) + lm.r + 6;
     case "ring": return lm.r + 6;
-    case "drop": case "skydive": case "burrow": return lm.range + lm.r + 6;
+    case "drop": case "skydive": case "leap": case "burrow": return lm.range + lm.r + 6;
     case "dash": case "slam": case "slash": case "throw": return lm.range + across(2 * BODY.rx + 6, 2 * BODY.ry + 6);
     default: return lm.range || 0;
   }
@@ -580,8 +592,8 @@ export function useNow(b, side, moveId, power = 1) {
 
 /** A move that didn't come off: it still has to cool down. */
 function fail(b, f, m, why, events) {
-  f.cd[m.id] = liveMove(m).cooldown;
-  f.recover = RECOVER_S;
+  f.cd[m.id] = lmOf(b, f, m.id).cooldown;
+  f.recover = b.v2 ? V2_RECOVER : RECOVER_S;
   events.push({ kind: "failed", side: f.side, move: m.id, name: m.name, why, x: f.x, y: f.y });
 }
 
@@ -624,7 +636,7 @@ function playerAim(b, f) {
 /** Where a move goes, aimed at the point o: along the line to it; a drop lands on it (as far as the move reaches). */
 function aimTo(b, f, o, lm) {
   const d = unit(o.x - f.x, o.y - f.y);
-  if (lm.form === "drop" || lm.form === "skydive" || lm.form === "burrow") { // lands on the point, as far as it reaches
+  if (lm.form === "drop" || lm.form === "skydive" || lm.form === "leap" || lm.form === "burrow") { // lands on the point, as far as it reaches
     const reach = Math.min(dist(f, o), lm.range);
     return { x: f.x + d.x * reach, y: f.y + d.y * reach, r: lm.r };
   }
@@ -642,7 +654,8 @@ function ahead(b, f, o, lm) {
   const d = dist(f, o);
   const t = lm.form === "shot" || lm.form === "homing" || lm.form === "burrow" ? d / (lm.speed || 300)
     : lm.form === "orb" ? (lm.hold || 0) + d / (lm.speed || 300) : RUSH.has(lm.form) ? d / (lm.speed || 500)
-    : lm.form === "skydive" ? (lm.rise || 0) + (lm.fall || 0) : (lm.warn || 0) + (lm.windup || 0);
+    : lm.form === "skyorb" ? (lm.rise || 0) + d / (lm.speed || 300)
+    : lm.form === "skydive" || lm.form === "leap" ? (lm.rise || 0) + (lm.fall || 0) : (lm.warn || 0) + (lm.windup || 0);
   const s = Math.min(1, t) * lead;
   const p = { x: o.x + o.vx * s, y: o.y + o.vy * s };
   return fits(b, o, p.x, p.y) ? p : o;
@@ -657,16 +670,16 @@ function use(b, side, moveId, power, events, extra = {}) {
   const f = current(b, side);
   const o = current(b, other(side));
   const m = moveById(moveId);
-  const lm = liveMove(m);
+  const lm = lmOf(b, f, moveId);
   f.cd[m.id] = lm.cooldown;
-  f.recover = RECOVER_S;
+  f.recover = b.v2 ? V2_RECOVER : RECOVER_S;
   const aimed = playerAim(b, f);
   faceToward(f, aimed || o);
   f.act = { kind: "lunge", t: 0, dur: 0.3 };
   const element = m.own ? f.type : m.element || null;
   events.push({ kind: "attack", side, move: m.id, name: m.name, style: m.style, form: lm.form, element: element || "plain", power, x: f.x, y: f.y, ...extra });
   if (m.kind === "attack") {
-    const shot = { side, move: m.id, element, atype: f.type, atk: attackOf(b, f), power, style: m.style, mpower: m.power, delay: m.delay || 0, half: !!extra.half };
+    const shot = { side, move: m.id, element, atype: f.type, atk: attackOf(b, f), power, style: m.style, mpower: b.v2 ? lm.power : m.power, delay: m.delay || 0, half: !!extra.half };
     if (f.boost > 0 && --f.boost === 0) f.boostLeft = 0;
     const aim = aimed ? aimTo(b, f, aimed, lm) : aimFor(b, f, o, lm);
     if (lm.windup) {
@@ -678,16 +691,16 @@ function use(b, side, moveId, power, events, extra = {}) {
     return;
   }
   if (m.kind === "guard") {
-    f.guard = Math.min(0.75, (m.power / 100) * power);
+    f.guard = Math.min(0.75, ((b.v2 ? lm.power : m.power) / 100) * power);
     f.guardLeft = GUARD_S;
     events.push({ kind: "guard", side, move: m.id, amount: f.guard, x: f.x, y: f.y });
   } else if (m.kind === "boost") {
     if (m.buff === "spd") f.haste = HASTE_S;
-    else { f.boost = BOOST_HITS; f.boostMult = 1 + m.power / 100; f.boostLeft = BOOST_S; }
+    else { f.boost = BOOST_HITS; f.boostMult = 1 + (b.v2 ? lm.power : m.power) / 100; f.boostLeft = BOOST_S; }
     events.push({ kind: "boost", side, move: m.id, buff: m.buff === "spd" ? "spd" : "atk", x: f.x, y: f.y });
   } else if (m.kind === "heal") {
     f.heals--;
-    const amount = Math.min(f.max - f.hp, Math.round(f.max * (m.power / 100) * power));
+    const amount = Math.min(f.max - f.hp, Math.round(f.max * ((b.v2 ? lm.power : m.power) / 100) * power));
     f.hp += amount;
     events.push({ kind: "heal", side, move: m.id, amount, hp: f.hp, x: f.x, y: f.y });
   } else if (m.kind === "terrain") {
@@ -738,20 +751,26 @@ function launch(b, f, lm, aim, shot, events, charged) {
     b.fx.push(p);
     events.push({ kind: "projectile", side: f.side, move: shot.move, form: lm.form, element: base.element, id, x: p.x, y: p.y, dir: { x: p.dx, y: p.dy } });
   } else if (lm.form === "beam") {
-    const p = { ...base, kind: "beam", x: aim.x, y: aim.y, dx: aim.dx, dy: aim.dy, len: aim.len, width: aim.width, warn: charged ? 0.05 : lm.warn, t: 0, landed: false };
+    const p = { ...base, kind: "beam", x: aim.x, y: aim.y, dx: aim.dx, dy: aim.dy, len: aim.len, width: aim.width, warn: charged ? 0.05 : lm.warn, t: 0, landed: false,
+                last: lm.last || 0 }; // (v2: a full beam, held this long)
     b.fx.push(p);
     events.push({ kind: "beam", side: f.side, move: shot.move, element: base.element, id, x: p.x, y: p.y, dir: { x: p.dx, y: p.dy }, len: p.len, width: p.width, warn: p.warn });
   } else if (lm.form === "cone") {
-    const p = { ...base, kind: "cone", x: aim.x, y: aim.y, dx: aim.dx, dy: aim.dy, len: aim.len, half: aim.half, warn: charged ? 0.1 : lm.warn, t: 0, landed: false };
+    const p = { ...base, kind: "cone", x: aim.x, y: aim.y, dx: aim.dx, dy: aim.dy, len: aim.len, half: aim.half, warn: charged ? 0.1 : lm.warn, t: 0, landed: false,
+                knock: lm.knock || 0, daze: lm.daze || 0 }; // (v2: it pushes the other creature back)
     b.fx.push(p);
     events.push({ kind: "cone", side: f.side, move: shot.move, element: base.element, id, x: p.x, y: p.y, dir: { x: p.dx, y: p.dy }, len: p.len, half: p.half, warn: p.warn });
-  } else if (lm.form === "skydive" || lm.form === "burrow") {
+  } else if (lm.form === "skyorb") { // a hop straight up: out of reach, and an orb thrown from the top (airOn)
+    f.air = { move: shot.move, shot, r: 0, to: { x: f.x, y: f.y }, from: { x: f.x, y: f.y }, t: 0, total: lm.rise + lm.fall, rise: lm.rise, hop: true, orb: lm, thrown: false };
+    f.vx = 0; f.vy = 0;
+    events.push({ kind: "hop", side: f.side, move: shot.move, element: base.element, x: f.x, y: f.y });
+  } else if (lm.form === "skydive" || lm.form === "leap" || lm.form === "burrow") {
     const to = nearestFit(b, f, aim.x, aim.y);
     const trip = { move: shot.move, shot, r: lm.r, daze: lm.daze || 0, to };
-    if (lm.form === "skydive") f.air = { ...trip, t: 0, total: lm.rise + lm.fall, rise: lm.rise, from: { x: f.x, y: f.y } };
+    if (lm.form !== "burrow") f.air = { ...trip, t: 0, total: lm.rise + lm.fall, rise: lm.rise, from: { x: f.x, y: f.y }, track: b.v2 ? lm.range : 0 };
     else f.under = { ...trip, speed: lm.speed };
     f.vx = 0; f.vy = 0;
-    events.push({ kind: lm.form, side: f.side, move: shot.move, element: base.element, x: f.x, y: f.y, to, r: lm.r });
+    events.push({ kind: lm.form === "leap" ? "skydive" : lm.form, side: f.side, move: shot.move, element: base.element, x: f.x, y: f.y, to, r: lm.r });
   } else if (lm.form === "burst" || lm.form === "drop" || lm.form === "ring") {
     const p = { ...base, kind: "area", x: aim.x, y: aim.y, r: aim.r, warn: charged ? 0.15 : lm.warn, t: 0, landed: false };
     b.fx.push(p);
@@ -769,7 +788,7 @@ function hit(b, shot, d, dir, events) {
   const mult = matchup(shot.element, d.type);
   const same = shot.element && shot.element === shot.atype ? 1.1 : 1;
   const g = groundAt(b, d);
-  let dmg = shot.mpower * DAMAGE * (shot.atk / (d.def * g.def)) * mult * same * shot.power * (0.92 + b.rand() * 0.16);
+  let dmg = shot.mpower * DAMAGE * (b.v2 ? V2_DAMAGE : 1) * (shot.atk / (d.def * g.def)) * mult * same * shot.power * (0.92 + b.rand() * 0.16);
   const ev = { kind: "hit", side: shot.side, target: d.side, move: m.id, element: shot.element || "plain", mult, x: d.x, y: d.y };
   if (shot.half) ev.half = true; // the answer race: the target out-answered it
   if (d.guard > 0) { dmg *= 1 - d.guard; ev.guarded = true; d.guard = 0; d.guardLeft = 0; }
@@ -895,10 +914,14 @@ function timers(b, f, h, events) {
   acts(f, h);
   if (f.charging && f.stun <= 0) {
     f.charging.t += h;
+    // (v2) a drop that winds up (Meteor) follows the other creature for three quarters of its wind-up, then stays put and
+    // warns as any drop does: about three quarters of a second to get out of its circle
+    const follow = b.v2 && f.charging.lm.form === "drop";
+    if (follow && f.charging.t < f.charging.total * 0.75 && !playerAim(b, f) && !current(b, other(f.side)).fainted) f.charging.aim = aimTo(b, f, current(b, other(f.side)), f.charging.lm);
     if (f.charging.t >= f.charging.total) {
       const { lm, aim, shot } = f.charging;
       f.charging = null;
-      launch(b, f, lm, aim, shot, events, true);
+      launch(b, f, lm, aim, shot, events, !follow);
     }
   }
 }
@@ -1045,6 +1068,21 @@ function thrownOn(b, f, h, events) {
 function airOn(b, f, o, h, events) {
   const a = f.air;
   a.t += h;
+  if (a.hop) { // a sky orb: straight up and down; at the top the orb goes, at the rival (or where the player aims)
+    f.vx = 0; f.vy = 0;
+    if (!a.thrown && a.t >= a.rise) {
+      a.thrown = true;
+      const lm = { ...a.orb, form: "orb" };
+      const at = playerAim(b, f) || (o.fainted ? null : ahead(b, f, o, a.orb));
+      if (at) launch(b, f, lm, aimTo(b, f, at, lm), a.shot, events, false);
+    }
+    if (a.t >= a.total) { f.air = null; f.recover = Math.max(f.recover, 0.15); events.push({ kind: "step", side: f.side, x: f.x, y: f.y, terrain: null }); }
+    return;
+  }
+  if (a.track && a.t < a.rise && !o.fainted) { // (v2) it aims at the rival while it rises; once it starts to fall, the spot is set
+    const u = unit(o.x - a.from.x, o.y - a.from.y), reach = Math.min(dist(a.from, o), a.track);
+    a.to = nearestFit(b, f, a.from.x + u.x * reach, a.from.y + u.y * reach);
+  }
   const k = Math.min(1, a.t / a.total);
   f.x = a.from.x + (a.to.x - a.from.x) * k;
   f.y = a.from.y + (a.to.y - a.from.y) * k;
@@ -1130,6 +1168,7 @@ function flight(b, h, events) {
       }
     } else {
       p.t += h;
+      if (p.kind === "beam" && p.last) { beamHeld(b, p, target, events); continue; }
       if (!p.landed && p.t >= p.warn) {
         p.landed = true;
         if (p.kind === "cone") { // inside the fan: in front, near enough, and within its angle
@@ -1138,6 +1177,13 @@ function flight(b, h, events) {
           const ang = Math.atan2(Math.abs(rx * p.dy - ry * p.dx), along);
           const struck = !target.fainted && along > -6 && Math.hypot(rx, ry) <= p.len + HURT.rx && ang <= p.half + 0.12;
           if (!(struck && hit(b, p.shot, target, unit(rx, ry), events))) miss(b, p, "dodged", events);
+          else if (p.knock > 1 && !target.fainted) { // (v2) pushed back, and a moment's daze
+            const u = unit(rx, ry);
+            target.vx += u.x * KNOCK * (p.knock - 1);
+            target.vy += u.y * KNOCK * (p.knock - 1);
+            target.stun = Math.max(target.stun, p.daze || 0);
+            events.push({ kind: "push", side: p.side, target: target.side, element: p.element, x: target.x, y: target.y, dir: u });
+          }
         } else if (p.kind === "area") {
           const struck = !target.fainted && Math.hypot(target.x - p.x, target.y - p.y) <= p.r + 6;
           if (!(struck && hit(b, p.shot, target, unit(target.x - p.x, target.y - p.y), events))) miss(b, p, "dodged", events);
@@ -1154,6 +1200,21 @@ function flight(b, h, events) {
     }
   }
   b.fx = b.fx.filter((p) => !p.done);
+}
+
+/** A full beam (v2), held for p.last seconds after its warning: the first moment the target is in it, it is hit. */
+function beamHeld(b, p, target, events) {
+  if (p.t < p.warn) return;
+  p.landed = true;
+  if (!p.struck && !target.fainted) {
+    const tx = target.x, ty = target.y - HURT.lift;
+    const along = Math.max(0, Math.min(p.len, (tx - p.x) * p.dx + (ty - p.y) * p.dy));
+    if (inHurt(target, p.x + p.dx * along, p.y + p.dy * along, p.width / 2) && hit(b, p.shot, target, { x: p.dx, y: p.dy }, events)) p.struck = true;
+  }
+  if (p.t >= p.warn + p.last) {
+    if (!p.struck) miss(b, p, "dodged", events, p.x + (p.dx * p.len) / 2, p.y + (p.dy * p.len) / 2);
+    p.done = true;
+  }
 }
 
 /** The dungeon's traps: spikes shoot up every SPIKE_S (hurting whoever stands on them as they rise), axes swing. */
@@ -1270,6 +1331,14 @@ function think(b, side, h, events) {
   ai.think = brain.react + b.rand() * 0.15;
   const threat = threatTo(b, f);
   if (threat && b.rand() < brain.dodge) {
+    // (v2) a shot or a beam coming: jump over it, when a jump is ready and it would reach
+    const jump = b.v2 && threat.line && !f.charging && !f.dash && f.recover <= 0 && f.stun <= 0 &&
+      f.moves.find((id) => JUMPS.has(lmOf(b, f, id).form) && !whyNot(b, side, id) && (lmOf(b, f, id).form === "skyorb" || inRange(b, side, id)));
+    if (jump && b.rand() < 0.6) {
+      if (side === "me") b.ctl.me.attack = jump; else rivalUse(b, side, jump, events);
+      ai.lastMove = b.time;
+      return;
+    }
     const p = escape(b, f, threat);
     if (p) { setDest(b, side, p); ai.dodgeUntil = b.time + 0.45; ai.replan = b.time + 0.7; return; }
   }
@@ -1302,7 +1371,7 @@ function threatTo(b, f) {
       if (Math.hypot(f.x - p.x, f.y - p.y) < p.r + 12) return { area: { x: p.x, y: p.y, r: p.r } };
     } else if (!p.landed && p.kind === "cone") { // out of its reach is the sure way out of a fan
       if (Math.hypot(f.x - p.x, f.y - p.y) < p.len + 16) return { area: { x: p.x, y: p.y, r: p.len } };
-    } else if (!p.landed && p.kind === "beam") {
+    } else if (p.kind === "beam" && (!p.landed || (p.last && !p.struck))) {
       const rx = f.x - p.x, ry = f.y - p.y;
       const along = rx * p.dx + ry * p.dy;
       if (along > -8 && along < p.len + 8 && Math.abs(rx * p.dy - ry * p.dx) < p.width / 2 + 14) return { line: { dx: p.dx, dy: p.dy } };
@@ -1343,7 +1412,7 @@ function escape(b, f, t) {
 
 const attackIds = (f) => f.moves.filter((id) => moveById(id).kind === "attack");
 /** How much good a move would do to the rival; `types` 0..1 is how much the element chart counts. */
-const hitValue = (f, o, id, types = 1) => { const m = moveById(id); return m.power * matchup(m.own ? f.type : m.element || null, o.type) ** types * (m.element && m.element === f.type ? 1.1 : 1); };
+const hitValue = (f, o, id, types = 1, b = null) => { const m = moveById(id); return (b && b.v2 ? (lmOf(b, f, id).power / Math.max(1, lmOf(b, f, id).cooldown)) * 2.4 : m.power) * matchup(m.own ? f.type : m.element || null, o.type) ** types * (m.element && m.element === f.type ? 1.1 : 1); };
 
 /** The move to use now, or null to wait. */
 function choose(b, f, o) {
@@ -1352,7 +1421,7 @@ function choose(b, f, o) {
   const seen = inSight(b, f, o);
   const ready = f.moves.filter((id) => !whyNot(b, f.side, id)).filter((id) => {
     const m = moveById(id);
-    const form = liveMove(m).form;
+    const form = lmOf(b, f, id).form;
     return seen || m.kind === "guard" || m.kind === "boost" || m.kind === "heal" || (m.kind === "terrain" && m.where === "self") ||
       (m.kind === "attack" && (form === "beam" || form === "homing"));
   });
@@ -1369,11 +1438,11 @@ function choose(b, f, o) {
   }
   const reach = by("attack").filter((id) => {
     if (!inRange(b, f.side, id)) return false;
-    const form = liveMove(moveById(id)).form;
+    const form = lmOf(b, f, id).form;
     if (form === "shot" || form === "beam" || form === "orb") return clearShot(b, f.x, f.y, o.x, o.y);
     if (RUSH.has(form)) return walkable(b, f, f.x, f.y, o.x, o.y);
     return true;
-  }).sort((x, y) => hitValue(f, o, y, brain.types) - hitValue(f, o, x, brain.types));
+  }).sort((x, y) => hitValue(f, o, y, brain.types, b) - hitValue(f, o, x, brain.types, b));
   if (!reach.length) return null;
   return b.rand() < brain.pick ? reach[0] : reach[Math.floor(b.rand() * reach.length)];
 }
@@ -1382,7 +1451,7 @@ function choose(b, f, o) {
 function liking(lm) {
   if (lm.form === "burst") return 34;
   if (lm.form === "ring") return lm.r * 0.6;
-  if (RUSH.has(lm.form) || lm.form === "skydive" || lm.form === "burrow") return lm.range * 0.7;
+  if (RUSH.has(lm.form) || lm.form === "skydive" || lm.form === "leap" || lm.form === "burrow") return lm.range * 0.7;
   return lm.range * 0.6;
 }
 
@@ -1390,9 +1459,9 @@ function liking(lm) {
  * The longer it goes without a move (`idle` seconds), the closer it comes and the more it tries others. */
 function bestSpot(b, f, o, idle = 0) {
   const brain = b.brain[f.side];
-  const ids = attackIds(f).sort((x, y) => hitValue(f, o, y, brain.types) - hitValue(f, o, x, brain.types));
+  const ids = attackIds(f).sort((x, y) => hitValue(f, o, y, brain.types, b) - hitValue(f, o, x, brain.types, b));
   const best = idle > 6 && ids.length ? ids[Math.floor(b.rand() * ids.length)] : ids[0];
-  const lm = liveMove(moveById(best || "tackle"));
+  const lm = lmOf(b, f, best || "tackle");
   const want = (attackIds(f).every((id) => f.cd[id] > 1.2) ? 150 : liking(lm)) * (idle > 4 ? 0.6 : 1);
   const needsLine = lm.form === "shot" || lm.form === "beam" || lm.form === "orb" || RUSH.has(lm.form);
   const spots = [{ x: f.x, y: f.y }];
@@ -1454,7 +1523,7 @@ function movesView(b) {
   const f = current(b, "me");
   return f.moves.map((id) => {
     const m = moveById(id);
-    const lm = liveMove(m);
+    const lm = lmOf(b, f, id);
     const why = whyNot(b, "me", id);
     return { id, name: m.name, style: m.style, kind: m.kind, element: m.own ? f.type : m.element || null, form: lm.form, range: lm.range,
              left: f.cd[id] || 0, total: lm.cooldown, ready: !why, why, inRange: inRange(b, "me", id), uses: m.kind === "heal" ? f.heals : null };
@@ -1464,7 +1533,7 @@ function movesView(b) {
 /** The aim moment: the move, its time, and the shape it would make if it went off now (as `charging.area`). */
 function aimingView(b) {
   const f = current(b, "me"), o = current(b, "foe");
-  const lm = liveMove(moveById(b.aiming.move));
+  const lm = lmOf(b, f, b.aiming.move);
   const p = playerAim(b, f);
   return { move: b.aiming.move, form: lm.form, timeLeft: b.aiming.timeLeft, total: b.aiming.total, aimed: !!p,
            area: p ? aimTo(b, f, p, lm) : aimFor(b, f, o, lm) };
