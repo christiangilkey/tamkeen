@@ -327,7 +327,7 @@ export function openPond(opts = {}) {
   }
   /** What a suggestion is for: the fish never caught here that it makes likelier. */
   const missingLine = (o) => t("More of the fish you haven't caught here yet: {0}", listOf(o.missing.slice(0, 3).map((f) => t(f.name))));
-  function choose(field, id) {
+  function setChoice(field, id) {
     F[field] = id;
     saveGame();
     sfx("tick");
@@ -336,14 +336,14 @@ export function openPond(opts = {}) {
   $(".fish-where").onclick = () => {
     const o = offers.spot;
     openCueBox({ host: $(".fish"), key: o ? o.key : "", title: t("Where to cast"), text: t("Only which kind of fish bites changes."),
-      options: SPOTS.map((s) => ({ label: t(s.name), sub: o && o.pick === s.id ? missingLine(o) : t(s.text), on: spotById(F.spot).id === s.id, run: () => choose("spot", s.id) })) });
+      options: SPOTS.map((s) => ({ label: t(s.name), sub: o && o.pick === s.id ? missingLine(o) : t(s.text), on: spotById(F.spot).id === s.id, run: () => setChoice("spot", s.id) })) });
   };
   $(".fish-bait").onclick = () => {
     const o = offers.bait;
     const b = baitsOf(game);
     const opts = BAITS.filter((k) => b[k.id] > 0).map((k) => ({ label: `${t(k.name)} ×${b[k.id]}`, sub: o && o.pick === k.id ? missingLine(o) : t(k.text), on: F.bait === k.id,
-      run: () => choose("bait", k.id) }));
-    opts.push({ label: t("Any bait"), sub: t("The pond's usual mix."), on: !BAITS.some((k) => k.id === F.bait && b[k.id] > 0), run: () => choose("bait", "") });
+      run: () => setChoice("bait", k.id) }));
+    opts.push({ label: t("Any bait"), sub: t("The pond's usual mix."), on: !BAITS.some((k) => k.id === F.bait && b[k.id] > 0), run: () => setChoice("bait", "") });
     openCueBox({ host: $(".fish"), key: o ? o.key : "", title: t("Bait"), text: t("Any bait brings a little more luck. Each kind pulls toward its own fish."), options: opts });
   };
   function hint() {
