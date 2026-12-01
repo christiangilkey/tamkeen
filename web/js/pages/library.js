@@ -191,7 +191,8 @@ function keyNote(kind) {
   // Tamkeen's own listening model on this device (prototype local_stt): downloaded, nothing is missing; not yet,
   // the note offers it as well as a key.
   const device = feature("local_stt");
-  if (device && localTier() && localLanguage(studyLanguage())) return null;
+  const mode = sttConfig((state.status && state.status.settings) || {}).mode;
+  if (device && mode === "device" && localTier() && localLanguage(studyLanguage())) return null;
   if (device) {
     return h(`<aside class="key-note" role="note">
     <span class="kn-ico" aria-hidden="true">${icon("lock", 18)}</span>

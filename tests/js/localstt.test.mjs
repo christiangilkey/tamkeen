@@ -67,7 +67,8 @@ test("Whisper's names for the languages; Bisaya has none (the computer writes it
 test("a prototype, and the phone's hearing uses the model only once downloaded and for a language it knows", () => {
   assert.equal(PROTOTYPES.local_stt.released, true);
   const hs = read("mobile/src/js/hear-service.js");
-  assert.match(hs, /feature\("local_stt"\) && !!localTier\(\) && \(!lang \|\| !!localLanguage\(lang\)\)/);
+  assert.match(hs, /if \(!feature\("local_stt"\) \|\| !localTier\(\) \|\| \(lang && !localLanguage\(lang\)\)\) return false;/);
+  assert.match(hs, /return cfg\.mode !== "cloud" \|\| !cfg\.key;/, "a spoken answer: the model unless the cloud is chosen (with a key)");
   assert.equal(L.localTier(), "");
   mem.set("localSttTier", "turbo");
   assert.equal(L.localTier(), "turbo");
@@ -107,18 +108,19 @@ test("a transcript made here says so, as the desktop's and the cloud's do", () =
 
 test("episodes, own files and reels go to the device when its model is there, and pick up after a reload", () => {
   const ts = read("mobile/src/js/transcribe-service.js");
-  assert.match(ts, /export const localOn = \(lang = settings\.study_language \|\| "ar"\) => feature\("local_stt"\) && !!localTier\(\) && !!localLanguage\(lang\)/);
+  assert.match(ts, /export const localOn = \(lang = settings\.study_language \|\| "ar"\) => feature\("local_stt"\) && sttConfig\(settings\)\.mode === "device"/,
+    "episodes go to the device only when This device is the choice");
   assert.match(ts, /const here = localOn\(language\);/);
   assert.match(ts, /here \? localModelLabel\(\) : sttModelLabel\(cfg\)/, "the transcript says how it was made");
   assert.match(ts, /streamMp3\(\{ first, fetchRange, hear, keep, saved, job, ctx, pieceSeconds: LOCAL_PIECE_SECONDS \}\)/, "two minutes at a time, each kept");
   assert.match(ts, /export async function resumeLocal\(\)/);
-  assert.match(read("mobile/src/js/app.js"), /resumeLocal\(\)\.catch/);
+  assert.match(read("mobile/src/js/app.js"), /keepDeviceChoice\(\)\.then\(resumeLocal\)\.catch/);
   const be = read("mobile/src/js/backend.js");
   assert.ok(!be.includes("cloud.cloudOn()"), "the backend asks whether this device transcribes at all (hereOn)");
   const reels = read("mobile/src/js/reels-phone.js");
   assert.match(reels, /if \(localOn\(study0\)\)/);
   assert.match(reels, /model: localModelLabel\(\)/);
-  assert.match(read("web/js/pages/library.js"), /if \(device && localTier\(\) && localLanguage\(studyLanguage\(\)\)\) return null;/);
+  assert.match(read("web/js/pages/library.js"), /if \(device && mode === "device" && localTier\(\) && localLanguage\(studyLanguage\(\)\)\) return null;/);
 });
 
 test("nothing hangs (Safari and browsers without fast graphics): WebGPU asked in the worker, a lost worker answers everyone", () => {
@@ -146,4 +148,27 @@ test("Safari's 7-day limit is said only in Safari's tab (not other browsers, not
   assert.ok(!safariEvicts(safariMac, false, false), "not the web app (the iPhone app)");
   assert.ok(!safariEvicts(chromeMac, true, false));
   assert.ok(!safariEvicts(chromeIphone, true, false));
+});
+
+test("three equal choices on the phone and in the web app; the choice decides the route, and a fallback says why", async () => {
+  const { sttConfig } = await import("../../web/js/stt.js");
+  assert.equal(sttConfig({ stt_mode: "device" }).mode, "device");
+  assert.equal(sttConfig({ stt_mode: "device" }).on, false, "the cloud isn't in use");
+  assert.equal(sttConfig({ stt_mode: "local" }).mode, "local");
+  assert.equal(sttConfig({ stt_mode: "cloud", stt_key_groq: "gsk_x" }).mode, "cloud");
+  assert.equal(sttConfig({}).mode, "local");
+  const setup = read("web/js/components/sttsetup.js");
+  assert.match(setup, /const three = phone && feature\("local_stt"\);/, "the computer keeps its two");
+  assert.match(setup, /value="device"/);
+  assert.match(setup, /Queue for my computer/);
+  assert.match(setup, /For a weaker phone or tablet: sent to your computer running Tamkeen, written there and synced back later\./);
+  assert.match(setup, /writes everything that needs a transcript/);
+  assert.match(setup, /if \(three\) \$\("#stt-device"\)\.hidden = cfg\.mode !== "device";/, "the sizes show under This device while it is chosen");
+  const ts = read("mobile/src/js/transcribe-service.js");
+  assert.match(ts, /export function deviceWhyNot\(/);
+  assert.match(ts, /new LeaveToComputer\(TOO_BIG_HERE\)/);
+  assert.match(ts, /new LeaveToComputer\("This file's sound couldn't be read on this device, so your computer will transcribe it\."\)/);
+  assert.match(read("mobile/src/js/backend.js"), /note: cloud\.deviceWhyNot\(\) \|\| "Your computer will transcribe these the next time it syncs\."/);
+  assert.match(ts, /export async function keepDeviceChoice\(\)/, "a v0.84 device with the model keeps using it");
+  assert.match(read("web/css/app.css"), /\.stt-who\.three \{ grid-template-columns: repeat\(3/);
 });

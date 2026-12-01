@@ -1,0 +1,13 @@
+e2b254c3	Isinusulat ng sariling modelo ng pakikinig ng Tamkeen ang mga podcast, sarili mong recording at video, reels at ang sinasabi mo sa Usapan, dito mismo sa device na ito: walang key, walang computer, at hindi umaalis ang tunog dito. Isang beses itong ida-download at mananatili hanggang alisin mo.
+97718f8c	Handa na: isinusulat na sa device na ito ang mga transcript at ang sinasabi mo sa Usapan.
+d4d443af	Ipila para sa computer ko
+fa5a6dd9	Ang device na ito
+421df00f	Ang sariling modelo ng pakikinig ng Tamkeen. Libre at pribado, at gumagana kahit offline kapag na-download na.
+1ebf0d8d	Para sa mas mahinang telepono o tablet: ipinapadala sa computer mong nagpapatakbo ng Tamkeen, isinusulat doon at ibinabalik sa sync mamaya.
+c5bc84b5	Ang pipiliin mo ang magsusulat ng lahat ng nangangailangan ng transcript: mga podcast at episode, sarili mong recording at video, reels, at ang sinasabi mo sa Usapan.
+376b3d15	Ang device na ito: tumatakbo rito ang modelo ng pakikinig ng Tamkeen (Whisper ng OpenAI), kaya walang ipinapadala kahit saan at walang naghihintay sa computer; kailangan nito ng isang download, at mas mabilis ang bagong telepono o computer. Ipila para sa computer ko: ang computer na nagpapatakbo ng Tamkeen ang magsusulat, at darating dito sa sync. Ang cloud provider ang magsusulat nang direkta mula sa teleponong ito, gamit ang sarili mong key.
+d71105ce	Kailangang i-download
+027b7f06	Hindi alam ng modelo ng pakikinig ng device na ito ang wikang ito, kaya ang computer mo ang magta-transcribe.
+5a6cca80	Hindi pa na-download ang modelo ng pakikinig (Settings → Pakikinig at mga transcript), kaya ang computer mo muna ang magta-transcribe ng mga ito.
+7048827c	Masyadong malaki ang file na iyan para isulat sa device na ito, kaya ang computer mo ang magta-transcribe.
+29172094	Hindi mabasa ang tunog ng file na ito sa device na ito, kaya ang computer mo ang magta-transcribe.

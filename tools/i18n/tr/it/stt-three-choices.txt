@@ -1,0 +1,13 @@
+e2b254c3	Il modello di ascolto di Tamkeen scrive podcast, le tue registrazioni e i tuoi video, i reel e quello che dici in Conversazione, qui su questo dispositivo: senza chiave, senza computer, e il suono non lo lascia mai. Si scarica una volta e resta finché non lo togli.
+97718f8c	Pronto: le trascrizioni e quello che dici in Conversazione ora vengono scritti su questo dispositivo.
+d4d443af	In coda per il mio computer
+fa5a6dd9	Questo dispositivo
+421df00f	Il modello di ascolto di Tamkeen. Gratuito e privato, e funziona offline una volta scaricato.
+1ebf0d8d	Per un telefono o tablet meno potente: inviato al tuo computer con Tamkeen, scritto lì e sincronizzato più tardi.
+c5bc84b5	Quello che scegli scrive tutto ciò che ha bisogno di una trascrizione: podcast ed episodi, le tue registrazioni e i tuoi video, i reel e quello che dici in Conversazione.
+376b3d15	Questo dispositivo: il modello di ascolto di Tamkeen (Whisper di OpenAI) gira qui, quindi non viene inviato nulla e nulla aspetta un computer; serve un download, e un telefono o computer recente è più veloce. In coda per il mio computer: il computer con Tamkeen le scrive e arrivano qui con la sincronizzazione. Un servizio cloud le scrive direttamente da questo telefono, con la tua chiave.
+d71105ce	Da scaricare
+027b7f06	Il modello di ascolto di questo dispositivo non conosce questa lingua, quindi la trascriverà il tuo computer.
+5a6cca80	Il modello di ascolto non è ancora scaricato (Impostazioni → Ascolto e trascrizioni), quindi nel frattempo li trascriverà il tuo computer.
+7048827c	Quel file è troppo grande da scrivere su questo dispositivo, quindi lo trascriverà il tuo computer.
+29172094	L'audio di questo file non è leggibile su questo dispositivo, quindi lo trascriverà il tuo computer.

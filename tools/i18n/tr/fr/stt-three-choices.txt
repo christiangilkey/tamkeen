@@ -1,0 +1,13 @@
+e2b254c3	Le modèle d'écoute de Tamkeen écrit les podcasts, vos propres enregistrements et vidéos, les reels et ce que vous dites dans Conversation, ici sur cet appareil : sans clé, sans ordinateur, et le son ne le quitte jamais. Il est téléchargé une fois et reste jusqu'à ce que vous le supprimiez.
+97718f8c	Prêt : les transcriptions et ce que vous dites dans Conversation sont désormais écrits sur cet appareil.
+d4d443af	En file pour mon ordinateur
+fa5a6dd9	Cet appareil
+421df00f	Le modèle d'écoute de Tamkeen. Gratuit et privé, il fonctionne hors ligne une fois téléchargé.
+1ebf0d8d	Pour un téléphone ou une tablette moins puissants : envoyé à votre ordinateur qui fait tourner Tamkeen, écrit là-bas puis synchronisé plus tard.
+c5bc84b5	Votre choix écrit tout ce qui a besoin d'une transcription : podcasts et épisodes, vos propres enregistrements et vidéos, reels, et ce que vous dites dans Conversation.
+376b3d15	Cet appareil : le modèle d'écoute de Tamkeen (Whisper d'OpenAI) tourne ici, rien n'est donc envoyé et rien n'attend un ordinateur ; il faut un téléchargement, et un téléphone ou un ordinateur récent va plus vite. En file pour mon ordinateur : l'ordinateur qui fait tourner Tamkeen les écrit et elles arrivent ici par synchronisation. Un service cloud les écrit directement depuis ce téléphone, avec votre propre clé.
+d71105ce	À télécharger
+027b7f06	Le modèle d'écoute de cet appareil ne connaît pas cette langue, votre ordinateur la transcrira donc.
+5a6cca80	Le modèle d'écoute n'est pas encore téléchargé (Réglages → Écoute et transcriptions), votre ordinateur transcrira donc ceux-ci en attendant.
+7048827c	Ce fichier est trop volumineux pour être écrit sur cet appareil, votre ordinateur le transcrira donc.
+29172094	Le son de ce fichier n'a pas pu être lu sur cet appareil, votre ordinateur le transcrira donc.

@@ -9450,8 +9450,8 @@
   "f": "web/js/components/localsttpanel.js"
  },
  {
-  "id": "727fdc30",
-  "k": "Tamkeen's own listening model writes down what you say in Conversation, with no key and no computer, and your voice never leaves this device. It is downloaded once and kept until you remove it.",
+  "id": "e2b254c3",
+  "k": "Tamkeen's own listening model writes down podcasts, your own recordings and videos, reels and what you say in Conversation, here on this device: no key, no computer, and the sound never leaves it. It is downloaded once and kept until you remove it.",
   "f": "web/js/components/localsttpanel.js"
  },
  {
@@ -9500,8 +9500,8 @@
   "f": "web/js/components/localsttpanel.js"
  },
  {
-  "id": "e0e0d2bf",
-  "k": "Ready: the next thing you say in Conversation is written down on this device.",
+  "id": "97718f8c",
+  "k": "Ready: transcripts and what you say in Conversation are now written down on this device.",
   "f": "web/js/components/localsttpanel.js"
  },
  {
@@ -10830,13 +10830,28 @@
   "f": "web/js/components/soundvolume.js"
  },
  {
-  "id": "095ba688",
-  "k": "My computer",
+  "id": "d4d443af",
+  "k": "Queue for my computer",
   "f": "web/js/components/sttsetup.js"
  },
  {
   "id": "4ccce6f4",
   "k": "This computer",
+  "f": "web/js/components/sttsetup.js"
+ },
+ {
+  "id": "fa5a6dd9",
+  "k": "This device",
+  "f": "web/js/components/sttsetup.js"
+ },
+ {
+  "id": "421df00f",
+  "k": "Tamkeen's own listening model. Free and private, and it works offline once downloaded.",
+  "f": "web/js/components/sttsetup.js"
+ },
+ {
+  "id": "1ebf0d8d",
+  "k": "For a weaker phone or tablet: sent to your computer running Tamkeen, written there and synced back later.",
   "f": "web/js/components/sttsetup.js"
  },
  {
@@ -10857,6 +10872,16 @@
  {
   "id": "51e5460e",
   "k": "No strong computer needed. A few cents an hour.",
+  "f": "web/js/components/sttsetup.js"
+ },
+ {
+  "id": "c5bc84b5",
+  "k": "The one you choose writes everything that needs a transcript: podcasts and episodes, your own recordings and videos, reels, and what you say in Conversation.",
+  "f": "web/js/components/sttsetup.js"
+ },
+ {
+  "id": "376b3d15",
+  "k": "This device: Tamkeen's own listening model (OpenAI's Whisper) runs here, so nothing is sent anywhere and nothing waits for a computer; it needs one download, and a recent phone or computer is fastest. Queue for my computer: the computer running Tamkeen writes them and they arrive here by sync. A cloud provider writes them straight from this phone, with your own key.",
   "f": "web/js/components/sttsetup.js"
  },
  {
@@ -10932,6 +10957,11 @@
  {
   "id": "965e5018",
   "k": "Needs a key",
+  "f": "web/js/components/sttsetup.js"
+ },
+ {
+  "id": "d71105ce",
+  "k": "Needs a download",
   "f": "web/js/components/sttsetup.js"
  },
  {
@@ -39805,6 +39835,16 @@
   "f": "mobile/src/js/sqlite-file.js"
  },
  {
+  "id": "027b7f06",
+  "k": "This device's listening model doesn't know this language, so your computer will transcribe it.",
+  "f": "mobile/src/js/transcribe-service.js"
+ },
+ {
+  "id": "5a6cca80",
+  "k": "The listening model isn't downloaded yet (Settings → Listening & transcripts), so your computer will transcribe these meanwhile.",
+  "f": "mobile/src/js/transcribe-service.js"
+ },
+ {
   "id": "02650201",
   "k": "Couldn't read the audio.",
   "f": "mobile/src/js/transcribe-service.js"
@@ -39855,6 +39895,11 @@
   "f": "mobile/src/js/transcribe-service.js"
  },
  {
+  "id": "7048827c",
+  "k": "That file is too large to write down on this device, so your computer will transcribe it.",
+  "f": "mobile/src/js/transcribe-service.js"
+ },
+ {
   "id": "64c13da9",
   "k": "less than a minute left",
   "f": "mobile/src/js/transcribe-service.js"
@@ -39870,8 +39915,8 @@
   "f": "mobile/src/js/transcribe-service.js"
  },
  {
-  "id": "139beecd",
-  "k": "This file's sound couldn't be read on this device. Your computer can transcribe it.",
+  "id": "29172094",
+  "k": "This file's sound couldn't be read on this device, so your computer will transcribe it.",
   "f": "mobile/src/js/transcribe-service.js"
  },
  {

@@ -650,7 +650,8 @@ const routes = [
     }
     for (const id of wanted) Object.assign(episodeOf(id), { transcribe_requested_at: now(), updated_at: now() });
     if (wanted.length) changed();
-    return { queued: wanted, note: "Your computer will transcribe these the next time it syncs.", ...(bisaya ? { computer_only: "ceb" } : {}) };
+    // ("This device" chosen but it can't here, e.g. the model not downloaded yet: said, not silently queued)
+    return { queued: wanted, note: cloud.deviceWhyNot() || "Your computer will transcribe these the next time it syncs.", ...(bisaya ? { computer_only: "ceb" } : {}) };
   }],
   ["POST", /^\/episodes\/([\w]+)\/cancel$/, (m) => {
     cloud.cancel(m[1]);

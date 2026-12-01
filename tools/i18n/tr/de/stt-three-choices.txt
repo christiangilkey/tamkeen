@@ -1,0 +1,13 @@
+e2b254c3	Tamkeens eigenes Hörmodell schreibt Podcasts, deine eigenen Aufnahmen und Videos, Reels und das, was du im Gespräch sagst, hier auf diesem Gerät auf: ohne Schlüssel, ohne Computer, und der Ton verlässt es nie. Es wird einmal heruntergeladen und bleibt, bis du es entfernst.
+97718f8c	Bereit: Transkripte und das, was du im Gespräch sagst, werden jetzt auf diesem Gerät aufgeschrieben.
+d4d443af	Für meinen Computer einreihen
+fa5a6dd9	Dieses Gerät
+421df00f	Tamkeens eigenes Hörmodell. Kostenlos und privat, und nach dem Download funktioniert es auch offline.
+1ebf0d8d	Für ein schwächeres Handy oder Tablet: an deinen Computer mit Tamkeen geschickt, dort aufgeschrieben und später zurück synchronisiert.
+c5bc84b5	Was du wählst, schreibt alles auf, was ein Transkript braucht: Podcasts und Folgen, deine eigenen Aufnahmen und Videos, Reels und das, was du im Gespräch sagst.
+376b3d15	Dieses Gerät: Tamkeens eigenes Hörmodell (Whisper von OpenAI) läuft hier, also wird nichts verschickt und nichts wartet auf einen Computer; es braucht einen Download, und ein neueres Handy oder ein neuerer Computer ist am schnellsten. Für meinen Computer einreihen: Der Computer mit Tamkeen schreibt sie, und sie kommen per Synchronisierung hierher. Ein Cloud-Anbieter schreibt sie direkt von diesem Handy aus, mit deinem eigenen Schlüssel.
+d71105ce	Download nötig
+027b7f06	Das Hörmodell dieses Geräts kennt diese Sprache nicht, daher transkribiert dein Computer sie.
+5a6cca80	Das Hörmodell ist noch nicht heruntergeladen (Einstellungen → Hören und Transkripte), daher transkribiert dein Computer diese vorerst.
+7048827c	Diese Datei ist zu groß, um sie auf diesem Gerät aufzuschreiben, daher transkribiert dein Computer sie.
+29172094	Der Ton dieser Datei konnte auf diesem Gerät nicht gelesen werden, daher transkribiert dein Computer sie.

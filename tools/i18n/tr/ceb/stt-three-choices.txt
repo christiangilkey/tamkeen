@@ -1,0 +1,13 @@
+e2b254c3	Ang kaugalingong modelo sa pagpaminaw sa Tamkeen magsulat sa mga podcast, imong kaugalingong recording ug video, reels ug ang imong isulti sa Panag-istorya, dinhi niini nga device: walay key, walay kompyuter, ug ang tingog dili mobiya niini. I-download kini kausa ug magpabilin hangtod nimo kuhaon.
+97718f8c	Andam na: ang mga transcript ug ang imong isulti sa Panag-istorya gisulat na niini nga device.
+d4d443af	Ipila para sa akong kompyuter
+fa5a6dd9	Kini nga device
+421df00f	Ang kaugalingong modelo sa pagpaminaw sa Tamkeen. Libre ug pribado, ug mogana bisan offline human ma-download.
+1ebf0d8d	Alang sa mas huyang nga telepono o tablet: ipadala sa imong kompyuter nga nagpadagan sa Tamkeen, isulat didto ug i-sync pabalik unya.
+c5bc84b5	Ang imong pilion magsulat sa tanan nga nagkinahanglan og transcript: mga podcast ug episode, imong kaugalingong recording ug video, reels, ug ang imong isulti sa Panag-istorya.
+376b3d15	Kini nga device: ang modelo sa pagpaminaw sa Tamkeen (Whisper sa OpenAI) modagan dinhi, busa walay ipadala bisan asa ug walay maghulat sa kompyuter; kinahanglan kini og usa ka download, ug mas paspas ang bag-ong telepono o kompyuter. Ipila para sa akong kompyuter: ang kompyuter nga nagpadagan sa Tamkeen magsulat niini ug moabot dinhi pinaagi sa sync. Ang cloud provider magsulat niini direkta gikan niini nga telepono, gamit ang imong key.
+d71105ce	Kinahanglan i-download
+027b7f06	Wala mahibalo ang modelo sa pagpaminaw niini nga device niini nga pinulongan, busa ang imong kompyuter ang mo-transcribe niini.
+5a6cca80	Wala pa ma-download ang modelo sa pagpaminaw (Settings → Pagpaminaw ug mga transcript), busa ang imong kompyuter una ang mo-transcribe niini.
+7048827c	Dako kaayo kana nga file aron isulat niini nga device, busa ang imong kompyuter ang mo-transcribe niini.
+29172094	Dili mabasa ang tingog niini nga file niini nga device, busa ang imong kompyuter ang mo-transcribe niini.

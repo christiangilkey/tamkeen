@@ -1,0 +1,13 @@
+e2b254c3	El modelo de escucha de Tamkeen escribe pódcasts, tus propias grabaciones y vídeos, reels y lo que dices en Conversación, aquí en este dispositivo: sin clave, sin ordenador, y el sonido nunca sale de él. Se descarga una vez y se queda hasta que lo quites.
+97718f8c	Listo: las transcripciones y lo que dices en Conversación ahora se escriben en este dispositivo.
+d4d443af	En cola para mi ordenador
+fa5a6dd9	Este dispositivo
+421df00f	El modelo de escucha de Tamkeen. Gratis y privado, y funciona sin conexión una vez descargado.
+1ebf0d8d	Para un teléfono o tableta menos potente: se envía a tu ordenador con Tamkeen, se escribe allí y vuelve sincronizado más tarde.
+c5bc84b5	Lo que elijas escribe todo lo que necesita transcripción: pódcasts y episodios, tus propias grabaciones y vídeos, reels y lo que dices en Conversación.
+376b3d15	Este dispositivo: el modelo de escucha de Tamkeen (Whisper de OpenAI) funciona aquí, así que no se envía nada y nada espera al ordenador; necesita una descarga, y un teléfono u ordenador reciente va más rápido. En cola para mi ordenador: el ordenador con Tamkeen las escribe y llegan aquí al sincronizar. Un proveedor en la nube las escribe directamente desde este teléfono, con tu propia clave.
+d71105ce	Falta descargar
+027b7f06	El modelo de escucha de este dispositivo no conoce este idioma, así que tu ordenador lo transcribirá.
+5a6cca80	El modelo de escucha aún no está descargado (Ajustes → Escucha y transcripciones), así que mientras tanto tu ordenador transcribirá estos.
+7048827c	Ese archivo es demasiado grande para escribirlo en este dispositivo, así que tu ordenador lo transcribirá.
+29172094	No se pudo leer el sonido de este archivo en este dispositivo, así que tu ordenador lo transcribirá.

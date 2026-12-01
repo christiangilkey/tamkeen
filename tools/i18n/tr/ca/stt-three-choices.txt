@@ -1,0 +1,13 @@
+e2b254c3	El model d'escolta de Tamkeen escriu pòdcasts, les teves gravacions i vídeos, reels i el que dius a Conversa, aquí en aquest dispositiu: sense clau, sense ordinador, i el so no en surt mai. Es descarrega un cop i s'hi queda fins que el treguis.
+97718f8c	A punt: les transcripcions i el que dius a Conversa ara s'escriuen en aquest dispositiu.
+d4d443af	En cua per al meu ordinador
+fa5a6dd9	Aquest dispositiu
+421df00f	El model d'escolta de Tamkeen. Gratuït i privat, i funciona sense connexió un cop descarregat.
+1ebf0d8d	Per a un telèfon o tauleta menys potent: s'envia al teu ordinador amb Tamkeen, s'hi escriu i torna sincronitzat més tard.
+c5bc84b5	El que triïs escriu tot el que necessita transcripció: pòdcasts i episodis, les teves gravacions i vídeos, reels i el que dius a Conversa.
+376b3d15	Aquest dispositiu: el model d'escolta de Tamkeen (Whisper d'OpenAI) funciona aquí, així que no s'envia res i res no espera l'ordinador; cal una descàrrega, i un telèfon o ordinador recent va més ràpid. En cua per al meu ordinador: l'ordinador amb Tamkeen les escriu i arriben aquí en sincronitzar. Un proveïdor al núvol les escriu directament des d'aquest telèfon, amb la teva clau.
+d71105ce	Cal descarregar
+027b7f06	El model d'escolta d'aquest dispositiu no coneix aquesta llengua, així que el teu ordinador ho transcriurà.
+5a6cca80	El model d'escolta encara no està descarregat (Configuració → Escolta i transcripcions), així que mentrestant el teu ordinador transcriurà aquests.
+7048827c	Aquest fitxer és massa gran per escriure'l en aquest dispositiu, així que el teu ordinador el transcriurà.
+29172094	No s'ha pogut llegir el so d'aquest fitxer en aquest dispositiu, així que el teu ordinador el transcriurà.

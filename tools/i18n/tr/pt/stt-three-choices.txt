@@ -1,0 +1,13 @@
+e2b254c3	O modelo de escuta do Tamkeen escreve podcasts, suas próprias gravações e vídeos, reels e o que você diz em Conversa, aqui neste aparelho: sem chave, sem computador, e o som nunca sai dele. Ele é baixado uma vez e fica até você removê-lo.
+97718f8c	Pronto: as transcrições e o que você diz em Conversa agora são escritos neste aparelho.
+d4d443af	Na fila do meu computador
+fa5a6dd9	Este aparelho
+421df00f	O modelo de escuta do Tamkeen. Grátis e privado, e funciona offline depois de baixado.
+1ebf0d8d	Para um celular ou tablet mais fraco: enviado ao seu computador com o Tamkeen, escrito lá e sincronizado de volta depois.
+c5bc84b5	O que você escolher escreve tudo o que precisa de transcrição: podcasts e episódios, suas próprias gravações e vídeos, reels e o que você diz em Conversa.
+376b3d15	Este aparelho: o modelo de escuta do Tamkeen (Whisper da OpenAI) roda aqui, então nada é enviado e nada espera um computador; precisa de um download, e um celular ou computador recente é mais rápido. Na fila do meu computador: o computador com o Tamkeen as escreve e elas chegam aqui pela sincronização. Um serviço na nuvem as escreve direto deste celular, com a sua chave.
+d71105ce	Precisa baixar
+027b7f06	O modelo de escuta deste aparelho não conhece este idioma, então seu computador vai transcrevê-lo.
+5a6cca80	O modelo de escuta ainda não foi baixado (Configurações → Escuta e transcrições), então seu computador vai transcrever estes enquanto isso.
+7048827c	Esse arquivo é grande demais para ser escrito neste aparelho, então seu computador vai transcrevê-lo.
+29172094	O som deste arquivo não pôde ser lido neste aparelho, então seu computador vai transcrevê-lo.

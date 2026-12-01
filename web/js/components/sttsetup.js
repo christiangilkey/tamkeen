@@ -16,6 +16,7 @@ import { OWN_MODEL_LANGUAGES, STT_KEY_GUIDES, STT_PROVIDERS, cleanSttKey, descri
          hoursPerDollar, knownSttModel, perHourText, sttConfig, sttKeyProvider } from "../stt.js";
 import { ownModelPanel } from "./ownmodel.js";
 import { localSttPanel } from "./localsttpanel.js";
+import { localTier } from "../localstt.js";
 import { feature } from "../prototype.js";
 import { showKeyHelp } from "./keyhelp.js";
 import { troubleshootButton } from "./troubleshoot.js";
@@ -35,18 +36,26 @@ export function sttSetup(section, { test, usage, onUsage, changed = () => {}, ow
   const cur = () => state.status.settings;
   const phone = platform !== "desktop";
   const here = phone ? "this phone" : "this computer";
-  const local = phone ? "My computer" : "This computer";
+  const local = phone ? "Queue for my computer" : "This computer";
+  // The phone and the web app choose between three (the owner, 2026-11-30): this device (Tamkeen's own Whisper,
+  // localstt.js), the computer (queued, written there and synced back) or a cloud provider. The computer has two.
+  const three = phone && feature("local_stt");
   section.classList.add("stt-card");
   section.innerHTML = `
     <div class="stt-top"><h2>Who writes the transcripts</h2><span id="stt-tag"></span></div>
-    <div class="stt-who" role="radiogroup" aria-label="Who writes the transcripts" data-find="who">
+    <div class="stt-who${three ? " three" : ""}" role="radiogroup" aria-label="Who writes the transcripts" data-find="who">
+      ${three ? `<label class="stt-choice"><input type="radio" name="stt-mode" value="device">
+        <span class="stt-choice-ico">${icon("mic", 26)}</span>
+        <strong>This device</strong><span class="stt-choice-line">Tamkeen's own listening model. Free and private, and it works offline once downloaded.</span></label>` : ""}
       <label class="stt-choice"><input type="radio" name="stt-mode" value="local">
         <span class="stt-choice-ico">${icon("computer", 26)}</span>
-        <strong>${local}</strong><span class="stt-choice-line">${phone ? "Free. Transcripts arrive when it next syncs." : "Free. Uses the model chosen below."}</span></label>
+        <strong>${local}</strong><span class="stt-choice-line">${three ? "For a weaker phone or tablet: sent to your computer running Tamkeen, written there and synced back later."
+          : phone ? "Free. Transcripts arrive when it next syncs." : "Free. Uses the model chosen below."}</span></label>
       <label class="stt-choice"><input type="radio" name="stt-mode" value="cloud">
         <span class="stt-choice-ico">${icon("cloud", 26)}</span>
         <strong>A cloud provider</strong><span class="stt-choice-line">${phone ? "Starts at once, on this phone. A few cents an hour." : "No strong computer needed. A few cents an hour."}</span></label>
     </div>
+    ${three ? `<p class="stt-what">The one you choose writes everything that needs a transcript: podcasts and episodes, your own recordings and videos, reels, and what you say in Conversation.</p>` : ""}
     <div id="stt-own"></div>
     <div id="stt-device" hidden></div>
     <div class="stt-cloud" id="stt-fields">
@@ -81,7 +90,9 @@ export function sttSetup(section, { test, usage, onUsage, changed = () => {}, ow
       </div></details>
     </div>
     <div class="stt-folds">
-      <details class="set-info"><summary>How it works</summary><p>${phone
+      <details class="set-info"><summary>How it works</summary><p>${three
+        ? "This device: Tamkeen's own listening model (OpenAI's Whisper) runs here, so nothing is sent anywhere and nothing waits for a computer; it needs one download, and a recent phone or computer is fastest. Queue for my computer: the computer running Tamkeen writes them and they arrive here by sync. A cloud provider writes them straight from this phone, with your own key."
+        : phone
         ? "Normally your computer writes the transcripts and they arrive here by sync. A cloud provider can write them instead, straight from this phone, so nothing waits for the computer."
         : "Writing a transcript needs a strong computer, most of all for Arabic. If yours is slow, a cloud provider can write the transcripts instead."}
         You use your own key and pay them directly, a few cents per hour of audio.</p></details>
@@ -106,9 +117,13 @@ export function sttSetup(section, { test, usage, onUsage, changed = () => {}, ow
       r.disabled = cfg.blocked && r.value === "cloud"; // (a language with a model of its own: see paintOwn)
     });
     $("#stt-fields").hidden = !cloud;
+    // "This device": its sizes, download, measured speed and Remove, under the tiles while it is chosen
+    if (three) $("#stt-device").hidden = cfg.mode !== "device";
     const tag = $("#stt-tag");
-    tag.className = refused && cloud ? "req-tag" : cfg.on ? "pill done" : cloud ? "req-tag" : "pill";
-    tag.textContent = cfg.blocked ? "Off for this language" : refused && cloud ? "Key not working" : cfg.on ? "✓ In use" : cloud ? "Needs a key" : "Optional";
+    const device = three && cfg.mode === "device", got = device && !!localTier();
+    tag.className = refused && cloud ? "req-tag" : cfg.on || got ? "pill done" : cloud || device ? "req-tag" : "pill";
+    tag.textContent = cfg.blocked && !device ? "Off for this language" : refused && cloud ? "Key not working" : cfg.on || got ? "✓ In use"
+      : cloud ? "Needs a key" : device ? "Needs a download" : "Optional";
     const info = STT_PROVIDERS[prov()];
     const has = !!cur()[`stt_key_${prov()}`] || borrowed();
     $("#stt-keyrow").classList.toggle("need", cloud && (!has || refused));
@@ -278,10 +293,7 @@ export function sttSetup(section, { test, usage, onUsage, changed = () => {}, ow
 
   // Tamkeen's own listening model on this device (prototype local_stt): the phone and the web app only.
   let offDevice = () => {};
-  if (phone && feature("local_stt")) {
-    $("#stt-device").hidden = false;
-    offDevice = localSttPanel($("#stt-device"), cur().study_language);
-  }
+  if (three) offDevice = localSttPanel($("#stt-device"), cur().study_language, { changed: paintState });
 
   /** Call when the page goes away. */
   return () => {
