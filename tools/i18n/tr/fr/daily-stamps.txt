@@ -40,3 +40,7 @@ c5c4d496	Les coffres ne sont jamais vendus, et rien de ce qu'ils contiennent n'a
 e7a5949b	Tu as {0} bobines. Les coffres en donnent ; un doublon en donne plus.
 09c51a8c	{0} · {1} bobines
 a405e5ec	{0} est à toi.
+# the daily join moment (stamps-ui.joinMoment)
+39a9369e	Ton tampon du jour
+ee02dbd6	Jour {0} sur 7
+775cc35c	Touche pour fermer

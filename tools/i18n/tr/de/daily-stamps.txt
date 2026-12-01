@@ -40,3 +40,7 @@ c5c4d496	Truhen werden nie verkauft, und nichts darin hilft im Kampf.
 e7a5949b	Du hast {0} Spulen. Truhen bringen sie; ein Doppel bringt mehr.
 09c51a8c	{0} · {1} Spulen
 a405e5ec	{0} gehört dir.
+# the daily join moment (stamps-ui.joinMoment)
+39a9369e	Dein Tagesstempel
+ee02dbd6	Tag {0} von 7
+775cc35c	Zum Schließen tippen

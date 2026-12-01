@@ -40,3 +40,7 @@ c5c4d496	Dili gyud gibaligya ang mga baul, ug walay sulod niini nga makatabang s
 e7a5949b	Naa kay {0} ka karete. Ang mga baul maghatag niini; mas daghan ang parehas.
 09c51a8c	{0} · {1} ka karete
 a405e5ec	Imo na ang {0}.
+# the daily join moment (stamps-ui.joinMoment)
+39a9369e	Imong selyo karong adlawa
+ee02dbd6	Adlaw {0} sa 7
+775cc35c	I-tap aron isira

@@ -1,0 +1,42 @@
+# stamp_tool: the rubber stamp that presses today's stamp in the daily join moment (prototype daily_stamps; planned by hand
+# to game/ART-STYLE.md: PLANK wood, a GOLD band, CLOTH rubber, one outline outside only, light from the top left)
+SIZE 16 20
+O=#120c18
+1=#2e1c14
+2=#46291a
+3=#5e3a22
+4=#7a4e2c
+5=#966636
+6=#b28048
+7=#cc9e62
+8=#e2bc84
+g=#8a5c16
+h=#b48420
+i=#d8aa30
+j=#f0cc4a
+a=#4c0c1e
+b=#6c1424
+c=#8c1c2a
+d=#ac2a30
+e=#c8443a
+f=#de6a50
+.....OOOOOO.....
+....O876654O....
+...O87765543O...
+...O77655432O...
+...O66554321O...
+....O543321O....
+.....O6543O.....
+.....O6532O.....
+..OOOO6532OOOO..
+.O877776665554O.
+.O766655544432O.
+.O655545443322O.
+.O645554433321O.
+.OjjiihhiihhggO.
+.O544434333221O.
+.O433323322211O.
+.OffeeddeddccbO.
+.OeedddcdccbbaO.
+..OOOOOOOOOOOO..
+................

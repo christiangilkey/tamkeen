@@ -40,3 +40,7 @@ c5c4d496	Baús nunca são vendidos, e nada dentro deles ajuda numa batalha.
 e7a5949b	Você tem {0} carretéis. Os baús dão carretéis; um repetido dá mais.
 09c51a8c	{0} · {1} carretéis
 a405e5ec	{0} é seu.
+# the daily join moment (stamps-ui.joinMoment)
+39a9369e	Seu carimbo do dia
+ee02dbd6	Dia {0} de 7
+775cc35c	Toque para fechar

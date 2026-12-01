@@ -26750,6 +26750,21 @@
   "f": "web/js/game/stamps-ui.js"
  },
  {
+  "id": "39a9369e",
+  "k": "Your daily stamp",
+  "f": "web/js/game/stamps-ui.js"
+ },
+ {
+  "id": "ee02dbd6",
+  "k": "Day {0} of 7",
+  "f": "web/js/game/stamps-ui.js"
+ },
+ {
+  "id": "775cc35c",
+  "k": "Tap to close",
+  "f": "web/js/game/stamps-ui.js"
+ },
+ {
   "id": "ce6ebac2",
   "k": "Tap to skip",
   "f": "web/js/game/stamps-ui.js"

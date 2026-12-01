@@ -40,3 +40,7 @@ c5c4d496	宝箱从不出售，里面的东西也不会在战斗中帮忙。
 e7a5949b	你有 {0} 个线轴。宝箱会给；重复的给得更多。
 09c51a8c	{0} · {1} 个线轴
 a405e5ec	{0}归你了。
+# the daily join moment (stamps-ui.joinMoment)
+39a9369e	你今天的印章
+ee02dbd6	第 {0} 天，共 7 天
+775cc35c	点击关闭

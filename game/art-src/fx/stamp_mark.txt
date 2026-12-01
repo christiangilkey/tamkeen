@@ -1,0 +1,25 @@
+# stamp_mark: the inked stamp a day gets (a ring with a star, worn in places like real rubber-stamp ink), on the week's
+# loop in the daily join moment and on the stamp card (prototype daily_stamps; planned by hand, CLOTH ramp, no outline:
+# it is ink on the tile)
+SIZE 16 16
+3=#6c1424
+4=#8c1c2a
+5=#ac2a30
+6=#c8443a
+7=#de6a50
+.....5465.5.....
+...6655455554...
+..665......545..
+.65..........54.
+.6.....55....45.
+65.....65.....54
+66..65656554..45
+65...655554...4.
+56....5545....44
+55...545.54...45
+.5...54..44...44
+.54.54....44.43.
+.55..........43.
+..554......443..
+...5545444433...
+.....45.443.....

@@ -40,3 +40,7 @@ c5c4d496	Els cofres no es venen mai, i res del que porten ajuda en una batalla.
 e7a5949b	Tens {0} rodets. Te'ls donen els cofres; un repetit en dona més.
 09c51a8c	{0} · {1} rodets
 a405e5ec	{0} és teu.
+# the daily join moment (stamps-ui.joinMoment)
+39a9369e	El teu segell del dia
+ee02dbd6	Dia {0} de 7
+775cc35c	Toca per tancar

@@ -40,3 +40,7 @@ c5c4d496	I forzieri non si vendono mai, e niente al loro interno aiuta in battag
 e7a5949b	Hai {0} rocchetti. Li danno i forzieri; un doppione ne dà di più.
 09c51a8c	{0} · {1} rocchetti
 a405e5ec	{0} è tuo.
+# the daily join moment (stamps-ui.joinMoment)
+39a9369e	Il tuo timbro del giorno
+ee02dbd6	Giorno {0} di 7
+775cc35c	Tocca per chiudere

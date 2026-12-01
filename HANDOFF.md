@@ -11496,6 +11496,16 @@ rarity is complete, then spools; D6 A the month's own piece, back the next year 
   and Keepsake chests" (classes `st-`). **Rarity marks**: `screenparts.tile({rarity})` / `rarityMark` puts a small
   diamond in the rarity's colour in the tile's corner (`.gs-tile-rar`) in the tailor's shop, the bag, the wardrobe
   and the cottage's tray and Dory's stall, only while `daily_stamps` is on.
+- **The daily join moment** (the owner, 2026-11-30: "The current week's loop should pop up immediately when the player
+  joins ... an animation with just the loop ... satisfying looking"; his verdict on the film: "great"): the first open
+  of the day makes the day's stamp itself (`mountStamps`, once no other box is open) and plays `joinMoment`: only the
+  week's seven days on the dimmed page, the earlier ones already stamped; the rubber stamp comes in over today, winds
+  up and slams down (a burst, sparks, the row thumps, a thunk and a chime); today's gift pops up; on day 7 the chest
+  at the end bobs and opens in `revealChest`. It closes by itself (about 3 s) or on a tap; a tap skips to the end;
+  Escape / the controller's B closes; reduced motion shows the end at once. CSS "the daily join moment" (`.st-join`,
+  `.st-tool`, `.st-burst`, `.st-spark`). Art drawn in Aseprite from hand plans: `game/art-src/fx/stamp_tool`,
+  `stamp_mark` (also on the card's stamped days) and `stamp_burst` (`.txt` plan + `.aseprite`), exports in
+  `web/game-art/fx/`. Films: side-session notes `daily-join-*.gif`.
 - **Art**: the chest's three frames (closed, light at the seam, open) drawn in Aseprite through the MCP from the
   dungeon's `prop_chest.png`: `game/art-src/fx/keepsake_chest.aseprite`, grids in `keepsake_chest_frames.py`, export
   `web/game-art/fx/keepsake_chest.png` (48 x 20). The light pixels are recoloured per rarity in the page.
