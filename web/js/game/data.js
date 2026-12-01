@@ -429,8 +429,8 @@ export const MOVES = [
   shop("focus_beam", "Focus Beam", "strike", 50, 85, { own: true, proto: "move_variety" }),
   // The rebalanced moves' two jumps (prototype "battle_moves_v2"): up out of reach of shots and beams, then down on the
   // other creature, or an orb thrown from the top of the jump.
-  shop("leap", "Leap", "strike", 50, 80, { own: true, proto: "battle_moves_v2" }),
-  shop("sky_orb", "Sky Orb", "strike", 50, 90, { own: true, proto: "battle_moves_v2" }),
+  { ...shop("leap", "Leap", "strike", 50, 80, { own: true, proto: "battle_moves_v2" }), icon: null }, // (their own icons: icon/move/<id>.png)
+  { ...shop("sky_orb", "Sky Orb", "strike", 50, 90, { own: true, proto: "battle_moves_v2" }), icon: null },
 ];
 export const moveById = (id) => MOVES.find((m) => m.id === id) || MOVES[0];
 /** The art file of a move's icon (moves bought in the shop may use their style's icon). */
