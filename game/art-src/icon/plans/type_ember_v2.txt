@@ -1,0 +1,26 @@
+# type_ember_v2 (planned by hand in game/art-src/icon/plans/items_v2.py)
+SIZE 16 16
+A=#120c18
+B=#8c1c2a
+C=#ac2a30
+D=#c8443a
+E=#de6a50
+F=#f8c868
+G=#fff0b8
+H=#fffbe8
+........A.......
+.......AEA......
+......ADEEA.....
+......AEEDCAA...
+.....ADEEDDADA..
+....AEDCDDDDDA..
+..A.ADCCDDDDDDA.
+.AEAADDDDDDCCCA.
+.AEEADCDHDCCCCA.
+.ADCEDDHHGBBCCA.
+.ADDCDHGHFGBCA..
+..ADDDGGHGFCBA..
+..ADDDFGGFFCCA..
+...ADDCGFFCCA...
+....AACCCCAA....
+......AAAA......

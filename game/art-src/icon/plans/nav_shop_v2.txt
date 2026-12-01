@@ -1,0 +1,31 @@
+# nav_shop_v2 (planned by hand in game/art-src/icon/plans/items_v2.py)
+SIZE 16 16
+A=#120c18
+B=#727282
+C=#9496a2
+D=#a01e24
+E=#b48420
+F=#bcbec6
+G=#d0342e
+H=#d8aa30
+I=#f0604a
+J=#f0cc4a
+K=#fce47c
+L=#ffa088
+M=#fff6c0
+.....AAAAAA.....
+....AFBCBCCA....
+...ACAAAAAACA...
+...ACA....ABA...
+...ABAAAAAABA...
+..ALILIIILLIIA..
+..AILLLLLLIIIA..
+.ALLLLILIIILGIA.
+.ALLLIMKKJIIIIA.
+.ALLIIKIIHIIGGA.
+.AGLIIJHHEGGGGA.
+.ALLIIIIGGGGGDA.
+AIGIIIDGGGGGGDDA
+AIIGDGGGGGGGDDDA
+.AAAAAAAAAAAAAA.
+................

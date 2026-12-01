@@ -1,0 +1,27 @@
+# type_stone_v2 (planned by hand in game/art-src/icon/plans/items_v2.py)
+SIZE 16 16
+A=#120c18
+B=#463a4e
+C=#5a4c60
+D=#706070
+E=#8a7a86
+F=#a8989e
+G=#b4e6de
+H=#c8b8b4
+I=#f0fff8
+.......AA.......
+.....AAHFAA.....
+...AAHFEFFFAA...
+..AHHFHHHFDEEA..
+.AHFEHHHFEEEEEA.
+.AHFFFFFEEEEEEA.
+.AFFFEEDEBEEEDA.
+.AFFFFEEEEBCDDA.
+.AFFFEDEEEBDDDA.
+.AFDFEEEEDCCDDA.
+.AEEDEDGICDCDCA.
+.AEEEEDDDDDDBCA.
+..AEEEDCDDDCCA..
+...AADDDDDCAA...
+.....AADDAA.....
+.......AA.......

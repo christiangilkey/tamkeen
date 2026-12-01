@@ -1,0 +1,28 @@
+# stat_def_v2 (planned by hand in game/art-src/icon/plans/items_v2.py)
+SIZE 16 16
+A=#120c18
+B=#3e3e4e
+C=#565666
+D=#727282
+E=#9496a2
+F=#bcbec6
+G=#d8aa30
+H=#f0cc4a
+I=#fce47c
+J=#fff6c0
+................
+..AAAAAAAAAAAA..
+.AEFFFEDEEEEEDA.
+.AFFFEFFEFDECDA.
+.AFEFFFFFEEEDDA.
+.AEFFFFEDFDDCDA.
+.AEDFFFJIEDEDBA.
+.AEEEEEHGEDDBCA.
+.AEEFDEEDCDDCCA.
+..ADDEEECDDCCA..
+...ADDDDCDCCA...
+....ADCDDCCA....
+.....ABCCCA.....
+......ACCA......
+.......AA.......
+................
