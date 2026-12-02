@@ -22,10 +22,15 @@ test("Add words and Ask by voice are icons beside ⋯", () => {
   assert.match(vocab, /\$\{top \? `<button type="button" class="icon vocab-more" id="add-words"[^`]*aria-label="Add words">\$\{icon\("plus", 24\)\}<\/button>\s*<button type="button" class="icon vocab-more" id="ask-voice"[^`]*aria-label="Ask by voice">\$\{icon\("mic", 24\)\}<\/button>` : ""\}\s*<button type="button" class="icon vocab-more" id="more"/);
 });
 
-test("one strip: a ring for today, the counts large, the goal small, Start", () => {
+test("one strip: the counts large, the goal small, Start, and a thin bar along its bottom for today", () => {
   assert.match(strip, /main\.innerHTML = count\(view\.fresh, "new"\) \+ count\(view\.due, "due"\);/);
   assert.match(strip, /sub\.append\(span\(`Goal \$\{g\.pct\}%`\)\); if \(g\.left\) sub\.append\(span\(g\.left\)\);/);
-  assert.match(strip, /const share = total \? done \/ total : 1;/, "the ring: today's cards done, full when nothing is left");
+  assert.match(strip, /const share = total \? done \/ total : 1;/, "the bar: today's cards done, full when nothing is left");
+  // (the owner's pick of three, 2026-12-02: "1 b": a thin bar, not a ring or numbers only)
+  assert.ok(strip.includes(`<span class="vs-bar" aria-hidden="true"><i></i></span>`));
+  assert.doesNotMatch(strip, /vs-ring/);
+  assert.ok(css.includes(".vs-bar i { position: absolute; inset-block: 0; inset-inline-start: 0; width: calc(var(--vs-p, 0) * 1%); background: var(--teal); }"));
+  assert.ok(css.includes(".vstrip:not(.due):not(.fresh) .vs-bar { display: none; }"), "no bar when all is done");
   assert.match(strip, /<button type="button" class="vs-go" id="\$\{goId\}"><\/button>/, "its Start is the page's Review button");
   assert.match(vocab, /if \(top\) \$\("\.review-banner"\)\.id = "review-box";/, "(and the box it stands for gives up the id)");
   // it keeps the Review box's colours

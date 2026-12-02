@@ -1170,7 +1170,7 @@ export async function render(view) {
     { target: "#review", title: "Review",
       text: "Your saved words as flashcards. It shows how many are due today and how many are new: press it to start." },
     ...(top ? [{ target: "#vstrip .vs-info", title: "Your progress",
-      text: "The ring fills as you finish today's cards. Tap here for today's numbers, your long-term goal and a calendar of your reviews." }] : [
+      text: "The thin bar along its bottom fills as you finish today's cards. Tap here for today's numbers, your long-term goal and a calendar of your reviews." }] : [
     { target: "#goal", title: "Daily goal", text: "How many new words you want to learn each day. Change it here." },
     { target: "#longgoal", title: "Long-term goal",
       text: "A goal for the next month or three. It shows the pace still needed, and a missed day just spreads the rest out." },

@@ -1,6 +1,6 @@
 # The Vocab page's strip (prototype vocab_top: review/vocabstrip.js and pages/vocab.js, 2026-12-01).
 c841b2c6	Pagdugang og mga pulong: i-type, i-paste o i-scan ang bag-ong mga pulong
 44a680df	Imong pag-uswag
-9c89ba22	Mapuno ang lingin samtang mahuman nimo ang mga kard karong adlawa. Pindota dinhi aron makita ang mga numero karong adlawa, ang imong dugay nga tumong ug kalendaryo sa imong mga review.
+66ae3c6d	Mapuno ang nipis nga bar sa ubos samtang mahuman nimo ang mga kard karong adlawa. Pindota dinhi aron makita ang mga numero karong adlawa, ang imong dugay nga tumong ug kalendaryo sa imong mga review.
 b5d0e253	Tumong {0}%
 4660a517	Karong adlawa: bag-ong mga pulong {0} sa {1}, mga review {2} sa {3}. Ablihi ang mga numero karong adlawa, ang imong tumong ug ang kalendaryo sa mga review

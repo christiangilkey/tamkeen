@@ -1,7 +1,8 @@
 // The top of the Vocab page in one strip (prototype "vocab_top"; the owner, 2026-12-01: "I feel like this looks too
 // overwhelming, and it doesn't show the words quick enough with the folders ... a lot of these things can be made
 // smaller or indicated in a more effective way"). The Review box, today's bar and the long-term goal become one line:
-// a ring for how much of today is done, "3 new · 0 due" with the numbers large, the goal small under it, and Start.
+// "3 new · 0 due" with the numbers large, the goal small under it, Start, and along the strip's bottom a thin bar for how
+// much of today is done (the owner's pick of three, 2026-12-02: "1 b": a thin bar, not a ring or numbers only).
 // The strip keeps the Review box's colours (teal when cards are due, a softer plum when only new words are, a dashed
 // outline when all is done: review.css). A tap on it opens the rest in a sheet: today's bar (where "new words a day"
 // changes), the goal with its pace and week, and the review calendar. The page fills in what to show (pages/vocab.js
@@ -26,10 +27,10 @@ export function vocabStrip(root, { goId = "review", onChange = () => {} } = {}) 
   root.classList.add("vstrip");
   root.innerHTML = `
     <button type="button" class="vs-info" aria-haspopup="dialog">
-      <span class="vs-ring" aria-hidden="true"><svg viewBox="0 0 44 44"><circle class="vs-track" cx="22" cy="22" r="19"/><circle class="vs-done" cx="22" cy="22" r="19" pathLength="100"/></svg></span>
       <span class="vs-text"><span class="vs-main"></span><span class="vs-sub"></span></span>
     </button>
-    <button type="button" class="vs-go" id="${goId}"></button>`;
+    <button type="button" class="vs-go" id="${goId}"></button>
+    <span class="vs-bar" aria-hidden="true"><i></i></span>`;
   const $ = (s) => root.querySelector(s);
   const info = $(".vs-info"), go = $(".vs-go");
   let last = null;   // the view drawn last (the sheet draws from it too)
@@ -64,7 +65,7 @@ export function vocabStrip(root, { goId = "review", onChange = () => {} } = {}) 
       if (g) { sub.append(span(`Goal ${g.pct}%`)); if (g.left) sub.append(span(g.left)); }
     }
     sub.hidden = !sub.childElementCount;
-    // The ring: how much of today's cards (new and reviews) is done; full when there is nothing left to do.
+    // The bar: how much of today's cards (new and reviews) is done; full when there is nothing left to do.
     const t = today(view.all, states(view.log), dayNumber(), newPerDay());
     const total = t.newTarget + t.revTarget, done = t.newDone + t.revDone;
     const share = total ? done / total : 1;
