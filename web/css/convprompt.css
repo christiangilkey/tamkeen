@@ -29,6 +29,11 @@
 .cp-site { display: inline-flex; align-items: center; gap: var(--s-8); min-height: 44px; padding-inline: var(--s-16); font-weight: 600; text-decoration: none; }
 .cp-site .ic { color: var(--ink-2); }
 
+/* ---------- the words saved in the chat, back into Tamkeen ---------- */
+.cp-back { margin-top: var(--s-16); text-align: center; }
+.cp-paste { display: flex; align-items: center; justify-content: center; gap: var(--s-8); width: 100%; min-height: 48px; font-size: var(--fs-16); font-weight: 600; white-space: normal; }
+.cp-paste .ic { color: var(--ink-2); flex: none; }
+
 /* ---------- the choices ---------- */
 .cp-choices { margin-top: var(--s-32); }
 .cp-field + .cp-field { margin-top: var(--s-24); }

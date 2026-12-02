@@ -1,0 +1,6 @@
+# Words saved in an AI chat, pasted back into Add words (prototype converse_prompts; web/js/components/convpromptpanel.js).
+fff4c950	Wörter aus deinem Chat
+ed933e5e	Wörter aus deinem Chat einfügen
+215b3a31	Schick im Chat „save“ und ein Wort, um es zu behalten, dann „export“. Kopiere die Liste der KI und tippe hier.
+6cb91790	Füge die Liste der KI in das Feld ein: Sie beginnt mit TAMKEEN WORDS.
+c2b01b53	Um ein Wort zu behalten, schick „save“ und das Wort. Schick „export“ für die Liste, kopiere sie und tippe auf „Wörter aus deinem Chat einfügen“.

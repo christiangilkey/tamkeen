@@ -7,13 +7,15 @@
 // web app; "Open in" is an ordinary link to the provider's own chat page (a new tab, the system browser on the desktop
 // app, the browser or the provider's app on a phone), after the prompt is copied.
 
-import { api, buzz, h, toast } from "../app.js";
+import { api, buzz, h, readClipboard, toast } from "../app.js";
 import { icon } from "../icons.js";
 import { UI_LANGUAGES, t, uiLanguage } from "../i18n.js";
 import { langInfo } from "../languages.js";
 import { copyText } from "../review/cardtools.js";
 import { sortFolders } from "../review/vocabedit.js";
 import { openModal } from "./modal.js";
+import { openWordBuilder } from "./wordbuilder.js";
+import { chatClipboard } from "../chatwords.js";
 import { LEVELS, TASKS, levelInfo, scenario } from "../conversedata.js";
 import { VARIETY_KEY } from "../coursedata.js";
 import { AI_SITES, ARABIC_VARIETIES, INTERVIEW, SPANISH_VARIETIES, TOPICS, buildPrompt, opiForm, opiItems, settle, summaryOf } from "../convprompt.js";
@@ -49,6 +51,10 @@ export function convPromptPanel(box, lang) {
       <button type="button" class="linkish cp-more" aria-expanded="false">Show the whole prompt</button>
       <button type="button" class="primary cp-copy"><span class="cp-copy-ico" aria-hidden="true">${icon("copy", 20)}</span><span class="cp-copy-label">Copy prompt</span></button>
       <div class="cp-open"><span class="cp-open-label">Copy and open</span><div class="cp-sites"></div></div>
+    </section>
+    <section class="cp-back" aria-label="Words from your chat">
+      <button type="button" class="cp-paste">${icon("import", 20)}<span>Paste words from your chat</span></button>
+      <p class="cp-note">In the chat, send “save” and a word to keep it, then “export”. Copy the AI's list and tap here.</p>
     </section>
     <section class="cp-choices">
       <div class="cp-field">
@@ -116,6 +122,7 @@ export function convPromptPanel(box, lang) {
     $(".cp-sites").append(a);
   }
   $(".cp-how").onclick = howItWorks;
+  $(".cp-paste").onclick = pasteWords;
 
   // ----- the choices -----
   for (const b of page.querySelectorAll(".cp-mode")) b.onclick = () => { choice = settle({ ...choice, mode: b.dataset.mode }, lang); changed(); };
@@ -240,6 +247,36 @@ export function convPromptPanel(box, lang) {
     m.body.append(body);
   }
 
+  // ----- the words saved in the chat, back into Tamkeen: Add words' "Paste a list", looked over there -----
+  /** The folder they go in: the one chosen for Free conversation, else "Conversation" (made the first time). */
+  async function wordsFolder() {
+    const list = await loadFolders();
+    if (choice.mode === "free" && folder && list.some((f) => f.uid === folder)) return folder;
+    const name = t("Conversation");
+    const had = list.find((f) => f.name === name || f.name === "Conversation");
+    if (had) return had.uid;
+    try {
+      const made = await api("/vocab/folders", { method: "POST", body: { name, language: lang } });
+      folders = sortFolders([...list, made]);
+      return made.uid;
+    } catch { return ""; }
+  }
+  async function pasteWords() {
+    const btn = $(".cp-paste");
+    if (btn.disabled) return;
+    btn.disabled = true;
+    try {
+      const [paste, where, saved] = await Promise.all([chatClipboard(readClipboard), wordsFolder(), api("/vocab").catch(() => [])]);
+      if (closed) return;
+      openWordBuilder({
+        mode: "paste", paste, folder: where, folders: folders || [],
+        existing: () => (Array.isArray(saved) ? saved : []),
+        onFolder: (f) => { if (folders && !folders.some((x) => x.uid === f.uid)) folders = sortFolders([...folders, f]); },
+      });
+      if (!paste) toast(t("Paste the AI's list into the box: it starts with TAMKEEN WORDS."), { timeout: 5000 });
+    } finally { btn.disabled = false; }
+  }
+
   function howItWorks() {
     const m = openModal({ title: t("How it works") });
     const body = h(`<div class="cp-sheet"><ol class="cp-steps">
@@ -247,6 +284,7 @@ export function convPromptPanel(box, lang) {
       <li>Tap Copy prompt, or open your AI straight away: the prompt is copied on the same tap.</li>
       <li>Paste it into the AI's chat and send it. Then talk, by typing or speaking.</li>
       <li>Stuck? Send “?” for a hint. Send “end” for your feedback.</li>
+      <li>To keep a word, send “save” and the word. Send “export” for the list, copy it, and tap Paste words from your chat.</li>
     </ol><p class="cp-note">Your words go only to the AI you choose, under its own terms. Tamkeen sends nothing.</p></div>`);
     m.body.append(body);
   }

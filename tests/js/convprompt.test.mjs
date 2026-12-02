@@ -30,7 +30,7 @@ test("free conversation: the topic, the folder's words with their meanings, the 
   assert.match(p, /HOW TO CORRECT ME/, "kind corrections after each message");
   assert.match(p, /written in German, kindly and briefly/);
   assert.match(p, /starting with any of my words I got wrong or never managed to use/);
-  assert.ok(!/TAMKEEN|paste it into my learning app/.test(p), "nothing to paste back: the feedback is read");
+  assert.ok(!/^ME: |paste it into my learning app/m.test(p), "no paste-back block: the feedback is read");
   assert.match(p, /Begin now: greet me and open the topic/);
 });
 
@@ -70,7 +70,7 @@ test("OPI practice, one task: every task at every level is a whole prompt with i
       for (const g of s.goals) assert.ok(p.includes(g), `${id}: goal "${g}"`);
       assert.match(p, /written in Japanese, kindly and briefly/, `${id}: feedback`);
       assert.match(p, /Say which of my goals I reached/, `${id}: the goals in the feedback`);
-      assert.ok(!/TAMKEEN/.test(p), `${id}: nothing to paste back`);
+      assert.ok(!/^ME: |paste it into my learning app/m.test(p), `${id}: no paste-back block`);
       assert.ok(!/\{[^{}]*\|[^{}]*\}/.test(p), `${id}: every {a|b} is decided`);
       if (s.twist) assert.match(p, /THE COMPLICATION/, `${id}: its complication`);
     }

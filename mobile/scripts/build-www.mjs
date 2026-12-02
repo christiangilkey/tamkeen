@@ -224,6 +224,7 @@ const SHARED = [
   "js/conversedata.js",
   "js/converse.js",
   "js/convprompt.js",                // (Conversation as a prompt builder: prototype converse_prompts)
+  "js/chatwords.js",                 // (its words saved in an AI chat, read back into Add words)
   "js/converse2.js",                 // (Conversations v2: prototype conversations_v2)
   "js/rails.js",                     // (its offline scripts on rails, and the understanding model)
   "js/rails/es.js",

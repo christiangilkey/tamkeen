@@ -17,6 +17,7 @@ import { ARABIC_VARIETIES } from "./coursedata.js";
 import { LEVELS, levelInfo, scenario, scenariosOf } from "./conversedata.js";
 import { languageName, mockPastePrompt } from "./converse.js";
 import { promptV3 } from "./converse2.js";
+import { savingRules } from "./chatwords.js";
 
 export const MODES = ["free", "opi"];
 /** Free conversation's topics (the prompt names them in English; the page shows them translated). */
@@ -79,12 +80,15 @@ export function pickWords(list, rand = Math.random) {
 export function buildPrompt(c, { lang, explain = "English", words = [], rand = Math.random } = {}) {
   const ch = settle(c, lang);
   if (!lang) return "";
-  if (ch.mode === "opi") {
-    if (ch.item === INTERVIEW) return mockPastePrompt(opiForm(ch.level), { lang, variety: ch.variety, explain, rand });
-    return promptV3({ id: ch.item, lang, variety: ch.variety, explain, level: ch.level, end: "debrief" });
-  }
   const topic = ch.topic === "Just chat" ? "" : ch.topic;
-  return promptV3({ lang, variety: ch.variety, explain, topic, words: pickWords(words, rand), level: ch.level, end: "debrief" });
+  const p = ch.mode === "opi"
+    ? ch.item === INTERVIEW ? mockPastePrompt(opiForm(ch.level), { lang, variety: ch.variety, explain, rand })
+      : promptV3({ id: ch.item, lang, variety: ch.variety, explain, level: ch.level, end: "debrief" })
+    : promptV3({ lang, variety: ch.variety, explain, topic, words: pickWords(words, rand), level: ch.level, end: "debrief" });
+  // Saving words to bring back into Tamkeen (chatwords.js), just before "Begin now".
+  const at = p.lastIndexOf("\n\nBegin now");
+  if (!p || at < 0) return p;
+  return [p.slice(0, at), "", ...savingRules(languageName(lang, ch.variety), explain)].join("\n") + p.slice(at);
 }
 
 /** What a prompt is for, in English pieces the page translates: [mode, the topic or task, the level]. */

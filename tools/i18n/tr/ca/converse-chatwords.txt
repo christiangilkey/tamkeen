@@ -1,0 +1,6 @@
+# Words saved in an AI chat, pasted back into Add words (prototype converse_prompts; web/js/components/convpromptpanel.js).
+fff4c950	Paraules del teu xat
+ed933e5e	Enganxa les paraules del teu xat
+215b3a31	Al xat, envia «save» i una paraula per guardar-la, i després «export». Copia la llista de la IA i toca aquí.
+6cb91790	Enganxa la llista de la IA al quadre: comença amb TAMKEEN WORDS.
+c2b01b53	Per guardar una paraula, envia «save» i la paraula. Envia «export» per a la llista, copia-la i toca Enganxa les paraules del teu xat.

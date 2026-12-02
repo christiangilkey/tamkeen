@@ -5180,6 +5180,21 @@
   "f": "web/js/components/convpromptpanel.js"
  },
  {
+  "id": "fff4c950",
+  "k": "Words from your chat",
+  "f": "web/js/components/convpromptpanel.js"
+ },
+ {
+  "id": "ed933e5e",
+  "k": "Paste words from your chat",
+  "f": "web/js/components/convpromptpanel.js"
+ },
+ {
+  "id": "215b3a31",
+  "k": "In the chat, send “save” and a word to keep it, then “export”. Copy the AI's list and tap here.",
+  "f": "web/js/components/convpromptpanel.js"
+ },
+ {
   "id": "f78c2b8e",
   "k": "What to practise",
   "f": "web/js/components/convpromptpanel.js"
@@ -5280,6 +5295,11 @@
   "f": "web/js/components/convpromptpanel.js"
  },
  {
+  "id": "6cb91790",
+  "k": "Paste the AI's list into the box: it starts with TAMKEEN WORDS.",
+  "f": "web/js/components/convpromptpanel.js"
+ },
+ {
   "id": "7535a998",
   "k": "Choose what to practise. The prompt changes with every choice.",
   "f": "web/js/components/convpromptpanel.js"
@@ -5297,6 +5317,11 @@
  {
   "id": "6b76377c",
   "k": "Stuck? Send “?” for a hint. Send “end” for your feedback.",
+  "f": "web/js/components/convpromptpanel.js"
+ },
+ {
+  "id": "c2b01b53",
+  "k": "To keep a word, send “save” and the word. Send “export” for the list, copy it, and tap Paste words from your chat.",
   "f": "web/js/components/convpromptpanel.js"
  },
  {
@@ -15095,16 +15120,6 @@
   "f": "web/js/conversedata.js"
  },
  {
-  "id": "f60dab43",
-  "k": "Claude",
-  "f": "web/js/convprompt.js"
- },
- {
-  "id": "ddba2c92",
-  "k": "Gemini",
-  "f": "web/js/convprompt.js"
- },
- {
   "id": "6a640cc3",
   "k": "Standard Arabic (MSA)",
   "f": "web/js/coursedata.js"
@@ -15630,8 +15645,18 @@
   "f": "web/js/definer.js"
  },
  {
+  "id": "f60dab43",
+  "k": "Claude",
+  "f": "web/js/definer.js"
+ },
+ {
   "id": "c572ccc8",
   "k": "Gemini (Google)",
+  "f": "web/js/definer.js"
+ },
+ {
+  "id": "ddba2c92",
+  "k": "Gemini",
   "f": "web/js/definer.js"
  },
  {

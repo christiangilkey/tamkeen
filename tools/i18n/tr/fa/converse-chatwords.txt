@@ -1,0 +1,6 @@
+# Words saved in an AI chat, pasted back into Add words (prototype converse_prompts; web/js/components/convpromptpanel.js).
+fff4c950	واژه‌هایی از گفتگویت
+ed933e5e	چسباندن واژه‌ها از گفتگویت
+215b3a31	در گفتگو، «save» و یک واژه را بفرست تا نگه داشته شود، بعد «export». فهرست هوش مصنوعی را کپی کن و اینجا بزن.
+6cb91790	فهرست هوش مصنوعی را در کادر بچسبان: با TAMKEEN WORDS شروع می‌شود.
+c2b01b53	برای نگه داشتن یک واژه، «save» و آن واژه را بفرست. برای فهرست «export» را بفرست، آن را کپی کن و «چسباندن واژه‌ها از گفتگویت» را بزن.

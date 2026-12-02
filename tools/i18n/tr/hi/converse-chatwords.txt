@@ -1,0 +1,6 @@
+# Words saved in an AI chat, pasted back into Add words (prototype converse_prompts; web/js/components/convpromptpanel.js).
+fff4c950	आपकी चैट के शब्द
+ed933e5e	अपनी चैट से शब्द पेस्ट करें
+215b3a31	चैट में किसी शब्द को रखने के लिए “save” और वह शब्द भेजें, फिर “export”। AI की सूची कॉपी करें और यहाँ टैप करें।
+6cb91790	AI की सूची बॉक्स में पेस्ट करें: यह TAMKEEN WORDS से शुरू होती है।
+c2b01b53	कोई शब्द रखने के लिए “save” और वह शब्द भेजें। सूची के लिए “export” भेजें, उसे कॉपी करें, और अपनी चैट से शब्द पेस्ट करें पर टैप करें।

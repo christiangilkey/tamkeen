@@ -1,0 +1,6 @@
+# Words saved in an AI chat, pasted back into Add words (prototype converse_prompts; web/js/components/convpromptpanel.js).
+fff4c950	Mga pulong gikan sa imong chat
+ed933e5e	I-paste ang mga pulong gikan sa imong chat
+215b3a31	Sa chat, ipadala ang “save” ug usa ka pulong aron tipigan kini, dayon “export”. Kopyaha ang lista sa AI ug i-tap dinhi.
+6cb91790	I-paste ang lista sa AI sa kahon: magsugod kini sa TAMKEEN WORDS.
+c2b01b53	Aron tipigan ang usa ka pulong, ipadala ang “save” ug ang pulong. Ipadala ang “export” para sa lista, kopyaha kini, ug i-tap ang I-paste ang mga pulong gikan sa imong chat.

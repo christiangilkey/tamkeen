@@ -8,7 +8,7 @@
 // and Select (a mode where a tap ticks a word, with a bar of what to do with the ticked ones). A tap on a
 // word opens it in place with every tool the back of a review card has (components/wordeditor.js).
 
-import { api, esc, h, toast, download, audioUrl, showMenu, shareClip, clipUrl, platform, buzz } from "../app.js";
+import { api, esc, h, toast, download, audioUrl, showMenu, shareClip, clipUrl, platform, buzz, readClipboard } from "../app.js";
 import { ANKI_SETTINGS, MOVE_LABEL, ankiProgressLine, ankiSettingsLabel, ankiSyncHere, confirmDelete, loadAnkiProgress, moveToLanguageDecks } from "../components/ankisync.js";
 import { askName, confirmBox, openModal } from "../components/modal.js";
 import { t } from "../i18n.js";
@@ -26,6 +26,7 @@ import { heatmap } from "../review/heatmapview.js";
 import { goalOffer, longGoal } from "../review/longgoalview.js";
 import { vocabStrip } from "../review/vocabstrip.js";
 import { feature } from "../prototype.js";
+import { chatClipboard } from "../chatwords.js";
 import { DATE_OPS, answerDays, answerSeconds, dateValue, dayIso, fuzzy, insertFilter, matches, parseQuery, trigger } from "../review/vocabsearch.js";
 import { states as cardStates, uidOf } from "../review/deck.js";
 import { dayNumber } from "../review/fsrs.js";
@@ -1110,10 +1111,11 @@ export async function render(view) {
   // "Add words": the card builder (components/wordbuilder.js). The open folder's cards go into it; the
   // new cards come first in the list, lit up for a moment, whatever it is sorted by. "Scan words" opens
   // it on Scan (a photo of a list, components/wordscan.js).
-  const openAdd = (mode = "one", { start = null, addNow = false, added = null } = {}) => openWordBuilder({
+  const openAdd = (mode = "one", { start = null, addNow = false, added = null, paste = "" } = {}) => openWordBuilder({
     mode,
     start,
     addNow,
+    paste,
     existing: () => all,
     folders,
     folder: firstFolder(st.folder),  // (several open: the first; the builder puts new cards in one)
@@ -1148,6 +1150,8 @@ export async function render(view) {
     showMenu(r.left, r.bottom + 6, "", [
       { label: "Add words", icon: icon("plus", 16), run: () => openAdd() },
       { label: "Scan words", icon: icon("camera", 16), run: () => openAdd("scan") },
+      // Words saved in an AI chat (prototype converse_prompts, chatwords.js): what the clipboard holds, in "Paste a list"
+      ...(feature("converse_prompts") ? [{ label: "Paste words from your chat", icon: icon("import", 16), run: async () => openAdd("paste", { paste: await chatClipboard(readClipboard) }) }] : []),
       { label: "Export CSV", icon: icon("page", 16), run: () => download(exportUrl("csv"), "tamkeen-vocab.csv") },
       { label: "Export for Anki", icon: icon("send", 16), run: exportAnki },
       // Pictures for the cards shown (a folder, or all): picturebatch.js, a few seconds apart (prototype card_pictures_openverse)

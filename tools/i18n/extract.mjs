@@ -24,6 +24,8 @@ const EXCLUDE = [/\/vendor\//, /\/wordlists\//, /lexicon\/arabic\.js$/, /web\/js
   /instagram-worker\.js$/, /web\/js\/languages\.js$/, /__pycache__/, /app\/smoke\.py$/,
   // (the grammar courses' checks, for whoever writes a course, and what the AI is told: never on screen)
   /web\/js\/grammardata\.js$/, /web\/js\/converse\.js$/, /web\/js\/converse2\.js$/,
+  // (the prompt builder's prompts and the saving rules it gives the AI: prototype converse_prompts)
+  /web\/js\/convprompt\.js$/, /web\/js\/chatwords\.js$/,
   // (Conversations on rails: the scripts, in the language being learned with English meanings for now, and their engine)
   /web\/js\/rails\.js$/, /web\/js\/rails\//, /web\/js\/understand\.js$/,
   // (what the AI is asked when it translates the lines for "Translation under each line": dual subtitles)

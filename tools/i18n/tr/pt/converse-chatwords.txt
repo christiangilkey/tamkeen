@@ -1,0 +1,6 @@
+# Words saved in an AI chat, pasted back into Add words (prototype converse_prompts; web/js/components/convpromptpanel.js).
+fff4c950	Palavras do seu chat
+ed933e5e	Colar palavras do seu chat
+215b3a31	No chat, envie "save" e uma palavra para guardá-la, depois "export". Copie a lista da IA e toque aqui.
+6cb91790	Cole a lista da IA na caixa: ela começa com TAMKEEN WORDS.
+c2b01b53	Para guardar uma palavra, envie "save" e a palavra. Envie "export" para a lista, copie e toque em Colar palavras do seu chat.
