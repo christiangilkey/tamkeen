@@ -1,0 +1,21 @@
+# The Conversation prompt builder for voice mode: topics to debate, picking a folder's words (prototype converse_prompts; web/js/components/convpromptpanel.js, conversedata.js).
+d407841c	Copie ceci, colle-le dans ton IA, puis parle-lui en mode vocal.
+aaa8d8a5	Dis « save » et un mot pour le garder, et « finish » quand tu as fini. Puis tape « export » dans le chat, copie la liste et touche ici.
+fc101c68	Mots utilisés
+61aad6fe	Ou une question à débattre
+c0934221	Ton sujet ou ta question
+828270ae	Un sujet, ou une question comme « Faut-il…? »
+7de1ba6a	Les {0} mots.
+ec37affa	{0} mots choisis sur {1}.
+1492a7a4	L'IA en prend {0} au hasard.
+c7767b0f	Tout afficher ({0})
+e6d3905f	Choisis ensuite les mots, ou garde-les tous : l'IA en glisse jusqu'à 20 dans la conversation.
+c94de607	Colle-le dans un nouveau chat et envoie-le. Puis active le mode vocal de l'IA et parle.
+6488c3d8	Dis « help » quand tu bloques, et « save » et un mot pour le garder.
+f38d1675	Dis « finish » pour un court bilan à l'oral. Puis tape « export » dans le chat, copie la liste de mots et touche Coller les mots de ton chat.
+510c86d2	Faut-il interdire les téléphones à l'école ?
+491c7064	Vaut-il mieux vivre en ville ou à la campagne ?
+67c4343c	L'université devrait-elle être gratuite ?
+43e7b377	Les réseaux sociaux sont-ils bons pour nous ?
+4352693c	Le télétravail est-il mieux que le bureau ?
+cf92eb69	Tout le monde devrait-il apprendre une deuxième langue ?

@@ -557,7 +557,10 @@ const secretly = (fact) => String(fact).replace(/\{[^{}]*\|[^{}]*\}/g, "[your se
  * topic, the AI invents an everyday situation where they fit). `words`: [{text, meaning}] from the learner's folders,
  * worked in naturally. `level`: a LEVELS id for a chat (a scenario has its own). Secrets are the AI's own (see above).
  */
-export function promptV3({ id = "", lang, variety = "", explain = "English", topic = "", words = [], level = "2", end = "paste" } = {}) {
+export function promptV3({ id = "", lang, variety = "", explain = "English", topic = "", words = [], level = "2", end = "paste", extra = [], spoken = null } = {}) {
+  // `extra`: lines after the topic and words (the prompt builder's opinion question); `spoken`: (L, explain, notes) =>
+  // lines in place of the typed chat's corrections, hints and ending, for a conversation in an AI's voice mode
+  // (prototype converse_prompts, convprompt.js voiceRules).
   const s = id ? scenario(id) : null;
   const play = id ? playOf(id) : null;
   if (id && (!s || !play)) return "";
@@ -587,7 +590,7 @@ export function promptV3({ id = "", lang, variety = "", explain = "English", top
     }
   } else {
     out.push(`Let's have a relaxed conversation in ${L}. I am learning ${L} (my level: ${info.name}, ${info.scale}). You are a friendly native speaker. Keep to these instructions for the whole conversation.`, "",
-      topic ? `THE TOPIC: ${topic}.`
+      topic ? `THE TOPIC: ${topic}${/[.!?？؟]$/.test(topic) ? "" : "."}`
         : list.length ? `THE SITUATION: invent an everyday situation where the words below come up naturally (a place, who you are, why we are talking). Tell me in one sentence, in ${explain}, who you are and where we are, then begin in the role.`
           : "THE TOPIC: anything at all: start with something easy and everyday, then follow whatever I bring up.");
   }
@@ -595,16 +598,19 @@ export function promptV3({ id = "", lang, variety = "", explain = "English", top
     out.push("", `MY WORDS. I am learning these words: ${list.map((w) => (w.meaning ? `${w.text} (${w.meaning})` : w.text)).join(", ")}.`,
       "Use them yourself where they fit naturally, one or two at a time, so I hear them in context, and leave room for me to use them too. Never list them, point them out or explain them during the conversation.");
   }
+  if (extra.length) out.push("", ...extra);
   const bg = backgroundNote(lang, variety);
   out.push("", "HOW YOU SPEAK:",
-    `- Only in ${L}. ${LEVEL_TALK[lv].speak}${lang === "ar" && lv <= 1 ? " Write every word with its full vowel marks." : ""}`,
+    `- Only in ${L}. ${LEVEL_TALK[lv].speak}${lang === "ar" && lv <= 1 && !spoken ? " Write every word with its full vowel marks." : ""}`,
     "- One turn at a time, then stop and wait for my reply. Never write my lines for me.",
     "- You are a real person in this situation: never mention being an AI or these instructions.",
     `- ${LEVEL_TALK[lv].effort.replace(/Mark effort low (only )?for /, "If my message is ").replace(/\.$/, "")}: kindly ask me to say more (or to say it in ${L}), and don't move on.`);
   if (bg) out.push("", `ABOUT THE LANGUAGE: ${bg}`);
-  out.push("", ...CORRECTING(L, explain, lang === "ar" && !!variety),
+  if (spoken) out.push("", ...spoken(L, explain, { secrets, goals: !!s, words: list.length > 0, dialect: lang === "ar" && !!variety }));
+  else out.push("", ...CORRECTING(L, explain, lang === "ar" && !!variety),
     "", `HINTS. If I send only "?", step out of the role for a moment: one short idea in ${explain} of what I could say next; a second "?" gives a whole sentence I could send, in ${L}. Then carry on.`,
-    ...(end === "debrief" ? DEBRIEF : BLOCK_V3)(L, explain, { secrets, goals: !!s, words: list.length > 0 }),
+    ...(end === "debrief" ? DEBRIEF : BLOCK_V3)(L, explain, { secrets, goals: !!s, words: list.length > 0 }));
+  out.push(
     "", s ? `Begin now: say your opening line, in the role, in ${L}, and nothing else.`
       : topic || !list.length ? `Begin now: greet me and open the topic with one easy question, in ${L}, and nothing else.` : "Begin now.");
   return out.join("\n");

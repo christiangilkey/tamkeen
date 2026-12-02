@@ -1,0 +1,21 @@
+# The Conversation prompt builder for voice mode: topics to debate, picking a folder's words (prototype converse_prompts; web/js/components/convpromptpanel.js, conversedata.js).
+d407841c	复制这段，粘贴到你的 AI 里，然后用语音模式和它对话。
+aaa8d8a5	说“save”加一个词来保存它，结束时说“finish”。然后在聊天里输入“export”，复制列表，再点这里。
+fc101c68	要用的词
+61aad6fe	或者一个辩论问题
+c0934221	你自己的话题或问题
+828270ae	一个话题，或像“应该……吗？”这样的问题
+7de1ba6a	全部 {0} 个词。
+ec37affa	已选 {1} 个词中的 {0} 个。
+1492a7a4	AI 会从中随机用 {0} 个。
+c7767b0f	显示全部（{0}）
+e6d3905f	然后选择要用的词，或者全部保留：AI 会在对话中用上最多 20 个。
+c94de607	把它粘贴到新聊天里发送。然后打开 AI 的语音模式开始说话。
+6488c3d8	卡住时说“help”，说“save”加一个词来保存它。
+f38d1675	说“finish”听一个简短的语音总结。然后在聊天里输入“export”，复制词语列表，再点“粘贴聊天中的词”。
+510c86d2	学校应该禁止手机吗？
+491c7064	住在城市好还是住在乡下好？
+67c4343c	大学应该免费吗？
+43e7b377	社交媒体对我们有好处吗？
+4352693c	在家办公比在办公室好吗？
+cf92eb69	每个人都应该学第二语言吗？

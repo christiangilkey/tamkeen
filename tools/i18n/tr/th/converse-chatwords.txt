@@ -1,6 +1,4 @@
 # Words saved in an AI chat, pasted back into Add words (prototype converse_prompts; web/js/components/convpromptpanel.js).
 fff4c950	คำจากแชตของคุณ
 ed933e5e	วางคำจากแชตของคุณ
-215b3a31	ในแชต ส่ง “save” ตามด้วยคำเพื่อเก็บไว้ แล้วส่ง “export” คัดลอกรายการของ AI แล้วแตะที่นี่
 6cb91790	วางรายการของ AI ลงในช่อง: รายการขึ้นต้นด้วย TAMKEEN WORDS
-c2b01b53	ถ้าจะเก็บคำ ให้ส่ง “save” ตามด้วยคำนั้น ส่ง “export” เพื่อรับรายการ คัดลอก แล้วแตะวางคำจากแชตของคุณ

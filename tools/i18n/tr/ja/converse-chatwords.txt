@@ -1,6 +1,4 @@
 # Words saved in an AI chat, pasted back into Add words (prototype converse_prompts; web/js/components/convpromptpanel.js).
 fff4c950	チャットの単語
 ed933e5e	チャットの単語を貼り付ける
-215b3a31	チャットで「save」と単語を送ると保存されます。最後に「export」。AIのリストをコピーして、ここをタップします。
 6cb91790	AIのリストを欄に貼り付けてください。TAMKEEN WORDS で始まります。
-c2b01b53	単語を保存するには「save」とその単語を送ります。「export」を送るとリストが出るので、コピーして「チャットの単語を貼り付ける」をタップします。

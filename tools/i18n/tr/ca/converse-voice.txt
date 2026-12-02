@@ -1,0 +1,21 @@
+# The Conversation prompt builder for voice mode: topics to debate, picking a folder's words (prototype converse_prompts; web/js/components/convpromptpanel.js, conversedata.js).
+d407841c	Copia això, enganxa-ho a la teva IA i parla-hi en mode de veu.
+aaa8d8a5	Digues «save» i una paraula per guardar-la, i «finish» quan acabis. Després escriu «export» al xat, copia la llista i toca aquí.
+fc101c68	Paraules que es fan servir
+61aad6fe	O una pregunta per debatre
+c0934221	El teu tema o la teva pregunta
+828270ae	Un tema, o una pregunta com «Caldria…?»
+7de1ba6a	Totes les paraules ({0}).
+ec37affa	{0} de {1} paraules triades.
+1492a7a4	La IA en fa servir {0} a l'atzar.
+c7767b0f	Mostra-les totes ({0})
+e6d3905f	Després tria les paraules, o queda't-les totes: la IA en fa servir fins a 20 a la conversa.
+c94de607	Enganxa-la en un xat nou i envia-la. Després activa el mode de veu de la IA i parla.
+6488c3d8	Digues «help» quan t'encallis, i «save» i una paraula per guardar-la.
+f38d1675	Digues «finish» per a un resum breu en veu alta. Després escriu «export» al xat, copia la llista de paraules i toca Enganxa les paraules del teu xat.
+510c86d2	S'haurien de prohibir els mòbils a les escoles?
+491c7064	És millor viure a la ciutat o al camp?
+67c4343c	La universitat hauria de ser gratuïta?
+43e7b377	Les xarxes socials ens fan bé?
+4352693c	És millor treballar des de casa que a l'oficina?
+cf92eb69	Tothom hauria d'aprendre una segona llengua?

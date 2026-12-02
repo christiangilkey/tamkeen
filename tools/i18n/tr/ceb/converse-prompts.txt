@@ -1,7 +1,5 @@
 # Content → Conversation as a prompt builder (prototype converse_prompts; web/js/components/convpromptpanel.js).
-847ae636	Kopyaha kini, i-paste sa imong AI, ug pakigsulti.
 73cf7d31	Ang imong prompt
-0493487b	Ipakita ang tibuok prompt
 be6dc09d	Kopyaha ug ablihi
 f78c2b8e	Unsa ang praktisan
 42b6ecd0	Gawasnong panag-istorya
@@ -9,21 +7,14 @@ c95589c1	Istorya bahin sa bisan unsa, gamit ang mga pulong gikan sa usa sa imong
 8368367f	Praktis sa OPI
 ec0be0fe	Mga pangutana ug buluhaton sa interview, sama sa tinuod nga test.
 304ee8c9	Mga pulong gikan sa
-d7c47577	Imong kaugalingong topiko
 fe463926	Interview o buluhaton
-4c852b26	Ipakita og gamay
 9b7ad7a4	Kopyaha ang prompt ug ablihi ang {0}
 8a92c445	Nakopya ang prompt. I-paste kini sa {0} ug pakigsulti.
-f6cd87f4	O i-type ang imong kaugalingong topiko…
 a482b260	Walay folder: inadlaw-adlaw nga mga pulong
-63b763d8	{0} ka pulong, hangtod 15 sa matag prompt
 6f0bdada	Ang tibuok interview
 351e3d0f	Tanang bahin sa han-ay, hangtod Level 2, nga adunay gibanabana nga level sa katapusan
 472d1bb9	Tanang bahin sa han-ay, hangtod Level 3, nga adunay gibanabana nga level sa katapusan
-50cde695	Gamiton sa AI ang hangtod 15 ka pulong gikan sa folder sa panag-istorya.
 4446b8a5	Wala ka pay folder. Paghimo og usa sa Vocab page, o pakigsulti gamit ang inadlaw-adlaw nga mga pulong.
 7535a998	Pilia ang praktisan. Mausab ang prompt sa matag pili.
 a913b2d3	I-tap ang Kopyaha ang prompt, o ablihi dayon ang imong AI: makopya ang prompt sa samang tap.
-c5c72f58	I-paste kini sa chat sa AI ug ipadala. Dayon pakigsulti, pinaagi sa pag-type o pagsulti.
-6b76377c	Na-stuck? Ipadala ang “?” para sa timaan. Ipadala ang “end” para sa imong feedback.
 1f415f41	Ang imong mga pulong moadto lang sa AI nga imong gipili, sumala sa kaugalingon niining mga kondisyon. Walay ipadala ang Tamkeen.

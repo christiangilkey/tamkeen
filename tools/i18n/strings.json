@@ -5155,8 +5155,8 @@
   "f": "web/js/components/conversepanel2.js"
  },
  {
-  "id": "847ae636",
-  "k": "Copy this, paste it into your AI, and talk.",
+  "id": "d407841c",
+  "k": "Copy this, paste it into your AI, then talk to it in voice mode.",
   "f": "web/js/components/convpromptpanel.js"
  },
  {
@@ -5167,11 +5167,6 @@
  {
   "id": "73cf7d31",
   "k": "Your prompt",
-  "f": "web/js/components/convpromptpanel.js"
- },
- {
-  "id": "0493487b",
-  "k": "Show the whole prompt",
   "f": "web/js/components/convpromptpanel.js"
  },
  {
@@ -5190,8 +5185,8 @@
   "f": "web/js/components/convpromptpanel.js"
  },
  {
-  "id": "215b3a31",
-  "k": "In the chat, send “save” and a word to keep it, then “export”. Copy the AI's list and tap here.",
+  "id": "aaa8d8a5",
+  "k": "Say “save” and a word to keep it, and “finish” when you're done. Then type “export” in the chat, copy the list, and tap here.",
   "f": "web/js/components/convpromptpanel.js"
  },
  {
@@ -5230,18 +5225,28 @@
   "f": "web/js/components/convpromptpanel.js"
  },
  {
-  "id": "d7c47577",
-  "k": "Your own topic",
+  "id": "913afff1",
+  "k": "Select all",
+  "f": "web/js/components/convpromptpanel.js"
+ },
+ {
+  "id": "fc101c68",
+  "k": "Words to use",
+  "f": "web/js/components/convpromptpanel.js"
+ },
+ {
+  "id": "61aad6fe",
+  "k": "Or a question to debate",
+  "f": "web/js/components/convpromptpanel.js"
+ },
+ {
+  "id": "c0934221",
+  "k": "Your own topic or question",
   "f": "web/js/components/convpromptpanel.js"
  },
  {
   "id": "fe463926",
   "k": "Interview or task",
-  "f": "web/js/components/convpromptpanel.js"
- },
- {
-  "id": "4c852b26",
-  "k": "Show less",
   "f": "web/js/components/convpromptpanel.js"
  },
  {
@@ -5255,8 +5260,8 @@
   "f": "web/js/components/convpromptpanel.js"
  },
  {
-  "id": "f6cd87f4",
-  "k": "Or type your own topic…",
+  "id": "828270ae",
+  "k": "A topic, or a question such as “Should…?”",
   "f": "web/js/components/convpromptpanel.js"
  },
  {
@@ -5265,8 +5270,23 @@
   "f": "web/js/components/convpromptpanel.js"
  },
  {
-  "id": "63b763d8",
-  "k": "{0} words, up to 15 in each prompt",
+  "id": "7de1ba6a",
+  "k": "All {0} words.",
+  "f": "web/js/components/convpromptpanel.js"
+ },
+ {
+  "id": "ec37affa",
+  "k": "{0} of {1} words chosen.",
+  "f": "web/js/components/convpromptpanel.js"
+ },
+ {
+  "id": "1492a7a4",
+  "k": "The AI uses {0} of them at random.",
+  "f": "web/js/components/convpromptpanel.js"
+ },
+ {
+  "id": "c7767b0f",
+  "k": "Show all {0}",
   "f": "web/js/components/convpromptpanel.js"
  },
  {
@@ -5285,8 +5305,8 @@
   "f": "web/js/components/convpromptpanel.js"
  },
  {
-  "id": "50cde695",
-  "k": "The AI works up to 15 of the folder's words into the conversation.",
+  "id": "e6d3905f",
+  "k": "Then pick the words to use, or keep them all: the AI works up to 20 of them into the conversation.",
   "f": "web/js/components/convpromptpanel.js"
  },
  {
@@ -5310,18 +5330,18 @@
   "f": "web/js/components/convpromptpanel.js"
  },
  {
-  "id": "c5c72f58",
-  "k": "Paste it into the AI's chat and send it. Then talk, by typing or speaking.",
+  "id": "c94de607",
+  "k": "Paste it into a new chat and send it. Then switch on the AI's voice mode and talk.",
   "f": "web/js/components/convpromptpanel.js"
  },
  {
-  "id": "6b76377c",
-  "k": "Stuck? Send “?” for a hint. Send “end” for your feedback.",
+  "id": "6488c3d8",
+  "k": "Say “help” when you're stuck, and “save” and a word to keep it.",
   "f": "web/js/components/convpromptpanel.js"
  },
  {
-  "id": "c2b01b53",
-  "k": "To keep a word, send “save” and the word. Send “export” for the list, copy it, and tap Paste words from your chat.",
+  "id": "f38d1675",
+  "k": "Say “finish” for a short spoken summary. Then type “export” in the chat, copy the word list, and tap Paste words from your chat.",
   "f": "web/js/components/convpromptpanel.js"
  },
  {
@@ -14047,6 +14067,36 @@
  {
   "id": "5300e9f0",
   "k": "Deal with the surprise",
+  "f": "web/js/conversedata.js"
+ },
+ {
+  "id": "510c86d2",
+  "k": "Should phones be banned in schools?",
+  "f": "web/js/conversedata.js"
+ },
+ {
+  "id": "491c7064",
+  "k": "Is it better to live in a city or in the countryside?",
+  "f": "web/js/conversedata.js"
+ },
+ {
+  "id": "67c4343c",
+  "k": "Should university be free?",
+  "f": "web/js/conversedata.js"
+ },
+ {
+  "id": "43e7b377",
+  "k": "Is social media good for us?",
+  "f": "web/js/conversedata.js"
+ },
+ {
+  "id": "4352693c",
+  "k": "Is working from home better than working in an office?",
+  "f": "web/js/conversedata.js"
+ },
+ {
+  "id": "cf92eb69",
+  "k": "Should everyone learn a second language?",
   "f": "web/js/conversedata.js"
  },
  {
@@ -30797,11 +30847,6 @@
  {
   "id": "585efa75",
   "k": "Filter by title",
-  "f": "web/js/pages/library.js"
- },
- {
-  "id": "913afff1",
-  "k": "Select all",
   "f": "web/js/pages/library.js"
  },
  {

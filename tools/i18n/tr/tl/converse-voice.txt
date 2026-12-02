@@ -1,0 +1,21 @@
+# The Conversation prompt builder for voice mode: topics to debate, picking a folder's words (prototype converse_prompts; web/js/components/convpromptpanel.js, conversedata.js).
+d407841c	Kopyahin ito, i-paste sa AI mo, saka kausapin ito sa voice mode.
+aaa8d8a5	Sabihin ang “save” at isang salita para itago ito, at “finish” kapag tapos ka na. Saka i-type ang “export” sa chat, kopyahin ang listahan, at i-tap dito.
+fc101c68	Mga salitang gagamitin
+61aad6fe	O isang tanong na pagtatalunan
+c0934221	Sariling paksa o tanong
+828270ae	Isang paksa, o tanong gaya ng “Dapat bang…?”
+7de1ba6a	Lahat ng {0} salita.
+ec37affa	{0} sa {1} salita ang napili.
+1492a7a4	Random na gagamitin ng AI ang {0} sa mga ito.
+c7767b0f	Ipakita lahat ({0})
+e6d3905f	Saka piliin ang mga salita, o panatilihin lahat: gagamitin ng AI ang hanggang 20 sa usapan.
+c94de607	I-paste ito sa bagong chat at ipadala. Saka buksan ang voice mode ng AI at magsalita.
+6488c3d8	Sabihin ang “help” kapag natigil ka, at “save” at isang salita para itago ito.
+f38d1675	Sabihin ang “finish” para sa maikling sinasalitang buod. Saka i-type ang “export” sa chat, kopyahin ang listahan ng salita, at i-tap ang I-paste ang mga salita mula sa chat mo.
+510c86d2	Dapat bang ipagbawal ang cellphone sa paaralan?
+491c7064	Mas mabuti bang tumira sa lungsod o sa probinsya?
+67c4343c	Dapat bang libre ang unibersidad?
+43e7b377	Mabuti ba sa atin ang social media?
+4352693c	Mas mabuti ba ang magtrabaho sa bahay kaysa sa opisina?
+cf92eb69	Dapat bang matuto ang lahat ng pangalawang wika?

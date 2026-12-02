@@ -8,7 +8,8 @@ import { readFileSync } from "node:fs";
 
 import { LEVELS, SCENARIOS, scenario, scenariosOf } from "../../web/js/conversedata.js";
 import { languageName } from "../../web/js/converse.js";
-import { AI_SITES, ARABIC_VARIETIES, INTERVIEW, MAX_WORDS, SPANISH_VARIETIES, TOPICS, buildPrompt, opiForm, opiItems, pickWords, settle, summaryOf } from "../../web/js/convprompt.js";
+import { AI_SITES, ARABIC_VARIETIES, INTERVIEW, MAX_WORDS, OPINIONS, SPANISH_VARIETIES, TOPICS, buildPrompt, isOpinion, opiForm, opiItems, pickWords, settle, summaryOf } from "../../web/js/convprompt.js";
+import { readChatWords } from "../../web/js/chatwords.js";
 import { PROTOTYPES } from "../../web/js/prototype.js";
 
 const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), "utf8");
@@ -19,7 +20,7 @@ function dice(seed = 7) {
 }
 const WORDS = [{ text: "el billete", meaning: "ticket" }, { text: "la maleta", meaning: "suitcase; bag" }, "reservar"];
 
-test("free conversation: the topic, the folder's words with their meanings, the level, the variety, feedback in my language", () => {
+test("free conversation: the topic, the folder's words with their meanings, the level, the variety, a spoken summary in my language", () => {
   const p = buildPrompt({ mode: "free", topic: "Travel plans", level: "1", variety: "es-ES" }, { lang: "es", explain: "German", words: WORDS, rand: dice() });
   assert.ok(p.includes(languageName("es", "es-ES")), "Spain's Spanish, by name");
   assert.match(p, /THE TOPIC: Travel plans\./);
@@ -27,10 +28,9 @@ test("free conversation: the topic, the folder's words with their meanings, the 
   assert.match(p, /la maleta \(suitcase\)/, "a meaning's first sense only");
   assert.match(p, /reservar/);
   assert.match(p, /my level: Level 1, A2 · ILR 1/);
-  assert.match(p, /HOW TO CORRECT ME/, "kind corrections after each message");
-  assert.match(p, /written in German, kindly and briefly/);
-  assert.match(p, /starting with any of my words I got wrong or never managed to use/);
-  assert.ok(!/^ME: |paste it into my learning app/m.test(p), "no paste-back block: the feedback is read");
+  assert.match(p, /CORRECTIONS, SPOKEN. When I make a real mistake/, "kind corrections, said in passing");
+  assert.match(p, /a short spoken summary in German/);
+  assert.ok(!/^ME: |paste it into my learning app/m.test(p), "no paste-back block");
   assert.match(p, /Begin now: greet me and open the topic/);
 });
 
@@ -38,7 +38,7 @@ test("free conversation with no topic and no words is just a chat about anything
   const p = buildPrompt({ mode: "free", topic: "Just chat" }, { lang: "fr" });
   assert.match(p, /THE TOPIC: anything at all/);
   assert.ok(!/MY WORDS/.test(p));
-  assert.match(p, /written in English/, "English when the learner's language is not given");
+  assert.match(p, /spoken summary in English/, "English when the learner's language is not given");
 });
 
 test("OPI practice, the whole interview: the mock OPI's structure, the right form for the level", () => {
@@ -52,7 +52,9 @@ test("OPI practice, the whole interview: the mock OPI's structure, the right for
     assert.match(p, /\n1\. Warm-up/);
     assert.match(p, /Role-play/);
     assert.match(p, /Wind-down/);
-    assert.match(p, /give me my result, written in Korean/);
+    assert.match(p, /give me my result, spoken in Korean/);
+    assert.match(p, /Saved:.*\(this is allowed during the interview\)/, "saving words, even under test conditions");
+    assert.ok(!/CORRECTIONS, SPOKEN|HELP\. If I say/.test(p), "nothing corrected or hinted before the end");
     assert.match(p, /not an official rating/);
     assert.ok(p.includes(level === "3" ? "Level checks held: 3 if the probes are held" : "Level checks held: 2 if the probes are held"), `level ${level}: its form's level rule`);
   }
@@ -68,8 +70,8 @@ test("OPI practice, one task: every task at every level is a whole prompt with i
       const p = buildPrompt({ mode: "opi", item: id, level: l.id }, { lang: "es", explain: "Japanese" });
       assert.ok(p.includes(s.you), `${id}: the situation`);
       for (const g of s.goals) assert.ok(p.includes(g), `${id}: goal "${g}"`);
-      assert.match(p, /written in Japanese, kindly and briefly/, `${id}: feedback`);
-      assert.match(p, /Say which of my goals I reached/, `${id}: the goals in the feedback`);
+      assert.match(p, /a short spoken summary in Japanese/, `${id}: the summary`);
+      assert.match(p, /which of my goals I reached/, `${id}: the goals in the summary`);
       assert.ok(!/^ME: |paste it into my learning app/m.test(p), `${id}: no paste-back block`);
       assert.ok(!/\{[^{}]*\|[^{}]*\}/.test(p), `${id}: every {a|b} is decided`);
       if (s.twist) assert.match(p, /THE COMPLICATION/, `${id}: its complication`);
@@ -99,13 +101,52 @@ test("the choices fall back to defaults a student can copy straight away", () =>
   assert.ok(TOPICS.includes("Just chat"));
 });
 
-test("a folder's words: each once, at most fifteen, in a random order", () => {
+test("a folder's words: each once, at most twenty, at random when there are more; or only the ticked ones", () => {
   const many = Array.from({ length: 40 }, (_, i) => ({ text: `w${i}`, meaning: `m${i}` }));
   const a = pickWords([...many, ...many], dice(1));
   assert.equal(a.length, MAX_WORDS);
   assert.equal(new Set(a.map((w) => w.text)).size, MAX_WORDS);
   assert.notDeepEqual(a.map((w) => w.text), pickWords(many, dice(2)).map((w) => w.text));
   assert.deepEqual(pickWords(["  ", "⟦hola⟧", "hola"]), [{ text: "hola", meaning: "" }]);
+  assert.deepEqual(pickWords(many, dice(1), ["w3", "w1", "nope"]).map((w) => w.text), ["w1", "w3"], "ticked: those, in the folder's order");
+  assert.deepEqual(pickWords(many, dice(1), []), [], "none ticked: no words");
+  assert.equal(pickWords(many, dice(1), many.slice(0, 30).map((w) => w.text)).length, MAX_WORDS, "many ticked: twenty of them");
+  const p = buildPrompt({ mode: "free", picked: ["la maleta"] }, { lang: "es", words: WORDS });
+  assert.match(p, /MY WORDS\. I am learning these words: la maleta \(suitcase\)\./, "the prompt has only the ticked word");
+});
+
+test("voice mode: spoken sentences, no symbols or ✎ lines, save by voice, a spoken summary, the word list typed after", () => {
+  const prompts = [
+    buildPrompt({ mode: "free", topic: "Travel plans" }, { lang: "es", explain: "German", words: WORDS }),
+    buildPrompt({ mode: "opi", item: "flight", level: "2", variety: "lev" }, { lang: "ar", explain: "German" }),
+    buildPrompt({ mode: "opi", item: INTERVIEW, level: "2" }, { lang: "es", explain: "German", rand: dice(4) }),
+  ];
+  for (const p of prompts) {
+    assert.match(p, /WE ARE TALKING, NOT TYPING\. I use your voice mode, so everything you say is read aloud/);
+    assert.match(p, /no lists, numbering, headings, symbols, emoji or formatting/);
+    assert.ok(!p.includes("✎"), "no written correction lines");
+    assert.ok(!/If I send only "\?"/.test(p), "no typed \"?\" hints");
+    assert.ok(!/full vowel marks/.test(p), "vowel marks are for writing");
+    assert.match(p, /If I say "save" and a word or phrase, say only "Saved:" and the word/);
+    assert.match(p, /"stop", "finish" or "done"/);
+    assert.match(p, /Finish with: "Type export in this chat to get your word list\."/);
+    assert.match(p, /When I type "export" \(in writing, after we talk\), reply in writing/);
+    assert.deepEqual(readChatWords(p), [], "the prompt's example line is never read as a word");
+    assert.ok(p.lastIndexOf("Begin now") > p.indexOf("END WORDS"), "Begin now comes last");
+  }
+});
+
+test("a question to debate: the AI asks my view, argues the other side and asks me to defend it", () => {
+  assert.ok(OPINIONS.every(isOpinion));
+  assert.ok(isOpinion("¿Deberían prohibirse los coches en el centro?"), "a question typed by the student");
+  assert.ok(!isOpinion("Travel plans"));
+  for (const topic of [OPINIONS[0], "Should we all work four days a week?"]) {
+    const p = buildPrompt({ mode: "free", topic }, { lang: "es" });
+    assert.ok(p.includes(`THE TOPIC: ${topic}\n`), "the question, with no extra full stop");
+    assert.match(p, /THIS TOPIC IS A QUESTION TO DEBATE\. Ask for my opinion first\. Then disagree politely/);
+    assert.match(p, /two or three times, each time from a new angle/);
+  }
+  assert.ok(!/QUESTION TO DEBATE/.test(buildPrompt({ mode: "free", topic: "Travel plans" }, { lang: "es" })));
 });
 
 test("Open in: only each provider's own chat page, over https, with nothing in the address", () => {

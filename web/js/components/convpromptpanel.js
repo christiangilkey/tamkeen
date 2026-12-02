@@ -18,9 +18,10 @@ import { openWordBuilder } from "./wordbuilder.js";
 import { chatClipboard } from "../chatwords.js";
 import { LEVELS, TASKS, levelInfo, scenario } from "../conversedata.js";
 import { VARIETY_KEY } from "../coursedata.js";
-import { AI_SITES, ARABIC_VARIETIES, INTERVIEW, SPANISH_VARIETIES, TOPICS, buildPrompt, opiForm, opiItems, settle, summaryOf } from "../convprompt.js";
+import { AI_SITES, ARABIC_VARIETIES, INTERVIEW, MAX_WORDS, OPINIONS, SPANISH_VARIETIES, TOPICS, buildPrompt, opiForm, opiItems, settle, summaryOf } from "../convprompt.js";
 
-const KEY = "convPrompt"; // {mode, level, variety, topic, item, folder}: the choices, kept on this device
+const KEY = "convPrompt"; // {mode, level, variety, topic, item, folder, picked}: the choices, kept on this device
+const SHOWN = 60;         // a folder's words shown as chips before "Show all"
 const read = () => { try { return JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch { return {}; } };
 const keep = (v) => { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch { /* storage off */ } };
 const firstArabic = () => { try { return localStorage.getItem(VARIETY_KEY) || ""; } catch { return ""; } };
@@ -30,31 +31,31 @@ export function convPromptPanel(box, lang) {
   const saved = read();
   let choice = settle({ variety: lang === "ar" ? firstArabic() : "", ...saved }, lang);
   let folder = typeof saved.folder === "string" ? saved.folder : ""; // a Vocab folder's uid, "" = none
+  let picked = Array.isArray(saved.picked) ? saved.picked.filter((x) => typeof x === "string") : null; // ticked words' texts; null = all
+  let allShown = false;
   let folders = null;  // [{uid, name}] once fetched
   let words = [];      // the chosen folder's words
-  let text = "";       // the prompt on screen: exactly what is copied
+  let text = "";       // the prompt for the choices now: exactly what is copied
   let closed = false;
   let timer = 0;
   const explain = () => (UI_LANGUAGES[uiLanguage()] || UI_LANGUAGES.en).name;
-  const save = () => keep({ ...choice, folder });
+  const save = () => keep({ ...choice, folder, picked });
 
   box.classList.add("cv", "cp");
   box.innerHTML = "";
   const page = h(`<div class="cp-page">
     <header class="cp-head">
       <h2 class="cp-title">Conversation</h2>
-      <p class="cp-lead"><span>Copy this, paste it into your AI, and talk.</span> <button type="button" class="linkish cp-how">How it works</button></p>
+      <p class="cp-lead"><span>Copy this, paste it into your AI, then talk to it in voice mode.</span> <button type="button" class="linkish cp-how">How it works</button></p>
     </header>
     <section class="cp-prompt" aria-label="Your prompt">
       <p class="cp-kicker" aria-live="polite"></p>
-      <div class="cp-text" translate="no" dir="ltr" lang="en" tabindex="0" aria-label="The prompt"></div>
-      <button type="button" class="linkish cp-more" aria-expanded="false">Show the whole prompt</button>
       <button type="button" class="primary cp-copy"><span class="cp-copy-ico" aria-hidden="true">${icon("copy", 20)}</span><span class="cp-copy-label">Copy prompt</span></button>
       <div class="cp-open"><span class="cp-open-label">Copy and open</span><div class="cp-sites"></div></div>
     </section>
     <section class="cp-back" aria-label="Words from your chat">
       <button type="button" class="cp-paste">${icon("import", 20)}<span>Paste words from your chat</span></button>
-      <p class="cp-note">In the chat, send “save” and a word to keep it, then “export”. Copy the AI's list and tap here.</p>
+      <p class="cp-note">Say “save” and a word to keep it, and “finish” when you're done. Then type “export” in the chat, copy the list, and tap here.</p>
     </section>
     <section class="cp-choices">
       <div class="cp-field">
@@ -72,11 +73,19 @@ export function convPromptPanel(box, lang) {
       <div class="cp-field cp-free">
         <h3>Words from</h3>
         <button type="button" class="cp-row cp-folder">${icon("folder", 20)}<span class="cp-row-text"><span class="cp-folder-name"></span><small class="cp-folder-count"></small></span><span class="cp-change">Change</span></button>
+        <div class="cp-words" hidden>
+          <div class="cp-wordbar"><p class="cp-note cp-words-note" aria-live="polite"></p><button type="button" class="linkish cp-all">Select all</button><button type="button" class="linkish cp-none">Clear</button></div>
+          <div class="cp-chips cp-wordchips" role="group" aria-label="Words to use"></div>
+          <button type="button" class="linkish cp-morewords" hidden></button>
+        </div>
       </div>
       <div class="cp-field cp-free">
         <h3>Topic</h3>
         <div class="cp-chips cp-topics" role="radiogroup" aria-label="Topic"></div>
-        <input type="text" class="cp-own" maxlength="120" aria-label="Your own topic">
+        <p class="cp-sub">Or a question to debate</p>
+        <div class="cp-chips cp-opinions" role="radiogroup" aria-label="Or a question to debate"></div>
+        <label class="cp-sub" for="cp-own">Your own topic or question</label>
+        <input type="text" id="cp-own" class="cp-own" maxlength="120">
       </div>
       <div class="cp-field cp-opi">
         <h3>Interview or task</h3>
@@ -91,14 +100,7 @@ export function convPromptPanel(box, lang) {
   const $ = (s) => page.querySelector(s);
   box.append(page);
 
-  // ----- the prompt: kicker, text, Copy, Open in -----
-  const more = $(".cp-more"), textEl = $(".cp-text");
-  more.onclick = () => {
-    const open = !textEl.classList.contains("open");
-    textEl.classList.toggle("open", open);
-    more.setAttribute("aria-expanded", String(open));
-    more.textContent = open ? t("Show less") : t("Show the whole prompt");
-  };
+  // ----- the prompt: what it is for, Copy, Open in (no text shown: the owner's decision 3, C) -----
   const copyBtn = $(".cp-copy"), copyIco = $(".cp-copy-ico"), copyLabel = $(".cp-copy-label");
   async function copy({ quiet = false } = {}) {
     if (!text) return false;
@@ -134,21 +136,26 @@ export function convPromptPanel(box, lang) {
     $(".cp-levels").append(b);
   }
   const own = $(".cp-own");
-  own.placeholder = t("Or type your own topic…");
-  for (const name of TOPICS) {
-    const b = h(`<button type="button" class="cp-chip" role="radio"></button>`);
-    b.dataset.topic = name;
-    b.textContent = t(name);
-    b.onclick = () => { own.value = ""; choice = settle({ ...choice, topic: name === "Just chat" ? "" : name }, lang); changed(); };
-    $(".cp-topics").append(b);
+  own.placeholder = t("A topic, or a question such as “Should…?”");
+  for (const [names, where] of [[TOPICS, ".cp-topics"], [OPINIONS, ".cp-opinions"]]) {
+    for (const name of names) {
+      const b = h(`<button type="button" class="cp-chip" role="radio"></button>`);
+      b.dataset.topic = name;
+      b.textContent = t(name);
+      b.onclick = () => { own.value = ""; choice = settle({ ...choice, topic: name === "Just chat" ? "" : name }, lang); changed(); };
+      $(where).append(b);
+    }
   }
-  if (choice.topic && !TOPICS.includes(choice.topic)) own.value = choice.topic;
+  if (choice.topic && !TOPICS.includes(choice.topic) && !OPINIONS.includes(choice.topic)) own.value = choice.topic;
   let typing = 0;
   own.oninput = () => {
     clearTimeout(typing);
     typing = setTimeout(() => { choice = settle({ ...choice, topic: own.value }, lang); changed(); }, 350);
   };
   $(".cp-folder").onclick = folderSheet;
+  $(".cp-all").onclick = () => { picked = null; changed(); };
+  $(".cp-none").onclick = () => { picked = []; changed(); };
+  $(".cp-morewords").onclick = () => { allShown = true; paintWords(); };
   const varieties = lang === "ar" ? ARABIC_VARIETIES : lang === "es" ? SPANISH_VARIETIES : [];
   if (varieties.length) {
     const field = $(".cp-variety");
@@ -169,7 +176,7 @@ export function convPromptPanel(box, lang) {
     const on = (b, yes) => { b.classList.toggle("on", yes); b.setAttribute("aria-checked", String(yes)); };
     for (const b of page.querySelectorAll(".cp-mode")) on(b, b.dataset.mode === choice.mode);
     for (const b of page.querySelectorAll(".cp-levels .cp-chip")) on(b, b.dataset.level === choice.level);
-    for (const b of page.querySelectorAll(".cp-topics .cp-chip")) on(b, !own.value.trim() && (b.dataset.topic === (choice.topic || "Just chat")));
+    for (const b of page.querySelectorAll(".cp-topics .cp-chip, .cp-opinions .cp-chip")) on(b, !own.value.trim() && (b.dataset.topic === (choice.topic || "Just chat")));
     for (const b of page.querySelectorAll(".cp-varieties .cp-chip")) on(b, b.dataset.variety === choice.variety);
     const info = levelInfo(choice.level);
     $(".cp-level-about").textContent = `${info.scale}: ${t(info.about)}`;
@@ -177,8 +184,42 @@ export function convPromptPanel(box, lang) {
     for (const el of page.querySelectorAll(".cp-opi")) el.hidden = choice.mode !== "opi";
     const f = folders && folders.find((x) => x.uid === folder);
     $(".cp-folder-name").textContent = f ? f.name : t("No folder: everyday words");
-    $(".cp-folder-count").textContent = f ? t("{0} words, up to 15 in each prompt", words.length) : "";
+    $(".cp-folder-count").textContent = f ? t("{0} words", words.length) : "";
+    paintWords();
     if (choice.mode === "opi") paintItems();
+  }
+  /** The chosen folder's words as chips: all of them in use (the AI picks up to MAX_WORDS at random), or the ticked ones. */
+  function paintWords() {
+    const box = $(".cp-words");
+    box.hidden = !folder || !words.length;
+    if (box.hidden) return;
+    const texts = [...new Set(words.map((w) => w.text))];
+    const all = picked === null, count = all ? texts.length : texts.filter((x) => picked.includes(x)).length;
+    const note = all ? t("All {0} words.", texts.length) : t("{0} of {1} words chosen.", count, texts.length);
+    $(".cp-words-note").textContent = count > MAX_WORDS ? `${note} ${t("The AI uses {0} of them at random.", MAX_WORDS)}` : note;
+    $(".cp-all").hidden = all;
+    $(".cp-none").hidden = count === 0;
+    const chips = $(".cp-wordchips");
+    chips.innerHTML = "";
+    const shown = allShown ? texts : texts.slice(0, SHOWN);
+    for (const w of shown) {
+      const b = h(`<button type="button" class="cp-chip cp-word" translate="no"></button>`);
+      b.textContent = w;
+      b.lang = lang;
+      const yes = all || picked.includes(w);
+      b.classList.toggle("on", yes);
+      b.setAttribute("aria-pressed", String(yes));
+      b.onclick = () => {
+        const now = picked === null ? texts.slice() : picked.slice();
+        picked = now.includes(w) ? now.filter((x) => x !== w) : [...now, w];
+        if (picked.length === texts.length) picked = null; // (every one ticked: the whole folder again)
+        changed();
+      };
+      chips.append(b);
+    }
+    const more = $(".cp-morewords");
+    more.hidden = allShown || texts.length <= SHOWN;
+    more.textContent = t("Show all {0}", texts.length);
   }
   function paintItems() {
     const list = $(".cp-items");
@@ -201,10 +242,10 @@ export function convPromptPanel(box, lang) {
   }
   /** The prompt for the choices now, on screen; Copy copies exactly this. */
   function write() {
-    text = buildPrompt(choice, { lang, explain: explain(), words: choice.mode === "free" ? words : [] });
-    textEl.textContent = text;
+    text = buildPrompt({ ...choice, picked }, { lang, explain: explain(), words: choice.mode === "free" ? words : [] });
     const [mode, what, level] = summaryOf(choice, lang);
-    const topicShown = choice.mode === "free" && choice.topic && !TOPICS.includes(choice.topic) ? choice.topic : t(what);
+    const typed = choice.mode === "free" && choice.topic && !TOPICS.includes(choice.topic) && !OPINIONS.includes(choice.topic);
+    const topicShown = typed ? choice.topic : t(what);
     // (the language, or which kind of it where there is a choice: "Levantine", "Spain")
     const kind = varieties.find((v) => v.id === choice.variety);
     $(".cp-kicker").textContent = [t(mode), topicShown, t(level), kind ? t(kind.name) : t(langInfo(lang).name)].join(" · ");
@@ -229,7 +270,7 @@ export function convPromptPanel(box, lang) {
     const list = await loadFolders();
     if (closed) return;
     const m = openModal({ title: t("Words from") });
-    const body = h(`<div class="cp-sheet"><p class="cp-note">The AI works up to 15 of the folder's words into the conversation.</p><ul class="cp-items"></ul></div>`);
+    const body = h(`<div class="cp-sheet"><p class="cp-note">Then pick the words to use, or keep them all: the AI works up to 20 of them into the conversation.</p><ul class="cp-items"></ul></div>`);
     const rows = [{ uid: "", name: t("No folder: everyday words") }, ...list];
     for (const f of rows) {
       const li = h(`<li><button type="button" class="cp-row cp-item"><span class="cp-row-text"><span></span></span><span class="cp-tick" aria-hidden="true"></span></button></li>`);
@@ -237,6 +278,7 @@ export function convPromptPanel(box, lang) {
       if (f.uid === folder) { li.querySelector("button").classList.add("on"); li.querySelector(".cp-tick").innerHTML = icon("check", 20); }
       li.querySelector("button").onclick = async () => {
         m.close();
+        if (f.uid !== folder) { picked = null; allShown = false; }
         folder = f.uid;
         await loadWords();
         if (!closed) changed();
@@ -282,9 +324,9 @@ export function convPromptPanel(box, lang) {
     const body = h(`<div class="cp-sheet"><ol class="cp-steps">
       <li>Choose what to practise. The prompt changes with every choice.</li>
       <li>Tap Copy prompt, or open your AI straight away: the prompt is copied on the same tap.</li>
-      <li>Paste it into the AI's chat and send it. Then talk, by typing or speaking.</li>
-      <li>Stuck? Send “?” for a hint. Send “end” for your feedback.</li>
-      <li>To keep a word, send “save” and the word. Send “export” for the list, copy it, and tap Paste words from your chat.</li>
+      <li>Paste it into a new chat and send it. Then switch on the AI's voice mode and talk.</li>
+      <li>Say “help” when you're stuck, and “save” and a word to keep it.</li>
+      <li>Say “finish” for a short spoken summary. Then type “export” in the chat, copy the word list, and tap Paste words from your chat.</li>
     </ol><p class="cp-note">Your words go only to the AI you choose, under its own terms. Tamkeen sends nothing.</p></div>`);
     m.body.append(body);
   }

@@ -1,7 +1,5 @@
 # Content → Conversation as a prompt builder (prototype converse_prompts; web/js/components/convpromptpanel.js).
-847ae636	Cópialo, pégalo en tu IA y habla.
 73cf7d31	Tu instrucción
-0493487b	Ver la instrucción completa
 be6dc09d	Copiar y abrir
 f78c2b8e	Qué practicar
 42b6ecd0	Conversación libre
@@ -9,21 +7,14 @@ c95589c1	Habla de lo que quieras, con palabras de una de tus carpetas.
 8368367f	Práctica OPI
 ec0be0fe	Preguntas y tareas de entrevista, como en el examen real.
 304ee8c9	Palabras de
-d7c47577	Tu propio tema
 fe463926	Entrevista o tarea
-4c852b26	Ver menos
 9b7ad7a4	Copiar la instrucción y abrir {0}
 8a92c445	Instrucción copiada. Pégala en {0} y habla.
-f6cd87f4	O escribe tu propio tema…
 a482b260	Sin carpeta: palabras cotidianas
-63b763d8	{0} palabras, hasta 15 en cada instrucción
 6f0bdada	La entrevista completa
 351e3d0f	Todas las partes en orden, hasta el nivel 2, con un nivel estimado al final
 472d1bb9	Todas las partes en orden, hasta el nivel 3, con un nivel estimado al final
-50cde695	La IA usa hasta 15 palabras de la carpeta en la conversación.
 4446b8a5	Aún no tienes carpetas. Crea una en la página de Vocabulario o habla con palabras cotidianas.
 7535a998	Elige qué practicar. La instrucción cambia con cada elección.
 a913b2d3	Toca Copiar instrucción o abre tu IA directamente: la instrucción se copia con el mismo toque.
-c5c72f58	Pégala en el chat de la IA y envíala. Luego habla, escribiendo o en voz alta.
-6b76377c	¿Te atascas? Envía «?» para una pista. Envía «fin» para tu evaluación.
 1f415f41	Tus palabras solo van a la IA que elijas, según sus propias condiciones. Tamkeen no envía nada.

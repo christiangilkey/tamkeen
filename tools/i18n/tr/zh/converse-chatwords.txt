@@ -1,6 +1,4 @@
 # Words saved in an AI chat, pasted back into Add words (prototype converse_prompts; web/js/components/convpromptpanel.js).
 fff4c950	聊天中的词
 ed933e5e	粘贴聊天中的词
-215b3a31	在聊天中发送“save”加一个词来保存它，然后发送“export”。复制 AI 给出的列表，再点这里。
 6cb91790	把 AI 的列表粘贴到框里：它以 TAMKEEN WORDS 开头。
-c2b01b53	要保存一个词，发送“save”加这个词。发送“export”获取列表，复制后点“粘贴聊天中的词”。

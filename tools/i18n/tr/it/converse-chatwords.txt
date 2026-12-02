@@ -1,6 +1,4 @@
 # Words saved in an AI chat, pasted back into Add words (prototype converse_prompts; web/js/components/convpromptpanel.js).
 fff4c950	Parole dalla tua chat
 ed933e5e	Incolla le parole dalla tua chat
-215b3a31	Nella chat, invia «save» e una parola per tenerla, poi «export». Copia l'elenco dell'IA e tocca qui.
 6cb91790	Incolla l'elenco dell'IA nel riquadro: inizia con TAMKEEN WORDS.
-c2b01b53	Per tenere una parola, invia «save» e la parola. Invia «export» per l'elenco, copialo e tocca Incolla le parole dalla tua chat.

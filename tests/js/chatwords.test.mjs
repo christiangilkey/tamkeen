@@ -5,7 +5,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
-import { WORDS_END, WORDS_HEAD, chatClipboard, chatList, hasChatWords, readChatWords, savingRules } from "../../web/js/chatwords.js";
+import { WORDS_END, WORDS_HEAD, chatClipboard, chatList, exportRules, hasChatWords, readChatWords } from "../../web/js/chatwords.js";
 import { parseList } from "../../web/js/addwords.js";
 import { buildPrompt } from "../../web/js/convprompt.js";
 
@@ -131,11 +131,10 @@ test("the clipboard is used only when it holds saved words", async () => {
   assert.equal(await chatClipboard(async () => { throw new Error("denied"); }), "");
 });
 
-test("every prompt tells the AI how to save and export, briefly, before it begins", () => {
-  const rules = savingRules("Spanish", "German").join("\n");
-  assert.ok(rules.length < 700, "short, so the conversation keeps the room");
-  assert.match(rules, /"save"/);
-  assert.match(rules, /"export"/);
+test("every prompt tells the AI how to write the word list when the student types export, briefly, before it begins", () => {
+  const rules = exportRules("Spanish", "German").join("\n");
+  assert.ok(rules.length < 400, "short, so the conversation keeps the room");
+  assert.match(rules, /When I type "export" \(in writing, after we talk\)/);
   assert.match(rules, /its meaning in German/);
   for (const c of [{ mode: "free" }, { mode: "opi", item: "interview", level: "3" }, { mode: "opi", item: "flight", level: "2" }]) {
     const p = buildPrompt(c, { lang: "es", explain: "German" });

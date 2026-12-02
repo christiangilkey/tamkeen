@@ -1,7 +1,7 @@
 // Words saved in an AI chat, brought back into Tamkeen (prototype "converse_prompts"; the owner, 2026-12-01: "a way for
 // users to mark the words that they're hearing in the conversation ... and having a way within Tamkeen to easily paste
 // whatever the AI gives them ... We already have an add as list function"). The prompt builder (convprompt.js) tells
-// the AI: "save: <word>" keeps a word, "export" sends them all in one block:
+// the AI: "save" and a word keeps it (said back by voice), "export" (typed after the call) writes them all in one block:
 //
 //   TAMKEEN WORDS
 //   word | meaning | the sentence from the chat | that sentence's meaning
@@ -114,13 +114,16 @@ export async function chatClipboard(read) {
   } catch { return ""; }
 }
 
-/** What the prompt tells the AI about saving words: short, so the conversation keeps the room. */
-export function savingRules(L, explain = "English") {
+/**
+ * The written word list, for after a spoken conversation (convprompt.js voiceRules): the student types "export" in the
+ * same chat, where ChatGPT, Claude and Gemini keep the call's transcript, and copies the block it writes. In writing,
+ * because a block read aloud is no use and a voice reply can't hold text that isn't spoken.
+ */
+export function exportRules(L, explain = "English") {
   return [
-    `SAVING WORDS. If I write "save" and a word or phrase, or "save" alone (the new words of your last message), keep them on a list, answer only "✓" and the words, and go on. When I write "export", send every saved word in this block and nothing else:`,
+    `THE WORD LIST. When I type "export" (in writing, after we talk), reply in writing with every word I saved, in this block and nothing else, one per line, in ${L} as we used it:`,
     WORDS_HEAD,
-    `word | its meaning in ${explain} | the sentence from our chat | that sentence in ${explain}`,
+    `word | its meaning in ${explain} | the sentence from our talk | that sentence in ${explain}`,
     WORDS_END,
-    `One per line, in ${L} as we used it. Put the same block at the end of my feedback too.`,
   ];
 }

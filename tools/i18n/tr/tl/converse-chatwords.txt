@@ -1,6 +1,4 @@
 # Words saved in an AI chat, pasted back into Add words (prototype converse_prompts; web/js/components/convpromptpanel.js).
 fff4c950	Mga salita mula sa chat mo
 ed933e5e	I-paste ang mga salita mula sa chat mo
-215b3a31	Sa chat, ipadala ang “save” at isang salita para itago ito, saka “export”. Kopyahin ang listahan ng AI at i-tap dito.
 6cb91790	I-paste ang listahan ng AI sa kahon: nagsisimula ito sa TAMKEEN WORDS.
-c2b01b53	Para itago ang isang salita, ipadala ang “save” at ang salita. Ipadala ang “export” para sa listahan, kopyahin ito, at i-tap ang I-paste ang mga salita mula sa chat mo.

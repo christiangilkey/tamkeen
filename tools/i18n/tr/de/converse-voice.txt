@@ -1,0 +1,21 @@
+# The Conversation prompt builder for voice mode: topics to debate, picking a folder's words (prototype converse_prompts; web/js/components/convpromptpanel.js, conversedata.js).
+d407841c	Kopiere das, füge es in deine KI ein und sprich dann im Sprachmodus mit ihr.
+aaa8d8a5	Sag „save“ und ein Wort, um es zu behalten, und „finish“, wenn du fertig bist. Tippe dann „export“ in den Chat, kopiere die Liste und tippe hier.
+fc101c68	Wörter, die verwendet werden
+61aad6fe	Oder eine Frage zum Diskutieren
+c0934221	Dein eigenes Thema oder deine Frage
+828270ae	Ein Thema oder eine Frage wie „Sollte…?“
+7de1ba6a	Alle {0} Wörter.
+ec37affa	{0} von {1} Wörtern ausgewählt.
+1492a7a4	Die KI nimmt {0} davon zufällig.
+c7767b0f	Alle {0} zeigen
+e6d3905f	Wähl dann die Wörter aus oder nimm alle: Die KI baut bis zu 20 davon ins Gespräch ein.
+c94de607	Füge ihn in einen neuen Chat ein und sende ihn. Schalte dann den Sprachmodus der KI ein und sprich.
+6488c3d8	Sag „help“, wenn du nicht weiterkommst, und „save“ und ein Wort, um es zu behalten.
+f38d1675	Sag „finish“ für eine kurze gesprochene Zusammenfassung. Tippe dann „export“ in den Chat, kopiere die Wortliste und tippe auf „Wörter aus deinem Chat einfügen“.
+510c86d2	Sollten Handys an Schulen verboten werden?
+491c7064	Lebt man besser in der Stadt oder auf dem Land?
+67c4343c	Sollte das Studium kostenlos sein?
+43e7b377	Sind soziale Medien gut für uns?
+4352693c	Ist Homeoffice besser als das Büro?
+cf92eb69	Sollte jeder eine zweite Sprache lernen?

@@ -1,6 +1,4 @@
 # Words saved in an AI chat, pasted back into Add words (prototype converse_prompts; web/js/components/convpromptpanel.js).
 fff4c950	Слова из вашего чата
 ed933e5e	Вставить слова из чата
-215b3a31	В чате отправьте «save» и слово, чтобы сохранить его, затем «export». Скопируйте список ИИ и нажмите здесь.
 6cb91790	Вставьте список ИИ в поле: он начинается с TAMKEEN WORDS.
-c2b01b53	Чтобы сохранить слово, отправьте «save» и это слово. Отправьте «export», чтобы получить список, скопируйте его и нажмите «Вставить слова из чата».

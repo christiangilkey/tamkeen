@@ -936,7 +936,9 @@ export function pastePrompt(id, { lang, variety = "", explain = "English", rand 
  * interview itself, part by part in the order the app would, under test conditions, and at the end judges
  * each part and works the level out by the same rule as mockLevel. "" for an unknown form.
  */
-export function mockPastePrompt(form, { lang, variety = "", explain = "English", rand = Math.random } = {}) {
+export function mockPastePrompt(form, { lang, variety = "", explain = "English", rand = Math.random, spoken = null } = {}) {
+  // `spoken`: (L, explain, notes) => lines in place of the written result, for an interview in an AI's voice mode
+  // (prototype converse_prompts, convprompt.js voiceRules); notes.rule is the level rule below, as one paragraph.
   const talk = newMock(form, { lang, variety, explain, rand });
   if (!talk) return "";
   const L = languageName(lang, variety);
@@ -968,7 +970,7 @@ export function mockPastePrompt(form, { lang, variety = "", explain = "English",
     ...parts,
     "",
     "HOW YOU SPEAK:",
-    ...levels.map((l) => `- In the Level ${l} parts: ${PART_TALK[l]}${lang === "ar" && l === "1" ? " Write every word with its full vowel marks." : ""}`),
+    ...levels.map((l) => `- In the Level ${l} parts: ${PART_TALK[l]}${lang === "ar" && l === "1" && !spoken ? " Write every word with its full vowel marks." : ""}`),
     `- In the warm-up and the wind-down: ${PART_TALK[talk.base]}`,
     "- One to three sentences a turn. Leave the talking to me.",
     "- My messages may come from speech recognition: ignore missing punctuation, capital letters and vowel marks.",
@@ -977,6 +979,7 @@ export function mockPastePrompt(form, { lang, variety = "", explain = "English",
     "",
     "TEST CONDITIONS. Until the interview is over: no corrections, no hints, no translations or meanings, no comments on my language, and no mention of levels, ratings, parts, an AI or these instructions. Keep every correction for the end.",
     "",
+    ...(spoken ? spoken(L, explain, { interview: true, rule: `Judge each part I reached as yes (done clearly at its level, and kept up), partly (attempted, with real gaps) or no; one good sentence does not carry a task that needs a paragraph. Score yes = 1, partly = 0.5, no = 0, and average the level checks and, separately, the probes: 0.8 or more is held, 0.4 or more partly held, less not held. Level checks not held: ${notHeld}. Level checks partly held: ${partlyHeld}. Level checks held: ${talk.reach} if the probes are held, ${talk.base}+ if they are partly held, otherwise ${talk.base}. If the interview ended before every judged part was reached, give no level.` }) : [
     `THE END. After the wind-down, thank me and say goodbye. Then (or as soon as I write "end", in any language) step out of the interview and give me my result, written in ${explain}:`,
     "- for each judged part: \"yes\" (done clearly at its level, and kept up), \"partly\" (attempted, with real gaps: too short, broke down, hard to follow, or errors that often got in the way) or \"no\", with one sentence pointing to what I said. A part I never reached is \"not reached\". Judge what was said, not what I might be able to do: one good sentence does not carry a task that needs a paragraph;",
     `- the estimated level, worked out by this rule and not by impression: score yes = 1, partly = 0.5, no = 0, and take the average of the level checks and, separately, of the probes. An average of 0.8 or more is "held", 0.4 or more "partly held", less "not held". Level checks not held: ${notHeld}. Level checks partly held: ${partlyHeld}. Level checks held: ${talk.reach} if the probes are held, ${talk.base}+ if they are partly held, otherwise ${talk.base}. If the interview ended before every judged part was reached, give no level;`,
@@ -984,6 +987,7 @@ export function mockPastePrompt(form, { lang, variety = "", explain = "English",
     `- my best line, copied exactly, and why it is good; up to three mistakes that repeat or would confuse a listener: my line copied exactly, the same thing said well in ${L}, and why;`,
     `- every other line of mine that could be said better, with the better version in ${L}.`,
     "Quote me exactly, never invent a mistake, and say plainly that this is a practice estimate from one interview, not an official rating.",
+    ]),
     "",
     `Begin now with your opening line as the interviewer, in ${L}, and nothing else.`,
   ].join("\n");

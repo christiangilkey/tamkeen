@@ -1,0 +1,21 @@
+# The Conversation prompt builder for voice mode: topics to debate, picking a folder's words (prototype converse_prompts; web/js/components/convpromptpanel.js, conversedata.js).
+d407841c	이걸 복사해서 AI에 붙여넣고, 음성 모드로 대화하세요.
+aaa8d8a5	단어를 저장하려면 “save”와 단어를 말하고, 끝나면 “finish”라고 하세요. 그다음 채팅에 “export”를 입력하고 목록을 복사해서 여기를 누르세요.
+fc101c68	사용할 단어
+61aad6fe	또는 토론할 질문
+c0934221	나만의 주제나 질문
+828270ae	주제, 또는 “…해야 할까?” 같은 질문
+7de1ba6a	단어 {0}개 전부.
+ec37affa	{1}개 중 {0}개 선택.
+1492a7a4	AI가 그중 {0}개를 무작위로 써요.
+c7767b0f	{0}개 모두 보기
+e6d3905f	그다음 단어를 고르거나 전부 두세요. AI가 최대 20개를 대화에 넣어요.
+c94de607	새 채팅에 붙여넣고 보내세요. 그다음 AI의 음성 모드를 켜고 말하세요.
+6488c3d8	막히면 “help”, 단어를 저장하려면 “save”와 단어를 말하세요.
+f38d1675	짧은 음성 요약을 들으려면 “finish”라고 하세요. 그다음 채팅에 “export”를 입력하고 단어 목록을 복사해서 채팅에서 단어 붙여넣기를 누르세요.
+510c86d2	학교에서 휴대폰을 금지해야 할까?
+491c7064	도시에 사는 게 나을까, 시골에 사는 게 나을까?
+67c4343c	대학은 무료여야 할까?
+43e7b377	소셜 미디어는 우리에게 좋을까?
+4352693c	재택근무가 사무실 근무보다 나을까?
+cf92eb69	모두가 제2외국어를 배워야 할까?

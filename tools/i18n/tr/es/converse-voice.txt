@@ -1,0 +1,21 @@
+# The Conversation prompt builder for voice mode: topics to debate, picking a folder's words (prototype converse_prompts; web/js/components/convpromptpanel.js, conversedata.js).
+d407841c	Cópialo, pégalo en tu IA y luego háblale en modo de voz.
+aaa8d8a5	Di «save» y una palabra para guardarla, y «finish» cuando termines. Luego escribe «export» en el chat, copia la lista y toca aquí.
+fc101c68	Palabras que se usan
+61aad6fe	O una pregunta para debatir
+c0934221	Tu propio tema o pregunta
+828270ae	Un tema, o una pregunta como «¿Debería…?»
+7de1ba6a	Las {0} palabras.
+ec37affa	{0} de {1} palabras elegidas.
+1492a7a4	La IA usa {0} de ellas al azar.
+c7767b0f	Ver las {0}
+e6d3905f	Luego elige las palabras, o quédate con todas: la IA usa hasta 20 en la conversación.
+c94de607	Pégala en un chat nuevo y envíala. Luego activa el modo de voz de la IA y habla.
+6488c3d8	Di «help» cuando te atasques, y «save» y una palabra para guardarla.
+f38d1675	Di «finish» para un resumen corto en voz alta. Luego escribe «export» en el chat, copia la lista de palabras y toca Pegar palabras de tu chat.
+510c86d2	¿Deberían prohibirse los móviles en las escuelas?
+491c7064	¿Es mejor vivir en la ciudad o en el campo?
+67c4343c	¿Debería ser gratis la universidad?
+43e7b377	¿Son buenas para nosotros las redes sociales?
+4352693c	¿Es mejor trabajar desde casa que en la oficina?
+cf92eb69	¿Debería todo el mundo aprender un segundo idioma?

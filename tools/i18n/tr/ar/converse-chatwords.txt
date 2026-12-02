@@ -1,6 +1,4 @@
 # Words saved in an AI chat, pasted back into Add words (prototype converse_prompts; web/js/components/convpromptpanel.js).
 fff4c950	كلمات من محادثتك
 ed933e5e	الصق الكلمات من محادثتك
-215b3a31	في المحادثة، أرسل “save” مع كلمة لتحفظها، ثم “export”. انسخ قائمة الذكاء الاصطناعي واضغط هنا.
 6cb91790	الصق قائمة الذكاء الاصطناعي في المربع: تبدأ بـ TAMKEEN WORDS.
-c2b01b53	لتحفظ كلمة، أرسل “save” ومعها الكلمة. أرسل “export” لتحصل على القائمة، انسخها، واضغط «الصق الكلمات من محادثتك».

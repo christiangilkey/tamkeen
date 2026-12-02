@@ -1,0 +1,21 @@
+# The Conversation prompt builder for voice mode: topics to debate, picking a folder's words (prototype converse_prompts; web/js/components/convpromptpanel.js, conversedata.js).
+d407841c	Kopyaha kini, i-paste sa imong AI, dayon pakigsulti niini sa voice mode.
+aaa8d8a5	Isulti ang “save” ug usa ka pulong aron tipigan kini, ug “finish” kon human na ka. Dayon i-type ang “export” sa chat, kopyaha ang lista, ug i-tap dinhi.
+fc101c68	Mga pulong nga gamiton
+61aad6fe	O usa ka pangutana nga lantugian
+c0934221	Imong topiko o pangutana
+828270ae	Usa ka topiko, o pangutana sama sa “Angay ba…?”
+7de1ba6a	Tanang pulong ({0}).
+ec37affa	{0} sa {1} ka pulong ang gipili.
+1492a7a4	Gamiton sa AI ang {0} niini nga random.
+c7767b0f	Ipakita tanan ({0})
+e6d3905f	Dayon pilia ang mga pulong, o tipigi tanan: gamiton sa AI ang hangtod 20 niini sa panag-istorya.
+c94de607	I-paste kini sa bag-ong chat ug ipadala. Dayon i-on ang voice mode sa AI ug pakigsulti.
+6488c3d8	Isulti ang “help” kon na-stuck ka, ug “save” ug usa ka pulong aron tipigan kini.
+f38d1675	Isulti ang “finish” para sa mubo nga sinultihan nga summary. Dayon i-type ang “export” sa chat, kopyaha ang lista sa mga pulong, ug i-tap ang I-paste ang mga pulong gikan sa imong chat.
+510c86d2	Angay bang idili ang cellphone sa eskwelahan?
+491c7064	Mas maayo ba ang pagpuyo sa siyudad o sa probinsya?
+67c4343c	Angay bang libre ang unibersidad?
+43e7b377	Maayo ba para nato ang social media?
+4352693c	Mas maayo ba ang pagtrabaho sa balay kaysa sa opisina?
+cf92eb69	Angay bang magkat-on ang tanan og ikaduhang pinulongan?

@@ -1,7 +1,5 @@
 # Content → Conversation as a prompt builder (prototype converse_prompts; web/js/components/convpromptpanel.js).
-847ae636	Copie ceci, colle-le dans ton IA et parle.
 73cf7d31	Ton prompt
-0493487b	Voir tout le prompt
 be6dc09d	Copier et ouvrir
 f78c2b8e	Que pratiquer
 42b6ecd0	Conversation libre
@@ -9,21 +7,14 @@ c95589c1	Parle de tout, avec les mots d'un de tes dossiers.
 8368367f	Entraînement OPI
 ec0be0fe	Questions et tâches d'entretien, comme au vrai test.
 304ee8c9	Mots de
-d7c47577	Ton propre sujet
 fe463926	Entretien ou tâche
-4c852b26	Voir moins
 9b7ad7a4	Copier le prompt et ouvrir {0}
 8a92c445	Prompt copié. Colle-le dans {0} et parle.
-f6cd87f4	Ou écris ton propre sujet…
 a482b260	Aucun dossier : mots du quotidien
-63b763d8	{0} mots, jusqu'à 15 par prompt
 6f0bdada	L'entretien complet
 351e3d0f	Toutes les parties dans l'ordre, jusqu'au niveau 2, avec un niveau estimé à la fin
 472d1bb9	Toutes les parties dans l'ordre, jusqu'au niveau 3, avec un niveau estimé à la fin
-50cde695	L'IA glisse jusqu'à 15 mots du dossier dans la conversation.
 4446b8a5	Tu n'as pas encore de dossier. Crées-en un sur la page Vocabulaire, ou parle avec des mots du quotidien.
 7535a998	Choisis ce que tu veux pratiquer. Le prompt change à chaque choix.
 a913b2d3	Touche Copier le prompt, ou ouvre directement ton IA : le prompt est copié du même geste.
-c5c72f58	Colle-le dans le chat de l'IA et envoie-le. Puis parle, à l'écrit ou à l'oral.
-6b76377c	Bloqué ? Envoie « ? » pour un indice. Envoie « fin » pour ton bilan.
 1f415f41	Tes mots ne vont qu'à l'IA que tu choisis, selon ses propres conditions. Tamkeen n'envoie rien.
