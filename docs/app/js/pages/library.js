@@ -11,6 +11,7 @@ import { watchedIds, watchedPill } from "../watched.js";
 import { NETFLIX_FEED, extensionLink, isNetflix, unavailableText } from "../netflix.js";
 import { isYouTube, loadFollows, unfollowChannel, videoId as youTubeId } from "../youtube.js";
 import { feature } from "../prototype.js";
+import { readyToTranscribe } from "../components/modeloffer.js";
 import { clock, scrollPreviews, startAt } from "../ytpreview.js";
 import { STATES, addedAt, arrange, changedCount, cleanChoice, stateOf } from "../libsort.js";
 import { channelAddress, followedChannels, smallImage } from "../ytfollow.js";
@@ -22,8 +23,9 @@ import { troubleshootButton } from "../components/troubleshoot.js";
 import { firstVisitTour } from "../components/tour.js";
 import { courseIndex, coursePanel } from "../components/coursepanel.js";
 import { grammarFor, grammarIndex, grammarPanel } from "../components/grammarpanel.js";
-import { VARIETY_KEY, basicsId, dialectsOnly, varietiesOffered, varietyChoice } from "../coursedata.js";
+import { VARIETY_KEY, basicsId, dialectsOnly, dliCourseId, varietiesOffered, varietyChoice } from "../coursedata.js";
 import { dliPanel, dliShown } from "../components/dlipanel.js";
+import { deckSource, dliWordsFor } from "../dliwords.js";
 import { conversePanel } from "../components/conversepanel.js";
 import { lessonPanel } from "../components/lessonpanel.js";
 import { classroomPanel } from "../components/classroompanel.js";
@@ -214,7 +216,9 @@ const panelKind = (k) => k === "home" || k === "courses" || k === "grammar" || k
 /** A DLI student has their DLI course for the language itself, so Basics goes (prototype "dli_basics"), except that a
  *  DLI Arabic student keeps it for the dialects (showCourses: dialectsOnly). */
 const dliStudent = () => feature("dli_basics") && dliShown(studyLanguage());
-const noBasics = () => dliStudent() && studyLanguage() !== "ar";
+// (prototype "dli_words": Words has the DLI decks first, then the Frequency words, which DLI students keep: the owner,
+// 2026-12-01, "I still want DLI students to have access to the frequency words too")
+const noBasics = () => dliStudent() && studyLanguage() !== "ar" && !feature("dli_words");
 /** Is `key` a kind this learner has (the DLI entry is only for those with DLI material)? */
 const isKind = (key) => KINDS.some((x) => x.key === key && (!x.when || x.when()));
 /** Where the Library opens with nothing chosen: Basics, or Podcasts for someone without Basics. */
@@ -1247,6 +1251,8 @@ export async function render(view, { feedId: routeFeed, query }) {
   }
 
   async function transcribe(ids) {
+    // (the quick first run: on the computer with no speech model yet, it is offered first: modeloffer.js)
+    if (!(await readyToTranscribe(() => transcribe(ids)))) return;
     requestNotifications();
     try {
       const r = await api("/episodes/transcribe", { method: "POST", body: { ids } });
@@ -1511,6 +1517,10 @@ export async function render(view, { feedId: routeFeed, query }) {
   // Each kind has its own Grammar and Basics courses ("ar-lev", "en-ar-lev"), in the same panels.
   let closeCourse = null, closeGrammar = null, grammarChoice = null, coursesAsked = false;
   let variety = "", basicsCourse = "";
+  // Prototype "dli_words": a DLI deck chosen in the list picker in place of a Frequency list (dliwords.js), and the decks
+  // there are ({ key, decks } or null). Words opens on the first deck in each visit (the owner: "be the default selected").
+  let dliPick = null, dliWords = null;
+  const DLI_PICK = `wordsList:${studyLanguage()}`; // (sessionStorage: the list chosen in this visit)
   const courseLang = studyLanguage();
   const showCourseTab = (tab) => {
     for (const b of root.querySelectorAll("#course-tabs [data-tab]")) {
@@ -1520,7 +1530,10 @@ export async function render(view, { feedId: routeFeed, query }) {
     }
     $("#course").hidden = tab !== "basics";
     $("#grammar").hidden = tab !== "grammar";
-    if (tab === "basics" && !closeCourse) closeCourse = coursePanel($("#course"), courseLang, { course: basicsCourse, openNext: query.get("unit") === "next" });
+    if (tab === "basics" && !closeCourse) {
+      closeCourse = dliPick ? coursePanel($("#course"), courseLang, { course: dliCourseId(dliPick), source: deckSource(dliPick, courseLang, dliWords.key) })
+        : coursePanel($("#course"), courseLang, { course: basicsCourse, openNext: query.get("unit") === "next" });
+    }
     if (tab === "grammar" && !closeGrammar && grammarChoice) closeGrammar = grammarPanel($("#grammar"), courseLang, grammarChoice);
   };
   for (const b of root.querySelectorAll("#course-tabs [data-tab]")) {
@@ -1628,10 +1641,12 @@ export async function render(view, { feedId: routeFeed, query }) {
     $("#lib-courses").hidden = false;
     if (coursesAsked) return;
     coursesAsked = true;
-    Promise.all([courseIndex(), grammarIndex()]).then(([courses, grammar]) => {
+    Promise.all([courseIndex(), grammarIndex(), kind === "grammar" ? null : dliWordsFor(courseLang)]).then(([courses, grammar, decks]) => {
       if (!root.isConnected) return;
       const all = varietiesOffered(courseLang, courses, grammar);
-      const offered = dliStudent() ? dialectsOnly(all) : all;
+      const offered = dliStudent() && !feature("dli_words") ? dialectsOnly(all) : all;
+      dliWords = decks;
+      if (dliWords) { pickList(courses, grammar, offered); return; }
       if (dliStudent() && !offered.length) { // (no dialect published: nothing in Words or Grammar for a DLI student)
         const note = $("#no-courses");
         note.hidden = false;
@@ -1653,6 +1668,43 @@ export async function render(view, { feedId: routeFeed, query }) {
       openCourses(courses, grammar);
     });
   }
+  /**
+   * Words for a DLI student (prototype "dli_words"): one picker for the list shown, the DLI decks first, chosen when Words
+   * opens, then, under a labelled divider, the Frequency words (each kind of Arabic for Arabic). A native drop-down with
+   * its groups: the divider and its label are the group's heading.
+   */
+  function pickList(courses, grammar, offered) {
+    const pick = $("#variety-pick");
+    const deckOpts = dliWords.decks.map((d) => `<option value="dli:${esc(d.id)}" translate="no">${esc(d.title)}</option>`).join("");
+    const freqOpts = (offered.length ? offered : [{ id: "", name: t("Frequency words") }])
+      .map((v) => `<option value="${esc(v.id)}">${esc(v.name)}</option>`).join("");
+    pick.innerHTML = `<optgroup label="${esc(t("DLI decks"))}">${deckOpts}</optgroup><optgroup label="${esc(t("Frequency words"))}">${freqOpts}</optgroup>`;
+    pick.setAttribute("aria-label", t("Which word list"));
+    $("#course-variety span").textContent = t("Word list");
+    $("#course-variety").hidden = false;
+    let kept = null; // (nothing chosen yet in this visit: the first deck)
+    try { kept = sessionStorage.getItem(DLI_PICK); } catch { /* storage off */ }
+    const valid = kept !== null && [...pick.options].some((o) => o.value === kept);
+    const choose = (value) => {
+      const id = value.startsWith("dli:") ? value.slice(4) : null;
+      dliPick = id ? dliWords.decks.find((d) => d.id === id) || null : null;
+      if (!id) {
+        let was = "";
+        try { was = localStorage.getItem(VARIETY_KEY) || ""; } catch { /* storage off */ }
+        variety = varietyChoice(offered, offered.some((v) => v.id === value) ? value : was);
+      }
+      pick.value = dliPick ? `dli:${dliPick.id}` : (offered.length ? variety : "");
+    };
+    choose(valid ? kept : `dli:${dliWords.decks[0].id}`);
+    pick.onchange = () => {
+      choose(pick.value);
+      try { sessionStorage.setItem(DLI_PICK, pick.value); } catch { /* storage off */ }
+      if (!dliPick && offered.length) { try { localStorage.setItem(VARIETY_KEY, variety); } catch { /* storage off */ } }
+      openCourses(courses, grammar);
+    };
+    openCourses(courses, grammar);
+  }
+
   /** Words or Grammar (the kind showing) for the kind of Arabic chosen (or the language learned). */
   async function openCourses(courses, grammar) {
     if (closeCourse) closeCourse();
@@ -1663,6 +1715,7 @@ export async function render(view, { feedId: routeFeed, query }) {
     $("#course").hidden = $("#grammar").hidden = true;
     const want = variety;
     basicsCourse = basicsId(courseLang, variety);
+    if (dliPick && kind !== "grammar") { showCourseTab("basics"); return; } // (a DLI deck: dliwords.js)
     const basics = !!(courses && courses.courses && courses.courses[basicsCourse]);
     const choice = await grammarFor(courseLang, variety, grammar).catch(() => null);
     if (!root.isConnected || want !== variety) return; // (another kind was picked meanwhile)

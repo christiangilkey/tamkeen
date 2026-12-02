@@ -19,6 +19,7 @@
 import { api, h, toast } from "../app.js";
 import { t } from "../i18n.js";
 import { askName } from "../components/modal.js";
+import { steady } from "../components/steady.js";
 import { detectLanguage, setLang } from "../languages.js";
 import { snippetPlayer } from "../snippetplayer.js";
 import { cardSayer, stopDevice } from "../voiceplay.js";
@@ -188,18 +189,19 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended, practiceA
   }
 
   /**
-   * Keep playing on a phone: the box is the same height for every question (the owner, 2026-11-29: "It also seems to
-   * change height with some of the different words"), so a long word or a long meaning steps its text down a size
-   * until it fits its place (`data-fit` 1, 2, 3: review.css), never growing the box over the game. The last step
-   * cuts what still doesn't fit with "…" (the whole text is its title). Beside the game on a computer: nothing.
+   * Every question is laid out the same: the word's place and each meaning's button are one height whatever they say
+   * (the owner, 2026-11-29, of Keep playing on a phone: "It also seems to change height with some of the different
+   * words"; and 2026-12-01, of every screen: "Fix all issues like this where things shift when selecting a response").
+   * So a long word or a long meaning steps its text down a size until it fits its place (`data-fit` 1, 2, 3:
+   * review.css), and the answers are in the same places on the next question, beside the game on a computer and in a
+   * spot check as well as in a phone's compact box. The last step cuts what still doesn't fit with "…" (the whole
+   * text is its title).
    */
   function fitText() {
     if (box.hidden) return;
-    const compact = getComputedStyle(box).position !== "absolute";
     const word = box.querySelector(".rp-check-word");
     const fit = (el, over) => {
       el.dataset.fit = "";
-      if (!compact) return;
       for (const step of ["1", "2", "3"]) { if (!over()) return; el.dataset.fit = step; }
     };
     if (word) fit(word, () => word.scrollHeight > word.clientHeight + 1 || word.scrollWidth > word.clientWidth + 1);
@@ -222,6 +224,11 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended, practiceA
       <p class="rp-check-ask">You said you remembered this. Which meaning is it?</p>
       <div class="rp-check-options"></div>
       <p class="rp-check-verdict" role="status" hidden></p>`;
+    // (the verdict's place is kept from the start, as tall as its longest line: nothing moves when it shows)
+    steady(box.querySelector(".rp-check-verdict"), [
+      ["ok", kind === "farm" ? t("Sharp! Your next harvest is luckier.") : t("Sharp! Your next catch is luckier.")],
+      ["no", t("Out of time: that card comes back for another look.")],
+      ["no", t("Not quite: that card comes back for another look.")]]);
     const shown = box.querySelector(".rp-check-word");
     shown.textContent = q.word;
     setLang(shown, detectLanguage(q.word));
@@ -236,6 +243,8 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended, practiceA
     box.classList.remove("rp-ok", "rp-no");
     box.hidden = false;
     placeBox();
+    fitText();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (checking && checking.q === q && !checking.done) fitText(); }).catch(() => {});
     dock.classList.add("rp-held"); // (the cards wait, out of sight under it, while it is open)
     sfx("tick");
     const c = checking;
@@ -288,14 +297,17 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended, practiceA
   // ----- practice ("Keep playing", prototype "practice_round") -----
   // The owner, 2026-11-28: with the cards done, the summary under a game offers "Keep playing": words already learned,
   // spot-check style, the weakest and the ones just missed first (spotcheck.js nextPractice), never the same twice in a
-  // row, until Done. Marked as practice at the top of each question, in teal (plum means a new word). It records
-  // nothing: no review, no memory call, nothing toward the day's goal or the streak. A right answer is one game moment,
+  // row, until Done. It records nothing: no review, no memory call, nothing toward the day's goal or the streak, and
+  // one line under the top row of every question says so (below). A right answer is one game moment,
   // a smaller one (Common or Uncommon at most: the games' PRACTICE_TOP_TIER); a wrong one, nothing. At the pond the
   // answers take turns (practiceAct): one casts, the next reels in (the owner, 2026-11-28).
-  let practice = null; // {asked: uid -> times, last: uid, q, buttons, done, timer}
-  function startPractice() {
+  let practice = null; // {asked: uid -> times, last: uid, q, buttons, done, timer, only}
+  // `only` (prototype "word_play"): Play on one of the games' word choices (battle-ui.js openWordChoice) starts the
+  // practice on the words the games will now ask (the owner, 2026-12-01: "a play button on each which allows the user
+  // to jump back into the game"); when none of them is learned yet, on every learned word as before.
+  function startPractice(only = null) {
     if (closed || practice || checking) return;
-    practice = { asked: new Map(), last: "", q: null, buttons: [], done: true, timer: 0 };
+    practice = { asked: new Map(), last: "", q: null, buttons: [], done: true, timer: 0, only: only && only.length ? new Set(only.map(String)) : null };
     wrap.classList.add("rp-practising"); // (on a phone the box is only as tall as it needs: the game gets the rest)
     sfx("tick");
     practiceAsk();
@@ -303,23 +315,34 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended, practiceA
   }
   function practiceAsk() {
     if (closed || !practice) return;
-    const v = nextPractice(vocab, states(log), practice.asked, practice.last);
+    const only = practice.only;
+    let v = only ? nextPractice(vocab.filter((w) => only.has(String(w.uid || w.id))), states(log), practice.asked, practice.last) : null;
+    if (!v) v = nextPractice(vocab, states(log), practice.asked, practice.last);
     const q = v ? checkFor(v, vocab) : null;
     if (!q) { endPractice(); toast(t("Nothing to practise yet: learn a few words first.")); return; }
     practice.v = v;
     practice.last = q.uid;
     practice.asked.set(q.uid, (practice.asked.get(q.uid) || 0) + 1);
-    // One slim top row: the badge, the time left and Done; the practice note last, under the meanings (the owner,
-    // 2026-11-29: "Right now in the keep playing, it covers a lot of the minigame"). Its title is "Review", as the
-    // summary's button that opens it (the owner, 2026-11-30: "Keep playing should be called Review", and the box too).
-    box.innerHTML = `<div class="rp-check-head"><b>${icon("type_spark", 16)}<span>Review</span></b><span class="rp-check-left" translate="no"></span><button type="button" class="rp-practice-done">Done</button></div>
+    // One slim top row: the badge, the time left and Done (the owner, 2026-11-29: "Right now in the keep playing, it
+    // covers a lot of the minigame"). Its title is "Review", as the summary's button that opens it (the owner,
+    // 2026-11-30: "Keep playing should be called Review", and the box too).
+    // Right under that row, one calm line says that this round is practice and counts for nothing in the flashcards'
+    // schedule (the owner, 2026-12-01: "Review should have a note that says doesn't count towards card review
+    // schedule"). It was a teal pill last in the box, "Practice · doesn't change your schedule", and on a phone it gave
+    // its place to the verdict after every answer. Now it is there from the first question to the last: on a phone the
+    // verdict shows in the top row instead, where the time left was (.rp-check-said, review.css), so the box is no
+    // taller and nothing moves. A spot check (ask, above) has no such line: a miss there does change the schedule.
+    box.innerHTML = `<div class="rp-check-head"><b>${icon("type_spark", 16)}<span>Review</span></b><span class="rp-check-said" role="status" hidden></span><span class="rp-check-left" translate="no"></span><button type="button" class="rp-practice-done">Done</button></div>
       <div class="rp-check-bar">${TIME_BLOCKS}</div>
+      <p class="rp-practice-note"></p>
       <div class="rp-check-word" translate="no"></div>
       <p class="rp-check-ask">Which meaning is it?</p>
       <div class="rp-check-options"></div>
-      <p class="rp-check-verdict" role="status" hidden></p>
-      <div class="rp-practice-tag"></div>`;
-    box.querySelector(".rp-practice-tag").textContent = t("Practice · doesn't change your schedule");
+      <p class="rp-check-verdict" role="status" hidden></p>`;
+    box.querySelector(".rp-practice-note").textContent = t("Practice · doesn't count toward your card review schedule");
+    // (the verdict's place under the meanings is kept from the start: nothing moves when "Right!" shows; a phone's
+    // compact box has no such place, its verdict being in the top row)
+    steady(box.querySelector(".rp-check-verdict"), [["ok", t("Right!")], ["no", t("Not quite")]]).classList.add("rp-check-slot");
     const shown = box.querySelector(".rp-check-word");
     shown.textContent = q.word;
     setLang(shown, detectLanguage(q.word));
@@ -363,6 +386,11 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended, practiceA
     verdict.hidden = false;
     verdict.className = `rp-check-verdict ${ok ? "ok" : "no"}`;
     verdict.textContent = ok ? t("Right!") : t("Not quite");
+    // (the same words for the top row: a phone's compact box shows them there, and not under the meanings)
+    const said = box.querySelector(".rp-check-said");
+    said.hidden = false;
+    said.className = `rp-check-said ${ok ? "ok" : "no"}`;
+    said.textContent = verdict.textContent;
     box.classList.add(ok ? "rp-ok" : "rp-no");
     placeBox(false); // (the verdict under the meanings: still on screen)
     sfx(ok ? "common" : "surprise");
@@ -451,7 +479,8 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended, practiceA
     onPractice: feature("practice_round") ? () => startPractice() : null, // ("Keep playing" on the summary)
     // ("Get more words" on "All caught up", prototype "more_words": the games' word choice opens over the game, which
     // stays; battle-ui.js loaded when asked for, so this file doesn't pull in the battle screens)
-    chooseFolder: () => { import("./battle-ui.js").then((m) => { if (!closed) m.openWordChoice(); }).catch(() => {}); },
+    // (prototype "word_play": each choice has a Play, which starts the practice round on that choice's words)
+    chooseFolder: () => { import("./battle-ui.js").then((m) => { if (!closed) m.openWordChoice({ play: (uids) => { if (!closed) startPractice(uids); } }); }).catch(() => {}); },
   });
   if (!handle) { end(true); return null; }
   paintCalls();

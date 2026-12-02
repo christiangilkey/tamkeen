@@ -313,6 +313,13 @@ export function lessonView(el, recIn, { roles = { teacher: [] }, back, assigned 
       const tag = h(`<p class="small lsn-mark"></p>`);
       tag.textContent = m === "right" ? t("Right") : m === "wrong" ? t("Not right") : rec.from ? t("Your teacher reads this one") : t("Written answers aren't marked.");
       area.append(tag);
+    } else if (checking && q.kind !== "text" && rec.key && rec.key[q.id] !== undefined) {
+      // (Checking, and not answered yet: the mark's line is there already, unseen, so picking an answer doesn't push
+      // the questions under this one down by a line. The owner, 2026-12-01: "Fix all issues like this where things
+      // shift when selecting a response".)
+      const tag = h(`<p class="small lsn-mark" aria-hidden="true" style="visibility: hidden"></p>`);
+      tag.textContent = t("Not right");
+      area.append(tag);
     }
     return wrap;
   }

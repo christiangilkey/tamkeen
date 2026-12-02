@@ -8,7 +8,7 @@
 // and Select (a mode where a tap ticks a word, with a bar of what to do with the ticked ones). A tap on a
 // word opens it in place with every tool the back of a review card has (components/wordeditor.js).
 
-import { api, esc, h, toast, download, audioUrl, showMenu, shareClip, clipUrl, platform, buzz } from "../app.js";
+import { api, esc, h, toast, download, audioUrl, showMenu, shareClip, clipUrl, platform, buzz, readClipboard } from "../app.js";
 import { ANKI_SETTINGS, MOVE_LABEL, ankiProgressLine, ankiSettingsLabel, ankiSyncHere, confirmDelete, loadAnkiProgress, moveToLanguageDecks } from "../components/ankisync.js";
 import { askName, confirmBox, openModal } from "../components/modal.js";
 import { t } from "../i18n.js";
@@ -24,6 +24,9 @@ import { cardsBack } from "../review/seeit.js";
 import { goalBar } from "../review/goalbar.js";
 import { heatmap } from "../review/heatmapview.js";
 import { goalOffer, longGoal } from "../review/longgoalview.js";
+import { vocabStrip } from "../review/vocabstrip.js";
+import { feature } from "../prototype.js";
+import { chatClipboard } from "../chatwords.js";
 import { DATE_OPS, answerDays, answerSeconds, dateValue, dayIso, fuzzy, insertFilter, matches, parseQuery, trigger } from "../review/vocabsearch.js";
 import { states as cardStates, uidOf } from "../review/deck.js";
 import { dayNumber } from "../review/fsrs.js";
@@ -179,14 +182,21 @@ export async function render(view) {
   // The owner's layout (2026-10-16): the Review block first and bold, so the day's task is the first
   // thing seen; then search and the list's header; each word a short card that opens on a tap; the less
   // used things (adding a word by hand, the exports, Anki's settings) in the ⋯ menu.
-  view.append(h(`<div class="page vocab-page">
+  // (prototype vocab_top; the owner, 2026-12-01: "it doesn't show the words quick enough with the folders": Add words
+  // and Ask by voice as icons beside ⋯, and one strip for the Review box, today's bar and the goal, whose details open
+  // in a sheet: review/vocabstrip.js. The folders and words then show almost at once.)
+  const top = feature("vocab_top");
+  view.append(h(`<div class="page vocab-page${top ? " vtop" : ""}">
     <div class="vocab-head">
       <h1>Vocab</h1>
       <span class="muted" id="count"></span>
       <span class="spacer"></span>
+      ${top ? `<button type="button" class="icon vocab-more" id="add-words" title="Add words: type, paste or scan new words" aria-label="Add words">${icon("plus", 24)}</button>
+      <button type="button" class="icon vocab-more" id="ask-voice" title="Ask by voice: “How do I say colorful in Spanish?”, then “add it”" aria-label="Ask by voice">${icon("mic", 24)}</button>` : ""}
       <button type="button" class="icon vocab-more" id="more" title="More: add words, export, Anki settings" aria-label="More" aria-haspopup="menu">${icon("more", 22)}</button>
     </div>
     <section class="review-block">
+      ${top ? `<div id="vstrip" hidden></div>` : ""}
       <button type="button" class="review-banner idle" id="review" hidden>
         <span class="rb-icon">${CARDS_ICON}</span>
         <span class="rb-n"></span>
@@ -194,10 +204,10 @@ export async function render(view) {
         <span class="rb-go"></span>
       </button>
       <div id="goal" hidden></div>
-      <div class="vocab-actions">
+      ${top ? "" : `<div class="vocab-actions">
         <button type="button" class="va-btn va-add" id="add-words" title="Type, paste or scan new words: Tamkeen can fill in their meanings, example sentences and audio">${icon("plus", 20)}<span>Add words</span></button>
         <button type="button" class="va-btn va-mic" id="ask-voice" title="Ask by voice: “How do I say colorful in Spanish?”, then “add it”">${icon("mic", 20)}<span>Ask by voice</span></button>
-      </div>
+      </div>`}
       <div class="progress-block" id="progress" hidden>
         <div id="longgoal"></div>
         <div id="heatmap"></div>
@@ -233,6 +243,10 @@ export async function render(view) {
   const $ = (s) => view.querySelector(s);
   const page = $(".vocab-page");
   const list = $("#list");
+  // (prototype vocab_top: the strip's Start is the page's Review button, for the controller and the tour; the box under
+  // it, hidden, only works out what the strip shows)
+  if (top) $(".review-banner").id = "review-box";
+  const strip = top ? vocabStrip($("#vstrip"), { onChange: () => renderReview() }) : null;
 
   let all = [];      // every word matching the search box
   let folders = [];  // [{uid, name}]
@@ -751,14 +765,25 @@ export async function render(view) {
   /** The words a review covers: the open folders', or all of them. Never narrowed by the search box or the dates. */
   const reviewWords = () => (hasFolder(st.folder) ? all.filter((v) => inPicks(v, st.folder)) : all);
 
+  /** The Review box, and with the prototype vocab_top the strip that shows the same in one line (review/vocabstrip.js). */
   function renderReview() {
-    const banner = $("#review");
+    paintReview();
+    if (!strip) return;
+    const banner = $(".review-banner");
+    strip.draw({ ...boxShows, hidden: banner.hidden, disabled: banner.disabled, go: banner.querySelector(".rb-go").textContent,
+      scope: st.folder && st.folder !== "none" ? folderName(st.folder) || "" : "", all, log });
+  }
+  let boxShows = { state: "", head: "", line: "", own: false, due: 0, fresh: 0 };  // what the box shows (the strip too)
+
+  function paintReview() {
+    const banner = $(".review-banner");
     banner.hidden = Boolean(st.q);
     renderProgress();
     // The box's look follows what is waiting (the owner's pick, 2026-11-30: "B solid colour agreed"; review.css): all
     // of it teal when cards are due, a softer plum when only new words are, a dashed outline with a tick when all is
     // done. The count is big, and Start sits right beside it.
     const look = (state, { n = "", head = "", line = "", tick = false } = {}) => {
+      boxShows = { ...boxShows, state, head, line, own: false };
       banner.classList.remove("due", "fresh", "done");
       if (state) banner.classList.add(state);
       banner.querySelector(".rb-icon").innerHTML = tick ? TICK_ICON : CARDS_ICON;
@@ -791,7 +816,7 @@ export async function render(view) {
     // ...and when it wants some but none are waiting, the card says so (the goal card offers where to get them).
     const noneLeft = Boolean(offer && offer.none);
     $("#goal").hidden = !o.askable;
-    goal.update(all, log);  // the whole day's goal, whichever folder is open
+    if (!strip) goal.update(all, log);  // the whole day's goal, whichever folder is open (with the strip: in its sheet)
     const scope = st.folder && st.folder !== "none" ? folderName(st.folder) : "";
     const ready = o.due + o.fresh + extra > 0;
     // Everything done and the goal wants new words that aren't there: the banner turns the brand's purple and
@@ -802,6 +827,7 @@ export async function render(view) {
     banner.querySelector(".rb-k").textContent = scope ? `Review “${scope}”` : "Review";
     banner.querySelector(".rb-go").textContent = ready ? "Start" : getWords ? "Find words" : !o.askable ? "Open" : "";
     const fresh = o.fresh + extra;  // (a "new words" goal's extra ones are new words too)
+    boxShows.due = o.due; boxShows.fresh = fresh;
     if (o.due) {
       look("due", { n: String(o.due), head: o.due === 1 ? "card due" : "cards due",
         line: noneLeft ? "no new words left to learn" : fresh === 1 ? "and 1 new word" : fresh ? `and ${fresh} new words` : "" });
@@ -817,6 +843,7 @@ export async function render(view) {
         : cardsBack(next.count, next.days) });
       // ("3 cards back in 3 weeks" is one sentence, written in already in the reader's language: review/seeit.js)
       if (!noneLeft && next) banner.querySelector(".rb-run").setAttribute("translate", "no");
+      boxShows.own = !noneLeft && Boolean(next);  // (the strip leaves it alone too)
     }
     fitReview();
   }
@@ -824,7 +851,7 @@ export async function render(view) {
   /** The banner's line stops before its button. When it is longer than the room it has, it
    * slides along to its end and back by itself (review.css), at an easy reading pace. */
   function fitReview() {
-    const line = $("#review .rb-sub");
+    const line = $(".review-banner .rb-sub");
     line.classList.remove("scroll");
     const hidden = line.scrollWidth - line.clientWidth;  // how much of the line doesn't fit
     if (!line.clientWidth || hidden < 2) return;
@@ -835,7 +862,7 @@ export async function render(view) {
   }
   // The room changes with the window (and is nothing at all while the page is hidden).
   const reviewRoom = new ResizeObserver(fitReview);
-  reviewRoom.observe($("#review"));
+  reviewRoom.observe($(".review-banner"));
   // The day's goal under the banner; changing its new words a day changes the banner's "new" count too.
   // Its "Send to …" link sits in the row under it, beside "Add words".
   // (the review calendar first: the day's "Send to Google Calendar" button sits in its head, as an icon; the owner,
@@ -851,7 +878,7 @@ export async function render(view) {
   function renderProgress() {
     const box = $("#progress");
     box.hidden = Boolean(st.q) || (!all.length && !Object.keys(log || {}).length);
-    if (box.hidden) return;
+    if (box.hidden || strip) return;  // (with the strip, the goal and the calendar are in its sheet)
     longgoal.update(log, all);
     calendar.update(all, log);
   }
@@ -1084,10 +1111,11 @@ export async function render(view) {
   // "Add words": the card builder (components/wordbuilder.js). The open folder's cards go into it; the
   // new cards come first in the list, lit up for a moment, whatever it is sorted by. "Scan words" opens
   // it on Scan (a photo of a list, components/wordscan.js).
-  const openAdd = (mode = "one", { start = null, addNow = false, added = null } = {}) => openWordBuilder({
+  const openAdd = (mode = "one", { start = null, addNow = false, added = null, paste = "" } = {}) => openWordBuilder({
     mode,
     start,
     addNow,
+    paste,
     existing: () => all,
     folders,
     folder: firstFolder(st.folder),  // (several open: the first; the builder puts new cards in one)
@@ -1122,6 +1150,8 @@ export async function render(view) {
     showMenu(r.left, r.bottom + 6, "", [
       { label: "Add words", icon: icon("plus", 16), run: () => openAdd() },
       { label: "Scan words", icon: icon("camera", 16), run: () => openAdd("scan") },
+      // Words saved in an AI chat (prototype converse_prompts, chatwords.js): what the clipboard holds, in "Paste a list"
+      ...(feature("converse_prompts") ? [{ label: "Paste words from your chat", icon: icon("import", 16), run: async () => openAdd("paste", { paste: await chatClipboard(readClipboard) }) }] : []),
       { label: "Export CSV", icon: icon("page", 16), run: () => download(exportUrl("csv"), "tamkeen-vocab.csv") },
       { label: "Export for Anki", icon: icon("send", 16), run: exportAnki },
       // Pictures for the cards shown (a folder, or all): picturebatch.js, a few seconds apart (prototype card_pictures_openverse)
@@ -1139,11 +1169,13 @@ export async function render(view) {
   firstVisitTour("vocab", page, [
     { target: "#review", title: "Review",
       text: "Your saved words as flashcards. It shows how many are due today and how many are new: press it to start." },
+    ...(top ? [{ target: "#vstrip .vs-info", title: "Your progress",
+      text: "The thin bar along its bottom fills as you finish today's cards. Tap here for today's numbers, your long-term goal and a calendar of your reviews." }] : [
     { target: "#goal", title: "Daily goal", text: "How many new words you want to learn each day. Change it here." },
     { target: "#longgoal", title: "Long-term goal",
       text: "A goal for the next month or three. It shows the pace still needed, and a missed day just spreads the rest out." },
     { target: "#heatmap", title: "Your reviews",
-      text: "One square a day: the darker, the more cards you reviewed. Tap a day to see its number." },
+      text: "One square a day: the darker, the more cards you reviewed. Tap a day to see its number." }]),
     { target: "#add-words", title: "Add words",
       text: "Type or paste new words, one or many at a time, or scan a photo of a list. Tamkeen can fill in their meanings, example sentences and audio, or you can." },
     { target: "#q", title: "Search", text: "Find a saved word by the word itself or by its meaning. Type folder:, is:due or reviewed:7 to narrow it further." },
@@ -1155,5 +1187,5 @@ export async function render(view) {
       text: "Tap a word to open it: hear it, put any part of it right, make a mnemonic, or find it an example sentence." },
     { target: "#more", title: "More", text: "Add words, scan words from a photo, export your words for Anki or as a spreadsheet, and Anki's settings." },
   ]);
-  return () => { closeOpen(); stopSnippet(); stopDevice(); reviewRoom.disconnect(); goal.close(); longgoal.close(); calendar.close(); };
+  return () => { closeOpen(); stopSnippet(); stopDevice(); reviewRoom.disconnect(); goal.close(); longgoal.close(); calendar.close(); if (strip) strip.close(); };
 }

@@ -90,10 +90,15 @@ export function openDressUp(game, { changed = () => {}, go = null } = {}) {
     head.querySelector(".df-sub").textContent = t("Tap one to put it on");
     body.append(head);
     const mine = game.owned.map(itemById).filter((it) => it && it.slot === lastSlot);
+    // The things lie in a place as tall as the fullest slot's (unseen blank tiles in the same place; every tile is
+    // one height, app.css), so choosing a slot moves nothing: the creature and its slots above jumped by up to 90px
+    // on a phone when two slots held different numbers of things (the owner, 2026-12-01: "Fix all issues like this
+    // where things shift when selecting a response").
+    const items = h(`<div class="steady df-items"></div>`);
     if (!mine.length) {
       const empty = h(`<p class="df-note"></p>`);
       empty.textContent = t("Nothing for this slot yet. The tailor at the market has more.");
-      body.append(empty);
+      items.append(empty);
     } else {
       const g = grid();
       g.classList.add("df-grid");
@@ -105,8 +110,15 @@ export function openDressUp(game, { changed = () => {}, go = null } = {}) {
           open: worn ? () => wear(null) : cant ? () => cantWear(c, it, cant) : () => wear(it.id) });
         g.append(b);
       }
-      body.append(g);
+      items.append(g);
     }
+    const room = grid();
+    room.classList.add("df-grid", "steady-ghost");
+    room.setAttribute("aria-hidden", "true");
+    const most = Math.max(...slots.map((slot) => game.owned.map(itemById).filter((it) => it && it.slot === slot).length + 1));
+    for (let i = 0; i < most; i++) room.append(tile({ pic: "", name: "", sub: "" }));
+    items.append(room);
+    body.append(items);
     if (isEggNow(c)) body.append(note("Eggs wear a hat and something on the back. Everything else waits until it hatches."));
 
     // its colourings (a juvenile's: rules.reshape)
@@ -249,6 +261,7 @@ export function openFeed(game, { changed = () => {}, go = null } = {}) {
   const c = game.creature;
   const { body, close } = sheet("Feed", "food_berry");
   body.closest(".game-sheet").classList.add("df-sheet");
+  const seen = new Map(); // every food shown since the sheet opened, in the order it first showed (key → its entry)
   const paint = () => {
     body.replaceChildren();
     const now = new Date();
@@ -268,14 +281,28 @@ export function openFeed(game, { changed = () => {}, go = null } = {}) {
       body.append(moreFood());
       return;
     }
-    if (isHungry(c, now)) {
+    // One place for the line about being hungry and the line about being full, there from the start with both lying
+    // in it (the one that doesn't apply unseen): a meal takes the first away and the day's last meal brings the
+    // second, and the creature above and the food below used to move by a line or two each time (the owner,
+    // 2026-12-01: "Fix all issues like this where things shift when selecting a response").
+    const full = meals >= FEEDS_PER_DAY;
+    const state = h(`<div class="steady df-status"></div>`);
+    const lines = [[note("Full for today: it eats again tomorrow."), full]];
+    if (feature("hunger")) {
       const hungry = h(`<p class="df-hungry">${icon("food_berry", 16)}<span></span></p>`);
       hungry.querySelector("span").textContent = t("Hungry: it fights at {0}% strength until it eats.", 100 - HUNGRY_PERCENT);
-      body.append(hungry);
+      lines.unshift([hungry, isHungry(c, now)]);
     }
-    const full = meals >= FEEDS_PER_DAY;
-    if (full) body.append(note("Full for today: it eats again tomorrow."));
-    const foods = foodsFor(game, c);
+    for (const [line, on] of lines) {
+      line.classList.toggle("steady-ghost", !on);
+      if (!on) line.setAttribute("aria-hidden", "true");
+      state.append(line);
+    }
+    body.append(state);
+    // (a food eaten up keeps its tile, empty, until the sheet is closed: the tiles after it don't close up)
+    const have = foodsFor(game, c);
+    for (const e of have) if (!seen.has(e.key)) seen.set(e.key, e);
+    const foods = [...seen.keys()].map((key) => have.find((e) => e.key === key) || { ...seen.get(key), n: 0 });
     if (!foods.length) {
       body.append(note("You have no food yet. The baker at the market sells it, and crops from the farm and fish from the pond feed it too."));
       body.append(moreFood(true));
@@ -283,14 +310,15 @@ export function openFeed(game, { changed = () => {}, go = null } = {}) {
     }
     const head = h(`<div class="df-head"><span class="df-label"></span><span class="df-sub"></span></div>`);
     head.querySelector(".df-label").textContent = t("Your food");
-    head.querySelector(".df-sub").textContent = full ? "" : t("Tap one to feed it");
+    head.querySelector(".df-sub").textContent = t("Tap one to feed it");
+    if (full) head.querySelector(".df-sub").style.visibility = "hidden"; // (its room stays: the line is as tall as before)
     body.append(head);
     const g = grid();
     g.classList.add("df-grid");
     for (const e of foods) {
       const pic = e.kind === "food" ? icon(e.key, 32) : e.kind === "crop" ? cropIcon(e.crop, 32) : "";
       const sub = e.tier >= 0 && TIERS[e.tier] ? `<span style="color:${TIERS[e.tier].colour}">${t(TIERS[e.tier].name)}</span>` : "";
-      const b = tile({ pic, name: e.name, sub, count: e.n, open: full ? null : () => {
+      const b = tile({ pic, name: e.name, sub, count: e.n, open: full || !e.n ? null : () => {
         const r = feedOne(game, e);
         if (typeof r === "string") { toast(t(r), { error: true }); return; }
         sfx(r.loved ? "lucky" : "pet");
@@ -299,6 +327,7 @@ export function openFeed(game, { changed = () => {}, go = null } = {}) {
         saveGame(); changed(); paint();
       } });
       if (e.kind === "fish") b.querySelector(".gs-tile-pic").append(fishPicture(e.sp, e.tier, 2));
+      if (!e.n) b.classList.add("df-gone"); // (eaten up: its tile stays, dimmed, with ×0)
       if (e.loved) { b.classList.add("df-loved"); b.prepend(h(`<span class="df-star" title="Its favourite: counts double">${icon("star", 16)}</span>`)); }
       g.append(b);
     }

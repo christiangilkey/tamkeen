@@ -170,10 +170,10 @@ function offlineBlock() {
 /** Gifts to open and challenges your team answered while you were away. */
 function waitingBlock(game, gifts, inbox, people, profiles, changed, challenge) {
   const b = block("Waiting for you", String(gifts.length + inbox.length));
-  const count = () => {
-    const n = b.querySelectorAll(".gs-row").length;
-    if (!n) b.remove(); else b.querySelector(".gs-block-end").textContent = String(n);
-  };
+  // (A gift opened keeps its row, dimmed, until this page is drawn again, and so does the block when its last one is
+  // opened: the rows under it used to come up under the finger. The owner, 2026-12-01: "Fix all issues like this
+  // where things shift when selecting a response".)
+  const count = () => { b.querySelector(".gs-block-end").textContent = String(b.querySelectorAll(".gs-row:not(.fr-opened)").length); };
   for (const g of gifts) {
     const open = h(`<button type="button" class="gs-row-btn primary">Open</button>`);
     const r = row({ pic: icon(g.kind === "egg" ? "egg" : "gift", 32), name: g.kind === "egg" ? "An egg" : "A gift", end: open });
@@ -186,7 +186,8 @@ function waitingBlock(game, gifts, inbox, people, profiles, changed, challenge) 
         sfx("jackpot");
         saveGame();
         changed();
-        r.remove();
+        r.classList.add("dim", "fr-opened");
+        open.style.visibility = "hidden"; // (its room stays: the row is as wide and as tall as before)
         count();
       } catch (err) { toast(err.message, { error: true }); open.disabled = false; }
     };

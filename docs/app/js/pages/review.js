@@ -45,6 +45,7 @@ import { CARD_ICONS, EDIT_LABELS, HOLD_MS, drawLitLine, learnFromNote, memoPlace
          textBox } from "../review/cardtools.js";
 import { wordTools } from "../components/wordtools.js";
 import { t, uiLanguage } from "../i18n.js";
+import { holdFigures } from "../components/steady.js";
 import { cardGoal, deviceTimes, forgetAnswer, model, noteAnswer } from "../review/goal.js";
 import { GOAL_CHOICES, GOAL_MAX, GOAL_MIN, clockText, goalSeconds, setTimer, stopwatch, timerSettings } from "../review/cardtimer.js";
 import { customChip } from "../review/customchip.js";
@@ -54,6 +55,7 @@ import { icon } from "../icons.js";
 import { appOut } from "../appvolume.js";
 import { cardPicture } from "../components/cardpic.js";
 import { feature } from "../prototype.js";
+import { cardTip } from "../components/firsttips.js";
 import { CONTENT_WORDS, moreWordsShown, openMoreWords } from "../review/morewords.js";
 
 const MORE_NEW = 10;      // "Learn 10 more new words" at the end of a session
@@ -223,7 +225,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
       <button type="button" class="rv-x" title="Close (Esc)" aria-label="Close">${ICON.close}</button>
       <div class="rv-progress" role="progressbar" aria-label="Session progress"><i></i></div>
       <span class="rv-clock" role="timer" title="Time in this session" aria-label="Time in this session" hidden>${ICON.clock}<span>0:00</span></span>
-      <span class="rv-left"></span>
+      <span class="rv-left" translate="no"></span>
       <button type="button" class="rv-streak" title="Luck" aria-label="Luck" translate="no" hidden></button>
       <button type="button" class="rv-undo" title="Take back the last answer (Z)" aria-label="Undo the last answer" disabled>${ICON.undo}</button>
       <button type="button" class="rv-gear" title="Reviewer settings" aria-label="Reviewer settings">${ICON.gear}</button>
@@ -261,8 +263,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
       <div class="rv-wrap">
         <div class="rv-speedline" hidden>
           <span class="rv-speed" role="status" title="Speed streak: cards answered before the bar ran out">${icon("bolt", 16)}<b>0</b></span>
-          <span class="rv-best"></span>
-          <span class="rv-speedmsg" role="status"></span>
+          <span class="rv-mid"><span class="rv-best" translate="no"></span><span class="rv-speedmsg" role="status"></span></span>
           <button type="button" class="rv-boost" title="Add ${BOOST.seconds} seconds to the bar (B)" aria-label="Add ${BOOST.seconds} seconds to the bar">+${BOOST.seconds} s <i></i></button>
         </div>
         <div class="rv-card">
@@ -399,7 +400,9 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
   function header() {
     const total = session.finished + todo.length;
     $(".rv-progress i").style.width = `${total ? (session.finished / total) * 100 : 100}%`;
-    $(".rv-left").textContent = todo.length ? `${todo.length} left` : "";
+    // ("N left" at the width of its widest figures, and never narrower within a session: at 10 → 9 it lost a
+    // figure's width, and the bar beside it grew)
+    holdFigures($(".rv-left"), todo.length ? t("{0} left", todo.length) : "", { never: "narrower" });
     paintLuck();
     $(".rv-undo").disabled = !undo.length;
   }
@@ -426,7 +429,14 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
     el.classList.toggle("golden", left > 0);
     // (kept short, for a phone's top bar: the luck shows once it is more or less than a due card's own)
     const run = L.streak >= 2;
-    chip.innerHTML = `${run ? `${gameIcon("combo")}<b>${L.streak}</b>` : ""}${!run || next.luck !== DUE_LUCK ? `<span>×${Math.round(next.luck * 100) / 100}</span>` : ""}${left ? `<i>${luckClock(left)}</i>` : ""}`;
+    // (With other luck than a due card's own, the run and the luck show side by side: the run's place is then kept
+    // while there is no run, so the chip is one width from card to card; review.css.)
+    const odd = next.luck !== DUE_LUCK;
+    chip.innerHTML = `${run || odd ? `<em${run ? "" : " hidden"}>${gameIcon("combo")}<b>${run ? L.streak : 0}</b></em>` : ""}${!run || odd ? `<span>×${Math.round(next.luck * 100) / 100}</span>` : ""}${left ? `<i>${luckClock(left)}</i>` : ""}`;
+    const until = chip.querySelector("i"); // (the Golden hour's clock: as wide at 9:11 as at 9:08)
+    if (until) holdFigures(until, until.textContent);
+    // (and the chip never gets narrower within a session: beside a run the luck's own figures change, "×6" to "×6.6")
+    if (chip.offsetWidth > (Number(chip.dataset.w) || 0)) { chip.dataset.w = chip.offsetWidth; chip.style.minWidth = `${chip.offsetWidth}px`; }
   }
 
   // ----- the timers: a bar on the card filling toward its time goal, a clock for the session -----
@@ -539,13 +549,15 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
     el.classList.toggle("speed", !line.hidden);
     if (line.hidden) return;
     const today = todayBest(record, dayNumber());
-    $(".rv-speed b").textContent = String(record.streak);
-    const best = $(".rv-best");
-    best.textContent = `Best today ${today} · Best ${record.best}`;
+    // Nothing on this line slides sideways after an answer (the owner, 2026-12-01): its numbers keep the width of
+    // their widest figures and never get narrower, and the words said about the streak (speedSay) lie in the "Best"
+    // words' own place (review.css .rv-mid) instead of taking their room.
+    holdFigures($(".rv-speed b"), String(record.streak), { never: "narrower", room: 2 });
+    holdFigures($(".rv-best"), t("Best today {0} · Best {1}", today, record.best), { never: "narrower", room: 2 });
     const boost = $(".rv-boost");
     boost.hidden = !speed.boosts;
     boost.disabled = !record.boosts || sideOut;
-    boost.lastElementChild.textContent = `×${record.boosts}`;
+    holdFigures(boost.lastElementChild, `×${record.boosts}`, { never: "narrower" });
   }
   /** Spend a boost: more seconds for the side on the table. */
   function boost() {
@@ -564,7 +576,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
   function tick() {
     const clock = $(".rv-clock");
     clock.hidden = !timers.clock || (!session.answered && !panel.hidden);  // not on "All caught up"
-    if (!clock.hidden) clock.lastElementChild.textContent = clockText(sessionWatch.ms());
+    if (!clock.hidden) holdFigures(clock.lastElementChild, clockText(sessionWatch.ms())); // (as wide at 0:11 as at 0:08)
     if (el.classList.contains("golden")) paintLuck();  // (a Golden hour counts down)
   }
   const ticker = setInterval(() => { if (!document.hidden) tick(); }, 1000);
@@ -585,6 +597,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
     const p = prompt(v), state = cards.get(uidOf(v));
     const boss = bossWord(v);
     const kind = boss ? ["bossword", "Boss word"] : !state ? ["new", "New word"] : state.learning ? ["again", "Once more"] : ["", "Review"];
+    const tip = cardTip(); // (the first card on this device: how to answer, one quiet line: firsttips.js, prototype "first_lines")
     face.classList.remove("more");
     face.onscroll = null;
     face.innerHTML = `<div class="rv-front">
@@ -592,6 +605,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
       <div class="rv-meaning"${p.meaning.length > 34 ? ` style="font-size:clamp(22px, 5.8vw, 30px)"` : ""}>${esc(p.meaning)}</div>
       ${p.sentence.length ? `<div class="rv-sentence">${p.sentence.map(([text, hit]) => (hit ? `<b>${esc(text)}</b>` : esc(text))).join("")}</div>` : ""}
       ${boss ? `<div class="rv-boss-note">Remember it and it pays at least ${TIERS[BOSS_TIER].name}</div>` : ""}
+      ${tip ? `<p class="rv-tip">${esc(t(tip))}</p>` : ""}
     </div>`;
     actions.innerHTML = `<button type="button" class="rv-show"><span>Show the word <kbd>Space</kbd></span></button>`;
     actions.querySelector(".rv-show").onclick = flip;
@@ -1213,6 +1227,17 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
   async function askDelete(v) {
     if (asking || busy || !flipped || todo[0] !== v) return;
     flushEdits();
+    // The box comes up whole (the owner, 2026-12-01: "Fix all issues like this where things shift when selecting a
+    // response"): whether Anki loses a card too is looked up first. Its warning used to arrive a moment after the
+    // box, which sits in the middle of the card, and pushed Keep it and Delete down under the finger. The look-up is
+    // on this device and quick; a slow one is waited for 600 ms at most, and its warning then comes as it did.
+    const looking = ankiCardOf(v);
+    const waiting = () => { asking = null; };
+    asking = waiting; // (a second tap while it is looked up opens nothing more; Escape gives it up)
+    const soon = await Promise.race([looking, new Promise((done) => setTimeout(() => done(undefined), 600))]);
+    if (asking !== waiting) return;
+    asking = null;
+    if (busy || !flipped || todo[0] !== v) return;
     const box = h(`<div class="rv-ask" role="alertdialog" aria-modal="true" aria-labelledby="rv-ask-title">
       <div class="rv-ask-box">
         <div class="rv-ask-icon">${ICON.trash}</div>
@@ -1228,22 +1253,22 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
     </div>`);
     box.querySelector(".rv-ask-word").textContent = v.text;
     const keep = box.querySelector(".rv-keep"), del = box.querySelector(".rv-delete");
+    let anki = soon || null;
+    const warn = () => {
+      if (!anki) return;
+      const name = platform === "desktop" ? "Anki" : "AnkiDroid";
+      const note = box.querySelector(".rv-ask-anki");
+      note.hidden = false;
+      note.innerHTML = `Its card in your ${esc(anki.deck || "synced")} deck in ${name} is removed at the next sync too, <strong>with that card's review history in ${name}. That cannot be undone.</strong>`
+        + (anki.delete_ok ? "" : " From now on, deleting a word removes its card without asking about this again.");
+    };
+    if (soon !== undefined) { warn(); del.disabled = false; } // (known already: the box is complete before it shows)
     asking = () => { asking = null; box.remove(); el.focus({ preventScroll: true }); };
     keep.onclick = () => asking && asking();
     box.addEventListener("pointerdown", (e) => { if (e.target === box && asking) asking(); });  // a tap outside the box keeps the word
     el.append(box);
     keep.focus({ preventScroll: true });
 
-    const anki = await ankiCardOf(v);  // "Delete" waits for this, so the box never undersells what goes
-    if (!asking) return;
-    if (anki) {
-      const name = platform === "desktop" ? "Anki" : "AnkiDroid";
-      const note = box.querySelector(".rv-ask-anki");
-      note.hidden = false;
-      note.innerHTML = `Its card in your ${esc(anki.deck || "synced")} deck in ${name} is removed at the next sync too, <strong>with that card's review history in ${name}. That cannot be undone.</strong>`
-        + (anki.delete_ok ? "" : " From now on, deleting a word removes its card without asking about this again.");
-    }
-    del.disabled = false;
     del.onclick = async () => {
       del.disabled = keep.disabled = true;
       try {
@@ -1257,6 +1282,12 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
       if (asking) asking();
       removeWord(v);
     };
+    if (soon === undefined) { // (the slow look-up: "Delete" waits for it, so the box never undersells what goes)
+      anki = await looking;
+      if (!asking) return;
+      warn();
+      del.disabled = false;
+    }
   }
 
   /** The word is gone: take its card off the table and out of what is left of the session. */

@@ -15,6 +15,7 @@ import { feature } from "../prototype.js";
 import { creatorBar } from "../components/creatorbar.js";
 import { icon } from "../icons.js";
 import { firstVisitTour } from "../components/tour.js";
+import { firstLines } from "../components/firstlines.js";
 import { fireHtml, setFire } from "../review/fire.js";
 
 function greeting() {
@@ -117,6 +118,8 @@ export async function render(view) {
     </div>`));
   }
 
+  // The first visit: three lines to the tabs instead of the guide (prototype "first_lines", firstlines.js).
+  if (feature("first_lines")) firstLines();
   firstVisitTour("home", view.querySelector(".home"), [
     { target: ".lang-switch", anywhere: true, title: "The language you're learning",
       text: "Switch to another language you're learning, or add one. Each keeps its own library, words and reviews." },

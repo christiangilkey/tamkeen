@@ -42,6 +42,19 @@ export const TASKS = {
 /** The goal added to the list when the conversation takes its turn for the worse. */
 export const TWIST_GOAL = "Deal with the surprise";
 
+// ----- the prompt builder's Free conversation (prototype converse_prompts, convprompt.js): its topic chips -----
+/** Everyday topics ("Just chat": anything at all). */
+export const CHAT_TOPICS = ["Just chat", "My week", "Films and series", "Work", "Travel plans", "Food", "Hobbies", "Family"];
+/** Questions to debate: the AI asks the learner's view, argues the other side and asks them to defend it. */
+export const DEBATE_TOPICS = [
+  "Should phones be banned in schools?",
+  "Is it better to live in a city or in the countryside?",
+  "Should university be free?",
+  "Is social media good for us?",
+  "Is working from home better than working in an office?",
+  "Should everyone learn a second language?",
+];
+
 // `title`: its name in the list. `you`: the situation, as the learner is told it. `goals`: what to get
 // done, ticked off as the conversation goes (ids are g1, g2… in this order). `twist`: something goes wrong
 // partway through (what, only the AI knows).

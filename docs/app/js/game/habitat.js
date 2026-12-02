@@ -1164,7 +1164,9 @@ export function habitat() {
     speaking = true;
     const lang = studyLanguage();
     // (the moment, for lines the script keeps to a time, a season, a festival or a number of known words)
-    const ctx = { hour: hourOf(), season: seasonOf(), festival: festivalDay(), known: learned ? knownKeys(vocab || [], learned, game.review, lang).size : undefined,
+    // (known: the words known as the Glyph counts them, so the Frequency words ticked Known count too: the owner, 2026-12-01)
+    const ticked = glyphNow() && glyphNow().lang === lang ? Number(glyphNow().marked) || 0 : 0;
+    const ctx = { hour: hourOf(), season: seasonOf(), festival: festivalDay(), known: learned ? knownKeys(vocab || [], learned, game.review, lang).size + ticked : undefined,
       arcs: feature("muffle_quests") ? arcsDone(game) : undefined }; // (arcs: the quests' stories told, for their "after" lines)
     const line = given || lineFor(f, lang, f.said++, ctx);
     f.spoke = performance.now();

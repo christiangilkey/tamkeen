@@ -1466,6 +1466,14 @@ canvas { -webkit-tap-highlight-color: transparent; }
 @keyframes fx-shake { 0%, 100% { transform: none; } 20% { transform: translate(-4px, 2px); } 40% { transform: translate(4px, -2px); } 60% { transform: translate(-3px, -1px); } 80% { transform: translate(2px, 2px); } }
 @media (prefers-reduced-motion: reduce) { .fx-p, .fx-shake, .fx-pop { animation: none; } .fx-p { display: none; } }
 
+/* ---------- a line that comes and goes without moving anything (js/components/steady.js) ---------- */
+/* The place of a feedback line ("Right!", "Not quite") is kept from the start: every line it may come to say lies in
+   it unseen, each in the look it would have, so the place is as tall as the tallest of them and showing the real one
+   moves nothing (the owner, 2026-12-01: "Fix all issues like this where things shift when selecting a response"). */
+.steady { display: grid; align-items: center; min-width: 0; }
+.steady > * { grid-area: 1 / 1; min-width: 0; }
+.steady > .steady-ghost { visibility: hidden; pointer-events: none; -webkit-user-select: none; user-select: none; animation: none; }
+
 /* ---------- creature game: the reveal of a roll (js/game/reveal.js) ---------- */
 /* A tile that lands face down, climbs the tiers one colour at a time and turns over. Small ones are a chip at
    the top of their host; Epic and better darken their box (the host, or the part of it reveal() was given) and
@@ -1881,7 +1889,7 @@ canvas { -webkit-tap-highlight-color: transparent; }
 .lbq-sentence { font-size: var(--fs-16); color: color-mix(in srgb, var(--game-on) 70%, transparent); unicode-bidi: plaintext; }
 .lbq-sentence:empty { display: none; }
 .lbq-options { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-12); margin-top: var(--s-8); }
-.lbq-opt { position: relative; display: flex; align-items: center; justify-content: center; min-height: 76px; padding: var(--s-12) var(--s-16); border: 0; border-radius: var(--r-s);
+.lbq-opt { position: relative; display: flex; align-items: center; justify-content: center; padding: var(--s-12) var(--s-16); border: 0; border-radius: var(--r-s);
   background: var(--game-night-3); color: var(--game-on); font-size: var(--fs-20); font-weight: 600; line-height: var(--lh-head); white-space: normal; text-align: center; overflow-wrap: anywhere; }
 .lbq-opt:hover:not(:disabled) { background: var(--game-night-3); }
 .lbq-opt:disabled { opacity: 1; cursor: default; }
@@ -1892,8 +1900,42 @@ canvas { -webkit-tap-highlight-color: transparent; }
 .lbq-foot { display: flex; align-items: center; justify-content: center; min-height: 34px; }
 .lbq-hint { display: inline-flex; align-items: center; gap: var(--s-8); color: var(--game-on); }
 .lbq-verdict { font-size: var(--fs-20); font-weight: 700; }
+.lbq-verdict.long { font-size: var(--fs-16); } /* (a battle's longer lines, "Blaze answered quicker: half damage": their place stays one line tall on a phone) */
 .lbq-verdict.ok { color: var(--game-heal); }
 .lbq-verdict.no { color: var(--alert); }
+/* One layout for every question, in a battle, at the pond and on the farm (the owner, 2026-12-01: "Fix all issues like
+   this where things shift when selecting a response"): the place of the word asked, of its sentence and of each answer
+   is one height whatever they say, so the answers are in the same places on the next question. --lbq-size is the
+   word's size and --lbq-row an answer row's height (each layout below sets its own); text too long for its place
+   steps down a size (steady.js fitQuestion sets data-fit 1, 2, 3) and only what still doesn't fit is cut with "…". */
+.lbq-prompt, .lbq-q { --lbq-size: clamp(28px, 7vw, 44px); }
+.lbq-prompt { flex: none; font-size: var(--lbq-size); height: calc(var(--lbq-size) * 1.4); display: grid; place-items: center; overflow: hidden; }
+.lbq-prompt[data-fit="1"] { font-size: calc(var(--lbq-size) * .74); }
+.lbq-prompt[data-fit="2"] { font-size: calc(var(--lbq-size) * .56); }
+.lbq-prompt[data-fit="3"] { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; font-size: calc(var(--lbq-size) * .5); }
+/* (a battle: the word and its sentence are one place, two lines of sentence tall; the pair sits in its middle, and the
+   word alone does when the question has no sentence) */
+.lbq-q { display: flex; flex-direction: column; justify-content: center; height: calc(var(--lbq-size) * 1.4 + 44px); }
+.lbq-sentence { flex: none; max-height: 44px; line-height: 22px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+.lbq-options { --lbq-row: 76px; --lbq-lines: 3; grid-auto-rows: var(--lbq-row); }
+.lbq-opt { min-height: 0; overflow: hidden; }
+.lbq-text { min-width: 0; }
+.lbq-text[data-fit="1"] { font-size: var(--fs-16); line-height: 19px; }
+.lbq-text[data-fit="2"] { font-size: var(--fs-14); line-height: 17px; }
+.lbq-text[data-fit="3"] { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: var(--lbq-lines); line-clamp: var(--lbq-lines); overflow: hidden; font-size: var(--fs-12); line-height: 14px; }
+/* (a battle's band and the move's name are one height on your turn and on the rival's: who attacks and the move each
+   stay on one line, a size smaller when long; what a right answer does has one line, two on a phone) */
+.lbq { min-width: 0; } /* (a line kept to one line must not make the box wider than the screen) */
+.lbq-turn { min-height: 62px; min-width: 0; }
+.lbq-head, .lbq-q { min-width: 0; }
+.lbq-who { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lbq-who[data-fit="1"] { font-size: var(--fs-16); }
+.lbq-who[data-fit="2"], .lbq-who[data-fit="3"] { font-size: var(--fs-14); }
+.lbq-why { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; line-clamp: 1; overflow: hidden; }
+.lbq-move { min-width: 0; }
+.lbq-move-text { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lbq-move-text[data-fit="1"] { font-size: var(--fs-14); }
+.lbq-move-text[data-fit="2"], .lbq-move-text[data-fit="3"] { font-size: var(--fs-12); }
 .lb-end-card h2 { margin: 0; font-size: var(--fs-26); }
 .lb-end-lines { display: flex; flex-direction: column; gap: var(--s-8); font-size: var(--fs-16); }
 .lb-end-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-12); margin-top: var(--s-8); }
@@ -1926,8 +1968,14 @@ canvas { -webkit-tap-highlight-color: transparent; }
   .lbq-pic { width: 40px; height: 40px; margin: calc(-1 * var(--s-8)) 0 calc(-1 * var(--s-4)); }
   .lbq-who { font-size: var(--fs-16); }
   .lbq-why { display: none; }
-  .lbq-prompt { font-size: var(--fs-26); }
-  .lbq-opt { min-height: 52px; font-size: var(--fs-16); }
+  .lbq-prompt, .lbq-q { --lbq-size: var(--fs-26); }
+  .lbq-q { height: calc(var(--lbq-size) * 1.4 + 22px); }
+  .lbq-sentence { max-height: 22px; -webkit-line-clamp: 1; line-clamp: 1; } /* (a phone on its side: one line of it) */
+  .lbq-turn { min-height: 0; }
+  .lbq-options { --lbq-row: 52px; --lbq-lines: 2; }
+  .lbq-opt { font-size: var(--fs-16); }
+  .lbq-text[data-fit="1"] { font-size: var(--fs-14); line-height: 17px; }
+  .lbq-text[data-fit="2"] { font-size: var(--fs-12); line-height: 14px; }
 }
 @media (max-width: 600px) {
   .lb { gap: var(--s-8); }
@@ -1935,7 +1983,12 @@ canvas { -webkit-tap-highlight-color: transparent; }
   .lb-move { --cut: 12px; min-height: 58px; gap: var(--s-8); padding-inline-start: var(--s-8); }
   .lb-quiz, .lb-end { place-items: end center; padding: var(--s-12); }
   .lbq, .lb-end-card { padding: var(--s-16); gap: var(--s-8); }
-  .lbq-opt { min-height: 66px; font-size: var(--fs-16); padding: var(--s-12) var(--s-16); }
+  .lbq-turn { min-height: 84px; }
+  .lbq-why { -webkit-line-clamp: 2; line-clamp: 2; }
+  .lbq-options { --lbq-row: 66px; }
+  .lbq-opt { font-size: var(--fs-16); padding: var(--s-12) var(--s-16); }
+  .lbq-text[data-fit="1"] { font-size: var(--fs-14); line-height: 17px; }
+  .lbq-text[data-fit="2"] { font-size: var(--fs-12); line-height: 14px; }
   .lb-move strong { font-size: var(--fs-16); }
   .lb-mi { display: none; } /* the colour and the pill say which it is; the name gets the room */
   .lb-sub { gap: var(--s-4); }
@@ -2083,6 +2136,20 @@ button.big, .btn.big { min-height: 44px; padding: var(--s-12) var(--s-24); font-
 
 /* the three first-run boxes (components/onboarding.js) */
 .ob-nav { margin-top: var(--s-4); }
+/* The four first-run boxes are one height, with the dots, Back and Next on the bottom edge whatever the box holds;
+   what is long (the list of languages) scrolls under them. Each box used to be as tall as what was in it, so Next
+   landed 200 to 480px from where it had just been tapped (the owner's pick, 2026-12-01: "Fix all issues like this
+   where things shift when selecting a response"). */
+.ob-box { height: min(92vh, 640px); }
+.ob-box .modal-body { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; padding-bottom: 0; }
+.ob-box .modal-body > .stack { flex: 1 0 auto; display: flex; flex-direction: column; }
+.ob-box .ob-nav { margin-top: auto; position: sticky; bottom: 0; z-index: 1; padding: var(--s-12) 0 var(--s-24); background: var(--surface); }
+@media (max-width: 640px) { .ob-box { height: 94vh; } }
+/* (Next and the last box's Got it are one button of one width: the word not shown lies in it unseen.) */
+.ob-nav .primary { display: inline-grid; justify-items: center; }
+.ob-word { grid-area: 1 / 1; }
+.ob-word-other { visibility: hidden; }
+.ob-helprow { margin-bottom: 0; }
 .ob-speak { display: grid; gap: var(--s-4); text-align: center; margin-top: calc(-1 * var(--s-8)); }
 .ob-speak p { margin: 0; font-size: var(--fs-16); line-height: var(--lh-text); font-weight: 600; }
 .ob-steps { display: flex; gap: var(--s-8); }
@@ -2477,6 +2544,31 @@ button.trouble-btn { min-height: 0; padding: var(--s-4) var(--s-12); font-size: 
   .tour-hand, .tour-hand .tour-ring, .tour-sweep { animation: none !important; }
   .tour-hand { opacity: 1; } .tour-sweep { transform: none; }
 }
+/* Three lines on the first visit (components/firstlines.js, prototype "first_lines"): lines draw themselves toward the
+   tabs and their labels fade in, then all of it fades away after about four seconds. Nothing dims and nothing takes a tap.
+   The labels are small floating notes, so they read over any page. */
+.first-lines { position: fixed; inset: 0; z-index: 85; pointer-events: none; }
+.first-lines.closing { opacity: 0; transition: opacity 400ms var(--ease-out); }
+.fl-svg { position: fixed; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.fl-line { fill: none; stroke: var(--teal); stroke-width: 2; stroke-linecap: round;
+  stroke-dasharray: var(--len); animation: fl-draw 450ms var(--ease-out) var(--delay, 0ms) backwards; }
+.fl-dot { fill: var(--teal); animation: fl-in 200ms var(--ease-out) calc(var(--delay, 0ms) + 400ms) backwards; }
+.fl-label { position: fixed; margin: 0; padding: var(--s-4) var(--s-12); background: var(--surface); color: var(--ink);
+  border: 1px solid var(--line); border-radius: var(--r-s); box-shadow: var(--shadow-float); font-size: var(--fs-16);
+  font-weight: 600; line-height: var(--lh-text); overflow-wrap: anywhere; animation: fl-in 250ms var(--ease-out) var(--delay, 0ms) backwards; }
+@keyframes fl-in { from { opacity: 0; } }
+@keyframes fl-draw { from { stroke-dashoffset: var(--len); } }
+@media (prefers-reduced-motion: reduce) { .fl-line, .fl-dot, .fl-label { animation: none; } }
+/* The quick first run (prototype "quick_start"): the app's language as a small switch on the one box (onboarding.js),
+   "Already know some?" on Content's Words page (knowsome.js), and the word popup's one-line tip (firsttips.js). */
+.ob-applang { display: flex; align-items: center; justify-content: flex-end; gap: var(--s-8); font-size: var(--fs-14); color: var(--ink-2); }
+.ob-applang select { width: auto; }
+.know-some { margin: var(--s-12) 0 0; font-size: var(--fs-14); line-height: var(--lh-text); color: var(--ink-2); }
+.know-some button { display: inline; min-height: 0; padding: 0; margin-inline-start: var(--s-8); border: 0; background: none;
+  color: var(--teal); font: inherit; font-weight: 600; }
+.know-some button.quiet { color: var(--ink-2); }
+.know-some button:hover:not(:disabled) { background: none; text-decoration: underline; }
+.wb-tip { margin: var(--s-8) 0 0; font-size: var(--fs-14); }
 /* The drawings (components/guideart.js): a small word popup, its buttons, the source menu, the switch. */
 .ga-pop { border: 1px solid var(--line); border-radius: var(--r-s); background: var(--surface-2); padding: var(--s-12) var(--s-12); }
 .ga-head { display: flex; align-items: center; gap: var(--s-8); }
@@ -2579,7 +2671,15 @@ button.trouble-btn { min-height: 0; padding: var(--s-4) var(--s-12); font-size: 
 .sc-text { flex: 1; min-width: 0; overflow-wrap: anywhere; white-space: normal; }
 .sc-opt { white-space: normal; }
 .sc-pos { font-size: var(--fs-14); white-space: nowrap; }
-.sc-own { width: 100%; }
+/* "My own meaning" is a row like the others with the typing box in it, there from the start: choosing it brings
+   nothing new onto the sheet, so the meanings above it don't move (the owner, 2026-12-01: "Fix all issues like this
+   where things shift when selecting a response"). Until it is chosen its words read like the other rows'. */
+.sc-opt-own { cursor: text; font-weight: 600; }
+.sc-opt-own .sc-own { flex: 1; min-width: 0; width: auto; min-height: 0; height: calc(var(--lh-text) * 1em); margin: 0; padding: 0; border: 0; border-radius: 0;
+  background: none; color: inherit; font: inherit; line-height: var(--lh-text); outline: none; }
+.sc-opt-own .sc-own::placeholder { color: var(--ink); opacity: 1; }
+.sc-opt-own.on .sc-own::placeholder { color: var(--ink-2); }
+.sc-opt-own:focus-within { border-color: var(--teal); }
 .sc-foot { display: flex; justify-content: center; }
 .sc-ok { min-width: 200px; }
 /* The word popup's folder button and its menu (components/savefolder.js): New folder first, then Not in a folder and
@@ -2914,6 +3014,10 @@ html.sel-sheets select { pointer-events: none; }
 .cw-actions .cw-play { min-height: 34px; padding: var(--s-4) var(--s-12); font-size: var(--fs-14); }
 .cw-add { min-height: 36px; padding: var(--s-4) var(--s-12); font-size: var(--fs-14); border-radius: var(--r-s); background: var(--teal); color: var(--teal-ink); border: 1px solid var(--teal); font-weight: 600; }
 .cw-add.done { background: transparent; color: var(--teal); border: 1px solid var(--line); }
+/* (its three wordings lie in it, one seen: one width whatever it says; coursepanel.js addWords) */
+.cw-add, .cw-add.fx-pop { display: inline-grid; justify-items: center; align-items: center; } /* (.fx-pop: the XP's pop makes a button a flex box, and the three wordings then stood side by side for a third of a second) */
+.cw-add > span { grid-area: 1 / 1; display: inline-flex; align-items: center; gap: var(--s-4); white-space: nowrap; }
+.cw-add > .cw-add-room { visibility: hidden; }
 /* Known (prototype course_known, components/courseknown.js): a word marked known, its button teal; a unit's box in its
    tile's corner marks all of it known after a check on its words. */
 /* The button of a word says its state (the owner, 2026-11-29: not just a grey Known): Not known with an
@@ -2937,11 +3041,26 @@ html.sel-sheets select { pointer-events: none; }
 .ck-bar i { display: block; height: 100%; width: 100%; background: var(--teal); }
 .ck-word { font-family: var(--ar-font); font-size: var(--fs-34); line-height: var(--lh-head); overflow-wrap: anywhere; }
 .ck-word.long { font-size: var(--fs-26); }
+/* One layout for every question (the owner, 2026-12-01: "Fix all issues like this where things shift when selecting a
+   response"): the word's place and each meaning's row are one height whatever they say, so the answers are in the same
+   places on the next question. Text too long for its place steps down a size (steady.js fitQuestion sets data-fit 1,
+   2, 3): the word 34, 26, 20, then 16px in two lines; a meaning 16, 14, then 12px, three lines of it, and only what
+   still doesn't fit is cut with "…" (the whole meaning is the button's title). */
+.ck-word { height: 48px; display: grid; place-items: center; overflow: hidden; }
+.ck-word[data-fit="1"] { font-size: var(--fs-26); }
+.ck-word[data-fit="2"] { font-size: var(--fs-20); }
+.ck-word[data-fit="3"] { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; font-size: var(--fs-16); }
 .ck-ask { margin: 0; font-size: var(--fs-14); color: var(--ink-2); }
 .ck-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: var(--s-8); }
 .ck-opt { position: relative; min-width: 0; display: flex; align-items: center; justify-content: center; min-height: 52px; padding: var(--s-8) var(--s-24);
   border: 0; border-radius: var(--r-s); background: var(--surface-2); color: var(--ink); font-size: var(--fs-16); font-weight: 600; }
 .ck-opt-text { min-width: 0; white-space: normal; overflow-wrap: anywhere; text-align: center; } /* (buttons don't wrap by default: a long meaning was cut off, the owner 2026-11-28) */
+.ck-options { grid-auto-rows: 60px; }
+.ck-opt { min-height: 0; overflow: hidden; }
+.ck-opt-text { line-height: 20px; }
+.ck-opt-text[data-fit="1"] { font-size: var(--fs-14); line-height: 17px; }
+.ck-opt-text[data-fit="2"], .ck-opt-text[data-fit="3"] { font-size: var(--fs-12); line-height: 14px; }
+.ck-opt-text[data-fit="3"] { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
 .ck-opt:disabled { cursor: default; }
 .ck-opt.right { background: var(--teal); color: var(--teal-ink); }
 .ck-opt.wrong { background: var(--danger-tint); color: var(--danger); }
@@ -3915,6 +4034,38 @@ button.bt-member.empty { gap: var(--s-4); background: none; cursor: pointer; }
 .gs-block .bt-folder-pick, .gs-block .bt-folder-pick:hover:not(:disabled) { background: var(--surface-2); }
 .bt-folder-pick span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: start; }
 .bt-words-note { margin: 0; font-size: var(--fs-14); line-height: var(--lh-text); text-align: center; }
+/* (The folder's row keeps its place while another choice is made, and the tick has its place in every row of the rows'
+   picker: nothing comes in or goes when a choice is tapped; battle-ui.js wordModePicker.) */
+.bt-folder-pick.bt-away { visibility: hidden; }
+.wp-check { flex: none; display: inline-flex; color: var(--teal); visibility: hidden; }
+.wp-row.on .wp-check { visibility: visible; }
+/* The games' word choice as rows, each with its own Play (prototype "word_play", battle-ui.js wordModePicker
+   paintRows; the owner, 2026-12-01: "a play button on each which allows the user to jump back into the game. It also
+   needs to be redesigned for our new style"). The app's plain box: the four rows on its surface with a line between
+   them (no box inside the box), the one in use in the quiet teal tint with a check, Play the teal action on each;
+   what the choice means under them as plain facts, centred, and the line about both games. */
+.wp { display: flex; flex-direction: column; gap: var(--s-16); }
+.wp-list { display: flex; flex-direction: column; margin: 0 calc(-1 * var(--s-24)); }
+.wp-row { display: flex; align-items: center; gap: var(--s-12); padding: var(--s-4) var(--s-24); }
+.wp-row + .wp-row { border-top: 1px solid var(--line); }
+.wp-row.on { background: var(--teal-tint); }
+.wp-pick { flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--s-12); min-height: 56px; padding: var(--s-8) 0; border: 0;
+  border-radius: 0; background: none; color: var(--ink); text-align: start; white-space: normal; font-weight: 400; }
+.wp-pick:hover:not(:disabled) { background: none; }
+.wp-pick > svg { flex: none; color: var(--ink-2); }
+.wp-row.on .wp-pick > svg { color: var(--teal); }
+.wp-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--s-4); }
+.wp-text strong { font-size: var(--fs-16); font-weight: 600; line-height: var(--lh-head); }
+.wp-text span { font-size: var(--fs-14); line-height: var(--lh-head); color: var(--ink-2); overflow-wrap: anywhere; }
+.wp-play { flex: none; display: inline-flex; align-items: center; gap: var(--s-8); min-height: 40px; padding: 0 var(--s-16); border: 0;
+  border-radius: var(--r-s); background: var(--teal); color: var(--teal-ink); font-size: var(--fs-14); font-weight: 700; }
+.wp-play:hover:not(:disabled) { background: var(--teal); filter: brightness(1.08); }
+.wp-facts { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s-8) var(--s-32); margin: 0; text-align: center; }
+.wp-facts > div { display: flex; flex-direction: column; gap: var(--s-4); min-width: 0; }
+.wp-facts dt { font-size: var(--fs-12); color: var(--ink-2); }
+.wp-facts dd { margin: 0; font-size: var(--fs-16); font-weight: 700; font-variant-numeric: tabular-nums; }
+.wp-note { margin: 0; font-size: var(--fs-14); line-height: var(--lh-text); color: var(--ink-2); text-align: center; text-wrap: balance; }
+.wp-note.wp-warn { color: var(--ink); }
 .bt-folder-note { margin: 0 0 var(--s-12); font-size: var(--fs-14); line-height: var(--lh-text); }
 .bt-folder-list { display: flex; flex-direction: column; gap: var(--s-8); max-height: min(60vh, 480px); overflow-y: auto; }
 .bt-folder { display: flex; align-items: center; gap: var(--s-12); min-height: 46px; padding: var(--s-8) var(--s-16); border: 0; border-radius: var(--r-s);
@@ -4039,8 +4190,8 @@ button.fr-boss:focus-visible { outline: 2px solid var(--teal); outline-offset: 4
 .fish-card { width: 100%; display: grid; place-items: start center; }
 .fish-card .lbq { padding: var(--s-16); gap: var(--s-8); outline: none; }
 .fish-cast[hidden] { display: none; }
-.fishq .lbq-prompt { font-size: clamp(22px, 5.5vw, 34px); }
-.fishq .lbq-opt { min-height: 60px; }
+.fishq .lbq-prompt { --lbq-size: clamp(22px, 5.5vw, 34px); }
+.fishq .lbq-options { --lbq-row: 60px; --lbq-lines: 2; }
 .fishq-key { position: absolute; top: 6px; inset-inline-start: 9px; font-size: var(--fs-12); font-weight: 700; opacity: .45; }
 @media (hover: none) { .fishq-key { display: none; } }
 /* The catch: the fish, its tier in the tier colour, its length, what is new about it, what it holds. */
@@ -4418,6 +4569,11 @@ button.cv-chip.fix { color: var(--ink); cursor: pointer; }
 .lsn-q.lsn-right, .lsn-ans.lsn-right { border-color: var(--teal); }
 .lsn-q.lsn-wrong, .lsn-ans.lsn-wrong { border-color: var(--danger); }
 .lsn-mark, .lsn-key { margin: 0; color: var(--ink-2); }
+/* DLI, "Join your class" (components/dlishare.js): the line that says what is wrong with the username keeps its place
+   while it has nothing to say, so "Agree and join" under it isn't pushed down when it speaks and pulled back when
+   you type again (the owner, 2026-12-01: "Fix all issues like this where things shift when selecting a response"). */
+.dls-form .dls-wrong { min-height: calc(var(--lh-text) * 1em); }
+.dls-form .dls-wrong[hidden] { display: block !important; visibility: hidden; }
 .lsn-q.lsn-wrong .lsn-mark { color: var(--danger); }
 .lsn-q.lsn-right .lsn-mark { color: var(--teal); }
 .lsn-foot { justify-content: center; flex-wrap: wrap; }
@@ -4704,8 +4860,8 @@ button.cv-chip.fix { color: var(--ink); cursor: pointer; }
 .farm-q-scene { display: block; width: 100%; height: auto; aspect-ratio: 2 / 1; image-rendering: pixelated; image-rendering: crisp-edges; border-radius: var(--r-s); }
 .farm-q-title { font-size: var(--fs-20); font-weight: 700; }
 .farm-q-progress { margin-top: calc(-1 * var(--s-8)); font-size: var(--fs-14); color: color-mix(in srgb, var(--game-on) 65%, transparent); }
-.farm-q .lbq-prompt { font-size: clamp(24px, 6.5vw, 34px); }
-.farm-q .lbq-opt { min-height: 60px; }
+.farm-q .lbq-prompt { --lbq-size: clamp(24px, 6.5vw, 34px); }
+.farm-q .lbq-options { --lbq-row: 60px; --lbq-lines: 2; }
 .farm-q .lbq-verdict { font-size: var(--fs-16); }
 .farm-q .lbq-verdict[hidden] { display: none; }
 @media (max-width: 640px) { /* (a phone: the card is the sheet along the bottom, its corners rounded at the top only) */
@@ -4800,7 +4956,8 @@ button.cv-chip.fix { color: var(--ink); cursor: pointer; }
 .mk-part + .mk-part { margin-top: var(--s-12); }
 /* (the farm's screens drawn into a stall, screenparts.inline: no box of their own) */
 .gs-detail-inline { padding: 0; }
-.gs-detail-inline .gs-detail-note:empty { display: none; }
+/* (a box drawn in a stall keeps the line for its note while it is empty, as a box over the screen does: when
+   "You need 20 more coins" came and went, the buttons under it moved by a line) */
 
 /* The ranked champion in the championship hall (game/champion-ui.js, prototype ranked_champion): the name plate in
    front of the dais (gold: the top place is earned), and the card a tap opens. */
@@ -4939,9 +5096,18 @@ button.cv-chip.fix { color: var(--ink); cursor: pointer; }
 .df-grid { grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); }
 .df-grid .gs-tile { padding: var(--s-8) var(--s-4); }
 .df-grid .gs-tile-pic { height: 44px; }
-.df-grid .gs-tile-name { min-height: 0; font-size: var(--fs-12); }
-.df-grid .gs-tile-sub { min-height: 0; font-size: var(--fs-12); }
-.df-grid .gs-tile-sub:empty { display: none; }
+/* Nothing in these two sheets moves when a thing is put on or eaten (the owner, 2026-12-01: "Fix all issues like this
+   where things shift when selecting a response"). Every tile is one height: its name has two lines' room, and the
+   line under it is kept while it is empty ("Wearing" used to add a line to one tile and make its whole row 22px
+   taller). Dress up's tiles lie in a place as tall as the fullest slot's (dressfeed-ui.js: unseen blank tiles in the
+   same place), so choosing another slot moves neither the creature and its slots above nor what is below. Feed's line
+   about being hungry or full has its place from the start, and a food eaten up keeps its tile, empty, until the sheet
+   is closed. */
+.df-grid .gs-tile-name { min-height: 2.4em; font-size: var(--fs-12); }
+.df-grid .gs-tile-sub { min-height: 18px; font-size: var(--fs-12); }
+.df-items { align-items: start; }
+.df-status { justify-items: start; }
+.df-grid .gs-tile.df-gone { opacity: .45; }
 .df-grid .gs-tile-n { top: var(--s-4); inset-inline-end: var(--s-4); font-size: var(--fs-12); }
 .df-note { margin: 0; font-size: var(--fs-14); color: var(--ink-2); line-height: var(--lh-text); }
 .df-colours { display: flex; flex-wrap: wrap; gap: var(--s-8); }
@@ -5013,7 +5179,15 @@ p.version-banner-list { padding-inline-start: var(--s-12); }
 .cd-editing .habitat-hud { display: none; }
 .cd-tray { display: flex; flex-direction: column; gap: var(--s-8); padding: var(--s-12); background: var(--surface); }
 .cd-head { display: flex; align-items: center; gap: var(--s-8); flex-wrap: wrap; }
-.cd-held { display: flex; flex-direction: column; gap: var(--s-8); padding-bottom: var(--s-8); border-bottom: 1px solid var(--line); }
+/* The piece in hand's panel has its place from the start (.steady: one cell), as tall as its fullest set of buttons
+   (cottage-ui.js lays an unseen copy in it), and the tip waits there while nothing is held. Picking a piece used to
+   open the panel between the tabs and the tiles and push the tiles down 141px on a phone, under the finger (the
+   owner, 2026-12-01: "Fix all issues like this where things shift when selecting a response"). A piece put down
+   keeps its tile, dimmed, until another tab is opened. */
+.cd-held { padding-bottom: var(--s-8); border-bottom: 1px solid var(--line); }
+.cd-held-in { display: flex; flex-direction: column; gap: var(--s-8); }
+.cd-held > .cd-hint { text-align: center; text-wrap: balance; }
+.cd-tray .gs-tile.cd-out { opacity: .4; }
 .cd-held-row { display: flex; align-items: baseline; gap: var(--s-8); flex-wrap: wrap; }
 .cd-why { color: var(--alert); font-size: var(--fs-14); }
 .cd-held-btns { display: flex; gap: var(--s-8); flex-wrap: wrap; }
@@ -5045,7 +5219,9 @@ p.version-banner-list { padding-inline-start: var(--s-12); }
 .st-day.today { outline: 2px solid var(--teal); outline-offset: 2px; }
 .st-day.just::after { animation: st-press .45s cubic-bezier(.2, 1.6, .4, 1) both; }
 @keyframes st-press { from { transform: scale(1.8); opacity: 0; } }
-.st-today { display: flex; flex-direction: column; align-items: center; gap: var(--s-8); text-align: center; }
+.st-today { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--s-8); text-align: center; min-height: 68px; } /* (68px: "Stamped!" over one row of gifts, so the Stamp today button's part is as tall as what replaces it; stamps-ui.js) */
+.st-today.st-mile { min-height: 98px; } /* (a month's milestone: a row of gifts more) */
+.st-today.st-piece { min-height: 142px; } /* (the 28th: the month's piece as well) */
 .st-stamp { min-width: 60%; min-height: 48px; font-size: var(--fs-16); }
 .st-got { margin: 0; font-family: var(--fun-font); font-variant-ligatures: none; font-size: var(--fs-20); color: var(--gold-ink); background: var(--gold); padding: var(--s-4) var(--s-12); border-radius: var(--r-pill); corner-shape: round; }
 .st-gifts { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s-8) var(--s-16); }

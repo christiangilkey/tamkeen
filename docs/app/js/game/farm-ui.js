@@ -7,6 +7,7 @@ import { api, h, state as appState, toast } from "../app.js";
 import { snippetPlayer } from "../snippetplayer.js";
 import { cardSayer } from "../voiceplay.js";
 import { openModal } from "../components/modal.js";
+import { fitQuestion, holdHeight, steady } from "../components/steady.js";
 import { t } from "../i18n.js";
 import { detectLanguage, setLang } from "../languages.js";
 import { plan, states } from "../review/deck.js";
@@ -404,6 +405,15 @@ function farmCard({ kind, key, crop, q, act, vocab = [] }) {
     panel.querySelector(".farm-q-title").textContent = kind === "plant" ? t("Plant the {0}", name) : kind === "dig" ? t("Dig up the {0}", name) : t("Water the {0}", name);
     const progress = panel.querySelector(".farm-q-progress");
     progress.textContent = kind === "plant" ? daysLine(crop) : growthLine(before);
+    // The verdict's place is kept from the start, as tall as the longest thing it may say for this job: the box sits
+    // on the bottom of a phone's screen (in the middle of a computer's), and a line appearing under the meanings
+    // pushed everything above it up (components/steady.js).
+    steady(panel.querySelector(".lbq-verdict"), kind === "plant"
+      ? [["ok", t("Right! It's planted.")], ["no", t("Not quite, but it's planted all the same.")]]
+      : kind === "dig" ? [["ok", t("Right! It's dug up, and its seed is back in your tray.")],
+        ["no", t("Not quite, but it's dug up all the same, and its seed is back in your tray.")]]
+        : [["ok", t("Right! It's watered.")], ["ok", t("Right! It and {0} more are watered.", 24)],
+          ["no", t("Not quite, but it's watered all the same.")]]);
     panel.querySelector(".lbq-ask").textContent = t("Which of your words means this?");
     const prompt = panel.querySelector(".lbq-prompt");
     prompt.textContent = q.prompt;
@@ -418,6 +428,7 @@ function farmCard({ kind, key, crop, q, act, vocab = [] }) {
       return bt;
     });
     m.body.replaceChildren(panel);
+    fitQuestion(prompt, buttons.map((bt) => bt.querySelector(".lbq-text"))); // (one layout for every question: app.css)
 
     // the scene
     const canvas = panel.querySelector(".farm-q-scene");
@@ -495,6 +506,7 @@ function farmCard({ kind, key, crop, q, act, vocab = [] }) {
       const verdict = panel.querySelector(".lbq-verdict");
       verdict.hidden = false;
       verdict.className = `lbq-verdict ${correct ? "ok" : "no"}`;
+      holdHeight(progress); // (the line over the question changes its words now, to none when digging: it keeps its height)
       const now = performance.now();
       if (kind === "plant") {
         moment = { kind: "plant", t0: now };

@@ -8,8 +8,17 @@ import { syncNow } from "../sync.js";
 import { settings } from "../store.js";
 import { needsOnboarding, runOnboarding } from "../components/onboarding.js";
 import { LANGUAGES, isLanguage, setLang } from "../languages.js";
+import { feature } from "../prototype.js";
 
 export async function render(view) {
+  // The quick first run (prototype "quick_start", the owner's picks, 2026-12-01): no welcome page; the one box, then
+  // straight to Games. Signing in is offered where it matters: Friends, and Settings → Account & sync.
+  if (feature("quick_start")) {
+    const done = async () => { await saveSettings({ welcome_seen: true }); location.hash = "#/"; };
+    if (needsOnboarding(settings)) runOnboarding().then(done);
+    else done();
+    return;
+  }
   view.append(h(`<div class="welcome">
     <div class="hero"><img src="icons/icon-256.png" alt=""><div>
       <h1 style="margin:0">Tamkeen</h1>

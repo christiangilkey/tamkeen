@@ -3,8 +3,9 @@
 // learner's podcasts with every episode transcribed (added by themselves on unlocking; "Add to my
 // podcasts" brings one back after it was removed); vocabulary decks are in the Vocab tab, a folder per chapter;
 // other files open in a box. Until there is material
-// for a language it says it is coming soon. Before any of it, a student says who they are (the sharing step,
-// components/dlishare.js): until then the step shows here in place of the content.
+// for a language it says it is coming soon. It all opens with the password alone (the owner's pick "A",
+// 2026-12-01). A student who hasn't joined their class gets one quiet line on top pointing to Settings, where
+// joining is (components/dlishare.js); it can be put away for good.
 // Shared by the computer and the phone.
 
 import { api, esc, h, state, toast } from "../app.js";
@@ -12,12 +13,15 @@ import { t } from "../i18n.js";
 import { icon } from "../icons.js";
 import { contentFor, deckMarks, dliLanguageName, dliState } from "../dli.js";
 import { addPodcast, loadIndex, onDeckProgress, openFile, runDli } from "../dlicontent.js";
-import { gate, refresh } from "../dliclass.js";
-import { sharePart } from "./dlishare.js";
+import { gate, joined, refresh, serviceOn } from "../dliclass.js";
 import { openModal } from "./modal.js";
 import { mediaSound } from "../appvolume.js";
+import { feature } from "../prototype.js";
+import { holdSize } from "./steady.js";
 
 const settings = () => (state.status && state.status.settings) || {};
+/** localStorage: "hide" once the "Join your class" note was put away on this device. */
+const JOIN_NOTE_KEY = "tamkeenDliJoinNote";
 
 const iconFor = (type) => (type.startsWith("audio/") ? "audio" : type.startsWith("video/") ? "video" : type.startsWith("image/") ? "image"
   : type === "application/pdf" ? "book" : "transcript");
@@ -61,6 +65,10 @@ export function dliPanel(el, language) {
       : t("{0} episodes, already transcribed", pod.episodes.length);
     const act = row.querySelector(".dli-row-act");
     const paint = (feedId) => {
+      // (the button's place and the row never get smaller: "Open" is narrower than "Add to my podcasts", and the
+      // words beside it used to wrap again, the rows under this one moving with them; the owner, 2026-12-01)
+      holdSize(act);
+      holdSize(row, { width: false });
       act.innerHTML = "";
       if (feedId) {
         act.append(h(`<a class="btn" href="#/feed/${esc(feedId)}">${esc(t("Open"))}</a>`));
@@ -107,8 +115,15 @@ export function dliPanel(el, language) {
         : voiced >= deck.words ? t("With audio for every word.")
         : voiced ? t("Audio for {0} words so far; the rest comes with the next updates.", voiced.toLocaleString())
         : t("Audio comes with the next updates; until then this device's voice reads them.");
+      holdSize(act); // (as the podcasts' rows: the button's place and the row never get smaller while it adds)
+      holdSize(row, { width: false });
       act.innerHTML = "";
       if (busy) return;
+      // (prototype "dli_words": the deck is in Content → Words, where each word is saved on its own, into its chapter's folder)
+      if (feature("dli_words")) {
+        act.append(h(`<a class="btn primary" href="#/library?show=courses">${esc(t("Open in Words"))}</a>`));
+        return;
+      }
       if (all) {
         act.append(h(`<a class="btn" href="#/vocab">${esc(t("Open Vocab"))}</a>`));
         return;
@@ -168,20 +183,26 @@ export function dliPanel(el, language) {
     }
   }
 
-  /** The sharing step, in place of the content, until it is done. */
-  function step() {
-    bodyEl.innerHTML = "";
-    const card = h(`<div class="dli-soon dli-step"><div class="dli-step-part"></div></div>`);
-    bodyEl.append(card);
-    cleanups.push(sharePart(card.querySelector(".dli-step-part"), { onChange: () => {
-      if (!alive || gate(settings()) !== "open") return;
-      runDli();
-      content();
-    } }));
-  }
+  /** "Join your class", one quiet line above the content for a student who hasn't joined, until it is put away.
+   *  Joining itself is in Settings (dlishare.js); nothing here asks for or shares anything. */
+  const note = h(`<p class="dli-join" hidden><span class="dli-join-text"></span>
+    <a class="dli-join-go" href="#/settings?s=dli&amp;join=1"></a>
+    <button type="button" class="ghost icon dli-join-x" title="Hide this" aria-label="Hide this">${icon("close", 16)}</button></p>`);
+  note.querySelector(".dli-join-text").textContent = t("Want your teachers to see your weekly progress?");
+  note.querySelector(".dli-join-go").textContent = t("Join your class");
+  note.querySelector(".dli-join-x").onclick = () => {
+    note.hidden = true;
+    try { localStorage.setItem(JOIN_NOTE_KEY, "hide"); } catch { /* storage off */ }
+  };
+  page.querySelector(".dli-head").after(note);
+  const showNote = () => {
+    let away = false;
+    try { away = localStorage.getItem(JOIN_NOTE_KEY) === "hide"; } catch { /* storage off */ }
+    note.hidden = !alive || away || !serviceOn() || joined();
+  };
 
   const content = () => loadIndex(st.key).then(async (index) => {
-    if (!alive || gate(settings()) !== "open") return; // (asking meanwhile found the step is still to do: it shows instead)
+    if (!alive || gate(settings()) !== "open") return;
     const items = contentFor(index, language);
     if (!items.length) { soon(); return; }
     bodyEl.innerHTML = "";
@@ -219,10 +240,11 @@ export function dliPanel(el, language) {
     bodyEl.append(p);
   });
 
-  // Ask the online service first (a student who agreed on another device is let straight in; one whose
-  // record is gone is asked again). Offline, what this device last knew stands.
-  if (gate(settings()) === "open") { content(); refresh().then(() => { if (alive && gate(settings()) === "share") step(); }); }
-  else refresh().then(() => { if (alive) (gate(settings()) === "open" ? content() : step()); });
+  // The content at once; the online service is asked meanwhile only to know whether to show the note (a student
+  // who joined on another device doesn't get it). Offline, what this device last knew stands.
+  content();
+  showNote();
+  refresh().then(showNote);
 
   return () => { alive = false; urls.forEach((u) => URL.revokeObjectURL(u)); cleanups.forEach((fn) => fn()); };
 }
@@ -240,10 +262,12 @@ if (typeof document !== "undefined" && !document.getElementById("dli-panel-css")
     .dli-soon { text-align: center; padding: var(--s-32) var(--s-12); border-radius: var(--r-s); background: var(--surface); border: 1px solid var(--line);
       display: flex; flex-direction: column; align-items: center; gap: var(--s-12); }
     .dli-soon p { margin: 0; color: var(--ink-2); font-size: var(--fs-16); max-width: 420px; }
-    .dli-step { text-align: start; align-items: stretch; }
-    .dli-step-part { width: 100%; max-width: 460px; margin: 0 auto; }
-    .dli-step .dls-terms p { color: var(--ink); font-size: var(--fs-14); max-width: none; }
-    .dli-step .set-hint { max-width: none; font-size: var(--fs-14); }
+    .dli-join { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: var(--s-4) var(--s-8);
+      margin: 0 0 var(--s-16); color: var(--ink-2); font-size: var(--fs-14); text-align: center; }
+    .dli-join[hidden] { display: none; }
+    .dli-join-go { color: var(--teal); font-weight: 600; text-decoration: none; }
+    .dli-join-go:hover { text-decoration: underline; }
+    .dli-join-x { flex: none; color: var(--ink-2); }
     .dli-sec { margin-bottom: var(--s-16); }
     .dli-sec h3 { font-size: var(--fs-16); margin: 0 0 var(--s-8); color: var(--ink-2); }
     .dli-list { border-radius: var(--r-s); background: var(--surface); border: 1px solid var(--line); overflow: hidden; }

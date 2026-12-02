@@ -2,9 +2,10 @@
 // it asks which language is studied there (one of seven) and the password that unlocks that language's
 // material (dli.js: only a hash of the password is in the app). The answers follow the learner to their
 // other devices (aikeys.js). Unticking locks it again after an in-app yes/no box; what was added to the
-// library meanwhile, such as a podcast, stays. Once unlocked, one more step opens the content: signing in and
-// agreeing to share a username and weekly study numbers with the teachers and Tamkeen's developer
-// (components/dlishare.js, dliclass.js); the classes joined are listed there too. On the computer and the phone.
+// library meanwhile, such as a podcast, stays. The right password opens the content at once. Below it, "Join your
+// class" (optional, the owner's pick "A", 2026-12-01): signing in and agreeing to share a username and weekly
+// study numbers with the teachers and Tamkeen's developer (components/dlishare.js, dliclass.js); the classes
+// joined are listed there too. On the computer and the phone.
 
 import { h, saveSettings, state, toast } from "../app.js";
 import { t } from "../i18n.js";
@@ -12,7 +13,7 @@ import { icon } from "../icons.js";
 import { studyLanguage } from "../languages.js";
 import { DLI_LANGUAGES, checkPassword, contentKey, dliLanguageName, dliState } from "../dli.js";
 import { runDli } from "../dlicontent.js";
-import { SHARE_EVENT, dliOpen, gate, register, shareInfo } from "../dliclass.js";
+import { SHARE_EVENT, dliOpen, register, shareInfo } from "../dliclass.js";
 import { sharePart } from "./dlishare.js";
 import { learningList, setLearning, switchTo } from "./langswitch.js";
 import { confirmBox } from "./modal.js";
@@ -39,7 +40,6 @@ export function dliSummary(s) {
   if (!st.student) return null;
   if (!st.language) return { text: "Choose your DLI language", warn: true };
   const name = t("DLI {0}", t(dliLanguageName(st.language)));
-  if (gate(s) === "share") return [{ text: name }, { text: "One more step to open it", warn: true }];
   return [{ text: name }, st.unlocked ? { text: "Unlocked" } : { text: "Needs the DLI password", warn: true }];
 }
 
@@ -99,18 +99,19 @@ export function dliCard(body) {
     $(".dli-pass").hidden = st.unlocked;
     $(".dli-open").hidden = !st.unlocked;
     for (const el of card.querySelectorAll(".dli-arabic")) el.hidden = st.language !== "ar";
-    const step = gate(s) === "share"; // unlocked, but who they are is still to say
     if (st.unlocked) {
       $(".dli-where").textContent = !st.language ? t("Choose your DLI language above to see its content.")
-        : step ? t("One more step below, then your DLI content opens.")
         : studyLanguage() === st.language ? t("Your DLI material is in Content → DLI.")
         : t("Your DLI material is in Content → DLI, while you're studying {0}.", name);
-      $(".dli-go").hidden = !st.language || missing || step;
+      $(".dli-go").hidden = !st.language || missing;
     }
     const sharing = $(".dli-sharing");
     if (st.ready && !closeShare) {
       sharing.hidden = false;
-      closeShare = sharePart(sharing, { onChange: () => { paint(); if (dliOpen(settings())) runDli().then(paint); } });
+      // (opened from the DLI page's "Join your class" reminder: the joining step shows at once)
+      const open = /[?&]join=1\b/.test(location.hash);
+      closeShare = sharePart(sharing, { open, onChange: () => paint() });
+      if (open) setTimeout(() => sharing.scrollIntoView({ block: "start", behavior: "smooth" }), 300);
     } else if (!st.ready && closeShare) {
       closeShare();
       closeShare = null;

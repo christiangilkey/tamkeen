@@ -6,9 +6,10 @@
 // The list is the language's Basics course, the Frequency words (docs/course/<lang>/course.json): one list, so adding a
 // Frequency word in Basics moves the Glyph. A word counts once it is KNOWN: remembered at least once in the flashcards
 // or well known from battles (the review box at rules.js MATURE_BOX), the same rule as the Muffles' words and the
-// battles' "known" (the owner, 2026-11-28: a word wakes "only by the user actually learning the word"). Words only
-// looked up or added don't count. A word is matched as Basics matches it (coursedata.js courseCount): its dictionary
-// form, an Arabic card written with vowels compared with them.
+// battles' "known" (the owner, 2026-11-28: a word wakes "only by the user actually learning the word"), or ticked Known
+// in Content → Words (courseknown.js; the owner, 2026-12-01, his pick "A": "they should count as known"), as the Words
+// page counts it done. Words only looked up or added don't count. A word is matched as Basics matches it
+// (coursedata.js courseCount): its dictionary form, an Arabic card written with vowels compared with them.
 //
 // What it changes is only what it shows: the glyph's six chapter notches light as chapters are reached, the trail's four
 // waystones light at the first four, and the wall's twelve tablets (250 words each) light as their words are known.
@@ -80,9 +81,11 @@ export const knownRule = (learned, review) => (card) => {
   return !!((learned && learned.has(uid)) || (Array.isArray(r) && r[0] >= MATURE_BOX));
 };
 
-/** For each of a course's words (in its order), whether it is in the cards and whether it is known (`isKnown(card)`).
- * The same matching as coursedata.js courseCount, word by word. {inCards: [bool], known: [bool]} */
-export function courseMarks(course, cards, isKnown = () => false) {
+/** For each of a course's words (in its order), whether it is in the cards and whether it is known: its card known
+ * (`isKnown(card)`) or the word ticked Known (`ticked`: a Set of word numbers, courseknown.js knownOf). The same
+ * matching as coursedata.js courseCount, word by word. {inCards: [bool], known: [bool], byCard: [bool]} (byCard: known
+ * by its card, whether ticked or not). */
+export function courseMarks(course, cards, isKnown = () => false, ticked = null) {
   const lang = (course && course.lang) || "";
   const plain = new Map(), vowelled = new Map();
   const put = (map, key, v) => { const was = map.get(key); map.set(key, !!(was || isKnown(v))); };
@@ -91,21 +94,27 @@ export function courseMarks(course, cards, isKnown = () => false) {
     if (lang === "ar" && hasMarks(v.text)) put(vowelled, vowelledKey(v.text), v);
     else put(plain, wordKey(v.text, lang), v);
   }
-  const inCards = [], known = [];
+  const inCards = [], known = [], byCard = [];
   for (const w of (course && course.words) || []) {
     const vk = vowelledKey(w.word), pk = wordKey(w.word, lang);
     const has = vowelled.has(vk) || plain.has(pk);
+    const card = has && !!(vowelled.get(vk) || plain.get(pk));
     inCards.push(has);
-    known.push(has && !!(vowelled.get(vk) || plain.get(pk)));
+    byCard.push(card);
+    known.push(card || !!(ticked && ticked.has(w.n)));
   }
-  return { inCards, known };
+  return { inCards, known, byCard };
 }
 
-/** The glyph's numbers for a course: {total (its words written so far), known, inCards, marks}. */
-export function glyphCount(course, cards, isKnown) {
-  const marks = courseMarks(course, cards, isKnown);
+/** The glyph's numbers for a course: {total (its words written so far), known, inCards, marks}, and where `known` comes
+ * from: `learned` (known by its card: remembered in the flashcards, or from battles), `marked` (the rest: ticked Known),
+ * `waiting` (in the cards, not known yet). */
+export function glyphCount(course, cards, isKnown, ticked = null) {
+  const marks = courseMarks(course, cards, isKnown, ticked);
   const n = (list) => list.reduce((s, b) => s + (b ? 1 : 0), 0);
-  return { total: marks.known.length, known: n(marks.known), inCards: n(marks.inCards), marks };
+  const known = n(marks.known), learned = n(marks.byCard);
+  const waiting = marks.inCards.filter((has, i) => has && !marks.known[i]).length;
+  return { total: marks.known.length, known, inCards: n(marks.inCards), learned, marked: known - learned, waiting, marks };
 }
 
 /** The chapters with where the learner is: [{at, name, reached, next, toGo}] (`next` on the first not reached; `kept`:

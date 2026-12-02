@@ -1,9 +1,11 @@
 // DLI classes, the online side (supabase/v10-dli-classes.sql and v11-dli-activity.sql, through social.js's connection).
 //
-// A DLI student must share their username and weekly study numbers (dliweeks.js) with Tamkeen's developer and
-// with the teachers of classes they join: the owner's rule, agreed to on a screen that says so
-// (components/dlishare.js). Until they have, the DLI material stays closed (`gate`). Teachers make classes and
-// see their own students; the owner sees every DLI student (components/dliteach.js).
+// A DLI student may join their class: share their username and weekly study numbers (dliweeks.js) with Tamkeen's
+// developer and with the teachers of classes they join, agreed to on a screen that says so (components/dlishare.js).
+// It is optional: the DLI material opens as soon as the password is right (`gate`), and nothing is shared until the
+// student agrees (the owner's pick "A", 2026-12-01: most students missed the old agree step and never got their
+// decks). Teachers make classes and see their own students; the owner sees every DLI student who joined
+// (components/dliteach.js).
 //
 // Who may see what is decided by the database, never here: every call below is a database function that checks
 // who is asking. What comes back is still checked again before it is shown (dliweeks.js cleanMe and the rest).
@@ -12,11 +14,10 @@
 //   tamkeenDliShare    { user, username, language, agreed_at }: sharing is on for this account (no name: DLI keeps
 //                      none since v0.61, and one left here by an older version is removed when this file loads)
 //   tamkeenDliService  "on" once the online service was found to have DLI classes (the SQL file run), "off" when
-//                      it was found not to. Until it is known to be on, the material opens as it did before, with
-//                      nothing shared: nobody is locked out by an update, or while offline on first start
+//                      it was found not to (the "Join your class" part then hides itself)
 //   tamkeenDliSent     the weekly numbers last sent, so the same ones aren't sent again
 //   tamkeenDliTime, tamkeenDliDevice   this device's listening, watching and reading time (dlitime.js)
-// Being offline never closes the material: only signing out, or stopping sharing, does.
+// Sharing never closes the material: signing out, or stopping sharing, only stops sharing.
 
 import { api, state, toast } from "./app.js";
 import { t } from "./i18n.js";
@@ -71,12 +72,14 @@ function keepShare(value) {
 /** True once the online service is known to have DLI classes (found out by `refresh`). */
 export const serviceOn = () => read(SERVICE_KEY) === "on";
 
-/** Where a DLI student stands: "closed" (not unlocked, or no language chosen), "share" (unlocked, but the
- *  sharing step is still to do) or "open" (the material shows). */
+/** Where a DLI student stands: "closed" (not unlocked, or no language chosen) or "open" (the material shows).
+ *  Sharing has no part in it: until 2026-12-01 an unlocked student who hadn't agreed got "share", and the material
+ *  stayed closed. */
 export function gate(s = settings()) {
-  if (!dliState(s).ready) return "closed";
-  return shareInfo() || !serviceOn() ? "open" : "share";
+  return dliState(s).ready ? "open" : "closed";
 }
+/** Has this device's account joined its class (agreed to share)? */
+export const joined = () => !!shareInfo();
 export const dliOpen = (s = settings()) => gate(s) === "open";
 
 // ---------- talking to the online service ----------
@@ -197,7 +200,7 @@ export async function register(language) {
   return me;
 }
 
-/** Stop sharing: my record, classes and weekly numbers are deleted online; the DLI material closes here. */
+/** Stop sharing: my record, classes and weekly numbers are deleted online. The DLI material stays open. */
 export async function unregister() {
   await rpc("dli_unregister");
   keepShare(null);
@@ -240,7 +243,7 @@ export const classmates = async (id) => cleanPeople(await rpc("dli_classmates", 
 /** Agree that classmates see my username and activity level (my language and everything else stay as they are). */
 export async function agreeToClassmates() {
   const share = shareInfo();
-  if (!share) throw new Error("Finish the sharing step in Settings → DLI students first.");
+  if (!share) throw new Error("Join your class in Settings → DLI students first.");
   const me = cleanMe(await rpc("dli_agree", { language: share.language, wording: CLASSMATES_WORDING }));
   const user = await social.currentUser();
   if (me.student && user) keepShare({ user: user.id, ...me.student });

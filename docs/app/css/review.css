@@ -68,6 +68,56 @@
   .review-banner.due .rb-icon, .review-banner.fresh .rb-icon { display: none; }
   .review-banner .rb-go { margin-inline-start: auto; padding: var(--s-12) var(--s-24); }
 }
+/* ----- prototype vocab_top: the Review box, today's bar and the goal as one strip (review/vocabstrip.js; the owner,
+   2026-12-01: "it doesn't show the words quick enough with the folders") -----
+   "3 new · 0 due" with the numbers large, the goal small under them, Start at the end, and along the bottom a thin bar
+   for how much of today is done (the owner's pick, 2026-12-02: "1 b"). The strip keeps the Review box's colours.
+   The box, today's bar, the goal and the calendar it stands for stay in the page, hidden (the box works out what the
+   strip shows); the sheet shows the rest. */
+.vtop .review-block > .review-banner, .vtop #goal, .vtop #progress { display: none; }
+.vstrip { display: flex; align-items: center; justify-content: center; gap: var(--s-24); margin: 0 0 var(--s-12);
+  padding: var(--s-12) var(--s-16); border: 1px solid var(--line); border-radius: var(--r-s); background: var(--surface); color: var(--ink);
+  position: relative; overflow: hidden; }
+.vstrip[hidden] { display: none; }
+/* (on a computer the group sits in the middle with Start beside it, as in the Review box; on a phone Start keeps to the end) */
+@media (max-width: 560px) {
+  .vstrip { justify-content: space-between; gap: var(--s-12); }
+}
+/* A narrow phone: the button gives the words room, and its own words may take two lines */
+@media (max-width: 360px) { .vs-go { max-width: 45%; padding: var(--s-12) var(--s-16); white-space: normal; text-wrap: balance; } }
+.vs-info { flex: 0 1 auto; min-width: 0; min-height: 44px; display: flex; align-items: center; gap: var(--s-12); padding: 0;
+  border: 0; background: none; color: inherit; font-weight: 400; text-align: start; cursor: pointer; }
+.vs-info:hover:not(:disabled) { background: none; }
+.vs-info:disabled { opacity: 1; cursor: default; }
+/* The bar along the bottom: its track the text colour, faint; its done part teal, filling the way the page reads */
+.vs-bar { position: absolute; inset-inline: 0; bottom: 0; height: 4px; pointer-events: none; }
+.vs-bar::before { content: ""; position: absolute; inset: 0; background: currentColor; opacity: .15; }
+.vs-bar i { position: absolute; inset-block: 0; inset-inline-start: 0; width: calc(var(--vs-p, 0) * 1%); background: var(--teal); }
+.vs-text { display: flex; flex-direction: column; gap: var(--s-4); min-width: 0; white-space: normal; text-wrap: pretty; }  /* (never cut off: a button keeps its words on one line unless told otherwise) */
+.vs-main { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--s-16); font-size: var(--fs-16); font-weight: 600; line-height: var(--lh-head); }
+.vs-c { white-space: nowrap; }
+.vs-c b { font: 700 var(--fs-26)/1 var(--ui-font); font-variation-settings: "FLAR" var(--flair-num); font-variant-numeric: tabular-nums; }
+.vs-c.zero { color: var(--ink-2); }
+.vs-sub { display: flex; flex-wrap: wrap; column-gap: var(--s-8); font-size: var(--fs-14); color: var(--ink-2); line-height: var(--lh-head); }
+.vs-sub[hidden] { display: none; }
+.vs-sub > span + span::before { content: "·"; margin-inline-end: var(--s-8); }
+.vs-go { flex: none; padding: var(--s-12) var(--s-24); border-radius: var(--r-s); background: var(--teal); color: var(--teal-ink); font-weight: 700; font-size: var(--fs-16); }
+.vs-go[hidden] { display: none; }
+/* Cards due: all of it teal, Start the other way round; only new words: the softer plum, the new count in plum */
+.vstrip.due { background: var(--teal); border-color: var(--teal); color: var(--teal-ink); }
+.vstrip.due .vs-sub, .vstrip.due .vs-c.zero { color: var(--teal-ink); opacity: .85; }
+.vstrip.due .vs-bar i { background: var(--teal-ink); }
+.vstrip.due .vs-go { background: var(--teal-ink); color: var(--teal); }
+.vstrip.fresh { background: color-mix(in srgb, var(--plum-600) 20%, var(--surface)); border-color: transparent; }
+.vstrip.fresh .vs-c:not(.zero) b { color: var(--plum-600); }
+/* All done: no fill, a dashed outline, no bar (it would always be full) */
+.vstrip.done { background: transparent; border-style: dashed; }
+.vstrip:not(.due):not(.fresh) .vs-bar { display: none; }
+.vstrip.done .vs-main { font-size: var(--fs-20); }
+/* The sheet: today's bar, the goal and the calendar, a wide gap between them */
+.vs-sheet .modal-box.wide { width: min(760px, 100%); }
+.vs-sheet .modal-body { display: flex; flex-direction: column; gap: var(--s-24); }
+.vs-sheet .goal-wrap { margin: 0; }
 .vocab-item .memo { border-style: dashed; }
 .folder-chip.active .ic .fill { opacity: .3; }  /* the open folder's icon is softly filled in */
 
@@ -197,10 +247,17 @@ body.rv-open { overflow: hidden; }
 .rv-speedline[hidden] { display: none; }
 /* A few words about the streak take the place of the line's "Best today" words for a moment (review.js speedSay):
    said here, above the card, they lie over nothing. The count and the +10 s button stay. Two lines at most fit. */
-.rv-speedmsg { display: none; flex: 0 1 auto; min-width: 0; font-size: 13px; font-weight: 700; line-height: 1.12; text-align: center; color: #ffe9a8; }
-.rv-speedline.saying > .rv-best { display: none; }
-.rv-speedline.saying > .rv-speedmsg { display: block; animation: rv-pop .36s cubic-bezier(.3, 1.9, .5, 1); }
-@media (prefers-reduced-motion: reduce) { .rv-speedline.saying > .rv-speedmsg { animation: none; } }
+/* (They lie in the "Best" words' own place, .rv-mid, and never make it wider or narrower: the count before it and the
+   button after it used to slide sideways each time the words came and went. The owner, 2026-12-01: "Fix all issues
+   like this where things shift when selecting a response". The numbers keep their widths: steady.js holdFigures.) */
+.rv-mid { display: grid; align-items: center; align-self: stretch; flex: 0 1 auto; min-width: 0; overflow: hidden; }
+.rv-mid > * { grid-area: 1 / 1; min-width: 0; }
+.rv-speedmsg { visibility: hidden; width: 0; min-width: 100%; font-size: 13px; font-weight: 700; line-height: 1.12; text-align: center; color: #ffe9a8; }
+.rv-speedline.saying .rv-best { visibility: hidden; }
+.rv-speedline.saying .rv-speedmsg { visibility: visible; animation: rv-pop .36s cubic-bezier(.3, 1.9, .5, 1); }
+@media (prefers-reduced-motion: reduce) { .rv-speedline.saying .rv-speedmsg { animation: none; } }
+.rv-speed b, .rv-boost i { display: inline-block; text-align: center; }
+.rv-mid > .rv-best { text-align: center; }
 .rv-speed { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; color: #ffe9a8; }
 .rv-speed b { font-size: 16px; }
 .rv-best { opacity: .78; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
@@ -621,7 +678,22 @@ body.rv-open { overflow: hidden; }
 .rv-top .rv-streak { width: auto; height: auto; display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 99px; corner-shape: round; background: rgba(255, 138, 61, .22); border: 1px solid rgba(255, 170, 90, .6); color: #ffd9a8; font-weight: 700; font-size: 13.5px; font-variant-numeric: tabular-nums; cursor: pointer; }
 .rv-top .rv-streak:hover:not(:disabled) { background: rgba(255, 138, 61, .34); }
 .rv-top .rv-streak:disabled { opacity: 1; cursor: default; }
-.rv-top .rv-streak[hidden] { display: none; }
+/* The top bar holds still from card to card (the owner, 2026-12-01: "Fix all issues like this where things shift when
+   selecting a response"): the chip keeps one width whether it shows the luck ("×2") or a run of right answers (the
+   flame and up to two figures), and keeps its place while it has nothing to show; "N left" never gets narrower
+   (review.js header). The progress bar between them used to stretch and shrink by 13px when a run began or ended. */
+.rv-top .rv-streak { min-width: 60px; justify-content: center; }
+.rv-top .rv-streak[hidden] { display: inline-flex !important; visibility: hidden; }
+@media (max-width: 420px) { .rv-top .rv-streak { min-width: 54px; } }
+/* (The run, the flame and its count: one piece. Beside the luck, in a Golden hour or on an extra card, where both
+   show, its place is kept while there is no run and has room for two figures, so the chip stays one width there too.) */
+.rv-streak em { font-style: normal; display: inline-flex; align-items: center; gap: 5px; }
+.rv-streak em:not(:last-child) { min-width: 40px; }
+.rv-streak em[hidden] { display: inline-flex !important; visibility: hidden; }
+.rv-streak i { display: inline-block; }
+/* (the session clock's number and "N left" are given the width of their widest figures by steady.js holdFigures: the
+   font's figures are not all one width, and the bar grew and shrank by a pixel or two every second) */
+.rv-clock > span { display: inline-block; }
 .rv-streak b { font-weight: 800; }
 .rv-streak span { color: #fff; }
 .rv-streak i { font-style: normal; opacity: .9; }
@@ -636,6 +708,8 @@ body.rv-open { overflow: hidden; }
 .rv-card.rv-bossed { outline: 3px solid #ffb11f; outline-offset: -3px; }
 .rv-kind.bossword { background: #ffb11f; color: #2b1a00; font-weight: 800; }  /* (its status badge says so; the corner beside it is for what an answer earned) */
 .rv-boss-note { font-size: 13px; font-weight: 700; color: #9a6200; }
+/* The first card on a device: one quiet line on how to answer (components/firsttips.js, prototype "first_lines"). */
+.rv-tip { margin: var(--s-24) 0 0; font-size: var(--fs-12); color: var(--ink); opacity: .6; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .rv-boss-note { color: #ffb11f; } }
 :root[data-theme="dark"] .rv-boss-note { color: #ffb11f; }
 /* The end of a session: what its rolls found, best first. */
@@ -900,7 +974,9 @@ body.rv-open { overflow: hidden; }
   transition: transform .06s, border-bottom-width .06s; } /* (raised: a darker bottom edge; pressed, it sinks) */
 .rp-opt:disabled { opacity: 1; cursor: default; }
 .rp-opt:disabled:not(.right):not(.wrong) { opacity: .5; }
-.rp-opt:active:not(:disabled) { transform: translateY(3px); border-bottom-width: 2px; }
+/* (pressed, it is 3px shorter: the same 3px under it, so the rows below don't come up while a finger is on it) */
+.rp-opt, .rp-practice-done { --rp-sink: 3px; }
+.rp-opt:active:not(:disabled) { transform: translateY(3px); border-bottom-width: 2px; margin-bottom: var(--rp-sink); }
 /* (a mouse over one: a little brighter, its own colour kept; app.css's button:hover would turn it the light --surface-2) */
 .rp-opt:hover:not(:disabled) { background: var(--game-night-3); filter: brightness(1.2); }
 .rp-key { position: static; flex: none; display: inline-grid; place-items: center; width: 22px; height: 22px; background: var(--gold); color: var(--gold-ink);
@@ -918,16 +994,20 @@ body.rv-open { overflow: hidden; }
 @keyframes rp-pop { from { transform: scale(.6); opacity: 0; } }
 @keyframes rp-shake { 0%, 100% { transform: none; } 20%, 60% { transform: translateX(-5px); } 40%, 80% { transform: translateX(5px); } }
 @media (prefers-reduced-motion: reduce) { .rp-ok .rp-opt.right, .rp-ok .rp-check-verdict, .rp-no .rp-opt.wrong, .rp-opt { animation: none; transition: none; } }
-/* Practice ("Keep playing", prototype practice_round): marked as practice in teal (plum means a new word), and a Done. */
-.rp-practice-tag { align-self: center; padding: var(--s-4) var(--s-12); border-radius: var(--r-pill); corner-shape: round; background: var(--teal); color: var(--teal-ink);
-  font-size: var(--fs-12); font-weight: 700; }
+/* Practice (the "Review" round, prototype practice_round). One calm line under its top row says that it is practice
+   and counts for nothing in the flashcards' schedule (the owner, 2026-12-01: "Review should have a note that says
+   doesn't count towards card review schedule"): plain words, no pill, there from the first question to the last.
+   A spot check has no such line: a miss there does change the schedule. */
+.rp-practice-note { margin: 0; font-size: var(--fs-14); text-align: center; text-wrap: balance; color: color-mix(in srgb, var(--game-on) 72%, transparent); }
+/* (the verdict's words again, in the top row: only a phone's compact box shows them there, below) */
+.rp-check-head .rp-check-said { display: none; }
 /* Done: a raised pixel button like the meanings (the owner, 2026-11-28: it was a plain outlined button), small, at the
    end of the top row beside the time left (the owner, 2026-11-29: the box covered a lot of the game) */
 .rp-practice-done { flex: none; align-self: center; min-height: 36px; padding: 0 var(--s-12); border: 0; border-radius: 0; clip-path: polygon(0 4px, 4px 4px, 4px 0, calc(100% - 4px) 0, calc(100% - 4px) 4px, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) calc(100% - 4px),
     calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 4px), 0 calc(100% - 4px));
   background: var(--game-night-3); color: var(--game-on); border-bottom: 5px solid color-mix(in srgb, var(--game-black) 45%, var(--game-night-3));
   font: inherit; font-size: var(--fs-14); font-weight: 700; transition: transform .06s, border-bottom-width .06s; }
-.rp-practice-done:active { transform: translateY(3px); border-bottom-width: 2px; }
+.rp-practice-done:active { transform: translateY(3px); border-bottom-width: 2px; margin-bottom: var(--rp-sink); }
 .rp-practice-done:hover:not(:disabled) { background: var(--game-night-3); filter: brightness(1.2); } /* (as the meanings' hover) */
 @media (prefers-reduced-motion: reduce) { .rp-practice-done { transition: none; } }
 /* The Get more words box (review/morewords.js, prototype "more_words") in this box's arcade look, over the plain
@@ -960,6 +1040,21 @@ body.rv-open { overflow: hidden; }
 .mw-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--s-4); }
 .mw-text strong { font-size: var(--fs-16); font-weight: 700; }
 .mw-text span { font-size: var(--fs-14); font-weight: 400; line-height: var(--lh-text); color: color-mix(in srgb, var(--game-on) 72%, transparent); }
+/* One layout for every question (the owner, 2026-12-01: "Fix all issues like this where things shift when selecting a
+   response"): the word's place and each meaning's button are one height whatever they say, so the answers are in
+   the same places before an answer, after it and on the next question, beside the game on a computer and in a spot
+   check too. Text too long for its place steps down a size (reviewplay.js fitText sets data-fit 1, 2, 3): the word
+   34, 26, 20, 16px; a meaning 16px, 14px, then 12px in the plain narrower font, and only what still doesn't fit is cut
+   with "…". (A phone's compact practice box has its own, tighter sizes further down.) */
+.rp-check-word { height: 48px; display: grid; place-items: center; overflow: hidden; }
+.rp-check-word[data-fit="1"] { font-size: var(--fs-26); }
+.rp-check-word[data-fit="2"] { font-size: var(--fs-20); }
+.rp-check-word[data-fit="3"] { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; font-size: var(--fs-16); }
+.rp-check-options { grid-auto-rows: 72px; }
+.rp-opt { min-height: 0; line-height: 19px; overflow: hidden; }
+.rp-opt-text[data-fit="1"] { font-size: var(--fs-14); line-height: 17px; }
+.rp-opt-text[data-fit="2"], .rp-opt-text[data-fit="3"] { font-family: var(--ui-font); font-size: var(--fs-12); line-height: 14px; font-weight: 600; overflow-wrap: break-word; }
+.rp-opt-text[data-fit="3"] { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
 /* On a phone the box fits under the game, so the game's own line (what it is doing, the meter) stays in view over it
    (the owner, 2026-11-28: it was half hidden behind the box's top): the four meanings two across, a long one wrapping
    in its button, and a little less room between the parts. Taller than that still (a short phone), the box rises only
@@ -972,15 +1067,21 @@ body.rv-open { overflow: hidden; }
 /* (a short phone, 667px and under: tighter still, so Done shows without scrolling) */
 @media (max-width: 899px) and (max-height: 700px) {
   .rp-check { gap: var(--s-4); }
-  .rp-check-word { font-size: var(--fs-26); }
-  .rp-opt { min-height: 44px; }
+  .rp-check-word { font-size: var(--fs-26); height: 40px; }
+  .rp-opt { min-height: 44px; padding-block: var(--s-4) var(--s-8); }
+  /* (a spot check there: rows as short as they were, so the verdict under them stays on the screen; a long meaning
+     in two small lines) */
+  .rp-check-options { grid-auto-rows: 44px; }
+  .rp-opt-text[data-fit="2"], .rp-opt-text[data-fit="3"] { line-height: 13px; }
+  .rp-opt-text[data-fit="3"] { -webkit-line-clamp: 2; line-clamp: 2; }
 }
 /* Keep playing on a phone, compact (the owner, 2026-11-29: "Right now in the keep playing, it covers a lot of the
    minigame"; the box took over half the screen and squeezed the pond): the box sits in the page under the game, only
    as tall as it needs and never over half the screen (more than that scrolls), and the game gets all the rest. One
-   slim top row (badge, time, Done), a smaller word, no "Which meaning is it?" line, the four meanings two across in
-   shorter buttons (a long one still wraps in its button), and the verdict takes the practice note's place, so
-   nothing moves when it shows. Beside the game on a computer it is as before. */
+   slim top row (badge, time, Done), the practice note, a smaller word, no "Which meaning is it?" line, and the four
+   meanings two across in shorter buttons (a long one still wraps in its button). The verdict shows in the top row,
+   where the time left was, so the note stays and nothing moves when it shows. Beside the game on a computer the
+   verdict is under the meanings, as before. */
 @media (max-width: 899px) {
   .live-wrap.rp-practising > .rp-dock { flex: 0 1 auto; display: flex; flex-direction: column; max-height: 50%; }
   .live-wrap.rp-practising > .fish, .live-wrap.rp-practising > .farmp { flex: 1 1 0; }
@@ -1003,9 +1104,15 @@ body.rv-open { overflow: hidden; }
   .rp-practising .rp-opt-text[data-fit="2"], .rp-practising .rp-opt-text[data-fit="3"] { font-family: var(--ui-font); font-size: var(--fs-12); line-height: 14px; font-weight: 600; overflow-wrap: break-word; }
   .rp-practising .rp-opt-text[data-fit="3"] { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; line-clamp: 4; overflow: hidden; }
   .rp-practising .rp-opt:has(.rp-opt-text[data-fit="3"]) .rp-key { display: none; } /* (the longest: its number gives way to the words) */
-  .rp-practising .rp-practice-tag { padding-block: 0; line-height: 24px; }
-  .rp-practising .rp-check-verdict:not([hidden]) { font-size: var(--fs-16); line-height: 24px; }
-  .rp-practising .rp-check-verdict:not([hidden]) + .rp-practice-tag { display: none; }
+  .rp-practising .rp-practice-note { font-size: var(--fs-12); line-height: 16px; }
+  .rp-practising .rp-check-verdict, .rp-practising .rp-check-slot { display: none; }
+  .rp-practising .rp-check-head .rp-check-said:not([hidden]) { display: inline; margin-inline-start: auto; font-size: var(--fs-16); font-weight: 700; }
+  .rp-practising .rp-check-head .rp-check-said.ok { color: var(--gold); }
+  .rp-practising .rp-check-head .rp-check-said.no { color: var(--game-hurt-soft); }
+  .rp-practising .rp-check-said:not([hidden]) + .rp-check-left { display: none; }
+  /* (a short phone, 360 x 640: the note takes two lines there, and the box, half the screen at most, was already full.
+     The meanings' rows give those 16px back, so the last row is not pushed out of the box.) */
+  @media (max-height: 700px) { .rp-practising .rp-check-options { grid-auto-rows: 64px; } }
   /* (the pond in the middle of the room it gets, its line just over the box: no empty band between them. The stage
      stays the picture's own size, so the catch card over it sits where it always does; the picture is as wide as the
      screen unless the screen is too short for it over the 322px box) */

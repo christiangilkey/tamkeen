@@ -21,14 +21,16 @@ import { voiceNewCard } from "../voiceplay.js";
 /**
  * Make every word of `el`'s text tappable, keeping whatever marks it already has (a course sentence's
  * highlighted word). `tr`: the sentence's translation in the learner's language, saved with the card when
- * the lookup gives none; `source`: where the card says it came from ("Arabic basics").
+ * the lookup gives none; `source`: where the card says it came from ("Arabic basics"); `folder`: the name of the
+ * folder a word saved from it goes in (a DLI deck's chapter: dliwords.js), made the first time.
  */
-export function tappable(el, lang, { tr = "", source = "" } = {}) {
+export function tappable(el, lang, { tr = "", source = "", folder = "" } = {}) {
   if (!el || el.classList.contains("tw-root")) return el;
   el.classList.add("tw-root");
   el.dataset.twLang = lang;
   if (tr) el.dataset.twTr = tr;
   if (source) el.dataset.twSource = source;
+  if (folder) el.dataset.twFolder = folder;
   const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
   const nodes = [];
   for (let n = walker.nextNode(); n; n = walker.nextNode()) nodes.push(n);
@@ -83,14 +85,23 @@ export function courseWords(box, { dialect = "", onSaved = () => {} } = {}) {
       const t = target;
       if (!t || saved.has(key(t))) return;
       const card = vocabFromDefinition(def, t.word, t.lang);
+      const folder = t.folder ? await folderUid(t.folder, t.lang) : "";
       const row = await api("/vocab", { method: "POST", body: {
-        ...card, translation: card.translation || t.tr, sentence: t.sentence, source: t.source, language: t.lang } });
+        ...card, translation: card.translation || t.tr, sentence: t.sentence, source: t.source, language: t.lang, ...(folder ? { folders: [folder] } : {}) } });
       voiceNewCard(row, "missing"); // no recording of its own here: its voice, now (Settings → Card voices)
       saved.add(key(t));
       earn({ type: "save" }, t.el);
       onSaved(row);
     },
   });
+
+  /** The folder named `name` in `lang` (made the first time), or "" when it can't be had: the word is saved anyway. */
+  async function folderUid(name, lang) {
+    try {
+      const have = (await api(`/vocab/folders?language=${encodeURIComponent(lang)}`)).find((f) => f.name === name);
+      return have ? have.uid : (await api("/vocab/folders", { method: "POST", body: { name, language: lang } })).uid;
+    } catch { return ""; }
+  }
 
   async function earn(event, anchor) { // (XP in the creature game; nothing when the game is off)
     try { (await import("../game/game.js")).reward(event, anchor); } catch { /* no game here */ }
@@ -107,7 +118,7 @@ export function courseWords(box, { dialect = "", onSaved = () => {} } = {}) {
     const sentence = markAt(clean, a, b);
     for (const el of box.querySelectorAll(".tw.tw-on")) el.classList.remove("tw-on");
     w.classList.add("tw-on");
-    target = { el: w, word, lang, sentence, tr: root.dataset.twTr || "", source: root.dataset.twSource || "" };
+    target = { el: w, word, lang, sentence, tr: root.dataset.twTr || "", source: root.dataset.twSource || "", folder: root.dataset.twFolder || "" };
     buzz("tick");
     say(word, lang);
     bubble.show(w, { word, lang, marked: sentence, before: "", after: "", podcast: target.source, episode: "", phrase: false },

@@ -41,6 +41,7 @@ import { seenWords } from "../lexicon/seen.js";
 import { readingsReady } from "../lexicon/readings.js";
 import { icon } from "../icons.js";
 import { feature } from "../prototype.js";
+import { readyToTranscribe } from "../components/modeloffer.js";
 import { importantKeys, keptNotes, noteKey } from "../classnotes.js";
 import { lineBack, lineNext, sentenceStart } from "../sentencestart.js";
 import { actionHeld, controllerArea, focusMenu, padMenu } from "../gamepad.js";
@@ -145,6 +146,8 @@ function renderPending(view, ep) {
       }
       return;
     }
+    // (the quick first run: on the computer with no speech model yet, it is offered first: modeloffer.js)
+    if (!(await readyToTranscribe(() => panel.querySelector("#go").click()))) return;
     requestNotifications();
     try {
       const r = await api("/episodes/transcribe", { method: "POST", body: { ids: [ep.id] } });

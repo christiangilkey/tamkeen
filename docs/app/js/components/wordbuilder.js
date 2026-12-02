@@ -49,6 +49,7 @@ import { aiMakes, chosenSource } from "../helpersource.js";
 import { pickedCountry } from "../youtube-home.js";
 import { PROVIDERS, definerModeOf } from "../definer.js";
 import { feature } from "../prototype.js";
+import { chatList } from "../chatwords.js";
 import { NO_MEANINGS, dictionaryDefine, downloadMeanings, installedMeanings, meaningsStatus } from "../meanings.js";
 import { azureReady, voiceChars, voiceMode } from "../cardvoice.js";
 import { voiceMaker } from "../voiceplay.js";
@@ -119,9 +120,11 @@ const clean = (s) => String(s ?? "").replace(/[⟦⟧]/g, "");
  * `start` is cards to begin with ([{text, meaning, notes}]), and `addNow` adds them straight away, filling in the
  * rest as Add does (Vocab's "Ask by voice", components/voiceask.js): it closes by itself once they are in, and
  * stays open when one needs a look (a word already saved, a red note).
+ * `paste` is text to start "Paste a list" with, looked over before anything is added (the words saved in an AI chat,
+ * prototype converse_prompts: the prompt builder's and the ⋯ menu's "Paste words from your chat").
  */
 export function openWordBuilder({ existing = () => [], folders = [], folder = "", onFolder = () => {}, onAdded = () => {}, mode: startMode = "one",
-  start = null, addNow = false } = {}) {
+  start = null, addNow = false, paste = "" } = {}) {
   const lang = studyLanguage();
   const info = langInfo(lang);
   const choices = cleanChoices(lsGet());
@@ -900,6 +903,7 @@ export function openWordBuilder({ existing = () => [], folders = [], folder = ""
   // A list in one language (prototype list_kinds, addwords.js lineLanguage): which language each line alone is in, worked
   // out for the list in the box (`text`); shown in the preview, and asked once on "Use these" for lines it can't tell.
   const listKindsOn = feature("list_kinds") && meaningFirst;
+  const chatOn = feature("converse_prompts");
   const speaks = () => definerConfig().language || "English";
   let pasteKinds = { text: null, kinds: null, ask: false };
   async function lineKinds(cards) {
@@ -920,7 +924,8 @@ export function openWordBuilder({ existing = () => [], folders = [], folder = ""
    * its box of text from the photo): {cards, total, cut} (addwords.js parseList). `doubt(card)` says a
    * card's line was hard to read on this device ("Check it"). */
   function showPreview(el, text, { doubt = () => false, kinds = null } = {}) {
-    const parsed = parseList(text, { lang, max: MAX_ROWS, meaningFirst });
+    // (the words saved in an AI chat: its TAMKEEN WORDS block read as the list's columns, chatwords.js)
+    const parsed = parseList((chatOn && chatList(text)) || text, { lang, max: MAX_ROWS, meaningFirst });
     el.innerHTML = "";
     if (!parsed.cards.length) return parsed;
     // (a list in one language: a line in the learner's own is shown as the meaning whose word is found)
@@ -1591,6 +1596,7 @@ export function openWordBuilder({ existing = () => [], folders = [], folder = ""
   if (given.length) for (const c of given) addRow(c, { open: true, focus: false });
   else addRow({}, { open: true, focus: startMode === "one" });
   if (startMode === "paste" || startMode === "scan") setMode(startMode);
+  if (paste) { pasteBox.value = String(paste).replace(/\r\n?/g, "\n").trim(); setMode("paste"); preview(); dirty = true; }
   if (given.length && addNow) setTimeout(() => $(".cb-add").click(), 0);
   meaningsStatus(lang).then((st) => { dict = st; paintOptions(); }, () => {});
   return sheet;

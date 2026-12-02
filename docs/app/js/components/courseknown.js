@@ -7,8 +7,10 @@
 //
 // A word marked known goes in the reader's list of words already met (lexicon/seen.js: drawn white, not purple, in
 // every text; it travels with the library to the other devices), every word of it for a phrase ("la tienda"). Known
-// words count in a unit's progress as words in the cards do. Nothing pays for it: no coins, XP or game reward (the
-// owner's rules: rewards come from studying, never from fast taps).
+// words count in a unit's progress as words in the cards do. Nothing pays for it: no coins or XP (the owner's rules:
+// rewards come from studying, never from fast taps). It is a word known all the same (the owner, 2026-12-01, his pick
+// "A"): it counts as known on the Wellspring Glyph (glyph-ui.js) and toward the Glyph colouring (game.js
+// countCourseWords), once, as a card of it would.
 
 import { h } from "../app.js";
 import { t } from "../i18n.js";
@@ -16,6 +18,7 @@ import { langAttrs } from "../languages.js";
 import { dictionaries, forgetLexemes, markLexemes, offerDictionaries, removedKeys, seenBeforeKeys, seenKeys } from "../lexicon/seen.js";
 import { needsDictionaries } from "../lexicon/words.js";
 import { openModal } from "./modal.js";
+import { fitQuestion, steady } from "./steady.js";
 import { reviewAutoplay } from "../pages/review.js";
 import { QUIZ_SECONDS, courseLexemes, doneKey, forgetKeys, knownIn, knownRows, markItems, needed, passed, pastReadings, quizFor, toConvert,
   rowKey } from "../courseknowndata.js";
@@ -99,15 +102,16 @@ export async function setKnown(words, lang, on = true, course = null, id = lang)
  * words), and nothing is marked. `unit` {n, words}, `known` a Set of word numbers, `pool` the course's words.
  * `say(w)` says a word as its Word button does (null: the course has no audio): once a question is answered, never
  * while its time runs, and only when the reviewer plays audio by itself (the owner, 2026-11-28, as in the spot check).
+ * `title`: the box's title when the unit isn't a Frequency one (a DLI deck's chapter: "Check Unit 1").
  */
-export function openUnitCheck({ unit, known, pool, lang, onPass, say = null }) {
+export function openUnitCheck({ unit, known, pool, lang, onPass, say = null, title = "" }) {
   let timer = 0;
   const stop = () => { clearInterval(timer); timer = 0; };
   const onKey = (e) => {
     const b = /^[1-4]$/.test(e.key) ? m.body.querySelectorAll(".ck-opt:not(:disabled)")[Number(e.key) - 1] : null;
     if (b) { e.preventDefault(); b.click(); }
   };
-  const m = openModal({ title: t("Check Frequency {0}", unit.n), cls: "ck-back",
+  const m = openModal({ title: title || t("Check Frequency {0}", unit.n), cls: "ck-back",
     onClose: () => { stop(); document.removeEventListener("keydown", onKey, true); } });
   document.addEventListener("keydown", onKey, true);
   const attrs = langAttrs(lang);
@@ -128,6 +132,8 @@ export function openUnitCheck({ unit, known, pool, lang, onPass, say = null }) {
         <p class="ck-verdict" role="status" hidden></p>
       </div>`));
       const $ = (s) => m.body.querySelector(s);
+      // (the verdict's place is kept from the start: the popup doesn't grow, and its answers don't move, when it shows)
+      steady($(".ck-verdict"), [["ok", t("Right!")], ["no", t("Not quite")]]);
       $(".ck-count").textContent = `${i + 1} / ${qs.length}`;
       $(".ck-word").textContent = q.w.word;
       $(".ck-word").classList.toggle("long", [...q.w.word].length > 13); // (smaller, so "desafortunadamente" fits a phone whole)
@@ -138,6 +144,9 @@ export function openUnitCheck({ unit, known, pool, lang, onPass, say = null }) {
         $(".ck-options").append(b);
         return b;
       });
+      // (one layout for every question: the word's place and each meaning's row are one height, and long text steps
+      // down a size, so the next question's answers are where this one's were)
+      fitQuestion($(".ck-word"), buttons.map((b) => b.lastElementChild));
       const shownAt = performance.now();
       let done = false;
       function choose(k) {

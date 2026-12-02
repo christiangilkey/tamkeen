@@ -93,7 +93,7 @@ export async function addPodcast(pod, language, key, { follow = true } = {}) {
 export async function addDliPodcasts({ quiet = false } = {}) {
   let s = await settingsNow();
   const st = dli.dliState(s);
-  if (!st.ready || !dliOpen(s)) return { added: 0, stored: 0 }; // (nothing is added before the sharing step)
+  if (!st.ready || !dliOpen(s)) return { added: 0, stored: 0 }; // (nothing is added before the password is right)
   const index = await loadIndex(st.key);
   let added = 0, stored = 0;
   for (const pod of dli.contentFor(index, st.language).filter((x) => x.kind === "podcast")) {
@@ -122,6 +122,34 @@ export async function addDliPodcasts({ quiet = false } = {}) {
 // the Vocab tab shows one language at a time.
 
 const place = (ch) => Number(String(ch.id).slice(1));
+
+// ---------- a deck as Content → Words shows it (prototype "dli_words": dliwords.js) ----------
+const listsKept = new Map(); // "key|deck id" -> Promise of its chapters' word lists
+/** Every chapter's word list of `deck` (dli.chapterWords), in the deck's order; null for one not in this version. */
+export function deckLists(deck, key) {
+  const k = `${key}|${deck.id}`;
+  if (!listsKept.has(k)) {
+    const p = Promise.all(deck.chapters.map(async (ch) => {
+      const sealed = await fetchSealed(ch.file);
+      return sealed ? dli.chapterWords(await dli.openJson(key, sealed, { name: ch.file })) : null;
+    }));
+    p.catch(() => listsKept.delete(k)); // (asked again next time)
+    listsKept.set(k, p);
+  }
+  return listsKept.get(k);
+}
+const audioKept = new Map(); // "key|audio id" -> Promise of Map n -> { bytes, times }
+/** A chapter's recordings (dli.readBundle), fetched and opened once: an empty Map when it has none yet. */
+export function chapterAudio(ch, key) {
+  if (!ch || !ch.audio) return Promise.resolve(new Map());
+  const k = `${key}|${ch.audio}`;
+  if (!audioKept.has(k)) {
+    const p = fetchAudio(ch.audio).then(async (bytes) => dli.readBundle(await dli.openBytes(key, bytes, { name: ch.audio })));
+    p.catch(() => audioKept.delete(k));
+    audioKept.set(k, p);
+  }
+  return audioKept.get(k);
+}
 
 async function fetchAudio(id) {
   const host = typeof location !== "undefined" ? location.host : "";
@@ -161,7 +189,9 @@ const tell = (p) => { for (const fn of progressFns) { try { fn(p); } catch { /* 
  *  learner's card of it in this deck's folder instead of making a second card. Returns { added, voiced }. */
 export async function addDeck(deck, language, key, settings, others = []) {
   const marks = dli.deckMarks(settings.get(), deck.id);
-  const todo = deck.chapters.filter((ch) => !marks.has(place(ch)));
+  // (prototype "dli_words": the deck is in Content → Words, where each word is saved by the student, into its chapter's
+  // folder; no chapter is put in the Vocab tab whole any more. Cards already made still get their audio below.)
+  const todo = feature("dli_words") ? [] : deck.chapters.filter((ch) => !marks.has(place(ch)));
   // The folders of the new chapters, in course order (the Vocab page lists a deck's folders in the order made).
   // (the deck's language's folders, each made in that language: folders show only in their own language)
   const folders = await api(`/vocab/folders?language=${encodeURIComponent(language)}`);
@@ -227,7 +257,7 @@ export async function addDeck(deck, language, key, settings, others = []) {
     settings.set(await saveSettings({ dli_decks: dli.withDeckMarks(settings.get(), deck.id, [place(ch)]) }));
   }
   // Audio that came after its words: chapters added before, whose cards still have none.
-  for (const ch of deck.chapters.filter((c) => c.audio && marks.has(place(c)))) {
+  for (const ch of deck.chapters.filter((c) => c.audio && (marks.has(place(c)) || feature("dli_words")))) {
     const prefix = `${dli.deckFolderName(deck, ch)} · word `;
     const cards = new Map([...have].filter(([, c]) => String(c.episode_title || c.source || "").startsWith(prefix)));
     try { voiced += await voiceChapter(ch, key, cards); } catch (e) { console.warn("DLI audio", ch.id, e); }

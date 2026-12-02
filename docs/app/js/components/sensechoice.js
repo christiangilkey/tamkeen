@@ -44,11 +44,11 @@ export function chooseSenses(items, { lang = "" } = {}) {
             <button type="button" class="sc-opt" role="radio" data-v="all">
               <span class="sc-tick" aria-hidden="true">${icon("check", 18)}</span><span class="sc-text">${esc(t("All of these"))}</span>
             </button>
-            <button type="button" class="sc-opt" role="radio" data-v="own">
-              <span class="sc-tick" aria-hidden="true">${icon("check", 18)}</span><span class="sc-text">${esc(t("My own meaning"))}</span>
-            </button>
+            <label class="sc-opt sc-opt-own" data-v="own">
+              <span class="sc-tick" aria-hidden="true">${icon("check", 18)}</span>
+              <input type="text" class="sc-own" autocomplete="off" placeholder="${esc(t("My own meaning"))}" aria-label="${esc(t("Your own meaning for {0}", it.word))}">
+            </label>
           </div>
-          <input type="text" class="sc-own" hidden autocomplete="off" placeholder="${esc(t("Type the meaning"))}" aria-label="${esc(t("Your own meaning for {0}", it.word))}">
         </section>`;
       }).join("")}
       <div class="sc-foot"><button type="button" class="primary sc-ok">${esc(one ? t("Add the card") : t("Add the cards"))}</button></div>
@@ -60,9 +60,11 @@ export function chooseSenses(items, { lang = "" } = {}) {
       for (const b of sec.querySelectorAll(".sc-opt")) {
         const on = b.dataset.v === choice[i];
         b.classList.toggle("on", on);
-        b.setAttribute("aria-checked", on ? "true" : "false");
+        if (b.hasAttribute("role")) b.setAttribute("aria-checked", on ? "true" : "false");
       }
-      sec.querySelector(".sc-own").hidden = choice[i] !== "own";
+      // (The row for their own meaning is the typing box itself, there from the start: choosing it shows nothing new,
+      // so nothing on the sheet moves. Chosen and still empty, it says what to do.)
+      sec.querySelector(".sc-own").placeholder = choice[i] === "own" ? t("Type the meaning") : t("My own meaning");
     };
     for (const sec of body.querySelectorAll(".sc-word")) {
       const i = Number(sec.dataset.i);
@@ -74,6 +76,7 @@ export function chooseSenses(items, { lang = "" } = {}) {
         };
       }
       sec.querySelector(".sc-own").oninput = (e) => { own[i] = e.target.value; };
+      sec.querySelector(".sc-own").onfocus = () => { if (choice[i] !== "own") { choice[i] = "own"; paint(sec); } }; // (reached with Tab)
       paint(sec);
     }
     body.querySelector(".sc-ok").onclick = () => {

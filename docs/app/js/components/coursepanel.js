@@ -15,7 +15,8 @@
 
 import { api, esc, h, platform, saveVoice, toast } from "../app.js";
 import { icon } from "../icons.js";
-import { langAttrs, langInfo } from "../languages.js";
+import { langAttrs, langInfo, studyLanguage } from "../languages.js";
+import { knowSome } from "./knowsome.js";
 import { markedSentenceHtml } from "../cardtext.js";
 import { cardOf, courseIdOf, courseTitles, courseUrl, markUpdates, markedHtml, progress, unitsOf } from "../coursedata.js";
 import { courseTitle, courseVariety } from "../coursenames.js";
@@ -34,6 +35,11 @@ const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch { /* storage
 // A word with its own audio (every word, except in a course built without any: build_course.py --voice none):
 // its clip in the unit's pack, or its own file in a course from before the packs (coursepacks.js clipOf).
 const hasAudio = (w) => !!clipOf(w);
+/** What a word's Add button says, as markup: "Add", "Adding…" and "In my cards" all lie in it, one of them seen
+ * (app.css .cw-add), so the button is one width whatever it says and its row of buttons never wraps differently after
+ * a tap (the owner, 2026-12-01: "Fix all issues like this where things shift when selecting a response"). */
+const addWords = (state) => [["add", `${icon("plus", 15)} ${esc(t("Add"))}`], ["adding", esc(t("Adding…"))], ["done", `${icon("check", 15)} ${esc(t("In my cards"))}`]]
+  .map(([id, html]) => (id === state ? `<span>${html}</span>` : `<span class="cw-add-room" aria-hidden="true">${html}</span>`)).join("");
 // A word written before its audio is made (Frequency words 1001-3000, built with build_course.py --no-new-audio) in a
 // course that has a voice: the app's own voice says it meanwhile (saytext.js sayText). A course with no voice at all
 // (Moroccan) has no buttons.
@@ -63,8 +69,11 @@ export async function hasCourse(lang) {
  * counts). `openNext`: open on the next unit to learn (the Review banner's "Find words": #/library?show=courses&unit=next).
  * Returns a function that tidies up (stops the audio).
  */
-export function coursePanel(box, lang, { onCards = () => {}, course: courseId = "", openNext = false } = {}) {
-  const id = courseId || lang; // the course's folder ("ar", "ar-lev")
+export function coursePanel(box, lang, { onCards = () => {}, course: courseId = "", openNext = false, source = null } = {}) {
+  const id = courseId || lang; // the course's folder ("ar", "ar-lev"), or a DLI deck's id ("dli_ar_icpt")
+  // `source`: a list that isn't a Frequency course, drawn the same way (prototype "dli_words": a DLI deck, dliwords.js
+  // deckSource): its words, their audio, the cards they become and the folder each goes in come from it.
+  const dli = !!source;
   const player = appSound(new Audio());
   let stopAt = Infinity;
   player.addEventListener("timeupdate", () => { if (player.currentTime >= stopAt) player.pause(); });
@@ -77,9 +86,23 @@ export function coursePanel(box, lang, { onCards = () => {}, course: courseId = 
   /** A unit's words done: in the cards, or (with "Known") marked known. */
   const doneIn = (u) => u.words.filter((w) => prog.have.has(w.n) || known.has(w.n)).length;
   async function refreshKnown() {
-    if (!knownOn() || !course) return;
-    try { known = await knownOf(course.words || [], lang, course, courseIdOf(course)); } catch { /* as it was */ }
-    if (repaint) repaint();
+    if (!course) return;
+    if (knownOn()) {
+      try { known = await knownOf(course.words || [], lang, course, courseIdOf(course)); } catch { /* as it was */ }
+      // (a DLI deck's word is known too when the same Frequency word is: dliwords.js)
+      if (dli) { try { for (const n of await source.knownAlso(course)) known.add(n); } catch { /* as it was */ } }
+      if (repaint) repaint();
+    }
+    countWords();
+  }
+  /** The course's words in the cards and ticked Known, counted toward the creature's Glyph colouring, each once (the
+   * owner, 2026-12-01: Known words count; game.js countCourseWords). Nothing when the game is off. */
+  async function countWords() {
+    if (!course || dli) return; // (a DLI deck's words count through the Frequency words they share: dliwords.js onKnown)
+    try {
+      const { countCourseWords } = await import("../game/game.js");
+      countCourseWords(cards, knownOn() ? { [course.title]: [...known] } : {});
+    } catch { /* no game here */ }
   }
   let unitsAt = null; // where the list of units was scrolled to when a unit opened: back comes to the same place
   const scroller = () => box.closest("#view");
@@ -104,13 +127,16 @@ export function coursePanel(box, lang, { onCards = () => {}, course: courseId = 
   async function load() {
     box.innerHTML = `<div class="course-note muted">Loading…</div>`;
     try {
-      const r = await fetch(url(`${id}/course.json`), { cache: "no-cache" });
-      if (!r.ok) throw new Error(r.status === 404 ? "none" : "unreachable");
-      course = await r.json();
-      packs().tidy(course, audioUrl).catch(() => {}); // (packs kept from before the course was rebuilt)
+      if (dli) course = await source.load();
+      else {
+        const r = await fetch(url(`${id}/course.json`), { cache: "no-cache" });
+        if (!r.ok) throw new Error(r.status === 404 ? "none" : "unreachable");
+        course = await r.json();
+        packs().tidy(course, audioUrl).catch(() => {}); // (packs kept from before the course was rebuilt)
+      }
     } catch (e) {
       box.innerHTML = `<div class="course-note"></div>`;
-      box.firstChild.textContent = e.message === "none"
+      box.firstChild.textContent = dli ? t("The DLI decks couldn't be opened. Check your connection and try again.") : e.message === "none"
         ? `A word list for ${name} is on its way. Until then, add words with “Add words” on the Vocab page.`
         : "This couldn't be loaded. Check your connection and try again.";
       return;
@@ -157,16 +183,22 @@ export function coursePanel(box, lang, { onCards = () => {}, course: courseId = 
     const next = knownOn() ? prog.units.find((u) => u.ready && counted(u) < u.count) || null : prog.next;
     box.innerHTML = "";
     const head = h(`<section class="course-head">
-      <div class="ch-title"><h2 translate="no"></h2><span class="ch-sub"><span class="ch-variety" translate="no"></span><span>${course.dialect
+      <div class="ch-title"><h2 translate="no"></h2><span class="ch-sub"><span class="ch-variety" translate="no"></span><span>${dli
+        ? esc(t("{0} words in {1} chapters", prog.planned.toLocaleString(), prog.units.length))
+        : course.dialect
         ? `The ${prog.planned} most common words that aren't Standard Arabic, 50 at a time`
         : `The ${prog.planned} most common words, 50 at a time`}</span></span></div>
       <div class="ch-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${prog.planned}" aria-valuenow="${inCards}"><span style="width:${Math.max(pct, inCards ? 1 : 0)}%"></span></div>
       <div class="ch-stats">${inCards} of ${prog.planned} words in your cards</div>
-      ${next ? `<button type="button" class="primary ch-go">${icon("play", 16)} <span>${esc(t("Continue: Frequency {0}", next.n))}</span></button>` : ""}
+      ${next ? `<button type="button" class="primary ch-go">${icon("play", 16)} <span>${esc(dli ? t("Continue: {0}", unitName(next)) : t("Continue: Frequency {0}", next.n))}</span></button>` : ""}
     </section>`);
     head.querySelector("h2").textContent = courseTitle(course.title); // (in the app's language: coursenames.js)
+    if (dli) head.querySelector("h2").textContent = course.title; // (a DLI deck's own name, as DLI calls it)
     head.querySelector(".ch-variety").textContent = course.variety ? `${courseVariety(course.variety)} · ` : "";
     if (next) head.querySelector(".ch-go").onclick = () => drawUnit(next.n);
+    // (the quick first run: "Already know some?" lives here instead of in the first run: knowsome.js)
+    const some = inCards < 50 ? knowSome(studyLanguage()) : null;
+    if (some && !dli) head.append(some);
     box.append(head);
     const grid = h(`<div class="course-units"></div>`);
     for (const u of prog.units) {
@@ -180,6 +212,11 @@ export function coursePanel(box, lang, { onCards = () => {}, course: courseId = 
         <span class="cu-state">${!u.ready ? "Coming soon" : done ? (allCards ? `${icon("check", 14)} ${esc(t("All in your cards"))}` : `${icon("check", 14)} ${t("Done")}`) : `${have} of ${u.count}`}</span>
         <span class="cu-meter"><span style="width:${u.count ? Math.round((have / u.count) * 100) : 0}%"></span></span>
       </button>`);
+      if (dli) { // (a DLI chapter: "Chapter 3 · Unit 3", by the name DLI gives it; the Frequency line above stays as it is, for the translations)
+        tile.querySelector(".cu-kind").textContent = t("Chapter");
+        tile.querySelector(".cu-range").textContent = unitName(u);
+        tile.querySelector(".cu-range").setAttribute("translate", "no");
+      }
       if (u.ready) tile.onclick = () => drawUnit(u.n);
       if (!knownOn() || !u.ready) { grid.append(tile); continue; }
       // The whole unit known at once, after a check on its words (courseknown.js openUnitCheck): the box in its corner.
@@ -188,14 +225,16 @@ export function coursePanel(box, lang, { onCards = () => {}, course: courseId = 
       const cell = h(`<div class="cu-cell"></div>`);
       const box2 = h(`<button type="button" class="cu-check${all ? " on" : ""}" role="checkbox" aria-checked="${all}">${icon("check", 16)}</button>`);
       box2.title = all ? t("Every word of Frequency {0} is known", u.n) : t("Mark every word of Frequency {0} as known", u.n);
+      if (dli) box2.title = all ? t("Every word of {0} is known", unitName(u)) : t("Mark every word of {0} as known", unitName(u));
       box2.setAttribute("aria-label", box2.title);
       box2.onclick = async () => {
         if (all || !(await canMark(lang))) return;
         openUnitCheck({ unit, known, pool: course.words || [], lang, say: (w) => (sayable(w, course) ? play(w, "word") : null), onPass: async () => {
           await setKnown(unit.words.filter((w) => !known.has(w.n)), lang, true, course, courseIdOf(course));
+          if (dli) await source.onKnown(unit.words, true).catch(() => {}); // (the same Frequency words too: dliwords.js)
           await refreshKnown();
           if (box.querySelector(".course-units")) drawCourse();
-        } });
+        }, title: dli ? t("Check {0}", unitName(u)) : "" });
       };
       cell.append(tile, box2);
       grid.append(cell);
@@ -208,7 +247,9 @@ export function coursePanel(box, lang, { onCards = () => {}, course: courseId = 
       else grid.children[from - 1]?.scrollIntoView({ block: "center" });
     }
     unitsAt = null;
-    box.append(h(course.voice
+    box.append(h(dli
+      ? `<p class="small muted course-credit">The audio is a computer voice. Words of a chapter not voiced yet are read by this device's voice.</p>`
+      : course.voice
       ? `<p class="small muted course-credit">The audio is a computer voice (${esc(course.voice.name || "text to speech")}).
       Meanings and translations are in English for now.</p>`
       // (a course without audio: no voice said it well enough, as for Moroccan)
@@ -236,6 +277,11 @@ export function coursePanel(box, lang, { onCards = () => {}, course: courseId = 
       <button type="button" class="ghost cu-dict-btn" aria-pressed="false" title="Type what you hear: these words or their sentences, one at a time">${icon("keyboard", 16)} Type what you hear</button>
       <button type="button" class="primary cu-addall"></button>
     </div>`);
+    if (dli) { // (a DLI deck: its chapters, by the names DLI gives them)
+      bar.querySelector(".cu-back span").textContent = t("All chapters");
+      bar.querySelector("h2").textContent = unitName(unit);
+      bar.querySelector("h2").setAttribute("translate", "no");
+    }
     bar.querySelector(".cu-back").onclick = () => { if (closeDict) closeDict(); player.pause(); drawCourse(n); };
     const addAll = head.querySelector(".cu-addall");
     const paintHead = () => {
@@ -245,6 +291,10 @@ export function coursePanel(box, lang, { onCards = () => {}, course: courseId = 
       head.querySelector(".cu-count").textContent = t("Words {0}–{1} · {2} of {3} in your cards", unit.from, unit.to,
         unit.words.length - left, unit.words.length)
         + (knownOn() ? ` · ${t("{0} known", unit.words.filter((w) => known.has(w.n)).length)}` : "");
+      if (dli) { // (a DLI chapter's words aren't numbered in a run)
+        head.querySelector(".cu-count").textContent = t("{0} of {1} in your cards", unit.words.length - left, unit.words.length)
+          + (knownOn() ? ` · ${t("{0} known", unit.words.filter((w) => known.has(w.n)).length)}` : "");
+      }
       addAll.hidden = !left;
       addAll.textContent = left === unit.words.length ? `Add all ${left} to my cards` : `Add the other ${left}`;
     };
@@ -272,14 +322,19 @@ export function coursePanel(box, lang, { onCards = () => {}, course: courseId = 
       row.querySelector(".cw-word").textContent = w.word;
       row.querySelector(".cw-meaning").textContent = w.meaning;
       if (w.note) row.querySelector(".cw-note").textContent = w.note; // (a dialect word that looks like a Standard one)
-      tappable(row.querySelector(".cw-sent"), lang, { tr: String(w.translation || "").replace(/[⟦⟧]/g, ""), source: course.title });
+      tappable(row.querySelector(".cw-sent"), lang, { tr: String(w.translation || "").replace(/[⟦⟧]/g, ""), source: course.title,
+        folder: dli ? source.folderName(unit) : "" }); // (a word saved from a DLI deck's sentence goes in the chapter's folder too)
       for (const b of row.querySelectorAll(".cw-play")) b.onclick = () => play(w, b.dataset.part);
       row.querySelector(".cw-add").onclick = (e) => add([w], e.currentTarget);
       const kb = row.querySelector(".cw-known");
       if (kb) kb.onclick = async () => { // (marked again: no longer known)
         if (kb.disabled || !(await canMark(lang))) return;
         kb.disabled = true;
-        try { await setKnown([w], lang, !known.has(w.n), course, courseIdOf(course)); await refreshKnown(); } finally { kb.disabled = false; }
+        try {
+          await setKnown([w], lang, !known.has(w.n), course, courseIdOf(course));
+          if (dli) await source.onKnown([w], !known.has(w.n)).catch(() => {}); // (the same Frequency word too: dliwords.js)
+          await refreshKnown();
+        } finally { kb.disabled = false; }
       };
       rows.set(w.n, row);
       list.append(row);
@@ -291,7 +346,7 @@ export function coursePanel(box, lang, { onCards = () => {}, course: courseId = 
         const b = row.querySelector(".cw-add");
         b.disabled = inCards;
         b.className = inCards ? "cw-add done" : "cw-add";
-        b.innerHTML = inCards ? `${icon("check", 15)} ${esc(t("In my cards"))}` : `${icon("plus", 15)} ${esc(t("Add"))}`; // (t(): the words on their own, beside the icon)
+        b.innerHTML = addWords(inCards ? "done" : "add"); // (t(): the words on their own, beside the icon)
         const kb = row.querySelector(".cw-known");
         // (the owner, 2026-11-29: "have it say known. And the one that's not known, have it actually say not known"; the
         // label says the state and what a tap does, so it carries no aria-pressed as well)
@@ -305,7 +360,8 @@ export function coursePanel(box, lang, { onCards = () => {}, course: courseId = 
     paintRows();
     repaint = () => { if (list.isConnected) { paintRows(); paintHead(); } };
     box.append(list);
-    packs().warm(unit.words, audioUrl); // (the unit's audio, so Word and Sentence play at once)
+    if (dli) source.warm(unit.words); // (the unit's audio, so Word and Sentence play at once)
+    else packs().warm(unit.words, audioUrl);
 
     // "Type what you hear": the unit's sentences in place of its list, each played unseen, typed, then shown.
     // It goes on from the sentence last played in this unit.
@@ -365,13 +421,16 @@ export function coursePanel(box, lang, { onCards = () => {}, course: courseId = 
       if (!words.length) return;
       adding = true;
       addAll.disabled = true;
-      for (const w of words) { const b = rows.get(w.n).querySelector(".cw-add"); b.disabled = true; b.textContent = "Adding…"; }
+      for (const w of words) { const b = rows.get(w.n).querySelector(".cw-add"); b.disabled = true; b.innerHTML = addWords("adding"); }
       try {
-        const n = await addToCards(words);
+        const n = await addToCards(words, unit);
         if (n) earnXp({ type: "basics", keys: words.slice(0, n).map((w) => `${courseIdOf(course)}:${w.n}`) }, anchor);
         await refreshCards();
+        if (n) countWords();
         const voiced = words.some(hasAudio);
-        toast(n === 1 ? (voiced ? "Added to your cards, with its audio." : "Added to your cards.")
+        // (a DLI deck's: the folder they went in, named after the chapter, so the student knows where to find them)
+        if (dli) toast(n === 1 ? t("Added to your cards, in {0}.", source.folderName(unit)) : t("{0} words added to your cards, in {1}.", n, source.folderName(unit)));
+        else toast(n === 1 ? (voiced ? "Added to your cards, with its audio." : "Added to your cards.")
           : voiced ? `${n} words added to your cards, with their audio.` : `${n} words added to your cards.`);
         onCards();
       } catch (e) {
@@ -394,30 +453,46 @@ export function coursePanel(box, lang, { onCards = () => {}, course: courseId = 
     } catch { /* no game here */ }
   }
 
-  /** Put `words` in the learner's cards, in the course's folder, each with its audio. Resolves to how many. */
-  async function addToCards(words) {
-    const folder = await courseFolder();
+  /** Put `words` in the learner's cards, in the course's folder (a DLI deck's: the folder of the chapter `unit` they were
+   *  added from), each with its audio. Resolves to how many. */
+  async function addToCards(words, unit) {
+    const folder = dli ? await namedFolder(source.folderName(unit)) : await courseFolder();
     const made = [];
     for (let i = 0; i < words.length; i += 100) {
       const part = words.slice(i, i + 100);
-      const answer = await api("/vocab/batch", { method: "POST", body: { cards: part.map((w) => cardOf(w, course, folder)) } });
+      const answer = await api("/vocab/batch", { method: "POST", body: { cards: part.map((w) => (dli ? source.cardOf(w, folder) : cardOf(w, course, folder))) } });
       (answer.cards || []).forEach((c, k) => made.push([c, part[k]]));
     }
     // Their audio, a few at a time. A word whose audio couldn't be kept is still a card (its voice
     // then comes from Settings → Card voices, as for any card without one), as is a word of a course
     // that has no audio.
     let failed = 0;
+    // (a DLI deck's words: their chapters' recordings opened first, which tells which of them have audio: dliwords.js)
+    if (dli) await Promise.all(made.map(([, w]) => (w.voiced && !w.times ? source.clip(w).catch(() => null) : null)));
     const voiced = made.filter(([, w]) => hasAudio(w));
     for (let i = 0; i < voiced.length; i += 4) {
       await Promise.all(voiced.slice(i, i + 4).map(async ([card, w]) => {
         try {
-          await saveVoice(card.id, await packs().clip(w, audioUrl), w.times);
+          if (dli) { const clip = await source.clip(w); if (clip) await saveVoice(card.id, clip, w.times); }
+          else await saveVoice(card.id, await packs().clip(w, audioUrl), w.times);
         } catch { failed++; }
       }));
     }
     if (failed) toast(`${failed} of the new cards couldn't get their audio now; the card voice reads them.`);
     return made.length;
   }
+
+  /** The folder named `name` among the language's folders (made the first time, in the language: dlicontent.js addDeck). */
+  async function namedFolder(name) {
+    try {
+      const folders = await api(`/vocab/folders?language=${encodeURIComponent(lang)}`);
+      const have = folders.find((f) => f.name === name);
+      return have ? have.uid : (await api("/vocab/folders", { method: "POST", body: { name, language: lang } })).uid;
+    } catch { return ""; }
+  }
+
+  /** A DLI chapter's name, as the deck calls it ("Unit 1", "Military & security · Level 1–1+"). */
+  function unitName(u) { return (u && (u.title || ((course && course.units) || []).find((x) => x.n === u.n)?.title)) || String((u && u.n) || ""); }
 
   /** The folder the course's words go in (made the first time; one made under the course's old title is still it). */
   async function courseFolder() {
@@ -430,6 +505,11 @@ export function coursePanel(box, lang, { onCards = () => {}, course: courseId = 
   }
 
   async function play(w, part) {
+    // (a DLI deck's word: its chapter's recordings are opened first and bring its audio; one not in them yet is said by the
+    // app's own voice, below)
+    if (dli && w.voiced && !w.times) {
+      try { await source.clip(w); } catch { toast("This word's audio couldn't be loaded. Check your connection.", { error: true }); return; }
+    }
     if (!hasAudio(w)) { // (no audio made yet: the app's own voice)
       const text = part === "word" ? (typeof w.say === "string" && w.say ? w.say : w.word) : w.sentence;
       const id = courseIdOf(course), dialect = id.includes("-") ? id.split("-")[1] : "";
@@ -442,7 +522,7 @@ export function coursePanel(box, lang, { onCards = () => {}, course: courseId = 
     const key = `${courseIdOf(course)}:${w.n}`;
     try {
       if (player.dataset.word !== key) {
-        const clip = await packs().clip(w, audioUrl).catch(() => { throw new Error("This word's audio couldn't be loaded. Check your connection."); });
+        const clip = await (dli ? source.clip(w) : packs().clip(w, audioUrl)).catch(() => { throw new Error("This word's audio couldn't be loaded. Check your connection."); });
         if (player.dataset.blob) URL.revokeObjectURL(player.dataset.blob);
         const src = URL.createObjectURL(clip);
         player.dataset.word = "";

@@ -13,6 +13,9 @@
 //    next ones on its line, as when several words are looked up together).
 
 import { h } from "../app.js";
+import { feature } from "../prototype.js";
+import { forgetFirstLines } from "./firstlines.js";
+import { forgetFirstTips } from "./firsttips.js";
 
 const KEY = "tamkeenToursSeen";
 
@@ -25,6 +28,8 @@ function markSeen(page) {
 /** Settings: show every page's guide again on its next visit. */
 export function resetTours() {
   try { localStorage.removeItem(KEY); } catch { /* storage unavailable */ }
+  forgetFirstLines(); // (and the three lines on the Games screen: firstlines.js)
+  forgetFirstTips(); // (and the one-line tips: firsttips.js)
 }
 
 const onScreen = (el) => !!el && el.isConnected && el.getClientRects().length > 0
@@ -41,6 +46,7 @@ function find(root, selector) {
 }
 
 let open = null; // the guide showing now (one at a time)
+const QUIET_START = ["home", "library", "vocab", "friends"]; // (not the reviewer's one tip, at the moment of use)
 
 // The guides of the screens showing now, newest last (a review over Vocab is above it). The "?"
 // shows the newest whose page is still on the screen.
@@ -87,6 +93,8 @@ export function showGuide() {
 export function firstVisitTour(page, root, steps) {
   if (!guides.some((g) => g.root === root)) pageGuide(page, root, steps); // (a fuller guide given to the same screen stays)
   if (seen()[page] || open) return;
+  // With the three lines on the first visit (prototype "first_lines", firstlines.js) these pages wait for their "?".
+  if (QUIET_START.includes(page) && feature("first_lines")) return;
   // A moment later: the computer builds a page off screen and then moves it on (route() in app.js).
   setTimeout(() => {
     if (seen()[page] || open || !root.isConnected) return; // (left the page already)

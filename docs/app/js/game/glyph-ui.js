@@ -10,9 +10,9 @@
 import { api, h, platform, toast } from "../app.js";
 import { t } from "../i18n.js";
 import { langInfo, setLang, studyLanguage } from "../languages.js";
-import { courseUrl } from "../coursedata.js";
+import { courseIdOf, courseUrl } from "../coursedata.js";
 import { states as reviewStates } from "../review/deck.js";
-import { getGame, saveGame, sfx } from "./game.js";
+import { countCourseWords, getGame, saveGame, sfx } from "./game.js";
 import { feature } from "../prototype.js";
 import { details } from "./screenparts.js";
 import { glyphsFor } from "./muffles.js";
@@ -47,6 +47,14 @@ export function refreshGlyph(changed) {
   loading = count().then((v) => { now = v; onChange(v); return v; }).catch(() => now).finally(() => { loading = null; });
   return loading;
 }
+/** A course's words ticked Known in Content → Words (courseknown.js knownOf): a Set of their numbers (empty when they
+ * can't be read). They count as known on the glyph (the owner, 2026-12-01, his pick "A"). */
+async function tickedIn(course, lang) {
+  try {
+    const { knownOf } = await import("../components/courseknown.js");
+    return await knownOf((course && course.words) || [], (course && course.lang) || lang, course, courseIdOf(course));
+  } catch { return new Set(); }
+}
 async function count() {
   const lang = studyLanguage();
   const game = getGame();
@@ -59,21 +67,32 @@ async function count() {
   const isKnown = knownRule(learned, game.review);
   if (!index) return { lang, state: "away" };
   const minis = {};
+  const ticks = {}; // (every course's Known ticks, by title: they count toward the Glyph colouring too, once)
   if (lang === "ar") { // (the dialects' mini glyphs: only an Arabic learner's cards hold their words)
     for (const id of Object.keys(index.courses || {}).filter((k) => k.startsWith("ar-"))) {
-      try { const c = glyphCount(await courseOf(id), vocab, isKnown); minis[id] = { total: c.total, known: c.known, inCards: c.inCards }; } catch { /* that one stays dark */ }
+      try {
+        const dc = await courseOf(id);
+        const ticked = await tickedIn(dc, lang);
+        if (ticked.size) ticks[dc.title] = [...ticked];
+        const c = glyphCount(dc, vocab, isKnown, ticked);
+        minis[id] = { total: c.total, known: c.known, inCards: c.inCards };
+      } catch { /* that one stays dark */ }
     }
   }
   const mini = miniGlyphs(index, minis);
-  if (!index.courses || !index.courses[lang]) return { lang, state: "none", mini };
+  if (!index.courses || !index.courses[lang]) { countCourseWords(vocab, ticks); return { lang, state: "none", mini }; }
   let course;
   try { course = await courseOf(lang); } catch { return { lang, state: "away", mini }; }
-  const c = glyphCount(course, vocab, isKnown);
+  const ticked = await tickedIn(course, lang);
+  if (ticked.size) ticks[course.title] = [...ticked];
+  countCourseWords(vocab, ticks);
+  const c = glyphCount(course, vocab, isKnown, ticked);
   let freq = null;
   try { freq = (await import("./glyphfreq.js")).FREQ[lang] || null; } catch { /* no coverage line */ }
   const words = course.words || [];
   return {
     lang, state: "ready", course, words, total: c.total, known: c.known, inCards: c.inCards, marks: c.marks.known,
+    learned: c.learned, marked: c.marked, waiting: c.waiting,
     tablets: tabletShares(c.marks.known), notches: chaptersReached(c.known), waystones: waystonesLit(c.known),
     cover: coveragePercent(coverage(c.marks.known, freq)), mini,
   };
@@ -155,7 +174,10 @@ export function openGlyph() {
     more.append(h(`<span class="cr-bar glyph-bar"><i style="width:${Math.round(Math.min(1, v.known / GOAL) * 100)}%"></i></span>`));
     if (v.known > 0 && v.cover !== null) line(t("You know the words in about {0}% of everyday {1}.", v.cover, langName(v.lang)), "glyph-cover");
     else line(t("Learn a word from Basics' Frequency words and a mark on the glyph lights up."), "glyph-cover");
-    line(t("Only the 3,000 most common words count: the ones that carry a conversation. A word counts once you've remembered it in your flashcards, or know it well from battles. Tap a tablet on the wall to see its words."));
+    // Where the number comes from, so it never seems to disagree with the Words page's "Done" (the owner, 2026-12-01)
+    if (v.known > 0) line(t("{0} known: {1} marked Known in Words, {2} learned in flashcards or battles.", fmt(v.known), fmt(v.marked), fmt(v.learned)));
+    if (v.waiting > 0) line(t("{0} more are in your cards and light up once you remember them.", fmt(v.waiting)));
+    line(t("Only the 3,000 most common words count: the ones that carry a conversation. A word counts once you've marked it Known in Words, remembered it in your flashcards, or know it well from battles. Tap a tablet on the wall to see its words."));
     if (v.total < GOAL) line(t("Basics has {0} of them for {1} so far.", fmt(v.total), langName(v.lang)));
     const list = h(`<ol class="glyph-chapters"></ol>`);
     for (const c of chapterList(v.known, keptChapters(getGame()))) {

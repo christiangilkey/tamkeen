@@ -24,8 +24,9 @@ const read = (key) => { try { return localStorage.getItem(key); } catch { return
 const write = (key, value) => { try { localStorage.setItem(key, value); } catch { /* storage off */ } };
 const plan = () => planOf(read(PLAN_KEY));
 
-/** Am I a creator? Asked of the database once per sign-in (and again after a day). Never throws: no means no bar. */
-async function isCreator() {
+/** Am I a creator? Asked of the database once per sign-in (and again after a day). Never throws: no means no bar.
+ *  (Also the admin's "Show DLI decks as a student" switch: dliwords.js.) */
+export async function isCreator() {
   const user = await social.currentUser();
   if (!user) return false;
   const kept = String(read(ROLE_KEY) || "").split(":");
