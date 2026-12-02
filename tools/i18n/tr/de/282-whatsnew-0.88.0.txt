@@ -1,0 +1,4 @@
+# What is new in v0.88.0 (web/js/whatsnew.js).
+27c88173	Sprechen üben mit der KI, die du schon nutzt, und deine Wörter kommen zurück
+bb044550	Eine kürzere Vokabelseite, die deine Wörter sofort zeigt
+69d82acb	Ein leichterer Start und eine Inhaltskarte, die den Bildschirm füllt

@@ -37430,6 +37430,21 @@
   "f": "web/js/webupdate.js"
  },
  {
+  "id": "27c88173",
+  "k": "Speaking practice with the AI you already use, and your words come back",
+  "f": "web/js/whatsnew.js"
+ },
+ {
+  "id": "bb044550",
+  "k": "A shorter Vocab page that shows your words straight away",
+  "f": "web/js/whatsnew.js"
+ },
+ {
+  "id": "69d82acb",
+  "k": "An easier start, and a Content map that fills the screen",
+  "f": "web/js/whatsnew.js"
+ },
+ {
   "id": "4d7fca37",
   "k": "Words you mark Known now count on the Wellspring Glyph",
   "f": "web/js/whatsnew.js"

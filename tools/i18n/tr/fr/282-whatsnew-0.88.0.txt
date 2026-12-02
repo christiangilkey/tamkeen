@@ -1,0 +1,4 @@
+# What is new in v0.88.0 (web/js/whatsnew.js).
+27c88173	Entraîne-toi à parler avec l'IA que tu utilises déjà, et tes mots reviennent
+bb044550	Une page Vocabulaire plus courte qui montre tes mots tout de suite
+69d82acb	Un démarrage plus simple et une carte du contenu qui remplit l'écran

@@ -1,0 +1,4 @@
+# What is new in v0.88.0 (web/js/whatsnew.js).
+27c88173	Pagpraktis sa pagsulti uban sa AI nga imong gigamit na, ug mobalik ang imong mga pulong
+bb044550	Mas mubo nga panid sa Vocab nga dayon magpakita sa imong mga pulong
+69d82acb	Mas sayon nga pagsugod, ug mapa sa Content nga mopuno sa screen

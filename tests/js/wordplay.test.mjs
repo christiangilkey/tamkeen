@@ -11,7 +11,7 @@ const part = (s, from, to) => { const a = s.indexOf(from); assert.ok(a >= 0, fro
 
 test("a prototype: only the owner's devices see it until he releases it", () => {
   assert.ok(PROTOTYPES.word_play, "listed");
-  assert.equal(PROTOTYPES.word_play.released, false);
+  assert.equal(PROTOTYPES.word_play.released, true);
   const ui = read("web/js/game/battle-ui.js");
   const box = part(ui, "export function openWordChoice(", "\n}\n");
   assert.match(box, /const rows = feature\("word_play"\);/);

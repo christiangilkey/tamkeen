@@ -54,7 +54,7 @@ test("a saved deck word goes in the folder named after the chapter, with the dec
 });
 
 test("it is a prototype; decks are no longer added whole while it is on; DLI students keep the Frequency words", () => {
-  assert.equal(PROTOTYPES.dli_words.released, false);
+  assert.equal(PROTOTYPES.dli_words.released, true);
   const content = read("web/js/dlicontent.js");
   assert.match(content, /const todo = feature\("dli_words"\) \? \[\] : deck\.chapters\.filter/);
   const lib = read("web/js/pages/library.js");

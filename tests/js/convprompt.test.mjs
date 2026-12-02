@@ -164,7 +164,7 @@ test("Open in: only each provider's own chat page, over https, with nothing in t
 });
 
 test("it waits in prototype mode, and every version gets it", () => {
-  assert.equal(PROTOTYPES.converse_prompts && PROTOTYPES.converse_prompts.released, false);
+  assert.equal(PROTOTYPES.converse_prompts && PROTOTYPES.converse_prompts.released, true);
   assert.match(read("web/js/components/conversepanel.js"), /if \(feature\("converse_prompts"\)\) return convPromptPanel\(box, lang\);/);
   const build = read("mobile/scripts/build-www.mjs");
   for (const f of ["js/convprompt.js", "js/components/convpromptpanel.js", "css/convprompt.css"]) assert.ok(build.includes(`"${f}"`), `the phones get ${f}`);

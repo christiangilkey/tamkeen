@@ -1,0 +1,4 @@
+# What is new in v0.88.0 (web/js/whatsnew.js).
+27c88173	Magsanay magsalita gamit ang AI na gamit mo na, at bumabalik ang mga salita mo
+bb044550	Mas maikling pahina ng Vocab na agad nagpapakita ng mga salita mo
+69d82acb	Mas madaling simula, at mapa ng Content na pumupuno sa screen
