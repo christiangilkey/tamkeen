@@ -9,6 +9,12 @@ const WHATS_NEW = new Map();
 // (A version named twice gets both lists, in order: a feature can add its line before the release notes are written.)
 const notes = (version, ...lines) => WHATS_NEW.set(version, [...(WHATS_NEW.get(version) || []), ...lines]);
 
+notes("0.88.0",
+  "Speaking practice with the AI you already use, and your words come back");
+notes("0.88.0",
+  "A shorter Vocab page that shows your words straight away");
+notes("0.88.0",
+  "An easier start, and a Content map that fills the screen");
 notes("0.87.0",
   "Words you mark Known now count on the Wellspring Glyph");
 notes("0.87.0",
