@@ -1,5 +1,5 @@
 # Battle words from the words due for review or from a folder (game/battle-ui.js wordModePicker).
-2f5f637d	مستحقة للمراجعة
+9df22c3e	البطاقات المستحقة
 f1d004b9	مجلد
 95582c3d	كلمات الألعاب من مجلد
 ed9c4a95	يحتاج المجلد إلى {0} كلمة على الأقل لها معنى.

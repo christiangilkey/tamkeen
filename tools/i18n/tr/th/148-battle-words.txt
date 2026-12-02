@@ -1,5 +1,5 @@
 # Battle words from the words due for review or from a folder (game/battle-ui.js wordModePicker).
-2f5f637d	ถึงเวลาทบทวน
+9df22c3e	แฟลชการ์ดที่ถึงเวลาทบทวน
 f1d004b9	โฟลเดอร์
 95582c3d	คำศัพท์เกมจากโฟลเดอร์
 ed9c4a95	โฟลเดอร์ต้องมีคำที่มีความหมายอย่างน้อย {0} คำ

@@ -1,5 +1,5 @@
 # Battle words from the words due for review or from a folder (game/battle-ui.js wordModePicker).
-2f5f637d	Para revisar
+9df22c3e	Cartões para revisar
 f1d004b9	Uma pasta
 95582c3d	Palavras dos jogos de uma pasta
 ed9c4a95	Uma pasta precisa de pelo menos {0} palavras com significado.

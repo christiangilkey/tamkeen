@@ -1,5 +1,5 @@
 # Battle words from the words due for review or from a folder (game/battle-ui.js wordModePicker).
-2f5f637d	À réviser
+9df22c3e	Cartes à réviser
 f1d004b9	Un dossier
 95582c3d	Mots des jeux d'un dossier
 ed9c4a95	Un dossier doit contenir au moins {0} mots avec un sens.

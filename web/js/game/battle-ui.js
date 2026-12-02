@@ -44,7 +44,7 @@ import { block, details, fact, fmt, switcher, tile } from "./screenparts.js";
 import { battleGate, rentalLeft, teamOf, teamSlots, toggleRental, wildSetup, wordChoice } from "./battlescreen.js";
 
 const ART = new URL("../../game-art/", import.meta.url).href;
-const MODE_NAME = { last100: `Last ${LAST_WORDS} words`, unlimited: "All-time", due: "Due for review", folder: "A folder" };
+const MODE_NAME = { last100: `Last ${LAST_WORDS} words`, unlimited: "All-time", due: "Flashcards due", folder: "A folder" };
 
 /** A move in a few words, each translated on its own: "Strike · Power 45 · Shot" (how it works in a live
  * battle: livebattle.js, data.liveMove). `extra` replaces the power for moves that don't attack. */

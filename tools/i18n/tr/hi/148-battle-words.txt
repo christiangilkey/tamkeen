@@ -1,5 +1,5 @@
 # Battle words from the words due for review or from a folder (game/battle-ui.js wordModePicker).
-2f5f637d	दोहराने के लिए बाकी
+9df22c3e	दोहराने वाले फ़्लैशकार्ड
 f1d004b9	एक फ़ोल्डर
 95582c3d	एक फ़ोल्डर से खेलों के शब्द
 ed9c4a95	फ़ोल्डर में अर्थ वाले कम से कम {0} शब्द होने चाहिए।

@@ -1,5 +1,5 @@
 # Battle words from the words due for review or from a folder (game/battle-ui.js wordModePicker).
-2f5f637d	Per repassar
+9df22c3e	Targetes per repassar
 f1d004b9	Una carpeta
 95582c3d	Paraules dels jocs d'una carpeta
 ed9c4a95	Una carpeta necessita almenys {0} paraules amb significat.

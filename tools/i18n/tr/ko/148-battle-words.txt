@@ -1,5 +1,5 @@
 # Battle words from the words due for review or from a folder (game/battle-ui.js wordModePicker).
-2f5f637d	복습할 때
+9df22c3e	복습할 카드
 f1d004b9	폴더
 95582c3d	폴더에서 게임 단어
 ed9c4a95	폴더에는 뜻이 있는 단어가 {0}개 이상 있어야 해요.

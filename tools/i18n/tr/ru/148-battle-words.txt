@@ -1,5 +1,5 @@
 # Battle words from the words due for review or from a folder (game/battle-ui.js wordModePicker).
-2f5f637d	Пора повторить
+9df22c3e	Карточки к повторению
 f1d004b9	Папка
 95582c3d	Слова для игр из папки
 ed9c4a95	В папке должно быть не меньше {0} слов со значением.

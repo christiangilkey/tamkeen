@@ -1,5 +1,5 @@
 # Battle words from the words due for review or from a folder (game/battle-ui.js wordModePicker).
-2f5f637d	Para repasar
+9df22c3e	Tarjetas para repasar
 f1d004b9	Una carpeta
 95582c3d	Palabras de los juegos de una carpeta
 ed9c4a95	Una carpeta necesita al menos {0} palabras con significado.

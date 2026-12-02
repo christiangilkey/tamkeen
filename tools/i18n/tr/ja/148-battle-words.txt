@@ -1,5 +1,5 @@
 # Battle words from the words due for review or from a folder (game/battle-ui.js wordModePicker).
-2f5f637d	復習の期限
+9df22c3e	復習期限のカード
 f1d004b9	フォルダ
 95582c3d	フォルダからのゲーム単語
 ed9c4a95	フォルダには意味のある単語が{0}語以上必要です。

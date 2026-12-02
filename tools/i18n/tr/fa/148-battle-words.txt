@@ -1,5 +1,5 @@
 # Battle words from the words due for review or from a folder (game/battle-ui.js wordModePicker).
-2f5f637d	آمادهٔ مرور
+9df22c3e	کارت‌های آمادهٔ مرور
 f1d004b9	یک پوشه
 95582c3d	واژه‌های بازی‌ها از یک پوشه
 ed9c4a95	یک پوشه دست‌کم {0} واژهٔ معنی‌دار لازم دارد.

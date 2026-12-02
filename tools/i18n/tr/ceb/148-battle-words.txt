@@ -1,5 +1,5 @@
 # Battle words from the words due for review or from a folder (game/battle-ui.js wordModePicker).
-2f5f637d	Para sa review
+9df22c3e	Mga flashcard nga angay i-review
 f1d004b9	Usa ka folder
 95582c3d	Mga pulong sa mga dula gikan sa usa ka folder
 ed9c4a95	Ang folder kinahanglan adunay labing menos {0} ka pulong nga may kahulogan.

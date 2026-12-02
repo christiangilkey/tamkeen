@@ -1,5 +1,5 @@
 # Battle words from the words due for review or from a folder (game/battle-ui.js wordModePicker).
-2f5f637d	Para sa review
+9df22c3e	Mga flashcard na dapat i-review
 f1d004b9	Isang folder
 95582c3d	Mga salita ng mga laro mula sa isang folder
 ed9c4a95	Kailangan ng folder ng hindi bababa sa {0} salitang may kahulugan.

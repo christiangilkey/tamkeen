@@ -1,5 +1,5 @@
 # Battle words from the words due for review or from a folder (game/battle-ui.js wordModePicker).
-2f5f637d	Da ripassare
+9df22c3e	Schede da ripassare
 f1d004b9	Una cartella
 95582c3d	Parole dei giochi da una cartella
 ed9c4a95	Una cartella deve avere almeno {0} parole con un significato.
