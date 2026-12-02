@@ -1,0 +1,4 @@
+# What is new in v0.87.0 (web/js/whatsnew.js).
+4d7fca37	Als bekannt markierte Wörter zählen jetzt für die Quellglyphe
+d0871fd2	Antworten springen nicht mehr, wenn du eine wählst
+db61afdc	DLI-Lernende bekommen ihre Decks direkt nach dem Passwort

@@ -1,0 +1,4 @@
+# What is new in v0.87.0 (web/js/whatsnew.js).
+4d7fca37	Las palabras que marcas como conocidas ahora cuentan en el Glifo del Manantial
+d0871fd2	Las respuestas ya no saltan al elegir una
+db61afdc	Los alumnos del DLI reciben sus mazos justo después de la contraseña

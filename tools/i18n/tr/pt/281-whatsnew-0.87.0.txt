@@ -1,0 +1,4 @@
+# What is new in v0.87.0 (web/js/whatsnew.js).
+4d7fca37	As palavras que você marca como conhecidas agora contam no Glifo da Nascente
+d0871fd2	As respostas não pulam mais quando você escolhe uma
+db61afdc	Alunos do DLI recebem seus baralhos logo após a senha

@@ -1,0 +1,4 @@
+# What is new in v0.87.0 (web/js/whatsnew.js).
+4d7fca37	Les mots que tu marques comme connus comptent maintenant pour le Glyphe de la Source
+d0871fd2	Les réponses ne sautent plus quand tu en choisis une
+db61afdc	Les élèves du DLI reçoivent leurs paquets dès le mot de passe saisi

@@ -1,0 +1,4 @@
+# What is new in v0.87.0 (web/js/whatsnew.js).
+4d7fca37	Ang mga pulong nga imong gimarkahan nga Nahibaw-an maihap na sa Glyph sa Tuburan
+d0871fd2	Dili na molukso ang mga tubag kung mopili ka ug usa
+db61afdc	Makuha na sa mga estudyante sa DLI ang ilang mga deck dayon human sa password

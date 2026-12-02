@@ -37430,6 +37430,21 @@
   "f": "web/js/webupdate.js"
  },
  {
+  "id": "4d7fca37",
+  "k": "Words you mark Known now count on the Wellspring Glyph",
+  "f": "web/js/whatsnew.js"
+ },
+ {
+  "id": "d0871fd2",
+  "k": "Answers no longer jump when you pick one",
+  "f": "web/js/whatsnew.js"
+ },
+ {
+  "id": "db61afdc",
+  "k": "DLI students get their decks right after the password",
+  "f": "web/js/whatsnew.js"
+ },
+ {
   "id": "d380b0a8",
   "k": "Decorate your creature's cottage",
   "f": "web/js/whatsnew.js"

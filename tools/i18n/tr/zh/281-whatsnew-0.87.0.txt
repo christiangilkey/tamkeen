@@ -1,0 +1,4 @@
+# What is new in v0.87.0 (web/js/whatsnew.js).
+4d7fca37	标为“认识”的词现在会计入泉之符文
+d0871fd2	选择答案时选项不再跳动
+db61afdc	DLI 学员输入密码后立即获得词卡组

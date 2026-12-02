@@ -1,0 +1,4 @@
+# What is new in v0.87.0 (web/js/whatsnew.js).
+4d7fca37	Les paraules que marques com a conegudes ara compten al Glif de la Deu
+d0871fd2	Les respostes ja no salten quan en tries una
+db61afdc	Els alumnes del DLI reben els seus paquets just després de la contrasenya
