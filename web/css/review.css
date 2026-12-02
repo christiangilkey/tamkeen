@@ -68,6 +68,56 @@
   .review-banner.due .rb-icon, .review-banner.fresh .rb-icon { display: none; }
   .review-banner .rb-go { margin-inline-start: auto; padding: var(--s-12) var(--s-24); }
 }
+/* ----- prototype vocab_top: the Review box, today's bar and the goal as one strip (review/vocabstrip.js; the owner,
+   2026-12-01: "it doesn't show the words quick enough with the folders") -----
+   A ring for how much of today is done, "3 new · 0 due" with the numbers large, the goal small under them, and Start
+   at the end. The strip keeps the Review box's colours. The box, today's bar, the goal and the calendar it stands for
+   stay in the page, hidden (the box works out what the strip shows); the sheet shows the rest. */
+.vtop .review-block > .review-banner, .vtop #goal, .vtop #progress { display: none; }
+.vstrip { display: flex; align-items: center; justify-content: center; gap: var(--s-24); margin: 0 0 var(--s-12);
+  padding: var(--s-12) var(--s-16); border: 1px solid var(--line); border-radius: var(--r-s); background: var(--surface); color: var(--ink); }
+.vstrip[hidden] { display: none; }
+/* (on a computer the group sits in the middle with Start beside it, as in the Review box; on a phone Start keeps to the end) */
+@media (max-width: 560px) {
+  .vstrip { justify-content: space-between; gap: var(--s-12); }
+  .vstrip.done .vs-ring { display: none; }  /* (all done: always full, and the dashed outline says it) */
+}
+/* A narrow phone: the button gives the words room, and its own words may take two lines */
+@media (max-width: 360px) { .vs-go { max-width: 45%; padding: var(--s-12) var(--s-16); white-space: normal; text-wrap: balance; } }
+.vs-info { flex: 0 1 auto; min-width: 0; min-height: 44px; display: flex; align-items: center; gap: var(--s-12); padding: 0;
+  border: 0; background: none; color: inherit; font-weight: 400; text-align: start; cursor: pointer; }
+.vs-info:hover:not(:disabled) { background: none; }
+.vs-info:disabled { opacity: 1; cursor: default; }
+.vs-ring { flex: none; width: 40px; height: 40px; }
+.vs-ring svg { display: block; width: 100%; height: 100%; transform: rotate(-90deg); }
+[dir="rtl"] .vs-ring svg { transform: rotate(-90deg) scaleY(-1); }  /* (it fills the way the page reads) */
+.vs-track, .vs-done { fill: none; stroke-width: 5; }
+.vs-track { stroke: currentColor; opacity: .18; }
+.vs-done { stroke: var(--teal); stroke-linecap: round; stroke-dasharray: var(--vs-p, 0) 100; }
+.vs-text { display: flex; flex-direction: column; gap: var(--s-4); min-width: 0; white-space: normal; text-wrap: pretty; }  /* (never cut off: a button keeps its words on one line unless told otherwise) */
+.vs-main { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--s-16); font-size: var(--fs-16); font-weight: 600; line-height: var(--lh-head); }
+.vs-c { white-space: nowrap; }
+.vs-c b { font: 700 var(--fs-26)/1 var(--ui-font); font-variation-settings: "FLAR" var(--flair-num); font-variant-numeric: tabular-nums; }
+.vs-c.zero { color: var(--ink-2); }
+.vs-sub { display: flex; flex-wrap: wrap; column-gap: var(--s-8); font-size: var(--fs-14); color: var(--ink-2); line-height: var(--lh-head); }
+.vs-sub[hidden] { display: none; }
+.vs-sub > span + span::before { content: "·"; margin-inline-end: var(--s-8); }
+.vs-go { flex: none; padding: var(--s-12) var(--s-24); border-radius: var(--r-s); background: var(--teal); color: var(--teal-ink); font-weight: 700; font-size: var(--fs-16); }
+.vs-go[hidden] { display: none; }
+/* Cards due: all of it teal, Start the other way round; only new words: the softer plum, the new count in plum */
+.vstrip.due { background: var(--teal); border-color: var(--teal); color: var(--teal-ink); }
+.vstrip.due .vs-sub, .vstrip.due .vs-c.zero { color: var(--teal-ink); opacity: .85; }
+.vstrip.due .vs-done { stroke: var(--teal-ink); }
+.vstrip.due .vs-go { background: var(--teal-ink); color: var(--teal); }
+.vstrip.fresh { background: color-mix(in srgb, var(--plum-600) 20%, var(--surface)); border-color: transparent; }
+.vstrip.fresh .vs-c:not(.zero) b { color: var(--plum-600); }
+/* All done: no fill, a dashed outline, the ring full */
+.vstrip.done { background: transparent; border-style: dashed; }
+.vstrip.done .vs-main { font-size: var(--fs-20); }
+/* The sheet: today's bar, the goal and the calendar, a wide gap between them */
+.vs-sheet .modal-box.wide { width: min(760px, 100%); }
+.vs-sheet .modal-body { display: flex; flex-direction: column; gap: var(--s-24); }
+.vs-sheet .goal-wrap { margin: 0; }
 .vocab-item .memo { border-style: dashed; }
 .folder-chip.active .ic .fill { opacity: .3; }  /* the open folder's icon is softly filled in */
 

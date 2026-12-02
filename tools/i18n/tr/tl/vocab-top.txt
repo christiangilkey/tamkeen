@@ -1,0 +1,6 @@
+# The Vocab page's strip (prototype vocab_top: review/vocabstrip.js and pages/vocab.js, 2026-12-01).
+c841b2c6	Magdagdag ng salita: i-type, i-paste o i-scan ang mga bagong salita
+44a680df	Ang pag-usad mo
+9c89ba22	Napupuno ang singsing habang tinatapos mo ang mga card ngayong araw. Pindutin dito para makita ang mga bilang ngayong araw, ang pangmatagalang layunin mo at ang kalendaryo ng mga review mo.
+b5d0e253	Layunin {0}%
+4660a517	Ngayong araw: mga bagong salita {0} sa {1}, mga review {2} sa {3}. Buksan ang mga bilang ngayong araw, ang layunin mo at ang kalendaryo ng review

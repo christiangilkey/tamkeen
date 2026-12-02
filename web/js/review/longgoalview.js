@@ -92,14 +92,27 @@ export function goalOffer(words, log, langWords = words) {
   return goalNewWords(goal, p, day.waiting, day.startedToday, newPerDay());
 }
 
+/** The goal in a few words, for the Vocab page's strip (prototype vocab_top): how far it has got and how long is left,
+ * or null with no goal. `words`: the language's words, whose answers the goal counts. */
+export function goalGlance(words, log) {
+  const goal = currentGoal();
+  if (!goal) return null;
+  const p = progress(goal, dailyAmounts(langLog(log, words), goal.measure), dayNumber());
+  const left = p.status === "active" ? (p.daysLeft === 1 ? "Last day" : `${p.daysLeft} days left`)
+    : p.status === "upcoming" ? `Starts ${dateText(goal.start)}` : "";
+  return { pct: Math.floor(p.pct * 100), left, reached: p.status === "reached" };
+}
+
 /** Keep `goal` (null removes it) as the goal of the language being learned. */
 async function saveGoal(goal) {
   await saveSettings({ study_goals: withGoal(settingsNow().study_goals, studyLanguage(), goal, Date.now()) });
 }
 
 /** Draw the goal into `root`. `onLearn(bonus)` opens the reviewer with that many more new words allowed today;
- * Returns {update(log, words), close()}. (No new words to learn: the Vocab page's Review banner offers them.) */
-export function longGoal(root, { onLearn = () => {} } = {}) {
+ * `learnButton: false` leaves out its "Learn 3 new words now" button (the Vocab page's strip has Start, which does the same:
+ * prototype vocab_top). Returns {update(log, words), close()}. (No new words to learn: the Vocab page's Review banner
+ * offers them.) */
+export function longGoal(root, { onLearn = () => {}, learnButton = true } = {}) {
   root.classList.add("lg");
   let log = {}, words = [];
   let celebrate = false;  // milestones are only celebrated after the first drawing (not for ones passed long ago)
@@ -150,7 +163,7 @@ export function longGoal(root, { onLearn = () => {} } = {}) {
           <span>This week <b>${shown(p.week.done)}</b> of ${p.week.target}</span>
         </div>` : ""}
         <p class="lg-line"></p>
-        ${offer && !offer.none && offer.extra > 0 ? `<button type="button" class="lg-learn">${offer.extra === 1 ? "Learn 1 new word now" : `Learn ${offer.extra} new words now`}</button>` : ""}
+        ${learnButton && offer && !offer.none && offer.extra > 0 ? `<button type="button" class="lg-learn">${offer.extra === 1 ? "Learn 1 new word now" : `Learn ${offer.extra} new words now`}</button>` : ""}
         ${kind === "ended" || kind === "reached" ? `<button type="button" class="lg-next">Set the next goal</button>` : ""}
         ${kind === "rethink" ? `<button type="button" class="ghost lg-change">Change goal</button>` : ""}
       </div>`;

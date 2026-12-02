@@ -1,0 +1,6 @@
+# The Vocab page's strip (prototype vocab_top: review/vocabstrip.js and pages/vocab.js, 2026-12-01).
+c841b2c6	Wörter hinzufügen: neue Wörter eintippen, einfügen oder scannen
+44a680df	Dein Fortschritt
+9c89ba22	Der Ring füllt sich, während du die Karten von heute schaffst. Tippe hier für die Zahlen von heute, dein langfristiges Ziel und einen Kalender deiner Wiederholungen.
+b5d0e253	Ziel {0} %
+4660a517	Heute: neue Wörter {0} von {1}, Wiederholungen {2} von {3}. Öffne die Zahlen von heute, dein Ziel und den Wiederholungskalender

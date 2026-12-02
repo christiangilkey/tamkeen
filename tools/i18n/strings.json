@@ -465,6 +465,16 @@
   "f": "tools/i18n/extra.txt"
  },
  {
+  "id": "c2a6b03f",
+  "k": "new",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "30cdf73e",
+  "k": "due",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
   "id": "ce6bd09c",
   "k": "Friends, chat and guilds open when you turn {0}{1}. Everything else in Tamkeen works as usual.",
   "f": "web/js/agegate.js"
@@ -33360,8 +33370,13 @@
   "f": "web/js/pages/vocab.js"
  },
  {
-  "id": "90c6c5c7",
-  "k": "More: add words, export, Anki settings",
+  "id": "c841b2c6",
+  "k": "Add words: type, paste or scan new words",
+  "f": "web/js/pages/vocab.js"
+ },
+ {
+  "id": "711d34d7",
+  "k": "Ask by voice: “How do I say colorful in Spanish?”, then “add it”",
   "f": "web/js/pages/vocab.js"
  },
  {
@@ -33370,8 +33385,8 @@
   "f": "web/js/pages/vocab.js"
  },
  {
-  "id": "711d34d7",
-  "k": "Ask by voice: “How do I say colorful in Spanish?”, then “add it”",
+  "id": "90c6c5c7",
+  "k": "More: add words, export, Anki settings",
   "f": "web/js/pages/vocab.js"
  },
  {
@@ -33782,6 +33797,16 @@
  {
   "id": "3c3a1272",
   "k": "Your saved words as flashcards. It shows how many are due today and how many are new: press it to start.",
+  "f": "web/js/pages/vocab.js"
+ },
+ {
+  "id": "44a680df",
+  "k": "Your progress",
+  "f": "web/js/pages/vocab.js"
+ },
+ {
+  "id": "9c89ba22",
+  "k": "The ring fills as you finish today's cards. Tap here for today's numbers, your long-term goal and a calendar of your reviews.",
   "f": "web/js/pages/vocab.js"
  },
  {
@@ -35435,21 +35460,6 @@
   "f": "web/js/review/longgoalview.js"
  },
  {
-  "id": "974ad32e",
-  "k": "No long-term goal set",
-  "f": "web/js/review/longgoalview.js"
- },
- {
-  "id": "15bb8286",
-  "k": "Set a long-term goal",
-  "f": "web/js/review/longgoalview.js"
- },
- {
-  "id": "07615dfd",
-  "k": "Tap the pencil to set one. Goals of 1 to 3 months work best.",
-  "f": "web/js/review/longgoalview.js"
- },
- {
   "id": "2a177256",
   "k": "Last day",
   "f": "web/js/review/longgoalview.js"
@@ -35462,6 +35472,21 @@
  {
   "id": "38cb1840",
   "k": "Starts {0}",
+  "f": "web/js/review/longgoalview.js"
+ },
+ {
+  "id": "974ad32e",
+  "k": "No long-term goal set",
+  "f": "web/js/review/longgoalview.js"
+ },
+ {
+  "id": "15bb8286",
+  "k": "Set a long-term goal",
+  "f": "web/js/review/longgoalview.js"
+ },
+ {
+  "id": "07615dfd",
+  "k": "Tap the pencil to set one. Goals of 1 to 3 months work best.",
   "f": "web/js/review/longgoalview.js"
  },
  {
@@ -35813,6 +35838,16 @@
   "id": "ce857ade",
   "k": "Important: it comes first in reviews and among new words",
   "f": "web/js/review/vocabedit.js"
+ },
+ {
+  "id": "b5d0e253",
+  "k": "Goal {0}%",
+  "f": "web/js/review/vocabstrip.js"
+ },
+ {
+  "id": "4660a517",
+  "k": "Today: new words {0} of {1}, reviews {2} of {3}. Open today's numbers, your goal and the review calendar",
+  "f": "web/js/review/vocabstrip.js"
  },
  {
   "id": "4360c2dc",
