@@ -1,0 +1,29 @@
+# Content → Conversation as a prompt builder (prototype converse_prompts; web/js/components/convpromptpanel.js).
+847ae636	Copia això, enganxa-ho a la teva IA i parla.
+73cf7d31	La teva instrucció
+0493487b	Mostra tota la instrucció
+be6dc09d	Copia i obre
+f78c2b8e	Què vols practicar
+42b6ecd0	Conversa lliure
+c95589c1	Parla de qualsevol cosa, amb paraules d'una de les teves carpetes.
+8368367f	Pràctica d'OPI
+ec0be0fe	Preguntes i tasques d'entrevista, com a l'examen real.
+304ee8c9	Paraules de
+d7c47577	El teu tema
+fe463926	Entrevista o tasca
+4c852b26	Mostra'n menys
+9b7ad7a4	Copia la instrucció i obre {0}
+8a92c445	Indicació copiada. Enganxa-la a {0} i parla.
+f6cd87f4	O escriu el teu propi tema…
+a482b260	Cap carpeta: paraules de cada dia
+63b763d8	{0} paraules, fins a 15 a cada instrucció
+6f0bdada	L'entrevista completa
+351e3d0f	Totes les parts en ordre, fins al nivell 2, amb un nivell estimat al final
+472d1bb9	Totes les parts en ordre, fins al nivell 3, amb un nivell estimat al final
+50cde695	La IA fa servir fins a 15 paraules de la carpeta a la conversa.
+4446b8a5	Encara no tens carpetes. Fes-ne una a la pàgina de Vocabulari, o parla amb paraules de cada dia.
+7535a998	Tria què vols practicar. La instrucció canvia amb cada tria.
+a913b2d3	Toca Copia la instrucció, o obre la teva IA directament: la instrucció es copia amb el mateix toc.
+c5c72f58	Enganxa-la al xat de la IA i envia-la. Després parla, escrivint o de viva veu.
+6b76377c	Encallat? Envia «?» per a una pista. Envia «fi» per a la teva valoració.
+1f415f41	Les teves paraules només van a la IA que triïs, amb les seves pròpies condicions. Tamkeen no envia res.

@@ -1,0 +1,29 @@
+# Content → Conversation as a prompt builder (prototype converse_prompts; web/js/components/convpromptpanel.js).
+847ae636	Copie isto, cole na sua IA e converse.
+73cf7d31	Seu prompt
+0493487b	Ver o prompt inteiro
+be6dc09d	Copiar e abrir
+f78c2b8e	O que praticar
+42b6ecd0	Conversa livre
+c95589c1	Fale sobre qualquer coisa, com palavras de uma das suas pastas.
+8368367f	Prática de OPI
+ec0be0fe	Perguntas e tarefas de entrevista, como na prova real.
+304ee8c9	Palavras de
+d7c47577	Seu próprio tema
+fe463926	Entrevista ou tarefa
+4c852b26	Ver menos
+9b7ad7a4	Copiar o prompt e abrir o {0}
+8a92c445	Prompt copiado. Cole no {0} e converse.
+f6cd87f4	Ou digite seu próprio tema…
+a482b260	Sem pasta: palavras do dia a dia
+63b763d8	{0} palavras, até 15 em cada prompt
+6f0bdada	A entrevista completa
+351e3d0f	Todas as partes em ordem, até o nível 2, com um nível estimado no fim
+472d1bb9	Todas as partes em ordem, até o nível 3, com um nível estimado no fim
+50cde695	A IA usa até 15 palavras da pasta na conversa.
+4446b8a5	Você ainda não tem pastas. Crie uma na página de Vocabulário ou converse com palavras do dia a dia.
+7535a998	Escolha o que praticar. O prompt muda a cada escolha.
+a913b2d3	Toque em Copiar prompt ou abra sua IA direto: o prompt é copiado no mesmo toque.
+c5c72f58	Cole no chat da IA e envie. Depois converse, digitando ou falando.
+6b76377c	Travou? Envie "?" para uma dica. Envie "fim" para o seu retorno.
+1f415f41	Suas palavras vão só para a IA que você escolher, nos termos dela. O Tamkeen não envia nada.

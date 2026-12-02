@@ -19,6 +19,7 @@ const SHARED = [
   "css/review.css",
   "css/libraryhome.css",
   "css/converse2.css",
+  "css/convprompt.css",
   "fonts",
   "anki-card",
   "icons",
@@ -222,6 +223,7 @@ const SHARED = [
   // Library → Conversation: speaking practice (the phone's own hear-service.js is in src/)
   "js/conversedata.js",
   "js/converse.js",
+  "js/convprompt.js",                // (Conversation as a prompt builder: prototype converse_prompts)
   "js/converse2.js",                 // (Conversations v2: prototype conversations_v2)
   "js/rails.js",                     // (its offline scripts on rails, and the understanding model)
   "js/rails/es.js",
@@ -243,6 +245,7 @@ const SHARED = [
   "js/components/pronresult.js",
   "js/components/conversepanel.js",
   "js/components/conversepanel2.js",
+  "js/components/convpromptpanel.js",
   "js/components/selectsheet.js",
   "js/filedrop.js",
   "js/components/troubleshoot.js",

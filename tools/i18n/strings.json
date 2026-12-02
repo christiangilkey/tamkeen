@@ -5145,6 +5145,156 @@
   "f": "web/js/components/conversepanel2.js"
  },
  {
+  "id": "847ae636",
+  "k": "Copy this, paste it into your AI, and talk.",
+  "f": "web/js/components/convpromptpanel.js"
+ },
+ {
+  "id": "1dd6a17c",
+  "k": "How it works",
+  "f": "web/js/components/convpromptpanel.js"
+ },
+ {
+  "id": "73cf7d31",
+  "k": "Your prompt",
+  "f": "web/js/components/convpromptpanel.js"
+ },
+ {
+  "id": "0493487b",
+  "k": "Show the whole prompt",
+  "f": "web/js/components/convpromptpanel.js"
+ },
+ {
+  "id": "be6dc09d",
+  "k": "Copy and open",
+  "f": "web/js/components/convpromptpanel.js"
+ },
+ {
+  "id": "f78c2b8e",
+  "k": "What to practise",
+  "f": "web/js/components/convpromptpanel.js"
+ },
+ {
+  "id": "42b6ecd0",
+  "k": "Free conversation",
+  "f": "web/js/components/convpromptpanel.js"
+ },
+ {
+  "id": "c95589c1",
+  "k": "Talk about anything, using words from one of your folders.",
+  "f": "web/js/components/convpromptpanel.js"
+ },
+ {
+  "id": "8368367f",
+  "k": "OPI practice",
+  "f": "web/js/components/convpromptpanel.js"
+ },
+ {
+  "id": "ec0be0fe",
+  "k": "Interview questions and tasks, like the real test.",
+  "f": "web/js/components/convpromptpanel.js"
+ },
+ {
+  "id": "7c7f5d04",
+  "k": "Level",
+  "f": "web/js/components/convpromptpanel.js"
+ },
+ {
+  "id": "304ee8c9",
+  "k": "Words from",
+  "f": "web/js/components/convpromptpanel.js"
+ },
+ {
+  "id": "d7c47577",
+  "k": "Your own topic",
+  "f": "web/js/components/convpromptpanel.js"
+ },
+ {
+  "id": "fe463926",
+  "k": "Interview or task",
+  "f": "web/js/components/convpromptpanel.js"
+ },
+ {
+  "id": "4c852b26",
+  "k": "Show less",
+  "f": "web/js/components/convpromptpanel.js"
+ },
+ {
+  "id": "9b7ad7a4",
+  "k": "Copy the prompt and open {0}",
+  "f": "web/js/components/convpromptpanel.js"
+ },
+ {
+  "id": "8a92c445",
+  "k": "Prompt copied. Paste it into {0} and talk.",
+  "f": "web/js/components/convpromptpanel.js"
+ },
+ {
+  "id": "f6cd87f4",
+  "k": "Or type your own topic…",
+  "f": "web/js/components/convpromptpanel.js"
+ },
+ {
+  "id": "a482b260",
+  "k": "No folder: everyday words",
+  "f": "web/js/components/convpromptpanel.js"
+ },
+ {
+  "id": "63b763d8",
+  "k": "{0} words, up to 15 in each prompt",
+  "f": "web/js/components/convpromptpanel.js"
+ },
+ {
+  "id": "6f0bdada",
+  "k": "The whole interview",
+  "f": "web/js/components/convpromptpanel.js"
+ },
+ {
+  "id": "351e3d0f",
+  "k": "Every part in order, up to Level 2, with an estimated level at the end",
+  "f": "web/js/components/convpromptpanel.js"
+ },
+ {
+  "id": "472d1bb9",
+  "k": "Every part in order, up to Level 3, with an estimated level at the end",
+  "f": "web/js/components/convpromptpanel.js"
+ },
+ {
+  "id": "50cde695",
+  "k": "The AI works up to 15 of the folder's words into the conversation.",
+  "f": "web/js/components/convpromptpanel.js"
+ },
+ {
+  "id": "4446b8a5",
+  "k": "You have no folders yet. Make one on the Vocab page, or talk with everyday words.",
+  "f": "web/js/components/convpromptpanel.js"
+ },
+ {
+  "id": "7535a998",
+  "k": "Choose what to practise. The prompt changes with every choice.",
+  "f": "web/js/components/convpromptpanel.js"
+ },
+ {
+  "id": "a913b2d3",
+  "k": "Tap Copy prompt, or open your AI straight away: the prompt is copied on the same tap.",
+  "f": "web/js/components/convpromptpanel.js"
+ },
+ {
+  "id": "c5c72f58",
+  "k": "Paste it into the AI's chat and send it. Then talk, by typing or speaking.",
+  "f": "web/js/components/convpromptpanel.js"
+ },
+ {
+  "id": "6b76377c",
+  "k": "Stuck? Send “?” for a hint. Send “end” for your feedback.",
+  "f": "web/js/components/convpromptpanel.js"
+ },
+ {
+  "id": "1f415f41",
+  "k": "Your words go only to the AI you choose, under its own terms. Tamkeen sends nothing.",
+  "f": "web/js/components/convpromptpanel.js"
+ },
+ {
   "id": "134069b0",
   "k": "Check Frequency {0}",
   "f": "web/js/components/courseknown.js"
@@ -7097,11 +7247,6 @@
  {
   "id": "2f256b9f",
   "k": "Who makes them: Tamkeen itself, free on your device, or your AI.",
-  "f": "web/js/components/freehelpers.js"
- },
- {
-  "id": "1dd6a17c",
-  "k": "How it works",
   "f": "web/js/components/freehelpers.js"
  },
  {
@@ -14940,6 +15085,16 @@
   "f": "web/js/conversedata.js"
  },
  {
+  "id": "f60dab43",
+  "k": "Claude",
+  "f": "web/js/convprompt.js"
+ },
+ {
+  "id": "ddba2c92",
+  "k": "Gemini",
+  "f": "web/js/convprompt.js"
+ },
+ {
   "id": "6a640cc3",
   "k": "Standard Arabic (MSA)",
   "f": "web/js/coursedata.js"
@@ -15465,18 +15620,8 @@
   "f": "web/js/definer.js"
  },
  {
-  "id": "f60dab43",
-  "k": "Claude",
-  "f": "web/js/definer.js"
- },
- {
   "id": "c572ccc8",
   "k": "Gemini (Google)",
-  "f": "web/js/definer.js"
- },
- {
-  "id": "ddba2c92",
-  "k": "Gemini",
   "f": "web/js/definer.js"
  },
  {
@@ -26262,11 +26407,6 @@
  {
   "id": "c73b61dc",
   "k": "Garden buildings",
-  "f": "web/js/game/oldgames.js"
- },
- {
-  "id": "7c7f5d04",
-  "k": "Level",
   "f": "web/js/game/oldgames.js"
  },
  {

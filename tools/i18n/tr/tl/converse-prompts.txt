@@ -1,0 +1,29 @@
+# Content → Conversation as a prompt builder (prototype converse_prompts; web/js/components/convpromptpanel.js).
+847ae636	Kopyahin ito, i-paste sa iyong AI, at mag-usap.
+73cf7d31	Ang prompt mo
+0493487b	Ipakita ang buong prompt
+be6dc09d	Kopyahin at buksan
+f78c2b8e	Ano ang sasanayin
+42b6ecd0	Malayang usapan
+c95589c1	Mag-usap tungkol sa kahit ano, gamit ang mga salita mula sa isa sa mga folder mo.
+8368367f	Pagsasanay sa OPI
+ec0be0fe	Mga tanong at gawain sa interview, gaya ng totoong test.
+304ee8c9	Mga salita mula sa
+d7c47577	Sariling paksa
+fe463926	Interview o gawain
+4c852b26	Ipakita nang mas kaunti
+9b7ad7a4	Kopyahin ang prompt at buksan ang {0}
+8a92c445	Nakopya ang prompt. I-paste ito sa {0} at mag-usap.
+f6cd87f4	O i-type ang sariling paksa…
+a482b260	Walang folder: pang-araw-araw na salita
+63b763d8	{0} salita, hanggang 15 sa bawat prompt
+6f0bdada	Ang buong interview
+351e3d0f	Lahat ng bahagi nang sunod-sunod, hanggang Level 2, may tantiyang level sa dulo
+472d1bb9	Lahat ng bahagi nang sunod-sunod, hanggang Level 3, may tantiyang level sa dulo
+50cde695	Gagamitin ng AI ang hanggang 15 salita mula sa folder sa usapan.
+4446b8a5	Wala ka pang folder. Gumawa ng isa sa Vocab page, o mag-usap gamit ang pang-araw-araw na salita.
+7535a998	Piliin ang sasanayin. Nagbabago ang prompt sa bawat pili.
+a913b2d3	I-tap ang Kopyahin ang prompt, o buksan agad ang AI mo: makokopya ang prompt sa parehong tap.
+c5c72f58	I-paste ito sa chat ng AI at ipadala. Saka mag-usap, sa pag-type o pagsasalita.
+6b76377c	Natigil? Magpadala ng “?” para sa pahiwatig. Magpadala ng “end” para sa feedback mo.
+1f415f41	Napupunta lang ang mga salita mo sa AI na pinili mo, ayon sa sarili nitong mga tuntunin. Walang ipinapadala ang Tamkeen.

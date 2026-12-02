@@ -44,6 +44,7 @@ import { canRecord, listen } from "../hearmic.js";
 import { decodeToMono, RATE as MIC_RATE, trimToSpeech } from "../cardaudio.js";
 import { scorer, scoreView } from "./pronresult.js";
 import { conversePanel2 } from "./conversepanel2.js";
+import { convPromptPanel } from "./convpromptpanel.js";
 import { LEVELS, MOCK_FORMS, MOCK_PARTS, MOCK_PHASES, TASKS, levelInfo, scenario, scenariosOf } from "../conversedata.js";
 import { LONG_TALK, allDone, applyMockOpening, applyMockTurn, applyOpening, applyTurn, cleanDebrief, cleanHint, cleanRating, closeness,
   corrections, debriefPrompt, hintPrompt, mockNext, mockOpeningPrompt, mockPart, mockPastePrompt, mockTurnPrompt, newMock, newTalk, openingPrompt,
@@ -72,6 +73,9 @@ function problem(e) {
  * that tidies up (stops any voice and microphone) when the Library is left.
  */
 export function conversePanel(box, lang, { classic = false } = {}) {
+  // The prompt builder (prototype "converse_prompts", the owner, 2026-12-01): Conversation is only that page, a prompt
+  // to copy into a bigger AI. On its release everything else here, Conversations v2 and its offline scripts go.
+  if (feature("converse_prompts")) return convPromptPanel(box, lang);
   // Conversations v2 (prototype "conversations_v2"): its own screens; its Mock OPI row opens these ones.
   if (!classic && feature("conversations_v2")) {
     let tidy = null;

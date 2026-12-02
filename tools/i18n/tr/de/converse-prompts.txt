@@ -1,0 +1,29 @@
+# Content → Conversation as a prompt builder (prototype converse_prompts; web/js/components/convpromptpanel.js).
+847ae636	Kopiere das, füge es in deine KI ein und sprich los.
+73cf7d31	Dein Prompt
+0493487b	Ganzen Prompt zeigen
+be6dc09d	Kopieren und öffnen
+f78c2b8e	Was du üben willst
+42b6ecd0	Freies Gespräch
+c95589c1	Sprich über alles, mit Wörtern aus einem deiner Ordner.
+8368367f	OPI-Training
+ec0be0fe	Interviewfragen und Aufgaben wie im echten Test.
+304ee8c9	Wörter aus
+d7c47577	Dein eigenes Thema
+fe463926	Interview oder Aufgabe
+4c852b26	Weniger zeigen
+9b7ad7a4	Prompt kopieren und {0} öffnen
+8a92c445	Prompt kopiert. Füge ihn in {0} ein und sprich los.
+f6cd87f4	Oder tippe ein eigenes Thema…
+a482b260	Kein Ordner: Alltagswörter
+63b763d8	{0} Wörter, bis zu 15 pro Prompt
+6f0bdada	Das ganze Interview
+351e3d0f	Alle Teile der Reihe nach, bis Stufe 2, mit einer geschätzten Stufe am Ende
+472d1bb9	Alle Teile der Reihe nach, bis Stufe 3, mit einer geschätzten Stufe am Ende
+50cde695	Die KI baut bis zu 15 Wörter des Ordners ins Gespräch ein.
+4446b8a5	Du hast noch keine Ordner. Leg einen auf der Vokabelseite an oder sprich mit Alltagswörtern.
+7535a998	Wähle, was du üben willst. Der Prompt ändert sich mit jeder Wahl.
+a913b2d3	Tippe auf „Prompt kopieren“ oder öffne gleich deine KI: Der Prompt wird beim selben Tippen kopiert.
+c5c72f58	Füge ihn in den Chat der KI ein und sende ihn. Dann sprich, tippend oder sprechend.
+6b76377c	Kommst du nicht weiter? Schick „?“ für einen Tipp. Schick „Ende“ für deine Rückmeldung.
+1f415f41	Deine Wörter gehen nur an die KI, die du wählst, zu deren eigenen Bedingungen. Tamkeen sendet nichts.

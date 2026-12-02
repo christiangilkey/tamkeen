@@ -520,6 +520,19 @@ const BLOCK_V3 = (L, explain, { secrets, goals, words }) => [
   "Up to 8 DIFFICULT lines, 3 MISTAKE lines (the ones that came back most), 3 FOCUS lines and 3 PHRASE lines. Quote me exactly and never invent a mistake.",
 ].filter((x) => x !== "");
 
+/** The end of a prompt that is only read, never pasted back (the Conversation prompt builder, prototype
+ * "converse_prompts"): feedback in the learner's language, kind and short, from the same notes as BLOCK_V3. */
+const DEBRIEF = (L, explain, { secrets, goals, words }) => [
+  "",
+  `THE END. When the conversation reaches its natural end, or when I write "end" (in any language), step out of the role and give me my feedback, written in ${explain}, kindly and briefly:`,
+  `1. How it went, in two or three sentences: what I did well first, then what held me back.${goals ? " Say which of my goals I reached." : ""}`,
+  `2. Up to five of my messages that most needed work: what I said (copied exactly), how a native speaker would say it in ${L}, and why, in a few words.`,
+  `3. Words and phrases to learn: up to eight, in ${L} with their meaning${words ? ", starting with any of my words I got wrong or never managed to use" : ""}.`,
+  "4. The one thing to work on next.",
+  secrets ? "5. What you decided in secret: each secret choice and the complication." : "",
+  "Quote me exactly and never invent a mistake. If I made almost none, say so.",
+].filter((x) => x !== "");
+
 /** Facts whose secret, said generally, would be too vague for the AI: what kind of choice to make, never the options
  * themselves (scenario id -> fact number -> the line the AI gets). */
 const SECRET_FACTS = {
@@ -544,7 +557,7 @@ const secretly = (fact) => String(fact).replace(/\{[^{}]*\|[^{}]*\}/g, "[your se
  * topic, the AI invents an everyday situation where they fit). `words`: [{text, meaning}] from the learner's folders,
  * worked in naturally. `level`: a LEVELS id for a chat (a scenario has its own). Secrets are the AI's own (see above).
  */
-export function promptV3({ id = "", lang, variety = "", explain = "English", topic = "", words = [], level = "2" } = {}) {
+export function promptV3({ id = "", lang, variety = "", explain = "English", topic = "", words = [], level = "2", end = "paste" } = {}) {
   const s = id ? scenario(id) : null;
   const play = id ? playOf(id) : null;
   if (id && (!s || !play)) return "";
@@ -591,7 +604,7 @@ export function promptV3({ id = "", lang, variety = "", explain = "English", top
   if (bg) out.push("", `ABOUT THE LANGUAGE: ${bg}`);
   out.push("", ...CORRECTING(L, explain, lang === "ar" && !!variety),
     "", `HINTS. If I send only "?", step out of the role for a moment: one short idea in ${explain} of what I could say next; a second "?" gives a whole sentence I could send, in ${L}. Then carry on.`,
-    ...BLOCK_V3(L, explain, { secrets, goals: !!s, words: list.length > 0 }),
+    ...(end === "debrief" ? DEBRIEF : BLOCK_V3)(L, explain, { secrets, goals: !!s, words: list.length > 0 }),
     "", s ? `Begin now: say your opening line, in the role, in ${L}, and nothing else.`
       : topic || !list.length ? `Begin now: greet me and open the topic with one easy question, in ${L}, and nothing else.` : "Begin now.");
   return out.join("\n");

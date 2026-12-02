@@ -1,0 +1,29 @@
+# Content → Conversation as a prompt builder (prototype converse_prompts; web/js/components/convpromptpanel.js).
+847ae636	Copialo, incollalo nella tua IA e parla.
+73cf7d31	Il tuo prompt
+0493487b	Mostra tutto il prompt
+be6dc09d	Copia e apri
+f78c2b8e	Cosa esercitare
+42b6ecd0	Conversazione libera
+c95589c1	Parla di tutto, con le parole di una delle tue cartelle.
+8368367f	Pratica OPI
+ec0be0fe	Domande e compiti da colloquio, come nel test vero.
+304ee8c9	Parole da
+d7c47577	Il tuo argomento
+fe463926	Colloquio o compito
+4c852b26	Mostra meno
+9b7ad7a4	Copia il prompt e apri {0}
+8a92c445	Prompt copiato. Incollalo in {0} e parla.
+f6cd87f4	Oppure scrivi un tuo argomento…
+a482b260	Nessuna cartella: parole di tutti i giorni
+63b763d8	{0} parole, fino a 15 per prompt
+6f0bdada	Il colloquio completo
+351e3d0f	Tutte le parti in ordine, fino al livello 2, con un livello stimato alla fine
+472d1bb9	Tutte le parti in ordine, fino al livello 3, con un livello stimato alla fine
+50cde695	L'IA inserisce fino a 15 parole della cartella nella conversazione.
+4446b8a5	Non hai ancora cartelle. Creane una nella pagina Vocaboli, o parla con parole di tutti i giorni.
+7535a998	Scegli cosa esercitare. Il prompt cambia a ogni scelta.
+a913b2d3	Tocca Copia prompt, o apri subito la tua IA: il prompt viene copiato con lo stesso tocco.
+c5c72f58	Incollalo nella chat dell'IA e invialo. Poi parla, scrivendo o a voce.
+6b76377c	Bloccato? Invia «?» per un suggerimento. Invia «fine» per il tuo riscontro.
+1f415f41	Le tue parole vanno solo all'IA che scegli, secondo le sue condizioni. Tamkeen non invia nulla.
