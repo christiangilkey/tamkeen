@@ -4,7 +4,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { AUTO_KEY, FRAME_MIN_MS, GRADE, KEYS, LEVELS, LEVEL_KEY, RETRY_MS, ROOMY_SPANS, SLOW_FRAME, SLOW_SPANS, SPAN_MS, WARM_MS, autoLevel, chosenLevel, dayOf,
+import { AUTO_KEY, FRAME_MIN_MS, GRADE, KEYS, LEVELS, LEVEL_KEY, RETRY_MS, ROOMY_SPANS, SLOW_FRAME, ROOMY_FRAME, JUMP, UNEVEN, UNEVEN_FRAME, HELPS, SLOW_SPANS, SPAN_MS, WARM_MS, autoLevel, chosenLevel, dayOf,
   frameWatch, goldenOf, gradeAt, lightingLevel, middayOf, pickedByHand, rainyGrade, resetSteps, setLightingLevel, stepDown, stepUp, upLevel, STEP_GAP,
   FIREFLY_SPAN, fireflyShare, firefliesAt } from "../../web/js/game/lighting.js";
 import { nightShare } from "../../web/js/game/daylight.js";
@@ -97,6 +97,52 @@ test("the watch: a steady slow, busy average steps down; one slow moment, a plac
   const w = frameWatch(); // (a hidden window's long gap is not a slow frame)
   for (let t = 0; t < 4000; t += 16) w.add(16, 2, t);
   assert.equal(w.add(5000, 20, 4000), false);
+});
+
+test("the watch: uneven frames step down too, though the drawing reads quick (Safari draws the canvas after the code)", () => {
+  mem.clear(); resetSteps();
+  // frames from a list, over and over, with the scene's own code quick (0.6 ms)
+  const run = (seq, ms, work = 0.6) => { const w = frameWatch(); let hit = -1; for (let t = 0, i = 0; t < ms; i++) { const f = seq[i % seq.length]; if (w.add(f, work, t) && hit < 0) hit = t; t += f; } return hit; };
+  const slowMs = SLOW_SPANS * SPAN_MS;
+  const jitter = run([16.7, 33.3], 30000); // (40 a second: the battle on a Mac in software)
+  assert.ok(jitter >= WARM_MS + slowMs - 100 && jitter < WARM_MS + slowMs + 1000, `17, 33, 17, 33: steps down (${jitter})`);
+  assert.ok(run([50, 66.7, 50, 83.3], 30000) > 0, "a phone far behind (15 to 20 a second, every frame different)");
+  assert.ok(run([16.7, 33.3, 33.3], 30000) > 0, "60 and 30 a second by turns (36 a second)");
+  assert.ok(run([16.7, 16.7, 33.3], 30000) > 0, "every third frame missed (45 a second: the farm on a slow phone)");
+  // left alone
+  assert.equal(run([33.3], 30000), -1, "a battery saver's steady 30");
+  assert.equal(run([33.3, 33.4, 33.2], 30000), -1, "a steady 30 with the clock's own wobble");
+  assert.equal(run([16.7, 16.7, 16.7, 16.7, 16.7, 33.3], 30000), -1, "the odd frame missed: smooth on average");
+  assert.equal(run([11.1, 22.2], 30000), -1, "a 90 Hz screen drawing every frame or every other: uneven, but quick");
+  assert.equal(run([...Array(14).fill(33.3), 66.7], 30000), -1, "a steady 30 with a hitch now and then");
+  assert.ok(JUMP > 0 && JUMP < 0.5 && UNEVEN > 0 && UNEVEN < 0.5);
+  assert.equal(UNEVEN_FRAME, ROOMY_FRAME, "stepping down for uneven frames starts where stepping back up stops");
+});
+
+test("uneven frames: a step all the way down to Off that doesn't help is put back, and not tried again this session", () => {
+  // a scene: frames come from `speed(level)`, the watch steps down as the scenes do (stepDown on true)
+  const play = (speed, ms, t0) => { const w = frameWatch(); let t = t0; const seen = [];
+    for (let i = 0; t < t0 + ms; i++) { const s = speed(lightingLevel()), f = s[i % s.length];
+      if (w.add(f, 0.6, t)) stepDown(t); t += f; if (seen.at(-1) !== lightingLevel()) seen.push(lightingLevel()); }
+    return seen; };
+  // the lighting was the cause (the battle on a phone): off is smooth, and it stays off
+  mem.clear(); resetSteps();
+  assert.deepEqual(play((lv) => (lv === "off" ? [16.7] : [50, 66.7]), 90000, 1e7), ["full", "simple", "off", "simple", "off"],
+    "off it stays (Simple tried once again with room to spare, as ever, then not this session)");
+  // it wasn't (the farm on a slow phone: as uneven with the lighting off): back to Full, and left there
+  mem.clear(); resetSteps();
+  const farm = play((lv) => (lv === "off" ? [16.7, 33.3, 33.3] : [16.7, 33.3, 33.3, 33.3]), 90000, 2e7);
+  assert.deepEqual(farm, ["full", "simple", "off", "full"], "tried, put back, then left alone");
+  assert.equal(autoLevel(), null, "nothing kept: Full as chosen");
+  // just over the mark (20.9 ms) and Off smooth: helped, though not a fifth quicker (60 a second is as quick as it goes)
+  mem.clear(); resetSteps();
+  assert.ok(17 / ((16.7 * 3 + 33.3) / 4) > HELPS);
+  assert.equal(play((lv) => (lv === "off" ? [17] : [16.7, 16.7, 16.7, 33.3]), 40000, 4e7).at(-1), "off");
+  // a level picked by hand is never touched
+  mem.clear(); resetSteps(); setLightingLevel("full");
+  assert.deepEqual(play(() => [50, 66.7], 30000, 3e7), ["full"]);
+  assert.ok(HELPS > 0.5 && HELPS < 1);
+  mem.clear(); resetSteps();
 });
 
 test("the watch steps back up by itself when there is room to spare", () => {

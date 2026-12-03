@@ -82,8 +82,20 @@ export function stepUp(now = Date.now()) {
   write(AUTO_KEY, up === chosenLevel() ? null : JSON.stringify({ v: 2, level: up }));
   return lightingLevel();
 }
+/** Levels uneven frames stepped down from this session to no avail (Off was no quicker): not stepped down from again
+ * for uneven frames alone until the app is next opened. */
+const notTheLight = new Set();
+/** Put the lighting back to `level` (stepping down to Off didn't make the frames quicker: the lighting wasn't what slowed
+ * them, so it goes back as it was) and leave it there for uneven frames. */
+export function stepBack(level, now = Date.now()) {
+  if (pickedByHand() || !LEVELS.includes(level)) return lightingLevel();
+  notTheLight.add(level);
+  lastStep = now;
+  write(AUTO_KEY, level === chosenLevel() ? null : JSON.stringify({ v: 2, level }));
+  return lightingLevel();
+}
 /** Forget this session's tries (tests). */
-export function resetSteps() { lastStep = lastUp = -Infinity; failedUp.clear(); }
+export function resetSteps() { lastStep = lastUp = -Infinity; failedUp.clear(); notTheLight.clear(); }
 
 /** The scenes draw no more than about 60 frames a second: a frame comes at least this many ms after the last (a 120 Hz
  * screen draws every other one; 60 and 90 Hz, every one). The art moves in whole pixels, so twice as many frames looked
@@ -97,24 +109,55 @@ export const FRAME_MIN_MS = 11;
  * with frames under ROOMY_FRAME ms and the drawing under ROOMY_BUSY ms. */
 export const SLOW_FRAME = 24, BUSY_MS = 9, SPAN_MS = 2000, SLOW_SPANS = 3, WARM_MS = 4000;
 export const ROOMY_FRAME = 20, ROOMY_BUSY = 6, ROOMY_SPANS = 10;
+/** Uneven frames count as slow too, however quick the drawing looks (the owner's pick A, 2026-12-03, for battles on
+ * Safari). Safari and Chrome draw a canvas after the scene's code has run, so on a device that can't keep up the
+ * drawing reads well under BUSY_MS while the frames go 17, 33, 17, 33 ms (the "jitter" students saw). A battery saver's
+ * 30 a second is a steady 33: next to no frame differs from the one before it. A frame differs when it is more than
+ * JUMP of the longer of the two apart; a span is uneven when at least UNEVEN of its frames differ. Uneven spans count
+ * from UNEVEN_FRAME ms on average (under 50 a second: the farm on a slow phone went 17, 33, 17 at 43 a second, just
+ * inside SLOW_FRAME), which is where a step back up stops (ROOMY_FRAME). */
+export const JUMP = 0.2, UNEVEN = 0.25, UNEVEN_FRAME = 20;
+/** Uneven frames aren't always the lighting's doing (the farm on a slow phone: as uneven with it off). So once uneven
+ * frames have stepped a scene all the way down to Off, the watch compares: unless Off's frames come in at most HELPS of
+ * the time they took when it first stepped down (a fifth quicker or better), or under UNEVEN_FRAME (smooth), the lighting
+ * goes back to where it was (stepBack) and stays there. */
+export const HELPS = 0.8;
 /** A watch over the frames: `add(frameMs, workMs, now?)` for each frame, true when it is time to step down (the caller
  * calls stepDown). Stepping back up it does itself (stepUp), when there is room. `rest()`: the place has just opened,
  * is loading or came back into view: the next WARM_MS don't count. A gap (a hidden window, a long pause) is a rest. */
 export function frameWatch() {
-  let warm = 0, span = 0, sumF = 0, sumW = 0, n = 0, slow = 0, roomy = 0;
-  const rest = () => { warm = span = sumF = sumW = n = slow = roomy = 0; };
+  let warm = 0, span = 0, sumF = 0, sumW = 0, n = 0, slow = 0, slowF = 0, roomy = 0, prev = 0, jumps = 0;
+  const rest = () => { warm = span = sumF = sumW = n = slow = slowF = roomy = prev = jumps = 0; };
+  // (uneven frames stepping the lighting down: the level they started from, the frame time then, and Off's spans so far)
+  let chain = null;
   return {
     rest,
     add(frameMs, workMs, now = Date.now()) {
       if (!(frameMs > 0) || frameMs > 250) { rest(); return false; } // (a gap, not a slow frame)
-      if (warm < WARM_MS) { warm += frameMs; return false; }
+      if (warm < WARM_MS) { warm += frameMs; prev = frameMs; return false; }
+      if (prev && Math.abs(frameMs - prev) > JUMP * Math.max(frameMs, prev)) jumps++;
+      prev = frameMs;
       span += frameMs; sumF += frameMs; sumW += workMs; n++;
       if (span < SPAN_MS) return false;
-      const f = sumF / n, w = sumW / n; // (a span's steady average)
-      span = sumF = sumW = n = 0;
-      slow = f > SLOW_FRAME && w > BUSY_MS ? slow + 1 : 0;
+      const f = sumF / n, w = sumW / n, uneven = jumps >= UNEVEN * n; // (a span's steady average, and how even it was)
+      span = sumF = sumW = n = jumps = 0;
+      const level = lightingLevel(), busy = w > BUSY_MS;
+      if (chain && level === "off") { // (stepped all the way down for uneven frames: did it help?)
+        chain.n++; chain.sum += f;
+        if (chain.n >= SLOW_SPANS) {
+          const off = chain.sum / chain.n, helped = off <= HELPS * chain.f || off <= UNEVEN_FRAME; // (or smooth now: 60 a second is as quick as the scenes go)
+          if (!helped) { stepBack(chain.from, now); rest(); }
+          chain = null;
+          if (!helped) return false;
+        }
+      } else if (chain && level === chain.from) chain = null; // (put back, by hand or otherwise)
+      const isSlow = (f > SLOW_FRAME && busy) || (f > UNEVEN_FRAME && uneven && !notTheLight.has(level));
+      slow = isSlow ? slow + 1 : 0; slowF = isSlow ? slowF + f : 0;
       roomy = f < ROOMY_FRAME && w < ROOMY_BUSY ? roomy + 1 : 0;
-      if (slow >= SLOW_SPANS) { rest(); warm = WARM_MS / 2; return true; } // (the next level gets a moment to settle)
+      if (slow >= SLOW_SPANS) { // (the next level gets a moment to settle)
+        if (!busy && !chain && level !== "off") chain = { from: level, f: slowF / slow, n: 0, sum: 0 };
+        rest(); warm = WARM_MS / 2; return true;
+      }
       if (roomy >= ROOMY_SPANS && upLevel()) { stepUp(now); rest(); }
       return false;
     },
