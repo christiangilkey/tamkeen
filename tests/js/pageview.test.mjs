@@ -210,3 +210,14 @@ test("a bracket drawn on its own in right-to-left text is the mirror of the one 
   assert.equal(lineText([r("(", 0, 4), r("جمل", 5, 20), r("ثلاث", 28, 25), r(")", 54, 4)], "rtl"), "(ثلاث جمل)");
   assert.equal(plainText("مزدحما.ً"), "مزدحماً.");
 });
+
+test("page answers travel with the lessons: a change to them alone changes what is synced, and the newer copy wins", async () => {
+  const { cleanState, mergeStates } = await import("../../web/js/lessons.js");
+  const one = cleanState({ abcdef12: { id: "abcdef12", updated: 10, sheet: { a: { "1.1": "first" } } } });
+  const two = cleanState({ abcdef12: { id: "abcdef12", updated: 11, sheet: { a: { "1.1": "second", "1.4": "x" } } } });
+  assert.notEqual(JSON.stringify(one), JSON.stringify(two));
+  assert.deepEqual(mergeStates(one, two).abcdef12.sheet, { a: { "1.1": "second", "1.4": "x" } });
+  // the phones count lesson_state in their "has anything changed" check (sync.js content), as the computer does
+  assert.match(read("mobile/src/js/sync.js"), /lessons: cleanLessons\(l\.lessons\)/);
+  assert.match(read("app/sync/engine.py"), /content\["lessons"\] = clean_lessons/);
+});
