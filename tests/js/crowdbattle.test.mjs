@@ -1,0 +1,180 @@
+// Run with: node --test tests/js/
+// A raid with several players against one boss (web/js/game/crowdbattle.js): each player's own battle against a
+// stand-in, one shared boss, its danger zones and dodge questions, players leaving and coming back, pictures for the
+// other devices, and the whole thing carried by partylive.js between three devices on a stand-in channel.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { newGenome } from "../../web/js/game/genome.js";
+import { TILE, current } from "../../web/js/game/livebattle.js";
+import * as CB from "../../web/js/game/crowdbattle.js";
+import { BOSS_MOVES, isBossMove, raidHealth } from "../../web/js/game/raid.js";
+import { partyLink, teamFrom } from "../../web/js/game/partylive.js";
+
+const DT = 1 / 30;
+const field = () => {
+  const cols = 40, rows = 20;
+  return { seed: 1, theme: "meadow", cols, rows, width: cols * TILE, height: rows * TILE, base: "grass",
+           tiles: Array(cols * rows).fill("grass"), props: [], propTiles: Array(cols * rows).fill(null),
+           starts: { me: { x: 6 * TILE + 8, y: 10 * TILE + 8 }, foe: { x: 34 * TILE + 8, y: 10 * TILE + 8 } } };
+};
+const genome = (seed, type) => ({ ...newGenome(seed, type), growth: 0.9, loadout: ["tackle"] });
+const team = (seed) => teamFrom([genome(seed, "ember"), genome(seed + 1, "tide")]);
+const asker = () => { let n = 0; return () => ({ uid: `w${++n}`, prompt: "palabra", sentence: "", options: ["right", "b", "c", "d"], answer: 0, reverse: false }); };
+const players = (n) => Array.from({ length: n }, (_, i) => ({ id: `p${i}`, username: `user${i}`, cards: 300, team: team(10 + i * 3) }));
+const make = (n = 3, opts = {}) => CB.newCrowdBattle({ players: players(n), map: field(), boss: "static", me: "p0", ask: asker(), rand: () => 0.5, ...opts });
+const run = (b, secs, each = () => {}) => { const ev = []; for (let t = 0; t < secs - 1e-9; t += DT) { each(); ev.push(...CB.step(b, DT)); } return ev; };
+const near = (b, id) => { const f = current(b.byId.get(id).inst, "me"); f.x = b.boss.x - 40; f.y = b.boss.y; return f; };
+
+test("one boss for everyone, its health a share per player; nobody's creature has a boss move", () => {
+  const b = make(3);
+  assert.equal(b.players.length, 3);
+  assert.equal(b.boss.max, raidHealth(players(3)));
+  assert.ok(b.boss.x > 0 && b.boss.y > 0);
+  for (const p of b.players) {
+    assert.equal(p.inst.map, b.map, "one arena");
+    assert.ok(!CB.movesOf(b, p.id).some(isBossMove));
+    assert.ok(current(p.inst, "me").hp > 0);
+  }
+  const v = CB.view(b, "p1");
+  assert.equal(v.foe.boss, true);
+  assert.equal(v.allies.length, 2);
+  assert.deepEqual(v.raid.players.map((x) => x.id), ["p0", "p1", "p2"]);
+});
+
+test("a right answer here, or another device's right verdict, hurts the one boss", () => {
+  const b = make(3, { boss: "blank_page" });
+  b.nextBossAt = 1e9; // (the boss holds its fire for this test)
+  near(b, "p0");
+  const full = b.boss.hp;
+  CB.input(b, { attack: "tackle" }, "p0");
+  run(b, 0.1);
+  assert.ok(b.byId.get("p0").inst.quiz, "p0 is asked one of its own words");
+  assert.equal(b.quizzes.p0.role, "attack");
+  CB.answer(b, "p0", 0);
+  run(b, 1.5);
+  const after = b.boss.hp;
+  assert.ok(after < full, "p0's tackle hurt the boss");
+  near(b, "p1");
+  CB.input(b, { attack: "tackle" }, "p1");
+  run(b, 0.1);
+  assert.equal(b.byId.get("p1").inst.quiz.q.far, true, "p1's question is on p1's device");
+  CB.remoteAnswer(b, "p1", true);
+  run(b, 1.5);
+  assert.ok(b.boss.hp < after, "p1's verdict counted");
+  CB.input(b, { attack: "tackle" }, "p2");
+  run(b, 0.1);
+  CB.remoteAnswer(b, "p2", false);
+  const before = b.boss.hp;
+  run(b, 1);
+  assert.equal(b.boss.hp, before, "a wrong answer misses");
+});
+
+test("the boss's danger zone: caught, a dodge question; right takes half the hit, wrong all of it", () => {
+  const hit = (right) => {
+    const b = make(2);
+    b.nextBossAt = 1e9;
+    const f = near(b, "p0");
+    b.zones.push({ id: 99, move: "interference", element: "spark", kind: "circle", x: f.x, y: f.y - 4, r: 20, t: 0, warn: 0.5, landed: false, hit: [] });
+    const hp = f.hp;
+    run(b, 0.6);
+    assert.equal(b.quizzes.p0.role, "dodge");
+    assert.ok(CB.view(b, "p0").quiz.dodge);
+    const frozen = { x: f.x, y: f.y };
+    CB.input(b, { move: { x: 1, y: 0 } }, "p0");
+    run(b, 0.3);
+    assert.deepEqual({ x: f.x, y: f.y }, frozen, "the player's world waits for the answer");
+    CB.answer(b, "p0", right ? 0 : 2);
+    return hp - f.hp;
+  };
+  const half = hit(true), all = hit(false);
+  assert.ok(half > 0 && all > half);
+  assert.ok(Math.abs(all / 2 - half) <= 1, `${half} is half of ${all}`);
+});
+
+test("the boss attacks on its own, with its own moves only", () => {
+  const b = make(4);
+  const ev = run(b, 12);
+  const used = ev.filter((e) => e.kind === "boss-move").map((e) => e.move);
+  assert.ok(used.length >= 2);
+  for (const m of used) assert.ok(BOSS_MOVES.some((x) => x.id === m));
+  assert.ok(ev.some((e) => e.kind === "zone"));
+});
+
+test("someone leaves: the boss loses their share; back again, it gets it back", () => {
+  const b = make(4);
+  b.boss.hp = Math.round(b.boss.max * 0.8);
+  const hp = b.boss.hp, max = b.boss.max;
+  CB.removePlayer(b, "p3", "dropped");
+  assert.ok(b.byId.get("p3").out);
+  assert.equal(b.boss.hp, hp - Math.floor(hp / 4));
+  assert.equal(b.boss.max, max - Math.round(max / 4));
+  CB.input(b, { move: { x: 1, y: 0 } }, "p3");
+  CB.addPlayer(b, { id: "p3" });
+  assert.equal(b.boss.hp, hp);
+  assert.equal(b.boss.max, max);
+});
+
+test("the end: the boss down is a win for everyone; everyone down or the clock out is a loss", () => {
+  const b = make(2);
+  b.boss.hp = 0;
+  const ev = run(b, 0.1);
+  assert.ok(b.over && b.won);
+  assert.ok(ev.some((e) => e.kind === "end" && e.won));
+  assert.equal(CB.result(b, "p0").mode, "raid");
+  const c = make(2, { timeLimit: 1 });
+  c.nextBossAt = 1e9;
+  run(c, 1.2);
+  assert.ok(c.over && c.won === false);
+});
+
+test("pictures: a second device that applies them sees the same raid; a bad picture is refused", () => {
+  const host = make(3);
+  run(host, 6);
+  const guest = make(3, { me: "p1" });
+  CB.applySnapshot(guest, JSON.parse(JSON.stringify(CB.snapshot(host))), "p1");
+  assert.equal(guest.boss.hp, host.boss.hp);
+  assert.equal(guest.zones.length, host.zones.length);
+  for (const id of ["p0", "p1", "p2"]) assert.ok(Math.abs(current(guest.byId.get(id).inst, "me").x - current(host.byId.get(id).inst, "me").x) < 1e-6, `${id} where the host has it`);
+  assert.throws(() => CB.applySnapshot(guest, { time: "x" }));
+  const bad = JSON.parse(JSON.stringify(CB.snapshot(host)));
+  bad.boss.hp = 1e12;
+  bad.zones = [{ move: "not_a_move", x: 1, y: 1, t: 0, warn: 1 }, { move: "fade", x: Infinity, y: 0, t: 0, warn: 1 }];
+  CB.applySnapshot(guest, bad, "p1");
+  assert.ok(guest.boss.hp <= guest.boss.max, "health kept in range");
+  assert.equal(guest.zones.length, 0, "unknown moves and broken numbers dropped");
+  CB.takeOver(guest);
+  run(guest, 2); // (runs on as the host)
+});
+
+test("three devices: partylive carries the raid; a guest's right answer hurts the boss on every screen", async () => {
+  const clock = { t: 100 };
+  const ids = ["p0", "p1", "p2"];
+  const ears = {}, queues = Object.fromEntries(ids.map((d) => [d, []]));
+  const links = {}, bs = {};
+  for (const d of ids) {
+    links[d] = partyLink({ me: d, host: "p0", members: ids.map((id) => ({ id, username: id })), kind: "raid", seed: 3, team: [genome(d.charCodeAt(1) * 5, "ember")], cards: 300,
+      transport: { send: (m) => { for (const o of ids) if (o !== d) queues[o].push(JSON.parse(JSON.stringify(m))); }, onMessage: (f) => { ears[d] = f; }, joined: () => true, close: () => {} },
+      engine: CB, makeMap: field, battleOpts: { boss: "mumbler" }, now: () => clock.t, rand: () => 0.5 });
+  }
+  const deliver = () => { for (const d of ids) for (const m of queues[d].splice(0)) ears[d](m); };
+  const all = Promise.all(ids.map((d) => links[d].connect()));
+  for (let i = 0; i < 6; i++) { deliver(); await Promise.resolve(); }
+  await all;
+  for (const d of ids) bs[d] = links[d].start({ ask: asker() });
+  bs.p0.nextBossAt = 1e9;
+  const tick = (secs) => { for (let t = 0; t < secs; t += DT) { clock.t += DT; for (const d of ids) { deliver(); links[d].engine.step(bs[d], DT); } } };
+  tick(0.5);
+  const f = current(bs.p0.byId.get("p2").inst, "me");
+  f.x = bs.p0.boss.x - 40; f.y = bs.p0.boss.y;
+  const full = bs.p0.boss.hp;
+  links.p2.engine.input(bs.p2, { attack: "tackle" });
+  tick(0.5);
+  const v = CB.view(bs.p2, "p2");
+  assert.ok(v.quiz && v.quiz.q.options[0] === "right", "p2 sees its own word");
+  links.p2.engine.answer(bs.p2, 0);
+  tick(2);
+  assert.ok(bs.p0.boss.hp < full, "the host's boss is hurt");
+  assert.equal(bs.p1.boss.hp, bs.p0.boss.hp, "p1 sees it");
+  assert.equal(bs.p2.boss.hp, bs.p0.boss.hp, "p2 sees it");
+  for (const d of ids) links[d].stop();
+});

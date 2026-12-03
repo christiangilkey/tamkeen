@@ -1,0 +1,521 @@
+// A live battle with up to 8 players against a raid boss (prototype "raid_live"; the owner, 2026-12-03: "the huge
+// battles will replace the current raid battles", "battles with up to 8 students at a time (only use larger maps)").
+// No screen code and no network: partylive.js carries it between devices, the battle screen draws view(b, id).
+//
+// How it is built, in plain words: every player gets an ordinary live battle of their own (livebattle.js, exactly as
+// gyms, ranked and friends use it), their creature against a stand-in for the boss. All of them share one arena and
+// one boss: before each player's battle moves on, its stand-in is put where the boss is with the boss's health, and
+// whatever that player's moves took off it comes off the real boss. So movement, moves, the ground, cooldowns, held
+// moves and the questions are the tuned ones, unchanged. What is new lives here: the boss itself (it walks after the
+// players and attacks with its own moves, raid.js BOSS_MOVES: a danger zone on the ground first, then it lands on
+// everyone inside), the dodge question for a player caught in it (right: half the hit), the clock, and the end.
+// A player in a question stands still while everyone else fights on (only their own battle waits).
+//
+//   const b = newCrowdBattle({ players: [{id, username, team, cards}], map, boss: "static", me, ask, rand })
+//   input(b, cmd, id)  answer(b, id, choice)  remoteAnswer(b, id, correct, fast)  step(b, dt) -> events
+//   view(b, id)  result(b, id)  removePlayer(b, id, why)  addPlayer(b, player)  movesOf(b, id)
+//   snapshot(b)  applySnapshot(b, state, myId)  takeOver(b)  glide(b, dt, myId)
+// Events carry `player` (whose battle it came from; "boss" for the boss's own).
+
+import * as LB from "./livebattle.js";
+import * as battlemap from "./battlemap.js";
+import { matchup } from "./data.js";
+import { RAID_TIME_S, RAID_BOSSES, WARN_S, bossDamage, bossGap, bossMove, dropped, nextBossMove, raidBoss, rejoined } from "./raid.js";
+
+export const LAG_S = 0.5;           // a player on another device: a little longer to answer (their verdict travels)
+export const SHOW_S = 0.5;          // a landed zone stays on screen this long
+export const WAVE_S = 0.8;          // a ring wave or a sweep runs this long after its warning
+export const BOSS_BODY = 30;        // px: players' creatures are kept this far from the boss's middle
+export const BOSS_REACH = 120;      // px: the boss walks until the player it is after is this close
+export const BOSS_SPEED = 0.55;     // the boss's walking speed, as a share of a creature's
+const REPLAN_S = 1;
+const MAX_ZONES = 24;
+
+const finite = (v) => typeof v === "number" && Number.isFinite(v);
+const isObj = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+const dist = (a, c) => Math.hypot(c.x - a.x, c.y - a.y);
+const unit = (dx, dy) => { const d = Math.hypot(dx, dy); return d > 1e-9 ? { x: dx / d, y: dy / d } : { x: 1, y: 0 }; };
+/** A question for a player on another device: only "right or wrong" comes back, so there is nothing to show here. */
+const farQuestion = () => ({ uid: null, prompt: "", sentence: "", options: ["", "", "", ""], answer: 0, reverse: false, far: true });
+
+// ---------- starting ----------
+/**
+ *   players  [{id, username, team (battle.fighters), cards, v2, auto}] in joining order (auto: played by the computer,
+ *            for tests and trials; its questions still open)
+ *   map      the arena (a larger map: battlemap.generateMap with its default size); boss: a raid.js RAID_BOSSES id
+ *   me       the player on this device (their own words: `ask`); the others' questions wait for a verdict
+ */
+export function newCrowdBattle({ players = [], map = null, seed = 1, boss = "mumbler", me = null, ask = null, rand = Math.random, v2 = false,
+  ground = battlemap, timeLimit = RAID_TIME_S, dodges = true, autoAnswer = null, mode = "raid" } = {}) {
+  const arena = map || ground.generateMap(seed >>> 0);
+  const shared = { ...arena, tiles: arena.tiles.slice(), under: Array.isArray(arena.under) ? arena.under.slice() : arena.under };
+  const master = raidBoss(RAID_BOSSES[boss] ? boss : "mumbler", players.map((p) => ({ cards: p.cards })));
+  const width = arena.width || arena.cols * LB.TILE, height = arena.height || arena.rows * LB.TILE;
+  const mid = ground.safeSpotNear ? ground.safeSpotNear(shared, width / 2, height / 2, { type: master.type, species: null }) : null;
+  Object.assign(master, { x: mid ? mid.x : width / 2, y: mid ? mid.y : height / 2, face: -1, act: null, path: null, replan: 0, target: null });
+  const b = {
+    mode, map: shared, width, height, rand, ground, time: 0, timeLimit, over: false, won: null, me, dodges, autoAnswer,
+    boss: master, zones: [], nextBossAt: 3, lastMove: null, seq: 0, quizzes: {}, players: [], byId: new Map(), ask,
+    v2: !!v2, rage: false, events: [],
+  };
+  players.slice(0, 8).forEach((p, i) => addFighter(b, p, i));
+  return b;
+}
+
+function addFighter(b, p, i) {
+  const own = p.id === b.me;
+  const inst = LB.newLiveBattle({
+    mine: Array.isArray(p.team) && p.team.length ? p.team : [], theirs: [standIn(b.boss)], map: b.map, mode: "raid", wordMode: "alltime",
+    cards: { me: p.cards || 0 }, ask: own ? b.ask : farQuestion, rand: b.rand, ground: b.ground, remote: true, race: false, aimMoment: false,
+    v2: b.v2 && p.v2 !== false, quizSeconds: own ? LB.QUIZ_S : LB.QUIZ_S + LAG_S, auto: !!p.auto,
+  });
+  inst.map = b.map; // (one arena for everyone: a move that repaints the ground repaints it for all)
+  const proxy = inst.theirs[0];
+  proxy.noGround = true;
+  proxy.boss = true;
+  const f = LB.current(inst, "me");
+  const at = startFor(b, inst, i);
+  Object.assign(f, { x: at.x, y: at.y });
+  const player = { id: p.id, username: String(p.username || "").slice(0, 40), cards: p.cards || 0, inst, out: false, down: false, auto: !!p.auto,
+                   dodge: null, qid: 0, taken: null, dodged: { right: 0, wrong: 0 } };
+  b.players.push(player);
+  b.byId.set(p.id, player);
+  return player;
+}
+/** The stand-in for the boss in a player's own battle (never moves by itself, never attacks there). */
+function standIn(boss) {
+  return { name: boss.id, type: boss.type, max: boss.max, hp: boss.hp, atk: boss.atk, def: boss.def, spd: boss.spd, moves: ["tackle"], look: { species: null } };
+}
+/** Where player i starts: round the two sides' starts, alternately, a little apart. */
+function startFor(b, inst, i) {
+  const s = i % 2 === 0 ? inst.starts.me : inst.starts.foe;
+  const k = Math.floor(i / 2);
+  const x = s.x + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 24, y = s.y + ((k % 3) - 1) * 20;
+  const p = b.ground.safeSpotNear ? b.ground.safeSpotNear(b.map, x, y, { type: LB.current(inst, "me").type, species: LB.current(inst, "me").species }) : null;
+  return p || s;
+}
+
+const live = (b) => b.players.filter((p) => !p.out && !p.down);
+const tag = (events, player) => events.map((e) => ({ ...e, player }));
+
+// ---------- the players' controls and answers ----------
+export function input(b, cmd = {}, id = b.me) {
+  const p = b.byId.get(id);
+  if (!p || p.out || p.down || b.over) return;
+  LB.input(p.inst, cmd, "me");
+}
+export const movesOf = (b, id) => { const p = b.byId.get(id); return p ? LB.current(p.inst, "me").moves.slice() : []; };
+
+/** This device's player answers (an attack question or a dodge question). */
+export function answer(b, id, choice) {
+  const p = b.byId.get(id);
+  if (!p || b.over) return [];
+  if (p.dodge) return settleDodge(b, p, p.dodge.q && Number.isInteger(choice) && choice === p.dodge.q.answer, choice);
+  return syncQuiz(b, p, tag(LB.answer(p.inst, choice), p.id));
+}
+/** Another device's verdict for its player's open question. */
+export function remoteAnswer(b, id, correct, fast = false) {
+  const p = b.byId.get(id);
+  if (!p || b.over) return [];
+  if (p.dodge) return settleDodge(b, p, !!correct, null);
+  const q = p.inst.quiz;
+  if (!q) return [];
+  return syncQuiz(b, p, tag(LB.answer(p.inst, correct ? q.q.answer : (q.q.answer + 1) % Math.max(2, q.q.options.length)), p.id));
+}
+
+// ---------- the boss ----------
+function bossThink(b, h, events) {
+  const boss = b.boss;
+  if (boss.act && (boss.act.t += h) >= boss.act.dur) boss.act = null;
+  const alive = live(b).map((p) => ({ p, f: LB.current(p.inst, "me") })).filter((x) => x.f && !x.f.fainted);
+  if (!alive.length) return;
+  // Walk after the nearest player, slowly; stop when close enough to reach them.
+  boss.replan -= h;
+  if (boss.replan <= 0 || !boss.target || !b.byId.get(boss.target) || b.byId.get(boss.target).out) {
+    boss.replan = REPLAN_S;
+    alive.sort((a, c) => dist(boss, a.f) - dist(boss, c.f));
+    boss.target = alive[0].p.id;
+    const f = alive[0].f;
+    boss.path = dist(boss, f) > BOSS_REACH ? (b.ground.findPath(b.map, { x: boss.x, y: boss.y }, { x: f.x, y: f.y }, { type: boss.type, species: null }) || null) : null;
+  }
+  if (boss.path && boss.path.length && !boss.act) {
+    const to = boss.path[0];
+    const top = LB.speedOf(boss.spd) * BOSS_SPEED * h;
+    const d = dist(boss, to);
+    if (d <= top) { boss.x = to.x; boss.y = to.y; boss.path.shift(); } else { const u = unit(to.x - boss.x, to.y - boss.y); boss.x += u.x * top; boss.y += u.y * top; }
+    if (Math.abs(to.x - boss.x) > 1) boss.face = to.x < boss.x ? -1 : 1;
+    const target = b.byId.get(boss.target);
+    if (target && dist(boss, LB.current(target.inst, "me")) <= BOSS_REACH) boss.path = null;
+  }
+  // Its next attack
+  if (b.time >= b.nextBossAt && !b.zones.some((z) => !z.landed)) {
+    const move = nextBossMove(boss, b.rand, b.lastMove);
+    b.lastMove = move;
+    b.nextBossAt = b.time + ((bossMove(move) || {}).warn || WARN_S) + bossGap(boss, b.rand, live(b).length);
+    events.push(...openZones(b, move));
+  }
+}
+
+/** The danger zones of a boss move, shown WARN_S before they land. */
+function openZones(b, moveId) {
+  const m = bossMove(moveId);
+  if (!m) return [];
+  const boss = b.boss;
+  const z = m.zone;
+  const targets = live(b).map((p) => ({ id: p.id, f: LB.current(p.inst, "me") })).filter((x) => x.f && !x.f.fainted);
+  if (!targets.length) return [];
+  const main = targets.find((t) => t.id === boss.target) || targets[0];
+  const base = { move: m.id, element: m.element, kind: z.kind, t: 0, warn: m.warn || WARN_S, landed: false, hit: [] };
+  const zones = [];
+  const put = (o) => zones.push({ ...base, id: ++b.seq, ...o });
+  const dirTo = (f) => unit(f.x - boss.x, f.y - boss.y);
+  switch (z.kind) {
+    case "circle":
+      if (z.at === "each") for (const t of targets) put({ kind: "circle", x: t.f.x, y: t.f.y, r: z.r, follow: m.homing ? t.id : null });
+      else put({ kind: "circle", x: z.at === "boss" ? boss.x : main.f.x, y: z.at === "boss" ? boss.y : main.f.y, r: z.r });
+      break;
+    case "circles": {
+      const spots = [];
+      for (const t of targets) if (spots.length < z.n) spots.push({ x: t.f.x, y: t.f.y });
+      while (spots.length < z.n) {
+        const c = z.spread ? boss : targets[Math.floor(b.rand() * targets.length)].f;
+        const a = b.rand() * Math.PI * 2, r = (z.spread ? 60 : 30) + b.rand() * (z.spread ? 160 : 60);
+        spots.push({ x: clamp(c.x + Math.cos(a) * r, 8, b.width - 8), y: clamp(c.y + Math.sin(a) * r, 8, b.height - 8) });
+      }
+      for (const s of spots) put({ kind: "circle", x: s.x, y: s.y, r: z.r });
+      break;
+    }
+    case "ring": put({ kind: "ring", x: boss.x, y: boss.y, r0: z.r0, r1: z.r1, gap: z.gap, gapAt: Math.atan2(main.f.y - boss.y, main.f.x - boss.x) + Math.PI * (0.5 + b.rand()) }); break;
+    case "line": { const d = dirTo(main.f); put({ kind: "line", x: boss.x, y: boss.y, dx: d.x, dy: d.y, w: z.w, len: z.len }); break; }
+    case "cone": { const d = dirTo(main.f); put({ kind: "cone", x: boss.x, y: boss.y, dx: d.x, dy: d.y, half: (z.deg * Math.PI) / 180, r: z.r }); break; }
+    case "sweep": { const d = dirTo(main.f); put({ kind: "sweep", x: boss.x, y: boss.y, a0: Math.atan2(d.y, d.x), turn: ((z.turn * Math.PI) / 180) * (b.rand() < 0.5 ? 1 : -1), w: z.w, len: z.len }); break; }
+    case "safe": { // the one clear spot: near the middle of the players, so everyone can reach it in the warning's time
+      const c = { x: targets.reduce((t, x) => t + x.f.x, 0) / targets.length, y: targets.reduce((t, x) => t + x.f.y, 0) / targets.length };
+      const at = b.ground.safeSpotNear ? b.ground.safeSpotNear(b.map, c.x, c.y, { type: main.f.type, species: main.f.species }) : null;
+      put({ kind: "safe", x: at ? at.x : c.x, y: at ? at.y - 4 : c.y, r: z.r }); break; }
+    default: break;
+  }
+  b.zones.push(...zones);
+  if (b.zones.length > MAX_ZONES) b.zones.splice(0, b.zones.length - MAX_ZONES);
+  boss.act = { kind: "attack", t: 0, dur: (m.warn || WARN_S) + 0.3, move: m.id };
+  if (m.dark) b.dark = b.time + (m.warn || WARN_S) + WAVE_S + 1;
+  return [{ kind: "boss-move", player: "boss", move: m.id, x: boss.x, y: boss.y, zones: zones.length }];
+}
+
+/** Is this creature inside the zone now? (`f.y - 4`: the middle of its body, as the battles hit it) */
+function inside(z, f, b) {
+  const x = f.x, y = f.y - 4;
+  const dx = x - z.x, dy = y - z.y;
+  switch (z.kind) {
+    case "circle": return Math.hypot(dx, dy) <= z.r + 8;
+    case "safe": return Math.hypot(dx, dy) > z.r - 6;
+    case "line": { const along = dx * z.dx + dy * z.dy, across = Math.abs(dx * z.dy - dy * z.dx); return along >= -8 && along <= z.len && across <= z.w / 2 + 8; }
+    case "cone": { const d = Math.hypot(dx, dy); if (d > z.r + 8) return false; const a = Math.acos(clamp((dx * z.dx + dy * z.dy) / Math.max(1e-6, d), -1, 1)); return d < 14 || a <= z.half; }
+    case "ring": {
+      const k = clamp((z.t - z.warn) / WAVE_S, 0, 1), r = z.r0 + (z.r1 - z.r0) * k, d = Math.hypot(dx, dy);
+      if (Math.abs(d - r) > 12) return false;
+      if (!z.gap) return true;
+      const off = Math.abs(((Math.atan2(dy, dx) - z.gapAt + 3 * Math.PI) % (2 * Math.PI)) - Math.PI);
+      return off * Math.max(d, 1) > z.gap / 2;
+    }
+    case "sweep": {
+      const k = clamp((z.t - z.warn) / WAVE_S, 0, 1), a = z.a0 + z.turn * k;
+      const ux = Math.cos(a), uy = Math.sin(a), along = dx * ux + dy * uy, across = Math.abs(dx * uy - dy * ux);
+      return along >= 0 && along <= z.len && across <= z.w / 2 + 8;
+    }
+    default: return false;
+  }
+  // (b is for zones that may later depend on the arena)
+}
+
+/** Players played by the computer (tests, trials) step out of a danger zone before it lands, as a person would. */
+function autoDodge(b) {
+  for (const p of live(b)) {
+    if (!p.auto) continue;
+    const f = LB.current(p.inst, "me");
+    if (!f || f.fainted) continue;
+    const z = b.zones.find((x) => !x.landed && x.t > (x.follow ? x.warn * 0.6 : 0.2) && (x.kind === "ring" || x.kind === "sweep" ? false : inside(x, f, b)));
+    if (!z || p.dodgingFrom === z.id) continue;
+    p.dodgingFrom = z.id;
+    let to;
+    if (z.kind === "safe") to = { x: z.x, y: z.y };
+    else if (z.kind === "line" || z.kind === "cone") to = { x: f.x - z.dy * 60, y: f.y + z.dx * 60 };
+    else { const u = unit(f.x - z.x, f.y - z.y); to = { x: z.x + u.x * (z.r + 30), y: z.y + u.y * (z.r + 30) }; }
+    LB.input(p.inst, { goTo: { x: clamp(to.x, 8, b.width - 8), y: clamp(to.y, 8, b.height - 8) } }, "me");
+  }
+}
+
+function zonesTick(b, h, events) {
+  for (const z of b.zones) {
+    z.t += h;
+    if (z.follow && z.t < z.warn * 0.6) { const p = b.byId.get(z.follow); const f = p && LB.current(p.inst, "me"); if (f && !f.fainted) { z.x = f.x; z.y = f.y - 4; } }
+    const waves = z.kind === "ring" || z.kind === "sweep";
+    if (z.t < z.warn) continue;
+    if (!z.landed) {
+      z.landed = true;
+      const m = bossMove(z.move);
+      if (m && m.blink && z === b.zones.find((x) => x.move === z.move && x.landed)) { b.boss.x = z.x; b.boss.y = z.y + 4; b.boss.path = null; }
+      events.push({ kind: "zone", player: "boss", id: z.id, move: z.move, x: z.x, y: z.y });
+    }
+    if (z.t > z.warn + (waves ? WAVE_S : 0.05)) continue; // (an area lands once; a wave keeps catching whoever it meets while it runs)
+    for (const p of live(b)) {
+      if (z.hit.includes(p.id)) continue;
+      const f = LB.current(p.inst, "me");
+      if (!f || f.fainted || f.grace > 0 || f.air || f.under) continue;
+      if (!inside(z, f, b)) continue;
+      z.hit.push(p.id);
+      events.push(...caught(b, p, z));
+    }
+  }
+  b.zones = b.zones.filter((z) => z.t < z.warn + (z.kind === "ring" || z.kind === "sweep" ? WAVE_S : 0) + SHOW_S);
+}
+
+/** A player's creature is caught by a boss move: a dodge question (right: half the hit), or the hit at once. */
+function caught(b, p, z) {
+  const m = bossMove(z.move);
+  const f = LB.current(p.inst, "me");
+  const dmg = bossDamage(m, b.boss, f, matchup(m.element, f.type));
+  const own = p.id === b.me;
+  const busy = p.dodge || p.inst.quiz;
+  const q = !busy && b.dodges ? (own ? (b.ask ? b.ask(m.id, p.inst) : null) : farQuestion()) : null;
+  if (q && Array.isArray(q.options) && q.options.length) {
+    p.dodge = { id: ++b.seq, move: m.id, dmg, then: m.then || null, element: m.element, q, timeLeft: own ? LB.QUIZ_S : LB.QUIZ_S + LAG_S, total: own ? LB.QUIZ_S : LB.QUIZ_S + LAG_S, dir: unit(f.x - z.x, f.y - z.y) };
+    b.quizzes[p.id] = { id: p.dodge.id, move: m.id, role: "dodge" };
+    return [{ kind: "quiz", player: p.id, role: "dodge", move: m.id, x: f.x, y: f.y }];
+  }
+  return tag(LB.hurtFrom(p.inst, "me", dmg, { then: m.then || null, move: m.id, element: m.element, dir: unit(f.x - z.x, f.y - z.y) }), p.id);
+}
+function settleDodge(b, p, correct, choice) {
+  const d = p.dodge;
+  p.dodge = null;
+  delete b.quizzes[p.id];
+  if (correct) p.dodged.right++; else p.dodged.wrong++;
+  const f = LB.current(p.inst, "me");
+  const ev = [{ kind: "answer", player: p.id, role: "dodge", dodge: true, move: d.move, uid: d.q.uid, correct, fast: false, choice, right: d.q.answer, x: f.x, y: f.y }];
+  ev.push(...tag(LB.hurtFrom(p.inst, "me", correct ? d.dmg / 2 : d.dmg, { then: correct ? null : d.then, move: d.move, element: d.element, dir: d.dir }), p.id).map((e) => (correct ? { ...e, half: true } : e)));
+  return ev;
+}
+/** Number each player's attack question once, for the other devices (partylive.js reads b.quizzes). */
+function syncQuiz(b, p, events) {
+  const q = p.inst.quiz;
+  if (p.dodge) b.quizzes[p.id] = { id: p.dodge.id, move: p.dodge.move, role: "dodge" };
+  else if (q) { if (!q.qid) q.qid = ++b.seq; b.quizzes[p.id] = { id: q.qid, move: q.move, role: "attack" }; }
+  else delete b.quizzes[p.id];
+  return events;
+}
+
+// ---------- the clock ----------
+export function step(b, dt) {
+  const h = clamp(Number(dt) || 0, 0, 0.25);
+  const events = [];
+  if (b.over) { for (const p of b.players) LB.step(p.inst, h); if (b.boss.act) b.boss.act.t += h; return events; }
+  b.time += h;
+  bossThink(b, h, events);
+  autoDodge(b);
+  zonesTick(b, h, events);
+  const boss = b.boss;
+  for (const p of b.players) {
+    if (p.out) continue;
+    if (p.dodge) { // this player's world waits for their answer
+      p.dodge.timeLeft -= h;
+      if (p.dodge.timeLeft <= 0) events.push(...settleDodge(b, p, false, null));
+      continue;
+    }
+    if (p.down) { LB.step(p.inst, h); continue; }
+    const s = p.inst.theirs[0];
+    Object.assign(s, { x: boss.x, y: boss.y, vx: 0, vy: 0, hp: boss.hp, max: boss.max, fainted: boss.hp <= 0, face: boss.face });
+    const before = s.hp;
+    const ev = tag(LB.step(p.inst, h), p.id);
+    const taken = before - s.hp;
+    if (taken > 0) { boss.hp = Math.max(0, boss.hp - taken); boss.hurt = { t: 0 }; }
+    if (b.autoAnswer && p.inst.quiz && !p.inst.quiz.asked) { p.inst.quiz.asked = true; p.autoAt = b.time + b.autoAnswer.delay; }
+    if (b.autoAnswer && p.inst.quiz && b.time >= p.autoAt) ev.push(...tag(LB.answer(p.inst, b.rand() < b.autoAnswer.right ? p.inst.quiz.q.answer : null), p.id));
+    syncQuiz(b, p, ev);
+    keepApart(b, p);
+    events.push(...ev.filter((e) => e.kind !== "end"));
+    if (p.inst.over && !p.inst.won && !p.down) { p.down = true; events.push({ kind: "down", player: p.id }); }
+    if (boss.hp <= 0) break;
+  }
+  if (b.autoAnswer) for (const p of b.players) if (p.dodge && !p.dodge.auto) { p.dodge.auto = true; p.dodge.timeLeft = Math.min(p.dodge.timeLeft, b.autoAnswer.delay + 0.01); if (b.rand() < b.autoAnswer.right) events.push(...settleDodge(b, p, true, p.dodge.q.answer)); }
+  if (boss.hurt && (boss.hurt.t += h) > 0.3) boss.hurt = null;
+  b.rage = boss.hp <= boss.max * 0.5;
+  if (boss.hp <= 0) end(b, true, events);
+  else if (!live(b).length && b.players.length) end(b, false, events);
+  else if (b.time >= b.timeLimit) end(b, false, events, "time");
+  return events;
+}
+function end(b, won, events, why = null) {
+  b.over = true;
+  b.won = won;
+  b.zones = b.zones.filter((z) => z.landed);
+  for (const p of b.players) {
+    if (p.dodge) { p.dodge = null; delete b.quizzes[p.id]; }
+    p.inst.quiz = null;
+    p.inst.over = true;
+    p.inst.won = won;
+    delete b.quizzes[p.id];
+  }
+  if (won) b.boss.act = { kind: "faint", t: 0, dur: 1.2 };
+  events.push({ kind: "end", won, why, player: "boss" });
+}
+/** The boss is big: a creature that walks into it is pushed back out round it. */
+function keepApart(b, p) {
+  const f = LB.current(p.inst, "me");
+  if (!f || f.fainted || f.air || f.under) return;
+  const d = dist(b.boss, f);
+  if (d >= BOSS_BODY) return;
+  const u = unit(f.x - b.boss.x, f.y - b.boss.y);
+  const x = b.boss.x + u.x * BOSS_BODY, y = b.boss.y + u.y * BOSS_BODY;
+  if (b.ground.canStand(b.map, x, y, { type: f.type, species: f.species })) { f.x = x; f.y = y; }
+}
+
+// ---------- someone leaves, or comes back ----------
+export function removePlayer(b, id, why = "dropped") {
+  const p = b.byId.get(id);
+  if (!p || p.out) return [];
+  const before = b.players.filter((x) => !x.out).map((x) => x.cards);
+  p.out = true;
+  p.dodge = null;
+  p.inst.quiz = null;
+  delete b.quizzes[id];
+  if (!b.over && before.length > 1) p.taken = dropped(b.boss, p.cards, before);
+  return [{ kind: "left", player: id, why }];
+}
+export function addPlayer(b, player) {
+  const p = b.byId.get(player && player.id);
+  if (!p || !p.out || b.over) return [];
+  p.out = false;
+  rejoined(b.boss, p.taken);
+  p.taken = null;
+  return [{ kind: "back", player: p.id }];
+}
+
+// ---------- what the screen draws ----------
+function bossView(b) {
+  const s = b.boss;
+  return { boss: true, id: s.id, type: s.type, x: s.x, y: s.y, face: s.face, hp: s.hp, max: s.max, rage: !!b.rage, name: s.id,
+           act: s.act ? { kind: s.act.kind, t: Math.min(1, s.act.t / s.act.dur), move: s.act.move || null } : null, hurt: !!s.hurt,
+           moving: !!(s.path && s.path.length && !s.act), fainted: s.hp <= 0 };
+}
+function allyView(p) {
+  const f = LB.current(p.inst, "me");
+  return { id: p.id, username: p.username, x: f.x, y: f.y, face: f.face, look: f.look, type: f.type, species: f.species, hp: f.hp, max: f.max,
+           moving: !f.fainted && (f.speed || 0) > 5, act: f.act ? { kind: f.act.kind, t: Math.min(1, f.act.t / f.act.dur) } : null,
+           fainted: f.fainted, down: p.down, out: p.out, asking: !!(p.dodge || p.inst.quiz) };
+}
+const zoneView = (z) => ({ ...z, hit: undefined, follow: undefined, warnT: Math.min(1, z.t / z.warn), landed: z.t >= z.warn });
+
+/** Everything player `id`'s screen draws: their own battle's view, with the real boss as the rival, the other
+ * players' creatures, the danger zones, and the raid's numbers. (A device that isn't fighting: the first player's.) */
+export function view(b, id = b.me) {
+  const p = b.byId.get(id) || b.players[0];
+  const v = LB.view(p.inst);
+  v.foe = { ...v.foe, ...bossView(b) };
+  v.boss = bossView(b);
+  v.allies = b.players.filter((x) => x !== p).map(allyView);
+  v.zones = b.zones.map(zoneView);
+  v.raid = { boss: b.boss.id, hp: b.boss.hp, max: b.boss.max, rage: !!b.rage, timeLeft: Math.max(0, b.timeLimit - b.time), dark: (b.dark || 0) > b.time,
+             players: b.players.map((x) => ({ id: x.id, username: x.username, down: x.down, out: x.out, me: x === p })) };
+  v.over = b.over;
+  v.won = b.won;
+  if (p.dodge) v.quiz = { side: "foe", dodge: true, move: p.dodge.move, q: p.dodge.q, timeLeft: p.dodge.timeLeft, total: p.dodge.total };
+  else if (b.quizzes[p.id] && b.quizzes[p.id].q) v.quiz = { side: "me", move: b.quizzes[p.id].move, q: b.quizzes[p.id].q, timeLeft: b.quizzes[p.id].timeLeft, total: b.quizzes[p.id].total, dodge: b.quizzes[p.id].role === "dodge" };
+  return v;
+}
+
+/** For rules.finishBattle: as any live battle's result, mode "raid" (no rating), with the dodges counted in. */
+export function result(b, id = b.me) {
+  const p = b.byId.get(id);
+  const r = p ? LB.battleResult(p.inst) : { mode: "raid" };
+  const a = p ? p.inst.answers : { right: 0, wrong: 0 };
+  return { ...r, mode: "raid", won: !!b.won, boss: b.boss.id, right: (a.right || 0) + (p ? p.dodged.right : 0), wrong: (a.wrong || 0) + (p ? p.dodged.wrong : 0) };
+}
+
+// ---------- across the network (partylive.js) ----------
+// A creature's fixed parts are made the same on every device from the same checked team; the rest is sent.
+const FIXED = new Set(["side", "index", "name", "look", "type", "species", "moves", "atk", "def", "spd", "hungry"]);
+const FX_KEYS = ["id", "kind", "form", "side", "move", "element", "x", "y", "dx", "dy", "r", "blast", "len", "half", "width", "warn", "t", "landed", "done", "speed", "turn"];
+const ZONE_KEYS = ["id", "move", "element", "kind", "t", "warn", "landed", "x", "y", "r", "r0", "r1", "gap", "gapAt", "dx", "dy", "w", "len", "half", "a0", "turn"];
+const BOSS_KEYS = ["x", "y", "face", "hp", "max"];
+const round = (v) => (finite(v) ? Math.round(v * 100) / 100 : v);
+
+export function snapshot(b) {
+  const pick = (o, keys) => { const out = {}; for (const k of keys) if (o[k] !== undefined) out[k] = round(o[k]); return out; };
+  const players = {};
+  for (const p of b.players) {
+    const f = LB.current(p.inst, "me");
+    const lf = {};
+    for (const k of Object.keys(f)) if (!FIXED.has(k)) lf[k] = f[k];
+    players[p.id] = { i: p.inst.me, f: lf, bench: p.inst.mine.map((x) => ({ hp: x.hp, max: x.max, fainted: !!x.fainted })), down: p.down, out: p.out,
+                      combo: p.inst.combo, fx: p.inst.fx.slice(-40).map((x) => pick(x, FX_KEYS)), asking: !!(p.dodge || p.inst.quiz) };
+  }
+  return { time: round(b.time), over: b.over, won: b.won, rage: b.rage, dark: b.dark || 0, nextBossAt: b.nextBossAt, lastMove: b.lastMove,
+           boss: { ...pick(b.boss, BOSS_KEYS), act: b.boss.act ? { kind: b.boss.act.kind, t: round(b.boss.act.t), dur: b.boss.act.dur, move: b.boss.act.move || null } : null, hurt: !!b.boss.hurt },
+           zones: b.zones.map((z) => pick(z, ZONE_KEYS)), players, tiles: b.mapChanged ? b.map.tiles.slice() : null };
+}
+
+/** The host's picture, on a guest: every number checked before use; a bad one throws and the picture is skipped. */
+export function applySnapshot(b, s, myId = b.me) {
+  if (!isObj(s) || !finite(s.time)) throw new Error("bad_picture");
+  b.time = s.time;
+  b.over = s.over === true;
+  b.won = s.won === true ? true : s.won === false ? false : null;
+  b.rage = s.rage === true;
+  b.dark = finite(s.dark) ? s.dark : 0;
+  if (finite(s.nextBossAt)) b.nextBossAt = s.nextBossAt;
+  if (typeof s.lastMove === "string" && bossMove(s.lastMove)) b.lastMove = s.lastMove;
+  if (isObj(s.boss)) {
+    for (const k of BOSS_KEYS) if (finite(s.boss[k])) b.boss[k] = k === "x" ? clamp(s.boss[k], 0, b.width) : k === "y" ? clamp(s.boss[k], 0, b.height) : s.boss[k];
+    b.boss.hp = clamp(b.boss.hp, 0, b.boss.max);
+    const a = s.boss.act;
+    b.boss.act = isObj(a) && (a.kind === "attack" || a.kind === "faint") && finite(a.t) && finite(a.dur) ? { kind: a.kind, t: a.t, dur: clamp(a.dur, 0.1, 5), move: typeof a.move === "string" && bossMove(a.move) ? a.move : null } : null;
+    b.boss.hurt = s.boss.hurt === true ? { t: 0 } : null;
+  }
+  if (Array.isArray(s.zones)) b.zones = s.zones.slice(0, MAX_ZONES).filter((z) => isObj(z) && bossMove(z.move) && finite(z.x) && finite(z.y) && finite(z.t) && finite(z.warn))
+    .map((z) => { const o = { hit: [] }; for (const k of ZONE_KEYS) if (z[k] !== undefined && (typeof z[k] !== "number" || finite(z[k]))) o[k] = z[k]; o.kind = ["circle", "ring", "line", "cone", "sweep", "safe"].includes(z.kind) ? z.kind : "circle"; return o; });
+  if (isObj(s.players)) for (const p of b.players) {
+    const x = s.players[p.id];
+    if (!isObj(x)) continue;
+    p.down = x.down === true;
+    p.out = x.out === true;
+    if (Number.isInteger(x.i) && x.i >= 0 && x.i < p.inst.mine.length) p.inst.me = x.i;
+    if (Array.isArray(x.bench)) p.inst.mine.forEach((f, i) => { const y = x.bench[i]; if (isObj(y) && finite(y.hp)) { f.hp = clamp(y.hp, 0, f.max * 2); f.fainted = !!y.fainted; if (finite(y.max) && y.max > 0) f.max = y.max; } });
+    const f = LB.current(p.inst, "me");
+    if (isObj(x.f) && finite(x.f.x) && finite(x.f.y)) {
+      const to = { x: clamp(x.f.x, 0, b.width), y: clamp(x.f.y, 0, b.height) };
+      for (const [k, v] of Object.entries(x.f)) if (!FIXED.has(k) && k !== "x" && k !== "y") f[k] = v;
+      p.glide = { x: to.x, y: to.y };
+      if (!finite(f.x) || dist(f, to) > 64) { f.x = to.x; f.y = to.y; }
+    }
+    p.inst.combo = Number.isInteger(x.combo) ? clamp(x.combo, 0, 9) : 0;
+    if (Array.isArray(x.fx)) p.inst.fx = x.fx.slice(0, 40).filter((q) => isObj(q) && finite(q.x) && finite(q.y));
+    if (p.id !== myId) p.asking = x.asking === true;
+  }
+  if (Array.isArray(s.tiles) && s.tiles.length === b.map.tiles.length) b.map.tiles.splice(0, b.map.tiles.length, ...s.tiles);
+  for (const p of b.players) { p.inst.over = b.over; if (b.over) p.inst.won = b.won; }
+}
+
+/** Between pictures on a guest: creatures glide to where the host has them, zones and shots move on. */
+export function glide(b, dt, myId = b.me) {
+  const h = clamp(Number(dt) || 0, 0, 0.1);
+  const k = 1 - Math.exp(-h * 12);
+  for (const p of b.players) {
+    const f = LB.current(p.inst, "me");
+    if (p.glide && f) { f.x += (p.glide.x - f.x) * k; f.y += (p.glide.y - f.y) * k; }
+    if (f && f.act) f.act.t = Math.min(f.act.dur, f.act.t + h);
+    for (const q of p.inst.fx) { if (finite(q.t)) q.t += h; if (q.kind === "projectile" && finite(q.speed) && finite(q.dx) && finite(q.dy)) { q.x += q.dx * q.speed * h; q.y += q.dy * q.speed * h; } }
+  }
+  for (const z of b.zones) z.t += h;
+  if (b.boss.act) b.boss.act.t += h;
+  b.time += h;
+}
+
+/** A guest's copy, filled from pictures, runs on as the host (the old host is gone). */
+export function takeOver(b) {
+  b.nextBossAt = Math.max(b.nextBossAt || 0, b.time + 1.5);
+  b.boss.path = null;
+  b.boss.replan = 0;
+  for (const p of b.players) { p.glide = null; p.inst.quiz = null; p.dodge = null; }
+  b.quizzes = {};
+}

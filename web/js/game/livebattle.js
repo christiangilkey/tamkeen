@@ -853,6 +853,25 @@ function faint(b, d, events) {
   events.push({ kind: "end", won: b.won });
 }
 
+/**
+ * Damage from outside this battle (a raid boss's move, crowdbattle.js) to `side`'s creature now out: `dmg` health, then
+ * a stagger, and `then` ("slow" | "stun") if given; it faints at 0 as from any hit. Returns the events.
+ */
+export function hurtFrom(b, side, dmg, { then = null, move = null, element = null, dir = null } = {}) {
+  const events = [];
+  const d = current(b, side);
+  if (b.over || !d || d.fainted) return events;
+  const amount = Math.max(1, Math.round(Number(dmg) || 0));
+  d.hp = Math.max(0, d.hp - amount);
+  d.act = { kind: "hurt", t: 0, dur: 0.35 };
+  if (dir) { d.vx += dir.x * KNOCK; d.vy += dir.y * KNOCK; }
+  if (then === "slow") d.slow = Math.max(d.slow, SLOW_S);
+  if (then === "stun") d.stun = Math.max(d.stun, STUN_S);
+  events.push({ kind: "hit", side: other(side), target: side, move, element: element || "plain", mult: 1, dmg: amount, hp: d.hp, x: d.x, y: d.y, boss: true });
+  if (d.hp <= 0) faint(b, d, events);
+  return events;
+}
+
 function swapIn(b, side, events) {
   b.swap[side] = null;
   if (side === "me") b.me++; else b.foe++;
@@ -1247,7 +1266,7 @@ function traps(b, events) {
   b.spikesUp = up;
   for (const side of SIDES) {
     const f = current(b, side);
-    if (b.over || f.fainted || f.grace > 0 || away(f)) continue;
+    if (b.over || f.fainted || f.grace > 0 || away(f) || f.noGround) continue;
     if (rising) {
       const g = groundAt(b, f);
       if (g.spikes > 0) {
@@ -1320,7 +1339,7 @@ export function spendHint(b) {
 }
 
 function groundTick(b, f, h, events) {
-  if (f.fainted || b.over || away(f)) return;
+  if (f.fainted || b.over || away(f) || f.noGround) return; // (noGround: a raid boss, crowdbattle.js)
   f.tick += h;
   if (f.tick < 1) return;
   f.tick -= 1;
