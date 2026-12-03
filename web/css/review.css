@@ -141,12 +141,21 @@ body.rv-open { overflow: hidden; }
    the table slowly and without a pause. They turn at different speeds and in opposite directions,
    and swell and shrink at a third and fourth, so the picture never visibly repeats. Standing
    still (before the first frame, or for someone who has asked for less motion) they sit in
-   opposite corners. */
+   opposite corners.
+   Each light is a circle 60vmax across blurred by 70px, drawn as that already: a radial gradient whose edge follows the
+   blur's own fall-off (half strength on the circle's edge, nothing 3 blurs = 210px beyond it), on a box 210px bigger
+   all round. Safari redrew a real blur filter (filter: blur) on every frame of the turning, which made the farm and
+   the pond lag beside the cards; a gradient is drawn once and only turned. --blob: the light's colour (r, g, b). */
 .rv-bg::before, .rv-bg::after {
-  content: ""; position: absolute; width: 60vmax; height: 60vmax; border-radius: 50%; corner-shape: round; filter: blur(70px); opacity: .5; will-change: transform;
+  content: ""; position: absolute; width: calc(60vmax + 420px); height: calc(60vmax + 420px); opacity: .5; will-change: transform;
+  background: radial-gradient(closest-side, rgb(var(--blob)) calc(30vmax - 210px), rgba(var(--blob), .994) calc(30vmax - 175px), rgba(var(--blob), .977) calc(30vmax - 140px),
+    rgba(var(--blob), .933) calc(30vmax - 105px), rgba(var(--blob), .841) calc(30vmax - 70px), rgba(var(--blob), .691) calc(30vmax - 35px), rgba(var(--blob), .5) 30vmax,
+    rgba(var(--blob), .309) calc(30vmax + 35px), rgba(var(--blob), .159) calc(30vmax + 70px), rgba(var(--blob), .067) calc(30vmax + 105px),
+    rgba(var(--blob), .023) calc(30vmax + 140px), rgba(var(--blob), .006) calc(30vmax + 175px), rgba(var(--blob), 0) calc(30vmax + 210px));
 }
-.rv-bg::before { left: -22vmax; top: -24vmax; background: #7a1f73; transform-origin: 95% 90%; animation: rv-orbit 36s linear infinite, rv-swell 11s ease-in-out infinite alternate; }
-.rv-bg::after { right: -24vmax; bottom: -26vmax; background: #14b3c4; transform-origin: 10% 5%; animation: rv-orbit 47s linear infinite reverse, rv-swell 15s ease-in-out infinite alternate; }
+/* (the same points as the 60vmax circle had: its corner and the point it turns round, 95% 90% and 10% 5% of it) */
+.rv-bg::before { --blob: 122, 31, 115; left: calc(-22vmax - 210px); top: calc(-24vmax - 210px); transform-origin: calc(57vmax + 210px) calc(54vmax + 210px); animation: rv-orbit 36s linear infinite, rv-swell 11s ease-in-out infinite alternate; }
+.rv-bg::after { --blob: 20, 179, 196; right: calc(-24vmax - 210px); bottom: calc(-26vmax - 210px); transform-origin: calc(6vmax + 210px) calc(3vmax + 210px); animation: rv-orbit 47s linear infinite reverse, rv-swell 15s ease-in-out infinite alternate; }
 @keyframes rv-orbit { to { transform: rotate(360deg); } }
 @keyframes rv-swell { to { scale: 1.2; } }
 /* Dragging the card towards an answer warms the whole table to that answer's colour. */
@@ -702,8 +711,8 @@ body.rv-open { overflow: hidden; }
 .rv-streak.golden span { color: #2b1a00; }
 @media (max-width: 420px) { .rv-top .rv-streak { padding: 3px 8px; gap: 4px; } .rv-streak i { display: none; } }  /* (the time left is on the Luck sheet) */
 /* A Golden hour warms the table's two lights to gold. */
-.rv.golden .rv-bg::before { background: #ffb11f; }
-.rv.golden .rv-bg::after { background: #ff8a3d; }
+.rv.golden .rv-bg::before { --blob: 255, 177, 31; } /* (#ffb11f) */
+.rv.golden .rv-bg::after { --blob: 255, 138, 61; } /* (#ff8a3d) */
 /* A boss word (missed on four different days): its card is edged in gold and its badge says so. */
 .rv-card.rv-bossed { outline: 3px solid #ffb11f; outline-offset: -3px; }
 .rv-kind.bossword { background: #ffb11f; color: #2b1a00; font-weight: 800; }  /* (its status badge says so; the corner beside it is for what an answer earned) */

@@ -87,7 +87,7 @@ test("one clock for all three: the village, the farm page and the pond draw from
   }
   assert.doesNotMatch(hab, /hour > 18 \? \(hour - 18\)/, "the village's formula lives in daylight.js now");
   // the farm page: the night over the field, then what each plot needs on top, then the rain
-  const night = farm.indexOf("nightShade(ctx, 0, 0, sceneW(), sceneH(), dark)");
+  const night = farm.indexOf("nightShade(ctx, 0, 0, SW, SH, dark)"); // (SW, SH: the scene's size, once a frame)
   assert.ok(night > 0);
   for (const cue of ["s.thirsty && !m", "s.ripe && !m", "rgba(255,255,255,.5)", "flash.key === key"]) assert.ok(farm.indexOf(cue) > night, cue);
   assert.ok(farm.indexOf("rainDrops(") > night);

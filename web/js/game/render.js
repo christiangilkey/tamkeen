@@ -213,6 +213,9 @@ export function sceneGate(canvas) {
     },
     miss() { missing++; },
     get waiting() { return missing > 0; },
+    /** The scene has shown whole and any fade in is over: if no frame of it can miss again, the caller may stop asking
+     * the gate (and save its copy of every frame). */
+    get settled() { return scene !== null && shown === scene && !fade; },
     end(now = performance.now()) {
       const g = canvas.getContext("2d");
       g.save();

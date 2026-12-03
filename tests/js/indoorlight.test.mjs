@@ -66,7 +66,8 @@ test("the tavern's window by the time of day, each look fading into the next", (
 
 test("drawn over everything in the room, in place of the flat night shade, with the same setting and step-down", () => {
   const hab = src("game/habitat.js"), tav = src("game/tavern.js");
-  assert.match(hab, /const indoorLv = \(now\) => \(\(inRoom\(\) \|\| inHall\(\)\) && feature\("indoor_lighting"\) \? lightLevel\(now\) : "off"\);/);
+  // (not under a sheet over the whole window: nobody sees those frames, habitat.js underSheet)
+  assert.match(hab, /const indoorLv = \(now\) => \(\(inRoom\(\) \|\| inHall\(\)\) && feature\("indoor_lighting"\) && !underSheet \? lightLevel\(now\) : "off"\);/);
   assert.match(hab, /if \(dark && !outside\(\) && indoorLv\(now\) === "off"\) nightShade\(/, "lit: no flat shade under the furniture");
   assert.match(hab, /if \(dark && indoorLv\(now\) === "off"\) nightShade\(ctx, 0, 0, W, H, dark \* 0\.45\);/);
   const front = hab.indexOf("for (const it of yardItems) if (it.y > feet) it.draw();"), lit = hab.indexOf("else if (ilv !== \"off\") indoorLight(ctx, {");

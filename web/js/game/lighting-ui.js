@@ -334,7 +334,14 @@ export function finish(ctx, { hour, share = 0, cam = 0, camY = 0, now = 0, calm 
     vg.addColorStop(1, `rgb(${edge})`);
     return vg;
   });
-  ctx.fillRect(0, 0, W, H);
+  // (filled round the gradient's inner circle only: inside it the gradient is white, and multiplying by white changes
+  // nothing, so half the screen's pixels were worked on for nothing every frame; the hole is 2 px smaller than the
+  // circle, so its soft edge falls where the gradient is still white too. Only when the inner circle is the smaller:
+  // on a tall screen it is the larger, and the gradient then runs the other way, white outside it)
+  const vr = H * 0.45 <= W * 0.62 ? H * 0.45 - 2 : 0;
+  ctx.beginPath(); ctx.rect(0, 0, W, H);
+  if (vr > 0) { ctx.moveTo(W / 2 + vr, H * 0.55); ctx.arc(W / 2, H * 0.55, vr, 0, Math.PI * 2); }
+  ctx.fill("evenodd");
   // Dust by day (full) and fireflies at night: whole art pixels on the scene's grid; none with reduce motion, in the rain,
   // or where the scene asks for none (`particles: false`, a cave).
   const t = now / 1000, still = calm || rain || !particles;

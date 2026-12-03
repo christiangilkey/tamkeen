@@ -103,7 +103,8 @@ test("ripe crops sparkle one at a time, taking turns slowly, on the yard's farm 
   assert.match(h, /if \(st\.ripe && art\.ready && twinkling === sp\.key\) drawSheet/, "a ripe crop only in its turn");
   assert.match(h, /if \(art\.ready && twinkling === `b\$\{b\.i\}`\) drawSheet/, "and a building with glow waiting shares the turns");
   const p = src("farmpage.js");
-  assert.match(p, /const twinkling = ripeNow\.length && now % 2800 < 800 \? ripeNow\[Math\.floor\(now \/ 2800\) % ripeNow\.length\] : null;/);
+  // (the ripe plots counted, then the turn's one found among them in order: no new list each frame)
+  assert.match(p, /if \(ripeN && now % 2800 < 800\) \{ let n = Math\.floor\(now \/ 2800\) % ripeN;/);
   assert.match(p, /if \(s && s\.ripe && !m && twinkling === key\)/);
   assert.doesNotMatch(p, /Math\.floor\(now \/ 400 \+ p\.x\) % 3 === 0/, "no longer a third of them at once");
 });

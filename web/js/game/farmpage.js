@@ -44,6 +44,7 @@ const SEASON_NAME = { spring: "Spring", summer: "Summer", autumn: "Autumn", wint
 const CELL = 26;            // a plot's square in the scene, in pixels (its soil 22 across)
 const EDGE = 8;             // grass round the field
 const pic = artCache(); // (asks again after a failed load)
+const SOIL_QUARTERS = [[-11, -11], [0, -11], [-11, 0], [0, 0]]; // (a plot's soil, four tiles: made once, not every frame)
 
 /** Open the farm page. `changed()` runs after anything changes (for the Home screen's numbers). Returns close(). */
 export function openFarm({ changed = () => {} } = {}) {
@@ -98,6 +99,10 @@ export function openFarm({ changed = () => {} } = {}) {
   // padB above and below, so the picture fills the room it has; the light, the night and the rain cover it all. The plots
   // sit in the middle of the room between the chips on the top and bottom grass, never under them.
   let padX = 0, padT = 0, padB = 0;
+  // Canvas pixels to each art pixel: the screen's own (a whole number, fit()), up to 3. It was always 3, so beside the
+  // cards on a computer (2 of the screen's pixels to each art pixel, or 1) every frame was drawn, lit and shrunk again
+  // at two to nine times the pixels the screen shows; the art and the light look the same either way.
+  let PX = 3;
   const TOP_CHIPS = 40, BOTTOM_CHIPS = 56; // (css px: today's counts over the top grass; the seeds and the seed stand over the bottom)
   const fieldW = () => size()[0] * CELL + EDGE * 2, fieldH = () => size()[1] * CELL + EDGE * 2 + 18;
   const sceneW = () => fieldW() + padX * 2, sceneH = () => fieldH() + padT + padB;
@@ -123,7 +128,8 @@ export function openFarm({ changed = () => {} } = {}) {
     padB = Math.max(0, Math.floor(H / k) - fieldH() - padT);
     // (your creature stays on the same plot when the meadow round it changes)
     pet.x += padX - wasX; pet.tx += padX - wasX; pet.y += padT - wasT; pet.ty += padT - wasT;
-    canvas.width = sceneW() * 3; canvas.height = sceneH() * 3;
+    PX = Math.min(3, Math.round(k * dpr));
+    canvas.width = sceneW() * PX; canvas.height = sceneH() * PX;
     canvas.style.width = `${Math.round(sceneW() * k)}px`;
     canvas.style.height = `${Math.round(sceneH() * k)}px`;
     ctx.imageSmoothingEnabled = false;
@@ -137,6 +143,19 @@ export function openFarm({ changed = () => {} } = {}) {
   }
   const keys = () => { const [w, hh] = size(); const out = []; for (let r = 0; r < hh; r++) for (let c = 0; c < w; c++) out.push(`${c},${r}`); return out; };
   const at = (key) => { const [c, r] = key.split(",").map(Number); return plotXY(c, r); };
+  /** Every plot and where it is, as keys() and at() give them: kept until the field or the meadow round it changes. */
+  let laid = null, laidW = -1, laidH = -1, laidX = -1, laidT = -1;
+  const states = []; // (each plot's plantState, this frame)
+  function laidOut() {
+    const [w, hh] = size();
+    if (!laid || w !== laidW || hh !== laidH || padX !== laidX || padT !== laidT) {
+      laidW = w; laidH = hh; laidX = padX; laidT = padT;
+      laid = keys().map((key) => ({ key, p: at(key) }));
+    }
+    return laid;
+  }
+  /** The moment playing on a plot, or undefined (moments.find, without a new function each time). */
+  const momentAt = (key) => { for (let i = 0; i < moments.length; i++) if (moments[i].key === key) return moments[i]; return undefined; };
 
   // ----- the numbers at the top, today's chips, the tray -----
   function paint() {
@@ -195,9 +214,14 @@ export function openFarm({ changed = () => {} } = {}) {
     lastTs = now;
     const t0 = performance.now();
     const grass = pic("battle/terrain/grass_fill.png"), soil = pic("farm/soil.png"), crops = pic("farm/crops.png"), fx = pic("farm/card.png"), fence = pic("farm/gate.png");
-    ctx.setTransform(3, 0, 0, 3, 0, 0);
-    ctx.clearRect(0, 0, sceneW(), sceneH());
-    if (grass) for (let y = 0; y < sceneH(); y += 16) for (let x = 0; x < sceneW(); x += 16) ctx.drawImage(grass, ((x / 16 + y / 16) % 4) * 16, 0, 16, 16, x, y, 16, 16);
+    ctx.setTransform(PX, 0, 0, PX, 0, 0);
+    // (the scene's size and its plots, worked out once a frame: asked for in every loop below, each asking made new lists,
+    // and the litter made the garbage collector stop the frames now and then)
+    const SW = sceneW(), SH = sceneH(), plots = laidOut();
+    for (let i = 0; i < plots.length; i++) states[i] = plantState(game, plots[i].key);
+    states.length = plots.length;
+    ctx.clearRect(0, 0, SW, SH);
+    if (grass) for (let y = 0; y < SH; y += 16) for (let x = 0; x < SW; x += 16) ctx.drawImage(grass, ((x / 16 + y / 16) % 4) * 16, 0, 16, 16, x, y, 16, 16);
     // the fence round the field (its posts and rails, the planks of the farm's gate)
     const [w, hh] = size();
     const fx0 = padX + EDGE - 3, fy0 = padT + EDGE + 11, fx1 = padX + EDGE + w * CELL + 2, fy1 = padT + EDGE + 14 + hh * CELL + 2;
@@ -206,15 +230,15 @@ export function openFarm({ changed = () => {} } = {}) {
     ctx.fillStyle = "#b28048"; for (let x = fx0; x <= fx1 - 2; x += 8) ctx.fillRect(x, fy0 - 3, 2, 5); for (let y = fy0; y <= fy1; y += 8) { ctx.fillRect(fx0, y, 2, 3); ctx.fillRect(fx1 - 2, y, 2, 3); }
     void fence;
     // the plots
-    for (const key of keys()) {
-      const p = at(key), s = plantState(game, key);
-      const m = moments.find((x) => x.key === key);
+    for (let i = 0; i < plots.length; i++) {
+      const { key, p } = plots[i], s = states[i];
+      const m = momentAt(key);
       const t1 = m ? now - m.t0 : 0;
       const wet = (s && s.watered) || (m && m.kind === "water" && t1 > 700);
       ctx.fillStyle = "#3e2414"; ctx.fillRect(p.x - 12, p.y - 12, 24, 24);
       let sx = wet ? SOIL_X.wet : SOIL_X.dry;
       if (roundsOn()) sx = !s ? (rounds.tilled.has(key) ? SOIL_X.tilled : SOIL_X.dry) : SOIL_X[m && m.kind === "water" && t1 <= 700 ? m.was : soilLook(rounds, key, s.watered)];
-      if (soil) for (const [dx, dy] of [[-11, -11], [0, -11], [-11, 0], [0, 0]]) ctx.drawImage(soil, sx, 0, 16, 16, p.x + dx, p.y + dy, 11, 11);
+      if (soil) for (const [dx, dy] of SOIL_QUARTERS) ctx.drawImage(soil, sx, 0, 16, 16, p.x + dx, p.y + dy, 11, 11);
       if (m && m.kind === "till" && t1 < 600) { // (hoed in passing: a few clods fly up and fall back; none with "reduce motion")
         const q = t1 / 600;
         for (let k = 0; k < 5; k++) { ctx.fillStyle = k % 2 ? "#7a5030" : "#3a2414"; ctx.fillRect(Math.round(p.x - 8 + k * 4), Math.round(p.y + 4 - Math.sin(q * Math.PI) * (4 + (k % 3) * 2)), 1, 1); }
@@ -260,9 +284,9 @@ export function openFarm({ changed = () => {} } = {}) {
     // your creature, walking to the plot being tended, a little bob as it goes
     pet.x += (pet.tx - pet.x) * 0.08; pet.y += (pet.ty - pet.y) * 0.08;
     // (prototype "farm_rounds": an empty plot it walks past, or up to, is hoed; not the one it is leaving)
-    if (roundsOn() && Math.hypot(pet.tx - pet.x, pet.ty - pet.y) > 3) for (const key of keys()) {
-      if (key === walkFrom || rounds.tilled.has(key) || plantState(game, key)) continue;
-      const p = at(key);
+    if (roundsOn() && Math.hypot(pet.tx - pet.x, pet.ty - pet.y) > 3) for (let i = 0; i < plots.length; i++) {
+      const { key, p } = plots[i];
+      if (key === walkFrom || rounds.tilled.has(key) || states[i]) continue;
       if (Math.hypot(p.x + 12 - pet.x, p.y + 18 - pet.y) < 13) { rounds.tilled.add(key); if (!calm()) moments.push({ kind: "till", key, t0: now }); }
     }
     if (pet.frame) { const s = 40; ctx.drawImage(pet.frame, 0, 0, pet.frame.width, pet.frame.height, Math.round(pet.x - s / 2), Math.round(pet.y - s + 4 + Math.abs(Math.sin(now / 160)) * (Math.abs(pet.tx - pet.x) > 1 ? 1.5 : 0)), s, s); }
@@ -273,20 +297,22 @@ export function openFarm({ changed = () => {} } = {}) {
     const lantern = (isNight(hour) || hour >= 18) && buffsOf(game).lantern === dayKey();
     if (lv !== "off") {
       const share = nightShare(hour);
-      lightMap(ctx, { w: sceneW(), h: sceneH(), cam: 0, hour, lights: lantern ? [[pet.x, pet.y - 14, 40, 0.6 * Math.min(1, dark / NIGHT_DARK), undefined, [255, 214, 120]]] : [],
+      lightMap(ctx, { w: SW, h: SH, cam: 0, hour, lights: lantern ? [[pet.x, pet.y - 14, 40, 0.6 * Math.min(1, dark / NIGHT_DARK), undefined, [255, 214, 120]]] : [],
         share, rain, now, calm: calm(), lv });
-      if (rain) rainShade(ctx, 0, 0, sceneW(), sceneH());
+      if (rain) rainShade(ctx, 0, 0, SW, SH);
       // (no lens fringe or soft top edge: the field's top row and its edges stay sharp)
-      lightFinish(ctx, { hour, share, cam: 0, now, calm: calm(), rain, lv, px: 3, lens: false });
+      lightFinish(ctx, { hour, share, cam: 0, now, calm: calm(), rain, lv, px: PX, lens: false });
     } else {
-      nightShade(ctx, 0, 0, sceneW(), sceneH(), dark);
-      if (rain) rainShade(ctx, 0, 0, sceneW(), sceneH());
+      nightShade(ctx, 0, 0, SW, SH, dark);
+      if (rain) rainShade(ctx, 0, 0, SW, SH);
     }
     if (lantern) glows(ctx, [[pet.x, pet.y - 14, 34, 0.45]], NIGHT_DARK, [255, 214, 120]);
-    const ripeNow = keys().filter((key) => { const s = plantState(game, key); return s && s.ripe; }); // (their sparkle takes turns: below)
-    const twinkling = ripeNow.length && now % 2800 < 800 ? ripeNow[Math.floor(now / 2800) % ripeNow.length] : null;
-    for (const key of keys()) {
-      const p = at(key), s = plantState(game, key), m = moments.find((x) => x.key === key);
+    let ripeN = 0; // (their sparkle takes turns: below)
+    for (let i = 0; i < plots.length; i++) if (states[i] && states[i].ripe) ripeN++;
+    let twinkling = null;
+    if (ripeN && now % 2800 < 800) { let n = Math.floor(now / 2800) % ripeN; for (let i = 0; i < plots.length; i++) if (states[i] && states[i].ripe && n-- === 0) { twinkling = plots[i].key; break; } }
+    for (let i = 0; i < plots.length; i++) {
+      const { key, p } = plots[i], s = states[i], m = momentAt(key);
       if (flash && flash.key === key && now < flash.until) { ctx.fillStyle = "#fff8d0"; ctx.fillRect(p.x - 12, p.y - 12, 24, 1); ctx.fillRect(p.x - 12, p.y + 11, 24, 1); ctx.fillRect(p.x - 12, p.y - 12, 1, 24); ctx.fillRect(p.x + 11, p.y - 12, 1, 24); }
       if (!s && !(m && (m.kind === "plant" || m.kind === "dig"))) { ctx.fillStyle = "rgba(255,255,255,.5)"; ctx.fillRect(p.x - 1, p.y - 4, 2, 8); ctx.fillRect(p.x - 4, p.y - 1, 8, 2); continue; }
       if (s && s.thirsty && !m) { const bx = p.x + 7, by = p.y - 14 + Math.round(Math.sin(now / 260 + p.x) * 1.5); ctx.fillStyle = "#1e2a44"; ctx.fillRect(bx - 2, by - 1, 5, 6); ctx.fillRect(bx - 1, by - 3, 3, 2); ctx.fillStyle = "#4a9ae8"; ctx.fillRect(bx - 1, by, 3, 4); ctx.fillRect(bx, by - 2, 1, 2); ctx.fillStyle = "#c8e8ff"; ctx.fillRect(bx - 1, by, 1, 1); }
@@ -296,7 +322,7 @@ export function openFarm({ changed = () => {} } = {}) {
     }
     for (const o of cues) if (!farmOf(game).plots[o.plot] && !moments.some((m) => m.key === o.plot)) { const p = at(o.plot); drawRing(ctx, p.x, p.y, 15, o.key, now); }
     for (let i = moments.length - 1; i >= 0; i--) if (now - moments[i].t0 > 2700) moments.splice(i, 1);
-    if (rain) rainDrops(ctx, pic("habitat/rain.png"), 0, 0, sceneW(), sceneH(), now); // (still with "reduce motion")
+    if (rain) rainDrops(ctx, pic("habitat/rain.png"), 0, 0, SW, SH, now); // (still with "reduce motion")
     // (a steady slow spell steps the lighting down; room to spare steps it back up)
     if ((lv !== "off" || canUp) && !document.hidden && framePrev && lightWatch.add(now - framePrev, performance.now() - t0)) { stepDown(); lightLvAt = -1e9; }
     framePrev = now;

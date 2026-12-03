@@ -559,7 +559,11 @@ export function habitat() {
   // Inside (prototype "indoor_lighting", indoorlight.js: the owner, 2026-11-30, "there should be lighting effects inside
   // as well"): the cottage and the hall lit by their fires and candles and the day through their windows and doors, in
   // place of the flat night shade, over the furniture and the creature alike.
-  const indoorLv = (now) => ((inRoom() || inHall()) && feature("indoor_lighting") ? lightLevel(now) : "off");
+  const indoorLv = (now) => ((inRoom() || inHall()) && feature("indoor_lighting") && !underSheet ? lightLevel(now) : "off");
+  // (under a sheet over the whole window, see loop(): its frames are drawn without the lighting, which nobody sees there.
+  // Lit, each was a dozen passes over the whole scene twice a second, a stall in the farm's or the battle's frames on top
+  // that students on Safari saw as jitter; the next frame after the sheet goes is lit as ever)
+  let underSheet = false;
   // (watched while lit, or while stepped down by itself, to step back up when there is room)
   const lightWatch = frameWatch();
   let watched = false;
@@ -1683,7 +1687,7 @@ export function habitat() {
     // With the lighting (prototype "hd_lighting"), outside but not in the hall or the cave (they keep their own light):
     // in place of the night's flat shade, the scene is multiplied by its light map, the time of day's colour plus the
     // light of every lamp, lantern and lit window (nightLights, asked for them without drawing).
-    const lv = outside() && !inHall() && !inCave() ? lightLevel(now) : "off";
+    const lv = outside() && !inHall() && !inCave() && !underSheet ? lightLevel(now) : "off";
     const ilv = indoorLv(now);
     litNow = lv !== "off" || ilv !== "off";
     watched = litNow || (canUp && ((outside() && !inHall() && !inCave()) || (ilv === "off" && (inRoom() || inHall()) && feature("indoor_lighting"))));
@@ -1777,6 +1781,7 @@ export function habitat() {
     // well as the sheet's own scene: now twice a second, enough to keep it going.
     const under = covered();
     if (under && now - last0 < 500) return;
+    underSheet = under;
     try {
       const t0 = performance.now();
       tick(Math.min(0.1, (now - last0) / 1000), now);

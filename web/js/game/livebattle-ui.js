@@ -34,6 +34,7 @@ import { fitQuestion, fitSteps, holdHeight, steady } from "../components/steady.
 
 const ART = new URL("../../game-art/", import.meta.url).href;
 const TILE = 16;
+const BEYOND = "#0e0b16"; // the colour beyond the arena's edges
 const TOP = 36;           // the camera may show this much above the arena's top row, so a creature standing there keeps its head
 // The camera (the owner: "the screen zooms in and focuses on the creature, showing the area around it when it moves",
 // like Realm of the Mad God): a window on the world that follows the player's creature. Its size comes from the
@@ -289,19 +290,31 @@ export function runLiveBattle(setup, vocab) {
   // run diagonally and corners round off. Without it, each tile with the mask of its four sides (drawLayers).
   const DUAL = typeof arena.drawCorners === "function";
   /** Draw one layer of a cell whose top left is at world (x, y). Its tile: `mask` (dual grid) or `variant`; 15 = a middle tile. */
+  // A terrain's pictures, worked out once (they were made again for each moving tile of every frame: new objects and
+  // names that the garbage collector then had to clear, a stall in the battle now and then): battlemap.SHEETS names
+  // them for every layer (a bridge running north-south is "bridge_v"); without it, the terrain's own.
+  const terrainArt = new Map();
+  function terrainOf(id) {
+    let a = terrainArt.get(id);
+    if (a === undefined) {
+      const sh = arena.SHEETS && arena.SHEETS[id];
+      const tr = sh ? { id, anim: !!sh.anim, art: { edges: sh.edges, fill: sh.fill } } : TERRAIN[id];
+      a = tr ? { tr, fillAnim: tr.anim ? tr.art.fill.replace(".png", "_anim.png") : null, edgesAnim: tr.anim ? tr.art.edges.replace(".png", "_anim.png") : null } : null;
+      terrainArt.set(id, a);
+    }
+    return a;
+  }
   function drawLayer(g, layer, x, y, now) {
-    // its pictures: battlemap.SHEETS names them for every layer (a bridge running north-south is "bridge_v");
-    // without it, the terrain's own
-    const sh = arena.SHEETS && arena.SHEETS[layer.terrain];
-    const tr = sh ? { id: layer.terrain, anim: !!sh.anim, art: { edges: sh.edges, fill: sh.fill } } : TERRAIN[layer.terrain];
-    if (!tr) return;
+    const ta = terrainOf(layer.terrain);
+    if (!ta) return;
+    const tr = ta.tr;
     const v0 = DUAL ? layer.mask : layer.variant;
     const full = v0 === 15;
     const f = layer.terrain === "spikes" ? spikeFrame(v.time) : Math.floor(now / ANIM_MS) % 4; // (spikes: up when they hurt)
     // Moving ground (battle/terrain/README.md): <id>_anim.png is the edge sheet once per frame side by side,
     // <id>_fill_anim.png a middle tile per row and a frame per column; without them, the plain sheets.
     if (tr.anim) {
-      const moving = want((full ? tr.art.fill : tr.art.edges).replace(".png", "_anim.png"));
+      const moving = want(full ? ta.fillAnim : ta.edgesAnim);
       if (moving) {
         if (full) g.drawImage(moving, f * TILE, (layer.fill % Math.max(1, Math.round(moving.height / TILE))) * TILE, TILE, TILE, x, y, TILE, TILE);
         else g.drawImage(moving, f * 4 * TILE + (v0 % 4) * TILE, Math.floor(v0 / 4) * TILE, TILE, TILE, x, y, TILE, TILE);
@@ -346,6 +359,10 @@ export function runLiveBattle(setup, vocab) {
     const g = ground.getContext("2d");
     g.imageSmoothingEnabled = false;
     g.clearRect(0, 0, W, H);
+    // (under it all the colour beyond the arena's edges, as the window is filled with before the ground: so the window
+    // needs that colour only where it shows past the arena, draw())
+    g.fillStyle = BEYOND;
+    g.fillRect(0, 0, W, H);
     moving = [];
     // the dual grid has one more cell each way, offset by half a tile
     const [nx, ny, off] = DUAL ? [map.cols + 1, map.rows + 1, -TILE / 2] : [map.cols, map.rows, 0];
@@ -612,8 +629,6 @@ export function runLiveBattle(setup, vocab) {
   function draw(now, dt) {
     if (groundDirty) paintGround(now);
     ctx.setTransform(RES(), 0, 0, RES(), 0, 0);
-    ctx.fillStyle = "#0e0b16"; // beyond the arena's edges
-    ctx.fillRect(0, 0, viewport.w, viewport.h);
     const sx = shake > 0 ? Math.round((Math.random() - 0.5) * 3) : 0;
     const sy = shake > 0 ? Math.round((Math.random() - 0.5) * 2) : 0;
     shake = Math.max(0, shake - dt);
@@ -623,7 +638,16 @@ export function runLiveBattle(setup, vocab) {
     // only the part of the ground in the window
     const gx = Math.max(0, ox), gy = Math.max(0, oy);
     const gw = Math.min(W, ox + viewport.w) - gx, gh = Math.min(H, oy + viewport.h) - gy;
-    if (gw > 0 && gh > 0) ctx.drawImage(ground, gx, gy, gw, gh, gx, gy, gw, gh);
+    // beyond the arena's edges (the ground has that colour under it, paintGround: the window was filled with it all
+    // first, a whole pass over the screen's pixels each frame, nearly all of it drawn over at once)
+    ctx.fillStyle = BEYOND;
+    if (gw > 0 && gh > 0) {
+      if (oy < gy) ctx.fillRect(ox, oy, viewport.w, gy - oy);
+      if (oy + viewport.h > gy + gh) ctx.fillRect(ox, gy + gh, viewport.w, oy + viewport.h - gy - gh);
+      if (ox < gx) ctx.fillRect(ox, gy, gx - ox, gh);
+      if (ox + viewport.w > gx + gw) ctx.fillRect(gx + gw, gy, ox + viewport.w - gx - gw, gh);
+      ctx.drawImage(ground, gx, gy, gw, gh, gx, gy, gw, gh);
+    } else ctx.fillRect(ox, oy, viewport.w, viewport.h);
     for (const m of moving) if (m.x >= ox - TILE && m.x <= ox + viewport.w && m.y >= oy - TILE && m.y <= oy + viewport.h) for (const l of m.layers) drawLayer(ctx, l, m.x, m.y, now);
     const seen = (x0, y0, x1, y1) => x1 >= ox && x0 <= ox + viewport.w && y1 >= oy && y0 <= oy + viewport.h;
     for (const o of map.ornaments || []) {
@@ -696,27 +720,45 @@ export function runLiveBattle(setup, vocab) {
     lightFinish(ctx, { hour: sky.hour, share, cam: ox, camY: oy, now, calm: calm(), rain: sky.rain, lv, px: RES(), lens: false, worldH: H, particles: !sky.indoor, glow: false });
   }
 
-  /** Props and creatures, back to front. */
+  /** Props and creatures, back to front. (Each thing a kept slot, {y, k: what it is, o: it}, not a new function a
+   * frame: the same things in the same order, a stable sort by y as before.) */
+  const things = [], slots = [];
+  const byY = (a, c) => a.y - c.y;
   function drawThings(now, ox, oy, seen) {
-    const things = [];
+    let n = 0;
+    const put = (y, k, o) => { const t = slots[n] || (slots[n] = { y: 0, k: 0, o: null }); t.y = y; t.k = k; t.o = o; things[n++] = t; };
     for (const p of map.props) {
       const px = p.x * TILE, py = (p.y + 1) * TILE;
       if (px > ox + viewport.w + 32 || px + p.w * TILE < ox - 32 || py < oy || py - 80 > oy + viewport.h) continue; // out of the window
       if (secrets.some((sc) => !secretOpen(sc) && p.x >= sc.x0 && p.x < sc.x0 + sc.w && p.y >= sc.y0 && p.y < sc.y0 + sc.h)) continue; // (a tall one would peek over the rock)
-      things.push({ y: py, draw: () => drawProp(p, now) });
+      put(py, 0, p);
     }
-    for (const p of v.pickups || []) if (seen(p.x - 12, p.y - 32, p.x + 12, p.y + 4)) things.push({ y: p.y, draw: () => drawPickup(p, now) });
-    for (const side of ["me", "foe"]) things.push({ y: v[side].y, draw: () => drawCreature(side, now) });
+    for (const p of v.pickups || []) if (seen(p.x - 12, p.y - 32, p.x + 12, p.y + 4)) put(p.y, 1, p);
+    put(v.me.y, 2, "me");
+    put(v.foe.y, 2, "foe");
     for (const o of map.ornaments || []) {
       const info = ORNAMENTS[o.id];
-      if (info && info.stand && seen(o.x, o.y, o.x + info.size[0], o.y + info.size[1])) things.push({ y: o.y + info.size[1], draw: () => drawOrnament(o, now) });
+      if (info && info.stand && seen(o.x, o.y, o.x + info.size[0], o.y + info.size[1])) put(o.y + info.size[1], 3, o);
     }
-    for (const r of roofs) if (r.alpha >= 0.02 && seen(r.x0 * TILE - 16, r.y0 * TILE - 64, (r.x0 + r.w) * TILE + 16, (r.y0 + r.h) * TILE)) things.push({ y: (r.y0 + r.h) * TILE - 1, draw: () => drawRoof(r) });
-    for (const sc of secrets) if (sc.alpha >= 0.02 && seen(sc.x0 * TILE, sc.y0 * TILE, (sc.x0 + sc.w) * TILE, (sc.y0 + sc.h) * TILE)) things.push({ y: (sc.y0 + sc.h) * TILE + 1, draw: () => drawSecret(sc) });
-    for (const hz of v.traps || []) if (seen(hz.x - 64, hz.y - 64, hz.x + 64, hz.y + 8)) things.push({ y: hz.y + 1, draw: () => drawAxe(hz) });
-    for (const p of v.fx) if (!p.warn) things.push({ y: p.y + (p.kind === "area" ? 0 : 2), draw: () => drawFlying(p, now) });
-    things.sort((a, c) => a.y - c.y);
-    for (const th of things) th.draw();
+    for (const r of roofs) if (r.alpha >= 0.02 && seen(r.x0 * TILE - 16, r.y0 * TILE - 64, (r.x0 + r.w) * TILE + 16, (r.y0 + r.h) * TILE)) put((r.y0 + r.h) * TILE - 1, 4, r);
+    for (const sc of secrets) if (sc.alpha >= 0.02 && seen(sc.x0 * TILE, sc.y0 * TILE, (sc.x0 + sc.w) * TILE, (sc.y0 + sc.h) * TILE)) put((sc.y0 + sc.h) * TILE + 1, 5, sc);
+    for (const hz of v.traps || []) if (seen(hz.x - 64, hz.y - 64, hz.x + 64, hz.y + 8)) put(hz.y + 1, 6, hz);
+    for (const p of v.fx) if (!p.warn) put(p.y + (p.kind === "area" ? 0 : 2), 7, p);
+    things.length = n;
+    things.sort(byY);
+    for (const th of things) {
+      const o = th.o;
+      switch (th.k) {
+        case 0: drawProp(o, now); break;
+        case 1: drawPickup(o, now); break;
+        case 2: drawCreature(o, now); break;
+        case 3: drawOrnament(o, now); break;
+        case 4: drawRoof(o); break;
+        case 5: drawSecret(o); break;
+        case 6: drawAxe(o); break;
+        default: drawFlying(o, now);
+      }
+    }
   }
 
   /** Effects over the world: trails, hits, waves, the numbers (over the light: never darkened). */
@@ -1969,11 +2011,13 @@ export function runLiveBattle(setup, vocab) {
       if (!target || Math.hypot(to.x - target.x, to.y - target.y) >= 4) { target = to; E.input(b, { goTo: target }); }
     }
     paintQuizTimer();
-    gate.begin("arena", now);
-    if (!arenaIn) gate.miss();
+    // (the gate: until the arena is in, and while it fades in. After that no frame can be held back, arenaIn stays true,
+    // so its copy of each frame, a whole pass over the screen's pixels, would only be thrown away)
+    const gated = !arenaIn || !gate.settled;
+    if (gated) { gate.begin("arena", now); if (!arenaIn) gate.miss(); }
     const t0 = performance.now();
-    let whole = false;
-    try { draw(now, paused() ? 0 : dt); } finally { whole = gate.end(now); }
+    let whole = !gated;
+    try { draw(now, paused() ? 0 : dt); } finally { if (gated) whole = gate.end(now); }
     // (the lighting: a steady slow spell, drawing busily, steps it down; room to spare steps it back up; not judged while
     // the arena loads or the battle is paused)
     if (!whole || paused() || !arenaIn) lightWatch.rest();

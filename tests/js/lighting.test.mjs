@@ -150,7 +150,7 @@ test("drawn into the habitat outside only, after everything standing, with the o
   const front = h.indexOf("for (const it of yardItems) if (it.y > feet) it.draw();");
   const map = h.indexOf("lightMap(ctx, {"), fin = h.indexOf("lightFinish(ctx, {"), shade = h.indexOf("else if (dark && outside() && !inCave()) nightShade(");
   assert.ok(front > 0 && map > front && shade > map && fin > shade, "the light map where the shade was, the finish after the lights");
-  assert.match(h, /const lv = outside\(\) && !inHall\(\) && !inCave\(\) \? lightLevel\(now\) : "off";/, "not in the hall or the cave");
+  assert.match(h, /const lv = outside\(\) && !inHall\(\) && !inCave\(\) && !underSheet \? lightLevel\(now\) : "off";/, "not in the hall or the cave, nor under a sheet");
   assert.ok(h.indexOf("lightHook.collect = null") > 0 && h.indexOf("finally { lightHook.halo = false; }") > 0, "the hooks always switched back");
   const ui = src("game/lighting-ui.js");
   assert.match(ui, /imageSmoothingEnabled = false;\n  ctx\.globalCompositeOperation = "multiply";/, "the light map drawn up crisp: each art pixel lit as one");
@@ -244,7 +244,7 @@ test("in a battle the light goes under everything a player reads; the farm and t
   assert.match(lb, /\[v\[sd\]\.x, v\[sd\]\.y - 12, 34, 0\.5 \* share/, "each creature's own soft light at night");
   assert.match(ui, /const bloomK = full && glow \?/);
   // the farm page: the light under the field's marks
-  const lit = farm.indexOf("lightMap(ctx, { w: sceneW()");
+  const lit = farm.indexOf("lightMap(ctx, { w: SW, h: SH");
   assert.ok(lit > 0);
   for (const cue of ["s.thirsty && !m", "s.ripe && !m", "flash.key === key"]) assert.ok(farm.indexOf(cue) > lit, cue);
   assert.match(farm, /lens: false/);
