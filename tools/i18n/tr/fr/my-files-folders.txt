@@ -1,0 +1,15 @@
+6aa00e0b	Ce qu'il contient reste dans Mes fichiers, hors dossier.
+44bc3f12	Les {0} éléments qu'il contient restent dans Mes fichiers, hors dossier.
+fd51e733	Il est vide.
+00c00b4a	Supprimer le dossier
+e61880f0	Déplacer vers un dossier
+ce5d8da0	Vos propres vidéos, fichiers audio et fichiers de leçons. Rangez-les dans des dossiers.
+0ae4d641	Ajouter à Mes fichiers
+d1de0a3e	Toutes les façons d'ajouter
+e03a880e	Ce dossier est encore vide. Ajoutez quelque chose avec le bouton +, ou utilisez Déplacer sur n'importe quel élément de Mes fichiers.
+940a556f	Ajoutez vos propres vidéos, fichiers audio et fichiers de leçons avec le bouton + en bas.
+afd79053	Rien ne correspond à ce filtre.
+f5952222	Le PDF ou le fichier Word d'un professeur, et les MP3 qui vont avec
+8baa718c	Déposez pour l'ajouter à Mes fichiers
+44091528	Vos propres vidéos et fichiers audio, ou une leçon : un PDF ou un fichier Word avec ses MP3.
+86995b1f	Déposez ici des vidéos, de l'audio, ou le PDF ou le fichier Word d'une leçon.

@@ -1,0 +1,15 @@
+6aa00e0b	Lo que contiene sigue en Mis archivos, fuera de cualquier carpeta.
+44bc3f12	Las {0} cosas que contiene siguen en Mis archivos, fuera de cualquier carpeta.
+fd51e733	Está vacía.
+00c00b4a	Borrar la carpeta
+e61880f0	Mover a una carpeta
+ce5d8da0	Tus propios vídeos, audios y archivos de lecciones. Ponlos en carpetas para tenerlos ordenados.
+0ae4d641	Añadir a Mis archivos
+d1de0a3e	Todas las formas de añadir
+e03a880e	Esta carpeta aún está vacía. Añade algo con el botón + o usa Mover en cualquier cosa de Mis archivos.
+940a556f	Añade tus propios vídeos, audios y archivos de lecciones con el botón + de abajo.
+afd79053	Nada coincide con este filtro.
+f5952222	El PDF o el archivo de Word de un profesor, y los MP3 que lo acompañan
+8baa718c	Suelta para añadirlo a Mis archivos
+44091528	Vídeos y audios tuyos, o una lección: un PDF o un archivo de Word con sus MP3.
+86995b1f	Suelta aquí vídeos, audios o el PDF o archivo de Word de una lección.

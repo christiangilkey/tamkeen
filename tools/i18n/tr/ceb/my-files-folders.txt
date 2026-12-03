@@ -1,0 +1,15 @@
+6aa00e0b	Magpabilin sa Akong mga file ang sulod niini, wala sa bisan unsang folder.
+44bc3f12	Magpabilin sa Akong mga file ang {0} ka sulod niini, wala sa bisan unsang folder.
+fd51e733	Wala kini sulod.
+00c00b4a	Tangtangon ang folder
+e61880f0	Ibalhin sa usa ka folder
+ce5d8da0	Imong kaugalingong mga video, audio ug file sa leksyon. Ibutang sa mga folder aron hapsay.
+0ae4d641	Idugang sa Akong mga file
+d1de0a3e	Tanang paagi sa pagdugang
+e03a880e	Wala pay sulod kini nga folder. Pagdugang gamit ang + nga button, o gamita ang Ibalhin sa bisan unsa sa Akong mga file.
+940a556f	Pagdugang og imong kaugalingong mga video, audio ug file sa leksyon gamit ang + nga button sa ubos.
+afd79053	Walay mohaom niini nga filter.
+f5952222	PDF o Word nga file sa magtutudlo, ug ang mga MP3 nga kauban niini
+8baa718c	Ihulog aron idugang sa Akong mga file
+44091528	Imong kaugalingong mga video ug audio, o usa ka leksyon: PDF o Word nga file uban ang mga MP3 niini.
+86995b1f	Ihulog dinhi ang mga video, audio, o PDF o Word nga file sa usa ka leksyon.

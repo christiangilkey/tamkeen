@@ -1,0 +1,15 @@
+6aa00e0b	Mananatili sa Mga file ko ang laman nito, wala sa anumang folder.
+44bc3f12	Mananatili sa Mga file ko ang {0} na laman nito, wala sa anumang folder.
+fd51e733	Wala itong laman.
+00c00b4a	Burahin ang folder
+e61880f0	Ilipat sa isang folder
+ce5d8da0	Sarili mong mga video, audio at file ng aralin. Ilagay sa mga folder para maayos.
+0ae4d641	Idagdag sa Mga file ko
+d1de0a3e	Lahat ng paraan ng pagdagdag
+e03a880e	Wala pang laman ang folder na ito. Magdagdag gamit ang + na button, o gamitin ang Ilipat sa kahit ano sa Mga file ko.
+940a556f	Magdagdag ng sarili mong mga video, audio at file ng aralin gamit ang + na button sa ibaba.
+afd79053	Walang tumutugma sa filter na ito.
+f5952222	PDF o Word file ng guro, at ang mga MP3 na kasama nito
+8baa718c	Bitawan para idagdag sa Mga file ko
+44091528	Sarili mong mga video at audio, o isang aralin: PDF o Word file kasama ang mga MP3 nito.
+86995b1f	Bitawan dito ang mga video, audio, o PDF o Word file ng isang aralin.

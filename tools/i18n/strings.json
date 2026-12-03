@@ -42323,5 +42323,80 @@
   "id": "02431c54",
   "k": "Page {0}",
   "f": "web/js/components/pageview.js"
+ },
+ {
+  "id": "6aa00e0b",
+  "k": "The 1 thing in it stays in My files, out of any folder.",
+  "f": "web/js/components/myfiles.js"
+ },
+ {
+  "id": "44bc3f12",
+  "k": "The {0} things in it stay in My files, out of any folder.",
+  "f": "web/js/components/myfiles.js"
+ },
+ {
+  "id": "fd51e733",
+  "k": "It's empty.",
+  "f": "web/js/components/myfiles.js"
+ },
+ {
+  "id": "00c00b4a",
+  "k": "Delete the folder",
+  "f": "web/js/components/myfiles.js"
+ },
+ {
+  "id": "e61880f0",
+  "k": "Move to a folder",
+  "f": "web/js/components/myfiles.js"
+ },
+ {
+  "id": "ce5d8da0",
+  "k": "Your own videos, audio and lesson files. Put them in folders to keep them sorted.",
+  "f": "web/js/components/myfiles.js"
+ },
+ {
+  "id": "0ae4d641",
+  "k": "Add to My files",
+  "f": "web/js/components/myfiles.js"
+ },
+ {
+  "id": "d1de0a3e",
+  "k": "All the ways to add",
+  "f": "web/js/components/myfiles.js"
+ },
+ {
+  "id": "e03a880e",
+  "k": "Nothing in this folder yet. Add something with the + button, or use Move on anything in My files.",
+  "f": "web/js/pages/library.js"
+ },
+ {
+  "id": "940a556f",
+  "k": "Add videos, audio and lesson files of your own with the + button below.",
+  "f": "web/js/pages/library.js"
+ },
+ {
+  "id": "afd79053",
+  "k": "Nothing here matches this filter.",
+  "f": "web/js/pages/library.js"
+ },
+ {
+  "id": "f5952222",
+  "k": "A teacher's PDF or Word file, and any MP3s that go with it",
+  "f": "web/js/pages/library.js"
+ },
+ {
+  "id": "8baa718c",
+  "k": "Drop to add to My files",
+  "f": "web/js/pages/library.js"
+ },
+ {
+  "id": "44091528",
+  "k": "Videos and audio of your own, or a lesson: a PDF or Word file with its MP3s.",
+  "f": "web/js/pages/library.js"
+ },
+ {
+  "id": "86995b1f",
+  "k": "Drop videos, audio, or a lesson's PDF or Word file here.",
+  "f": "web/js/pages/library.js"
  }
 ]

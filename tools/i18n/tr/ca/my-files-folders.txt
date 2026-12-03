@@ -1,0 +1,15 @@
+6aa00e0b	El que conté es queda a Els meus fitxers, fora de cap carpeta.
+44bc3f12	Les {0} coses que conté es queden a Els meus fitxers, fora de cap carpeta.
+fd51e733	És buida.
+00c00b4a	Esborra la carpeta
+e61880f0	Mou a una carpeta
+ce5d8da0	Els teus vídeos, àudios i fitxers de lliçons. Posa'ls en carpetes per tenir-los ordenats.
+0ae4d641	Afegeix a Els meus fitxers
+d1de0a3e	Totes les maneres d'afegir
+e03a880e	Aquesta carpeta encara és buida. Afegeix-hi alguna cosa amb el botó + o fes servir Mou en qualsevol cosa d'Els meus fitxers.
+940a556f	Afegeix vídeos, àudios i fitxers de lliçons teus amb el botó + de baix.
+afd79053	Res no coincideix amb aquest filtre.
+f5952222	El PDF o el fitxer de Word d'un professor, i els MP3 que l'acompanyen
+8baa718c	Deixa-ho anar per afegir-ho a Els meus fitxers
+44091528	Vídeos i àudios teus, o una lliçó: un PDF o un fitxer de Word amb els seus MP3.
+86995b1f	Deixa anar aquí vídeos, àudios, o el PDF o fitxer de Word d'una lliçó.

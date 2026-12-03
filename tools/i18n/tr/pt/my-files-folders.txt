@@ -1,0 +1,15 @@
+6aa00e0b	O que está nela continua em Meus arquivos, fora de pastas.
+44bc3f12	As {0} coisas que estão nela continuam em Meus arquivos, fora de pastas.
+fd51e733	Ela está vazia.
+00c00b4a	Excluir a pasta
+e61880f0	Mover para uma pasta
+ce5d8da0	Seus próprios vídeos, áudios e arquivos de lições. Coloque-os em pastas para mantê-los organizados.
+0ae4d641	Adicionar a Meus arquivos
+d1de0a3e	Todas as formas de adicionar
+e03a880e	Esta pasta ainda está vazia. Adicione algo com o botão + ou use Mover em qualquer coisa de Meus arquivos.
+940a556f	Adicione seus próprios vídeos, áudios e arquivos de lições com o botão + abaixo.
+afd79053	Nada corresponde a este filtro.
+f5952222	O PDF ou arquivo do Word de um professor, e os MP3 que vêm com ele
+8baa718c	Solte para adicionar a Meus arquivos
+44091528	Vídeos e áudios seus, ou uma lição: um PDF ou arquivo do Word com seus MP3.
+86995b1f	Solte aqui vídeos, áudios ou o PDF ou arquivo do Word de uma lição.

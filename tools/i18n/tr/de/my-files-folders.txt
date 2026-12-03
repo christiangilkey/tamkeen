@@ -1,0 +1,15 @@
+6aa00e0b	Was darin ist, bleibt in Meine Dateien, in keinem Ordner.
+44bc3f12	Die {0} Dinge darin bleiben in Meine Dateien, in keinem Ordner.
+fd51e733	Er ist leer.
+00c00b4a	Den Ordner löschen
+e61880f0	In einen Ordner verschieben
+ce5d8da0	Deine eigenen Videos, Audios und Lektionsdateien. Sortiere sie in Ordner.
+0ae4d641	Zu Meine Dateien hinzufügen
+d1de0a3e	Alle Wege zum Hinzufügen
+e03a880e	In diesem Ordner ist noch nichts. Füge etwas mit dem +-Knopf hinzu oder nutze Verschieben bei etwas in Meine Dateien.
+940a556f	Füge eigene Videos, Audios und Lektionsdateien mit dem +-Knopf unten hinzu.
+afd79053	Hier passt nichts zu diesem Filter.
+f5952222	Die PDF- oder Word-Datei einer Lehrkraft und die MP3s, die dazugehören
+8baa718c	Loslassen, um es zu Meine Dateien hinzuzufügen
+44091528	Eigene Videos und Audios oder eine Lektion: eine PDF- oder Word-Datei mit ihren MP3s.
+86995b1f	Videos, Audios oder die PDF- oder Word-Datei einer Lektion hier ablegen.
