@@ -324,21 +324,24 @@ export function finish(ctx, { hour, share = 0, cam = 0, camY = 0, now = 0, calm 
       }
     }
   }
-  // The vignette: the corners a little darker (warmer by day, bluer at night).
+  // The vignette: the corners a little darker (warmer by day, bluer at night). White inside the circle of `vin` round
+  // the middle, the edge colour by `vout`: on the short and the long side of the view, so it is the same turned on its
+  // side. (It was H * 0.45 and W * 0.62, which on a tall screen, a phone held upright, made the inner circle the larger:
+  // the gradient then ran the other way, dark in the middle and clear at the corners. A wide view is as before.)
+  const vin = Math.min(W, H) * 0.45, vout = Math.max(W, H) * 0.62;
   const vk = 0.22 + share * 0.2;
   const edge = (share > 0.5 ? [40, 40, 90] : [90, 60, 50]).map((c) => Math.round(255 - (255 - c) * vk)).join(",");
   ctx.globalCompositeOperation = "multiply";
   ctx.fillStyle = grad(ctx, `vignette,${W},${H},${edge}`, () => {
-    const vg = ctx.createRadialGradient(W / 2, H * 0.55, H * 0.45, W / 2, H * 0.55, W * 0.62);
+    const vg = ctx.createRadialGradient(W / 2, H * 0.55, vin, W / 2, H * 0.55, vout);
     vg.addColorStop(0, "rgb(255,255,255)");
     vg.addColorStop(1, `rgb(${edge})`);
     return vg;
   });
   // (filled round the gradient's inner circle only: inside it the gradient is white, and multiplying by white changes
   // nothing, so half the screen's pixels were worked on for nothing every frame; the hole is 2 px smaller than the
-  // circle, so its soft edge falls where the gradient is still white too. Only when the inner circle is the smaller:
-  // on a tall screen it is the larger, and the gradient then runs the other way, white outside it)
-  const vr = H * 0.45 <= W * 0.62 ? H * 0.45 - 2 : 0;
+  // circle, so its soft edge falls where the gradient is still white too)
+  const vr = vin - 2;
   ctx.beginPath(); ctx.rect(0, 0, W, H);
   if (vr > 0) { ctx.moveTo(W / 2 + vr, H * 0.55); ctx.arc(W / 2, H * 0.55, vr, 0, Math.PI * 2); }
   ctx.fill("evenodd");

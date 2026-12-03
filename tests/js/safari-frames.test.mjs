@@ -46,6 +46,18 @@ test("a battle no longer fills the whole window before the ground, nor copies ea
 
 test("the vignette is filled only round its white middle, where multiplying changes nothing", () => {
   const ui = src("js/game/lighting-ui.js");
-  assert.match(ui, /const vr = H \* 0\.45 <= W \* 0\.62 \? H \* 0\.45 - 2 : 0;/, "never on a tall screen, where the gradient runs the other way");
+  assert.match(ui, /const vr = vin - 2;/);
   assert.match(ui, /ctx\.fill\("evenodd"\);/);
+});
+
+test("the vignette darkens the corners on a tall screen too, not the middle (a phone held upright)", () => {
+  const ui = src("js/game/lighting-ui.js");
+  assert.match(ui, /const vin = Math\.min\(W, H\) \* 0\.45, vout = Math\.max\(W, H\) \* 0\.62;/, "the inner circle always the smaller");
+  assert.match(ui, /createRadialGradient\(W \/ 2, H \* 0\.55, vin, W \/ 2, H \* 0\.55, vout\)/);
+  assert.doesNotMatch(ui, /createRadialGradient\(W \/ 2, H \* 0\.55, H \* 0\.45, W \/ 2, H \* 0\.55, W \* 0\.62\)/);
+  // on a wide view (W >= H) the circles are what they were: H * 0.45 and W * 0.62
+  for (const [W, H] of [[320, 144], [1764, 1408], [600, 600]]) {
+    assert.equal(Math.min(W, H) * 0.45, H * 0.45);
+    assert.equal(Math.max(W, H) * 0.62, W * 0.62);
+  }
 });
