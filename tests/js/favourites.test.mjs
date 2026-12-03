@@ -135,7 +135,7 @@ test("the Library's Favourites: right after Home, only in prototype mode, asked 
   assert.match(lib, /if \(kind === "favourites"\) \{ await loadFavourites\(append\); return; \}/);
   assert.match(lib, /\/episodes\?\$\{new URLSearchParams\(\{ ids: chunk\.join\(","\)/);
   assert.match(lib, /show: "lessons", lesson: rec\.id/);
-  assert.match(read("web/js/components/lessonpanel.js"), /export function lessonPanel\(el, language, \{ openId = "" \} = \{\}\)/);
+  assert.match(read("web/js/components/lessonpanel.js"), /export function lessonPanel\(el, language, \{ openId = ""[,} ]/);
   // Both apps' episode lists take the ids (the computer: app/api/episodes.py; the phone and web app: backend.js).
   assert.match(read("mobile/src/js/backend.js"), /if \(q\.get\("ids"\) !== null\) \{ const want = new Set\(q\.get\("ids"\)\.split\(","\)\.slice\(0, 2000\)\); eps = eps\.filter\(\(e\) => want\.has\(String\(e\.uid\)\)\); \}/);
   assert.match(read("app/api/episodes.py"), /channel: str \| None = None, ids: str \| None = None\)/);

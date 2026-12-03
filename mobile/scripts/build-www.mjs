@@ -201,6 +201,8 @@ const SHARED = [
   "js/components/dubtip.js",  // a YouTube video with a dubbed track in the language learned: how to choose it
   // lesson bundles: a teacher's PDF / Word file with its audio as a passage, tracks and questions
   "js/lessons.js",
+  "js/filefolders.js",  // folders in My files (prototype my_files_folders)
+  "js/components/myfiles.js",
   "js/lessonparse.js",
   "js/lessonfiles.js",
   "js/lessonocr.js",

@@ -16,6 +16,7 @@ import { cleanCollections, mergeCollections } from "./igcollections.js";
 import { cleanProgress, mergeProgress } from "./grammardata.js";
 import { cleanState as cleanListening, mergeState as mergeListening } from "./listening.js";
 import { cleanState as cleanLessons, mergeStates as mergeLessons } from "./lessons.js";
+import { cleanState as cleanFileFolders, mergeStates as mergeFileFolders } from "./filefolders.js";
 import { cleanSetting as cleanController, settingWins as controllerWins } from "./padmap.js";
 import { cleanGoals, cleanSetting as cleanGoal, mergeGoals, settingWins as goalWins } from "./review/goalsetting.js";
 import { cleanKeys, keysFromSettings, takeKeys } from "./aikeys.js";
@@ -164,6 +165,18 @@ export function merge(remote) {
     }
   }
 
+  // Folders in My files (filefolders.js): each folder and each item's place, the one changed last wins (app/filefolders.py, twin).
+  if (remote.file_folders && typeof remote.file_folders === "object") {
+    const before = cleanFileFolders(settings.file_folders);
+    const merged = mergeFileFolders(before, remote.file_folders);
+    if (JSON.stringify(merged) !== JSON.stringify(before)) {
+      settings.file_folders = merged;
+      kv.set("settings", { ...settings }).catch(console.error);
+      window.dispatchEvent(new CustomEvent("tamkeen:filefolders")); // an open My files redraws
+      changed++;
+    }
+  }
+
   // Grammar lessons finished (grammardata.js): for each lesson, the finish made last wins.
   if (remote.grammar && typeof remote.grammar === "object" && Object.keys(remote.grammar).length) {
     const before = cleanProgress(settings.grammar_progress);
@@ -273,6 +286,7 @@ export function snapshot() {
     grammar: cleanProgress(settings.grammar_progress),
     listening: cleanListening(lib.listening),
     lessons: cleanLessons(settings.lesson_state),
+    file_folders: cleanFileFolders(settings.file_folders),
     controller: cleanController(settings.controller_map),
     goal: cleanGoal(settings.study_goal),
     goals: cleanGoals(settings.study_goals),
@@ -294,7 +308,8 @@ const content = (l) => canonical({ feeds: l.feeds, episodes: l.episodes, vocab: 
                                    channels: l.channels || [], sites: l.sites || [], grammar: cleanProgress(l.grammar), listening: cleanListening(l.listening),
                                    controller: cleanController(l.controller), goal: cleanGoal(l.goal), goals: cleanGoals(l.goals),
                                    ig_collections: cleanCollections(l.ig_collections),
-                                   keys: cleanKeys(l.keys), learning: cleanPayload(l.learning) });
+                                   keys: cleanKeys(l.keys), learning: cleanPayload(l.learning),
+                                   file_folders: cleanFileFolders(l.file_folders) });
 
 // ---------- run ----------
 let running = null;

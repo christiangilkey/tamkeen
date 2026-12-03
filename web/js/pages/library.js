@@ -27,7 +27,10 @@ import { VARIETY_KEY, basicsId, dialectsOnly, dliCourseId, varietiesOffered, var
 import { dliPanel, dliShown } from "../components/dlipanel.js";
 import { deckSource, dliWordsFor } from "../dliwords.js";
 import { conversePanel } from "../components/conversepanel.js";
-import { lessonPanel } from "../components/lessonpanel.js";
+import { importFiles as importLessonFiles, lessonPanel } from "../components/lessonpanel.js";
+import { FOLDERS_EVENT, filesHead, moveTo, openAddChooser, openMoveSheet, readFolders } from "../components/myfiles.js";
+import { countByFolder, folderOf, itemKey, lessonKey, liveFolders } from "../filefolders.js";
+import { LESSON_DOC_ACCEPT, isLessonDoc } from "../lessonfiles.js";
 import { classroomPanel } from "../components/classroompanel.js";
 import { homeMap } from "../components/homemap.js";
 import { inProgress } from "../components/continuecard.js";
@@ -45,8 +48,8 @@ import { BOOK_DROP } from "../books.js";
 import { EVENT as FAV_EVENT, favouriteIds, setFavourite } from "../favourites.js";
 import { sayFavourite } from "../components/favbutton.js";
 import { holdMenu } from "../components/itemmenu.js";
-import { LESSONS_FEED } from "../lessons.js";
-import { readState as lessonState } from "../lessonstore.js";
+import { LESSONS_FEED, liveLessons } from "../lessons.js";
+import { readState as lessonState, removeLesson } from "../lessonstore.js";
 
 /** The phone (or web app) asked to transcribe Bisaya: only the computer can, with its Bisaya model
  *  (no cloud provider knows the language). The episodes are queued for the computer; this says so. */
@@ -165,9 +168,10 @@ const KINDS = [
   // its own (pages/reels.js), reached from the + button.
   { key: "reels", label: "Reels", icon: "reel", feed: REELS_FEED,
     empty: "Add reels with the + button below." },
-  { key: "videos", label: "My videos", icon: "videofile", feed: VIDEOS_FEED,
+  // (With folders, prototype my_files_folders, both are in My files instead: myFiles() below.)
+  { key: "videos", label: "My videos", icon: "videofile", feed: VIDEOS_FEED, when: () => !myFiles(),
     empty: "Add videos of your own with the + button below." },
-  { key: "audio", label: "My audio", icon: "audio", feed: AUDIO_FEED,
+  { key: "audio", label: "My audio", icon: "audio", feed: AUDIO_FEED, when: () => !myFiles(),
     empty: "Add audio of your own with the + button below." },
   // Lesson bundles: a teacher's PDF or Word file with its audio, as a passage, tracks and questions (components/lessonpanel.js).
   // Called "My files" and last, with My videos and My audio (the owner, 2026-11-17); its key stays "lessons".
@@ -211,8 +215,15 @@ function keyNote(kind) {
   </aside>`);
 }
 
+// My files with folders (prototype "my_files_folders"; the owner, 2026-12-03: "I want the my videos and my audio tabs to be
+// combined inside the my files tab ... separated by folders within that tab"): My files is then a list like Favourites,
+// of the learner's own videos, audio and lessons (loadMyFiles), with folders (components/myfiles.js, filefolders.js). A
+// lesson opened from it (?lesson=…) is still shown by lessonPanel. `filesList`: My files drawn as that list (set by render).
+const myFiles = () => feature("my_files_folders");
+const MY_FILES_ACCEPT = `video/*,.mkv,${AUDIO_FILE_ACCEPT},${LESSON_DOC_ACCEPT}`;
+let filesList = false;
 /** Kinds with a panel of their own instead of a list of episodes. */
-const panelKind = (k) => k === "home" || k === "courses" || k === "grammar" || k === "conversation" || k === "lessons" || k === "classroom" || k === "dli";
+const panelKind = (k) => k === "home" || k === "courses" || k === "grammar" || k === "conversation" || (k === "lessons" && !filesList) || k === "classroom" || k === "dli";
 /** A DLI student has their DLI course for the language itself, so Basics goes (prototype "dli_basics"), except that a
  *  DLI Arabic student keeps it for the dialects (showCourses: dialectsOnly). */
 const dliStudent = () => feature("dli_basics") && dliShown(studyLanguage());
@@ -305,6 +316,8 @@ export async function render(view, { feedId: routeFeed, query }) {
   // (DLI was a tab of Basics until 2026-11-27: its old address, ?show=courses&tab=dli, opens the DLI entry.)
   if (query.get("show") === "courses" && query.get("tab") === "dli" && isKind("dli")) query.set("show", "dli");
   if (query.get("show") === "movies") query.set("show", "netflix"); // (Movies/TV's own address; its key is "netflix")
+  if (myFiles() && ["videos", "audio"].includes(query.get("show"))) query.set("show", "lessons"); // (My videos, My audio: in My files)
+  filesList = myFiles() && !query.get("lesson");
   // A link to one of Basics' old tabs opens its own kind now, even with Home first: #/library?tab=basics Words,
   // ?tab=grammar (also ?show=courses&tab=grammar) Grammar.
   if ((!query.get("show") || query.get("show") === "courses") && query.get("tab") === "grammar" && isKind("grammar")) query.set("show", "grammar");
@@ -378,6 +391,7 @@ export async function render(view, { feedId: routeFeed, query }) {
       <button type="button" class="add-fab" id="add-fab" title="Add to your library" aria-label="Add to your library">${icon("plus", 28)}<span class="fab-hint">${FAB_NOTE}${FAB_ARROW}</span></button>
       <input type="file" id="video-file" accept="video/*,.mkv" hidden>
       <input type="file" id="audio-file" accept="${AUDIO_FILE_ACCEPT}" hidden>
+      <input type="file" id="lesson-files" accept="${LESSON_DOC_ACCEPT},${AUDIO_FILE_ACCEPT}" multiple hidden>
     </div>`));
 
   // Looked up in the page itself, not in `view`: on the computer the page is built in a holder and
@@ -401,6 +415,7 @@ export async function render(view, { feedId: routeFeed, query }) {
     // yet (nothing added) shows an empty page for that kind.
     const current = feedId ? feeds.find((x) => x.id === feedId) : null;
     if (current) kind = isAudiobookFeed(current.url) ? "audiobooks" : (KINDS.find((k) => k.feed === current.url) || { key: "podcasts" }).key;
+    if (myFiles() && (kind === "videos" || kind === "audio")) { kind = "lessons"; feedId = null; } // (their own address: My files)
     else if (!manyFeeds(kind) && !panelKind(kind)) {
       const own = feeds.find((x) => x.url === KINDS.find((k) => k.key === kind).feed);
       if (own) feedId = own.id;
@@ -598,7 +613,7 @@ export async function render(view, { feedId: routeFeed, query }) {
     });
     if (!ep) return;
     toast(`Added “${ep.title}”. ${ep.note || "It's being transcribed now."}`);
-    location.hash = `#/feed/${ep.feed_id}`;
+    if (!(await keptInMyFiles(ep))) location.hash = `#/feed/${ep.feed_id}`;
     scheduleReload();
   }
   /** Show (or stop showing) the empty state's arrow: while the heading says the kind is empty (no list
@@ -636,14 +651,15 @@ export async function render(view, { feedId: routeFeed, query }) {
     root.classList.toggle("shelf-kind", kind === "audiobooks" && !feedId);
     try { localStorage.setItem(LAST_KIND_KEY, kind); } catch { /* storage off */ }
     // A kind with nothing in it yet (say, no YouTube videos) has no list of its own.
-    const emptyKind = !feedId && kind !== "podcasts" && kind !== "favourites" && !panelKind(kind) && !(kind === "audiobooks" && myBooks().length)
+    const emptyKind = !feedId && kind !== "podcasts" && kind !== "favourites" && kind !== "lessons" && !panelKind(kind) && !(kind === "audiobooks" && myBooks().length)
       ? KINDS.find((k) => k.key === kind) : null;
     markEmpty("head", !!emptyKind);
     root.classList.toggle("favourites-kind", kind === "favourites");
     $("#add-fab").style.display = kind === "favourites" ? "none" : ""; // (nothing is added to Favourites: the heart marks things)
     if (kind === "courses" || kind === "grammar") { showCourses(); return; }
     if (kind === "conversation") { showConversation(); return; }
-    if (kind === "lessons") { showLessons(); return; }
+    if (kind === "lessons" && !filesList) { showLessons(); return; }
+    if (kind === "lessons") { showTeachersLessons(); return; } // (the folders and the list: loadMyFiles)
     if (kind === "classroom") { showClassroom(); return; }
     if (kind === "dli") { showDli(); return; }
     if (kind === "home") { showHome(); return; }
@@ -904,7 +920,7 @@ export async function render(view, { feedId: routeFeed, query }) {
       updateSelection();
     };
     row._ep = ep;
-    holdMenu(row, () => row._ep, { onChange: () => loadEpisodes(), canDelete, onDelete: () => deleteItem(row) }); // (press and hold, or right-click: prototype mark_watched)
+    holdMenu(row, () => row._ep, { onChange: () => loadEpisodes(), canDelete, onDelete: () => deleteItem(row), more: () => moreActions(row) }); // (press and hold, or right-click: prototype mark_watched)
     renderStatus(row);
     return row;
   }
@@ -999,7 +1015,7 @@ export async function render(view, { feedId: routeFeed, query }) {
     };
     row._ep = ep;
     row.dataset.sig = sig;
-    holdMenu(row, () => row._ep, { onChange: () => loadEpisodes(), canDelete, onDelete: () => deleteItem(row) }); // (press and hold, or right-click: prototype mark_watched)
+    holdMenu(row, () => row._ep, { onChange: () => loadEpisodes(), canDelete, onDelete: () => deleteItem(row), more: () => moreActions(row) }); // (press and hold, or right-click: prototype mark_watched)
     renderStatus(row);
     return row;
   }
@@ -1150,6 +1166,7 @@ export async function render(view, { feedId: routeFeed, query }) {
    *  menu's Delete (components/itemmenu.js). */
   async function deleteItem(row) {
     const ep = row._ep;
+    if (row._file && row._file.rec) { await removeFileLesson(row._file.rec); return; } // (My files: the whole lesson)
     const ask = isNetflix(ep) ? [t("Remove “{0}” from your Netflix titles?", ep.title), "Saved vocab is kept.", "Remove"]
       : isPage(ep) ? [t("Delete “{0}” from your webpages?", ep.title), "Saved vocab is kept.", "Delete"]
       : isYouTube(ep) ? [t("Remove “{0}” from your YouTube videos?", ep.title), "Saved vocab is kept.", "Remove"]
@@ -1170,6 +1187,7 @@ export async function render(view, { feedId: routeFeed, query }) {
   function removeButton(row, btn) {
     const ep = row._ep;
     if (kind === "favourites") btn(t("Take out of favourites"), "ghost", () => { setFavourite(ep.id, false); sayFavourite(false); });
+    else if (row._file && row._file.rec) btn("Remove", "ghost danger", () => deleteItem(row)); // (a lesson in My files)
     else if (canDelete(ep)) btn("Delete", "ghost danger", () => deleteItem(row));
   }
 
@@ -1221,6 +1239,7 @@ export async function render(view, { feedId: routeFeed, query }) {
     // Send to a friend: every kind. The user's own files go as their words only, so once transcribed.
     const media = mediaFromEpisode(ep);
     if (media && (media.kind !== "text" || media.ready)) line.append(sendButton(() => mediaFromEpisode(row._ep)));
+    if (row._file) btn(`${icon("folder", 16)} <span>${esc(t("Move"))}</span>`, "ghost mf-move", () => moveFile(row._file)); // (My files' folders)
     removeButton(row, btn);
     box.append(line);
     const bars = progressBars(st);
@@ -1293,6 +1312,7 @@ export async function render(view, { feedId: routeFeed, query }) {
   async function loadEpisodes(append = false) {
     if (panelKind(kind)) return; // no episodes: renderHead shows the courses, or the conversations
     if (kind === "favourites") { await loadFavourites(append); return; }
+    if (kind === "lessons" && filesList) { await loadMyFiles(append); return; }
     if (!append) offset = 0;
     if (!feedId && kind !== "podcasts") { // nothing of this kind yet, or the audiobooks' shelf: renderHead shows it
       renderTabs({});
@@ -1504,6 +1524,172 @@ export async function render(view, { feedId: routeFeed, query }) {
   const onFavs = () => { if (kind !== "favourites") return; clearTimeout(favTimer); favTimer = setTimeout(() => loadEpisodes(), 300); };
   window.addEventListener(FAV_EVENT, onFavs);
 
+  // ----- My files with folders (prototype my_files_folders): the learner's own videos, audio and lessons -----
+  // One list, the thing added last first, with chips for one kind (the owner's picks: folders at the top of the list,
+  // things mixed). At the top level the folders and what is in no folder; ?folder=<id> shows only that folder's things.
+  const fileFolder = query.get("folder") || "";
+  const filesHref = (folder = "", lesson = "") => `#/library?${new URLSearchParams({ show: "lessons", ...(folder ? { folder } : {}), ...(lesson ? { lesson } : {}) })}`;
+  const FILE_KINDS = [["videos", "My videos"], ["audio", "My audio"], ["lessons", "Lessons"]];
+  /** Every episode of a built-in list (none if it isn't there yet). */
+  async function feedEpisodes(url) {
+    const f = feeds.find((x) => x.url === url);
+    if (!f) return [];
+    const out = [];
+    const params = new URLSearchParams({ feed_id: f.id, limit: "500" });
+    for (let at = 0; at < 5000; at += 500) {
+      params.set("offset", String(at));
+      const data = await api(`/episodes?${params}`);
+      out.push(...data.items);
+      if (!data.items.length || out.length >= data.total) break;
+    }
+    return out;
+  }
+  let filesTurn = 0; // (only the newest load draws: an older one still on its way is dropped)
+  async function loadMyFiles(append) {
+    if (append) {
+      for (const it of arranged.slice(drawn, drawn + CARD_PAGE)) listEl.append(fileCard(it));
+      drawn = Math.min(arranged.length, drawn + CARD_PAGE);
+      $("#more").hidden = drawn >= arranged.length;
+      return;
+    }
+    const turn = ++filesTurn;
+    const [vids, auds, lessonEps, lessons, folderState] = await Promise.all([feedEpisodes(VIDEOS_FEED), feedEpisodes(AUDIO_FEED),
+      feedEpisodes(LESSONS_FEED), lessonState().catch(() => ({})), readFolders()]);
+    // (not root.isConnected: moving around inside the Library, the next page is built off the screen, app.js route())
+    if (turn !== filesTurn) return;
+    // A lesson is shown by its passage's card (or its first track's), and opens as a lesson.
+    const byUid = new Map(lessonEps.map((ep) => [String(ep.uid || ep.id), ep]));
+    const items = [
+      ...vids.map((ep) => ({ ep, key: itemKey(ep), kind: "videos", at: addedAt(ep) })),
+      ...auds.map((ep) => ({ ep, key: itemKey(ep), kind: "audio", at: addedAt(ep) })),
+      ...liveLessons(lessons, courseLang).map((rec) => ({ rec, key: lessonKey(rec.id), kind: "lessons", at: rec.made,
+        ep: byUid.get(rec.passage) || rec.tracks.map((tr) => byUid.get(tr.uid)).find(Boolean) || null })),
+    ];
+    for (const it of items) it.folder = folderOf(folderState, it.key);
+    const folders = liveFolders(folderState, courseLang);
+    const open = folders.some((f) => f.id === fileFolder) ? fileFolder : "";
+    const counts = countByFolder(folderState, items, (it) => it.key);
+    // The top: the folders (or the open folder's heading), and My audio's Listen button.
+    const head = $("#lib-head");
+    head.innerHTML = "";
+    const top = filesHead({ folders, counts, folder: open, lang: courseLang, hrefOf: (id) => filesHref(id), onChange: () => loadEpisodes() });
+    const rec = listenRow();
+    if (rec) top.querySelector(".meta").append(rec);
+    head.append(top);
+    // The things at this level, one kind at a time with the chips (?of=videos|audio|lessons).
+    const here = items.filter((it) => it.folder === open).sort((a, b) => b.at - a.at);
+    const q = titleQuery.toLowerCase();
+    const titleOf = (it) => (it.rec ? it.rec.title : (it.ep && it.ep.title) || "");
+    arranged = here.filter((it) => (!favOf || it.kind === favOf) && (!q || titleOf(it).toLowerCase().includes(q)));
+    drawn = 0;
+    watchedNow = watchedIds();
+    progressNow = null;
+    reusable = new Map();
+    listed = new Map(here.filter((it) => it.ep).map((it) => [String(it.ep.id), it.ep.status]));
+    listEl.innerHTML = "";
+    listEl.classList.add("yt-feed");
+    root.classList.add("cards-kind");
+    $("#lib-filter").hidden = true;
+    renderTabs({});
+    updateSelection();
+    showListEmpty(false);
+    const box = $("#lib-chips");
+    box.innerHTML = "";
+    const n = new Map();
+    for (const it of here) n.set(it.kind, (n.get(it.kind) || 0) + 1);
+    const go = (of) => { location.hash = `#/library?${new URLSearchParams({ show: "lessons", ...(open ? { folder: open } : {}), ...(of ? { of } : {}) })}`; };
+    const chip = (label, count, on, of) => {
+      const b = h(`<button type="button" class="lc-chip${on ? " on" : ""}" aria-pressed="${on}"><span class="l"></span> <span class="n"></span></button>`);
+      b.querySelector(".l").textContent = label;
+      b.querySelector(".n").textContent = String(count);
+      b.onclick = () => go(on ? "" : of);
+      return b;
+    };
+    const group = h(`<div class="lc-group" role="group"></div>`);
+    group.setAttribute("aria-label", t("Show only"));
+    group.append(chip(t("All"), here.length, !favOf, ""));
+    for (const [k, label] of FILE_KINDS) if (n.has(k)) group.append(chip(t(label), n.get(k), favOf === k, k));
+    box.append(group);
+    box.hidden = n.size < 2 && !favOf; // (one kind only: nothing to choose between)
+    if (!here.length) {
+      if (open) listEl.append(h(`<div class="empty">Nothing in this folder yet. Add something with the + button, or use Move on anything in My files.</div>`));
+      else if (!items.length) {
+        listEl.append(emptyState({ key: "files", icon: "list", empty: "Add videos, audio and lesson files of your own with the + button below." }));
+        showListEmpty(true);
+      }
+      $("#more").hidden = true;
+      return;
+    }
+    if (!arranged.length) listEl.append(h(`<div class="empty">Nothing here matches this filter.</div>`));
+    for (const it of arranged.slice(0, CARD_PAGE)) listEl.append(fileCard(it));
+    drawn = Math.min(arranged.length, CARD_PAGE);
+    $("#more").hidden = drawn >= arranged.length;
+    if (!stopPreviews) stopPreviews = scrollPreviews(listEl);
+  }
+  /** A card in My files: the Library's own card, with Move; a lesson's opens the lesson and is removed as a lesson. */
+  function fileCard(it) {
+    if (!it.ep) { // (a lesson whose passage and tracks aren't on this device yet: a plain row)
+      const row = h(`<a class="lsn-row" href="${filesHref(fileFolder, it.rec.id)}"><span class="lsn-row-ico">${icon("list", 22)}</span>
+        <span class="lsn-row-text"><strong></strong></span></a>`);
+      row.querySelector("strong").textContent = it.rec.title;
+      return row;
+    }
+    const row = card(it.ep);
+    row._file = it;
+    if (it.rec) {
+      for (const a of row.querySelectorAll('a[href^="#/episode/"]')) a.href = filesHref(fileFolder, it.rec.id);
+      const a = row.querySelector(".title a");
+      if (a) a.textContent = it.rec.title;
+      row.querySelector(".sel").hidden = true; // (Delete selected is for episodes: a lesson is removed as a whole)
+    }
+    renderStatus(row);
+    return row;
+  }
+  /** The hold menu's own entries in My files: Move to a folder. */
+  const moreActions = (row) => (row._file ? [{ label: t("Move to a folder"), icon: "folder", run: () => moveFile(row._file) }] : []);
+  async function moveFile(it) {
+    await openMoveSheet(it.key, it.rec ? it.rec.title : it.ep.title, courseLang, it.folder);
+    loadEpisodes();
+  }
+  async function removeFileLesson(rec) {
+    if (!(await confirmBox(t("Remove {0}?", rec.title), rec.from ? t("It's removed from this device and your others. Your teacher keeps what you handed in.")
+      : t("Its passage, questions, answers and own audio files are removed from this device and your others."), { ok: t("Remove"), danger: true }))) return;
+    try { await removeLesson(rec); } catch (e) { toast(e.message, { error: true }); }
+    scheduleReload();
+  }
+  /** Something of the learner's own was just added (a file, a recording): in My files it is put in the folder open, and
+   *  stays in sight. False where My files isn't the list showing (the caller goes to its own list). */
+  async function keptInMyFiles(ep) {
+    if (!(kind === "lessons" && filesList)) return false;
+    if (fileFolder) await moveTo(itemKey(ep), fileFolder).catch(() => {});
+    return true;
+  }
+  /** Files for My files (the + button's choices, or dropped): a lesson if there is a PDF, Word or text file among them
+   *  (its MP3s with it), otherwise each video or audio file of its own, one after another. */
+  async function addFilesHere(files) {
+    if (files.some(isLessonDoc)) {
+      await importLessonFiles(files, { onDone: async (rec) => {
+        if (fileFolder) await moveTo(lessonKey(rec.id), fileFolder).catch(() => {});
+        location.hash = filesHref(fileFolder, rec.id);
+      } });
+      return;
+    }
+    for (const file of files) if (/^(video|audio)\//.test(file.type || "") || isAudioFileName(file.name) || /\.(mkv|mp4|mov|webm|m4v)$/i.test(file.name)) await addOwnFile(file);
+  }
+  /** My files' + button: a video, an audio file, a recording, a lesson; with every other way one tap away. */
+  function addToMyFiles(more) {
+    const ways = [
+      { label: t("Video file"), text: t("A video of your own, from this device"), icon: "videofile", run: () => $("#video-file").click() },
+      { label: t("Audio file"), text: t("A recording of your own, from this device"), icon: "audio", run: () => $("#audio-file").click() },
+      { label: t("Lesson"), text: t("A teacher's PDF or Word file, and any MP3s that go with it"), icon: "list", run: () => $("#lesson-files").click() },
+    ];
+    openAddChooser(ways, { more });
+  }
+  // A folder made, renamed or deleted, or something moved (here, or from another device on a phone): drawn again.
+  let foldersTimer = 0;
+  const onFolders = () => { if (!(kind === "lessons" && filesList)) return; clearTimeout(foldersTimer); foldersTimer = setTimeout(() => loadEpisodes(), 300); };
+  window.addEventListener(FOLDERS_EVENT, onFolders);
+
   function showListEmpty(on) {
     $(".lib-main").classList.toggle("list-empty", on);
     markEmpty("list", on);
@@ -1548,7 +1734,15 @@ export async function render(view, { feedId: routeFeed, query }) {
   let closeLessons = null;
   function showLessons() {
     $("#lib-lessons").hidden = false;
-    if (!closeLessons) closeLessons = lessonPanel($("#lib-lessons"), courseLang, { openId: query.get("lesson") || "" });
+    if (!closeLessons) {
+      closeLessons = lessonPanel($("#lib-lessons"), courseLang, { openId: query.get("lesson") || "",
+        onBack: myFiles() ? () => { location.hash = filesHref(fileFolder); } : null });
+    }
+  }
+  /** My files as a list (prototype my_files_folders): only "From your teachers" comes from the lessons panel, above it. */
+  function showTeachersLessons() {
+    $("#lib-lessons").hidden = false;
+    if (!closeLessons) closeLessons = lessonPanel($("#lib-lessons"), courseLang, { assignedOnly: true, onOpen: (rec) => { location.hash = filesHref(fileFolder, rec.id); } });
   }
   // ----- the Classroom a DLI teacher and their students share (components/classroompanel.js, prototype "classroom") -----
   let closeClassroom = null;
@@ -1592,7 +1786,10 @@ export async function render(view, { feedId: routeFeed, query }) {
    *  ones opened in the last RECENT_DAYS (progress.js, matched to their feed by its title), the grammar lessons finished
    *  and the conversations had. (libraryhome.js usage weighs them.) */
   /** The kind a feed's things are in (its bubble on the Home map). */
-  const kindOfFeed = (f) => isAudiobookFeed(f.url) ? "audiobooks" : isLocalFeed(f.url) ? (KINDS.find((k) => k.feed === f.url) || {}).key : "podcasts";
+  const kindOfFeed = (f) => {
+    const k = isAudiobookFeed(f.url) ? "audiobooks" : isLocalFeed(f.url) ? (KINDS.find((x) => x.feed === f.url) || {}).key : "podcasts";
+    return myFiles() && (k === "videos" || k === "audio") ? "lessons" : k; // (with folders they are in My files' bubble)
+  };
   /** The kind something in progress is in: its feed's (found by title, as progress.js keeps it), else by what it is. */
   function sectionOf(item) {
     const f = feeds.find((x) => x.title === item.sub);
@@ -1807,11 +2004,15 @@ export async function render(view, { feedId: routeFeed, query }) {
   $("#lib-filter").onclick = openFilter;
   // The + button: the way of adding that goes with the tab showing (a book on Books, a podcast on
   // Podcasts…), with every other way one tap back; on Courses, every way.
-  $("#add-fab").onclick = () => openAddSheet({
-    pickFile: (kind) => $(kind === "audio" ? "#audio-file" : "#video-file").click(),
-    addAudiobookFiles: addBookFiles,
-    start: WAY_FOR_KIND[kind] || "",
-  });
+  $("#add-fab").onclick = () => {
+    const sheet = (start) => openAddSheet({
+      pickFile: (k) => $(k === "audio" ? "#audio-file" : "#video-file").click(),
+      addAudiobookFiles: addBookFiles,
+      start,
+    });
+    if (kind === "lessons" && filesList) { addToMyFiles(() => sheet("")); return; }
+    sheet(WAY_FOR_KIND[kind] || "");
+  };
   /** Show the upload bar's progress: `frac` of the file being sent, `name` (and "2/10" for a book's files). */
   const showUpload = (name, frac) => {
     $("#upload-status").hidden = false;
@@ -1857,6 +2058,12 @@ export async function render(view, { feedId: routeFeed, query }) {
       $("#upload-status").hidden = true;
     }
   }
+  // My files' lesson choice (prototype my_files_folders): a teacher's PDF or Word file with its MP3s (addFilesHere).
+  $("#lesson-files").onchange = (e) => {
+    const files = [...e.target.files];
+    e.target.value = "";
+    if (files.length) addFilesHere(files);
+  };
   // Video and audio files are added the same way; the file's type decides where it goes.
   $("#video-file").onchange = $("#audio-file").onchange = (e) => {
     const file = e.target.files[0];
@@ -1879,8 +2086,8 @@ export async function render(view, { feedId: routeFeed, query }) {
     try {
       const ep = await uploadVideo(file, paint);
       toast(`Added “${ep.title}”. ${ep.note || "It's being transcribed now."}`);
-      location.hash = `#/feed/${ep.feed_id}`;
-      scheduleReload();
+      if (await keptInMyFiles(ep)) scheduleReload();
+      else { location.hash = `#/feed/${ep.feed_id}`; scheduleReload(); }
     } catch (err) {
       toast(err.message, { error: true });
     } finally {
@@ -1904,6 +2111,10 @@ export async function render(view, { feedId: routeFeed, query }) {
       onFiles: (files) => addBookFiles(files) },
     books: { ...BOOK_DROP, onFiles: async ([file]) => (await import("./books.js")).addBook(file, studyLanguage()) },
   };
+  // My files as a list (prototype my_files_folders): videos, audio and lesson files, into the folder open (addFilesHere).
+  if (filesList) DROPS.lessons = { label: "Drop to add to My files", accept: MY_FILES_ACCEPT, check: "some",
+    hint: "Videos and audio of your own, or a lesson: a PDF or Word file with its MP3s.",
+    wrongKind: "Drop videos, audio, or a lesson's PDF or Word file here.", onFiles: (files) => addFilesHere(files) };
   // (single files: one at a time, as the + button takes them)
   for (const d of Object.values(DROPS)) if (d.multiple === false && !d.many) d.many = "Drop one file at a time here.";
   // (the list beside the kinds, not the kinds themselves: a drop on My videos while My audio shows would mislead)
@@ -1933,7 +2144,7 @@ export async function render(view, { feedId: routeFeed, query }) {
   };
   let countsTimer;
   const scheduleCounts = () => {
-    if (kind === "favourites") { scheduleReload(); return; } // (its chips are its own: drawn with its list)
+    if (kind === "favourites" || (kind === "lessons" && filesList)) { scheduleReload(); return; } // (its chips are its own: drawn with its list)
     clearTimeout(countsTimer);
     countsTimer = setTimeout(async () => {
       const params = new URLSearchParams({ limit: 1 });
@@ -1997,6 +2208,7 @@ export async function render(view, { feedId: routeFeed, query }) {
     offDrop();
     offEp(); offFeeds(); offRe(); clearTimeout(reloadTimer); clearTimeout(countsTimer); window.removeEventListener("resize", aimHint);
     window.removeEventListener(FAV_EVENT, onFavs); clearTimeout(favTimer);
+    window.removeEventListener(FOLDERS_EVENT, onFolders); clearTimeout(foldersTimer);
     if (closeCourse) closeCourse(); if (closeGrammar) closeGrammar(); if (closeDli) closeDli();
     if (closeConverse) closeConverse();
     if (closeLessons) closeLessons();

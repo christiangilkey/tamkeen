@@ -56,12 +56,12 @@ test("links meant for the podcasts say so (plain #/library is now Courses)", () 
 test("Words and Grammar show the basics and grammar panels, and no episodes", () => {
   assert.match(library, /import \{ courseIndex, coursePanel \} from "\.\.\/components\/coursepanel\.js";/);
   assert.match(library, /import \{ grammarFor, grammarIndex, grammarPanel \} from "\.\.\/components\/grammarpanel\.js";/);
-  assert.match(library, /const panelKind = \(k\) => k === "home" \|\| k === "courses" \|\| k === "grammar" \|\| k === "conversation" \|\| k === "lessons" \|\| k === "classroom" \|\| k === "dli";/);
+  assert.match(library, /const panelKind = \(k\) => k === "home" \|\| k === "courses" \|\| k === "grammar" \|\| k === "conversation" \|\| \(k === "lessons" && !filesList\) \|\| k === "classroom" \|\| k === "dli";/);
   assert.match(library, /if \(kind === "courses" \|\| kind === "grammar"\) \{ showCourses\(\); return; \}/);
   assert.match(library, /if \(panelKind\(kind\)\) return; \/\/ no episodes/);
   assert.match(library, /root\.classList\.toggle\("courses-kind", panelKind\(kind\)\)/, "no list and no + button for either");
   assert.match(library, /if \(kind === "conversation"\) \{ showConversation\(\); return; \}/);
-  assert.match(library, /if \(kind === "lessons"\) \{ showLessons\(\); return; \}/);
+  assert.match(library, /if \(kind === "lessons" && !filesList\) \{ showLessons\(\); return; \}/);
   assert.match(library, /data-tab="basics"/);
   assert.match(library, /data-tab="grammar"/);
 });

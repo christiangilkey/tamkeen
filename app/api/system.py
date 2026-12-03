@@ -133,6 +133,11 @@ def _patch_settings(values: dict[str, Any]) -> dict[str, Any]:
         # (merged lesson by lesson with what is kept: a page that read the setting before the sync brought another
         # device's lessons can't drop them; a removal is a newer record, so it still wins)
         clean["lesson_state"] = lessons.merge_state(db.get_settings().get("lesson_state"), clean["lesson_state"])
+    if "file_folders" in clean:
+        from .. import filefolders
+
+        # (merged folder by folder and item by item with what is kept, as lesson_state is)
+        clean["file_folders"] = filefolders.merge_state(db.get_settings().get("file_folders"), clean["file_folders"])
     if "game_state" in clean:
         from ..sync import gamemerge
 
@@ -163,7 +168,7 @@ def _patch_settings(values: dict[str, Any]) -> dict[str, Any]:
     result = db.set_settings(clean)
     if aikeys.TIMES in clean:
         sync.request(5)  # the key reaches the user's other devices
-    if "youtube_follows" in clean or "browser_sites" in clean or "grammar_progress" in clean or "study_goal" in clean or "study_goals" in clean             or "lesson_state" in clean:
+    if "youtube_follows" in clean or "browser_sites" in clean or "grammar_progress" in clean or "study_goal" in clean or "study_goals" in clean             or "lesson_state" in clean or "file_folders" in clean:
         sync.request(30)  # followed channels, saved sites, grammar lessons done and the goal reach the user's other devices
     if "learning_languages" in clean and sorted(clean["learning_languages"]) != sorted(learning_before):
         sync.request(30)  # a language ticked or unticked reaches the user's other devices

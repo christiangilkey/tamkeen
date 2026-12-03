@@ -27,6 +27,7 @@ from typing import Any
 from .. import (aikeys, arabic, audio, controller, db, events, grammar, languages, learning, listening, pages, paths, pictures, reels, studygoal,
                tashkeel, videos, youtube)
 from ..lessons import clean_state as clean_lessons, merge_state as merge_lessons
+from .. import filefolders
 from . import gamemerge
 from .drive import Drive
 
@@ -132,6 +133,7 @@ def snapshot(device_id: str) -> dict[str, Any]:
             "grammar": grammar.clean_progress(db.get_setting("grammar_progress")),
             "listening": heard,
             "lessons": clean_lessons(db.get_setting("lesson_state")),
+            "file_folders": filefolders.clean_state(db.get_setting("file_folders")),
             "controller": controller.clean(db.get_setting("controller_map")),
             "goal": studygoal.clean(db.get_setting("study_goal")),
             "goals": studygoal.clean_all(db.get_setting("study_goals")),
@@ -163,6 +165,7 @@ def _content(lib: dict[str, Any]) -> str:
     content["ig_collections"] = reels.clean_synced_collections(lib.get("ig_collections"))  # nor one from before collections were shared
     content["keys"] = aikeys.clean(lib.get("keys"))  # nor one from before AI keys were shared
     content["learning"] = learning.clean_payload(lib.get("learning"))  # nor one from before the languages being learned were
+    content["file_folders"] = filefolders.clean_state(lib.get("file_folders"))  # nor one from before My files had folders
     return json.dumps(content, ensure_ascii=False, sort_keys=True)
 
 
@@ -396,6 +399,21 @@ def merge(remote: dict[str, Any], result: Result) -> list[tuple[int, str, float]
                              "ON CONFLICT(key) DO UPDATE SET value = excluded.value",
                              (json.dumps(merged_l, ensure_ascii=False),))
                 result.merged["lessons"] = len(merged_l)
+
+        # Folders in My files (app/filefolders.py): each folder and each item's place, the one changed last wins.
+        ff = remote.get("file_folders")
+        if isinstance(ff, dict) and ff:
+            row = conn.execute("SELECT value FROM settings WHERE key = 'file_folders'").fetchone()
+            try:
+                mine_f = filefolders.clean_state(json.loads(row["value"]) if row else {})
+            except json.JSONDecodeError:
+                mine_f = filefolders.clean_state({})
+            merged_f = filefolders.merge_state(mine_f, ff)
+            if merged_f != mine_f:
+                conn.execute("INSERT INTO settings(key, value) VALUES('file_folders', ?) "
+                             "ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+                             (json.dumps(merged_f, ensure_ascii=False),))
+                result.merged["file_folders"] = len(merged_f["folders"]) + len(merged_f["places"])
 
         # Grammar lessons finished (app/grammar.py): for each lesson, the finish made last wins.
         lessons = remote.get("grammar")

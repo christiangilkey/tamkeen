@@ -478,6 +478,8 @@ DEFAULT_SETTINGS: dict[str, Any] = {
     "grammar_progress": {},
     # Lesson bundles (app/lessons.py, web/js/lessons.js): each lesson's questions, answers and tracks; travels too.
     "lesson_state": {},
+    # Folders in My files (app/filefolders.py, web/js/filefolders.js; prototype my_files_folders): travels too.
+    "file_folders": {},
     # The game controller's buttons, as changed from the defaults (app/controller.py, web/js/padmap.js); travels too.
     "controller_map": {},
     # The long-term goal on the Vocab page (app/studygoal.py, web/js/review/goalsetting.js); travels too.

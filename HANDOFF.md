@@ -12014,3 +12014,32 @@ The owner answered "A" (main chat, 2026-12-03): Disney+ the light way, as for Pr
 - **To release:** set `released: true`; then CHANGELOG/whatsnew/whatis-special lines, the extension's name and store
   listing ("…& Disney+"?), and privacy.html (the optional Disney+ permission, "scripting"); the owner's real-Disney+ try
   first.
+
+## My files with folders (2026-12-03; prototype `my_files_folders`, NOT released)
+
+The owner, 2026-12-03: "I want the my videos and my audio tabs to be combined inside the my files tab. I want things to be
+able to be separated by folders within that tab". Built with the side chat's picks (decision pictures in the Main Chat's
+notes folder, `my-files-folders/decision-folders.png` B and `decision-mixed.png` A), waiting for the owner's letters.
+
+- **With the prototype on:** the My videos and My audio kinds leave the list (KINDS `when`), and their addresses
+  (`?show=videos|audio`, `#/feed/<their feed>`) open My files. My files (key still "lessons") becomes a list like Favourites,
+  drawn by `loadMyFiles` in pages/library.js: the learner's own videos, audio and lessons together, the one added last first,
+  chips All / My videos / My audio / Lessons (`?of=`). The Library's own cards, so transcription, the hold menu, Favourites,
+  Share, Delete and live status all work; a lesson's card opens the lesson (`?lesson=<id>`, still lessonPanel, whose Back now
+  returns to the list) and its Remove removes the whole lesson. "From your teachers" stays above (lessonPanel `assignedOnly`).
+  The Listen button (record) is under the heading.
+- **Folders** (components/myfiles.js): rows at the top (name, how many things, ›), "+ New folder", then "Not in a folder";
+  `?folder=<id>` opens one (Back to My files, Rename, Delete the folder). Move: a button on every card and "Move to a folder"
+  in the hold menu (itemmenu.js `more`). The + button offers Video file / Audio file / Lesson (and every other way); a file
+  added or dropped while a folder is open goes into it. One level of folders, per language being learned.
+- **Kept in the synced setting `file_folders`** = `{folders: {id: {id, name, lang, made, updated} | {id, gone, updated}},
+  places: {item key: {folder, updated}}}`; item key = the episode's uid, or `lesson:<id>`. Each folder and each place merged on
+  its own, changed last wins; a deleted folder is remembered 60 days; deleting never deletes the things (their places are
+  dropped, so they show at the top). Rules: web/js/filefolders.js; twin app/filefolders.py (tests/test_filefolders.py runs both).
+  Wired like `lesson_state`: db DEFAULT_SETTINGS, PATCH /settings merges, sync engine snapshot + merge + `_content`, phone
+  store DEFAULTS, sync.js payload + merge + `_content` (event `tamkeen:filefolders`), requestSync on save, build-www list.
+- Prototype off: everything as before (checked live).
+- **Not done:** the new strings are English only (not extracted or translated); not tried on a real phone (the phones and the
+  web app run the same pages/library.js and filefolders.js); the old My files panel's own list is still there for the
+  prototype-off case. Found on the way, not fixed: `lessons` (lesson_state) is missing from `_content` on both the computer
+  and the phones, so a change only to a lesson's answers or questions isn't uploaded until something else changes.

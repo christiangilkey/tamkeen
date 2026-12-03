@@ -32,8 +32,9 @@ async function dliRoles() {
   } catch { return { teacher: [], student: false, cls: null }; }
 }
 
-/** Read the chosen files into a new lesson (a box shows how it is going), then open it. */
-async function importFiles(files, { onDone }) {
+/** Read the chosen files into a new lesson (a box shows how it is going), then open it. (Also My files with folders:
+ *  components/myfiles.js, pages/library.js.) */
+export async function importFiles(files, { onDone }) {
   const docs = [...files].filter(isLessonDoc);
   const sounds = [...files].filter((f) => !isLessonDoc(f) && isLessonAudio(f));
   if (!docs.length && !sounds.length) { toast(t("Choose a PDF, a Word file (.docx) or a text file, and any MP3s that go with it."), { error: true }); return; }
@@ -73,8 +74,11 @@ async function importFiles(files, { onDone }) {
 }
 
 /** Fill `el` with the My files tab (key "lessons"). `openId`: a lesson to open at once (#/library?show=lessons&lesson=…,
- *  from the Library's Favourites). Returns a cleanup function. */
-export function lessonPanel(el, language, { openId = "" } = {}) {
+ *  from the Library's Favourites). Returns a cleanup function.
+ *  With folders (prototype my_files_folders, pages/library.js draws the list): `onBack` is where Back from a lesson goes,
+ *  `onOpen(rec)` opens a lesson instead of opening it here, and `assignedOnly` draws only "From your teachers" (and
+ *  keeps teachers' lessons up to date), the list itself being the Library's. */
+export function lessonPanel(el, language, { openId = "", onBack = null, onOpen = null, assignedOnly = false } = {}) {
   let alive = true;
   let roles = { teacher: [], student: false, cls: null };
   let assigned = [];
@@ -89,6 +93,7 @@ export function lessonPanel(el, language, { openId = "" } = {}) {
     <div class="lsn-list"></div>
   </div>`);
   el.append(page);
+  if (assignedOnly) { page.querySelector(".lsn-top").hidden = true; page.querySelector(".lsn-list").hidden = true; }
   const listEl = page.querySelector(".lsn-list");
   const assignedEl = page.querySelector(".lsn-assigned");
   const input = page.querySelector("input[type=file]");
@@ -100,7 +105,7 @@ export function lessonPanel(el, language, { openId = "" } = {}) {
   // Files dropped on My files (prototype drag_drop, filedrop.js): the same import as Add a lesson, which sorts the
   // files itself (a document and its MP3s; anything else is named in a message). An open lesson has its own drop.
   // (over the whole Library area beside the kinds, not just this list, which is short while it has few lessons)
-  const offDrop = dropZone(el.closest(".lib-main") || page, {
+  const offDrop = assignedOnly ? () => {} : dropZone(el.closest(".lib-main") || page, {
     label: "Drop to make a lesson",
     hint: "A PDF, a Word file (.docx) or a text file, and any MP3s that go with it.",
     accept: input.accept,
@@ -112,11 +117,12 @@ export function lessonPanel(el, language, { openId = "" } = {}) {
   });
 
   function show(rec) {
+    if (onOpen) { onOpen(rec); return; }
     if (open) open();
     page.hidden = true;
     const spot = h(`<div class="lsn-open"></div>`);
     el.append(spot);
-    const close = lessonView(spot, rec, { roles, back: () => { if (open) open(); open = null; spot.remove(); page.hidden = false; paint(); }, assigned });
+    const close = lessonView(spot, rec, { roles, back: () => { if (open) open(); open = null; spot.remove(); page.hidden = false; if (onBack) onBack(); else paint(); }, assigned });
     open = () => { close(); spot.remove(); };
   }
 
@@ -124,10 +130,10 @@ export function lessonPanel(el, language, { openId = "" } = {}) {
     if (!alive) return; // (it may be built a moment before it is on the page: it draws anyway)
     const lessons = liveLessons(await readState(), language);
     listEl.innerHTML = "";
-    if (!lessons.length) {
+    if (!lessons.length && !assignedOnly) {
       listEl.append(h(`<div class="lsn-empty"><p>No lessons yet.</p><p class="small muted">Choose a teacher's PDF or Word file with Add a lesson. Pick its MP3s at the same time, or add them later.</p></div>`));
     }
-    for (const rec of lessons) {
+    for (const rec of assignedOnly ? [] : lessons) {
       const answered = Object.keys(rec.answers).length;
       const row = h(`<button type="button" class="lsn-row"><span class="lsn-row-ico">${icon("list", 22)}</span>
         <span class="lsn-row-text"><strong></strong><span class="small muted"></span></span><span class="lsn-row-tag"></span></button>`);
