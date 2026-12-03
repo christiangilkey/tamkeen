@@ -243,6 +243,35 @@ export async function pendingCount() {
   return counts.reduce((n, r) => n + (r.count || 0), 0);
 }
 
+/**
+ * A live subscription that follows who is signed in. The returned function is what an onAuthStateChange handler
+ * calls: `subscribe()` (resolving to its "off") runs again only when the signed-in person changes, and `after()` every
+ * time. Supabase repeats SIGNED_IN (on start next to INITIAL_SESSION, and when the window comes back), and the old
+ * `off(); off = await subscribe()` made a second channel whenever two calls overlapped, and kept only one "off": the
+ * other channel stayed open for good, with its own connection, re-running its handler on every change.
+ */
+export function followSignIn(subscribe, after = () => {}) {
+  let off = () => {};
+  let who = null; // the person the channel is for (null: none)
+  let turn = 0;
+  return async () => {
+    const mine = ++turn;
+    const user = await currentUser();
+    if (mine !== turn) return; // a newer call is dealing with it
+    const id = user ? user.id : null;
+    if (id === who) { after(); return; } // same person: the channel there is kept
+    off();
+    off = () => {};
+    who = id;
+    if (id) {
+      const o = await Promise.resolve().then(subscribe).catch(() => () => {});
+      if (who !== id) { o(); return; } // signed out (or in as someone else) meanwhile
+      off = o;
+    }
+    after();
+  };
+}
+
 let badgeStarted = false;
 /** Keep the number on the Friends tab up to date (call once at startup). */
 export function startBadge() {
@@ -255,8 +284,7 @@ export function startBadge() {
       el.hidden = !n;
     });
   };
-  let off = () => {};
-  const watch = async () => { off(); off = await onActivity(paint).catch(() => () => {}); paint(); };
+  const watch = followSignIn(() => onActivity(paint), paint);
   sb().then((c) => c.auth.onAuthStateChange((event) => {
     if (event === "SIGNED_IN" || event === "SIGNED_OUT" || event === "INITIAL_SESSION") setTimeout(watch, 0);
     if (event === "SIGNED_IN") setTimeout(() => heartbeat(true), 0);

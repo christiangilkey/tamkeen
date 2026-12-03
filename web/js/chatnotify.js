@@ -71,14 +71,18 @@ export function startChatNotifications({ system, ask = async () => {} }) {
   if (started) return;
   started = true;
   askHook = ask;
-  let off = () => {};
+  // (one channel per signed-in person, however often Supabase says SIGNED_IN: social.js followSignIn)
+  let follow = null;
   const watch = async () => {
-    off();
     const social = await friends();
+    follow ||= social.followSignIn(() => listen(social));
+    return follow();
+  };
+  const listen = async (social) => {
     const { toast } = await appShell();
     const me = await social.currentUser().catch(() => null);
-    if (!me) { off = () => {}; return; }
-    off = await social.onMessage(async (m) => {
+    if (!me) return () => {};
+    return social.onMessage(async (m) => {
       if (!m || m.recipient !== me.id || m.sender === me.id) return;
       const chat = `#/chat/${m.sender}`;
       const how = howToTell({ shown: onScreen(), hash: location.hash, sender: m.sender });
