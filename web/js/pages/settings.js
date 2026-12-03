@@ -323,10 +323,13 @@ async function account(body) {
         <span class="small muted">Opens your web browser to sign in.</span></div>
         ${st.error ? `<p class="small" style="color:var(--danger)">${esc(st.error)}</p>` : ""}`;
       box.querySelector("#sync-login").onclick = async (e) => {
-        e.target.disabled = true;
-        e.target.textContent = "Waiting for Google…";
-        try { await api("/sync/login", { method: "POST" }); }
-        catch (err) { toast(err.message, { error: true }); e.target.disabled = false; e.target.textContent = "Sign in with Google"; }
+        const b = e.target;
+        b.disabled = true;
+        b.textContent = "Waiting for Google…";
+        let r;
+        try { r = await api("/sync/login", { method: "POST" }); }
+        catch (err) { toast(err.message, { error: true }); b.disabled = false; b.textContent = "Sign in with Google"; return; }
+        waitForSignIn(b, r);
       };
       return;
     }
@@ -358,6 +361,36 @@ async function account(body) {
     box.querySelector("#sync-audio").onchange = async (e) => {
       paintSync(await api("/sync/settings", { method: "PATCH", body: { sync_audio: e.target.checked } }));
     };
+  }
+  /** After "Sign in with Google": the browser has Google's page. The panel changes as soon as the server says so (the
+   *  "sync" event), and doesn't rely on that alone: it asks every few seconds and when the window comes back to the
+   *  front, offers the page's link in case the browser didn't open, and after 5 minutes gives the button back. (It
+   *  could stay on "Waiting for Google…" for good: the owner, 2026-12-03, "signing in doesn't seem to load".) */
+  function waitForSignIn(button, r) {
+    const note = h(`<p class="small muted sync-wait"><span></span> <a target="_blank" rel="noopener"></a></p>`);
+    note.querySelector("span").textContent = r && r.opened === false ? "Your web browser didn't open." : "Finish signing in in your web browser.";
+    const link = note.querySelector("a");
+    link.textContent = r && r.opened === false ? "Open Google's sign-in page" : "Didn't open? Open it here";
+    if (r && /^https:\/\/accounts\.google\.com\//.test(r.url || "")) link.href = r.url; else link.remove();
+    box.querySelector(".set-state")?.after(note);
+    const started = Date.now();
+    let timer = 0;
+    const stop = () => { clearInterval(timer); window.removeEventListener("focus", check); };
+    async function check() {
+      if (!box.isConnected || !button.isConnected) return stop(); // (repainted: signed in, or the page was left)
+      let st = null;
+      try { st = await api("/sync/status"); } catch { /* the next try */ }
+      if (st && st.signed_in) { stop(); paintSync(st); return; }
+      if (Date.now() - started > 5 * 60000) {
+        stop();
+        note.remove();
+        button.disabled = false;
+        button.textContent = "Sign in with Google";
+        if (st && st.error) toast(st.error, { error: true });
+      }
+    }
+    timer = setInterval(check, 3000);
+    window.addEventListener("focus", check);
   }
   paintSync(await api("/sync/status"));
   return [on("sync", paintSync)];

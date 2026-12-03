@@ -57,8 +57,11 @@ def login(request: Request, tasks: bool = False) -> dict[str, Any]:
         url = oauth.begin(redirect, tasks=tasks)
     except oauth.AuthError as exc:
         raise HTTPException(400, str(exc)) from exc
-    webbrowser.open(url)
-    return {"ok": True, "url": url}
+    try:
+        opened = bool(webbrowser.open(url))
+    except Exception:  # no browser to hand it to: the page shows the link instead
+        opened = False
+    return {"ok": True, "url": url, "opened": opened}
 
 
 def _page(title: str, message: str, ok: bool) -> HTMLResponse:

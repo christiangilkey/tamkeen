@@ -243,9 +243,12 @@ export const fitTopBar = (bar) => { if (bar) fitBar(bar); };
 
 /** A narrow phone (or a long language name, or the web app's extra buttons): when the phone's top bar can't
  * hold everything at its full size, the name "Tamkeen" beside the logo gives way (the logo, which says it in
- * Arabic, stays and still goes Home). Nothing is made smaller. (The computer's bar has room: its links scroll.) */
+ * Arabic, stays and still goes Home). Nothing is made smaller. The computer's bar (its search box, which shrinks
+ * first) does the same once even its smallest search box leaves the tabs too little room: half a 1920 screen, or
+ * Windows set to 125-150%, hid Settings and About under the search box. */
 function fitBar(bar) {
-  if (!bar.querySelector(".top-search")) return;
+  const search = bar.querySelector(".global-search");
+  if (!bar.querySelector(".top-search") && !search) return;
   const check = () => {
     bar.classList.remove("xp-tight");
     bar.classList.add("xp-measure"); // (nothing may shrink while measuring: Search would, quietly)
@@ -259,7 +262,10 @@ function fitBar(bar) {
     }
     const cs = getComputedStyle(bar);
     const room = bar.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-    const over = hi - lo > room + 0.5;
+    // (the computer's search box may shrink to its smallest before anything else has to give)
+    const give = search && search.getClientRects().length
+      ? search.getBoundingClientRect().width - (parseFloat(getComputedStyle(search).minWidth) || 0) : 0;
+    const over = hi - lo - Math.max(0, give) > room + 0.5;
     bar.classList.remove("xp-measure");
     bar.classList.toggle("xp-tight", over);
   };

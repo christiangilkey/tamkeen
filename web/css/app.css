@@ -1338,8 +1338,13 @@ html[dir="rtl"] .continue-bar > i { margin-inline-start: 0; } /* (fills from the
 .topbar .nav::-webkit-scrollbar { display: none; }
 .topbar .nav a { white-space: nowrap; flex: none; }
 .topbar .brand { flex: none; }
-.topbar .global-search { flex: 0 1 260px; min-width: 110px; }
+/* The search box gives way first (down to its smallest), so the tabs aren't pushed under it and its arrow: with an
+   even share, half a 1920 screen hid Settings and About and a click there landed on the search box. */
+.topbar .global-search { flex: 0 1000 260px; min-width: 110px; }
 .topbar .global-search input { width: 100%; }
+/* Still too tight (xpbadge.js fitBar): the name beside the logo goes (below, .xp-tight) and the gaps close up. */
+.topbar.xp-tight:has(> .global-search) { gap: var(--s-8); }
+.topbar.xp-tight .global-search { min-width: 80px; }
 
 /* ---------- people: photos, online dots, guild tags ---------- */
 .avatar { position: relative; width: 36px; height: 36px; border-radius: 50%; corner-shape: round; display: inline-grid; place-items: center; flex: none;

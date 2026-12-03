@@ -75,3 +75,26 @@ def test_revoked_refresh_token_signs_out(configured, monkeypatch):
     with pytest.raises(oauth.AuthError, match="expired"):
         oauth.access_token()
     assert not oauth.signed_in()
+
+
+@pytest.mark.parametrize("opens", [True, False, "raises"])
+def test_login_says_whether_the_browser_opened(configured, monkeypatch, opens):
+    """"Sign in with Google" hands Google's page to the web browser; when none opens, the page shows the link instead
+    of waiting for good (the owner, 2026-12-03: "signing in doesn't seem to load")."""
+    import webbrowser
+
+    from starlette.testclient import TestClient
+
+    from app.main import create_app
+
+    def fake_open(url, *a, **k):
+        if opens == "raises":
+            raise webbrowser.Error("no browser")
+        return opens
+
+    monkeypatch.setattr(webbrowser, "open", fake_open)
+    with TestClient(create_app(), base_url="http://127.0.0.1:8790") as c:
+        r = c.post("/api/sync/login").json()
+    assert r["ok"] and r["url"].startswith(oauth.AUTH_URL)
+    assert r["opened"] is (opens is True)
+    assert parse_qs(urlsplit(r["url"]).query)["redirect_uri"] == ["http://127.0.0.1:8790/api/sync/callback"]
