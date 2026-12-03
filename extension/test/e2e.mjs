@@ -1,7 +1,7 @@
 // End-to-end check of "Tamkeen for Netflix" in a real Microsoft Edge, against the local stand-in for
 // Netflix (fake-netflix.mjs) and the web app built into docs/ (node webapp/build-web.mjs first). No
 // Netflix, no account, no sign-in: a fresh, empty browser profile in a temporary folder.
-//   node extension/test/e2e.mjs [--shots DIR] [--video sample.webm] [--headed] [--size 1280x800]
+//   node extension/test/e2e.mjs [--shots DIR] [--video sample.webm] [--headed] [--size 1280x800] [--modern xhr|manifest]
 // (--size: both tabs' page size, e.g. 1280x800 for the Chrome Web Store's screenshots.)
 // It builds a TEST build of the extension (local hosts allowed; never zipped), starts Edge with it
 // (--load-extension, --remote-debugging-port) and drives it through the Chrome DevTools Protocol with
@@ -100,7 +100,7 @@ try {
   if (!existsSync(join(root, "docs", "app", "index.html"))) throw new Error("Build the web app first: node webapp/build-web.mjs");
   execFileSync(process.execPath, [join(root, "extension/scripts/build.mjs"), "--out", extDir, "--test-netflix", NETFLIX,
     "--test-subs", "127.0.0.1", "--test-webapp", WEBAPP], { stdio: "inherit" });
-  servers = start({ video: arg("video") });
+  servers = start({ video: arg("video"), modern: arg("modern") }); // (--modern xhr|manifest: Netflix's player as it is since 2026)
   const flags = [`--user-data-dir=${profile}`, `--load-extension=${extDir}`, `--disable-extensions-except=${extDir}`,
     `--remote-debugging-port=${PORT}`, "--no-first-run", "--no-default-browser-check", "--window-size=1400,900",
     "--disable-features=DisableLoadExtensionCommandLineSwitch", "--autoplay-policy=no-user-gesture-required",
@@ -258,6 +258,17 @@ try {
   const videoNow = await evaluate(nf, `document.querySelector("video").getBoundingClientRect().height`);
   check("the popup makes the picture shorter instead of covering it", videoNow < box.h - 20, `bar ${layout.bar} -> ${barGrew}px, picture ${box.h} -> ${videoNow}px`);
   await shot(nf, "5-word-popup-above-the-bar");
+  // Seen words (2026-12): with the dictionaries here, words never seen are purple; the one looked up isn't any more,
+  // and waits in the extension for the web app's list of seen words ("s:<key>").
+  const colours = await until("words coloured by whether they were seen", () => evaluate(panel, `(() => {
+    const all = [...document.querySelectorAll("#lines .w")];
+    const purple = all.filter((w) => w.classList.contains("new")).length;
+    return purple ? { purple, of: all.length } : null; })()`), 30000).catch(() => null);
+  const looked = await until("the word looked up kept as seen", async () => {
+    const all = await evaluate(swSession, `chrome.storage.local.get(null)`);
+    return Object.keys(all).filter((k) => k.startsWith("s:"))[0] || null;
+  }, 10000).catch(() => null);
+  check("new words are purple; the word looked up is kept as seen for the web app", !!colours && !!looked, `${JSON.stringify(colours)} ${looked}`);
 
   // 8. Save the word: it reaches the web app's Vocab through the bridge, with its Netflix title.
   const save = await centre(panel, '#bar-pop [data-act="save"]');

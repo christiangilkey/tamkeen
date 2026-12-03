@@ -157,6 +157,116 @@ export function parseTtml(text) {
   return { lang: lang.trim(), cues };
 }
 
+// ---------- WebVTT (Netflix offers some subtitles as "webvtt-lssdh-ios8") ----------
+
+const VTT_TIME = /^(?:(\d+):)?(\d{1,2}):(\d{1,2}(?:[.,]\d+)?)$/;
+function vttSeconds(s) {
+  const m = VTT_TIME.exec(String(s || "").trim());
+  return m ? Number(m[1] || 0) * 3600 + Number(m[2]) * 60 + Number(m[3].replace(",", ".")) : null;
+}
+const VTT_TAG = /<\/?(?:c|i|b|u|v|lang|ruby|rt)(?:[.\s][^>]*)?>|<\d[^>]*>/gi;
+
+/** A WebVTT file -> {lang: "", cues: [[start, end, text]]} (times in seconds, in order); the same
+ * cleaning as TTML's cues (sound labels, speaker dashes, invisible marks). Throws TtmlError when it
+ * isn't one. */
+export function parseVtt(text) {
+  text = String(text ?? "").replace(/^﻿/, "");
+  if (text.length > MAX_TTML_BYTES) throw new TtmlError("That subtitle file is too big.");
+  if (!/^WEBVTT(?:[ \t]|$)/m.test(text.slice(0, 64))) throw new TtmlError("That isn't a subtitle file.");
+  const cues = [];
+  for (const block of text.replace(/\r\n?/g, "\n").split(/\n{2,}/)) {
+    const rows = block.split("\n");
+    const at = rows.findIndex((r) => r.includes("-->"));
+    if (at < 0) continue;
+    const [from, rest] = rows[at].split("-->");
+    const start = vttSeconds(from);
+    const end = vttSeconds(String(rest || "").trim().split(/\s+/)[0]);
+    if (start === null) continue;
+    const words = rows.slice(at + 1).join("\n").replace(VTT_TAG, "").replace(/&(amp|lt|gt|nbsp|lrm|rlm);/g, (all, e) => ({ amp: "&", lt: "<", gt: ">", nbsp: " " })[e] ?? "")
+      .replace(INVISIBLE, "").split("\n")
+      .map((line) => line.replace(DASH, "").replace(SOUND, " ").replace(/\s+/g, " ").trim())
+      .filter(Boolean).join(" ");
+    if (words) cues.push([r3(start), end === null ? null : r3(end), words]);
+  }
+  cues.sort((a, b) => a[0] - b[0]);
+  return { lang: "", cues };
+}
+
+/** Does this text look like a subtitle file (TTML/DFXP or WebVTT)? A cheap test on its first bytes,
+ * for what Netflix's page downloads (video pieces and other answers are not). */
+export function looksLikeSubtitles(text) {
+  const head = String(text ?? "").slice(0, 2000).replace(/^﻿/, "").trimStart();
+  return /^WEBVTT(?:[ \t\r\n]|$)/.test(head) || (head.startsWith("<") && /<(?:[\w-]+:)?tt[\s>]/.test(head));
+}
+
+/** Any subtitle file Netflix serves (TTML, DFXP, IMSC or WebVTT) -> {lang, cues}. Throws TtmlError. */
+export function parseSubtitles(text) {
+  return /^\s*WEBVTT/.test(String(text ?? "").replace(/^﻿/, "").slice(0, 64)) ? parseVtt(text) : parseTtml(text);
+}
+
+// ---------- Netflix's list of subtitles, as its page reads it ----------
+// Netflix's page receives the title's "manifest" (sent encrypted, read in the page with JSON.parse):
+// its subtitle tracks with, for those ready ("hydrated": since 2026 usually only the one chosen), the
+// address of each file in a few formats. Two shapes are known: the older `result.timedtexttracks[]`
+// with `ttDownloadables[format].downloadUrls {cdn: url}` and `new_track_id`, and since June 2026
+// `result.textTracks[]` with `downloadables[format].urls [{url}]` and `id`. Both are read.
+
+/** The text formats, best first ("nflx-cmisc" and other picture formats are left out). */
+export const TEXT_PROFILES = ["webvtt-lssdh-ios8", "imsc1.1", "dfxp-ls-sdh", "simplesdh"];
+
+/** Could this JSON text be Netflix's manifest? (Checked before reading it: the page parses a lot.) */
+export const mayHoldTracks = (text) => typeof text === "string" && text.length > 100 &&
+  (text.includes("\"timedtexttracks\"") || text.includes("\"textTracks\""));
+
+function firstUrl(d) {
+  if (!d || typeof d !== "object") return "";
+  if (Array.isArray(d.urls)) for (const u of d.urls) { if (u && typeof u.url === "string") return u.url; if (typeof u === "string") return u; }
+  if (d.downloadUrls && typeof d.downloadUrls === "object") for (const u of Object.values(d.downloadUrls)) if (typeof u === "string") return u;
+  return typeof d.url === "string" ? d.url : "";
+}
+
+/**
+ * Netflix's manifest (as parsed in its page) -> {movieId, tracks: [{id, bcp47, name, cc, forced, none,
+ * image, hydrated, url, profile}]}, or null when it isn't one. `url` is the best text format's address
+ * on Netflix's servers (`hosts`), "" when the track isn't ready or is only pictures.
+ */
+export function manifestTracks(data, hosts = SUBTITLE_HOSTS) {
+  if (!data || typeof data !== "object") return null;
+  const m = data.result && typeof data.result === "object" ? data.result : data;
+  const list = Array.isArray(m.timedtexttracks) ? m.timedtexttracks : Array.isArray(m.textTracks) ? m.textTracks : null;
+  if (!list) return null;
+  const movieId = cleanTitleId(m.movieId ?? m.viewableId ?? "");
+  const tracks = [];
+  for (const t of list.slice(0, 200)) {
+    if (!t || typeof t !== "object") continue;
+    const downloads = t.downloadables || t.ttDownloadables || {};
+    let url = "", profile = "";
+    for (const p of TEXT_PROFILES) {
+      const u = firstUrl(downloads[p]);
+      let ok = false;
+      try { const x = new URL(u); ok = /^https?:$/.test(x.protocol) && hosts.test(x.hostname.toLowerCase()); } catch { /* not an address */ }
+      if (ok) { url = u; profile = p; break; }
+    }
+    const kinds = Object.keys(downloads);
+    const bcp47 = clip(t.language || t.bcp47, 20);
+    tracks.push({
+      id: clip(t.id ?? t.new_track_id ?? t.trackId, 200), bcp47, name: clip(t.languageDescription || t.displayName || bcp47, 80),
+      cc: /closed ?captions?/i.test(String(t.rawTrackType || "")) || t.trackType === "ASSISTIVE",
+      forced: !!t.isForcedNarrative, none: !!t.isNoneTrack,
+      image: !url && kinds.length > 0 && kinds.every((k) => /cmisc|image/i.test(k)),
+      hydrated: t.hydrated !== false, url, profile,
+    });
+  }
+  return { movieId, tracks };
+}
+
+/** Of the tracks in a manifest, those whose file Tamkeen should fetch now: ready, real subtitles (not
+ * "Off", not the forced lines) in one of `bases` ("ar", "en"). */
+export function tracksToFetch(tracks, bases) {
+  const want = new Set((bases || []).map(baseLanguage).filter(Boolean));
+  return (tracks || []).filter((t) => t && t.url && !t.forced && !t.none && want.has(baseLanguage(t.bcp47)));
+}
+
 /** Cues -> lines as the app keeps captions: [{start, end, text, words: [[start, end, word]]}]. A cue
  * still on screen when the next begins ends there, as for YouTube's captions. */
 export function captionLines(cues) {

@@ -5,7 +5,9 @@
 //   - it marks the page (data-tamkeen-extension on <html>), so the web app knows the extension is here;
 //   - the web app gives it the settings for looking words up; they are kept in chrome.storage.local;
 //   - it gives the web app the words saved and titles watched in Netflix, and forgets each once the
-//     web app has said it kept it.
+//     web app has said it kept it;
+//   - the web app gives it the learner's seen words (new words show in purple in the bar, as in the web
+//     app), and takes the words looked up or marked known in Netflix or Prime Video.
 // It takes messages only from this page's own window and address, carrying this visit's token.
 (function () {
   if (window.top !== window || window.__tamkeenExtWebApp) return;
@@ -23,7 +25,7 @@
     async function sendPending() {
       var all = await chrome.storage.local.get(null);
       var p = B.pendingFrom(all);
-      if (p.words.length || p.titles.length) post("pending", p);
+      if (p.words.length || p.titles.length || p.seen.length || p.unseen.length) post("pending", p);
     }
 
     // After the extension is updated, reloaded or turned off, this copy of it stays on the page but can
@@ -51,6 +53,9 @@
       if (!ready) return;
       if (d.type === "settings") { // (on every change: the language being learned included; Netflix's tabs follow at once)
         await chrome.storage.local.set({ settings: B.cleanSettings(d.settings), device: B.cleanDevice(d.device), settings_at: Date.now() });
+      } else if (d.type === "seen") {
+        var list = B.cleanSeen(d);
+        if (list.lang) { var o = {}; o[B.SEEN_LIST] = list; await chrome.storage.local.set(o); }
       } else if (d.type === "ack") {
         var all = await chrome.storage.local.get(null);
         var keys = B.keysToForget(all, d);
@@ -71,7 +76,7 @@
     chrome.storage.onChanged.addListener(function (changes, area) {
       if (!ready || area !== "local") return;
       var added = Object.keys(changes).some(function (k) {
-        return (k.indexOf(B.WORD_KEY) === 0 || k.indexOf(B.TITLE_KEY) === 0) && changes[k].newValue;
+        return (k.indexOf(B.WORD_KEY) === 0 || k.indexOf(B.TITLE_KEY) === 0 || k.indexOf(B.SEEN_KEY) === 0 || k.indexOf(B.UNSEEN_KEY) === 0) && changes[k].newValue;
       });
       if (!added) return;
       clearTimeout(soon);

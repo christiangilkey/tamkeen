@@ -12,7 +12,7 @@
 //     when the extension doesn't know the language yet).
 // The settings come from the web app (content/webapp.js) and live in chrome.storage.local.
 import { CONFIG } from "./js/ext/config.js";
-import { MAX_TTML_BYTES, baseLanguage, isSubtitleDownload, parseTtml } from "./js/netflix-ttml.js";
+import { MAX_TTML_BYTES, baseLanguage, cleanTitleId, isSubtitleDownload, manifestTracks, parseSubtitles, tracksToFetch } from "./js/netflix-ttml.js";
 import { browseAddresses, extensionBrowserTexts, languageNames } from "./js/netflix.js";
 import { setDictionary } from "./js/i18n.js";
 import { isLanguage } from "./js/languages.js";
@@ -62,32 +62,97 @@ function tell(tabId, msg) {
   for (const port of ports.get(tabId) || []) { try { port.postMessage(msg); } catch { /* closed */ } }
 }
 
+// Every way a subtitle file arrives ends here: read it (TTML or WebVTT), keep it for the tab, hand it to
+// the bar. `lang`: the track's language when the file doesn't say (WebVTT); `exact`: the file is known
+// to be this title's (from Netflix's own list), so the bar takes it whenever it comes.
+const fetched = new Map(); // tab id -> addresses already read in it (each file once)
+function seen(tabId, url) {
+  const key = String(url).split("#")[0];
+  if (!fetched.has(tabId)) fetched.set(tabId, new Set());
+  const set = fetched.get(tabId);
+  if (set.has(key)) return true;
+  set.add(key);
+  if (set.size > 200) set.delete(set.values().next().value);
+  return false;
+}
+async function deliver(tabId, id, text, { lang = "", exact = false } = {}) {
+  let parsed;
+  try { parsed = parseSubtitles(text); } catch { return; } // not a subtitle file after all
+  const code = parsed.lang || lang;
+  if (!parsed.cues.length || !baseLanguage(code)) return;
+  const c = parsed.cues;
+  const file = { watchId: id, lang: code, cues: c, at: Date.now(), exact, key: `${code}|${c.length}|${c[0][2]}|${c[c.length - 1][2]}` };
+  if (await keep(tabId, file)) tell(tabId, { type: "subtitles", file });
+}
+async function download(url) {
+  try {
+    const res = await fetch(url, { credentials: "omit", cache: "no-store" });
+    if (!res.ok || Number(res.headers.get("content-length") || 0) > MAX_TTML_BYTES) return "";
+    const text = await res.text();
+    return text.length <= MAX_TTML_BYTES ? text : "";
+  } catch { return ""; }
+}
+async function tabWatchId(tabId) {
+  try { return watchId((await chrome.tabs.get(tabId)).url); } catch { return ""; }
+}
+
 async function onDownload(d) {
   if (d.tabId < 0 || d.statusCode !== 200 || (d.method && d.method !== "GET")) return;
   const type = ((d.responseHeaders || []).find((h) => String(h.name).toLowerCase() === "content-type") || {}).value || "";
   if (!isSubtitleDownload(d.url, type, SUB_HOSTS)) return;
-  let id = "";
-  try { id = watchId((await chrome.tabs.get(d.tabId)).url); } catch { return; }
-  if (!id) return;
-  let text = "";
-  try {
-    const res = await fetch(d.url, { credentials: "omit", cache: "no-store" });
-    if (!res.ok || Number(res.headers.get("content-length") || 0) > MAX_TTML_BYTES) return;
-    text = await res.text();
-  } catch { return; }
-  let parsed;
-  try { parsed = parseTtml(text); } catch { return; } // not a subtitle file after all
-  if (!parsed.cues.length || !baseLanguage(parsed.lang)) return;
-  const c = parsed.cues;
-  const file = { watchId: id, lang: parsed.lang, cues: c, at: Date.now(), key: `${parsed.lang}|${c.length}|${c[0][2]}|${c[c.length - 1][2]}` };
-  if (await keep(d.tabId, file)) tell(d.tabId, { type: "subtitles", file });
+  const id = await tabWatchId(d.tabId);
+  if (!id || seen(d.tabId, d.url)) return;
+  const text = await download(d.url);
+  if (text) await deliver(d.tabId, id, text);
 }
+
+/** A subtitle file Netflix's page itself downloaded (content/netflix-main.js): read as it came. */
+async function onPageFile(tabId, detail) {
+  let m;
+  try { m = JSON.parse(detail); } catch { return; }
+  if (!m || typeof m.text !== "string" || typeof m.url !== "string" || m.text.length > MAX_TTML_BYTES) return;
+  let host = "";
+  try { host = new URL(m.url).hostname.toLowerCase(); } catch { return; }
+  if (!SUB_HOSTS.test(host)) return;
+  const id = await tabWatchId(tabId);
+  if (!id) return;
+  seen(tabId, m.url); // (the background's own notice of it needn't download it again)
+  await deliver(tabId, id, m.text);
+}
+
+/** Netflix's list of the title's subtitles (its manifest, read in the page): the files ready in the
+ * language being learned are fetched at once, whether or not Netflix's player has chosen them. */
+async function onTracks(tabId, detail) {
+  let data;
+  try { data = JSON.parse(detail); } catch { return; }
+  const found = manifestTracks(data, SUB_HOSTS);
+  if (!found) return;
+  const id = cleanTitleId(found.movieId) || await tabWatchId(tabId);
+  if (!id) return;
+  const s = await settings();
+  for (const t of tracksToFetch(found.tracks, [s.study_language]).slice(0, 4)) {
+    if (seen(tabId, t.url)) continue;
+    const text = await download(t.url);
+    if (text) await deliver(tabId, id, text, { lang: t.bcp47, exact: true });
+  }
+}
+
+chrome.runtime.onMessage.addListener((msg, sender) => {
+  if (!msg || (msg.type !== "nf-file" && msg.type !== "nf-tracks") || typeof msg.detail !== "string") return false;
+  const tab = sender.tab;
+  let host = "";
+  try { host = new URL(sender.url || (tab && tab.url) || "").hostname; } catch { return false; }
+  if (!tab || tab.id < 0 || sender.frameId !== 0 || !CONFIG.netflixHosts.includes(host)) return false;
+  (msg.type === "nf-file" ? onPageFile(tab.id, msg.detail) : onTracks(tab.id, msg.detail)).catch(() => {});
+  return false;
+});
 
 chrome.webRequest.onCompleted.addListener((d) => { onDownload(d).catch(() => {}); },
   { urls: CONFIG.subtitleUrls, types: ["xmlhttprequest", "other"] }, ["responseHeaders"]);
 
 chrome.tabs.onRemoved.addListener((tabId) => {
   files.delete(tabId);
+  fetched.delete(tabId);
   chrome.storage.session.remove(`subs:${tabId}`).catch(() => {});
 });
 

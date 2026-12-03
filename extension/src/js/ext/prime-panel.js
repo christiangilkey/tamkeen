@@ -20,7 +20,8 @@ import { lookupToggle } from "../components/lookupmode.js";
 import { getDefinition } from "../define-service.js";
 import { markWord } from "../definer.js";
 import { languageName } from "../netflix.js";
-import { WORD_KEY, savedPrimeWord } from "../extbridge.js";
+import { SEEN_LIST, WORD_KEY, savedPrimeWord } from "../extbridge.js";
+import { seenWords } from "../lexicon/seen.js";
 import { PRIME_NAME, lineWithWords, primeSource, watchedLines } from "../primevideo.js";
 import { applySettings, flash as flashIn, followSettings, pagePort, savedFoot, transcriptWords, wordsHtml as wordsOf } from "./common.js";
 import { CONFIG } from "./config.js";
@@ -122,8 +123,28 @@ function defineAt(i, anchor, j = i) {
   if (!isLanguage(S.lang)) { flash(t("Tamkeen can't look up words in these subtitles.")); return; }
   const c = contextFor(i, j);
   target = { i, j, si: c.si, sj: c.sj, text: c.word };
+  if (colours) colours.markSeen(i, j); // (looked up: seen, as in the web app)
   bubble.show(anchor, c.ctx, { docked: true, saved: savedHere.has(wordKey(i, j)) });
 }
+
+// Words never seen before are purple, as in the web app (lexicon/seen.js; the web app hands over its list).
+let colours = null;
+function watchColours() {
+  if (colours) { colours.close(); colours = null; }
+  if (!S.n || !isLanguage(S.lang)) return;
+  const none = { classList: { toggle() {} }, dataset: {} };
+  const els = new Array(S.n).fill(none);
+  for (const el of linesEl.querySelectorAll(".w")) els[Number(el.dataset.i)] = el;
+  const view = colours = seenWords({ tokens: S.texts, lang: S.lang, els });
+  view.onPaint = () => {
+    if (colours !== view) return;
+    const now = Array.from(nowEl.querySelectorAll(".w"));
+    if (now.length) view.paint(now, Number(now[0].dataset.i));
+  };
+}
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area === "local" && changes[SEEN_LIST]) window.dispatchEvent(new Event("tamkeen:lexemes"));
+});
 
 // ---------- the lines ----------
 const wordsHtml = (a, b) => wordsOf(S.texts, a, b, S.lang);
@@ -173,6 +194,7 @@ async function drawLines() {
   // (The popup stays open while the video plays on: lines are only ever added at the end, so the word it
   // shows keeps its place.)
   if (atEnd && !keepOpen) linesEl.scrollTop = linesEl.scrollHeight;
+  watchColours();
   paintNotes();
 }
 
@@ -183,8 +205,10 @@ for (const el of [nowEl, linesEl]) {
     if (w) defineAt(Number(w.dataset.i), w);
   });
 }
-phrasePicker(nowEl, { blockOf: (k) => S.segOf[k], onPick: (i, j, el) => defineAt(i, el, j) });
-phrasePicker(linesEl, { blockOf: (k) => S.segOf[k], onPick: (i, j, el) => defineAt(i, el, j) });
+// A hold marks a word known (or new again), as in the web app.
+const hold = (i, x, y, el) => { if (!(colours && colours.toggleKnown(i))) defineAt(i, el); };
+phrasePicker(nowEl, { blockOf: (k) => S.segOf[k], onPick: (i, j, el) => defineAt(i, el, j), onHold: hold });
+phrasePicker(linesEl, { blockOf: (k) => S.segOf[k], onPick: (i, j, el) => defineAt(i, el, j), onHold: hold });
 
 addEventListener("keydown", (e) => {
   if (e.key === "Escape" && bubble.open) bubble.hide();

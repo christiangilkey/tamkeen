@@ -110,7 +110,7 @@ for (const rel of closure(["background.js", "js/ext/panel.js", "js/ext/prime-pan
 writeFileSync(join(out, "js", "ext", "config.js"),
   `// Made by extension/scripts/build.mjs.${testing ? " A TEST BUILD: it treats local stand-ins as Netflix." : ""}\nexport const CONFIG = ${JSON.stringify(config, null, 2)};\n`);
 writeFileSync(join(out, "content", "config.js"),
-  `// Made by extension/scripts/build.mjs: which website js/netflix-player.js treats as Netflix.\nwindow.__tamkeenNetflixCfg = ${JSON.stringify({ hosts: config.netflixHosts, lang: "" })};\n`);
+  `// Made by extension/scripts/build.mjs: which website js/netflix-player.js treats as Netflix, and where its subtitle files come from (content/netflix-main.js).\nwindow.__tamkeenNetflixCfg = ${JSON.stringify({ hosts: config.netflixHosts, subs: config.subtitleHosts, lang: "" })};\n`);
 
 // ---------- the manifest ----------
 const manifest = JSON.parse(readFileSync(join(ext, "manifest.json"), "utf8"));

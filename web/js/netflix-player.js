@@ -134,6 +134,21 @@
   function call(p, name) {
     try { return typeof p[name] === "function" ? p[name]() : undefined; } catch (e) { return undefined; }
   }
+  // Netflix's player names its subtitle calls getTimedTextTrackList / getTimedTextTrack /
+  // setTimedTextTrack (seen working in October 2026); older players had getTextTrackList / getTextTrack /
+  // setTextTrack. Asking only for the old names found no subtitles at all on a player with only the new
+  // ones (so none were chosen, Netflix downloaded none, and the bar stayed empty): one family, whichever
+  // the player has, the newer first.
+  function textApi(p) {
+    if (p && typeof p.getTimedTextTrackList === "function") return { list: "getTimedTextTrackList", now: "getTimedTextTrack", set: "setTimedTextTrack" };
+    return { list: "getTextTrackList", now: "getTextTrack", set: "setTextTrack" };
+  }
+  function textList(p) { return call(p, textApi(p).list) || []; }
+  function textNow(p) { return call(p, textApi(p).now); }
+  function setText(p, track) {
+    var api = textApi(p);
+    return typeof p[api.set] === "function" ? p[api.set](track) : undefined;
+  }
 
   // ---------- once per title (and when the language being learned changes): soundtrack, then subtitles ----------
   // Chosen ONCE, never forced back: the viewer may change either in Tamkeen's Audio and Subtitles
@@ -176,7 +191,7 @@
       return;
     }
     if (subs.status !== "waiting" || now < textAt) return;
-    var tracks = call(p, "getTextTrackList") || [];
+    var tracks = textList(p);
     if (!tracks.length && ++textTries < 15) { textAt = now + 700; return; }
     var heard = call(p, "getAudioTrack");
     var choice = lib.chooseTextTrack(tracks, LANG, heard && heard.bcp47);
@@ -185,7 +200,7 @@
     if (choice.image) { subs = { status: "image", bcp47: named.bcp47, name: named.name }; return; }
     subs = { status: "chosen", bcp47: named.bcp47, name: named.name };
     try {
-      var done = p.setTextTrack(choice.track);
+      var done = setText(p, choice.track);
       if (done && done.catch) done.catch(function () { subs.status = "failed"; });
     } catch (e) { subs.status = "failed"; }
   }
@@ -224,16 +239,21 @@
     var p = found && found.p;
     var v = video();
     var id = lib.watchId(location.href);
-    var t = p ? Number(call(p, "getCurrentTime")) / 1000 : 0;
+    // Without Netflix's player API (renamed, or not reachable) the title's <video> still says where
+    // it is, so the subtitles stay in step: its clock is the title's (only seeking must go through
+    // Netflix, see cmd).
+    var own = !p && v && pageKind() === "watch" && fillsWindow(v) ? v : null;
+    var t = p ? Number(call(p, "getCurrentTime")) / 1000 : own ? Number(own.currentTime) : 0;
     var d = p && typeof p.getDuration === "function" ? Number(call(p, "getDuration")) / 1000 : 0;
     if (!(d > 0) && v && isFinite(v.duration)) d = v.duration;
-    var paused = p ? !!call(p, "isPaused") : true;
+    var paused = p ? !!call(p, "isPaused") : own ? !!own.paused : true;
     var asking = prompt();
     return {
       v: 1, page: pageKind(), id: id, sid: found ? found.sid : "", ready: !!p, video: !!v,
       t: isFinite(t) ? Math.max(0, t) : 0, d: isFinite(d) && d > 0 ? d : 0, paused: paused,
       ended: !!(v && v.ended) || (!!p && paused && d > 0 && t >= d - 0.6),
-      rate: p ? Number(call(p, "getPlaybackRate")) || 1 : 1,
+      rate: p ? Number(call(p, "getPlaybackRate")) || 1 : own ? Number(own.playbackRate) || 1 : 1,
+      api: p ? (typeof p.getTimedTextTrackList === "function" ? "timed" : "text") : own ? "video" : "",
       error: errorText(), prompt: asking ? visibleText(asking) || "?" : "",
       subs: subs, audio: sound, info: id ? readInfo(id) : null,
       learning: LANG, tracks: p ? tracks(p) : null,
@@ -244,11 +264,11 @@
   /** Netflix's soundtracks and subtitles for Tamkeen's menus, and the ones in use. */
   function tracks(p) {
     var audio = call(p, "getAudioTrackList") || [];
-    var text = call(p, "getTextTrackList") || [];
+    var text = textList(p);
     return {
       audio: lib.menuTracks(audio, "audio"), text: lib.menuTracks(text, "text"),
       audioNow: lib.currentKey(audio, call(p, "getAudioTrack"), "audio"),
-      textNow: lib.currentKey(text, call(p, "getTextTrack"), "text"),
+      textNow: lib.currentKey(text, textNow(p), "text"),
     };
   }
 
@@ -267,14 +287,14 @@
       }
       return;
     }
-    var list = call(p, "getTextTrackList") || [];
+    var list = textList(p);
     var off = String(key) === "off";
     var tr = off ? lib.offTrack(list) : lib.findTrack(list, key);
     if (!tr && !off) return;
     lib.choseByHand(plan, "text");
     subs = off ? { status: "off", bcp47: "", name: "" } : { status: "manual", bcp47: String(tr.bcp47 || ""), name: String(tr.displayName || "") };
     if (tr) {
-      var done = p.setTextTrack(tr);
+      var done = setText(p, tr);
       if (done && done.catch) done.catch(function () { /* the next state shows the track Netflix kept */ });
     }
   }
@@ -282,7 +302,15 @@
   function cmd(name, value) {
     var found = player();
     var p = found && found.p;
-    if (!p) return state();
+    if (!p) { // no player API: the <video> plays, pauses and changes speed (never seeks: Netflix stops with an error)
+      var own = pageKind() === "watch" ? video() : null;
+      try {
+        if (own && name === "play") { var go = own.play(); if (go && go.catch) go.catch(function () {}); }
+        else if (own && name === "pause") own.pause();
+        else if (own && name === "rate") own.playbackRate = Math.max(0.5, Math.min(2, Number(value) || 1));
+      } catch (e) { /* refused */ }
+      return state();
+    }
     try {
       if (name === "play") p.play();
       else if (name === "pause") p.pause();

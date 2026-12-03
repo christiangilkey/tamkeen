@@ -95,6 +95,7 @@ const PREVIEWS = `<script>
 })();
 </script>`;
 
+let MODERN = ""; // "xhr" or "manifest": Netflix's player as it is since 2026 (start's `modern`)
 function watch(id, video) {
   return page("Netflix", `<div class="watch-video" style="position:fixed;inset:0;background:#000">
   <div data-uia="video-canvas" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center">
@@ -122,10 +123,24 @@ function watch(id, video) {
   const audio = [{ bcp47: "ar-LB", displayName: "Arabic (Lebanon) [Original]", isNative: true }];
   const log = (window.__playerLog = []);
   const SUBS = "http://127.0.0.1:${PORTS.subs}/";
+  const modern = ${JSON.stringify(MODERN)};
+  // Since 2026 Netflix's player downloads with XMLHttpRequest, and (for the test) its video servers
+  // label the files as plain bytes: only the page's own copy can tell they are subtitles ("xhr"). Or the
+  // title's file is never downloaded by the player and only its address in the manifest is there ("manifest").
+  const xhr = (url) => new Promise((done) => { const r = new XMLHttpRequest(); r.open("GET", url); r.onloadend = done; r.send(); });
+  const get = (url) => (modern ? xhr(url) : fetch(url).catch(() => {}));
   async function download(track) { // as Netflix's player does: the chosen track, plus other files
-    await fetch(SUBS + "?o=forced&v=5&e=1").catch(() => {});
-    await fetch(SUBS + "?o=english&v=5&e=1").catch(() => {});
-    if (track.bcp47.startsWith("ar")) await fetch(SUBS + "?o=full&v=5&e=1").catch(() => {});
+    await get(SUBS + "?o=forced&v=5&e=1");
+    await get(SUBS + "?o=english&v=5&e=1");
+    if (track.bcp47.startsWith("ar") && modern !== "manifest") await get(SUBS + "?o=full&v=5&e=1");
+  }
+  if (modern) { // Netflix's manifest, read in the page (shape since June 2026): Arabic is ready only in "manifest" mode
+    const ready = modern === "manifest";
+    JSON.parse(JSON.stringify({ result: { movieId: Number(${JSON.stringify(id)}), textTracks: [
+      { id: "T1", language: "ar-LB", languageDescription: "Arabic (Lebanon)", trackType: "PRIMARY", rawTrackType: "subtitles", hydrated: ready,
+        downloadables: ready ? { "nflx-cmisc": { urls: [{ cdnId: 1, url: SUBS + "?o=pics" }] }, "dfxp-ls-sdh": { urls: [{ cdnId: 1, url: SUBS + "?o=full&v=5&e=2" }] } } : {} },
+      { id: "T2", language: "en", languageDescription: "English", trackType: "PRIMARY", rawTrackType: "subtitles", hydrated: false, downloadables: {} },
+    ] } }));
   }
   const player = {
     getCurrentTime: () => (real ? video.currentTime : t()) * 1000,
@@ -140,6 +155,10 @@ function watch(id, video) {
     setTextTrack: (track) => { log.push("text " + track.trackId); current = track; return download(track); },
     getAudioTrackList: () => audio, getAudioTrack: () => audio[0], setAudioTrack: (x) => log.push("audio " + x.displayName),
   };
+  if (modern) { // (the names Netflix's player uses since 2026; the old ones are gone)
+    Object.assign(player, { getTimedTextTrackList: player.getTextTrackList, getTimedTextTrack: player.getTextTrack, setTimedTextTrack: player.setTextTrack });
+    delete player.getTextTrackList; delete player.getTextTrack; delete player.setTextTrack;
+  }
   window.netflix = { appContext: { state: { playerApp: {
     getAPI: () => ({ videoPlayer: { getAllPlayerSessionIds: () => ["watch-${id}"], getVideoPlayerBySessionId: () => player } }),
     getState: () => ({ videoPlayer: { videoMetadata: {} } }),
@@ -186,7 +205,8 @@ function sendFile(req, res, file) {
   res.end(readFileSync(file));
 }
 
-export function start({ video = "" } = {}) {
+export function start({ video = "", modern = "" } = {}) {
+  MODERN = modern === "xhr" || modern === "manifest" ? modern : "";
   const servers = [];
   const hasVideo = !!(video && existsSync(video));
   servers.push(createServer((req, res) => {
@@ -208,7 +228,7 @@ export function start({ video = "" } = {}) {
   servers.push(createServer((req, res) => {
     const u = new URL(req.url, `http://127.0.0.1:${PORTS.subs}`);
     const body = { full: FULL, forced: FORCED, english: ENGLISH }[u.searchParams.get("o")];
-    res.writeHead(body ? 200 : 404, { "Content-Type": "text/xml; charset=utf-8", "Access-Control-Allow-Origin": "*", "Cache-Control": "no-store" });
+    res.writeHead(body ? 200 : 404, { "Content-Type": MODERN ? "application/octet-stream" : "text/xml; charset=utf-8", "Access-Control-Allow-Origin": "*", "Cache-Control": "no-store" });
     res.end(body || "");
   }).listen(PORTS.subs, "127.0.0.1"));
   servers.push(createServer((req, res) => {

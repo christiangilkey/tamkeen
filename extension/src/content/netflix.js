@@ -188,6 +188,16 @@
     findInfo(s);
   });
 
+  // The subtitle files and list Netflix's page received (content/netflix-main.js): to the background
+  // part, which reads them and hands them to this tab's bar (as the files it notices itself).
+  function forward(type, e, max) {
+    if (typeof e.detail !== "string" || e.detail.length > max) return;
+    try { chrome.runtime.sendMessage({ type: type, detail: e.detail }, function () { void chrome.runtime.lastError; }); } catch (x) { /* the extension was reloaded */ }
+  }
+  document.addEventListener("tamkeen:nf-file", function (e) { forward("nf-file", e, 12 * 1024 * 1024); });
+  document.addEventListener("tamkeen:nf-tracks", function (e) { forward("nf-tracks", e, 4 * 1024 * 1024); });
+  document.dispatchEvent(new CustomEvent("tamkeen:nf-replay")); // (those that came before this script started)
+
   function check() {
     tellPage();
     var id = lib.watchId(location.href, location.href);

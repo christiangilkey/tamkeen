@@ -11928,3 +11928,57 @@ access to the frequency words too. But maybe put a sepeaater between the DLI dec
   DLI password once and keeps only the key (`tamkeenDliAdminKey`). Not tried with a real creator sign-in (headless).
 - Test: tests/js/dli-words.test.mjs; tests/js/dli.test.mjs's dli_basics lines updated. Pictures: side-session notes
   `local_baaec0af-…/dli-words/`. To release: `released: true`, then a CHANGELOG line and a whatis-special bullet.
+
+## Browser extension: Netflix captions fixed, seen words in the bar; Disney+ waits for the owner (2026-12-02)
+A DLI student said the extension "was bad" on Netflix and "the closed captions didn't really work"; the owner wants a
+serious update and Disney+. **Not checked on real Netflix** (no sign-in here): the fixes are built from what other
+current Netflix extensions do (Read Frog PR #2265, Oct 2026, checked live; Captionary PR #8, Oct 2026) and checked
+against the fake Netflix in a real Edge.
+- **What was broken (most likely cause):** Netflix's player has `getTimedTextTrackList` / `getTimedTextTrack` /
+  `setTimedTextTrack`; netflix-player.js asked only for `getTextTrackList` / `getTextTrack` / `setTextTrack`. On a player
+  without the old names it found no subtitles, chose none ("no Arabic subtitles for this title"), Netflix downloaded
+  none, and the bar and transcript stayed empty. Also fragile: catching the file only through webRequest by its
+  Content-Type (anything but xml/ttml/vtt/text was dropped), TTML only (no WebVTT), files more than 2 minutes after
+  the title started were ignored, and with no player API the bar had no clock.
+- **Now:** netflix-player.js uses whichever family the player has (newer first; `state().api` says "timed", "text" or
+  "video"); with no API the title's `<video>` gives time/paused/rate and play/pause/speed (never seek: Netflix stops
+  with an error). Three ways a file reaches the bar, all ending in background.js `deliver` (TTML, DFXP, IMSC or WebVTT:
+  netflix-ttml.js `parseSubtitles`, `parseVtt`; each address read once per tab, `seen`): (1) webRequest as before;
+  (2) content/netflix-main.js reads Netflix's own XHR/fetch answers from `*.nflxvideo.net` that look like subtitles
+  (`looksLikeSubtitles`; arraybuffers checked by their first bytes) → event `tamkeen:nf-file` → content/netflix.js →
+  runtime message `nf-file`; (3) it watches JSON.parse for Netflix's manifest (`result.textTracks[].downloadables[fmt]
+  .urls[].url` since June 2026, `timedtexttracks[].ttDownloadables[fmt].downloadUrls` before; `manifestTracks`,
+  `TEXT_PROFILES` webvtt-lssdh-ios8 > imsc1.1 > dfxp-ls-sdh > simplesdh, never nflx-cmisc pictures) → `nf-tracks` →
+  the background fetches the ready ("hydrated") tracks in the language being learned (`tracksToFetch`), marked
+  `exact` so the panel takes them whenever they come. Observe only: Netflix's requests and values are never changed
+  (no profiles added, no partial hydration switched off). The page keeps the last 4 files and the list and sends them
+  again on `tamkeen:nf-replay` (the extension's script may start after Netflix got them). The panel takes any file
+  caught for the title when nothing shows yet, and the learning language while Netflix's player can't say which
+  subtitles are on. After 20 s without words the sidebar shows one untranslated line "api … · tracks … · status ·
+  files n/m" for whoever helps (the owner's real test).
+- **Seen words (purple) in the extension:** the web app sends its seen list in the language being learned
+  (extbridge.js "seen" {lang, keys}; web-extension.js `sendSeen` on hello, `tamkeen:learning`, `tamkeen:lexemes`),
+  kept as chrome.storage `seen_keys`; the extension's `api("/lexemes")` answers it plus words looked up or marked here
+  (`s:<key>` / `u:<key>`, `seenHere`), so lexicon/seen.js `seenWords` colours the Netflix bar, its transcript and the
+  Prime Video panel as the web app does. A lookup marks a word seen (taps before the dictionaries arrive are marked once
+  they do), a hold toggles known/new. They go back with "pending" {seen, unseen}; the web app POSTs /lexemes and
+  /lexemes/forget, fires `tamkeen:lexemes`, and acks so the extension forgets them. Keys are checked
+  (`seenKey`: "xx|…", ≤ 200 chars, no control marks; ≤ 100,000). panel.html / prime.html have `class="embed"` so
+  seen.js never puts up its dictionary dialog there (the word popup offers the dictionaries). The Glyph's count is
+  unchanged (flashcards + ticks in Content → Words).
+- **Disney+: not built.** Its Subscriber Agreement (updated 2026-10-22) section 3(c)(viii) forbids accessing,
+  monitoring, copying or extracting the Services "using a robot, spider, script or other automated means", and
+  3(c)(ii) modifying the Services. That fits even a Prime-style light way word for word, so it went to the owner (main
+  chat, 2026-12-02) with a recommendation (light way as a prototype only if he keeps the Netflix standard).
+- **Tests:** tests/js/subtitle-capture.test.mjs (WebVTT, any format, what is a subtitle file, both manifest shapes,
+  what to fetch), netflix.test.mjs +2 (the timed-text player; no player API), extbridge.test.mjs +1 (seen words both
+  ways). `node extension/test/e2e.mjs [--modern xhr|manifest]`: fake-netflix.mjs's `modern` mode = a 2026 player (only
+  the timed-text names, XHR downloads, files labelled application/octet-stream, a v4 manifest; "manifest": the player
+  never downloads the Arabic file, only its address is in the manifest). 35/35 in Edge in all three modes; the old code
+  in "xhr" mode: no subtitles (times out). prime-e2e.mjs 22/24: its two web-app + sheet steps fail the same way on the
+  old code (the sheet is now "Movies/TV"; that test needs updating).
+- **Needs the owner:** a real Netflix test (load `extension/build` unpacked after `node extension/scripts/build.mjs`,
+  open the web app once, play a title with Arabic subtitles; if words don't come, the sidebar's "api … tracks … files"
+  line says where it stops); the Disney+ yes/no; store publishing as before. Not done: dual subtitles (a second line in
+  your own language): with partial hydration only the chosen track has an address, so it would mean switching Netflix's
+  subtitles back and forth: worth a real-Netflix look first.

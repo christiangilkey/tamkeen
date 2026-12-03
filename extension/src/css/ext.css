@@ -52,6 +52,10 @@ body { font: var(--fs-14)/1.5 var(--ui-font); color: var(--ink); }
   font-family: var(--ar-font); font-size: clamp(18px, calc(var(--ar-size) * .95), 40px); line-height: var(--lh-text); user-select: none; }
 .cap .w:hover { background: color-mix(in srgb, var(--media-ink) 16%, transparent); }
 .cap .w.cur { background: var(--hl); color: var(--gold-ink); }
+/* Words never seen before: purple, as in the web app (lexicon/seen.js); over the video, its lighter purple. */
+.ln .w.new, .pv-now .w.new { color: var(--plum-600); }
+.cap .w.new { color: var(--media-new); }
+.ln .w.new.cur, .cap .w.new.cur { color: var(--gold-ink); }
 .bar-note { text-align: center; color: var(--media-ink-2); padding: 0 1em .2em; }
 .seekrow { display: flex; align-items: center; gap: var(--s-12); padding: var(--s-4) var(--s-16) 0; font-size: var(--fs-12); color: var(--media-ink-2); font-variant-numeric: tabular-nums; direction: ltr; }
 .seekrow input[type=range] { flex: 1; accent-color: var(--teal); }

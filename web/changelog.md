@@ -15,6 +15,8 @@ The app was called **Arabic Podcast Studio** until v0.8.0.
 ## Unreleased
 
 - **Fixed:** **The Mnemonic maker waits for you.** Tapping its light-bulb button on a flashcard (in reviews, game rounds and the Vocab list) only opens it: pick the part of the word you want, then press the button under it to make keywords.
+- **Fixed:** **Netflix subtitles in the browser extension show up again.** Netflix's player now names its subtitle controls differently, so the extension never chose your language's subtitles and the bar and transcript stayed empty. It now works with the new names and the old, also reads the subtitle file Netflix's page downloads and the list of subtitles Netflix sends (so the words arrive even if Netflix labels the file oddly), reads WebVTT files as well as TTML, keeps the words in step from the video itself if Netflix's controls can't be reached, and no longer drops subtitles that arrive late. *(browser extension)*
+- **Improved:** **The browser extension knows the words you know.** Words you have never seen are purple in the Netflix bar and the Prime Video panel, as in the app; a word you look up there counts as seen, holding a word marks it known (or new again), and these reach your app the next time you open it. *(browser extension)*
 
 ## v0.88.0 — 2026-12-02
 

@@ -282,7 +282,7 @@ test("a title's description: a film, an episode, a series opened by its own numb
 // `videos`: the page's <video>s ({w, h} gives one a size), `viewport`: the window's size ({w, h}),
 // `vars`: CSS variables on <html> (the extension's bar and sidebar), `ext`: <html> has class tk-ext.
 function watchPage(href, { tracks = REAL_TRACKS, audio = null, prompt = false, lang = "ar", sessions = null, videos = null,
-  viewport = null, vars = {}, ext = false } = {}) {
+  viewport = null, vars = {}, ext = false, api = "text" } = {}) {
   let now = 1000;
   const log = [];
   const timers = [];
@@ -291,7 +291,8 @@ function watchPage(href, { tracks = REAL_TRACKS, audio = null, prompt = false, l
   const audioList = [currentAudio, { bcp47: "ar", displayName: "Arabic" }, { bcp47: "en", displayName: "English" }];
   let currentText = tracks[0];
   let sid = "s1";
-  const video = { duration: 1500, ended: false, playbackRate: 1 };
+  const video = { duration: 1500, ended: false, playbackRate: 1, currentTime: 34.5, paused: false,
+    play: () => { log.push("video play"); video.paused = false; }, pause: () => { log.push("video pause"); video.paused = true; } };
   let t = 12000;
   let paused = false;
   const p = {
@@ -302,6 +303,10 @@ function watchPage(href, { tracks = REAL_TRACKS, audio = null, prompt = false, l
     getAudioTrackList: () => audioList,
     getAudioTrack: () => currentAudio, setAudioTrack: (x) => { log.push(`audio ${x.displayName}`); currentAudio = x; },
   };
+  if (api === "timed") { // (the names Netflix's player uses since 2026: getTimedTextTrackList...)
+    Object.assign(p, { getTimedTextTrackList: p.getTextTrackList, getTimedTextTrack: p.getTextTrack, setTimedTextTrack: p.setTextTrack });
+    delete p.getTextTrackList; delete p.getTextTrack; delete p.setTextTrack;
+  }
   // ({w, h}: a <video>'s size; parent {w, h}: the size of Netflix's box around it. Attributes are kept.)
   const sized = (v) => {
     if (!v || v.w === undefined) return v;
@@ -338,6 +343,7 @@ function watchPage(href, { tracks = REAL_TRACKS, audio = null, prompt = false, l
       getState: () => ({ videoPlayer: { videoMetadata: { 81946364: { _metadata: { video: { type: "movie", title: "Film", runtime: 1500 } } } } } }),
     } } } },
   };
+  if (api === "none") delete win.netflix; // Netflix's player API can't be reached
   win.window = win;
   win.top = win;
   vm.runInNewContext(COMMON, win);
@@ -903,4 +909,33 @@ test("only a box that is shown over the stage counts", () => {
   assert.equal(coveredBy(doc([box({ left: 600, top: 450, right: 900, bottom: 700, width: 300, height: 250 })]), rect), true, "over a corner");
   assert.equal(coveredBy(doc([box({ left: 0, top: 0, right: 0, bottom: 0, width: 0, height: 0 })]), rect), false, "not shown");
   assert.equal(coveredBy(doc([box({ left: 0, top: 0, right: 900, bottom: 900, width: 900, height: 900 }, { hidden: true })]), rect), false, "hidden");
+});
+
+// ---------- 2026-12: Netflix's player with the newer subtitle calls, and without its API ----------
+
+test("in Netflix's page: a player with only getTimedTextTrackList / setTimedTextTrack still gets the subtitles chosen", () => {
+  // The student's "the captions didn't really work": asking only for getTextTrackList found no subtitles,
+  // so none were chosen and Netflix downloaded none.
+  const page = watchPage("https://www.netflix.com/watch/81946364", { api: "timed" });
+  page.tick();
+  assert.deepEqual(page.log, ["text T2"], "Lebanese Arabic subtitles chosen through setTimedTextTrack");
+  const s = page.api.state();
+  assert.equal(s.api, "timed");
+  assert.equal(s.subs.status, "chosen");
+  assert.equal(s.tracks.text.length, REAL_TRACKS.length - 1, "the Subtitles menu has Netflix's list");
+  assert.equal(s.tracks.textNow, "T2");
+  page.api.cmd("text", "T11");
+  assert.deepEqual(page.log, ["text T2", "text T11"], "the menu's choice goes through the newer call too");
+  assert.equal(page.api.state().tracks.textNow, "T11");
+});
+
+test("in Netflix's page: without Netflix's player API the <video> keeps the subtitles in step (and is never seeked)", () => {
+  const page = watchPage("https://www.netflix.com/watch/81946364", { api: "none" });
+  page.tick();
+  const s = page.api.state();
+  assert.deepEqual([s.page, s.ready, s.api, s.t, s.d, s.paused], ["watch", false, "video", 34.5, 1500, false]);
+  page.api.cmd("pause");
+  page.api.cmd("seek", 99);
+  page.api.cmd("play");
+  assert.deepEqual(page.log, ["video pause", "video play"], "play and pause on the picture; no seeking around Netflix");
 });

@@ -7,9 +7,13 @@
 //   extension -> web app  "hello" {nonce}            I'm here (once, when the page opens)
 //   web app -> extension  "hello" {nonce}            the same nonce back: from now on every message carries it
 //   web app -> extension  "settings" {settings, device}   what the extension needs to look words up
-//   extension -> web app  "pending" {words, titles}  words saved and titles watched in Netflix (and words
-//                                                    saved in Prime Video: words only, no titles)
-//   web app -> extension  "ack" {words, titles}      those are in the library now: forget them
+//   web app -> extension  "seen" {lang, keys}        the words the learner has seen or marked Known in the
+//                                                    language being learned (lexicon/seen.js), so the bar
+//                                                    draws new words in purple as the web app does
+//   extension -> web app  "pending" {words, titles, seen, unseen}  words saved and titles watched in Netflix
+//                                                    (and words saved in Prime Video: words only, no titles);
+//                                                    words looked up or marked known (seen) or new again (unseen)
+//   web app -> extension  "ack" {words, titles, seen, unseen}  those are in the library now: forget them
 //   extension -> web app  "gone" {}                  the extension was updated or turned off since this
 //                                                    page opened: its part here can't pass anything on
 //                                                    until the page is loaded again
@@ -25,13 +29,15 @@ import { vocabFromDefinition } from "./languages.js";
 export const EXT = "tamkeenExtension"; // the tag on the extension's messages
 export const APP = "tamkeenApp";       // the tag on the web app's messages
 export const PROTOCOL = 1;
-export const TYPES = { [EXT]: ["hello", "pending", "gone"], [APP]: ["hello", "settings", "ack"] };
+export const TYPES = { [EXT]: ["hello", "pending", "gone"], [APP]: ["hello", "settings", "seen", "ack"] };
 
 const PROVIDERS = ["claude", "gemini", "openai", "grok"];
 const MODES = ["ai", "dictionary", "dictionary_first"];
 const MAX_WORDS = 60000;   // words in one title's subtitles (as the library keeps YouTube captions)
 const MAX_LINES = 8000;
 const MAX_PENDING = 500;   // saved words in one message
+const MAX_SEEN = 100000;   // seen words' keys in one message (a heavy learner has some thousands)
+const MAX_SEEN_PENDING = 2000; // words looked up or marked in the extension, in one message
 
 const text = (v, n) => String(v ?? "").replace(/\s+/g, " ").trim().slice(0, n);
 const code = (v) => (/^[a-z]{2,3}$/.test(String(v ?? "")) ? String(v) : "");
@@ -155,24 +161,77 @@ export function cleanPending(d) {
   return {
     words: (Array.isArray(x.words) ? x.words.slice(0, MAX_PENDING) : []).map(cleanWord).filter(Boolean),
     titles: (Array.isArray(x.titles) ? x.titles.slice(0, 50) : []).map(cleanTitle).filter(Boolean),
+    seen: (Array.isArray(x.seen) ? x.seen.slice(0, MAX_SEEN_PENDING) : []).map(cleanSeenItem).filter(Boolean),
+    unseen: cleanSeenKeys(x.unseen, "", MAX_SEEN_PENDING),
   };
 }
 
-/** The web app's answer: which words (by uid) and titles (by id and the time they were sent) it kept. */
+/** The web app's answer: which words (by uid) and titles (by id and the time they were sent) it kept, and which
+ * seen words (by key) it took in. */
 export function cleanAck(d) {
   const x = plain(d) ? d : {};
   return {
     words: (Array.isArray(x.words) ? x.words : []).map(String).filter((u) => /^[\w-]{8,64}$/.test(u)),
     titles: (Array.isArray(x.titles) ? x.titles : []).filter(plain).map((t) => ({ id: cleanTitleId(t.id), at: stamp(t.at) })).filter((t) => t.id),
+    seen: cleanSeenKeys(x.seen, "", MAX_SEEN_PENDING), unseen: cleanSeenKeys(x.unseen, "", MAX_SEEN_PENDING),
   };
+}
+
+// ---------- seen words (lexicon/seen.js): the learner's own list, as keys "ar|<core>|x" ----------
+
+/** A seen word's key ("es|vender|v"), or "": its language first, plain text, no control marks. */
+export function seenKey(k, lang = "") {
+  const key = String(k ?? "");
+  if (key.length > 200 || !/^[a-z]{2,3}\|/.test(key) || /[\u0000-\u001f\u007f]/.test(key)) return "";
+  return !lang || key.startsWith(`${lang}|`) ? key : "";
+}
+/** Keys, cleaned (in `lang` only, when given), at most `max`, each once. */
+export function cleanSeenKeys(keys, lang = "", max = MAX_SEEN) {
+  const out = new Set();
+  for (const k of Array.isArray(keys) ? keys : []) {
+    const key = seenKey(k, lang);
+    if (key) out.add(key);
+    if (out.size >= max) break;
+  }
+  return [...out];
+}
+/** What the web app sends: {lang, keys}. */
+export function cleanSeen(d) {
+  const x = plain(d) ? d : {};
+  const lang = code(x.lang);
+  return { lang, keys: lang ? cleanSeenKeys(x.keys, lang) : [] };
+}
+/** A word looked up or marked known in the extension, as lexicon/seen.js keeps it: {key, lemma, pos, root}. */
+export function cleanSeenItem(it) {
+  if (!plain(it)) return null;
+  const key = seenKey(it.key);
+  return key ? { key, lemma: text(it.lemma, 120), pos: text(it.pos, 20), root: text(it.root, 40) } : null;
 }
 
 // ---------- what waits in the extension until the web app takes it ----------
 // Kept in the extension's own storage (chrome.storage.local), one entry each, so the subtitle bar
 // adding a word and the web app's page taking words never overwrite each other:
 //   "w:<uid>"  a saved word (cleanWord)        "t:<netflix id>"  a watched title (cleanTitle)
+//   "s:<key>"  a word looked up or marked known (cleanSeenItem)   "u:<key>"  a word made new again
+// and, from the web app, "seen_keys" {lang, keys}: the learner's seen words (cleanSeen).
 export const WORD_KEY = "w:";
 export const TITLE_KEY = "t:";
+export const SEEN_KEY = "s:";
+export const UNSEEN_KEY = "u:";
+export const SEEN_LIST = "seen_keys";
+
+/** The seen words the extension's pages go by: the web app's list, with what was looked up or marked here
+ * since (not yet taken by the web app). `items`: everything the extension keeps. */
+export function seenHere(items, lang) {
+  const all = plain(items) ? items : {};
+  const list = cleanSeen(all[SEEN_LIST]);
+  const keys = new Set(list.lang === lang ? list.keys : []);
+  for (const k of Object.keys(all)) {
+    if (k.startsWith(SEEN_KEY)) { const key = seenKey(k.slice(SEEN_KEY.length), lang); if (key) keys.add(key); }
+    else if (k.startsWith(UNSEEN_KEY)) keys.delete(k.slice(UNSEEN_KEY.length));
+  }
+  return [...keys];
+}
 
 /** A new word's own id. */
 export const wordUid = (now = Date.now(), rand = Math.random) =>
@@ -194,24 +253,29 @@ export function savedPrimeWord({ primeId = "", def = null, word, lang, sentence,
 /** A title watched, with its subtitles as lines, for the web app's library. */
 export const watchedTitle = ({ id, info, language, lines, finished = false }, now = Date.now()) => cleanTitle({ id, info, language, lines, at: now, finished });
 
-/** What waits, from everything the extension keeps (chrome.storage.local.get(null)): {words, titles},
- * oldest word first. */
+/** What waits, from everything the extension keeps (chrome.storage.local.get(null)): {words, titles, seen,
+ * unseen}, oldest word first. */
 export function pendingFrom(items) {
   const words = [];
   const titles = [];
+  const seen = [];
+  const unseen = [];
   for (const [key, value] of Object.entries(plain(items) ? items : {})) {
     if (key.startsWith(WORD_KEY)) { const w = cleanWord(value); if (w) words.push(w); }
     else if (key.startsWith(TITLE_KEY)) { const t = cleanTitle(value); if (t) titles.push(t); }
+    else if (key.startsWith(SEEN_KEY)) { const it = cleanSeenItem(value); if (it && it.key === key.slice(SEEN_KEY.length)) seen.push(it); }
+    else if (key.startsWith(UNSEEN_KEY)) { const k = seenKey(key.slice(UNSEEN_KEY.length)); if (k) unseen.push(k); }
   }
   words.sort((a, b) => a.created_at - b.created_at);
-  return { words: words.slice(0, MAX_PENDING), titles };
+  return { words: words.slice(0, MAX_PENDING), titles, seen: seen.slice(0, MAX_SEEN_PENDING), unseen: unseen.slice(0, MAX_SEEN_PENDING) };
 }
 
 /** The entries to forget once the web app has said what it kept: those words, and those titles unless
  * they changed after they were sent (watched again, better subtitles). */
 export function keysToForget(items, ack) {
-  const { words, titles } = cleanAck(ack);
-  const keys = words.map((u) => WORD_KEY + u).filter((k) => plain(items) && k in items);
+  const { words, titles, seen, unseen } = cleanAck(ack);
+  const keys = [...words.map((u) => WORD_KEY + u), ...seen.map((k) => SEEN_KEY + k), ...unseen.map((k) => UNSEEN_KEY + k)]
+    .filter((k) => plain(items) && k in items);
   for (const t of titles) {
     const kept = plain(items) ? cleanTitle(items[TITLE_KEY + t.id]) : null;
     if (kept && kept.at <= t.at) keys.push(TITLE_KEY + t.id);

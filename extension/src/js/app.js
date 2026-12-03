@@ -2,8 +2,10 @@
 // the phones): the shared parts the subtitle bar uses (the word popup, the dictionaries, the definer)
 // import these names from "../app.js". `api` answers the few requests they make, from the extension's
 // own storage: the dictionaries (downloaded like the web app's, lexicon-store.js), the answers already
-// looked up, and the "seen words" list (not kept here: the web app keeps it).
+// looked up, and the "seen words" list: the web app's own (it hands it over, extbridge.js "seen"), with the
+// words looked up or marked here, which wait for the web app as words saved here do ("s:<key>", "u:<key>").
 import { kv, saveSettingsPatch, settings } from "./store.js";
+import { SEEN_KEY, UNSEEN_KEY, cleanSeenItem, seenHere, seenKey } from "./extbridge.js";
 import { lexiconData, lexiconDownload, lexiconRemove, lexiconStatus } from "./lexicon-store.js";
 import { placeToast } from "./toaster.js";
 
@@ -33,9 +35,28 @@ export async function api(path, { method = "GET", body } = {}) {
     await kv.set(`def:${m[1]}`, b.data);
     return { ok: true };
   }
-  // Seen words and the vocab list live in the web app; here nothing is counted as seen yet.
-  if (method === "GET" && p === "/lexemes") return { keys: [] };
-  if (method === "POST" && (p === "/lexemes" || p === "/lexemes/forget")) return { added: 0 };
+  // Seen words: the web app's list and what was looked up or marked here since (lexicon/seen.js reads and adds).
+  if (method === "GET" && p === "/lexemes") {
+    const lang = settings.study_language || "";
+    return { keys: lang ? seenHere(await chrome.storage.local.get(null), lang) : [] };
+  }
+  if (method === "POST" && p === "/lexemes") {
+    const items = (Array.isArray(b.items) ? b.items : []).map(cleanSeenItem).filter(Boolean).slice(0, 500);
+    if (items.length) {
+      await chrome.storage.local.remove(items.map((it) => UNSEEN_KEY + it.key));
+      await chrome.storage.local.set(Object.fromEntries(items.map((it) => [SEEN_KEY + it.key, it])));
+    }
+    return { added: items.length };
+  }
+  if (method === "POST" && p === "/lexemes/forget") {
+    const keys = (Array.isArray(b.keys) ? b.keys : []).map((k) => seenKey(k)).filter(Boolean).slice(0, 500);
+    if (keys.length) {
+      await chrome.storage.local.remove(keys.map((k) => SEEN_KEY + k));
+      await chrome.storage.local.set(Object.fromEntries(keys.map((k) => [UNSEEN_KEY + k, true])));
+    }
+    return { removed: keys.length };
+  }
+  // The vocab list lives in the web app (the words saved here wait for it).
   if (method === "GET" && (p === "/lexemes/lookups" || p === "/vocab")) return [];
   throw new ApiError(`Not available in the extension: ${method} ${p}`);
 }

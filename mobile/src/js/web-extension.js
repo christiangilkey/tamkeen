@@ -8,10 +8,14 @@
 //   - the words saved in Netflix and the titles watched there, which come into the library here (and
 //     then sync to Drive as usual): each title as a Netflix item with its subtitles, each word linked
 //     to it, at its place in the title; a word saved in Prime Video goes to the Vocab with the title's name
-//     (Prime Video titles are not kept in the library: the light way, primevideo.js).
+//     (Prime Video titles are not kept in the library: the light way, primevideo.js);
+//   - the learner's seen words in the language being learned (lexicon/seen.js: what was looked up or marked
+//     Known, Content -> Words' ticks included), so the bar draws new words in purple as this app does; and the
+//     words looked up or marked known (or new again) in Netflix or Prime Video come back into that list.
 // Only messages from this very page's window and address, with the nonce of this visit, are taken,
 // and what arrives is cleaned to plain values first (extbridge.js).
-import { APP, EXT, checkMessage, cleanPending, cleanSettings, message } from "./extbridge.js";
+import { APP, EXT, checkMessage, cleanPending, cleanSeenKeys, cleanSettings, message } from "./extbridge.js";
+import { studyLanguage } from "./languages.js";
 import { NETFLIX_FEED } from "./netflix.js";
 import { lib, settings } from "./store.js";
 import { episodeUid, feedUid } from "./shared-logic.js";
@@ -37,6 +41,7 @@ export function startExtensionBridge({ api, toast, refresh = () => {} }) {
       nonce = d.nonce;
       post("hello");
       sendSettings();
+      sendSeen();
       return;
     }
     if (d.type === "pending") takePending(cleanPending(d)).catch((err) => console.warn("Tamkeen extension:", err));
@@ -47,7 +52,23 @@ export function startExtensionBridge({ api, toast, refresh = () => {} }) {
   });
   window.addEventListener(LOOKUP_EVENT, () => sendSettings());
   // The language studied changed by a sync (unticked on another device; sync.js), not by saveSettings.
-  window.addEventListener("tamkeen:learning", () => sendSettings());
+  window.addEventListener("tamkeen:learning", () => { sendSettings(); sendSeen(); });
+  // The seen list changed (a sync, the first-run common words, Content -> Words' ticks): the extension follows.
+  window.addEventListener("tamkeen:lexemes", () => sendSeen());
+}
+
+/** Give the extension the learner's seen words in the language being learned (only their keys). */
+let seenTimer = 0;
+export function sendSeen() {
+  if (!nonce || !deps) return;
+  clearTimeout(seenTimer);
+  seenTimer = setTimeout(async () => {
+    const lang = studyLanguage();
+    try {
+      const r = await deps.api("/lexemes");
+      if (nonce) post("seen", { lang, keys: cleanSeenKeys((r && r.keys) || [], lang) });
+    } catch (err) { console.warn("Tamkeen extension: seen words", err); }
+  }, 300);
 }
 
 /** Is the extension talking to this page? */
@@ -72,12 +93,12 @@ function remember(set) {
 let next = null; // what came while the last batch was being taken in: taken right after it
 
 /** Titles watched and words saved in Netflix: into the library, then tell the extension which. */
-async function takePending({ words, titles }) {
-  if (!words.length && !titles.length) return;
-  if (busy) { next = { words, titles }; return; }
+async function takePending({ words, titles, seen = [], unseen = [] }) {
+  if (!words.length && !titles.length && !seen.length && !unseen.length) return;
+  if (busy) { next = { words, titles, seen, unseen }; return; }
   busy = true;
   const { api, toast, refresh } = deps;
-  const kept = { words: [], titles: [] };
+  const kept = { words: [], titles: [], seen: [], unseen: [] };
   const voiced = []; // the cards made here: they get their voice afterwards (Netflix's sound is never kept)
   try {
     for (const t of titles) {
@@ -118,7 +139,17 @@ async function takePending({ words, titles }) {
       } catch (err) { console.warn("Couldn't keep a word saved in Netflix:", err); }
     }
     remember(done);
-    if (kept.words.length || kept.titles.length) post("ack", kept);
+    // Words looked up or marked known in Netflix or Prime Video: seen here too (and on every device, with the sync).
+    if (seen.length) {
+      try { await api("/lexemes", { method: "POST", body: { items: seen } }); kept.seen = seen.map((it) => it.key); }
+      catch (err) { console.warn("Tamkeen extension: seen words", err); }
+    }
+    if (unseen.length) {
+      try { await api("/lexemes/forget", { method: "POST", body: { keys: unseen } }); kept.unseen = unseen; }
+      catch (err) { console.warn("Tamkeen extension: words made new again", err); }
+    }
+    if (kept.seen.length || kept.unseen.length) window.dispatchEvent(new Event("tamkeen:lexemes")); // (screens and the extension follow)
+    if (kept.words.length || kept.titles.length || kept.seen.length || kept.unseen.length) post("ack", kept);
     if (added === 1) toast("1 word you saved in Netflix is now in your Vocab");
     else if (added > 1) toast(`${added} words you saved in Netflix are now in your Vocab`);
     if (fromPrime === 1) toast("1 word you saved in Prime Video is now in your Vocab");

@@ -12,7 +12,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { inflateRawSync } from "node:zlib";
 import { APP, EXT, TITLE_KEY, WORD_KEY, checkMessage, cleanAck, cleanDevice, cleanLines, cleanPending, cleanSettings, cleanTitle,
-  cleanWord, keysToForget, message, newNonce, pendingFrom, savedWord, watchedTitle, wordUid } from "../../web/js/extbridge.js";
+  cleanWord, keysToForget, message, newNonce, pendingFrom, savedWord, watchedTitle, wordUid, cleanSeen, cleanSeenItem, cleanSeenKeys, seenHere, SEEN_KEY, UNSEEN_KEY, SEEN_LIST, TYPES } from "../../web/js/extbridge.js";
 
 const NONCE = "0123456789abcdef0123456789abcdef";
 const page = { location: { origin: "https://christiangilkey.github.io" } };
@@ -106,7 +106,7 @@ test("pending: what waits in the extension, and what is forgotten once the web a
   // The title got better subtitles after it was sent: kept until it goes again.
   const newer = { ...items, [TITLE_KEY + "81946364"]: { ...title, at: 4000 } };
   assert.deepEqual(keysToForget(newer, { titles: [{ id: "81946364", at: 3000 }] }), []);
-  assert.deepEqual(cleanAck({ words: ["../x", "nfw00000001"], titles: [{ id: "x" }] }), { words: ["nfw00000001"], titles: [] });
+  assert.deepEqual(cleanAck({ words: ["../x", "nfw00000001"], titles: [{ id: "x" }] }), { words: ["nfw00000001"], titles: [], seen: [], unseen: [] });
 });
 
 test("the extension's build: a release names only Netflix and the web app; test hosts need the test flags", () => {
@@ -186,4 +186,30 @@ test("the extension's build for the Chrome Web Store: its zip, the install page 
   } finally {
     rmSync(work, { recursive: true, force: true });
   }
+});
+
+test("seen words: the web app's list over, the words looked up or marked in the extension back", () => {
+  // From the web app: only the language being learned, only well-formed keys, each once.
+  assert.deepEqual(cleanSeen({ lang: "ar", keys: ["ar|كتب|x", "ar|كتب|x", "es|vender|v", "course|basics|3", "ar|bad|x", 7, "x".repeat(300)] }),
+    { lang: "ar", keys: ["ar|كتب|x"] });
+  assert.deepEqual(cleanSeen({ lang: "Arabic", keys: ["ar|كتب|x"] }), { lang: "", keys: [] });
+  assert.equal(cleanSeenKeys(Array.from({ length: 50 }, (_, i) => `es|w${i}|x`), "es", 10).length, 10);
+  assert.ok(TYPES.tamkeenApp.includes("seen"));
+  // In the extension: the web app's list, plus what was looked up here, less what was made new again here.
+  const items = {
+    [SEEN_LIST]: { lang: "ar", keys: ["ar|كتب|x", "ar|درس|x"] },
+    [SEEN_KEY + "ar|قهوة|x"]: { key: "ar|قهوة|x", lemma: "قهوة", pos: "", root: "" },
+    [UNSEEN_KEY + "ar|درس|x"]: true,
+    [SEEN_KEY + "ar|evil|x"]: { key: "ar|other|x" }, // (its key and its name don't match: dropped below)
+  };
+  assert.deepEqual(seenHere(items, "ar").sort(), ["ar|evil|x", "ar|قهوة|x", "ar|كتب|x"].sort());
+  assert.deepEqual(seenHere(items, "es"), [], "another language: nothing from the list");
+  const p = pendingFrom(items);
+  assert.deepEqual(p.seen.map((it) => it.key), ["ar|قهوة|x"], "only well-formed items go back");
+  assert.deepEqual(p.unseen, ["ar|درس|x"]);
+  assert.equal(cleanSeenItem({ key: "javascript:alert(1)" }), null);
+  assert.deepEqual(cleanPending({ seen: [{ key: "ar|قهوة|x", lemma: "قهوة", pos: "n", root: "ق ه و", evil: 1 }], unseen: ["ar|درس|x", "nope"] }),
+    { words: [], titles: [], seen: [{ key: "ar|قهوة|x", lemma: "قهوة", pos: "n", root: "ق ه و" }], unseen: ["ar|درس|x"] });
+  // The web app kept them: forgotten in the extension (and nothing else).
+  assert.deepEqual(keysToForget(items, { seen: ["ar|قهوة|x"], unseen: ["ar|درس|x"] }).sort(), [SEEN_KEY + "ar|قهوة|x", UNSEEN_KEY + "ar|درس|x"].sort());
 });

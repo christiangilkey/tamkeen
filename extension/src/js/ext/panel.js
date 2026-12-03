@@ -14,8 +14,11 @@
 // for that title. Netflix's player then downloads that subtitle file, the background part catches it
 // and hands it over (background.js), and the bar, the transcript and the word lookups follow it (in
 // its language). Saved words and the title wait in the extension's storage until the web app takes
-// them into the library (web/js/extbridge.js).
+// them into the library (web/js/extbridge.js). Words never seen before are purple, as in the web app (its
+// list of seen words comes over with the settings); a tap makes a word seen, a hold marks it known (or new
+// again), and those go back to the web app too.
 import { esc, h, toast } from "../app.js";
+import { seenWords } from "../lexicon/seen.js";
 import { kv, known, loadSettings, settings } from "../store.js";
 import { startTranslating, t } from "../i18n.js";
 import { icon } from "../icons.js";
@@ -30,7 +33,7 @@ import { getDefinition } from "../define-service.js";
 import { markWord } from "../definer.js";
 import { baseLanguage, bestSubtitles, captionLines, cleanInfo, displayTitle, selectedSubtitles } from "../netflix-ttml.js";
 import { languageName, subtitleNote } from "../netflix.js";
-import { TITLE_KEY, WORD_KEY, savedWord, watchedTitle } from "../extbridge.js";
+import { SEEN_LIST, TITLE_KEY, WORD_KEY, savedWord, watchedTitle } from "../extbridge.js";
 import { loadCover, saveCover, track } from "../playcover.js";
 import { applySettings, flash as flashIn, followSettings, pagePort, savedFoot, transcriptWords, wordsHtml as wordsOf } from "./common.js";
 import { CONFIG } from "./config.js";
@@ -53,6 +56,7 @@ const S = {
   segFirst: [], segLast: [],
   curSeg: -1, curWord: -1, capSeg: -1, capLock: -1,
   clipEnd: null, userScrolled: 0, seeking: false, titleSaved: "",
+  seen: null,                                   // the words' seen colours (lexicon/seen.js seenWords)
 };
 const savedHere = new Set();
 
@@ -175,6 +179,7 @@ function defineAt(i, anchor, where, j = i) {
   if (!isLanguage(S.lang)) { flash(noLookupText()); return; } // subtitles in a language Tamkeen doesn't teach
   const c = contextFor(i, j);
   target = { i, j, si: c.si, sj: c.sj, text: c.word };
+  lookedUp(S.seen, i, j); // (looked up: seen, here and, once the web app has it, everywhere)
   S.clipEnd = null;
   if (pauseAfterWord() && S.player && !S.player.paused) cmd("pause");
   const inBar = where === "bar" || side.hidden;
@@ -203,10 +208,45 @@ async function useLines(lines, lang, code = lang) {
   linesEl.innerHTML = lines.map((l, si) => S.segFirst[si] < 0 ? "" : `<p class="ln" data-s="${si}"><button type="button" class="ln-t" tabindex="-1">${formatTime(l.start)}</button><span class="ln-x">${wordsHtml(S.segFirst[si], S.segLast[si])}</span></p>`).join("");
   cap.innerHTML = "";
   if (bubble.open) bubble.hide();
+  watchSeen();
   paintNotes();
 }
 
+/** Colour the transcript's and the caption's words by whether the learner has seen them (purple: never). */
+function watchSeen() {
+  if (S.seen) { S.seen.close(); S.seen = null; }
+  waiting.length = 0; // (the words are counted afresh: old places mean nothing now)
+  if (!S.n || !isLanguage(S.lang)) return;
+  const none = { classList: { toggle() {} }, dataset: {} }; // (a word with no element: a line left out)
+  const els = new Array(S.n).fill(none);
+  for (const el of linesEl.querySelectorAll(".w")) els[Number(el.dataset.i)] = el;
+  const lines = S.lines;
+  S.seen = seenWords({ tokens: S.texts, lang: S.lang, els, start: S.curSeg >= 0 ? S.segFirst[S.curSeg] : 0 });
+  const seen = S.seen;
+  seen.onPaint = () => {
+    if (S.seen !== seen || S.lines !== lines) return;
+    for (const [a, b] of waiting.splice(0)) lookedUp(seen, a, b); // (tapped before the dictionaries were here)
+    paintCaption();
+  };
+}
+/** Words i..j were looked up: seen. Before the language's dictionaries are here (the first word tapped, which
+ * offers them) they can't be told apart yet: marked as soon as they can. */
+const waiting = [];
+function lookedUp(view, i, j) {
+  if (view && view.range(i, j).length) view.markSeen(i, j);
+  else if (view) waiting.push([i, j]);
+}
+function paintCaption() {
+  if (S.seen && S.capSeg >= 0) S.seen.paint(Array.from(cap.querySelectorAll(".w")), S.segFirst[S.capSeg]);
+}
+// The web app handed over a newer list of seen words (another device's taps, ticks in Content -> Words).
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area === "local" && changes[SEEN_LIST]) window.dispatchEvent(new Event("tamkeen:lexemes"));
+});
+
 function clearTranscript() {
+  if (S.seen) { S.seen.close(); S.seen = null; }
+  waiting.length = 0;
   S.lines = [];
   S.n = 0;
   S.texts = [];
@@ -230,6 +270,7 @@ function drawCaption(si) {
   if (si === S.capSeg) return;
   S.capSeg = si;
   cap.innerHTML = si >= 0 ? wordsHtml(S.segFirst[si], S.segLast[si]) : "";
+  paintCaption();
 }
 
 function keepInView(force = false) {
@@ -377,12 +418,14 @@ linesEl.addEventListener("click", (e) => {
 phrasePicker(cap, {
   blockOf: (k) => S.segOf[k],
   onPick: (i, j, el) => defineAt(i, el, "bar", j),
+  onHold: (i, x, y, el) => { if (!(S.seen && S.seen.toggleKnown(i))) defineAt(i, el, "bar"); }, // (known, or new again: as in the web app)
   onStart: () => { S.picking = true; S.capLock = S.capSeg; },
   onEnd: () => { S.picking = false; },
 });
 phrasePicker(linesEl, {
   blockOf: (k) => S.segOf[k],
   onPick: (i, j, el) => defineAt(i, el, "side", j),
+  onHold: (i, x, y, el) => { if (!(S.seen && S.seen.toggleKnown(i))) defineAt(i, el, "side"); },
 });
 
 addEventListener("keydown", (e) => {
@@ -469,7 +512,10 @@ async function fromCache(id, want) {
 async function chooseFile() {
   const p = S.player;
   if (!S.id || !p || p.id !== S.id) return;
-  const want = selectedSubtitles(p);
+  // While Netflix's player can't say which subtitles it has (not ready, or its API can't be reached),
+  // the language being learned: the files from Netflix's list of subtitles still show.
+  const learning = settings.study_language;
+  const want = selectedSubtitles(p) || (!p.tracks && learning ? selectedSubtitles({ subs: { status: "chosen", bcp47: learning, name: "" } }) : null);
   if (!want) return; // not known yet: what is shown stays
   const key = wantKeyOf(want);
   if (key !== S.wantKey) { // other subtitles than before
@@ -487,8 +533,12 @@ async function chooseFile() {
   const id = S.id;
   // A file counts for the title it was downloaded under if it came while the title began or just after
   // these subtitles were chosen (not one Netflix fetched early for the next episode, near the end).
-  const mine = S.files.filter((f) => f.watchId === id && (f.at <= S.since + 120000 || (f.at >= S.wantSince - 5000 && f.at <= S.wantSince + 120000)));
-  const best = bestSubtitles(mine, want.bcp47, want.bcp47);
+  // A file from Netflix's own list of this title's subtitles (`exact`) counts whenever it came. And when
+  // nothing is showing yet, any file caught under this title does: better late words than none (a title
+  // whose subtitles were chosen late used to stay empty).
+  const ours = S.files.filter((f) => f.watchId === id);
+  const timely = ours.filter((f) => f.exact || f.at <= S.since + 120000 || (f.at >= S.wantSince - 5000 && f.at <= S.wantSince + 120000));
+  const best = bestSubtitles(timely, want.bcp47, want.bcp47) || (S.n ? null : bestSubtitles(ours, want.bcp47, want.bcp47));
   if (!best) {
     if (!S.n && !S.cacheTried) { S.cacheTried = true; await fromCache(id, want); }
     return;
@@ -557,6 +607,12 @@ function paintNotes() {
     else if (!w && !missing && note.subs) lines.push(note.subs);
     if (w && !w.off && !w.image && !w.lang) lines.push(noLookupText());
     if (note.sound) lines.push(note.sound);
+    // Still nothing after 20 seconds: what the extension can see, for whoever helps (not translated:
+    // only names and numbers). api: how Netflix's player was reached; tracks: its subtitles; files: caught.
+    if (w && !w.off && !S.n && p.video && Date.now() - S.wantSince > 20000) {
+      const text = (p.tracks && Array.isArray(p.tracks.text)) ? p.tracks.text.length : 0;
+      lines.push(`api ${p.api || "?"} · tracks ${text} · ${p.subs ? p.subs.status : "?"} · files ${S.files.filter((f) => f.watchId === S.id).length}/${S.files.length}`);
+    }
   }
   const key = lines.join("\n") + action;
   if (key === lastNotes) return;
