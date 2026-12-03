@@ -309,7 +309,9 @@ const content = (l) => canonical({ feeds: l.feeds, episodes: l.episodes, vocab: 
                                    controller: cleanController(l.controller), goal: cleanGoal(l.goal), goals: cleanGoals(l.goals),
                                    ig_collections: cleanCollections(l.ig_collections),
                                    keys: cleanKeys(l.keys), learning: cleanPayload(l.learning),
-                                   file_folders: cleanFileFolders(l.file_folders) });
+                                   file_folders: cleanFileFolders(l.file_folders),
+                                   // (lesson bundles too: without them, a change only to a lesson's answers or questions was never uploaded)
+                                   lessons: cleanLessons(l.lessons) });
 
 // ---------- run ----------
 let running = null;

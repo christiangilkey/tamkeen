@@ -63,6 +63,21 @@ def test_the_merge_agrees_with_the_phones(tmp_path):
     assert js == py
 
 
+def test_a_change_to_a_lesson_alone_is_uploaded(fresh_db):
+    """The sync uploads the library only when its content differs from Drive's (engine._content): lessons must count,
+    or a lesson's new answers or questions never left the device that made them."""
+    from app import db
+    from app.sync import engine
+
+    db.set_settings({"lesson_state": {"abc123def": rec("abc123def", 100, answers={})}})
+    before = engine.snapshot("test-device")
+    db.set_settings({"lesson_state": {"abc123def": rec("abc123def", 120, answers={"q1": "b"})}})
+    after = engine.snapshot("test-device")
+    assert engine._content(before) != engine._content(after)
+    no_lessons = {k: v for k, v in after.items() if k != "lessons"}
+    assert engine._content(no_lessons) == engine._content({**after, "lessons": {}}), "a device from before lessons sends none"
+
+
 def test_the_setting_is_merged_when_the_page_saves_it(client):
     first = {"abc123def": rec("abc123def", 100)}
     assert client.patch("/api/settings", json={"lesson_state": first}).status_code == 200

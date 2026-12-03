@@ -166,6 +166,8 @@ def _content(lib: dict[str, Any]) -> str:
     content["keys"] = aikeys.clean(lib.get("keys"))  # nor one from before AI keys were shared
     content["learning"] = learning.clean_payload(lib.get("learning"))  # nor one from before the languages being learned were
     content["file_folders"] = filefolders.clean_state(lib.get("file_folders"))  # nor one from before My files had folders
+    # (lesson bundles too: without them, a change only to a lesson's answers or questions was never uploaded)
+    content["lessons"] = clean_lessons(lib.get("lessons"))  # nor one from before lesson bundles
     return json.dumps(content, ensure_ascii=False, sort_keys=True)
 
 

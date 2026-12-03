@@ -88,7 +88,7 @@ test("every version syncs it and keeps it", () => {
   const sync = read("mobile/src/js/sync.js");
   assert.match(sync, /file_folders: cleanFileFolders\(settings\.file_folders\)/, "the phones send it");
   assert.match(sync, /mergeFileFolders\(before, remote\.file_folders\)/, "the phones merge it");
-  assert.match(sync, /file_folders: cleanFileFolders\(l\.file_folders\) \}\)/, "a change to it alone is uploaded");
+  assert.match(sync, /file_folders: cleanFileFolders\(l\.file_folders\)[,)]/, "a change to it alone is uploaded");
   assert.match(read("mobile/src/js/store.js"), /file_folders: \{\}/);
   assert.match(read("mobile/src/js/app.js"), /"file_folders" in values\) requestSync/);
   assert.match(read("mobile/scripts/build-www.mjs"), /"js\/filefolders\.js"/);
