@@ -1,0 +1,7 @@
+# Your files as real pages (prototype file_pages), 2026-12-03
+eae9dc74	{1}쪽 중 {0}쪽 저장 중…
+0d0fff6b	파일 보기 방식
+c3328c39	텍스트
+a7be1917	질문은 “텍스트”에서 답하세요.
+edbddde3	질문 {0}개는 “텍스트”에서 답하세요.
+02431c54	{0}쪽

@@ -42293,5 +42293,35 @@
   "id": "c4277de7",
   "k": "Privacy policy of the extension",
   "f": "extension/install.html"
+ },
+ {
+  "id": "eae9dc74",
+  "k": "Keeping page {0} of {1}…",
+  "f": "web/js/components/lessonpanel.js"
+ },
+ {
+  "id": "0d0fff6b",
+  "k": "Show the file as",
+  "f": "web/js/components/lessonview.js"
+ },
+ {
+  "id": "c3328c39",
+  "k": "Text",
+  "f": "web/js/components/lessonview.js"
+ },
+ {
+  "id": "a7be1917",
+  "k": "Answer its question in Text.",
+  "f": "web/js/components/lessonview.js"
+ },
+ {
+  "id": "edbddde3",
+  "k": "Answer its {0} questions in Text.",
+  "f": "web/js/components/lessonview.js"
+ },
+ {
+  "id": "02431c54",
+  "k": "Page {0}",
+  "f": "web/js/components/pageview.js"
  }
 ]

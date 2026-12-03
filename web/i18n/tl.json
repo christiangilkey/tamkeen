@@ -8456,4 +8456,10 @@
 "Your accounts stay yours":"Sa iyo pa rin ang mga account mo",
 "You sign in to Netflix on Netflix's own site: the extension never sees your password. Netflix's subtitles and the words you save stay in your own Tamkeen library, and are never shared.":"Sa mismong site ng Netflix ka nagsa-sign in sa Netflix: hindi kailanman nakikita ng extension ang password mo. Ang subtitles ng Netflix at ang mga salitang sine-save mo ay nananatili sa sarili mong Tamkeen library, at hindi kailanman ibinabahagi.",
 "The same goes for Prime Video: you sign in on Amazon's own site, and the extension only reads the subtitle line on your screen. It never controls Prime Video's player or downloads anything from it.":"Ganoon din sa Prime Video: sa sariling site ng Amazon ka magsa-sign in, at ang linya lang ng subtitle sa screen mo ang binabasa ng extension. Hindi nito kailanman kinokontrol ang player ng Prime Video o nagda-download ng kahit ano mula rito.",
-"Privacy policy of the extension":"Patakaran sa privacy ng extension"}
+"Privacy policy of the extension":"Patakaran sa privacy ng extension",
+"Keeping page {0} of {1}…":"Itinatabi ang pahina {0} ng {1}…",
+"Show the file as":"Ipakita ang file bilang",
+"Text":"Teksto",
+"Answer its question in Text.":"Sagutin ang tanong nito sa Teksto.",
+"Answer its {0} questions in Text.":"Sagutin ang {0} tanong nito sa Teksto.",
+"Page {0}":"Pahina {0}"}

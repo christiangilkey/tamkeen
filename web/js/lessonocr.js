@@ -23,10 +23,17 @@ export function tidyOcr(text) {
 
 /** Read a drawn page (a canvas). The reader's files are fetched the first time. */
 export async function ocrPage(canvas, lang) {
+  return (await ocrPageLines(canvas, lang)).text;
+}
+
+/** The same, with where each line sits on the picture (scanwords.js ocrLines: words, boxes, how sure the reader is),
+ *  for showing the page itself (prototype file_pages, pagefiles.js). */
+export async function ocrPageLines(canvas, lang) {
   const { downloadOcr, ocrStatus, readText } = await import("./ocr.js");
+  const { ocrLines } = await import("./scanwords.js");
   const pair = lessonOcrPair(lang);
   const st = await ocrStatus(pair).catch(() => null);
   if (!st || !st.installed) await downloadOcr(pair);
   const data = await readText(canvas, pair, { psm: "3" });
-  return tidyOcr(data && data.text);
+  return { text: tidyOcr(data && data.text), lines: ocrLines(data) };
 }

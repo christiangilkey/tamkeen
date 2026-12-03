@@ -1,0 +1,7 @@
+# Your files as real pages (prototype file_pages), 2026-12-03
+eae9dc74	正在保存第 {0} 页，共 {1} 页…
+0d0fff6b	文件显示方式
+c3328c39	文本
+a7be1917	请在“文本”中回答题目。
+edbddde3	请在“文本”中回答这 {0} 道题。
+02431c54	第 {0} 页

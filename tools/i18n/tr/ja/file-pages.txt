@@ -1,0 +1,7 @@
+# Your files as real pages (prototype file_pages), 2026-12-03
+eae9dc74	{1}ページ中{0}ページ目を保存中…
+0d0fff6b	ファイルの表示
+c3328c39	テキスト
+a7be1917	問題には「テキスト」で答えてください。
+edbddde3	{0}問の問題には「テキスト」で答えてください。
+02431c54	{0}ページ

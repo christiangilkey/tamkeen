@@ -8456,4 +8456,10 @@
 "Your accounts stay yours":"आपके खाते आपके ही रहते हैं",
 "You sign in to Netflix on Netflix's own site: the extension never sees your password. Netflix's subtitles and the words you save stay in your own Tamkeen library, and are never shared.":"आप Netflix में Netflix की अपनी साइट पर साइन इन करते हैं: एक्सटेंशन आपका पासवर्ड कभी नहीं देखता। Netflix के सबटाइटल और आपके सेव किए शब्द आपकी अपनी Tamkeen लाइब्रेरी में रहते हैं, और कभी शेयर नहीं किए जाते।",
 "The same goes for Prime Video: you sign in on Amazon's own site, and the extension only reads the subtitle line on your screen. It never controls Prime Video's player or downloads anything from it.":"Prime Video के साथ भी ऐसा ही है: आप Amazon की अपनी साइट पर साइन इन करते हैं, और एक्सटेंशन सिर्फ़ आपकी स्क्रीन पर दिख रही सबटाइटल पंक्ति पढ़ता है। यह कभी Prime Video के प्लेयर को नियंत्रित नहीं करता और न ही उससे कुछ डाउनलोड करता है।",
-"Privacy policy of the extension":"एक्सटेंशन की गोपनीयता नीति"}
+"Privacy policy of the extension":"एक्सटेंशन की गोपनीयता नीति",
+"Keeping page {0} of {1}…":"पेज {0} / {1} रखा जा रहा है…",
+"Show the file as":"फ़ाइल ऐसे दिखाएँ",
+"Text":"टेक्स्ट",
+"Answer its question in Text.":"इसका सवाल “टेक्स्ट” में हल करें।",
+"Answer its {0} questions in Text.":"इसके {0} सवाल “टेक्स्ट” में हल करें।",
+"Page {0}":"पेज {0}"}

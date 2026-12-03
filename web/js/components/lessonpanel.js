@@ -32,6 +32,17 @@ async function dliRoles() {
   } catch { return { teacher: [], student: false, cls: null }; }
 }
 
+/** Keep a PDF's pages on this device to show them as they look (prototype file_pages, pagefiles.js). Never stops the
+ *  lesson being made: without its pages it opens as text. */
+async function keepPages(rec, file, scans, step) {
+  try {
+    const { readPdfPages } = await import("../pagefiles.js");
+    const pages = await readPdfPages(new Uint8Array(await file.arrayBuffer()), { scans,
+      onStep: (s) => step(t("Keeping page {0} of {1}…", s.page, s.pages), 0.9 + 0.1 * (s.page / s.pages)) });
+    await (await import("../pagestore.js")).savePages(rec.id, pages);
+  } catch { /* the text view only */ }
+}
+
 /** Read the chosen files into a new lesson (a box shows how it is going), then open it. (Also My files with folders:
  *  components/myfiles.js, pages/library.js.) */
 export async function importFiles(files, { onDone }) {
@@ -46,10 +57,16 @@ export async function importFiles(files, { onDone }) {
   try {
     step(t("Reading the file…"), 0.05);
     const lang = studyLanguage();
+    // (prototype file_pages: one PDF's pages are kept to show as they look; its scanned pages are kept as they're read)
+    const pdfDoc = feature("file_pages") && docs.length === 1 && /\.pdf$/i.test(docs[0].name) ? docs[0] : null;
+    const scans = new Map();
     const ocr = async (canvas, page) => {
       step(t("Reading scanned page {0}…", page));
-      const { ocrPage } = await import("../lessonocr.js");
-      return ocrPage(canvas, lang);
+      const { ocrPage, ocrPageLines } = await import("../lessonocr.js");
+      if (!pdfDoc) return ocrPage(canvas, lang);
+      const got = await ocrPageLines(canvas, lang);
+      try { scans.set(page, await (await import("../pagefiles.js")).scanPage(canvas, got.lines)); } catch { /* drawn again later */ }
+      return got.text;
     };
     const read = await readLessonFiles([...docs, ...sounds], { ocr, links: feature("lesson_links"), onStep: (s) => s && s.pages && step(s.reading ? t("Reading scanned page {0}…", s.page) : t("Reading page {0} of {1}…", s.page, s.pages), 0.05 + 0.4 * (s.page / s.pages)) });
     for (const p of read.problems) toast(p.why === "big" ? t("{0} is too big (over 200 MB).", p.name) : p.why === "kind" ? t("{0} isn't a kind of file a lesson can use.", p.name)
@@ -59,6 +76,7 @@ export async function importFiles(files, { onDone }) {
     const title = read.title || (sounds[0] ? sounds[0].name.replace(/\.[^.]+$/, "") : t("Lesson"));
     const rec = await createLesson({ title, lang, items: found.items, key: found.key, audio: read.audio,
       onStep: (s) => s.of && step(s.done < s.of ? t("Adding track {0} of {1}…", Math.floor(s.done) + 1, s.of) : t("Done."), 0.45 + 0.55 * (s.done / s.of)) });
+    if (pdfDoc) await keepPages(rec, pdfDoc, scans, step);
     box.close();
     const n = rec.questions.length;
     const missing = (rec.spots || []).filter((sp) => !sp.track).length;

@@ -11,6 +11,7 @@
 // lessonparse.js findQuestions turns the lines into the passage and the questions.
 
 import { linesOfText } from "./lessonparse.js";
+import { dirOf, lineText, runsOf } from "./pagelayout.js";
 import { unzipFile, unzipIndex } from "./bookfiles.js";
 
 export const LESSON_DOC_ACCEPT = ".pdf,.docx,.txt,.md";
@@ -211,12 +212,16 @@ async function readPdfLesson(bytes, { onStep, ocr, links: withLinks = false }) {
       if (!("str" in item)) continue;
       const y = item.transform[5], x = item.transform[4];
       const size = Math.hypot(item.transform[2], item.transform[3]) || 10;
-      if (!cur || Math.abs(y - cur.y) > size * 0.5) { cur = { y, x, size, text: "" }; raw.push(cur); }
+      if (!cur || Math.abs(y - cur.y) > size * 0.5) { cur = { y, x, size, text: "", items: [] }; raw.push(cur); }
       else if (cur.text && item.str && !/\s$/.test(cur.text) && !/^\s/.test(item.str) && x - (cur.right || x) > size * 0.15) cur.text += " ";
       cur.text += item.str;
       cur.right = x + (item.width || 0);
+      cur.items.push(item);
       if (item.hasEOL) cur = null;
     }
+    // A line with right-to-left letters is read again in reading order: a PDF may give its words (or each letter, in
+    // its shaped form) in the order they are drawn, left to right, which reads backwards (pagelayout.js lineText).
+    for (const l of raw) if (dirOf(l.text) === "rtl") l.text = lineText(runsOf(l.items, [1, 0, 0, 1, 0, 0], 1), "rtl") || l.text;
     const kept = raw.filter((l) => l.text.trim() && !/^\s*(?:page\s*)?\d+(?:\s*(?:of|\/)\s*\d+)?\s*$/i.test(l.text));
     if (kept.map((l) => l.text).join("").trim().length < 12) {
       // a scanned page: read the picture of it

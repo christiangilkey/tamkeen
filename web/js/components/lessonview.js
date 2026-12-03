@@ -17,6 +17,7 @@ import { openTranscriptEditor } from "./transcripteditor.js";
 import { dropZone } from "../filedrop.js";
 import { audioBar } from "./lessonbar.js";
 import { lessonWords } from "./lessonwords.js";
+import { pageView } from "./pageview.js";
 import { favButton } from "./favbutton.js";
 import { tapSwitch } from "./tapswitch.js";
 import { episodeLanguage, studyLanguage } from "../languages.js";
@@ -36,6 +37,10 @@ export function lessonView(el, recIn, { roles = { teacher: [] }, back, assigned 
   let bar = null; // the audio bar pinned at the top (prototype lesson_links, components/lessonbar.js)
   let words = null; // the page's own words, tappable (prototype lesson_words, components/lessonwords.js)
   let slots = [];   // the texts drawn as words, in the page's order (filled while the body is drawn)
+  let pages = null; // the file's own pages, when kept on this device (prototype file_pages, pagestore.js)
+  let sheet = null; // the pages as drawn (components/pageview.js)
+  const modeKey = `pv-mode:${rec.id}`;
+  let pageMode = (() => { try { return localStorage.getItem(modeKey) !== "text"; } catch { return true; } })();
   // (a folder pick: Chrome-based windows have one, a phone's file picker doesn't)
   const folderPicking = () => "webkitdirectory" in document.createElement("input") && !(window.matchMedia && matchMedia("(pointer: coarse)").matches);
   const own = !rec.from; // made here (not from a teacher): its questions can be changed
@@ -324,14 +329,57 @@ export function lessonView(el, recIn, { roles = { teacher: [] }, back, assigned 
     return wrap;
   }
 
+  /** The Page / Text switch (prototype file_pages): the file as its real pages, or as text with its questions. */
+  function modeSwitch() {
+    const sw = h(`<div class="segmented pv-switch" role="radiogroup" aria-label="Show the file as">
+      <button type="button" class="seg-btn" role="radio" data-v="page">Page</button>
+      <button type="button" class="seg-btn" role="radio" data-v="text">Text</button></div>`);
+    for (const b of sw.querySelectorAll("button")) {
+      const on = (b.dataset.v === "page") === pageMode;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-checked", String(on));
+      b.onclick = () => {
+        if ((b.dataset.v === "page") === pageMode) return;
+        pageMode = b.dataset.v === "page";
+        try { localStorage.setItem(modeKey, pageMode ? "page" : "text"); } catch { /* kept for now only */ }
+        paintBody();
+      };
+    }
+    return sw;
+  }
+
+  /** The file as its pages, with their lines as the page's words. */
+  function paintPages(body) {
+    const row = h(`<div class="lsn-sec lsn-words-sec"><span></span></div>`);
+    row.firstElementChild.replaceWith(modeSwitch());
+    const sw = tapSwitch();
+    if (sw) row.append(sw);
+    body.append(row);
+    if (rec.questions.length) {
+      const note = h(`<p class="small muted pv-note"></p>`);
+      note.textContent = rec.questions.length === 1 ? t("Answer its question in Text.") : t("Answer its {0} questions in Text.", rec.questions.length);
+      body.append(note);
+    }
+    const host = h(`<div class="pv-host"></div>`);
+    body.append(host);
+    sheet = pageView(host, pages, { lang: rec.lang || "" });
+    slots = sheet.slots;
+    if (words) Promise.resolve(words.paint(slots)).then(() => { if (sheet) sheet.fit(); });
+    else sheet.fit();
+    foot();
+  }
+
   function paintBody() {
     const body = $(".lsn-body");
+    if (sheet) { sheet.close(); sheet = null; }
     body.innerHTML = "";
     slots = [];
+    if (pages && pageMode) { paintPages(body); return; }
     if (words && (blocks.length || rec.questions.length)) {
       // (prototype lesson_words: the words are tappable right here, so no separate reader; the Tap words switch sits
       // where its button was)
       const row = h(`<div class="lsn-sec lsn-words-sec">${blocks.length ? "<h3>Passage</h3>" : "<span></span>"}</div>`);
+      if (pages) row.firstElementChild.replaceWith(modeSwitch());
       const sw = tapSwitch();
       if (sw) row.append(sw);
       body.append(row);
@@ -554,7 +602,8 @@ export function lessonView(el, recIn, { roles = { teacher: [] }, back, assigned 
   }
   tracks();
   paintSent();
-  passageBlocks(rec).then((p) => { if (!alive) return; blocks = p.blocks; passageEp = p.episode; paintBody(); })
+  const pagesKept = feature("file_pages") && words ? import("../pagestore.js").then((m) => m.readPages(rec.id)).catch(() => null) : Promise.resolve(null);
+  Promise.all([passageBlocks(rec), pagesKept]).then(([p, kept]) => { if (!alive) return; blocks = p.blocks; passageEp = p.episode; pages = kept; paintBody(); })
     .catch(() => { if (alive) paintBody(); });
   void assigned;
   // Audio files dropped on a lesson made here (prototype drag_drop, filedrop.js): the same as its Add audio.
@@ -566,5 +615,5 @@ export function lessonView(el, recIn, { roles = { teacher: [] }, back, assigned 
     onFiles: (files) => addAudio(files),
     say: toast,
   }) : () => {};
-  return () => { alive = false; offDrop(); if (bar) bar.destroy(); if (words) words.close(); flush(); };
+  return () => { alive = false; offDrop(); if (bar) bar.destroy(); if (words) words.close(); if (sheet) sheet.close(); flush(); };
 }

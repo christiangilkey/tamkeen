@@ -50,6 +50,7 @@ export async function removeLesson(rec) {
   }
   if (ids.length) await api("/episodes/delete", { method: "POST", body: { ids } }).catch(() => null);
   await writeState(dropLesson(await readState(), rec.id));
+  await import("./pagestore.js").then((m) => m.forgetPages(rec.id)).catch(() => null); // (its pages, if kept here)
 }
 
 /** The episode an uid names on this device, or null. */

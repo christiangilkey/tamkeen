@@ -8456,4 +8456,10 @@
 "Your accounts stay yours":"Suas contas continuam suas",
 "You sign in to Netflix on Netflix's own site: the extension never sees your password. Netflix's subtitles and the words you save stay in your own Tamkeen library, and are never shared.":"Você entra na Netflix no próprio site da Netflix: a extensão nunca vê a sua senha. As legendas da Netflix e as palavras que você salva ficam na sua própria biblioteca do Tamkeen e nunca são compartilhadas.",
 "The same goes for Prime Video: you sign in on Amazon's own site, and the extension only reads the subtitle line on your screen. It never controls Prime Video's player or downloads anything from it.":"O mesmo vale para o Prime Video: você entra no próprio site da Amazon, e a extensão só lê a linha de legenda da sua tela. Ela nunca controla o player do Prime Video nem baixa nada dele.",
-"Privacy policy of the extension":"Política de privacidade da extensão"}
+"Privacy policy of the extension":"Política de privacidade da extensão",
+"Keeping page {0} of {1}…":"Guardando a página {0} de {1}…",
+"Show the file as":"Mostrar o arquivo como",
+"Text":"Texto",
+"Answer its question in Text.":"Responda à pergunta em Texto.",
+"Answer its {0} questions in Text.":"Responda às {0} perguntas em Texto.",
+"Page {0}":"Página {0}"}

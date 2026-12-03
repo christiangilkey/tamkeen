@@ -1,0 +1,7 @@
+# Your files as real pages (prototype file_pages), 2026-12-03
+eae9dc74	Desant la pàgina {0} de {1}…
+0d0fff6b	Mostra el fitxer com a
+c3328c39	Text
+a7be1917	Respon la pregunta a Text.
+edbddde3	Respon les {0} preguntes a Text.
+02431c54	Pàgina {0}

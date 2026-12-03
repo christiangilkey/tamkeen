@@ -1,0 +1,7 @@
+# Your files as real pages (prototype file_pages), 2026-12-03
+eae9dc74	Gitipigan ang panid {0} sa {1}…
+0d0fff6b	Ipakita ang file isip
+c3328c39	Teksto
+a7be1917	Tubaga ang pangutana niini sa Teksto.
+edbddde3	Tubaga ang {0} ka pangutana niini sa Teksto.
+02431c54	Panid {0}

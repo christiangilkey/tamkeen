@@ -5371,3 +5371,19 @@ p.version-banner-list { padding-inline-start: var(--s-12); }
 .habitat-bar .cd-open { order: 2; }
 .habitat-bar .habitat-name[hidden] { display: none; }
 .habitat-scene .habitat-about { top: 8px; }
+
+/* ---- An added file as its real pages (prototype file_pages, components/pageview.js): the page's picture without its
+   print, and its lines laid back as Tamkeen's own text, sized from the page (--pv-k: a thousandth of its height). ---- */
+.pv { display: grid; gap: var(--s-16); }
+.pv-page { position: relative; width: 100%; overflow: hidden; border: 1px solid var(--line); border-radius: var(--r-s); background: var(--surface); }
+.pv-page > img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; user-select: none; -webkit-user-select: none; pointer-events: none; }
+.pv-line { position: absolute; display: flex; align-items: center; white-space: nowrap; line-height: 1;
+  font-family: var(--ar-font); font-size: calc(var(--pv-k, 1px) * var(--pv-s, 10) * .9 * var(--pv-shrink, 1)); }
+.pv-t { display: inline-block; transform-origin: left center; }
+.pv-line[dir=rtl] .pv-t { transform-origin: right center; }
+.pv-keep, .pv-keep .w, .pv-keep .w.new { color: transparent; }
+.pv-keep .w.new { text-decoration: underline var(--plum-600) .12em; text-underline-offset: .15em; }
+.lsn-words .lsn-body .pv .w { padding: 0; }
+.lsn-words .lsn-body .pv .w:hover { background: color-mix(in srgb, var(--hl) 45%, transparent); }
+.segmented.pv-switch { margin: 0; }
+.pv-note { margin: 0; }

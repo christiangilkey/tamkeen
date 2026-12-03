@@ -12043,3 +12043,57 @@ notes folder, `my-files-folders/decision-folders.png` B and `decision-mixed.png`
   web app run the same pages/library.js and filefolders.js); the old My files panel's own list is still there for the
   prototype-off case. Found on the way, not fixed: `lessons` (lesson_state) is missing from `_content` on both the computer
   and the phones, so a change only to a lesson's answers or questions isn't uploaded until something else changes.
+
+## Your files as real pages (prototype `file_pages`, 2026-12-03; "Uploaded files: real page images" chat)
+
+The owner: "I want to rework how uploading custom files works, I want it to show the image of the actual file pages but
+replace all of the text with our clickable readble text". Five decisions went to him through the main chat (pictures in
+the side-session notes, `file-pages/file-pages-decision-1..5.png`); built meanwhile with my picks: **1A** lift the print
+off the page and draw Tamkeen's text in its place, **2B** on a scan, a line the text reader isn't sure of keeps its print
+(still tappable), **4A** pages kept on this device only. Waiting: **3** phones (my pick B: double-tap a paragraph to fill
+the screen; not built, the page fits the width now) and **5** photos of pages as files (my pick A; not built).
+
+Everything is behind `feature("file_pages")` (row in `web/js/prototype.js`, `released: false`); with prototype mode off
+nothing is drawn or kept (the line-order fix below is for everyone). No new download or library: PDF.js and Tesseract
+were already in the app. No CHANGELOG / whatis-special line yet.
+
+- **Keeping the pages** (`components/lessonpanel.js importFiles` → `keepPages`): when one PDF is added in My files, after
+  the lesson is made, `web/js/pagefiles.js readPdfPages(bytes, {scans})` draws every page with PDF.js twice, as it is and
+  without its letters (`page.render({operationsFilter})` skips the showText operations, `pdfjs.OPS`), at most 1800 px on
+  the long side. The page without letters is kept as a JPEG; each line's place and size come from the text layer
+  (`pagelayout.js runsOf` + `joinRuns`), its colour from the pixels that differ between the two drawings. A line whose
+  letters didn't go away (a scan with a hidden text layer) is covered with its paper colour instead. A scanned page is
+  kept while the lesson reader reads it (`lessonocr.js ocrPageLines` gives Tesseract's boxes; `pagefiles.js scanPage`):
+  lines it is sure of (`scanLines`: average ≥ 70, no word under 40) are covered with the most common colour on the edge
+  of their box (`paperOf`, so a dark band or a pale table keeps its colour), and the ink colour is the pixels least like
+  that paper (`inkOn`, so white letters on a dark band stay white). A reader line with a wide gap (a table row) is cut in
+  two (`splitWide`). Failing to keep pages never stops the lesson: it opens as text.
+- **Where** (`web/js/pagestore.js`): IndexedDB `tamkeen-pages`, one record per lesson id `{v, made, pages: [{n, w, h, img,
+  kind, lines}]}`; lines are `{t, dir, x0, y0, x1, y1, size, color, unsure}` in thousandths of the page. Never synced or
+  sent; removing the lesson forgets them (`lessonstore.js removeLesson`). Another device shows the text view as before.
+- **Showing them** (`components/lessonview.js`, `components/pageview.js`): a lesson with kept pages gets a **Page / Text**
+  switch (`.segmented.pv-switch`, remembered per lesson in localStorage `pv-mode:<id>`, Page first). Page draws each
+  picture with its lines as absolutely placed `.pv-line`s (`--pv-k` = a thousandth of the page's height in px, set by a
+  ResizeObserver, so the text scales with the page), each line stretched up to ±30% to fill its box (`fitLine`; beyond
+  that the letters shrink), right-to-left lines against the right of their box, in the study language's font. The lines
+  are the lesson page's word slots (`lessonWords.paint`), so tap/popup/save/read-aloud/purple new words/Tap words off all
+  work as on the Text side. Unsure scan lines are `.pv-keep`: their text is transparent over the print, a new word gets a
+  plum underline. A lesson with questions says "Answer its N questions in Text." (answering stays on the Text side).
+- **Line order fix for everyone** (`lessonfiles.js readPdfLesson`, `pagelayout.js lineText`): a PDF made by Chrome/Edge
+  (and others) gives Arabic letter by letter in drawn order and in shaped forms (ﻓﻲ), so the lesson reader showed
+  Arabic backwards and found no questions. A line with right-to-left letters is now put in reading order (cut into
+  stretches of one direction; numbers always left to right; ".١" given as one piece becomes "١.") and NFKC-normalised
+  (`plainText`, which also drops the space NFKC leaves before a lone tanween). Lines without right-to-left letters are
+  untouched: the U9 handout and AIM Higher (802 lines) read byte for byte as before.
+- **Tests**: `tests/js/pageview.test.mjs` (11: shaped letters, direction, letter-by-letter runs, mixed/number lines,
+  columns, kept lines, scan lines and sureness, table rows cut, fitting, the prototype wiring and nothing sent).
+- **Checked** in headless Edge against the desktop app's own server on a fresh data folder never signed in to Drive:
+  a made-up Arabic handout PDF (coloured band, picture, table, questions; printed by Edge) at 1200 and 390 px: 25 lines,
+  100 words, a tap opens the popup (bottom sheet at 390), Text side intact, no page errors; the same page as an
+  image-only scan PDF: read with Tesseract (ar+en), 23 lines, looks like the original with Tamkeen's text. The U9 and AIM
+  PDFs read the same as before. **Not checked**: Android/iPhone devices and the phone build in a browser, a real scanned
+  handout, very long PDFs (memory: two canvases a page at a time), dark mode on the page (the new-word plum's dark
+  value is pale on white paper).
+- **Follow-ups**: the owner's answers to decisions 1–5; zoom on phones (3); photos/screenshots as files (5); keep pages
+  for Word files (no page layout without a layout engine: they keep the text view); bold/italic of the print; Drive copy
+  of the pages (4B).

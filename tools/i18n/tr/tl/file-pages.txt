@@ -1,0 +1,7 @@
+# Your files as real pages (prototype file_pages), 2026-12-03
+eae9dc74	Itinatabi ang pahina {0} ng {1}…
+0d0fff6b	Ipakita ang file bilang
+c3328c39	Teksto
+a7be1917	Sagutin ang tanong nito sa Teksto.
+edbddde3	Sagutin ang {0} tanong nito sa Teksto.
+02431c54	Pahina {0}

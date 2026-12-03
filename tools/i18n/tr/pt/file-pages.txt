@@ -1,0 +1,7 @@
+# Your files as real pages (prototype file_pages), 2026-12-03
+eae9dc74	Guardando a página {0} de {1}…
+0d0fff6b	Mostrar o arquivo como
+c3328c39	Texto
+a7be1917	Responda à pergunta em Texto.
+edbddde3	Responda às {0} perguntas em Texto.
+02431c54	Página {0}

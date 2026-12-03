@@ -217,6 +217,10 @@ const SHARED = [
   "js/components/lessonbar.js",
   "js/components/lessonwords.js",
   "js/lessonwordlist.js",
+  "js/pagelayout.js",  // a file shown as its real pages (prototype file_pages)
+  "js/pagefiles.js",
+  "js/pagestore.js",
+  "js/components/pageview.js",
   "js/components/transcripteditor.js",
   "js/saytext.js",
   // Settings → Sound volume: the level of the app's own sounds (not the media)

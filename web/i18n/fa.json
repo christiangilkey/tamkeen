@@ -8456,4 +8456,10 @@
 "Your accounts stay yours":"حساب‌هایتان مال خودتان می‌ماند",
 "You sign in to Netflix on Netflix's own site: the extension never sees your password. Netflix's subtitles and the words you save stay in your own Tamkeen library, and are never shared.":"شما در خود سایت نتفلیکس وارد نتفلیکس می‌شوید: افزونه هرگز رمز عبور شما را نمی‌بیند. زیرنویس‌های نتفلیکس و واژه‌هایی که ذخیره می‌کنید در کتابخانهٔ تمکین خودتان می‌مانند و هرگز با کسی به اشتراک گذاشته نمی‌شوند.",
 "The same goes for Prime Video: you sign in on Amazon's own site, and the extension only reads the subtitle line on your screen. It never controls Prime Video's player or downloads anything from it.":"در Prime Video هم همین‌طور است: در سایت خود آمازون وارد می‌شوید و افزونه فقط سطر زیرنویس روی صفحهٔ شما را می‌خواند. هرگز پخش‌کنندهٔ Prime Video را کنترل نمی‌کند و چیزی از آن بارگیری نمی‌کند.",
-"Privacy policy of the extension":"سیاست حریم خصوصی افزونه"}
+"Privacy policy of the extension":"سیاست حریم خصوصی افزونه",
+"Keeping page {0} of {1}…":"در حال نگه‌داشتن صفحهٔ {0} از {1}…",
+"Show the file as":"نمایش فایل به‌صورت",
+"Text":"متن",
+"Answer its question in Text.":"به سؤالش در «متن» پاسخ دهید.",
+"Answer its {0} questions in Text.":"به {0} سؤالش در «متن» پاسخ دهید.",
+"Page {0}":"صفحهٔ {0}"}

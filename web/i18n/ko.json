@@ -8456,4 +8456,10 @@
 "Your accounts stay yours":"계정은 계속 내 것",
 "You sign in to Netflix on Netflix's own site: the extension never sees your password. Netflix's subtitles and the words you save stay in your own Tamkeen library, and are never shared.":"넷플릭스 로그인은 넷플릭스 사이트에서 직접 해요. 확장 프로그램은 비밀번호를 절대 보지 않아요. 넷플릭스 자막과 저장한 단어는 내 Tamkeen 라이브러리에만 남고, 절대 공유되지 않아요.",
 "The same goes for Prime Video: you sign in on Amazon's own site, and the extension only reads the subtitle line on your screen. It never controls Prime Video's player or downloads anything from it.":"Prime Video도 마찬가지예요. 로그인은 Amazon 자체 사이트에서 하고, 확장 프로그램은 화면의 자막 줄만 읽어요. Prime Video 플레이어를 조작하거나 거기서 무엇을 내려받는 일은 절대 없어요.",
-"Privacy policy of the extension":"확장 프로그램의 개인정보 처리방침"}
+"Privacy policy of the extension":"확장 프로그램의 개인정보 처리방침",
+"Keeping page {0} of {1}…":"{1}쪽 중 {0}쪽 저장 중…",
+"Show the file as":"파일 보기 방식",
+"Text":"텍스트",
+"Answer its question in Text.":"질문은 “텍스트”에서 답하세요.",
+"Answer its {0} questions in Text.":"질문 {0}개는 “텍스트”에서 답하세요.",
+"Page {0}":"{0}쪽"}
