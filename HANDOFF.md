@@ -12097,3 +12097,58 @@ were already in the app. No CHANGELOG / whatis-special line yet.
 - **Follow-ups**: the owner's answers to decisions 1–5; zoom on phones (3); photos/screenshots as files (5); keep pages
   for Word files (no page layout without a layout engine: they keep the text view); bold/italic of the print; Drive copy
   of the pages (4B).
+
+## Live raid bosses: up to 8 players against the week's boss (prototype `raid_live`, 2026-12-03, "Raid bosses" chat; NOT released)
+
+The owner: "I want raid bosses to be actual bosses inside a battle where multiple people must join at the same time to
+fight it ... special flashy moves that the players creatures can't learn", then "the huge battles will replace the
+current raid battles, class battles can be pvp" (battles of up to 8 "only use larger maps"). With the prototype on, the
+guild raid's health bar (Home and the Battle screen's Friends side) becomes one live raid block. Class battles stayed
+with the Classroom chat as 1v1 PvP on ranked's link; this 8-player layer is the raids'. Decisions sent to the owner
+(side-session notes `raid-live/decision-1..7-*.png`, my picks marked): the four bosses redrawn, friends and guild-mates
+2 to 8, one gathers and others join, drops take their share, as often as you like with the week's reward once, a raid
+arena plus the larger maps, red danger zones with dodge questions. **His answers were not in when this was written:
+the boss art and the raid arena wait for them** (today the old boss pictures and the ordinary larger maps are used).
+
+- **How it is built** (`web/js/game/crowdbattle.js`): each player gets an ordinary live battle of their own (livebattle.js
+  unchanged, the tuned movement, moves, ground and questions) against a stand-in for the boss; one arena, one boss. Before
+  each player's battle steps, its stand-in is put where the boss is with the boss's health; what that player's moves
+  took off it comes off the real boss. The boss walks after the nearest player and attacks with its own moves
+  (`raid.js` BOSS_MOVES, 3 each + a 4th under half health): a red danger zone (circles, a line, a cone, a ring wave
+  with a gap, a sweeping beam, "everything except one clear spot") shows for 1 s (Oblivion 2.5 s), then lands on whoever
+  is inside: a dodge question from their own words (right: half the hit). A player in a question stands still while
+  the others fight on. Two tiny additions to livebattle.js: `hurtFrom` (damage from outside) and `noGround` (the
+  stand-in takes no ground or trap damage). Players' creatures are kept 30 px from the boss's middle.
+- **Numbers** (`raid.js`, tuned with `node tools/raid-sim.mjs 4`: computer players answering 75% right in 2.2 s and stepping
+  out of zones): boss health 900 × each player's cardScale, per player (so 2 or 8 last about as long); attacks every
+  2.2-3.4 s (×0.75 in a rage, ×1.25 for 2 players), power × 0.3 × atk/def; 5 minutes to win. The simulation wins about
+  70% of raids in 4-4½ minutes (losses end with the boss nearly down). Re-run it after any change.
+- **Boss moves can never reach a creature**: they live only in raid.js, not data.js MOVES, so levels, the shop, gifts
+  (GIFT_MOVES), merging and teams arriving from others (remote.isMove, cleanTeam) can't hold them; partylive also strips
+  them (`noBossMoves`). `tests/js/raid.test.mjs` checks all of these.
+- **Between devices** (`web/js/game/partylive.js`): Realtime broadcast channel `party-<raid id>`. The opener's device
+  runs the raid and sends pictures (8 a second up to 3 fighters, 5 for 4-5, 4 for 6+: the free plan's ~100 messages a
+  second for the whole project, each delivery counted, allows about 3 full raids at once); guests send only changed
+  controls (≤ 6/s) and right/wrong/fast for their questions. Everything arriving is checked (sender a member, team as a
+  friend's, moves it has, numbers in range). A quiet guest stands still after 1.5 s and is out after 30 s (the boss loses
+  their share; heard again, they're back with it). The host quiet 10 s: the next member in joining order still heard
+  runs on from the last picture (a "term" number settles who; an old host that comes back steps down).
+- **On the battle screen** (`raidlive.js` makes the link look like an ordinary battle; `livebattle-ui.js`, all behind
+  `RAID`): the boss from its pictures (`game-art/boss/<id>/<anim>.png` when drawn: idle, attack, hit, faint frames side
+  by side; until then `<id>_idle/_hurt/_down.png`), the other players' creatures with their names and health, the red
+  zones, boss moves' names in banners and in the dodge question, "Raid won!" / "The boss got away".
+- **The raid block** (`raid-ui.js`): the week's boss, who of my friends and guild-mates beat it this week, raids being
+  gathered (Join), Gather a raid (a box: who is in, Start for the opener from 2, by itself at 8, 3 minutes), and
+  **Practice with helpers** (this device only, three computer-played helpers from the week's rental creatures: battle XP,
+  never the week's reward). The week's reward (rules.claimRaid, as before) is paid once the server says the raid was won
+  (or after ~20 s if the others haven't reported). Battle XP as any battle; finishBattle's mode `raid` moves no rating.
+- **SQL to run (the owner)**: `supabase/v23-raid-live.sql` (after v8; safe to re-run), then the self-test
+  `supabase/test_rls_raid.sql` (ends with `RESULTS ok=28 bad=[ none]`). Until then the block says "Raids aren't switched
+  on yet." (Practice still works.) Tables `raid_parties`, `raid_members`, `raid_wins` (row security on, no rules);
+  functions `raid_open/invites/join/poll/start/leave/report/week`. Access rules: CLAUDE.md's "Live raid bosses" table.
+- **Tests**: `tests/js/raid.test.mjs`, `partylive.test.mjs`, `crowdbattle.test.mjs` (three devices on a stand-in channel).
+  Seen on the real screen in a headless Edge (a practice raid: the boss, zones, a helper, the attack and dodge questions).
+- **Not done / not checked**: the new boss sprites and animations and the raid arena (waiting for the owner's answers);
+  the boss moves' own effects (today: the red zones and the element's burst as they land); two real devices and real
+  phone networks; the "Join the raid" notice outside the raid block (today: raids being gathered show in the block,
+  which Home refreshes when shown); the new strings aren't in tools/i18n yet (extract at release).
