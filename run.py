@@ -14,7 +14,14 @@ from __future__ import annotations
 
 import argparse
 import multiprocessing
+import os
 import sys
+
+# numpy's maths library (OpenBLAS) sets aside a buffer for every processor thread as soon as numpy loads: about
+# 370 MB of the app's memory on a 12-thread computer (506 MB in all; 135 MB with one thread). The app only does small
+# sums with it (the heavy work, Whisper and the vowel model, has thread pools of its own), so one thread is plenty.
+# Must be set before anything imports numpy.
+os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 
 
 def main() -> int:
