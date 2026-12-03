@@ -10,7 +10,7 @@ import { icon } from "../icons.js";
 import { t } from "../i18n.js";
 import { setLang } from "../languages.js";
 import { litParts, litTextHtml, markedSentenceHtml, stripMarks } from "../cardtext.js";
-import { hasMnemonics, mnemonicHtml, mnemonicMaker } from "../review/cardtools.js";
+import { mnemonicHtml, mnemonicMaker } from "../review/cardtools.js";
 import { TOOLS, toolsFor } from "../review/vocabedit.js";
 import { SENTENCE_SOURCE, aiWrites, findSentence, findSentences, freeChosen } from "../review/sentencefind.js";
 import { sourceOf } from "../lexicon/exampledata.js";
@@ -127,12 +127,13 @@ export function wordTools(row, panel, v, opts) {
   }
   const stillOpen = (id) => !closed && tool === id;
 
-  /** The Mnemonic maker (review/cardtools.js), started at once unless it has made some for this word already. */
+  /** The Mnemonic maker (review/cardtools.js). Opening it only shows the word, its part picker and any keywords
+   * already made: nothing is made until the learner picks the part they want and presses the maker's own button
+   * (the owner, 2026-12-02: the tile must not start generating). */
   function mnemonicTool() {
     panel.innerHTML = mnemonicHtml();
     const box = panel.firstElementChild;
     mnemonicMaker(box, v, { lang: studyLang(), shownWord, onUse: useMnemonic, onLayout });
-    if (!hasMnemonics(v)) box.querySelector(".rv-mnemo-go").click();
   }
 
   /** An example sentence: written by the AI when it is set up (as in "Add words"), else a real one. */

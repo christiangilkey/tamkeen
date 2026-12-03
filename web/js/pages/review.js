@@ -1691,7 +1691,8 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
     playSentence: { can: () => { const v = padCard(); return !!v && flipped && hasSentenceAudio(v); }, run: () => saySentence(padCard()) },
     sayIt: { can: () => !!padCard() && flipped && !!face.querySelector(".say-it"), run: () => face.querySelector(".say-it").click() },
     // the left stick pressed: the Mnemonic maker (the owner: "the press in left stick button to generate mnemonics")
-    // (its tile first, when the Mnemonic maker isn't open yet; then "Make 5 more")
+    // (its tile first, when the Mnemonic maker isn't open yet: that only opens it, so the part can be picked;
+    // the next press is the maker's own button, which makes them, then "Make 5 more")
     mnemonic: {
       can: () => {
         if (!padCard() || !flipped || !tools) return false;

@@ -14,6 +14,8 @@ The app was called **Arabic Podcast Studio** until v0.8.0.
 
 ## Unreleased
 
+- **Fixed:** **The Mnemonic maker waits for you.** Tapping its light-bulb button on a flashcard (in reviews, game rounds and the Vocab list) only opens it: pick the part of the word you want, then press the button under it to make keywords.
+
 ## v0.88.0 — 2026-12-02
 
 - **New:** **Conversation is a prompt for the AI you already use.** Content → Conversation is one page: choose a free conversation (a topic, or a question to debate, and the words you tick from one of your folders) or OPI practice (the whole interview or one task), the level and the dialect, then Copy prompt or Copy and open ChatGPT, Claude or Gemini and talk in its voice mode. The AI corrects you in passing and sums up when you say "finish". Say "save" and a word to keep it, type "export" in the chat afterwards, and **Paste words from your chat** (also in Vocab's ⋯ menu) puts the words into Add words. The old in-app conversation screens are gone.
