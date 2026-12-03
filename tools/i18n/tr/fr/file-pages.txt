@@ -5,3 +5,4 @@ c3328c39	Texte
 a7be1917	Répondez à sa question dans Texte.
 edbddde3	Répondez à ses {0} questions dans Texte.
 02431c54	Page {0}
+f7315e7c	Case à cocher

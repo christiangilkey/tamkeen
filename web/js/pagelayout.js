@@ -13,7 +13,7 @@ const STRONG_LTR = /[A-Za-z\u00c0-\u024f\u0370-\u03ff\u0400-\u04ff\u0900-\u097f\
 /** A PDF's text as a reader wants it: Arabic letters in their shaped forms (ﻓ ﻲ) back to plain letters (في), the
  *  space NFKC leaves before a mark that stood alone (ﹰ → " ً") taken out, runs of spaces made one. */
 export function plainText(s) {
-  return String(s || "").normalize("NFKC").replace(/\s+/g, " ").replace(/ ([\u064b-\u065f\u0670])/g, "$1");
+  return String(s || "").normalize("NFKC").replace(/\s+/g, " ").replace(/ ([\u064b-\u065f\u0670])/g, "$1").replace(/([.,:;!?\u060c\u061b\u061f]+)([\u064b-\u065f\u0670]+)/g, "$2$1");
 }
 
 /** "rtl" for right-to-left letters, "ltr" for other letters, "" for only digits, marks and punctuation. */
@@ -87,21 +87,27 @@ export function lineText(runs, dir = "") {
     else segs.push({ kind: k, runs: [r] });
   }
   const order = [];
+  const inRtl = new Set();
   for (const seg of base === "rtl" ? segs.reverse() : segs) {
-    const rtl = (seg.kind || base) === "rtl";
-    order.push(...(rtl ? seg.runs.reverse() : seg.runs));
+    const isRtl = (seg.kind || base) === "rtl";
+    if (isRtl) for (const r of seg.runs) inRtl.add(r);
+    order.push(...(isRtl ? seg.runs.reverse() : seg.runs));
   }
+  const rtl = (r) => inRtl.has(r);
   let t = "";
   let prev = null;
   for (const r of order) {
     const gap = prev ? Math.max(r.x - (prev.x + prev.w), prev.x - (r.x + r.w)) : 0;
     if (t && !/\s$/.test(t) && !/^\s/.test(r.text) && gap > r.size * 0.18) t += " ";
     // (a list number in a right-to-left line, given as one piece in drawn order: ".1" is "1.")
+    if (rtl(r) && MIRROR[r.text]) { t += MIRROR[r.text]; prev = r; continue; } // (a bracket drawn alone in right-to-left text: its mirror is meant)
     t += base === "rtl" && kind(r) === "num" ? r.text.replace(/^([.,:،)]+)([\d٠-٩۰-۹]+)$/, "$2$1") : r.text;
     prev = r;
   }
   return plainText(t).trim();
 }
+
+const MIRROR = { "(": ")", ")": "(", "[": "]", "]": "[", "{": "}", "}": "{", "<": ">", ">": "<", "\u00ab": "\u00bb", "\u00bb": "\u00ab" };
 
 const k = (v, of) => Math.round(Math.max(0, Math.min(1, of ? v / of : 0)) * 1000);
 
@@ -172,3 +178,203 @@ export function fitLine(want, got) {
 /** A line's words for the reader: what lessonWords draws (the line's text). Page numbers and lone marks are left out
  *  of the words but still drawn (as the print was). */
 export const isWordy = (t) => /[\p{L}]/u.test(String(t || ""));
+
+// ---------------------------------------------------------------- answer spaces
+// A worksheet's places for answers (the owner, 2026-12-03: "tell where answers should be written so that way students
+// can input them in the sheets too"): blanks typed into the text (a run of underscores or dots), lines, boxes, table
+// cells and tick boxes drawn on the page (found in the page's picture, so a scan has them too), and a question with
+// empty room under it. Each becomes a field {kind, x0, y0, x1, y1, lines, dir}: kind "line" (one or more lines to
+// write on), "box" (a box to write in), "cell" (an empty table cell), "tick" (a box to tick) or "gap" (room left
+// after a question). components/pageview.js puts a typing box there.
+
+const UNDERS = /^[_\s]+$/;
+const DOTS = /^[.\s\u2026]+$/;
+
+/**
+ * Take the blanks out of text runs: a run of underscores (or of six or more dots) is not text but a place to write.
+ * Returns {runs, blanks}: the runs without their blanks (a run with a blank inside becomes the pieces around it, placed
+ * by their share of its letters) and the blanks' boxes {x0, x1, base, size} in pixels. Blanks drawn a character at a
+ * time are put together first.
+ */
+export function cutBlanks(runs) {
+  const keep = [];
+  const bits = [];
+  const blankRe = /_{3,}|\.{6,}|\u2026{3,}/g;
+  for (const r of runs) {
+    const t = r.text;
+    if (UNDERS.test(t) || (DOTS.test(t) && t.trim())) { bits.push({ ...r, dots: !UNDERS.test(t) }); continue; }
+    blankRe.lastIndex = 0;
+    if (!blankRe.test(t)) { keep.push(r); continue; }
+    const n = t.length;
+    const rtl = r.dir === "rtl";
+    const span = (i0, i1) => (rtl ? [r.x + r.w * (1 - i1 / n), r.x + r.w * (1 - i0 / n)] : [r.x + r.w * (i0 / n), r.x + r.w * (i1 / n)]);
+    let at = 0;
+    blankRe.lastIndex = 0;
+    for (let m = blankRe.exec(t); m; m = blankRe.exec(t)) {
+      const piece = t.slice(at, m.index);
+      if (piece.trim()) { const [x0, x1] = span(at, m.index); keep.push({ ...r, text: piece.trim(), x: x0, w: x1 - x0, dir: dirOf(piece) }); }
+      const [x0, x1] = span(m.index, m.index + m[0].length);
+      bits.push({ ...r, text: m[0], x: x0, w: x1 - x0, dots: m[0][0] !== "_" });
+      at = m.index + m[0].length;
+    }
+    const rest = t.slice(at);
+    if (rest.trim()) { const [x0, x1] = span(at, n); keep.push({ ...r, text: rest.trim(), x: x0, w: x1 - x0, dir: dirOf(rest) }); }
+  }
+  // underscores (or dots) side by side on one baseline are one blank
+  bits.sort((a, b) => a.base - b.base || a.x - b.x);
+  const blanks = [];
+  for (const b of bits) {
+    const last = blanks[blanks.length - 1];
+    if (last && last.dots === b.dots && Math.abs(last.base - b.base) < b.size * 0.4 && b.x - last.x1 < b.size * 0.6) {
+      last.x1 = Math.max(last.x1, b.x + b.w); last.chars += b.text.replace(/\s/g, "").length; last.parts.push(b);
+    } else blanks.push({ x0: b.x, x1: b.x + b.w, base: b.base, size: b.size, dots: b.dots, chars: b.text.replace(/\s/g, "").length, parts: [b] });
+  }
+  const out = [];
+  for (const b of blanks) {
+    if (b.chars >= (b.dots ? 6 : 3) && b.x1 - b.x0 > b.size * 1.2) out.push({ x0: b.x0, x1: b.x1, base: b.base, size: b.size });
+    else keep.push(...b.parts.map(({ dots, ...r }) => r)); // (a full stop or two: text after all)
+  }
+  return { runs: keep, blanks: out };
+}
+
+/**
+ * Lines and edges drawn on a page, from its picture: `ink` is one byte a pixel (1 where it differs from the paper),
+ * `w` × `h`. A rule is a run of ink at least `min` of the page long (gaps of 2 pixels allowed), at most `thick` pixels
+ * thick, with paper on both sides of it (so a filled band, a picture or a letter is not one). Returns {h: [{x0, x1, y}],
+ * v: [{y0, y1, x}]}.
+ */
+export function findRules(ink, w, h, { min = 0.012, thick = 5, gap = 2 } = {}) {
+  const at = (x, y) => (x >= 0 && y >= 0 && x < w && y < h ? ink[y * w + x] : 0);
+  const scan = (len, across, get, minLen) => {
+    const rows = [];
+    for (let a = 0; a < across; a++) {
+      let start = -1, lastInk = -10;
+      for (let i = 0; i <= len; i++) {
+        const on = i < len && get(i, a);
+        if (on) { if (start < 0) start = i; lastInk = i; }
+        else if (start >= 0 && i - lastInk > gap) {
+          if (lastInk - start + 1 >= minLen) rows.push({ a, s: start, e: lastInk });
+          start = -1;
+        }
+      }
+    }
+    // runs on neighbouring rows, mostly over each other, are one rule
+    const rules = [];
+    for (const r of rows) {
+      const g = rules.find((q) => q.a1 === r.a - 1 && Math.min(q.e, r.e) - Math.max(q.s, r.s) > 0.8 * Math.min(q.e - q.s, r.e - r.s));
+      if (g) { g.a1 = r.a; g.s = Math.min(g.s, r.s); g.e = Math.max(g.e, r.e); } else rules.push({ a0: r.a, a1: r.a, s: r.s, e: r.e });
+    }
+    return rules.filter((q) => {
+      if (q.a1 - q.a0 + 1 > thick) return false;
+      // paper beside it: little ink just outside, along its length
+      let near = 0, seen = 0;
+      for (let i = q.s; i <= q.e; i += 2) { near += get(i, q.a0 - 3) + get(i, q.a1 + 3); seen += 2; }
+      return near / seen < 0.35;
+    });
+  };
+  const hs = scan(w, h, (x, y) => at(x, y), Math.max(4, Math.round(w * min)));
+  const vs = scan(h, w, (y, x) => at(x, y), Math.max(4, Math.round(w * min)));
+  return { h: hs.map((q) => ({ x0: q.s, x1: q.e, y: (q.a0 + q.a1) / 2 })), v: vs.map((q) => ({ y0: q.s, y1: q.e, x: (q.a0 + q.a1) / 2 })) };
+}
+
+const median = (xs) => { const s = [...xs].sort((a, b) => a - b); return s.length ? s[s.length >> 1] : 0; };
+const ENDS_QUESTION = /[?:\u061f]\s*[)\]\u00bb"']*\s*$/;
+
+/**
+ * Where a learner can write on a page (pixels): from its text lines (joinRuns or scanLines: {text, dir, x0, x1, base,
+ * size}), the blanks cut out of its text (cutBlanks) and the rules drawn on it (findRules, in the same pixels).
+ * Returns fields {kind, x0, y0, x1, y1, lines, dir}, top to bottom.
+ */
+export function findFields({ lines = [], blanks = [], hr = [], vr = [], w = 1000, h = 1414 } = {}) {
+  const lh = median(lines.map((l) => l.size)) || h * 0.018;
+  const tol = Math.max(4, lh * 0.7);
+  const fields = [];
+  const textIn = (b) => lines.some((l) => {
+    const cx = (l.x0 + l.x1) / 2, cy = l.base - l.size * 0.35;
+    return cx > b.x0 + 2 && cx < b.x1 - 2 && cy > b.y0 + 2 && cy < b.y1 - 2;
+  });
+  const dirAt = (y, x0, x1) => {
+    const above = lines.filter((l) => l.base <= y + lh && l.x1 > x0 - lh * 4 && l.x0 < x1 + lh * 4).sort((a, b) => b.base - a.base)[0];
+    if (above) return above.dir;
+    const rtl = lines.filter((l) => l.dir === "rtl").length;
+    return rtl * 2 > lines.length ? "rtl" : "ltr";
+  };
+  // boxes and table cells: two rules one over the other with edges joining them
+  const used = new Set();
+  const hs = [...hr].sort((a, b) => a.y - b.y);
+  for (const A of hs) {
+    const B = hs.find((b) => b.y > A.y + lh * 0.6 && b.y - A.y < h * 0.45
+      && Math.min(A.x1, b.x1) - Math.max(A.x0, b.x0) > 0.6 * Math.min(A.x1 - A.x0, b.x1 - b.x0));
+    if (!B) continue;
+    const lo = Math.max(A.x0, B.x0) - tol, hi = Math.min(A.x1, B.x1) + tol;
+    const xs = vr.filter((v) => v.x >= lo && v.x <= hi && v.y0 <= A.y + tol && v.y1 >= B.y - tol).map((v) => v.x).sort((a, b) => a - b);
+    const cols = [];
+    for (const x of xs) if (!cols.length || x - cols[cols.length - 1] > tol) cols.push(x);
+    for (let i = 0; i + 1 < cols.length; i++) {
+      if (cols[i + 1] - cols[i] < lh * 0.8) continue;
+      used.add(A); used.add(B);
+      const box = { x0: cols[i], x1: cols[i + 1], y0: A.y, y1: B.y };
+      if (textIn(box) || blanks.some((b) => b.x0 >= box.x0 - 2 && b.x1 <= box.x1 + 2 && b.base > box.y0 && b.base < box.y1)) continue;
+      const bw = box.x1 - box.x0, bh = box.y1 - box.y0;
+      const kind = bw <= lh * 2.4 && bh <= lh * 2.4 && bw / bh > 0.6 && bw / bh < 1.7 ? "tick" : bh > lh * 3.2 ? "box" : "cell";
+      fields.push({ kind, ...box, lines: kind === "box" ? Math.max(2, Math.floor(bh / (lh * 1.6))) : 1, dir: dirAt(box.y0, box.x0, box.x1) });
+    }
+  }
+  // a box inside another (a table in a frame): keep the smaller ones
+  for (let i = fields.length - 1; i >= 0; i--) {
+    const f = fields[i];
+    if (fields.some((g) => g !== f && g.x0 >= f.x0 - 2 && g.x1 <= f.x1 + 2 && g.y0 >= f.y0 - 2 && g.y1 <= f.y1 + 2)) fields.splice(i, 1);
+  }
+  // lines to write on: drawn rules that are no box's edge and not a line of text underlined, and typed blanks
+  const writeOn = [];
+  for (const r of hs) {
+    if (used.has(r) || r.x1 - r.x0 < w * 0.06) continue;
+    const under = lines.some((l) => r.y >= l.base - l.size * 0.2 && r.y <= l.base + l.size * 0.6
+      && Math.min(l.x1, r.x1) - Math.max(l.x0, r.x0) > 0.5 * (r.x1 - r.x0));
+    if (!under) writeOn.push({ x0: r.x0, x1: r.x1, y: r.y });
+  }
+  for (const b of blanks) writeOn.push({ x0: b.x0, x1: b.x1, y: b.base + b.size * 0.1, size: b.size, typed: true });
+  writeOn.sort((a, b) => a.y - b.y || a.x0 - b.x0);
+  // lines one under the other, as long as each other and evenly spaced, are one place to write a longer answer
+  const groups = [];
+  for (const r of writeOn) {
+    const g = groups.find((q) => {
+      const last = q[q.length - 1];
+      const pitch = q.length > 1 ? last.y - q[q.length - 2].y : 0;
+      return Math.abs(last.x0 - r.x0) < lh * 1.5 && Math.abs(last.x1 - r.x1) < lh * 1.5 && r.y - last.y > lh * 0.8 && r.y - last.y < lh * 3
+        && (!pitch || Math.abs(r.y - last.y - pitch) < lh * 0.5)
+        && !lines.some((l) => l.base > last.y + 2 && l.base < r.y - 2 && l.x1 > r.x0 && l.x0 < r.x1);
+    });
+    if (g) g.push(r); else groups.push([r]);
+  }
+  for (const g of groups) {
+    const first = g[0], last = g[g.length - 1];
+    const pitch = g.length > 1 ? (last.y - first.y) / (g.length - 1) : (first.size || lh) * 1.5;
+    const top = first.y - Math.min(pitch, (first.size || lh) * 1.6);
+    const x0 = Math.min(...g.map((r) => r.x0)), x1 = Math.max(...g.map((r) => r.x1));
+    // (a typed blank goes with the print: the page draws its lines again under the answer)
+    fields.push({ kind: "line", x0, x1, y0: top, y1: last.y, lines: g.length, dir: dirAt(top, x0, x1), ...(g.some((r) => r.typed) ? { ruled: true } : {}) });
+  }
+  // a question with room under it and nothing there: a place to write too
+  const sorted = [...lines].sort((a, b) => a.base - b.base);
+  const left = Math.min(...lines.map((l) => l.x0)), right = Math.max(...lines.map((l) => l.x1));
+  for (const [i, l] of sorted.entries()) {
+    if (!ENDS_QUESTION.test(l.text)) continue;
+    const below = l.base + l.size * 0.4;
+    const next = Math.min(sorted[i + 1] ? sorted[i + 1].base - sorted[i + 1].size : h * 0.94, h * 0.94,
+      ...fields.filter((f) => f.y1 > below && f.x1 > left && f.x0 < right).map((f) => f.y0));
+    const room = next - below;
+    if (room < lh * 2.6) continue;
+    const y1 = Math.min(next - lh * 0.4, below + lh * 6);
+    fields.push({ kind: "gap", x0: left, x1: right, y0: below + lh * 0.3, y1, lines: Math.max(1, Math.floor((y1 - below) / (lh * 1.6))), dir: l.dir });
+  }
+  return fields.sort((a, b) => a.y0 - b.y0 || (a.dir === "rtl" ? b.x1 - a.x1 : a.x0 - b.x0));
+}
+
+/** Fields in pixels of a page `w` × `h` as kept: thousandths, numbered on the page in reading order ("<page>.<n>"). */
+export function keepFields(fields, w, h, page = 1) {
+  return fields.map((f, i) => ({
+    id: `${page}.${i + 1}`, kind: f.kind, x0: k(f.x0, w), x1: k(f.x1, w), y0: k(f.y0, h), y1: k(f.y1, h),
+    lines: Math.max(1, Math.min(40, Math.round(f.lines || 1))), dir: f.dir === "rtl" ? "rtl" : "ltr", ...(f.ruled ? { ruled: 1 } : {}),
+  }));
+}

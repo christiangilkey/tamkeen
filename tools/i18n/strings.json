@@ -42398,5 +42398,10 @@
   "id": "86995b1f",
   "k": "Drop videos, audio, or a lesson's PDF or Word file here.",
   "f": "web/js/pages/library.js"
+ },
+ {
+  "id": "f7315e7c",
+  "k": "Tick box",
+  "f": "web/js/components/pageview.js"
  }
 ]

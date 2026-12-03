@@ -355,14 +355,20 @@ export function lessonView(el, recIn, { roles = { teacher: [] }, back, assigned 
     const sw = tapSwitch();
     if (sw) row.append(sw);
     body.append(row);
-    if (rec.questions.length) {
+    if (rec.questions.length && !pages.some((pg) => (pg.fields || []).length)) { // (a sheet answered on its pages needs no note)
       const note = h(`<p class="small muted pv-note"></p>`);
       note.textContent = rec.questions.length === 1 ? t("Answer its question in Text.") : t("Answer its {0} questions in Text.", rec.questions.length);
       body.append(note);
     }
     const host = h(`<div class="pv-host"></div>`);
     body.append(host);
-    sheet = pageView(host, pages, { lang: rec.lang || "" });
+    sheet = pageView(host, pages, { lang: rec.lang || "", answers: { ...((rec.sheet && rec.sheet.a) || {}) },
+      onAnswer: (id, text) => {
+        const a = { ...((rec.sheet && rec.sheet.a) || {}) };
+        if (text) a[id] = text; else delete a[id];
+        rec = { ...rec, sheet: { ...(rec.sheet || {}), a } };
+        keep(); // (saved on this device and synced like the lesson's other answers; never sent to anyone)
+      } });
     slots = sheet.slots;
     if (words) Promise.resolve(words.paint(slots)).then(() => { if (sheet) sheet.fit(); });
     else sheet.fit();

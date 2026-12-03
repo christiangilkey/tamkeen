@@ -5,3 +5,4 @@ c3328c39	Text
 a7be1917	Respon la pregunta a Text.
 edbddde3	Respon les {0} preguntes a Text.
 02431c54	Pàgina {0}
+f7315e7c	Casella per marcar

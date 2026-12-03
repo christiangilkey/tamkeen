@@ -245,6 +245,23 @@ export function respot(rec, blocks, found) {
 }
 
 /** A lesson record as kept, or null. */
+/** What a learner wrote on a file's own pages (prototype file_pages, components/pageview.js): {a: {field id: text}}.
+ *  Field ids are "<page>.<n>" (pagelayout.js keepFields); a ticked box is "x". At most 400 answers of 2000 letters. */
+const FIELD_ID = /^\d{1,4}\.\d{1,4}$/;
+export function cleanSheet(x) {
+  if (!x || typeof x !== "object" || !x.a || typeof x.a !== "object") return null;
+  const a = {};
+  let n = 0;
+  for (const [id, v] of Object.entries(x.a)) {
+    if (!FIELD_ID.test(id) || typeof v !== "string") continue;
+    const text = str(v, 2000);
+    if (!text) continue;
+    a[id] = text;
+    if (++n >= 400) break;
+  }
+  return n ? { a } : null;
+}
+
 export function cleanLesson(x) {
   if (!x || typeof x !== "object" || !ID_RE.test(String(x.id || ""))) return null;
   const id = String(x.id);
@@ -268,6 +285,7 @@ export function cleanLesson(x) {
   }
   const sent = (Array.isArray(x.sent) ? x.sent : []).map(cleanSent).filter(Boolean).slice(0, 20);
   const spots = cleanSpots(x.spots, questions);
+  const sheet = cleanSheet(x.sheet);
   return {
     id, title: line(x.title, 200) || "Lesson", lang: LANG_RE.test(String(x.lang || "")) ? String(x.lang) : "",
     made: num(x.made) || updated, updated, passage: /^[\w-]{1,64}$/.test(String(x.passage || "")) ? String(x.passage) : "",
@@ -275,6 +293,7 @@ export function cleanLesson(x) {
     from: cleanFrom(x.from), sent, spots,
     // (its file was read for links to sound files: lessons made before that was done can have it read again)
     ...(x.linked || spots.length ? { linked: 1 } : {}),
+    ...(sheet ? { sheet } : {}),
   };
 }
 

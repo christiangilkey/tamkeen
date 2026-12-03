@@ -10,13 +10,14 @@
 // Right-to-left lines sit against the right of their box. Shared by every version.
 
 import { t } from "../i18n.js";
-import { fitLine, isWordy } from "../pagelayout.js";
+import { dirOf, fitLine, isWordy } from "../pagelayout.js";
 
 /**
  * Draw `pages` (pagestore.js) into `host`. Returns {slots, close}: slots = [{el, text}] in reading order (page by
- * page, top to bottom), for lessonWords.paint.
+ * page, top to bottom), for lessonWords.paint. Each page's places for answers (pagelayout.js findFields) get a typing
+ * box (a tick box: a button) holding `answers[id]`; `onAnswer(id, text)` hears each change ("" = emptied).
  */
-export function pageView(host, pages, { lang = "" } = {}) {
+export function pageView(host, pages, { lang = "", answers = {}, onAnswer = () => {} } = {}) {
   const urls = [];
   const slots = [];
   const wrap = document.createElement("div");
@@ -57,9 +58,60 @@ export function pageView(host, pages, { lang = "" } = {}) {
       if (isWordy(l.t)) slots.push({ el: text, text: l.t });
       sized.push({ line, text });
     }
+    // answers are written in the page's own ink (the colour most of its lines were printed in)
+    const inks = new Map();
+    for (const l of pg.lines || []) if (l.color) inks.set(l.color, (inks.get(l.color) || 0) + 1);
+    const ink = [...inks].sort((p, q) => q[1] - p[1])[0];
+    if (ink) box.style.setProperty("--pv-ink", ink[0]);
+    for (const f of pg.fields || []) box.append(fieldEl(f));
     wrap.append(box);
   }
   host.append(wrap);
+
+  /** A place to answer: a box to type in over the page's own line, box or cell, or a box to tick. */
+  function fieldEl(f) {
+    const place = (el) => {
+      el.style.left = `${f.x0 / 10}%`;
+      el.style.top = `${f.y0 / 10}%`;
+      el.style.width = `${Math.max(1, (f.x1 - f.x0) / 10)}%`;
+      el.style.height = `${Math.max(1, (f.y1 - f.y0) / 10)}%`;
+      el.dataset.field = f.id;
+      return el;
+    };
+    if (f.kind === "tick") {
+      const b = place(document.createElement("button"));
+      b.type = "button";
+      b.className = "pv-tick";
+      const paint = () => { const on = answers[f.id] === "x"; b.setAttribute("aria-pressed", String(on)); b.textContent = on ? "✓" : ""; };
+      b.setAttribute("aria-label", t("Tick box"));
+      b.onclick = () => { answers[f.id] = answers[f.id] === "x" ? "" : "x"; paint(); onAnswer(f.id, answers[f.id]); };
+      paint();
+      return b;
+    }
+    const area = place(document.createElement("textarea"));
+    area.className = `pv-field pv-${f.kind}${f.ruled ? " pv-ruled" : ""}`;
+    const lines = Math.max(1, f.lines || 1);
+    area.rows = lines;
+    area.dir = f.dir === "rtl" ? "rtl" : "ltr";
+    if (lang) area.lang = lang;
+    area.spellcheck = false;
+    area.setAttribute("autocomplete", "off");
+    area.setAttribute("aria-label", t("Your answer"));
+    // one line of writing a line of the page: the letters sit on the page's own line
+    area.style.setProperty("--pv-pitch", String((f.y1 - f.y0) / lines));
+    area.value = answers[f.id] || "";
+    const direction = () => { const d = dirOf(area.value); if (d) area.dir = d; };
+    direction();
+    area.addEventListener("input", () => { direction(); answers[f.id] = area.value; onAnswer(f.id, area.value); });
+    area.addEventListener("keydown", (e) => {
+      if (e.key !== "Enter" || e.shiftKey || lines > 1) return;
+      e.preventDefault(); // (a one-line blank: Enter goes on to the next place to answer)
+      const all = [...wrap.querySelectorAll(".pv-field")];
+      const next = all[all.indexOf(area) + 1];
+      if (next) next.focus(); else area.blur();
+    });
+    return area;
+  }
 
   // --pv-k: a thousandth of the page's height in pixels, set from the page's width (the pages keep their shape)
   const setK = () => {

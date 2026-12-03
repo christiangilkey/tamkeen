@@ -5,3 +5,4 @@ c3328c39	Teksto
 a7be1917	Sagutin ang tanong nito sa Teksto.
 edbddde3	Sagutin ang {0} tanong nito sa Teksto.
 02431c54	Pahina {0}
+f7315e7c	Kahong lalagyan ng tsek

@@ -65,7 +65,7 @@ export async function importFiles(files, { onDone }) {
       const { ocrPage, ocrPageLines } = await import("../lessonocr.js");
       if (!pdfDoc) return ocrPage(canvas, lang);
       const got = await ocrPageLines(canvas, lang);
-      try { scans.set(page, await (await import("../pagefiles.js")).scanPage(canvas, got.lines)); } catch { /* drawn again later */ }
+      try { scans.set(page, await (await import("../pagefiles.js")).scanPage(canvas, got.lines, { n: page })); } catch { /* drawn again later */ }
       return got.text;
     };
     const read = await readLessonFiles([...docs, ...sounds], { ocr, links: feature("lesson_links"), onStep: (s) => s && s.pages && step(s.reading ? t("Reading scanned page {0}…", s.page) : t("Reading page {0} of {1}…", s.page, s.pages), 0.05 + 0.4 * (s.page / s.pages)) });

@@ -3,7 +3,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { dirOf, fitLine, isWordy, joinRuns, keepLines, lineText, plainText, runsOf, scanLines, splitWide } from "../../web/js/pagelayout.js";
+import { cutBlanks, dirOf, findFields, findRules, fitLine, isWordy, joinRuns, keepFields, keepLines, lineText, plainText, runsOf, scanLines, splitWide } from "../../web/js/pagelayout.js";
+import { cleanLesson, cleanSheet } from "../../web/js/lessons.js";
 
 const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), "utf8");
 
@@ -128,4 +129,84 @@ test("a prototype: hidden behind file_pages, its files in the phone build, kept 
   }
   // PDF.js keeps running without eval
   assert.match(read("web/js/pagefiles.js"), /isEvalSupported: false/);
+});
+
+// ---------------------------------------------------------------- answer spaces
+const run = (text, x, w, base = 100, size = 10) => ({ text, x, w, base, size, dir: dirOf(text) });
+
+test("typed blanks are cut out of the text: whole runs, a blank inside a run, letters drawn one at a time; a full stop stays text", () => {
+  let got = cutBlanks([run("Name: ________", 0, 140)]);
+  assert.deepEqual(got.runs.map((r) => r.text), ["Name:"]);
+  assert.equal(got.blanks.length, 1);
+  assert.ok(Math.abs(got.blanks[0].x0 - 60) < 0.01 && got.blanks[0].x1 === 140);
+  got = cutBlanks([...Array(8)].map((_, i) => run("_", 200 + i * 5, 5)));
+  assert.equal(got.blanks.length, 1);
+  assert.deepEqual([got.blanks[0].x0, got.blanks[0].x1], [200, 240]);
+  got = cutBlanks([run("End", 0, 20), run(".", 21, 3), run("..........", 40, 60)]);
+  assert.deepEqual(got.runs.map((r) => r.text), ["End", "."]);
+  assert.equal(got.blanks.length, 1);
+  // in a right-to-left run the blank's place is counted from the right
+  got = cutBlanks([run("اكتب ____", 0, 90)]);
+  assert.equal(got.runs[0].text, "اكتب");
+  assert.ok(got.blanks[0].x1 <= 40, "the blank is at the left end of an Arabic run");
+});
+
+/** A blank page picture with some ink drawn on it. */
+function page(w, h, draw) {
+  const ink = new Uint8Array(w * h);
+  const fill = (x0, y0, x1, y1) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) ink[y * w + x] = 1; };
+  draw(fill);
+  return ink;
+}
+
+test("rules: thin lines with paper round them; a filled band and short strokes are not rules", () => {
+  const ink = page(400, 300, (fill) => {
+    fill(20, 50, 380, 51);   // a line to write on
+    fill(20, 100, 380, 140); // a filled band
+    fill(20, 200, 22, 260);  // an edge going down
+    fill(300, 250, 302, 252); // a dot
+  });
+  const r = findRules(ink, 400, 300);
+  assert.deepEqual(r.h.map((x) => [x.x0, x.x1, x.y]), [[20, 380, 50.5]]);
+  assert.ok(r.v.some((v) => v.x === 21 && v.y0 === 200 && v.y1 === 260));
+});
+
+test("answer spaces: lines to write on (several as one), a box, table cells, a tick box, a typed blank and room after a question", () => {
+  const q = (text, x0, x1, base, dir = "ltr") => ({ text, x0, x1, base, size: 20, dir });
+  const lines = [q("1. What did she buy?", 100, 500, 100), q("2. Why?", 100, 300, 300), q("Word", 120, 200, 560), q("3. Tick:", 100, 300, 700),
+    q("4. Last question?", 100, 400, 900)];
+  const hr = [{ x0: 100, x1: 900, y: 150 }, { x0: 100, x1: 900, y: 190 }, { x0: 100, x1: 900, y: 230 }, // three lines
+    { x0: 100, x1: 900, y: 330 }, { x0: 100, x1: 900, y: 480 },                                        // a box
+    { x0: 100, x1: 500, y: 520 }, { x0: 100, x1: 500, y: 570 }, { x0: 100, x1: 500, y: 620 },          // a table
+    { x0: 100, x1: 124, y: 720 }, { x0: 100, x1: 124, y: 744 },                                        // a tick box
+    { x0: 100, x1: 400, y: 104 }];                                                                     // the question underlined
+  const vr = [{ x: 100, y0: 330, y1: 480 }, { x: 900, y0: 330, y1: 480 },
+    { x: 100, y0: 520, y1: 620 }, { x: 300, y0: 520, y1: 620 }, { x: 500, y0: 520, y1: 620 },
+    { x: 100, y0: 720, y1: 744 }, { x: 124, y0: 720, y1: 744 }];
+  const blanks = [{ x0: 320, x1: 480, base: 300, size: 20 }];
+  const fields = findFields({ lines, blanks, hr, vr, w: 1000, h: 1414 });
+  const kinds = fields.map((f) => `${f.kind}${f.lines > 1 ? f.lines : ""}`);
+  assert.deepEqual(kinds, ["line3", "line", "box4", "cell", "cell", "cell", "tick", "gap3"]);
+  // the empty table cells are the right-hand column and the empty lower-left cell; the cell with "Word" is left out
+  const cells = fields.filter((f) => f.kind === "cell").map((f) => [f.x0, f.y0]);
+  assert.deepEqual(cells.sort((a, b) => a[1] - b[1] || a[0] - b[0]), [[300, 520], [100, 570], [300, 570]]);
+  assert.ok(fields.find((f) => f.kind === "line" && f.lines === 1).ruled, "a typed blank draws its line again");
+  const kept = keepFields(fields, 1000, 1414, 3);
+  assert.equal(kept[0].id, "3.1");
+  assert.ok(kept.every((f) => f.x1 <= 1000 && f.y1 <= 1000));
+});
+
+test("answers on the pages are kept with the lesson: field ids, text only, capped", () => {
+  assert.equal(cleanSheet(null), null);
+  assert.deepEqual(cleanSheet({ a: { "1.2": "an answer", "1.3": "x", bad: "no", "2.1": 5, "2.2": "" } }), { a: { "1.2": "an answer", "1.3": "x" } });
+  assert.equal(cleanSheet({ a: { "1.1": "y".repeat(5000) } }).a["1.1"].length, 2000);
+  const rec = cleanLesson({ id: "abcdef12", updated: 5, title: "Sheet", sheet: { a: { "1.1": "جواب" } } });
+  assert.deepEqual(rec.sheet, { a: { "1.1": "جواب" } });
+  assert.equal(cleanLesson({ id: "abcdef12", updated: 5 }).sheet, undefined);
+});
+
+test("a bracket drawn on its own in right-to-left text is the mirror of the one meant; a mark after a full stop goes back", () => {
+  const r = (text, x, w) => ({ text, x, w, size: 10, dir: dirOf(text) });
+  assert.equal(lineText([r("(", 0, 4), r("جمل", 5, 20), r("ثلاث", 28, 25), r(")", 54, 4)], "rtl"), "(ثلاث جمل)");
+  assert.equal(plainText("مزدحما.ً"), "مزدحماً.");
 });

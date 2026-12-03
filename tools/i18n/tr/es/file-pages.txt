@@ -5,3 +5,4 @@ c3328c39	Texto
 a7be1917	Responde a su pregunta en Texto.
 edbddde3	Responde a sus {0} preguntas en Texto.
 02431c54	Página {0}
+f7315e7c	Casilla para marcar

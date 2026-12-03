@@ -8,7 +8,7 @@
 // (Tesseract, lessonocr.js) and each line it is sure of is covered with the colour of the paper around it; a line
 // it isn't sure of keeps its print. Everything happens on this device; pagestore.js keeps the result here.
 
-import { joinRuns, keepLines, runsOf, scanLines } from "./pagelayout.js";
+import { cutBlanks, findFields, findRules, isWordy, joinRuns, keepFields, keepLines, runsOf, scanLines } from "./pagelayout.js";
 
 /** The longest side of a kept page picture, in pixels (a phone zoomed to a paragraph still looks sharp). */
 export const MAX_SIDE = 1800;
@@ -96,6 +96,35 @@ function lift(c, l, paper = paperOf(c, l)) {
   ctx.fillRect(b.x, b.y, b.w, b.h);
 }
 
+/** The places to write an answer on a page drawn on `c` (its print already taken off): its rules are found in a
+ *  1000-pixel-wide copy of the picture (pagelayout.js findRules), then put with its lines and blanks (findFields). */
+function fieldsOf(c, lines, blanks, n) {
+  const W = Math.min(1000, c.width);
+  const H = Math.max(1, Math.round(c.height * W / c.width));
+  const small = canvasOf(W, H);
+  const sx = ctxOf(small);
+  sx.drawImage(c, 0, 0, W, H);
+  const d = sx.getImageData(0, 0, W, H).data;
+  const bins = new Map();
+  for (let i = 0; i < d.length; i += 28) {
+    const key = ((d[i] >> 4) << 8) | ((d[i + 1] >> 4) << 4) | (d[i + 2] >> 4);
+    bins.set(key, (bins.get(key) || 0) + 1);
+  }
+  let best = 0, bestN = -1;
+  for (const [key, cnt] of bins) if (cnt > bestN) { best = key; bestN = cnt; }
+  const pr = ((best >> 8) << 4) + 8, pg = (((best >> 4) & 15) << 4) + 8, pb = ((best & 15) << 4) + 8;
+  const ink = new Uint8Array(W * H);
+  for (let i = 0, j = 0; j < ink.length; i += 4, j++) ink[j] = Math.abs(d[i] - pr) + Math.abs(d[i + 1] - pg) + Math.abs(d[i + 2] - pb) > 110 ? 1 : 0;
+  const { h: hs, v: vs } = findRules(ink, W, H);
+  const k = c.width / W;
+  const fields = findFields({
+    lines: lines.filter((l) => isWordy(l.text)), blanks,
+    hr: hs.map((r) => ({ x0: r.x0 * k, x1: r.x1 * k, y: r.y * k })), vr: vs.map((r) => ({ y0: r.y0 * k, y1: r.y1 * k, x: r.x * k })),
+    w: c.width, h: c.height,
+  });
+  return keepFields(fields, c.width, c.height, n);
+}
+
 /** Draw a PDF.js page on a new canvas, with or without its letters. */
 async function drawPdf(page, pdfjs, viewport, { noText = false } = {}) {
   const c = canvasOf(viewport.width, viewport.height);
@@ -120,9 +149,10 @@ export async function pdfPage(page, pdfjs) {
   const scale = Math.min(3, MAX_SIDE / Math.max(page.view[2] - page.view[0], page.view[3] - page.view[1], 1));
   const viewport = page.getViewport({ scale });
   const content = await page.getTextContent();
-  const lines = joinRuns(runsOf(content.items, viewport.transform, scale));
+  const { runs, blanks } = cutBlanks(runsOf(content.items, viewport.transform, scale));
+  const lines = joinRuns(runs);
   const full = await drawPdf(page, pdfjs, viewport);
-  if (!lines.length) return { w: full.width, h: full.height, img: await jpegOf(full), kind: "pdf", lines: [] }; // (a picture only)
+  if (!lines.length && !blanks.length) return { w: full.width, h: full.height, img: await jpegOf(full), kind: "pdf", lines: [], fields: fieldsOf(full, [], [], page.pageNumber) }; // (a picture only)
   const clean = await drawPdf(page, pdfjs, viewport, { noText: true });
   const colors = new Map();
   for (const l of lines) {
@@ -131,12 +161,13 @@ export async function pdfPage(page, pdfjs) {
     else { const paper = paperOf(clean, l); colors.set(l, inkOn(clean, l, paper)); lift(clean, l, paper); } // (letters only in a picture: hidden text)
   }
   const img = await jpegOf(clean);
-  return { w: clean.width, h: clean.height, img, kind: "pdf", lines: keepLines(lines, clean.width, clean.height, (l) => colors.get(l)) };
+  return { w: clean.width, h: clean.height, img, kind: "pdf", lines: keepLines(lines, clean.width, clean.height, (l) => colors.get(l)),
+           fields: fieldsOf(clean, lines, blanks, page.pageNumber) };
 }
 
 /** A picture of a page (a drawn scanned PDF page, a photo) and the text reader's answer for it (scanwords.js
  *  ocrLines) as a kept page. The picture is changed (lines covered) and made smaller to keep. */
-export async function scanPage(canvas, ocr, { kind = "scan" } = {}) {
+export async function scanPage(canvas, ocr, { kind = "scan", n = 1 } = {}) {
   const lines = scanLines(ocr);
   const colors = new Map();
   for (const l of lines) {
@@ -144,6 +175,7 @@ export async function scanPage(canvas, ocr, { kind = "scan" } = {}) {
     colors.set(l, inkOn(canvas, l, paper));
     if (!l.unsure) lift(canvas, l, paper);
   }
+  const fields = fieldsOf(canvas, lines, [], n);
   const k = Math.min(1, MAX_SIDE / Math.max(canvas.width, canvas.height));
   let out = canvas;
   if (k < 1) {
@@ -152,7 +184,7 @@ export async function scanPage(canvas, ocr, { kind = "scan" } = {}) {
     ctx.imageSmoothingQuality = "high";
     ctx.drawImage(canvas, 0, 0, out.width, out.height);
   }
-  return { w: out.width, h: out.height, img: await jpegOf(out), kind, lines: keepLines(lines, canvas.width, canvas.height, (l) => colors.get(l)) };
+  return { w: out.width, h: out.height, img: await jpegOf(out), kind, lines: keepLines(lines, canvas.width, canvas.height, (l) => colors.get(l)), fields };
 }
 
 /**

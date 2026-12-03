@@ -5,3 +5,4 @@ c3328c39	Testo
 a7be1917	Rispondi alla sua domanda in Testo.
 edbddde3	Rispondi alle sue {0} domande in Testo.
 02431c54	Pagina {0}
+f7315e7c	Casella da spuntare

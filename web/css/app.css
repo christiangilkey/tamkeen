@@ -5378,7 +5378,7 @@ p.version-banner-list { padding-inline-start: var(--s-12); }
 .pv-page { position: relative; width: 100%; overflow: hidden; border: 1px solid var(--line); border-radius: var(--r-s); background: var(--surface); }
 .pv-page > img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; user-select: none; -webkit-user-select: none; pointer-events: none; }
 .pv-line { position: absolute; display: flex; align-items: center; white-space: nowrap; line-height: 1;
-  font-family: var(--ar-font); font-size: calc(var(--pv-k, 1px) * var(--pv-s, 10) * .9 * var(--pv-shrink, 1)); }
+  font-family: var(--ar-font); font-size: calc(var(--pv-k) * var(--pv-s, 10) * .9 * var(--pv-shrink, 1)); }
 .pv-t { display: inline-block; transform-origin: left center; }
 .pv-line[dir=rtl] .pv-t { transform-origin: right center; }
 .pv-keep, .pv-keep .w, .pv-keep .w.new { color: transparent; }
@@ -5387,3 +5387,11 @@ p.version-banner-list { padding-inline-start: var(--s-12); }
 .lsn-words .lsn-body .pv .w:hover { background: color-mix(in srgb, var(--hl) 45%, transparent); }
 .segmented.pv-switch { margin: 0; }
 .pv-note { margin: 0; }
+.pv-field, .pv-tick { position: absolute; margin: 0; border: 0; border-radius: 0; color: var(--pv-ink, var(--ink));
+  background: transparent; font-family: var(--ar-font); outline: 1px dashed color-mix(in srgb, var(--teal) 55%, transparent); outline-offset: -1px; }
+.pv-field { box-sizing: border-box; padding: 0 var(--s-4); resize: none; overflow: hidden; min-height: 0;
+  font-size: calc(var(--pv-k) * var(--pv-pitch, 20) * .6); line-height: calc(var(--pv-k, 1px) * var(--pv-pitch, 20)); }
+.pv-field:focus, .pv-tick:focus-visible { outline: 2px solid var(--teal); outline-offset: 0; }
+.pv-ruled { --pv-row: calc(var(--pv-k, 1px) * var(--pv-pitch, 20));
+  background-image: repeating-linear-gradient(to bottom, transparent 0 calc(var(--pv-row) - 1.5px), var(--pv-ink, var(--ink)) calc(var(--pv-row) - 1.5px) var(--pv-row)); }
+.pv-tick { padding: 0; min-height: 0; display: flex; align-items: center; justify-content: center; font-size: calc(var(--pv-k) * 16); line-height: 1; }

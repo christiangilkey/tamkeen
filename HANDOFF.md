@@ -12097,6 +12097,29 @@ were already in the app. No CHANGELOG / whatis-special line yet.
 - **Follow-ups**: the owner's answers to decisions 1–5; zoom on phones (3); photos/screenshots as files (5); keep pages
   for Word files (no page layout without a layout engine: they keep the text view); bold/italic of the print; Drive copy
   of the pages (4B).
+- **Answer spaces on worksheets** (same prototype; the owner, 2026-12-03: "tell where answers should be written so that
+  way students can input them in the sheets too"). Decisions 6–8 sent (pictures `file-pages-decision-6..8.png`): 6 how to
+  write (my pick A, built: type on the page), 7 missed/wrong spaces (my pick A: an "Answer spaces" edit mode; not built),
+  8 afterwards (my pick B: print or save as PDF with answers; not built; DLI Hand in only with his yes).
+  - Found when the pages are kept (`pagefiles.js fieldsOf`): typed blanks are cut out of the text (`pagelayout.js
+    cutBlanks`: 3+ underscores or 6+ dots, also drawn a character at a time; placed by their share of the run's letters)
+    and drawn again under the answer (`ruled`); rules are found in a 1000-px copy of the page without its print
+    (`findRules`: ink = differs from the page's most common colour by 110+, runs ≥ 1.2% of the width with 2-px gaps, at
+    most 5 px thick, paper on both sides); `findFields` makes boxes and table cells from two rules joined by edges (a
+    small square = tick box, tall = box, else cell; a cell with text in it is not one; a frame round a table is left
+    out), lines to write on from the other rules (not a line of text underlined) and the typed blanks, stacks of evenly
+    spaced lines as one answer of N lines, and a "gap" under a line ending in ? ؟ or : with 2.6+ lines of room. Kept
+    as `fields: [{id "<page>.<n>", kind, x0..y1 (thousandths), lines, dir, ruled}]` with the page.
+  - Shown (`components/pageview.js fieldEl`): a `textarea.pv-field` over each (a dashed teal outline, one row of
+    writing per line of the page so the letters sit on it, the page's own ink colour `--pv-ink`, right to left on an
+    Arabic page and switching with what is typed, Enter in a one-line blank goes to the next); a tick box is a
+    `button.pv-tick` (aria-pressed, ✓). Answers go in the lesson record as `sheet: {a: {id: text}}` (`lessons.js
+    cleanSheet`: ids only, 2000 letters, 400 answers; a tick is "x"), saved like its other answers (`keep()`), so they sync
+    through the learner's own Drive and come back on reopen; never sent anywhere else. The Python twin keeps the record
+    whole. A page with answer spaces drops the "Answer its questions in Text" note.
+  - Checked live on a made-up Arabic worksheet PDF: 10 spaces found (two ____ lines as one, two drawn lines, an inline
+    blank, two tick boxes, three empty cells of a table, a box, the room under the last question); typing and ticking
+    saved in `sheet`. Not tried on a scan with answer lines or a real DLI worksheet.
 
 ## Live raid bosses: up to 8 players against the week's boss (prototype `raid_live`, 2026-12-03, "Raid bosses" chat; NOT released)
 
