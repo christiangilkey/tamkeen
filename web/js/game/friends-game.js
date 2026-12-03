@@ -25,6 +25,7 @@ import { sheet as helpSheet } from "./info.js";
 import { openModal } from "../components/modal.js";
 import { block, fmt, row } from "./screenparts.js";
 import { leagueRows, raidState } from "./battlescreen.js";
+import { raidLiveBlock } from "./raid-ui.js";
 
 const ART = new URL("../../game-art/", import.meta.url).href;
 let lastPublish = 0;
@@ -154,8 +155,12 @@ export async function friendsPanel(body, game, changed, challenge) {
   const friendIds = new Set(friends.friends.map((f) => f.user.id)); // (a folder challenge goes in a chat: friends only)
   blocks.push(leagueBlock(game, me, people, profiles, now, challenge, friendIds));
   blocks.push(ruleBlock(now));
-  for (const g of (guilds && guilds.guilds) || []) blocks.push(raidBlock(game, me, g, profiles, now, week, changed));
-  if (guilds && !guilds.guilds.length) blocks.push(noGuildBlock(now));
+  // (prototype "raid_live": one live raid block in place of each guild's raid bar, raid-ui.js; friends can join too)
+  if (feature("raid_live")) blocks.push(raidLiveBlock(me, changed));
+  else {
+    for (const g of (guilds && guilds.guilds) || []) blocks.push(raidBlock(game, me, g, profiles, now, week, changed));
+    if (guilds && !guilds.guilds.length) blocks.push(noGuildBlock(now));
+  }
   page.replaceChildren(...blocks);
 }
 
@@ -330,6 +335,13 @@ export async function battleFriend(user) {
  * once there is something in it.
  */
 export async function homeRaids(host) {
+  if (feature("raid_live")) { // (the live raid: one block, raid-ui.js; nothing when signed out, as before)
+    const me = await social.currentUser().catch(() => null);
+    if (!me || !host.isConnected) return;
+    host.replaceChildren(raidLiveBlock(me, () => homeRaids(host)));
+    host.hidden = false;
+    return;
+  }
   let me = null;
   let list = [];
   let profiles = new Map();

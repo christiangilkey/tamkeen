@@ -93,3 +93,64 @@ test("the SQL file's numbers are the app's numbers", () => {
   assert.ok(bare.includes(`if n < ${R.RAID_MIN} then raise exception 'raid_too_few'`), "RAID_MIN");
   assert.ok(bare.includes(`interval '${R.GATHER_S / 60} minutes'`), "GATHER_S");
 });
+
+// ---------- what the server answers, checked (raidsync.js) ----------
+import * as RS from "../../web/js/raidsync.js";
+const U1 = "11111111-1111-1111-1111-111111111111", U2 = "22222222-2222-2222-2222-222222222222";
+
+test("a raid from the server is checked: ids as ids, names cut, unknown bosses and states refused", () => {
+  const r = RS.readRaid({ raid: U1, state: "open", boss: "static", week: 2900, seed: 77, opener: U2, host: true, players: 99, age: 12,
+    members: [{ id: U2, username: "a".repeat(80), me: false }, { id: "<img>", username: "x" }, { id: U1, username: "me", me: true, said: "won" }] });
+  assert.equal(r.raid, U1);
+  assert.equal(r.members.length, 2, "a member without a real id is dropped");
+  assert.equal(r.members[0].username.length, 20);
+  assert.equal(r.players, R.RAID_MAX);
+  assert.equal(r.members[1].said, "won");
+  assert.equal(RS.readRaid({ raid: U1, boss: "not_a_boss" }).state, "gone");
+  assert.equal(RS.readRaid({ state: "gone" }).state, "gone");
+  assert.equal(RS.readRaid({ raid: U1, boss: "static", state: "weird" }).state, "gone");
+  const inv = RS.readInvites([{ raid: U1, boss: "fade" }, { raid: U2, boss: "mumbler", opener: "pal", members: ["pal", "b"] }]);
+  assert.deepEqual(inv.map((x) => x.raid), [U2]);
+  assert.deepEqual(RS.readWeek({ mine: true, beaten: ["a", 5, "b"], open: -3 }), { mine: true, beaten: ["a", "b"], open: 0 });
+});
+
+test("a missing SQL file says raids aren't switched on yet", () => {
+  assert.equal(RS.raidError({ code: "PGRST202", message: "Could not find the function public.raid_week" }).message, "Raids aren't switched on yet.");
+  assert.match(RS.raidError({ message: "raid_not_allowed" }).message, /friends and guild-mates/);
+});
+
+// ---------- the battle screen's link (raidlive.js) ----------
+import { raidNet } from "../../web/js/game/raidlive.js";
+import { newGenome } from "../../web/js/game/genome.js";
+import { TILE } from "../../web/js/game/livebattle.js";
+
+test("raidNet: the screen gets an ordinary-looking battle; a guest's question comes from its own words", async () => {
+  const cols = 40, rows = 20;
+  const field = () => ({ seed: 1, theme: "meadow", cols, rows, width: cols * TILE, height: rows * TILE, base: "grass", tiles: Array(cols * rows).fill("grass"),
+    props: [], propTiles: Array(cols * rows).fill(null), starts: { me: { x: 6 * TILE + 8, y: 10 * TILE + 8 }, foe: { x: 34 * TILE + 8, y: 10 * TILE + 8 } } });
+  const raid = { raid: U1, boss: "forgetting", seed: 5, opener: U1, members: [{ id: U1, username: "host" }, { id: U2, username: "guest" }] };
+  const clock = { t: 10 }, ears = {}, q = { [U1]: [], [U2]: [] };
+  const tp = (me, them) => ({ send: (m) => q[them].push(JSON.parse(JSON.stringify(m))), onMessage: (f) => { ears[me] = f; }, joined: () => true, close: () => {} });
+  const g = (s) => ({ ...newGenome(s, "ember"), growth: 0.9, loadout: ["tackle"] });
+  const nets = { [U1]: raidNet({ raid, me: U1, team: [g(3)], transport: tp(U1, U2), now: () => clock.t, makeMap: field, rand: () => 0.5 }),
+                 [U2]: raidNet({ raid, me: U2, team: [g(9)], transport: tp(U2, U1), now: () => clock.t, makeMap: field, rand: () => 0.5 }) };
+  const deliver = () => { for (const id of [U1, U2]) for (const m of q[id].splice(0)) ears[id](m); };
+  const both = Promise.all([nets[U1].connect(), nets[U2].connect()]);
+  for (let i = 0; i < 6; i++) { deliver(); await Promise.resolve(); }
+  await both;
+  const ask = (w) => () => ({ uid: w, prompt: w, sentence: "", options: ["right", "b", "c", "d"], answer: 0 });
+  const faces = { [U1]: nets[U1].start({ ask: ask("h") }), [U2]: nets[U2].start({ ask: ask("g") }) };
+  assert.equal(nets[U2].guest, true);
+  assert.equal(faces[U2].mode, "raid");
+  nets[U1].battle.nextBossAt = 1e9;
+  const tick = (s) => { for (let t = 0; t < s; t += 1 / 30) { clock.t += 1 / 30; for (const id of [U1, U2]) { deliver(); nets[id].engine.step(faces[id], 1 / 30); } } };
+  tick(0.4);
+  nets[U2].engine.input(faces[U2], { attack: "tackle" });
+  tick(0.5);
+  assert.equal(faces[U2].quiz && faces[U2].quiz.q.prompt, "g", "the guest is asked its own word");
+  assert.equal(faces[U1].quiz, null, "the host isn't asked the guest's question");
+  const v = nets[U2].view();
+  assert.equal(v.foe.boss, true);
+  assert.equal(v.allies.length, 1);
+  nets[U1].stop(); nets[U2].stop();
+});

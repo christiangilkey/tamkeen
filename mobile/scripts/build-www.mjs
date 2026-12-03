@@ -292,6 +292,7 @@ const SHARED = [
   "js/components/giftpanel.js",
   // ranked battles: the rating, the queue, the leaderboard (game/ranked.js and ranked-ui.js are with the game)
   "js/rankedsync.js",
+  "js/raidsync.js",
   "js/components/creatorbar.js",
   "js/dliclass.js",
   "js/dlitime.js",

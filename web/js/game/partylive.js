@@ -365,7 +365,14 @@ export function partyLink({ me, host, members = [], kind = "raid", seed = 1, tea
   }
   function guestInput(cmd = {}) {
     const p = guest$.pendingIn;
-    for (const k of ["move", "goTo", "aim", "hold"]) if (k in cmd) p[k] = cmd[k] == null ? null : cmd[k];
+    const r = (v) => (v && typeof v === "object" ? { x: Math.round(v.x * 20) / 20, y: Math.round(v.y * 20) / 20 } : v == null ? null : v);
+    const same = (a, c) => JSON.stringify(a) === JSON.stringify(c);
+    for (const k of ["move", "goTo", "aim", "hold"]) {
+      if (!(k in cmd)) continue;
+      const v = r(cmd[k]);
+      if (same(v, k in p ? p[k] : guest$.sentIn[k] === undefined ? null : guest$.sentIn[k])) continue; // (only what changed is sent)
+      p[k] = v;
+    }
     if (cmd.attack) { p.attack = cmd.attack; if (cmd.heavy) p.heavy = true; flushInput(true); }
   }
   function flushInput(force = false) {
@@ -374,6 +381,7 @@ export function partyLink({ me, host, members = [], kind = "raid", seed = 1, tea
     if (!force && now() - guest$.inAt < 1 / INPUT_HZ) return;
     guest$.inAt = now();
     guest$.pendingIn = {};
+    for (const k of ["move", "goTo", "aim", "hold"]) if (k in p) guest$.sentIn[k] = p[k];
     send({ t: "in", ...p });
   }
 

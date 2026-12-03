@@ -1,0 +1,121 @@
+// A live raid on the battle screen (prototype "raid_live"): the link the screen is given as `setup.net`, as a ranked
+// battle gives it rankedlive.js's. It puts partylive.js (the devices) and crowdbattle.js (the raid) together, and hands
+// the screen something shaped like an ordinary battle: its own player's battle against the boss, with the real boss,
+// the other players and the danger zones in view(), and only the events that are this player's or the boss's.
+// No page code here (the tests drive it with stand-ins).
+
+import * as CB from "./crowdbattle.js";
+import { partyLink } from "./partylive.js";
+import { REJOIN_S } from "./raid.js";
+import { generateMap } from "./battlemap.js";
+
+/** The arena for a raid: a larger map (battlemap's default size), the same on every device from the server's seed. */
+export const raidMap = (seed) => generateMap(seed >>> 0);
+
+/**
+ *   raid      the raid as raidsync.readRaid gives it (members in joining order, the opener runs the battle, seed, boss)
+ *   me        my user id; team, cards, v2: as for a ranked battle
+ *   transport partylive.realtimeLink(client, raid.raid), or a stand-in
+ *   report(said)  raidsync.report(raid, said); won(result): called once if the raid was won (the week's reward)
+ */
+export function raidNet({ raid, me, team, cards = 0, v2 = false, transport, report = async () => null, now, rand, makeMap = raidMap, online }) {
+  const link = partyLink({
+    me, host: raid.opener, members: raid.members.map((m) => ({ id: m.id, username: m.username })), kind: "raid", seed: raid.seed,
+    team, cards, v2, transport, engine: CB, makeMap, battleOpts: { boss: raid.boss }, rejoinS: REJOIN_S, report,
+    ...(now ? { now } : {}), ...(rand ? { rand } : {}), ...(online ? { online } : {}),
+  });
+  let crowd = null, face = null;
+  const mine = () => crowd && (crowd.byId.get(me) || crowd.players[0]);
+  /** Only what this screen should show: my own battle's events, the boss's, and the end. */
+  const forMe = (events) => (events || []).filter((e) => !e.player || e.player === me || e.player === "boss" || ["left", "back", "down"].includes(e.kind))
+    .map((e) => (e.player === "boss" && e.kind === "end" ? { ...e, side: undefined } : e));
+
+  function facade() {
+    const p = mine();
+    const inst = p.inst;
+    return {
+      raid: true, mode: "raid", hints: 0, aiming: null,
+      get quiz() {
+        if (p.dodge) return Object.assign(p.dodge, { side: "foe", dodge: true });
+        const q = crowd.quizzes[me];
+        if (q && q.q) return Object.assign(q, { side: q.role === "dodge" ? "foe" : "me", dodge: q.role === "dodge" });
+        return inst.quiz && inst.quiz.q && !inst.quiz.q.far ? inst.quiz : null;
+      },
+      get over() { return crowd.over; },
+      get won() { return crowd.won; },
+      get mine() { return inst.mine; },
+      get theirs() { return inst.theirs; },
+      get sight() { return inst.sight; },
+      get quizS() { return inst.quizS; },
+      get width() { return crowd.width; },
+      get height() { return crowd.height; },
+      get map() { return crowd.map; },
+      get v2() { return inst.v2; },
+      get answers() { const r = CB.result(crowd, me); return { right: r.right || 0, wrong: r.wrong || 0, fast: 0 }; },
+    };
+  }
+
+  return {
+    raid: true,
+    connect: () => link.connect(),
+    get guest() { return !link.isHost(); },
+    get battle() { return crowd; },
+    start({ ask = null } = {}) {
+      crowd = link.start({ ask });
+      face = facade();
+      return face;
+    },
+    engine: {
+      step: (bb, dt) => forMe(link.engine.step(crowd, dt)),
+      answer: (bb, choice) => forMe(link.engine.answer(crowd, choice)),
+      input: (bb, cmd) => link.engine.input(crowd, cmd),
+      fire: () => [],
+    },
+    view: () => CB.view(crowd, me),
+    result: () => CB.result(crowd, me),
+    players: () => link.players,
+    attach: (h) => link.attach(h),
+    quit: () => link.quit(),
+    finish: (won) => link.finish(won),
+    stop: () => link.stop(),
+  };
+}
+
+/**
+ * A practice raid on this device only: the player and `allies` computer-played creatures against the week's boss (the
+ * owner can try a raid without gathering anyone). No server and no network; the same screen, the same rules. Nothing
+ * is reported, and it never gives the week's reward (only battle XP for right answers, as any battle).
+ */
+export function practiceNet({ boss, team, cards = 0, v2 = false, allies = [], makeMap = raidMap, seed = (Math.random() * 2 ** 32) >>> 0 }) {
+  const me = "me";
+  let crowd = null;
+  const forMe = (events) => (events || []).filter((e) => !e.player || e.player === me || e.player === "boss" || ["left", "back", "down"].includes(e.kind));
+  return {
+    raid: true, practice: true, guest: false,
+    connect: async () => ({ players: [] }),
+    get battle() { return crowd; },
+    start({ ask = null } = {}) {
+      crowd = CB.newCrowdBattle({ players: [{ id: me, username: "", team, cards, v2 }, ...allies.map((a, i) => ({ id: `ally${i}`, username: a.username, team: a.team, cards: a.cards || cards, auto: true }))],
+        map: makeMap(seed), boss, me, ask, v2, autoAnswer: { right: 0.75, delay: 2.2 } });
+      const p = crowd.byId.get(me), inst = p.inst;
+      return {
+        raid: true, mode: "raid", hints: 0, aiming: null,
+        get quiz() { if (p.dodge) return Object.assign(p.dodge, { side: "foe", dodge: true }); return inst.quiz; },
+        get over() { return crowd.over; }, get won() { return crowd.won; }, get mine() { return inst.mine; }, get theirs() { return inst.theirs; },
+        get sight() { return inst.sight; }, get quizS() { return inst.quizS; }, get width() { return crowd.width; }, get height() { return crowd.height; },
+        get map() { return crowd.map; }, get v2() { return inst.v2; },
+        get answers() { const r = CB.result(crowd, me); return { right: r.right || 0, wrong: r.wrong || 0, fast: 0 }; },
+      };
+    },
+    engine: {
+      step: (bb, dt) => forMe(CB.step(crowd, dt)),
+      answer: (bb, choice) => forMe(CB.answer(crowd, me, choice)),
+      input: (bb, cmd) => CB.input(crowd, cmd, me),
+      fire: () => [],
+    },
+    view: () => CB.view(crowd, me),
+    result: () => ({ ...CB.result(crowd, me), practice: true }),
+    players: () => crowd ? crowd.players.map((p) => ({ id: p.id, username: p.username, out: p.out })) : [],
+    attach: () => {}, quit: async () => {}, finish: async () => {}, stop: () => {},
+  };
+}

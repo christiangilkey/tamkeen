@@ -11,7 +11,8 @@ import { feature } from "../prototype.js";
 import { fullMap, inputName } from "../padmap.js";
 import { detectLanguage, setLang } from "../languages.js";
 import { t } from "../i18n.js";
-import { MOVE_STYLES, TYPES, hasHeavy, moveById, moveIcon } from "./data.js";
+import { BOSSES, MOVE_STYLES, TYPES, hasHeavy, moveById, moveIcon } from "./data.js";
+import { bossMove } from "./raid.js";
 import { WELL_KNOWN_XP, answerQuestion, battleWordsFor, finishBattle, pickQuestion } from "./rules.js";
 import { FRAME, HOLD_MS, animAt, artReady, composeCreature, drawLiving, drawingOf, FORGET_MS, icon, iconEl, loadImage, sceneGate } from "./render.js";
 import { isType } from "./remote.js";
@@ -175,6 +176,12 @@ export function runLiveBattle(setup, vocab) {
     : newLiveBattle({ ...setup, map: setup.map || generateMap((Math.random() * 2 ** 32) >>> 0), wordMode: game.battleMode, rand: Math.random, ask, aim: AIMING, race: RACING,
       v2: feature("battle_moves_v2") });
   const E = NET ? NET.engine : { step, answer, input, fire };
+  // A live raid (prototype "raid_live", raidlive.js): up to 8 players against a raid boss. The same screen: the rival
+  // is the boss (drawn from its own pictures, game-art/boss/), and the other players' creatures and the boss's danger
+  // zones are drawn too. Nothing here changes for any other battle.
+  const RAID = !!(NET && NET.raid);
+  const viewNow = () => (NET && NET.view ? NET.view() : view(b));
+  const bossName = () => { const x = RAID && BOSSES.find((o) => o.id === (v && v.boss && v.boss.id)); return x ? t(x.name) : ""; };
   // The rebalanced moves (prototype "battle_moves_v2"; in a ranked battle only when both players' apps have them): hold a
   // move's button to make it stronger (the owner, 2026-12-01: "hold to make it stronger"). A tap is the normal version;
   // held for HOLD_S, the button fills and the move goes in its heavy version: about twice the hit, about twice the wait.
@@ -625,7 +632,7 @@ export function runLiveBattle(setup, vocab) {
   }
 
   // ----- drawing a frame -----
-  let v = view(b);
+  let v = viewNow();
   function draw(now, dt) {
     if (groundDirty) paintGround(now);
     ctx.setTransform(RES(), 0, 0, RES(), 0, 0);
@@ -673,6 +680,7 @@ export function runLiveBattle(setup, vocab) {
    * theirs), the aim, the target ring. */
   function drawMarks(now) {
     const pulse = 0.22 + 0.16 * Math.sin(now / 110);
+    if (RAID) drawZones(now);
     const moveEl = (side, id) => { const m = moveById(id); return m.own ? v[side].type : m.element || null; };
     for (const side of ["me", "foe"]) {
       const c = v[side].charging;
@@ -736,6 +744,7 @@ export function runLiveBattle(setup, vocab) {
     for (const p of v.pickups || []) if (seen(p.x - 12, p.y - 32, p.x + 12, p.y + 4)) put(p.y, 1, p);
     put(v.me.y, 2, "me");
     put(v.foe.y, 2, "foe");
+    if (RAID) for (const a of v.allies || []) if (!a.out && seen(a.x - 24, a.y - 64, a.x + 24, a.y + 8)) put(a.y, 8, a);
     for (const o of map.ornaments || []) {
       const info = ORNAMENTS[o.id];
       if (info && info.stand && seen(o.x, o.y, o.x + info.size[0], o.y + info.size[1])) put(o.y + info.size[1], 3, o);
@@ -756,6 +765,7 @@ export function runLiveBattle(setup, vocab) {
         case 4: drawRoof(o); break;
         case 5: drawSecret(o); break;
         case 6: drawAxe(o); break;
+        case 8: drawAlly(o, now); break;
         default: drawFlying(o, now);
       }
     }
@@ -883,6 +893,7 @@ export function runLiveBattle(setup, vocab) {
       miniCtx.fillRect(Math.round(p.x * k) - 1, Math.round(p.y * k) - 1, 3, 3);
     }
     dot(v.foe, "#ff5a5a");
+    if (RAID) for (const a of v.allies || []) if (!a.out) dot(a, "#7dd3fc");
     dot(v.me, "#7fd3ff");
   }
 
@@ -1014,7 +1025,107 @@ export function runLiveBattle(setup, vocab) {
     ctx.restore();
   }
 
+  // ----- a raid: the boss, the other players' creatures, the danger zones -----
+  /** The boss's picture now: its own animations when drawn (game-art/boss/<id>/<anim>.png, frames side by side), else
+   * the older single pictures (<id>_idle.png, two frames; _hurt; _down). */
+  function bossFrame(bv, now) {
+    const id = bv.id;
+    const anim = bv.fainted || (bv.act && bv.act.kind === "faint") ? "faint" : bv.hurt ? "hit" : bv.act && bv.act.kind === "attack" ? "attack" : "idle";
+    const own = want(`boss/${id}/${anim}.png`);
+    if (own) {
+      const n = Math.max(1, Math.round(own.width / own.height));
+      const i = anim === "idle" ? Math.floor(now / 180) % n : Math.min(n - 1, Math.floor((bv.act ? bv.act.t : 0.5) * n));
+      return { img: own, sx: i * own.height, size: own.height };
+    }
+    const old = anim === "faint" ? want(`boss/${id}_down.png`) : anim === "hit" ? want(`boss/${id}_hurt.png`) : want(`boss/${id}_idle.png`);
+    if (!old) return null;
+    const n = Math.max(1, Math.round(old.width / old.height));
+    return { img: old, sx: (Math.floor(now / 400) % n) * old.height, size: old.height };
+  }
+  function drawBoss(now) {
+    const bv = v.foe;
+    const fr = bossFrame(bv, now);
+    const x = Math.round(bv.x), y = Math.round(bv.y);
+    // its shadow, and a red glow under it in a rage
+    ctx.fillStyle = bv.rage ? `rgba(229, 72, 77, ${0.25 + 0.1 * Math.sin(now / 120)})` : "rgba(20, 10, 38, .43)";
+    ctx.beginPath();
+    ctx.ellipse(x + 2, y + 1, 30, 8, 0, 0, Math.PI * 2);
+    ctx.fill();
+    if (!fr) return;
+    const lunge = bv.act && bv.act.kind === "attack" && !want(`boss/${bv.id}/attack.png`) ? Math.sin(Math.min(1, bv.act.t) * Math.PI) * 6 : 0; // (until its attack is drawn)
+    const bob = bv.fainted ? 0 : Math.round(Math.sin(now / 420) * 1.5);
+    ctx.save();
+    ctx.translate(x, y - lunge + bob);
+    if (bv.face > 0) ctx.scale(-1, 1); // (the pictures face left)
+    if (bv.fainted && !(bv.act && bv.act.kind === "faint")) ctx.globalAlpha = 0.6;
+    ctx.drawImage(fr.img, fr.sx, 0, fr.size, fr.size, -Math.round(fr.size / 2), -fr.size + 6, fr.size, fr.size);
+    ctx.restore();
+  }
+  /** Another player's creature, with their name over it (from their own device: drawn as text, never as markup). */
+  function drawAlly(a, now) {
+    if (a.fainted && (!a.act || a.act.t > 0.5)) return;
+    const f = { look: a.look };
+    const pose = a.act ? { anim: "idle", frame: 0, act: a.act.kind, t: Math.min(7, Math.floor(a.act.t * 8)) / 8, eyes: "open" }
+      : a.moving ? animAt(a.look, "walk", now) : animAt(a.look, "idle", now, 2);
+    const img = creatureFrame(`ally:${a.id}`, f, 0, pose);
+    const shadow = art.get("fx/shadow_m.png");
+    ctx.save();
+    ctx.translate(Math.round(a.x), Math.round(a.y));
+    const k = BODY();
+    if (k !== 1) ctx.scale(k, k);
+    if (shadow) ctx.drawImage(shadow, -Math.round(shadow.width / 2), -Math.floor(shadow.height / 2));
+    if (a.face < 0) ctx.scale(-1, 1);
+    if (a.asking) ctx.globalAlpha = 0.75; // (answering a question: their world waits)
+    if (img) drawLiving(ctx, img, a.look, now);
+    ctx.restore();
+    ctx.font = "8px Pixelify Sans, monospace";
+    ctx.textAlign = "center";
+    ctx.fillStyle = "rgba(20, 12, 40, .7)";
+    const label = String(a.username || "").slice(0, 16);
+    ctx.fillText(label, Math.round(a.x) + 1, Math.round(a.y) - 47);
+    ctx.fillStyle = "#e8f6ff";
+    ctx.fillText(label, Math.round(a.x), Math.round(a.y) - 48);
+    // a small health bar under the name
+    const w = 20, pct = Math.max(0, Math.min(1, a.hp / Math.max(1, a.max)));
+    ctx.fillStyle = "rgba(20, 12, 40, .7)";
+    ctx.fillRect(Math.round(a.x) - w / 2 - 1, Math.round(a.y) - 45, w + 2, 4);
+    ctx.fillStyle = pct > 0.2 ? "#7dffb0" : "#ff6a6a";
+    ctx.fillRect(Math.round(a.x) - w / 2, Math.round(a.y) - 44, Math.round(w * pct), 2);
+    ctx.textAlign = "start";
+  }
+  /** The boss's danger zones: red and pulsing while they warn, a flash as they land. */
+  function drawZones(now) {
+    for (const z of v.zones || []) {
+      const warn = !z.landed;
+      const a = warn ? 0.14 + 0.22 * z.warnT + 0.08 * Math.sin(now / 70) : Math.max(0, 0.45 - (z.t - z.warn) * 0.9);
+      if (a <= 0.01) continue;
+      ctx.save();
+      ctx.fillStyle = `rgba(229, 72, 77, ${a})`;
+      ctx.strokeStyle = `rgba(255, 120, 120, ${Math.min(1, a * 2.2)})`;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      if (z.kind === "circle") ctx.arc(z.x, z.y, z.r, 0, Math.PI * 2);
+      else if (z.kind === "safe") { ctx.rect(drawn.x - 32, drawn.y - 32, viewport.w + 64, viewport.h + 64); ctx.arc(z.x, z.y, z.r, 0, Math.PI * 2, true); }
+      else if (z.kind === "cone") { const ang = Math.atan2(z.dy, z.dx); ctx.moveTo(z.x, z.y); ctx.arc(z.x, z.y, z.r, ang - z.half, ang + z.half); ctx.closePath(); }
+      else if (z.kind === "line") { ctx.translate(z.x, z.y); ctx.rotate(Math.atan2(z.dy, z.dx)); ctx.rect(0, -z.w / 2, z.len, z.w); }
+      else if (z.kind === "ring") {
+        const k = warn ? 0 : Math.max(0, Math.min(1, (z.t - z.warn) / 0.8)), r = z.r0 + (z.r1 - z.r0) * k;
+        const gap = z.gap ? z.gap / Math.max(r, 1) / 2 : 0;
+        if (warn) { ctx.arc(z.x, z.y, z.r1, z.gapAt + gap, z.gapAt - gap + Math.PI * 2); ctx.arc(z.x, z.y, z.r0, z.gapAt - gap + Math.PI * 2, z.gapAt + gap, true); }
+        else { ctx.lineWidth = 6; ctx.strokeStyle = `rgba(229, 72, 77, ${Math.min(1, a * 2)})`; ctx.arc(z.x, z.y, r, z.gapAt + gap, z.gapAt - gap + Math.PI * 2); ctx.stroke(); ctx.restore(); continue; }
+      } else if (z.kind === "sweep") {
+        const k = warn ? 0 : Math.max(0, Math.min(1, (z.t - z.warn) / 0.8)), ang = z.a0 + z.turn * k;
+        if (warn) { ctx.moveTo(z.x, z.y); ctx.arc(z.x, z.y, z.len, Math.min(z.a0, z.a0 + z.turn), Math.max(z.a0, z.a0 + z.turn)); ctx.closePath(); ctx.globalAlpha = 0.5; }
+        else { ctx.translate(z.x, z.y); ctx.rotate(ang); ctx.rect(0, -z.w / 2, z.len, z.w); }
+      }
+      ctx.fill("evenodd");
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
   function drawCreature(side, now) {
+    if (RAID && side === "foe") { drawBoss(now); return; }
     const c = v[side];
     const i = v.index[side];
     const f = team(side)[i];
@@ -1314,7 +1425,8 @@ export function runLiveBattle(setup, vocab) {
   function paintKeys() {
     for (const m of moveEls) m.btn.querySelector(".lb-key").innerHTML = keyLabel(m.place);
     for (const [i, btn] of quizButtons.entries()) btn.querySelector(".lb-key").innerHTML = keyLabel(PLACES[i]);
-    const help = NET ? t("Walk, aim and use your moves as in any battle. When either of you attacks, you both get a question: the first right answer wins.")
+    const help = RAID ? t("Walk, aim and use your moves together. Every right answer hits the boss. Step out of the red zones; if one catches you, a right answer takes half the hit.")
+      : NET ? t("Walk, aim and use your moves as in any battle. When either of you attacks, you both get a question: the first right answer wins.")
       : AIMING ? (device === "touch" ? t("Drag on the arena to move; a second finger aims. Tap a move to use it, answer, then tap where to fire.")
       : device === "pad" ? t("Left stick: walk. Right stick: aim. The buttons use your moves; after a right answer, any of them fires.")
         : t("Walk with W A S D or the arrow keys; the mouse aims. Moves: U I J K (or 1 2 3 4). After a right answer, click where to fire (or press Space)."))
@@ -1333,7 +1445,8 @@ export function runLiveBattle(setup, vocab) {
   function showQuiz(quiz) {
     quizShown = quiz;
     const q = quiz.q;
-    const m = moveById(quiz.move);
+    const boss = RAID && bossMove(quiz.move);
+    const m = boss ? { ...boss, name: t(boss.name), icon: "move_attack" } : moveById(quiz.move);
     const box = $(".lb-quiz");
     box.innerHTML = "";
     // Who is attacking, at the top (the owner: "when answering it should show who is attacking, the player or the
@@ -1352,14 +1465,17 @@ export function runLiveBattle(setup, vocab) {
     </div>`);
     panel.querySelector(".lbq-move").innerHTML = icon(moveIcon(m), 16);
     const moveText = h(`<span class="lbq-move-text"></span>`);
-    moveText.textContent = moveText.title = quiz.side === "foe" ? t("Dodge {0}: answer before your rival", m.name) : m.name;
+    moveText.textContent = moveText.title = quiz.side === "foe" ? (RAID ? t("Dodge {0}: answer right for half the hit", m.name) : t("Dodge {0}: answer before your rival", m.name)) : m.name;
     panel.querySelector(".lbq-move").append(moveText);
-    const fighterNow = view(b)[attacker];
+    const fighterNow = viewNow()[attacker];
     const whoName = ($(`.lb-card.${attacker} .lb-who`)?.textContent || "").trim() || t("Your rival");
     panel.querySelector(".lbq-who").textContent = attacker === "me" ? (quiz.version === "heavy" ? t("You attack: heavy") : t("You attack")) : t("{0} attacks: defend!", whoName);
-    panel.querySelector(".lbq-why").textContent = attacker === "me" ? t("Answer right to hit.") : t("Answer right first to take half the damage.");
+    panel.querySelector(".lbq-why").textContent = attacker === "me" ? t("Answer right to hit.") : RAID ? t("Answer right to take half the damage.") : t("Answer right first to take half the damage.");
     const pic = panel.querySelector(".lbq-pic");
-    if (fighterNow && fighterNow.look) composeCreature(fighterNow.look, { eyes: "open", mouth: attacker === "me" ? "smile" : "open" }).then((frame) => {
+    if (RAID && attacker === "foe") { // the boss, from its own picture
+      const fr = bossFrame(fighterNow, performance.now());
+      if (fr) { const g = pic.getContext("2d"); g.imageSmoothingEnabled = false; g.drawImage(fr.img, fr.sx, 0, fr.size, fr.size, 0, 0, FRAME, FRAME); }
+    } else if (fighterNow && fighterNow.look) composeCreature(fighterNow.look, { eyes: "open", mouth: attacker === "me" ? "smile" : "open" }).then((frame) => {
       if (!frame || !pic.isConnected) return;
       const ctx = pic.getContext("2d");
       ctx.imageSmoothingEnabled = false;
@@ -1435,6 +1551,7 @@ export function runLiveBattle(setup, vocab) {
   /** The question is over (answered, or out of time): show how it went, then carry on. */
   /** Who the rival is, for "... answered quicker": its owner's name in a friend, gym or rental battle, else the creature. */
   function rivalName() {
+    if (RAID) return bossName() || t("The boss");
     if (setup.rival && setup.rival.name) return setup.rival.name;
     const f = team("foe")[v.index.foe];
     return (f && f.name) || whose("foe");
@@ -1585,10 +1702,19 @@ export function runLiveBattle(setup, vocab) {
           const f = team(ev.side)[ev.index];
           warmUp(ev.side, ev.index);
           banner(f && f.name ? t("{0} steps in!", f.name) : t("{0} steps in!", whose(ev.side)));
-          if (ev.side === "me") { v = view(b); buildMoves(); }
+          if (ev.side === "me") { v = viewNow(); buildMoves(); }
           break;
         }
         case "end": setTimeout(end, 900); break;
+        // a raid (raidlive.js): the boss's own moves, its zones landing, players leaving, out, or back
+        case "boss-move": { const m = bossMove(ev.move); if (m) banner(t("{0}: {1}", bossName() || t("The boss"), t(m.name)), 1100); sfx("surprise"); break; }
+        case "zone": play("burst", (bossMove(ev.move) || {}).element || "dusk", x, y); shake = Math.max(shake, 0.12); break;
+        case "down": if (ev.player === (v.raid && (v.raid.players.find((p) => p.me) || {}).id)) banner(t("Your team is out. Cheer the others on!"), 2200); break;
+        case "left": case "back": {
+          const who = (v.raid && v.raid.players.find((p) => p.id === ev.player)) || null;
+          if (who && who.username) banner(ev.kind === "left" ? t("{0} left the raid", who.username) : t("{0} is back", who.username), 1600);
+          break;
+        }
         default: break;
       }
     }
@@ -1874,7 +2000,8 @@ export function runLiveBattle(setup, vocab) {
     if (quizShown) return; // (a question waiting to come up never does if the player leaves: nothing is marked)
     if (!NET) pausedBy++; // (against a person the battle carries on while the box is up)
     held.clear();
-    const go = NET ? await pauseBox(t("Leave the battle?"), t("Leaving a ranked battle counts as a loss. The answers you gave still count for your words."))
+    const go = RAID ? await pauseBox(t("Leave the raid?"), t("The others fight on without you. The answers you gave still count for your words."))
+      : NET ? await pauseBox(t("Leave the battle?"), t("Leaving a ranked battle counts as a loss. The answers you gave still count for your words."))
       : await pauseBox(t("Leave the battle?"), t("The battle ends here, with no reward and nothing lost. The answers you gave still count for your words."));
     if (!NET) pausedBy--;
     if (NET && go && !closed && !b.over) NET.quit(); // (ranked: leaving is a loss, told to the other player and the server)
@@ -1893,7 +2020,7 @@ export function runLiveBattle(setup, vocab) {
     if (closed || $(".lb-end").innerHTML) return;
     releasePad(); // the end card's buttons are moved between with the D-pad, as anywhere
     releasePad = () => {};
-    const result = battleResult(b);
+    const result = NET && NET.result ? NET.result() : battleResult(b);
     const pay = finishBattle(game, { ...result, wellKnown: graduated }); // its XP: the words made well known
     saveGame();
     announce({ type: "battle", xp: pay.xp, tier: result.won ? "lucky" : "common" });
@@ -1915,14 +2042,15 @@ export function runLiveBattle(setup, vocab) {
       ...gymLines(pay.gym),
     ].filter(Boolean);
     const box = $(".lb-end");
-    const card = h(`<div class="lb-end-card"><h2>${result.won ? "You won!" : "You lost this one"}</h2><div class="lb-end-lines"></div>
+    const card = h(`<div class="lb-end-card"><h2>${RAID ? (result.won ? t("Raid won!") : t("The boss got away")) : result.won ? "You won!" : "You lost this one"}</h2><div class="lb-end-lines"></div>
       <div class="lb-end-buttons"><button type="button" class="primary" id="lb-again">Battle again</button><button type="button" id="lb-done">Done</button></div></div>`);
     for (const line of lines) { const p = document.createElement("div"); p.innerHTML = line; card.querySelector(".lb-end-lines").append(p); } // numbers and fixed text only
     box.append(card);
     box.hidden = false;
     card.querySelector("#lb-done").onclick = close;
     card.querySelector("#lb-again").onclick = () => { close(); (setup.again || openBattleMenu)(); };
-    card.querySelector("#lb-again").focus({ preventScroll: true });
+    if (RAID) card.querySelector("#lb-again").hidden = true; // (another raid is gathered from the raid's own panel)
+    (RAID ? card.querySelector("#lb-done") : card.querySelector("#lb-again")).focus({ preventScroll: true });
     if (NET) NET.finish(result.won, card.querySelector(".lb-end-lines"));
   }
 
@@ -1990,7 +2118,7 @@ export function runLiveBattle(setup, vocab) {
     const dt = last ? Math.min(0.05, (now - last) / 1000) : 0;
     last = now;
     // (both creatures too: a first picture of each, so neither pops in after the arena shows)
-    if (!arenaIn) arenaIn = (artReady(arenaFiles) && ["me", "foe"].every((side) => [...frames].some(([k, f]) => f && k.startsWith(`${side}|`)))) || now - arenaAsked > HOLD_MS;
+    if (!arenaIn) arenaIn = (artReady(arenaFiles) && (RAID ? ["me"] : ["me", "foe"]).every((side) => [...frames].some(([k, f]) => f && k.startsWith(`${side}|`)))) || now - arenaAsked > HOLD_MS;
     if (!paused() && (arenaIn || NET) && (now >= holdUntil || (NET && NET.guest))) {
       if (pending) { show(pending); pending = null; }
       holdTick(performance.now());
@@ -2002,7 +2130,7 @@ export function runLiveBattle(setup, vocab) {
       else if (!b.quiz && quizShown) settle(events, null); // the time ran out
       else show(events);
     }
-    v = view(b);
+    v = viewNow();
     if (target && Math.hypot(v.me.x - target.x, v.me.y - target.y) < 5 && !pointer) target = null;
     if (!b.quiz && !b.aiming && !paused()) moveCamera(dt);
     // a mouse button or finger held on the arena: what is under it changes as the camera follows, so it keeps steering
@@ -2048,15 +2176,21 @@ export function runLiveBattle(setup, vocab) {
   }
 
   if (NET) NET.attach({
-    banner: () => banner(t("Waiting for {0}…", rivalName()), 1400),
-    close: () => { if (closed) return; toast(t("The connection to {0} was lost. A dropped connection changes no points (only someone who keeps vanishing mid-battle loses them).", rivalName())); saveGame(); close(); },
+    banner: () => banner(RAID ? t("Waiting for the raid…") : t("Waiting for {0}…", rivalName()), 1400),
+    close: () => {
+      if (closed) return;
+      toast(RAID ? t("The connection to the raid was lost. Your answers still count for your words.")
+        : t("The connection to {0} was lost. A dropped connection changes no points (only someone who keeps vanishing mid-battle loses them).", rivalName()));
+      saveGame();
+      close();
+    },
   });
   warmUp("me", 0);
-  warmUp("foe", 0);
+  if (!RAID) warmUp("foe", 0);
   buildMoves();
   paintHud();
   fit();
-  v = view(b);
+  v = viewNow();
   moveCamera(0);
   banner(t("Go!"), 900);
   requestAnimationFrame(frame);

@@ -19,7 +19,7 @@
 
 import * as LB from "./livebattle.js";
 import * as battlemap from "./battlemap.js";
-import { matchup } from "./data.js";
+import { BOSSES, matchup } from "./data.js";
 import { RAID_TIME_S, RAID_BOSSES, WARN_S, bossDamage, bossGap, bossMove, dropped, nextBossMove, raidBoss, rejoined } from "./raid.js";
 
 export const LAG_S = 0.5;           // a player on another device: a little longer to answer (their verdict travels)
@@ -85,7 +85,7 @@ function addFighter(b, p, i) {
 }
 /** The stand-in for the boss in a player's own battle (never moves by itself, never attacks there). */
 function standIn(boss) {
-  return { name: boss.id, type: boss.type, max: boss.max, hp: boss.hp, atk: boss.atk, def: boss.def, spd: boss.spd, moves: ["tackle"], look: { species: null } };
+  return { name: (BOSSES.find((x) => x.id === boss.id) || {}).name || boss.id, type: boss.type, max: boss.max, hp: boss.hp, atk: boss.atk, def: boss.def, spd: boss.spd, moves: ["tackle"], look: { species: null } };
 }
 /** Where player i starts: round the two sides' starts, alternately, a little apart. */
 function startFor(b, inst, i) {
@@ -329,15 +329,16 @@ export function step(b, dt) {
     const ev = tag(LB.step(p.inst, h), p.id);
     const taken = before - s.hp;
     if (taken > 0) { boss.hp = Math.max(0, boss.hp - taken); boss.hurt = { t: 0 }; }
-    if (b.autoAnswer && p.inst.quiz && !p.inst.quiz.asked) { p.inst.quiz.asked = true; p.autoAt = b.time + b.autoAnswer.delay; }
-    if (b.autoAnswer && p.inst.quiz && b.time >= p.autoAt) ev.push(...tag(LB.answer(p.inst, b.rand() < b.autoAnswer.right ? p.inst.quiz.q.answer : null), p.id));
+    const robot = b.autoAnswer && (p.auto || p.id !== b.me);
+    if (robot && p.inst.quiz && !p.inst.quiz.asked) { p.inst.quiz.asked = true; p.autoAt = b.time + b.autoAnswer.delay; }
+    if (robot && p.inst.quiz && b.time >= p.autoAt) ev.push(...tag(LB.answer(p.inst, b.rand() < b.autoAnswer.right ? p.inst.quiz.q.answer : null), p.id));
     syncQuiz(b, p, ev);
     keepApart(b, p);
     events.push(...ev.filter((e) => e.kind !== "end"));
     if (p.inst.over && !p.inst.won && !p.down) { p.down = true; events.push({ kind: "down", player: p.id }); }
     if (boss.hp <= 0) break;
   }
-  if (b.autoAnswer) for (const p of b.players) if (p.dodge && !p.dodge.auto) { p.dodge.auto = true; p.dodge.timeLeft = Math.min(p.dodge.timeLeft, b.autoAnswer.delay + 0.01); if (b.rand() < b.autoAnswer.right) events.push(...settleDodge(b, p, true, p.dodge.q.answer)); }
+  if (b.autoAnswer) for (const p of b.players) if (p.dodge && !p.dodge.auto && (p.auto || p.id !== b.me)) { p.dodge.auto = true; p.dodge.timeLeft = Math.min(p.dodge.timeLeft, b.autoAnswer.delay + 0.01); if (b.rand() < b.autoAnswer.right) events.push(...settleDodge(b, p, true, p.dodge.q.answer)); }
   if (boss.hurt && (boss.hurt.t += h) > 0.3) boss.hurt = null;
   b.rage = boss.hp <= boss.max * 0.5;
   if (boss.hp <= 0) end(b, true, events);
