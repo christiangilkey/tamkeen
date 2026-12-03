@@ -1,0 +1,20 @@
+<!doctype html>
+<!-- Tamkeen's panel beside Disney+'s player (prototype "disney_plus"): the same page as prime.html, data-site="disney".
+     (class "embed": shown inside another website, so the shared screens never put up their own dialogs here, such as
+     lexicon/seen.js's dictionary offer: the word popup offers the dictionaries) -->
+<html lang="en" data-theme="dark" class="embed" data-site="disney">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Tamkeen</title>
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/media.css">
+  <link rel="stylesheet" href="css/ext.css">
+</head>
+<body>
+  <div id="tk" class="tk"></div>
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+  <script type="module" src="js/ext/prime-panel.js"></script>
+</body>
+</html>

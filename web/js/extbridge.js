@@ -97,13 +97,22 @@ export function cleanDevice(d) {
   return { lookup_mode: x.lookup_mode === "quick" ? "quick" : "detailed", word_pause: x.word_pause !== false };
 }
 
-/** A word saved in Netflix or in Prime Video (`service: "prime"`), as it waits for the web app. A Prime Video
- * word has no title in the library (the light way: Prime Video titles aren't kept): it carries where it came
- * from (`source`, "Prime Video · The Show · S1:E3") and goes to the Vocab with that. */
+/** A word saved in Netflix, in Prime Video (`service: "prime"`) or in Disney+ (`service: "disney"`), as it waits
+ * for the web app. A Prime Video or Disney+ word has no title in the library (the light way: their titles aren't
+ * kept): it carries where it came from (`source`, "Prime Video · The Show · S1:E3") and goes to the Vocab with that. */
 export function cleanWord(w) {
   if (!plain(w)) return null;
   const uid = /^[\w-]{8,64}$/.test(String(w.uid ?? "")) ? String(w.uid) : "";
   const word = text(w.text, 200);
+  if (w.service === "disney") {
+    if (!uid || !word) return null;
+    const did = String(w.title_id ?? "").trim();
+    return {
+      uid, service: "disney", title_id: /^[A-Za-z0-9-]{8,64}$/.test(did) ? did : "", text: word, sentence: text(w.sentence, 2000),
+      meaning: text(w.meaning, 1000), notes: text(w.notes, 2000), translation: text(w.translation, 2000),
+      language: code(w.language), source: text(w.source, 300) || "Disney+", created_at: stamp(w.created_at),
+    };
+  }
   if (w.service === "prime") {
     if (!uid || !word) return null;
     const pid = String(w.prime_id ?? "").trim();
@@ -247,6 +256,12 @@ export function savedWord({ netflixId, def = null, word, lang, sentence, start, 
  * title's name for the Vocab (primevideo.js primeSource). */
 export function savedPrimeWord({ primeId = "", def = null, word, lang, sentence, source }, now = Date.now(), uid = wordUid(now)) {
   return cleanWord({ uid, service: "prime", prime_id: primeId, ...vocabFromDefinition(def, word, lang), sentence,
+    language: lang, source, created_at: now });
+}
+
+/** A word saved from the subtitle line Disney+ showed (prototype disney_plus); `source`: disneyplus.js disneySource. */
+export function savedDisneyWord({ titleId = "", def = null, word, lang, sentence, source }, now = Date.now(), uid = wordUid(now)) {
+  return cleanWord({ uid, service: "disney", title_id: titleId, ...vocabFromDefinition(def, word, lang), sentence,
     language: lang, source, created_at: now });
 }
 

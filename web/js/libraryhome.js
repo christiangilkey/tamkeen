@@ -33,7 +33,7 @@ export function ringOf(kind, { platform = "", aiKey = false, stt = {}, netflix =
 }
 
 /**
- * How much Prime Video is used (it counts towards Movies/TV's bubble), from the words saved there (Prime Video titles aren't kept in the Library: the light
+ * How much Prime Video (and Disney+) is used (it counts towards Movies/TV's bubble), from the words saved there (Prime Video titles aren't kept in the Library: the light
  * way, primevideo.js): {items: the titles words came from, recent: those with a word saved in the last RECENT_DAYS}.
  * A card's source reads "Prime Video · The Show · S1:E3" (primevideo.js primeSource); `created_at` is in seconds.
  */
@@ -42,7 +42,7 @@ export function primeUse(cards = [], now = Date.now()) {
   const since = now / 1000 - RECENT_DAYS * 86400;
   for (const c of Array.isArray(cards) ? cards : []) {
     const src = String((c && (c.episode_title || c.source)) || "");
-    if (!/^Prime Video( · |$)/.test(src)) continue;
+    if (!/^(?:Prime Video|Disney\+)( · |$)/.test(src)) continue; // (Disney+ too, prototype disney_plus: the same light way)
     const title = src.split(" · ")[1] || "";
     all.add(title);
     if (Number(c.created_at) >= since) lately.add(title);

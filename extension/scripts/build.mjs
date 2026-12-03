@@ -14,7 +14,8 @@
 //
 // FOR TESTS ONLY (never for a release): --test-netflix http://127.0.0.1:PORT makes a local stand-in
 // count as Netflix, --test-subs HOST serves its subtitle files, --test-webapp http://127.0.0.1:PORT/app/
-// is the web app, --test-prime http://127.0.0.1:PORT a local stand-in for Prime Video's player page. The
+// is the web app, --test-prime http://127.0.0.1:PORT a local stand-in for Prime Video's player page,
+// --test-disney http://127.0.0.1:PORT one for Disney+'s (granted at once, as if Allow had been pressed). The
 // manifest and config then name those too.
 import { execFileSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
@@ -31,12 +32,12 @@ const LAYERS = [join(ext, "src"), join(root, "mobile", "src"), join(root, "web")
 const args = process.argv.slice(2);
 const opt = (name) => { const i = args.indexOf(`--${name}`); return i >= 0 ? args[i + 1] : undefined; };
 const out = opt("out") || join(ext, "build");
-const test = { netflix: opt("test-netflix"), subs: opt("test-subs"), webapp: opt("test-webapp"), prime: opt("test-prime") };
+const test = { netflix: opt("test-netflix"), subs: opt("test-subs"), webapp: opt("test-webapp"), prime: opt("test-prime"), disney: opt("test-disney") };
 const local = (u) => /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?(\/|$)/.test(String(u || ""));
 for (const [k, v] of Object.entries(test)) {
   if (v && !(k === "subs" ? /^(127\.0\.0\.1|localhost)$/.test(v) : local(v))) throw new Error(`--test-${k} must be a local address (tests only): ${v}`);
 }
-const testing = !!(test.netflix || test.subs || test.webapp || test.prime);
+const testing = !!(test.netflix || test.subs || test.webapp || test.prime || test.disney);
 
 let version = opt("version") || process.env.APP_VERSION || "";
 if (!version) {
@@ -52,11 +53,14 @@ const PROD = {
   subtitleHosts: "(^|\\.)nflxvideo\\.net$",
   subtitleUrls: ["https://*.nflxvideo.net/*"],
   webApp: "https://learntamkeen.com/app/", // (the web app at its own address, under the site's front page; the old github.io one still works too)
+  // Disney+ (prototype "disney_plus"): an optional permission, asked for on disney-setup.html (background.js followDisney).
+  disneyOrigins: ["https://www.disneyplus.com/*", "https://disneyplus.com/*"],
 };
 const config = { ...PROD, version, test: testing };
 if (test.netflix) { config.netflixBase = test.netflix.replace(/\/+$/, ""); config.netflixHosts = [new URL(test.netflix).hostname]; }
 if (test.subs) { config.subtitleHosts = `^${test.subs.replace(/\./g, "\\.")}$`; config.subtitleUrls = [`http://${test.subs}/*`]; }
 if (test.webapp) config.webApp = test.webapp.endsWith("/") ? test.webapp : `${test.webapp}/`;
+if (test.disney) config.disneyOrigins = [`${new URL(test.disney).origin.replace(/:d+$/, "")}/*`];
 
 // ---------- files ----------
 function find(rel) {
@@ -90,7 +94,8 @@ rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
 
 // The pages and scripts of the extension itself; the app's look, fonts, translations and icons.
-for (const rel of ["panel.html", "prime.html", "css/ext.css", "content/netflix.js", "content/netflix-main.js", "content/webapp.js", "content/prime.js"]) copy(rel);
+for (const rel of ["panel.html", "prime.html", "disney.html", "disney-setup.html", "css/ext.css", "content/netflix.js", "content/netflix-main.js",
+  "content/webapp.js", "content/prime.js", "content/disney.js"]) copy(rel);
 copy("css/app.css");
 copy("css/media.css"); // (the word popup's pause switch and the quick/detailed switch)
 copy("fonts");
@@ -98,14 +103,15 @@ copy("i18n");
 copy("icons", join(ext, "icons"));
 // The scripts that run inside Netflix's pages (plain scripts, shared with the computer's Netflix windows).
 for (const rel of ["js/netflix-common.js", "js/netflix-player.js", "js/netflix-browser.js", "js/netflix-pad.js"]) copy(rel);
-// The script that reads Prime Video's screen (subtitle line, title), in its pages (plain script too).
+// The scripts that read Prime Video's and Disney+'s screens (subtitle line, title), in their pages (plain scripts too).
 copy("js/prime-common.js");
+copy("js/disney-common.js");
 // Word lists and dictionaries' code are loaded by name at times (import(`./wordlists/${lang}.js`)).
 copy("js/lexicon");
 copy("js/wordlists");
 // Every module the background part, the subtitle bar and the web app's part load.
 const bridge = closure(["js/extbridge.js"]);
-for (const rel of closure(["background.js", "js/ext/panel.js", "js/ext/prime-panel.js", "js/extbridge.js"])) copy(rel);
+for (const rel of closure(["background.js", "js/ext/panel.js", "js/ext/prime-panel.js", "js/ext/disney-setup.js", "js/extbridge.js"])) copy(rel);
 
 writeFileSync(join(out, "js", "ext", "config.js"),
   `// Made by extension/scripts/build.mjs.${testing ? " A TEST BUILD: it treats local stand-ins as Netflix." : ""}\nexport const CONFIG = ${JSON.stringify(config, null, 2)};\n`);
@@ -131,10 +137,16 @@ if (testing) {
     add(manifest.content_scripts[3].matches, pattern);
     add(manifest.web_accessible_resources[2].matches, pattern);
   }
+  if (test.disney) { // (granted at install, as Allow on disney-setup.html would: web_accessible_resources[3])
+    const pattern = config.disneyOrigins[0];
+    add(manifest.host_permissions, pattern);
+    add(manifest.web_accessible_resources[3].matches, pattern);
+  }
   if (test.webapp) {
     const u = new URL(config.webApp);
     add(manifest.content_scripts[2].matches, `${u.protocol}//${u.hostname}${u.pathname}*`);
     add(manifest.web_accessible_resources[1].matches, `${u.protocol}//${u.hostname}/*`);
+    add(manifest.web_accessible_resources[4].matches, `${u.protocol}//${u.hostname}/*`);
   }
 }
 writeFileSync(join(out, "manifest.json"), JSON.stringify(manifest, null, 2) + "\n");

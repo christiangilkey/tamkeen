@@ -1,0 +1,25 @@
+<!-- Sample markup in the shape of Disney+'s web player (written for Tamkeen's tests from the class names Firefox's
+     own Picture-in-Picture reads, browser/extensions/pictureinpicture/video-wrappers/disneyplus.js; nothing here
+     comes from Disney's site): the player element around a <video>, the top bar with the title and the episode
+     line, and the subtitle overlay with one element per line. -->
+<div class="btm-media-player">
+  <disney-web-player>
+    <video class="tk-sample-video" playsinline></video>
+    <div class="controls__header">
+      <div class="title-field body-copy"><span>بيت الأحلام</span></div>
+      <div class="subtitle-field"><span>S1:E3 العودة</span></div>
+    </div>
+    <div class="TimedTextOverlay">
+      <div class="hive-subtitle-renderer-wrapper">
+        <div class="hive-subtitle-renderer-cue-positioning-box">
+          <div class="hive-subtitle-renderer-cue-window">
+            <div class="hive-subtitle-renderer-cue">
+              <span class="hive-subtitle-renderer-line">- مرحبا يا صديقي،</span>
+              <span class="hive-subtitle-renderer-line">كيف حالك اليوم؟ [موسيقى]</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </disney-web-player>
+</div>

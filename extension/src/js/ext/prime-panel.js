@@ -7,6 +7,8 @@
 //   - nothing here controls Amazon's player: no play, pause, seek or subtitle choice (the popup has no play
 //     buttons and doesn't pause the video; a word can be tapped in the watched lines after its line has
 //     gone). Subtitles are turned on in Prime Video's own menu; the panel says so while there are none.
+// The same panel beside Disney+'s player (disney.html, <html data-site="disney">: prototype "disney_plus", the
+// same light way); SITES says what differs.
 import { esc, h, toast } from "../app.js";
 import { known, loadSettings, settings } from "../store.js";
 import { startTranslating, t } from "../i18n.js";
@@ -20,11 +22,31 @@ import { lookupToggle } from "../components/lookupmode.js";
 import { getDefinition } from "../define-service.js";
 import { markWord } from "../definer.js";
 import { languageName } from "../netflix.js";
-import { SEEN_LIST, WORD_KEY, savedPrimeWord } from "../extbridge.js";
+import { SEEN_LIST, WORD_KEY, savedDisneyWord, savedPrimeWord } from "../extbridge.js";
 import { seenWords } from "../lexicon/seen.js";
 import { PRIME_NAME, lineWithWords, primeSource, watchedLines } from "../primevideo.js";
+import { DISNEY_NAME, disneySource } from "../disneyplus.js";
 import { applySettings, flash as flashIn, followSettings, pagePort, savedFoot, transcriptWords, wordsHtml as wordsOf } from "./common.js";
 import { CONFIG } from "./config.js";
+
+// What differs between the services the panel sits beside.
+const SITES = {
+  prime: {
+    name: PRIME_NAME, source: primeSource,
+    save: (id, rest) => savedPrimeWord({ primeId: id, ...rest }),
+    turnOn: (lang) => t("Turn on {0} subtitles in Prime Video's subtitle menu: the line on screen shows here as words you can tap.", lang),
+    notThese: (lang) => t("These subtitles don't look like {0}. Choose {0} in Prime Video's subtitle menu if it has them.", lang),
+    pictures: () => t("These subtitles show as pictures, so Tamkeen can't read their words. Choose other subtitles in Prime Video's menu."),
+  },
+  disney: {
+    name: DISNEY_NAME, source: disneySource,
+    save: (id, rest) => savedDisneyWord({ titleId: id, ...rest }),
+    turnOn: (lang) => t("Turn on {0} subtitles in Disney+'s subtitle menu: the line on screen shows here as words you can tap.", lang),
+    notThese: (lang) => t("These subtitles don't look like {0}. Choose {0} in Disney+'s subtitle menu if it has them.", lang),
+    pictures: () => t("These subtitles show as pictures, so Tamkeen can't read their words. Choose other subtitles in Disney+'s menu."),
+  },
+};
+const SITE = SITES[document.documentElement.dataset.site] || SITES.prime;
 
 const page = pagePort();
 const send = page.send;
@@ -89,8 +111,8 @@ const bubble = createWordBubble($("#side-pop"), {
   onSettings: () => window.open(`${CONFIG.webApp}#/settings?s=words`, "_blank", "noopener"),
   onSave: async (def) => {
     const tg = target;
-    const w = savedPrimeWord({ primeId: S.id, def, word: tg.text, lang: S.lang, sentence: sentenceText(tg.si, tg.sj),
-      source: primeSource(S.title, S.episode) });
+    const w = SITE.save(S.id, { def, word: tg.text, lang: S.lang, sentence: sentenceText(tg.si, tg.sj),
+      source: SITE.source(S.title, S.episode) });
     if (!w) { toast("Couldn't save this word.", { error: true }); throw new Error("not saved"); }
     await chrome.storage.local.set({ [WORD_KEY + w.uid]: w });
     savedHere.add(wordKey(tg.i, tg.j));
@@ -112,7 +134,7 @@ function contextFor(i, j) {
     si, sj, word,
     ctx: { word, lang: S.lang, marked: markWord(texts.slice(si, sj + 1), i - si, j - si, S.lang),
       before: prev ? sentenceText(prev[0], prev[1]) : "", after: next ? sentenceText(next[0], next[1]) : "",
-      podcast: PRIME_NAME, episode: primeSource(S.title, S.episode).replace(/^Prime Video · ?/, ""), phrase: isPhrase(i, j) },
+      podcast: SITE.name, episode: SITE.source(S.title, S.episode).slice(SITE.name.length).replace(/^ · /, ""), phrase: isPhrase(i, j) },
   };
 }
 
@@ -123,12 +145,19 @@ function defineAt(i, anchor, j = i) {
   if (!isLanguage(S.lang)) { flash(t("Tamkeen can't look up words in these subtitles.")); return; }
   const c = contextFor(i, j);
   target = { i, j, si: c.si, sj: c.sj, text: c.word };
-  if (colours) colours.markSeen(i, j); // (looked up: seen, as in the web app)
+  lookedUp(i, j); // (looked up: seen, as in the web app)
   bubble.show(anchor, c.ctx, { docked: true, saved: savedHere.has(wordKey(i, j)) });
 }
 
 // Words never seen before are purple, as in the web app (lexicon/seen.js; the web app hands over its list).
 let colours = null;
+/** Words i..j were looked up: seen. Before the language's dictionaries are here (the first word tapped, which
+ * offers them) they can't be told apart yet: marked as soon as they can (as in the Netflix bar, panel.js). */
+const waiting = [];
+function lookedUp(i, j) {
+  if (colours && colours.range(i, j).length) colours.markSeen(i, j);
+  else waiting.push([i, j]);
+}
 function watchColours() {
   if (colours) { colours.close(); colours = null; }
   if (!S.n || !isLanguage(S.lang)) return;
@@ -138,6 +167,7 @@ function watchColours() {
   const view = colours = seenWords({ tokens: S.texts, lang: S.lang, els });
   view.onPaint = () => {
     if (colours !== view) return;
+    for (const [a, b] of waiting.splice(0)) lookedUp(a, b); // (tapped before the dictionaries were here)
     const now = Array.from(nowEl.querySelectorAll(".w"));
     if (now.length) view.paint(now, Number(now[0].dataset.i));
   };
@@ -167,6 +197,7 @@ async function drawLines() {
   const W = await transcriptWords(seen, lang);
   if (at !== S.redraw) return; // a newer line came meanwhile
   const keepOpen = bubble.open;
+  if (lang !== S.lang) waiting.length = 0; // (another language: the words' places mean nothing now)
   S.lang = lang;
   S.lines = seen;
   Object.assign(S, W);
@@ -224,11 +255,11 @@ function paintNotes() {
     lines.push(t("Open Tamkeen once, so the extension knows the language you're learning and how you look words up."));
     action = "open";
   } else if (S.image) {
-    lines.push(t("These subtitles show as pictures, so Tamkeen can't read their words. Choose other subtitles in Prime Video's menu."));
+    lines.push(SITE.pictures());
   } else if (!S.seen.lines.length) {
-    lines.push(t("Turn on {0} subtitles in Prime Video's subtitle menu: the line on screen shows here as words you can tap.", languageName(learning)));
+    lines.push(SITE.turnOn(languageName(learning)));
   } else if (S.mismatch) {
-    lines.push(t("These subtitles don't look like {0}. Choose {0} in Prime Video's subtitle menu if it has them.", languageName(learning)));
+    lines.push(SITE.notThese(languageName(learning)));
   }
   const key = lines.join("\n") + action;
   if (key === lastNotes) return;
@@ -248,7 +279,7 @@ function paintNotes() {
 }
 
 function paintName() {
-  root.querySelector(".nf-name").textContent = S.title || PRIME_NAME;
+  root.querySelector(".nf-name").textContent = S.title || SITE.name;
   root.querySelector(".nf-sub").textContent = S.title ? S.episode : "";
 }
 
@@ -260,11 +291,12 @@ let drawing = 0;
 function onPage(m) {
   if (m.type !== "screen") return;
   const title = String(m.title || "").slice(0, 200), episode = String(m.episode || "").slice(0, 200);
-  const id = String(m.id || "").slice(0, 40);
+  const id = String(m.id || "").slice(0, 64);
   if ((id && id !== S.id) || (title && S.title && title !== S.title) || (episode && S.episode && episode !== S.episode)) {
     // Another title or episode: its own lines (nothing of the last one is kept).
     S.seen = watchedLines();
     savedHere.clear();
+    waiting.length = 0;
     if (bubble.open) bubble.hide();
   }
   if (id) S.id = id;

@@ -201,6 +201,32 @@ chrome.action.onClicked.addListener(async () => {
   chrome.tabs.create({ url });
 });
 
+// ---------- Disney+ (prototype "disney_plus": the light way, as for Prime Video) ----------
+// disneyplus.com is an optional permission (manifest.json optional_host_permissions): nobody is asked for it
+// unless they press Allow on disney-setup.html (linked from the web app's Movies/TV notes while the prototype is
+// on). Once it is given, the panel's scripts are added to Disney+'s pages; taken back, they are removed.
+const DISNEY_SCRIPTS = ["js/prime-common.js", "js/disney-common.js", "content/disney.js", "content/prime.js"];
+let disneyBusy = Promise.resolve();
+function followDisney() {
+  disneyBusy = disneyBusy.then(async () => {
+    if (!chrome.scripting || !chrome.permissions || !CONFIG.disneyOrigins) return;
+    const on = await chrome.permissions.contains({ origins: CONFIG.disneyOrigins }).catch(() => false);
+    const have = await chrome.scripting.getRegisteredContentScripts({ ids: ["disney"] }).catch(() => []);
+    if (on && !have.length) {
+      await chrome.scripting.registerContentScripts([{ id: "disney", matches: CONFIG.disneyOrigins, js: DISNEY_SCRIPTS,
+        runAt: "document_idle", allFrames: false }]).catch((e) => console.warn("Tamkeen: Disney+", e));
+    } else if (!on && have.length) {
+      await chrome.scripting.unregisterContentScripts({ ids: ["disney"] }).catch(() => {});
+    }
+  }).catch(() => {});
+  return disneyBusy;
+}
+if (chrome.permissions) {
+  chrome.permissions.onAdded.addListener(followDisney);
+  chrome.permissions.onRemoved.addListener(followDisney);
+}
+followDisney();
+
 chrome.runtime.onInstalled.addListener((d) => {
   // Once, after it is added: the web app, which hands the extension its settings (and says so).
   if (d.reason === "install") chrome.tabs.create({ url: CONFIG.webApp });

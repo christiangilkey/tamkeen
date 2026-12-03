@@ -1,0 +1,29 @@
+<!doctype html>
+<!-- Disney+ with the Tamkeen extension (prototype "disney_plus"): the one page that asks the browser to let the
+     extension into disneyplus.com (an optional permission, so nobody else is ever asked). The web app's Movies/TV
+     notes link here (content/webapp.js gives the web app this page's address). js/ext/disney-setup.js. -->
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Tamkeen on Disney+</title>
+  <link rel="stylesheet" href="css/app.css">
+  <style>
+    body { display: flex; justify-content: center; padding: var(--s-48) var(--s-16); }
+    main { max-width: 520px; width: 100%; text-align: center; }
+    main h1 { font-size: var(--fs-26); line-height: var(--lh-head); margin: 0 0 var(--s-16); }
+    main p { margin: 0 0 var(--s-16); line-height: var(--lh-text); }
+    .row { justify-content: center; gap: var(--s-12); flex-wrap: wrap; margin-top: var(--s-24); }
+  </style>
+</head>
+<body>
+  <main id="main" aria-live="polite">
+    <h1>Tamkeen on Disney+</h1>
+    <p id="say"></p>
+    <p class="small muted" id="how"></p>
+    <div class="row" id="row"></div>
+  </main>
+  <script type="module" src="js/ext/disney-setup.js"></script>
+</body>
+</html>

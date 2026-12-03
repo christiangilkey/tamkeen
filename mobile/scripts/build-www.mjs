@@ -114,6 +114,8 @@ const SHARED = [
   "js/extbridge.js",
   "js/prime-common.js",
   "js/primevideo.js",
+  "js/disney-common.js",
+  "js/disneyplus.js",
   "js/components/addonlink.js",
   "js/youtube-browser.js",
   "js/cardtext.js",

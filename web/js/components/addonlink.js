@@ -7,11 +7,15 @@
 //     In a browser that already has it: that it is there, and "Open Prime Video".
 //   - On a phone: a plain note that it works on a computer in Chrome or Edge (phones can't add it, and
 //     Prime Video only plays in Amazon's own app there).
+//   - Prototype "disney_plus": a line on Disney+ (the same light way) and, in a browser with the extension, a
+//     button to its page that allows it onto disneyplus.com (disneyplus.js disneySetupLink).
 import { h } from "../app.js";
 import { icon } from "../icons.js";
 import { uiLanguage, t } from "../i18n.js";
 import { extensionHere, extensionLink, extensionStore, storeButtonText } from "../netflix.js";
 import { PRIME, primeNote } from "../primevideo.js";
+import { disneyNote, disneySetupLink } from "../disneyplus.js";
+import { feature } from "../prototype.js";
 
 const PHONE_REASONS = ["web-phone", "android", "iphone"];
 
@@ -26,6 +30,12 @@ export function addOnBox(phone, { compact = false } = {}) {
   // (styled inline: no new rules in the shared app.css for two small boxes)
   const box = h(`<div class="addon-box" style="margin-top:${compact ? 8 : 14}px"><p class="small${compact ? " muted" : ""} addon-note" style="margin:0 0 8px"></p></div>`);
   box.querySelector(".addon-note").textContent = primeNote(phone);
+  const disney = feature("disney_plus");
+  if (disney) {
+    const p = h(`<p class="small${compact ? " muted" : ""} addon-disney" style="margin:0 0 8px"></p>`);
+    p.textContent = disneyNote(phone);
+    box.append(p);
+  }
   if (phone) return box;
   const row = h(`<div class="row addon-row" style="gap:10px;align-items:center;flex-wrap:wrap"></div>`);
   if (extensionHere()) {
@@ -34,6 +44,19 @@ export function addOnBox(phone, { compact = false } = {}) {
     const open = h(`<a class="btn" target="_blank" rel="noopener">${icon("film", 16)} Open Prime Video</a>`);
     open.href = PRIME;
     row.append(here, open);
+    if (disney) {
+      const setup = disneySetupLink();
+      if (setup) {
+        const allow = h(`<a class="btn" target="_blank" rel="noopener">${icon("film", 16)} <span></span></a>`);
+        allow.querySelector("span").textContent = t("Use it on Disney+");
+        allow.href = setup;
+        row.append(allow);
+      } else {
+        const old = h(`<span class="small muted"></span>`);
+        old.textContent = t("Update the Tamkeen extension to use it on Disney+.");
+        row.append(old);
+      }
+    }
   } else {
     const store = extensionStore(navigator.userAgent);
     const get = store.url

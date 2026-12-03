@@ -114,16 +114,17 @@ async function takePending({ words, titles, seen = [], unseen = [] }) {
     const done = imported();
     let added = 0;
     let fromPrime = 0;
+    let fromDisney = 0;
     for (const w of words) {
       if (done.has(w.uid)) { kept.words.push(w.uid); continue; }
-      if (w.service === "prime") { // (Prime Video: a word with where it came from; no title in the library)
+      if (w.service === "prime" || w.service === "disney") { // (Prime Video, Disney+: a word with where it came from; no title in the library)
         try {
           voiced.push(await api("/vocab", { method: "POST", body: { text: w.text, sentence: w.sentence, source: w.source,
             language: w.language, meaning: w.meaning, notes: w.notes, translation: w.translation } }));
           done.add(w.uid);
           kept.words.push(w.uid);
-          fromPrime++;
-        } catch (err) { console.warn("Couldn't keep a word saved in Prime Video:", err); }
+          if (w.service === "disney") fromDisney++; else fromPrime++;
+        } catch (err) { console.warn(`Couldn't keep a word saved in ${w.service === "disney" ? "Disney+" : "Prime Video"}:`, err); }
         continue;
       }
       try {
@@ -154,7 +155,9 @@ async function takePending({ words, titles, seen = [], unseen = [] }) {
     else if (added > 1) toast(`${added} words you saved in Netflix are now in your Vocab`);
     if (fromPrime === 1) toast("1 word you saved in Prime Video is now in your Vocab");
     else if (fromPrime > 1) toast(`${fromPrime} words you saved in Prime Video are now in your Vocab`);
-    if (added || fromPrime || kept.titles.length) refresh();
+    if (fromDisney === 1) toast("1 word you saved in Disney+ is now in your Vocab");
+    else if (fromDisney > 1) toast(`${fromDisney} words you saved in Disney+ are now in your Vocab`);
+    if (added || fromPrime || fromDisney || kept.titles.length) refresh();
     // Each word's voice: Azure says the word and its sentence, kept with the card (Settings → Card voices).
     if (voiced.length) {
       import("./voiceplay.js").then(({ voiceNewCard }) => {

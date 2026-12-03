@@ -11982,3 +11982,35 @@ against the fake Netflix in a real Edge.
   line says where it stops); the Disney+ yes/no; store publishing as before. Not done: dual subtitles (a second line in
   your own language): with partial hydration only the chosen track has an address, so it would mean switching Netflix's
   subtitles back and forth: worth a real-Netflix look first.
+
+## Disney+ in the browser extension, the light way: prototype `disney_plus` (2026-12-03)
+
+The owner answered "A" (main chat, 2026-12-03): Disney+ the light way, as for Prime Video, as a prototype.
+- **What it does.** A panel beside Disney+'s player shows the subtitle line on screen as words to tap, the lines watched,
+  the word popup and Save (to the Vocab as "Disney+ · The Show · S1:E3 · Name"), new words purple. It only READS the
+  screen: never controls Disney's player, changes nothing on its page, downloads nothing (checked in disney-e2e.mjs).
+- **Reading the screen:** web/js/disney-common.js (`__tamkeenDisneyLib`, after prime-common.js for its text helpers):
+  lines `.hive-subtitle-renderer-line` (newer player), `.dss-subtitle-renderer-line` (older), else the
+  `.shaka-text-container` box (outside the US), as Firefox's own Picture-in-Picture reads them; looser `[class*=…]`
+  matches after; open shadow roots of `disney-web-player` are looked into. Title: `.title-field` / `.subtitle-field`,
+  else the tab's name ("Watch X | Disney+"). Ids from /play/<id> or /video/<id>. **Never checked against the real
+  site** (no sign-in): the selectors may need a tweak on the owner's first real try.
+- **Nobody else is asked anything.** disneyplus.com is an `optional_host_permissions` entry, not in host_permissions or
+  the manifest's content scripts; the only new permission is "scripting" (no warning, so an update switches no one's
+  extension off). The web app's Movies/TV notes (addonlink.js, addsheet.js, homemap.js, behind `feature("disney_plus")`)
+  link to the extension's own page disney-setup.html (its address comes from content/webapp.js as
+  `data-tamkeen-disney`; `disneyplus.js disneySetupLink` accepts only an extension address). Allow there → the browser
+  asks once → background.js `followDisney` registers the scripts (js/prime-common.js, js/disney-common.js,
+  content/disney.js, content/prime.js) on disneyplus.com; "Stop" gives the permission back and they're removed.
+- **Shared with Prime Video:** content/prime.js serves both (content/disney.js sets `__tamkeenScreenSite`: lib, panel
+  disney.html, top 84 / bottom 128); js/ext/prime-panel.js serves both (`<html data-site="disney">`, SITES table).
+  Words: extbridge.js `savedDisneyWord` / `cleanWord` service "disney" with `title_id`; web-extension.js takes them
+  like Prime Video's (its own toast); libraryhome.js `primeUse` counts Disney+ words toward Movies/TV. Fixed on the way:
+  a word tapped in the Prime/Disney panel before the dictionaries arrived is now marked seen once they do (as Netflix's).
+- **Tests:** tests/js/disneyplus.test.mjs (10: reading the three player shapes, title, ids, saved words, the manifest's
+  optional-only permission, the setup link); `node extension/test/disney-e2e.mjs` (16/16 in Edge against
+  fake-disney.mjs; the test build grants the stand-in at install, as Allow would). The new t() strings aren't extracted
+  yet (English until the release's i18n pass).
+- **To release:** set `released: true`; then CHANGELOG/whatsnew/whatis-special lines, the extension's name and store
+  listing ("…& Disney+"?), and privacy.html (the optional Disney+ permission, "scripting"); the owner's real-Disney+ try
+  first.

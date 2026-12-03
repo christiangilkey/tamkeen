@@ -15,6 +15,7 @@ import { settingsHref } from "../fixes.js";
 import { openModal } from "./modal.js";
 import { extensionLink, unavailableText } from "../netflix.js";
 import { primeNote } from "../primevideo.js";
+import { disneyNote } from "../disneyplus.js";
 import { arrange, bubbleSizes, extentOf, layoutBubbles, linksOf, overlaps, physicsStep, relax, setHomes } from "../libraryhome.js";
 import { feature } from "../prototype.js";
 
@@ -49,6 +50,11 @@ function explainRing(ring, name, href) {
       const prime = h(`<p></p>`);
       prime.textContent = primeNote(["web-phone", "android", "iphone"].includes(ring.reason));
       say.after(prime);
+      if (feature("disney_plus")) { // (prototype: Disney+ the same light way)
+        const disney = h(`<p></p>`);
+        disney.textContent = disneyNote(["web-phone", "android", "iphone"].includes(ring.reason));
+        prime.after(disney);
+      }
     }
     if (ring.reason === "web-computer") {
       go.textContent = t("Get the Tamkeen extension");

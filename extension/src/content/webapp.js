@@ -2,7 +2,8 @@
 // The extension can't read the web app's library or settings itself (each website's storage is kept
 // apart), so this part of it, which runs beside the web app's page, passes them over
 // (web/js/extbridge.js explains the messages; mobile/src/js/web-extension.js is the web app's side):
-//   - it marks the page (data-tamkeen-extension on <html>), so the web app knows the extension is here;
+//   - it marks the page (data-tamkeen-extension on <html>), so the web app knows the extension is here (and
+//     data-tamkeen-disney: where its page for allowing it onto Disney+ is);
 //   - the web app gives it the settings for looking words up; they are kept in chrome.storage.local;
 //   - it gives the web app the words saved and titles watched in Netflix, and forgets each once the
 //     web app has said it kept it;
@@ -13,6 +14,8 @@
   if (window.top !== window || window.__tamkeenExtWebApp) return;
   window.__tamkeenExtWebApp = true;
   document.documentElement.dataset.tamkeenExtension = chrome.runtime.getManifest().version;
+  // (prototype "disney_plus": the extension's page that allows it onto Disney+, which the web app's Movies/TV notes link to)
+  document.documentElement.dataset.tamkeenDisney = chrome.runtime.getURL("disney-setup.html");
 
   import(chrome.runtime.getURL("js/extbridge.js")).then(start).catch(function (e) { console.warn("Tamkeen extension:", e); });
 

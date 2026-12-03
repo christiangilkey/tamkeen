@@ -16,6 +16,7 @@ import { openModal } from "./modal.js";
 import { audiobookStep } from "./audiobooksheet.js";
 import { addOnBox, onPhone } from "./addonlink.js";
 import { primeNote } from "../primevideo.js";
+import { disneyNote } from "../disneyplus.js";
 import { feature } from "../prototype.js";
 
 const WAYS = [
@@ -218,6 +219,7 @@ export function openAddSheet({ pickFile, addAudiobookFiles, start = "" }) {
         get.href = extensionLink(navigator.userAgent, uiLanguage());
         box.append(note, get, h(`<p class="small muted aw-note">Once it is added, reload this page and choose Netflix again.</p>`));
         if (prime) { const p = h(`<p class="small muted aw-note"></p>`); p.textContent = primeNote(false); box.append(p); }
+        if (feature("disney_plus")) { const p = h(`<p class="small muted aw-note"></p>`); p.textContent = disneyNote(false); box.append(p); } // (prototype)
         return;
       }
       const { title, lines } = unavailableText(reason);

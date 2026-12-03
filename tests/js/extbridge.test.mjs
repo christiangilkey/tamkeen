@@ -165,7 +165,10 @@ test("the extension's build for the Chrome Web Store: its zip, the install page 
     assert.equal(m.browser_specific_settings, undefined);
     assert.deepEqual(m.background, { service_worker: "background.js", type: "module" });
     assert.ok(m.description.length <= 132, "the store's summary is at most 132 characters");
-    assert.deepEqual(m.permissions, ["storage", "unlimitedStorage", "webRequest"]);
+    // ("scripting" for Disney+, prototype disney_plus: it adds no warning, so an update switches nobody's extension off;
+    // disneyplus.com itself is only an optional permission, asked for when the viewer presses Allow)
+    assert.deepEqual(m.permissions, ["storage", "unlimitedStorage", "webRequest", "scripting"]);
+    assert.deepEqual(m.optional_host_permissions, ["https://www.disneyplus.com/*", "https://disneyplus.com/*"]);
     assert.ok(m.icons["16"] && m.icons["32"] && m.icons["48"] && m.icons["128"]);
     assert.ok(fromZip(readFileSync(storeZip), "js/ext/panel.js"), "the extension's own files are in it");
     // The zip on the install page keeps Firefox's parts.

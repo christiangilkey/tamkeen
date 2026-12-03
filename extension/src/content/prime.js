@@ -7,15 +7,18 @@
 // is the panel's own box, in a closed shadow root), and never downloads anything. The frame and this
 // script talk over a private MessageChannel opened with a one-time token, as for Netflix.
 // Like every script inside someone else's website it uses no innerHTML.
+// The same script serves Disney+ (prototype "disney_plus", the same light way): content/disney.js, run just
+// before it there, names Disney's reading rules (js/disney-common.js) and its panel (disney.html).
 (function () {
   if (window.top !== window || window.__tamkeenExtPrime) return;
   window.__tamkeenExtPrime = true;
-  var lib = window.__tamkeenPrimeLib;
+  var site = window.__tamkeenScreenSite || { lib: window.__tamkeenPrimeLib, panel: "prime.html", top: 76, bottom: 112 };
+  var lib = site.lib;
   if (!lib) return; // (it runs only on the addresses the manifest names)
-  var PANEL = chrome.runtime.getURL("prime.html");
+  var PANEL = chrome.runtime.getURL(site.panel);
   var EXT_ORIGIN = new URL(PANEL).origin;
   // The panel's box: at the right edge, clear of the player's own buttons at the top and the bottom.
-  var TOP = 76, BOTTOM = 112;
+  var TOP = site.top, BOTTOM = site.bottom;
 
   var overlay = null; // {host, frame, port}
   var width = 0;
