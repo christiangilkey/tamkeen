@@ -209,6 +209,9 @@ const PATHS = {
     <path d="M15.5 8.5V6a2.4 2.4 0 0 0-2.4-2.4H6A2.4 2.4 0 0 0 3.6 6v7.1A2.4 2.4 0 0 0 6 15.5h2.5"/>`,
   // two arrows, down and up: either one leads to the other (Add words: the word and its meaning)
   swap: `<path d="M8 4v16M8 20l-3.5-3.5M8 20l3.5-3.5M16 20V4M16 4l-3.5 3.5M16 4l3.5 3.5"/>`,
+  // six dots, two by three: a handle to drag a row by (My files' folders)
+  grip: `<circle class="solid" cx="9" cy="6" r="1.4"/><circle class="solid" cx="15" cy="6" r="1.4"/><circle class="solid" cx="9" cy="12" r="1.4"/>
+    <circle class="solid" cx="15" cy="12" r="1.4"/><circle class="solid" cx="9" cy="18" r="1.4"/><circle class="solid" cx="15" cy="18" r="1.4"/>`,
 };
 
 export const ICON_NAMES = Object.keys(PATHS);

@@ -13,3 +13,6 @@ f5952222	Le PDF ou le fichier Word d'un professeur, et les MP3 qui vont avec
 8baa718c	Déposez pour l'ajouter à Mes fichiers
 44091528	Vos propres vidéos et fichiers audio, ou une leçon : un PDF ou un fichier Word avec ses MP3.
 86995b1f	Déposez ici des vidéos, de l'audio, ou le PDF ou le fichier Word d'une leçon.
+cc2b0beb	{0} : position {1} sur {2}
+7597e0ab	Déplacer « {0} » : faites-le glisser ou utilisez les touches fléchées
+6d3b0bca	Faites glisser pour changer l'ordre

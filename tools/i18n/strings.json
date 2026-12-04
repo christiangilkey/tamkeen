@@ -42365,6 +42365,21 @@
   "f": "web/js/components/myfiles.js"
  },
  {
+  "id": "cc2b0beb",
+  "k": "{0}: place {1} of {2}",
+  "f": "web/js/components/myfiles.js"
+ },
+ {
+  "id": "7597e0ab",
+  "k": "Move “{0}”: drag it, or use the arrow keys",
+  "f": "web/js/components/myfiles.js"
+ },
+ {
+  "id": "6d3b0bca",
+  "k": "Drag to change the order",
+  "f": "web/js/components/myfiles.js"
+ },
+ {
   "id": "e03a880e",
   "k": "Nothing in this folder yet. Add something with the + button, or use Move on anything in My files.",
   "f": "web/js/pages/library.js"

@@ -1613,7 +1613,7 @@ export async function render(view, { feedId: routeFeed, query }) {
     box.hidden = n.size < 2 && !favOf; // (one kind only: nothing to choose between)
     if (!here.length) {
       if (open) listEl.append(h(`<div class="empty">Nothing in this folder yet. Add something with the + button, or use Move on anything in My files.</div>`));
-      else if (!items.length) {
+      else if (!items.length && !folders.length) { // (folders of their own but nothing in them yet: the folders show)
         listEl.append(emptyState({ key: "files", icon: "list", empty: "Add videos, audio and lesson files of your own with the + button below." }));
         showListEmpty(true);
       }

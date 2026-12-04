@@ -13,3 +13,6 @@ f5952222	El PDF o el archivo de Word de un profesor, y los MP3 que lo acompañan
 8baa718c	Suelta para añadirlo a Mis archivos
 44091528	Vídeos y audios tuyos, o una lección: un PDF o un archivo de Word con sus MP3.
 86995b1f	Suelta aquí vídeos, audios o el PDF o archivo de Word de una lección.
+cc2b0beb	{0}: puesto {1} de {2}
+7597e0ab	Mover «{0}»: arrástrala o usa las teclas de flecha
+6d3b0bca	Arrastra para cambiar el orden

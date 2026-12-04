@@ -13,3 +13,6 @@ f5952222	O PDF ou arquivo do Word de um professor, e os MP3 que vêm com ele
 8baa718c	Solte para adicionar a Meus arquivos
 44091528	Vídeos e áudios seus, ou uma lição: um PDF ou arquivo do Word com seus MP3.
 86995b1f	Solte aqui vídeos, áudios ou o PDF ou arquivo do Word de uma lição.
+cc2b0beb	{0}: posição {1} de {2}
+7597e0ab	Mover “{0}”: arraste-a ou use as teclas de seta
+6d3b0bca	Arraste para mudar a ordem

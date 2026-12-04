@@ -13,3 +13,6 @@ f5952222	El PDF o el fitxer de Word d'un professor, i els MP3 que l'acompanyen
 8baa718c	Deixa-ho anar per afegir-ho a Els meus fitxers
 44091528	Vídeos i àudios teus, o una lliçó: un PDF o un fitxer de Word amb els seus MP3.
 86995b1f	Deixa anar aquí vídeos, àudios, o el PDF o fitxer de Word d'una lliçó.
+cc2b0beb	{0}: posició {1} de {2}
+7597e0ab	Mou «{0}»: arrossega'l o fes servir les tecles de fletxa
+6d3b0bca	Arrossega per canviar l'ordre

@@ -33,7 +33,9 @@ MINE = {"folders": {"folderaa": folder("folderaa", "Unit 3", 10), "folderbb": fo
         "places": {"e1111": {"folder": "folderaa", "updated": 20}, "lesson:abc123": {"folder": "folderbb", "updated": 21}}}
 THEIRS = {"folders": {"folderaa": folder("folderaa", "Unit three", 30), "folderbb": {"id": "folderbb", "gone": 40, "updated": 40},
                       "bad": {"id": "x", "name": "?"}},
-          "places": {"e1111": {"folder": "", "updated": 25}, "e2222": {"folder": "folderaa", "updated": 26}, "bad key!": {}}}
+          "places": {"e1111": {"folder": "", "updated": 25}, "e2222": {"folder": "folderaa", "updated": 26}, "bad key!": {}},
+          "order": {"folderaa": {"pos": 2.5, "updated": 31}, "folderbb": {"pos": 1, "updated": 39}, "nothere1": {"pos": 1},
+                    "folderzz": {"pos": "x"}}}
 
 
 def test_each_folder_and_place_merges_on_its_own():
@@ -44,9 +46,12 @@ def test_each_folder_and_place_merges_on_its_own():
     assert out["places"]["e2222"]["folder"] == "folderaa"
     assert "lesson:abc123" not in out["places"], "what was in a deleted folder goes back to the top level"
     assert "bad" not in out["folders"] and "bad key!" not in out["places"]
+    assert out["order"] == {"folderaa": {"pos": 2.5, "updated": 31.0}}, "a deleted or unknown folder's spot is dropped"
+    mine_moved = {**MINE, "order": {"folderaa": {"pos": 7, "updated": 35}}}
+    assert filefolders.merge_state(mine_moved, THEIRS, now=100)["order"]["folderaa"]["pos"] == 7, "dragged last wins"
     gone_later = filefolders.merge_state(out, {}, now=40 + (filefolders.GONE_DAYS + 1) * 86400)
     assert "folderbb" not in gone_later["folders"], "deletions are forgotten after GONE_DAYS"
-    assert filefolders.clean_state("not json") == {"folders": {}, "places": {}}
+    assert filefolders.clean_state("not json") == {"folders": {}, "places": {}, "order": {}}
 
 
 def test_the_merge_agrees_with_the_phones(tmp_path):

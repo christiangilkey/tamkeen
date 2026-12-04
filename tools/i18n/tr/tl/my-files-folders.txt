@@ -13,3 +13,6 @@ f5952222	PDF o Word file ng guro, at ang mga MP3 na kasama nito
 8baa718c	Bitawan para idagdag sa Mga file ko
 44091528	Sarili mong mga video at audio, o isang aralin: PDF o Word file kasama ang mga MP3 nito.
 86995b1f	Bitawan dito ang mga video, audio, o PDF o Word file ng isang aralin.
+cc2b0beb	{0}: ika-{1} sa {2}
+7597e0ab	Ilipat ang “{0}”: i-drag ito, o gamitin ang mga arrow key
+6d3b0bca	I-drag para baguhin ang pagkakasunod

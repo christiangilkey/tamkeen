@@ -13,3 +13,6 @@ f5952222	PDF o Word nga file sa magtutudlo, ug ang mga MP3 nga kauban niini
 8baa718c	Ihulog aron idugang sa Akong mga file
 44091528	Imong kaugalingong mga video ug audio, o usa ka leksyon: PDF o Word nga file uban ang mga MP3 niini.
 86995b1f	Ihulog dinhi ang mga video, audio, o PDF o Word nga file sa usa ka leksyon.
+cc2b0beb	{0}: ika-{1} sa {2}
+7597e0ab	Ibalhin ang “{0}”: guyora kini, o gamita ang mga arrow key
+6d3b0bca	Guyora aron mausab ang han-ay

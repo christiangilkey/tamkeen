@@ -13,3 +13,6 @@ f5952222	Die PDF- oder Word-Datei einer Lehrkraft und die MP3s, die dazugehören
 8baa718c	Loslassen, um es zu Meine Dateien hinzuzufügen
 44091528	Eigene Videos und Audios oder eine Lektion: eine PDF- oder Word-Datei mit ihren MP3s.
 86995b1f	Videos, Audios oder die PDF- oder Word-Datei einer Lektion hier ablegen.
+cc2b0beb	{0}: Platz {1} von {2}
+7597e0ab	„{0}“ verschieben: ziehen oder die Pfeiltasten nutzen
+6d3b0bca	Ziehen, um die Reihenfolge zu ändern

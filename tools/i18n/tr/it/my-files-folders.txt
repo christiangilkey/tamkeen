@@ -13,3 +13,6 @@ f5952222	Il PDF o il file Word di un insegnante, e gli MP3 che lo accompagnano
 8baa718c	Rilascia per aggiungerlo a I miei file
 44091528	Video e audio tuoi, o una lezione: un PDF o un file Word con i suoi MP3.
 86995b1f	Rilascia qui video, audio, o il PDF o file Word di una lezione.
+cc2b0beb	{0}: posizione {1} di {2}
+7597e0ab	Sposta «{0}»: trascinala o usa i tasti freccia
+6d3b0bca	Trascina per cambiare l'ordine

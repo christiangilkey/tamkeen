@@ -12019,7 +12019,8 @@ The owner answered "A" (main chat, 2026-12-03): Disney+ the light way, as for Pr
 
 The owner, 2026-12-03: "I want the my videos and my audio tabs to be combined inside the my files tab. I want things to be
 able to be separated by folders within that tab". Built with the side chat's picks (decision pictures in the Main Chat's
-notes folder, `my-files-folders/decision-folders.png` B and `decision-mixed.png` A), waiting for the owner's letters.
+notes folder, `my-files-folders/decision-folders.png` B and `decision-mixed.png` A); the owner answered D1 B and D2 A, "and
+they should be drag and dropable to change their order". Small picks 1-7 (`my-files-folders/small-picks/`) not answered yet.
 
 - **With the prototype on:** the My videos and My audio kinds leave the list (KINDS `when`), and their addresses
   (`?show=videos|audio`, `#/feed/<their feed>`) open My files. My files (key still "lessons") becomes a list like Favourites,
@@ -12028,21 +12029,33 @@ notes folder, `my-files-folders/decision-folders.png` B and `decision-mixed.png`
   Share, Delete and live status all work; a lesson's card opens the lesson (`?lesson=<id>`, still lessonPanel, whose Back now
   returns to the list) and its Remove removes the whole lesson. "From your teachers" stays above (lessonPanel `assignedOnly`).
   The Listen button (record) is under the heading.
-- **Folders** (components/myfiles.js): rows at the top (name, how many things, ›), "+ New folder", then "Not in a folder";
+- **Folders** (components/myfiles.js): rows at the top (name, how many things, ›, ⋮⋮ handle), "+ New folder", then "Not in a folder";
   `?folder=<id>` opens one (Back to My files, Rename, Delete the folder). Move: a button on every card and "Move to a folder"
   in the hold menu (itemmenu.js `more`). The + button offers Video file / Audio file / Lesson (and every other way); a file
-  added or dropped while a folder is open goes into it. One level of folders, per language being learned.
+  added or dropped while a folder is open goes into it. One level of folders, per language being learned. Folders with
+  nothing in them show even when My files has no files (the empty page shows only with no folders either).
+- **Dragging folders into your own order** (owner's picks 2026-12-03, `small-picks/decision-drag-1-order.png` "By date added
+  until dragged", `decision-drag-2-how.png` A): folders are listed by the date they were made, oldest first, until the learner
+  drags one; then their order is kept and synced, and a new folder goes at the end. Drag by the ⋮⋮ handle (`dragRows` in
+  myfiles.js: pointer events, so a mouse and a finger; `touch-action: none` on the handle only, so the page still scrolls);
+  with the handle focused, ↑ ↓ move one place, Home / End to the ends (focus comes back after the redraw, a polite live
+  region says the new place). Tapping the rest of the row opens the folder as before. No handles with only one folder.
 - **Kept in the synced setting `file_folders`** = `{folders: {id: {id, name, lang, made, updated} | {id, gone, updated}},
-  places: {item key: {folder, updated}}}`; item key = the episode's uid, or `lesson:<id>`. Each folder and each place merged on
-  its own, changed last wins; a deleted folder is remembered 60 days; deleting never deletes the things (their places are
+  places: {item key: {folder, updated}}, order: {folder id: {pos, updated}}}`; item key = the episode's uid, or `lesson:<id>`.
+  `order` holds a dragged folder's spot (`moveFolder`: the first drag in a language numbers every folder there 1..n, after
+  that only the moved one gets the midpoint between its neighbours, all renumbered when the gap is under 1e-6); folders with
+  no spot (an older device's) come after, by date. Each folder, each place and each spot merged on its own (so a rename on
+  one device and a drag on another both stay), changed last wins; a deleted folder is remembered 60 days; deleting never deletes the things (their places are
   dropped, so they show at the top). Rules: web/js/filefolders.js; twin app/filefolders.py (tests/test_filefolders.py runs both).
   Wired like `lesson_state`: db DEFAULT_SETTINGS, PATCH /settings merges, sync engine snapshot + merge + `_content`, phone
   store DEFAULTS, sync.js payload + merge + `_content` (event `tamkeen:filefolders`), requestSync on save, build-www list.
 - Prototype off: everything as before (checked live).
-- **Not done:** the new strings are English only (not extracted or translated); not tried on a real phone (the phones and the
+- Checked live 2026-12-03 (headless Edge on the desktop server, fresh data folder): mouse and finger drags, the keys, tap to
+  open, a new folder at the end, Arabic at 390px. Strings in all 16 languages.
+- **Not done:** not tried on a real phone (the phones and the
   web app run the same pages/library.js and filefolders.js); the old My files panel's own list is still there for the
-  prototype-off case. Found on the way, not fixed: `lessons` (lesson_state) is missing from `_content` on both the computer
-  and the phones, so a change only to a lesson's answers or questions isn't uploaded until something else changes.
+  prototype-off case. (Found on the way and fixed in a2e1b592e: `lessons`, lesson_state, was missing from `_content` on the computer
+  and the phones.)
 
 ## Your files as real pages (prototype `file_pages`, 2026-12-03; "Uploaded files: real page images" chat)
 

@@ -1,8 +1,9 @@
 """Folders in My files (prototype "my_files_folders", web/js/filefolders.js): the learner's own videos, audio and lesson
-files sorted into folders. Kept in the synced setting `file_folders` = {folders: {id: folder}, places: {item key: place}}.
+files sorted into folders. Kept in the synced setting `file_folders` = {folders: {id: folder}, places: {item key: place},
+order: {folder id: {pos, updated}}} (order = where the learner dragged each folder; see filefolders.js liveFolders).
 
 This file is the computer's twin of filefolders.js cleanState / mergeStates (tests/test_filefolders.py checks they
-agree): each folder and each place merged on its own, the one changed last wins (mine on a tie); a deleted folder is a
+agree): each folder, place and spot in the order merged on its own, the one changed last wins (mine on a tie); a deleted folder is a
 short record {id, gone, updated} kept GONE_DAYS days so another device doesn't bring it back. Deleting a folder never
 deletes what was in it: a place in a folder deleted after it was put there is dropped (the item is at the top level).
 """
@@ -21,6 +22,7 @@ MAX_NAME = 60
 GONE_DAYS = 60
 _ID = re.compile(r"^[A-Za-z0-9_-]{6,40}$")
 _KEY = re.compile(r"^[A-Za-z0-9:_.-]{1,80}$")
+_MAX_POS = 1e12
 
 
 def _num(v: Any) -> float:
@@ -60,14 +62,30 @@ def _place(p: Any) -> dict[str, Any] | None:
     return {"folder": folder, "updated": _num(p.get("updated"))}
 
 
+def _spot(o: Any) -> dict[str, Any] | None:
+    if not isinstance(o, dict):
+        return None
+    v = o.get("pos")
+    if isinstance(v, bool) or v is None or v == "":
+        return None
+    try:
+        pos = float(v)
+    except (TypeError, ValueError):
+        return None
+    if not math.isfinite(pos) or abs(pos) > _MAX_POS:
+        return None
+    return {"pos": pos, "updated": _num(o.get("updated"))}
+
+
 def clean_state(raw: Any) -> dict[str, dict[str, Any]]:
-    """The setting as kept: good folders (the newest MAX_FOLDERS) and places (the newest MAX_PLACES)."""
+    """The setting as kept: good folders (the newest MAX_FOLDERS), places (the newest MAX_PLACES) and the spots of
+    folders that are still there."""
     if isinstance(raw, str):
         try:
             raw = json.loads(raw)
         except json.JSONDecodeError:
             raw = {}
-    out: dict[str, dict[str, Any]] = {"folders": {}, "places": {}}
+    out: dict[str, dict[str, Any]] = {"folders": {}, "places": {}, "order": {}}
     if not isinstance(raw, dict):
         return out
     fs = raw.get("folders")
@@ -90,6 +108,12 @@ def clean_state(raw: Any) -> dict[str, dict[str, Any]]:
     places.sort(key=lambda kc: (-kc[1]["updated"], kc[0]))
     for key, c in places[:MAX_PLACES]:
         out["places"][key] = c
+    order = raw.get("order")
+    for fid, o in sorted(order.items() if isinstance(order, dict) else [], key=lambda kv: str(kv[0])):
+        f = out["folders"].get(fid) if isinstance(fid, str) else None
+        c = _spot(o) if f and not f.get("gone") else None
+        if c is not None:
+            out["order"][fid] = c
     return out
 
 
@@ -97,12 +121,15 @@ def merge_state(mine: Any, theirs: Any, now: float | None = None) -> dict[str, d
     """Two devices' folders as one: each folder and place, the one changed last wins (mine on a tie)."""
     now = time.time() if now is None else now
     a, b = clean_state(mine), clean_state(theirs)
-    folders, places = dict(a["folders"]), dict(a["places"])
+    folders, places, order = dict(a["folders"]), dict(a["places"]), dict(a["order"])
     for fid, f in b["folders"].items():
         if fid not in folders or f["updated"] > folders[fid]["updated"]:
             folders[fid] = f
     for key, p in b["places"].items():
         if key not in places or p["updated"] > places[key]["updated"]:
             places[key] = p
+    for fid, o in b["order"].items():
+        if fid not in order or o["updated"] > order[fid]["updated"]:
+            order[fid] = o
     folders = {k: f for k, f in folders.items() if not (f.get("gone") and now - f["gone"] > GONE_DAYS * 86400)}
-    return clean_state({"folders": folders, "places": places})
+    return clean_state({"folders": folders, "places": places, "order": order})
