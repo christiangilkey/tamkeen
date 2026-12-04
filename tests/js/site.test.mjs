@@ -117,3 +117,48 @@ test("the front page names the 17 languages and keeps its live word and card wor
   const js = read("webapp/site/site.js");
   assert.doesNotMatch(js, /fetch\(|import\(|https?:/); // nothing loaded from elsewhere
 });
+
+test("the old app's worker at the top retires and loads its still-open pages again, the app's on to /app/", async () => {
+  // The owner, 2026-12-04: a page of the app from before its move to /app/, never reloaded, still ran that old build.
+  const handlers = {};
+  const navigated = [];
+  let unregistered = false;
+  const page = (url) => ({ url, navigate: async (to) => { navigated.push(to); } });
+  const self = {
+    addEventListener: (type, fn) => { handlers[type] = fn; },
+    skipWaiting: () => {},
+    registration: { unregister: async () => { unregistered = true; } },
+    clients: { matchAll: async () => [page("https://learntamkeen.com/"), page("https://learntamkeen.com/?share_url=x"),
+      page("https://learntamkeen.com/index.html"), page("https://learntamkeen.com/signin/")] },
+  };
+  vm.runInNewContext(read("webapp/site/sw.js"), { self, URL });
+  let done;
+  handlers.activate({ waitUntil: (p) => { done = p; } });
+  await done;
+  assert.ok(unregistered);
+  assert.deepEqual(navigated, ["https://learntamkeen.com/app/", "https://learntamkeen.com/app/?share_url=x",
+    "https://learntamkeen.com/app/", "https://learntamkeen.com/signin/"]);
+});
+
+test("where the old app's scripts were, a never-reloaded old page is sent on to the current app", () => {
+  // The owner's Mac, 2026-12-04: a Chrome tab at learntamkeen.com/#/ still ran the app from before its move to /app/.
+  const stub = read("webapp/old-app-stub.js");
+  const run = (pathname, hash) => {
+    let to = null;
+    vm.runInNewContext(stub, { location: { pathname, hash, replace: (u) => { to = u; } } });
+    return to;
+  };
+  assert.equal(run("/", "#/vocab"), "/app/#/vocab");
+  assert.equal(run("/", ""), "/app/");
+  assert.equal(run("/app/", "#/vocab"), null); // never from the current app
+  const site = mkdtempSync(join(tmpdir(), "tk-site-"));
+  try {
+    execFileSync(process.execPath, [new URL(here("webapp/publish-site.mjs")).pathname.replace(/^\/([A-Z]:)/, "$1"), site, "--no-push"]);
+    for (const rel of ["app.js", "youtube.js", "pages/review.js", "game/game.js", "version.js"]) {
+      assert.ok(existsSync(join(site, "app", "js", rel)), `app/js/${rel}`);
+      assert.equal(readFileSync(join(site, "js", rel), "utf8"), stub, `js/${rel}`);
+    }
+  } finally {
+    rmSync(site, { recursive: true, force: true });
+  }
+});

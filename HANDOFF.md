@@ -2985,6 +2985,16 @@ docs/app at every release** so the web app matches.
   in Google Cloud before publishing (keep `https://learntamkeen.com/` too). The extension's "open the web app" address
   became `/app/` (extension/scripts/build.mjs; the extension needs rebuilding). The app's Arabic font link was
   root-absolute (`/fonts/…`, broken under /app/ and on github.io): now `../fonts/…`. Tests: tests/js/site.test.mjs.
+  **Old copies after the move (2026-12-04, ships with v0.89.0):** the owner's Mac (Chrome, a tab at learntamkeen.com/#/)
+  still ran the app from before the move ("the old habitat, the old vocab tab and everything") while the site had
+  0.88.0. Tested in a headless Edge against a local copy (old 0.59 site, then today's): anything that loads afresh
+  ends on the current build by every route (/, /app/, old #/ bookmarks; the old root worker asked the network first
+  anyway). The stale copy was a page of the old app never loaded again: the retiring worker only removed itself and
+  left the page running. Now `webapp/site/sw.js` also loads such pages again (an app page at "/" opens /app/), and
+  `webapp/old-app-stub.js` sits at every old script address (`js/…`, written by publish-site.mjs): a never-reloaded
+  old page whose worker is already gone asks for one of those when it opens a screen it hadn't loaded, and lands on
+  /app/ at the same screen. A page that neither has its old worker nor loads another screen stays until reloaded
+  (Cmd+R fixes it). Pages of /app/ builds 0.83–0.85 (before webupdate.js) update on their next load.
   Subscriptions: a plan only, on hold (owner: "hold off… just wanted a structure and some ideas"): Paddle as merchant
   of record, sold on the site, tied to the Google sign-in, cancel from Settings, in-app renewal notices. The old github.io address is kept on purpose (owner's choice): moving the
   tamkeen repo's Pages to the domain would redirect github.io, and GitHub's redirects carry no CORS header, so installed

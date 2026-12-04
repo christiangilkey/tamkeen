@@ -14,7 +14,7 @@
 // site out (for a look, or a test), leaving git alone.
 
 import { execFileSync } from "node:child_process";
-import { cpSync, existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -30,6 +30,14 @@ if (!existsSync(join(app, "index.html"))) throw new Error("No web app build in d
 for (const name of readdirSync(site)) if (name !== ".git") rmSync(join(site, name), { recursive: true, force: true });
 cpSync(join(root, "webapp", "site"), site, { recursive: true }); // the front page, the sign-in page, the old worker's retirement
 cpSync(app, join(site, "app"), { recursive: true });
+// Where the app's scripts were before the move (js/…): a page of the old app still open asks for them when it opens a
+// screen it hadn't loaded yet, and webapp/old-app-stub.js sends it on to the current app (the owner's Mac, 2026-12-04).
+const stub = readFileSync(join(root, "webapp", "old-app-stub.js"));
+for (const rel of readdirSync(join(app, "js"), { recursive: true })) {
+  if (!/\.m?js$/.test(rel)) continue;
+  mkdirSync(dirname(join(site, "js", rel)), { recursive: true });
+  writeFileSync(join(site, "js", rel), stub);
+}
 for (const name of ["privacy.html", "terms.html", "cookies.html", "style.css", "icon.png"]) {
   if (existsSync(join(root, "docs", name))) cpSync(join(root, "docs", name), join(site, name));
 }
