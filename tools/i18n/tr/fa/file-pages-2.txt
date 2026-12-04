@@ -1,0 +1,6 @@
+# Your files as real pages: phone zoom and changing answer spaces (prototype file_pages), 2026-12-03
+eeb742ed	کل صفحه
+7003b3ab	حذف این جای پاسخ
+00fc0fc3	جای پاسخ حذف شد
+6a529a2b	افزودن جای پاسخ
+e93d40a3	جاهای پاسخ

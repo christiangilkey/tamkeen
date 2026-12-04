@@ -7,6 +7,7 @@ import { t } from "../i18n.js";
 import { icon } from "../icons.js";
 import { LESSON_AUDIO_EXT, LESSON_DOC_ACCEPT, isLessonAudio, readLessonFiles } from "../lessonfiles.js";
 import { findQuestions } from "../lessonparse.js";
+import { fieldsOf } from "../pagelayout.js";
 import { feature } from "../prototype.js";
 import { bodyOf, mark, optionLabel, respot, splitItems, tally } from "../lessons.js";
 import { addAudioFiles, addTrack, episodeByUid, passageBlocks, removeLesson, saveLesson, savePassage, trackBlob, trackOfEpisode } from "../lessonstore.js";
@@ -39,6 +40,7 @@ export function lessonView(el, recIn, { roles = { teacher: [] }, back, assigned 
   let slots = [];   // the texts drawn as words, in the page's order (filled while the body is drawn)
   let pages = null; // the file's own pages, when kept on this device (prototype file_pages, pagestore.js)
   let sheet = null; // the pages as drawn (components/pageview.js)
+  let spaceEdit = false; // changing the pages' places to answer ("Answer spaces")
   const modeKey = `pv-mode:${rec.id}`;
   let pageMode = (() => { try { return localStorage.getItem(modeKey) !== "text"; } catch { return true; } })();
   // (a folder pick: Chrome-based windows have one, a phone's file picker doesn't)
@@ -348,14 +350,28 @@ export function lessonView(el, recIn, { roles = { teacher: [] }, back, assigned 
     return sw;
   }
 
-  /** The file as its pages, with their lines as the page's words. */
+  /** The file as its pages, with their lines as the page's words. "Answer spaces" (the owner's 7A, next to the switch:
+   *  22A) changes the places to answer: + Add an answer space, and Done to go back to answering. */
   function paintPages(body) {
-    const row = h(`<div class="lsn-sec lsn-words-sec"><span></span></div>`);
-    row.firstElementChild.replaceWith(modeSwitch());
-    const sw = tapSwitch();
-    if (sw) row.append(sw);
+    const row = h(`<div class="lsn-sec lsn-words-sec pv-row"><span></span></div>`);
+    if (spaceEdit) {
+      const add = h(`<button type="button" class="btn ghost small">${icon("plus", 16)} <span>Add an answer space</span></button>`);
+      const done = h(`<button type="button" class="btn small">Done</button>`);
+      add.onclick = () => { if (sheet) sheet.add(); };
+      done.onclick = () => { spaceEdit = false; paintBody(); };
+      row.firstElementChild.replaceWith(add);
+      row.append(done);
+    } else {
+      row.firstElementChild.replaceWith(modeSwitch());
+      const ed = h(`<button type="button" class="btn ghost small">${icon("edit", 16)} <span>Answer spaces</span></button>`);
+      ed.onclick = () => { spaceEdit = true; paintBody(); };
+      row.append(ed);
+      const sw = tapSwitch();
+      if (sw) row.append(sw);
+    }
     body.append(row);
-    if (rec.questions.length && !pages.some((pg) => (pg.fields || []).length)) { // (a sheet answered on its pages needs no note)
+    const placed = (rec.sheet && rec.sheet.f) || {};
+    if (!spaceEdit && rec.questions.length && !pages.some((pg) => fieldsOf(pg, placed).length)) { // (a sheet answered on its pages needs no note)
       const note = h(`<p class="small muted pv-note"></p>`);
       note.textContent = rec.questions.length === 1 ? t("Answer its question in Text.") : t("Answer its {0} questions in Text.", rec.questions.length);
       body.append(note);
@@ -368,7 +384,14 @@ export function lessonView(el, recIn, { roles = { teacher: [] }, back, assigned 
         if (text) a[id] = text; else delete a[id];
         rec = { ...rec, sheet: { ...(rec.sheet || {}), a } };
         keep(); // (saved on this device and synced like the lesson's other answers; never sent to anyone)
+      },
+      // (the places to answer on a page changed by hand: kept with the answers, so they come back the same)
+      fields: placed,
+      onFields: (n, list) => {
+        rec = { ...rec, sheet: { ...(rec.sheet || {}), f: { ...((rec.sheet && rec.sheet.f) || {}), [n]: list } } };
+        keep();
       } });
+    if (spaceEdit) sheet.edit(true);
     slots = sheet.slots;
     if (words) Promise.resolve(words.paint(slots)).then(() => { if (sheet) sheet.fit(); });
     else sheet.fit();

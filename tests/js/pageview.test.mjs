@@ -3,7 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { cutBlanks, dirOf, findFields, findRules, fitLine, isWordy, joinRuns, keepFields, keepLines, lineText, plainText, runsOf, scanLines, splitWide } from "../../web/js/pagelayout.js";
+import { blockAt, cutBlanks, dirOf, fieldsOf, findFields, findRules, fitLine, isWordy, joinRuns, keepFields, keepLines, lineText, linePitch, moveField, newField, nextFieldId, plainText, runsOf, scanLines, splitWide, zoomFor } from "../../web/js/pagelayout.js";
 import { cleanLesson, cleanSheet } from "../../web/js/lessons.js";
 
 const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), "utf8");
@@ -220,4 +220,48 @@ test("page answers travel with the lessons: a change to them alone changes what 
   // the phones count lesson_state in their "has anything changed" check (sync.js content), as the computer does
   assert.match(read("mobile/src/js/sync.js"), /lessons: cleanLessons\(l\.lessons\)/);
   assert.match(read("app/sync/engine.py"), /content\["lessons"\] = clean_lessons/);
+});
+
+test("answer spaces changed by hand: a page's own list wins, new ones are a line high in the middle, moved and sized on the page", () => {
+  const pg = { n: 2, fields: [{ id: "2.1", kind: "line", x0: 100, x1: 500, y0: 100, y1: 130, lines: 1 }, { id: "2.3", kind: "tick", x0: 10, x1: 30, y0: 10, y1: 25, lines: 1 }],
+    lines: [{ dir: "rtl", size: 20 }, { dir: "rtl", size: 20 }, { dir: "ltr", size: 30 }] };
+  assert.equal(fieldsOf(pg, {}), pg.fields);
+  assert.deepEqual(fieldsOf(pg, { 2: [] }), [], "every place taken off stays taken off");
+  assert.equal(linePitch(pg), 34);
+  assert.equal(nextFieldId(2, pg.fields, [{ id: "2.7" }, { id: "3.9" }]), "2.8");
+  const f = newField(pg, 500, 600, []);
+  assert.deepEqual(f, { id: "2.4", kind: "box", x0: 300, x1: 700, y0: 583, y1: 617, lines: 1, dir: "rtl", own: 1 });
+  assert.equal(newField(pg, 980, 999, []).x1, 1000, "kept on the page");
+  const moved = moveField(f, 500, -900);
+  assert.deepEqual([moved.x0, moved.x1, moved.y0, moved.y1], [600, 1000, 0, 34]);
+  const tall = moveField(f, -100, 68, { size: true, pitch: 34 });
+  assert.deepEqual([tall.x1, tall.y1, tall.lines, tall.ruled], [600, 685, 3, 1], "a taller box takes as many lines as fit");
+  assert.equal(moveField(tall, 0, -68, { size: true, pitch: 34 }).ruled, undefined);
+  assert.equal(moveField(pg.fields[1], 0, 200, { size: true }).lines, 1, "a tick box stays one");
+  assert.equal(moveField(f, -900, -900, { size: true }).x1, 315, "at least a little box");
+});
+
+test("the places changed by hand travel with the answers, cleaned", () => {
+  const f = { "2": [{ id: "2.1", kind: "box", x0: 1, x1: 900, y0: 5, y1: 40, lines: 2, dir: "rtl", ruled: 1, own: 1, extra: "no" },
+    { id: "3.1", kind: "box", x0: 1, x1: 9, y0: 1, y1: 9 }, { id: "2.2", kind: "odd", x0: 50, x1: 40, y0: 1, y1: 9 }], "7": [], bad: [{ id: "1.1" }] };
+  const out = cleanSheet({ a: { "2.1": "جواب" }, f });
+  assert.deepEqual(out, { a: { "2.1": "جواب" }, f: { "2": [{ id: "2.1", kind: "box", x0: 1, x1: 900, y0: 5, y1: 40, lines: 2, dir: "rtl", ruled: 1, own: 1 }], "7": [] } });
+  assert.deepEqual(cleanSheet({ f: { "1": [] } }), { f: { "1": [] } }, "places with no answers yet are kept");
+  assert.equal(cleanSheet({ a: {}, f: {} }), null);
+});
+
+test("a phone's double-tap zooms the block of text there to the screen's width", () => {
+  const L = (x0, x1, y0, y1) => ({ x0, x1, y0, y1, size: y1 - y0 });
+  const lines = [L(100, 900, 50, 70), L(300, 800, 200, 220), L(300, 820, 225, 245), L(300, 700, 250, 270), L(100, 900, 600, 620)];
+  assert.deepEqual(blockAt(lines, 500, 230), { x0: 300, x1: 820, y0: 200, y1: 270 }, "its paragraph, not the lines far above and below");
+  assert.equal(blockAt(lines, 500, 450), null);
+  assert.ok(Math.abs(zoomFor({ x0: 300, x1: 820 }) - 1000 / 560) < 1e-9);
+  assert.equal(zoomFor({ x0: 0, x1: 1000 }), 1.5);
+  assert.equal(zoomFor({ x0: 500, x1: 520 }), 4);
+  assert.equal(zoomFor(null), 2);
+  // phones only (21A); on the whole page a word's popup waits for a second tap (20A); zoomed, at once; a way back (19B)
+  const src = read("web/js/components/pageview.js");
+  assert.match(src, /matchMedia\("\(pointer: coarse\)"\)\.matches\) && Math\.min\(screen\.width, screen\.height\) < 600/);
+  assert.match(src, /if \(!word \|\| zoom > 1\) return;/);
+  assert.match(src, /t\("Whole page"\)/);
 });

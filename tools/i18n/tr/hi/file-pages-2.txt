@@ -1,0 +1,6 @@
+# Your files as real pages: phone zoom and changing answer spaces (prototype file_pages), 2026-12-03
+eeb742ed	पूरा पेज
+7003b3ab	यह उत्तर स्थान हटाएँ
+00fc0fc3	उत्तर स्थान हटाया गया
+6a529a2b	उत्तर स्थान जोड़ें
+e93d40a3	उत्तर स्थान

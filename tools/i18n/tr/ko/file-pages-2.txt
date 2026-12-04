@@ -1,0 +1,6 @@
+# Your files as real pages: phone zoom and changing answer spaces (prototype file_pages), 2026-12-03
+eeb742ed	전체 페이지
+7003b3ab	이 답란 삭제
+00fc0fc3	답란을 삭제했어요
+6a529a2b	답란 추가
+e93d40a3	답란

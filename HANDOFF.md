@@ -12063,8 +12063,8 @@ The owner: "I want to rework how uploading custom files works, I want it to show
 replace all of the text with our clickable readble text". Five decisions went to him through the main chat (pictures in
 the side-session notes, `file-pages/file-pages-decision-1..5.png`); built meanwhile with my picks: **1A** lift the print
 off the page and draw Tamkeen's text in its place, **2B** on a scan, a line the text reader isn't sure of keeps its print
-(still tappable), **4A** pages kept on this device only. Waiting: **3** phones (my pick B: double-tap a paragraph to fill
-the screen; not built, the page fits the width now) and **5** photos of pages as files (my pick A; not built).
+(still tappable), **4A** pages kept on this device only. **3B** (double-tap zoom on phones) is built since; **5** photos
+of pages as files (5A) waits for decision 10 (see "Owner's answers" below).
 
 Everything is behind `feature("file_pages")` (row in `web/js/prototype.js`, `released: false`); with prototype mode off
 nothing is drawn or kept (the line-order fix below is for everyone). No new download or library: PDF.js and Tesseract
@@ -12133,6 +12133,35 @@ were already in the app. No CHANGELOG / whatis-special line yet.
   - Checked live on a made-up Arabic worksheet PDF: 10 spaces found (two ____ lines as one, two drawn lines, an inline
     blank, two tick boxes, three empty cells of a table, a box, the room under the last question); typing and ticking
     saved in `sheet`. Not tried on a scan with answer lines or a real DLI worksheet.
+- **Owner's answers** (2026-12-03): D1-D8 = my picks (1A 2B 3B 4A 5A 6A 7A 8B). Pictures 9-18 (choices built before he
+  saw them: Page first, pages for one PDF only, scroll, line stretch, dashed outline, page ink, one box for several
+  lines, Enter to the next, Text and page answers apart, the questions note) are **unanswered**; my picks differ from
+  what is built on 10 (B: every PDF), 14 (B: pen blue) and 17 (B: one set of answers; its Hand in part needs his own
+  yes). 5A (photos as pages) waits for 10, 8B (print with answers) for 14. The inner choices of 3B and 7A went as
+  pictures 19-25 and he answered all as my picks: 19B 20A 21A 22A 23B 24A 25B. Both are built:
+  - **Phone zoom (3B)** (`pageview.js`, `isPhone()`: a coarse pointer and a screen whose short side is under 600 px, so
+    phones only, 21A): a double-tap zooms the block of text there (`pagelayout.js blockAt`: the line at the tap and the
+    lines that run with it) to the screen's width (`zoomFor`, 1.5-4×) by drawing the pages wider (`.pv-zoomed`,
+    `--pv-zoom`; `--pv-k` follows, so the text stays sharp and the line fitting holds) and scrolling across; the tap's
+    height stays under the finger. Double-tap again or the floating **Whole page** button (`.pv-out`, sticky) goes back
+    (19B). While the whole page shows, a single tap on a word is held 330 ms (`TAP_WAIT`) in a capture listener and
+    then replayed as a click, so a double-tap never opens a popup (20A); zoomed in, taps go straight through. Taps on
+    answer spaces are left alone; `touch-action: manipulation` stops the browser's own double-tap zoom; pinching works.
+  - **Answer spaces by hand (7A)**: an **Answer spaces** button next to the Page / Text switch (22A) turns on editing
+    (`pageView().edit(true)`): each space is an `.pv-edit` box (solid teal; one the student added is dashed with a tint)
+    with a red × (`.pv-del`) and a corner (`.pv-size`); drag to move, drag the corner to size (`pagelayout.js
+    moveField`, listened for on the window so a fast drag still moves; a taller box gets as many lines as fit at its
+    line height, an added one is ruled when it has more than one). **+ Add an answer space** puts a box one line high
+    (`linePitch`) and 40% wide in the middle of the part of the page on screen (23B, `newField`), just a box (24A).
+    × removes at once, its answer too, with an Undo toast that puts both back (25B). **Done** goes back to answering.
+    A page changed by hand keeps its whole list in `sheet.f["<page>"]` (`lessons.js cleanSheet`: kinds, thousandths,
+    150 a page, 200 pages; ids "<page>.<n>", new ones one past the highest so an answer never lands on another space),
+    synced with the answers; `fieldsOf(pg, sheet.f)` picks it over the found ones. Word taps are off while editing.
+  - Checked live (headless Edge, the desktop server on a fresh data folder never signed in): at 1200 px editing showed
+    10 boxes, a new one was added, dragged 120/-60 px, sized to 3 ruled lines, a space with an answer removed and put
+    back by Undo with its answer, Done saved `sheet.f`; at 390 px with touch: a tap on a word opened its popup after
+    0.33 s (closed at 0.12 s), a double-tap zoomed question 1 to 3.2× with no popup, a tap when zoomed opened it at
+    once, Whole page went back. Tests: `tests/js/pageview.test.mjs` (+3). Not tried on real phones.
 
 ## Live raid bosses: up to 8 players against the week's boss (prototype `raid_live`, 2026-12-03, "Raid bosses" chat; NOT released)
 

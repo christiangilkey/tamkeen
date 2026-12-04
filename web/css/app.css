@@ -5374,7 +5374,28 @@ p.version-banner-list { padding-inline-start: var(--s-12); }
 
 /* ---- An added file as its real pages (prototype file_pages, components/pageview.js): the page's picture without its
    print, and its lines laid back as Tamkeen's own text, sized from the page (--pv-k: a thousandth of its height). ---- */
-.pv { display: grid; gap: var(--s-16); }
+.pv { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-16); }
+/* a phone's double-tap zoom (prototype file_pages, the owner's 3B): the pages drawn wider, scrolled across */
+.pv-phone { touch-action: manipulation; }
+.pv-zoomed { overflow-x: auto; overscroll-behavior-x: contain; }
+.pv-zoomed > .pv-page { width: calc(100% * var(--pv-zoom, 1)); }
+.btn.pv-out { position: sticky; bottom: var(--s-16); display: flex; margin: var(--s-12) auto 0; background: var(--surface); box-shadow: var(--shadow-float); }
+.btn.pv-out[hidden] { display: none; }
+/* changing the places to answer (the owner's 7A): drag to move, the corner to size, × to take off */
+.pv-row { flex-wrap: wrap; gap: var(--s-8); }
+.pv-editing .pv-page > .pv-line { pointer-events: none; }
+.pv-edit { position: absolute; box-sizing: border-box; outline: 2px solid var(--teal); outline-offset: -1px; touch-action: none; cursor: move;
+  color: var(--pv-ink, var(--ink)); font-family: var(--ar-font); font-size: calc(var(--pv-k) * var(--pv-pitch, 20) * .6);
+  line-height: calc(var(--pv-k, 1px) * var(--pv-pitch, 20)); overflow: visible; -webkit-user-select: none; user-select: none; }
+.pv-edit.pv-own { outline-style: dashed; background: color-mix(in srgb, var(--teal) 14%, transparent); } /* (the page is paper in both themes) */
+.pv-edit.pv-moving { background: color-mix(in srgb, var(--teal) 22%, transparent); }
+.pv-edit-t { display: block; overflow: hidden; height: 100%; padding: 0 var(--s-4); white-space: pre-wrap; pointer-events: none; }
+.pv-del { position: absolute; top: calc(var(--s-12) * -1); right: calc(var(--s-12) * -1); /* (the page picture never mirrors) */ width: var(--s-24); height: var(--s-24); min-height: 0;
+  padding: 0; display: flex; align-items: center; justify-content: center; border: 0; border-radius: var(--r-s); background: var(--danger); color: var(--surface); z-index: 1; }
+.pv-size { position: absolute; right: calc(var(--s-8) * -1); bottom: calc(var(--s-8) * -1); width: var(--s-16); height: var(--s-16); border-radius: var(--r-s);
+  background: var(--teal); cursor: nwse-resize; touch-action: none; }
+.pv-edit.pv-ruled { --pv-row: calc(var(--pv-k, 1px) * var(--pv-pitch, 20));
+  background-image: repeating-linear-gradient(to bottom, transparent 0 calc(var(--pv-row) - 1.5px), var(--line) calc(var(--pv-row) - 1.5px) var(--pv-row)); }
 .pv-page { position: relative; width: 100%; overflow: hidden; border: 1px solid var(--line); border-radius: var(--r-s); background: var(--surface); }
 .pv-page > img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; user-select: none; -webkit-user-select: none; pointer-events: none; }
 .pv-line { position: absolute; display: flex; align-items: center; white-space: nowrap; line-height: 1;

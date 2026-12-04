@@ -1,0 +1,6 @@
+# Your files as real pages: phone zoom and changing answer spaces (prototype file_pages), 2026-12-03
+eeb742ed	ページ全体
+7003b3ab	この解答欄を削除
+00fc0fc3	解答欄を削除しました
+6a529a2b	解答欄を追加
+e93d40a3	解答欄

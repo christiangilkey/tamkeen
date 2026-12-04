@@ -42325,6 +42325,31 @@
   "f": "web/js/components/pageview.js"
  },
  {
+  "id": "6a529a2b",
+  "k": "Add an answer space",
+  "f": "web/js/components/lessonview.js"
+ },
+ {
+  "id": "e93d40a3",
+  "k": "Answer spaces",
+  "f": "web/js/components/lessonview.js"
+ },
+ {
+  "id": "eeb742ed",
+  "k": "Whole page",
+  "f": "web/js/components/pageview.js"
+ },
+ {
+  "id": "7003b3ab",
+  "k": "Remove this answer space",
+  "f": "web/js/components/pageview.js"
+ },
+ {
+  "id": "00fc0fc3",
+  "k": "Answer space removed",
+  "f": "web/js/components/pageview.js"
+ },
+ {
   "id": "6aa00e0b",
   "k": "The 1 thing in it stays in My files, out of any folder.",
   "f": "web/js/components/myfiles.js"

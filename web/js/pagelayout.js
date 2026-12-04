@@ -378,3 +378,97 @@ export function keepFields(fields, w, h, page = 1) {
     lines: Math.max(1, Math.min(40, Math.round(f.lines || 1))), dir: f.dir === "rtl" ? "rtl" : "ltr", ...(f.ruled ? { ruled: 1 } : {}),
   }));
 }
+
+// ---------------------------------------------------------------- answer spaces changed by hand (the owner's 7A)
+// The student can add, move, size and remove a page's places to answer ("Answer spaces"). A page changed by hand
+// keeps its whole list with the lesson's answers (lessons.js cleanSheet: sheet.f = {"<page>": [field]}), so the same
+// places come back on every device the pages are on; a page never changed keeps the ones found (pagestore.js).
+
+/** The places to answer on page `pg` ({n, fields}): the student's own list for it when there is one. */
+export function fieldsOf(pg, edits) {
+  const own = edits && pg && edits[String(pg.n)];
+  return Array.isArray(own) ? own : (pg && pg.fields) || [];
+}
+
+/** How tall one line of writing is on page `pg`, in thousandths of its height: most of its lines' letters, and room. */
+export function linePitch(pg) {
+  const sizes = ((pg && pg.lines) || []).map((l) => l.size).filter((s) => s > 0).sort((a, b) => a - b);
+  const mid = sizes.length ? sizes[Math.floor(sizes.length / 2)] : 14;
+  return Math.max(12, Math.min(60, Math.round(mid * 1.7)));
+}
+
+/** A new id on page `n` that none of `taken` (fields) has: "<n>.<one more than the highest>". */
+export function nextFieldId(n, ...taken) {
+  let hi = 0;
+  for (const list of taken) for (const f of list || []) {
+    const [p, i] = String(f.id || "").split(".");
+    if (p === String(n)) hi = Math.max(hi, Number(i) || 0);
+  }
+  return `${n}.${hi + 1}`;
+}
+
+/**
+ * A new place to answer on page `pg`: about one line high and 40% of the page wide, centred on (`cx`, `cy`)
+ * (thousandths: the middle of the part of the page on screen), written in the page's own direction.
+ */
+export function newField(pg, cx, cy, taken = []) {
+  const pitch = linePitch(pg);
+  const w = 400;
+  const x0 = Math.round(Math.max(0, Math.min(1000 - w, cx - w / 2)));
+  const y0 = Math.round(Math.max(0, Math.min(1000 - pitch, cy - pitch / 2)));
+  const rtl = ((pg && pg.lines) || []).filter((l) => l.dir === "rtl").length * 2 > ((pg && pg.lines) || []).length;
+  return { id: nextFieldId(pg.n, pg.fields, taken), kind: "box", x0, x1: x0 + w, y0, y1: y0 + pitch, lines: 1, dir: rtl ? "rtl" : "ltr", own: 1 };
+}
+
+/**
+ * Field `f` moved by (`dx`, `dy`) or, with `size`, its bottom right corner pulled by them; kept on the page, at least
+ * a little box. A taller box takes as many lines as fit at the line height it had (a tick box stays one); a box the
+ * student added is ruled when it has more than one.
+ */
+export function moveField(f, dx, dy, { size = false, pitch = 0 } = {}) {
+  const c = (v) => Math.round(Math.max(0, Math.min(1000, v)));
+  if (!size) {
+    const w = f.x1 - f.x0, h = f.y1 - f.y0;
+    const x0 = Math.max(0, Math.min(1000 - w, f.x0 + dx)), y0 = Math.max(0, Math.min(1000 - h, f.y0 + dy));
+    return { ...f, x0: c(x0), x1: c(x0 + w), y0: c(y0), y1: c(y0 + h) };
+  }
+  const each = pitch || (f.y1 - f.y0) / Math.max(1, f.lines || 1);
+  const x1 = c(Math.max(f.x0 + 15, f.x1 + dx)), y1 = c(Math.max(f.y0 + 10, f.y1 + dy));
+  const lines = f.kind === "tick" ? 1 : Math.max(1, Math.min(40, Math.round((y1 - f.y0) / Math.max(5, each))));
+  const out = { ...f, x1, y1, lines };
+  if (f.own) { if (lines > 1) out.ruled = 1; else delete out.ruled; }
+  return out;
+}
+
+/**
+ * The block of text round (`x`, `y`) (thousandths) on a page with `lines`: the line there (or the nearest, a little
+ * way off) and the lines above and below it that run with it, as {x0, x1, y0, y1}; null with no line near. A
+ * double-tap on a phone zooms this block to the screen's width (the owner's 3B).
+ */
+export function blockAt(lines, x, y) {
+  const all = (lines || []).filter((l) => l.x1 > l.x0 && l.y1 > l.y0);
+  const dist = (l) => Math.hypot(x < l.x0 ? l.x0 - x : x > l.x1 ? x - l.x1 : 0, y < l.y0 ? l.y0 - y : y > l.y1 ? y - l.y1 : 0);
+  const near = all.map((l) => [l, dist(l)]).filter(([, d]) => d < 40).sort((a, b) => a[1] - b[1])[0];
+  if (!near) return null;
+  const b = { x0: near[0].x0, x1: near[0].x1, y0: near[0].y0, y1: near[0].y1 };
+  const used = new Set([near[0]]);
+  for (let grew = true; grew;) {
+    grew = false;
+    for (const l of all) {
+      if (used.has(l)) continue;
+      const gap = Math.max(l.y0 - b.y1, b.y0 - l.y1);
+      const overlap = Math.min(l.x1, b.x1) - Math.max(l.x0, b.x0);
+      if (gap < Math.max(6, (l.size || 10) * 1.1) && overlap > 0) {
+        used.add(l); grew = true;
+        b.x0 = Math.min(b.x0, l.x0); b.x1 = Math.max(b.x1, l.x1); b.y0 = Math.min(b.y0, l.y0); b.y1 = Math.max(b.y1, l.y1);
+      }
+    }
+  }
+  return b;
+}
+
+/** How much to zoom so `block` fills the screen's width, with a little room each side: between 1.5 and 4 times. */
+export function zoomFor(block) {
+  if (!block) return 2;
+  return Math.max(1.5, Math.min(4, 1000 / (block.x1 - block.x0 + 40)));
+}

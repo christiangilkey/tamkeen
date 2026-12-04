@@ -1,0 +1,6 @@
+# Your files as real pages: phone zoom and changing answer spaces (prototype file_pages), 2026-12-03
+eeb742ed	Вся страница
+7003b3ab	Убрать это поле для ответа
+00fc0fc3	Поле для ответа убрано
+6a529a2b	Добавить поле для ответа
+e93d40a3	Поля для ответов

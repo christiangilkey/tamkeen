@@ -1,0 +1,6 @@
+# Your files as real pages: phone zoom and changing answer spaces (prototype file_pages), 2026-12-03
+eeb742ed	Buong pahina
+7003b3ab	Alisin ang puwang na ito para sa sagot
+00fc0fc3	Inalis ang puwang para sa sagot
+6a529a2b	Magdagdag ng puwang para sa sagot
+e93d40a3	Mga puwang para sa sagot

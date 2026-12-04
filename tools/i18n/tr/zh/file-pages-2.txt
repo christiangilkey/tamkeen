@@ -1,0 +1,6 @@
+# Your files as real pages: phone zoom and changing answer spaces (prototype file_pages), 2026-12-03
+eeb742ed	整页
+7003b3ab	删除这个答题区
+00fc0fc3	已删除答题区
+6a529a2b	添加答题区
+e93d40a3	答题区

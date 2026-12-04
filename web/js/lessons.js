@@ -245,21 +245,43 @@ export function respot(rec, blocks, found) {
 }
 
 /** A lesson record as kept, or null. */
-/** What a learner wrote on a file's own pages (prototype file_pages, components/pageview.js): {a: {field id: text}}.
- *  Field ids are "<page>.<n>" (pagelayout.js keepFields); a ticked box is "x". At most 400 answers of 2000 letters. */
+/** What a learner wrote on a file's own pages (prototype file_pages, components/pageview.js): {a: {field id: text}},
+ *  and `f`, the places to answer on the pages they changed by hand ({"<page>": [field]}, pagelayout.js fieldsOf).
+ *  Field ids are "<page>.<n>" (pagelayout.js keepFields); a ticked box is "x". At most 400 answers of 2000 letters,
+ *  places on 200 pages, 150 a page. */
 const FIELD_ID = /^\d{1,4}\.\d{1,4}$/;
+const FIELD_KINDS = new Set(["line", "gap", "box", "cell", "tick"]);
+function cleanField(f, page) {
+  if (!f || typeof f !== "object" || !FIELD_ID.test(String(f.id || "")) || String(f.id).split(".")[0] !== page) return null;
+  const c = (v) => Math.round(Math.max(0, Math.min(1000, Number(v) || 0)));
+  const x0 = c(f.x0), x1 = c(f.x1), y0 = c(f.y0), y1 = c(f.y1);
+  if (x1 <= x0 || y1 <= y0) return null;
+  return {
+    id: String(f.id), kind: FIELD_KINDS.has(f.kind) ? f.kind : "box", x0, x1, y0, y1,
+    lines: Math.max(1, Math.min(40, Math.round(Number(f.lines) || 1))), dir: f.dir === "rtl" ? "rtl" : "ltr",
+    ...(f.ruled ? { ruled: 1 } : {}), ...(f.own ? { own: 1 } : {}),
+  };
+}
 export function cleanSheet(x) {
-  if (!x || typeof x !== "object" || !x.a || typeof x.a !== "object") return null;
+  if (!x || typeof x !== "object") return null;
   const a = {};
   let n = 0;
-  for (const [id, v] of Object.entries(x.a)) {
+  for (const [id, v] of Object.entries(x.a && typeof x.a === "object" ? x.a : {})) {
     if (!FIELD_ID.test(id) || typeof v !== "string") continue;
     const text = str(v, 2000);
     if (!text) continue;
     a[id] = text;
     if (++n >= 400) break;
   }
-  return n ? { a } : null;
+  const f = {};
+  let pages = 0;
+  for (const [page, list] of Object.entries(x.f && typeof x.f === "object" ? x.f : {})) {
+    if (!/^\d{1,4}$/.test(page) || !Array.isArray(list)) continue;
+    f[page] = list.slice(0, 150).map((g) => cleanField(g, page)).filter(Boolean); // (an empty list: every place taken off)
+    if (++pages >= 200) break;
+  }
+  if (!n && !pages) return null;
+  return { ...(n ? { a } : {}), ...(pages ? { f } : {}) };
 }
 
 export function cleanLesson(x) {

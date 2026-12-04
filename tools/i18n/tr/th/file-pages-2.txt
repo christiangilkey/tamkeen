@@ -1,0 +1,6 @@
+# Your files as real pages: phone zoom and changing answer spaces (prototype file_pages), 2026-12-03
+eeb742ed	ทั้งหน้า
+7003b3ab	ลบช่องคำตอบนี้
+00fc0fc3	ลบช่องคำตอบแล้ว
+6a529a2b	เพิ่มช่องคำตอบ
+e93d40a3	ช่องคำตอบ

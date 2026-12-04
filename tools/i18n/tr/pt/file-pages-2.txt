@@ -1,0 +1,6 @@
+# Your files as real pages: phone zoom and changing answer spaces (prototype file_pages), 2026-12-03
+eeb742ed	Página inteira
+7003b3ab	Remover este espaço de resposta
+00fc0fc3	Espaço de resposta removido
+6a529a2b	Adicionar um espaço de resposta
+e93d40a3	Espaços de resposta

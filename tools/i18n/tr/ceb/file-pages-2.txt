@@ -1,0 +1,6 @@
+# Your files as real pages: phone zoom and changing answer spaces (prototype file_pages), 2026-12-03
+eeb742ed	Tibuok panid
+7003b3ab	Kuhaa kini nga luna sa tubag
+00fc0fc3	Nakuha ang luna sa tubag
+6a529a2b	Pagdugang ug luna sa tubag
+e93d40a3	Mga luna sa tubag
