@@ -9,6 +9,7 @@ import { t } from "../i18n.js";
 import { feature } from "../prototype.js";
 import { onlineStatus } from "../agegate.js";
 import { icon as lineIcon } from "../icons.js";
+import { problemLink } from "../components/problemlink.js";
 import * as raids from "../raidsync.js";
 import { BOSSES, BATTLE_UNLOCK_WORDS } from "./data.js";
 import { GATHER_S, RAID_MAX, RAID_MIN, RAID_WORDS_MIN, STUN_S, raidBossFor, raidBossName, raidWords } from "./raid.js";
@@ -51,13 +52,14 @@ export function raidLiveBlock(me, changed = () => {}) {
   ask.onclick = () => raidLiveHelp();
   const b = block(t("Raid: {0}", bossName(boss.id)), ask);
   b.classList.add("rd-block");
+  b.querySelector(".gs-label").after(experimental()); // (the owner, picture 46 A: raids are new, marked "Experimental")
   const stage = h(`<button type="button" class="fr-boss"><span class="boss"></span><span class="fr-boss-text"><strong></strong><span></span></span></button>`);
   stage.querySelector(".boss").style.backgroundImage = `url(${ART}boss/${boss.id}_idle.png)`;
   stage.querySelector("strong").textContent = bossName(boss.id);
   stage.querySelector(".fr-boss-text span").textContent = t(boss.text);
   stage.onclick = () => raidLiveHelp();
   const body = h(`<div class="rd-body"><p class="gs-state muted">${t("Loading…")}</p></div>`);
-  b.append(stage, body);
+  b.append(stage, body, problemLine());
   fill();
   return b;
 
@@ -93,6 +95,20 @@ export function raidLiveBlock(me, changed = () => {}) {
     body.append(practiceButton(boss.id));
   }
   function say(text) { body.replaceChildren(line(text), practiceButton(boss.id)); }
+}
+/** The small "Experimental" tag beside a raid's name (picture 46 A). */
+export function experimental() {
+  const tag = h(`<span class="pill rd-exp"></span>`);
+  tag.textContent = t("Experimental");
+  tag.title = t("Raids are new. Found a problem?");
+  return tag;
+}
+/** "Raids are new. Found a problem? Report a problem": the email of Settings → Contact (components/contact.js). */
+export function problemLine() {
+  const p = h(`<p class="gs-state small muted rd-problem"><span></span> </p>`);
+  p.firstChild.textContent = t("Raids are new. Found a problem?");
+  p.append(problemLink("raids"));
+  return p;
 }
 const line = (text, small = false) => { const p = h(`<p class="gs-state${small ? " small" : ""} muted"></p>`); p.textContent = text; return p; };
 

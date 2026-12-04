@@ -26085,6 +26085,16 @@
   "f": "web/js/game/livebattle-ui.js"
  },
  {
+  "id": "b718f8c3",
+  "k": "Experimental",
+  "f": "web/js/game/livebattle-ui.js"
+ },
+ {
+  "id": "25f95e21",
+  "k": "Raids are new. Found a problem?",
+  "f": "web/js/game/livebattle-ui.js"
+ },
+ {
   "id": "5e2d8f0d",
   "k": "A cracked wall! Tap it to break it open.",
   "f": "web/js/game/livebattle-ui.js"

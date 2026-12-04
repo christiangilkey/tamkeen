@@ -1960,6 +1960,16 @@ canvas { -webkit-tap-highlight-color: transparent; }
 .lb-raid-mate { display: flex; flex-direction: column; align-items: center; gap: var(--s-4); min-width: 72px; font-size: var(--fs-14); line-height: var(--lh-text); }
 .lb-raid-mate canvas { width: 64px; height: 64px; image-rendering: pixelated; }
 .lb-raid-mate span { color: var(--gold); }
+/* raids are new (picture 46 A): an "Experimental" tag beside the raid's name, and a way to report a problem */
+.rd-block .gs-block-head .gs-label { flex: 0 1 auto; }
+.rd-exp { flex: none; margin-inline-end: auto; }
+.lb-name .rd-exp { margin-inline-end: 0; }
+.lb-top:has(.rd-exp) > .lb-card { min-width: 0; } /* (the tag never takes the player's half of the bar) */
+.lb-top:has(.rd-exp) > .lb-card.me { grid-column: 1; }
+.lb-top:has(.rd-exp) > .lb-card.foe { grid-column: 3; } /* (with the pause button hidden, each card keeps its own half) */
+.lb-name:has(.rd-exp) { flex-wrap: wrap; row-gap: var(--s-4); } /* (no room beside the boss's name: under it) */
+.rd-problem .problem-link { color: var(--teal); font-weight: 600; text-decoration: underline; cursor: pointer; }
+.lb-end-card .rd-problem { margin: 0; text-align: center; }
 .lb-end-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-12); margin-top: var(--s-8); }
 .lb-end-buttons button { min-height: 48px; font-size: var(--fs-16); }
 /* a wide screen (a computer, a tablet or phone held sideways): the moves in a column beside the camera's window, so the

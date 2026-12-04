@@ -32,6 +32,7 @@ import { isChallengeWord } from "./challenge.js";
 import { snippetPlayer } from "../snippetplayer.js";
 import { cardSayer, stopDevice } from "../voiceplay.js";
 import { fitQuestion, fitSteps, holdHeight, steady } from "../components/steady.js";
+import { problemLink } from "../components/problemlink.js";
 
 const ART = new URL("../../game-art/", import.meta.url).href;
 const TILE = 16;
@@ -238,6 +239,12 @@ export function runLiveBattle(setup, vocab) {
   </div></div>`);
   document.body.append(el);
   const $ = (q) => el.querySelector(q);
+  if (RAID) { // (the owner, picture 46 A: raids are new, marked "Experimental" beside the boss's name)
+    const tag = h(`<span class="pill rd-exp"></span>`);
+    tag.textContent = t("Experimental");
+    tag.title = t("Raids are new. Found a problem?");
+    $(".lb-card.foe .lb-name").append(tag);
+  }
   const canvas = $("canvas");
   const ctx = canvas.getContext("2d");
   ctx.imageSmoothingEnabled = false;
@@ -2179,6 +2186,12 @@ export function runLiveBattle(setup, vocab) {
       <div class="lb-end-buttons"><button type="button" class="primary" id="lb-again">Battle again</button><button type="button" id="lb-done">Done</button></div></div>`);
     for (const line of lines) { const p = document.createElement("div"); p.innerHTML = line; card.querySelector(".lb-end-lines").append(p); } // numbers and fixed text only
     if (RAID && result.won) raidTeam(card); // (the owner, picture 39 A: one victory picture for everyone, before each one's own rewards)
+    if (RAID) { // (picture 46 A) after the raid, never during it: a way to tell SGT Gilkey what went wrong
+      const note = h(`<p class="small muted rd-problem"><span></span> </p>`);
+      note.firstChild.textContent = t("Raids are new. Found a problem?");
+      note.append(problemLink("raids"));
+      card.querySelector(".lb-end-buttons").before(note);
+    }
     box.append(card);
     box.hidden = false;
     card.querySelector("#lb-done").onclick = close;

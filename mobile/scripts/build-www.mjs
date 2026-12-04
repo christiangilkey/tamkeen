@@ -310,6 +310,7 @@ const SHARED = [
   "js/components/settingsui.js",
   "js/components/licenses.js",
   "js/components/contact.js",
+  "js/components/problemlink.js",
   "js/tokenuse.js",
   "js/stt.js",
   "js/sttjob.js",
