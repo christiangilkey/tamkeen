@@ -389,7 +389,7 @@ test("an invitation never waits or fails quietly (the owner, 2026-11-25: \"I add
   assert.ok(app.includes("out.detail = [code, msg].filter(Boolean).join(\" \")"));
 });
 
-test("class content in stages, joining by code, teachers without a code (v24): the file keeps the rules", async () => {
+test("class content in stages, joining by code, teachers without a code, guests, battle words (v24): the file keeps the rules", async () => {
   const { cleanRoom, cleanShape, cleanClass } = await import("../../web/js/dliweeks.js");
   const ID = "11111111-2222-4333-8444-555555555555";
   // what arrives is checked: an unknown stage is "review" (a database without v24), a shape keeps sane lines only
@@ -407,8 +407,12 @@ test("class content in stages, joining by code, teachers without a code (v24): t
   // no rule on a table; the one file rule follows the stages and reaches no other storage
   assert.ok(!/create policy[^;]* on public\./i.test(bare));
   const policies = [...bare.matchAll(/create policy[^;]*;/gi)].map((m) => m[0]);
-  assert.equal(policies.length, 1);
+  assert.equal(policies.length, 2);
   assert.ok(policies[0].includes("bucket_id = 'dli-class'") && policies[0].includes("private.dli_file_open((select auth.uid()), name)"));
+  // the guests' file rule: the signed-out role, that bucket, only files of open items of a class with guests
+  assert.ok(/for select to anon\s+using \(bucket_id = 'dli-class' and private\.dli_guest_file_open\(name\)\)/.test(policies[1]));
+  const gfile = sql.slice(sql.indexOf("create or replace function private.dli_guest_file_open("));
+  assert.ok(gfile.slice(0, gfile.indexOf("$$;")).includes("private.dli_stage_file_open(p.stage, p.item)"));
   const fns = ["dli_classroom", "dli_class_posts", "dli_room_add", "dli_post", "dli_room_stage", "dli_room_shape", "dli_become_teacher",
     "dli_create_class", "dli_set_class_language", "dli_use_code", "dli_join_class"];
   for (const name of fns) {
@@ -424,12 +428,44 @@ test("class content in stages, joining by code, teachers without a code (v24): t
     const body = sql.slice(sql.indexOf(`create or replace function public.${name}(`));
     assert.ok(/if not private\.dli_teaches\(/.test(body.slice(0, body.indexOf("end $$;"))), `${name} is for a teacher of that class`);
   }
-  // a student never gets a draft, notes before review, or the file of audio or video before review
-  const roomSql = sql.slice(sql.indexOf("create or replace function public.dli_classroom("));
-  const roomFn = roomSql.slice(0, roomSql.indexOf("end $$;"));
-  assert.ok(roomFn.includes("(v_teach or p.stage <> 'draft')"));
-  assert.ok(roomFn.includes("'notes', case when v_teach or x.stage = 'review' then x.notes else '[]'::jsonb end"));
-  assert.ok(roomFn.includes("'path', case when v_teach or private.dli_stage_file_open(x.stage, x.item) then x.path end"));
+  // a student (or guest) never gets a draft, notes before review, or the file of audio or video before review
+  const roomSql = sql.slice(sql.indexOf("create or replace function private.dli_room_view("));
+  const roomFn = roomSql.slice(0, roomSql.indexOf("$$;"));
+  assert.ok(roomFn.includes("(teach or p.stage <> 'draft')"));
+  assert.ok(roomFn.includes("'notes', case when teach or x.stage = 'review' then x.notes else '[]'::jsonb end"));
+  assert.ok(roomFn.includes("'path', case when teach or private.dli_stage_file_open(x.stage, x.item) then x.path end"));
+  assert.ok(roomFn.includes("'guests_open', case when teach then"), "only teachers see the guest switch");
+  const classroomFn = sql.slice(sql.indexOf("create or replace function public.dli_classroom("));
+  assert.ok(classroomFn.slice(0, classroomFn.indexOf("end $$;")).includes("return private.dli_room_view(class, me, private.dli_teaches(me, class));"));
+  assert.ok(/revoke all on function private\.dli_room_view\(uuid, uuid, boolean\) from public, anon, authenticated;/.test(bare));
+  // guests (42 B): a pass kept only as its hash; only the guest functions are open to the signed-out, and each
+  // needs the class code or a pass; the limits of 30 B; wrong codes counted by the hashed address
+  const guestFns = ["dli_guest_join", "dli_guest_me", "dli_guest_rename", "dli_guest_classroom", "dli_guest_leave"];
+  const anonGrants = [...bare.matchAll(/grant execute on function([^;]*) to ([^;]*);/g)].filter((m) => /\banon\b/.test(m[2]));
+  const toAnon = anonGrants.flatMap((m) => [...m[1].matchAll(/(?:public|private)\.(\w+)\(/g)].map((x) => x[1]));
+  assert.deepEqual(toAnon.sort(), [...guestFns, "dli_guest_file_open"].sort(), "nothing else is open to the signed-out");
+  for (const name of guestFns.slice(1)) {
+    const body = sql.slice(sql.indexOf(`create or replace function public.${name}(`));
+    const fn = body.slice(0, body.indexOf("end $$;"));
+    assert.ok(/security definer set search_path = ''/.test(fn) && fn.includes(":= private.dli_guest_of(pass);"), `${name} needs the pass`);
+  }
+  const gof = sql.slice(sql.indexOf("create or replace function private.dli_guest_of("));
+  assert.ok(gof.slice(0, gof.indexOf("end $$;")).includes("where x.pass_hash = encode(sha256(convert_to(pass, 'UTF8')), 'hex')"));
+  assert.ok(sql.includes("pass_hash  text not null unique"));
+  const gjoin = sql.slice(sql.indexOf("create or replace function public.dli_guest_join("));
+  const gjoinFn = gjoin.slice(0, gjoin.indexOf("end $$;"));
+  assert.ok(gjoinFn.includes("if not cls.guests_open then") && gjoinFn.includes(">= 60 then") && gjoinFn.includes("interval '1 hour') >= 20 then"));
+  assert.ok(gjoinFn.includes("t.who = v_who and t.at > now() - interval '1 day') >= 20 then"));
+  assert.ok(sql.includes("select encode(sha256(convert_to(coalesce(nullif(btrim(split_part("), "the address is kept only as a hash");
+  assert.ok(!/\bage\b|birth|sixteen|16/i.test(gjoinFn), "no age question for guests: the owner's own exception (21 B)");
+  for (const name of ["dli_set_guests", "dli_class_guests", "dli_remove_guest", "dli_set_battle_words"]) {
+    const body = sql.slice(sql.indexOf(`create or replace function public.${name}(`));
+    const fn = body.slice(0, body.indexOf("end $$;"));
+    assert.ok(fn.includes("if not private.dli_teaches(auth.uid(), class) then raise exception 'dli_not_your_class'"), `${name} is for the class's teachers`);
+    assert.ok(new RegExp(`grant execute on function[^;]*public\\.${name}\\([^;]*to authenticated;`).test(bare), `${name} is for the signed-in`);
+  }
+  // battle words: a shared word folder of that class
+  assert.ok(sql.includes("p.item->>'kind' = 'words' and p.stage = 'review'"));
   assert.ok(sql.includes("select stage = 'review' or (stage = 'viewable' and coalesce(item->>'kind', '') in ('page', 'book', 'text'));"));
   const old = sql.slice(sql.indexOf("create or replace function public.dli_class_posts("));
   assert.ok(old.slice(0, old.indexOf("end $$;")).includes("(v_teach or p.stage = 'review')"), "an app from before v24 sees only what is in review");
@@ -450,6 +486,10 @@ test("class content in stages, joining by code, teachers without a code (v24): t
   const selftest = readFileSync(new URL("../../supabase/test_rls_dli_class_content.sql", import.meta.url), "utf8");
   assert.ok(/raise exception 'RESULTS ok=% bad=\[%\]/.test(selftest));
   for (const name of fns) assert.ok(selftest.includes(`'${name}'`), `the self-test checks ${name}`);
+  for (const name of [...guestFns, "dli_set_guests", "dli_class_guests", "dli_remove_guest", "dli_set_battle_words"]) {
+    assert.ok(selftest.includes(name), `the self-test checks ${name}`);
+  }
+  assert.ok(selftest.includes("execute 'set local role anon';") && selftest.includes("no-cap-of-60") && selftest.includes("no-hourly-cap"));
   // a prototype, on every version: the Class part for everyone signed in, the tick without a code
   const proto = readFileSync(new URL("../../web/js/prototype.js", import.meta.url), "utf8");
   assert.ok(/class_start: \{[^}]*released: false/.test(proto));
