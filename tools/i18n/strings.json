@@ -11010,6 +11010,11 @@
   "f": "web/js/components/picturesettings.js"
  },
  {
+  "id": "1928f95c",
+  "k": "Android",
+  "f": "web/js/components/problemlink.js"
+ },
+ {
   "id": "b1d884e7",
   "k": "Left out.",
   "f": "web/js/components/pronresult.js"
@@ -41402,11 +41407,6 @@
  {
   "id": "e2d909d2",
   "k": "AnkiDroid sync on",
-  "f": "mobile/src/js/pages/settings.js"
- },
- {
-  "id": "1928f95c",
-  "k": "Android",
   "f": "mobile/src/js/pages/settings.js"
  },
  {
