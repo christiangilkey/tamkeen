@@ -16,3 +16,16 @@ f5952222	Die PDF- oder Word-Datei einer Lehrkraft und die MP3s, die dazugehören
 cc2b0beb	{0}: Platz {1} von {2}
 7597e0ab	„{0}“ verschieben: ziehen oder die Pfeiltasten nutzen
 6d3b0bca	Ziehen, um die Reihenfolge zu ändern
+# My files picks 8-15 (2026-12-04): Sort, folders in folders, Move, drag onto a folder
+63c2a315	Sortierung: {0}
+ef73b0ab	Die 1 Sache darin kommt nach „{0}“.
+60395af9	Die {0} Sachen darin kommen nach „{1}“.
+5a4a9907	Die 1 Sache darin kommt in Meine Dateien.
+ad6ac72e	Die {0} Sachen darin kommen in Meine Dateien.
+adc8ec22	Ordner darin behalten ihren Inhalt.
+3a78367b	Ordner verschieben
+3ae085e5	A bis Z
+b9f54ec4	Meine Reihenfolge
+cd3e9b3e	Wo du bist
+06477e41	Auch in {0}
+40dd79a4	Nach „{0}“ verschoben

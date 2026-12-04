@@ -16,3 +16,16 @@ f5952222	O PDF ou arquivo do Word de um professor, e os MP3 que vêm com ele
 cc2b0beb	{0}: posição {1} de {2}
 7597e0ab	Mover “{0}”: arraste-a ou use as teclas de seta
 6d3b0bca	Arraste para mudar a ordem
+# My files picks 8-15 (2026-12-04): Sort, folders in folders, Move, drag onto a folder
+63c2a315	Ordem: {0}
+ef73b0ab	A coisa que está nela vai para “{0}”.
+60395af9	As {0} coisas que estão nela vão para “{1}”.
+5a4a9907	A coisa que está nela vai para Meus arquivos.
+ad6ac72e	As {0} coisas que estão nela vão para Meus arquivos.
+adc8ec22	As pastas que estão nela mantêm o que têm dentro.
+3a78367b	Mover a pasta
+3ae085e5	De A a Z
+b9f54ec4	Minha ordem
+cd3e9b3e	Onde você está
+06477e41	Também em {0}
+40dd79a4	Movido para “{0}”

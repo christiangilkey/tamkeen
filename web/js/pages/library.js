@@ -29,8 +29,8 @@ import { dliPanel, dliShown } from "../components/dlipanel.js";
 import { deckSource, dliWordsFor } from "../dliwords.js";
 import { conversePanel } from "../components/conversepanel.js";
 import { importFiles as importLessonFiles, lessonPanel } from "../components/lessonpanel.js";
-import { FOLDERS_EVENT, filesHead, moveTo, openAddChooser, openMoveSheet, readFolders } from "../components/myfiles.js";
-import { countByFolder, folderOf, itemKey, lessonKey, liveFolders } from "../filefolders.js";
+import { FOLDERS_EVENT, fileDrag, filesHead, moveTo, openMoveSheet, readFolders } from "../components/myfiles.js";
+import { countByFolder, folderOf, itemKey, lessonKey, liveFolders, nameOrder, sortOf } from "../filefolders.js";
 import { isLessonInput, lessonDocAccept } from "../lessonfiles.js";
 import { classroomPanel } from "../components/classroompanel.js";
 import { homeMap } from "../components/homemap.js";
@@ -928,7 +928,8 @@ export async function render(view, { feedId: routeFeed, query }) {
       updateSelection();
     };
     row._ep = ep;
-    holdMenu(row, () => row._ep, { onChange: () => loadEpisodes(), canDelete, onDelete: () => deleteItem(row), more: () => moreActions(row) }); // (press and hold, or right-click: prototype mark_watched)
+    holdMenu(row, () => row._ep, { onChange: () => loadEpisodes(), canDelete, onDelete: () => deleteItem(row), more: () => moreActions(row),
+      lift: (p, openMenu) => !!row.__lift && row.__lift(p, openMenu) }); // (press and hold, or right-click: prototype mark_watched; held, a file in My files can be slid onto a folder)
     renderStatus(row);
     return row;
   }
@@ -1023,7 +1024,8 @@ export async function render(view, { feedId: routeFeed, query }) {
     };
     row._ep = ep;
     row.dataset.sig = sig;
-    holdMenu(row, () => row._ep, { onChange: () => loadEpisodes(), canDelete, onDelete: () => deleteItem(row), more: () => moreActions(row) }); // (press and hold, or right-click: prototype mark_watched)
+    holdMenu(row, () => row._ep, { onChange: () => loadEpisodes(), canDelete, onDelete: () => deleteItem(row), more: () => moreActions(row),
+      lift: (p, openMenu) => !!row.__lift && row.__lift(p, openMenu) }); // (press and hold, or right-click: prototype mark_watched; held, a file in My files can be slid onto a folder)
     renderStatus(row);
     return row;
   }
@@ -1592,14 +1594,16 @@ export async function render(view, { feedId: routeFeed, query }) {
     // The top: the folders (or the open folder's heading), and My audio's Listen button.
     const head = $("#lib-head");
     head.innerHTML = "";
-    const top = filesHead({ folders, counts, folder: open, lang: courseLang, hrefOf: (id) => filesHref(id), onChange: () => loadEpisodes() });
+    const top = filesHead({ state: folderState, counts, folder: open, lang: courseLang, hrefOf: (id) => filesHref(id), onChange: () => loadEpisodes() });
     const rec = listenRow();
     if (rec) top.querySelector(".meta").append(rec);
     head.append(top);
-    // The things at this level, one kind at a time with the chips (?of=videos|audio|lessons).
-    const here = items.filter((it) => it.folder === open).sort((a, b) => b.at - a.at);
-    const q = titleQuery.toLowerCase();
+    // The things at this level, one kind at a time with the chips (?of=videos|audio|lessons), in the order chosen for
+    // the folders too (the owner's pick 10): A to Z by title, otherwise the newest at the top.
     const titleOf = (it) => (it.rec ? it.rec.title : (it.ep && it.ep.title) || "");
+    const byTitle = sortOf(folderState) === "az";
+    const here = items.filter((it) => it.folder === open).sort((a, b) => (byTitle && nameOrder(titleOf(a), titleOf(b))) || b.at - a.at);
+    const q = titleQuery.toLowerCase();
     arranged = here.filter((it) => (!favOf || it.kind === favOf) && (!q || titleOf(it).toLowerCase().includes(q)));
     drawn = 0;
     watchedNow = watchedIds();
@@ -1632,7 +1636,7 @@ export async function render(view, { feedId: routeFeed, query }) {
     box.append(group);
     box.hidden = n.size < 2 && !favOf; // (one kind only: nothing to choose between)
     if (!here.length) {
-      if (open) listEl.append(h(`<div class="empty">Nothing in this folder yet. Add something with the + button, or use Move on anything in My files.</div>`));
+      if (open && !liveFolders(folderState, courseLang, open).length) listEl.append(h(`<div class="empty">Nothing in this folder yet. Add something with the + button, or use Move on anything in My files.</div>`));
       else if (!items.length && !folders.length) { // (folders of their own but nothing in them yet: the folders show)
         listEl.append(emptyState({ key: "files", icon: "list", empty: "Add videos, audio and lesson files of your own with the + button below." }));
         showListEmpty(true);
@@ -1656,6 +1660,7 @@ export async function render(view, { feedId: routeFeed, query }) {
     }
     const row = card(it.ep);
     row._file = it;
+    fileDrag(row, { key: it.key, from: it.folder, title: it.rec ? it.rec.title : it.ep.title }); // (onto a folder: the owner's pick 11)
     if (it.rec) {
       for (const a of row.querySelectorAll('a[href^="#/episode/"]')) a.href = filesHref(fileFolder, it.rec.id);
       const a = row.querySelector(".title a");
@@ -1695,15 +1700,6 @@ export async function render(view, { feedId: routeFeed, query }) {
       return;
     }
     for (const file of files) if (/^(video|audio)\//.test(file.type || "") || isAudioFileName(file.name) || /\.(mkv|mp4|mov|webm|m4v)$/i.test(file.name)) await addOwnFile(file);
-  }
-  /** My files' + button: a video, an audio file, a recording, a lesson; with every other way one tap away. */
-  function addToMyFiles(more) {
-    const ways = [
-      { label: t("Video file"), text: t("A video of your own, from this device"), icon: "videofile", run: () => $("#video-file").click() },
-      { label: t("Audio file"), text: t("A recording of your own, from this device"), icon: "audio", run: () => $("#audio-file").click() },
-      { label: t("Lesson"), text: t("A teacher's PDF or Word file, and any MP3s that go with it"), icon: "list", run: () => $("#lesson-files").click() },
-    ];
-    openAddChooser(ways, { more });
   }
   // A folder made, renamed or deleted, or something moved (here, or from another device on a phone): drawn again.
   let foldersTimer = 0;

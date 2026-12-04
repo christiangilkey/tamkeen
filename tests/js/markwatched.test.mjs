@@ -130,7 +130,9 @@ test("the hold menu: a prototype; held or right-clicked on Library rows and card
   assert.match(menu, /action: \{ label: t\("Undo"\)/);
   for (const w of ["Mark as watched", "Mark as not watched", "Mark as listened to", "Mark as read"]) assert.ok(menu.includes(`"${w}"`), w);
   const lib = read("web/js/pages/library.js");
-  assert.equal((lib.match(/holdMenu\(row, \(\) => row\._ep, \{ onChange: \(\) => loadEpisodes\(\), canDelete, onDelete: \(\) => deleteItem\(row\), more: \(\) => moreActions\(row\) \}\)/g) || []).length, 2, "cards and rows");
+  assert.equal((lib.match(/holdMenu\(row, \(\) => row\._ep, \{ onChange: \(\) => loadEpisodes\(\), canDelete, onDelete: \(\) => deleteItem\(row\), more: \(\) => moreActions\(row\),\s+lift: \(p, openMenu\) => !!row\.__lift && row\.__lift\(p, openMenu\) \}\)/g) || []).length, 2, "cards and rows");
+  // (held, a file in My files waits for the finger: slid, it is carried onto a folder; let go, the menu opens)
+  assert.match(menu, /if \(lift && lift\(p, \(\) => open\(true\)\)\) \{ liftedAt = Date\.now\(\); return; \}/);
   assert.match(lib, /<h3 class="lib-done-head"><\/h3>/);
   assert.match(read("web/js/pages/reels.js"), /holdMenu\(row, \(\) => ep, \{ onChange: drawList, onDelete: /);
   // Delete is in the menu, red and last, where the list allows it; it still asks first (deleteItem's confirmBox).

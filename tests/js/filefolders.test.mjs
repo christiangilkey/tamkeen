@@ -1,15 +1,18 @@
 // Folders in My files (prototype my_files_folders, web/js/filefolders.js): making, renaming and deleting folders, moving
-// things in and out, what shows where, and two devices' changes put together (the twin of app/filefolders.py).
+// things in and out, folders in folders, the three orders, and two devices' changes put together (the twin of
+// app/filefolders.py).
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
-  GONE_DAYS, MAX_FOLDERS, cleanState, countByFolder, dropFolder, folderKey, folderOf, folderParents, foldersInside, inFolder, itemKey,
-  lessonKey, liveFolders, makeFolder, mergeStates, moveFolder, nestFolder, placeItem, renameFolder,
+  GONE_DAYS, MAX_FOLDERS, cleanState, countByFolder, dropFolder, dropPreview, folderKey, folderOf, folderParents, folderPath, folderTree,
+  foldersInside, inFolder, itemKey, lessonKey, liveFolders, makeFolder, mergeStates, moveFolder, nestFolder, placeItem,
+  renameFolder, setSort, sortOf,
 } from "../../web/js/filefolders.js";
 
 const DAY = 86400;
 const items = [{ uid: "e1111" }, { uid: "e2222" }, { key: lessonKey("abc123") }, { id: "v3333" }];
+const EMPTY = { folders: {}, places: {}, order: {}, sort: { by: "new", updated: 0 } };
 
 test("a new folder, then moving things in and out of it", () => {
   let s = makeFolder({}, { id: "unit3aa", name: "  Unit   3 ", lang: "ar" }, 100);
@@ -32,11 +35,11 @@ test("renaming keeps what is in the folder; deleting never deletes the things", 
   s = renameFolder(s, "newsfold", "Radio", 12);
   assert.equal(liveFolders(s)[0].name, "Radio");
   assert.equal(folderOf(s, "e1111"), "newsfold");
+  assert.deepEqual(dropPreview(s, "newsfold"), { folders: 0, things: 1, to: "", toName: "" });
   s = dropFolder(s, "newsfold", 13);
   assert.equal(liveFolders(s).length, 0);
   assert.equal(folderOf(s, "e1111"), "", "its things go back to the top level");
   assert.deepEqual(inFolder(s, items, "").map(itemKey), items.map(itemKey));
-  assert.equal(s.places.e1111, undefined, "the old place is dropped");
   assert.equal(placeItem(s, "e2222", "newsfold", 14).places.e2222, undefined, "nothing can go into a deleted folder");
 });
 
@@ -47,7 +50,7 @@ test("two devices: each folder and each place, the one changed last wins", () =>
   const one = mergeStates(phone, comp, 40), two = mergeStates(comp, phone, 40);
   assert.deepEqual(one, two, "the same either way round");
   assert.equal(folderOf(one, "e1111"), "folderbb", "moved last on the computer");
-  assert.deepEqual(liveFolders(one).map((f) => f.name), ["Phone's name", "B"]);
+  assert.deepEqual(liveFolders(one).map((f) => f.name), ["B", "Phone's name"], "newest first");
   // a folder deleted on one device while the other put something in it earlier
   const del = dropFolder(base, "folderaa", 50);
   const put = placeItem(base, "e2222", "folderaa", 45);
@@ -59,11 +62,15 @@ test("two devices: each folder and each place, the one changed last wins", () =>
   assert.equal(mergeStates(del, {}, 50 + (GONE_DAYS + 1) * DAY).folders.folderaa, undefined);
   // an older device brings nothing back
   assert.equal(liveFolders(mergeStates(del, base, 60)).length, 0, "the older copy of the folder doesn't come back");
+  // the order chosen last wins
+  const az = setSort(base, "az", 70), mine = setSort(base, "mine", 71);
+  assert.equal(sortOf(mergeStates(az, mine, 80)), "mine");
+  assert.equal(sortOf(mergeStates(mine, az, 80)), "mine");
 });
 
 test("junk is dropped and the setting stays bounded", () => {
-  assert.deepEqual(cleanState("not json"), { folders: {}, places: {}, order: {} });
-  assert.deepEqual(cleanState({ folders: [1, 2], places: "x", order: [] }), { folders: {}, places: {}, order: {} });
+  assert.deepEqual(cleanState("not json"), EMPTY);
+  assert.deepEqual(cleanState({ folders: [1, 2], places: "x", order: [], sort: { by: "zz", updated: 9 } }), EMPTY);
   const s = cleanState({
     folders: { bad: { id: "x", name: "short id" }, noname: { id: "nonamexx", name: "" }, ok: { id: "okokokok", name: "Ok", updated: 1 } },
     places: { "bad key!": { folder: "okokokok", updated: 1 }, e9: { folder: "bad id!", updated: 1 }, e8: { folder: "okokokok", updated: 2 } },
@@ -77,62 +84,72 @@ test("junk is dropped and the setting stays bounded", () => {
   assert.ok(kept.folders[`folder${MAX_FOLDERS + 19}`], "the newest are kept");
 });
 
-test("folders are in the order they were made, oldest first (made at the same moment: by name)", () => {
+test("the three orders: newest first (the start), A to Z with numbers in order, and My order", () => {
   let s = {};
-  for (const [i, n] of ["Unit 10", "unit 2", "Apples"].entries()) s = makeFolder(s, { id: `fold000${i}`, name: n }, i + 1);
-  assert.deepEqual(liveFolders(s).map((f) => f.name), ["Unit 10", "unit 2", "Apples"]);
-  s = makeFolder(s, { id: "foldsam2", name: "Unit 2" }, 9);
-  s = makeFolder(s, { id: "foldsam1", name: "Unit 10" }, 9);
-  assert.deepEqual(liveFolders(s).map((f) => f.name).slice(3), ["Unit 2", "Unit 10"]);
+  for (const [i, n] of ["Apples", "Unit 10", "unit 2"].entries()) s = makeFolder(s, { id: `fold000${i}`, name: n }, i + 1);
+  const names = () => liveFolders(s).map((f) => f.name);
+  assert.equal(sortOf(s), "new");
+  assert.deepEqual(names(), ["unit 2", "Unit 10", "Apples"]);
+  s = setSort(s, "az", 5);
+  assert.deepEqual(names(), ["Apples", "unit 2", "Unit 10"]);
+  assert.deepEqual(setSort(s, "az", 6), s, "picked again: nothing changes");
+  assert.deepEqual(setSort(s, "sideways", 6), s, "an order that doesn't exist: nothing changes");
+  assert.deepEqual(liveFolders(s, "", undefined, "new").map((f) => f.name), ["unit 2", "Unit 10", "Apples"], "asked for one order");
+  s = setSort(s, "mine", 7);
+  assert.deepEqual(names(), ["unit 2", "Unit 10", "Apples"], "My order before any drag: newest first");
 });
 
-const names = (s, lang) => liveFolders(s, lang).map((f) => f.name);
+const names = (s, lang, under) => liveFolders(s, lang, under).map((f) => f.name);
 const four = () => {
   let s = {};
   for (const [i, n] of ["Unit 3", "Homework", "Unit 10", "Unit 2"].entries()) s = makeFolder(s, { id: `fold000${i}`, name: n, lang: "ar" }, i + 1);
   return s;
 };
 
-test("dragging folders into your own order: by date added until the first drag", () => {
+test("dragging folders: it switches to My order, which stays when another order is picked", () => {
   let s = four();
-  assert.deepEqual(names(s, "ar"), ["Unit 3", "Homework", "Unit 10", "Unit 2"]);
-  assert.deepEqual(s.order, {}, "nothing dragged yet");
-  assert.deepEqual(moveFolder(s, "fold0000", "fold0001", "ar", 9), s, "dropped where it was: still nothing dragged");
-  s = moveFolder(s, "fold0003", "fold0000", "ar", 10); // Unit 2 to the top
-  assert.deepEqual(names(s, "ar"), ["Unit 2", "Unit 3", "Homework", "Unit 10"]);
+  assert.deepEqual(names(s, "ar"), ["Unit 2", "Unit 10", "Homework", "Unit 3"], "newest first");
+  assert.deepEqual(moveFolder(s, "fold0002", "fold0001", "ar", 9), s, "dropped where it was: nothing changes");
+  s = moveFolder(s, "fold0000", "fold0003", "ar", 10); // Unit 3 to the top
+  assert.equal(sortOf(s), "mine");
+  assert.deepEqual(names(s, "ar"), ["Unit 3", "Unit 2", "Unit 10", "Homework"]);
   assert.equal(Object.keys(s.order).length, 4, "the first drag gives every folder its spot");
   const before = JSON.stringify(s.order);
-  s = moveFolder(s, "fold0002", "fold0001", "ar", 11); // Unit 10 between Unit 3 and Homework
-  assert.deepEqual(names(s, "ar"), ["Unit 2", "Unit 3", "Unit 10", "Homework"]);
+  s = moveFolder(s, "fold0001", "fold0003", "ar", 11); // Homework between Unit 3 and Unit 2
+  assert.deepEqual(names(s, "ar"), ["Unit 3", "Homework", "Unit 2", "Unit 10"]);
   const changed = Object.keys(s.order).filter((id) => JSON.stringify(s.order[id]) !== JSON.stringify(JSON.parse(before)[id]));
-  assert.deepEqual(changed, ["fold0002"], "after that only the moved folder changes");
-  s = moveFolder(s, "fold0003", "", "ar", 12); // Unit 2 to the end
-  assert.deepEqual(names(s, "ar"), ["Unit 3", "Unit 10", "Homework", "Unit 2"]);
-  assert.deepEqual(moveFolder(s, "fold0001", "fold0003", "ar", 13), s, "dropped where it was: nothing changes");
-  s = makeFolder(s, { id: "foldnew1", name: "Apples", lang: "ar" }, 14);
-  assert.deepEqual(names(s, "ar"), ["Unit 3", "Unit 10", "Homework", "Unit 2", "Apples"], "a new folder goes at the end");
-  s = renameFolder(s, "fold0001", "Aaa homework", 15);
-  assert.equal(names(s, "ar")[2], "Aaa homework", "renaming doesn't move it");
-  s = dropFolder(s, "fold0002", 16);
+  assert.deepEqual(changed, ["fold0001"], "after that only the moved folder changes");
+  s = setSort(s, "az", 12);
+  assert.deepEqual(names(s, "ar"), ["Homework", "Unit 2", "Unit 3", "Unit 10"]);
+  assert.deepEqual(names(setSort(s, "mine", 13), "ar"), ["Unit 3", "Homework", "Unit 2", "Unit 10"], "My order is still there");
+  // dragged while A to Z: My order becomes what showed, with the drag
+  s = moveFolder(s, "fold0002", "fold0001", "ar", 14); // Unit 10 to the top of the A to Z list
+  assert.equal(sortOf(s), "mine");
+  assert.deepEqual(names(s, "ar"), ["Unit 10", "Homework", "Unit 2", "Unit 3"]);
+  s = makeFolder(s, { id: "foldnew1", name: "Apples", lang: "ar" }, 15);
+  assert.deepEqual(names(s, "ar"), ["Unit 10", "Homework", "Unit 2", "Unit 3", "Apples"], "in My order a new folder goes at the end");
+  s = renameFolder(s, "fold0001", "Aaa homework", 16);
+  assert.equal(names(s, "ar")[1], "Aaa homework", "renaming doesn't move it");
+  s = dropFolder(s, "fold0002", 17);
   assert.equal(s.order.fold0002, undefined, "a deleted folder's spot goes too");
-  assert.deepEqual(names(s, "ar"), ["Unit 3", "Aaa homework", "Unit 2", "Apples"]);
-  // another language is by date added until it is dragged too; its new folders don't get a spot
-  s = makeFolder(s, { id: "foldes01", name: "Zeta", lang: "es" }, 17);
-  s = makeFolder(s, { id: "foldes02", name: "Alfa", lang: "es" }, 18);
-  assert.deepEqual(names(s, "es"), ["Zeta", "Alfa"]);
+  assert.deepEqual(names(s, "ar"), ["Aaa homework", "Unit 2", "Unit 3", "Apples"]);
+  // another language with nothing dragged yet: newest first, and its new folders get no spot
+  s = makeFolder(s, { id: "foldes01", name: "Zeta", lang: "es" }, 18);
+  s = makeFolder(s, { id: "foldes02", name: "Alfa", lang: "es" }, 19);
+  assert.deepEqual(names(s, "es"), ["Alfa", "Zeta"]);
   assert.equal(s.order.foldes02, undefined);
 });
 
 test("two devices: a drag on one and a rename on the other both stay", () => {
-  const base = moveFolder(four(), "fold0002", "fold0001", "ar", 10); // Unit 10 before Homework
+  const base = moveFolder(four(), "fold0000", "fold0003", "ar", 10); // Unit 3 to the top
   const phone = renameFolder(base, "fold0003", "Unit two", 20);
-  const comp = moveFolder(base, "fold0003", "fold0000", "ar", 21); // Unit 2 to the top
+  const comp = moveFolder(base, "fold0001", "fold0000", "ar", 21); // Homework to the top
   const m = mergeStates(phone, comp, 30);
   assert.deepEqual(m, mergeStates(comp, phone, 30));
-  assert.deepEqual(names(m, "ar"), ["Unit two", "Unit 3", "Unit 10", "Homework"]);
+  assert.deepEqual(names(m, "ar"), ["Homework", "Unit 3", "Unit two", "Unit 10"]);
   // a folder from a device from before dragging (no spot) goes after the dragged ones, even an older one
   const old = { folders: { ...m.folders, foldold1: { id: "foldold1", name: "Aardvark", lang: "ar", made: 0.5, updated: 5 } }, places: {} };
-  assert.deepEqual(names(mergeStates(m, old, 30), "ar"), ["Unit two", "Unit 3", "Unit 10", "Homework", "Aardvark"]);
+  assert.deepEqual(names(mergeStates(m, old, 30), "ar"), ["Homework", "Unit 3", "Unit two", "Unit 10", "Aardvark"]);
   // junk spots are dropped
   const junk = cleanState({ ...m, order: { ...m.order, fold0000: { pos: "x" }, nothere1: { pos: 1 }, fold0001: { pos: 1e13 } } });
   assert.deepEqual(Object.keys(junk.order).sort(), ["fold0002", "fold0003"]);
@@ -154,14 +171,19 @@ test("folders in folders: made inside, moved in and out, never into themselves",
   s = makeFolder(s, { id: "unit0003", name: "Unit 3", lang: "ar", parent: "level002" }, 2);
   s = makeFolder(s, { id: "week0001", name: "Week 1", lang: "ar", parent: "unit0003" }, 3);
   s = makeFolder(s, { id: "homework", name: "Homework", lang: "ar" }, 4);
-  const at = (under) => liveFolders(s, "ar", under).map((f) => f.name);
-  assert.deepEqual(at(""), ["Level 2", "Homework"], "only the top ones at the top");
+  s = setSort(s, "mine", 5);
+  const at = (under) => names(s, "ar", under);
+  assert.deepEqual(at(""), ["Homework", "Level 2"], "only the top ones at the top");
   assert.deepEqual(at("level002"), ["Unit 3"]);
   assert.deepEqual(at("unit0003"), ["Week 1"]);
   assert.equal(liveFolders(s, "ar").length, 4, "left out: every folder (the Move list)");
+  assert.deepEqual(folderPath(s, "week0001").map((f) => f.name), ["Level 2", "Unit 3", "Week 1"]);
   assert.deepEqual([...foldersInside(s, "level002")].sort(), ["unit0003", "week0001"]);
-  assert.deepEqual(nestFolder(s, "level002", "week0001", 5), s, "never into a folder it holds");
-  assert.deepEqual(nestFolder(s, "level002", "level002", 5), s, "never into itself");
+  const tree = (skip) => folderTree(s, "ar", skip).map(({ folder, depth }) => `${depth}:${folder.name}`);
+  assert.deepEqual(tree(), ["0:Homework", "0:Level 2", "1:Unit 3", "2:Week 1"], "the Move list: each folder under the one it is in");
+  assert.deepEqual(tree("unit0003"), ["0:Homework", "0:Level 2"], "moving Unit 3: not into itself or Week 1");
+  assert.deepEqual(nestFolder(s, "level002", "week0001", 6), s, "never into a folder it holds");
+  assert.deepEqual(nestFolder(s, "level002", "level002", 6), s, "never into itself");
   s = nestFolder(s, "homework", "unit0003", 6);
   assert.deepEqual(at("unit0003"), ["Week 1", "Homework"], "moved in: at the end there");
   assert.deepEqual(at(""), ["Level 2"]);
@@ -172,12 +194,29 @@ test("folders in folders: made inside, moved in and out, never into themselves",
   s = nestFolder(s, "homework", "", 8);
   assert.deepEqual(at(""), ["Level 2", "Homework"], "back at the top, at the end");
   assert.equal(s.places[folderKey("homework")].folder, "");
-  // a folder whose folder is deleted shows at the top; its own place goes once it is deleted itself
-  s = dropFolder(s, "unit0003", 9);
-  assert.equal(folderParents(s).week0001, "");
-  assert.equal(s.places[folderKey("unit0003")], undefined);
   assert.throws(() => makeFolder(s, { name: " " }), /no name/);
+});
+
+test("deleting a folder moves what is in it up one level; its folders keep what is in them", () => {
+  let s = makeFolder({}, { id: "level002", name: "Level 2", lang: "ar" }, 1);
+  s = makeFolder(s, { id: "unit0003", name: "Unit 3", lang: "ar", parent: "level002" }, 2);
+  s = makeFolder(s, { id: "week0001", name: "Week 1", lang: "ar", parent: "unit0003" }, 3);
+  s = placeItem(s, "e1111", "unit0003", 4);
+  s = placeItem(s, "e2222", "week0001", 5);
+  assert.deepEqual(dropPreview(s, "unit0003"), { folders: 1, things: 1, to: "level002", toName: "Level 2" });
+  s = dropFolder(s, "unit0003", 9);
+  assert.equal(folderParents(s).week0001, "level002", "its folder moves up into Level 2");
+  assert.equal(folderOf(s, "e1111"), "level002", "its file too");
+  assert.equal(folderOf(s, "e2222"), "week0001", "what was in Week 1 stays in it");
+  assert.equal(s.places[folderKey("unit0003")], undefined, "its own place goes");
   assert.equal(folderParents(makeFolder(s, { id: "orphan01", name: "X", parent: "unit0003" }, 10)).orphan01, "", "made in a deleted folder: at the top");
+  s = dropFolder(s, "level002", 11);
+  assert.equal(folderParents(s).week0001, "", "deleted at the top: up to My files");
+  assert.equal(folderOf(s, "e1111"), "");
+  // a parent deleted on another device: its folders show at the top, and nothing is lost
+  const there = dropFolder(makeFolder({}, { id: "gonepar1", name: "P" }, 1), "gonepar1", 30);
+  const here = makeFolder(makeFolder({}, { id: "gonepar1", name: "P" }, 1), { id: "childaa1", name: "C", parent: "gonepar1" }, 20);
+  assert.equal(folderParents(mergeStates(here, there, 40)).childaa1, "");
 });
 
 test("two devices: a loop of folders (A into B here, B into A there) is undone the same way everywhere", () => {

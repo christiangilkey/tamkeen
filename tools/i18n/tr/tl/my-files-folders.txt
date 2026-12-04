@@ -16,3 +16,16 @@ f5952222	PDF o Word file ng guro, at ang mga MP3 na kasama nito
 cc2b0beb	{0}: ika-{1} sa {2}
 7597e0ab	Ilipat ang “{0}”: i-drag ito, o gamitin ang mga arrow key
 6d3b0bca	I-drag para baguhin ang pagkakasunod
+# My files picks 8-15 (2026-12-04): Sort, folders in folders, Move, drag onto a folder
+63c2a315	Ayos: {0}
+ef73b0ab	Ang 1 bagay dito ay lilipat sa “{0}”.
+60395af9	Ang {0} bagay dito ay lilipat sa “{1}”.
+5a4a9907	Ang 1 bagay dito ay lilipat sa Mga file ko.
+ad6ac72e	Ang {0} bagay dito ay lilipat sa Mga file ko.
+adc8ec22	Mananatili ang laman ng mga folder dito.
+3a78367b	Ilipat ang folder
+3ae085e5	A hanggang Z
+b9f54ec4	Ayos ko
+cd3e9b3e	Kung nasaan ka
+06477e41	Nasa {0} din
+40dd79a4	Nailipat sa “{0}”

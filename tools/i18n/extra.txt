@@ -85,3 +85,5 @@ nothing waiting
 # Vocab page strip (review/vocabstrip.js, prototype vocab_top): "3 new · 0 due", the number and its word apart
 new
 due
+# components/myfiles.js: the Sort button, "Sort: Newest first" (its rules take "Sort: {0}" for CSS)
+Sort: {0}

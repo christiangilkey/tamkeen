@@ -16,3 +16,16 @@ f5952222	Le PDF ou le fichier Word d'un professeur, et les MP3 qui vont avec
 cc2b0beb	{0} : position {1} sur {2}
 7597e0ab	Déplacer « {0} » : faites-le glisser ou utilisez les touches fléchées
 6d3b0bca	Faites glisser pour changer l'ordre
+# My files picks 8-15 (2026-12-04): Sort, folders in folders, Move, drag onto a folder
+63c2a315	Tri : {0}
+ef73b0ab	L'élément qu'il contient va dans « {0} ».
+60395af9	Les {0} éléments qu'il contient vont dans « {1} ».
+5a4a9907	L'élément qu'il contient va dans Mes fichiers.
+ad6ac72e	Les {0} éléments qu'il contient vont dans Mes fichiers.
+adc8ec22	Les dossiers qu'il contient gardent leur contenu.
+3a78367b	Déplacer le dossier
+3ae085e5	De A à Z
+b9f54ec4	Mon ordre
+cd3e9b3e	Où vous êtes
+06477e41	Aussi dans {0}
+40dd79a4	Déplacé dans « {0} »

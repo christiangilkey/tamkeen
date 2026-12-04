@@ -116,11 +116,11 @@ if (typeof document !== "undefined" && !document.getElementById("hold-style")) {
 /** Make `el` (a Library row or card, a reel's row) open the menu when held (a finger or a pen) or right-clicked. `epOf`
  *  gives its episode at that moment; `onDelete` deletes it (asking first) where `canDelete(ep)` says it can be. Does
  *  nothing while the prototype is off, or a second time. */
-export function holdMenu(el, epOf, { onChange = () => {}, onDelete = null, canDelete = () => !!onDelete, more = () => [] } = {}) {
+export function holdMenu(el, epOf, { onChange = () => {}, onDelete = null, canDelete = () => !!onDelete, more = () => [], lift = null } = {}) {
   if (!feature("mark_watched") || !el || el.__holdMenu) return;
   el.__holdMenu = true;
   el.classList.add("hold-menu");
-  let press = null, openedAt = 0;
+  let press = null, openedAt = 0, liftedAt = 0;
   const open = (held = false) => {
     if (Date.now() - openedAt < 800) return; // (a phone sends its own long-press as a right-click too: once)
     openedAt = Date.now();
@@ -133,17 +133,26 @@ export function holdMenu(el, epOf, { onChange = () => {}, onDelete = null, canDe
     if (e.pointerType === "mouse" || e.button > 0 || e.target.closest("button, input, select, textarea, label")) return;
     end();
     const p = { x: e.clientX, y: e.clientY, id: e.pointerId };
-    p.timer = setTimeout(() => { if (press !== p) return; press = null; buzz("tick"); open(true); }, HOLD_MS);
+    p.timer = setTimeout(() => { if (press !== p) return; press = null; held(p); }, HOLD_MS);
     press = p;
   });
   el.addEventListener("pointermove", (e) => {
     if (press && e.pointerId === press.id && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 10) end();
   });
   for (const type of ["pointerup", "pointercancel", "pointerleave"]) el.addEventListener(type, end);
+  // Held: the menu opens; or, where `lift(p, openMenu)` takes it (a file in My files, which can then be slid onto a
+  // folder: prototype my_files_folders), the menu waits for the finger to let go without sliding.
+  const held = (p) => {
+    buzz("tick");
+    if (lift && lift(p, () => open(true))) { liftedAt = Date.now(); return; }
+    open(true);
+  };
   el.addEventListener("contextmenu", (e) => {
     if (e.target.closest("input, textarea, select")) return;
     e.preventDefault();
+    if (Date.now() - liftedAt < 1500) return; // (held up already: the phone's own long-press is the same hold)
     const down = !!press || e.pointerType === "touch"; // (a phone's own long-press: the finger is still down)
+    if (press && lift) { const p = press; end(); held(p); return; }
     end();
     open(down);
   });

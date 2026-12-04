@@ -12026,7 +12026,8 @@ The owner answered "A" (main chat, 2026-12-03): Disney+ the light way, as for Pr
 The owner, 2026-12-03: "I want the my videos and my audio tabs to be combined inside the my files tab. I want things to be
 able to be separated by folders within that tab". Built with the side chat's picks (decision pictures in the Main Chat's
 notes folder, `my-files-folders/decision-folders.png` B and `decision-mixed.png` A); the owner answered D1 B and D2 A, "and
-they should be drag and dropable to change their order". Small picks 1-7 (`my-files-folders/small-picks/`) not answered yet.
+they should be drag and dropable to change their order". Small picks 1-7 answered 2026-12-03 and picks 8-15
+(`my-files-folders/answers/answers-1..8`) on 2026-12-04: all A, with 15 = a Move button and dragging into a folder too.
 
 - **With the prototype on:** the My videos and My audio kinds leave the list (KINDS `when`), and their addresses
   (`?show=videos|audio`, `#/feed/<their feed>`) open My files. My files (key still "lessons") becomes a list like Favourites,
@@ -12035,33 +12036,56 @@ they should be drag and dropable to change their order". Small picks 1-7 (`my-fi
   Share, Delete and live status all work; a lesson's card opens the lesson (`?lesson=<id>`, still lessonPanel, whose Back now
   returns to the list) and its Remove removes the whole lesson. "From your teachers" stays above (lessonPanel `assignedOnly`).
   The Listen button (record) is under the heading.
-- **Folders** (components/myfiles.js): rows at the top (name, how many things, ›, ⋮⋮ handle), "+ New folder", then "Not in a folder";
-  `?folder=<id>` opens one (Back to My files, Rename, Delete the folder). Move: a button on every card and "Move to a folder"
-  in the hold menu (itemmenu.js `more`). The + button offers Video file / Audio file / Lesson (and every other way); a file
-  added or dropped while a folder is open goes into it. One level of folders, per language being learned. Folders with
-  nothing in them show even when My files has no files (the empty page shows only with no folders either).
-- **Dragging folders into your own order** (owner's picks 2026-12-03, `small-picks/decision-drag-1-order.png` "By date added
-  until dragged", `decision-drag-2-how.png` A): folders are listed by the date they were made, oldest first, until the learner
-  drags one; then their order is kept and synced, and a new folder goes at the end. Drag by the ⋮⋮ handle (`dragRows` in
-  myfiles.js: pointer events, so a mouse and a finger; `touch-action: none` on the handle only, so the page still scrolls);
-  with the handle focused, ↑ ↓ move one place, Home / End to the ends (focus comes back after the redraw, a polite live
-  region says the new place). Tapping the rest of the row opens the folder as before. No handles with only one folder.
+- **Folders** (components/myfiles.js `filesHead`): at each level the folders there (name, how many things are directly in
+  it, files and folders counted alike, ›, ⋮⋮ handle), "+ New folder" (made at that level), then "Not in a folder" (inside a
+  folder: "Also in <name>", only when there are files there too). `?folder=<id>` opens one: the path back on top
+  (‹ My files › Level 2, each part a link), its name, Rename, **Move**, Delete the folder. Folders in folders as deep as you
+  like (pick 13 A), per language being learned. Move for a file: the button on every card and "Move to a folder" in the hold
+  menu (itemmenu.js `more`); the sheet lists My files and every folder, set in under the one it is in (`folderTree`).
+  Move for a folder (pick 15): the same sheet without itself and what is inside it (`nestFolder` refuses those anyway).
+  The + button goes straight to the file picker (pick 12 A; `#my-files-pick`), and a file added or dropped while a
+  folder is open goes into it. Folders with nothing in them show even when My files has no files.
+- **Deleting a folder** (picks 5 A, 14 A): asks first; everything directly in it moves up one level (into the folder it
+  was in, or My files): its files, and its folders with all that is in them (`dropFolder`, `dropPreview` for the words).
+- **The order** (picks 8-10, 2026-12-04): a small "Sort: Newest first ▾" button above the folders (when there are two or
+  more things at that level) opens a short menu (app.js `showMenu`): Newest first (the start), A to Z (numbers in order:
+  Unit 2 before Unit 10), My order. One choice for every level, kept and synced (`file_folders.sort`); it sorts the files
+  too (A to Z by title, otherwise the newest at the top). Dragging a folder switches to My order; the dragged order stays
+  when another order is picked. Folders never dragged go after the dragged ones, newest first.
+- **Dragging folders into your own order** (owner's picks 2026-12-03, handle A): drag by the ⋮⋮ handle (`dragRows`: pointer
+  events, so a mouse and a finger; `touch-action: none` on the handle only, so the page still scrolls); with the handle
+  focused, ↑ ↓ move one place, Home / End to the ends (focus comes back after the redraw, a polite live region says the new
+  place). Tapping the rest of the row opens the folder. Each level keeps its own order. No handles with only one folder there.
+- **Dragging a file onto a folder** (pick 11 A, `fileDrag`/`carry` in myfiles.js): with a mouse, press anywhere on the card
+  and move 8 px (the browser's own link and picture dragging is switched off on these cards); on a phone, press and hold
+  (the hold menu's moment, itemmenu.js `lift`), then slide; let go without sliding and the hold menu opens as before. A small
+  card follows the pointer, the folder row (or a part of the path, or ‹ My files) under it lights up, Esc cancels, the
+  page scrolls near the top or bottom edge (at most 16 px a frame). "Moved to “Unit 3”" shows after.
+- **Not built yet:** dragging a folder onto another folder (the second half of pick 15): how it tells itself apart from
+  reordering went to the owner as `my-files-folders/answers/answers-9-drag-into.png` (my pick A: where you let go decides;
+  the middle of a folder = inside, between rows = reorder). Waiting for his letter.
 - **Kept in the synced setting `file_folders`** = `{folders: {id: {id, name, lang, made, updated} | {id, gone, updated}},
-  places: {item key: {folder, updated}}, order: {folder id: {pos, updated}}}`; item key = the episode's uid, or `lesson:<id>`.
-  `order` holds a dragged folder's spot (`moveFolder`: the first drag in a language numbers every folder there 1..n, after
-  that only the moved one gets the midpoint between its neighbours, all renumbered when the gap is under 1e-6); folders with
-  no spot (an older device's) come after, by date. Each folder, each place and each spot merged on its own (so a rename on
-  one device and a drag on another both stay), changed last wins; a deleted folder is remembered 60 days; deleting never deletes the things (their places are
-  dropped, so they show at the top). Rules: web/js/filefolders.js; twin app/filefolders.py (tests/test_filefolders.py runs both).
-  Wired like `lesson_state`: db DEFAULT_SETTINGS, PATCH /settings merges, sync engine snapshot + merge + `_content`, phone
-  store DEFAULTS, sync.js payload + merge + `_content` (event `tamkeen:filefolders`), requestSync on save, build-www list.
+  places: {item key: {folder, updated}}, order: {folder id: {pos, updated}}, sort: {by: "new"|"az"|"mine", updated}}`; item
+  key = the episode's uid, `lesson:<id>`, or `folder:<id>` for a folder inside a folder. `order` holds a dragged folder's
+  spot among the folders beside it (`moveFolder`: dragged in another order, or the first drag there, numbers every folder
+  there 1..n as shown; after that only the moved one gets the midpoint between its neighbours, all renumbered when the gap
+  is under 1e-6). Each folder, each place, each spot and the sort merged on its own, changed last wins; a deleted folder is
+  remembered 60 days; a loop made on two devices (A into B here, B into A there) is undone the same way everywhere
+  (`folderParents`: the lowest id comes out to the top). Rules: web/js/filefolders.js; twin app/filefolders.py
+  (tests/test_filefolders.py runs both). Wired like `lesson_state`: db DEFAULT_SETTINGS, PATCH /settings merges, sync engine
+  snapshot + merge + `_content`, phone store DEFAULTS, sync.js payload + merge + `_content` (event `tamkeen:filefolders`),
+  requestSync on save, build-www list.
 - Prototype off: everything as before (checked live).
-- Checked live 2026-12-03 (headless Edge on the desktop server, fresh data folder): mouse and finger drags, the keys, tap to
-  open, a new folder at the end, Arabic at 390px. Strings in all 16 languages.
-- **Not done:** not tried on a real phone (the phones and the
-  web app run the same pages/library.js and filefolders.js); the old My files panel's own list is still there for the
-  prototype-off case. (Found on the way and fixed in a2e1b592e: `lessons`, lesson_state, was missing from `_content` on the computer
-  and the phones.)
+- Checked live 2026-12-04 (headless Edge on the desktop server, fresh data folder, not signed in to Drive; script kept in
+  the side chat's scratchpad as `sort_live.py`): the Sort menu and both orders (folders and files), a file dragged onto a
+  folder with a mouse at 1100 px and with a finger at 390 px in Arabic (held, slid to the top edge, the page scrolled, let go
+  on the folder), held and let go without sliding opens the hold menu, a folder inside a folder with its path, Move into
+  another folder, Delete moving its folder and file up to My files. Earlier (2026-12-03): folder drags by mouse, finger and
+  keys. Strings in all 16 languages.
+- **Not done:** not tried on a real phone (the phones and the web app run the same pages/library.js and filefolders.js);
+  a lesson whose pages aren't on this device yet shows as a plain row with no Move and no drag; the old My files panel's own
+  list is still there for the prototype-off case. (Found on the way and fixed in a2e1b592e: `lessons`, lesson_state, was
+  missing from `_content` on the computer and the phones.)
 
 ## Your files as real pages (prototype `file_pages`, 2026-12-03; "Uploaded files: real page images" chat)
 

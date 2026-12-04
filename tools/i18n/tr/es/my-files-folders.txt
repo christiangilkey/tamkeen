@@ -16,3 +16,16 @@ f5952222	El PDF o el archivo de Word de un profesor, y los MP3 que lo acompañan
 cc2b0beb	{0}: puesto {1} de {2}
 7597e0ab	Mover «{0}»: arrástrala o usa las teclas de flecha
 6d3b0bca	Arrastra para cambiar el orden
+# My files picks 8-15 (2026-12-04): Sort, folders in folders, Move, drag onto a folder
+63c2a315	Orden: {0}
+ef73b0ab	La cosa que contiene pasa a «{0}».
+60395af9	Las {0} cosas que contiene pasan a «{1}».
+5a4a9907	La cosa que contiene pasa a Mis archivos.
+ad6ac72e	Las {0} cosas que contiene pasan a Mis archivos.
+adc8ec22	Las carpetas que contiene conservan lo que tienen dentro.
+3a78367b	Mover la carpeta
+3ae085e5	De la A a la Z
+b9f54ec4	Mi orden
+cd3e9b3e	Dónde estás
+06477e41	También en {0}
+40dd79a4	Movido a «{0}»

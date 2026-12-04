@@ -77,6 +77,16 @@ def _spot(o: Any) -> dict[str, Any] | None:
     return {"pos": pos, "updated": _num(o.get("updated"))}
 
 
+SORTS = ("new", "az", "mine")
+
+
+def _sort(o: Any) -> dict[str, Any]:
+    by = o.get("by") if isinstance(o, dict) and o.get("by") in SORTS else "new"
+    if by == "new" and not (isinstance(o, dict) and o.get("by") == "new"):
+        return {"by": "new", "updated": 0}
+    return {"by": by, "updated": _num(o.get("updated"))}
+
+
 def clean_state(raw: Any) -> dict[str, dict[str, Any]]:
     """The setting as kept: good folders (the newest MAX_FOLDERS), places (the newest MAX_PLACES) and the spots of
     folders that are still there."""
@@ -85,9 +95,10 @@ def clean_state(raw: Any) -> dict[str, dict[str, Any]]:
             raw = json.loads(raw)
         except json.JSONDecodeError:
             raw = {}
-    out: dict[str, dict[str, Any]] = {"folders": {}, "places": {}, "order": {}}
+    out: dict[str, dict[str, Any]] = {"folders": {}, "places": {}, "order": {}, "sort": _sort(None)}
     if not isinstance(raw, dict):
         return out
+    out["sort"] = _sort(raw.get("sort"))
     fs = raw.get("folders")
     folders = [f for f in (_folder(x) for x in (fs.values() if isinstance(fs, dict) else [])) if f]
     folders.sort(key=lambda f: (-f["updated"], f["id"]))
@@ -136,4 +147,5 @@ def merge_state(mine: Any, theirs: Any, now: float | None = None) -> dict[str, d
         if fid not in order or o["updated"] > order[fid]["updated"]:
             order[fid] = o
     folders = {k: f for k, f in folders.items() if not (f.get("gone") and now - f["gone"] > GONE_DAYS * 86400)}
-    return clean_state({"folders": folders, "places": places, "order": order})
+    sort = b["sort"] if b["sort"]["updated"] > a["sort"]["updated"] else a["sort"]
+    return clean_state({"folders": folders, "places": places, "order": order, "sort": sort})

@@ -32,13 +32,15 @@ def folder(fid: str, name: str, updated: float, **more):
 MINE = {"folders": {"folderaa": folder("folderaa", "Unit 3", 10), "folderbb": folder("folderbb", "News", 12),
                     "foldercc": folder("foldercc", "Week 1", 13)},
         "places": {"e1111": {"folder": "folderaa", "updated": 20}, "lesson:abc123": {"folder": "folderbb", "updated": 21},
-                   "folder:foldercc": {"folder": "folderaa", "updated": 22}, "folder:folderaa": {"folder": "folderbb", "updated": 23}}}
+                   "folder:foldercc": {"folder": "folderaa", "updated": 22}, "folder:folderaa": {"folder": "folderbb", "updated": 23}},
+        "sort": {"by": "az", "updated": 15}}
 THEIRS = {"folders": {"folderaa": folder("folderaa", "Unit three", 30), "folderbb": {"id": "folderbb", "gone": 40, "updated": 40},
                       "bad": {"id": "x", "name": "?"}},
           "places": {"e1111": {"folder": "", "updated": 25}, "e2222": {"folder": "folderaa", "updated": 26}, "bad key!": {},
                      "folder:nothere1": {"folder": "folderaa", "updated": 27}, "folder:folderbb": {"folder": "folderaa", "updated": 28}},
           "order": {"folderaa": {"pos": 2.5, "updated": 31}, "folderbb": {"pos": 1, "updated": 39}, "nothere1": {"pos": 1},
-                    "folderzz": {"pos": "x"}}}
+                    "folderzz": {"pos": "x"}},
+          "sort": {"by": "mine", "updated": 32}}
 
 
 def test_each_folder_and_place_merges_on_its_own():
@@ -57,7 +59,11 @@ def test_each_folder_and_place_merges_on_its_own():
     assert filefolders.merge_state(mine_moved, THEIRS, now=100)["order"]["folderaa"]["pos"] == 7, "dragged last wins"
     gone_later = filefolders.merge_state(out, {}, now=40 + (filefolders.GONE_DAYS + 1) * 86400)
     assert "folderbb" not in gone_later["folders"], "deletions are forgotten after GONE_DAYS"
-    assert filefolders.clean_state("not json") == {"folders": {}, "places": {}, "order": {}}
+    assert out["sort"] == {"by": "mine", "updated": 32.0}, "the order picked last wins"
+    assert filefolders.merge_state({**MINE, "sort": {"by": "az", "updated": 50}}, THEIRS, now=100)["sort"]["by"] == "az"
+    empty = {"folders": {}, "places": {}, "order": {}, "sort": {"by": "new", "updated": 0}}
+    assert filefolders.clean_state("not json") == empty
+    assert filefolders.clean_state({"sort": {"by": "sideways", "updated": 9}}) == empty, "an order that doesn't exist"
 
 
 def test_the_merge_agrees_with_the_phones(tmp_path):

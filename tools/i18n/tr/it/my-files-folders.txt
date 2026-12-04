@@ -16,3 +16,16 @@ f5952222	Il PDF o il file Word di un insegnante, e gli MP3 che lo accompagnano
 cc2b0beb	{0}: posizione {1} di {2}
 7597e0ab	Sposta «{0}»: trascinala o usa i tasti freccia
 6d3b0bca	Trascina per cambiare l'ordine
+# My files picks 8-15 (2026-12-04): Sort, folders in folders, Move, drag onto a folder
+63c2a315	Ordine: {0}
+ef73b0ab	L'elemento al suo interno va in «{0}».
+60395af9	I {0} elementi al suo interno vanno in «{1}».
+5a4a9907	L'elemento al suo interno va in I miei file.
+ad6ac72e	I {0} elementi al suo interno vanno in I miei file.
+adc8ec22	Le cartelle al suo interno mantengono il loro contenuto.
+3a78367b	Sposta la cartella
+3ae085e5	Dalla A alla Z
+b9f54ec4	Il mio ordine
+cd3e9b3e	Dove sei
+06477e41	Anche in {0}
+40dd79a4	Spostato in «{0}»

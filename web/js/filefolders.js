@@ -3,15 +3,18 @@
 // the web app. Kept in the synced setting `file_folders`; app/filefolders.py is the computer's twin of cleanState and
 // mergeStates (tests/test_filefolders.py checks they agree).
 //
-// The setting: { folders: {id: folder}, places: {item key: place}, order: {folder id: spot} }
+// The setting: { folders: {id: folder}, places: {item key: place}, order: {folder id: spot}, sort: {by, updated} }
 //   folder = {id, name, lang, made, updated}, or {id, gone, updated} once deleted (kept GONE_DAYS so another device
 //            doesn't bring it back)
 //   place  = {folder, updated}: the folder an item is in ("" = taken out of a folder, at the top level again). A folder
 //            inside another folder has a place too, under the key "folder:<its id>" (the owner's pick 6, 2026-12-04:
 //            folders in folders), so moving a folder and renaming it on two devices both stay.
-//   spot   = {pos, updated}: where the learner dragged a folder to (lowest first). Folders with no spot (none dragged
-//            yet in that language, or made on a device from before folders could be dragged) come after, by the date
-//            they were made, oldest first (the owner's pick, 2026-12-03: "By date added until dragged").
+//   spot   = {pos, updated}: where the learner dragged a folder to (lowest first), used when sorting by My order.
+//            Folders with no spot (none dragged yet there, or made on a device from before folders could be dragged)
+//            come after, newest first.
+//   sort   = {by, updated}: how folders and files are sorted, "new" (Newest first, the start), "az" (A to Z) or "mine"
+//            (My order: the folders as dragged, files newest first). Dragging a folder switches to "mine"; the spots
+//            stay when another order is picked (the owner's picks 8-10, 2026-12-04).
 // An item's key: its episode uid for a video or audio file, "lesson:<lesson id>" for a lesson, "folder:<id>" for a folder. Each folder, each
 // place and each spot is merged on its own (so a rename on one device and a drag on another both stay): the one changed last wins (mine on a tie). An item with no place, or whose folder is
 // gone or unknown, shows at the top level: deleting a folder never deletes what was in it.
@@ -25,6 +28,7 @@ const ID = /^[A-Za-z0-9_-]{6,40}$/;
 const KEY = /^[A-Za-z0-9:_.-]{1,80}$/;
 
 const MAX_POS = 1e12;
+export const SORTS = ["new", "az", "mine"];
 const num = (v) => { const x = Number(v); return Number.isFinite(x) && x > 0 ? x : 0; };
 const cleanName = (v) => String(v == null ? "" : v).replace(/\s+/g, " ").trim().slice(0, MAX_NAME);
 
@@ -65,14 +69,20 @@ function cleanSpot(o) {
   return { pos, updated: num(o.updated) };
 }
 
+function cleanSort(o) {
+  const by = o && typeof o === "object" && SORTS.includes(o.by) ? o.by : "new";
+  return { by, updated: by === "new" && !(o && o.by === "new") ? 0 : num(o && o.updated) };
+}
+
 /** The setting as kept: good folders (the newest MAX_FOLDERS) and places (the newest MAX_PLACES). A place in a folder
  *  deleted after it was put there is dropped: the item is at the top level again; so is the spot of a folder that is
  *  gone or unknown. */
 export function cleanState(raw) {
   let obj = raw;
   if (typeof raw === "string") { try { obj = JSON.parse(raw); } catch { obj = {}; } }
-  const out = { folders: {}, places: {}, order: {} };
+  const out = { folders: {}, places: {}, order: {}, sort: cleanSort(null) };
   if (!obj || typeof obj !== "object" || Array.isArray(obj)) return out;
+  out.sort = cleanSort(obj.sort);
   const fs = obj.folders && typeof obj.folders === "object" && !Array.isArray(obj.folders) ? Object.values(obj.folders) : [];
   const folders = fs.map(cleanFolder).filter(Boolean).sort((a, b) => b.updated - a.updated || (a.id < b.id ? -1 : 1)).slice(0, MAX_FOLDERS);
   for (const f of folders) out.folders[f.id] = f;
@@ -110,13 +120,17 @@ export function mergeStates(mine, theirs, now = Date.now() / 1000) {
   for (const [k, p] of Object.entries(b.places)) if (!places[k] || p.updated > places[k].updated) places[k] = p;
   for (const [id, o] of Object.entries(b.order)) if (!order[id] || o.updated > order[id].updated) order[id] = o;
   for (const [id, f] of Object.entries(folders)) if (f.gone && now - f.gone > GONE_DAYS * DAY) delete folders[id];
-  return cleanState({ folders, places, order });
+  const sort = b.sort.updated > a.sort.updated ? b.sort : a.sort;
+  return cleanState({ folders, places, order, sort });
 }
 
 // ---------- reading it ----------
 
-const byDate = (a, b) => a.made - b.made
-  || a.name.localeCompare(b.name, undefined, { sensitivity: "base", numeric: true }) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+const byId = (a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+/** Two names compared as people read them: no case, numbers in order (Unit 2 before Unit 10). */
+export const nameOrder = (a, b) => String(a).localeCompare(String(b), undefined, { sensitivity: "base", numeric: true });
+const byNew = (a, b) => b.made - a.made || nameOrder(a.name, b.name) || byId(a, b);
+const byName = (a, b) => nameOrder(a.name, b.name) || b.made - a.made || byId(a, b);
 
 /** Each live folder's parent as shown ({folder id: parent id}, "" = My files itself). A parent that is gone or unknown
  *  counts as "". If two devices made a loop (A put in B on one, B in A on the other), the folder with the lowest id in
@@ -151,20 +165,58 @@ export function foldersInside(state, id) {
   return out;
 }
 
-/** The folders for a language (and those with none): the ones dragged into place first, in the learner's order, then
- *  the rest by the date they were made, oldest first (so all by date added until the first drag). `under`: only the
- *  folders directly in that folder ("" = at the top of My files); left out, every folder. */
-export function liveFolders(state, lang = "", under) {
+/** The folders for a language (and those with none), in the order chosen (`by`, or the setting's): newest first, A to
+ *  Z, or My order (the dragged ones in the learner's order, then the rest newest first). `under`: only the folders
+ *  directly in that folder ("" = at the top of My files); left out, every folder. */
+export function liveFolders(state, lang = "", under, by) {
   const s = cleanState(state);
+  const how = SORTS.includes(by) ? by : s.sort.by;
   const spot = (f) => (s.order[f.id] ? s.order[f.id].pos : null);
   const parents = under === undefined ? null : folderParents(s);
   return Object.values(s.folders).filter((f) => !f.gone && (!lang || !f.lang || f.lang === lang) && (!parents || parents[f.id] === under))
     .sort((a, b) => {
+      if (how === "az") return byName(a, b);
+      if (how === "new") return byNew(a, b);
       const pa = spot(a), pb = spot(b);
-      if (pa !== null && pb !== null) return pa - pb || byDate(a, b);
+      if (pa !== null && pb !== null) return pa - pb || byNew(a, b);
       if (pa !== null || pb !== null) return pa !== null ? -1 : 1;
-      return byDate(a, b);
+      return byNew(a, b);
     });
+}
+
+/** The path to a folder, from the top: [the outermost folder, …, the folder itself]. */
+export function folderPath(state, id) {
+  const s = cleanState(state);
+  const parents = folderParents(s);
+  const out = [];
+  for (let at = id; at && s.folders[at] && !s.folders[at].gone && !out.some((f) => f.id === at); at = parents[at]) out.unshift(s.folders[at]);
+  return out;
+}
+
+/** Every folder of a language as a tree, for the Move lists: [{folder, depth}], each folder followed by the folders in
+ *  it, every level in the order chosen. `skip`: a folder left out with all that is in it (a folder can't go into itself). */
+export function folderTree(state, lang = "", skip = "") {
+  const s = cleanState(state);
+  const out = [];
+  const walk = (under, depth) => {
+    for (const f of liveFolders(s, lang, under)) {
+      if (f.id === skip || out.some((o) => o.folder.id === f.id)) continue;
+      out.push({ folder: f, depth });
+      walk(f.id, depth + 1);
+    }
+  };
+  walk("", 0);
+  return out;
+}
+
+/** How the folders and files are sorted now: "new", "az" or "mine". */
+export const sortOf = (state) => cleanState(state).sort.by;
+
+/** Pick how the folders and files are sorted (kept on every device). The learner's own order stays for "mine". */
+export function setSort(state, by, now = Date.now() / 1000) {
+  const s = cleanState(state);
+  if (!SORTS.includes(by) || by === s.sort.by) return s;
+  return cleanState({ ...s, sort: { by, updated: bump(s.sort.updated, now) } });
 }
 
 /** The folder an item is in ("" = the top level: no place, or its folder is gone or unknown). */
@@ -228,9 +280,9 @@ export function nestFolder(state, id, into, now = Date.now() / 1000) {
 }
 
 /** Drag a folder into the learner's own order: put `id` just before `before` (a folder id; "" = at the end) among the
- *  folders of `lang`. The first drag gives every folder there a spot (in the order they showed); after that
- *  only the moved folder changes (halfway between its new neighbours), unless the gap is too small: then all of them
- *  are numbered again. */
+ *  folders beside it, as they show now. It switches the sort to My order (the owner's pick 8). Dragged while sorted
+ *  another way, or the first drag there, every folder there gets a spot in the order they showed; after that only the
+ *  moved folder changes (halfway between its new neighbours), unless the gap is too small: then all are numbered again. */
 export function moveFolder(state, id, before = "", lang = "", now = Date.now() / 1000) {
   const s = cleanState(state);
   const shown = liveFolders(s, lang, folderParents(s)[id] || ""); // (the folders beside it, in the same folder)
@@ -245,7 +297,8 @@ export function moveFolder(state, id, before = "", lang = "", now = Date.now() /
   const pos = (f) => (order[f.id] ? order[f.id].pos : null);
   const prev = list[at - 1], next = list[at + 1];
   const lo = prev ? pos(prev) : null, hi = next ? pos(next) : null;
-  const tidy = rest.every((f) => pos(f) !== null);
+  const mine = s.sort.by === "mine";
+  const tidy = mine && rest.every((f) => pos(f) !== null);
   let p = null;
   if (tidy) {
     if (lo !== null && hi !== null) p = hi - lo > 1e-6 ? (lo + hi) / 2 : null;
@@ -258,7 +311,7 @@ export function moveFolder(state, id, before = "", lang = "", now = Date.now() /
   } else {
     list.forEach((f, i) => { order[f.id] = { pos: i + 1, updated: bump(order[f.id] && order[f.id].updated, now) }; });
   }
-  return cleanState({ ...s, order });
+  return cleanState({ ...s, order, sort: mine ? s.sort : { by: "mine", updated: bump(s.sort.updated, now) } });
 }
 
 export function renameFolder(state, id, name, now = Date.now() / 1000) {
@@ -269,13 +322,26 @@ export function renameFolder(state, id, name, now = Date.now() / 1000) {
   return cleanState({ ...s, folders: { ...s.folders, [id]: { ...f, name: n, updated: bump(f.updated, now) } } });
 }
 
-/** Delete a folder. What was in it stays, at the top level. */
+/** Delete a folder. Everything in it moves up one level, into the folder it was in (or the top of My files): its files,
+ *  and its folders with all that is in them (the owner's picks 5 and 14, 2026-12-04). Nothing else is deleted. */
 export function dropFolder(state, id, now = Date.now() / 1000) {
-  const s = cleanState(state);
+  let s = cleanState(state);
   const f = s.folders[id];
   if (!f || f.gone) return s;
-  const t = bump(f.updated, now);
+  const up = folderParents(s)[id] || "";
+  for (const child of liveFolders(s, "", id)) s = nestFolder(s, child.id, up, now);
+  for (const [key, p] of Object.entries(s.places)) if (p.folder === id && !key.startsWith("folder:")) s = placeItem(s, key, up, now);
+  const t = bump(s.folders[id].updated, now);
   return cleanState({ ...s, folders: { ...s.folders, [id]: { id, gone: t, updated: t } } });
+}
+
+/** What deleting a folder would move: how many folders and things are directly in it, and where they would go. */
+export function dropPreview(state, id) {
+  const s = cleanState(state);
+  const up = folderParents(s)[id] || "";
+  const folders = liveFolders(s, "", id).length;
+  const things = Object.entries(s.places).filter(([key, p]) => p.folder === id && !key.startsWith("folder:")).length;
+  return { folders, things, to: up, toName: up && s.folders[up] ? s.folders[up].name : "" };
 }
 
 /** Put an item in a folder ("" = take it out, to the top level). A folder that is gone or unknown counts as "". */

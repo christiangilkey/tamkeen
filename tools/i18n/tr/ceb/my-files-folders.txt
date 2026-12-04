@@ -16,3 +16,16 @@ f5952222	PDF o Word nga file sa magtutudlo, ug ang mga MP3 nga kauban niini
 cc2b0beb	{0}: ika-{1} sa {2}
 7597e0ab	Ibalhin ang “{0}”: guyora kini, o gamita ang mga arrow key
 6d3b0bca	Guyora aron mausab ang han-ay
+# My files picks 8-15 (2026-12-04): Sort, folders in folders, Move, drag onto a folder
+63c2a315	Han-ay: {0}
+ef73b0ab	Ang 1 ka butang niini mabalhin sa “{0}”.
+60395af9	Ang {0} ka butang niini mabalhin sa “{1}”.
+5a4a9907	Ang 1 ka butang niini mabalhin sa Akong mga file.
+ad6ac72e	Ang {0} ka butang niini mabalhin sa Akong mga file.
+adc8ec22	Ang mga folder niini magpabilin sa ilang sulod.
+3a78367b	Ibalhin ang folder
+3ae085e5	A hangtod Z
+b9f54ec4	Akong han-ay
+cd3e9b3e	Asa ka karon
+06477e41	Anaa usab sa {0}
+40dd79a4	Nabalhin sa “{0}”
