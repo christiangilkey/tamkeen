@@ -9,6 +9,7 @@ import { studyLanguage } from "../languages.js";
 import { allProgress, fraction, isUnfinished, leftLabel } from "../progress.js";
 import { watchedIds, watchedPill } from "../watched.js";
 import { NETFLIX_FEED, extensionLink, isNetflix, unavailableText } from "../netflix.js";
+import { pausedServices, soonTag, streamingPaused } from "../streaming.js";
 import { isYouTube, loadFollows, unfollowChannel, videoId as youTubeId } from "../youtube.js";
 import { feature } from "../prototype.js";
 import { readyToTranscribe } from "../components/modeloffer.js";
@@ -554,8 +555,13 @@ export async function render(view, { feedId: routeFeed, query }) {
     </div>`);
     if (k.key === "books") el.append(bookButtons());
     if (k.key === "audio") { const row = listenRow(); if (row) el.append(row); }
+    if (k.key === "netflix" && streamingPaused()) { // (switched off while it is finished: streaming.js)
+      el.querySelector(".le-title").textContent = t("Movies/TV");
+      el.querySelector(".le-text").remove();
+    }
     // (Movies/TV before any Netflix title: its two services, as its heading has them once there is one)
-    if (k.key === "netflix" && !feeds.some((f) => f.url === NETFLIX_FEED)) el.append(movieServices());
+    // (switched off while it is finished: a banner, then Netflix, Prime Video and Disney+, each "Coming soon": streaming.js)
+    if (k.key === "netflix" && !feeds.some((f) => f.url === NETFLIX_FEED)) el.append(streamingPaused() ? pausedServices() : movieServices());
     return el;
   }
   /** Movies/TV's two services (the owner, 2026-11-28: "change the Netflix tab to movies/TV"), side by side: Netflix,
@@ -741,7 +747,7 @@ export async function render(view, { feedId: routeFeed, query }) {
     if (f.url === NETFLIX_FEED) {
       // Movies/TV: its two services side by side (stacked on a phone), each with what it needs here (movieServices).
       const el = h(`<div class="lib-head"><div class="ph video-ph">${icon("film", 44)}</div><div class="meta"><h1>Movies/TV</h1></div></div>`);
-      el.querySelector(".meta").append(movieServices());
+      el.querySelector(".meta").append(streamingPaused() ? pausedServices() : movieServices()); // (switched off: streaming.js)
       head.append(el);
       return;
     }
@@ -1210,6 +1216,18 @@ export async function render(view, { feedId: routeFeed, query }) {
       // came from the user's own Netflix, for his own study.
       line.querySelector(".pill").className = "pill done";
       line.querySelector(".pill").textContent = "Netflix";
+      if (streamingPaused()) {
+        // Movies/TV switched off while it is finished (streaming.js): the title stays, greyed, "Coming soon", and
+        // doesn't open (nothing links to it here; the player says the same if it is reached another way).
+        row.classList.add("ep-paused");
+        line.querySelector(".pill").replaceWith(soonTag());
+        removeButton(row, btn);
+        box.append(line);
+        for (const a of row.querySelectorAll(`a[href="#/episode/${ep.id}"]`)) a.removeAttribute("href");
+        const title = row.querySelector(".title");
+        if (title.querySelector("a")) title.textContent = ep.title;
+        return;
+      }
       btn("Watch", "primary", () => (location.hash = `#/episode/${ep.id}`));
       removeButton(row, btn);
       box.append(line);

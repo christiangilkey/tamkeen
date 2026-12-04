@@ -1,0 +1,22 @@
+# Movies/TV switched off while it is finished (web/js/streaming.js), and Disney+ (the browser extension), 2026-12-04
+a0d67276	Disney+에서 사용
+2814be09	Disney+에서 사용하려면 Tamkeen 확장 프로그램을 업데이트하세요.
+d8228da5	Netflix, Prime Video, Disney+. 곧 공개.
+e47daa7a	준비 중
+dcd80c02	Disney+도 컴퓨터의 Chrome이나 Edge에서 Tamkeen 브라우저 확장 프로그램으로 Prime Video와 똑같이 쓸 수 있어요.
+f290d53f	Disney+도 똑같이 쓸 수 있어요. Tamkeen 확장 프로그램을 Disney+에서 한 번 허용하고, disneyplus.com에서 작품을 연 다음, Disney+ 메뉴에서 자막을 켜세요. 화면의 자막 줄이 플레이어 옆에 탭할 수 있는 단어로 나타나요.
+b3ae3bd8	영화/TV는 아직 만드는 중이라 Netflix, Prime Video, Disney+는 지금 꺼져 있어요. 곧 공개.
+ca6ad91b	Netflix의 시리즈와 영화를, 자막을 탭할 수 있는 단어로.
+b949d083	Prime Video의 자막을 탭할 수 있는 단어로, Tamkeen 확장 프로그램과 함께.
+bf11fdce	Disney+의 자막을 탭할 수 있는 단어로, Tamkeen 확장 프로그램과 함께.
+03983eb7	Disney+ 열기
+805ed0ab	Disney+에서 저장한 단어 1개가 단어장에 들어왔어요
+e8b7607a	Disney+에서 저장한 단어 {0}개가 단어장에 들어왔어요
+81e41bdd	Disney+에서 Tamkeen
+a7d45cc5	이 브라우저에서는 Tamkeen이 Disney+에서 작동해요. 작품을 열고 Disney+ 메뉴에서 배우는 언어의 자막을 켜면, 화면의 자막 줄이 플레이어 옆에 탭할 수 있는 단어로 나타나요.
+3fd2e593	이미 열려 있던 Disney+ 탭은 먼저 새로고침해야 해요. Tamkeen은 화면에서 자막 줄과 작품 이름만 읽어요. Disney의 플레이어를 조작하지 않고, 아무것도 내려받지 않아요.
+c5a33218	Prime Video처럼 Disney+의 자막을 플레이어 옆에 탭할 수 있는 단어로 보여 줘요. 브라우저가 Tamkeen 확장 프로그램을 disneyplus.com에서 쓸지 한 번 물어봐요.
+d9bbf534	Tamkeen은 화면에서 자막 줄과 작품 이름만 읽어요. Disney의 플레이어를 조작하지 않고, 페이지를 바꾸지 않으며, 아무것도 내려받지 않아요. 저장한 단어는 단어장에 들어가요.
+3ba696c0	Disney+의 자막 메뉴에서 {0} 자막을 켜세요. 화면의 자막 줄이 여기에 탭할 수 있는 단어로 나타나요.
+0c262b48	이 자막은 {0}로 보이지 않아요. Disney+의 자막 메뉴에 {0}가 있으면 고르세요.
+4bda68e2	이 자막은 그림으로 표시되어서 Tamkeen이 단어를 읽을 수 없어요. Disney+ 메뉴에서 다른 자막을 고르세요.

@@ -1,0 +1,22 @@
+# Movies/TV switched off while it is finished (web/js/streaming.js), and Disney+ (the browser extension), 2026-12-04
+a0d67276	Auf Disney+ verwenden
+2814be09	Aktualisiere die Tamkeen-Erweiterung, um sie auf Disney+ zu verwenden.
+d8228da5	Netflix, Prime Video und Disney+. Bald verfügbar.
+e47daa7a	In Arbeit
+dcd80c02	Disney+ funktioniert mit der Tamkeen-Browsererweiterung auf einem Computer, in Chrome oder Edge, genauso wie Prime Video.
+f290d53f	Disney+ funktioniert genauso: Erlaube der Tamkeen-Erweiterung einmal den Zugriff auf Disney+, öffne einen Titel auf disneyplus.com und schalte die Untertitel im Menü von Disney+ ein. Die Zeile auf dem Bildschirm erscheint neben dem Player als Wörter, die du antippen kannst.
+b3ae3bd8	Filme & Serien wird noch gebaut, deshalb sind Netflix, Prime Video und Disney+ vorerst ausgeschaltet. Bald verfügbar.
+ca6ad91b	Serien und Filme von Netflix mit ihren Untertiteln als Wörter, die du antippen kannst.
+b949d083	Die Untertitel von Prime Video als Wörter, die du antippen kannst, mit der Tamkeen-Erweiterung.
+bf11fdce	Die Untertitel von Disney+ als Wörter, die du antippen kannst, mit der Tamkeen-Erweiterung.
+03983eb7	Disney+ öffnen
+805ed0ab	1 Wort, das du auf Disney+ gespeichert hast, ist jetzt in deinen Vokabeln
+e8b7607a	{0} Wörter, die du auf Disney+ gespeichert hast, sind jetzt in deinen Vokabeln
+81e41bdd	Tamkeen auf Disney+
+a7d45cc5	Tamkeen funktioniert in diesem Browser auf Disney+. Öffne einen Titel, schalte im Menü von Disney+ die Untertitel in der Sprache ein, die du lernst, und die Zeile auf dem Bildschirm erscheint neben dem Player als Wörter, die du antippen kannst.
+3fd2e593	Ein Disney+-Tab, der schon offen war, muss zuerst neu geladen werden. Tamkeen liest nur die Untertitelzeile und den Namen des Titels vom Bildschirm: Es steuert nie den Player von Disney und lädt nichts herunter.
+c5a33218	Zeige die Untertitel von Disney+ neben dem Player als Wörter, die du antippen kannst, genauso wie bei Prime Video. Dein Browser fragt einmal, ob die Tamkeen-Erweiterung auf disneyplus.com darf.
+d9bbf534	Tamkeen liest nur die Untertitelzeile und den Namen des Titels vom Bildschirm: Es steuert nie den Player von Disney, ändert nichts auf seinen Seiten und lädt nichts herunter. Wörter, die du speicherst, kommen in deine Vokabeln.
+3ba696c0	Schalte im Untertitelmenü von Disney+ {0} Untertitel ein: Die Zeile auf dem Bildschirm erscheint hier als Wörter, die du antippen kannst.
+0c262b48	Diese Untertitel sehen nicht nach {0} aus. Wähle {0} im Untertitelmenü von Disney+, falls es sie gibt.
+4bda68e2	Diese Untertitel werden als Bilder angezeigt, deshalb kann Tamkeen ihre Wörter nicht lesen. Wähle im Menü von Disney+ andere Untertitel.

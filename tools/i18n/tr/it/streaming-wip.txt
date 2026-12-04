@@ -1,0 +1,22 @@
+# Movies/TV switched off while it is finished (web/js/streaming.js), and Disney+ (the browser extension), 2026-12-04
+a0d67276	Usala su Disney+
+2814be09	Aggiorna l'estensione di Tamkeen per usarla su Disney+.
+d8228da5	Netflix, Prime Video e Disney+. In arrivo.
+e47daa7a	Lavori in corso
+dcd80c02	Disney+ funziona con l'estensione di Tamkeen per il browser su un computer, in Chrome o Edge, come Prime Video.
+f290d53f	Disney+ funziona allo stesso modo: consenti una volta l'estensione di Tamkeen su Disney+, apri un titolo su disneyplus.com e attiva i sottotitoli nel menu di Disney+. La riga sullo schermo compare accanto al player come parole che puoi toccare.
+b3ae3bd8	Film e serie TV è ancora in costruzione, quindi Netflix, Prime Video e Disney+ sono disattivati per ora. In arrivo.
+ca6ad91b	Serie e film di Netflix con i sottotitoli come parole che puoi toccare.
+b949d083	I sottotitoli di Prime Video come parole che puoi toccare, con l'estensione di Tamkeen.
+bf11fdce	I sottotitoli di Disney+ come parole che puoi toccare, con l'estensione di Tamkeen.
+03983eb7	Apri Disney+
+805ed0ab	1 parola che hai salvato su Disney+ ora è nel tuo Vocabolario
+e8b7607a	{0} parole che hai salvato su Disney+ ora sono nel tuo Vocabolario
+81e41bdd	Tamkeen su Disney+
+a7d45cc5	Tamkeen funziona su Disney+ in questo browser. Apri un titolo, attiva nel menu di Disney+ i sottotitoli nella lingua che stai imparando e la riga sullo schermo comparirà accanto al player come parole che puoi toccare.
+3fd2e593	Una scheda di Disney+ già aperta va prima ricaricata. Tamkeen legge solo la riga dei sottotitoli e il nome del titolo dallo schermo: non controlla mai il player di Disney e non scarica nulla.
+c5a33218	Mostra i sottotitoli di Disney+ accanto al suo player come parole che puoi toccare, come con Prime Video. Il browser chiede una volta di far entrare l'estensione di Tamkeen su disneyplus.com.
+d9bbf534	Tamkeen legge solo la riga dei sottotitoli e il nome del titolo dallo schermo: non controlla mai il player di Disney, non cambia nulla nelle sue pagine e non scarica nulla. Le parole che salvi vanno nel tuo Vocabolario.
+3ba696c0	Attiva i sottotitoli in {0:lower} nel menu dei sottotitoli di Disney+: la riga sullo schermo compare qui come parole che puoi toccare.
+0c262b48	Questi sottotitoli non sembrano in {0:lower}. Scegli {0:lower} nel menu dei sottotitoli di Disney+, se ci sono.
+4bda68e2	Questi sottotitoli sono mostrati come immagini, quindi Tamkeen non può leggerne le parole. Scegli altri sottotitoli nel menu di Disney+.

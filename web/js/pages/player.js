@@ -32,6 +32,7 @@ import { createYouTubeMedia } from "../ytmedia.js";
 import { addNetflix, isNetflix, languageName, otherLanguageSubtitles, subtitleNote, trackMenu, unavailableText } from "../netflix.js";
 import { selectedSubtitles } from "../netflix-ttml.js";
 import { createNetflixMedia } from "../nfmedia.js";
+import { streamingPaused, wipBanner } from "../streaming.js";
 import { t } from "../i18n.js";
 import { mediaFromEpisode, sendButton } from "../components/sendmedia.js";
 import { featEpisode, reward, trackStudy } from "../game/game.js";
@@ -165,6 +166,18 @@ function renderPending(view, ep) {
   });
 }
 
+/** A Netflix title while Movies/TV is switched off (streaming.js): the banner, and back to the library. It doesn't play. */
+function renderStreamingPaused(view, ep) {
+  const panel = h(`<div class="page"><div class="wip-page stack">
+      <h1 dir="auto"></h1>
+      <div class="row" style="justify-content:center"><a class="btn" href="#/library?show=netflix">Back to library</a></div>
+    </div></div>`);
+  panel.querySelector("h1").textContent = ep.title;
+  panel.querySelector("h1").after(wipBanner());
+  view.append(panel);
+  return undefined;
+}
+
 /** A Netflix title on a device where Netflix can't play in this page (the phones, the web app): why;
  * or, in the web app with the browser extension, a button that plays it in Netflix's own tab, with
  * Tamkeen's subtitle bar there. */
@@ -214,6 +227,7 @@ export async function render(view, { id, query }) {
   }
   // Netflix: only where its player can be laid over the stage (Tamkeen for Windows).
   const nf = isNetflix(ep);
+  if (nf && streamingPaused()) return renderStreamingPaused(view, ep); // (Movies/TV switched off while it is finished)
   if (nf && (!netflixBridge() || !(await netflixSupport().catch(() => ({ ok: false }))).ok)) return renderNetflixElsewhere(view, ep);
   if (reader.isPage(ep) && data.words.text.length) return reader.render(view, { id, data, query });
   if (isBook(ep) && data.words.text.length) return (await import("./book.js")).render(view, { id, data, query });

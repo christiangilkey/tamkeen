@@ -115,7 +115,7 @@ const SHARED = [
   "js/prime-common.js",
   "js/primevideo.js",
   "js/disney-common.js",
-  "js/disneyplus.js",
+  "js/disneyplus.js", "js/streaming.js",
   "js/components/addonlink.js",
   "js/youtube-browser.js",
   "js/cardtext.js",

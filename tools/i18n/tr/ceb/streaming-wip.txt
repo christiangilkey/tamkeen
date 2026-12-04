@@ -1,0 +1,22 @@
+# Movies/TV switched off while it is finished (web/js/streaming.js), and Disney+ (the browser extension), 2026-12-04
+a0d67276	Gamita kini sa Disney+
+2814be09	I-update ang Tamkeen extension aron magamit kini sa Disney+.
+d8228da5	Netflix, Prime Video ug Disney+. Hapit na.
+e47daa7a	Ginabuhat pa
+dcd80c02	Ang Disney+ mogana sa Tamkeen browser extension sa kompyuter, sa Chrome o Edge, sama sa Prime Video.
+f290d53f	Ang Disney+ mogana sa samang paagi: tugoti ang Tamkeen extension sa Disney+ makausa, ablihi ang usa ka titulo sa disneyplus.com ug i-on ang subtitles sa kaugalingong menu sa Disney+. Ang linya sa screen mogawas tupad sa player isip mga pulong nga imong ma-tap.
+b3ae3bd8	Ginabuhat pa ang Mga Salida/TV, busa gipalong una ang Netflix, Prime Video ug Disney+. Hapit na.
+ca6ad91b	Mga salida ug palabas sa Netflix uban sa ilang subtitles isip mga pulong nga imong ma-tap.
+b949d083	Ang subtitles sa Prime Video isip mga pulong nga imong ma-tap, uban sa Tamkeen extension.
+bf11fdce	Ang subtitles sa Disney+ isip mga pulong nga imong ma-tap, uban sa Tamkeen extension.
+03983eb7	Ablihi ang Disney+
+805ed0ab	Ang 1 ka pulong nga imong gi-save sa Disney+ anaa na sa imong Vocab
+e8b7607a	Ang {0} ka pulong nga imong gi-save sa Disney+ anaa na sa imong Vocab
+81e41bdd	Tamkeen sa Disney+
+a7d45cc5	Mogana ang Tamkeen sa Disney+ niini nga browser. Ablihi ang usa ka titulo, i-on ang subtitles sa pinulongan nga imong gitun-an sa kaugalingong menu sa Disney+, ug ang linya sa screen mogawas tupad sa player isip mga pulong nga imong ma-tap.
+3fd2e593	Ang Disney+ tab nga abli na kinahanglan una nga i-reload. Ang Tamkeen mobasa lang sa linya sa subtitle ug sa ngalan sa titulo gikan sa screen: dili gyud niini kontrolon ang player sa Disney ug wala kini i-download.
+c5a33218	Ipakita ang subtitles sa Disney+ tupad sa player niini isip mga pulong nga imong ma-tap, sama sa Prime Video. Mangutana ang imong browser makausa aron tugotan ang Tamkeen extension sa disneyplus.com.
+d9bbf534	Ang Tamkeen mobasa lang sa linya sa subtitle ug sa ngalan sa titulo gikan sa screen: dili gyud niini kontrolon ang player sa Disney, walay usbon sa mga panid niini ug wala kini i-download. Ang mga pulong nga imong i-save moadto sa imong Vocab.
+3ba696c0	I-on ang {0} nga subtitles sa subtitle menu sa Disney+: ang linya sa screen mogawas dinhi isip mga pulong nga imong ma-tap.
+0c262b48	Morag dili {0} kini nga subtitles. Pilia ang {0} sa subtitle menu sa Disney+ kung naa kini.
+4bda68e2	Kini nga subtitles makita isip mga hulagway, busa dili mabasa sa Tamkeen ang mga pulong. Pagpili og laing subtitles sa menu sa Disney+.

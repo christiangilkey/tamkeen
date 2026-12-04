@@ -1,0 +1,22 @@
+# Movies/TV switched off while it is finished (web/js/streaming.js), and Disney+ (the browser extension), 2026-12-04
+a0d67276	Gamitin sa Disney+
+2814be09	I-update ang Tamkeen extension para magamit ito sa Disney+.
+d8228da5	Netflix, Prime Video at Disney+. Malapit na.
+e47daa7a	Ginagawa pa
+dcd80c02	Gumagana ang Disney+ sa Tamkeen browser extension sa computer, sa Chrome o Edge, gaya ng Prime Video.
+f290d53f	Ganito rin gumagana ang Disney+: payagan nang isang beses ang Tamkeen extension sa Disney+, magbukas ng title sa disneyplus.com at i-on ang subtitles sa sariling menu ng Disney+. Lalabas sa tabi ng player ang linya sa screen bilang mga salitang mata-tap mo.
+b3ae3bd8	Ginagawa pa ang Mga Pelikula/TV, kaya naka-off muna ang Netflix, Prime Video at Disney+. Malapit na.
+ca6ad91b	Mga palabas at pelikula sa Netflix na ang subtitles ay mga salitang mata-tap mo.
+b949d083	Ang subtitles ng Prime Video bilang mga salitang mata-tap mo, gamit ang Tamkeen extension.
+bf11fdce	Ang subtitles ng Disney+ bilang mga salitang mata-tap mo, gamit ang Tamkeen extension.
+03983eb7	Buksan ang Disney+
+805ed0ab	Nasa Vocab mo na ang 1 salitang na-save mo sa Disney+
+e8b7607a	Nasa Vocab mo na ang {0} salitang na-save mo sa Disney+
+81e41bdd	Tamkeen sa Disney+
+a7d45cc5	Gumagana ang Tamkeen sa Disney+ sa browser na ito. Magbukas ng title, i-on ang subtitles sa wikang inaaral mo sa sariling menu ng Disney+, at lalabas sa tabi ng player ang linya sa screen bilang mga salitang mata-tap mo.
+3fd2e593	Kailangan munang i-reload ang Disney+ tab na nakabukas na. Ang binabasa lang ng Tamkeen sa screen ay ang linya ng subtitle at ang pangalan ng title: hindi nito kailanman kinokontrol ang player ng Disney at wala itong dina-download.
+c5a33218	Ipakita ang subtitles ng Disney+ sa tabi ng player nito bilang mga salitang mata-tap mo, gaya ng sa Prime Video. Isang beses magtatanong ang browser mo kung papayagan ang Tamkeen extension sa disneyplus.com.
+d9bbf534	Ang binabasa lang ng Tamkeen sa screen ay ang linya ng subtitle at ang pangalan ng title: hindi nito kailanman kinokontrol ang player ng Disney, walang binabago sa mga page nito at wala itong dina-download. Napupunta sa Vocab mo ang mga salitang sine-save mo.
+3ba696c0	I-on ang {0} na subtitles sa subtitle menu ng Disney+: lalabas dito ang linya sa screen bilang mga salitang mata-tap mo.
+0c262b48	Mukhang hindi {0} ang subtitles na ito. Piliin ang {0} sa subtitle menu ng Disney+ kung mayroon.
+4bda68e2	Larawan ang anyo ng subtitles na ito, kaya hindi mabasa ng Tamkeen ang mga salita. Pumili ng ibang subtitles sa menu ng Disney+.

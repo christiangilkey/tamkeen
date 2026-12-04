@@ -1,0 +1,22 @@
+# Movies/TV switched off while it is finished (web/js/streaming.js), and Disney+ (the browser extension), 2026-12-04
+a0d67276	Disney+ で使う
+2814be09	Disney+ で使うには Tamkeen の拡張機能を更新してください。
+d8228da5	Netflix、Prime Video、Disney+。近日公開。
+e47daa7a	準備中
+dcd80c02	Disney+ も、パソコンの Chrome または Edge で Tamkeen のブラウザ拡張機能を使えば、Prime Video と同じように使えます。
+f290d53f	Disney+ も同じように使えます。Tamkeen の拡張機能を Disney+ で一度許可し、disneyplus.com で作品を開いて、Disney+ のメニューで字幕をオンにしてください。画面の字幕の行が、タップできる単語としてプレーヤーの横に表示されます。
+b3ae3bd8	映画・テレビはまだ準備中のため、Netflix、Prime Video、Disney+ は今はオフになっています。近日公開。
+ca6ad91b	Netflix のドラマや映画を、字幕をタップできる単語にして。
+b949d083	Prime Video の字幕を、タップできる単語にして(Tamkeen の拡張機能で)。
+bf11fdce	Disney+ の字幕を、タップできる単語にして(Tamkeen の拡張機能で)。
+03983eb7	Disney+ を開く
+805ed0ab	Disney+ で保存した単語 1 個が単語帳に入りました
+e8b7607a	Disney+ で保存した単語 {0} 個が単語帳に入りました
+81e41bdd	Disney+ で Tamkeen
+a7d45cc5	このブラウザでは Tamkeen が Disney+ で使えます。作品を開き、Disney+ のメニューで学習中の言語の字幕をオンにすると、画面の字幕の行がタップできる単語としてプレーヤーの横に表示されます。
+3fd2e593	すでに開いていた Disney+ のタブは、先に再読み込みが必要です。Tamkeen が画面から読み取るのは字幕の行と作品名だけです。Disney のプレーヤーを操作することはなく、何もダウンロードしません。
+c5a33218	Prime Video と同じように、Disney+ の字幕をタップできる単語としてプレーヤーの横に表示します。Tamkeen の拡張機能を disneyplus.com で使うことを、ブラウザが一度だけ確認します。
+d9bbf534	Tamkeen が画面から読み取るのは字幕の行と作品名だけです。Disney のプレーヤーを操作することはなく、ページを変えることもなく、何もダウンロードしません。保存した単語は単語帳に入ります。
+3ba696c0	Disney+ の字幕メニューで{0}の字幕をオンにしてください。画面の字幕の行が、タップできる単語としてここに表示されます。
+0c262b48	この字幕は{0}ではないようです。Disney+ の字幕メニューに{0}があれば選んでください。
+4bda68e2	この字幕は画像として表示されるため、Tamkeen は単語を読み取れません。Disney+ のメニューで別の字幕を選んでください。

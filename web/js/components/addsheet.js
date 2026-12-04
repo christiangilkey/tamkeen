@@ -10,7 +10,7 @@ import { esc, h, platform, toast, openNetflix, openYouTube, netflixSupport } fro
 import { icon } from "../icons.js";
 import { langInfo, studyLanguage } from "../languages.js";
 import { extensionLink, extensionStore, storeButtonText, unavailableText } from "../netflix.js";
-import { uiLanguage } from "../i18n.js";
+import { t, uiLanguage } from "../i18n.js";
 import { COUNTRIES, chooseCountry, chosenCountry, handmadeOnly, searchAddress, setHandmadeOnly, topicAddress, topicsFor } from "../youtube-home.js";
 import { openModal } from "./modal.js";
 import { audiobookStep } from "./audiobooksheet.js";
@@ -18,6 +18,7 @@ import { addOnBox, onPhone } from "./addonlink.js";
 import { primeNote } from "../primevideo.js";
 import { disneyNote } from "../disneyplus.js";
 import { feature } from "../prototype.js";
+import { streamingPaused, wipBanner, wipTag } from "../streaming.js";
 
 const WAYS = [
   { key: "podcast", label: "Podcast", icon: "podcast", text: "What's trending in your language, or search for a show by name or paste its feed address", step: true },
@@ -79,6 +80,14 @@ export function openAddSheet({ pickFile, addAudiobookFiles, start = "" }) {
         <span class="aw-text"><strong>${labelOf(w)}</strong><span>${esc(w.text)}</span></span>
         ${w.step ? `<span class="aw-go">${icon("chevron", 18)}</span>` : ""}</button>`);
       b.onclick = () => choose(w.key);
+      if (w.key === "netflix" && streamingPaused()) { // (Movies/TV switched off while it is finished: streaming.js)
+        b.disabled = true;
+        b.querySelector("strong").append(" ", wipTag());
+        const say = b.querySelector(".aw-text > span");
+        say.textContent = t("Netflix, Prime Video and Disney+. Coming soon.");
+        say.translate = false; // (already translated)
+        b.querySelector(".aw-go")?.remove();
+      }
       box.append(b);
     }
     body.append(box);
@@ -184,6 +193,7 @@ export function openAddSheet({ pickFile, addAudiobookFiles, start = "" }) {
    * being learned (netflix.js); in the web app on a computer the same once the browser extension is
    * there (Netflix opens in a new tab), and before that where to get it; elsewhere, why it isn't there. */
   function netflixStep(box) {
+    if (streamingPaused()) { box.append(wipBanner()); return; } // (switched off while it is finished: streaming.js)
     const wait = h(`<p class="small muted aw-note">Checking…</p>`);
     box.append(wait);
     netflixSupport().catch(() => ({ ok: false, reason: "" })).then((support) => {

@@ -42463,5 +42463,110 @@
   "id": "f7315e7c",
   "k": "Tick box",
   "f": "web/js/components/pageview.js"
+ },
+ {
+  "id": "a0d67276",
+  "k": "Use it on Disney+",
+  "f": "web/js/components/addonlink.js"
+ },
+ {
+  "id": "2814be09",
+  "k": "Update the Tamkeen extension to use it on Disney+.",
+  "f": "web/js/components/addonlink.js"
+ },
+ {
+  "id": "d8228da5",
+  "k": "Netflix, Prime Video and Disney+. Coming soon.",
+  "f": "web/js/components/addsheet.js"
+ },
+ {
+  "id": "e47daa7a",
+  "k": "Work in progress",
+  "f": "web/js/components/homemap.js"
+ },
+ {
+  "id": "dcd80c02",
+  "k": "Disney+ works with the Tamkeen browser extension on a computer, in Chrome or Edge, the same way as Prime Video.",
+  "f": "web/js/disneyplus.js"
+ },
+ {
+  "id": "f290d53f",
+  "k": "Disney+ works the same way: allow the Tamkeen extension on Disney+ once, open a title on disneyplus.com and turn on subtitles in Disney+'s own menu. The line on screen shows beside the player as words you can tap.",
+  "f": "web/js/disneyplus.js"
+ },
+ {
+  "id": "b3ae3bd8",
+  "k": "Movies/TV is still being built, so Netflix, Prime Video and Disney+ are switched off for now. Coming soon.",
+  "f": "web/js/streaming.js"
+ },
+ {
+  "id": "ca6ad91b",
+  "k": "Netflix shows and films with their subtitles as words you can tap.",
+  "f": "web/js/streaming.js"
+ },
+ {
+  "id": "b949d083",
+  "k": "Prime Video's subtitles as words you can tap, with the Tamkeen extension.",
+  "f": "web/js/streaming.js"
+ },
+ {
+  "id": "bf11fdce",
+  "k": "Disney+'s subtitles as words you can tap, with the Tamkeen extension.",
+  "f": "web/js/streaming.js"
+ },
+ {
+  "id": "03983eb7",
+  "k": "Open Disney+",
+  "f": "web/js/streaming.js"
+ },
+ {
+  "id": "805ed0ab",
+  "k": "1 word you saved in Disney+ is now in your Vocab",
+  "f": "mobile/src/js/web-extension.js"
+ },
+ {
+  "id": "e8b7607a",
+  "k": "{0} words you saved in Disney+ are now in your Vocab",
+  "f": "mobile/src/js/web-extension.js"
+ },
+ {
+  "id": "81e41bdd",
+  "k": "Tamkeen on Disney+",
+  "f": "extension/src/disney-setup.html"
+ },
+ {
+  "id": "a7d45cc5",
+  "k": "Tamkeen works on Disney+ in this browser. Open a title, turn on subtitles in the language you're learning in Disney+'s own menu, and the line on screen shows beside the player as words you can tap.",
+  "f": "extension/src/js/ext/disney-setup.js"
+ },
+ {
+  "id": "3fd2e593",
+  "k": "A Disney+ tab that was already open needs reloading first. Tamkeen only reads the subtitle line and the title's name off the screen: it never controls Disney's player and downloads nothing.",
+  "f": "extension/src/js/ext/disney-setup.js"
+ },
+ {
+  "id": "c5a33218",
+  "k": "Show Disney+'s subtitles beside its player as words you can tap, the same way as Prime Video. Your browser asks once to let the Tamkeen extension onto disneyplus.com.",
+  "f": "extension/src/js/ext/disney-setup.js"
+ },
+ {
+  "id": "d9bbf534",
+  "k": "Tamkeen only reads the subtitle line and the title's name off the screen: it never controls Disney's player, changes nothing on its pages and downloads nothing. Words you save go to your Vocab.",
+  "f": "extension/src/js/ext/disney-setup.js"
+ },
+ {
+  "id": "3ba696c0",
+  "k": "Turn on {0} subtitles in Disney+'s subtitle menu: the line on screen shows here as words you can tap.",
+  "f": "extension/src/js/ext/prime-panel.js"
+ },
+ {
+  "id": "0c262b48",
+  "k": "These subtitles don't look like {0}. Choose {0} in Disney+'s subtitle menu if it has them.",
+  "f": "extension/src/js/ext/prime-panel.js"
+ },
+ {
+  "id": "4bda68e2",
+  "k": "These subtitles show as pictures, so Tamkeen can't read their words. Choose other subtitles in Disney+'s menu.",
+  "f": "extension/src/js/ext/prime-panel.js"
  }
 ]

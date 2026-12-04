@@ -825,3 +825,18 @@ button.ghost.cu-dict-btn.on, button.ghost.cu-dict-btn.on:hover { background: var
 .lib-empty:has(> .mtv-services) { max-width: 680px; }
 .lib-empty .mtv-services { align-self: stretch; margin-top: var(--s-16); text-align: start; }
 .mtv-svc .row { justify-content: flex-start; }
+/* Movies/TV switched off while it is finished (web/js/streaming.js; the owner, 2026-12-04): a centred banner in the brand
+   blue he asked for (filled teal here on his say-so, though teal is otherwise kept for actions), then Netflix, Prime
+   Video and Disney+ as three sections, each "Coming soon" with its button greyed; a saved Netflix title greyed. */
+.wip-banner { display: flex; flex-direction: column; align-items: center; gap: var(--s-4); margin: var(--s-8) 0 var(--s-24);
+  padding: var(--s-16) var(--s-24); border-radius: var(--r-s); corner-shape: squircle; background: var(--teal);
+  color: var(--teal-ink); text-align: center; line-height: var(--lh-text); }
+.wip-banner strong { font-size: var(--fs-20); line-height: var(--lh-head); }
+.wip-movies { align-self: stretch; }
+.wip-movies .mtv-services { gap: var(--s-24); margin-top: 0; }
+.wip-tag { font-family: var(--ui-font); }
+.lib-empty:has(.wip-movies) { max-width: 900px; }
+.library.lib-is-empty:has(.wip-movies) .fab-hint { display: none; }
+.ep.ep-paused :is(img, .ph, .title, .sub) { opacity: .5; }
+.wip-page { max-width: 640px; margin: var(--s-48) auto; padding: 0 var(--s-16); text-align: center; }
+.wip-page h1 { margin: 0; }

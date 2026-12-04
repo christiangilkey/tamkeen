@@ -16,6 +16,7 @@ import { openModal } from "./modal.js";
 import { extensionLink, unavailableText } from "../netflix.js";
 import { primeNote } from "../primevideo.js";
 import { disneyNote } from "../disneyplus.js";
+import { streamingPaused, wipTag } from "../streaming.js";
 import { arrange, bubbleSizes, extentOf, layoutBubbles, linksOf, overlaps, physicsStep, relax, setHomes } from "../libraryhome.js";
 import { feature } from "../prototype.js";
 
@@ -202,7 +203,9 @@ export function homeMap(box, { kinds, uses, shares = null, days = 7, rings = {},
 
   /** The bubbles' elements, made once per width (their words measured once they are in the page). */
   function makeBubble(n, small, i, cx, cy) {
-    const ring = rings[n.key] || null;
+    // (Movies/TV switched off while it is finished: tagged "Work in progress" instead of ringed; streaming.js)
+    const paused = n.key === "netflix" && streamingPaused();
+    const ring = paused ? null : rings[n.key] || null;
     const name = t(n.label), why = ringLabel(ring);
     const pct = n.share ? `${n.share}%` : ""; // (a section not used lately shows no number: its small bubble says it)
     const b = h(`<a class="lh-b${ring ? " ring" : ""}${n.below ? " small" : ""}${n.r > (small ? 58 : 80) ? " big" : ""}" href="${n.href}">
@@ -213,8 +216,9 @@ export function homeMap(box, { kinds, uses, shares = null, days = 7, rings = {},
       b.title = t("{0}% of your time in the last {1} days", n.share, days);
     }
     if (why) b.querySelector(".lh-need").textContent = why;
+    if (paused) b.querySelector(".lh-n").append(wipTag());
     const said = pct ? `${name}, ${b.title}` : name;
-    b.setAttribute("aria-label", why ? `${said}, ${why}` : ring ? `${said}, ${t("Needs your own key")}` : said);
+    b.setAttribute("aria-label", why ? `${said}, ${why}` : ring ? `${said}, ${t("Needs your own key")}` : paused ? `${said}, ${t("Work in progress")}` : said);
     if (ring) b.addEventListener("click", (e) => { e.preventDefault(); explainRing(ring, name, n.href); });
     b.style.width = b.style.height = `${2 * n.r}px`;
     // A gentle settle (the study side's calm movement): each bubble eases out from the hub, a little after the one before.

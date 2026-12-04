@@ -1,0 +1,22 @@
+# Movies/TV switched off while it is finished (web/js/streaming.js), and Disney+ (the browser extension), 2026-12-04
+a0d67276	Usar no Disney+
+2814be09	Atualize a extensão do Tamkeen para usá-la no Disney+.
+d8228da5	Netflix, Prime Video e Disney+. Em breve.
+e47daa7a	Em construção
+dcd80c02	O Disney+ funciona com a extensão do Tamkeen para o navegador em um computador, no Chrome ou no Edge, do mesmo jeito que o Prime Video.
+f290d53f	O Disney+ funciona do mesmo jeito: permita a extensão do Tamkeen no Disney+ uma vez, abra um título em disneyplus.com e ative as legendas no menu do próprio Disney+. A linha na tela aparece ao lado do player como palavras que você pode tocar.
+b3ae3bd8	Filmes e séries ainda está sendo construído, então Netflix, Prime Video e Disney+ estão desligados por enquanto. Em breve.
+ca6ad91b	Séries e filmes da Netflix com as legendas como palavras que você pode tocar.
+b949d083	As legendas do Prime Video como palavras que você pode tocar, com a extensão do Tamkeen.
+bf11fdce	As legendas do Disney+ como palavras que você pode tocar, com a extensão do Tamkeen.
+03983eb7	Abrir o Disney+
+805ed0ab	1 palavra que você salvou no Disney+ já está no seu Vocabulário
+e8b7607a	{0} palavras que você salvou no Disney+ já estão no seu Vocabulário
+81e41bdd	Tamkeen no Disney+
+a7d45cc5	O Tamkeen funciona no Disney+ neste navegador. Abra um título, ative as legendas no idioma que você está aprendendo no menu do próprio Disney+ e a linha na tela aparece ao lado do player como palavras que você pode tocar.
+3fd2e593	Uma aba do Disney+ que já estava aberta precisa ser recarregada primeiro. O Tamkeen só lê da tela a linha de legenda e o nome do título: nunca controla o player da Disney e não baixa nada.
+c5a33218	Mostre as legendas do Disney+ ao lado do player como palavras que você pode tocar, do mesmo jeito que no Prime Video. Seu navegador pergunta uma vez se a extensão do Tamkeen pode entrar em disneyplus.com.
+d9bbf534	O Tamkeen só lê da tela a linha de legenda e o nome do título: nunca controla o player da Disney, não muda nada nas páginas dele e não baixa nada. As palavras que você salva vão para o seu Vocabulário.
+3ba696c0	Ative as legendas em {0:lower} no menu de legendas do Disney+: a linha na tela aparece aqui como palavras que você pode tocar.
+0c262b48	Estas legendas não parecem estar em {0:lower}. Escolha {0:lower} no menu de legendas do Disney+, se houver.
+4bda68e2	Estas legendas aparecem como imagens, então o Tamkeen não consegue ler as palavras. Escolha outras legendas no menu do Disney+.

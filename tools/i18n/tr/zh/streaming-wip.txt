@@ -1,0 +1,22 @@
+# Movies/TV switched off while it is finished (web/js/streaming.js), and Disney+ (the browser extension), 2026-12-04
+a0d67276	在 Disney+ 上使用
+2814be09	更新 Tamkeen 扩展后即可在 Disney+ 上使用。
+d8228da5	Netflix、Prime Video 和 Disney+。即将推出。
+e47daa7a	建设中
+dcd80c02	Disney+ 也能在电脑上的 Chrome 或 Edge 中配合 Tamkeen 浏览器扩展使用，和 Prime Video 一样。
+f290d53f	Disney+ 的用法相同：在 Disney+ 上允许 Tamkeen 扩展一次，在 disneyplus.com 打开一部作品，并在 Disney+ 自己的菜单中打开字幕。屏幕上的那行字幕会以可点按的词显示在播放器旁边。
+b3ae3bd8	影视仍在建设中，所以 Netflix、Prime Video 和 Disney+ 暂时关闭。即将推出。
+ca6ad91b	Netflix 的剧集和电影，字幕变成可点按的词。
+b949d083	Prime Video 的字幕变成可点按的词，配合 Tamkeen 扩展使用。
+bf11fdce	Disney+ 的字幕变成可点按的词，配合 Tamkeen 扩展使用。
+03983eb7	打开 Disney+
+805ed0ab	你在 Disney+ 中保存的 1 个词已进入你的词汇
+e8b7607a	你在 Disney+ 中保存的 {0} 个词已进入你的词汇
+81e41bdd	Disney+ 上的 Tamkeen
+a7d45cc5	Tamkeen 在此浏览器中可用于 Disney+。打开一部作品，在 Disney+ 自己的菜单中打开你正在学习的语言的字幕，屏幕上的那行字幕就会以可点按的词显示在播放器旁边。
+3fd2e593	已经打开的 Disney+ 标签页需要先重新加载。Tamkeen 只从屏幕上读取字幕行和作品名称：它从不控制 Disney 的播放器，也不下载任何东西。
+c5a33218	把 Disney+ 的字幕以可点按的词显示在播放器旁边，和 Prime Video 一样。你的浏览器会询问一次，是否允许 Tamkeen 扩展在 disneyplus.com 上运行。
+d9bbf534	Tamkeen 只从屏幕上读取字幕行和作品名称：它从不控制 Disney 的播放器，不改动其页面，也不下载任何东西。你保存的词会进入你的词汇。
+3ba696c0	在 Disney+ 的字幕菜单中打开{0}字幕：屏幕上的那行字幕会以可点按的词显示在这里。
+0c262b48	这些字幕看起来不是{0}。如果 Disney+ 的字幕菜单里有{0}，请选择它。
+4bda68e2	这些字幕以图片显示，所以 Tamkeen 读不出其中的词。请在 Disney+ 的菜单里选择其他字幕。
