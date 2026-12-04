@@ -1,0 +1,8 @@
+# Desktop sign-in in the web browser, and saving a lesson's pages as a PDF on the computer, 2026-12-04
+ee733613	Dein Webbrowser hat sich nicht geöffnet.
+af85ee73	Schließe die Anmeldung in deinem Webbrowser ab.
+96f900a7	Googles Anmeldeseite öffnen
+ebe51e84	Nicht geöffnet? Hier öffnen
+b8a7fd09	Auf diese Weise kann nur ein PDF gespeichert werden.
+4f9cec4a	Diese Datei ist zu groß zum Speichern.
+1b1edc96	Diese Datei konnte nicht gelesen werden.

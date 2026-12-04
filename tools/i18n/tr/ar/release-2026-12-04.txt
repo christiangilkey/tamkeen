@@ -1,0 +1,8 @@
+# Desktop sign-in in the web browser, and saving a lesson's pages as a PDF on the computer, 2026-12-04
+ee733613	لم يُفتح متصفح الويب.
+af85ee73	أكمل تسجيل الدخول في متصفح الويب.
+96f900a7	افتح صفحة تسجيل الدخول من Google
+ebe51e84	لم تُفتح؟ افتحها من هنا
+b8a7fd09	لا يمكن حفظ إلا ملف PDF بهذه الطريقة.
+4f9cec4a	هذا الملف أكبر من أن يُحفظ.
+1b1edc96	تعذّرت قراءة هذا الملف.

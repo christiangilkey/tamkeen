@@ -1,0 +1,8 @@
+# Desktop sign-in in the web browser, and saving a lesson's pages as a PDF on the computer, 2026-12-04
+ee733613	Votre navigateur web ne s'est pas ouvert.
+af85ee73	Terminez la connexion dans votre navigateur web.
+96f900a7	Ouvrir la page de connexion de Google
+ebe51e84	Pas ouverte ? Ouvrez-la ici
+b8a7fd09	Seul un PDF peut être enregistré de cette façon.
+4f9cec4a	Ce fichier est trop volumineux pour être enregistré.
+1b1edc96	Ce fichier n'a pas pu être lu.

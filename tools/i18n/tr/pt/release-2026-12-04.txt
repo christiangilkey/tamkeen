@@ -1,0 +1,8 @@
+# Desktop sign-in in the web browser, and saving a lesson's pages as a PDF on the computer, 2026-12-04
+ee733613	Seu navegador não abriu.
+af85ee73	Termine de entrar no seu navegador.
+96f900a7	Abrir a página de login do Google
+ebe51e84	Não abriu? Abra aqui
+b8a7fd09	Só é possível salvar um PDF desta forma.
+4f9cec4a	Esse arquivo é grande demais para salvar.
+1b1edc96	Não foi possível ler esse arquivo.

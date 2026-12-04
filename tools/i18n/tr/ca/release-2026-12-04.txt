@@ -1,0 +1,8 @@
+# Desktop sign-in in the web browser, and saving a lesson's pages as a PDF on the computer, 2026-12-04
+ee733613	El navegador web no s'ha obert.
+af85ee73	Acaba d'iniciar la sessió al navegador web.
+96f900a7	Obre la pàgina d'inici de sessió de Google
+ebe51e84	No s'ha obert? Obre-la aquí
+b8a7fd09	D'aquesta manera només es pot desar un PDF.
+4f9cec4a	Aquest fitxer és massa gran per desar-lo.
+1b1edc96	No s'ha pogut llegir aquest fitxer.

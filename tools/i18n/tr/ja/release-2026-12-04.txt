@@ -1,0 +1,8 @@
+# Desktop sign-in in the web browser, and saving a lesson's pages as a PDF on the computer, 2026-12-04
+ee733613	ウェブブラウザが開きませんでした。
+af85ee73	ウェブブラウザでサインインを完了してください。
+96f900a7	Google のサインインページを開く
+ebe51e84	開きませんでしたか？ここから開く
+b8a7fd09	この方法で保存できるのは PDF だけです。
+4f9cec4a	このファイルは大きすぎて保存できません。
+1b1edc96	このファイルを読み取れませんでした。

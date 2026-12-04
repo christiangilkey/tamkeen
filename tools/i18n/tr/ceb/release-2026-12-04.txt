@@ -1,0 +1,8 @@
+# Desktop sign-in in the web browser, and saving a lesson's pages as a PDF on the computer, 2026-12-04
+ee733613	Wala maablihi ang imong web browser.
+af85ee73	Humana ang pag-sign in sa imong web browser.
+96f900a7	Ablihi ang sign-in nga panid sa Google
+ebe51e84	Wala maablihi? Ablihi dinhi
+b8a7fd09	PDF lang ang ma-save niining paagiha.
+4f9cec4a	Dako kaayo kini nga file aron ma-save.
+1b1edc96	Dili mabasa kini nga file.

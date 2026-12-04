@@ -33955,6 +33955,26 @@
   "f": "web/js/pages/settings.js"
  },
  {
+  "id": "ee733613",
+  "k": "Your web browser didn't open.",
+  "f": "web/js/pages/settings.js"
+ },
+ {
+  "id": "af85ee73",
+  "k": "Finish signing in in your web browser.",
+  "f": "web/js/pages/settings.js"
+ },
+ {
+  "id": "96f900a7",
+  "k": "Open Google's sign-in page",
+  "f": "web/js/pages/settings.js"
+ },
+ {
+  "id": "ebe51e84",
+  "k": "Didn't open? Open it here",
+  "f": "web/js/pages/settings.js"
+ },
+ {
   "id": "01d09502",
   "k": "It tells Tamkeen how your reviews are going, so they count toward your creature: a little for each day's reviews, and a bonus for cards that become mature. For that, only numbers are sent. With the switch above on, it also keeps that one deck and your saved words in step. Everything stays on this computer. If you installed the add-on before the sync existed, download and install it again.",
   "f": "web/js/pages/settings.js"
@@ -42207,6 +42227,21 @@
  {
   "id": "494178e0",
   "k": "That isn't one of Tamkeen's downloads.",
+  "f": "app/desktop.py"
+ },
+ {
+  "id": "b8a7fd09",
+  "k": "Only a PDF can be saved this way.",
+  "f": "app/desktop.py"
+ },
+ {
+  "id": "4f9cec4a",
+  "k": "That file is too big to save.",
+  "f": "app/desktop.py"
+ },
+ {
+  "id": "1b1edc96",
+  "k": "That file couldn't be read.",
   "f": "app/desktop.py"
  },
  {

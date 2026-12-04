@@ -1,0 +1,8 @@
+# Desktop sign-in in the web browser, and saving a lesson's pages as a PDF on the computer, 2026-12-04
+ee733613	网络浏览器没有打开。
+af85ee73	请在网络浏览器中完成登录。
+96f900a7	打开 Google 登录页面
+ebe51e84	没有打开？在这里打开
+b8a7fd09	这种方式只能保存 PDF。
+4f9cec4a	该文件太大，无法保存。
+1b1edc96	无法读取该文件。

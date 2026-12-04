@@ -1,0 +1,8 @@
+# Desktop sign-in in the web browser, and saving a lesson's pages as a PDF on the computer, 2026-12-04
+ee733613	مرورگر وب باز نشد.
+af85ee73	ورود را در مرورگر وب خود تمام کنید.
+96f900a7	باز کردن صفحهٔ ورود Google
+ebe51e84	باز نشد؟ از اینجا بازش کنید
+b8a7fd09	به این روش فقط فایل PDF ذخیره می‌شود.
+4f9cec4a	این فایل برای ذخیره بیش از حد بزرگ است.
+1b1edc96	این فایل خوانده نشد.

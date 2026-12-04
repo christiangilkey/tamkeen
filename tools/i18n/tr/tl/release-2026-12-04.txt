@@ -1,0 +1,8 @@
+# Desktop sign-in in the web browser, and saving a lesson's pages as a PDF on the computer, 2026-12-04
+ee733613	Hindi bumukas ang iyong web browser.
+af85ee73	Tapusin ang pag-sign in sa iyong web browser.
+96f900a7	Buksan ang sign-in page ng Google
+ebe51e84	Hindi bumukas? Buksan dito
+b8a7fd09	PDF lang ang maaaring i-save sa ganitong paraan.
+4f9cec4a	Masyadong malaki ang file na iyan para i-save.
+1b1edc96	Hindi mabasa ang file na iyan.
