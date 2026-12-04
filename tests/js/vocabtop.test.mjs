@@ -18,8 +18,21 @@ test("a prototype row, checked by feature(); without it the page is as before", 
   assert.match(vocab, /const strip = top \? vocabStrip\(\$\("#vstrip"\), \{ onChange: \(\) => renderReview\(\) \}\) : null;/);
 });
 
-test("Add words and Ask by voice are icons beside ⋯", () => {
-  assert.match(vocab, /\$\{top \? `<button type="button" class="icon vocab-more" id="add-words"[^`]*aria-label="Add words">\$\{icon\("plus", 24\)\}<\/button>\s*<button type="button" class="icon vocab-more" id="ask-voice"[^`]*aria-label="Ask by voice">\$\{icon\("mic", 24\)\}<\/button>` : ""\}\s*<button type="button" class="icon vocab-more" id="more"/);
+test("Add words and Ask by voice are icons beside ⋯ (Add words only without the prototype vocab_add)", () => {
+  assert.match(vocab, /\$\{top && !bigAdd \? `<button type="button" class="icon vocab-more" id="add-words"[^`]*aria-label="Add words">\$\{icon\("plus", 24\)\}<\/button>` : ""\}\s*\$\{top \? `<button type="button" class="icon vocab-more" id="ask-voice"[^`]*aria-label="Ask by voice">\$\{icon\("mic", 24\)\}<\/button>` : ""\}\s*<button type="button" class="icon vocab-more" id="more"/);
+});
+
+// (prototype vocab_add; the owner, 2026-12-04: "I think the add words button should be more obvious on the vocab page")
+test("vocab_add: a big \"+ Add words\" across the page under the strip, in the brand plum, in place of the small +", async () => {
+  const { PROTOTYPES } = await import("../../web/js/prototype.js");
+  assert.ok(PROTOTYPES.vocab_add, "the row is there");
+  assert.match(vocab, /const bigAdd = top && feature\("vocab_add"\);/);
+  assert.match(vocab, /<div id="vstrip" hidden><\/div>` : ""\}\s*\$\{bigAdd \? `<button type="button" class="vocab-add" id="add-words"[^`]*>\$\{icon\("plus", 20\)\}<span>Add words<\/span><\/button>` : ""\}/,
+    "under the strip, with its name");
+  assert.equal((vocab.match(/id="add-words"/g) || []).length, 3, "one #add-words in each layout: the icon, the big button, the old row");
+  const app = read("web/css/app.css");
+  assert.ok(app.includes("background: var(--plum-900); color: var(--plum-ink);"), "the brand plum, so Start stays the one teal button");
+  assert.match(app, /\.vocab-add \{ display: flex; width: 100%; min-height: 48px;/, "across the page, a fingertip tall");
 });
 
 test("one strip: the counts large, the goal small, Start, and a thin bar along its bottom for today", () => {

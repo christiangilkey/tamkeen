@@ -186,17 +186,21 @@ export async function render(view) {
   // and Ask by voice as icons beside ⋯, and one strip for the Review box, today's bar and the goal, whose details open
   // in a sheet: review/vocabstrip.js. The folders and words then show almost at once.)
   const top = feature("vocab_top");
+  // (prototype vocab_add; the owner, 2026-12-04: "I think the add words button should be more obvious on the vocab
+  // page": a big "+ Add words" across the page under the strip, in the brand plum, so Start stays the one teal button)
+  const bigAdd = top && feature("vocab_add");
   view.append(h(`<div class="page vocab-page${top ? " vtop" : ""}">
     <div class="vocab-head">
       <h1>Vocab</h1>
       <span class="muted" id="count"></span>
       <span class="spacer"></span>
-      ${top ? `<button type="button" class="icon vocab-more" id="add-words" title="Add words: type, paste or scan new words" aria-label="Add words">${icon("plus", 24)}</button>
-      <button type="button" class="icon vocab-more" id="ask-voice" title="Ask by voice: “How do I say colorful in Spanish?”, then “add it”" aria-label="Ask by voice">${icon("mic", 24)}</button>` : ""}
+      ${top && !bigAdd ? `<button type="button" class="icon vocab-more" id="add-words" title="Add words: type, paste or scan new words" aria-label="Add words">${icon("plus", 24)}</button>` : ""}
+      ${top ? `<button type="button" class="icon vocab-more" id="ask-voice" title="Ask by voice: “How do I say colorful in Spanish?”, then “add it”" aria-label="Ask by voice">${icon("mic", 24)}</button>` : ""}
       <button type="button" class="icon vocab-more" id="more" title="More: add words, export, Anki settings" aria-label="More" aria-haspopup="menu">${icon("more", 22)}</button>
     </div>
     <section class="review-block">
       ${top ? `<div id="vstrip" hidden></div>` : ""}
+      ${bigAdd ? `<button type="button" class="vocab-add" id="add-words" title="Type, paste or scan new words: Tamkeen can fill in their meanings, example sentences and audio">${icon("plus", 20)}<span>Add words</span></button>` : ""}
       <button type="button" class="review-banner idle" id="review" hidden>
         <span class="rb-icon">${CARDS_ICON}</span>
         <span class="rb-n"></span>
