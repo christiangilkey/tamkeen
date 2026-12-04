@@ -12175,6 +12175,27 @@ with the Classroom chat as 1v1 PvP on ranked's link; this 8-player layer is the 
 arena plus the larger maps, red danger zones with dodge questions. **His answers were not in when this was written:
 the boss art and the raid arena wait for them** (today the old boss pictures and the ordinary larger maps are used).
 
+**The owner's answers so far (2026-12-03; pictures `raid-live/decision-*.png`, numbered as he saw them):** 2-7 A as
+built; 1: only the Mumbler's idea, renamed **The Forgetting** (the lore's purple fog), so `raid.js` RAID_BOSSES is now
+just `forgetting` (always dusk, 20 B; Babble Wave, Garble Rain, Fog Bank, Oblivion at low health, 21 A; `raidBossFor`
+gives it every week) and the other three are out of raids; 19 "A but scarier" (a first drawing,
+`game/art-src/boss/forgetting_concept2.aseprite`, waits on his yes in picture 29); 22 + 24-28 A: two puzzles (below);
+23: three more lore bosses to draw, The Word Jar (spark), The Hush (grove), The Snuffer (ember), never the Word Collector
+himself. Waiting for: 8-17, 29 (the drawing), 30-33 (the new bosses' moves, which weeks), 34-35 (where patches and
+stones go; built as my picks A).
+- **The puzzles** (`crowdbattle.js`, numbers in `raid.js`): "Find the meaning" about every 40 s (not while shielded):
+  four patches in a square round each player carry their own word's four meanings (`patchLabels`; the host only knows
+  which slot is right, each device lays its own word on its own patches from the picture); standing on the right one
+  when the fog lands (5 s, paused while that player is in a question) is no damage and a right answer, anywhere else a
+  boss hit (`FOG_HIT`) and a wrong one; the boss holds its attacks meanwhile. At half health the fog **shields** the
+  boss (hits do nothing, "The fog shields it") and four **word stones** stand round it (north/east/south/west, 150 px);
+  standing at an unlit one asks a word (role `stone`, carried like a dodge): right lights it, wrong asks again 3 s
+  later; all four lit break the shield: stunned 8 s (no walking, no attacks), taking 1.5× damage. A small gold arrow
+  circles my creature pointing at the nearest unlit stone (`game-art/boss/arrow.png`, two frames turned by quarters;
+  `stone.png` dark/lit; both hand-drawn from `game/art-src/boss/plans/`). Health per player is now 860 (raid-sim: about
+  3 in 4 won with the puzzles). Checked in a headless practice raid (`raid-live/raid_puzzles.py`): fog, labels,
+  shield, arrow, stone question, no page errors.
+
 - **How it is built** (`web/js/game/crowdbattle.js`): each player gets an ordinary live battle of their own (livebattle.js
   unchanged, the tuned movement, moves, ground and questions) against a stand-in for the boss; one arena, one boss. Before
   each player's battle steps, its stand-in is put where the boss is with the boss's health; what that player's moves
