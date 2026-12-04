@@ -287,6 +287,12 @@ const SHARED = [
   // the Classroom in the Library: a class's shared material and the teacher's notes on its words
   "js/classnotes.js",
   "js/components/classroompanel.js",
+  // the Class tab's content in stages, saved words, glossaries, class guests and class battles (prototype class_start)
+  "js/classwords.js",
+  "js/classguest.js",
+  "js/components/classroomview.js",
+  "js/components/classeditor.js",
+  "js/components/classbattle.js",
   "js/creatorstats.js",
   // gifts from the creator to a chosen user (game/gifts.js is with the game)
   "js/giftsync.js",

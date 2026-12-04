@@ -42,6 +42,19 @@ export async function sb() {
   return client;
 }
 
+let guestClient = null;
+/** A second client that is never signed in (class guests, classguest.js: decision 42 B). It keeps no session, so a
+ *  guest is the signed-out "anon" role even in a browser where someone is signed in. */
+export async function guestSb() {
+  if (!guestClient) {
+    await loadLibrary();
+    guestClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+      auth: { persistSession: false, autoRefreshToken: false, storageKey: "aps-guest-none", detectSessionInUrl: false },
+    });
+  }
+  return guestClient;
+}
+
 function friendly(error) {
   const special = safety.serverText(error); // the database's own refusals: daily limits and the like
   if (special) return special;

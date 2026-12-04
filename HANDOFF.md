@@ -12303,11 +12303,26 @@ for later button". His answers to 43 decision pictures are in the side-session n
   audio item's `shape`, line lengths without words, for blank word boxes) → review (everything; final, decision 2 A).
   The `dli-class` file rule follows the stages (`private.dli_file_open`). Items from before v24, and items added by an
   older app, are in review. dliweeks.js `cleanRoom` keeps `stage` and `shape` (`cleanShape`: never a word).
-- **Waiting for the owner** (pictures 17 and 34-43 in the notes folder): the teacher's one-screen editor in the Class tab
-  (drag and drop, attach a word list, stage buttons), the student's assessment-mode viewer (the Save popup, blank word
-  boxes for audio and video), the "Words you saved" section at review with dictionary meanings and "Add to vocab",
-  word folders as glossaries on lessons, class battles (1-on-1 on ranked's `rankedLink`, the teacher's battle folder,
-  no rating change; rewards unanswered), and the **guest link** (picture 42: a class guest pass, my pick, rather than
-  Supabase's anonymous sign-in, which would open all 102 online functions to guests). Guests: see the age-check section.
+- **Built next (all answers in, 2026-12-04; behind `class_start`)**. Teacher: the Class tab's Classroom card is the
+  one-screen editor (`components/classeditor.js`, 34 A): left the items (drop or paste a YouTube or web link: it is
+  added as a draft and its transcript starts on this device at once, 35 A; "From my library"; "New word list"), right
+  the open item: stage buttons (Show to students / Back to draft / Open for review, which asks first), "Word list on
+  top" (a glossary, 40 B), the transcript (✎ fixes a line; tapping a word marks it important or gives a meaning or a
+  note; one Save), and for a shared word list "Use for class battles". Under it the **Guests** card (the "Let guests
+  join" switch, the link to copy, the guests with Remove). Student (and guest): `components/classroomview.js`, by
+  folder with a dot for what is new (and a dot on the Class button, 18 A): before review a Save-only popup on tapped
+  words or blank word boxes for the line being said (19 B); at review the transcript and "Words you saved" with the
+  teacher's meaning first, then the dictionary's, three with More (38 A, 39 A), "Add to vocab" and "Add all" (36 B).
+  Saved words stay on the device (`classwords.js`, key `tamkeenClassSaved`). **Guests** (42 B): learntamkeen.com/join/CODE
+  → `webapp/site/404.html` → `app/#/join/CODE` → `mobile/src/js/guestpage.js` (from boot in app.js, before any first-run
+  screen; no age question, 21 B: the owner's deliberate exception, see CLAUDE.md), on a never-signed-in client
+  (`social.guestSb`), pass in `classguest.js`. **Class battles** (`components/classbattle.js`): "Enter the battle room"
+  (Realtime presence `class-<id>`), Challenge, then the ranked live battle (`rankedLink`, new `mode: "class"`, channel
+  `ranked-class-<match>`), questions from the battle words (`classwords.battleWords`), no rating (rules.js), usual XP
+  (17 A); guests and students without a hatched creature pick three of the six first creatures, grown to the
+  opponent's team (`STARTERS`, 27-33). Tests: `tests/js/classwords.test.mjs`.
+- **Open choice** (sent as a decision picture): a teacher's own audio/video file can't be dropped into the editor
+  (there is no media hosting); today it goes in through Content first, then "From my library", as words.
 - **Not checked live**: v24 isn't run yet, and the Class part needs a signed-in account, so it was checked by the tests
-  only (`tests/js/dliweeks.test.mjs`, the last test) and by the self-test's design, not on a real screen.
+  only (`tests/js/dliweeks.test.mjs`, `tests/js/classwords.test.mjs`) and by the self-test's design, not on a real
+  screen. Class battles need two devices and Realtime for anonymous guests (public channels); never tried live.

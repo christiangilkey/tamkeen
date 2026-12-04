@@ -103,6 +103,8 @@ const MESSAGES = {
   // stages (supabase/v24-dli-class-content.sql)
   dli_review_final: "It's open for review already: that can't be undone. To take it away, remove it.",
   dli_bad_stage: "That stage doesn't exist.",
+  dli_bad_battle_words: "Pick a word folder that is shared with the class, with at least four words that have a meaning.",
+  dli_guest_gone: "Your teacher removed you from this class.",
   dli_not_your_lesson: "That lesson isn't for one of your classes.",
   dli_lesson_needs_title: "Give the lesson a title first.",
   dli_too_many_lessons: "This class has 300 lessons already. Remove one first.",
@@ -341,6 +343,25 @@ export const roomShape = (postId, shape) => rpc("dli_room_shape", { post: postId
 /** Make a folder (no `folder`) or rename one. Resolves to its id. */
 export const folderSave = (classId, name, folder = null) => rpc("dli_folder_save", { class: classId, name: String(name || "").slice(0, 60), folder });
 export const folderRemove = (folder) => rpc("dli_folder_remove", { folder });
+
+// ---------- v24, prototype "class_start": the guest link and the battle words (guests themselves: classguest.js) ----------
+/** A teacher turns "Let guests join" on or off for a class (decision 26 A). */
+export const setGuests = (classId, allow) => rpc("dli_set_guests", { class: classId, allow: !!allow });
+/** A class's guests, newest first: [{ id, name, created_at, seen_at }]. */
+export async function classGuests(classId) {
+  const list = await rpc("dli_class_guests", { class: classId });
+  return (Array.isArray(list) ? list : []).map((g) => ({
+    id: /^[0-9a-f-]{36}$/.test(String(g && g.id)) ? String(g.id) : "",
+    name: String((g && g.name) || "").replace(/[<>]/g, "").slice(0, 40),
+    created_at: String((g && g.created_at) || ""), seen_at: String((g && g.seen_at) || ""),
+  })).filter((g) => g.id && g.name).slice(0, 60);
+}
+/** A teacher removes a guest: their link stops working at once. */
+export const removeGuest = (classId, guest) => rpc("dli_remove_guest", { class: classId, guest });
+/** A teacher picks the class's battle words: a shared word folder (16 A), or none. */
+export const setBattleWords = (classId, post) => rpc("dli_set_battle_words", { class: classId, post: post || null });
+/** The guest link of a class: its code as a web address (26 A). */
+export const guestLink = (code) => `https://learntamkeen.com/join/${String(code || "").replace(/[^A-Z0-9]/gi, "").toUpperCase()}`;
 
 /** The words that came with a post (a Blob, gzipped), or null. */
 export async function postFile(path) {

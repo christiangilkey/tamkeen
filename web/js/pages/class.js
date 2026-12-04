@@ -24,6 +24,10 @@ import { askClassLanguage, openClass } from "../components/dliteach.js";
 import { feature } from "../prototype.js";
 import { askName, confirmBox, openModal } from "../components/modal.js";
 import * as social from "../social.js";
+import { battleWords } from "../classwords.js";
+import { classEditor } from "../components/classeditor.js";
+import { classroomView, newCount } from "../components/classroomview.js";
+import { classBattles } from "../components/classbattle.js";
 
 const PICK_KEY = "tamkeenClassPick"; // the class last looked at, on this device
 const LEVEL_NAMES = { active: "Active", some: "Some", little: "A little", stopped: "Stopped", none: "Not started" };
@@ -247,6 +251,7 @@ export async function render(view) {
       part.querySelector(".cls-teach").append(leave);
     }
     people(part.querySelector(".cls-people"), c);
+    if (feature("class_start")) { contentParts(part, c); return part; }
     if (feature("classroom")) {
       // The class's material lives in the Library's Classroom (folders, the teacher's notes): one place, linked here.
       const card = part.querySelector(".cls-posts").closest(".cls-card");
@@ -258,6 +263,96 @@ export async function render(view) {
       write("tamkeenClassPick", `${c.role}:${c.id}`);
     } else posts(part.querySelector(".cls-posts"), c);
     return part;
+  }
+
+  /** The class's content in stages (prototype "class_start", v24): a teacher's editor and guest link, a student's
+   *  classroom; for both, class battles on the battle words the teacher picked. */
+  function contentParts(part, c) {
+    const teaching = c.role === "teacher";
+    const card = part.querySelector(".cls-posts").closest(".cls-card");
+    card.innerHTML = "";
+    card.classList.add("cls-room");
+    card.append(h(`<h3>Classroom</h3>`), h(`<div class="cls-room-body"></div>`));
+    const guests = teaching ? h(`<div class="card stack cls-card cls-guests"></div>`) : null;
+    const battles = h(`<div class="card stack cls-card cls-battles"><p class="small muted">Loading…</p></div>`);
+    card.after(...[guests, battles].filter(Boolean));
+    let battleId = undefined, stopBattles = () => {};
+    const loaded = (data) => {
+      if (!alive) { stopBattles(); return; }
+      if (guests && !guests.dataset.on) { guests.dataset.on = "1"; guestCard(guests, c, data.guests_open); }
+      if (data.battle === battleId) return; // (the room stays open while the rest changes)
+      battleId = data.battle;
+      stopBattles();
+      const folder = data.items.find((x) => x.id === data.battle);
+      const words = folder ? battleWords(folder.notes) : [];
+      social.myProfile().catch(() => null).then((profile) => {
+        if (!alive) return;
+        stopBattles = classBattles(battles, { classId: c.id, words, client: liveClient,
+          me: { name: (profile && profile.username) || t("Student"), guest: false }, teacher: teaching });
+      });
+    };
+    let liveClient = null;
+    social.sb().then((client) => {
+      liveClient = client;
+      const room = card.querySelector(".cls-room-body");
+      if (teaching) classEditor(room, c, { changed: loaded });
+      else classroomView(room, { load: () => cls.classroom(c.id), file: cls.postFile, language: c.language || "" }, { canAdd: true, onLoaded: (data) => { loaded(data); noticeSeen(data); } });
+    }).catch((e) => { toast(e.message, { error: true }); });
+  }
+
+  /** "Let guests join" (decisions 6, 20-26, 42 B): the switch, the class's guest link, the guests, each with Remove. */
+  function guestCard(el, c, open) {
+    el.innerHTML = "";
+    const head = h(`<div class="cls-head"><h3>Guests</h3><label class="cls-switch"><input type="checkbox" role="switch"> <span>Let guests join</span></label></div>
+      <p class="small muted">Anyone with the link joins this class's classroom in a web browser, without an account, under a made-up name. Turn it off to stop new guests; the ones here stay until you remove them.</p>
+      <div class="cls-guest-link"></div><div class="dls-list cls-guest-list"></div>`);
+    el.append(head);
+    const sw = el.querySelector("input");
+    sw.checked = !!open;
+    const linkBox = el.querySelector(".cls-guest-link");
+    const listBox = el.querySelector(".cls-guest-list");
+    const paintLink = () => {
+      linkBox.innerHTML = "";
+      if (!sw.checked) return;
+      const row = h(`<div class="cls-linkrow"><span class="cls-link" translate="no"></span><button type="button">Copy the link</button></div>`);
+      const link = cls.guestLink(c.code);
+      row.querySelector(".cls-link").textContent = link.replace(/^https:\/\//, "");
+      row.querySelector("button").onclick = async () => {
+        try { await navigator.clipboard.writeText(link); toast(t("Copied. Send it to anyone you want in the class.")); } catch { toast(link); }
+      };
+      linkBox.append(row);
+    };
+    const paintList = async () => {
+      let list = [];
+      try { list = await cls.classGuests(c.id); } catch { /* shown empty */ }
+      if (!alive) return;
+      listBox.innerHTML = "";
+      if (!list.length) { listBox.append(h(`<p class="small muted dls-none">No guests yet.</p>`)); return; }
+      for (const g of list) {
+        const line = h(`<div class="dls-row"><span class="dls-row-text"><strong translate="no"></strong><span class="small muted"></span></span><button type="button" class="ghost danger">Remove</button></div>`);
+        line.querySelector("strong").textContent = g.name;
+        line.querySelector(".muted").textContent = t("Joined {0}", dayLabel(g.created_at));
+        line.querySelector("button").onclick = async () => {
+          if (!(await confirmBox(t("Remove {0}?", g.name), t("Their link stops working at once. What they saved stays in their own browser."), { ok: t("Remove"), danger: true }))) return;
+          try { await cls.removeGuest(c.id, g.id); } catch (e) { toast(e.message, { error: true }); }
+          paintList();
+        };
+        listBox.append(line);
+      }
+    };
+    sw.onchange = async () => {
+      sw.disabled = true;
+      try { await cls.setGuests(c.id, sw.checked); } catch (e) { toast(e.message, { error: true }); sw.checked = !sw.checked; }
+      sw.disabled = false;
+      paintLink();
+    };
+    paintLink();
+    paintList();
+  }
+
+  /** The student looked at the classroom: the dot on the Class tab is worked out again (18 A). */
+  function noticeSeen(data) {
+    try { window.dispatchEvent(new CustomEvent("tamkeen:class-seen", { detail: { count: newCount(data) } })); } catch { /* old browser */ }
   }
 
   /** A teacher's tools for one class: the progress box, inviting by username, the invitations still waiting. */

@@ -1,0 +1,174 @@
+// The Class tab's content in stages (prototype "class_start"; supabase/v24-dli-class-content.sql; the owner's Class
+// answers, 2026-12-03/04): saving words before review, meanings at review, word lists, the new-item dot, and class
+// battles (who is in the room, challenges, guests' creatures). Plus the wiring of the screens that use them.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { existsSync, readFileSync } from "node:fs";
+import {
+  BATTLE_MIN_WORDS, GUEST_PICKS, MEANINGS_SHOWN, STARTERS, addSaved, battleWords, cleanCall, cleanPicks, cleanPlayer, cleanSaved,
+  cleanSavedMap, dropSaved, folderNotes, folderWords, glossaryOf, isSaved, lineAt, lineWords, markSeen, meaningsOf, roomPlayers,
+  savedWords, seedOf, shapeOf, teamGrowth, unseen,
+} from "../../web/js/classwords.js";
+
+const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), "utf8");
+const ID = "0f8fad5b-d9cb-469f-a165-70867728950e";
+const ID2 = "1f8fad5b-d9cb-469f-a165-70867728950e";
+const K1 = "2f8fad5b-d9cb-469f-a165-70867728950e";
+const K2 = "3f8fad5b-d9cb-469f-a165-70867728950e";
+
+test("a saved word is a tapped word or a blank box of a line, made safe", () => {
+  assert.deepEqual(cleanSaved({ w: " <b>كتاب</b> ", s: "هذا كتاب." }), { w: "bكتاب/b", s: "هذا كتاب." });
+  assert.deepEqual(cleanSaved({ line: 3, word: 2, t: 12.345 }), { line: 3, word: 2, t: 12.3 });
+  assert.equal(cleanSaved({ line: -1, word: 0 }), null);
+  assert.equal(cleanSaved({ line: 1.5, word: 0 }), null);
+  assert.equal(cleanSaved({ w: "…" }), null, "punctuation alone is no word");
+  assert.equal(cleanSaved(null), null);
+});
+
+test("saved words are kept by item, once each, on this device only", () => {
+  let m = addSaved({}, ID, { w: "المدرسة", s: "a" });
+  m = addSaved(m, ID, { w: "المَدْرَسَة" }); // the same word
+  m = addSaved(m, ID, { line: 0, word: 1, t: 2 });
+  m = addSaved(m, "not-an-id", { w: "x" });
+  assert.equal(m[ID].length, 2);
+  assert.ok(!("not-an-id" in m));
+  assert.ok(isSaved(m, ID, { w: "المدرسة" }) && isSaved(m, ID, { line: 0, word: 1 }));
+  m = dropSaved(m, ID, { line: 0, word: 1 });
+  assert.equal(m[ID].length, 1);
+  assert.deepEqual(dropSaved(m, ID, { w: "المدرسة" }), {}, "an item with nothing saved is dropped");
+  assert.deepEqual(cleanSavedMap({ [ID]: "junk", x: [] }), {});
+  // saved words never go anywhere: the module writes nothing and calls nothing online
+  const src = read("web/js/classwords.js");
+  assert.ok(!/fetch\(|rpc\(|localStorage|\bsb\(|import\(/.test(src));
+});
+
+test("the line being said: boxes stay a moment after it ends, none between lines", () => {
+  const shape = [{ s: 0, e: 2, n: 3 }, { s: 5, e: 7, n: 4 }];
+  assert.equal(lineAt(shape, 1), 0);
+  assert.equal(lineAt(shape, 3), 0, "still showing just after");
+  assert.equal(lineAt(shape, 4), -1);
+  assert.equal(lineAt(shape, 6), 1);
+  assert.equal(lineAt([], 1), -1);
+});
+
+test("a transcript's shape has lengths and times, never the words", () => {
+  const segs = [{ start: 0, end: 2.004, text: "one two three", words: [[0, 1, "one"], [1, 1.5, "two"], [1.5, 2, "three"]] }, { start: 3, end: 1, text: "four  five" }];
+  const shape = shapeOf(segs);
+  assert.deepEqual(shape, [{ s: 0, e: 2, n: 3 }, { s: 3, e: 3, n: 2 }]);
+  assert.ok(!JSON.stringify(shape).includes("one"));
+  assert.deepEqual(lineWords(segs[0]), ["one", "two", "three"]);
+  assert.deepEqual(lineWords(segs[1]), ["four", "five"]);
+});
+
+test("at review, saved boxes become words with their sentence, once each; a box that no longer fits is left out", () => {
+  const segs = [{ text: "the big school.", words: [[0, 1, "the"], [1, 2, "big"], [2, 3, "school."]] }];
+  const out = savedWords([{ line: 0, word: 2 }, { w: "School", s: "x" }, { line: 4, word: 0 }, { w: "big", s: "y" }], segs);
+  assert.deepEqual(out, [{ w: "school", s: "the big school." }, { w: "big", s: "y" }]);
+});
+
+test("meanings: the teacher's first, then the dictionary's, up to three with the rest under More", () => {
+  const notes = [{ w: "مدرسة", meaning: "school (our unit 3)" }];
+  const r = meaningsOf("المدرسة".slice(2), notes, { meaning: "school", other_meanings: ["academy", { meaning: "School" }, "college", "seminary"] });
+  assert.equal(MEANINGS_SHOWN, 3);
+  assert.deepEqual(r.shown, ["school (our unit 3)", "school", "academy"]);
+  assert.deepEqual(r.more, ["college", "seminary"]);
+  assert.equal(r.teacher, true);
+  assert.deepEqual(meaningsOf("x", [], null), { shown: [], more: [], teacher: false });
+});
+
+test("a word list: each word once, every one important, its meaning kept", () => {
+  const words = folderWords([{ w: "قلم", meaning: "pen" }, { w: "قَلَم", meaning: "again" }, { w: "", meaning: "x" }, { w: "باب" }]);
+  assert.deepEqual(words, [{ w: "قلم", meaning: "pen" }, { w: "باب", meaning: "" }]);
+  assert.deepEqual(folderNotes(words)[0], { w: "قلم", important: true, meaning: "pen", note: "", s: "" });
+});
+
+test("battle words: only words with a meaning, as challenge words, and none with fewer than four meanings", () => {
+  const three = [{ w: "a", meaning: "1" }, { w: "b", meaning: "2" }, { w: "c", meaning: "3" }, { w: "d", meaning: "" }];
+  assert.equal(BATTLE_MIN_WORDS, 4);
+  assert.deepEqual(battleWords(three), []);
+  const four = battleWords([...three, { w: "e", meaning: "4" }]);
+  assert.equal(four.length, 4);
+  assert.ok(four.every((x) => x.uid.startsWith("challenge:") && x.meaning), "never added to the student's cards (rules.js isChallengeWord)");
+});
+
+test("a glossary shows only when it is a shared word list of the class", () => {
+  const items = [{ id: ID, stage: "review", item: { kind: "words", title: "G" } }, { id: ID2, stage: "draft", item: { kind: "words", title: "D" } }];
+  assert.equal(glossaryOf({ item: { glossary: ID } }, items).id, ID);
+  assert.equal(glossaryOf({ item: { glossary: ID2 } }, items), null, "a draft list isn't shown");
+  assert.equal(glossaryOf({ item: {} }, items), null);
+});
+
+test("the dot: what opened or moved on since I last looked; drafts never count", () => {
+  const items = [{ id: ID, stage: "viewable" }, { id: ID2, stage: "draft" }];
+  assert.equal(unseen(items, {}).length, 1);
+  const seen = markSeen({}, items);
+  assert.deepEqual(seen, { [ID]: "viewable" });
+  assert.equal(unseen(items, seen).length, 0);
+  assert.equal(unseen([{ id: ID, stage: "review" }], seen).length, 1, "opened for review: new again");
+});
+
+test("the battle room: players are checked, each tab once, me left out", () => {
+  const presence = {
+    a: [{ key: K1, name: "<b>layla</b>", growth: 7, cards: -3 }, { key: K1, name: "dup" }],
+    b: [{ key: K2, name: "Guest Falcon 12", guest: true }, { key: "nope", name: "x" }, { key: ID, name: "" }],
+    c: "junk",
+  };
+  const list = roomPlayers(presence, K2);
+  assert.deepEqual(list, [{ key: K1, name: "blayla/b", guest: false, growth: 1, cards: 0 }]);
+  assert.equal(cleanPlayer({ key: K2, name: "x", guest: "yes" }).guest, false, "guest is true or nothing");
+  assert.equal(cleanPlayer({ key: K2, name: "x" }).growth, 0.3);
+});
+
+test("a challenge message is checked; the arena is the same on both devices", () => {
+  assert.deepEqual(cleanCall({ t: "ask", from: K1, to: K2, match: ID, name: "<i>a</i>", extra: 1 }), { t: "ask", from: K1, to: K2, match: ID, name: "ia/i" });
+  assert.equal(cleanCall({ t: "hack", from: K1, to: K2, match: ID }), null);
+  assert.equal(cleanCall({ t: "yes", from: K1, to: "x", match: ID }), null);
+  assert.equal(seedOf(ID), seedOf(ID));
+  assert.notEqual(seedOf(ID), seedOf(ID2));
+  assert.ok(Number.isInteger(seedOf(ID)) && seedOf(ID) >= 0);
+});
+
+test("a guest's creatures: three of the six first creatures, grown to the team they meet", () => {
+  assert.deepEqual(STARTERS, ["chick", "axolotl", "fawn", "firefly", "pebble", "winged_fox"]);
+  assert.equal(GUEST_PICKS, 3);
+  assert.deepEqual(cleanPicks(["fawn", "fawn", "dragon", "pebble"]), ["fawn", "pebble", "chick"]);
+  assert.deepEqual(cleanPicks(null), ["chick", "axolotl", "fawn"]);
+  assert.equal(teamGrowth([{ growth: 0.2 }, { growth: 0.6 }]), 0.4);
+  assert.equal(teamGrowth([]), 0.3);
+  const beasts = read("web/js/game/beasts.js");
+  for (const id of STARTERS) assert.ok(beasts.includes(`id: "${id}"`), `${id} is a creature`);
+});
+
+test("wiring: class battles are a live battle in mode class, with no rating", () => {
+  const rules = read("web/js/game/rules.js");
+  assert.ok(/result\.mode !== "raid" && result\.mode !== "class"\)/.test(rules), "a class battle changes no rating");
+  const live = read("web/js/game/rankedlive.js");
+  assert.ok(live.includes('v2 = false, mode = "ranked",') && live.includes("makeMap(seed >>> 0), mode, wordMode"));
+  const cb = read("web/js/components/classbattle.js");
+  assert.ok(cb.includes('mode: "class"') && cb.includes("runLiveBattle({ mode: \"class\"") && cb.includes("client.channel(`class-${classId}`"));
+  assert.ok(cb.includes("report: async () => {}"), "nothing is reported to the ranked server");
+  assert.ok(cb.includes("Your teacher hasn't picked the battle words yet."), "no battles until the teacher picks (16 A)");
+});
+
+test("wiring: the Class tab's new parts are behind the prototype and on every version", () => {
+  const page = read("web/js/pages/class.js");
+  assert.ok(page.includes('if (feature("class_start")) { contentParts(part, c); return part; }'));
+  assert.ok(page.includes("classEditor(room, c") && page.includes("classroomView(room,") && page.includes("guestCard(guests, c"));
+  const www = read("mobile/scripts/build-www.mjs");
+  for (const f of ["js/classwords.js", "js/classguest.js", "js/components/classroomview.js", "js/components/classeditor.js", "js/components/classbattle.js"]) {
+    assert.ok(www.includes(`"${f}"`), `${f} goes to the phones and the web app`);
+    assert.ok(existsSync(new URL(`../../web/${f}`, import.meta.url)));
+  }
+  // the guest page: the web app only, before any first-run screen, and its link page
+  const app = read("mobile/src/js/app.js");
+  assert.ok(/if \(isWeb && !cameBack && \/\^#\\\/join\\\/\/\.test\(location\.hash\)\) \{ await \(await import\("\.\/guestpage\.js"\)\)\.bootGuest\(\); return; \}/.test(app));
+  const notFound = read("webapp/site/404.html");
+  assert.ok(notFound.includes('"/app/#/join/"'));
+  const guest = read("mobile/src/js/guestpage.js");
+  assert.ok(guest.includes("classBattles(battles") && guest.includes("await guestSb()") && guest.includes("guest: true"));
+  // a guest's client never signs in or keeps a session
+  const social = read("web/js/social.js");
+  assert.ok(/persistSession:\s*false/.test(social) && /autoRefreshToken:\s*false/.test(social));
+  // the dot on the Class button (18 A)
+  assert.ok(read("web/js/pages/friends.js").includes('"tamkeen:class-seen"') && page.includes("tamkeen:class-seen"));
+});

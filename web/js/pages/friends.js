@@ -25,6 +25,20 @@ import { moreButton } from "../components/safetyui.js";
 import { dropZone } from "../filedrop.js";
 import { classPartShown, invitesCount, noticeInvites } from "../dliclass.js";
 
+// What is new in the classroom since the student last looked (prototype "class_start", decision 18 A: a dot, no
+// messages). pages/class.js says how many after it loads the classroom; the dot is drawn at the next redraw.
+let classNew = 0;
+if (typeof window !== "undefined") window.addEventListener("tamkeen:class-seen", (e) => {
+  const n = Number(e && e.detail && e.detail.count) || 0;
+  if (n === classNew) return;
+  classNew = n;
+  for (const b of document.querySelectorAll('.seg-btn[data-seg="class"]')) {
+    const dot = b.querySelector(".cls-newdot");
+    if (n && !dot && !b.querySelector(".nav-count")) b.append(Object.assign(document.createElement("span"), { className: "nav-count cls-newdot" }));
+    else if (!n && dot) dot.remove();
+  }
+});
+
 // Remembered between sessions, per device: which part is showing, and whether my profile is folded.
 const SEGMENT = "friends:segment";
 const ME_COLLAPSED = "friends:me-collapsed";
@@ -279,6 +293,7 @@ export async function render(view, { tab = "" } = {}) {
       b.querySelector("span").textContent = label;
       b.setAttribute("aria-selected", String(id === segment));
       if (waiting[id]) b.append(h(`<span class="nav-count">${waiting[id]}</span>`));
+      else if (id === "class" && classNew > 0) b.append(h(`<span class="nav-count cls-newdot" role="img" aria-label="New in the classroom"></span>`)); // (prototype class_start, 18 A)
       b.onclick = () => {
         if (segment === id) return;
         segment = id;

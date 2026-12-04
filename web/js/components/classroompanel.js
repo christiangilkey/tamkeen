@@ -26,12 +26,13 @@ const write = (key, value) => { try { localStorage.setItem(key, value); } catch 
 const taken = () => { try { const v = JSON.parse(read(TAKEN_KEY) || "{}"); return v && typeof v === "object" ? v : {}; } catch { return {}; } };
 const keepTaken = (id, rec) => { const m = taken(); m[id] = rec; write(TAKEN_KEY, JSON.stringify(Object.fromEntries(Object.entries(m).slice(-600)))); };
 const day = (iso) => (iso ? new Date(iso).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }) : "");
-const KIND_ICON = { youtube: "video", podcast: "podcast", reel: "reel" };
+const KIND_ICON = { youtube: "video", podcast: "podcast", reel: "reel", words: "list" };
 
-/** Put a classroom item into my own Library (or bring my copy up to date). Resolves to { episode, hash }. */
-async function take(p) {
+/** Put a classroom item into my own Library (or bring my copy up to date). Resolves to { episode, hash }.
+ *  (`fetchFile`: how its words are fetched; a class guest's browser has its own, classguest.js guestFile.) */
+export async function take(p, fetchFile = cls.postFile) {
   let raw = p.item;
-  const file = await cls.postFile(p.path);
+  const file = await fetchFile(p.path);
   if (file) { try { raw = { ...p.item, transcript: await gunzipText(file) }; } catch { /* without its words then */ } }
   const had = taken()[p.id];
   const r = await acceptMediaInfo(p.item, raw);
@@ -236,8 +237,9 @@ export function classroomPanel(el, language) {
       tags.append(b);
     }
     const end = line.querySelector(".crm-row-acts");
+    const words = p.item.kind === "words"; // (a word list, prototype class_start: nothing to open, its words go to the cards)
     if (teaching) {
-      if (!plain) {
+      if (!plain && !words) {
         const up = h(`<button type="button" title="Send your transcript and your notes on its words again">Update</button>`);
         up.onclick = async () => {
           up.disabled = true;
@@ -282,7 +284,7 @@ export function classroomPanel(el, language) {
           await openMedia(p.item, r.hash);
         } catch (e) { toast(e.message, { error: true }); open.disabled = false; }
       };
-      end.append(open);
+      if (!words) end.append(open);
       const n = p.notes.filter((x) => x.important).length;
       if (n) {
         const add = h(`<button type="button"></button>`);

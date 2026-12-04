@@ -77,7 +77,7 @@ test("a classroom from the online service is checked", () => {
   assert.equal(room.items[1].folder, "", "an item whose folder is gone shows at the top");
   assert.equal(room.items[1].path, "");
   assert.deepEqual(room.items[1].notes, []);
-  assert.deepEqual(cleanRoom(null), { folders: [], items: [] });
+  assert.deepEqual(cleanRoom(null), { folders: [], items: [], battle: "", guests_open: false }); // (v24, prototype class_start: the battle words, the guest switch)
 });
 
 test("the database file keeps the rules (it can't be run here: there is no database on this machine)", () => {

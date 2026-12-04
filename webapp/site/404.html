@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Tamkeen</title>
+<!-- GitHub Pages shows this page for any address the site doesn't have. A class guest link,
+     learntamkeen.com/join/CODE (the Class tab's "Let guests join", prototype class_start), goes on to the web
+     app at app/#/join/CODE, which opens that class's classroom straight away (mobile/src/js/guestpage.js).
+     Anything else goes to the front page. -->
+<script>
+(function () {
+  var m = /^\/join\/([A-Za-z0-9-]{6,9})\/?$/.exec(location.pathname || "");
+  location.replace(m ? "/app/#/join/" + m[1].replace(/-/g, "").toUpperCase() : "/");
+})();
+</script>
+</head>
+<body>
+<p><a href="/">Tamkeen</a></p>
+</body>
+</html>

@@ -1074,6 +1074,7 @@ button.wb-srcopt.on:hover:not(:disabled) { background: var(--teal-tint); }
 .friend-row { display: block; }
 .friend-head { display: flex; align-items: center; gap: var(--s-12); flex-wrap: wrap; }
 .friend-head button .nav-count { margin-left: var(--s-8); }
+.nav-count.cls-newdot { min-width: 8px; width: 8px; height: 8px; padding: 0; vertical-align: middle; }
 .study { margin: var(--s-8) 0 var(--s-4) var(--s-48); }
 .friends-page #my-card .study { margin-inline-start: 0; }
 .study-card { display: flex; align-items: center; gap: var(--s-12); padding: var(--s-8) var(--s-12); border: 1px solid var(--line); border-radius: var(--r-s); background: var(--surface-2); }

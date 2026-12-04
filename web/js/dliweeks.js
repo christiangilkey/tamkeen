@@ -272,7 +272,7 @@ export function cleanPeople(raw) {
     students: (Array.isArray(r.students) ? r.students : []).map((s) => ({ username: handle(s && s.username),
       level: LEVELS.includes(s && s.level) ? s.level : "none", me: !!s && s.me === true })).filter((s) => s.username).slice(0, 60) };
 }
-const POST_KINDS = ["youtube", "reel", "podcast", "page", "book", "text"];
+const POST_KINDS = ["youtube", "reel", "podcast", "page", "book", "text", "words"]; // ("words": a word folder, v24 class_start)
 const link = (v) => { const s = String(v || "").trim(); return /^https?:\/\/[^\s<>"']+$/i.test(s) && s.length <= 600 ? s : ""; };
 /** One thing sent to a class, made safe: the fields "Send to a friend" sends (sendmedia.js), cut to size, links
  *  that are links, a kind the app knows (never Netflix: it is not a kind). Null when it isn't one. */
@@ -285,6 +285,7 @@ export function cleanPostItem(raw) {
   if (Number.isFinite(n) && n > 0 && n < 1e6) out.duration = Math.round(n);
   for (const k of ["feed_url", "audio_url"]) if (link(raw[k])) out[k] = link(raw[k]);
   for (const k of ["guid", "source"]) if (raw[k]) out[k] = text(raw[k], 200);
+  if (uuid(raw.glossary)) out.glossary = uuid(raw.glossary); // (a word folder of the class shown above it: 40 B)
   return out;
 }
 /** A class's posts, newest first: [{ id, item, path, sender, mine, created_at }]. */
@@ -313,7 +314,8 @@ export function cleanShape(raw) {
   return out;
 }
 /** A classroom (v17), made safe: { folders: [{ id, name }], items: [{ id, item, path, notes, shape, stage, folder,
- *  sender, mine, created_at, updated_at }] }. An item in a folder that is gone shows at the top (folder ""). */
+ *  sender, mine, created_at, updated_at }], battle, guests_open }. An item in a folder that is gone shows at the top
+ *  (folder ""). */
 export function cleanRoom(raw) {
   const r = raw && typeof raw === "object" ? raw : {};
   const folders = (Array.isArray(r.folders) ? r.folders : []).map((f) => ({ id: uuid(f && f.id), name: text(f && f.name, CLASS_NAME_MAX) }))
@@ -327,7 +329,9 @@ export function cleanRoom(raw) {
       shape: cleanShape(p.shape), stage: stageOf(p.stage), folder: known.has(folder) ? folder : "",
       sender: handle(p.sender), mine: p.mine === true, created_at: when(p.created_at), updated_at: when(p.updated_at) || when(p.created_at) };
   }).filter(Boolean).slice(0, 300);
-  return { folders, items };
+  // v24: the word folder picked for class battles (16 A), and, for teachers, whether guests may join
+  const battle = uuid(r.battle);
+  return { folders, items, battle: items.some((x) => x.id === battle) ? battle : "", guests_open: r.guests_open === true };
 }
 /** An answer with a status and, sometimes, a username or a class: { status, username, id, name }. */
 export function cleanAnswer(raw) {

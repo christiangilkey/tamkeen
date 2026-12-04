@@ -80,11 +80,12 @@ export async function realtimeLink(client, matchId) {
  *   transport {send, onMessage, joined, close} (realtimeLink, or a stand-in in tests)
  *   report(said)     tell the server "quit" | "won" | "broken" (the end card's "won"/"lost" go through finish)
  *   finish(said, card) the battle ended on the screen: report it and show the result on the end card
+ *   mode      "ranked", or "class" for a class battle (classbattle.js, prototype class_start: no rating, rules.js)
  *   now()     seconds (performance.now() / 1000 in the page); makeMap(seed): the arena (tests give a plain one)
  * Returns {connect, start, engine, attach, quit, stop, guest, host}: connect() resolves once both sides have each
  * other's team; start(opts) makes the battle the screen shows (opts: ask, aim, as livebattle-ui gives).
  */
-export function rankedLink({ host, seed, team, cards = 0, rival = {}, transport, report = async () => {}, finish = async () => {}, v2 = false,
+export function rankedLink({ host, seed, team, cards = 0, rival = {}, transport, report = async () => {}, finish = async () => {}, v2 = false, mode = "ranked",
   now = () => performance.now() / 1000, rand = Math.random, makeMap = generateMap, online = () => (typeof navigator === "undefined" || navigator.onLine !== false) }) {
   // (v2: this app has the rebalanced moves on, prototype "battle_moves_v2"; the battle uses them only when both have them on,
   // so both devices make the same battle. An app without them sends no v2 in its hello: the battle is as before.)
@@ -139,7 +140,7 @@ export function rankedLink({ host, seed, team, cards = 0, rival = {}, transport,
     if (!theirs) throw new Error("start_before_connect");
     const me = teamFrom(mine.team), them = teamFrom(theirs.team);
     for (const f of them) f.name = f.name || rival.name || "";
-    b = newLiveBattle({ mine: me, theirs: them, map: makeMap(seed >>> 0), mode: "ranked", wordMode: "alltime",
+    b = newLiveBattle({ mine: me, theirs: them, map: makeMap(seed >>> 0), mode, wordMode: "alltime",
       cards: { me: mine.cards, foe: theirs.cards }, ask, rand, aim, aimMoment: false, race: true, remote: true,
       rival: { id: null, name: rival.name || "" }, v2: mine.v2 && theirs.v2 });
     lastHeard = now();

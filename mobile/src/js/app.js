@@ -1558,6 +1558,11 @@ async function boot() {
   if (cameBack) finishWebSignIn();
   // Sent here by learntamkeen.com/signin: straight on to Google's page (siteSignIn), before the first-run screens.
   if (isWeb && !cameBack && /^#\/signin(\?|$)/.test(location.hash)) { await siteSignIn(); return; }
+  // A class guest link (learntamkeen.com/join/CODE, which webapp/site/404.html forwards here): straight into that
+  // classroom with no sign-in, no first-run screens and no popups (the owner's Class answers 20 A, 21 B; guestpage.js).
+  // Not behind a prototype switch on this browser: a link only works once a teacher turns on "Let guests join",
+  // which is (prototype "class_start").
+  if (isWeb && !cameBack && /^#\/join\//.test(location.hash)) { await (await import("./guestpage.js")).bootGuest(); return; }
   if (!settings.welcome_seen || !settings.study_language) location.hash = "#/welcome"; // first run: choose a language
   // The web app's hour-long Drive pass ran out since last time: a quick hop to Google and straight
   // back first, with nothing to tap (renewQuietly), instead of asking to reconnect.
