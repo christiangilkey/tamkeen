@@ -8,8 +8,12 @@ import { BOSSES, MOVES, SHOP_MOVES } from "../../web/js/game/data.js";
 import { GIFT_MOVES } from "../../web/js/game/gifts.js";
 import { cleanTeam, isMove } from "../../web/js/game/remote.js";
 
-test("every weekly boss is a raid boss with four moves of its own", () => {
-  assert.deepEqual(Object.keys(R.RAID_BOSSES).sort(), BOSSES.map((b) => b.id).sort());
+test("the raid boss is The Forgetting (the owner's pick), every week, with four moves of its own", () => {
+  assert.deepEqual(Object.keys(R.RAID_BOSSES), ["forgetting"]);
+  for (const id of Object.keys(R.RAID_BOSSES)) assert.ok(BOSSES.some((b) => b.id === id), `${id} has a name in data.js BOSSES`);
+  assert.equal(R.RAID_BOSSES.forgetting.element, "dusk", "always dusk (the owner's pick)");
+  assert.deepEqual([...R.RAID_BOSSES.forgetting.moves, R.RAID_BOSSES.forgetting.rage], ["babble_wave", "garble_rain", "fog_bank", "oblivion"]);
+  for (const d of ["2026-12-01", "2027-03-15", "2027-08-30"]) assert.equal(R.raidBossFor(new Date(d)), "forgetting");
   for (const [id, b] of Object.entries(R.RAID_BOSSES)) {
     assert.equal(b.moves.length, 3, id);
     for (const m of [...b.moves, b.rage]) assert.ok(R.bossMove(m), `${id}: ${m} is a boss move`);
@@ -27,7 +31,7 @@ test("boss moves can never be learned, bought, given, merged or brought into a b
   }
   const sent = cleanTeam([{ type: "ember", stage: "juvenile", moves: ["cinder", "babble_wave", "oblivion"], look: {} }]);
   for (const f of sent) assert.ok(!(f.moves || []).some(R.isBossMove), "a team that arrives loses any boss move");
-  assert.deepEqual(R.noBossMoves([{ moves: ["cinder", "erasure"] }])[0].moves, ["cinder"]);
+  assert.deepEqual(R.noBossMoves([{ moves: ["cinder", "fog_bank"] }])[0].moves, ["cinder"]);
 });
 
 test("the boss's health is a share per player, bigger for more cards, and a drop takes that share away", () => {
@@ -36,7 +40,7 @@ test("the boss's health is a share per player, bigger for more cards, and a drop
   assert.equal(four, 2 * two);
   assert.ok(R.raidHealth([{ cards: 5000 }, { cards: 0 }]) > two, "more cards, a bigger share");
   assert.equal(R.raidHealth([{ cards: 0 }]), R.RAID_MIN * R.SHARE_HP, "never less than two players' worth");
-  const boss = R.raidBoss("static", [{ cards: 0 }, { cards: 0 }, { cards: 0 }]);
+  const boss = R.raidBoss("forgetting", [{ cards: 0 }, { cards: 0 }, { cards: 0 }]);
   boss.hp = 1500;
   const taken = R.dropped(boss, 0, [0, 0, 0]);
   assert.equal(boss.hp, 1000);
@@ -50,11 +54,11 @@ test("the boss's health is a share per player, bigger for more cards, and a drop
 });
 
 test("the rage move comes only under half health, and never the same move twice running", () => {
-  const boss = R.raidBoss("mumbler", [{ cards: 0 }, { cards: 0 }]);
-  for (let i = 0; i < 50; i++) assert.notEqual(R.nextBossMove(boss, () => i / 50), "undertow");
+  const boss = R.raidBoss("forgetting", [{ cards: 0 }, { cards: 0 }]);
+  for (let i = 0; i < 50; i++) assert.notEqual(R.nextBossMove(boss, () => i / 50), "oblivion");
   boss.hp = boss.max * 0.4;
   let rage = 0;
-  for (let i = 0; i < 50; i++) { const m = R.nextBossMove(boss, () => i / 50, "babble_wave"); assert.notEqual(m, "babble_wave"); if (m === "undertow") rage++; }
+  for (let i = 0; i < 50; i++) { const m = R.nextBossMove(boss, () => i / 50, "babble_wave"); assert.notEqual(m, "babble_wave"); if (m === "oblivion") rage++; }
   assert.ok(rage > 0);
   assert.ok(R.bossGap(boss, () => 0.5) < R.bossGap({ ...boss, hp: boss.max }, () => 0.5), "faster in a rage");
 });

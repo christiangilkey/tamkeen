@@ -5,6 +5,7 @@ import { teamFrom } from "../web/js/game/partylive.js";
 import { newCrowdBattle, step } from "../web/js/game/crowdbattle.js";
 import { generateMap } from "../web/js/game/battlemap.js";
 import { rng } from "../web/js/game/genome.js";
+import { RAID_BOSSES } from "../web/js/game/raid.js";
 
 let b0 = 0;
 const runs = Number(process.argv[2]) || 3;
@@ -12,7 +13,7 @@ const DT = 1 / 20;
 const genome = (seed, type) => ({ ...newGenome(seed, type), growth: 0.9, loadout: undefined });
 const TYPES = ["ember", "tide", "grove", "spark", "stone", "dusk"];
 const ask = () => ({ uid: "x", prompt: "", sentence: "", options: ["a", "b", "c", "d"], answer: 0 });
-for (const boss of ["mumbler", "blank_page", "static", "forgetting"]) for (const n of [2, 4, 8]) {
+for (const boss of Object.keys(RAID_BOSSES)) for (const n of [2, 4, 8]) {
   let won = 0, secs = 0, downs = 0, left = 0, hits = 0, maxhp = 0;
   for (let r = 0; r < runs; r++) {
     const rand = rng(1000 + r * 31 + n);

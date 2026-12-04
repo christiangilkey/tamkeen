@@ -21,7 +21,7 @@ const genome = (seed, type) => ({ ...newGenome(seed, type), growth: 0.9, loadout
 const team = (seed) => teamFrom([genome(seed, "ember"), genome(seed + 1, "tide")]);
 const asker = () => { let n = 0; return () => ({ uid: `w${++n}`, prompt: "palabra", sentence: "", options: ["right", "b", "c", "d"], answer: 0, reverse: false }); };
 const players = (n) => Array.from({ length: n }, (_, i) => ({ id: `p${i}`, username: `user${i}`, cards: 300, team: team(10 + i * 3) }));
-const make = (n = 3, opts = {}) => CB.newCrowdBattle({ players: players(n), map: field(), boss: "static", me: "p0", ask: asker(), rand: () => 0.5, ...opts });
+const make = (n = 3, opts = {}) => CB.newCrowdBattle({ players: players(n), map: field(), boss: "forgetting", me: "p0", ask: asker(), rand: () => 0.5, ...opts });
 const run = (b, secs, each = () => {}) => { const ev = []; for (let t = 0; t < secs - 1e-9; t += DT) { each(); ev.push(...CB.step(b, DT)); } return ev; };
 const near = (b, id) => { const f = current(b.byId.get(id).inst, "me"); f.x = b.boss.x - 40; f.y = b.boss.y; return f; };
 
@@ -42,7 +42,7 @@ test("one boss for everyone, its health a share per player; nobody's creature ha
 });
 
 test("a right answer here, or another device's right verdict, hurts the one boss", () => {
-  const b = make(3, { boss: "blank_page" });
+  const b = make(3, { boss: "forgetting" });
   b.nextBossAt = 1e9; // (the boss holds its fire for this test)
   near(b, "p0");
   const full = b.boss.hp;
@@ -74,7 +74,7 @@ test("the boss's danger zone: caught, a dodge question; right takes half the hit
     const b = make(2);
     b.nextBossAt = 1e9;
     const f = near(b, "p0");
-    b.zones.push({ id: 99, move: "interference", element: "spark", kind: "circle", x: f.x, y: f.y - 4, r: 20, t: 0, warn: 0.5, landed: false, hit: [] });
+    b.zones.push({ id: 99, move: "garble_rain", element: "dusk", kind: "circle", x: f.x, y: f.y - 4, r: 20, t: 0, warn: 0.5, landed: false, hit: [] });
     const hp = f.hp;
     run(b, 0.6);
     assert.equal(b.quizzes.p0.role, "dodge");
@@ -138,7 +138,7 @@ test("pictures: a second device that applies them sees the same raid; a bad pict
   assert.throws(() => CB.applySnapshot(guest, { time: "x" }));
   const bad = JSON.parse(JSON.stringify(CB.snapshot(host)));
   bad.boss.hp = 1e12;
-  bad.zones = [{ move: "not_a_move", x: 1, y: 1, t: 0, warn: 1 }, { move: "fade", x: Infinity, y: 0, t: 0, warn: 1 }];
+  bad.zones = [{ move: "not_a_move", x: 1, y: 1, t: 0, warn: 1 }, { move: "fog_bank", x: Infinity, y: 0, t: 0, warn: 1 }];
   CB.applySnapshot(guest, bad, "p1");
   assert.ok(guest.boss.hp <= guest.boss.max, "health kept in range");
   assert.equal(guest.zones.length, 0, "unknown moves and broken numbers dropped");
@@ -154,7 +154,7 @@ test("three devices: partylive carries the raid; a guest's right answer hurts th
   for (const d of ids) {
     links[d] = partyLink({ me: d, host: "p0", members: ids.map((id) => ({ id, username: id })), kind: "raid", seed: 3, team: [genome(d.charCodeAt(1) * 5, "ember")], cards: 300,
       transport: { send: (m) => { for (const o of ids) if (o !== d) queues[o].push(JSON.parse(JSON.stringify(m))); }, onMessage: (f) => { ears[d] = f; }, joined: () => true, close: () => {} },
-      engine: CB, makeMap: field, battleOpts: { boss: "mumbler" }, now: () => clock.t, rand: () => 0.5 });
+      engine: CB, makeMap: field, battleOpts: { boss: "forgetting" }, now: () => clock.t, rand: () => 0.5 });
   }
   const deliver = () => { for (const d of ids) for (const m of queues[d].splice(0)) ears[d](m); };
   const all = Promise.all(ids.map((d) => links[d].connect()));

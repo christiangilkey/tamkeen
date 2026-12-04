@@ -11,7 +11,7 @@
 // everyone inside), the dodge question for a player caught in it (right: half the hit), the clock, and the end.
 // A player in a question stands still while everyone else fights on (only their own battle waits).
 //
-//   const b = newCrowdBattle({ players: [{id, username, team, cards}], map, boss: "static", me, ask, rand })
+//   const b = newCrowdBattle({ players: [{id, username, team, cards}], map, boss: "forgetting", me, ask, rand })
 //   input(b, cmd, id)  answer(b, id, choice)  remoteAnswer(b, id, correct, fast)  step(b, dt) -> events
 //   view(b, id)  result(b, id)  removePlayer(b, id, why)  addPlayer(b, player)  movesOf(b, id)
 //   snapshot(b)  applySnapshot(b, state, myId)  takeOver(b)  glide(b, dt, myId)
@@ -46,11 +46,11 @@ const farQuestion = () => ({ uid: null, prompt: "", sentence: "", options: ["", 
  *   map      the arena (a larger map: battlemap.generateMap with its default size); boss: a raid.js RAID_BOSSES id
  *   me       the player on this device (their own words: `ask`); the others' questions wait for a verdict
  */
-export function newCrowdBattle({ players = [], map = null, seed = 1, boss = "mumbler", me = null, ask = null, rand = Math.random, v2 = false,
+export function newCrowdBattle({ players = [], map = null, seed = 1, boss = "forgetting", me = null, ask = null, rand = Math.random, v2 = false,
   ground = battlemap, timeLimit = RAID_TIME_S, dodges = true, autoAnswer = null, mode = "raid" } = {}) {
   const arena = map || ground.generateMap(seed >>> 0);
   const shared = { ...arena, tiles: arena.tiles.slice(), under: Array.isArray(arena.under) ? arena.under.slice() : arena.under };
-  const master = raidBoss(RAID_BOSSES[boss] ? boss : "mumbler", players.map((p) => ({ cards: p.cards })));
+  const master = raidBoss(RAID_BOSSES[boss] ? boss : "forgetting", players.map((p) => ({ cards: p.cards })));
   const width = arena.width || arena.cols * LB.TILE, height = arena.height || arena.rows * LB.TILE;
   const mid = ground.safeSpotNear ? ground.safeSpotNear(shared, width / 2, height / 2, { type: master.type, species: null }) : null;
   Object.assign(master, { x: mid ? mid.x : width / 2, y: mid ? mid.y : height / 2, face: -1, act: null, path: null, replan: 0, target: null });
