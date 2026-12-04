@@ -1763,6 +1763,9 @@ canvas { -webkit-tap-highlight-color: transparent; }
 .lb-side > * { width: 100%; }
 .lb-top { display: grid; grid-template-columns: 1fr auto 1fr auto; gap: var(--s-12); align-items: center; max-width: 760px; }
 .lb-card { display: flex; flex-direction: column; gap: var(--s-4); min-width: 0; }
+.lb-card.me { grid-column: 1; }
+.lb-card.foe { grid-column: 3; }
+.lb-exit { grid-column: 4; } /* (each card keeps its own half even when the pause button is hidden, as in every live battle: ranked, friends, raids) */
 .lb-card.foe { align-items: flex-end; }
 .lb-name { display: flex; align-items: center; gap: var(--s-8); max-width: 100%; font-weight: 700; font-size: var(--fs-16); }
 .lb-who { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -1964,9 +1967,6 @@ canvas { -webkit-tap-highlight-color: transparent; }
 .rd-block .gs-block-head .gs-label { flex: 0 1 auto; }
 .rd-exp { flex: none; margin-inline-end: auto; }
 .lb-name .rd-exp { margin-inline-end: 0; }
-.lb-top:has(.rd-exp) > .lb-card { min-width: 0; } /* (the tag never takes the player's half of the bar) */
-.lb-top:has(.rd-exp) > .lb-card.me { grid-column: 1; }
-.lb-top:has(.rd-exp) > .lb-card.foe { grid-column: 3; } /* (with the pause button hidden, each card keeps its own half) */
 .lb-name:has(.rd-exp) { flex-wrap: wrap; row-gap: var(--s-4); } /* (no room beside the boss's name: under it) */
 .rd-problem .problem-link { color: var(--teal); font-weight: 600; text-decoration: underline; cursor: pointer; }
 .lb-end-card .rd-problem { margin: 0; text-align: center; }
