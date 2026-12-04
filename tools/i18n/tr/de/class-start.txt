@@ -1,0 +1,126 @@
+# Class tab: content in stages, guests, class battles (prototype class_start)
+2139b69a Diese Klasse lässt gerade keine Gäste herein. Bitte deine Lehrkraft, den Gastlink einzuschalten.
+9d813ec1 Diese Klasse hat so viele Gäste, wie sie aufnehmen kann (60).
+a1ad799b In der letzten Stunde sind viele Gäste dieser Klasse beigetreten. Versuch es in einer Weile noch einmal.
+28c1cf26 Von hier aus haben heute zu viele Codes nicht funktioniert. Versuch es morgen noch einmal.
+d0d61dbb Dieser Klassenlink funktioniert nicht. Prüf ihn mit deiner Lehrkraft.
+3071642c Deine Lehrkraft hat dich aus dieser Klasse entfernt.
+3df352ee Die Klasse war nicht erreichbar. Prüf deine Internetverbindung und versuch es noch einmal.
+33623b41 Gäste in Klassen sind noch nicht eingeschaltet.
+2763b605 Kämpfe in der Klasse
+09a97fee Wähle eine geteilte Wortliste für Kämpfe in der Klasse: Öffne eine im Editor und hake „Für Kämpfe in der Klasse verwenden“ an.
+1f18697f Deine Lehrkraft hat die Kampfwörter noch nicht gewählt.
+09afacf5 Kämpfe gegen jemanden aus deiner Klasse mit den Wörtern dieser Klasse. Wertungen ändern sich nicht; du bekommst die üblichen Kampf-EP. Im Raum sehen die anderen dort deinen Namen.
+630fd830 Den Kampfraum betreten
+fb577374 Deine Wesen für Kämpfe in der Klasse: Wähle {0}. Sie wachsen auf die Stärke des Teams, auf das du triffst.
+61be4db5 Mitstudierende werden gesucht…
+1fbd19c5 Den Kampfraum verlassen
+2680e38f Der Kampfraum war nicht erreichbar. Prüf deine Verbindung und versuch es noch einmal.
+b5ee4edc Noch ist niemand sonst im Kampfraum. Bleib hier: Die anderen erscheinen, sobald sie hereinkommen.
+3650b57a Warten…
+c4da4c23 {0} kann gerade nicht kämpfen.
+c8831362 fordert dich zu einem Kampf in der Klasse heraus.
+5eb7aeed Ein Kampf in der Klasse: Wertungen ändern sich nicht.
+9a4ca8d1 {0} hat eine andere Version von Tamkeen. Ihr braucht beide die neueste.
+1a10f373 Keine Verbindung zu {0} möglich.
+23d33e22 Entwurf
+cffb556b Für Studierende sichtbar
+fdee0b02 Offen zur Wiederholung
+fb0edff2 Link hier ablegen
+b9438a9b Ein YouTube-Video oder eine Webseite. Das Transkript wird sofort auf diesem Gerät erstellt.
+f8151ff6 Link einfügen…
+ebe3908e Link einfügen
+8af293d3 Aus meiner Bibliothek
+54a54137 Neue Wortliste
+d7567999 Wähle links etwas aus, um es zu bearbeiten und zu teilen.
+b49cd8e4 Hier ist noch nichts. Leg oben einen Link ab oder füge etwas aus deiner Bibliothek hinzu.
+50d0d8dd Geteilt
+06a906e2 Das ist kein Link zu einem YouTube-Video oder einer Webseite.
+f32f53be Dieser Link kann nicht mit einer Klasse geteilt werden.
+aae87049 Als Entwurf hinzugefügt, mit seinen Wörtern.
+4d53b9f9 Als Entwurf hinzugefügt. Das Transkript wird auf diesem Gerät erstellt: Öffne es hier und tippe auf „Transkript holen“, wenn es fertig ist.
+1a8777f5 Füge deine eigenen Dateien zuerst unter Inhalte hinzu (Bibliothek → +) und dann hier mit „Aus meiner Bibliothek“.
+7c2caede Gib der Wortliste einen Namen
+2e8b94b7 Name der Wortliste
+295cb26c Wortliste erstellen
+60bef638 Sie wird als Entwurf angelegt, mit dem Transkript, wie es jetzt ist. Einen Entwurf sehen nur du und die anderen Lehrkräfte der Klasse.
+6c70807e Nichts gefunden.
+86675864 Wörter werden geladen…
+bd816d3a Mit der Klasse teilen
+3bb32723 „{0}“ mit der Klasse teilen?
+c1c3cd1a Die Studierenden sehen die Wörter und Bedeutungen und können sie zu ihren Karten hinzufügen. Einmal geteilt, bleibt es geteilt; um es zurückzunehmen, entferne es.
+0527ff97 Den Studierenden zeigen
+4968dbb6 „{0}“ zur Wiederholung öffnen?
+ec0b386b Die Studierenden sehen dann das Transkript, deine Notizen und die Bedeutungen der Wörter, die sie gespeichert haben. Das lässt sich nicht rückgängig machen: Um es zurückzunehmen, entferne es.
+c4046f7b Zurück zum Entwurf
+02ad68ae Wortliste darüber
+dc2fe0c2 {0} (noch nicht geteilt)
+dbb1b7f9 Erstelle zuerst eine Wortliste (Neue Wortliste, links).
+daa60cff Angehängt. Die Studierenden sehen diese Liste darüber, sobald beide geteilt sind.
+0b3425d1 Jetzt keine Wortliste mehr darüber.
+b846ae86 Noch kein Transkript.
+e5b0cfbf Transkript holen
+bd769a5a Das Transkript wird auf dem Gerät erstellt, auf dem es hinzugefügt wurde. Öffne dort den Tab „Klasse“.
+d8d8d134 Das Transkript ist noch nicht fertig. Versuch es in ein paar Minuten noch einmal.
+2e3b54b7 Tippe auf ein Wort, um es als wichtig zu markieren oder ihm deine Bedeutung oder eine Notiz zu geben. Tippe auf ✎, um eine Zeile zu korrigieren.
+179359b3 Änderungen speichern
+bdc56b4f Diese Zeile korrigieren
+2d26dce7 Deine Bedeutung
+85f9205d Eine Notiz
+9d4af690 Gespeichert.
+6095537c Ein Wort pro Zeile mit seiner Bedeutung. Die Studierenden sehen sie auch mit den Bedeutungen aus dem Wörterbuch und fügen sie zu ihren Karten hinzu.
+35c2eb2c Wort hinzufügen
+c50be0da Für Kämpfe in der Klasse verwenden
+a68dd32b Liste speichern
+1a068437 Die Studierenden kämpfen mit ihren Wörtern gegeneinander; Wertungen ändern sich nicht.
+381f3b55 Teile sie zuerst, mit mindestens {0} Wörtern, die eine Bedeutung haben.
+c852d614 „{0}“ aus der Klasse entfernen?
+9e78b92e Zum Lernen
+99cc88fb Alle zu den Vokabeln hinzufügen
+75cc1f2c Zu den Vokabeln hinzufügen
+3a531fee Auf diesem Gerät noch keine Bedeutung.
+4111131a Mehr ({0})
+9cefc23a Deine Lehrkräfte haben noch nichts geteilt.
+b4ba9d98 Was deine Lehrkräfte geteilt haben
+6d1f6d37 Vor der Wiederholung: noch kein Transkript und kein Wörterbuch. Tippe auf ein Wort, um es für später zu speichern.
+c561c93a Der Text ist noch nicht angekommen. Versuch es gleich noch einmal.
+14ba3f63 Auf Instagram ansehen
+8c00f913 Öffnen
+7ea29c96 Wort {0}
+1006f99d Deine Lehrkraft hat die Zeilen noch nicht markiert, daher gibt es keine Wortkästchen.
+9e6d4ad9 Jede Reihe ist eine Zeile. Tippe auf das Kästchen eines Wortes, das du dir später ansehen willst.
+c3b71296 Die Kästchen sind die Wörter der Zeile, die gerade gesprochen wird. Tippe auf eines, das du dir später ansehen willst.
+78fdb237 Mit Transkript öffnen
+e0fa35d2 1 Wort, das du gespeichert hast
+9ee77513 Deine gespeicherten Wörter ({0})
+528e2f42 Die Wörter, die du gespeichert hast, wurden im Transkript nicht gefunden.
+d41f3fd1 Welche Sprache lernt diese Klasse?
+d5206fcd Studierende, die mit dem Klassencode beitreten, kommen in diese Sprache.
+e786da9d Melde dich mit deinem Google-Konto an und erstelle dann deine Klassen.
+e477cacf Es ist schon zur Wiederholung geöffnet: Das lässt sich nicht rückgängig machen. Um es zurückzunehmen, entferne es.
+fd582d17 Diese Stufe gibt es nicht.
+d9d92b35 Wähle einen Wortordner, der mit der Klasse geteilt ist, mit mindestens vier Wörtern, die eine Bedeutung haben.
+107a4c72 Einer anderen Klasse beitreten
+3425a352 Einer Klasse beitreten
+a1c1cb42 Gib den Klassencode ein, den dir deine Lehrkraft gibt.
+2af1daad Öffne in Tamkeen Freunde → Klasse und gib diesen Code ein.
+3c23a670 Gäste
+7e490972 Gäste beitreten lassen
+75af3b25 Alle mit dem Link kommen im Webbrowser ins Klassenzimmer dieser Klasse, ohne Konto und unter einem ausgedachten Namen. Schalte ihn aus, um keine neuen Gäste mehr hereinzulassen; wer schon da ist, bleibt, bis du ihn entfernst.
+ad85b6e9 Link kopieren
+5ad85ec0 Kopiert. Schick ihn allen, die du in der Klasse haben willst.
+b4aaed2c Noch keine Gäste.
+f074f2b3 Beigetreten: {0}
+6f9b6f7a Der Link funktioniert sofort nicht mehr. Was die Person gespeichert hat, bleibt in ihrem eigenen Browser.
+6f957aba Unterricht starten
+76b8a33b Klassencode {0}: Studierende geben ihn unter Freunde → Klasse ein.
+5e99b8b1 Stattdessen per Benutzername einladen
+9ed58403 Neu im Klassenzimmer
+6753762a Klasse wird geöffnet…
+b914b114 Du bist hier Gast, als {0}.
+9e627c7b Neuer Name
+f9c70899 Diese Klasse verlassen?
+7758fd78 Du kannst mit dem Klassenlink zurückkommen, solange deine Lehrkraft Gäste beitreten lässt.
+77e7399d Du hast die Klasse verlassen.
+597ef56a Was du hier speicherst und hinzufügst, bleibt in diesem Browser. Um es auf deinen anderen Geräten zu haben, öffne Tamkeen in diesem Browser und melde dich an.
+face83ee Gast

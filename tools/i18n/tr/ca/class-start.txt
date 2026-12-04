@@ -1,0 +1,126 @@
+# Class tab: content in stages, guests, class battles (prototype class_start)
+2139b69a Ara mateix aquesta classe no deixa entrar convidats. Demana al teu professor que activi l'enllaç per a convidats.
+9d813ec1 Aquesta classe ja té tots els convidats que pot acollir (60).
+a1ad799b Molts convidats s'han unit a aquesta classe en l'última hora. Torna-ho a provar d'aquí a una estona.
+28c1cf26 Avui s'han provat massa codis incorrectes des d'aquí. Torna-ho a provar demà.
+d0d61dbb Aquest enllaç de classe no funciona. Comprova'l amb el teu professor.
+3071642c El teu professor t'ha tret d'aquesta classe.
+3df352ee No s'ha pogut connectar amb la classe. Comprova la connexió a internet i torna-ho a provar.
+33623b41 Els convidats a les classes encara no estan activats.
+2763b605 Batalles de classe
+09a97fee Tria una llista de paraules compartida per a les batalles de classe: obre-la a l'editor i marca «Fes-la servir per a les batalles de classe».
+1f18697f El teu professor encara no ha triat les paraules de batalla.
+09afacf5 Lluita contra un company de classe amb les paraules d'aquesta classe. Les puntuacions no canvien; guanyes l'XP de batalla habitual. A la sala, els altres que hi són veuen el teu nom.
+630fd830 Entra a la sala de batalles
+fb577374 Les teves criatures per a les batalles de classe: tria'n {0}. Creixen fins al nivell de l'equip amb què et trobes.
+61be4db5 Buscant companys de classe…
+1fbd19c5 Surt de la sala de batalles
+2680e38f No s'ha pogut connectar amb la sala de batalles. Comprova la connexió i torna-ho a provar.
+b5ee4edc Encara no hi ha ningú més a la sala de batalles. Queda't aquí: els altres apareixen quan entren.
+3650b57a Esperant…
+c4da4c23 {0} ara no pot lluitar.
+c8831362 et repta a una batalla de classe.
+5eb7aeed Una batalla de classe: les puntuacions no canvien.
+9a4ca8d1 {0} té una altra versió de Tamkeen. Tots dos necessiteu la més nova.
+1a10f373 No s'ha pogut connectar amb {0}.
+23d33e22 Esborrany
+cffb556b Visible per als estudiants
+fdee0b02 Obert per al repàs
+fb0edff2 Deixa anar un enllaç aquí
+b9438a9b Un vídeo de YouTube o una pàgina web. La seva transcripció comença de seguida en aquest dispositiu.
+f8151ff6 Enganxa un enllaç…
+ebe3908e Enganxa un enllaç
+8af293d3 De la meva biblioteca
+54a54137 Llista de paraules nova
+d7567999 Tria alguna cosa a l'esquerra per anotar-la i compartir-la.
+b49cd8e4 Aquí encara no hi ha res. Deixa anar un enllaç a dalt o afegeix-ne des de la teva biblioteca.
+50d0d8dd Compartit
+06a906e2 Això no és un enllaç a un vídeo de YouTube ni a una pàgina web.
+f32f53be Aquest enllaç no es pot compartir amb una classe.
+aae87049 Afegit com a esborrany, amb les seves paraules.
+4d53b9f9 Afegit com a esborrany. La seva transcripció s'està fent en aquest dispositiu: obre'l aquí i prem «Obtén la transcripció» quan estigui a punt.
+1a8777f5 Primer afegeix els teus fitxers a Contingut (Biblioteca → +) i després afegeix-los aquí amb «De la meva biblioteca».
+7c2caede Posa nom a la llista de paraules
+2e8b94b7 Nom de la llista de paraules
+295cb26c Crea la llista de paraules
+60bef638 Entra com a esborrany, amb la transcripció tal com és ara. Només tu i els altres professors de la classe veieu un esborrany.
+6c70807e No s'ha trobat res.
+86675864 Carregant les paraules…
+bd816d3a Comparteix amb la classe
+3bb32723 Vols compartir «{0}» amb la classe?
+c1c3cd1a Els estudiants en veuen les paraules i els significats i les poden afegir a les seves targetes. Un cop compartit, queda compartit; per retirar-lo, treu-lo.
+0527ff97 Mostra-ho als estudiants
+4968dbb6 Vols obrir «{0}» per al repàs?
+ec0b386b Aleshores els estudiants en veuen la transcripció, les teves notes i els significats de les paraules que han desat. No es pot desfer: per retirar-lo, treu-lo.
+c4046f7b Torna a esborrany
+02ad68ae Llista de paraules a sobre
+dc2fe0c2 {0} (encara no compartida)
+dbb1b7f9 Primer crea una llista de paraules (Llista de paraules nova, a l'esquerra).
+daa60cff Adjuntada. Els estudiants veuen aquesta llista a sobre quan totes dues estan compartides.
+0b3425d1 Ara no hi ha cap llista de paraules a sobre.
+b846ae86 Encara no hi ha transcripció.
+e5b0cfbf Obtén la transcripció
+bd769a5a La seva transcripció es fa al dispositiu des del qual es va afegir. Obre-hi la pestanya Classe.
+d8d8d134 La seva transcripció encara no està a punt. Torna-ho a provar d'aquí a uns minuts.
+2e3b54b7 Toca una paraula per marcar-la com a important o donar-li el teu significat o una nota. Toca ✎ per corregir una línia.
+179359b3 Desa els canvis
+bdc56b4f Corregeix aquesta línia
+2d26dce7 El teu significat
+85f9205d Una nota
+9d4af690 Desat.
+6095537c Una paraula per fila amb el seu significat. Els estudiants també les veuen amb els significats del diccionari i les afegeixen a les seves targetes.
+35c2eb2c Afegeix una paraula
+c50be0da Fes-la servir per a les batalles de classe
+a68dd32b Desa la llista
+1a068437 Els estudiants lluiten entre ells amb les seves paraules; les puntuacions no canvien.
+381f3b55 Primer comparteix-la, amb almenys {0} paraules que tinguin significat.
+c852d614 Vols treure «{0}» de la classe?
+9e78b92e Per estudiar
+99cc88fb Afegeix-les totes al vocabulari
+75cc1f2c Afegeix al vocabulari
+3a531fee Encara no hi ha cap significat en aquest dispositiu.
+4111131a Més ({0})
+9cefc23a Els teus professors encara no han compartit res.
+b4ba9d98 El que han compartit els teus professors
+6d1f6d37 Abans del repàs: encara no hi ha transcripció ni diccionari. Toca una paraula per desar-la per a més tard.
+c561c93a El seu text encara no ha arribat. Torna-ho a provar d'aquí a un moment.
+14ba3f63 Mira-ho a Instagram
+8c00f913 Obre-ho
+7ea29c96 Paraula {0}
+1006f99d El teu professor encara no n'ha marcat les línies, així que no hi ha caselles de paraules.
+9e6d4ad9 Cada fila és una línia. Toca la casella d'una paraula que vulguis mirar més tard.
+c3b71296 Les caselles són les paraules de la línia que s'està dient. Toca'n una que vulguis mirar més tard.
+78fdb237 Obre-ho amb la seva transcripció
+e0fa35d2 1 paraula que has desat
+9ee77513 Paraules que has desat ({0})
+528e2f42 No s'han trobat a la transcripció les paraules que has desat.
+d41f3fd1 Quina llengua estudia aquesta classe?
+d5206fcd Els estudiants que s'uneixen amb el codi de classe passen a aquesta llengua.
+e786da9d Inicia la sessió amb el teu compte de Google i després crea les teves classes.
+e477cacf Ja està obert per al repàs, i això no es pot desfer. Per retirar-lo, treu-lo.
+fd582d17 Aquesta fase no existeix.
+d9d92b35 Tria una carpeta de paraules compartida amb la classe, amb almenys quatre paraules que tinguin significat.
+107a4c72 Uneix-te a una altra classe
+3425a352 Uneix-te a una classe
+a1c1cb42 Escriu el codi de classe que et dona el teu professor.
+2af1daad A Tamkeen, obre Amics → Classe i escriu aquest codi.
+3c23a670 Convidats
+7e490972 Deixa entrar convidats
+75af3b25 Qualsevol persona amb l'enllaç entra a l'aula d'aquesta classe en un navegador web, sense compte i amb un nom inventat. Desactiva-ho per aturar els convidats nous; els que ja hi són s'hi queden fins que els treguis.
+ad85b6e9 Copia l'enllaç
+5ad85ec0 Copiat. Envia'l a qui vulguis tenir a la classe.
+b4aaed2c Encara no hi ha convidats.
+f074f2b3 Es va unir: {0}
+6f9b6f7a El seu enllaç deixa de funcionar de seguida. El que ha desat es queda al seu propi navegador.
+6f957aba Comença la classe
+76b8a33b Codi de classe {0}: els estudiants l'escriuen a Amics → Classe.
+5e99b8b1 Convida per nom d'usuari
+9ed58403 Novetats a l'aula
+6753762a Obrint la classe…
+b914b114 Aquí ets un convidat, com a {0}.
+9e627c7b Nom nou
+f9c70899 Vols sortir d'aquesta classe?
+7758fd78 Pots tornar amb l'enllaç de la classe mentre el teu professor deixi entrar convidats.
+77e7399d Has sortit de la classe.
+597ef56a El que deses i afegeixes aquí es queda en aquest navegador. Per tenir-ho als teus altres dispositius, obre Tamkeen en aquest navegador i inicia la sessió.
+face83ee Convidat

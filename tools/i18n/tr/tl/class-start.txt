@@ -1,0 +1,126 @@
+# Class tab: content in stages, guests, class battles (prototype class_start)
+2139b69a Hindi tumatanggap ng mga bisita ang klaseng ito ngayon. Hilingin sa guro mo na i-on ang guest link.
+9d813ec1 Puno na ng bisita ang klaseng ito (60).
+a1ad799b Maraming bisita ang sumali sa klaseng ito sa nakaraang oras. Subukan ulit maya-maya.
+28c1cf26 Masyado nang maraming code na hindi gumana mula rito ngayong araw. Subukan ulit bukas.
+d0d61dbb Hindi gumagana ang link ng klaseng iyan. Itanong ito sa guro mo.
+3071642c Inalis ka ng guro mo sa klaseng ito.
+3df352ee Hindi maabot ang klase. Tingnan ang internet mo at subukan ulit.
+33623b41 Hindi pa naka-on ang mga bisita sa klase.
+2763b605 Mga laban sa klase
+09a97fee Pumili ng nakabahaging listahan ng salita para sa mga laban sa klase: buksan ang isa sa editor at lagyan ng tsek ang “Gamitin sa mga laban sa klase”.
+1f18697f Hindi pa pumipili ang guro mo ng mga salita para sa laban.
+09afacf5 Makipaglaban sa isang kaklase gamit ang mga salita ng klaseng ito. Hindi nagbabago ang rating; makukuha mo ang karaniwang XP sa laban. Sa room, nakikita ng iba roon ang pangalan mo.
+630fd830 Pumasok sa battle room
+fb577374 Mga nilalang mo para sa mga laban sa klase: pumili ng {0}. Lumalakas sila para tumapat sa team na makakaharap mo.
+61be4db5 Naghahanap ng mga kaklase…
+1fbd19c5 Umalis sa battle room
+2680e38f Hindi maabot ang battle room. Tingnan ang koneksyon mo at subukan ulit.
+b5ee4edc Wala pang ibang tao sa battle room. Manatili rito: lalabas sila pagpasok nila.
+3650b57a Naghihintay…
+c4da4c23 Hindi makakalaban si {0} ngayon.
+c8831362 ay hinahamon ka sa isang laban sa klase.
+5eb7aeed Laban sa klase: hindi nagbabago ang rating.
+9a4ca8d1 Iba ang bersyon ng Tamkeen ni {0}. Kailangan ninyong dalawa ang pinakabago.
+1a10f373 Hindi maka-connect kay {0}.
+23d33e22 Draft
+cffb556b Nakikita ng mga estudyante
+fdee0b02 Bukas para sa review
+fb0edff2 I-drop ang link dito
+b9438a9b Isang YouTube video o web page. Magsisimula agad ang transcript nito sa device na ito.
+f8151ff6 I-paste ang link…
+ebe3908e I-paste ang link
+8af293d3 Mula sa library ko
+54a54137 Bagong listahan ng salita
+d7567999 Pumili ng isa sa kaliwa para markahan ito at ibahagi.
+b49cd8e4 Wala pa rito. Mag-drop ng link sa itaas, o magdagdag mula sa library mo.
+50d0d8dd Nakabahagi
+06a906e2 Hindi iyan link sa isang YouTube video o web page.
+f32f53be Hindi maibabahagi sa klase ang link na iyan.
+aae87049 Naidagdag bilang draft, kasama ang mga salita nito.
+4d53b9f9 Naidagdag bilang draft. Ginagawa ang transcript nito sa device na ito: buksan ito rito at pindutin ang “Kunin ang transcript nito” kapag tapos na.
+1a8777f5 Idagdag muna ang sarili mong mga file sa Nilalaman (Library → +), tapos idagdag ang mga ito rito gamit ang “Mula sa library ko”.
+7c2caede Pangalanan ang listahan ng salita
+2e8b94b7 Pangalan ng listahan ng salita
+295cb26c Gawin ang listahan ng salita
+60bef638 Papasok ito bilang draft, kasama ang transcript nito sa kasalukuyang anyo. Ikaw lang at ang ibang guro ng klase ang nakakakita ng draft.
+6c70807e Walang nahanap.
+86675864 Nilo-load ang mga salita nito…
+bd816d3a Ibahagi sa klase
+3bb32723 Ibahagi ang “{0}” sa klase?
+c1c3cd1a Makikita ng mga estudyante ang mga salita at kahulugan nito at maidadagdag nila ang mga ito sa mga card nila. Kapag naibahagi na, mananatili itong nakabahagi; para bawiin ito, alisin ito.
+0527ff97 Ipakita sa mga estudyante
+4968dbb6 Buksan ang “{0}” para sa review?
+ec0b386b Makikita na ng mga estudyante ang transcript nito, ang mga tala mo at ang kahulugan ng mga salitang na-save nila. Hindi na ito maa-undo: para bawiin ito, alisin ito.
+c4046f7b Ibalik sa draft
+02ad68ae Listahan ng salita sa itaas
+dc2fe0c2 {0} (hindi pa nakabahagi)
+dbb1b7f9 Gumawa muna ng listahan ng salita (Bagong listahan ng salita, sa kaliwa).
+daa60cff Naikabit na. Makikita ng mga estudyante ang listahang iyon sa itaas nito kapag parehong nakabahagi na.
+0b3425d1 Wala nang listahan ng salita sa itaas.
+b846ae86 Wala pang transcript.
+e5b0cfbf Kunin ang transcript nito
+bd769a5a Ginagawa ang transcript nito sa device kung saan ito idinagdag. Buksan doon ang tab na Klase.
+d8d8d134 Hindi pa handa ang transcript nito. Subukan ulit pagkalipas ng ilang minuto.
+2e3b54b7 Pindutin ang isang salita para markahan itong mahalaga o bigyan ito ng kahulugan mo o ng tala. Pindutin ang ✎ para ayusin ang isang linya.
+179359b3 I-save ang mga pagbabago
+bdc56b4f Ayusin ang linyang ito
+2d26dce7 Kahulugan mo
+85f9205d Isang tala
+9d4af690 Na-save.
+6095537c Isang salita bawat hilera kasama ang kahulugan nito. Makikita rin ng mga estudyante ang mga ito kasama ang mga kahulugan mula sa diksiyonaryo, at idadagdag nila ang mga ito sa mga card nila.
+35c2eb2c Magdagdag ng salita
+c50be0da Gamitin sa mga laban sa klase
+a68dd32b I-save ang listahan
+1a068437 Naglalaban ang mga estudyante gamit ang mga salita nito; hindi nagbabago ang rating.
+381f3b55 Ibahagi muna ito, nang may hindi bababa sa {0} salitang may kahulugan.
+c852d614 Alisin ang “{0}” sa klase?
+9e78b92e Pag-aaralan
+99cc88fb Idagdag lahat sa Vocab
+75cc1f2c Idagdag sa Vocab
+3a531fee Wala pang kahulugan sa device na ito.
+4111131a Higit pa ({0})
+9cefc23a Wala pang ibinabahagi ang mga guro mo.
+b4ba9d98 Ang ibinahagi ng mga guro mo
+6d1f6d37 Bago ang review: wala pang transcript o diksiyonaryo. Pindutin ang isang salita para i-save ito para mamaya.
+c561c93a Hindi pa dumarating ang text nito. Subukan ulit maya-maya.
+14ba3f63 Panoorin sa Instagram
+8c00f913 Buksan ito
+7ea29c96 Salita {0}
+1006f99d Hindi pa minamarkahan ng guro mo ang mga linya nito, kaya wala pang mga kahon ng salita.
+9e6d4ad9 Isang linya ang bawat hilera. Pindutin ang kahon ng salitang gusto mong tingnan mamaya.
+c3b71296 Ang mga kahon ay ang mga salita ng linyang sinasabi. Pindutin ang gusto mong tingnan mamaya.
+78fdb237 Buksan kasama ang transcript nito
+e0fa35d2 1 salitang na-save mo
+9ee77513 Mga salitang na-save mo ({0})
+528e2f42 Hindi nakita sa transcript nito ang mga salitang na-save mo.
+d41f3fd1 Anong wika ang pinag-aaralan ng klaseng ito?
+d5206fcd Ilalagay sa wikang ito ang mga estudyanteng sasali gamit ang code ng klase.
+e786da9d Mag-sign in gamit ang Google account mo, tapos gawin ang mga klase mo.
+e477cacf Bukas na ito para sa review: hindi na iyon maa-undo. Para bawiin ito, alisin ito.
+fd582d17 Walang ganyang yugto.
+d9d92b35 Pumili ng folder ng salita na nakabahagi sa klase, na may hindi bababa sa apat na salitang may kahulugan.
+107a4c72 Sumali sa ibang klase
+3425a352 Sumali sa isang klase
+a1c1cb42 I-type ang code ng klase na ibibigay ng guro mo.
+2af1daad Sa Tamkeen, buksan ang Mga Kaibigan → Klase at i-type ang code na ito.
+3c23a670 Mga bisita
+7e490972 Papasukin ang mga bisita
+75af3b25 Kahit sinong may link ay makakapasok sa silid-aralan ng klaseng ito sa web browser, nang walang account, gamit ang gawa-gawang pangalan. I-off ito para pigilan ang mga bagong bisita; mananatili ang mga nandito na hanggang alisin mo sila.
+ad85b6e9 Kopyahin ang link
+5ad85ec0 Nakopya na. Ipadala ito sa sinumang gusto mong isama sa klase.
+b4aaed2c Wala pang bisita.
+f074f2b3 Sumali: {0}
+6f9b6f7a Titigil agad sa paggana ang link nila. Mananatili sa sarili nilang browser ang mga na-save nila.
+6f957aba Simulan ang klase
+76b8a33b Code ng klase {0}: ita-type ito ng mga estudyante sa Mga Kaibigan → Klase.
+5e99b8b1 Mag-imbita na lang gamit ang username
+9ed58403 Bago sa silid-aralan
+6753762a Binubuksan ang klase…
+b914b114 Bisita ka rito, bilang {0}.
+9e627c7b Bagong pangalan
+f9c70899 Umalis sa klaseng ito?
+7758fd78 Puwede kang bumalik gamit ang link ng klase habang pinapapasok pa ng guro mo ang mga bisita.
+77e7399d Umalis ka na sa klase.
+597ef56a Mananatili sa browser na ito ang mga sine-save at idinadagdag mo rito. Para makuha ang mga ito sa iba mong device, buksan ang Tamkeen sa browser na ito at mag-sign in.
+face83ee Bisita

@@ -1,0 +1,126 @@
+# Class tab: content in stages, guests, class battles (prototype class_start)
+2139b69a Esta turma não está aceitando convidados agora. Peça ao seu professor para ativar o link de convidados.
+9d813ec1 Esta turma já tem todos os convidados que pode receber (60).
+a1ad799b Muitos convidados entraram nesta turma na última hora. Tente de novo daqui a pouco.
+28c1cf26 Muitos códigos que não funcionaram foram tentados daqui hoje. Tente de novo amanhã.
+d0d61dbb Esse link da turma não funciona. Confira com seu professor.
+3071642c Seu professor removeu você desta turma.
+3df352ee Não foi possível acessar a turma. Verifique sua internet e tente de novo.
+33623b41 Os convidados de turma ainda não estão ativados.
+2763b605 Batalhas da turma
+09a97fee Escolha uma lista de palavras compartilhada para as batalhas da turma: abra uma no editor e marque “Usar nas batalhas da turma”.
+1f18697f Seu professor ainda não escolheu as palavras das batalhas.
+09afacf5 Enfrente um colega de turma com as palavras desta turma. As pontuações não mudam; você ganha o XP de batalha de sempre. Na sala, os outros que estão nela veem seu nome.
+630fd830 Entrar na sala de batalha
+fb577374 Suas criaturas para as batalhas da turma: escolha {0}. Elas crescem para ficar no nível do time que você enfrentar.
+61be4db5 Procurando colegas de turma…
+1fbd19c5 Sair da sala de batalha
+2680e38f Não foi possível acessar a sala de batalha. Verifique sua conexão e tente de novo.
+b5ee4edc Ainda não tem mais ninguém na sala de batalha. Fique aqui: os outros aparecem quando entrarem.
+3650b57a Aguardando…
+c4da4c23 {0} não pode batalhar agora.
+c8831362 desafia você para uma batalha da turma.
+5eb7aeed Uma batalha da turma: as pontuações não mudam.
+9a4ca8d1 {0} tem outra versão do Tamkeen. Vocês dois precisam da mais nova.
+1a10f373 Não foi possível conectar com {0}.
+23d33e22 Rascunho
+cffb556b Visível para os alunos
+fdee0b02 Aberto para revisão
+fb0edff2 Solte um link aqui
+b9438a9b Um vídeo do YouTube ou uma página da web. A transcrição começa neste aparelho na hora.
+f8151ff6 Cole um link…
+ebe3908e Colar um link
+8af293d3 Da minha biblioteca
+54a54137 Nova lista de palavras
+d7567999 Escolha algo à esquerda para marcar e compartilhar.
+b49cd8e4 Nada aqui ainda. Solte um link acima ou adicione da sua biblioteca.
+50d0d8dd Compartilhada
+06a906e2 Isso não é um link para um vídeo do YouTube nem para uma página da web.
+f32f53be Esse link não pode ser compartilhado com uma turma.
+aae87049 Adicionado como rascunho, com as palavras.
+4d53b9f9 Adicionado como rascunho. A transcrição está sendo feita neste aparelho: abra aqui e toque em “Obter a transcrição” quando terminar.
+1a8777f5 Primeiro adicione seus próprios arquivos em Conteúdo (Biblioteca → +) e depois adicione-os aqui com “Da minha biblioteca”.
+7c2caede Dê um nome à lista de palavras
+2e8b94b7 Nome da lista de palavras
+295cb26c Criar a lista de palavras
+60bef638 Entra como rascunho, com a transcrição como está agora. Só você e os outros professores da turma veem um rascunho.
+6c70807e Nada encontrado.
+86675864 Carregando as palavras…
+bd816d3a Compartilhar com a turma
+3bb32723 Compartilhar “{0}” com a turma?
+c1c3cd1a Os alunos veem as palavras e os significados e podem adicioná-los aos cartões deles. Depois de compartilhada, ela continua compartilhada; para tirá-la, remova-a.
+0527ff97 Mostrar aos alunos
+4968dbb6 Abrir “{0}” para revisão?
+ec0b386b Aí os alunos veem a transcrição, suas notas e os significados das palavras que salvaram. Isso não pode ser desfeito: para tirar, remova.
+c4046f7b Voltar para rascunho
+02ad68ae Lista de palavras acima
+dc2fe0c2 {0} (ainda não compartilhada)
+dbb1b7f9 Primeiro crie uma lista de palavras (Nova lista de palavras, à esquerda).
+daa60cff Anexada. Os alunos veem essa lista acima quando os dois estiverem compartilhados.
+0b3425d1 Nenhuma lista de palavras acima agora.
+b846ae86 Ainda sem transcrição.
+e5b0cfbf Obter a transcrição
+bd769a5a A transcrição é feita no aparelho em que ele foi adicionado. Abra a aba Turma lá.
+d8d8d134 A transcrição ainda não está pronta. Tente de novo em alguns minutos.
+2e3b54b7 Toque em uma palavra para marcá-la como importante ou dar a ela o seu significado ou uma nota. Toque em ✎ para corrigir uma linha.
+179359b3 Salvar alterações
+bdc56b4f Corrigir esta linha
+2d26dce7 Seu significado
+85f9205d Uma nota
+9d4af690 Salvo.
+6095537c Uma palavra por linha, com o significado. Os alunos as veem também com os significados do dicionário e as adicionam aos cartões deles.
+35c2eb2c Adicionar uma palavra
+c50be0da Usar nas batalhas da turma
+a68dd32b Salvar a lista
+1a068437 Os alunos batalham entre si com as palavras dela; as pontuações não mudam.
+381f3b55 Compartilhe primeiro, com pelo menos {0} palavras que tenham significado.
+c852d614 Remover “{0}” da turma?
+9e78b92e Para estudar
+99cc88fb Adicionar tudo ao Vocabulário
+75cc1f2c Adicionar ao Vocabulário
+3a531fee Ainda não há significado neste aparelho.
+4111131a Mais ({0})
+9cefc23a Seus professores ainda não compartilharam nada.
+b4ba9d98 O que seus professores compartilharam
+6d1f6d37 Antes da revisão: ainda sem transcrição nem dicionário. Toque em uma palavra para salvá-la para depois.
+c561c93a O texto ainda não chegou. Tente de novo daqui a pouco.
+14ba3f63 Assistir no Instagram
+8c00f913 Abrir
+7ea29c96 Palavra {0}
+1006f99d Seu professor ainda não marcou as linhas, então não há caixas de palavras.
+9e6d4ad9 Cada fileira é uma linha. Toque na caixa de uma palavra que você quer ver depois.
+c3b71296 As caixas são as palavras da linha que está sendo dita. Toque na que você quer ver depois.
+78fdb237 Abrir com a transcrição
+e0fa35d2 1 palavra que você salvou
+9ee77513 Palavras que você salvou ({0})
+528e2f42 As palavras que você salvou não foram encontradas na transcrição.
+d41f3fd1 Qual idioma esta turma estuda?
+d5206fcd Os alunos que entram com o código da turma ficam neste idioma.
+e786da9d Entre com sua conta do Google e depois crie suas turmas.
+e477cacf Já está aberto para revisão: isso não pode ser desfeito. Para tirar, remova.
+fd582d17 Essa etapa não existe.
+d9d92b35 Escolha uma pasta de palavras compartilhada com a turma, com pelo menos quatro palavras que tenham significado.
+107a4c72 Entrar em outra turma
+3425a352 Entrar em uma turma
+a1c1cb42 Digite o código da turma que seu professor passar para você.
+2af1daad No Tamkeen, abra Amigos → Turma e digite este código.
+3c23a670 Convidados
+7e490972 Deixar convidados entrarem
+75af3b25 Qualquer pessoa com o link entra na sala de aula desta turma em um navegador, sem conta, com um nome inventado. Desative para impedir novos convidados; os que já estão aqui ficam até você removê-los.
+ad85b6e9 Copiar o link
+5ad85ec0 Copiado. Envie para quem você quiser na turma.
+b4aaed2c Ainda não há convidados.
+f074f2b3 Entrou em {0}
+6f9b6f7a O link dessa pessoa para de funcionar na hora. O que ela salvou fica no próprio navegador dela.
+6f957aba Começar a aula
+76b8a33b Código da turma {0}: os alunos digitam em Amigos → Turma.
+5e99b8b1 Convidar pelo nome de usuário
+9ed58403 Novidades na sala de aula
+6753762a Abrindo a turma…
+b914b114 Você está aqui como convidado, com o nome {0}.
+9e627c7b Novo nome
+f9c70899 Sair desta turma?
+7758fd78 Você pode voltar com o link da turma enquanto seu professor deixar convidados entrarem.
+77e7399d Você saiu da turma.
+597ef56a O que você salva e adiciona aqui fica neste navegador. Para ter isso nos seus outros aparelhos, abra o Tamkeen neste navegador e entre na sua conta.
+face83ee Convidado

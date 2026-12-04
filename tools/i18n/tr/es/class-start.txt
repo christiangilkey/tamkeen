@@ -1,0 +1,126 @@
+# Class tab: content in stages, guests, class battles (prototype class_start)
+2139b69a Esta clase no deja entrar invitados ahora mismo. Pide a tu profesor que active el enlace de invitados.
+9d813ec1 Esta clase ya tiene todos los invitados que admite (60).
+a1ad799b Muchos invitados se unieron a esta clase en la última hora. Inténtalo de nuevo dentro de un rato.
+28c1cf26 Hoy se han probado desde aquí demasiados códigos que no funcionaron. Inténtalo de nuevo mañana.
+d0d61dbb Ese enlace de clase no funciona. Compruébalo con tu profesor.
+3071642c Tu profesor te ha quitado de esta clase.
+3df352ee No se pudo conectar con la clase. Revisa tu conexión a internet y vuelve a intentarlo.
+33623b41 Los invitados de clase aún no están activados.
+2763b605 Batallas de clase
+09a97fee Elige una lista de palabras compartida para las batallas de clase: ábrela en el editor y marca «Usar para batallas de clase».
+1f18697f Tu profesor aún no ha elegido las palabras de batalla.
+09afacf5 Lucha contra un compañero con las palabras de esta clase. Las puntuaciones no cambian; recibes la XP de batalla de siempre. En la sala, los demás que están en ella ven tu nombre.
+630fd830 Entrar en la sala de batalla
+fb577374 Tus criaturas para las batallas de clase: elige {0}. Crecen para igualar al equipo que te toque.
+61be4db5 Buscando compañeros…
+1fbd19c5 Salir de la sala de batalla
+2680e38f No se pudo conectar con la sala de batalla. Revisa tu conexión y vuelve a intentarlo.
+b5ee4edc Aún no hay nadie más en la sala de batalla. Quédate aquí: los demás aparecen cuando entran.
+3650b57a Esperando…
+c4da4c23 {0} no puede luchar ahora mismo.
+c8831362 te reta a una batalla de clase.
+5eb7aeed Una batalla de clase: las puntuaciones no cambian.
+9a4ca8d1 {0} tiene otra versión de Tamkeen. Hace falta la más reciente en ambos lados.
+1a10f373 No se pudo conectar con {0}.
+23d33e22 Borrador
+cffb556b Visible para los estudiantes
+fdee0b02 Abierto para repaso
+fb0edff2 Suelta un enlace aquí
+b9438a9b Un vídeo de YouTube o una página web. Su transcripción empieza enseguida en este dispositivo.
+f8151ff6 Pega un enlace…
+ebe3908e Pegar un enlace
+8af293d3 De mi biblioteca
+54a54137 Nueva lista de palabras
+d7567999 Elige algo a la izquierda para marcarlo y compartirlo.
+b49cd8e4 Aún no hay nada. Suelta un enlace arriba o añade algo de tu biblioteca.
+50d0d8dd Compartida
+06a906e2 Eso no es un enlace a un vídeo de YouTube ni a una página web.
+f32f53be Ese enlace no se puede compartir con una clase.
+aae87049 Añadido como borrador, con sus palabras.
+4d53b9f9 Añadido como borrador. Su transcripción se está haciendo en este dispositivo: ábrelo aquí y pulsa «Obtener su transcripción» cuando termine.
+1a8777f5 Primero añade tus propios archivos en Contenido (Biblioteca → +) y luego añádelos aquí con «De mi biblioteca».
+7c2caede Ponle nombre a la lista de palabras
+2e8b94b7 Nombre de la lista de palabras
+295cb26c Crear la lista de palabras
+60bef638 Entra como borrador, con su transcripción tal como está ahora. Solo tú y los demás profesores de la clase ven un borrador.
+6c70807e No se encontró nada.
+86675864 Cargando sus palabras…
+bd816d3a Compartir con la clase
+3bb32723 ¿Compartir «{0}» con la clase?
+c1c3cd1a Los estudiantes ven sus palabras y significados y pueden añadirlos a sus tarjetas. Una vez compartida, sigue compartida; para retirarla, quítala.
+0527ff97 Mostrar a los estudiantes
+4968dbb6 ¿Abrir «{0}» para repaso?
+ec0b386b Entonces los estudiantes ven su transcripción, tus notas y los significados de las palabras que guardaron. No se puede deshacer: para retirarlo, quítalo.
+c4046f7b Volver a borrador
+02ad68ae Lista de palabras arriba
+dc2fe0c2 {0} (aún sin compartir)
+dbb1b7f9 Primero crea una lista de palabras (Nueva lista de palabras, a la izquierda).
+daa60cff Adjuntada. Los estudiantes ven esa lista arriba cuando ambos estén compartidos.
+0b3425d1 Ya no hay lista de palabras arriba.
+b846ae86 Aún no hay transcripción.
+e5b0cfbf Obtener su transcripción
+bd769a5a Su transcripción se hace en el dispositivo desde el que se añadió. Abre allí la pestaña Clase.
+d8d8d134 Su transcripción aún no está lista. Inténtalo de nuevo en unos minutos.
+2e3b54b7 Toca una palabra para marcarla como importante o darle tu significado o una nota. Toca ✎ para corregir una línea.
+179359b3 Guardar cambios
+bdc56b4f Corregir esta línea
+2d26dce7 Tu significado
+85f9205d Una nota
+9d4af690 Guardado.
+6095537c Una palabra por fila, con su significado. Los estudiantes las ven también con los significados del diccionario y las añaden a sus tarjetas.
+35c2eb2c Añadir una palabra
+c50be0da Usar para batallas de clase
+a68dd32b Guardar la lista
+1a068437 Los estudiantes luchan entre sí con sus palabras; las puntuaciones no cambian.
+381f3b55 Compártela primero, con al menos {0} palabras que tengan significado.
+c852d614 ¿Quitar «{0}» de la clase?
+9e78b92e Para estudiar
+99cc88fb Añadir todo a Vocabulario
+75cc1f2c Añadir a Vocabulario
+3a531fee Aún no hay significado en este dispositivo.
+4111131a Más ({0})
+9cefc23a Tus profesores aún no han compartido nada.
+b4ba9d98 Lo que compartieron tus profesores
+6d1f6d37 Antes del repaso: aún no hay transcripción ni diccionario. Toca una palabra para guardarla para después.
+c561c93a Su texto aún no ha llegado. Inténtalo de nuevo en un momento.
+14ba3f63 Verlo en Instagram
+8c00f913 Abrirlo
+7ea29c96 Palabra {0}
+1006f99d Tu profesor aún no ha marcado sus líneas, así que no hay casillas de palabras.
+9e6d4ad9 Cada fila es una línea. Toca la casilla de una palabra que quieras ver más tarde.
+c3b71296 Las casillas son las palabras de la línea que se está diciendo. Toca la que quieras ver más tarde.
+78fdb237 Abrir con su transcripción
+e0fa35d2 1 palabra que guardaste
+9ee77513 Palabras que guardaste ({0})
+528e2f42 No se encontraron en su transcripción las palabras que guardaste.
+d41f3fd1 ¿Qué idioma estudia esta clase?
+d5206fcd Los estudiantes que se unen con el código de clase entran en este idioma.
+e786da9d Inicia sesión con tu cuenta de Google y luego crea tus clases.
+e477cacf Ya está abierto para repaso: eso no se puede deshacer. Para retirarlo, quítalo.
+fd582d17 Esa etapa no existe.
+d9d92b35 Elige una carpeta de palabras compartida con la clase, con al menos cuatro palabras que tengan significado.
+107a4c72 Unirse a otra clase
+3425a352 Unirse a una clase
+a1c1cb42 Escribe el código de clase que te dé tu profesor.
+2af1daad En Tamkeen, abre Amigos → Clase y escribe este código.
+3c23a670 Invitados
+7e490972 Dejar que se unan invitados
+75af3b25 Cualquiera con el enlace entra en el aula de esta clase desde un navegador web, sin cuenta, con un nombre inventado. Desactívalo para frenar a nuevos invitados; los que ya están se quedan hasta que los quites.
+ad85b6e9 Copiar el enlace
+5ad85ec0 Copiado. Envíalo a quien quieras en la clase.
+b4aaed2c Aún no hay invitados.
+f074f2b3 Se unió el {0}
+6f9b6f7a Su enlace deja de funcionar al instante. Lo que guardó se queda en su propio navegador.
+6f957aba Empezar la clase
+76b8a33b Código de clase {0}: los estudiantes lo escriben en Amigos → Clase.
+5e99b8b1 O invitar por nombre de usuario
+9ed58403 Novedades en el aula
+6753762a Abriendo la clase…
+b914b114 Estás aquí como invitado, con el nombre {0}.
+9e627c7b Nuevo nombre
+f9c70899 ¿Salir de esta clase?
+7758fd78 Puedes volver con el enlace de la clase mientras tu profesor deje unirse a invitados.
+77e7399d Has salido de la clase.
+597ef56a Lo que guardas y añades aquí se queda en este navegador. Para tenerlo en tus otros dispositivos, abre Tamkeen en este navegador e inicia sesión.
+face83ee Invitado

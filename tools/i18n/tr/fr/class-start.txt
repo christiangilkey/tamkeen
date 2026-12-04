@@ -1,0 +1,126 @@
+# Class tab: content in stages, guests, class battles (prototype class_start)
+2139b69a Cette classe n'accepte pas d'invités pour le moment. Demandez à votre enseignant d'activer le lien invité.
+9d813ec1 Cette classe a déjà autant d'invités qu'elle peut en accueillir (60).
+a1ad799b Beaucoup d'invités ont rejoint cette classe au cours de la dernière heure. Réessayez dans un petit moment.
+28c1cf26 Trop de codes erronés ont été essayés d'ici aujourd'hui. Réessayez demain.
+d0d61dbb Ce lien de classe ne marche pas. Vérifiez-le avec votre enseignant.
+3071642c Votre enseignant vous a retiré de cette classe.
+3df352ee Impossible de joindre la classe. Vérifiez votre connexion Internet et réessayez.
+33623b41 Les invités de classe ne sont pas encore activés.
+2763b605 Combats de classe
+09a97fee Choisissez une liste de mots partagée pour les combats de classe : ouvrez-en une dans l'éditeur et cochez « Utiliser pour les combats de classe ».
+1f18697f Votre enseignant n'a pas encore choisi les mots des combats.
+09afacf5 Affrontez un camarade avec les mots de cette classe. Les classements ne changent pas ; vous gagnez l'XP de combat habituelle. Dans la salle, les autres personnes présentes voient votre nom.
+630fd830 Entrer dans la salle de combat
+fb577374 Vos créatures pour les combats de classe : choisissez-en {0}. Elles s'adaptent au niveau de l'équipe que vous affrontez.
+61be4db5 Recherche de camarades…
+1fbd19c5 Quitter la salle de combat
+2680e38f Impossible de joindre la salle de combat. Vérifiez votre connexion et réessayez.
+b5ee4edc Personne d'autre n'est encore dans la salle de combat. Restez ici : les autres apparaissent dès qu'ils entrent.
+3650b57a En attente…
+c4da4c23 {0} ne peut pas combattre pour le moment.
+c8831362 vous défie dans un combat de classe.
+5eb7aeed Un combat de classe : les classements ne changent pas.
+9a4ca8d1 {0} a une autre version de Tamkeen. Il vous faut tous les deux la plus récente.
+1a10f373 Impossible de se connecter à {0}.
+23d33e22 Brouillon
+cffb556b Visible par les étudiants
+fdee0b02 Ouvert à la révision
+fb0edff2 Déposez un lien ici
+b9438a9b Une vidéo YouTube ou une page web. Sa transcription commence tout de suite sur cet appareil.
+f8151ff6 Collez un lien…
+ebe3908e Coller un lien
+8af293d3 Depuis ma bibliothèque
+54a54137 Nouvelle liste de mots
+d7567999 Choisissez un élément à gauche pour l'annoter et le partager.
+b49cd8e4 Rien ici pour l'instant. Déposez un lien ci-dessus, ou ajoutez depuis votre bibliothèque.
+50d0d8dd Partagée
+06a906e2 Ce n'est pas un lien vers une vidéo YouTube ou une page web.
+f32f53be Ce lien ne peut pas être partagé avec une classe.
+aae87049 Ajouté comme brouillon, avec ses mots.
+4d53b9f9 Ajouté comme brouillon. Sa transcription est en cours sur cet appareil : ouvrez-le ici et appuyez sur « Obtenir sa transcription » quand elle est prête.
+1a8777f5 Ajoutez d'abord vos propres fichiers dans Contenu (Bibliothèque → +), puis ajoutez-les ici avec « Depuis ma bibliothèque ».
+7c2caede Nommer la liste de mots
+2e8b94b7 Nom de la liste de mots
+295cb26c Créer la liste de mots
+60bef638 L'élément est ajouté comme brouillon, avec sa transcription telle qu'elle est maintenant. Seuls vous et les autres enseignants de la classe voyez un brouillon.
+6c70807e Aucun résultat.
+86675864 Chargement de ses mots…
+bd816d3a Partager avec la classe
+3bb32723 Partager « {0} » avec la classe ?
+c1c3cd1a Les étudiants voient ses mots et leurs sens, et peuvent les ajouter à leurs cartes. Une fois partagée, elle le reste ; pour la retirer, supprimez-la.
+0527ff97 Montrer aux étudiants
+4968dbb6 Ouvrir « {0} » à la révision ?
+ec0b386b Les étudiants voient alors sa transcription, vos notes et le sens des mots qu'ils ont enregistrés. C'est irréversible : pour le retirer, supprimez-le.
+c4046f7b Repasser en brouillon
+02ad68ae Liste de mots au-dessus
+dc2fe0c2 {0} (pas encore partagée)
+dbb1b7f9 Créez d'abord une liste de mots (Nouvelle liste de mots, à gauche).
+daa60cff Associée. Les étudiants voient cette liste au-dessus une fois que les deux sont partagés.
+0b3425d1 Plus de liste de mots au-dessus.
+b846ae86 Pas encore de transcription.
+e5b0cfbf Obtenir sa transcription
+bd769a5a Sa transcription se fait sur l'appareil depuis lequel il a été ajouté. Ouvrez-y l'onglet Classe.
+d8d8d134 Sa transcription n'est pas encore prête. Réessayez dans quelques minutes.
+2e3b54b7 Touchez un mot pour le marquer comme important ou lui donner votre sens ou une note. Touchez ✎ pour corriger une ligne.
+179359b3 Enregistrer les modifications
+bdc56b4f Corriger cette ligne
+2d26dce7 Votre sens
+85f9205d Une note
+9d4af690 Enregistré.
+6095537c Un mot par ligne, avec son sens. Les étudiants les voient aussi avec les sens du dictionnaire, et les ajoutent à leurs cartes.
+35c2eb2c Ajouter un mot
+c50be0da Utiliser pour les combats de classe
+a68dd32b Enregistrer la liste
+1a068437 Les étudiants s'affrontent avec ses mots ; les classements ne changent pas.
+381f3b55 Partagez-la d'abord, avec au moins {0} mots qui ont un sens.
+c852d614 Retirer « {0} » de la classe ?
+9e78b92e À étudier
+99cc88fb Tout ajouter au Vocabulaire
+75cc1f2c Ajouter au Vocabulaire
+3a531fee Pas encore de sens sur cet appareil.
+4111131a Plus ({0})
+9cefc23a Vos enseignants n'ont encore rien partagé.
+b4ba9d98 Ce que vos enseignants ont partagé
+6d1f6d37 Avant la révision : pas encore de transcription ni de dictionnaire. Touchez un mot pour le garder pour plus tard.
+c561c93a Son texte n'est pas encore arrivé. Réessayez dans un instant.
+14ba3f63 Le voir sur Instagram
+8c00f913 L'ouvrir
+7ea29c96 Mot {0}
+1006f99d Votre enseignant n'a pas encore marqué ses lignes : il n'y a donc pas de cases de mots.
+9e6d4ad9 Chaque rangée est une ligne. Touchez la case d'un mot que vous voulez revoir plus tard.
+c3b71296 Les cases sont les mots de la ligne en train d'être dite. Touchez celle que vous voulez revoir plus tard.
+78fdb237 Ouvrir avec sa transcription
+e0fa35d2 1 mot que vous avez enregistré
+9ee77513 Mots que vous avez enregistrés ({0})
+528e2f42 Les mots que vous avez enregistrés sont introuvables dans sa transcription.
+d41f3fd1 Quelle langue cette classe étudie-t-elle ?
+d5206fcd Les étudiants qui rejoignent avec le code de classe sont placés dans cette langue.
+e786da9d Connectez-vous avec votre compte Google, puis créez vos classes.
+e477cacf C'est déjà ouvert à la révision : c'est irréversible. Pour le retirer, supprimez-le.
+fd582d17 Cette étape n'existe pas.
+d9d92b35 Choisissez un dossier de mots partagé avec la classe, avec au moins quatre mots qui ont un sens.
+107a4c72 Rejoindre une autre classe
+3425a352 Rejoindre une classe
+a1c1cb42 Saisissez le code de classe que vous donne votre enseignant.
+2af1daad Dans Tamkeen, ouvrez Amis → Classe et saisissez ce code.
+3c23a670 Invités
+7e490972 Laisser entrer des invités
+75af3b25 Toute personne ayant le lien rejoint la salle de classe de cette classe dans un navigateur web, sans compte, sous un nom inventé. Désactivez-le pour bloquer les nouveaux invités ; ceux déjà là restent jusqu'à ce que vous les supprimiez.
+ad85b6e9 Copier le lien
+5ad85ec0 Copié. Envoyez-le à qui vous voulez dans la classe.
+b4aaed2c Pas encore d'invités.
+f074f2b3 Dans la classe depuis le {0}
+6f9b6f7a Son lien cesse de fonctionner immédiatement. Ce qui a été enregistré reste dans son propre navigateur.
+6f957aba Démarrer la classe
+76b8a33b Code de classe {0} : les étudiants le saisissent dans Amis → Classe.
+5e99b8b1 Inviter plutôt par nom d'utilisateur
+9ed58403 Nouveau dans la salle de classe
+6753762a Ouverture de la classe…
+b914b114 Vous êtes ici en tant qu'invité, sous le nom {0}.
+9e627c7b Nouveau nom
+f9c70899 Quitter cette classe ?
+7758fd78 Vous pouvez revenir avec le lien de la classe tant que votre enseignant laisse entrer les invités.
+77e7399d Vous avez quitté la classe.
+597ef56a Ce que vous enregistrez et ajoutez ici reste dans ce navigateur. Pour le retrouver sur vos autres appareils, ouvrez Tamkeen dans ce navigateur et connectez-vous.
+face83ee Invité

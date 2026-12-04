@@ -475,6 +475,11 @@
   "f": "tools/i18n/extra.txt"
  },
  {
+  "id": "63c2a315",
+  "k": "Sort: {0}",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
   "id": "ce6bd09c",
   "k": "Friends, chat and guilds open when you turn {0}{1}. Everything else in Tamkeen works as usual.",
   "f": "web/js/agegate.js"
@@ -2210,6 +2215,51 @@
   "f": "web/js/chatnotify.js"
  },
  {
+  "id": "2139b69a",
+  "k": "This class isn't letting guests in right now. Ask your teacher to turn on the guest link.",
+  "f": "web/js/classguest.js"
+ },
+ {
+  "id": "9d813ec1",
+  "k": "This class has as many guests as it can take (60).",
+  "f": "web/js/classguest.js"
+ },
+ {
+  "id": "a1ad799b",
+  "k": "Many guests joined this class in the last hour. Try again in a little while.",
+  "f": "web/js/classguest.js"
+ },
+ {
+  "id": "28c1cf26",
+  "k": "Too many codes that didn't work from here today. Try again tomorrow.",
+  "f": "web/js/classguest.js"
+ },
+ {
+  "id": "d0d61dbb",
+  "k": "That class link doesn't work. Check it with your teacher.",
+  "f": "web/js/classguest.js"
+ },
+ {
+  "id": "3071642c",
+  "k": "Your teacher removed you from this class.",
+  "f": "web/js/classguest.js"
+ },
+ {
+  "id": "3df352ee",
+  "k": "Couldn't reach the class. Check your internet and try again.",
+  "f": "web/js/classguest.js"
+ },
+ {
+  "id": "33623b41",
+  "k": "Class guests aren't switched on yet.",
+  "f": "web/js/classguest.js"
+ },
+ {
+  "id": "5746f75a",
+  "k": "That didn't work. Try again in a moment.",
+  "f": "web/js/classguest.js"
+ },
+ {
   "id": "96bb84ec",
   "k": "I already know the basics: count the {0} most common {1} words as seen",
   "f": "web/js/commonwords.js"
@@ -2375,6 +2425,16 @@
   "f": "web/js/components/addonlink.js"
  },
  {
+  "id": "a0d67276",
+  "k": "Use it on Disney+",
+  "f": "web/js/components/addonlink.js"
+ },
+ {
+  "id": "2814be09",
+  "k": "Update the Tamkeen extension to use it on Disney+.",
+  "f": "web/js/components/addonlink.js"
+ },
+ {
   "id": "cc64fd13",
   "k": "Get the Tamkeen extension",
   "f": "web/js/components/addonlink.js"
@@ -2462,6 +2522,11 @@
  {
   "id": "206ad75e",
   "k": "Add to your library",
+  "f": "web/js/components/addsheet.js"
+ },
+ {
+  "id": "d8228da5",
+  "k": "Netflix, Prime Video and Disney+. Coming soon.",
   "f": "web/js/components/addsheet.js"
  },
  {
@@ -3540,18 +3605,438 @@
   "f": "web/js/components/changelog.js"
  },
  {
-  "id": "4b6d6a30",
-  "k": "Important",
-  "f": "web/js/components/classroompanel.js"
+  "id": "2763b605",
+  "k": "Class battles",
+  "f": "web/js/components/classbattle.js"
  },
  {
-  "id": "958c43ff",
-  "k": "Classroom",
-  "f": "web/js/components/classroompanel.js"
+  "id": "09a97fee",
+  "k": "Pick a shared word list for class battles: open one in the editor and tick “Use for class battles”.",
+  "f": "web/js/components/classbattle.js"
+ },
+ {
+  "id": "1f18697f",
+  "k": "Your teacher hasn't picked the battle words yet.",
+  "f": "web/js/components/classbattle.js"
+ },
+ {
+  "id": "09afacf5",
+  "k": "Battle a classmate with this class's words. Ratings don't change; you get the usual battle XP. In the room, the others in it see your name.",
+  "f": "web/js/components/classbattle.js"
+ },
+ {
+  "id": "630fd830",
+  "k": "Enter the battle room",
+  "f": "web/js/components/classbattle.js"
+ },
+ {
+  "id": "fb577374",
+  "k": "Your creatures for class battles: pick {0}. They grow to match the team you meet.",
+  "f": "web/js/components/classbattle.js"
+ },
+ {
+  "id": "61be4db5",
+  "k": "Looking for classmates…",
+  "f": "web/js/components/classbattle.js"
+ },
+ {
+  "id": "1fbd19c5",
+  "k": "Leave the battle room",
+  "f": "web/js/components/classbattle.js"
+ },
+ {
+  "id": "2680e38f",
+  "k": "Couldn't reach the battle room. Check your connection and try again.",
+  "f": "web/js/components/classbattle.js"
+ },
+ {
+  "id": "b5ee4edc",
+  "k": "Nobody else is in the battle room yet. Stay here: they show up when they come in.",
+  "f": "web/js/components/classbattle.js"
+ },
+ {
+  "id": "bb9d653f",
+  "k": "Challenge",
+  "f": "web/js/components/classbattle.js"
+ },
+ {
+  "id": "3650b57a",
+  "k": "Waiting…",
+  "f": "web/js/components/classbattle.js"
+ },
+ {
+  "id": "cb8c9ee7",
+  "k": "{0} didn't answer.",
+  "f": "web/js/components/classbattle.js"
+ },
+ {
+  "id": "c4da4c23",
+  "k": "{0} can't battle right now.",
+  "f": "web/js/components/classbattle.js"
+ },
+ {
+  "id": "f5552713",
+  "k": "Battle",
+  "f": "web/js/components/classbattle.js"
+ },
+ {
+  "id": "e4571490",
+  "k": "Not now",
+  "f": "web/js/components/classbattle.js"
+ },
+ {
+  "id": "c8831362",
+  "k": "challenges you to a class battle.",
+  "f": "web/js/components/classbattle.js"
+ },
+ {
+  "id": "d7a72a41",
+  "k": "Connecting to {0}…",
+  "f": "web/js/components/classbattle.js"
+ },
+ {
+  "id": "5eb7aeed",
+  "k": "A class battle: ratings don't change.",
+  "f": "web/js/components/classbattle.js"
+ },
+ {
+  "id": "9a4ca8d1",
+  "k": "{0} has a different version of Tamkeen. Both of you need the newest one.",
+  "f": "web/js/components/classbattle.js"
+ },
+ {
+  "id": "1a10f373",
+  "k": "Couldn't connect to {0}.",
+  "f": "web/js/components/classbattle.js"
+ },
+ {
+  "id": "23d33e22",
+  "k": "Draft",
+  "f": "web/js/components/classeditor.js"
+ },
+ {
+  "id": "cffb556b",
+  "k": "Students can view",
+  "f": "web/js/components/classeditor.js"
+ },
+ {
+  "id": "fdee0b02",
+  "k": "Open for review",
+  "f": "web/js/components/classeditor.js"
+ },
+ {
+  "id": "94331dff",
+  "k": "YouTube video",
+  "f": "web/js/components/classeditor.js"
+ },
+ {
+  "id": "fb0edff2",
+  "k": "Drop a link here",
+  "f": "web/js/components/classeditor.js"
+ },
+ {
+  "id": "b9438a9b",
+  "k": "A YouTube video or a web page. Its transcript starts on this device straight away.",
+  "f": "web/js/components/classeditor.js"
+ },
+ {
+  "id": "f8151ff6",
+  "k": "Paste a link…",
+  "f": "web/js/components/classeditor.js"
+ },
+ {
+  "id": "ebe3908e",
+  "k": "Paste a link",
+  "f": "web/js/components/classeditor.js"
+ },
+ {
+  "id": "8af293d3",
+  "k": "From my library",
+  "f": "web/js/components/classeditor.js"
+ },
+ {
+  "id": "54a54137",
+  "k": "New word list",
+  "f": "web/js/components/classeditor.js"
  },
  {
   "id": "33ce4174",
   "k": "Loading…",
+  "f": "web/js/components/classeditor.js"
+ },
+ {
+  "id": "d7567999",
+  "k": "Pick something on the left to mark it up and share it.",
+  "f": "web/js/components/classeditor.js"
+ },
+ {
+  "id": "b49cd8e4",
+  "k": "Nothing here yet. Drop a link above, or add from your library.",
+  "f": "web/js/components/classeditor.js"
+ },
+ {
+  "id": "50d0d8dd",
+  "k": "Shared",
+  "f": "web/js/components/classeditor.js"
+ },
+ {
+  "id": "06a906e2",
+  "k": "That isn't a link to a YouTube video or a web page.",
+  "f": "web/js/components/classeditor.js"
+ },
+ {
+  "id": "f32f53be",
+  "k": "That link can't be shared with a class.",
+  "f": "web/js/components/classeditor.js"
+ },
+ {
+  "id": "aae87049",
+  "k": "Added as a draft, with its words.",
+  "f": "web/js/components/classeditor.js"
+ },
+ {
+  "id": "4d53b9f9",
+  "k": "Added as a draft. Its transcript is being made on this device: open it here and press “Get its transcript” when it's done.",
+  "f": "web/js/components/classeditor.js"
+ },
+ {
+  "id": "1a8777f5",
+  "k": "Add your own files in Content first (Library → +), then add them here with “From my library”.",
+  "f": "web/js/components/classeditor.js"
+ },
+ {
+  "id": "7c2caede",
+  "k": "Name the word list",
+  "f": "web/js/components/classeditor.js"
+ },
+ {
+  "id": "2e8b94b7",
+  "k": "Word list name",
+  "f": "web/js/components/classeditor.js"
+ },
+ {
+  "id": "295cb26c",
+  "k": "Make the word list",
+  "f": "web/js/components/classeditor.js"
+ },
+ {
+  "id": "58d6bf85",
+  "k": "Add from my library",
+  "f": "web/js/components/classeditor.js"
+ },
+ {
+  "id": "60bef638",
+  "k": "It goes in as a draft with its transcript as it is now. Only you and the class's other teachers see a draft.",
+  "f": "web/js/components/classeditor.js"
+ },
+ {
+  "id": "4b07d7e6",
+  "k": "Search your library…",
+  "f": "web/js/components/classeditor.js"
+ },
+ {
+  "id": "6c70807e",
+  "k": "Nothing found.",
+  "f": "web/js/components/classeditor.js"
+ },
+ {
+  "id": "b68734c2",
+  "k": "Added",
+  "f": "web/js/components/classeditor.js"
+ },
+ {
+  "id": "e5aaa5b5",
+  "k": "Word list",
+  "f": "web/js/components/classeditor.js"
+ },
+ {
+  "id": "86675864",
+  "k": "Loading its words…",
+  "f": "web/js/components/classeditor.js"
+ },
+ {
+  "id": "f18f49a5",
+  "k": "Remove from the class",
+  "f": "web/js/components/classeditor.js"
+ },
+ {
+  "id": "bd816d3a",
+  "k": "Share with the class",
+  "f": "web/js/components/classeditor.js"
+ },
+ {
+  "id": "3bb32723",
+  "k": "Share “{0}” with the class?",
+  "f": "web/js/components/classeditor.js"
+ },
+ {
+  "id": "c1c3cd1a",
+  "k": "Students see its words and meanings and can add them to their cards. Once shared it stays shared; to take it away, remove it.",
+  "f": "web/js/components/classeditor.js"
+ },
+ {
+  "id": "0527ff97",
+  "k": "Show to students",
+  "f": "web/js/components/classeditor.js"
+ },
+ {
+  "id": "4968dbb6",
+  "k": "Open “{0}” for review?",
+  "f": "web/js/components/classeditor.js"
+ },
+ {
+  "id": "ec0b386b",
+  "k": "Students then see its transcript, your notes and the meanings of the words they saved. This can't be undone: to take it away, remove it.",
+  "f": "web/js/components/classeditor.js"
+ },
+ {
+  "id": "c4046f7b",
+  "k": "Back to draft",
+  "f": "web/js/components/classeditor.js"
+ },
+ {
+  "id": "02ad68ae",
+  "k": "Word list on top",
+  "f": "web/js/components/classeditor.js"
+ },
+ {
+  "id": "6eef6648",
+  "k": "None",
+  "f": "web/js/components/classeditor.js"
+ },
+ {
+  "id": "dc2fe0c2",
+  "k": "{0} (not shared yet)",
+  "f": "web/js/components/classeditor.js"
+ },
+ {
+  "id": "dbb1b7f9",
+  "k": "Make a word list first (New word list, on the left).",
+  "f": "web/js/components/classeditor.js"
+ },
+ {
+  "id": "daa60cff",
+  "k": "Attached. Students see that list above it once both are shared.",
+  "f": "web/js/components/classeditor.js"
+ },
+ {
+  "id": "0b3425d1",
+  "k": "No word list on top now.",
+  "f": "web/js/components/classeditor.js"
+ },
+ {
+  "id": "b846ae86",
+  "k": "No transcript yet.",
+  "f": "web/js/components/classeditor.js"
+ },
+ {
+  "id": "e5b0cfbf",
+  "k": "Get its transcript",
+  "f": "web/js/components/classeditor.js"
+ },
+ {
+  "id": "bd769a5a",
+  "k": "Its transcript is made on the device it was added from. Open the Class tab there.",
+  "f": "web/js/components/classeditor.js"
+ },
+ {
+  "id": "d8d8d134",
+  "k": "Its transcript isn't ready yet. Try again in a few minutes.",
+  "f": "web/js/components/classeditor.js"
+ },
+ {
+  "id": "2e3b54b7",
+  "k": "Tap a word to mark it important or give it your meaning or a note. Tap ✎ to fix a line.",
+  "f": "web/js/components/classeditor.js"
+ },
+ {
+  "id": "179359b3",
+  "k": "Save changes",
+  "f": "web/js/components/classeditor.js"
+ },
+ {
+  "id": "bdc56b4f",
+  "k": "Fix this line",
+  "f": "web/js/components/classeditor.js"
+ },
+ {
+  "id": "4b6d6a30",
+  "k": "Important",
+  "f": "web/js/components/classeditor.js"
+ },
+ {
+  "id": "2d26dce7",
+  "k": "Your meaning",
+  "f": "web/js/components/classeditor.js"
+ },
+ {
+  "id": "85f9205d",
+  "k": "A note",
+  "f": "web/js/components/classeditor.js"
+ },
+ {
+  "id": "e9b450d1",
+  "k": "Done",
+  "f": "web/js/components/classeditor.js"
+ },
+ {
+  "id": "269e1ba2",
+  "k": "Its transcript is too long to send.",
+  "f": "web/js/components/classeditor.js"
+ },
+ {
+  "id": "9d4af690",
+  "k": "Saved.",
+  "f": "web/js/components/classeditor.js"
+ },
+ {
+  "id": "6095537c",
+  "k": "One word a row with its meaning. Students see them with the dictionary's meanings too, and add them to their cards.",
+  "f": "web/js/components/classeditor.js"
+ },
+ {
+  "id": "35c2eb2c",
+  "k": "Add a word",
+  "f": "web/js/components/classeditor.js"
+ },
+ {
+  "id": "c50be0da",
+  "k": "Use for class battles",
+  "f": "web/js/components/classeditor.js"
+ },
+ {
+  "id": "a68dd32b",
+  "k": "Save the list",
+  "f": "web/js/components/classeditor.js"
+ },
+ {
+  "id": "19cd7d18",
+  "k": "Meaning",
+  "f": "web/js/components/classeditor.js"
+ },
+ {
+  "id": "1a068437",
+  "k": "Students battle each other with its words; ratings don't change.",
+  "f": "web/js/components/classeditor.js"
+ },
+ {
+  "id": "381f3b55",
+  "k": "Share it first, with at least {0} words that have a meaning.",
+  "f": "web/js/components/classeditor.js"
+ },
+ {
+  "id": "c852d614",
+  "k": "Remove “{0}” from the class?",
+  "f": "web/js/components/classeditor.js"
+ },
+ {
+  "id": "dde69eef",
+  "k": "Students who opened it keep their own copy.",
+  "f": "web/js/components/classeditor.js"
+ },
+ {
+  "id": "958c43ff",
+  "k": "Classroom",
   "f": "web/js/components/classroompanel.js"
  },
  {
@@ -3602,11 +4087,6 @@
  {
   "id": "c2eeb319",
   "k": "The classroom isn't switched on yet.",
-  "f": "web/js/components/classroompanel.js"
- },
- {
-  "id": "58d6bf85",
-  "k": "Add from my library",
   "f": "web/js/components/classroompanel.js"
  },
  {
@@ -3755,11 +4235,6 @@
   "f": "web/js/components/classroompanel.js"
  },
  {
-  "id": "dde69eef",
-  "k": "Students who opened it keep their own copy.",
-  "f": "web/js/components/classroompanel.js"
- },
- {
   "id": "dc51fd22",
   "k": "Get the update",
   "f": "web/js/components/classroompanel.js"
@@ -3805,18 +4280,8 @@
   "f": "web/js/components/classroompanel.js"
  },
  {
-  "id": "4b07d7e6",
-  "k": "Search your library…",
-  "f": "web/js/components/classroompanel.js"
- },
- {
   "id": "51c01c83",
   "k": "Nothing found. Things that can be shared: podcasts, YouTube videos, reels, web pages, books, and your own audio and videos once they are transcribed.",
-  "f": "web/js/components/classroompanel.js"
- },
- {
-  "id": "b68734c2",
-  "k": "Added",
   "f": "web/js/components/classroompanel.js"
  },
  {
@@ -3833,6 +4298,121 @@
   "id": "fe2fe6aa",
   "k": "Added.",
   "f": "web/js/components/classroompanel.js"
+ },
+ {
+  "id": "9e78b92e",
+  "k": "To study",
+  "f": "web/js/components/classroomview.js"
+ },
+ {
+  "id": "41ff354b",
+  "k": "Class",
+  "f": "web/js/components/classroomview.js"
+ },
+ {
+  "id": "c0ae8f6e",
+  "k": "Saved",
+  "f": "web/js/components/classroomview.js"
+ },
+ {
+  "id": "99cc88fb",
+  "k": "Add all to vocab",
+  "f": "web/js/components/classroomview.js"
+ },
+ {
+  "id": "75cc1f2c",
+  "k": "Add to vocab",
+  "f": "web/js/components/classroomview.js"
+ },
+ {
+  "id": "3a531fee",
+  "k": "No meaning on this device yet.",
+  "f": "web/js/components/classroomview.js"
+ },
+ {
+  "id": "4111131a",
+  "k": "More ({0})",
+  "f": "web/js/components/classroomview.js"
+ },
+ {
+  "id": "9cefc23a",
+  "k": "Your teachers haven't shared anything yet.",
+  "f": "web/js/components/classroomview.js"
+ },
+ {
+  "id": "b4ba9d98",
+  "k": "What your teachers shared",
+  "f": "web/js/components/classroomview.js"
+ },
+ {
+  "id": "6403f2b7",
+  "k": "New",
+  "f": "web/js/components/classroomview.js"
+ },
+ {
+  "id": "6d1f6d37",
+  "k": "Before review: no transcript or dictionary yet. Tap a word to save it for later.",
+  "f": "web/js/components/classroomview.js"
+ },
+ {
+  "id": "d26d55c7",
+  "k": "Words",
+  "f": "web/js/components/classroomview.js"
+ },
+ {
+  "id": "c561c93a",
+  "k": "Its text hasn't come through. Try again in a moment.",
+  "f": "web/js/components/classroomview.js"
+ },
+ {
+  "id": "14ba3f63",
+  "k": "Watch it on Instagram",
+  "f": "web/js/components/classroomview.js"
+ },
+ {
+  "id": "8c00f913",
+  "k": "Open it",
+  "f": "web/js/components/classroomview.js"
+ },
+ {
+  "id": "7ea29c96",
+  "k": "Word {0}",
+  "f": "web/js/components/classroomview.js"
+ },
+ {
+  "id": "1006f99d",
+  "k": "Your teacher hasn't marked its lines yet, so there are no word boxes.",
+  "f": "web/js/components/classroomview.js"
+ },
+ {
+  "id": "9e6d4ad9",
+  "k": "Each row is a line. Tap the box of a word you want to look at later.",
+  "f": "web/js/components/classroomview.js"
+ },
+ {
+  "id": "c3b71296",
+  "k": "The boxes are the words of the line being said. Tap one you want to look at later.",
+  "f": "web/js/components/classroomview.js"
+ },
+ {
+  "id": "78fdb237",
+  "k": "Open with its transcript",
+  "f": "web/js/components/classroomview.js"
+ },
+ {
+  "id": "e0fa35d2",
+  "k": "1 word you saved",
+  "f": "web/js/components/classroomview.js"
+ },
+ {
+  "id": "9ee77513",
+  "k": "Words you saved ({0})",
+  "f": "web/js/components/classroomview.js"
+ },
+ {
+  "id": "528e2f42",
+  "k": "The words you saved couldn't be found in its transcript.",
+  "f": "web/js/components/classroomview.js"
  },
  {
   "id": "b37456c4",
@@ -4265,11 +4845,6 @@
   "f": "web/js/components/conversepanel.js"
  },
  {
-  "id": "19cd7d18",
-  "k": "Meaning",
-  "f": "web/js/components/conversepanel.js"
- },
- {
   "id": "329a85c6",
   "k": "Say a little more",
   "f": "web/js/components/conversepanel.js"
@@ -4452,11 +5027,6 @@
  {
   "id": "bd425a68",
   "k": "How it's really done",
-  "f": "web/js/components/conversepanel.js"
- },
- {
-  "id": "c0ae8f6e",
-  "k": "Saved",
   "f": "web/js/components/conversepanel.js"
  },
  {
@@ -4742,11 +5312,6 @@
  {
   "id": "4bab2d8f",
   "k": "More",
-  "f": "web/js/components/conversepanel2.js"
- },
- {
-  "id": "e9b450d1",
-  "k": "Done",
   "f": "web/js/components/conversepanel2.js"
  },
  {
@@ -6225,11 +6790,6 @@
   "f": "web/js/components/dlishare.js"
  },
  {
-  "id": "e4571490",
-  "k": "Not now",
-  "f": "web/js/components/dlishare.js"
- },
- {
   "id": "1d7a1d2e",
   "k": "Couldn't reach the online service. Check your internet connection.",
   "f": "web/js/components/dlishare.js"
@@ -6660,11 +7220,6 @@
   "f": "web/js/components/dliteach.js"
  },
  {
-  "id": "f18f49a5",
-  "k": "Remove from the class",
-  "f": "web/js/components/dliteach.js"
- },
- {
   "id": "0153fc22",
   "k": "Remove {0} from the class?",
   "f": "web/js/components/dliteach.js"
@@ -6770,11 +7325,6 @@
   "f": "web/js/components/dliteach.js"
  },
  {
-  "id": "41ff354b",
-  "k": "Class",
-  "f": "web/js/components/dliteach.js"
- },
- {
   "id": "eef6f0b4",
   "k": "Delete this student's DLI record",
   "f": "web/js/components/dliteach.js"
@@ -6865,6 +7415,16 @@
   "f": "web/js/components/dliteach.js"
  },
  {
+  "id": "d41f3fd1",
+  "k": "Which language does this class study?",
+  "f": "web/js/components/dliteach.js"
+ },
+ {
+  "id": "d5206fcd",
+  "k": "Students who join with the class code are put in this language.",
+  "f": "web/js/components/dliteach.js"
+ },
+ {
   "id": "1de8e058",
   "k": "I'm a DLI teacher",
   "f": "web/js/components/dliteach.js"
@@ -6877,6 +7437,11 @@
  {
   "id": "de13db19",
   "k": "Sign in with your Google account, then enter the teacher code you were given.",
+  "f": "web/js/components/dliteach.js"
+ },
+ {
+  "id": "e786da9d",
+  "k": "Sign in with your Google account, then make your classes.",
   "f": "web/js/components/dliteach.js"
  },
  {
@@ -8340,6 +8905,11 @@
   "f": "web/js/components/homemap.js"
  },
  {
+  "id": "e47daa7a",
+  "k": "Work in progress",
+  "f": "web/js/components/homemap.js"
+ },
+ {
   "id": "d1cc3212",
   "k": "Mark as watched",
   "f": "web/js/components/itemmenu.js"
@@ -8955,6 +9525,11 @@
   "f": "web/js/components/lessonedit.js"
  },
  {
+  "id": "eae9dc74",
+  "k": "Keeping page {0} of {1}…",
+  "f": "web/js/components/lessonpanel.js"
+ },
+ {
   "id": "5e72fdc0",
   "k": "Choose a PDF, a Word file (.docx) or a text file, and any MP3s that go with it.",
   "f": "web/js/components/lessonpanel.js"
@@ -9037,11 +9612,6 @@
  {
   "id": "6a83cf74",
   "k": "No questions were found: add them with Edit questions.",
-  "f": "web/js/components/lessonpanel.js"
- },
- {
-  "id": "5746f75a",
-  "k": "That didn't work. Try again in a moment.",
   "f": "web/js/components/lessonpanel.js"
  },
  {
@@ -9452,6 +10022,56 @@
  {
   "id": "69bdd2a3",
   "k": "Written answers aren't marked.",
+  "f": "web/js/components/lessonview.js"
+ },
+ {
+  "id": "0d0fff6b",
+  "k": "Show the file as",
+  "f": "web/js/components/lessonview.js"
+ },
+ {
+  "id": "fb06270f",
+  "k": "Page",
+  "f": "web/js/components/lessonview.js"
+ },
+ {
+  "id": "c3328c39",
+  "k": "Text",
+  "f": "web/js/components/lessonview.js"
+ },
+ {
+  "id": "6a529a2b",
+  "k": "Add an answer space",
+  "f": "web/js/components/lessonview.js"
+ },
+ {
+  "id": "e93d40a3",
+  "k": "Answer spaces",
+  "f": "web/js/components/lessonview.js"
+ },
+ {
+  "id": "3ed9f194",
+  "k": "Print or save as PDF",
+  "f": "web/js/components/lessonview.js"
+ },
+ {
+  "id": "446ac039",
+  "k": "Making page {0} of {1}…",
+  "f": "web/js/components/lessonview.js"
+ },
+ {
+  "id": "3c6977d4",
+  "k": "The PDF couldn't be made.",
+  "f": "web/js/components/lessonview.js"
+ },
+ {
+  "id": "a7be1917",
+  "k": "Answer its question in Text.",
+  "f": "web/js/components/lessonview.js"
+ },
+ {
+  "id": "edbddde3",
+  "k": "Answer its {0} questions in Text.",
   "f": "web/js/components/lessonview.js"
  },
  {
@@ -10065,6 +10685,116 @@
   "f": "web/js/components/models.js"
  },
  {
+  "id": "fd51e733",
+  "k": "It's empty.",
+  "f": "web/js/components/myfiles.js"
+ },
+ {
+  "id": "ef73b0ab",
+  "k": "The 1 thing in it moves to “{0}”.",
+  "f": "web/js/components/myfiles.js"
+ },
+ {
+  "id": "60395af9",
+  "k": "The {0} things in it move to “{1}”.",
+  "f": "web/js/components/myfiles.js"
+ },
+ {
+  "id": "5a4a9907",
+  "k": "The 1 thing in it moves to My files.",
+  "f": "web/js/components/myfiles.js"
+ },
+ {
+  "id": "ad6ac72e",
+  "k": "The {0} things in it move to My files.",
+  "f": "web/js/components/myfiles.js"
+ },
+ {
+  "id": "adc8ec22",
+  "k": "Folders in it keep what is in them.",
+  "f": "web/js/components/myfiles.js"
+ },
+ {
+  "id": "89b57788",
+  "k": "Delete the folder “{0}”?",
+  "f": "web/js/components/myfiles.js"
+ },
+ {
+  "id": "00c00b4a",
+  "k": "Delete the folder",
+  "f": "web/js/components/myfiles.js"
+ },
+ {
+  "id": "e61880f0",
+  "k": "Move to a folder",
+  "f": "web/js/components/myfiles.js"
+ },
+ {
+  "id": "3a78367b",
+  "k": "Move the folder",
+  "f": "web/js/components/myfiles.js"
+ },
+ {
+  "id": "3ae085e5",
+  "k": "A to Z",
+  "f": "web/js/components/myfiles.js"
+ },
+ {
+  "id": "b9f54ec4",
+  "k": "My order",
+  "f": "web/js/components/myfiles.js"
+ },
+ {
+  "id": "f5ec7772",
+  "k": "Newest first",
+  "f": "web/js/components/myfiles.js"
+ },
+ {
+  "id": "a2a5bdec",
+  "k": "Sort by",
+  "f": "web/js/components/myfiles.js"
+ },
+ {
+  "id": "cc2b0beb",
+  "k": "{0}: place {1} of {2}",
+  "f": "web/js/components/myfiles.js"
+ },
+ {
+  "id": "76cdb950",
+  "k": "Move",
+  "f": "web/js/components/myfiles.js"
+ },
+ {
+  "id": "cd3e9b3e",
+  "k": "Where you are",
+  "f": "web/js/components/myfiles.js"
+ },
+ {
+  "id": "ce5d8da0",
+  "k": "Your own videos, audio and lesson files. Put them in folders to keep them sorted.",
+  "f": "web/js/components/myfiles.js"
+ },
+ {
+  "id": "7597e0ab",
+  "k": "Move “{0}”: drag it, or use the arrow keys",
+  "f": "web/js/components/myfiles.js"
+ },
+ {
+  "id": "6d3b0bca",
+  "k": "Drag to change the order",
+  "f": "web/js/components/myfiles.js"
+ },
+ {
+  "id": "06477e41",
+  "k": "Also in {0}",
+  "f": "web/js/components/myfiles.js"
+ },
+ {
+  "id": "40dd79a4",
+  "k": "Moved to “{0}”",
+  "f": "web/js/components/myfiles.js"
+ },
+ {
   "id": "82f06f5b",
   "k": "Couldn't change the language.",
   "f": "web/js/components/onboarding.js"
@@ -10188,6 +10918,31 @@
   "id": "946e2c5a",
   "k": "Right stick",
   "f": "web/js/components/paddiagram.js"
+ },
+ {
+  "id": "02431c54",
+  "k": "Page {0}",
+  "f": "web/js/components/pageview.js"
+ },
+ {
+  "id": "eeb742ed",
+  "k": "Whole page",
+  "f": "web/js/components/pageview.js"
+ },
+ {
+  "id": "f7315e7c",
+  "k": "Tick box",
+  "f": "web/js/components/pageview.js"
+ },
+ {
+  "id": "7003b3ab",
+  "k": "Remove this answer space",
+  "f": "web/js/components/pageview.js"
+ },
+ {
+  "id": "00fc0fc3",
+  "k": "Answer space removed",
+  "f": "web/js/components/pageview.js"
  },
  {
   "id": "1e8ba650",
@@ -10580,11 +11335,6 @@
   "f": "web/js/components/savefolder.js"
  },
  {
-  "id": "94331dff",
-  "k": "YouTube video",
-  "f": "web/js/components/sendmedia.js"
- },
- {
   "id": "6c186598",
   "k": "Instagram reel",
   "f": "web/js/components/sendmedia.js"
@@ -10607,11 +11357,6 @@
  {
   "id": "747f6277",
   "k": "Transcribe it first: only its words are sent, the file itself stays on your devices.",
-  "f": "web/js/components/sendmedia.js"
- },
- {
-  "id": "269e1ba2",
-  "k": "Its transcript is too long to send.",
   "f": "web/js/components/sendmedia.js"
  },
  {
@@ -15905,6 +16650,16 @@
   "f": "web/js/devicevoice.js"
  },
  {
+  "id": "dcd80c02",
+  "k": "Disney+ works with the Tamkeen browser extension on a computer, in Chrome or Edge, the same way as Prime Video.",
+  "f": "web/js/disneyplus.js"
+ },
+ {
+  "id": "f290d53f",
+  "k": "Disney+ works the same way: allow the Tamkeen extension on Disney+ once, open a title on disneyplus.com and turn on subtitles in Disney+'s own menu. The line on screen shows beside the player as words you can tap.",
+  "f": "web/js/disneyplus.js"
+ },
+ {
   "id": "2c3cafa4",
   "k": "File",
   "f": "web/js/dli.js"
@@ -15977,6 +16732,21 @@
  {
   "id": "64415d71",
   "k": "That week couldn't be saved.",
+  "f": "web/js/dliclass.js"
+ },
+ {
+  "id": "e477cacf",
+  "k": "It's open for review already: that can't be undone. To take it away, remove it.",
+  "f": "web/js/dliclass.js"
+ },
+ {
+  "id": "fd582d17",
+  "k": "That stage doesn't exist.",
+  "f": "web/js/dliclass.js"
+ },
+ {
+  "id": "d9d92b35",
+  "k": "Pick a word folder that is shared with the class, with at least four words that have a meaning.",
   "f": "web/js/dliclass.js"
  },
  {
@@ -17917,11 +18687,6 @@
  {
   "id": "741ec4dc",
   "k": "Special colouring",
-  "f": "web/js/game/creatures.js"
- },
- {
-  "id": "6eef6648",
-  "k": "None",
   "f": "web/js/game/creatures.js"
  },
  {
@@ -23320,11 +24085,6 @@
   "f": "web/js/game/friends-game.js"
  },
  {
-  "id": "bb9d653f",
-  "k": "Challenge",
-  "f": "web/js/game/friends-game.js"
- },
- {
   "id": "6fb4e940",
   "k": "No team yet",
   "f": "web/js/game/friends-game.js"
@@ -24265,11 +25025,6 @@
   "f": "web/js/game/habitat.js"
  },
  {
-  "id": "f5552713",
-  "k": "Battle",
-  "f": "web/js/game/habitat.js"
- },
- {
   "id": "569bbd75",
   "k": "Market",
   "f": "web/js/game/habitat.js"
@@ -24287,11 +25042,6 @@
  {
   "id": "714d913b",
   "k": "Garden",
-  "f": "web/js/game/habitat.js"
- },
- {
-  "id": "d26d55c7",
-  "k": "Words",
   "f": "web/js/game/habitat.js"
  },
  {
@@ -26772,7 +27522,12 @@
  {
   "id": "28f05b16",
   "k": "You need a hatched creature in your team to battle.",
-  "f": "web/js/game/ranked-ui.js"
+  "f": "web/js/game/raid-ui.js"
+ },
+ {
+  "id": "aa6a3beb",
+  "k": "Getting ready",
+  "f": "web/js/game/raid-ui.js"
  },
  {
   "id": "c21ef301",
@@ -26917,16 +27672,6 @@
  {
   "id": "0d527f77",
   "k": "Tiers: Bronze from 0, Silver 200, Gold 400, Platinum 600, Diamond 800, Champion 1000.",
-  "f": "web/js/game/ranked-ui.js"
- },
- {
-  "id": "aa6a3beb",
-  "k": "Getting ready",
-  "f": "web/js/game/ranked-ui.js"
- },
- {
-  "id": "d7a72a41",
-  "k": "Connecting to {0}…",
   "f": "web/js/game/ranked-ui.js"
  },
  {
@@ -28310,11 +29055,6 @@
   "f": "web/js/netflix-pad.js"
  },
  {
-  "id": "fb06270f",
-  "k": "Page",
-  "f": "web/js/netflix-pad.js"
- },
- {
   "id": "884d042c",
   "k": "That subtitle file can't be read.",
   "f": "web/js/netflix-ttml.js"
@@ -28772,11 +29512,6 @@
  {
   "id": "40540ef6",
   "k": "Highlight the button above",
-  "f": "web/js/padmap.js"
- },
- {
-  "id": "76cdb950",
-  "k": "Move",
   "f": "web/js/padmap.js"
  },
  {
@@ -29775,6 +30510,26 @@
   "f": "web/js/pages/class.js"
  },
  {
+  "id": "107a4c72",
+  "k": "Join another class",
+  "f": "web/js/pages/class.js"
+ },
+ {
+  "id": "3425a352",
+  "k": "Join a class",
+  "f": "web/js/pages/class.js"
+ },
+ {
+  "id": "a1c1cb42",
+  "k": "Type the class code your teacher gives you.",
+  "f": "web/js/pages/class.js"
+ },
+ {
+  "id": "2af1daad",
+  "k": "In Tamkeen, open Friends → Class and type this code.",
+  "f": "web/js/pages/class.js"
+ },
+ {
   "id": "5fd6cf8c",
   "k": "If you accept, its teachers see your username and weekly study numbers from this week on.",
   "f": "web/js/pages/class.js"
@@ -29820,8 +30575,58 @@
   "f": "web/js/pages/class.js"
  },
  {
+  "id": "3c23a670",
+  "k": "Guests",
+  "f": "web/js/pages/class.js"
+ },
+ {
+  "id": "7e490972",
+  "k": "Let guests join",
+  "f": "web/js/pages/class.js"
+ },
+ {
+  "id": "75af3b25",
+  "k": "Anyone with the link joins this class's classroom in a web browser, without an account, under a made-up name. Turn it off to stop new guests; the ones here stay until you remove them.",
+  "f": "web/js/pages/class.js"
+ },
+ {
+  "id": "ad85b6e9",
+  "k": "Copy the link",
+  "f": "web/js/pages/class.js"
+ },
+ {
+  "id": "5ad85ec0",
+  "k": "Copied. Send it to anyone you want in the class.",
+  "f": "web/js/pages/class.js"
+ },
+ {
+  "id": "b4aaed2c",
+  "k": "No guests yet.",
+  "f": "web/js/pages/class.js"
+ },
+ {
+  "id": "f074f2b3",
+  "k": "Joined {0}",
+  "f": "web/js/pages/class.js"
+ },
+ {
+  "id": "6f9b6f7a",
+  "k": "Their link stops working at once. What they saved stays in their own browser.",
+  "f": "web/js/pages/class.js"
+ },
+ {
   "id": "66f8242b",
   "k": "Students and progress",
+  "f": "web/js/pages/class.js"
+ },
+ {
+  "id": "6f957aba",
+  "k": "Start class",
+  "f": "web/js/pages/class.js"
+ },
+ {
+  "id": "76b8a33b",
+  "k": "Class code {0}: students type it under Friends → Class.",
   "f": "web/js/pages/class.js"
  },
  {
@@ -29877,6 +30682,11 @@
  {
   "id": "c5587594",
   "k": "Invite a student",
+  "f": "web/js/pages/class.js"
+ },
+ {
+  "id": "5e99b8b1",
+  "k": "Invite by username instead",
   "f": "web/js/pages/class.js"
  },
  {
@@ -30157,6 +30967,11 @@
  {
   "id": "49421c8e",
   "k": "Pick a username first, so friends can find you.",
+  "f": "web/js/pages/friends.js"
+ },
+ {
+  "id": "9ed58403",
+  "k": "New in the classroom",
   "f": "web/js/pages/friends.js"
  },
  {
@@ -31155,18 +31970,8 @@
   "f": "web/js/pages/library.js"
  },
  {
-  "id": "a2a5bdec",
-  "k": "Sort by",
-  "f": "web/js/pages/library.js"
- },
- {
   "id": "44c57abd",
   "k": "Reset",
-  "f": "web/js/pages/library.js"
- },
- {
-  "id": "6403f2b7",
-  "k": "New",
   "f": "web/js/pages/library.js"
  },
  {
@@ -31295,6 +32100,21 @@
   "f": "web/js/pages/library.js"
  },
  {
+  "id": "e03a880e",
+  "k": "Nothing in this folder yet. Add something with the + button, or use Move on anything in My files.",
+  "f": "web/js/pages/library.js"
+ },
+ {
+  "id": "940a556f",
+  "k": "Add videos, audio and lesson files of your own with the + button below.",
+  "f": "web/js/pages/library.js"
+ },
+ {
+  "id": "afd79053",
+  "k": "Nothing here matches this filter.",
+  "f": "web/js/pages/library.js"
+ },
+ {
   "id": "a19f5dfc",
   "k": "There are no grammar lessons for this language yet.",
   "f": "web/js/pages/library.js"
@@ -31312,11 +32132,6 @@
  {
   "id": "131df7eb",
   "k": "Which word list",
-  "f": "web/js/pages/library.js"
- },
- {
-  "id": "e5aaa5b5",
-  "k": "Word list",
   "f": "web/js/pages/library.js"
  },
  {
@@ -31422,6 +32237,21 @@
  {
   "id": "a35806a8",
   "k": "Those aren't audio files. Drop audiobook files here (MP3, M4B, M4A, AAC, OGG, Opus, FLAC, WAV…).",
+  "f": "web/js/pages/library.js"
+ },
+ {
+  "id": "8baa718c",
+  "k": "Drop to add to My files",
+  "f": "web/js/pages/library.js"
+ },
+ {
+  "id": "44091528",
+  "k": "Videos and audio of your own, or a lesson: a PDF or Word file with its MP3s.",
+  "f": "web/js/pages/library.js"
+ },
+ {
+  "id": "86995b1f",
+  "k": "Drop videos, audio, or a lesson's PDF or Word file here.",
   "f": "web/js/pages/library.js"
  },
  {
@@ -33295,11 +34125,6 @@
   "f": "web/js/pages/settings.js"
  },
  {
-  "id": "f5ec7772",
-  "k": "Newest first",
-  "f": "web/js/pages/vocab.js"
- },
- {
   "id": "6a99c65c",
   "k": "Oldest first",
   "f": "web/js/pages/vocab.js"
@@ -33512,11 +34337,6 @@
  {
   "id": "ebe08b9e",
   "k": "Rename folder",
-  "f": "web/js/pages/vocab.js"
- },
- {
-  "id": "89b57788",
-  "k": "Delete the folder “{0}”?",
   "f": "web/js/pages/vocab.js"
  },
  {
@@ -36513,6 +37333,31 @@
   "id": "853b17b9",
   "k": "That gift couldn't be sent (ten gifts a day at most, and only to friends or guild-mates).",
   "f": "web/js/social.js"
+ },
+ {
+  "id": "b3ae3bd8",
+  "k": "Movies/TV is still being built, so Netflix, Prime Video and Disney+ are switched off for now. Coming soon.",
+  "f": "web/js/streaming.js"
+ },
+ {
+  "id": "ca6ad91b",
+  "k": "Netflix shows and films with their subtitles as words you can tap.",
+  "f": "web/js/streaming.js"
+ },
+ {
+  "id": "b949d083",
+  "k": "Prime Video's subtitles as words you can tap, with the Tamkeen extension.",
+  "f": "web/js/streaming.js"
+ },
+ {
+  "id": "bf11fdce",
+  "k": "Disney+'s subtitles as words you can tap, with the Tamkeen extension.",
+  "f": "web/js/streaming.js"
+ },
+ {
+  "id": "03983eb7",
+  "k": "Open Disney+",
+  "f": "web/js/streaming.js"
  },
  {
   "id": "d034eb8e",
@@ -39910,6 +40755,46 @@
   "f": "mobile/src/js/googletasks.js"
  },
  {
+  "id": "6753762a",
+  "k": "Opening the class…",
+  "f": "mobile/src/js/guestpage.js"
+ },
+ {
+  "id": "b914b114",
+  "k": "You're a guest here, as {0}.",
+  "f": "mobile/src/js/guestpage.js"
+ },
+ {
+  "id": "9e627c7b",
+  "k": "New name",
+  "f": "mobile/src/js/guestpage.js"
+ },
+ {
+  "id": "f9c70899",
+  "k": "Leave this class?",
+  "f": "mobile/src/js/guestpage.js"
+ },
+ {
+  "id": "7758fd78",
+  "k": "You can come back with the class link while your teacher lets guests join.",
+  "f": "mobile/src/js/guestpage.js"
+ },
+ {
+  "id": "77e7399d",
+  "k": "You've left the class.",
+  "f": "mobile/src/js/guestpage.js"
+ },
+ {
+  "id": "597ef56a",
+  "k": "What you save and add here stays in this browser. To keep it on your other devices, open Tamkeen in this browser and sign in.",
+  "f": "mobile/src/js/guestpage.js"
+ },
+ {
+  "id": "face83ee",
+  "k": "Guest",
+  "f": "mobile/src/js/guestpage.js"
+ },
+ {
   "id": "979354ab",
   "k": "not a collection",
   "f": "mobile/src/js/instagram-phone.js"
@@ -40552,6 +41437,16 @@
  {
   "id": "0b00621b",
   "k": "{0} words you saved in Prime Video are now in your Vocab",
+  "f": "mobile/src/js/web-extension.js"
+ },
+ {
+  "id": "805ed0ab",
+  "k": "1 word you saved in Disney+ is now in your Vocab",
+  "f": "mobile/src/js/web-extension.js"
+ },
+ {
+  "id": "e8b7607a",
+  "k": "{0} words you saved in Disney+ are now in your Vocab",
   "f": "mobile/src/js/web-extension.js"
  },
  {
@@ -41890,11 +42785,6 @@
   "f": "app/transcriber/cloud.py"
  },
  {
-  "id": "cb8c9ee7",
-  "k": "{0} didn't answer.",
-  "f": "app/transcriber/cloud.py"
- },
- {
   "id": "e0d3a0cd",
   "k": "Unsupported weight type {0} in {1}",
   "f": "app/transcriber/convert.py"
@@ -42075,6 +42965,11 @@
   "f": "mobile/src/index.html"
  },
  {
+  "id": "81e41bdd",
+  "k": "Tamkeen on Disney+",
+  "f": "extension/src/disney-setup.html"
+ },
+ {
   "id": "495b4d56",
   "k": "1 saved word goes to your Vocab when you open Tamkeen.",
   "f": "extension/src/js/ext/common.js"
@@ -42088,6 +42983,26 @@
   "id": "65d0abd1",
   "k": "Open Tamkeen",
   "f": "extension/src/js/ext/common.js"
+ },
+ {
+  "id": "a7d45cc5",
+  "k": "Tamkeen works on Disney+ in this browser. Open a title, turn on subtitles in the language you're learning in Disney+'s own menu, and the line on screen shows beside the player as words you can tap.",
+  "f": "extension/src/js/ext/disney-setup.js"
+ },
+ {
+  "id": "3fd2e593",
+  "k": "A Disney+ tab that was already open needs reloading first. Tamkeen only reads the subtitle line and the title's name off the screen: it never controls Disney's player and downloads nothing.",
+  "f": "extension/src/js/ext/disney-setup.js"
+ },
+ {
+  "id": "c5a33218",
+  "k": "Show Disney+'s subtitles beside its player as words you can tap, the same way as Prime Video. Your browser asks once to let the Tamkeen extension onto disneyplus.com.",
+  "f": "extension/src/js/ext/disney-setup.js"
+ },
+ {
+  "id": "d9bbf534",
+  "k": "Tamkeen only reads the subtitle line and the title's name off the screen: it never controls Disney's player, changes nothing on its pages and downloads nothing. Words you save go to your Vocab.",
+  "f": "extension/src/js/ext/disney-setup.js"
  },
  {
   "id": "c78355ac",
@@ -42160,6 +43075,36 @@
   "f": "extension/src/js/ext/panel.js"
  },
  {
+  "id": "e3e886ea",
+  "k": "Turn on {0} subtitles in Prime Video's subtitle menu: the line on screen shows here as words you can tap.",
+  "f": "extension/src/js/ext/prime-panel.js"
+ },
+ {
+  "id": "0ba518dc",
+  "k": "These subtitles don't look like {0}. Choose {0} in Prime Video's subtitle menu if it has them.",
+  "f": "extension/src/js/ext/prime-panel.js"
+ },
+ {
+  "id": "34a2d0d8",
+  "k": "These subtitles show as pictures, so Tamkeen can't read their words. Choose other subtitles in Prime Video's menu.",
+  "f": "extension/src/js/ext/prime-panel.js"
+ },
+ {
+  "id": "3ba696c0",
+  "k": "Turn on {0} subtitles in Disney+'s subtitle menu: the line on screen shows here as words you can tap.",
+  "f": "extension/src/js/ext/prime-panel.js"
+ },
+ {
+  "id": "0c262b48",
+  "k": "These subtitles don't look like {0}. Choose {0} in Disney+'s subtitle menu if it has them.",
+  "f": "extension/src/js/ext/prime-panel.js"
+ },
+ {
+  "id": "4bda68e2",
+  "k": "These subtitles show as pictures, so Tamkeen can't read their words. Choose other subtitles in Disney+'s menu.",
+  "f": "extension/src/js/ext/prime-panel.js"
+ },
+ {
   "id": "3b605f4b",
   "k": "Hide Tamkeen's panel",
   "f": "extension/src/js/ext/prime-panel.js"
@@ -42177,21 +43122,6 @@
  {
   "id": "955576b5",
   "k": "Tamkeen can't look up words in these subtitles.",
-  "f": "extension/src/js/ext/prime-panel.js"
- },
- {
-  "id": "34a2d0d8",
-  "k": "These subtitles show as pictures, so Tamkeen can't read their words. Choose other subtitles in Prime Video's menu.",
-  "f": "extension/src/js/ext/prime-panel.js"
- },
- {
-  "id": "e3e886ea",
-  "k": "Turn on {0} subtitles in Prime Video's subtitle menu: the line on screen shows here as words you can tap.",
-  "f": "extension/src/js/ext/prime-panel.js"
- },
- {
-  "id": "0ba518dc",
-  "k": "These subtitles don't look like {0}. Choose {0} in Prime Video's subtitle menu if it has them.",
   "f": "extension/src/js/ext/prime-panel.js"
  },
  {
@@ -42298,310 +43228,5 @@
   "id": "c4277de7",
   "k": "Privacy policy of the extension",
   "f": "extension/install.html"
- },
- {
-  "id": "eae9dc74",
-  "k": "Keeping page {0} of {1}…",
-  "f": "web/js/components/lessonpanel.js"
- },
- {
-  "id": "0d0fff6b",
-  "k": "Show the file as",
-  "f": "web/js/components/lessonview.js"
- },
- {
-  "id": "c3328c39",
-  "k": "Text",
-  "f": "web/js/components/lessonview.js"
- },
- {
-  "id": "a7be1917",
-  "k": "Answer its question in Text.",
-  "f": "web/js/components/lessonview.js"
- },
- {
-  "id": "edbddde3",
-  "k": "Answer its {0} questions in Text.",
-  "f": "web/js/components/lessonview.js"
- },
- {
-  "id": "02431c54",
-  "k": "Page {0}",
-  "f": "web/js/components/pageview.js"
- },
- {
-  "id": "6a529a2b",
-  "k": "Add an answer space",
-  "f": "web/js/components/lessonview.js"
- },
- {
-  "id": "e93d40a3",
-  "k": "Answer spaces",
-  "f": "web/js/components/lessonview.js"
- },
- {
-  "id": "3ed9f194",
-  "k": "Print or save as PDF",
-  "f": "web/js/components/lessonview.js"
- },
- {
-  "id": "446ac039",
-  "k": "Making page {0} of {1}…",
-  "f": "web/js/components/lessonview.js"
- },
- {
-  "id": "3c6977d4",
-  "k": "The PDF couldn't be made.",
-  "f": "web/js/components/lessonview.js"
- },
- {
-  "id": "eeb742ed",
-  "k": "Whole page",
-  "f": "web/js/components/pageview.js"
- },
- {
-  "id": "7003b3ab",
-  "k": "Remove this answer space",
-  "f": "web/js/components/pageview.js"
- },
- {
-  "id": "00fc0fc3",
-  "k": "Answer space removed",
-  "f": "web/js/components/pageview.js"
- },
- {
-  "id": "fd51e733",
-  "k": "It's empty.",
-  "f": "web/js/components/myfiles.js"
- },
- {
-  "id": "00c00b4a",
-  "k": "Delete the folder",
-  "f": "web/js/components/myfiles.js"
- },
- {
-  "id": "e61880f0",
-  "k": "Move to a folder",
-  "f": "web/js/components/myfiles.js"
- },
- {
-  "id": "ce5d8da0",
-  "k": "Your own videos, audio and lesson files. Put them in folders to keep them sorted.",
-  "f": "web/js/components/myfiles.js"
- },
- {
-  "id": "cc2b0beb",
-  "k": "{0}: place {1} of {2}",
-  "f": "web/js/components/myfiles.js"
- },
- {
-  "id": "7597e0ab",
-  "k": "Move “{0}”: drag it, or use the arrow keys",
-  "f": "web/js/components/myfiles.js"
- },
- {
-  "id": "6d3b0bca",
-  "k": "Drag to change the order",
-  "f": "web/js/components/myfiles.js"
- },
- {
-  "id": "e03a880e",
-  "k": "Nothing in this folder yet. Add something with the + button, or use Move on anything in My files.",
-  "f": "web/js/pages/library.js"
- },
- {
-  "id": "940a556f",
-  "k": "Add videos, audio and lesson files of your own with the + button below.",
-  "f": "web/js/pages/library.js"
- },
- {
-  "id": "afd79053",
-  "k": "Nothing here matches this filter.",
-  "f": "web/js/pages/library.js"
- },
- {
-  "id": "8baa718c",
-  "k": "Drop to add to My files",
-  "f": "web/js/pages/library.js"
- },
- {
-  "id": "44091528",
-  "k": "Videos and audio of your own, or a lesson: a PDF or Word file with its MP3s.",
-  "f": "web/js/pages/library.js"
- },
- {
-  "id": "86995b1f",
-  "k": "Drop videos, audio, or a lesson's PDF or Word file here.",
-  "f": "web/js/pages/library.js"
- },
- {
-  "id": "f7315e7c",
-  "k": "Tick box",
-  "f": "web/js/components/pageview.js"
- },
- {
-  "id": "a0d67276",
-  "k": "Use it on Disney+",
-  "f": "web/js/components/addonlink.js"
- },
- {
-  "id": "2814be09",
-  "k": "Update the Tamkeen extension to use it on Disney+.",
-  "f": "web/js/components/addonlink.js"
- },
- {
-  "id": "d8228da5",
-  "k": "Netflix, Prime Video and Disney+. Coming soon.",
-  "f": "web/js/components/addsheet.js"
- },
- {
-  "id": "e47daa7a",
-  "k": "Work in progress",
-  "f": "web/js/components/homemap.js"
- },
- {
-  "id": "dcd80c02",
-  "k": "Disney+ works with the Tamkeen browser extension on a computer, in Chrome or Edge, the same way as Prime Video.",
-  "f": "web/js/disneyplus.js"
- },
- {
-  "id": "f290d53f",
-  "k": "Disney+ works the same way: allow the Tamkeen extension on Disney+ once, open a title on disneyplus.com and turn on subtitles in Disney+'s own menu. The line on screen shows beside the player as words you can tap.",
-  "f": "web/js/disneyplus.js"
- },
- {
-  "id": "b3ae3bd8",
-  "k": "Movies/TV is still being built, so Netflix, Prime Video and Disney+ are switched off for now. Coming soon.",
-  "f": "web/js/streaming.js"
- },
- {
-  "id": "ca6ad91b",
-  "k": "Netflix shows and films with their subtitles as words you can tap.",
-  "f": "web/js/streaming.js"
- },
- {
-  "id": "b949d083",
-  "k": "Prime Video's subtitles as words you can tap, with the Tamkeen extension.",
-  "f": "web/js/streaming.js"
- },
- {
-  "id": "bf11fdce",
-  "k": "Disney+'s subtitles as words you can tap, with the Tamkeen extension.",
-  "f": "web/js/streaming.js"
- },
- {
-  "id": "03983eb7",
-  "k": "Open Disney+",
-  "f": "web/js/streaming.js"
- },
- {
-  "id": "805ed0ab",
-  "k": "1 word you saved in Disney+ is now in your Vocab",
-  "f": "mobile/src/js/web-extension.js"
- },
- {
-  "id": "e8b7607a",
-  "k": "{0} words you saved in Disney+ are now in your Vocab",
-  "f": "mobile/src/js/web-extension.js"
- },
- {
-  "id": "81e41bdd",
-  "k": "Tamkeen on Disney+",
-  "f": "extension/src/disney-setup.html"
- },
- {
-  "id": "a7d45cc5",
-  "k": "Tamkeen works on Disney+ in this browser. Open a title, turn on subtitles in the language you're learning in Disney+'s own menu, and the line on screen shows beside the player as words you can tap.",
-  "f": "extension/src/js/ext/disney-setup.js"
- },
- {
-  "id": "3fd2e593",
-  "k": "A Disney+ tab that was already open needs reloading first. Tamkeen only reads the subtitle line and the title's name off the screen: it never controls Disney's player and downloads nothing.",
-  "f": "extension/src/js/ext/disney-setup.js"
- },
- {
-  "id": "c5a33218",
-  "k": "Show Disney+'s subtitles beside its player as words you can tap, the same way as Prime Video. Your browser asks once to let the Tamkeen extension onto disneyplus.com.",
-  "f": "extension/src/js/ext/disney-setup.js"
- },
- {
-  "id": "d9bbf534",
-  "k": "Tamkeen only reads the subtitle line and the title's name off the screen: it never controls Disney's player, changes nothing on its pages and downloads nothing. Words you save go to your Vocab.",
-  "f": "extension/src/js/ext/disney-setup.js"
- },
- {
-  "id": "3ba696c0",
-  "k": "Turn on {0} subtitles in Disney+'s subtitle menu: the line on screen shows here as words you can tap.",
-  "f": "extension/src/js/ext/prime-panel.js"
- },
- {
-  "id": "0c262b48",
-  "k": "These subtitles don't look like {0}. Choose {0} in Disney+'s subtitle menu if it has them.",
-  "f": "extension/src/js/ext/prime-panel.js"
- },
- {
-  "id": "4bda68e2",
-  "k": "These subtitles show as pictures, so Tamkeen can't read their words. Choose other subtitles in Disney+'s menu.",
-  "f": "extension/src/js/ext/prime-panel.js"
- },
- {
-  "id": "63c2a315",
-  "k": "Sort: {0}",
-  "f": "tools/i18n/extra.txt"
- },
- {
-  "id": "ef73b0ab",
-  "k": "The 1 thing in it moves to “{0}”.",
-  "f": "web/js/components/myfiles.js"
- },
- {
-  "id": "60395af9",
-  "k": "The {0} things in it move to “{1}”.",
-  "f": "web/js/components/myfiles.js"
- },
- {
-  "id": "5a4a9907",
-  "k": "The 1 thing in it moves to My files.",
-  "f": "web/js/components/myfiles.js"
- },
- {
-  "id": "ad6ac72e",
-  "k": "The {0} things in it move to My files.",
-  "f": "web/js/components/myfiles.js"
- },
- {
-  "id": "adc8ec22",
-  "k": "Folders in it keep what is in them.",
-  "f": "web/js/components/myfiles.js"
- },
- {
-  "id": "3a78367b",
-  "k": "Move the folder",
-  "f": "web/js/components/myfiles.js"
- },
- {
-  "id": "3ae085e5",
-  "k": "A to Z",
-  "f": "web/js/components/myfiles.js"
- },
- {
-  "id": "b9f54ec4",
-  "k": "My order",
-  "f": "web/js/components/myfiles.js"
- },
- {
-  "id": "cd3e9b3e",
-  "k": "Where you are",
-  "f": "web/js/components/myfiles.js"
- },
- {
-  "id": "06477e41",
-  "k": "Also in {0}",
-  "f": "web/js/components/myfiles.js"
- },
- {
-  "id": "40dd79a4",
-  "k": "Moved to “{0}”",
-  "f": "web/js/components/myfiles.js"
  }
 ]

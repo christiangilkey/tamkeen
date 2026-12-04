@@ -1,0 +1,126 @@
+# Class tab: content in stages, guests, class battles (prototype class_start)
+2139b69a Dili mosugot og bisita kini nga klase karon. Hangyoa ang imong magtutudlo nga i-on ang guest link.
+9d813ec1 Puno na sa bisita kini nga klase (60).
+a1ad799b Daghang bisita ang miapil niini nga klase sulod sa miaging oras. Sulayi pag-usab human sa makadiyot.
+28c1cf26 Daghan kaayong code nga wala mogana gikan dinhi karong adlawa. Sulayi pag-usab ugma.
+d0d61dbb Dili mogana kana nga link sa klase. Susiha kini uban sa imong magtutudlo.
+3071642c Gitangtang ka sa imong magtutudlo niini nga klase.
+3df352ee Dili maabot ang klase. Susiha ang imong internet ug sulayi pag-usab.
+33623b41 Wala pa ma-on ang mga bisita sa klase.
+2763b605 Mga sangka sa klase
+09a97fee Pagpili og gipaambit nga lista sa pulong para sa mga sangka sa klase: ablihi ang usa sa editor ug i-tick ang “Gamita para sa mga sangka sa klase”.
+1f18697f Wala pa mapili sa imong magtutudlo ang mga pulong sa sangka.
+09afacf5 Pakigsangka sa usa ka klasmeyt gamit ang mga pulong niini nga klase. Dili mausab ang mga rating; makuha nimo ang naandang battle XP. Sa kwarto, makita sa uban nga naa didto ang imong ngalan.
+630fd830 Sulod sa kwarto sa sangka
+fb577374 Imong mga linalang para sa mga sangka sa klase: pagpili og {0}. Motubo sila aron motugma sa team nga imong masugatan.
+61be4db5 Nangita og mga klasmeyt…
+1fbd19c5 Biyai ang kwarto sa sangka
+2680e38f Dili maabot ang kwarto sa sangka. Susiha ang imong koneksyon ug sulayi pag-usab.
+b5ee4edc Wala pay lain sa kwarto sa sangka. Pabilin dinhi: mogawas sila kung mosulod na.
+3650b57a Naghulat…
+c4da4c23 Dili makasangka si {0} karon.
+c8831362 naghagit kanimo og sangka sa klase.
+5eb7aeed Sangka sa klase: dili mausab ang mga rating.
+9a4ca8d1 Lahi ang bersyon sa Tamkeen ni {0}. Kinahanglan ninyong duha ang pinakabag-o.
+1a10f373 Dili makakonektar kang {0}.
+23d33e22 Draft
+cffb556b Makita sa mga estudyante
+fdee0b02 Abli para sa review
+fb0edff2 Ihulog dinhi ang link
+b9438a9b Usa ka YouTube video o web page. Magsugod dayon ang transcript niini dinhi sa device.
+f8151ff6 I-paste ang link…
+ebe3908e I-paste ang link
+8af293d3 Gikan sa akong library
+54a54137 Bag-ong lista sa pulong
+d7567999 Pagpili og usa sa wala aron markahan kini ug ipaambit.
+b49cd8e4 Wala pay sulod dinhi. Ihulog ang link sa ibabaw, o pagdugang gikan sa imong library.
+50d0d8dd Gipaambit
+06a906e2 Dili kana link sa YouTube video o web page.
+f32f53be Dili mapaambit sa klase kana nga link.
+aae87049 Gidugang isip draft, uban ang mga pulong niini.
+4d53b9f9 Gidugang isip draft. Gihimo pa ang transcript niini dinhi sa device: kung mahuman na, ablihi kini dinhi ug pindota ang “Kuhaa ang transcript niini”.
+1a8777f5 Idugang una ang imong kaugalingong mga file sa Sulod (Library → +), unya idugang kini dinhi gamit ang “Gikan sa akong library”.
+7c2caede Ngalani ang lista sa pulong
+2e8b94b7 Ngalan sa lista sa pulong
+295cb26c Himoa ang lista sa pulong
+60bef638 Mosulod kini isip draft uban ang transcript niini sama sa karon. Ikaw ug ang ubang magtutudlo sa klase ra ang makakita sa draft.
+6c70807e Walay nakit-an.
+86675864 Gikarga ang mga pulong niini…
+bd816d3a Ipaambit sa klase
+3bb32723 Ipaambit ang “{0}” sa klase?
+c1c3cd1a Makita sa mga estudyante ang mga pulong ug kahulogan niini ug mahimo nila kining idugang sa ilang mga card. Kung napaambit na, magpabilin kining gipaambit; aron kuhaon kini, tangtanga kini.
+0527ff97 Ipakita sa mga estudyante
+4968dbb6 Ablihan ang “{0}” para sa review?
+ec0b386b Unya makita sa mga estudyante ang transcript niini, ang imong mga nota ug ang kahulogan sa mga pulong nga ilang gi-save. Dili na kini mabawi: aron kuhaon kini, tangtanga kini.
+c4046f7b Ibalik sa draft
+02ad68ae Lista sa pulong sa ibabaw
+dc2fe0c2 {0} (wala pa mapaambit)
+dbb1b7f9 Paghimo una og lista sa pulong (Bag-ong lista sa pulong, sa wala).
+daa60cff Gilakip na. Makita sa mga estudyante kana nga lista sa ibabaw niini kung mapaambit na silang duha.
+0b3425d1 Wala nay lista sa pulong sa ibabaw karon.
+b846ae86 Wala pay transcript.
+e5b0cfbf Kuhaa ang transcript niini
+bd769a5a Gihimo ang transcript niini sa device nga gigikanan niini. Ablihi ang tab nga Klase didto.
+d8d8d134 Dili pa andam ang transcript niini. Sulayi pag-usab human sa pipila ka minuto.
+2e3b54b7 I-tap ang pulong aron markahan kini nga importante o hatagan kini sa imong kahulogan o nota. I-tap ang ✎ aron ayohon ang linya.
+179359b3 I-save ang mga kausaban
+bdc56b4f Ayoha kini nga linya
+2d26dce7 Imong kahulogan
+85f9205d Usa ka nota
+9d4af690 Na-save.
+6095537c Usa ka pulong matag laray uban ang kahulogan niini. Makita usab kini sa mga estudyante uban ang mga kahulogan sa diksiyonaryo, ug idugang nila kini sa ilang mga card.
+35c2eb2c Pagdugang og pulong
+c50be0da Gamita para sa mga sangka sa klase
+a68dd32b I-save ang lista
+1a068437 Magsangka ang mga estudyante gamit ang mga pulong niini; dili mausab ang mga rating.
+381f3b55 Ipaambit una kini, nga may labing menos {0} ka pulong nga may kahulogan.
+c852d614 Tangtangon ang “{0}” sa klase?
+9e78b92e Tun-an
+99cc88fb Idugang tanan sa vocab
+75cc1f2c Idugang sa vocab
+3a531fee Wala pay kahulogan dinhi nga device.
+4111131a Dugang pa ({0})
+9cefc23a Wala pay gipaambit ang imong mga magtutudlo.
+b4ba9d98 Ang gipaambit sa imong mga magtutudlo
+6d1f6d37 Sa dili pa ang review: wala pay transcript o diksiyonaryo. I-tap ang pulong aron i-save kini para sa ulahi.
+c561c93a Wala pa moabot ang teksto niini. Sulayi pag-usab sa makadiyot.
+14ba3f63 Tan-awa sa Instagram
+8c00f913 Ablihi kini
+7ea29c96 Pulong {0}
+1006f99d Wala pa markahi sa imong magtutudlo ang mga linya niini, busa walay mga kahon sa pulong.
+9e6d4ad9 Ang matag laray usa ka linya. I-tap ang kahon sa pulong nga gusto nimong tan-awon unya.
+c3b71296 Ang mga kahon mao ang mga pulong sa linya nga gisulti karon. I-tap ang gusto nimong tan-awon unya.
+78fdb237 Ablihi uban ang transcript niini
+e0fa35d2 1 ka pulong nga imong gi-save
+9ee77513 Mga pulong nga imong gi-save ({0})
+528e2f42 Ang mga pulong nga imong gi-save wala makit-i sa transcript niini.
+d41f3fd1 Unsang pinulongan ang gitun-an niini nga klase?
+d5206fcd Ang mga estudyante nga moapil gamit ang code sa klase ibutang niini nga pinulongan.
+e786da9d Pag-sign in gamit ang imong Google account, unya himoa ang imong mga klase.
+e477cacf Abli na kini para sa review: dili na kana mabawi. Aron kuhaon kini, tangtanga kini.
+fd582d17 Wala kana nga yugto.
+d9d92b35 Pagpili og folder sa pulong nga gipaambit sa klase, nga may labing menos upat ka pulong nga may kahulogan.
+107a4c72 Apil sa laing klase
+3425a352 Apil sa usa ka klase
+a1c1cb42 I-type ang code sa klase nga ihatag sa imong magtutudlo.
+2af1daad Sa Tamkeen, ablihi ang Mga higala → Klase ug i-type kini nga code.
+3c23a670 Mga bisita
+7e490972 Tugoti ang mga bisita nga moapil
+75af3b25 Bisan kinsa nga adunay link makaapil sa klasehanan niini nga klase sa web browser, walay account, gamit ang hinimo-himo nga ngalan. I-off kini aron pugngan ang bag-ong mga bisita; magpabilin ang mga naa na dinhi hangtod tangtangon nimo sila.
+ad85b6e9 Kopyaha ang link
+5ad85ec0 Nakopya. Ipadala kini sa bisan kinsa nga gusto nimo sa klase.
+b4aaed2c Wala pay bisita.
+f074f2b3 Miapil {0}
+6f9b6f7a Mohunong dayon ang ilang link. Ang ilang gi-save magpabilin sa ilang kaugalingong browser.
+6f957aba Sugdi ang klase
+76b8a33b Code sa klase {0}: i-type kini sa mga estudyante sa Mga higala → Klase.
+5e99b8b1 Imbitaha hinuon pinaagi sa username
+9ed58403 Bag-o sa klasehanan
+6753762a Gibuksan ang klase…
+b914b114 Bisita ka dinhi, isip {0}.
+9e627c7b Bag-ong ngalan
+f9c70899 Biyaan kini nga klase?
+7758fd78 Makabalik ka gamit ang link sa klase samtang gitugotan sa imong magtutudlo ang mga bisita nga moapil.
+77e7399d Gibiyaan nimo ang klase.
+597ef56a Ang imong i-save ug idugang dinhi magpabilin niini nga browser. Aron maangkon kini sa imong ubang mga device, ablihi ang Tamkeen niini nga browser ug pag-sign in.
+face83ee Bisita
