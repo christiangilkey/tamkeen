@@ -285,6 +285,11 @@ test("pictures carry the puzzles: the guest's own word lands on its patches; the
   assert.deepEqual(v.meaning.spots, m.spots);
   assert.equal(v.stones.length, STONES);
   assert.equal(v.raid.shield, true);
+  host.byId.get("p0").dodged.right = 3;
+  CB.applySnapshot(guest, JSON.parse(JSON.stringify(CB.snapshot(host))), "p1");
+  const team = CB.view(guest, "p1").raid.players;
+  assert.equal(team.find((x) => x.id === "p0").right, 3, "the victory picture's right answers reach every device");
+  assert.ok(team.every((x) => x.look), "with each player's creature");
   const bad = JSON.parse(JSON.stringify(CB.snapshot(host)));
   bad.players.p1.meaning = { id: 9, spots: [{ x: 1, y: 1 }], right: 7, t: 0, warn: 5 };
   bad.shield = { stones: [{ x: "a", y: 0 }] };

@@ -1951,6 +1951,11 @@ canvas { -webkit-tap-highlight-color: transparent; }
 .lbq-move-text[data-fit="2"], .lbq-move-text[data-fit="3"] { font-size: var(--fs-12); }
 .lb-end-card h2 { margin: 0; font-size: var(--fs-26); }
 .lb-end-lines { display: flex; flex-direction: column; gap: var(--s-8); font-size: var(--fs-16); }
+/* a won raid (prototype raid_live): everyone's creature side by side */
+.lb-raid-team { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s-8) var(--s-16); }
+.lb-raid-mate { display: flex; flex-direction: column; align-items: center; gap: var(--s-4); min-width: 72px; font-size: var(--fs-14); line-height: var(--lh-text); }
+.lb-raid-mate canvas { width: 64px; height: 64px; image-rendering: pixelated; }
+.lb-raid-mate span { color: var(--gold); }
 .lb-end-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-12); margin-top: var(--s-8); }
 .lb-end-buttons button { min-height: 48px; font-size: var(--fs-16); }
 /* a wide screen (a computer, a tablet or phone held sideways): the moves in a column beside the camera's window, so the

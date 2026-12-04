@@ -16,7 +16,7 @@
 //     fast answers pay nothing extra.
 
 import { BOSSES, MOVES, TYPES } from "./data.js";
-import { weekNumber } from "./rules.js";
+import { battleWords, weekNumber } from "./rules.js";
 import { cardScale } from "./livebattle.js";
 
 export const RAID_MIN = 2;          // players needed to start
@@ -49,6 +49,17 @@ export const RAID_TURNS = ["forgetting", "word_jar", "hush", "snuffer"];
 export function raidBossFor(date = new Date()) {
   const id = RAID_TURNS[((weekNumber(date) % RAID_TURNS.length) + RAID_TURNS.length) % RAID_TURNS.length];
   return RAID_BOSSES[id] && RAID_BOSSES[id].ready ? id : "forgetting";
+}
+/** The owner's pick (10 + picture 40 A): a raid asks only the words learned this week (from Monday); with fewer than
+ * RAID_WORDS_MIN of them, the newest older words fill up to that many, so a raid can always start. */
+export const RAID_WORDS_MIN = 20;
+export function raidWords(vocab, now = new Date()) {
+  const pool = battleWords(vocab, "unlimited"); // (words with a meaning, newest first)
+  const d = new Date(now);
+  const monday = new Date(d.getFullYear(), d.getMonth(), d.getDate() - ((d.getDay() + 6) % 7)).getTime();
+  const at = (v) => { const n = Number(v && v.created_at) || 0; return n > 1e12 ? n : n * 1000; }; // (seconds, or ms from some copies)
+  const thisWeek = pool.filter((v) => at(v) >= monday).length;
+  return pool.slice(0, Math.max(RAID_WORDS_MIN, thisWeek));
 }
 /** A boss's name to show (raid bosses first, then the old weekly bosses of data.js). */
 export const raidBossName = (id) => (RAID_BOSSES[id] && RAID_BOSSES[id].name) || ((BOSSES.find((b) => b.id === id) || {}).name) || "";

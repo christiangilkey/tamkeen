@@ -11,10 +11,9 @@ import { onlineStatus } from "../agegate.js";
 import { icon as lineIcon } from "../icons.js";
 import * as raids from "../raidsync.js";
 import { BOSSES, BATTLE_UNLOCK_WORDS } from "./data.js";
-import { GATHER_S, RAID_MAX, RAID_MIN, STUN_S, raidBossFor, raidBossName } from "./raid.js";
+import { GATHER_S, RAID_MAX, RAID_MIN, RAID_WORDS_MIN, STUN_S, raidBossFor, raidBossName, raidWords } from "./raid.js";
 import { claimRaid, pickQuestion, weekNumber } from "./rules.js";
 import { fighters, publicProfile, rentalPool } from "./battle.js";
-import { wordPool } from "./livebattle.js";
 import { announce, getGame, saveGame, sfx, tellColouring } from "./game.js";
 import { icon } from "./render.js";
 import { block, details } from "./screenparts.js";
@@ -26,7 +25,7 @@ const bossName = (id) => t(raidBossName(id) || bossOf(id).name);
 /** Why this player can't raid yet (a sentence), or "": enough words with meanings, a hatched creature. */
 function notReady(game, vocab) {
   if (vocab.length < BATTLE_UNLOCK_WORDS) return t("Battles unlock at {0} saved words. You have {1}.", BATTLE_UNLOCK_WORDS, vocab.length);
-  if (!pickQuestion(game, wordPool(vocab, "alltime"))) return t("Your words need meanings before they can be asked. Fill some in on the Vocab page.");
+  if (!pickQuestion(game, raidWords(vocab))) return t("Your words need meanings before they can be asked. Fill some in on the Vocab page.");
   if (!publicProfile(game, null).team.length) return t("You need a hatched creature in your team to battle.");
   return "";
 }
@@ -118,7 +117,7 @@ async function practice(bossId) {
   const net = practiceNet({ boss: bossId, team: teamFrom(publicProfile(game, null).team), cards: vocab.length, v2: feature("battle_moves_v2"), allies });
   saveGame();
   const { runLiveBattle } = await import("./livebattle-ui.js");
-  runLiveBattle({ mode: "raid", rival: { id: null, name: bossName(bossId) }, net, words: wordPool(vocab, "alltime") }, vocab);
+  runLiveBattle({ mode: "raid", rival: { id: null, name: bossName(bossId) }, net, words: raidWords(vocab) }, vocab);
 }
 
 /** The week's reward, once a week (rules.claimRaid): shown as any reward is. */
@@ -232,7 +231,7 @@ async function battle(raid, vocab) {
   d.close();
   saveGame();
   const { runLiveBattle } = await import("./livebattle-ui.js");
-  runLiveBattle({ mode: "raid", rival: { id: null, name: bossName(raid.boss) }, net: link, words: wordPool(vocab, "alltime") }, vocab);
+  runLiveBattle({ mode: "raid", rival: { id: null, name: bossName(raid.boss) }, net: link, words: raidWords(vocab) }, vocab);
 }
 
 /** A raid won: the week's reward once the server agrees (or after a short wait, if the others haven't reported). */
@@ -258,6 +257,7 @@ export function raidLiveHelp() {
   add(t("Every right answer powers a move at the boss. The boss's health grows with every player, so it lasts about as long for two as for eight."));
   add(t("The boss marks where its attack will land in red first: step out of it. If it catches you, a right answer takes half the hit."));
   add(t("Below half its health the boss gets angry: faster, with one more move of its own. Its moves are its own: no creature can ever learn them."));
+  add(t("The questions are the words you learned this week. With fewer than {0} this week, your newest other words fill in.", RAID_WORDS_MIN));
   add(t("Now and then the fog rolls in: four patches appear round your creature with meanings on them. Stand on the right meaning of your word before the fog lands, or it hits you."));
   add(t("At half its health the fog shields the boss: nothing hurts it. Follow the gold arrow to the word stones round it and answer a word at each. When all four are lit, the shield breaks and the boss is stunned for {0} seconds, taking extra damage.", STUN_S));
   add(t("If someone's connection drops, the boss loses their share of its health; back within 30 seconds, they rejoin."));

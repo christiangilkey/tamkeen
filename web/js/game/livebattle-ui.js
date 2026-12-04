@@ -2178,6 +2178,7 @@ export function runLiveBattle(setup, vocab) {
     const card = h(`<div class="lb-end-card"><h2>${RAID ? (result.won ? t("Raid won!") : t("The boss got away")) : result.won ? "You won!" : "You lost this one"}</h2><div class="lb-end-lines"></div>
       <div class="lb-end-buttons"><button type="button" class="primary" id="lb-again">Battle again</button><button type="button" id="lb-done">Done</button></div></div>`);
     for (const line of lines) { const p = document.createElement("div"); p.innerHTML = line; card.querySelector(".lb-end-lines").append(p); } // numbers and fixed text only
+    if (RAID && result.won) raidTeam(card); // (the owner, picture 39 A: one victory picture for everyone, before each one's own rewards)
     box.append(card);
     box.hidden = false;
     card.querySelector("#lb-done").onclick = close;
@@ -2185,6 +2186,28 @@ export function runLiveBattle(setup, vocab) {
     if (RAID) card.querySelector("#lb-again").hidden = true; // (another raid is gathered from the raid's own panel)
     (RAID ? card.querySelector("#lb-done") : card.querySelector("#lb-again")).focus({ preventScroll: true });
     if (NET) NET.finish(result.won, card.querySelector(".lb-end-lines"));
+  }
+
+  /** A won raid: every player's creature side by side, with their username (from their device: text only) and their
+   * right answers; those whose creatures fainted too, those who left not. */
+  function raidTeam(card) {
+    const vv = viewNow();
+    const strip = h(`<div class="lb-raid-team"></div>`);
+    for (const pl of (vv.raid && vv.raid.players) || []) {
+      if (pl.out) continue;
+      const cell = h(`<div class="lb-raid-mate"><canvas width="${FRAME}" height="${FRAME}" aria-hidden="true"></canvas><strong></strong><span></span></div>`);
+      cell.querySelector("strong").textContent = pl.me ? t("You") : String(pl.username || "").slice(0, 16);
+      cell.querySelector("span").textContent = t("{0} right", pl.right || 0);
+      if (pl.look) composeCreature(pl.look, { eyes: "open", mouth: "smile" }).then((frame) => {
+        const c = cell.querySelector("canvas");
+        if (!frame || !c.isConnected) return;
+        const g = c.getContext("2d");
+        g.imageSmoothingEnabled = false;
+        g.drawImage(frame, 0, 0);
+      });
+      strip.append(cell);
+    }
+    card.querySelector(".lb-end-lines").before(strip);
   }
 
   // ----- fitting the arena to the screen -----

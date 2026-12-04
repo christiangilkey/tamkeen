@@ -574,7 +574,8 @@ export function view(b, id = b.me) {
     uid: p.meaning.q ? p.meaning.q.uid : null, timeLeft: Math.max(0, p.meaning.warn - p.meaning.t), total: p.meaning.warn } : null;
   v.raid = { boss: b.boss.id, hp: b.boss.hp, max: b.boss.max, rage: !!b.rage, timeLeft: Math.max(0, b.timeLimit - b.time), dark: (b.dark || 0) > b.time,
              shield: !!b.shield, stunned: stunned(b),
-             players: b.players.map((x) => ({ id: x.id, username: x.username, down: x.down, out: x.out, me: x === p })) };
+             players: b.players.map((x) => ({ id: x.id, username: x.username, down: x.down, out: x.out, me: x === p, look: LB.current(x.inst, "me").look,
+               right: Math.max(Number.isInteger(x.rightSeen) ? x.rightSeen : 0, result(b, x.id).right || 0) })) };
   v.over = b.over;
   v.won = b.won;
   if (p.dodge) v.quiz = { side: "foe", dodge: true, move: p.dodge.move, q: p.dodge.q, timeLeft: p.dodge.timeLeft, total: p.dodge.total };
@@ -608,6 +609,7 @@ export function snapshot(b) {
     for (const k of Object.keys(f)) if (!FIXED.has(k)) lf[k] = f[k];
     players[p.id] = { i: p.inst.me, f: lf, bench: p.inst.mine.map((x) => ({ hp: x.hp, max: x.max, fainted: !!x.fainted })), down: p.down, out: p.out,
                       combo: p.inst.combo, fx: p.inst.fx.slice(-40).map((x) => pick(x, FX_KEYS)), asking: !!(p.dodge || p.stone || p.inst.quiz),
+                      right: result(b, p.id).right || 0,
                       meaning: p.meaning ? { id: p.meaning.id, spots: p.meaning.spots.map((x) => ({ x: round(x.x), y: round(x.y) })), right: p.meaning.right, t: round(p.meaning.t), warn: p.meaning.warn } : null };
   }
   return { time: round(b.time), over: b.over, won: b.won, rage: b.rage, dark: b.dark || 0, nextBossAt: b.nextBossAt, lastMove: b.lastMove,
@@ -660,6 +662,7 @@ export function applySnapshot(b, s, myId = b.me) {
     }
     p.inst.combo = Number.isInteger(x.combo) ? clamp(x.combo, 0, 9) : 0;
     readMeaning(b, p, x.meaning, myId);
+    if (Number.isInteger(x.right) && x.right >= 0 && x.right < 100000) p.rightSeen = x.right; // (everyone's right answers, for the victory picture)
     if (Array.isArray(x.fx)) p.inst.fx = x.fx.slice(0, 40).filter((q) => isObj(q) && finite(q.x) && finite(q.y));
     if (p.id !== myId) p.asking = x.asking === true;
   }

@@ -1208,7 +1208,7 @@ export function finishBattle(state, result, ctx = {}) {
   state.stats.battles++;
   const known = Math.max(0, Math.floor(Number(result.wellKnown)) || 0);
   const xp = (result.won ? BATTLE_XP_FLOOR.won : BATTLE_XP_FLOOR.lost) + WELL_KNOWN_XP * known;
-  const out = { xp, coins: result.won && share ? Math.ceil(4 * share) : 0, tags: [], egg: false, rating: 0, badges: [] };
+  const out = { xp, coins: result.won && share && !result.practice ? Math.ceil(4 * share) : 0, tags: [], egg: false, rating: 0, badges: [] }; // (a practice raid: battle XP only, picture 13 A)
   if (result.won) {
     state.stats.wins++;
     // Feats in battle, not hours of grinding, open the special forms and moves.

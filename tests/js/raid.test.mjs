@@ -167,3 +167,31 @@ test("raidNet: the screen gets an ordinary-looking battle; a guest's question co
   assert.equal(v.allies.length, 1);
   nets[U1].stop(); nets[U2].stop();
 });
+
+test("a raid asks this week's words first; with fewer than 20, the newest older ones fill in (the owner's picks 10 + 40 A)", () => {
+  const now = new Date(2027, 0, 6, 12); // a Wednesday
+  const monday = new Date(2027, 0, 4).getTime() / 1000;
+  const w = (i, at) => ({ uid: `w${i}`, text: `word${i}`, meaning: `m${i}`, created_at: at });
+  const old = Array.from({ length: 40 }, (_, i) => w(i, monday - 86400 * (i + 1)));
+  const few = [w(100, monday + 3600), w(101, monday + 7200)];
+  const got = R.raidWords([...old, ...few], now);
+  assert.equal(got.length, R.RAID_WORDS_MIN);
+  assert.deepEqual(got.slice(0, 2).map((v) => v.uid).sort(), ["w100", "w101"], "this week's first");
+  assert.equal(got[2].uid, "w0", "then the newest older word");
+  const many = Array.from({ length: 30 }, (_, i) => w(200 + i, monday + 60 * (i + 1)));
+  const all = R.raidWords([...old, ...many], now);
+  assert.equal(all.length, 30, "a big week: all of this week's words, nothing older");
+  assert.ok(all.every((v) => v.uid >= "w200"));
+  assert.equal(R.raidWords([w(1, (monday + 60) * 1000)], now).length, 1, "milliseconds read as well");
+});
+
+import { finishBattle, newState } from "../../web/js/game/rules.js";
+test("a practice raid pays battle XP only: no coins, no rating (picture 13 A)", () => {
+  const s = newState();
+  const before = s.coins;
+  const out = finishBattle(s, { mode: "raid", won: true, practice: true, right: 3, wrong: 0, wellKnown: 0 });
+  assert.equal(out.coins, 0);
+  assert.equal(s.coins, before);
+  assert.equal(out.rating, 0);
+  assert.ok(out.xp > 0);
+});
