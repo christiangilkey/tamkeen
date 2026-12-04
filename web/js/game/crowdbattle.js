@@ -24,7 +24,7 @@ import * as LB from "./livebattle.js";
 import * as battlemap from "./battlemap.js";
 import { BOSSES, matchup } from "./data.js";
 import { RAID_TIME_S, RAID_BOSSES, WARN_S, bossDamage, bossGap, bossMove, dropped, nextBossMove, raidBoss, rejoined,
-  MEANING_EVERY_S, MEANING_S, PATCH_AWAY, PATCH_R, SHIELD_AT, STONES, STONE_AWAY, STONE_R, STONE_RETRY_S, STUN_S, STUN_EXTRA, FOG_HIT, patchLabels } from "./raid.js";
+  raidBossName, MEANING_EVERY_S, MEANING_S, PATCH_AWAY, PATCH_R, SHIELD_AT, STONES, STONE_AWAY, STONE_R, STONE_RETRY_S, STUN_S, STUN_EXTRA, FOG_HIT, patchLabels } from "./raid.js";
 
 export const LAG_S = 0.5;           // a player on another device: a little longer to answer (their verdict travels)
 export const SHOW_S = 0.5;          // a landed zone stays on screen this long
@@ -89,7 +89,7 @@ function addFighter(b, p, i) {
 }
 /** The stand-in for the boss in a player's own battle (never moves by itself, never attacks there). */
 function standIn(boss) {
-  return { name: (BOSSES.find((x) => x.id === boss.id) || {}).name || boss.id, type: boss.type, max: boss.max, hp: boss.hp, atk: boss.atk, def: boss.def, spd: boss.spd, moves: ["tackle"], look: { species: null } };
+  return { name: raidBossName(boss.id) || boss.id, type: boss.type, max: boss.max, hp: boss.hp, atk: boss.atk, def: boss.def, spd: boss.spd, moves: ["tackle"], look: { species: null } };
 }
 /** Where player i starts: round the two sides' starts, alternately, a little apart. */
 function startFor(b, inst, i) {

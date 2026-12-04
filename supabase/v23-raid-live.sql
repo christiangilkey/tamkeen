@@ -45,7 +45,7 @@ end $$;
 create table if not exists public.raid_parties (
   id          uuid primary key default gen_random_uuid(),
   opener      uuid references public.profiles(id) on delete set null,
-  boss        text not null check (boss in ('mumbler', 'blank_page', 'static', 'forgetting')),  -- data.js BOSSES
+  boss        text not null check (boss in ('forgetting', 'word_jar', 'hush', 'snuffer')),  -- raid.js RAID_BOSSES
   week        integer not null check (week > 0),
   seed        integer not null,
   state       text not null default 'open' check (state in ('open', 'started', 'settled', 'closed')),
@@ -179,7 +179,7 @@ declare
   v_id uuid;
 begin
   if me is null then raise exception 'Not signed in'; end if;
-  if boss is null or boss not in ('mumbler', 'blank_page', 'static', 'forgetting') then raise exception 'raid_bad_boss'; end if;
+  if boss is null or boss not in ('forgetting', 'word_jar', 'hush', 'snuffer') then raise exception 'raid_bad_boss'; end if;
   if week is null or abs(week - private.raid_week_now()) > 1 then raise exception 'raid_bad_week'; end if;
   perform private.raid_tidy(me);
   perform private.note_use(me, 'raid_open', 100);           -- (a guard against a runaway loop, not a real limit)

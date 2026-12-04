@@ -11,7 +11,7 @@ import { onlineStatus } from "../agegate.js";
 import { icon as lineIcon } from "../icons.js";
 import * as raids from "../raidsync.js";
 import { BOSSES, BATTLE_UNLOCK_WORDS } from "./data.js";
-import { GATHER_S, RAID_MAX, RAID_MIN, STUN_S, raidBossFor } from "./raid.js";
+import { GATHER_S, RAID_MAX, RAID_MIN, STUN_S, raidBossFor, raidBossName } from "./raid.js";
 import { claimRaid, pickQuestion, weekNumber } from "./rules.js";
 import { fighters, publicProfile, rentalPool } from "./battle.js";
 import { wordPool } from "./livebattle.js";
@@ -20,8 +20,8 @@ import { icon } from "./render.js";
 import { block, details } from "./screenparts.js";
 
 const ART = new URL("../../game-art/", import.meta.url).href;
-const bossOf = (id) => BOSSES.find((b) => b.id === id) || BOSSES[0];
-const bossName = (id) => t(bossOf(id).name);
+const bossOf = (id) => BOSSES.find((b) => b.id === id) || { id, name: raidBossName(id), text: "" };
+const bossName = (id) => t(raidBossName(id) || bossOf(id).name);
 
 /** Why this player can't raid yet (a sentence), or "": enough words with meanings, a hatched creature. */
 function notReady(game, vocab) {

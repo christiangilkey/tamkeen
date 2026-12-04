@@ -2,14 +2,14 @@
 // answer, checked before use (usernames cut to size, ids as ids, numbers in range). No page code here.
 
 import { BOSSES } from "./game/data.js";
-import { RAID_MAX } from "./game/raid.js";
+import { RAID_BOSSES, RAID_MAX } from "./game/raid.js";
 
 export const POLL_MS = 3000;   // while in a raid, ask this often (the server gives up a place after 12 s of silence)
 
 const missing = (code, msg) => code === "PGRST202" || code === "42883" || /could not find the function/i.test(msg);
 const isId = (v) => typeof v === "string" && /^[0-9a-f-]{8,64}$/i.test(v);
 const name = (v) => (typeof v === "string" ? v.slice(0, 20) : "");
-const BOSS_IDS = new Set(BOSSES.map((b) => b.id));
+const BOSS_IDS = new Set([...BOSSES.map((b) => b.id), ...Object.keys(RAID_BOSSES)]);
 
 /** A plain message for what went wrong; `notReady` when the SQL file hasn't been run yet. */
 export function raidError(error) {

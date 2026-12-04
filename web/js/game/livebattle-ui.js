@@ -12,7 +12,7 @@ import { fullMap, inputName } from "../padmap.js";
 import { detectLanguage, setLang } from "../languages.js";
 import { t } from "../i18n.js";
 import { BOSSES, MOVE_STYLES, TYPES, hasHeavy, moveById, moveIcon } from "./data.js";
-import { bossMove } from "./raid.js";
+import { bossMove, raidBossName } from "./raid.js";
 import { WELL_KNOWN_XP, answerQuestion, battleWordsFor, finishBattle, pickQuestion } from "./rules.js";
 import { FRAME, HOLD_MS, animAt, artReady, composeCreature, drawLiving, drawingOf, FORGET_MS, icon, iconEl, loadImage, sceneGate } from "./render.js";
 import { isType } from "./remote.js";
@@ -181,7 +181,7 @@ export function runLiveBattle(setup, vocab) {
   // zones are drawn too. Nothing here changes for any other battle.
   const RAID = !!(NET && NET.raid);
   const viewNow = () => (NET && NET.view ? NET.view() : view(b));
-  const bossName = () => { const x = RAID && BOSSES.find((o) => o.id === (v && v.boss && v.boss.id)); return x ? t(x.name) : ""; };
+  const bossName = () => { const id = RAID && v && v.boss && v.boss.id; const n = id ? raidBossName(id) : ""; return n ? t(n) : ""; };
   // The rebalanced moves (prototype "battle_moves_v2"; in a ranked battle only when both players' apps have them): hold a
   // move's button to make it stronger (the owner, 2026-12-01: "hold to make it stronger"). A tap is the normal version;
   // held for HOLD_S, the button fills and the move goes in its heavy version: about twice the hit, about twice the wait.

@@ -9,11 +9,19 @@ import { GIFT_MOVES } from "../../web/js/game/gifts.js";
 import { cleanTeam, isMove } from "../../web/js/game/remote.js";
 
 test("the raid boss is The Forgetting (the owner's pick), every week, with four moves of its own", () => {
-  assert.deepEqual(Object.keys(R.RAID_BOSSES), ["forgetting"]);
-  for (const id of Object.keys(R.RAID_BOSSES)) assert.ok(BOSSES.some((b) => b.id === id), `${id} has a name in data.js BOSSES`);
+  assert.deepEqual(Object.keys(R.RAID_BOSSES), R.RAID_TURNS, "they take turns in this order (picture 33 A)");
+  for (const id of Object.keys(R.RAID_BOSSES)) assert.ok(R.raidBossName(id), `${id} has a name`);
+  assert.deepEqual(Object.entries(R.RAID_BOSSES).filter(([, b]) => b.ready).map(([id]) => id), ["forgetting"], "only The Forgetting is drawn so far");
   assert.equal(R.RAID_BOSSES.forgetting.element, "dusk", "always dusk (the owner's pick)");
   assert.deepEqual([...R.RAID_BOSSES.forgetting.moves, R.RAID_BOSSES.forgetting.rage], ["babble_wave", "garble_rain", "fog_bank", "oblivion"]);
   for (const d of ["2026-12-01", "2027-03-15", "2027-08-30"]) assert.equal(R.raidBossFor(new Date(d)), "forgetting");
+  const saved = Object.fromEntries(Object.entries(R.RAID_BOSSES).map(([id, b]) => [id, b.ready]));
+  try { // once all are drawn, one a week in turn
+    for (const b of Object.values(R.RAID_BOSSES)) b.ready = true;
+    const seen = [0, 7, 14, 21, 28].map((d) => R.raidBossFor(new Date(Date.UTC(2027, 0, 4 + d))));
+    assert.deepEqual(new Set(seen.slice(0, 4)).size, 4, "four weeks, four bosses");
+    assert.equal(seen[4], seen[0], "then round again");
+  } finally { for (const [id, r] of Object.entries(saved)) R.RAID_BOSSES[id].ready = r; }
   for (const [id, b] of Object.entries(R.RAID_BOSSES)) {
     assert.equal(b.moves.length, 3, id);
     for (const m of [...b.moves, b.rage]) assert.ok(R.bossMove(m), `${id}: ${m} is a boss move`);
@@ -92,7 +100,8 @@ test("the SQL file: no table rules, every UPDATE and DELETE has a WHERE, only th
 });
 
 test("the SQL file's numbers are the app's numbers", () => {
-  assert.ok(bare.includes(`check (boss in (${BOSSES.map((b) => `'${b.id}'`).join(", ")}))`), "the same bosses");
+  assert.ok(bare.includes(`check (boss in (${Object.keys(R.RAID_BOSSES).map((id) => `'${id}'`).join(", ")}))`), "the same bosses");
+  assert.ok(bare.includes(`not in (${Object.keys(R.RAID_BOSSES).map((id) => `'${id}'`).join(", ")}) then raise exception 'raid_bad_boss'`), "raid_open takes only raid bosses");
   assert.ok(bare.includes(`>= ${R.RAID_MAX} then raise exception 'raid_full'`) && bare.includes(`p.id) < ${R.RAID_MAX}`), "RAID_MAX");
   assert.ok(bare.includes(`if n < ${R.RAID_MIN} then raise exception 'raid_too_few'`), "RAID_MIN");
   assert.ok(bare.includes(`interval '${R.GATHER_S / 60} minutes'`), "GATHER_S");

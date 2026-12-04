@@ -46,8 +46,8 @@ begin
   perform set_config('request.jwt.claims', json_build_object('sub', ua, 'role', 'authenticated')::text, true);
   execute 'set local role authenticated';
   begin got := public.raid_open('nobody', wk); bad := bad || ' opened-on-a-boss-that-isnt'; exception when others then ok := ok + 1; end;
-  begin got := public.raid_open('static', wk + 5); bad := bad || ' opened-on-a-far-week'; exception when others then ok := ok + 1; end;
-  got := public.raid_open('static', wk);
+  begin got := public.raid_open('forgetting', wk + 5); bad := bad || ' opened-on-a-far-week'; exception when others then ok := ok + 1; end;
+  got := public.raid_open('forgetting', wk);
   r1 := (got->>'raid')::uuid;
   if got->>'state' = 'open' and (got->>'host')::boolean and jsonb_array_length(got->'members') = 1 then ok := ok + 1; else bad := bad || ' open:' || got::text; end if;
 
@@ -93,7 +93,7 @@ begin
 
   -- ---------------------------------------------------------------- 5. a gathering too old is closed
   perform set_config('request.jwt.claims', json_build_object('sub', ue, 'role', 'authenticated')::text, true);
-  got := public.raid_open('mumbler', wk);
+  got := public.raid_open('hush', wk);
   r2 := (got->>'raid')::uuid;
   execute 'reset role';
   update public.raid_parties set created_at = now() - interval '4 minutes' where id = r2;
@@ -103,7 +103,7 @@ begin
   begin got := public.raid_join(r2); bad := bad || ' joined-an-old-gathering'; exception when others then ok := ok + 1; end;
 
   -- ---------------------------------------------------------------- 6. eight at most; at eight it starts by itself
-  got := public.raid_open('forgetting', wk);
+  got := public.raid_open('snuffer', wk);
   r3 := (got->>'raid')::uuid;
   execute 'reset role';
   insert into public.raid_members (raid_id, user_id) select r3, u from unnest(fill) u;   -- (6 more: 7 in)

@@ -15,7 +15,8 @@
 //     no rating), and the week's raid reward once a week for beating the boss (rules.claimRaid). Nothing is sold;
 //     fast answers pay nothing extra.
 
-import { MOVES, TYPES } from "./data.js";
+import { BOSSES, MOVES, TYPES } from "./data.js";
+import { weekNumber } from "./rules.js";
 import { cardScale } from "./livebattle.js";
 
 export const RAID_MIN = 2;          // players needed to start
@@ -34,11 +35,23 @@ export const BOSS_GAP_S = [2.2, 3.4]; // seconds between the boss's attacks (sho
 // 'The forgetting' to fit with our lore"): the Mumbler's idea and look, remade as the Word Collector's purple fog,
 // always dusk (his pick), with the best of both old bosses' moves. More lore bosses come only as he picks them.
 // `art`: frame size in game pixels (twice a creature's 48-60) and the animations in game-art/boss/<id>/.
+// Then three more from the lore (his picks 23, 30-33): each with new moves of its own, taking turns one a week. A boss
+// joins the turns only once its drawing is approved and its art is in (`ready`); until then The Forgetting takes its week.
 export const RAID_BOSSES = {
-  forgetting: { element: "dusk", atk: 25, def: 21, spd: 15, moves: ["babble_wave", "garble_rain", "fog_bank"], rage: "oblivion" },
+  forgetting: { name: "The Forgetting", element: "dusk", atk: 25, def: 21, spd: 15, moves: ["babble_wave", "garble_rain", "fog_bank"], rage: "oblivion", ready: true },
+  word_jar: { name: "The Word Jar", element: "spark", atk: 24, def: 22, spd: 12, moves: ["crackle", "spilled_words", "lid_slam"], rage: "bottled_storm", ready: false },
+  hush: { name: "The Hush", element: "grove", atk: 24, def: 19, spd: 16, moves: ["wing_gust", "moth_dust", "silent_swoop"], rage: "last_lullaby", ready: false },
+  snuffer: { name: "The Snuffer", element: "ember", atk: 26, def: 20, spd: 14, moves: ["smoke_breath", "ember_spit", "ash_fall"], rage: "flare", ready: false },
 };
-/** The raid boss for the week of `date` (one for now: The Forgetting every week). */
-export const raidBossFor = (date = new Date()) => { void date; return "forgetting"; };
+/** The order they take turns in, one a week (picture 33 A). */
+export const RAID_TURNS = ["forgetting", "word_jar", "hush", "snuffer"];
+/** The raid boss for the week of `date`: whose turn it is, or The Forgetting while that boss isn't ready. */
+export function raidBossFor(date = new Date()) {
+  const id = RAID_TURNS[((weekNumber(date) % RAID_TURNS.length) + RAID_TURNS.length) % RAID_TURNS.length];
+  return RAID_BOSSES[id] && RAID_BOSSES[id].ready ? id : "forgetting";
+}
+/** A boss's name to show (raid bosses first, then the old weekly bosses of data.js). */
+export const raidBossName = (id) => (RAID_BOSSES[id] && RAID_BOSSES[id].name) || ((BOSSES.find((b) => b.id === id) || {}).name) || "";
 // The puzzles (the owner's picks, 2026-12-03, pictures 22 and 24-28: "A then the word stones which an arrow will point
 // the user towards"; 34-35: where the patches and the stones go). Both are answered with the player's own words.
 //   "Find the meaning": about every MEANING_EVERY_S the fog rolls in round every player: four patches round their own
@@ -80,6 +93,21 @@ export const BOSS_MOVES = [
   bm("garble_rain", "Garble Rain", "dusk", 34, { kind: "circles", n: 5, r: 22 }, { text: "Garbled letters rain down in circles round everyone. Move off the circles." }),
   bm("fog_bank", "Fog Bank", "dusk", 30, { kind: "circles", n: 4, r: 34 }, { then: "slow", text: "Banks of purple fog that slow whoever is in them." }),
   bm("oblivion", "Oblivion", "dusk", 80, { kind: "safe", r: 44 }, { warn: 2.5, text: "The fog fills the whole arena except one clear spot. Get into the clear spot." }),
+  // The Word Jar: one of the Word Collector's jars, its stolen words crackling inside (picture 30 A)
+  bm("crackle", "Crackle", "spark", 45, { kind: "circles", n: 7, r: 18, spread: true }, { text: "Lightning from the cracks strikes all over the arena. Find a gap." }),
+  bm("spilled_words", "Spilled Words", "spark", 50, { kind: "line", w: 26, len: 300 }, { text: "A stream of loose letters pours out in a line at one player. Leave the line." }),
+  bm("lid_slam", "Lid Slam", "spark", 60, { kind: "circle", r: 40, at: "target" }, { then: "stun", text: "It hops and slams down on one player's spot. Get out from under the circle." }),
+  bm("bottled_storm", "Bottled Storm", "spark", 75, { kind: "ring", r0: 60, r1: 200, gap: 0 }, { warn: 1.5, dark: true, text: "The lights go out and a ring of sparks rolls out. Stay close to the jar, inside the ring." }),
+  // The Hush: the moth that ate the village's songs (picture 31 A)
+  bm("wing_gust", "Wing Gust", "grove", 45, { kind: "cone", deg: 45, r: 150 }, { text: "A fan of dry leaves blows out in front of it. Step out of the fan." }),
+  bm("moth_dust", "Moth Dust", "grove", 30, { kind: "circles", n: 4, r: 30 }, { then: "slow", text: "Clouds of dust that slow whoever is in them." }),
+  bm("silent_swoop", "Silent Swoop", "grove", 55, { kind: "circle", r: 44, at: "target" }, { blink: true, text: "It vanishes and lands on one player's spot. Move off the circle." }),
+  bm("last_lullaby", "Last Lullaby", "grove", 60, { kind: "sweep", w: 24, len: 260, turn: 180 }, { text: "Its wings sweep half round it. Keep ahead of the beam or get behind it." }),
+  // The Snuffer: what put out the lantern tower's light (picture 32 A)
+  bm("smoke_breath", "Smoke Breath", "ember", 45, { kind: "cone", deg: 40, r: 160 }, { text: "A cone of thick smoke in front of it. Step out of the cone." }),
+  bm("ember_spit", "Ember Spit", "ember", 35, { kind: "circle", r: 16, at: "each" }, { homing: true, text: "A glowing ember chases each player. Keep moving." }),
+  bm("ash_fall", "Ash Fall", "ember", 40, { kind: "circles", n: 5, r: 22 }, { text: "Ash rains down in circles round everyone. Move off the circles." }),
+  bm("flare", "Flare", "ember", 70, { kind: "ring", r0: 24, r1: 160, gap: 28 }, { warn: 1.3, text: "The stolen lantern flame bursts out as a ring of fire. Step through its gap." }),
 ];
 export const bossMove = (id) => BOSS_MOVES.find((m) => m.id === id) || null;
 export const isBossMove = (id) => BOSS_MOVES.some((m) => m.id === id);
