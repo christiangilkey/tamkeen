@@ -1,0 +1,103 @@
+68485971 Posa't sobre la paraula que vol dir:
+a7a902b2 Posa't sobre el significat de:
+e2271050 Camina, apunta i fes servir els teus moviments amb els altres. Cada resposta correcta colpeja el cap. Surt de les zones vermelles; si una t'atrapa, una resposta correcta redueix el cop a la meitat. Quan arribi la boira, posa't sobre el significat correcte. Quan la boira protegeixi el cap, segueix la fletxa daurada i encén les pedres de paraules.
+7f63e8d1 Pedra de paraules
+c969f4dc Esquiva {0}: respon bé i rebràs la meitat del cop
+535b7f87 Encén la pedra
+d40743d3 Respon bé per encendre-la.
+3967e010 Respon bé per rebre la meitat del mal.
+872b8533 La pedra s'encén!
+7b6c5e37 Massa lent: torna-ho a provar d'aquí a un moment
+82d498cc Resposta incorrecta: torna-ho a provar d'aquí a un moment
+d6897de8 El cap
+ee6dd404 Arriba la boira: posa't sobre el significat correcte!
+17053653 Significat correcte: la boira et passa de llarg
+c9a4cc36 Zona equivocada
+624b223c La boira protegeix {0}: encén les pedres de paraules!
+a8066022 el cap
+5c3765f0 Pedra encesa!
+5e09bcf7 L'escut es trenca: {0} queda atordit!
+b5873c5c La boira el protegeix
+2c82e4ee El teu equip és fora de combat. Anima els altres!
+49163ada {0} ha sortit de la incursió
+cc3dd7d0 {0} ha tornat
+ab84eeaf Vols sortir de la incursió?
+44ce5b5d Els altres continuen lluitant sense tu. Les respostes que has donat continuen comptant per a les teves paraules.
+085410ea Incursió guanyada!
+3006780a El cap s'ha escapat
+fa74591f {0} correctes
+c9966a7c Esperant la incursió…
+7f762733 S'ha perdut la connexió amb la incursió. Les teves respostes continuen comptant per a les teves paraules.
+cd93a55f Com funcionen les incursions
+0ca29e00 Les incursions són en línia: s'obren amb Amics.
+774b14a3 Primer inicia la sessió a Amics per unir-te a incursions.
+4436e066 Reclama la recompensa de la incursió
+4da67fac Aquesta setmana has vençut {0}. Torna-hi a lluitar quan vulguis: les respostes correctes continuen donant XP de batalla.
+70e70d34 Vençut aquesta setmana per: {0}
+6f2b9eea {0} està reunint una incursió contra {1} ({2} de {3} dins)
+d3bc9081 Reuneix una incursió
+22c74774 Els teus amics i companys de gremi que estan en línia ara s'hi poden unir: de {0} a {1} jugadors.
+1867fad0 Practica amb ajudants
+21d30dbd Prova la incursió en aquest dispositiu amb tres ajudants que juga l'ordinador. Només XP de batalla: la recompensa de la setmana necessita una incursió de veritat.
+1c471fab Ajudant {0}
+126a580b Incursió contra {0}
+089411c1 Comença quan hi siguin tots, o espera: amb {0} jugadors comença sola.
+84db054d Esperant que s'hi uneixin amics i companys de gremi…
+407526a2 Esperant que qui l'ha reunida la comenci…
+92a5e15e {0} de {1} jugadors · queden {2} s per reunir-se
+da23c756 Aquesta incursió s'ha cancel·lat.
+51780f3f Calen com a mínim dos jugadors per començar.
+96f092e5 Connectant amb els altres jugadors…
+d7cfc3b9 Algú de la incursió té una altra versió de Tamkeen. Tothom necessita la més nova.
+7f7a6742 No s'ha pogut connectar amb els altres jugadors. No compta res.
+9d9423ad Una incursió és una batalla en temps real: de {0} a {1} amics i companys de gremi lluiten junts contra el cap d'aquesta setmana, cadascú amb les seves criatures i les seves paraules.
+4b57012c Reuneix una incursió i els teus amics i companys de gremi en línia s'hi podran unir durant {0} minuts. Comença-la quan n'hi hagi dos o més; amb {1} comença sola.
+dfa926c8 Cada resposta correcta llança un moviment contra el cap. La salut del cap creix amb cada jugador, així que dura més o menys el mateix amb dos que amb vuit.
+3e64d5a2 El cap marca primer en vermell on caurà el seu atac: surt-ne. Si t'atrapa, una resposta correcta redueix el cop a la meitat.
+69bfac26 Per sota de la meitat de la salut, el cap s'enfada: va més ràpid i té un moviment més. Els seus moviments són només seus: ni una sola criatura els podrà aprendre mai.
+e75ce79f Les preguntes són les paraules que has après aquesta setmana. Si aquesta setmana en tens menys de {0}, s'hi afegeixen les teves altres paraules més noves.
+b6288b88 De tant en tant arriba la boira: apareixen quatre zones al voltant de la teva criatura, amb significats. Posa't sobre el significat correcte de la teva paraula abans que caigui la boira, o et colpejarà.
+f71fe398 A la meitat de la salut, la boira protegeix el cap: res no li fa mal. Segueix la fletxa daurada fins a les pedres de paraules que l'envolten i respon una paraula a cadascuna. Quan totes quatre estiguin enceses, l'escut es trenca i el cap queda atordit {0} segons, i rep mal extra.
+c077c448 Si algú perd la connexió, el cap perd la seva part de salut; si torna en menys de 30 segons, s'hi torna a unir.
+e2d11279 Venç el cap per guanyar la recompensa d'incursió de la setmana, un cop per setmana. Cada incursió dona XP de batalla per les teves respostes correctes, com qualsevol batalla.
+5333c365 El Pot de Paraules
+4db3c9bd El Silenci
+e02840c1 L'Apagallums
+d4582921 Boira Rodolant
+49fb29b0 Onada de Xerrameca
+bf5acfd0 Un anell de paraules embolicades surt de l'Oblit. Passa pel forat o queda't ben lluny.
+9b832260 Pluja de Garbuix
+fb3a588c Lletres embolicades plouen en cercles al voltant de tothom. Surt dels cercles.
+974ac690 Banc de Boira
+3c8b480b Bancs de boira porpra que alenteixen qui hi sigui a dins.
+b107d71c Desmemòria
+35db11cc La boira omple tota l'arena menys un clar. Fica't al clar.
+ddbc5d1c Espetegada
+20e533e5 Llamps de les esquerdes cauen per tota l'arena. Busca un forat.
+deed09d0 Paraules Vessades
+ff61220c Un raig de lletres soltes surt en línia cap a un jugador. Surt de la línia.
+269713a7 Cop de Tapa
+35da374d Fa un salt i cau de cop al lloc d'un jugador. Surt de sota el cercle.
+26e99bc1 Tempesta Embotellada
+60e4a02c S'apaguen els llums i surt un anell d'espurnes. Queda't a prop del pot, dins de l'anell.
+b07c8b51 Ràfega d'Ales
+8d327da3 Un ventall de fulles seques bufa davant seu. Surt del ventall.
+06903560 Pols d'Arna
+9f73eb95 Núvols de pols que alenteixen qui hi sigui a dins.
+999c157c Picat Silenciós
+aecf9276 Desapareix i cau al lloc d'un jugador. Surt del cercle.
+5771980c Última Cançó de Bressol
+60f7c3bc Les ales escombren mig cercle al seu voltant. Avança't a l'escombrada o posa't-hi darrere.
+c0509433 Alè de Fum
+3b93e2b2 Un con de fum espès davant seu. Surt del con.
+cebbf862 Escopida de Brasa
+1779fb21 Una brasa encesa persegueix cada jugador. No paris de moure't.
+a9e0e3ec Pluja de Cendra
+9b028ea0 La cendra plou en cercles al voltant de tothom. Surt dels cercles.
+db7eea1a Flamarada
+5ecf9b0d La flama robada del fanal esclata en un anell de foc. Passa pel forat.
+c296ff93 Les incursions encara no estan activades.
+82a39b1f Prou incursions per avui. Torna-ho a provar demà.
+6511e21d Aquesta incursió ja ha començat o ha acabat.
+6229ac75 Aquesta incursió és plena.
+3d90ed7d Només pots unir-te a incursions dels teus amics i companys de gremi.

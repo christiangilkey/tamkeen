@@ -1,0 +1,103 @@
+68485971 Mettiti sulla parola che significa:
+a7a902b2 Mettiti sul significato di:
+e2271050 Cammina, mira e usa le tue mosse insieme agli altri. Ogni risposta giusta colpisce il boss. Esci dalle zone rosse; se una ti prende, una risposta giusta dimezza il colpo. Quando arriva la nebbia, mettiti sul significato giusto. Quando la nebbia protegge il boss, segui la freccia dorata e accendi le pietre delle parole.
+7f63e8d1 Pietra delle parole
+c969f4dc Schiva {0}: rispondi giusto e subisci metà del colpo
+535b7f87 Accendi la pietra
+d40743d3 Rispondi giusto per accenderla.
+3967e010 Rispondi giusto per subire metà dei danni.
+872b8533 La pietra si accende!
+7b6c5e37 Troppo lento: riprova tra un attimo
+82d498cc Risposta sbagliata: riprova tra un attimo
+d6897de8 Il boss
+ee6dd404 Arriva la nebbia: mettiti sul significato giusto!
+17053653 Significato giusto: la nebbia ti passa accanto
+c9a4cc36 Zona sbagliata
+624b223c La nebbia protegge {0}: accendi le pietre delle parole!
+a8066022 il boss
+5c3765f0 Pietra accesa!
+5e09bcf7 Lo scudo si rompe: {0} è stordito!
+b5873c5c La nebbia lo protegge
+2c82e4ee La tua squadra è fuori combattimento. Fai il tifo per gli altri!
+49163ada {0} ha lasciato il raid
+cc3dd7d0 {0} è di nuovo qui
+ab84eeaf Lasciare il raid?
+44ce5b5d Gli altri continuano a combattere senza di te. Le risposte che hai dato contano comunque per le tue parole.
+085410ea Raid vinto!
+3006780a Il boss è scappato
+fa74591f {0} giuste
+c9966a7c In attesa del raid…
+7f762733 La connessione al raid si è interrotta. Le tue risposte contano comunque per le tue parole.
+cd93a55f Come funzionano i raid
+0ca29e00 I raid sono online: si aprono con Amici.
+774b14a3 Accedi prima ad Amici per partecipare ai raid.
+4436e066 Riscuoti la ricompensa del raid
+4da67fac Questa settimana hai sconfitto {0}. Affrontalo di nuovo quando vuoi: le risposte giuste danno ancora XP di battaglia.
+70e70d34 Sconfitto questa settimana da: {0}
+6f2b9eea {0} sta radunando un raid contro {1} ({2} di {3} dentro)
+d3bc9081 Raduna un raid
+22c74774 I tuoi amici e compagni di gilda online adesso possono unirsi: da {0} a {1} giocatori.
+1867fad0 Allenati con gli aiutanti
+21d30dbd Prova il raid su questo dispositivo con tre aiutanti guidati dal computer. Solo XP di battaglia: per la ricompensa della settimana serve un raid vero.
+1c471fab Aiutante {0}
+126a580b Raid contro {0}
+089411c1 Inizia quando ci sono tutti, oppure aspetta: a {0} giocatori parte da solo.
+84db054d In attesa che amici e compagni di gilda si uniscano…
+407526a2 In attesa che chi l'ha radunato lo avvii…
+92a5e15e {0} di {1} giocatori · ancora {2} s per radunarsi
+da23c756 Questo raid è stato annullato.
+51780f3f Servono almeno due giocatori per iniziare.
+96f092e5 Collegamento con gli altri giocatori…
+d7cfc3b9 Qualcuno nel raid ha un'altra versione di Tamkeen. Serve a tutti la più recente.
+7f7a6742 Impossibile collegarsi con gli altri giocatori. Non conta nulla.
+9d9423ad Un raid è una battaglia in tempo reale: da {0} a {1} amici e compagni di gilda affrontano insieme il boss della settimana, ognuno con le proprie creature e le proprie parole.
+4b57012c Raduna un raid e i tuoi amici e compagni di gilda online potranno unirsi per {0} minuti. Avvialo quando ci sono almeno due giocatori; a {1} parte da solo.
+dfa926c8 Ogni risposta giusta lancia una mossa contro il boss. La salute del boss cresce con ogni giocatore, così dura più o meno lo stesso in due come in otto.
+3e64d5a2 Il boss segna prima in rosso dove cadrà il suo attacco: esci da lì. Se ti prende, una risposta giusta dimezza il colpo.
+69bfac26 Sotto metà salute il boss si arrabbia: è più veloce e ha una mossa in più. Le sue mosse sono solo sue: nessuna creatura potrà mai impararle.
+e75ce79f Le domande sono le parole che hai imparato questa settimana. Se questa settimana sono meno di {0}, si aggiungono le tue altre parole più recenti.
+b6288b88 Ogni tanto arriva la nebbia: intorno alla tua creatura compaiono quattro zone con dei significati. Mettiti sul significato giusto della tua parola prima che cali la nebbia, o ti colpirà.
+f71fe398 A metà salute la nebbia protegge il boss: niente lo ferisce. Segui la freccia dorata fino alle pietre delle parole intorno a lui e rispondi a una parola per ciascuna. Quando tutte e quattro sono accese, lo scudo si rompe e il boss resta stordito per {0} secondi, subendo danni extra.
+c077c448 Se cade la connessione di qualcuno, il boss perde la sua parte di salute; se torna entro 30 secondi, rientra.
+e2d11279 Sconfiggi il boss per ottenere la ricompensa del raid della settimana, una volta a settimana. Ogni raid dà XP di battaglia per le tue risposte giuste, come qualsiasi battaglia.
+5333c365 Il Barattolo delle Parole
+4db3c9bd Il Silenzio
+e02840c1 Lo Spegnitoio
+d4582921 Nebbia Strisciante
+49fb29b0 Onda di Chiacchiere
+bf5acfd0 Un anello di parole confuse si allarga dall'Oblio. Passa per il varco o stai lontano.
+9b832260 Pioggia Ingarbugliata
+fb3a588c Lettere ingarbugliate piovono in cerchi intorno a tutti. Esci dai cerchi.
+974ac690 Banco di Nebbia
+3c8b480b Banchi di nebbia viola che rallentano chiunque ci sia dentro.
+b107d71c Oblio Totale
+35db11cc La nebbia riempie tutta l'arena tranne un punto libero. Entra nel punto libero.
+ddbc5d1c Crepitio
+20e533e5 Fulmini dalle crepe colpiscono tutta l'arena. Trova un varco.
+deed09d0 Parole Rovesciate
+ff61220c Un fiume di lettere sciolte si riversa in linea verso un giocatore. Esci dalla linea.
+269713a7 Colpo di Coperchio
+35da374d Salta e piomba sul punto di un giocatore. Esci da sotto il cerchio.
+26e99bc1 Tempesta in Bottiglia
+60e4a02c Le luci si spengono e si allarga un anello di scintille. Stai vicino al barattolo, dentro l'anello.
+b07c8b51 Raffica d'Ali
+8d327da3 Un ventaglio di foglie secche soffia davanti a lui. Esci dal ventaglio.
+06903560 Polvere di Falena
+9f73eb95 Nuvole di polvere che rallentano chiunque ci sia dentro.
+999c157c Picchiata Silenziosa
+aecf9276 Sparisce e piomba sul punto di un giocatore. Esci dal cerchio.
+5771980c Ultima Ninnananna
+60f7c3bc Le sue ali spazzano mezzo giro intorno a lui. Resta davanti al fascio o mettiti dietro.
+c0509433 Soffio di Fumo
+3b93e2b2 Un cono di fumo denso davanti a lui. Esci dal cono.
+cebbf862 Sputo di Brace
+1779fb21 Una brace ardente insegue ogni giocatore. Continua a muoverti.
+a9e0e3ec Pioggia di Cenere
+9b028ea0 La cenere piove in cerchi intorno a tutti. Esci dai cerchi.
+db7eea1a Vampata
+5ecf9b0d La fiamma rubata della lanterna esplode in un anello di fuoco. Passa per il varco.
+c296ff93 I raid non sono ancora attivi.
+82a39b1f Basta raid per oggi. Riprova domani.
+6511e21d Quel raid è già iniziato o finito.
+6229ac75 Quel raid è al completo.
+3d90ed7d Puoi unirti solo ai raid dei tuoi amici e compagni di gilda.

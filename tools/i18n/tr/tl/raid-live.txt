@@ -1,0 +1,103 @@
+68485971 Tumayo sa salita mo para sa:
+a7a902b2 Tumayo sa kahulugan ng:
+e2271050 Lumakad, umasinta at gamitin ang mga galaw mo kasama ng iba. Tinatamaan ng bawat tamang sagot ang boss. Umalis sa mga pulang lugar; kapag inabutan ka ng isa, kalahati lang ang pinsala kapag tama ang sagot mo. Kapag dumating ang ulap, tumayo sa tamang kahulugan. Kapag sinasangga ng ulap ang boss, sundan ang gintong palaso at sindihan ang mga batong-salita.
+7f63e8d1 Batong-salita
+c969f4dc Iwasan ang {0}: sumagot nang tama para kalahati lang ang pinsala
+535b7f87 Sindihan ang bato
+d40743d3 Sumagot nang tama para masindihan ito.
+3967e010 Sumagot nang tama para kalahati lang ang pinsala.
+872b8533 Nagliwanag ang bato!
+7b6c5e37 Masyadong mabagal: subukan ulit maya-maya
+82d498cc Maling sagot: subukan ulit maya-maya
+d6897de8 Ang boss
+ee6dd404 Dumarating ang ulap: tumayo sa tamang kahulugan!
+17053653 Tamang kahulugan: nilampasan ka ng ulap
+c9a4cc36 Maling puwesto
+624b223c {0} — sinasangga ng ulap! Sindihan ang mga batong-salita!
+a8066022 Ang boss
+5c3765f0 Nasindihan ang bato!
+5e09bcf7 Nabasag ang panangga! Nahihilo na: {0}!
+b5873c5c Sinasangga ito ng ulap
+2c82e4ee Wala nang natitira sa team mo. I-cheer ang iba!
+49163ada Umalis si {0} sa raid
+cc3dd7d0 Bumalik si {0}
+ab84eeaf Umalis sa raid?
+44ce5b5d Lalaban ang iba nang wala ka. Bilang pa rin para sa mga salita mo ang mga sagot na naibigay mo.
+085410ea Panalo sa raid!
+3006780a Nakatakas ang boss
+fa74591f {0} tama
+c9966a7c Hinihintay ang raid…
+7f762733 Naputol ang koneksyon sa raid. Bilang pa rin para sa mga salita mo ang mga sagot mo.
+cd93a55f Paano gumagana ang mga raid
+0ca29e00 Online ang mga raid: bumubukas ang mga ito sa Friends.
+774b14a3 Mag-sign in muna sa Friends para makasali sa mga raid.
+4436e066 Kunin ang gantimpala ng raid
+4da67fac Natalo mo na ngayong linggo: {0}. Labanan ulit anumang oras: may battle XP pa rin ang mga tamang sagot.
+70e70d34 Mga nakatalo ngayong linggo: {0}
+6f2b9eea Nag-iipon si {0} ng raid: {1} ({2} sa {3} ang kasali)
+d3bc9081 Mag-ipon ng raid
+22c74774 Puwedeng sumali ang mga kaibigan at kasama mo sa guild na online ngayon: {0} hanggang {1} manlalaro.
+1867fad0 Mag-practice kasama ang mga katulong
+21d30dbd Subukan ang raid sa device na ito kasama ang tatlong katulong na kontrolado ng computer. Battle XP lang: kailangan ng totoong raid para sa gantimpala ng linggo.
+1c471fab Katulong {0}
+126a580b Raid: {0}
+089411c1 Simulan kapag nandito na ang lahat, o maghintay: sa {0} manlalaro, kusa itong magsisimula.
+84db054d Hinihintay na sumali ang mga kaibigan at kasama sa guild…
+407526a2 Hinihintay na simulan ito ng nag-ipon…
+92a5e15e {0} sa {1} manlalaro · {2} s na lang para mag-ipon
+da23c756 Kinansela ang raid na ito.
+51780f3f Kailangan ng hindi bababa sa dalawang manlalaro para magsimula.
+96f092e5 Kumokonekta sa ibang manlalaro…
+d7cfc3b9 May isa sa raid na iba ang bersyon ng Tamkeen. Kailangan ng lahat ang pinakabago.
+7f7a6742 Hindi makakonekta sa ibang manlalaro. Walang mabibilang.
+9d9423ad Ang raid ay isang live na laban: {0} hanggang {1} kaibigan at kasama sa guild ang sabay-sabay na lumalaban sa boss ng linggo, bawat isa may sariling mga nilalang at sariling mga salita.
+4b57012c Mag-ipon ng raid at puwedeng sumali ang mga kaibigan at kasama mo sa guild na online sa loob ng {0} minuto. Simulan ito kapag dalawa o higit pa na ang kasali; sa {1}, kusa itong magsisimula.
+dfa926c8 Bawat tamang sagot ay nagpapagana ng isang galaw laban sa boss. Lumalaki ang buhay ng boss sa bawat manlalaro, kaya halos kasintagal itong tumatagal sa dalawa gaya ng sa walo.
+3e64d5a2 Minamarkahan muna ng pula ng boss kung saan babagsak ang atake nito: umalis ka roon. Kapag inabutan ka nito, kalahati lang ang pinsala kapag tama ang sagot mo.
+69bfac26 Kapag mas mababa sa kalahati ang buhay nito, nagagalit ang boss: mas bumibilis ito at may isa pang sariling galaw. Sa kanya lang ang mga galaw nito: walang nilalang na matututo ng mga ito kailanman.
+e75ce79f Ang mga tanong ay ang mga salitang natutunan mo ngayong linggo. Kapag kulang sa {0} ngayong linggo, pupunan ito ng pinakabago mong ibang mga salita.
+b6288b88 Paminsan-minsan dumarating ang ulap: lalabas ang apat na puwesto sa paligid ng nilalang mo na may mga kahulugan. Tumayo sa tamang kahulugan ng salita mo bago bumaba ang ulap, o tatamaan ka nito.
+f71fe398 Sa kalahati ng buhay nito, sinasangga ng ulap ang boss: walang nakakasakit dito. Sundan ang gintong palaso papunta sa mga batong-salita sa paligid nito at sumagot ng isang salita sa bawat isa. Kapag nasindihan na ang apat, mababasag ang panangga at mahihilo ang boss nang {0} segundo, at mas malaki ang pinsalang matatanggap nito.
+c077c448 Kapag naputol ang koneksyon ng isang tao, nawawala sa boss ang bahagi ng buhay nito na para sa kanya; kapag nakabalik siya sa loob ng 30 segundo, makakasali ulit siya.
+e2d11279 Talunin ang boss para makuha ang gantimpala ng raid ng linggo, isang beses bawat linggo. Nagbibigay ng battle XP ang bawat raid para sa mga tamang sagot mo, gaya ng anumang laban.
+5333c365 Ang Garapon ng Salita
+4db3c9bd Ang Katahimikan
+e02840c1 Ang Tagapatay-ilaw
+d4582921 Dumarating na Ulap
+49fb29b0 Alon ng Daldal
+bf5acfd0 Isang singsing ng gusot na salita ang gumugulong palabas mula sa Paglimot. Dumaan sa puwang nito o lumayo nang husto.
+9b832260 Ulan ng Gusot na Titik
+fb3a588c Umuulan ng gusot na titik nang pabilog sa paligid ng lahat. Umalis sa mga bilog.
+974ac690 Pader ng Ulap
+3c8b480b Makakapal na lilang ulap na nagpapabagal sa sinumang nasa loob nito.
+b107d71c Kawalan
+35db11cc Pinupuno ng ulap ang buong arena maliban sa isang malinaw na puwesto. Pumunta sa malinaw na puwesto.
+ddbc5d1c Lagitik
+20e533e5 Tumatama ang kidlat mula sa mga bitak sa buong arena. Maghanap ng puwang.
+deed09d0 Natapong mga Salita
+ff61220c Isang agos ng kalat na titik ang bumubuhos nang patuwid papunta sa isang manlalaro. Umalis sa linya.
+269713a7 Hampas ng Takip
+35da374d Lumulukso ito at bumabagsak sa puwesto ng isang manlalaro. Umalis sa ilalim ng bilog.
+26e99bc1 Bagyo sa Garapon
+60e4a02c Namamatay ang mga ilaw at isang singsing ng kislap ang gumugulong palabas. Manatiling malapit sa garapon, sa loob ng singsing.
+b07c8b51 Bugso ng Pakpak
+8d327da3 Isang pamaypay ng tuyong dahon ang hinihipan sa harap nito. Umalis sa pamaypay.
+06903560 Alikabok ng Gamugamo
+9f73eb95 Mga ulap ng alikabok na nagpapabagal sa sinumang nasa loob nito.
+999c157c Tahimik na Dagit
+aecf9276 Naglalaho ito at lumalapag sa puwesto ng isang manlalaro. Umalis sa bilog.
+5771980c Huling Oyayi
+60f7c3bc Iwinawasiwas nito ang mga pakpak sa kalahating paligid nito. Manatiling nauuna sa sinag o pumunta sa likod nito.
+c0509433 Hiningang Usok
+3b93e2b2 Isang kono ng makapal na usok sa harap nito. Umalis sa kono.
+cebbf862 Dura ng Baga
+1779fb21 Hinahabol ng nagliliyab na baga ang bawat manlalaro. Huwag tumigil sa paggalaw.
+a9e0e3ec Ulan ng Abo
+9b028ea0 Umuulan ng abo nang pabilog sa paligid ng lahat. Umalis sa mga bilog.
+db7eea1a Liyab
+5ecf9b0d Sumasabog ang ninakaw na apoy ng parol bilang singsing ng apoy. Dumaan sa puwang nito.
+c296ff93 Hindi pa naka-on ang mga raid.
+82a39b1f Sapat na ang raid para sa araw na ito. Subukan ulit bukas.
+6511e21d Nagsimula na o tapos na ang raid na iyan.
+6229ac75 Puno na ang raid na iyan.
+3d90ed7d Sa mga raid lang ng mga kaibigan at kasama mo sa guild ka puwedeng sumali.

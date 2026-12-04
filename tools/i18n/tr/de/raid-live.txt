@@ -1,0 +1,103 @@
+68485971 Stell dich auf dein Wort für:
+a7a902b2 Stell dich auf die Bedeutung von:
+e2271050 Lauf, ziel und setz deine Züge gemeinsam mit den anderen ein. Jede richtige Antwort trifft den Boss. Geh aus den roten Zonen; erwischt dich eine, halbiert eine richtige Antwort den Treffer. Wenn der Nebel aufzieht, stell dich auf die richtige Bedeutung. Wenn der Nebel den Boss schützt, folge dem goldenen Pfeil und entzünde die Wortsteine.
+7f63e8d1 Wortstein
+c969f4dc {0} ausweichen: Antworte richtig für den halben Treffer
+535b7f87 Stein entzünden
+d40743d3 Antworte richtig, um ihn zu entzünden.
+3967e010 Antworte richtig, um nur den halben Schaden zu nehmen.
+872b8533 Der Stein leuchtet auf!
+7b6c5e37 Zu langsam: gleich noch mal versuchen
+82d498cc Falsche Antwort: gleich noch mal versuchen
+d6897de8 Der Boss
+ee6dd404 Der Nebel zieht auf: Stell dich auf die richtige Bedeutung!
+17053653 Richtige Bedeutung: Der Nebel zieht an dir vorbei
+c9a4cc36 Falsches Feld
+624b223c Nebelschild: {0} ist geschützt. Entzünde die Wortsteine!
+a8066022 Der Boss
+5c3765f0 Stein entzündet!
+5e09bcf7 Der Schild bricht: {0} ist betäubt!
+b5873c5c Der Nebel schützt ihn
+2c82e4ee Dein Team ist raus. Feuere die anderen an!
+49163ada {0} hat den Raid verlassen
+cc3dd7d0 {0} ist zurück
+ab84eeaf Raid verlassen?
+44ce5b5d Die anderen kämpfen ohne dich weiter. Deine bisherigen Antworten zählen trotzdem für deine Wörter.
+085410ea Raid gewonnen!
+3006780a Der Boss ist entkommen
+fa74591f {0} richtig
+c9966a7c Warte auf den Raid…
+7f762733 Die Verbindung zum Raid ist abgebrochen. Deine Antworten zählen trotzdem für deine Wörter.
+cd93a55f So funktionieren Raids
+0ca29e00 Raids laufen online: Sie starten über Freunde.
+774b14a3 Melde dich zuerst bei Freunde an, um an Raids teilzunehmen.
+4436e066 Raid-Belohnung abholen
+4da67fac Diese Woche besiegt: {0}. Kämpf jederzeit wieder dagegen: Richtige Antworten bringen weiter Kampf-EP.
+70e70d34 Diese Woche besiegt von: {0}
+6f2b9eea {0} ruft einen Raid zusammen: {1} ({2} von {3} dabei)
+d3bc9081 Raid zusammenrufen
+22c74774 Deine Freunde und Gildenmitglieder, die gerade online sind, können mitmachen: {0} bis {1} Spieler.
+1867fad0 Mit Helfern üben
+21d30dbd Probier den Raid auf diesem Gerät mit drei computergesteuerten Helfern. Nur Kampf-EP: Für die Wochenbelohnung brauchst du einen echten Raid.
+1c471fab Helfer {0}
+126a580b Raid: {0}
+089411c1 Starte, wenn alle da sind, oder warte: Bei {0} Spielern startet er von selbst.
+84db054d Warte, bis Freunde und Gildenmitglieder beitreten…
+407526a2 Warte, bis die Person, die ihn zusammengerufen hat, startet…
+92a5e15e {0} von {1} Spielern · noch {2} s zum Sammeln
+da23c756 Dieser Raid wurde abgesagt.
+51780f3f Zum Starten braucht es mindestens zwei Spieler.
+96f092e5 Verbinde mit den anderen Spielern…
+d7cfc3b9 Jemand im Raid hat eine andere Version von Tamkeen. Alle brauchen die neueste.
+7f7a6742 Die Verbindung mit den anderen Spielern hat nicht geklappt. Nichts zählt.
+9d9423ad Ein Raid ist ein Live-Kampf: {0} bis {1} Freunde und Gildenmitglieder kämpfen gemeinsam gegen den Boss der Woche, jeder mit seinen eigenen Wesen und seinen eigenen Wörtern.
+4b57012c Ruf einen Raid zusammen, und deine Freunde und Gildenmitglieder, die online sind, können {0} Minuten lang beitreten. Starte ihn, sobald zwei oder mehr dabei sind; bei {1} startet er von selbst.
+dfa926c8 Jede richtige Antwort treibt einen Zug gegen den Boss an. Die Gesundheit des Bosses wächst mit jedem Spieler, daher hält er zu zweit etwa so lange durch wie zu acht.
+3e64d5a2 Der Boss markiert zuerst rot, wo sein Angriff einschlagen wird: Geh da raus. Erwischt er dich, halbiert eine richtige Antwort den Treffer.
+69bfac26 Unter halber Gesundheit wird der Boss wütend: schneller und mit einem eigenen Zug mehr. Seine Züge gehören nur ihm: Kein Wesen kann sie je lernen.
+e75ce79f Die Fragen sind die Wörter, die du diese Woche gelernt hast. Sind es weniger als {0}, füllen deine neuesten anderen Wörter auf.
+b6288b88 Ab und zu zieht der Nebel auf: Vier Felder mit Bedeutungen erscheinen rund um dein Wesen. Stell dich auf die richtige Bedeutung deines Worts, bevor der Nebel herabsinkt, sonst trifft er dich.
+f71fe398 Bei halber Gesundheit schützt der Nebel den Boss: Nichts verletzt ihn. Folge dem goldenen Pfeil zu den Wortsteinen um ihn herum und beantworte an jedem ein Wort. Leuchten alle vier, bricht der Schild, und der Boss ist {0} Sekunden lang betäubt und nimmt mehr Schaden.
+c077c448 Bricht bei jemandem die Verbindung ab, verliert der Boss dessen Anteil an Gesundheit; wer innerhalb von 30 Sekunden zurück ist, steigt wieder ein.
+e2d11279 Besiege den Boss, um die Raid-Belohnung der Woche zu verdienen, einmal pro Woche. Jeder Raid bringt Kampf-EP für deine richtigen Antworten, wie jeder Kampf.
+5333c365 Das Wörterglas
+4db3c9bd Die Stille
+e02840c1 Der Auslöscher
+d4582921 Nebelwalze
+49fb29b0 Plapperwelle
+bf5acfd0 Ein Ring aus wirren Wörtern rollt vom Vergessen aus. Geh durch seine Lücke oder bleib weit weg.
+9b832260 Kauderwelsch-Regen
+fb3a588c Verdrehte Buchstaben regnen in Kreisen rund um alle herab. Geh aus den Kreisen.
+974ac690 Nebelbank
+3c8b480b Bänke aus lila Nebel, die jeden verlangsamen, der darin steht.
+b107d71c Vergessenheit
+35db11cc Der Nebel füllt die ganze Arena bis auf eine freie Stelle. Geh auf die freie Stelle.
+ddbc5d1c Knistern
+20e533e5 Blitze aus den Rissen schlagen überall in der Arena ein. Such dir eine Lücke.
+deed09d0 Verschüttete Wörter
+ff61220c Ein Strom loser Buchstaben ergießt sich in einer Linie auf einen Spieler. Verlass die Linie.
+269713a7 Deckelschlag
+35da374d Es hüpft und kracht auf die Stelle eines Spielers herab. Geh aus dem Kreis.
+26e99bc1 Sturm im Glas
+60e4a02c Die Lichter gehen aus, und ein Funkenring rollt nach außen. Bleib nah am Glas, innerhalb des Rings.
+b07c8b51 Flügelböe
+8d327da3 Ein Fächer aus trockenem Laub weht vor ihr heraus. Geh aus dem Fächer.
+06903560 Mottenstaub
+9f73eb95 Staubwolken, die jeden verlangsamen, der darin steht.
+999c157c Lautloser Sturzflug
+aecf9276 Sie verschwindet und landet auf der Stelle eines Spielers. Geh aus dem Kreis.
+5771980c Letztes Wiegenlied
+60f7c3bc Ihre Flügel fegen einen Halbkreis um sie herum. Bleib dem Strahl voraus oder geh hinter ihn.
+c0509433 Rauchatem
+3b93e2b2 Ein Kegel aus dichtem Rauch vor ihm. Geh aus dem Kegel.
+cebbf862 Glutspucke
+1779fb21 Ein glühendes Glutstück verfolgt jeden Spieler. Bleib in Bewegung.
+a9e0e3ec Aschenregen
+9b028ea0 Asche regnet in Kreisen rund um alle herab. Geh aus den Kreisen.
+db7eea1a Stichflamme
+5ecf9b0d Die gestohlene Laternenflamme bricht als Feuerring hervor. Geh durch seine Lücke.
+c296ff93 Raids sind noch nicht eingeschaltet.
+82a39b1f Genug Raids für heute. Versuch es morgen wieder.
+6511e21d Dieser Raid hat schon begonnen oder ist vorbei.
+6229ac75 Dieser Raid ist voll.
+3d90ed7d Du kannst nur Raids deiner Freunde und Gildenmitglieder beitreten.

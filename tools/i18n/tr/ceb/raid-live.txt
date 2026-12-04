@@ -1,0 +1,103 @@
+68485971 Barog sa imong pulong para sa:
+a7a902b2 Barog sa kahulogan sa:
+e2271050 Paglakaw, pagtumong ug gamita ang inyong mga lihok nga dungan. Ang matag sakto nga tubag moigo sa boss. Gawas sa pula nga mga dapit; kon maabtan ka sa usa, ang sakto nga tubag mokuha sa katunga sa igo. Kon moabot ang gabon, barog sa sakto nga kahulogan. Kon panalipdan sa gabon ang boss, sunda ang bulawan nga pana ug sindihi ang mga bato sa pulong.
+7f63e8d1 Bato sa pulong
+c969f4dc Likayi ang {0}: tubaga og sakto para katunga ra sa igo
+535b7f87 Sindihi ang bato
+d40743d3 Tubaga og sakto aron masiga kini.
+3967e010 Tubaga og sakto aron katunga ra sa danyos ang madawat nimo.
+872b8533 Misiga ang bato!
+7b6c5e37 Hinay ra kaayo: sulayi pag-usab kadiyot
+82d498cc Sayop nga tubag: sulayi pag-usab kadiyot
+d6897de8 Ang boss
+ee6dd404 Moabot ang gabon: barog sa sakto nga kahulogan!
+17053653 Sakto nga kahulogan: milabay ra kanimo ang gabon
+c9a4cc36 Sayop nga dapit
+624b223c Gipanalipdan sa gabon {0}: sindihi ang mga bato sa pulong!
+a8066022 ang boss
+5c3765f0 Nasiga na ang bato!
+5e09bcf7 Nabuak ang taming: nalipong {0}!
+b5873c5c Gipanalipdan kini sa gabon
+2c82e4ee Gawas na ang imong team. Dasiga ang uban!
+49163ada Mibiya si {0} sa raid
+cc3dd7d0 Nibalik si {0}
+ab84eeaf Biyaan ang raid?
+44ce5b5d Magpadayon sa pag-away ang uban bisan wala ka. Maihap gihapon sa imong mga pulong ang mga tubag nga imong gihatag.
+085410ea Nadaog ang raid!
+3006780a Nakaikyas ang boss
+fa74591f {0} sakto
+c9966a7c Naghulat sa raid…
+7f762733 Naputol ang koneksyon sa raid. Maihap gihapon sa imong mga pulong ang imong mga tubag.
+cd93a55f Kon unsaon ang mga raid
+0ca29e00 Online ang mga raid: maabli kini uban sa Friends.
+774b14a3 Pag-sign in una sa Friends aron makaapil sa mga raid.
+4436e066 Kuhaa ang ganti sa raid
+4da67fac Napildi nimo {0} karong semanaha. Awaya kini pag-usab bisan kanus-a: ang sakto nga mga tubag mohatag gihapon og XP sa sangka.
+70e70d34 Napildi karong semanaha ni: {0}
+6f2b9eea Nagtigom si {0} og raid batok sa {1} ({2} sa {3} ang nakasulod)
+d3bc9081 Pagtigom og raid
+22c74774 Makaapil ang imong mga higala ug kauban sa guild nga online karon: {0} hangtod {1} ka magdudula.
+1867fad0 Praktis uban sa mga katabang
+21d30dbd Sulayi ang raid niini nga device uban sa tulo ka katabang nga gidula sa computer. XP sa sangka lang: kinahanglan og tinuod nga raid para sa ganti sa semana.
+1c471fab Katabang {0}
+126a580b Raid batok sa {0}
+089411c1 Sugdi kon nakasulod na ang tanan, o paghulat: sa {0} ka magdudula mosugod kini nga kusa.
+84db054d Naghulat nga moapil ang mga higala ug kauban sa guild…
+407526a2 Naghulat nga sugdan kini sa nagtigom…
+92a5e15e {0} sa {1} ka magdudula · {2} s na lang aron magtigom
+da23c756 Gikansela kini nga raid.
+51780f3f Kinahanglan og labing menos duha ka magdudula aron makasugod.
+96f092e5 Nakigkita sa ubang magdudula…
+d7cfc3b9 Adunay usa sa raid nga lahi ang bersyon sa Tamkeen. Kinahanglan sa tanan ang pinakabag-o.
+7f7a6742 Dili makigkita sa ubang magdudula. Walay maihap.
+9d9423ad Ang raid usa ka live nga sangka: {0} hangtod {1} ka higala ug kauban sa guild ang dungan nga moaway sa boss karong semanaha, ang matag usa gamit ang kaugalingong mga linalang ug kaugalingong mga pulong.
+4b57012c Pagtigom og raid ug makaapil ang imong mga higala ug kauban sa guild nga online sulod sa {0} ka minuto. Sugdi kini kon duha o labaw pa ang nakasulod; sa {1} mosugod kini nga kusa.
+dfa926c8 Ang matag sakto nga tubag mopakusog og usa ka lihok batok sa boss. Modaghan ang kinabuhi sa boss sa matag magdudula, busa halos parehas ra ka dugay kini para sa duha ug para sa walo.
+3e64d5a2 Markahan una sa boss og pula kon asa motugpa ang atake niini: gawas niini. Kon maabtan ka, ang sakto nga tubag mokuha sa katunga sa igo.
+69bfac26 Kon ubos na sa katunga ang kinabuhi niini, masuko ang boss: mas paspas, ug may usa pa ka kaugalingong lihok. Iya ra ang iyang mga lihok: walay linalang nga makakat-on niini.
+e75ce79f Ang mga pangutana mao ang mga pulong nga imong nakat-onan karong semanaha. Kon ubos sa {0} karong semanaha, ang imong pinakabag-ong ubang mga pulong ang mopuno.
+b6288b88 Usahay moabot ang gabon: upat ka dapit nga may mga kahulogan ang motungha libot sa imong linalang. Barog sa sakto nga kahulogan sa imong pulong sa dili pa motugpa ang gabon, o maigo ka niini.
+f71fe398 Sa katunga sa kinabuhi niini, panalipdan sa gabon ang boss: walay makasamad niini. Sunda ang bulawan nga pana ngadto sa mga bato sa pulong libot niini ug tubaga ang usa ka pulong sa matag usa. Kon masiga na ang tanang upat, mabuak ang taming ug malipong ang boss sulod sa {0} ka segundo, ug modawat og dugang danyos.
+c077c448 Kon maputol ang koneksyon sa usa, mawala sa boss ang iyang bahin sa kinabuhi niini; kon mobalik sulod sa 30 ka segundo, makaapil siya pag-usab.
+e2d11279 Pildiha ang boss aron makuha ang ganti sa raid sa semana, kausa matag semana. Ang matag raid mohatag og XP sa sangka para sa imong sakto nga mga tubag, sama sa bisan unsang sangka.
+5333c365 Ang Garapon sa mga Pulong
+4db3c9bd Ang Hilom
+e02840c1 Ang Mamalong
+d4582921 Nagligid nga Gabon
+49fb29b0 Balod sa Yamyam
+bf5acfd0 Usa ka lingin sa gubot nga mga pulong ang moligid gikan sa Pagkalimot. Agi sa gintang niini o pagpalayo.
+9b832260 Ulan sa Gubot
+fb3a588c Mag-ulan ang gubot nga mga letra sa mga lingin libot sa tanan. Pahawa sa mga lingin.
+974ac690 Pundok sa Gabon
+3c8b480b Mga pundok sa purpura nga gabon nga mopahinay sa bisan kinsa nga naa sulod niini.
+b107d71c Hingpit nga Kalimot
+35db11cc Pun-on sa gabon ang tibuok arena gawas sa usa ka klaro nga dapit. Sulod sa klaro nga dapit.
+ddbc5d1c Pagkilat
+20e533e5 Ang kilat gikan sa mga liki moigo bisan asa sa arena. Pangitag gintang.
+deed09d0 Nabubo nga mga Pulong
+ff61220c Usa ka sapa sa luag nga mga letra ang mobubo sa usa ka linya ngadto sa usa ka magdudula. Gawas sa linya.
+269713a7 Hapak sa Tabon
+35da374d Molukso kini ug mohapak sa dapit sa usa ka magdudula. Gawas sa ilalom sa lingin.
+26e99bc1 Bagyo sa Botelya
+60e4a02c Mapalong ang mga suga ug moligid ang usa ka lingin sa mga kidlap. Pabilin duol sa garapon, sulod sa lingin.
+b07c8b51 Huros sa Pako
+8d327da3 Usa ka paypay sa uga nga mga dahon ang mohuyop sa atubangan niini. Gawas sa paypay.
+06903560 Abog sa Alibangbang
+9f73eb95 Mga panganod sa abog nga mopahinay sa bisan kinsa nga naa sulod niini.
+999c157c Hilom nga Dagit
+aecf9276 Mawala kini ug motugpa sa dapit sa usa ka magdudula. Pahawa sa lingin.
+5771980c Katapusang Lulay
+60f7c3bc Ang mga pako niini mosilhig sa katunga palibot niini. Pag-una sa silaw o adto sa likod niini.
+c0509433 Ginhawa sa Aso
+3b93e2b2 Usa ka kono sa dasok nga aso sa atubangan niini. Gawas sa kono.
+cebbf862 Luwa sa Baga
+1779fb21 Usa ka nagsiga nga baga ang mogukod sa matag magdudula. Padayon sa paglihok.
+a9e0e3ec Ulan sa Abo
+9b028ea0 Mag-ulan ang abo sa mga lingin libot sa tanan. Pahawa sa mga lingin.
+db7eea1a Dilaab
+5ecf9b0d Ang gikawat nga siga sa parol mobuto ingon nga lingin sa kalayo. Agi sa gintang niini.
+c296ff93 Wala pa ma-on ang mga raid.
+82a39b1f Igo na ang mga raid karong adlawa. Sulayi pag-usab ugma.
+6511e21d Nagsugod na o nahuman na kana nga raid.
+6229ac75 Puno na kana nga raid.
+3d90ed7d Makaapil ka lang sa mga raid sa imong mga higala ug kauban sa guild.

@@ -1,0 +1,103 @@
+68485971 Ponte sobre la palabra que significa:
+a7a902b2 Ponte sobre el significado de:
+e2271050 Camina, apunta y usa tus movimientos junto a los demás. Cada respuesta correcta golpea al jefe. Sal de las zonas rojas; si una te alcanza, una respuesta correcta reduce el golpe a la mitad. Cuando llegue la niebla, ponte sobre el significado correcto. Cuando la niebla escude al jefe, sigue la flecha dorada y enciende las piedras de palabras.
+7f63e8d1 Piedra de palabras
+c969f4dc Esquiva {0}: responde bien y recibes la mitad del golpe
+535b7f87 Enciende la piedra
+d40743d3 Responde bien para encenderla.
+3967e010 Responde bien para recibir la mitad del daño.
+872b8533 ¡La piedra se enciende!
+7b6c5e37 Demasiado lento: inténtalo de nuevo en un momento
+82d498cc Respuesta incorrecta: inténtalo de nuevo en un momento
+d6897de8 El jefe
+ee6dd404 Llega la niebla: ¡ponte sobre el significado correcto!
+17053653 Significado correcto: la niebla pasa de largo
+c9a4cc36 Zona equivocada
+624b223c Escudo de niebla sobre {0}: ¡enciende las piedras de palabras!
+a8066022 el jefe
+5c3765f0 ¡Piedra encendida!
+5e09bcf7 El escudo se rompe: ¡{0} queda aturdido!
+b5873c5c La niebla lo protege
+2c82e4ee Tu equipo está fuera de combate. ¡Anima a los demás!
+49163ada {0} ha salido de la incursión
+cc3dd7d0 {0} ha vuelto
+ab84eeaf ¿Salir de la incursión?
+44ce5b5d Los demás siguen luchando sin ti. Las respuestas que diste siguen contando para tus palabras.
+085410ea ¡Incursión ganada!
+3006780a El jefe se escapó
+fa74591f {0} correctas
+c9966a7c Esperando la incursión…
+7f762733 Se perdió la conexión con la incursión. Tus respuestas siguen contando para tus palabras.
+cd93a55f Cómo funcionan las incursiones
+0ca29e00 Las incursiones son en línea: se abren con Amigos.
+774b14a3 Primero inicia sesión en Amigos para unirte a incursiones.
+4436e066 Reclamar la recompensa de la incursión
+4da67fac Esta semana venciste a {0}. Vuelve a luchar cuando quieras: las respuestas correctas siguen dando XP de batalla.
+70e70d34 Vencido esta semana por: {0}
+6f2b9eea {0} está reuniendo una incursión contra {1} ({2} de {3} dentro)
+d3bc9081 Reunir una incursión
+22c74774 Tus amigos y compañeros de gremio que están en línea ahora pueden unirse: de {0} a {1} jugadores.
+1867fad0 Practicar con ayudantes
+21d30dbd Prueba la incursión en este dispositivo con tres ayudantes que juega el ordenador. Solo XP de batalla: la recompensa de la semana necesita una incursión de verdad.
+1c471fab Ayudante {0}
+126a580b Incursión contra {0}
+089411c1 Empieza cuando estén todos, o espera: con {0} jugadores empieza sola.
+84db054d Esperando a que se unan amigos y compañeros de gremio…
+407526a2 Esperando a que empiece quien la reunió…
+92a5e15e {0} de {1} jugadores · quedan {2} s para reunirse
+da23c756 Esta incursión se canceló.
+51780f3f Hacen falta al menos dos jugadores para empezar.
+96f092e5 Conectando con los demás jugadores…
+d7cfc3b9 Alguien de la incursión tiene otra versión de Tamkeen. Todos necesitan la más nueva.
+7f7a6742 No se pudo conectar con los demás jugadores. No cuenta nada.
+9d9423ad Una incursión es una batalla en tiempo real: de {0} a {1} amigos y compañeros de gremio luchan juntos contra el jefe de esta semana, cada uno con sus propias criaturas y sus propias palabras.
+4b57012c Reúne una incursión y tus amigos y compañeros de gremio en línea podrán unirse durante {0} minutos. Empiézala cuando haya dos o más dentro; con {1} empieza sola.
+dfa926c8 Cada respuesta correcta lanza un movimiento contra el jefe. La salud del jefe crece con cada jugador, así que dura más o menos lo mismo con dos que con ocho.
+3e64d5a2 El jefe marca primero en rojo dónde caerá su ataque: sal de ahí. Si te alcanza, una respuesta correcta reduce el golpe a la mitad.
+69bfac26 Por debajo de la mitad de su salud, el jefe se enfada: va más rápido y tiene un movimiento más. Sus movimientos son solo suyos: ninguna criatura podrá aprenderlos nunca.
+e75ce79f Las preguntas son las palabras que aprendiste esta semana. Si esta semana tienes menos de {0}, se completan con tus otras palabras más nuevas.
+b6288b88 De vez en cuando llega la niebla: aparecen cuatro zonas alrededor de tu criatura, con significados. Ponte sobre el significado correcto de tu palabra antes de que caiga la niebla, o te golpeará.
+f71fe398 A la mitad de su salud, la niebla escuda al jefe: nada le hace daño. Sigue la flecha dorada hasta las piedras de palabras que lo rodean y responde una palabra en cada una. Cuando las cuatro estén encendidas, el escudo se rompe y el jefe queda aturdido {0} segundos, y recibe daño extra.
+c077c448 Si alguien pierde la conexión, el jefe pierde su parte de salud; si vuelve en menos de 30 segundos, se reincorpora.
+e2d11279 Vence al jefe para ganar la recompensa de incursión de la semana, una vez por semana. Cada incursión da XP de batalla por tus respuestas correctas, como cualquier batalla.
+5333c365 El Tarro de Palabras
+4db3c9bd El Silencio
+e02840c1 El Apagavelas
+d4582921 Niebla Rodante
+49fb29b0 Ola de Parloteo
+bf5acfd0 Un anillo de palabras revueltas sale de El Olvido. Pasa por su hueco o mantente lejos.
+9b832260 Lluvia de Galimatías
+fb3a588c Letras revueltas llueven en círculos alrededor de todos. Sal de los círculos.
+974ac690 Banco de Niebla
+3c8b480b Bancos de niebla púrpura que frenan a quien esté dentro.
+b107d71c Oblivión
+35db11cc La niebla llena toda la arena menos un claro. Métete en el claro.
+ddbc5d1c Chisporroteo
+20e533e5 Rayos de las grietas caen por toda la arena. Busca un hueco.
+deed09d0 Palabras Derramadas
+ff61220c Un chorro de letras sueltas sale en línea hacia un jugador. Sal de la línea.
+269713a7 Tapazo
+35da374d Da un salto y cae de golpe donde está un jugador. Sal de debajo del círculo.
+26e99bc1 Tormenta Embotellada
+60e4a02c Se apagan las luces y sale un anillo de chispas. Quédate cerca del tarro, dentro del anillo.
+b07c8b51 Ráfaga de Alas
+8d327da3 Un abanico de hojas secas sale volando delante de él. Sal del abanico.
+06903560 Polvo de Polilla
+9f73eb95 Nubes de polvo que frenan a quien esté dentro.
+999c157c Picado Silencioso
+aecf9276 Desaparece y cae donde está un jugador. Sal del círculo.
+5771980c Última Nana
+60f7c3bc Sus alas barren medio círculo a su alrededor. Adelántate al barrido o ponte detrás de él.
+c0509433 Aliento de Humo
+3b93e2b2 Un cono de humo espeso delante de él. Sal del cono.
+cebbf862 Escupebrasas
+1779fb21 Una brasa ardiente persigue a cada jugador. No dejes de moverte.
+a9e0e3ec Lluvia de Ceniza
+9b028ea0 La ceniza llueve en círculos alrededor de todos. Sal de los círculos.
+db7eea1a Llamarada
+5ecf9b0d La llama robada del farol estalla en un anillo de fuego. Pasa por su hueco.
+c296ff93 Las incursiones aún no están activadas.
+82a39b1f Ya basta de incursiones por hoy. Vuelve a intentarlo mañana.
+6511e21d Esa incursión ya empezó o terminó.
+6229ac75 Esa incursión está llena.
+3d90ed7d Solo puedes unirte a incursiones de tus amigos y compañeros de gremio.

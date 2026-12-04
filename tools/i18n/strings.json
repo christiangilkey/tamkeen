@@ -10760,6 +10760,16 @@
   "f": "web/js/components/myfiles.js"
  },
  {
+  "id": "93e83e8b",
+  "k": "Let go: into {0}",
+  "f": "web/js/components/myfiles.js"
+ },
+ {
+  "id": "40dd79a4",
+  "k": "Moved to “{0}”",
+  "f": "web/js/components/myfiles.js"
+ },
+ {
   "id": "76cdb950",
   "k": "Move",
   "f": "web/js/components/myfiles.js"
@@ -10787,16 +10797,6 @@
  {
   "id": "06477e41",
   "k": "Also in {0}",
-  "f": "web/js/components/myfiles.js"
- },
- {
-  "id": "40dd79a4",
-  "k": "Moved to “{0}”",
-  "f": "web/js/components/myfiles.js"
- },
- {
-  "id": "93e83e8b",
-  "k": "Let go: into {0}",
   "f": "web/js/components/myfiles.js"
  },
  {
@@ -26095,6 +26095,16 @@
   "f": "web/js/game/livebattle-ui.js"
  },
  {
+  "id": "68485971",
+  "k": "Stand on your word for:",
+  "f": "web/js/game/livebattle-ui.js"
+ },
+ {
+  "id": "a7a902b2",
+  "k": "Stand on the meaning of:",
+  "f": "web/js/game/livebattle-ui.js"
+ },
+ {
   "id": "c308020b",
   "k": "Wild creature",
   "f": "web/js/game/livebattle-ui.js"
@@ -26150,6 +26160,11 @@
   "f": "web/js/game/livebattle-ui.js"
  },
  {
+  "id": "e2271050",
+  "k": "Walk, aim and use your moves together. Every right answer hits the boss. Step out of the red zones; if one catches you, a right answer takes half the hit. When the fog rolls in, stand on the right meaning. When the fog shields the boss, follow the gold arrow and light the word stones.",
+  "f": "web/js/game/livebattle-ui.js"
+ },
+ {
   "id": "265ba99f",
   "k": "Walk, aim and use your moves as in any battle. When either of you attacks, you both get a question: the first right answer wins.",
   "f": "web/js/game/livebattle-ui.js"
@@ -26190,6 +26205,16 @@
   "f": "web/js/game/livebattle-ui.js"
  },
  {
+  "id": "7f63e8d1",
+  "k": "Word stone",
+  "f": "web/js/game/livebattle-ui.js"
+ },
+ {
+  "id": "c969f4dc",
+  "k": "Dodge {0}: answer right for half the hit",
+  "f": "web/js/game/livebattle-ui.js"
+ },
+ {
   "id": "5ec797f3",
   "k": "Dodge {0}: answer before your rival",
   "f": "web/js/game/livebattle-ui.js"
@@ -26197,6 +26222,11 @@
  {
   "id": "3df57032",
   "k": "Your rival",
+  "f": "web/js/game/livebattle-ui.js"
+ },
+ {
+  "id": "535b7f87",
+  "k": "Light the stone",
   "f": "web/js/game/livebattle-ui.js"
  },
  {
@@ -26215,8 +26245,18 @@
   "f": "web/js/game/livebattle-ui.js"
  },
  {
+  "id": "d40743d3",
+  "k": "Answer right to light it.",
+  "f": "web/js/game/livebattle-ui.js"
+ },
+ {
   "id": "dd014910",
   "k": "Answer right to hit.",
+  "f": "web/js/game/livebattle-ui.js"
+ },
+ {
+  "id": "3967e010",
+  "k": "Answer right to take half the damage.",
   "f": "web/js/game/livebattle-ui.js"
  },
  {
@@ -26280,6 +26320,26 @@
   "f": "web/js/game/livebattle-ui.js"
  },
  {
+  "id": "872b8533",
+  "k": "The stone lights up!",
+  "f": "web/js/game/livebattle-ui.js"
+ },
+ {
+  "id": "7b6c5e37",
+  "k": "Too slow: try again in a moment",
+  "f": "web/js/game/livebattle-ui.js"
+ },
+ {
+  "id": "82d498cc",
+  "k": "Wrong answer: try again in a moment",
+  "f": "web/js/game/livebattle-ui.js"
+ },
+ {
+  "id": "d6897de8",
+  "k": "The boss",
+  "f": "web/js/game/livebattle-ui.js"
+ },
+ {
   "id": "6b0419a5",
   "k": "That word is now well known: +{0} XP",
   "f": "web/js/game/livebattle-ui.js"
@@ -26302,6 +26362,46 @@
  {
   "id": "ef0dcaec",
   "k": "Hint card!",
+  "f": "web/js/game/livebattle-ui.js"
+ },
+ {
+  "id": "ee6dd404",
+  "k": "The fog rolls in: stand on the right meaning!",
+  "f": "web/js/game/livebattle-ui.js"
+ },
+ {
+  "id": "17053653",
+  "k": "Right meaning: the fog passes you by",
+  "f": "web/js/game/livebattle-ui.js"
+ },
+ {
+  "id": "c9a4cc36",
+  "k": "Wrong patch",
+  "f": "web/js/game/livebattle-ui.js"
+ },
+ {
+  "id": "624b223c",
+  "k": "The fog shields {0}: light the word stones!",
+  "f": "web/js/game/livebattle-ui.js"
+ },
+ {
+  "id": "a8066022",
+  "k": "the boss",
+  "f": "web/js/game/livebattle-ui.js"
+ },
+ {
+  "id": "5c3765f0",
+  "k": "Stone lit!",
+  "f": "web/js/game/livebattle-ui.js"
+ },
+ {
+  "id": "5e09bcf7",
+  "k": "The shield breaks: {0} is stunned!",
+  "f": "web/js/game/livebattle-ui.js"
+ },
+ {
+  "id": "b5873c5c",
+  "k": "The fog shields it",
   "f": "web/js/game/livebattle-ui.js"
  },
  {
@@ -26375,6 +26475,21 @@
   "f": "web/js/game/livebattle-ui.js"
  },
  {
+  "id": "2c82e4ee",
+  "k": "Your team is out. Cheer the others on!",
+  "f": "web/js/game/livebattle-ui.js"
+ },
+ {
+  "id": "49163ada",
+  "k": "{0} left the raid",
+  "f": "web/js/game/livebattle-ui.js"
+ },
+ {
+  "id": "cc3dd7d0",
+  "k": "{0} is back",
+  "f": "web/js/game/livebattle-ui.js"
+ },
+ {
   "id": "84d298fc",
   "k": "Heavy {0}",
   "f": "web/js/game/livebattle-ui.js"
@@ -26437,6 +26552,16 @@
  {
   "id": "89a58a1b",
   "k": "Carry on",
+  "f": "web/js/game/livebattle-ui.js"
+ },
+ {
+  "id": "ab84eeaf",
+  "k": "Leave the raid?",
+  "f": "web/js/game/livebattle-ui.js"
+ },
+ {
+  "id": "44ce5b5d",
+  "k": "The others fight on without you. The answers you gave still count for your words.",
   "f": "web/js/game/livebattle-ui.js"
  },
  {
@@ -26505,6 +26630,16 @@
   "f": "web/js/game/livebattle-ui.js"
  },
  {
+  "id": "085410ea",
+  "k": "Raid won!",
+  "f": "web/js/game/livebattle-ui.js"
+ },
+ {
+  "id": "3006780a",
+  "k": "The boss got away",
+  "f": "web/js/game/livebattle-ui.js"
+ },
+ {
   "id": "e3a4b01e",
   "k": "You won!",
   "f": "web/js/game/livebattle-ui.js"
@@ -26520,8 +26655,23 @@
   "f": "web/js/game/livebattle-ui.js"
  },
  {
+  "id": "fa74591f",
+  "k": "{0} right",
+  "f": "web/js/game/livebattle-ui.js"
+ },
+ {
+  "id": "c9966a7c",
+  "k": "Waiting for the raid…",
+  "f": "web/js/game/livebattle-ui.js"
+ },
+ {
   "id": "f3bfb408",
   "k": "Waiting for {0}…",
+  "f": "web/js/game/livebattle-ui.js"
+ },
+ {
+  "id": "7f762733",
+  "k": "The connection to the raid was lost. Your answers still count for your words.",
   "f": "web/js/game/livebattle-ui.js"
  },
  {
@@ -27530,9 +27680,349 @@
   "f": "web/js/game/raid-ui.js"
  },
  {
+  "id": "cd93a55f",
+  "k": "How raids work",
+  "f": "web/js/game/raid-ui.js"
+ },
+ {
+  "id": "0ca29e00",
+  "k": "Raids are online: they open with Friends.",
+  "f": "web/js/game/raid-ui.js"
+ },
+ {
+  "id": "774b14a3",
+  "k": "Sign in to Friends first to join raids.",
+  "f": "web/js/game/raid-ui.js"
+ },
+ {
+  "id": "4436e066",
+  "k": "Claim the raid reward",
+  "f": "web/js/game/raid-ui.js"
+ },
+ {
+  "id": "4da67fac",
+  "k": "You beat {0} this week. Fight it again any time: right answers still earn battle XP.",
+  "f": "web/js/game/raid-ui.js"
+ },
+ {
+  "id": "70e70d34",
+  "k": "Beaten this week by: {0}",
+  "f": "web/js/game/raid-ui.js"
+ },
+ {
+  "id": "6f2b9eea",
+  "k": "{0} is gathering a raid on {1} ({2} of {3} in)",
+  "f": "web/js/game/raid-ui.js"
+ },
+ {
+  "id": "d3bc9081",
+  "k": "Gather a raid",
+  "f": "web/js/game/raid-ui.js"
+ },
+ {
+  "id": "22c74774",
+  "k": "Your friends and guild-mates who are online now can join: {0} to {1} players.",
+  "f": "web/js/game/raid-ui.js"
+ },
+ {
+  "id": "1867fad0",
+  "k": "Practice with helpers",
+  "f": "web/js/game/raid-ui.js"
+ },
+ {
+  "id": "21d30dbd",
+  "k": "Try the raid on this device with three computer-played helpers. Battle XP only: the week's reward needs a real raid.",
+  "f": "web/js/game/raid-ui.js"
+ },
+ {
+  "id": "1c471fab",
+  "k": "Helper {0}",
+  "f": "web/js/game/raid-ui.js"
+ },
+ {
+  "id": "126a580b",
+  "k": "Raid on {0}",
+  "f": "web/js/game/raid-ui.js"
+ },
+ {
+  "id": "089411c1",
+  "k": "Start when everyone is in, or wait: at {0} players it starts by itself.",
+  "f": "web/js/game/raid-ui.js"
+ },
+ {
+  "id": "84db054d",
+  "k": "Waiting for friends and guild-mates to join…",
+  "f": "web/js/game/raid-ui.js"
+ },
+ {
+  "id": "407526a2",
+  "k": "Waiting for the one who gathered it to start…",
+  "f": "web/js/game/raid-ui.js"
+ },
+ {
+  "id": "92a5e15e",
+  "k": "{0} of {1} players · {2} s left to gather",
+  "f": "web/js/game/raid-ui.js"
+ },
+ {
+  "id": "da23c756",
+  "k": "This raid was called off.",
+  "f": "web/js/game/raid-ui.js"
+ },
+ {
+  "id": "51780f3f",
+  "k": "At least two players are needed to start.",
+  "f": "web/js/game/raid-ui.js"
+ },
+ {
   "id": "aa6a3beb",
   "k": "Getting ready",
   "f": "web/js/game/raid-ui.js"
+ },
+ {
+  "id": "96f092e5",
+  "k": "Meeting the other players…",
+  "f": "web/js/game/raid-ui.js"
+ },
+ {
+  "id": "d7cfc3b9",
+  "k": "Someone in the raid has a different version of Tamkeen. Everyone needs the newest one.",
+  "f": "web/js/game/raid-ui.js"
+ },
+ {
+  "id": "7f7a6742",
+  "k": "Couldn't meet the other players. Nothing counts.",
+  "f": "web/js/game/raid-ui.js"
+ },
+ {
+  "id": "9d9423ad",
+  "k": "A raid is a live battle: {0} to {1} friends and guild-mates fight this week's boss together, each with their own creatures and their own words.",
+  "f": "web/js/game/raid-ui.js"
+ },
+ {
+  "id": "4b57012c",
+  "k": "Gather a raid and your friends and guild-mates who are online can join for {0} minutes. Start it once two or more are in; at {1} it starts by itself.",
+  "f": "web/js/game/raid-ui.js"
+ },
+ {
+  "id": "dfa926c8",
+  "k": "Every right answer powers a move at the boss. The boss's health grows with every player, so it lasts about as long for two as for eight.",
+  "f": "web/js/game/raid-ui.js"
+ },
+ {
+  "id": "3e64d5a2",
+  "k": "The boss marks where its attack will land in red first: step out of it. If it catches you, a right answer takes half the hit.",
+  "f": "web/js/game/raid-ui.js"
+ },
+ {
+  "id": "69bfac26",
+  "k": "Below half its health the boss gets angry: faster, with one more move of its own. Its moves are its own: no creature can ever learn them.",
+  "f": "web/js/game/raid-ui.js"
+ },
+ {
+  "id": "e75ce79f",
+  "k": "The questions are the words you learned this week. With fewer than {0} this week, your newest other words fill in.",
+  "f": "web/js/game/raid-ui.js"
+ },
+ {
+  "id": "b6288b88",
+  "k": "Now and then the fog rolls in: four patches appear round your creature with meanings on them. Stand on the right meaning of your word before the fog lands, or it hits you.",
+  "f": "web/js/game/raid-ui.js"
+ },
+ {
+  "id": "f71fe398",
+  "k": "At half its health the fog shields the boss: nothing hurts it. Follow the gold arrow to the word stones round it and answer a word at each. When all four are lit, the shield breaks and the boss is stunned for {0} seconds, taking extra damage.",
+  "f": "web/js/game/raid-ui.js"
+ },
+ {
+  "id": "c077c448",
+  "k": "If someone's connection drops, the boss loses their share of its health; back within 30 seconds, they rejoin.",
+  "f": "web/js/game/raid-ui.js"
+ },
+ {
+  "id": "e2d11279",
+  "k": "Beat the boss to earn the week's raid reward, once a week. Every raid gives battle XP for your right answers, as any battle does.",
+  "f": "web/js/game/raid-ui.js"
+ },
+ {
+  "id": "5333c365",
+  "k": "The Word Jar",
+  "f": "web/js/game/raid.js"
+ },
+ {
+  "id": "4db3c9bd",
+  "k": "The Hush",
+  "f": "web/js/game/raid.js"
+ },
+ {
+  "id": "e02840c1",
+  "k": "The Snuffer",
+  "f": "web/js/game/raid.js"
+ },
+ {
+  "id": "d4582921",
+  "k": "Rolling Fog",
+  "f": "web/js/game/raid.js"
+ },
+ {
+  "id": "49fb29b0",
+  "k": "Babble Wave",
+  "f": "web/js/game/raid.js"
+ },
+ {
+  "id": "bf5acfd0",
+  "k": "A ring of muddled words rolls out from The Forgetting. Step through its gap or stay far away.",
+  "f": "web/js/game/raid.js"
+ },
+ {
+  "id": "9b832260",
+  "k": "Garble Rain",
+  "f": "web/js/game/raid.js"
+ },
+ {
+  "id": "fb3a588c",
+  "k": "Garbled letters rain down in circles round everyone. Move off the circles.",
+  "f": "web/js/game/raid.js"
+ },
+ {
+  "id": "974ac690",
+  "k": "Fog Bank",
+  "f": "web/js/game/raid.js"
+ },
+ {
+  "id": "3c8b480b",
+  "k": "Banks of purple fog that slow whoever is in them.",
+  "f": "web/js/game/raid.js"
+ },
+ {
+  "id": "b107d71c",
+  "k": "Oblivion",
+  "f": "web/js/game/raid.js"
+ },
+ {
+  "id": "35db11cc",
+  "k": "The fog fills the whole arena except one clear spot. Get into the clear spot.",
+  "f": "web/js/game/raid.js"
+ },
+ {
+  "id": "ddbc5d1c",
+  "k": "Crackle",
+  "f": "web/js/game/raid.js"
+ },
+ {
+  "id": "20e533e5",
+  "k": "Lightning from the cracks strikes all over the arena. Find a gap.",
+  "f": "web/js/game/raid.js"
+ },
+ {
+  "id": "deed09d0",
+  "k": "Spilled Words",
+  "f": "web/js/game/raid.js"
+ },
+ {
+  "id": "ff61220c",
+  "k": "A stream of loose letters pours out in a line at one player. Leave the line.",
+  "f": "web/js/game/raid.js"
+ },
+ {
+  "id": "269713a7",
+  "k": "Lid Slam",
+  "f": "web/js/game/raid.js"
+ },
+ {
+  "id": "35da374d",
+  "k": "It hops and slams down on one player's spot. Get out from under the circle.",
+  "f": "web/js/game/raid.js"
+ },
+ {
+  "id": "26e99bc1",
+  "k": "Bottled Storm",
+  "f": "web/js/game/raid.js"
+ },
+ {
+  "id": "60e4a02c",
+  "k": "The lights go out and a ring of sparks rolls out. Stay close to the jar, inside the ring.",
+  "f": "web/js/game/raid.js"
+ },
+ {
+  "id": "b07c8b51",
+  "k": "Wing Gust",
+  "f": "web/js/game/raid.js"
+ },
+ {
+  "id": "8d327da3",
+  "k": "A fan of dry leaves blows out in front of it. Step out of the fan.",
+  "f": "web/js/game/raid.js"
+ },
+ {
+  "id": "06903560",
+  "k": "Moth Dust",
+  "f": "web/js/game/raid.js"
+ },
+ {
+  "id": "9f73eb95",
+  "k": "Clouds of dust that slow whoever is in them.",
+  "f": "web/js/game/raid.js"
+ },
+ {
+  "id": "999c157c",
+  "k": "Silent Swoop",
+  "f": "web/js/game/raid.js"
+ },
+ {
+  "id": "aecf9276",
+  "k": "It vanishes and lands on one player's spot. Move off the circle.",
+  "f": "web/js/game/raid.js"
+ },
+ {
+  "id": "5771980c",
+  "k": "Last Lullaby",
+  "f": "web/js/game/raid.js"
+ },
+ {
+  "id": "60f7c3bc",
+  "k": "Its wings sweep half round it. Keep ahead of the beam or get behind it.",
+  "f": "web/js/game/raid.js"
+ },
+ {
+  "id": "c0509433",
+  "k": "Smoke Breath",
+  "f": "web/js/game/raid.js"
+ },
+ {
+  "id": "3b93e2b2",
+  "k": "A cone of thick smoke in front of it. Step out of the cone.",
+  "f": "web/js/game/raid.js"
+ },
+ {
+  "id": "cebbf862",
+  "k": "Ember Spit",
+  "f": "web/js/game/raid.js"
+ },
+ {
+  "id": "1779fb21",
+  "k": "A glowing ember chases each player. Keep moving.",
+  "f": "web/js/game/raid.js"
+ },
+ {
+  "id": "a9e0e3ec",
+  "k": "Ash Fall",
+  "f": "web/js/game/raid.js"
+ },
+ {
+  "id": "9b028ea0",
+  "k": "Ash rains down in circles round everyone. Move off the circles.",
+  "f": "web/js/game/raid.js"
+ },
+ {
+  "id": "db7eea1a",
+  "k": "Flare",
+  "f": "web/js/game/raid.js"
+ },
+ {
+  "id": "5ecf9b0d",
+  "k": "The stolen lantern flame bursts out as a ring of fire. Step through its gap.",
+  "f": "web/js/game/raid.js"
  },
  {
   "id": "c21ef301",
@@ -35628,6 +36118,31 @@
   "id": "b0c6aade",
   "k": "Azure sent back something that isn't a score. Try again in a moment.",
   "f": "web/js/pronscore.js"
+ },
+ {
+  "id": "c296ff93",
+  "k": "Raids aren't switched on yet.",
+  "f": "web/js/raidsync.js"
+ },
+ {
+  "id": "82a39b1f",
+  "k": "That's enough raids for today. Try again tomorrow.",
+  "f": "web/js/raidsync.js"
+ },
+ {
+  "id": "6511e21d",
+  "k": "That raid has already started or ended.",
+  "f": "web/js/raidsync.js"
+ },
+ {
+  "id": "6229ac75",
+  "k": "That raid is full.",
+  "f": "web/js/raidsync.js"
+ },
+ {
+  "id": "3d90ed7d",
+  "k": "You can only join raids of your friends and guild-mates.",
+  "f": "web/js/raidsync.js"
  },
  {
   "id": "1040a68b",

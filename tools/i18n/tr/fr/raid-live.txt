@@ -1,0 +1,103 @@
+68485971 Placez-vous sur votre mot pour :
+a7a902b2 Placez-vous sur le sens de :
+e2271050 Déplacez-vous, visez et lancez vos attaques ensemble. Chaque bonne réponse touche le boss. Sortez des zones rouges ; si l'une d'elles vous atteint, une bonne réponse réduit le coup de moitié. Quand le brouillard arrive, placez-vous sur le bon sens. Quand le brouillard protège le boss, suivez la flèche dorée et allumez les pierres à mots.
+7f63e8d1 Pierre à mots
+c969f4dc Esquivez {0} : répondez juste pour ne subir que la moitié du coup
+535b7f87 Allumer la pierre
+d40743d3 Répondez juste pour l'allumer.
+3967e010 Répondez juste pour ne subir que la moitié des dégâts.
+872b8533 La pierre s'allume !
+7b6c5e37 Trop lent : réessayez dans un instant
+82d498cc Mauvaise réponse : réessayez dans un instant
+d6897de8 Le boss
+ee6dd404 Le brouillard arrive : placez-vous sur le bon sens !
+17053653 Bon sens : le brouillard vous épargne
+c9a4cc36 Mauvaise zone
+624b223c Le brouillard protège {0} : allumez les pierres à mots !
+a8066022 le boss
+5c3765f0 Pierre allumée !
+5e09bcf7 Le bouclier se brise : {0} est étourdi !
+b5873c5c Le brouillard le protège
+2c82e4ee Votre équipe est hors de combat. Encouragez les autres !
+49163ada {0} a quitté le raid
+cc3dd7d0 {0} est de retour
+ab84eeaf Quitter le raid ?
+44ce5b5d Les autres continuent le combat sans vous. Les réponses que vous avez données comptent toujours pour vos mots.
+085410ea Raid gagné !
+3006780a Le boss s'est échappé
+fa74591f {0} justes
+c9966a7c En attente du raid…
+7f762733 La connexion au raid a été perdue. Vos réponses comptent toujours pour vos mots.
+cd93a55f Comment fonctionnent les raids
+0ca29e00 Les raids se jouent en ligne : ils s'ouvrent avec Amis.
+774b14a3 Connectez-vous d'abord à Amis pour rejoindre des raids.
+4436e066 Récupérer la récompense du raid
+4da67fac Vous avez battu {0} cette semaine. Affrontez-le à nouveau quand vous voulez : les bonnes réponses rapportent toujours de l'XP de combat.
+70e70d34 Battu cette semaine par : {0}
+6f2b9eea {0} rassemble un raid contre {1} ({2} sur {3} présents)
+d3bc9081 Rassembler un raid
+22c74774 Vos amis et les membres de votre guilde en ligne en ce moment peuvent rejoindre : de {0} à {1} joueurs.
+1867fad0 S'entraîner avec des alliés
+21d30dbd Essayez le raid sur cet appareil avec trois alliés joués par l'ordinateur. XP de combat seulement : la récompense de la semaine demande un vrai raid.
+1c471fab Allié {0}
+126a580b Raid contre {0}
+089411c1 Lancez quand tout le monde est là, ou attendez : à {0} joueurs, il démarre tout seul.
+84db054d En attente de vos amis et des membres de votre guilde…
+407526a2 En attente du lancement par celui qui l'a rassemblé…
+92a5e15e {0} sur {1} joueurs · encore {2} s pour rassembler
+da23c756 Ce raid a été annulé.
+51780f3f Il faut au moins deux joueurs pour commencer.
+96f092e5 Connexion avec les autres joueurs…
+d7cfc3b9 Quelqu'un dans le raid a une autre version de Tamkeen. Tout le monde a besoin de la plus récente.
+7f7a6742 Impossible de rejoindre les autres joueurs. Rien ne compte.
+9d9423ad Un raid est un combat en direct : de {0} à {1} amis et membres de votre guilde affrontent ensemble le boss de la semaine, chacun avec ses propres créatures et ses propres mots.
+4b57012c Rassemblez un raid, et vos amis et les membres de votre guilde en ligne peuvent le rejoindre pendant {0} minutes. Lancez-le dès que deux joueurs ou plus sont là ; à {1}, il démarre tout seul.
+dfa926c8 Chaque bonne réponse lance une attaque sur le boss. La santé du boss augmente avec chaque joueur : il tient donc à peu près aussi longtemps à deux qu'à huit.
+3e64d5a2 Le boss marque d'abord en rouge l'endroit où son attaque va tomber : sortez-en. S'il vous atteint, une bonne réponse réduit le coup de moitié.
+69bfac26 Sous la moitié de sa santé, le boss se met en colère : il devient plus rapide et gagne une attaque de plus. Ses attaques n'appartiennent qu'à lui : aucune créature ne pourra jamais les apprendre.
+e75ce79f Les questions portent sur les mots appris cette semaine. Si vous en avez moins de {0} cette semaine, vos autres mots les plus récents complètent.
+b6288b88 De temps en temps, le brouillard arrive : quatre zones apparaissent autour de votre créature, avec des sens écrits dessus. Placez-vous sur le bon sens de votre mot avant que le brouillard ne tombe, sinon il vous frappe.
+f71fe398 À la moitié de sa santé, le brouillard protège le boss : rien ne le blesse. Suivez la flèche dorée jusqu'aux pierres à mots qui l'entourent et répondez à un mot à chacune. Quand les quatre sont allumées, le bouclier se brise et le boss est étourdi pendant {0} secondes, en subissant plus de dégâts.
+c077c448 Si la connexion d'un joueur coupe, le boss perd sa part de santé ; s'il revient dans les 30 secondes, il rejoint le combat.
+e2d11279 Battez le boss pour gagner la récompense de raid de la semaine, une fois par semaine. Chaque raid rapporte de l'XP de combat pour vos bonnes réponses, comme tout combat.
+5333c365 Le Bocal à mots
+4db3c9bd Le Silence
+e02840c1 L'Éteignoir
+d4582921 Brouillard déferlant
+49fb29b0 Vague de charabia
+bf5acfd0 Un anneau de mots embrouillés part de l'Oubli. Passez par sa brèche ou restez bien à l'écart.
+9b832260 Averse de galimatias
+fb3a588c Des lettres embrouillées tombent en cercles autour de chacun. Sortez des cercles.
+974ac690 Banc de brouillard
+3c8b480b Des bancs de brouillard violet qui ralentissent tous ceux qui s'y trouvent.
+b107d71c Néant
+35db11cc Le brouillard remplit toute l'arène sauf un endroit dégagé. Allez dans l'endroit dégagé.
+ddbc5d1c Crépitement
+20e533e5 Des éclairs jaillissent des fissures partout dans l'arène. Trouvez un passage.
+deed09d0 Mots renversés
+ff61220c Un flot de lettres en vrac se déverse en ligne vers un joueur. Sortez de la ligne.
+269713a7 Coup de couvercle
+35da374d Il bondit et s'écrase sur l'emplacement d'un joueur. Sortez du cercle.
+26e99bc1 Tempête en bocal
+60e4a02c Les lumières s'éteignent et un anneau d'étincelles se déploie. Restez près du bocal, à l'intérieur de l'anneau.
+b07c8b51 Rafale d'ailes
+8d327da3 Un éventail de feuilles mortes souffle devant lui. Sortez de l'éventail.
+06903560 Poudre de phalène
+9f73eb95 Des nuages de poussière qui ralentissent tous ceux qui s'y trouvent.
+999c157c Piqué silencieux
+aecf9276 Il disparaît et atterrit sur l'emplacement d'un joueur. Sortez du cercle.
+5771980c Dernière berceuse
+60f7c3bc Ses ailes balaient un demi-cercle autour de lui. Gardez de l'avance sur le rayon ou passez derrière lui.
+c0509433 Souffle de fumée
+3b93e2b2 Un cône de fumée épaisse devant lui. Sortez du cône.
+cebbf862 Crachat de braise
+1779fb21 Une braise ardente poursuit chaque joueur. Continuez de bouger.
+a9e0e3ec Pluie de cendres
+9b028ea0 Des cendres tombent en cercles autour de chacun. Sortez des cercles.
+db7eea1a Embrasement
+5ecf9b0d La flamme de lanterne volée jaillit en un anneau de feu. Passez par sa brèche.
+c296ff93 Les raids ne sont pas encore activés.
+82a39b1f Assez de raids pour aujourd'hui. Réessayez demain.
+6511e21d Ce raid a déjà commencé ou est terminé.
+6229ac75 Ce raid est complet.
+3d90ed7d Vous ne pouvez rejoindre que les raids de vos amis et des membres de votre guilde.

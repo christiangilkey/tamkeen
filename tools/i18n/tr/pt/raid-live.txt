@@ -1,0 +1,103 @@
+68485971 Fique sobre a palavra que significa:
+a7a902b2 Fique sobre o significado de:
+e2271050 Ande, mire e use seus golpes junto com os outros. Cada resposta certa acerta o chefe. Saia das zonas vermelhas; se uma pegar você, uma resposta certa reduz o golpe pela metade. Quando a névoa chegar, fique sobre o significado certo. Quando a névoa proteger o chefe, siga a seta dourada e acenda as pedras de palavras.
+7f63e8d1 Pedra de palavras
+c969f4dc Desvie de {0}: responda certo e receba metade do golpe
+535b7f87 Acenda a pedra
+d40743d3 Responda certo para acendê-la.
+3967e010 Responda certo para receber metade do dano.
+872b8533 A pedra se acende!
+7b6c5e37 Devagar demais: tente de novo em um instante
+82d498cc Resposta errada: tente de novo em um instante
+d6897de8 O chefe
+ee6dd404 A névoa está chegando: fique sobre o significado certo!
+17053653 Significado certo: a névoa passa longe de você
+c9a4cc36 Lugar errado
+624b223c A névoa protege {0}: acenda as pedras de palavras!
+a8066022 o chefe
+5c3765f0 Pedra acesa!
+5e09bcf7 O escudo se quebra: {0} fica atordoado!
+b5873c5c A névoa o protege
+2c82e4ee Sua equipe está fora de combate. Torça pelos outros!
+49163ada {0} saiu do raide
+cc3dd7d0 {0} voltou
+ab84eeaf Sair do raide?
+44ce5b5d Os outros continuam lutando sem você. As respostas que você deu continuam valendo para suas palavras.
+085410ea Raide vencido!
+3006780a O chefe escapou
+fa74591f {0} certas
+c9966a7c Esperando o raide…
+7f762733 A conexão com o raide caiu. Suas respostas continuam valendo para suas palavras.
+cd93a55f Como funcionam os raides
+0ca29e00 Os raides são online: eles abrem com Amigos.
+774b14a3 Entre em Amigos primeiro para participar de raides.
+4436e066 Resgatar a recompensa do raide
+4da67fac Você venceu {0} esta semana. Lute de novo quando quiser: respostas certas continuam dando XP de batalha.
+70e70d34 Vencido esta semana por: {0}
+6f2b9eea {0} está reunindo um raide contra {1} ({2} de {3} dentro)
+d3bc9081 Reunir um raide
+22c74774 Seus amigos e colegas de guilda que estão online agora podem entrar: de {0} a {1} jogadores.
+1867fad0 Treinar com ajudantes
+21d30dbd Teste o raide neste dispositivo com três ajudantes controlados pelo computador. Só XP de batalha: a recompensa da semana exige um raide de verdade.
+1c471fab Ajudante {0}
+126a580b Raide contra {0}
+089411c1 Comece quando todos tiverem entrado, ou espere: com {0} jogadores ele começa sozinho.
+84db054d Esperando amigos e colegas de guilda entrarem…
+407526a2 Esperando quem reuniu o raide começar…
+92a5e15e {0} de {1} jogadores · {2} s restantes para reunir
+da23c756 Este raide foi cancelado.
+51780f3f São necessários pelo menos dois jogadores para começar.
+96f092e5 Encontrando os outros jogadores…
+d7cfc3b9 Alguém no raide tem outra versão do Tamkeen. Todos precisam da mais nova.
+7f7a6742 Não foi possível encontrar os outros jogadores. Nada conta.
+9d9423ad Um raide é uma batalha em tempo real: de {0} a {1} amigos e colegas de guilda enfrentam juntos o chefe da semana, cada um com suas próprias criaturas e suas próprias palavras.
+4b57012c Reúna um raide e seus amigos e colegas de guilda que estiverem online podem entrar durante {0} minutos. Comece quando houver dois ou mais dentro; com {1} ele começa sozinho.
+dfa926c8 Cada resposta certa dispara um golpe contra o chefe. A saúde do chefe aumenta com cada jogador, então ele dura mais ou menos o mesmo com dois ou com oito.
+3e64d5a2 O chefe marca primeiro em vermelho onde o ataque vai cair: saia dali. Se ele pegar você, uma resposta certa reduz o golpe pela metade.
+69bfac26 Abaixo da metade da saúde, o chefe fica furioso: mais rápido e com mais um golpe próprio. Os golpes dele são só dele: nenhuma criatura jamais pode aprendê-los.
+e75ce79f As perguntas são as palavras que você aprendeu esta semana. Se forem menos de {0} esta semana, suas outras palavras mais recentes completam.
+b6288b88 De vez em quando a névoa chega: quatro áreas aparecem em volta da sua criatura, com significados. Fique sobre o significado certo da sua palavra antes de a névoa cair, ou ela acerta você.
+f71fe398 Na metade da saúde, a névoa protege o chefe: nada o fere. Siga a seta dourada até as pedras de palavras em volta dele e responda uma palavra em cada uma. Quando as quatro estiverem acesas, o escudo se quebra e o chefe fica atordoado por {0} segundos, recebendo dano extra.
+c077c448 Se a conexão de alguém cair, o chefe perde a parte da saúde dessa pessoa; se ela voltar em até 30 segundos, entra de novo.
+e2d11279 Vença o chefe para ganhar a recompensa de raide da semana, uma vez por semana. Todo raide dá XP de batalha pelas suas respostas certas, como qualquer batalha.
+5333c365 O Pote de Palavras
+4db3c9bd O Silêncio
+e02840c1 O Apaga-Velas
+d4582921 Névoa Rolante
+49fb29b0 Onda de Tagarelice
+bf5acfd0 Um anel de palavras embaralhadas sai do Esquecimento. Passe pela abertura ou fique bem longe.
+9b832260 Chuva Embaralhada
+fb3a588c Letras embaralhadas chovem em círculos em volta de todos. Saia dos círculos.
+974ac690 Banco de Névoa
+3c8b480b Bancos de névoa roxa que deixam lento quem estiver dentro.
+b107d71c Olvido
+35db11cc A névoa enche a arena inteira, menos um ponto limpo. Entre no ponto limpo.
+ddbc5d1c Estalido
+20e533e5 Raios saem das rachaduras e caem por toda a arena. Encontre uma brecha.
+deed09d0 Palavras Derramadas
+ff61220c Um jato de letras soltas sai em linha na direção de um jogador. Saia da linha.
+269713a7 Golpe de Tampa
+35da374d Ele pula e cai com tudo no lugar de um jogador. Saia de baixo do círculo.
+26e99bc1 Tempestade Engarrafada
+60e4a02c As luzes se apagam e um anel de faíscas se espalha. Fique perto do pote, dentro do anel.
+b07c8b51 Rajada de Asas
+8d327da3 Um leque de folhas secas sopra à frente dele. Saia do leque.
+06903560 Pó de Mariposa
+9f73eb95 Nuvens de pó que deixam lento quem estiver dentro.
+999c157c Mergulho Silencioso
+aecf9276 Ele some e cai no lugar de um jogador. Saia do círculo.
+5771980c Última Canção de Ninar
+60f7c3bc As asas varrem meia volta em torno dele. Fique à frente da varredura ou vá para trás dela.
+c0509433 Sopro de Fumaça
+3b93e2b2 Um cone de fumaça espessa à frente dele. Saia do cone.
+cebbf862 Cuspe de Brasa
+1779fb21 Uma brasa incandescente persegue cada jogador. Não pare de se mover.
+a9e0e3ec Chuva de Cinzas
+9b028ea0 Cinzas chovem em círculos em volta de todos. Saia dos círculos.
+db7eea1a Labareda
+5ecf9b0d A chama roubada da lanterna explode num anel de fogo. Passe pela abertura.
+c296ff93 Os raides ainda não estão ativados.
+82a39b1f Chega de raides por hoje. Tente de novo amanhã.
+6511e21d Esse raide já começou ou terminou.
+6229ac75 Esse raide está cheio.
+3d90ed7d Você só pode entrar em raides dos seus amigos e colegas de guilda.
