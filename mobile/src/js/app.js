@@ -47,7 +47,7 @@ import { refreshButton } from "./components/refreshbutton.js";
 import { mountHelpButton } from "./components/helpbutton.js";
 import { fitTopBar } from "./game/xpbadge.js";
 import { offerFix } from "./components/fixit.js";
-import { placeToast } from "./toaster.js";
+import { placeToast, toastMs } from "./toaster.js";
 import { closeTopBox, startGamepad } from "./gamepad.js";
 import { newUid, toSrt, toTxt, toVtt, vocabAnki, vocabCsv } from "./shared-logic.js";
 import { voiceTimes } from "./cardvoice.js";
@@ -211,7 +211,7 @@ export function emit(event, data) {
 export function toast(message, { error = false, action, timeout = 4000, fix = true } = {}) {
   if (fix && !action && offerFix(message)) return h(`<div class="toast"></div>`); // (not on screen)
   return placeToast(document.getElementById("toasts"), message, {
-    error, ms: error ? timeout * 2 : timeout,
+    error, ms: toastMs({ error, action, timeout }),
     build: () => {
       const el = h(`<div class="toast${error ? " error" : ""}"><span></span></div>`);
       el.firstChild.textContent = message;

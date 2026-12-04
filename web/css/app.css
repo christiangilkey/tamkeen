@@ -488,8 +488,8 @@ label.check input { margin-top: var(--s-4); }
    380px (or the window less its margins), the words wrapping. Only the messages take clicks. */
 .toasts { position: fixed; bottom: 16px; right: 16px; left: 16px; display: flex; flex-direction: column; align-items: flex-end; gap: var(--s-8); z-index: 50; pointer-events: none; }
 .toast {
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--plum-900); /* the brand purple, both themes (the owner, 2026-12-04: "our brand's purple color, not white") */
+  color: var(--plum-ink);
   padding: var(--s-12) var(--s-16);
   border-radius: var(--r-s);
   box-shadow: var(--shadow-float);

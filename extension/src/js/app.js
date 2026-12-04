@@ -7,7 +7,7 @@
 import { kv, saveSettingsPatch, settings } from "./store.js";
 import { SEEN_KEY, UNSEEN_KEY, cleanSeenItem, seenHere, seenKey } from "./extbridge.js";
 import { lexiconData, lexiconDownload, lexiconRemove, lexiconStatus } from "./lexicon-store.js";
-import { placeToast } from "./toaster.js";
+import { placeToast, toastMs } from "./toaster.js";
 
 export const platform = "extension";
 export const state = { status: { settings } };
@@ -74,7 +74,7 @@ export function h(html) {
 export function toast(message, { error = false, timeout = 4000 } = {}) {
   const box = document.getElementById("toasts");
   if (!box) return;
-  placeToast(box, message, { error, ms: error ? timeout * 2 : timeout, build: () => {
+  placeToast(box, message, { error, ms: toastMs({ error, timeout }), build: () => {
     const el = h(`<div class="toast${error ? " error" : ""}"><span></span></div>`);
     el.firstChild.textContent = message;
     return el;

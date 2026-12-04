@@ -7,6 +7,20 @@
 
 export const MAX_TOASTS = 3;
 
+/** How long a plain message stays: 1 second (the owner, 2026-12-04: "These white pop-up bars should only
+ * show up for 1 second"). */
+export const PLAIN_MS = 1000;
+
+/**
+ * How long a message stays, for every shell's toast(). A plain message: PLAIN_MS, whatever its caller
+ * asked for. One with a button (Undo, Open, Paste back) keeps its caller's time, so there is time to press
+ * it; an error stays twice that, so there is time to read what went wrong.
+ */
+export function toastMs({ error = false, action = null, timeout = 5000 } = {}) {
+  if (error) return timeout * 2;
+  return action ? timeout : PLAIN_MS;
+}
+
 /** Take a message off the screen, with its timer. */
 function drop(el, timers) {
   if (el.tkTimer) timers.clearTimeout(el.tkTimer);
