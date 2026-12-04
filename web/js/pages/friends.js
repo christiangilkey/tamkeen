@@ -23,7 +23,7 @@ import { fireHtml } from "../review/fire.js";
 import { firstVisitTour } from "../components/tour.js";
 import { moreButton } from "../components/safetyui.js";
 import { dropZone } from "../filedrop.js";
-import { classTabShown, invitesCount, noticeInvites } from "../dliclass.js";
+import { classPartShown, invitesCount, noticeInvites } from "../dliclass.js";
 
 // Remembered between sessions, per device: which part is showing, and whether my profile is folded.
 const SEGMENT = "friends:segment";
@@ -65,7 +65,7 @@ export async function render(view, { tab = "" } = {}) {
   // DLI students and teachers have one more part, Class (pages/class.js; prototype "class_tab"): the owner,
   // 2026-11-25, "The class tab should be a tab inside the Friends tab". Everyone else sees Friends as before.
   // The old address #/class opens Friends on it (`tab`: the app's routes).
-  const withClass = classTabShown();
+  const withClass = classPartShown(); // (prototype "class_start": everyone signed in, to type a class code)
   const SEGMENTS = withClass ? [...BASE_SEGMENTS, ["class", "Class"]] : BASE_SEGMENTS;
   let segment = tab === "class" && withClass ? "class" : remembered(SEGMENT, "feed");
   if (!SEGMENTS.some(([id]) => id === segment)) segment = "feed";
@@ -77,7 +77,7 @@ export async function render(view, { tab = "" } = {}) {
   // invitation that is waiting gets its number on the Class button at the next redraw.)
   noticeInvites().then((n) => {
     if (disposed) return;
-    if (!withClass && classTabShown()) window.dispatchEvent(new HashChangeEvent("hashchange")); // (draw the page again, with Class)
+    if (!withClass && classPartShown()) window.dispatchEvent(new HashChangeEvent("hashchange")); // (draw the page again, with Class)
     else if (n && withClass) load();
   }).catch(() => {});
   function showClass(pane) {

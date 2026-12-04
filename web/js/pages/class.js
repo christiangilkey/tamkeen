@@ -7,6 +7,10 @@
 //   A teacher sees: their classes, "Students and progress" (the class box of components/dliteach.js), a box to
 //     invite a student by username, the invitations still waiting, the same list of people, and what was sent,
 //     each with Remove. Sending is the paper-airplane button on any player or Library row ("Class: …").
+// With prototype "class_start" (supabase/v24-dli-class-content.sql; the owner's answers, 2026-12-03/04): anyone
+// signed in gets this part and joins a class by typing its code and agreeing to what is shared, in one step (6 A);
+// each class a teacher has gets a "Start class" button showing its code large for the room (8 B); New class asks the
+// class's DLI language, which students who join take (43 B); inviting by username moves under a small link (5 A).
 // Usernames only, never a real name. Shared by the computer, the phones and the web app.
 
 import { h, toast } from "../app.js";
@@ -15,10 +19,11 @@ import { icon } from "../icons.js";
 import * as cls from "../dliclass.js";
 import { MEDIA_KINDS, acceptMedia, openMedia } from "../components/sendmedia.js";
 import { gunzipText } from "../sharetext.js";
-import { codeBox, dayLabel } from "../components/dlishare.js";
-import { openClass } from "../components/dliteach.js";
+import { SHARE_TEXT, codeBox, codeProblem, dayLabel } from "../components/dlishare.js";
+import { askClassLanguage, openClass } from "../components/dliteach.js";
 import { feature } from "../prototype.js";
-import { askName, confirmBox } from "../components/modal.js";
+import { askName, confirmBox, openModal } from "../components/modal.js";
+import * as social from "../social.js";
 
 const PICK_KEY = "tamkeenClassPick"; // the class last looked at, on this device
 const LEVEL_NAMES = { active: "Active", some: "Some", little: "A little", stopped: "Stopped", none: "Not started" };
@@ -59,30 +64,122 @@ export async function render(view) {
     me = r.me;
     const teacher = !!(me.teacher || me.owner);
     if (!me.student && !teacher) {
+      if (feature("class_start")) { body.append(joinCard()); return; } // (anyone signed in: type the code, decision 6 A)
       body.append(note(t("The Class tab is for DLI students and teachers. Set that up under Settings → DLI students."), { href: "#/settings?s=dli", label: t("Open DLI students") }));
       return;
     }
     if (me.student) await invitations();
     if (!alive) return;
     if (!me.classes.length) {
-      body.append(note(teacher ? t("You have no classes yet. Make one, then invite your students or give them its code.")
+      if (feature("class_start") && !teacher) body.append(joinCard());
+      else body.append(note(teacher ? t("You have no classes yet. Make one, then invite your students or give them its code.")
         : t("You aren't in a class yet. Your teacher can invite you by your username, or give you a class code to type under Settings → DLI students.")));
     } else {
       const kept = read(PICK_KEY);
       const picked = me.classes.find((c) => `${c.role}:${c.id}` === kept) || me.classes[0];
       if (me.classes.length > 1) body.append(picker(picked));
       body.append(classPart(picked));
+      if (feature("class_start") && me.student) body.append(joinCard({ another: true }));
     }
     if (teacher) {
       const add = h(`<div class="set-actions cls-new"><button type="button">New class</button></div>`);
       add.querySelector("button").onclick = async () => {
         const title = (await askName(t("Name the class"), t("Class name"), { ok: t("Make the class") })).slice(0, cls.CLASS_NAME_MAX);
         if (!title) return;
-        try { const made = await cls.createClass(title); if (made) write(PICK_KEY, `teacher:${made.id}`); } catch (e) { toast(e.message, { error: true }); }
+        const language = feature("class_start") ? await askClassLanguage() : ""; // (decision 43 B)
+        if (feature("class_start") && !language) return;
+        try { const made = await cls.createClass(title, language); if (made) write(PICK_KEY, `teacher:${made.id}`); } catch (e) { toast(e.message, { error: true }); }
         if (alive) load();
       };
       body.append(add);
     }
+  }
+
+  /** "Join a class" (prototype "class_start"): the class code, then, for someone not sharing yet, the screen that
+   *  lists what is shared, and they are in (dli_join_class does both at once). `another`: already in a class. */
+  function joinCard({ another = false } = {}) {
+    const card = h(`<div class="card stack cls-card cls-join"><h2></h2><p class="muted"></p><div class="cls-join-box"></div></div>`);
+    card.querySelector("h2").textContent = another ? t("Join another class") : t("Join a class");
+    card.querySelector("p").textContent = t("Type the class code your teacher gives you.");
+    const box = card.querySelector(".cls-join-box");
+    function codeStep() {
+      box.innerHTML = "";
+      box.append(codeBox({ label: t("Class code"), placeholder: "ABC-DEF", button: t("Join"), go: async (code) => {
+        if (cls.joined()) return join(code); // (sharing already: straight in)
+        agreeStep(code);
+        return true;
+      } }));
+    }
+    async function join(code, language = "") {
+      const r = await cls.joinClass(code, language);
+      if (r.status === "need_language") {
+        const picked = await askClassLanguage();
+        if (!picked) return false;
+        return join(code, picked);
+      }
+      if (r.status === "joined") {
+        write(PICK_KEY, `student:${r.id}`);
+        toast(t("You're in {0}.", r.name));
+        cls.reportWeeks({ force: true });
+        if (alive) load();
+        return true;
+      }
+      toast(codeProblem(r.status) || t("That code isn't right. Check it and try again."), { error: true });
+      codeStep();
+      return false;
+    }
+    async function agreeStep(code) {
+      let profile = null;
+      try { profile = await social.myProfile(); } catch { /* asked for below */ }
+      if (!alive) return;
+      const has = !!(profile && profile.username);
+      box.innerHTML = "";
+      const form = h(`<form class="stack cls-agree-join">
+        <div class="cls-uname"><p><label for="cls-uname"><strong>Choose a username</strong></label></p>
+          <p class="small muted">Your teachers see you by it. Pick a nickname, not your real name.</p>
+          <input type="text" id="cls-uname" maxlength="20" autocomplete="off" autocapitalize="none" spellcheck="false" translate="no" placeholder="e.g. layla_learns"></div>
+        <p class="small muted cls-as"></p>
+        <div class="dls-terms">${SHARE_TEXT}</div>
+        <p class="small cls-bad" role="alert" hidden></p>
+        <div class="set-actions"><button type="submit" class="primary">Agree and join</button><button type="button" class="link">Not now</button></div>
+      </form>`);
+      const input = form.querySelector("input");
+      const wrong = form.querySelector(".cls-bad");
+      const button = form.querySelector("button[type=submit]");
+      form.querySelector(".cls-uname").hidden = has;
+      form.querySelector(".cls-as").hidden = !has;
+      if (has) form.querySelector(".cls-as").textContent = t("Your teachers will see you as {0}. You can change your username in Settings → Account & sync.", profile.username);
+      form.querySelector("button.link").onclick = codeStep;
+      input.oninput = () => { wrong.hidden = true; };
+      form.onsubmit = async (e) => {
+        e.preventDefault();
+        const name = input.value.trim();
+        if (!has) {
+          const problem = social.checkUsername(name);
+          if (problem) { wrong.textContent = name ? problem : t("Choose a username first."); wrong.hidden = false; input.focus(); return; }
+        }
+        button.disabled = true;
+        try {
+          if (!has) await social.setUsername(name);
+          await join(code);
+        } catch (err) { wrong.textContent = err.message; wrong.hidden = false; }
+        button.disabled = false;
+      };
+      box.append(form);
+      (has ? button : input).focus();
+    }
+    codeStep();
+    return card;
+  }
+
+  /** "Start class" (prototype "class_start", decision 8 B): the class's code, large, for the room. */
+  function startClass(c) {
+    const m = openModal({ title: c.name, wide: true, cls: "cls-start-back" });
+    const big = h(`<div class="cls-start"><p class="muted"></p><p class="cls-bigcode" translate="no"></p><p class="muted cls-how"></p></div>`);
+    big.querySelector("p").textContent = t("Class code");
+    big.querySelector(".cls-bigcode").textContent = cls.spaced(c.code);
+    big.querySelector(".cls-how").textContent = t("In Tamkeen, open Friends → Class and type this code.");
+    m.body.append(big);
   }
 
   /** Invitations waiting for me. */
@@ -167,8 +264,16 @@ export async function render(view) {
   function teacherTools(el, c) {
     const row = h(`<div class="set-actions"><button type="button" class="primary">Students and progress</button></div>`);
     row.querySelector("button").onclick = () => openClass(c, { changed: () => { if (alive) load(); } });
+    const starting = feature("class_start");
+    if (starting) {
+      const start = h(`<button type="button" class="primary cls-startbtn">Start class</button>`);
+      start.onclick = () => startClass(c);
+      row.prepend(start);
+      row.lastElementChild.className = "";
+    }
     const code = h(`<p class="small muted"></p>`);
-    code.textContent = t("Class code {0}: students can also type it under Settings → DLI students.", cls.spaced(c.code));
+    code.textContent = starting ? t("Class code {0}: students type it under Friends → Class.", cls.spaced(c.code))
+      : t("Class code {0}: students can also type it under Settings → DLI students.", cls.spaced(c.code));
     const waiting = h(`<div class="dls-list cls-waiting" hidden></div>`);
     async function pending() {
       let list = [];
@@ -211,7 +316,14 @@ export async function render(view) {
     input.style.textTransform = "none"; // (a username, not a code)
     input.style.letterSpacing = "0";
     input.setAttribute("autocapitalize", "none");
-    el.append(row, h(`<h3>Invite a student</h3>`), invite, result, code, waiting);
+    if (starting) {
+      // (decision 5 A: the code is the main way in; inviting by username stays, under a small link)
+      const more = h(`<div class="cls-invite-more" hidden></div>`);
+      more.append(h(`<h3>Invite a student</h3>`), invite, result);
+      const link = h(`<div class="set-actions"><button type="button" class="link">Invite by username instead</button></div>`);
+      link.querySelector("button").onclick = () => { more.hidden = false; link.hidden = true; input.focus(); };
+      el.append(row, code, link, more, waiting);
+    } else el.append(row, h(`<h3>Invite a student</h3>`), invite, result, code, waiting);
     pending();
   }
 
@@ -339,6 +451,18 @@ if (typeof document !== "undefined" && !document.getElementById("cls-css")) {
     .cls-invite { text-align: center; }
     .cls-result { margin: 0; }
     .cls-result.cls-bad { color: var(--danger); }
+    .cls-join { text-align: center; }
+    .cls-join .dls-code { justify-content: center; }
+    .cls-agree-join { text-align: left; gap: var(--s-12); }
+    .cls-agree-join .set-actions { justify-content: center; }
+    .cls-agree-join .cls-bad { color: var(--danger); margin: 0; }
+    .cls-invite-more[hidden] { display: none; }
+    .cls-invite-more { display: flex; flex-direction: column; gap: var(--s-12); }
+    .cls-start { display: flex; flex-direction: column; align-items: center; gap: var(--s-12); text-align: center; padding: var(--s-16) 0 var(--s-24); }
+    .cls-start p { margin: 0; }
+    .cls-bigcode { font-size: var(--fs-48); font-weight: 700; letter-spacing: 0.08em; line-height: var(--lh-head); color: var(--ink); }
+    @media (min-width: 700px) { .cls-bigcode { font-size: calc(var(--fs-48) * 2); } } /* (read across a classroom) */
+    .cls-agree-join .dls-terms { border: 0; background: none; padding: 0; } /* (no box inside the card) */
   `;
   document.head.append(style);
 }

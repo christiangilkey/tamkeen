@@ -7154,6 +7154,12 @@ Owner's choice (main chat): "16+ for online features everywhere" (COPPA is under
   Supabase, also needed for privacy law; see the legal/security work), and the privacy policy's wording on ages.
 - Tests: tests/js/agegate.test.mjs. Checked in the phone build (mobile-preview, fresh state, no sign-in): the question,
   a 2013 birth → "opens April 2029", asked once; under 16 and not-asked blocked before anything goes online.
+- **The one exception, the owner's own choice (2026-12-03, Class decision 31 B): class guests.** Someone without an
+  account who opens a teacher's class link goes straight into that classroom with no sign-in, no popups and **no age
+  question**, and no teacher vouches for their age either. He was told plainly that under-16s could join this way and
+  chose it. Don't add an age check to the guest path or treat it as a bug. Guests stay limited (a random "Guest Falcon 12"
+  name, that class only: no friends, messages or anything else online; 60 a class, 20 new an hour). Not built yet: see
+  "The Class tab shares content in stages" at the end.
 
 ## Game safety: friends' data checked, no XP for YouTube watch time (2026-11-06, helper of the main chat)
 **1. Stored XSS through a friend's team (security review H2, M11).** A friend writes their own `game_profiles` row,
@@ -12238,3 +12244,32 @@ stones go; built as my picks A).
   the boss moves' own effects (today: the red zones and the element's burst as they land); two real devices and real
   phone networks; the "Join the raid" notice outside the raid block (today: raids being gathered show in the block,
   which Home refreshes when shown); the new strings aren't in tools/i18n yet (extract at release).
+
+## The Class tab shares content in stages; Start class; joining by code (2026-12-04, "Classroom: class battles" chat; prototype `class_start`, NOT released)
+
+The owner's words (2026-12-03): "the purpose of the class tab will be the teacher sharing content with students which
+the teachers first mark up, fix transcripts, put important notes, share word folders and then mark them as viewable for
+the whole class. The class will then be able to view what the teacher sent in an assessment mode (no clickable popup
+dictionary or transcript until the teacher marks the content as read for review) there will still be a clickable save
+for later button". His answers to 43 decision pictures are in the side-session notes, `class-battles/ANSWERS.md`.
+(The 8-player battles went to the raid chat: "the huge battles will replace the current raid battles".)
+
+- **Built (behind `class_start`)**: anyone signed in gets Friends → Class (`dliclass.js classPartShown`) and joins by
+  typing the class code: someone not sharing yet sees the screen listing what is shared (SHARE_TEXT; a username first
+  if they have none), and "Agree and join" does both at once (`dli_join_class`). Ticking "I'm a DLI teacher" makes you a
+  teacher, no code (`dli_become_teacher`; decisions 7 B, 29 A). Each class a teacher has gets **Start class** (its code
+  large, for the room; 8 B); **New class** asks the class's DLI language (`askClassLanguage`, 43 B), which a joining
+  student takes; inviting by username is under "Invite by username instead" (5 A).
+- **Database, `supabase/v24-dli-class-content.sql`** (run folder: 29, self-test 30): every classroom item has a stage,
+  draft (teachers only) → viewable (students: no audio/video transcript file, no notes; a reading item's text; an
+  audio item's `shape`, line lengths without words, for blank word boxes) → review (everything; final, decision 2 A).
+  The `dli-class` file rule follows the stages (`private.dli_file_open`). Items from before v24, and items added by an
+  older app, are in review. dliweeks.js `cleanRoom` keeps `stage` and `shape` (`cleanShape`: never a word).
+- **Waiting for the owner** (pictures 17 and 34-43 in the notes folder): the teacher's one-screen editor in the Class tab
+  (drag and drop, attach a word list, stage buttons), the student's assessment-mode viewer (the Save popup, blank word
+  boxes for audio and video), the "Words you saved" section at review with dictionary meanings and "Add to vocab",
+  word folders as glossaries on lessons, class battles (1-on-1 on ranked's `rankedLink`, the teacher's battle folder,
+  no rating change; rewards unanswered), and the **guest link** (picture 42: a class guest pass, my pick, rather than
+  Supabase's anonymous sign-in, which would open all 102 online functions to guests). Guests: see the age-check section.
+- **Not checked live**: v24 isn't run yet, and the Class part needs a signed-in account, so it was checked by the tests
+  only (`tests/js/dliweeks.test.mjs`, the last test) and by the self-test's design, not on a real screen.

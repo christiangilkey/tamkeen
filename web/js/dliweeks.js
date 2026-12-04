@@ -200,6 +200,7 @@ export function cleanClass(raw) {
     out.staff_code = codeText(raw.staff_code, /^CO[A-Z2-9]{8}$/);
     out.students = count(raw.students);
   } else out.joined_at = when(raw.joined_at);
+  if (/^(ar|zh|fa|fr|ko|ru|es)$/.test(String(raw.language || ""))) out.language = String(raw.language); // (v24)
   return out;
 }
 
@@ -294,8 +295,25 @@ export function cleanPosts(list) {
     return { id, item, path: codeText(p.path, /^[0-9a-f-]{36}\/[0-9a-f-]{36}\.gz$/), sender: handle(p.sender), mine: p.mine === true, created_at: when(p.created_at) };
   }).filter(Boolean).slice(0, 50);
 }
-/** A classroom (v17), made safe: { folders: [{ id, name }], items: [{ id, item, path, notes, folder, sender, mine,
- *  created_at, updated_at }] }. An item in a folder that is gone shows at the top (folder ""). */
+/** The stages of a classroom item (v24): only teachers see a draft; students see a viewable one without its
+ *  transcript or notes; review opens everything. A database without v24 has no stages: everything is in review. */
+export const STAGES = ["draft", "viewable", "review"];
+const stageOf = (v) => (STAGES.includes(v) ? v : "review");
+/** An audio or video item's shape (v24): per line { s: start, e: end (seconds), n: how many words }, never the
+ *  words. Anything else is dropped. */
+export function cleanShape(raw) {
+  if (!Array.isArray(raw)) return [];
+  const out = [];
+  for (const x of raw.slice(0, 3000)) {
+    const sec = (v) => (typeof v === "number" && Number.isFinite(v) && v >= 0 && v <= 86400 ? Math.round(v * 100) / 100 : null);
+    const st = sec(x && x.s), en = sec(x && x.e), n = x && Number.isInteger(x.n) && x.n >= 0 && x.n <= 200 ? x.n : null;
+    if (st === null || en === null || n === null || en < st) continue;
+    out.push({ s: st, e: en, n });
+  }
+  return out;
+}
+/** A classroom (v17), made safe: { folders: [{ id, name }], items: [{ id, item, path, notes, shape, stage, folder,
+ *  sender, mine, created_at, updated_at }] }. An item in a folder that is gone shows at the top (folder ""). */
 export function cleanRoom(raw) {
   const r = raw && typeof raw === "object" ? raw : {};
   const folders = (Array.isArray(r.folders) ? r.folders : []).map((f) => ({ id: uuid(f && f.id), name: text(f && f.name, CLASS_NAME_MAX) }))
@@ -305,7 +323,8 @@ export function cleanRoom(raw) {
     const id = uuid(p && p.id), item = cleanPostItem(p && p.item);
     if (!id || !item) return null;
     const folder = uuid(p.folder);
-    return { id, item, path: codeText(p.path, /^[0-9a-f-]{36}\/[0-9a-f-]{36}\.gz$/), notes: cleanNotes(p.notes), folder: known.has(folder) ? folder : "",
+    return { id, item, path: codeText(p.path, /^[0-9a-f-]{36}\/[0-9a-f-]{36}\.gz$/), notes: cleanNotes(p.notes),
+      shape: cleanShape(p.shape), stage: stageOf(p.stage), folder: known.has(folder) ? folder : "",
       sender: handle(p.sender), mine: p.mine === true, created_at: when(p.created_at), updated_at: when(p.updated_at) || when(p.created_at) };
   }).filter(Boolean).slice(0, 300);
   return { folders, items };

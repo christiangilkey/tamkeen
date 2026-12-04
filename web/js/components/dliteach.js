@@ -15,7 +15,7 @@
 import { esc, h, toast } from "../app.js";
 import { t } from "../i18n.js";
 import { icon } from "../icons.js";
-import { dliLanguageName } from "../dli.js";
+import { DLI_LANGUAGES, dliLanguageName } from "../dli.js";
 import * as cls from "../dliclass.js";
 import { LEVELS, LEVEL_WEEKS, activity, csvText, joinedOf, levelCounts, pasteText, sheetRows, totals, weeksAgo } from "../dliweeks.js";
 import { codeBox, codeProblem, dayLabel, percent, signInSpot, weeksTable } from "./dlishare.js";
@@ -469,6 +469,23 @@ export function openOwner() {
   return box;
 }
 
+/** "Which language does this class study?" (v24; prototype "class_start", decision 43 B): one tap. Resolves to
+ *  the DLI language's code, or "" when closed. Students who join the class by its code take it. */
+export function askClassLanguage() {
+  return new Promise((resolve) => {
+    let picked = "";
+    const m = openModal({ title: t("Which language does this class study?"), onClose: () => resolve(picked) });
+    const grid = h(`<div class="dlt-langs"></div>`);
+    for (const [code, name] of DLI_LANGUAGES) {
+      const b = h(`<button type="button"></button>`);
+      b.textContent = t(name);
+      b.onclick = () => { picked = code; m.close(); };
+      grid.append(b);
+    }
+    m.body.append(Object.assign(h(`<p class="muted"></p>`), { textContent: t("Students who join with the class code are put in this language.") }), grid);
+  });
+}
+
 /** The card "I'm a DLI teacher", appended to `body` (Settings → DLI students). Returns a cleanup function. */
 export function teachCard(body) {
   const card = h(`<section class="card set-card stack dli-card dlt-card" data-find="dliteacher">
@@ -480,6 +497,7 @@ export function teachCard(body) {
   const tick = card.querySelector("input");
   const part = card.querySelector(".dlt-body");
   let alive = true;
+  let codeNeeded = false; // (becoming a teacher without a code failed: the old way, with the teacher code)
 
   async function paint() {
     const r = await cls.refresh();
@@ -496,6 +514,7 @@ export function teachCard(body) {
     if (!r.signedIn) {
       const box = h(`<div class="dls-step dli-part"><p class="set-hint">Sign in with your Google account, then enter the teacher code you were given.</p>
         <div class="dls-signin"></div></div>`);
+      if (feature("class_start")) box.querySelector("p").textContent = t("Sign in with your Google account, then make your classes.");
       part.append(box);
       signInSpot(box.querySelector(".dls-signin"), () => { if (alive) paint(); });
       return;
@@ -507,7 +526,17 @@ export function teachCard(body) {
       part.append(box);
       return;
     }
-    if (!is) { enterCode(); return; }
+    if (!is) {
+      // (prototype "class_start", v24: the tick is enough, no teacher code: decisions 7 B and 29 A. A database
+      // without v24 still wants the code.)
+      if (feature("class_start") && !codeNeeded) {
+        try { await cls.becomeTeacher(); } catch (e) { codeNeeded = true; if (!e.notReady) toast(e.message, { error: true }); }
+        if (alive) paint();
+        return;
+      }
+      enterCode();
+      return;
+    }
     teacher(me);
   }
 
@@ -560,8 +589,10 @@ export function teachCard(body) {
     box.querySelector(".dlt-new").onclick = async () => {
       const title = (await askName(t("Name the class"), t("Class name"), { ok: t("Make the class") })).slice(0, cls.CLASS_NAME_MAX);
       if (!title) return;
+      const language = feature("class_start") ? await askClassLanguage() : "";
+      if (feature("class_start") && !language) return;
       try {
-        const made = await cls.createClass(title);
+        const made = await cls.createClass(title, language);
         if (!alive) return;
         await paint();
         if (made) openClass(made, { changed: () => { if (alive) paint(); } });
@@ -592,6 +623,8 @@ if (typeof document !== "undefined" && !document.getElementById("dlt-css")) {
   style.id = "dlt-css";
   style.textContent = `
     .dlt-card[hidden], .dlt-body[hidden] { display: none; }
+    .dlt-langs { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: var(--s-8); margin-top: var(--s-12); }
+    .dlt-langs button { min-height: 48px; font-weight: 600; }
     .dlt-back .modal-box.wide { width: min(940px, 100%); box-shadow: none; }
     .dlt-class { display: flex; flex-direction: column; gap: var(--s-12); }
     .dlt-class h3 { margin: var(--s-8) 0 0; }

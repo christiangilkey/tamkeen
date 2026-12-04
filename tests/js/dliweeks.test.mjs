@@ -176,12 +176,13 @@ test("the database file and the app agree on names and limits", () => {
   const v13 = readFileSync(new URL("../../supabase/v13-dli-class-teachers.sql", import.meta.url), "utf8");
   const v15 = readFileSync(new URL("../../supabase/v15-dli-class-tab.sql", import.meta.url), "utf8");
   const v17 = readFileSync(new URL("../../supabase/v17-dli-classroom.sql", import.meta.url), "utf8");
+  const v24 = readFileSync(new URL("../../supabase/v24-dli-class-content.sql", import.meta.url), "utf8");
   const app = readFileSync(new URL("../../web/js/dliclass.js", import.meta.url), "utf8");
   // every database function the app calls exists in the files, and is open to signed-in people only
   const called = [...app.matchAll(/rpc\("(dli_[a-z_]+)"/g)].map((m) => m[1]);
   assert.ok(called.length >= 16, "the app's calls were found");
   for (const name of new Set(called)) {
-    const file = [sql, v11, v13, v17, v15].find((f) => f.includes(`create or replace function public.${name}(`)) || sql;
+    const file = [v24, sql, v11, v13, v17, v15].find((f) => f.includes(`create or replace function public.${name}(`)) || sql;
     assert.ok(file.includes(`create or replace function public.${name}(`), `${name} is in a SQL file`);
     assert.ok(new RegExp(`grant execute on function[^;]*public\\.${name}\\(`).test(file), `${name} may be run by signed-in people`);
     assert.ok(new RegExp(`revoke all on function[^;]*public\\.${name}\\(`).test(file), `${name} is closed to everyone else`);
@@ -386,4 +387,79 @@ test("an invitation never waits or fails quietly (the owner, 2026-11-25: \"I add
   assert.ok(page.includes('const result = h(`<p class="small cls-result" role="status" hidden></p>`);'));
   assert.ok(page.includes("{ error: true, detail: e.detail || \"\" }"));
   assert.ok(app.includes("out.detail = [code, msg].filter(Boolean).join(\" \")"));
+});
+
+test("class content in stages, joining by code, teachers without a code (v24): the file keeps the rules", async () => {
+  const { cleanRoom, cleanShape, cleanClass } = await import("../../web/js/dliweeks.js");
+  const ID = "11111111-2222-4333-8444-555555555555";
+  // what arrives is checked: an unknown stage is "review" (a database without v24), a shape keeps sane lines only
+  const room = cleanRoom({ items: [{ id: ID, item: { kind: "page", title: "A" }, stage: "draft" }, { id: ID, item: { kind: "page", title: "B" }, stage: "secret" }] });
+  assert.deepEqual(room.items.map((i) => i.stage), ["draft", "review"]);
+  assert.deepEqual(cleanShape([{ s: 0, e: 2.5, n: 4 }, { s: 3, e: 1, n: 2 }, { s: "0", e: 1, n: 1 }, { s: 0, e: 1, n: 999 }, { s: 1, e: 2, n: 3, w: "a word" }]),
+    [{ s: 0, e: 2.5, n: 4 }, { s: 1, e: 2, n: 3 }], "never a word, and nothing out of range");
+  assert.equal(cleanClass({ id: ID, name: "C", role: "teacher", code: "ABCDEF", language: "ar" }).language, "ar");
+  assert.equal(cleanClass({ id: ID, name: "C", role: "teacher", code: "ABCDEF", language: "xx" }).language, undefined);
+
+  const sql = readFileSync(new URL("../../supabase/v24-dli-class-content.sql", import.meta.url), "utf8");
+  assert.ok(!sql.includes("\r"), "LF line endings");
+  const bare = sql.replace(/--[^\n]*/g, "");
+  assert.equal(sql.split("$$").length % 2, 1, "every function body is opened and closed");
+  // no rule on a table; the one file rule follows the stages and reaches no other storage
+  assert.ok(!/create policy[^;]* on public\./i.test(bare));
+  const policies = [...bare.matchAll(/create policy[^;]*;/gi)].map((m) => m[0]);
+  assert.equal(policies.length, 1);
+  assert.ok(policies[0].includes("bucket_id = 'dli-class'") && policies[0].includes("private.dli_file_open((select auth.uid()), name)"));
+  const fns = ["dli_classroom", "dli_class_posts", "dli_room_add", "dli_post", "dli_room_stage", "dli_room_shape", "dli_become_teacher",
+    "dli_create_class", "dli_set_class_language", "dli_use_code", "dli_join_class"];
+  for (const name of fns) {
+    const body = sql.slice(sql.indexOf(`create or replace function public.${name}(`));
+    const fn = body.slice(0, body.indexOf("end $$;"));
+    assert.ok(fn.length > 0, `${name} is in the file`);
+    assert.ok(/security definer set search_path = ''/.test(fn), `${name} pins its search path`);
+    assert.ok(/(me|auth\.uid\(\)) is null then raise exception 'Not signed in'/.test(fn), `${name} refuses a signed-out caller`);
+    assert.ok(new RegExp(`revoke all on function[^;]*public\\.${name}\\(`).test(bare), `${name} is closed to the signed-out`);
+    assert.ok(new RegExp(`grant execute on function[^;]*public\\.${name}\\(`).test(bare), `${name} is open to the signed-in`);
+  }
+  for (const name of ["dli_room_add", "dli_room_stage", "dli_room_shape", "dli_set_class_language"]) {
+    const body = sql.slice(sql.indexOf(`create or replace function public.${name}(`));
+    assert.ok(/if not private\.dli_teaches\(/.test(body.slice(0, body.indexOf("end $$;"))), `${name} is for a teacher of that class`);
+  }
+  // a student never gets a draft, notes before review, or the file of audio or video before review
+  const roomSql = sql.slice(sql.indexOf("create or replace function public.dli_classroom("));
+  const roomFn = roomSql.slice(0, roomSql.indexOf("end $$;"));
+  assert.ok(roomFn.includes("(v_teach or p.stage <> 'draft')"));
+  assert.ok(roomFn.includes("'notes', case when v_teach or x.stage = 'review' then x.notes else '[]'::jsonb end"));
+  assert.ok(roomFn.includes("'path', case when v_teach or private.dli_stage_file_open(x.stage, x.item) then x.path end"));
+  assert.ok(sql.includes("select stage = 'review' or (stage = 'viewable' and coalesce(item->>'kind', '') in ('page', 'book', 'text'));"));
+  const old = sql.slice(sql.indexOf("create or replace function public.dli_class_posts("));
+  assert.ok(old.slice(0, old.indexOf("end $$;")).includes("(v_teach or p.stage = 'review')"), "an app from before v24 sees only what is in review");
+  // review is final; an app from before v24 adds straight into review; old items count as review
+  assert.ok(bare.includes("if v_was = 'review' and v_stage <> 'review' then raise exception 'dli_review_final'; end if;"));
+  assert.ok(bare.includes("folder uuid default null, stage text default 'review') returns jsonb"));
+  assert.ok(bare.includes("add column if not exists stage text not null default 'review'"));
+  // wrong codes still count, 20 a day, and joining agrees on the screen's wording
+  const join = sql.slice(sql.indexOf("create or replace function public.dli_join_class("));
+  const joinFn = join.slice(0, join.indexOf("end $$;"));
+  assert.ok(joinFn.includes(">= 20 then") && joinFn.includes("insert into private.dli_tries (user_id) values (me);"));
+  assert.ok(joinFn.includes("perform public.dli_agree(v_lang, v_wording);"));
+  // every UPDATE and DELETE has a WHERE (the API refuses one without)
+  const risky = bare.split(";").map((x) => x.replace(/\s+/g, " ").trim())
+    .filter((x) => /(^|\s)(update [\w.]+( \w+)? set|delete from) /i.test(x) && !/ where /i.test(x));
+  assert.deepEqual(risky, []);
+  // the self-test is there, rolls back, and checks every function is closed to the signed-out
+  const selftest = readFileSync(new URL("../../supabase/test_rls_dli_class_content.sql", import.meta.url), "utf8");
+  assert.ok(/raise exception 'RESULTS ok=% bad=\[%\]/.test(selftest));
+  for (const name of fns) assert.ok(selftest.includes(`'${name}'`), `the self-test checks ${name}`);
+  // a prototype, on every version: the Class part for everyone signed in, the tick without a code
+  const proto = readFileSync(new URL("../../web/js/prototype.js", import.meta.url), "utf8");
+  assert.ok(/class_start: \{[^}]*released: false/.test(proto));
+  const app = readFileSync(new URL("../../web/js/dliclass.js", import.meta.url), "utf8");
+  assert.ok(app.includes('export const classPartShown = () => (feature("class_start") && feature("class_tab")) || classTabShown();'));
+  assert.ok(app.includes('rpc("dli_join_class", args)') && app.includes("wording: WORDING"));
+  assert.ok(readFileSync(new URL("../../web/js/pages/friends.js", import.meta.url), "utf8").includes("const withClass = classPartShown();"));
+  const page = readFileSync(new URL("../../web/js/pages/class.js", import.meta.url), "utf8");
+  assert.ok(page.includes('if (feature("class_start")) { body.append(joinCard()); return; }'));
+  assert.ok(page.includes("${SHARE_TEXT}"), "joining shows what is shared before anything is");
+  const teach = readFileSync(new URL("../../web/js/components/dliteach.js", import.meta.url), "utf8");
+  assert.ok(teach.includes('if (feature("class_start") && !codeNeeded)'));
 });

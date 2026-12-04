@@ -100,6 +100,9 @@ const MESSAGES = {
   dli_class_limit: "You have 20 classes already. Delete one first.",
   dli_bad_week: "That week couldn't be saved.",
   // lessons (supabase/v12-dli-lessons.sql, dlilessons.js)
+  // stages (supabase/v24-dli-class-content.sql)
+  dli_review_final: "It's open for review already: that can't be undone. To take it away, remove it.",
+  dli_bad_stage: "That stage doesn't exist.",
   dli_not_your_lesson: "That lesson isn't for one of your classes.",
   dli_lesson_needs_title: "Give the lesson a title first.",
   dli_too_many_lessons: "This class has 300 lessons already. Remove one first.",
@@ -216,8 +219,28 @@ export const leaveClass = (id) => rpc("dli_leave_class", { class: id });
 
 // ---------- teachers ----------
 
-export async function createClass(name) {
-  return cleanClass({ ...(await rpc("dli_create_class", { name: String(name || "") })), role: "teacher", students: 0 });
+/** Make a class. `language`: its DLI language (v24; prototype "class_start"), which students who join take. */
+export async function createClass(name, language = "") {
+  const args = { name: String(name || "") };
+  if (language) args.language = String(language);
+  return cleanClass({ ...(await rpc("dli_create_class", args)), role: "teacher", students: 0 });
+}
+/** "I'm a DLI teacher", ticked (v24; prototype "class_start"): no teacher code. Resolves to `me`. */
+export async function becomeTeacher() {
+  const me = cleanMe(await rpc("dli_become_teacher"));
+  keepRole(me);
+  return me;
+}
+/** Set a class's DLI language (v24). */
+export const setClassLanguage = (id, language) => rpc("dli_set_class_language", { class: id, language: language || null });
+/** The Class tab's code box (v24; prototype "class_start"): the class code and agreeing to share, in one step.
+ *  `language` only when the answer was "need_language". Resolves to { status, id, name }. */
+export async function joinClass(code, language = "") {
+  const args = { code: String(code || "").slice(0, 80), wording: WORDING };
+  if (language) args.language = String(language);
+  const r = cleanUse(await rpc("dli_join_class", args));
+  if (r.status === "joined") await refresh(); // (this device learns it shares now, and the class)
+  return r;
 }
 export const renameClass = (id, name) => rpc("dli_rename_class", { class: id, name: String(name || "") });
 export const deleteClass = (id) => rpc("dli_delete_class", { class: id });
@@ -287,10 +310,12 @@ const dropFiles = async (paths) => {
 /** A class's classroom: { folders, items } (dliweeks.js cleanRoom). */
 export const classroom = async (id) => cleanRoom(await rpc("dli_classroom", { class: id }));
 /** Add something to a classroom. `file`: its words, gzipped, or null. Resolves to { id, withWords }. */
-export async function roomAdd(id, item, { file = null, notes = [], folder = null } = {}) {
+export async function roomAdd(id, item, { file = null, notes = [], folder = null, stage = "" } = {}) {
   const path = await fileOf(id, file);
+  const args = { class: id, item, path, notes, folder: folder || null };
+  if (stage) args.stage = stage; // (v24: "draft", "viewable" or "review"; left out, an item goes straight into review)
   let r;
-  try { r = (await rpc("dli_room_add", { class: id, item, path, notes, folder: folder || null })) || {}; } catch (e) {
+  try { r = (await rpc("dli_room_add", args)) || {}; } catch (e) {
     if (path) dropFiles([path]);
     throw e;
   }
@@ -309,6 +334,10 @@ export async function roomUpdate(classId, postId, { item = null, file = null, no
   return { withWords: !!path };
 }
 export const roomMove = (postId, folder) => rpc("dli_room_move", { post: postId, folder: folder || null });
+/** Move an item to another stage (v24): "draft" and "viewable" back and forth, then "review" for good. */
+export const roomStage = (postId, stage) => rpc("dli_room_stage", { post: postId, stage });
+/** Give an audio or video item its shape (v24): per line, its start, end and number of words, never the words. */
+export const roomShape = (postId, shape) => rpc("dli_room_shape", { post: postId, shape });
 /** Make a folder (no `folder`) or rename one. Resolves to its id. */
 export const folderSave = (classId, name, folder = null) => rpc("dli_folder_save", { class: classId, name: String(name || "").slice(0, 60), folder });
 export const folderRemove = (folder) => rpc("dli_folder_remove", { folder });
@@ -378,6 +407,8 @@ export async function noticeInvites({ force = false } = {}) {
 /** Does this device show the Class part of the Friends page (pages/friends.js; prototype "class_tab")? A DLI
  *  student who shares, or a teacher, as the online service last said. */
 export const classTabShown = () => feature("class_tab") && serviceOn() && (!!shareInfo() || isTeacherHere());
+/** With prototype "class_start" (v24) everyone signed in gets the Class part, to type a class code (decision 6 A). */
+export const classPartShown = () => (feature("class_start") && feature("class_tab")) || classTabShown();
 /** (Until 2026-11-25 Class was a tab of its own in the app's bar; a page that still has that link keeps it hidden.) */
 export function syncClassNav() {
   if (typeof document === "undefined") return;
