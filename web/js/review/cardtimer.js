@@ -59,6 +59,43 @@ export function stopwatch(now = () => Date.now()) {
   return sw;
 }
 
+export const HERE_MS = 60000;  // how long a tap or a key shows the learner to be here, whatever the page says
+
+/**
+ * Is the app away from the learner (hidden behind another window, the phone showing another app)? Asked afresh every
+ * time, never remembered from an event. The clocks used to be paused by the page's "hidden" event and started again by
+ * its "shown" event, and a phone doesn't always send the second: every clock then stayed stopped for the rest of the
+ * session, the countdown froze, and each later answer counted as given in 0 seconds: "Too fast, no roll for that one",
+ * card after card (the owner's Android phone, v0.88.0).
+ *
+ * The page's own word (`doc.hidden`) is believed, with one exception: a learner who has just turned or answered a
+ * card, or tapped anywhere in the reviewer, is plainly here, so for `trust` ms after such an act the app is not away
+ * even when the page says "hidden" (a phone that never says "shown" again). The page saying "hidden" anew ends that.
+ * Returns {away, acted(), hid()}.
+ */
+export function presence(doc, { now = () => Date.now(), trust = HERE_MS } = {}) {
+  let actedAt = -Infinity;
+  return {
+    get away() { return Boolean(doc.hidden) && now() - actedAt >= trust; },
+    /** The learner did something in the reviewer. */
+    acted() { actedAt = now(); },
+    /** The page has just said it is hidden. */
+    hid() { actedAt = -Infinity; },
+  };
+}
+
+/**
+ * Set the reviewer's clocks to how things stand now. `always` (the session's clock, the time a card has been on the
+ * table) wait only while the app is away; `attention` (the card's own time, its side's countdown) also wait while
+ * something else holds the learner (`held`: typing, a tool, a box over the cards). Pausing and resuming a stopwatch
+ * twice does nothing more, so this is called at every tick and every event, and a clock can never be left waiting
+ * for an event that doesn't come.
+ */
+export function setClocks(away, held, { always = [], attention = [] }) {
+  for (const w of always) { if (away) w.pause(); else w.resume(); }
+  for (const w of attention) { if (away || held) w.pause(); else w.resume(); }
+}
+
 /** The session clock's text: "0:42", "12:05", "1:02:10". */
 export function clockText(ms) {
   const s = Math.max(0, Math.floor((ms || 0) / 1000));

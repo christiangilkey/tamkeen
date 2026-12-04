@@ -68,7 +68,7 @@ test("one answer: the reviewer records it through one shared step, the same dock
   assert.match(grade, /recordAnswer\(\{ cards, log, uid, rating, ms: cardWatch\.ms\(\), now: Date\.now\(\), today: dayNumber\(\) \}\)/);
   assert.match(grade, /send\(uid, entry\);\n {4}noteAnswer\(log\[uid\], day\);/, "sent and timed for the day's goal");
   assert.match(grade, /const earned = reward\(\{ type: "review", quiet: true, cleared, fresh: !before \}\);/, "the same XP and glow");
-  assert.match(grade, /const lucky = rollCard\(\{ correct: remembered, ms: entry\[3\] \+ carryMs, uid, due: !extras\.has\(uid\), extra: extras\.has\(uid\) \}\);/, "the same roll");
+  assert.match(grade, /const lucky = rollCard\(\{ correct: remembered, ms: Math\.max\(entry\[3\], tableWatch\.ms\(\)\) \+ carryMs, uid, due: !extras\.has\(uid\), extra: extras\.has\(uid\) \}\);/, "the same roll");
   assert.doesNotMatch(grade, /\bdock\b/, "no docked-only branch in an answer");
   assert.ok(grade.indexOf("onAnswer(") > grade.indexOf("rollCard("), "the game hears of it only after all that is done");
   assert.ok(grade.indexOf("onAnswer(") > grade.indexOf("reward("));

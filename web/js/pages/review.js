@@ -47,7 +47,7 @@ import { wordTools } from "../components/wordtools.js";
 import { t, uiLanguage } from "../i18n.js";
 import { holdFigures } from "../components/steady.js";
 import { cardGoal, deviceTimes, forgetAnswer, model, noteAnswer } from "../review/goal.js";
-import { GOAL_CHOICES, GOAL_MAX, GOAL_MIN, clockText, goalSeconds, setTimer, stopwatch, timerSettings } from "../review/cardtimer.js";
+import { GOAL_CHOICES, GOAL_MAX, GOAL_MIN, clockText, goalSeconds, presence, setClocks, setTimer, stopwatch, timerSettings } from "../review/cardtimer.js";
 import { customChip } from "../review/customchip.js";
 import { BACK_CHOICES, BACK_MAX, BACK_MIN, BOOST, answered as speedAnswered, barState, loadRecord, saveRecord, setSpeed, speedSettings, timedOut,
          shouldHold, todayBest, useBoost } from "../review/speedstreak.js";
@@ -298,7 +298,33 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
   // to, the settings are open or any box is over the cards (`held`, speedstreak.js shouldHold), as well as while the
   // app is hidden. The card's own clock (cardWatch) waits at the same moments.
   const sideWatch = stopwatch();
+  // The time the card has been on the table with the app in front, whatever the learner was doing with it (typing a
+  // note, the Mnemonic maker): what "too fast for a roll" goes by (game/loot.js). The card's own clock leaves those
+  // moments out, and a card that had been worked on for half a minute could still read as answered in a second.
+  const tableWatch = stopwatch();
   let held = false;         // the countdown is waiting
+  // Is the app away (review/cardtimer.js presence)? Worked out afresh at every tick and every event, and never from
+  // one event alone: on the owner's phone the page's "shown again" sometimes never came, every clock stayed stopped,
+  // the countdown froze and each answer after it read as given in 0 seconds: "Too fast", card after card (v0.88.0).
+  const appFront = presence(document);
+  let away = appFront.away;    // as the clocks were last set
+  el.classList.toggle("away", away);
+  /** Set every clock to how things stand now (the app away, something holding the learner: `held`). */
+  function syncClocks() {
+    const gone = appFront.away;
+    setClocks(gone, held, { always: [sessionWatch, tableWatch], attention: [cardWatch, sideWatch] });
+    if (gone === away) return;
+    away = gone;
+    el.classList.toggle("away", away);
+    if (!away) { startBar(); tick(); }  // (the countdown drawn again from where it really is)
+  }
+  /** The learner did something in the reviewer (a card turned or answered, a tap): they are here, whatever the
+   * page says about being hidden. */
+  function here() {
+    appFront.acted();
+    if (away) syncClocks();
+  }
+  el.addEventListener("pointerdown", here, true);
   let sideExtra = 0;        // seconds a boost added to this side
   let sideOut = false;      // this side's time has run out
   let cardOut = false;      // a side of the card on the table ran out: its answer doesn't add to the streak
@@ -476,7 +502,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
     sideExtra = 0;
     sideOut = false;
     sideWatch.start();
-    if (held || document.hidden) sideWatch.pause();
+    syncClocks();
     startBar();
   }
   /** What holds the learner's attention right now, for review/speedstreak.js shouldHold. */
@@ -486,7 +512,9 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
     const toolPanel = flipped ? face.querySelector(".rv-tool-panel") : null;
     const line = flipped ? face.querySelector(".rv-details") : null;
     return {
-      overlay: !settings.hidden || Boolean(asking) || hold() || Boolean(document.querySelector(".tour, .game-sheet-wrap, .modal-back, [role=\"alertdialog\"], .cue-box")), // (.cue-box: a game's choice box, game/cue-ui.js)
+      // (a box that is on screen: one left in the page but not shown must not hold the countdown for good.
+      // .cue-box: a game's choice box, game/cue-ui.js)
+      overlay: !settings.hidden || Boolean(asking) || hold() || [...document.querySelectorAll(".tour, .game-sheet-wrap, .modal-back, [role=\"alertdialog\"], .cue-box")].some((box) => box.getClientRects().length > 0),
       editing: Boolean(editing),
       typing: Boolean(f && f !== el && el.contains(f) && f.matches(TYPED)),
       flipped,
@@ -505,7 +533,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
     const hold = shouldHold(holdFacts());
     if (hold !== held) {
       held = hold;
-      for (const w of [sideWatch, cardWatch]) { if (hold) w.pause(); else if (!document.hidden) w.resume(); }
+      syncClocks();
       bar.classList.toggle("held", hold);
       if (!hold) startBar();
     }
@@ -523,7 +551,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
     }
     paintSpeed();
   }
-  const sideTicker = setInterval(() => { if (!document.hidden) watchSide(); }, 200);
+  const sideTicker = setInterval(() => { syncClocks(); if (!away) watchSide(); }, 200);
   // What the speed streak has to say is said in its own line above the card (the "Best today" words make way for
   // a moment), never across the card, where it lay over the word (the owner: popups must "not cover anything").
   let speedSaying = 0;
@@ -579,16 +607,17 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
     if (!clock.hidden) holdFigures(clock.lastElementChild, clockText(sessionWatch.ms())); // (as wide at 0:11 as at 0:08)
     if (el.classList.contains("golden")) paintLuck();  // (a Golden hour counts down)
   }
-  const ticker = setInterval(() => { if (!document.hidden) tick(); }, 1000);
-  // The app hidden (another window in front, the phone showing another app): every clock stops.
+  const ticker = setInterval(() => { if (!away) tick(); }, 1000);
+  // The app hidden (another window in front, the phone showing another app): every clock stops, at once. Coming back
+  // starts them again here too, but doesn't depend on it: the countdown's own tick (sideTicker) sets the clocks
+  // several times a second, and a card turned or answered does as well (here()).
   const onVisible = () => {
-    const away = document.hidden;
-    for (const w of [sessionWatch, ...(held ? [] : [cardWatch, sideWatch])]) away ? w.pause() : w.resume();
-    if (!away) startBar();  // (the countdown drawn again from where it really is)
-    el.classList.toggle("away", away);
-    if (!away) tick();
+    if (document.hidden) appFront.hid();
+    syncClocks();
   };
   document.addEventListener("visibilitychange", onVisible);
+  window.addEventListener("pageshow", onVisible);
+  window.addEventListener("focus", onVisible);
 
   // ----- drawing a card -----
   function front(v) {
@@ -956,6 +985,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
     const state = cards.get(uidOf(todo[0]));
     cardKind = !state ? "new" : state.learning && state.day === dayNumber() ? "again" : "review";
     cardWatch.start();
+    tableWatch.start();
     flippedAt = showBack ? Date.now() : 0;
     cardOut = false;
     startSide();
@@ -966,6 +996,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
 
   async function flip() {
     if (flipped || busy || !todo.length || $(".rv-wrap").hidden || hold()) return;
+    here();
     busy = true;
     clearChips();  // (whatever the last answer earned leaves the corner: the back has no empty one)
     // (try/finally: whatever goes wrong while the card turns, the answer buttons are never left dead)
@@ -1016,12 +1047,19 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
 
   async function grade(rating, from = "") {
     if (!flipped || busy || !todo.length || hold()) return;
+    here();
     if (editing) closeEditor(true);  // (an answer button pressed while a text box was open: the text is kept first)
     busy = true;
     flushEdits();
     memoDone(todo[0]);  // (notes typed and answered without leaving the box: their capitals still count)
     const word = todo[0], uid = uidOf(word);
     cardWatch.stop();  // the time the card was looked at, without any time the app was hidden
+    tableWatch.stop();
+    // The card is answered: its countdown stops here, where it is. It used to run on while the card flew off and
+    // while a big find played in its place (several seconds), and could run out then: "Time's up: the streak
+    // starts again" for a card answered in time.
+    sideWatch.stop();
+    bar.firstElementChild.style.animationPlayState = "paused";
     // (the answer's entry and the word's new memory state: review/answerstep.js. A card answered docked beside a game
     // comes through this same grade, so it changes exactly as it does here.)
     const { before, entry } = recordAnswer({ cards, log, uid, rating, ms: cardWatch.ms(), now: Date.now(), today: dayNumber() });
@@ -1037,6 +1075,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
       const sp = speedAnswered(record, !cardOut, day);
       record = sp.rec;
       saveRecord(record);
+      paintSpeed();  // (the streak's new number at once, not when the next card comes: a big find can play before it)
       const which = sp.best ? ".rv-speed" : ".rv-boost";
       if (sp.best && record.streak >= 5) speedSay(`New best speed streak: ${record.streak}`, which);
       else if (sp.boost) speedSay(`+${BOOST.seconds} s boost earned`, which);
@@ -1061,7 +1100,8 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
     const earned = reward({ type: "review", quiet: true, cleared, fresh: !before }); // (fresh: a new word's first answer)
     if (earned) session.xp += earned.xp;
     // A remembered card rolls for a reward; a missed one ends the run of right answers (game/loot.js).
-    const lucky = rollCard({ correct: remembered, ms: entry[3] + carryMs, uid, due: !extras.has(uid), extra: extras.has(uid) });
+    // ("Too fast" goes by the time the card was on the table, not by the card's own clock: tableWatch.)
+    const lucky = rollCard({ correct: remembered, ms: Math.max(entry[3], tableWatch.ms()) + carryMs, uid, due: !extras.has(uid), extra: extras.has(uid) });
     step.lucky = lucky;
     cheer(remembered, earned, lucky);
     if (lucky && lucky.rolled) finds[lucky.tier]++;
@@ -1162,6 +1202,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
 
   function takeBack() {
     if (busy || !undo.length || hold()) return;
+    here();
     flushEdits();
     if (todo.length) memoDone(todo[0]);
     const last = undo.pop(), uid = uidOf(last.word);
@@ -1739,6 +1780,8 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
     clearInterval(ticker);
     clearInterval(sideTicker);
     document.removeEventListener("visibilitychange", onVisible);
+    window.removeEventListener("pageshow", onVisible);
+    window.removeEventListener("focus", onVisible);
     document.removeEventListener("keydown", onKey, !!dock);
     offPad();
     window.removeEventListener("popstate", onPop);

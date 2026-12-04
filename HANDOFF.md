@@ -8856,6 +8856,45 @@ translated by the page's translator piece by piece. In all 16 languages one piec
   back in {1}" are gone. tests/js/seeit.test.mjs now has 9 tests (the English unchanged for 5 card counts x 4000 waits;
   every case whole in 16 languages; the Arabic and Russian forms of both counts by name).
 
+### Flashcards: the timer stuck and "Too fast" on every card (2026-12-04, after v0.88.0; the owner's Android phone)
+The owner: "my reviews are getting stuck with the timer, with the streak timer ... the no roll for this one is too easy
+to activate ... once it's activated, it has a hard time resetting ... It just gets stuck on that does not count."
+His screenshot: a new card just put down, the countdown full, the session clock at 0:49, the speed streak at 12, and
+the last answer's chip "TOO FAST / No roll for that one".
+- **The cause** (shown in a test browser, not on his phone: nobody here can drive an Android WebView). review.js
+  paused its clocks on the page's "hidden" event and started them on its "shown" event, each stopwatch remembering
+  one `paused` flag. When "shown" doesn't come (hidden then shown with the event lost), every clock stays stopped
+  though the app is in front: the session clock stands still, the countdown never runs out, each new card's clock
+  starts paused and reads 0 ms, and loot.js refuses every roll as "fast" (under 1500 ms). The speed streak goes on
+  growing, as nothing can time out. That is all three complaints, and his screenshot. Before the fix the test run
+  read: card clock 0, 0, 0 and "Too fast" on each card; after it: 3.8 s, 3.3 s, 3.3 s and three rolls.
+- **The fix** (web/js/review/cardtimer.js `presence`, `setClocks`; pages/review.js `syncClocks`, `here`): nothing is
+  remembered from an event any more. `syncClocks()` sets all four clocks from how things stand (the app away? the
+  learner held by a text box, a tool or a box over the cards?) at every tick of the countdown (5 a second), when a
+  card or a side is put down, and on visibilitychange, pageshow and focus. Pausing or resuming a stopwatch twice does
+  nothing more, so this is safe to repeat. And for a phone whose page goes on SAYING "hidden" while it is plainly in
+  use: turning, answering or taking back a card, or any tap in the reviewer (`here()`), shows the learner to be here
+  for 60 s (`HERE_MS`), whatever `document.hidden` says; the page saying "hidden" anew (`hid()`) ends that at once.
+  `document.hidden` is read in exactly one place in review.js now.
+- **With it:** (1) the answer stops the side's countdown (`sideWatch.stop()` and the bar's animation paused, before
+  anything is awaited): it used to run on while the card flew off and while a big find played in its place, waiting
+  for a tap, and could run out there: "Time's up: the streak starts again" for a card answered in time. (2) the
+  streak's number is painted with the answer (`paintSpeed()` in `grade`), not when the next card comes. (3) "too
+  fast" goes by `tableWatch`: the time the card was on the table with the app in front, typing and tools included.
+  The card's own clock (which feeds the time estimates and the answer log) still leaves those moments out, as the
+  owner asked on 2026-11-25. (4) a box that holds the countdown must be on screen (`getClientRects().length`), not
+  merely somewhere in the page.
+- **Measured for the open decision:** blind tapping as fast as the reviewer takes it gives a card clock of 0.44 s
+  (the turn's animation is the only wait) and a card every 0.75 s. The floor is 1.5 s for cards (loot.js
+  `FAST_MS_BY.cards`); a quick honest answer is about 1.0 to 1.5 s. Whether to lower the floor is with the owner as a
+  decision picture (review-timer-fix/ in the main chat's notes folder); nothing about the floor is changed here.
+- **By design, and easy to misread:** the chip about an answer shows in the NEXT card's corner for 1.7 s, so "Too
+  fast" sits on a card that has not been answered yet. Also with the owner as a picture.
+- **Not done:** the phone itself was not tested (needs the owner's phone and a build). Other screens that pause on
+  the same two events (fishing, live battles, the farm's lighting watch) were not looked at.
+- Tests: tests/js/cardtimer.test.mjs (3 new: `presence`, `setClocks` over a lost "shown", and review.js's wiring);
+  tests/js/reviewplay.test.mjs (the roll's line).
+
 ### Answers no longer jump: batch 6, onboarding, stamps, the Market, the game words picker, tapped rows (2026-12-01)
 The sixth batch of the owner's "Fix all issues like this where things shift when selecting a response" (batches 5 to 1
 follow). The main chat asked for these after batch 5; the cottage's panel, the grammar explanations and the font are
