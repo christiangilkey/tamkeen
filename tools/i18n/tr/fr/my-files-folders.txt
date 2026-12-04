@@ -29,3 +29,4 @@ b9f54ec4	Mon ordre
 cd3e9b3e	Où vous êtes
 06477e41	Aussi dans {0}
 40dd79a4	Déplacé dans « {0} »
+93e83e8b	Relâchez : dans {0}

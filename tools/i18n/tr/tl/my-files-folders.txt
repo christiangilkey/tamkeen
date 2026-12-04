@@ -29,3 +29,4 @@ b9f54ec4	Ayos ko
 cd3e9b3e	Kung nasaan ka
 06477e41	Nasa {0} din
 40dd79a4	Nailipat sa “{0}”
+93e83e8b	Bitawan: papasok sa {0}

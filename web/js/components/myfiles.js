@@ -45,7 +45,8 @@ async function writeFolders(next) {
 // (FOLDERS_EVENT).
 let saving = Promise.resolve();
 function save(change) {
-  saving = saving.then(async () => { await writeFolders(change(await readFolders())); }).catch(failed);
+  saving = saving.then(async () => { await writeFolders(change(await readFolders())); return true; })
+    .catch((e) => { failed(e); return false; });
   return saving;
 }
 
@@ -156,9 +157,11 @@ function sortButton(s) {
   return b;
 }
 
-// ---------- dragging folders into the learner's own order (the owner, 2026-12-03: "drag and dropable"; the handle, A) ----------
+// ---------- dragging folders: into the learner's own order, or into another folder (the owner, 2026-12-03: "drag and
+// dropable"; the handle, A; 2026-12-04: pick 16 A, where you let go decides) ----------
 // Each folder row has a ⋮⋮ handle at its end: dragged with a mouse or a finger, or moved with the arrow keys once it
-// has focus. Tapping the rest of the row opens the folder as before. Each level keeps its own order.
+// has focus (the keys change the order only; Move does the rest). Tapping the rest of the row opens the folder as
+// before. Each level keeps its own order.
 
 let refocus = ""; // (a folder moved with the keys: its handle gets the focus back once the folders are drawn again)
 
@@ -188,43 +191,87 @@ function dragRows(list, lang) {
       refocus = row.dataset.id;
       saveMove(row.dataset.id, nextId(row), lang);
     });
-    // a mouse or a finger: the row follows the pointer, a gap shows where it will land
+    // a mouse or a finger: the row follows the pointer; where it is let go decides (the owner's pick 16 A, 2026-12-04):
+    // over the middle of another folder, that folder lights up ("Let go: into Unit 3") and it goes inside; between two
+    // folders, a line shows the new place; over ‹ My files or a part of the path, it goes out to there. Esc puts it back.
+    // (The other rows stay still while it moves, its own place kept empty, so where they are can't shift under the finger.)
     grip.addEventListener("pointerdown", (e) => {
-      if (e.button !== 0 || rows().length < 2) return;
+      if (e.button !== 0) return;
       e.preventDefault();
       const was = nextId(row);
-      const box = row.getBoundingClientRect(), top0 = row.offsetTop, y0 = e.clientY;
+      const others = rows().filter((o) => o !== row);
+      const top0 = row.offsetTop, y0 = e.clientY;
       const gap = h(`<div class="mf-gap" aria-hidden="true"></div>`);
-      gap.style.height = `${box.height}px`;
+      gap.style.height = `${row.getBoundingClientRect().height}px`;
+      const line = h(`<div class="mf-line" aria-hidden="true" hidden></div>`);
+      const hint = h(`<div class="mf-hint" hidden></div>`);
       row.before(gap);
+      list.append(line, hint);
       row.classList.add("lift");
       row.style.top = `${top0}px`;
       try { grip.setPointerCapture(e.pointerId); } catch { /* (an old browser: the moves still reach the handle) */ }
+      let aim = null; // {into: a folder row} | {out: a part of the path} | {before: folder id, "" = the end}
+      let lit = null;
+      const light = (el) => { if (lit && lit !== el) lit.classList.remove("mf-drop-on"); lit = el; if (el) el.classList.add("mf-drop-on"); };
       const move = (ev) => {
         if (ev.pointerId !== e.pointerId) return;
-        row.style.top = `${top0 + ev.clientY - y0}px`;
-        const r = row.getBoundingClientRect(), mid = r.top + r.height / 2;
-        const past = rows().filter((o) => o !== row).find((o) => { const q = o.getBoundingClientRect(); return mid < q.top + q.height / 2; });
-        if (past) { if (gap.nextElementSibling !== past) past.before(gap); } else {
-          const last = list.querySelector(".mf-new");
-          if (gap.nextElementSibling !== last) last.before(gap);
+        const y = ev.clientY;
+        row.style.top = `${top0 + y - y0}px`;
+        const crumb = document.elementsFromPoint(ev.clientX, y).map((el) => el.closest(".mf-crumb[data-drop]")).find(Boolean);
+        const over = !crumb && others.find((o) => { const q = o.getBoundingClientRect(); return y >= q.top + q.height * 0.3 && y <= q.bottom - q.height * 0.3; });
+        row.classList.toggle("into", !!over); // (it steps down out of the way, so the folder lit under the finger shows)
+        if (crumb) { aim = { out: crumb }; light(crumb); line.hidden = hint.hidden = true; return; }
+        if (over) {
+          aim = { into: over };
+          light(over);
+          line.hidden = true;
+          hint.textContent = t("Let go: into {0}", over.dataset.name);
+          hint.style.top = `${over.offsetTop + over.offsetHeight}px`;
+          hint.hidden = false;
+          return;
         }
+        light(null);
+        hint.hidden = true;
+        const past = others.find((o) => { const q = o.getBoundingClientRect(); return y < q.top + q.height / 2; });
+        const last = others[others.length - 1];
+        if (!past && !last) { aim = null; line.hidden = true; return; } // (the only folder here: it can only go out)
+        aim = { before: past ? past.dataset.id : "" };
+        line.style.top = `${past ? past.offsetTop : last.offsetTop + last.offsetHeight}px`;
+        line.hidden = false;
       };
-      const end = (ev) => {
-        if (ev.pointerId !== e.pointerId) return;
+      const finish = (go) => {
         grip.removeEventListener("pointermove", move);
-        grip.removeEventListener("pointerup", end);
-        grip.removeEventListener("pointercancel", end);
+        grip.removeEventListener("pointerup", up);
+        grip.removeEventListener("pointercancel", up);
+        window.removeEventListener("keydown", key, true);
+        try { grip.releasePointerCapture(e.pointerId); } catch { /* already let go */ }
+        light(null);
+        line.remove();
+        hint.remove();
         gap.replaceWith(row);
-        row.classList.remove("lift");
+        row.classList.remove("lift", "into");
         row.style.top = "";
-        const now = nextId(row);
-        if (ev.type === "pointercancel") { const back = was && list.querySelector(`.mf-row[data-id="${was}"]`); (back || list.querySelector(".mf-new")).before(row); return; }
-        if (now !== was) { tell(row); saveMove(row.dataset.id, now, lang); }
+        if (!go || !aim) return;
+        const id = row.dataset.id;
+        if (aim.into || aim.out) {
+          const to = aim.into ? aim.into.dataset.id : aim.out.dataset.drop || "";
+          const name = aim.into ? aim.into.dataset.name : aim.out.dataset.name || t("My files");
+          row.hidden = true; // (gone from this level; the folders are drawn again once it is kept)
+          save((now) => nestFolder(now, id, to)).then((ok) => { if (ok) toast(t("Moved to “{0}”", name)); else row.hidden = false; });
+          return;
+        }
+        if (aim.before === was) return; // (let go where it was)
+        const b = aim.before && list.querySelector(`.mf-row[data-id="${aim.before}"]`);
+        (b || list.querySelector(".mf-new")).before(row);
+        tell(row);
+        saveMove(id, aim.before, lang);
       };
+      const up = (ev) => { if (ev.pointerId === e.pointerId) finish(ev.type === "pointerup"); };
+      const key = (ev) => { if (ev.key === "Escape") { ev.preventDefault(); ev.stopPropagation(); finish(false); } };
       grip.addEventListener("pointermove", move);
-      grip.addEventListener("pointerup", end);
-      grip.addEventListener("pointercancel", end);
+      grip.addEventListener("pointerup", up);
+      grip.addEventListener("pointercancel", up);
+      window.addEventListener("keydown", key, true);
     });
     grip.addEventListener("click", (e) => e.preventDefault());
   }
@@ -272,7 +319,7 @@ export function filesHead({ state: s, counts, folder, lang, hrefOf, onChange }) 
   }
   if ((counts[open ? open.id : ""] || 0) + subs.length > 1) el.append(sortButton(s));
   const list = h(`<div class="mf-folders" role="list"><span class="mf-say" aria-live="polite"></span></div>`);
-  const many = subs.length > 1;
+  const many = subs.length > 1 || !!open; // (inside a folder, even one alone can be dragged out onto the path)
   for (const f of subs) {
     const n = countOf(f.id);
     const row = h(`<div class="mf-row" role="listitem"><a class="mf-folder" href="${hrefOf(f.id)}">${icon("folder", 20)}<span class="mf-name"></span><span class="mf-n"></span>${icon("chevron", 16)}</a></div>`);
@@ -455,10 +502,15 @@ if (typeof document !== "undefined" && !document.getElementById("myfiles-style")
 .mf-row.lift { position: absolute; inset-inline: 0; z-index: 2; background: var(--surface); border-bottom-color: transparent;
   border-radius: var(--r-s); box-shadow: var(--shadow-float); }
 .mf-gap { background: var(--surface-2); border-radius: var(--r-s); }
+.mf-line { position: absolute; inset-inline: 0; z-index: 3; height: 3px; transform: translateY(-50%); background: var(--teal); border-radius: var(--r-pill);
+  pointer-events: none; }
+.mf-hint { position: absolute; inset-inline-start: var(--s-4); z-index: 3; margin-top: var(--s-4); color: var(--teal); font-size: var(--fs-12);
+  font-weight: 600; pointer-events: none; }
 .mf-grip { display: flex; align-items: center; justify-content: center; min-width: 44px; padding: 0 var(--s-8); background: none;
   border: 0; border-radius: var(--r-s); color: var(--ink-2); cursor: grab; touch-action: none; }
 .mf-grip:hover { color: var(--ink); }
 .mf-row.lift .mf-grip { cursor: grabbing; color: var(--teal); }
+.mf-row.lift.into { transform: translateY(calc(100% + var(--s-24))); transition: transform 0.12s; } /* (just under the folder it goes into, the hint between: as picture 16 A) */
 .mf-say { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .mf-folder, .mf-new { display: flex; align-items: center; gap: var(--s-12); min-height: 48px; padding: var(--s-8) var(--s-4);
   border-bottom: 1px solid var(--line); color: var(--ink); text-decoration: none; font-size: var(--fs-16); }

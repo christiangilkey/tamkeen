@@ -10795,6 +10795,11 @@
   "f": "web/js/components/myfiles.js"
  },
  {
+  "id": "93e83e8b",
+  "k": "Let go: into {0}",
+  "f": "web/js/components/myfiles.js"
+ },
+ {
   "id": "82f06f5b",
   "k": "Couldn't change the language.",
   "f": "web/js/components/onboarding.js"

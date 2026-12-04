@@ -29,3 +29,4 @@ b9f54ec4	Akong han-ay
 cd3e9b3e	Asa ka karon
 06477e41	Anaa usab sa {0}
 40dd79a4	Nabalhin sa “{0}”
+93e83e8b	Buhii: sulod sa {0}

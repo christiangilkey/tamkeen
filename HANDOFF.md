@@ -12061,9 +12061,13 @@ they should be drag and dropable to change their order". Small picks 1-7 answere
   (the hold menu's moment, itemmenu.js `lift`), then slide; let go without sliding and the hold menu opens as before. A small
   card follows the pointer, the folder row (or a part of the path, or ‹ My files) under it lights up, Esc cancels, the
   page scrolls near the top or bottom edge (at most 16 px a frame). "Moved to “Unit 3”" shows after.
-- **Not built yet:** dragging a folder onto another folder (the second half of pick 15): how it tells itself apart from
-  reordering went to the owner as `my-files-folders/answers/answers-9-drag-into.png` (my pick A: where you let go decides;
-  the middle of a folder = inside, between rows = reorder). Waiting for his letter.
+- **Dragging a folder into another folder** (pick 16 A, 2026-12-04, "My files 16 A": where you let go decides; `dragRows`):
+  by the same ⋮⋮ handle. The other rows stay still while it moves (its own place kept empty), so the zones can't shift:
+  over the middle 40 % of another folder, that folder lights up, "Let go: into <name>" shows under it and the dragged row
+  steps down out of the way, then it goes inside (`nestFolder`, at the end there; "Moved to …"); between two folders, a
+  teal line shows the new place (the order, as before); over ‹ My files or a part of the path, it goes out to there. Esc
+  puts it back. Inside a folder even a lone folder gets a handle, so it can be dragged out. The keys still change the
+  order only (Move does the rest).
 - **Kept in the synced setting `file_folders`** = `{folders: {id: {id, name, lang, made, updated} | {id, gone, updated}},
   places: {item key: {folder, updated}}, order: {folder id: {pos, updated}}, sort: {by: "new"|"az"|"mine", updated}}`; item
   key = the episode's uid, `lesson:<id>`, or `folder:<id>` for a folder inside a folder. `order` holds a dragged folder's
@@ -12080,7 +12084,8 @@ they should be drag and dropable to change their order". Small picks 1-7 answere
   the side chat's scratchpad as `sort_live.py`): the Sort menu and both orders (folders and files), a file dragged onto a
   folder with a mouse at 1100 px and with a finger at 390 px in Arabic (held, slid to the top edge, the page scrolled, let go
   on the folder), held and let go without sliding opens the hold menu, a folder inside a folder with its path, Move into
-  another folder, Delete moving its folder and file up to My files. Earlier (2026-12-03): folder drags by mouse, finger and
+  another folder, Delete moving its folder and file up to My files. Dragging folders (`into_live.py`), mouse at 1100 px and
+  finger at 390 px in Arabic: the line and the new order, into a folder (lit, the hint), Esc, out onto ‹ My files. Earlier (2026-12-03): folder drags by mouse, finger and
   keys. Strings in all 16 languages.
 - **Not done:** not tried on a real phone (the phones and the web app run the same pages/library.js and filefolders.js);
   a lesson whose pages aren't on this device yet shows as a plain row with no Move and no drag; the old My files panel's own

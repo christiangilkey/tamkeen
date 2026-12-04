@@ -29,3 +29,4 @@ b9f54ec4	Mi orden
 cd3e9b3e	Dónde estás
 06477e41	También en {0}
 40dd79a4	Movido a «{0}»
+93e83e8b	Suelta: dentro de {0}

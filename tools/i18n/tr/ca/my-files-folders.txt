@@ -29,3 +29,4 @@ b9f54ec4	El meu ordre
 cd3e9b3e	On ets
 06477e41	També a {0}
 40dd79a4	Mogut a «{0}»
+93e83e8b	Deixa anar: dins de {0}

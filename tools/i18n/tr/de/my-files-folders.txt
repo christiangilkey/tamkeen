@@ -29,3 +29,4 @@ b9f54ec4	Meine Reihenfolge
 cd3e9b3e	Wo du bist
 06477e41	Auch in {0}
 40dd79a4	Nach „{0}“ verschoben
+93e83e8b	Loslassen: in {0}
