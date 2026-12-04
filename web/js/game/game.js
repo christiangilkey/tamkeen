@@ -16,6 +16,7 @@ import { combine, isGame, resolve, sameGame, stamp } from "./merge.js";
 import { badgePoint, landXp, paintBadge } from "./xpbadge.js";
 import { appOut } from "../appvolume.js";
 import { feature } from "../prototype.js";
+import { appAway } from "./away.js";
 
 let game = null;
 let saveTimer = 0;
@@ -331,7 +332,7 @@ export function trackStudy(mode, active, source = null, dli = mode) {
   const paid = !UNPAID_TIME.has(source);
   if (!paid && !dli) return () => {};
   const timer = setInterval(() => {
-    if (document.hidden || !active()) return;
+    if (appAway() || !active()) return; // (asked afresh, game/away.js: a phone stuck on "hidden" counted no study time)
     if (dli) noteStudy(dli, 5);
     if (paid) reward({ type: "study", seconds: 5, mode });
   }, 5000);

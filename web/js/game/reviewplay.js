@@ -32,6 +32,7 @@ import { CALLS_LUCK_MAX, CALLS_MIN, CHECK_AFTER, CHECK_SECONDS, SHARP_LUCK, call
   wantsCheck } from "./spotcheck.js";
 import { feature } from "../prototype.js";
 import { icon } from "./render.js";
+import { appAway } from "./away.js";
 
 /** A box the keyboard types in (as review.js TYPED): one on a docked card takes the cards full screen on a phone. */
 const TYPING = "input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=range]), textarea, select, [contenteditable]:not([contenteditable=false])";
@@ -45,7 +46,9 @@ const TIME_BLOCKS = "<i></i>".repeat(8);
 /** What covers the play: a box opened from the game (the seed stand, the barn, the pond's fish, luck and pearl boxes, a
  * choice box), the tour, or the app hidden. The cards' own countdown waits for the same boxes (pages/review.js holdFacts). */
 const COVERS = ".tour, .game-sheet-wrap, .modal-back, [role=\"alertdialog\"], .cue-box";
-const covered = () => document.hidden || !!document.querySelector(COVERS);
+// (the app away asked afresh, game/away.js: a phone that never said "shown" again stopped the spot checks' clocks for good;
+// and a box only while it is on screen: one left in the page but not shown held them for good too, as in pages/review.js)
+const covered = () => appAway() || [...document.querySelectorAll(COVERS)].some((box) => box.getClientRects().length > 0);
 /** A spot check's or a Keep playing question's clock (spotcheck.js playClock): it waits while something covers the play
  * (the owner, 2026-11-30: "Opening the seed stand should pause the countdown of the game"). */
 const playClock = () => clockWhile(() => performance.now(), covered);

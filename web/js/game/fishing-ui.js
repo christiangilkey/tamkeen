@@ -52,6 +52,7 @@ import { spotOf, spotWeather } from "./pondscenes.js";
 import { makeScene } from "./pondscene-ui.js";
 import { fitQuestion, steady } from "../components/steady.js";
 import { FRAME_MIN_MS, frameWatch, gradeAt, lightingLevel, stepDown } from "./lighting.js";
+import { drew } from "./away.js";
 import { finish as lightFinish, halos, lightMap } from "./lighting-ui.js";
 
 const W = 320;
@@ -601,7 +602,7 @@ export function openPond(opts = {}) {
     }
     const t0 = performance.now();
     draw(now);
-    if (litNow && !document.hidden && framePrev && lightWatch.add(now - framePrev, performance.now() - t0)) { stepDown(); lightLvAt = -1e9; }
+    if (litNow && framePrev && lightWatch.add(now - framePrev, performance.now() - t0)) { stepDown(); lightLvAt = -1e9; }
     framePrev = now;
   }
 
@@ -1352,6 +1353,7 @@ export function openPond(opts = {}) {
     if (closed) return;
     raf = requestAnimationFrame(loop);
     if (ts != null) { if (ts - lastTs < FRAME_MIN_MS) return; lastTs = ts; } // (60 a second at most: a 120 Hz screen draws every other frame, lighting.js)
+    drew();
     const now = performance.now();
     const dt = Math.min(0.1, (now - last) / 1000);
     last = now;

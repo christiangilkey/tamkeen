@@ -82,6 +82,7 @@ import { fogScene } from "./glyphfog-ui.js";
 import { darkAt, hourOf, isNight, nightShare, rainyOn } from "./daylight.js";
 import { calm, glows, lightHook, nightShade, rainDrops, rainShade } from "./daylight-ui.js";
 import { FRAME_MIN_MS, frameWatch, lightingLevel, stepDown, upLevel as lightUpLevel } from "./lighting.js";
+import { appAway, drew } from "./away.js";
 import { finish as lightFinish, lightMap } from "./lighting-ui.js";
 import { floorLight, indoorLight } from "./indoor-ui.js";
 import { DECALS, ORNAMENTS, PROPS, ROOFS, ROOF_EXTRAS, SHEETS, TILE, drawCorners, propFrame, roofRows } from "./battlemap.js";
@@ -1531,7 +1532,7 @@ export function habitat() {
       if (kl) {
         drawKnock(ctx, yimg("intro/knock.png"), kl, ROOM.door);
         const n = kl.round * 3 + kl.knock;
-        if (kl.start && kl.round < KNOCK_SOUNDS && n !== knockSounded && !document.hidden) { knockSounded = n; sfx("knock"); }
+        if (kl.start && kl.round < KNOCK_SOUNDS && n !== knockSounded && !appAway()) { knockSounded = n; sfx("knock"); }
       }
       if (dark && indoorLv(now) === "off") nightShade(ctx, 0, 0, W, H, dark * 0.45); // (indoors, lamps: less dark)
       // (lit inside: the window's sun on the floor, before the furniture and the creature stand on it)
@@ -1777,6 +1778,7 @@ export function habitat() {
     // (it used to stop for good: the Home card looked frozen). The first failure is logged, for finding it.
     raf = requestAnimationFrame(loop);
     if (ts != null) { if (ts - lastTs < FRAME_MIN_MS) return; lastTs = ts; } // (60 a second at most: a 120 Hz screen draws every other frame; by the screen's own frame times, so a late frame on a 60 Hz one is never skipped)
+    drew();
     // Hidden under a sheet over the whole window (the pond, the farm, a live battle), it was drawn, lit, every frame as
     // well as the sheet's own scene: now twice a second, enough to keep it going.
     const under = covered();
@@ -1787,13 +1789,15 @@ export function habitat() {
       tick(Math.min(0.1, (now - last0) / 1000), now);
       // (the lighting: too slow for a while, drawing busily, steps down a level; room to spare steps back up)
       if (under) lightWatch.rest();
-      else if (watched && !document.hidden && lightWatch.add(now - last0, performance.now() - t0)) { stepDown(); lightLvAt = -1e9; }
+      else if (watched && lightWatch.add(now - last0, performance.now() - t0)) { stepDown(); lightLvAt = -1e9; }
     }
     catch (err) { if (!loopFailed) { loopFailed = true; console.error("Habitat frame failed:", err); } }
     last0 = now;
   }
   let loopFailed = false;
-  timer = setInterval(() => { if (document.hidden) { const now = performance.now(); tick(0.1, now); last0 = now; } }, 1000);
+  // (when the frames have stopped, for whatever reason, not when the page says it is hidden: a phone that said "hidden"
+  // and never "shown" again had this tick as well as every frame, game/away.js)
+  timer = setInterval(() => { const now = performance.now(); if (now - last0 > 900) { tick(0.1, now); last0 = now; } }, 1000);
   const gardenTimer = setInterval(gardenBeat, 5000);
 
   function cheer(kind) {
@@ -2172,7 +2176,7 @@ export function habitat() {
   let keyFace = { x: 1, y: 0 }; // (the way it last walked by the keys: "in front")
   let keyStuck = 0; // (pushed against an edge this long: then through to the next scene, if there is one)
   const keysOnScene = () => {
-    if (disposed || !canvas.isConnected || !canvas.getClientRects().length || document.hidden) return false;
+    if (disposed || !canvas.isConnected || !canvas.getClientRects().length || appAway()) return false;
     const el = document.activeElement;
     if (el && el !== document.body && el !== canvas && el !== document.documentElement) return false; // (typing, or a button has the focus)
     return !document.querySelector(".modal-back, dialog[open], .rv, .sel-sheet-back, [role='dialog']:not([hidden]), [aria-modal='true']");

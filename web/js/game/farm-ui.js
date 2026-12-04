@@ -440,8 +440,14 @@ function farmCard({ kind, key, crop, q, act, vocab = [] }) {
     if (!egg && lookKey !== creatureFor) { creatureFor = lookKey; creatureFrame = null; composeCreature(look, { eyes: "open", mouth: "smile" }).then((c) => { creatureFrame = c; }).catch(() => {}); }
     let moment = null; // {kind: "plant" | "water" | "drizzle" | "dig", t0, up (a stage grown)}
     const row = CROPS.indexOf(crop);
+    // (the next frame booked first: a frame that fails is skipped, and the card never stops half way: it looked frozen)
+    let drawFailed = false;
     function draw(now) {
       if (!alive) return;
+      requestAnimationFrame(draw);
+      try { drawNow(now); } catch (err) { if (!drawFailed) { drawFailed = true; console.error("Farm card frame failed:", err); } }
+    }
+    function drawNow(now) {
       ctx.setTransform(3, 0, 0, 3, 0, 0);
       ctx.clearRect(0, 0, CARD_W, CARD_H);
       const grass = pic("battle/terrain/grass_fill.png"), soil = pic("farm/soil.png"), crops = pic("farm/crops.png"), fx = pic("farm/card.png");
@@ -488,7 +494,6 @@ function farmCard({ kind, key, crop, q, act, vocab = [] }) {
         const sp = pic("farm/splash.png");
         if (sp && t1 < 1700) ctx.drawImage(sp, Math.min(13, Math.floor(t1 / 110)) * 48, 0, 48, 48, PLOT_AT.x - 16, PLOT_AT.y - 26, 48, 48);
       } else if (moment.kind === "drizzle") frame(11 + (Math.floor(t1 / 200) % 2));
-      requestAnimationFrame(draw);
     }
     requestAnimationFrame(draw);
 

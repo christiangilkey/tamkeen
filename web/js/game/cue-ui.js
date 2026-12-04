@@ -144,7 +144,13 @@ export function openCueBox({ host, key = "", title, text = "", options = [], art
 // one Y puts the box away. Where a screen has Y for itself (a card's back plays the sentence) that comes first. -----
 const rings = new Map(); // a game's part of the screen -> its rings now: [{key, open}]
 /** The rings `host` shows now, the best first, each with what opens its box as a tap on it would. */
-export function ringsFor(host, list) { if (host) rings.set(host, list || []); }
+export function ringsFor(host, list) {
+  // (a screen closed is let go here, not only when a controller asks: the map held every closed farm and pond, whole,
+  // for the rest of the session)
+  for (const h of rings.keys()) if (h !== host && !h.isConnected) rings.delete(h);
+  if (!host) return;
+  if (list && list.length) rings.set(host, list); else rings.delete(host);
+}
 function liveRings() {
   const out = [];
   for (const [host, list] of rings) {

@@ -33,6 +33,7 @@ import { snippetPlayer } from "../snippetplayer.js";
 import { cardSayer, stopDevice } from "../voiceplay.js";
 import { fitQuestion, fitSteps, holdHeight, steady } from "../components/steady.js";
 import { problemLink } from "../components/problemlink.js";
+import { drew } from "./away.js";
 
 const ART = new URL("../../game-art/", import.meta.url).href;
 const TILE = 16;
@@ -2092,8 +2093,10 @@ export function runLiveBattle(setup, vocab) {
   }
 
   // ----- pausing -----
-  let pausedBy = 0; // how many things hold the battle still (the pause box, the window hidden)
-  const paused = () => pausedBy > 0 || document.hidden;
+  // (the app away holds it still too: no frames come then. The page's "hidden" isn't asked: a phone that never said
+  // "shown" again kept the battle frozen with the app in front, game/away.js)
+  let pausedBy = 0; // how many things hold the battle still (the pause box, the leave box)
+  const paused = () => pausedBy > 0;
   async function pause(help = false) {
     if (b.over || closed || pausedBy || b.quiz) return; // (a question can't be paused: its seconds are the point)
     if (NET) { if (!help) leave(); return; } // (a battle against a person can't be paused: Escape asks about leaving)
@@ -2279,10 +2282,19 @@ export function runLiveBattle(setup, vocab) {
   // ----- the loop -----
   let closed = false;
   let last = 0;
+  let frameFailed = false;
+  // The next frame is booked first: a frame that fails is skipped and the battle carries on. (It was booked last, so
+  // one frame's error stopped the battle for good with its buttons still there: it looked frozen.) The first failure
+  // is logged, for finding it.
   function frame(now) {
     if (closed) return;
+    requestAnimationFrame(frame);
+    try { frameNow(now); } catch (err) { if (!frameFailed) { frameFailed = true; console.error("Battle frame failed:", err); } }
+  }
+  function frameNow(now) {
     if (!el.isConnected) { close(); return; } // its screen was taken away without closing it (another battle opened): stop
-    if (now - lastTs < FRAME_MIN_MS) { requestAnimationFrame(frame); return; } // (60 a second at most: lighting.js)
+    if (now - lastTs < FRAME_MIN_MS) return; // (60 a second at most: lighting.js)
+    drew();
     lastTs = now;
     const dt = last ? Math.min(0.05, (now - last) / 1000) : 0;
     last = now;
@@ -2318,13 +2330,12 @@ export function runLiveBattle(setup, vocab) {
     // (the lighting: a steady slow spell, drawing busily, steps it down; room to spare steps it back up; not judged while
     // the arena loads or the battle is paused)
     if (!whole || paused() || !arenaIn) lightWatch.rest();
-    else if ((litNow || canUp) && !document.hidden && framePrev && lightWatch.add(now - framePrev, performance.now() - t0)) { stepDown(); lightLvAt = -1e9; }
+    else if ((litNow || canUp) && framePrev && lightWatch.add(now - framePrev, performance.now() - t0)) { stepDown(); lightLvAt = -1e9; }
     framePrev = now;
     placeFloats();
     if (Math.floor(now / 50) !== Math.floor((now - dt * 1000) / 50) || !miniBase) paintMini();
     paintHud();
     paintExtra();
-    requestAnimationFrame(frame);
   }
 
   function close() {

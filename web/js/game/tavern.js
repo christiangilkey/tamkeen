@@ -21,6 +21,7 @@ import { feature } from "../prototype.js";
 import { hourOf, nightShare } from "./daylight.js";
 import { calm } from "./daylight-ui.js";
 import { FRAME_MIN_MS, frameWatch, lightingLevel, stepDown } from "./lighting.js";
+import { drew } from "./away.js";
 import { TAVERN_WINDOW, windowLooks } from "./indoorlight.js";
 import { floorLight, indoorLight } from "./indoor-ui.js";
 
@@ -256,10 +257,11 @@ export function tavernScene(box, inside, guild, statuses) {
     raf = requestAnimationFrame(loop);
     if (now - lastTs < FRAME_MIN_MS) return; // (60 a second at most: lighting.js)
     lastTs = now;
+    drew();
     const dt = Math.min(0.1, (now - last) / 1000), t0 = performance.now();
     draw(now, dt);
     // (lit: a steady slow spell steps the lighting down a level, as everywhere)
-    if (lightLv !== "off" && !document.hidden && lightWatch.add(now - last, performance.now() - t0)) { stepDown(); lightLvAt = -1e9; }
+    if (lightLv !== "off" && lightWatch.add(now - last, performance.now() - t0)) { stepDown(); lightLvAt = -1e9; }
     last = now;
   }
   function dispose() { disposed = true; cancelAnimationFrame(raf); clearTimeout(sayTimer); }

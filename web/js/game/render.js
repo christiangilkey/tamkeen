@@ -5,6 +5,7 @@
 
 import { SLOTS, TYPES, beastById, canWear, eggCanWear, itemById } from "./data.js";
 import { FORM_KINDS, formFinish, formParticles, formPixels, formRows, formSweep, seedOf } from "./forms.js";
+import { appAway } from "./away.js";
 
 export const ART = new URL("../../game-art/", import.meta.url).href;
 const images = new Map();   // file -> Promise<HTMLImageElement | null>
@@ -809,7 +810,7 @@ function paintLiving() {
   for (const p of living) {
     if (!p.canvas.isConnected) { if (p.seen || now - p.born > 10000) living.delete(p); continue; } // (gone, or never shown)
     p.seen = true;
-    if (document.hidden) continue;
+    if (appAway()) continue; // (game/away.js: never stuck on a "hidden" the phone didn't take back)
     const ctx = p.canvas.getContext("2d");
     ctx.imageSmoothingEnabled = false;
     ctx.clearRect(0, 0, p.canvas.width, p.canvas.height);

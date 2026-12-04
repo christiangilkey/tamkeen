@@ -8905,6 +8905,57 @@ the last answer's chip "TOO FAST / No roll for that one".
 - Tests: tests/js/cardtimer.test.mjs (3 new: `presence`, `setClocks` over a lost "shown", and review.js's wiring);
   tests/js/reviewplay.test.mjs (the roll's line).
 
+### The game "keeps getting all frozen" (2026-12-04, after v0.88.0; the owner's Android phone; the "game-freeze" chat)
+The owner: "We need an optimization update, my game keeps getting all frozen". No log from his phone exists (the app
+sends no error reports), so the causes below were found by audit and shown in headless Edge at phone size (390x844 @3,
+CPU 4x slower), on a fresh data folder never signed in to Drive. Scripts and logs: side-session notes `game-freeze/`
+(`run.sh TAG CASE`, cases in `soak_cases.py`: soak, stuck, throw, leak, detached, idle, profile, audio; a watchdog
+kills a run over 1.5 GB, under 3 GB free or after 5.5 minutes).
+- **1. The page's "hidden" that never ends** (the flashcards' fault, cf9e19dc4, in the game too). A live battle held
+  itself still on `document.hidden` (`paused()`), the spot check's and Keep playing's clocks (reviewplay.js `covered`),
+  the study time (game.js `trackStudy`), the moving colourings (render.js `paintLiving`), walking with the keys and the
+  village's door knock (habitat.js) all waited on it, and the frame loops of the village, farm, pond, battle and tavern
+  skipped the lighting's step-down on it. A phone that says "hidden" and never "shown" again froze the battle with the
+  app in front. Measured (`case_stuck`, the page made to say hidden while drawing): before, the battle's clock stayed
+  at 3.02 s for 3 s; after, 3.55 -> 5.2 s.
+  **Fix:** `web/js/game/away.js` `appAway()`: the page's word is believed unless a scene drew a frame in the last
+  1.5 s (`drew()`, called by every scene loop: a hidden page is given no frames) or the player tapped, clicked, pressed a
+  key or scrolled in the last 60 s; "hidden" said anew ends that. Frame loops don't ask at all (their frames stop by
+  themselves when the app is away). The village's slow timer now stands in when its frames have stopped (none for
+  0.9 s), not on the page's word. Left on purpose: the moment of hiding still ends an open question in the pond and a
+  battle (as too slow), saves the game, and starts a new study session after a long time away.
+- **2. One frame's error stopped a scene for good.** The battle (`frame`), the farm page (`draw`) and the farm's
+  planting card booked their next frame last, so any error in a frame (a picture, a state nobody expected) stopped the
+  scene with its buttons still there: frozen. The village and the pond already booked first (the Home card froze that
+  way once). Now all book first and log the first failure ("Battle frame failed:", "Farm frame failed:"). Measured
+  (`case_throw`, one drawImage made to throw once): before, battle and farm drew 0 frames afterwards; after, both go on
+  (the farm 185 frames in 3 s). Also: a farm whose screen is taken away without closing (a live battle opening removes
+  any `.live-wrap`) now closes itself instead of drawing for ever.
+- **3. Every closed farm and pond stayed in memory.** cue-ui.js `rings` (the controller's Y list of gold rings) is a
+  Map keyed by the screen, pruned only when a controller asked. Measured after garbage collection, 4 visits each
+  (`case_leak`): farm 532 -> 1440 DOM nodes and 154 -> 265 listeners (+137 nodes, +18 listeners a visit, each visit's
+  whole farm and docked flashcards kept); pond +87 / +12 a visit. After: farm 521 -> 1030 -> 1027 -> 1027 -> 1027, pond
+  1027 -> 980 -> 980 -> 979 -> 979 (flat after the first visit, whose modules stay loaded). `ringsFor` now drops closed
+  screens on every call and a screen with no rings.
+- **Checked and fine:** no animation loop is left running after its screen closes (callbacks a frame back to 1 on Home
+  after every cycle); intervals back to 3; the village left running 3 minutes: heap 12.1-12.2 MB, 830 nodes, 189
+  listeners, flat, 60 fps. With the canvas on the GPU (as Android draws it) Home (the cottage) is 70-80% idle at Full
+  lighting (Full vs Off: 4.5 vs 2.7 ms of script a frame, p95, at 4x slower), and the farm and battle hold about 52 fps; the
+  CPU-canvas proxy for Safari is where drawImage dominates (see the Safari lag section). `tone()` in profiles is the
+  one-time AudioContext setup, not repeated work.
+- **Not changed (small, or a look change for the owner):** the ring's pixels are drawn as ~300 1x1 rectangles a ring a
+  frame (13 ms/s at 4x slower on the farm): caching them as a picture changes how overlapping pixels blend at the
+  ring's 0.85 alpha, so it was left. `matchMedia("(prefers-reduced-motion)")` is asked per frame in several places
+  (8-11 ms/s at 4x slower): small. Lighting on Auto still starts each fresh judgement at Full and needs ~10 s of slow
+  frames (4 s warm-up + 3 spans of 2 s) to step down; on a slow phone that is 10 s of heavy frames the first time a
+  scene opens. gamepad.js still ignores a controller while `document.hidden` (not game code; same fault if a phone
+  sticks).
+- **Not tested on a real phone** (no Android WebView here). If he still sees freezes: which screen, after how long,
+  and whether it unfreezes (asked of the main chat).
+- Tests: tests/js/gamefreeze.test.mjs (5: the away watch over a stuck "hidden", no frame loop reading the page's
+  hidden, the clocks and keys asking away.js, every loop booking first, the ring list letting closed screens go);
+  tests/js/pondscenes.test.mjs (the pond's step-down line).
+
 ### Answers no longer jump: batch 6, onboarding, stamps, the Market, the game words picker, tapped rows (2026-12-01)
 The sixth batch of the owner's "Fix all issues like this where things shift when selecting a response" (batches 5 to 1
 follow). The main chat asked for these after batch 5; the cottage's panel, the grammar explanations and the font are

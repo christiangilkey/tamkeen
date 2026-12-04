@@ -37,6 +37,7 @@ import { buffsOf } from "./farmuses.js";
 import { NIGHT_DARK, darkAt, hourOf, isNight, nightShare, rainyOn } from "./daylight.js";
 import { calm, glows, nightShade, rainDrops, rainShade } from "./daylight-ui.js";
 import { FRAME_MIN_MS, frameWatch, lightingLevel, stepDown, upLevel } from "./lighting.js";
+import { drew } from "./away.js";
 import { finish as lightFinish, lightMap } from "./lighting-ui.js";
 import { SOIL_X, newRounds, roundPick, roundsOn, soilLook, tick, untill, watered } from "./farmrounds.js";
 
@@ -208,10 +209,19 @@ export function openFarm({ changed = () => {} } = {}) {
     return lightLv;
   };
   const lightWatch = frameWatch();
+  let drawFailed = false;
+  // The next frame is booked first: a frame that fails is skipped and the field carries on. (It was booked last, so one
+  // frame's error stopped the farm for good: it looked frozen.) The first failure is logged, for finding it.
   function draw(now) {
     if (!alive) return;
-    if (now - lastTs < FRAME_MIN_MS) { requestAnimationFrame(draw); return; } // (60 a second at most: lighting.js)
+    if (!wrap.isConnected) { close(); return; } // (its screen taken away without closing it, a live battle opening over it: stop)
+    requestAnimationFrame(draw);
+    if (now - lastTs < FRAME_MIN_MS) return; // (60 a second at most: lighting.js)
     lastTs = now;
+    drew();
+    try { drawNow(now); } catch (err) { if (!drawFailed) { drawFailed = true; console.error("Farm frame failed:", err); } }
+  }
+  function drawNow(now) {
     const t0 = performance.now();
     const grass = pic("battle/terrain/grass_fill.png"), soil = pic("farm/soil.png"), crops = pic("farm/crops.png"), fx = pic("farm/card.png"), fence = pic("farm/gate.png");
     ctx.setTransform(PX, 0, 0, PX, 0, 0);
@@ -324,9 +334,8 @@ export function openFarm({ changed = () => {} } = {}) {
     for (let i = moments.length - 1; i >= 0; i--) if (now - moments[i].t0 > 2700) moments.splice(i, 1);
     if (rain) rainDrops(ctx, pic("habitat/rain.png"), 0, 0, SW, SH, now); // (still with "reduce motion")
     // (a steady slow spell steps the lighting down; room to spare steps it back up)
-    if ((lv !== "off" || canUp) && !document.hidden && framePrev && lightWatch.add(now - framePrev, performance.now() - t0)) { stepDown(); lightLvAt = -1e9; }
+    if ((lv !== "off" || canUp) && framePrev && lightWatch.add(now - framePrev, performance.now() - t0)) { stepDown(); lightLvAt = -1e9; }
     framePrev = now;
-    requestAnimationFrame(draw);
   }
 
   // ----- a plot tapped: what it needs, asked with a word -----
