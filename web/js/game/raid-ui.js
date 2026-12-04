@@ -11,7 +11,7 @@ import { onlineStatus } from "../agegate.js";
 import { icon as lineIcon } from "../icons.js";
 import * as raids from "../raidsync.js";
 import { BOSSES, BATTLE_UNLOCK_WORDS } from "./data.js";
-import { GATHER_S, RAID_MAX, RAID_MIN, raidBossFor } from "./raid.js";
+import { GATHER_S, RAID_MAX, RAID_MIN, STUN_S, raidBossFor } from "./raid.js";
 import { claimRaid, pickQuestion, weekNumber } from "./rules.js";
 import { fighters, publicProfile, rentalPool } from "./battle.js";
 import { wordPool } from "./livebattle.js";
@@ -258,6 +258,8 @@ export function raidLiveHelp() {
   add(t("Every right answer powers a move at the boss. The boss's health grows with every player, so it lasts about as long for two as for eight."));
   add(t("The boss marks where its attack will land in red first: step out of it. If it catches you, a right answer takes half the hit."));
   add(t("Below half its health the boss gets angry: faster, with one more move of its own. Its moves are its own: no creature can ever learn them."));
+  add(t("Now and then the fog rolls in: four patches appear round your creature with meanings on them. Stand on the right meaning of your word before the fog lands, or it hits you."));
+  add(t("At half its health the fog shields the boss: nothing hurts it. Follow the gold arrow to the word stones round it and answer a word at each. When all four are lit, the shield breaks and the boss is stunned for {0} seconds, taking extra damage.", STUN_S));
   add(t("If someone's connection drops, the boss loses their share of its health; back within 30 seconds, they rejoin."));
   add(t("Beat the boss to earn the week's raid reward, once a week. Every raid gives battle XP for your right answers, as any battle does."));
   const box = details(() => ({ title: t("How raids work"), more: ul, buttons: [{ word: "OK", primary: true, run: () => box.close() }] }));

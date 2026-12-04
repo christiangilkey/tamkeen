@@ -10,6 +10,9 @@
 // players and attacks with its own moves, raid.js BOSS_MOVES: a danger zone on the ground first, then it lands on
 // everyone inside), the dodge question for a player caught in it (right: half the hit), the clock, and the end.
 // A player in a question stands still while everyone else fights on (only their own battle waits).
+// The puzzles (raid.js): "Find the meaning" (the fog rolls in; only the patch with the right meaning of the player's own
+// word is clear) and the word stones (at half health the fog shields the boss; lighting the stones with right answers
+// breaks it and stuns the boss).
 //
 //   const b = newCrowdBattle({ players: [{id, username, team, cards}], map, boss: "forgetting", me, ask, rand })
 //   input(b, cmd, id)  answer(b, id, choice)  remoteAnswer(b, id, correct, fast)  step(b, dt) -> events
@@ -20,7 +23,8 @@
 import * as LB from "./livebattle.js";
 import * as battlemap from "./battlemap.js";
 import { BOSSES, matchup } from "./data.js";
-import { RAID_TIME_S, RAID_BOSSES, WARN_S, bossDamage, bossGap, bossMove, dropped, nextBossMove, raidBoss, rejoined } from "./raid.js";
+import { RAID_TIME_S, RAID_BOSSES, WARN_S, bossDamage, bossGap, bossMove, dropped, nextBossMove, raidBoss, rejoined,
+  MEANING_EVERY_S, MEANING_S, PATCH_AWAY, PATCH_R, SHIELD_AT, STONES, STONE_AWAY, STONE_R, STONE_RETRY_S, STUN_S, STUN_EXTRA, FOG_HIT, patchLabels } from "./raid.js";
 
 export const LAG_S = 0.5;           // a player on another device: a little longer to answer (their verdict travels)
 export const SHOW_S = 0.5;          // a landed zone stays on screen this long
@@ -57,7 +61,7 @@ export function newCrowdBattle({ players = [], map = null, seed = 1, boss = "for
   const b = {
     mode, map: shared, width, height, rand, ground, time: 0, timeLimit, over: false, won: null, me, dodges, autoAnswer,
     boss: master, zones: [], nextBossAt: 3, lastMove: null, seq: 0, quizzes: {}, players: [], byId: new Map(), ask,
-    v2: !!v2, rage: false, events: [],
+    v2: !!v2, rage: false, events: [], nextMeaningAt: MEANING_EVERY_S, shield: null, shieldDone: false, stunUntil: 0,
   };
   players.slice(0, 8).forEach((p, i) => addFighter(b, p, i));
   return b;
@@ -78,7 +82,7 @@ function addFighter(b, p, i) {
   const at = startFor(b, inst, i);
   Object.assign(f, { x: at.x, y: at.y });
   const player = { id: p.id, username: String(p.username || "").slice(0, 40), cards: p.cards || 0, inst, out: false, down: false, auto: !!p.auto,
-                   dodge: null, qid: 0, taken: null, dodged: { right: 0, wrong: 0 } };
+                   dodge: null, qid: 0, taken: null, dodged: { right: 0, wrong: 0 }, meaning: null, stone: null, stoneWait: 0 };
   b.players.push(player);
   b.byId.set(p.id, player);
   return player;
@@ -97,6 +101,9 @@ function startFor(b, inst, i) {
 }
 
 const live = (b) => b.players.filter((p) => !p.out && !p.down);
+/** In a question of any kind (an attack, a dodge, a stone): that player's world waits. */
+const busy = (p) => !!(p.dodge || p.stone || p.inst.quiz);
+const stunned = (b) => b.time < (b.stunUntil || 0);
 const tag = (events, player) => events.map((e) => ({ ...e, player }));
 
 // ---------- the players' controls and answers ----------
@@ -112,6 +119,7 @@ export function answer(b, id, choice) {
   const p = b.byId.get(id);
   if (!p || b.over) return [];
   if (p.dodge) return settleDodge(b, p, p.dodge.q && Number.isInteger(choice) && choice === p.dodge.q.answer, choice);
+  if (p.stone) return settleStone(b, p, p.stone.q && Number.isInteger(choice) && choice === p.stone.q.answer, choice);
   return syncQuiz(b, p, tag(LB.answer(p.inst, choice), p.id));
 }
 /** Another device's verdict for its player's open question. */
@@ -119,6 +127,7 @@ export function remoteAnswer(b, id, correct, fast = false) {
   const p = b.byId.get(id);
   if (!p || b.over) return [];
   if (p.dodge) return settleDodge(b, p, !!correct, null);
+  if (p.stone) return settleStone(b, p, !!correct, null);
   const q = p.inst.quiz;
   if (!q) return [];
   return syncQuiz(b, p, tag(LB.answer(p.inst, correct ? q.q.answer : (q.q.answer + 1) % Math.max(2, q.q.options.length)), p.id));
@@ -128,6 +137,7 @@ export function remoteAnswer(b, id, correct, fast = false) {
 function bossThink(b, h, events) {
   const boss = b.boss;
   if (boss.act && (boss.act.t += h) >= boss.act.dur) boss.act = null;
+  if (stunned(b)) { boss.path = null; b.nextBossAt = Math.max(b.nextBossAt, b.stunUntil + 0.8); return; } // (the shield broke)
   const alive = live(b).map((p) => ({ p, f: LB.current(p.inst, "me") })).filter((x) => x.f && !x.f.fainted);
   if (!alive.length) return;
   // Walk after the nearest player, slowly; stop when close enough to reach them.
@@ -149,7 +159,7 @@ function bossThink(b, h, events) {
     if (target && dist(boss, LB.current(target.inst, "me")) <= BOSS_REACH) boss.path = null;
   }
   // Its next attack
-  if (b.time >= b.nextBossAt && !b.zones.some((z) => !z.landed)) {
+  if (b.time >= b.nextBossAt && !b.zones.some((z) => !z.landed) && !b.players.some((p) => p.meaning)) { // (it holds its fire while the fog rolls in)
     const move = nextBossMove(boss, b.rand, b.lastMove);
     b.lastMove = move;
     b.nextBossAt = b.time + ((bossMove(move) || {}).warn || WARN_S) + bossGap(boss, b.rand, live(b).length);
@@ -305,6 +315,126 @@ function syncQuiz(b, p, events) {
   return events;
 }
 
+// ---------- the puzzles ----------
+/** "Find the meaning": the fog rolls in round every player; four patches round each one carry their own word's four
+ * meanings (only this device's player's are known here: the others' devices show theirs), and only the right one is clear. */
+function startMeaning(b, events) {
+  b.nextMeaningAt = b.time + MEANING_EVERY_S;
+  for (const p of live(b)) {
+    const f = LB.current(p.inst, "me");
+    if (!f || f.fainted) continue;
+    const turn = b.rand() * Math.PI * 2;
+    const spots = [0, 1, 2, 3].map((k) => {
+      const a = turn + k * (Math.PI / 2);
+      const x = clamp(f.x + Math.cos(a) * PATCH_AWAY, 12, b.width - 12), y = clamp(f.y + Math.sin(a) * PATCH_AWAY, 12, b.height - 12);
+      const at = b.ground.safeSpotNear ? b.ground.safeSpotNear(b.map, x, y, { type: f.type, species: f.species }) : null;
+      return at && Math.hypot(at.x - x, at.y - y) < PATCH_AWAY ? { x: at.x, y: at.y } : { x, y };
+    });
+    const right = Math.min(3, Math.floor(b.rand() * 4));
+    p.meaning = { id: ++b.seq, spots, right, t: 0, warn: MEANING_S, q: p.id === b.me ? meaningQuestion(b, p, right) : null, walking: false };
+    events.push({ kind: "meaning", player: p.id, x: f.x, y: f.y });
+  }
+}
+/** This device's player's word for the fog: its meanings laid on the patches (the right one on patch `right`). */
+function meaningQuestion(b, p, right) {
+  const q = b.ask ? b.ask(FOG_HIT.id, p.inst) : null;
+  if (!q || !Array.isArray(q.options) || !q.options.length) return null;
+  return { uid: q.uid, prompt: q.prompt, sentence: q.sentence || "", reverse: !!q.reverse, labels: patchLabels(q, right) };
+}
+/** Which patch a creature stands on (-1: none). */
+function onPatch(m, f) {
+  let best = -1, near = Infinity;
+  m.spots.forEach((s, i) => { const d = Math.hypot(f.x - s.x, f.y - s.y); if (d < near) { near = d; best = i; } });
+  return near <= PATCH_R + 6 ? best : -1;
+}
+function meaningTick(b, h, events) {
+  let had = false;
+  for (const p of b.players) {
+    const m = p.meaning;
+    if (!m) continue;
+    had = true;
+    const f = LB.current(p.inst, "me");
+    if (p.out || p.down || !f || f.fainted || b.over) { p.meaning = null; continue; }
+    const robot = b.autoAnswer && (p.auto || p.id !== b.me);
+    if (robot && !m.walking) { // (computer players: to the right patch as often as they answer right)
+      m.walking = true;
+      const k = b.rand() < b.autoAnswer.right ? m.right : (m.right + 1 + Math.floor(b.rand() * 3)) % 4;
+      LB.input(p.inst, { goTo: m.spots[k] }, "me");
+    }
+    if (busy(p)) continue; // (the fog waits for a player in a question)
+    m.t += h;
+    if (m.t < m.warn) continue;
+    p.meaning = null;
+    const on = onPatch(m, f), correct = on === m.right;
+    if (correct) p.dodged.right++; else p.dodged.wrong++;
+    events.push({ kind: "meaning-done", player: p.id, correct, on, right: m.right, uid: m.q ? m.q.uid : null, x: f.x, y: f.y });
+    if (!correct) {
+      const dmg = bossDamage(FOG_HIT, b.boss, f, matchup(b.boss.type, f.type));
+      events.push(...tag(LB.hurtFrom(p.inst, "me", dmg, { move: FOG_HIT.id, element: b.boss.type }), p.id));
+    }
+  }
+  if (had && !b.players.some((p) => p.meaning)) b.nextBossAt = Math.max(b.nextBossAt, b.time + 1.2);
+}
+
+/** At SHIELD_AT of its health the fog shields the boss, and the word stones stand in a ring round it. */
+function raiseShield(b, events) {
+  const boss = b.boss;
+  const stones = [];
+  for (let k = 0; k < STONES; k++) {
+    const a = -Math.PI / 2 + k * ((Math.PI * 2) / STONES); // north, east, south, west
+    const x = clamp(boss.x + Math.cos(a) * STONE_AWAY, 16, b.width - 16), y = clamp(boss.y + Math.sin(a) * STONE_AWAY, 16, b.height - 16);
+    const at = b.ground.safeSpotNear ? b.ground.safeSpotNear(b.map, x, y, { type: "stone", species: null }) : null;
+    stones.push({ x: at ? at.x : x, y: at ? at.y : y, lit: false });
+  }
+  b.shield = { stones };
+  events.push({ kind: "shield", player: "boss", x: boss.x, y: boss.y });
+}
+function shieldTick(b, events) {
+  if (!b.shield && !b.shieldDone && b.boss.hp > 0 && b.boss.hp <= b.boss.max * SHIELD_AT) raiseShield(b, events);
+  if (!b.shield) return;
+  for (const p of live(b)) {
+    const f = LB.current(p.inst, "me");
+    if (!f || f.fainted) continue;
+    if (p.auto && !busy(p) && !p.meaning && b.time >= (p.headingAt || 0)) { // (computer players head for the nearest unlit stone)
+      p.headingAt = b.time + 1;
+      const open = b.shield.stones.filter((s) => !s.lit).sort((a, c) => dist(a, f) - dist(c, f))[0];
+      if (open && !b.zones.some((z) => !z.landed && inside(z, f, b))) LB.input(p.inst, { goTo: { x: open.x, y: open.y } }, "me");
+    }
+    if (busy(p) || p.meaning || b.time < p.stoneWait) continue;
+    const k = b.shield.stones.findIndex((s) => !s.lit && Math.hypot(f.x - s.x, f.y - s.y) <= STONE_R + 8);
+    if (k < 0) continue;
+    const own = p.id === b.me;
+    const q = own ? (b.ask ? b.ask("word_stone", p.inst) : null) : farQuestion();
+    if (!q || !Array.isArray(q.options) || !q.options.length) { p.stoneWait = b.time + STONE_RETRY_S; continue; }
+    const total = own ? LB.QUIZ_S : LB.QUIZ_S + LAG_S;
+    p.stone = { id: ++b.seq, stone: k, q, timeLeft: total, total };
+    b.quizzes[p.id] = { id: p.stone.id, move: "word_stone", role: "stone" };
+    events.push({ kind: "quiz", player: p.id, role: "stone", stone: k, x: f.x, y: f.y });
+  }
+}
+function settleStone(b, p, correct, choice) {
+  const s = p.stone;
+  p.stone = null;
+  delete b.quizzes[p.id];
+  if (correct) p.dodged.right++; else p.dodged.wrong++;
+  const f = LB.current(p.inst, "me");
+  const st = b.shield && b.shield.stones[s.stone];
+  const ev = [{ kind: "answer", player: p.id, role: "stone", move: "word_stone", uid: s.q.uid, correct, fast: false, choice, right: s.q.answer, x: f.x, y: f.y }];
+  if (!correct) { p.stoneWait = b.time + STONE_RETRY_S; ev.push({ kind: "stone-flicker", player: p.id, stone: s.stone, x: st ? st.x : f.x, y: st ? st.y : f.y }); return ev; }
+  if (!st || st.lit) return ev;
+  st.lit = true;
+  ev.push({ kind: "stone-lit", player: p.id, stone: s.stone, x: st.x, y: st.y });
+  if (b.shield.stones.every((x) => x.lit)) {
+    b.shield = null;
+    b.shieldDone = true;
+    b.stunUntil = b.time + STUN_S;
+    b.boss.path = null;
+    b.zones = b.zones.filter((z) => z.landed);
+    ev.push({ kind: "shield-break", player: "boss", x: b.boss.x, y: b.boss.y });
+  }
+  return ev;
+}
+
 // ---------- the clock ----------
 export function step(b, dt) {
   const h = clamp(Number(dt) || 0, 0, 0.25);
@@ -314,6 +444,9 @@ export function step(b, dt) {
   bossThink(b, h, events);
   autoDodge(b);
   zonesTick(b, h, events);
+  if (!b.shield && !b.players.some((p) => p.meaning) && b.time >= b.nextMeaningAt && !b.zones.some((z) => !z.landed)) startMeaning(b, events);
+  meaningTick(b, h, events);
+  shieldTick(b, events);
   const boss = b.boss;
   for (const p of b.players) {
     if (p.out) continue;
@@ -322,13 +455,26 @@ export function step(b, dt) {
       if (p.dodge.timeLeft <= 0) events.push(...settleDodge(b, p, false, null));
       continue;
     }
+    if (p.stone) {
+      p.stone.timeLeft -= h;
+      if (p.stone.timeLeft <= 0) events.push(...settleStone(b, p, false, null));
+      continue;
+    }
     if (p.down) { LB.step(p.inst, h); continue; }
     const s = p.inst.theirs[0];
     Object.assign(s, { x: boss.x, y: boss.y, vx: 0, vy: 0, hp: boss.hp, max: boss.max, fainted: boss.hp <= 0, face: boss.face });
     const before = s.hp;
-    const ev = tag(LB.step(p.inst, h), p.id);
+    let ev = tag(LB.step(p.inst, h), p.id);
     const taken = before - s.hp;
-    if (taken > 0) { boss.hp = Math.max(0, boss.hp - taken); boss.hurt = { t: 0 }; }
+    if (taken > 0 && b.shield) { // the fog takes it
+      s.hp = before;
+      ev = ev.map((e) => (e.kind === "hit" && e.target === "foe" ? { ...e, dmg: 0, shielded: true } : e));
+    } else if (taken > 0) {
+      const k = stunned(b) ? 1 + STUN_EXTRA : 1;
+      boss.hp = Math.max(0, boss.hp - taken * k);
+      boss.hurt = { t: 0 };
+      if (k > 1) ev = ev.map((e) => (e.kind === "hit" && e.target === "foe" ? { ...e, dmg: Math.round(e.dmg * k), stunned: true } : e));
+    }
     const robot = b.autoAnswer && (p.auto || p.id !== b.me);
     if (robot && p.inst.quiz && !p.inst.quiz.asked) { p.inst.quiz.asked = true; p.autoAt = b.time + b.autoAnswer.delay; }
     if (robot && p.inst.quiz && b.time >= p.autoAt) ev.push(...tag(LB.answer(p.inst, b.rand() < b.autoAnswer.right ? p.inst.quiz.q.answer : null), p.id));
@@ -339,6 +485,7 @@ export function step(b, dt) {
     if (boss.hp <= 0) break;
   }
   if (b.autoAnswer) for (const p of b.players) if (p.dodge && !p.dodge.auto && (p.auto || p.id !== b.me)) { p.dodge.auto = true; p.dodge.timeLeft = Math.min(p.dodge.timeLeft, b.autoAnswer.delay + 0.01); if (b.rand() < b.autoAnswer.right) events.push(...settleDodge(b, p, true, p.dodge.q.answer)); }
+  if (b.autoAnswer) for (const p of b.players) if (p.stone && !p.stone.auto && (p.auto || p.id !== b.me)) { p.stone.auto = true; p.stone.timeLeft = Math.min(p.stone.timeLeft, b.autoAnswer.delay + 0.01); if (b.rand() < b.autoAnswer.right) events.push(...settleStone(b, p, true, p.stone.q.answer)); }
   if (boss.hurt && (boss.hurt.t += h) > 0.3) boss.hurt = null;
   b.rage = boss.hp <= boss.max * 0.5;
   if (boss.hp <= 0) end(b, true, events);
@@ -352,6 +499,8 @@ function end(b, won, events, why = null) {
   b.zones = b.zones.filter((z) => z.landed);
   for (const p of b.players) {
     if (p.dodge) { p.dodge = null; delete b.quizzes[p.id]; }
+    p.stone = null;
+    p.meaning = null;
     p.inst.quiz = null;
     p.inst.over = true;
     p.inst.won = won;
@@ -378,6 +527,8 @@ export function removePlayer(b, id, why = "dropped") {
   const before = b.players.filter((x) => !x.out).map((x) => x.cards);
   p.out = true;
   p.dodge = null;
+  p.stone = null;
+  p.meaning = null;
   p.inst.quiz = null;
   delete b.quizzes[id];
   if (!b.over && before.length > 1) p.taken = dropped(b.boss, p.cards, before);
@@ -397,13 +548,13 @@ function bossView(b) {
   const s = b.boss;
   return { boss: true, id: s.id, type: s.type, x: s.x, y: s.y, face: s.face, hp: s.hp, max: s.max, rage: !!b.rage, name: s.id,
            act: s.act ? { kind: s.act.kind, t: Math.min(1, s.act.t / s.act.dur), move: s.act.move || null } : null, hurt: !!s.hurt,
-           moving: !!(s.path && s.path.length && !s.act), fainted: s.hp <= 0 };
+           moving: !!(s.path && s.path.length && !s.act), fainted: s.hp <= 0, shield: !!b.shield, stunned: stunned(b) };
 }
 function allyView(p) {
   const f = LB.current(p.inst, "me");
   return { id: p.id, username: p.username, x: f.x, y: f.y, face: f.face, look: f.look, type: f.type, species: f.species, hp: f.hp, max: f.max,
            moving: !f.fainted && (f.speed || 0) > 5, act: f.act ? { kind: f.act.kind, t: Math.min(1, f.act.t / f.act.dur) } : null,
-           fainted: f.fainted, down: p.down, out: p.out, asking: !!(p.dodge || p.inst.quiz) };
+           fainted: f.fainted, down: p.down, out: p.out, asking: !!(p.dodge || p.stone || p.inst.quiz || p.asking) };
 }
 const zoneView = (z) => ({ ...z, hit: undefined, follow: undefined, warnT: Math.min(1, z.t / z.warn), landed: z.t >= z.warn });
 
@@ -416,12 +567,19 @@ export function view(b, id = b.me) {
   v.boss = bossView(b);
   v.allies = b.players.filter((x) => x !== p).map(allyView);
   v.zones = b.zones.map(zoneView);
+  v.stones = b.shield ? b.shield.stones.map((x) => ({ x: x.x, y: x.y, lit: x.lit })) : [];
+  // My own fog patches (the right patch isn't told: the screen shows the meanings, the player finds the right one)
+  v.meaning = p.meaning ? { id: p.meaning.id, spots: p.meaning.spots.map((x) => ({ ...x })), labels: p.meaning.q ? p.meaning.q.labels.slice() : null,
+    prompt: p.meaning.q ? p.meaning.q.prompt : "", sentence: p.meaning.q ? p.meaning.q.sentence : "", reverse: p.meaning.q ? p.meaning.q.reverse : false,
+    uid: p.meaning.q ? p.meaning.q.uid : null, timeLeft: Math.max(0, p.meaning.warn - p.meaning.t), total: p.meaning.warn } : null;
   v.raid = { boss: b.boss.id, hp: b.boss.hp, max: b.boss.max, rage: !!b.rage, timeLeft: Math.max(0, b.timeLimit - b.time), dark: (b.dark || 0) > b.time,
+             shield: !!b.shield, stunned: stunned(b),
              players: b.players.map((x) => ({ id: x.id, username: x.username, down: x.down, out: x.out, me: x === p })) };
   v.over = b.over;
   v.won = b.won;
   if (p.dodge) v.quiz = { side: "foe", dodge: true, move: p.dodge.move, q: p.dodge.q, timeLeft: p.dodge.timeLeft, total: p.dodge.total };
-  else if (b.quizzes[p.id] && b.quizzes[p.id].q) v.quiz = { side: "me", move: b.quizzes[p.id].move, q: b.quizzes[p.id].q, timeLeft: b.quizzes[p.id].timeLeft, total: b.quizzes[p.id].total, dodge: b.quizzes[p.id].role === "dodge" };
+  else if (p.stone) v.quiz = { side: "me", stone: true, move: "word_stone", q: p.stone.q, timeLeft: p.stone.timeLeft, total: p.stone.total };
+  else if (b.quizzes[p.id] && b.quizzes[p.id].q) v.quiz = { side: b.quizzes[p.id].role === "dodge" ? "foe" : "me", move: b.quizzes[p.id].move, q: b.quizzes[p.id].q, timeLeft: b.quizzes[p.id].timeLeft, total: b.quizzes[p.id].total, dodge: b.quizzes[p.id].role === "dodge", stone: b.quizzes[p.id].role === "stone" };
   return v;
 }
 
@@ -449,9 +607,12 @@ export function snapshot(b) {
     const lf = {};
     for (const k of Object.keys(f)) if (!FIXED.has(k)) lf[k] = f[k];
     players[p.id] = { i: p.inst.me, f: lf, bench: p.inst.mine.map((x) => ({ hp: x.hp, max: x.max, fainted: !!x.fainted })), down: p.down, out: p.out,
-                      combo: p.inst.combo, fx: p.inst.fx.slice(-40).map((x) => pick(x, FX_KEYS)), asking: !!(p.dodge || p.inst.quiz) };
+                      combo: p.inst.combo, fx: p.inst.fx.slice(-40).map((x) => pick(x, FX_KEYS)), asking: !!(p.dodge || p.stone || p.inst.quiz),
+                      meaning: p.meaning ? { id: p.meaning.id, spots: p.meaning.spots.map((x) => ({ x: round(x.x), y: round(x.y) })), right: p.meaning.right, t: round(p.meaning.t), warn: p.meaning.warn } : null };
   }
   return { time: round(b.time), over: b.over, won: b.won, rage: b.rage, dark: b.dark || 0, nextBossAt: b.nextBossAt, lastMove: b.lastMove,
+           nextMeaningAt: round(b.nextMeaningAt), shieldDone: !!b.shieldDone, stunUntil: round(b.stunUntil || 0),
+           shield: b.shield ? { stones: b.shield.stones.map((x) => ({ x: round(x.x), y: round(x.y), lit: !!x.lit })) } : null,
            boss: { ...pick(b.boss, BOSS_KEYS), act: b.boss.act ? { kind: b.boss.act.kind, t: round(b.boss.act.t), dur: b.boss.act.dur, move: b.boss.act.move || null } : null, hurt: !!b.boss.hurt },
            zones: b.zones.map((z) => pick(z, ZONE_KEYS)), players, tiles: b.mapChanged ? b.map.tiles.slice() : null };
 }
@@ -466,6 +627,14 @@ export function applySnapshot(b, s, myId = b.me) {
   b.dark = finite(s.dark) ? s.dark : 0;
   if (finite(s.nextBossAt)) b.nextBossAt = s.nextBossAt;
   if (typeof s.lastMove === "string" && bossMove(s.lastMove)) b.lastMove = s.lastMove;
+  if (finite(s.nextMeaningAt)) b.nextMeaningAt = s.nextMeaningAt;
+  if (finite(s.stunUntil)) b.stunUntil = s.stunUntil;
+  b.shieldDone = s.shieldDone === true;
+  if (isObj(s.shield) && Array.isArray(s.shield.stones)) {
+    const stones = s.shield.stones.slice(0, STONES).filter((x) => isObj(x) && finite(x.x) && finite(x.y))
+      .map((x) => ({ x: clamp(x.x, 0, b.width), y: clamp(x.y, 0, b.height), lit: x.lit === true }));
+    b.shield = stones.length ? { stones } : null;
+  } else b.shield = null;
   if (isObj(s.boss)) {
     for (const k of BOSS_KEYS) if (finite(s.boss[k])) b.boss[k] = k === "x" ? clamp(s.boss[k], 0, b.width) : k === "y" ? clamp(s.boss[k], 0, b.height) : s.boss[k];
     b.boss.hp = clamp(b.boss.hp, 0, b.boss.max);
@@ -490,11 +659,23 @@ export function applySnapshot(b, s, myId = b.me) {
       if (!finite(f.x) || dist(f, to) > 64) { f.x = to.x; f.y = to.y; }
     }
     p.inst.combo = Number.isInteger(x.combo) ? clamp(x.combo, 0, 9) : 0;
+    readMeaning(b, p, x.meaning, myId);
     if (Array.isArray(x.fx)) p.inst.fx = x.fx.slice(0, 40).filter((q) => isObj(q) && finite(q.x) && finite(q.y));
     if (p.id !== myId) p.asking = x.asking === true;
   }
   if (Array.isArray(s.tiles) && s.tiles.length === b.map.tiles.length) b.map.tiles.splice(0, b.map.tiles.length, ...s.tiles);
   for (const p of b.players) { p.inst.over = b.over; if (b.over) p.inst.won = b.won; }
+}
+
+/** A player's fog patches from the host's picture; on my own player's device, my own word laid on them. */
+function readMeaning(b, p, m, myId) {
+  const ok = isObj(m) && Number.isInteger(m.id) && Array.isArray(m.spots) && m.spots.length === 4 && m.spots.every((x) => isObj(x) && finite(x.x) && finite(x.y))
+    && Number.isInteger(m.right) && m.right >= 0 && m.right < 4 && finite(m.t) && finite(m.warn);
+  if (!ok) { p.meaning = null; return; }
+  const spots = m.spots.map((x) => ({ x: clamp(x.x, 0, b.width), y: clamp(x.y, 0, b.height) }));
+  const warn = clamp(m.warn, 0.5, 15);
+  if (p.meaning && p.meaning.id === m.id) { p.meaning.spots = spots; p.meaning.t = clamp(m.t, 0, warn); return; }
+  p.meaning = { id: m.id, spots, right: m.right, t: clamp(m.t, 0, warn), warn, q: p.id === myId ? meaningQuestion(b, p, m.right) : null, walking: true };
 }
 
 /** Between pictures on a guest: creatures glide to where the host has them, zones and shots move on. */
@@ -508,6 +689,7 @@ export function glide(b, dt, myId = b.me) {
     for (const q of p.inst.fx) { if (finite(q.t)) q.t += h; if (q.kind === "projectile" && finite(q.speed) && finite(q.dx) && finite(q.dy)) { q.x += q.dx * q.speed * h; q.y += q.dy * q.speed * h; } }
   }
   for (const z of b.zones) z.t += h;
+  for (const p of b.players) if (p.meaning) p.meaning.t = Math.min(p.meaning.warn, p.meaning.t + h);
   if (b.boss.act) b.boss.act.t += h;
   b.time += h;
 }
@@ -517,6 +699,6 @@ export function takeOver(b) {
   b.nextBossAt = Math.max(b.nextBossAt || 0, b.time + 1.5);
   b.boss.path = null;
   b.boss.replan = 0;
-  for (const p of b.players) { p.glide = null; p.inst.quiz = null; p.dodge = null; }
+  for (const p of b.players) { p.glide = null; p.inst.quiz = null; p.dodge = null; p.stone = null; }
   b.quizzes = {};
 }

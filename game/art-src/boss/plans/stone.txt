@@ -1,0 +1,43 @@
+# stone: a raid's word stone, unlit then lit (two 16x24 frames side by side), planned by hand to game/ART-STYLE.md
+# ROCK ramp (terrain/props.py) a-i, the carved rune lit in GOLD (props_more.py) n-t; outline O
+SIZE 32 24
+O=#120c18
+a=#16111e
+b=#241c2c
+c=#342a3c
+d=#463a4e
+e=#5a4c60
+f=#706070
+g=#8a7a86
+h=#a8989e
+i=#c8b8b4
+n=#8a5c16
+p=#b48420
+q=#d8aa30
+r=#f0cc4a
+s=#fce47c
+t=#fff6c0
+................................
+......OOOO............OOOO......
+....OOhhggOO........OOhhggOO....
+...OhihggfeeO......OhirggfeeO...
+...OhhggffedO......OhhggffedO...
+..OhggfgffeedO....OhggfgffeedO..
+..OhghgfgfeddO....OhghgfgfeddO..
+..OhgggffefedO....OhgggqqefedO..
+..OhhggbbfeedO....OhhgqttqeedO..
+..OhggbgfffedO....OhgqtqfffedO..
+..OhgfbgffeedO....OhgqtqffeedO..
+..OhggfbbgfedO....OhggqttqfedO..
+..OhgggffbgedO....OhgggqqtqedO..
+..OhhgfgbgeedO....OhhgfqtqeedO..
+..OhggfbgfeedO....OhggqtqfeedO..
+..OhggfbbbgedO....OhggqtttqedO..
+..OhgggfgffedO....OhgggqqqfedO..
+..OhhgggffeedO....OhhgggffeedO..
+..OhggfgffeedO....OhggfgffeedO..
+..OhgggffeeddO....OhgggffeeddO..
+..OhggffeeddcO....OhggffeeddcO..
+.OghggffeeddccO..OghggffeeddccO.
+.OOOOOOOOOOOOOO..OOOOOOOOOOOOOO.
+................................

@@ -673,14 +673,16 @@ export function runLiveBattle(setup, vocab) {
     if (litNow) lightArena(now, lv, ox, oy);
     else if (LIGHT[map.light]) { ctx.fillStyle = LIGHT[map.light]; ctx.fillRect(ox, oy, viewport.w, viewport.h); }
     if (litNow) drawMarks(now);
+    if (RAID) drawArrow(now); // (in the world, before the effects end on the screen's own grid)
     drawEffects(now, dt);
+    if (RAID) paintFog();
   }
 
   /** The marks on the ground: where something is about to land (a wind-up, a beam or an area warning: gold yours, red
    * theirs), the aim, the target ring. */
   function drawMarks(now) {
     const pulse = 0.22 + 0.16 * Math.sin(now / 110);
-    if (RAID) drawZones(now);
+    if (RAID) { drawFog(now); drawZones(now); }
     const moveEl = (side, id) => { const m = moveById(id); return m.own ? v[side].type : m.element || null; };
     for (const side of ["me", "foe"]) {
       const c = v[side].charging;
@@ -745,6 +747,7 @@ export function runLiveBattle(setup, vocab) {
     put(v.me.y, 2, "me");
     put(v.foe.y, 2, "foe");
     if (RAID) for (const a of v.allies || []) if (!a.out && seen(a.x - 24, a.y - 64, a.x + 24, a.y + 8)) put(a.y, 8, a);
+    if (RAID) for (const st of v.stones || []) if (seen(st.x - 12, st.y - 30, st.x + 12, st.y + 4)) put(st.y, 9, st);
     for (const o of map.ornaments || []) {
       const info = ORNAMENTS[o.id];
       if (info && info.stand && seen(o.x, o.y, o.x + info.size[0], o.y + info.size[1])) put(o.y + info.size[1], 3, o);
@@ -766,6 +769,7 @@ export function runLiveBattle(setup, vocab) {
         case 5: drawSecret(o); break;
         case 6: drawAxe(o); break;
         case 8: drawAlly(o, now); break;
+        case 9: drawStone(o, now); break;
         default: drawFlying(o, now);
       }
     }
@@ -1060,6 +1064,120 @@ export function runLiveBattle(setup, vocab) {
     if (bv.fainted && !(bv.act && bv.act.kind === "faint")) ctx.globalAlpha = 0.6;
     ctx.drawImage(fr.img, fr.sx, 0, fr.size, fr.size, -Math.round(fr.size / 2), -fr.size + 6, fr.size, fr.size);
     ctx.restore();
+    if (bv.shield) { // the fog wrapped round it: it can't be hurt until the stones are lit
+      const r = Math.round(fr.size / 2) + 4, cy = y - Math.round(fr.size / 2) + 6;
+      ctx.save();
+      ctx.fillStyle = `rgba(122, 90, 166, ${0.28 + 0.06 * Math.sin(now / 260)})`;
+      ctx.strokeStyle = "rgba(216, 200, 240, .75)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.arc(x, cy, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+    if (bv.stunned) { // stunned: little stars going round over it
+      const top = y - fr.size + 2;
+      for (let k = 0; k < 3; k++) {
+        const a = now / 300 + (k * Math.PI * 2) / 3;
+        ctx.fillStyle = k === 0 ? "#fff6c8" : "#f6d860";
+        ctx.fillRect(Math.round(x + Math.cos(a) * 16) - 1, Math.round(top + Math.sin(a) * 4) - 1, 3, 3);
+      }
+    }
+  }
+  /** A word stone: dark until a right answer lights it (game-art/boss/stone.png: unlit, lit). */
+  function drawStone(st, now) {
+    const img = want("boss/stone.png");
+    const x = Math.round(st.x), y = Math.round(st.y);
+    ctx.fillStyle = "rgba(20, 10, 38, .43)";
+    ctx.beginPath();
+    ctx.ellipse(x + 1, y + 1, 8, 3, 0, 0, Math.PI * 2);
+    ctx.fill();
+    if (img) {
+      const w = img.width / 2;
+      ctx.drawImage(img, st.lit ? w : 0, 0, w, img.height, x - Math.round(w / 2), y - img.height + 2, w, img.height);
+    } else {
+      ctx.fillStyle = st.lit ? "#f6d860" : "#7d7268";
+      ctx.fillRect(x - 6, y - 20, 12, 20);
+    }
+    if (st.lit) { // its glow
+      ctx.fillStyle = `rgba(246, 216, 96, ${0.18 + 0.08 * Math.sin(now / 200)})`;
+      ctx.beginPath();
+      ctx.arc(x, y - 10, 14, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  /** The gold arrow circling my creature, pointing at the nearest stone not yet lit (game-art/boss/arrow.png: two
+   * frames, pointing right and down-right; the other directions are those turned a quarter at a time, so no pixel blurs). */
+  function drawArrow(now) {
+    const open = (v.stones || []).filter((st) => !st.lit);
+    const me = v.me;
+    if (!open.length || !me || me.fainted) return;
+    const to = open.reduce((a, c) => (Math.hypot(c.x - me.x, c.y - me.y) < Math.hypot(a.x - me.x, a.y - me.y) ? c : a));
+    if (Math.hypot(to.x - me.x, to.y - me.y) < 26) return; // (already there)
+    const ang = Math.atan2(to.y - me.y, to.x - me.x);
+    const oct = ((Math.round(ang / (Math.PI / 4)) % 8) + 8) % 8; // 0 right, 1 down-right, 2 down, ...
+    const r = 24 + Math.sin(now / 160);
+    const cx = Math.round(me.x + Math.cos((oct * Math.PI) / 4) * r), cy = Math.round(me.y - 10 + Math.sin((oct * Math.PI) / 4) * r);
+    const img = want("boss/arrow.png");
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(Math.floor(oct / 2) * (Math.PI / 2));
+    if (img) { const w = img.width / 2; ctx.drawImage(img, oct % 2 ? w : 0, 0, w, img.height, -Math.floor(w / 2), -Math.floor(img.height / 2), w, img.height); }
+    else { ctx.fillStyle = "#f6d860"; ctx.beginPath(); ctx.moveTo(5, 0); ctx.lineTo(-4, -4); ctx.lineTo(-4, 4); ctx.closePath(); ctx.fill(); }
+    ctx.restore();
+  }
+  // "Find the meaning": the fog over the arena, clear round my four patches; their meanings as text over them (crisp,
+  // in their own language and direction), my word in a box at the top with the seconds left.
+  let fogSeen = null; // {id, uid}: the last patches shown (the answer is marked when the fog lands)
+  const fogLabels = [];
+  function drawFog(now) {
+    const m = v.meaning;
+    if (!m) return;
+    fogSeen = { id: m.id, uid: m.uid };
+    const k = 1 - m.timeLeft / Math.max(0.1, m.total);
+    ctx.save();
+    ctx.fillStyle = `rgba(74, 52, 112, ${0.12 + 0.3 * k})`;
+    ctx.beginPath();
+    ctx.rect(drawn.x - 32, drawn.y - 32, viewport.w + 64, viewport.h + 64);
+    for (const sp of m.spots) ctx.ellipse(sp.x, sp.y, 18, 11, 0, 0, Math.PI * 2);
+    ctx.fill("evenodd");
+    for (const sp of m.spots) {
+      ctx.fillStyle = `rgba(244, 242, 238, ${0.35 + 0.1 * Math.sin(now / 180)})`;
+      ctx.strokeStyle = "rgba(255, 246, 200, .9)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.ellipse(sp.x, sp.y, 16, 9, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+  function paintFog() {
+    const m = v.meaning;
+    let box = $(".lb-fog");
+    if (!m) {
+      if (box) box.hidden = true;
+      for (const l of fogLabels.splice(0)) l.remove();
+      return;
+    }
+    if (!box) {
+      box = h(`<div class="lb-fog" aria-live="polite"><span class="lb-fog-ask"></span><strong class="lb-fog-word" dir="auto"></strong><span class="lb-fog-left" translate="no"></span></div>`);
+      $(".lb-arena").append(box);
+    }
+    box.hidden = false;
+    box.querySelector(".lb-fog-ask").textContent = m.reverse ? t("Stand on your word for:") : t("Stand on the meaning of:");
+    const word = box.querySelector(".lb-fog-word");
+    if (word.textContent !== m.prompt) { word.textContent = m.prompt; setLang(word, detectLanguage(m.prompt)); }
+    box.querySelector(".lb-fog-left").textContent = `${Math.ceil(m.timeLeft)}`;
+    while (fogLabels.length < 4) { const l = h(`<span class="lb-patch" dir="auto"></span>`); $(".lb-floats").append(l); fogLabels.push(l); }
+    m.spots.forEach((sp, i) => {
+      const l = fogLabels[i];
+      const text = m.labels ? m.labels[i] || "" : "";
+      if (l.textContent !== text) { l.textContent = text; if (text) setLang(l, detectLanguage(text)); }
+      l.style.left = `${((sp.x - drawn.x) / viewport.w) * 100}%`;
+      l.style.top = `${((sp.y - 14 - drawn.y) / viewport.h) * 100}%`;
+    });
   }
   /** Another player's creature, with their name over it (from their own device: drawn as text, never as markup). */
   function drawAlly(a, now) {
@@ -1425,7 +1543,7 @@ export function runLiveBattle(setup, vocab) {
   function paintKeys() {
     for (const m of moveEls) m.btn.querySelector(".lb-key").innerHTML = keyLabel(m.place);
     for (const [i, btn] of quizButtons.entries()) btn.querySelector(".lb-key").innerHTML = keyLabel(PLACES[i]);
-    const help = RAID ? t("Walk, aim and use your moves together. Every right answer hits the boss. Step out of the red zones; if one catches you, a right answer takes half the hit.")
+    const help = RAID ? t("Walk, aim and use your moves together. Every right answer hits the boss. Step out of the red zones; if one catches you, a right answer takes half the hit. When the fog rolls in, stand on the right meaning. When the fog shields the boss, follow the gold arrow and light the word stones.")
       : NET ? t("Walk, aim and use your moves as in any battle. When either of you attacks, you both get a question: the first right answer wins.")
       : AIMING ? (device === "touch" ? t("Drag on the arena to move; a second finger aims. Tap a move to use it, answer, then tap where to fire.")
       : device === "pad" ? t("Left stick: walk. Right stick: aim. The buttons use your moves; after a right answer, any of them fires.")
@@ -1446,7 +1564,7 @@ export function runLiveBattle(setup, vocab) {
     quizShown = quiz;
     const q = quiz.q;
     const boss = RAID && bossMove(quiz.move);
-    const m = boss ? { ...boss, name: t(boss.name), icon: "move_attack" } : moveById(quiz.move);
+    const m = quiz.stone ? { ...moveById("tackle"), name: t("Word stone") } : boss ? { ...boss, name: t(boss.name), icon: "move_attack" } : moveById(quiz.move);
     const box = $(".lb-quiz");
     box.innerHTML = "";
     // Who is attacking, at the top (the owner: "when answering it should show who is attacking, the player or the
@@ -1469,8 +1587,8 @@ export function runLiveBattle(setup, vocab) {
     panel.querySelector(".lbq-move").append(moveText);
     const fighterNow = viewNow()[attacker];
     const whoName = ($(`.lb-card.${attacker} .lb-who`)?.textContent || "").trim() || t("Your rival");
-    panel.querySelector(".lbq-who").textContent = attacker === "me" ? (quiz.version === "heavy" ? t("You attack: heavy") : t("You attack")) : t("{0} attacks: defend!", whoName);
-    panel.querySelector(".lbq-why").textContent = attacker === "me" ? t("Answer right to hit.") : RAID ? t("Answer right to take half the damage.") : t("Answer right first to take half the damage.");
+    panel.querySelector(".lbq-who").textContent = quiz.stone ? t("Light the stone") : attacker === "me" ? (quiz.version === "heavy" ? t("You attack: heavy") : t("You attack")) : t("{0} attacks: defend!", whoName);
+    panel.querySelector(".lbq-why").textContent = quiz.stone ? t("Answer right to light it.") : attacker === "me" ? t("Answer right to hit.") : RAID ? t("Answer right to take half the damage.") : t("Answer right first to take half the damage.");
     const pic = panel.querySelector(".lbq-pic");
     if (RAID && attacker === "foe") { // the boss, from its own picture
       const fr = bossFrame(fighterNow, performance.now());
@@ -1510,7 +1628,8 @@ export function runLiveBattle(setup, vocab) {
         : [["ok", t("Right!")], ["no", t("Too slow: failed")], ["no", t("Wrong answer: failed")],
           ["no", t("{0} answered quicker: half damage", rivalName()), "long"]]),
       ...(NET ? [["ok", t("Right!")], ["no", t("Too slow")], ["no", t("Wrong answer")],
-        ["no", t("{0} got it wrong: no damage", rivalName()), "long"]] : [])]);
+        ["no", t("{0} got it wrong: no damage", rivalName()), "long"]] : []),
+      ...(quiz.stone ? [["ok", t("The stone lights up!")], ["no", t("Too slow: try again in a moment")], ["no", t("Wrong answer: try again in a moment")]] : [])]);
     const hint = panel.querySelector(".lbq-hint");
     if (b.hints > 0) { // the hint cards picked up on the arena this battle
       hint.hidden = false;
@@ -1559,6 +1678,7 @@ export function runLiveBattle(setup, vocab) {
   function settle(events, choice) {
     const q = quizShown.q;
     const dodging = quizShown.side === "foe";
+    const stone = !!quizShown.stone;
     quizShown = null;
     const ans = (events || []).find((e) => e.kind === "answer");
     const missed = !!(ans && ans.missed); // (ranked) the person attacking got theirs wrong: nothing to dodge, nothing marked
@@ -1572,7 +1692,8 @@ export function runLiveBattle(setup, vocab) {
     const verdict = $(".lbq-verdict");
     verdict.hidden = false;
     verdict.className = `lbq-verdict ${correct ? "ok" : "no"}${rival ? " long" : ""}`; // (the lines about the rival: a size smaller)
-    verdict.textContent = missed ? t("{0} got it wrong: no damage", rivalName())
+    verdict.textContent = stone ? (correct ? t("The stone lights up!") : choice === null ? t("Too slow: try again in a moment") : t("Wrong answer: try again in a moment"))
+      : missed ? t("{0} got it wrong: no damage", rivalName())
       : plain && !rival ? (correct ? t("Right!") : choice === null ? t("Too slow") : t("Wrong answer"))
       : rival ? (dodging ? t("{0} answered quicker: full damage", rivalName()) : t("{0} answered quicker: half damage", rivalName()))
       : dodging ? (correct ? t("Dodged: half damage") : choice === null ? t("Too slow: full damage") : t("Wrong answer: full damage"))
@@ -1628,7 +1749,19 @@ export function runLiveBattle(setup, vocab) {
         case "step": play("dust", null, x - (v[ev.side]?.face || 1) * 4, y, { flip: (v[ev.side]?.face || 1) < 0 }); break;
         case "attack": sfx("common"); break;
         case "pickup": float(t("Hint card!"), x, y - 30, "strong"); play("power", null, x, y); sfx("lucky"); break;
+        case "meaning": { banner(t("The fog rolls in: stand on the right meaning!"), 1800); sfx("surprise"); } break;
+        case "meaning-done": { // (only my own reach the screen: raidlive.js forMe)
+          const uid = ev.uid || (fogSeen && fogSeen.uid);
+          if (uid) answerQuestion(game, uid, !!ev.correct);
+          float(ev.correct ? t("Right meaning: the fog passes you by") : t("Wrong patch"), x, y - 60, ev.correct ? "strong" : "weak");
+          sfx(ev.correct ? "common" : "surprise");
+        } break;
+        case "shield": banner(t("The fog shields {0}: light the word stones!", bossName() || t("the boss")), 2200); sfx("surprise"); break;
+        case "stone-lit": play("power", null, x, y - 10); float(t("Stone lit!"), x, y - 30, "strong"); sfx("lucky"); break;
+        case "stone-flicker": break;
+        case "shield-break": banner(t("The shield breaks: {0} is stunned!", bossName() || t("the boss")), 2200); play("power", null, x, y - 40); sfx("lucky"); shake = 0.2; break;
         case "hit": {
+          if (ev.shielded) { play("guard", null, x, y - BODY_UP, { range: [4, 5] }); float(t("The fog shields it"), x, y - 60, "weak"); break; }
           play("impact", ev.element, x, y - BODY_UP);
           numbers.push({ text: `-${ev.dmg}`, x, y: y - 44, t: 0, color: ev.mult > 1 ? "#ffd54a" : ev.mult < 1 ? "#a9b8d6" : "#ffffff" });
           if (ev.guarded) play("guard", null, x, y - BODY_UP, { range: [4, 5] }); // the bubble breaks

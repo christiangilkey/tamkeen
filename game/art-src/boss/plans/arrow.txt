@@ -1,0 +1,20 @@
+# arrow: the gold arrow that points a raid's players to the word stones (two 11x11 frames: right, down-right;
+# the other six directions are these turned a quarter at a time). Planned by hand; GOLD ramp (props_more.py); outline O
+SIZE 22 11
+O=#120c18
+n=#8a5c16
+p=#b48420
+q=#d8aa30
+r=#f0cc4a
+s=#fce47c
+...........OO.........
+....OO.....OsrO.......
+....OsO.....OsrO......
+OOOOOrsO.....OsrO...O.
+OssssrrsO.....OsrO.OrO
+OrrrrqqqrO.....OsrOrqO
+OqqqqqqpO.......OsrrqO
+OOOOOqpO........OrrqpO
+....OpO........OrqqppO
+....OO........OqqpppnO
+..............OOOOOOOO

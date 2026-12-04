@@ -27,7 +27,7 @@ export function raidNet({ raid, me, team, cards = 0, v2 = false, transport, repo
   let crowd = null, face = null;
   const mine = () => crowd && (crowd.byId.get(me) || crowd.players[0]);
   /** Only what this screen should show: my own battle's events, the boss's, and the end. */
-  const forMe = (events) => (events || []).filter((e) => !e.player || e.player === me || e.player === "boss" || ["left", "back", "down"].includes(e.kind))
+  const forMe = (events) => (events || []).filter((e) => !e.player || e.player === me || e.player === "boss" || ["left", "back", "down", "stone-lit"].includes(e.kind))
     .map((e) => (e.player === "boss" && e.kind === "end" ? { ...e, side: undefined } : e));
 
   function facade() {
@@ -37,8 +37,9 @@ export function raidNet({ raid, me, team, cards = 0, v2 = false, transport, repo
       raid: true, mode: "raid", hints: 0, aiming: null,
       get quiz() {
         if (p.dodge) return Object.assign(p.dodge, { side: "foe", dodge: true });
+        if (p.stone) return Object.assign(p.stone, { side: "me", stone: true, move: "word_stone" });
         const q = crowd.quizzes[me];
-        if (q && q.q) return Object.assign(q, { side: q.role === "dodge" ? "foe" : "me", dodge: q.role === "dodge" });
+        if (q && q.q) return Object.assign(q, { side: q.role === "dodge" ? "foe" : "me", dodge: q.role === "dodge", stone: q.role === "stone" });
         return inst.quiz && inst.quiz.q && !inst.quiz.q.far ? inst.quiz : null;
       },
       get over() { return crowd.over; },
@@ -89,7 +90,7 @@ export function raidNet({ raid, me, team, cards = 0, v2 = false, transport, repo
 export function practiceNet({ boss, team, cards = 0, v2 = false, allies = [], makeMap = raidMap, seed = (Math.random() * 2 ** 32) >>> 0 }) {
   const me = "me";
   let crowd = null;
-  const forMe = (events) => (events || []).filter((e) => !e.player || e.player === me || e.player === "boss" || ["left", "back", "down"].includes(e.kind));
+  const forMe = (events) => (events || []).filter((e) => !e.player || e.player === me || e.player === "boss" || ["left", "back", "down", "stone-lit"].includes(e.kind));
   return {
     raid: true, practice: true, guest: false,
     connect: async () => ({ players: [] }),
@@ -100,7 +101,7 @@ export function practiceNet({ boss, team, cards = 0, v2 = false, allies = [], ma
       const p = crowd.byId.get(me), inst = p.inst;
       return {
         raid: true, mode: "raid", hints: 0, aiming: null,
-        get quiz() { if (p.dodge) return Object.assign(p.dodge, { side: "foe", dodge: true }); return inst.quiz; },
+        get quiz() { if (p.dodge) return Object.assign(p.dodge, { side: "foe", dodge: true }); if (p.stone) return Object.assign(p.stone, { side: "me", stone: true, move: "word_stone" }); return inst.quiz; },
         get over() { return crowd.over; }, get won() { return crowd.won; }, get mine() { return inst.mine; }, get theirs() { return inst.theirs; },
         get sight() { return inst.sight; }, get quizS() { return inst.quizS; }, get width() { return crowd.width; }, get height() { return crowd.height; },
         get map() { return crowd.map; }, get v2() { return inst.v2; },

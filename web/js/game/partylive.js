@@ -296,7 +296,7 @@ export function partyLink({ me, host, members = [], kind = "raid", seed = 1, tea
       guest$.seen = q.id;
       const question = b.ask ? b.ask(q.move, b) : null;
       if (question && Array.isArray(question.options) && question.options.length) {
-        b.quizzes[me] = { id: q.id, move: q.move, role: q.role === "dodge" ? "dodge" : "attack", q: question, timeLeft: QUIZ_S, total: QUIZ_S };
+        b.quizzes[me] = { id: q.id, move: q.move, role: q.role === "dodge" || q.role === "stone" ? q.role : "attack", q: question, timeLeft: QUIZ_S, total: QUIZ_S };
         guest$.events.push({ kind: "quiz", player: me, move: q.move, role: b.quizzes[me].role });
       } else send({ t: "ans", id: q.id, correct: false, fast: false }); // (no word to ask: as a wrong answer)
     } else if (!q && mineQ && mineQ.q) { // the host settled it (out of time on its clock)

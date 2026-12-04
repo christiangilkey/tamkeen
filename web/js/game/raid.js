@@ -23,7 +23,7 @@ export const RAID_MAX = 8;          // players at most (at 8 it starts by itself
 export const GATHER_S = 180;        // a raid gathers players for this long
 export const REJOIN_S = 30;         // a dropped player may come back within this, and the boss gets their share back
 export const RAID_TIME_S = 300;     // the boss must go down within this, or the raid is lost
-export const SHARE_HP = 900;        // the boss's health per player (times that player's cardScale)
+export const SHARE_HP = 860;        // the boss's health per player (times that player's cardScale)
 export const RAGE_AT = 0.5;         // under this share of its health, the boss gets its fourth move
 export const BOSS_HIT = 0.3;         // a boss move's power times this, times its attack over the creature's defence (tuned by tools/raid-sim.mjs)
 export const WARN_S = 1;            // a boss attack's danger zone shows this long before it lands
@@ -39,6 +39,34 @@ export const RAID_BOSSES = {
 };
 /** The raid boss for the week of `date` (one for now: The Forgetting every week). */
 export const raidBossFor = (date = new Date()) => { void date; return "forgetting"; };
+// The puzzles (the owner's picks, 2026-12-03, pictures 22 and 24-28: "A then the word stones which an arrow will point
+// the user towards"; 34-35: where the patches and the stones go). Both are answered with the player's own words.
+//   "Find the meaning": about every MEANING_EVERY_S the fog rolls in round every player: four patches round their own
+//   creature carry their own word's four meanings, and only the right one is clear when the fog lands (MEANING_S later):
+//   standing on it, no damage; anywhere else, an ordinary boss hit (FOG_HIT). The boss holds its attacks meanwhile.
+//   The word stones: at SHIELD_AT of its health the fog shields the boss (it can't be hurt) and STONES stones stand in a
+//   ring round it. Standing on one asks a word: right lights it; wrong, a new word STONE_RETRY_S later. All lit: the
+//   shield breaks, and the boss is stunned for STUN_S, taking STUN_EXTRA more damage meanwhile.
+export const MEANING_EVERY_S = 40;
+export const MEANING_S = 5;
+export const PATCH_AWAY = 44;       // px from the creature to each patch's middle (a square round it)
+export const PATCH_R = 15;          // px: a creature this close to a patch's middle stands on it
+export const SHIELD_AT = 0.5;
+export const STONES = 4;
+export const STONE_AWAY = 150;      // px from the boss (north, east, south, west)
+export const STONE_R = 14;          // px: a creature this close to a stone stands at it
+export const STONE_RETRY_S = 3;
+export const STUN_S = 8;
+export const STUN_EXTRA = 0.5;
+/** The fog's hit on whoever isn't on the right patch: as strong as an ordinary boss move, of the boss's own element. */
+export const FOG_HIT = { id: "rolling_fog", name: "Rolling Fog", power: 45 };
+/** The four meanings laid on the four patches: the right one on patch `right`, the others in their order round it. */
+export function patchLabels(q, right) {
+  const opts = q && Array.isArray(q.options) ? q.options.slice(0, 4) : [];
+  const good = opts[q && q.answer];
+  const others = opts.filter((_, i) => i !== (q && q.answer));
+  return [0, 1, 2, 3].map((k) => (k === right ? good ?? "" : others.shift() ?? ""));
+}
 export const BOSS_ART = { frame: 96, anims: { idle: 4, attack: 6, hit: 2, faint: 6 } };
 
 // Boss-only moves. `zone`: the danger zone shown on the ground first (WARN_S): circle (r), circles (n of r, on and

@@ -1792,6 +1792,14 @@ canvas { -webkit-tap-highlight-color: transparent; }
 .lb-banner.go { animation: lb-banner 1.4s ease-out forwards; }
 @keyframes lb-banner { from { opacity: 0; transform: translate(-50%, -50%) scale(.85); } 12% { opacity: 1; transform: translate(-50%, -50%) scale(1); } 80% { opacity: 1; } to { opacity: 0; } }
 .lb-combo { position: absolute; inset-inline-start: 8px; top: 8px; padding: var(--s-4) var(--s-12); border-radius: var(--r-pill); corner-shape: round; line-height: var(--lh-text); font-weight: 700; background: var(--streak); }
+/* a raid's "Find the meaning" (prototype raid_live): my word at the top, its meanings over my four patches */
+.lb-fog { position: absolute; left: 50%; top: 8px; transform: translateX(-50%); display: inline-flex; align-items: baseline; gap: var(--s-8);
+  padding: var(--s-4) var(--s-12); border-radius: var(--r-pill); corner-shape: round; background: var(--game-black); color: var(--game-on);
+  line-height: var(--lh-text); white-space: nowrap; pointer-events: none; }
+.lb-fog-word { font-size: var(--fs-20); }
+.lb-fog-left { font-weight: 700; color: var(--gold); }
+.lb-patch { position: absolute; transform: translate(-50%, -100%); font-weight: 700; font-size: var(--fs-14); line-height: var(--lh-text); color: var(--game-on);
+  white-space: nowrap; pointer-events: none; text-shadow: 0 1px 0 var(--game-black), 1px 0 0 var(--game-black), -1px 0 0 var(--game-black), 0 -1px 0 var(--game-black); }
 /* the hint cards picked up this battle: over the arena's bottom corner, so nothing else moves when one is found */
 .lb-hints { position: absolute; inset-inline-start: 8px; bottom: 8px; display: inline-flex; align-items: center; gap: var(--s-4); padding: var(--s-4) var(--s-8) var(--s-4) var(--s-8);
   border-radius: var(--r-pill); corner-shape: round; line-height: var(--lh-text); font-weight: 700; background: color-mix(in srgb, var(--game-black) 82%, transparent); color: var(--gold); pointer-events: none; }

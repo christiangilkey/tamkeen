@@ -178,3 +178,117 @@ test("three devices: partylive carries the raid; a guest's right answer hurts th
   assert.equal(bs.p2.boss.hp, bs.p0.boss.hp, "p2 sees it");
   for (const d of ids) links[d].stop();
 });
+
+// ---------- the puzzles (the owner's picks, 2026-12-03: "Find the meaning", then the word stones) ----------
+import { MEANING_EVERY_S, MEANING_S, SHIELD_AT, STONES, STONE_RETRY_S, STUN_S, patchLabels } from "../../web/js/game/raid.js";
+
+test("Find the meaning: patches round each player, my own word's meanings on them, the right patch clear, the boss holds its fire", () => {
+  const b = make(2);
+  b.nextBossAt = 1e9;
+  b.nextMeaningAt = 0.05;
+  const ev = run(b, 0.1);
+  assert.ok(ev.some((e) => e.kind === "meaning" && e.player === "p0"));
+  const m0 = b.byId.get("p0").meaning, m1 = b.byId.get("p1").meaning;
+  assert.ok(m0 && m1, "everyone gets their own patches");
+  const f0 = current(b.byId.get("p0").inst, "me");
+  for (const s of m0.spots) assert.ok(Math.hypot(s.x - f0.x, s.y - f0.y) < 60, "round their own creature");
+  const v = CB.view(b, "p0");
+  assert.equal(v.meaning.labels[m0.right], "right", "the right meaning lies on the right patch");
+  assert.equal(v.meaning.labels.length, 4);
+  assert.equal(v.meaning.right, undefined, "the screen isn't told which one is right");
+  assert.equal(CB.view(b, "p1").meaning.labels, null, "another device's word isn't known here");
+  // p0 stands on the right patch, p1 on a wrong one
+  b.nextBossAt = 0;
+  const f1 = current(b.byId.get("p1").inst, "me");
+  const hp0 = f0.hp, hp1 = f1.hp;
+  const keep = () => { Object.assign(f0, m0.spots[m0.right]); Object.assign(f1, m1.spots[(m1.right + 1) % 4]); };
+  const done = run(b, MEANING_S + 0.2, keep);
+  assert.ok(!done.some((e) => e.kind === "boss-move"), "no boss attack while the fog rolls in");
+  assert.ok(done.some((e) => e.kind === "meaning-done" && e.player === "p0" && e.correct && e.uid));
+  assert.ok(done.some((e) => e.kind === "meaning-done" && e.player === "p1" && !e.correct));
+  assert.equal(f0.hp, hp0, "the right patch: no damage");
+  assert.ok(f1.hp < hp1, "a wrong patch: hit");
+  assert.equal(CB.result(b, "p0").right, 1, "a right patch counts as a right answer");
+  assert.ok(b.nextMeaningAt >= MEANING_EVERY_S - 1);
+});
+
+test("patchLabels: the right meaning on its patch, the others round it, missing ones blank", () => {
+  assert.deepEqual(patchLabels({ options: ["a", "b", "c", "d"], answer: 2 }, 0), ["c", "a", "b", "d"]);
+  assert.deepEqual(patchLabels({ options: ["a", "b"], answer: 0 }, 3), ["b", "", "", "a"]);
+});
+
+test("the word stones: at half health the fog shields the boss; four right answers on the stones break it and stun it", () => {
+  const b = make(2);
+  b.nextBossAt = 1e9;
+  b.nextMeaningAt = 1e9;
+  b.boss.hp = Math.floor(b.boss.max * SHIELD_AT);
+  const ev = run(b, 0.05);
+  assert.ok(ev.some((e) => e.kind === "shield"));
+  assert.equal(b.shield.stones.length, STONES);
+  for (const s of b.shield.stones) assert.ok(Math.hypot(s.x - b.boss.x, s.y - b.boss.y) > 60, "round the boss, a run away");
+  // shielded: an attack takes nothing off
+  const hp = b.boss.hp;
+  near(b, "p1");
+  CB.input(b, { attack: "tackle" }, "p1");
+  run(b, 0.4);
+  const p1 = b.byId.get("p1");
+  if (p1.inst.quiz) CB.remoteAnswer(b, "p1", true);
+  run(b, 1.5);
+  assert.equal(b.boss.hp, hp, "the fog takes the hit");
+  // p0 lights the stones: a wrong answer waits, right answers light them
+  const p0 = b.byId.get("p0"), f = current(p0.inst, "me");
+  const stand = (k) => Object.assign(f, { x: b.shield.stones[k].x, y: b.shield.stones[k].y });
+  stand(0);
+  run(b, 0.05);
+  assert.ok(p0.stone, "standing at a stone asks a word");
+  assert.equal(CB.view(b, "p0").quiz.stone, true);
+  CB.answer(b, "p0", 1);
+  assert.equal(b.shield.stones[0].lit, false);
+  run(b, 0.5, () => stand(0));
+  assert.equal(p0.stone, null, "a new word only after a wait");
+  run(b, STONE_RETRY_S, () => stand(0));
+  assert.ok(p0.stone);
+  CB.answer(b, "p0", 0);
+  assert.equal(b.shield.stones[0].lit, true);
+  let broke = [];
+  for (let k = 1; k < STONES; k++) { stand(k); run(b, 0.05); broke = CB.answer(b, "p0", 0); }
+  assert.ok(broke.some((e) => e.kind === "shield-break"));
+  assert.equal(b.shield, null);
+  assert.ok(b.shieldDone);
+  // stunned: the boss neither walks nor attacks, and takes half as much again
+  assert.ok(CB.view(b, "p0").raid.stunned);
+  b.nextBossAt = 0;
+  const at = { x: b.boss.x, y: b.boss.y };
+  const quiet = run(b, 1);
+  assert.ok(!quiet.some((e) => e.kind === "boss-move"));
+  assert.deepEqual({ x: b.boss.x, y: b.boss.y }, at);
+  run(b, STUN_S);
+  assert.ok(!CB.view(b, "p0").raid.stunned);
+  b.boss.hp = Math.floor(b.boss.max * 0.3);
+  run(b, 0.1);
+  assert.equal(b.shield, null, "the shield comes once");
+});
+
+test("pictures carry the puzzles: the guest's own word lands on its patches; the stones and the shield", () => {
+  const host = make(2);
+  host.nextBossAt = 1e9;
+  host.nextMeaningAt = 0.05;
+  run(host, 0.1);
+  host.boss.hp = Math.floor(host.boss.max * SHIELD_AT);
+  run(host, 0.05);
+  const guest = make(2, { me: "p1" });
+  CB.applySnapshot(guest, JSON.parse(JSON.stringify(CB.snapshot(host))), "p1");
+  const m = host.byId.get("p1").meaning;
+  const v = CB.view(guest, "p1");
+  assert.ok(v.meaning && v.meaning.labels, "the guest lays its own word on its patches");
+  assert.equal(v.meaning.labels[m.right], "right");
+  assert.deepEqual(v.meaning.spots, m.spots);
+  assert.equal(v.stones.length, STONES);
+  assert.equal(v.raid.shield, true);
+  const bad = JSON.parse(JSON.stringify(CB.snapshot(host)));
+  bad.players.p1.meaning = { id: 9, spots: [{ x: 1, y: 1 }], right: 7, t: 0, warn: 5 };
+  bad.shield = { stones: [{ x: "a", y: 0 }] };
+  CB.applySnapshot(guest, bad, "p1");
+  assert.equal(guest.byId.get("p1").meaning, null, "a broken patch set is dropped");
+  assert.equal(guest.shield, null, "broken stones are dropped");
+});

@@ -43,11 +43,11 @@ test("the boss's health is a share per player, bigger for more cards, and a drop
   const boss = R.raidBoss("forgetting", [{ cards: 0 }, { cards: 0 }, { cards: 0 }]);
   boss.hp = 1500;
   const taken = R.dropped(boss, 0, [0, 0, 0]);
-  assert.equal(boss.hp, 1000);
-  assert.equal(boss.max, 1800);
+  assert.equal(boss.hp, 1000, "a third of what it has left goes with the third player");
+  assert.equal(boss.max, 2 * R.SHARE_HP);
   R.rejoined(boss, taken);
   assert.equal(boss.hp, 1500);
-  assert.equal(boss.max, 2700);
+  assert.equal(boss.max, 3 * R.SHARE_HP);
   const nearly = { hp: 2, max: 100 };
   R.dropped(nearly, 0, [0, 0]);
   assert.ok(nearly.hp >= 1, "a drop never knocks the boss out");
