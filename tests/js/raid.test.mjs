@@ -34,11 +34,11 @@ test("boss moves can never be learned, bought, given, merged or brought into a b
   assert.deepEqual(R.noBossMoves([{ moves: ["cinder", "fog_bank"] }])[0].moves, ["cinder"]);
 });
 
-test("the boss's health is a share per player, bigger for more cards, and a drop takes that share away", () => {
+test("the boss's health is the same share per player, and a drop takes that share away", () => {
   const two = R.raidHealth([{ cards: 0 }, { cards: 0 }]), four = R.raidHealth([{ cards: 0 }, { cards: 0 }, { cards: 0 }, { cards: 0 }]);
   assert.equal(two, 2 * R.SHARE_HP);
   assert.equal(four, 2 * two);
-  assert.ok(R.raidHealth([{ cards: 5000 }, { cards: 0 }]) > two, "more cards, a bigger share");
+  assert.equal(R.raidHealth([{ cards: 5000 }, { cards: 0 }]), two, "every player adds the same, however many cards (the owner's pick, 11 B)");
   assert.equal(R.raidHealth([{ cards: 0 }]), R.RAID_MIN * R.SHARE_HP, "never less than two players' worth");
   const boss = R.raidBoss("forgetting", [{ cards: 0 }, { cards: 0 }, { cards: 0 }]);
   boss.hp = 1500;

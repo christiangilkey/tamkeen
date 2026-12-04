@@ -5,8 +5,8 @@
 //
 // In plain words:
 //   - 2 to 8 friends or guild-mates fight this week's boss together, each with their own team and their own words.
-//   - The boss's health is a share per player (bigger for a player with more saved cards, as in all-time battles),
-//     so it lasts about as long for 2 as for 8. Someone who drops takes their share with them; back within
+//   - The boss's health is the same share for every player (the owner's pick, picture 11 B), so it lasts about as
+//     long for 2 as for 8. Someone who drops takes their share with them; back within
 //     REJOIN_S, it comes back.
 //   - The boss's moves are its own (BOSS_MOVES). They are kept apart from data.js MOVES on purpose: every way a
 //     player's creature gets a move (levels, the shop, gifts, merging, a friend's or ranked team arriving) looks only
@@ -23,7 +23,7 @@ export const RAID_MAX = 8;          // players at most (at 8 it starts by itself
 export const GATHER_S = 180;        // a raid gathers players for this long
 export const REJOIN_S = 30;         // a dropped player may come back within this, and the boss gets their share back
 export const RAID_TIME_S = 300;     // the boss must go down within this, or the raid is lost
-export const SHARE_HP = 860;        // the boss's health per player (times that player's cardScale)
+export const SHARE_HP = 1360;       // the boss's health per player, the same for everyone (picture 11 B)
 export const RAGE_AT = 0.5;         // under this share of its health, the boss gets its fourth move
 export const BOSS_HIT = 0.3;         // a boss move's power times this, times its attack over the creature's defence (tuned by tools/raid-sim.mjs)
 export const WARN_S = 1;            // a boss attack's danger zone shows this long before it lands
@@ -94,8 +94,8 @@ export function raidBoss(id, players) {
            moves: [...b.moves], rage: b.rage, look: { species: "boss" } };
 }
 
-/** One player's share of the boss's health: SHARE_HP times their cardScale (players with more cards hit harder). */
-export const shareOf = (cards) => Math.round(SHARE_HP * cardScale(cards));
+/** One player's share of the boss's health: SHARE_HP for everyone, however many cards they have (the owner, 11 B). */
+export const shareOf = (cards) => { void cards; return SHARE_HP; };
 /** The boss's health for these players ([{cards}]), at least RAID_MIN shares' worth. */
 export function raidHealth(players) {
   const list = Array.isArray(players) ? players : [];
