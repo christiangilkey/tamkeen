@@ -23,7 +23,7 @@ test("Add words and Ask by voice are icons beside ⋯ (Add words only without th
 });
 
 // (prototype vocab_add; the owner, 2026-12-04: "I think the add words button should be more obvious on the vocab page")
-test("vocab_add: a big \"+ Add words\" across the page under the strip, in the brand plum, in place of the small +", async () => {
+test("vocab_add: a big \"+ Add words\" across the page under the strip, in the brand teal, in place of the small +", async () => {
   const { PROTOTYPES } = await import("../../web/js/prototype.js");
   assert.ok(PROTOTYPES.vocab_add, "the row is there");
   assert.match(vocab, /const bigAdd = top && feature\("vocab_add"\);/);
@@ -31,7 +31,7 @@ test("vocab_add: a big \"+ Add words\" across the page under the strip, in the b
     "under the strip, with its name");
   assert.equal((vocab.match(/id="add-words"/g) || []).length, 3, "one #add-words in each layout: the icon, the big button, the old row");
   const app = read("web/css/app.css");
-  assert.ok(app.includes("background: var(--plum-900); color: var(--plum-ink);"), "the brand plum, so Start stays the one teal button");
+  assert.match(app, /\.vocab-add \{[^}]*background: var\(--teal\); color: var\(--teal-ink\);/, "the brand teal and its text colour, as Start (the owner: \"our brands teal color\")");
   assert.match(app, /\.vocab-add \{ display: flex; width: 100%; min-height: 48px;/, "across the page, a fingertip tall");
 });
 

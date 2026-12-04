@@ -1029,10 +1029,11 @@ button.wb-srcopt.on:hover:not(:disabled) { background: var(--teal-tint); }
 .vocab-head h1 { margin: 0; }
 .vocab-more { width: 44px; height: 44px; min-height: 0; padding: 0; border: 0; display: grid; place-items: center; }
 /* (prototype vocab_add; the owner, 2026-12-04: "the add words button should be more obvious"): "+ Add words" across
-   the page under the Review strip, in the brand plum, so the strip's Start stays the one teal button */
+   the page under the Review strip, in the brand teal like Start (the owner: "The add words button should be our brands
+   teal color") */
 .vocab-add { display: flex; width: 100%; min-height: 48px; padding: var(--s-12) var(--s-16); border: 0;
-  background: var(--plum-900); color: var(--plum-ink); font-size: var(--fs-16); }
-.vocab-add:hover:not(:disabled) { background: var(--plum-900); filter: brightness(1.25); }
+  background: var(--teal); color: var(--teal-ink); font-size: var(--fs-16); }
+.vocab-add:hover:not(:disabled) { background: var(--teal); filter: brightness(1.08); }
 .vocab-add span { white-space: normal; text-align: center; line-height: var(--lh-head); }  /* (a long translation wraps, never cut) */
 .review-block { margin-bottom: var(--s-16); }
 .review-block .goal-wrap { margin-bottom: 0; }

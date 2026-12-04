@@ -187,7 +187,8 @@ export async function render(view) {
   // in a sheet: review/vocabstrip.js. The folders and words then show almost at once.)
   const top = feature("vocab_top");
   // (prototype vocab_add; the owner, 2026-12-04: "I think the add words button should be more obvious on the vocab
-  // page": a big "+ Add words" across the page under the strip, in the brand plum, so Start stays the one teal button)
+  // page": a big "+ Add words" across the page under the strip, in the brand teal like Start: "The add words button
+  // should be our brands teal color")
   const bigAdd = top && feature("vocab_add");
   view.append(h(`<div class="page vocab-page${top ? " vtop" : ""}">
     <div class="vocab-head">
