@@ -536,6 +536,31 @@ export async function download(url, filename) {
   a.remove();
 }
 
+/** Save a file the page made itself (a Blob: a lesson's pages as a PDF, web/js/pageprint.js) where the learner picks:
+ *  the computer's save dialog, else the browser's own download. */
+export async function saveFile(blob, filename) {
+  const bridge = window.pywebview && window.pywebview.api;
+  if (bridge && bridge.save_bytes) {
+    const data = await new Promise((ok, bad) => {
+      const r = new FileReader();
+      r.onload = () => ok(String(r.result).split(",")[1] || "");
+      r.onerror = () => bad(r.error);
+      r.readAsDataURL(blob);
+    });
+    const r = await bridge.save_bytes(filename, data);
+    if (r && r.ok) toast(`Saved to ${r.path}`);
+    else if (r && r.error) toast(r.error, { error: true });
+    return;
+  }
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+}
+
 // ---------- status, theme, settings ----------
 export const state = { status: null };
 

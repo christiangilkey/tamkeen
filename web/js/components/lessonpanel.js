@@ -8,7 +8,7 @@ import { t } from "../i18n.js";
 import { icon } from "../icons.js";
 import { studyLanguage } from "../languages.js";
 import { findQuestions } from "../lessonparse.js";
-import { LESSON_AUDIO_EXT, LESSON_DOC_ACCEPT, isLessonAudio, isLessonDoc, readLessonFiles } from "../lessonfiles.js";
+import { LESSON_AUDIO_EXT, isLessonAudio, isLessonDoc, isLessonInput, lessonDocAccept, readLessonFiles } from "../lessonfiles.js";
 import { liveLessons } from "../lessons.js";
 import { EVENT, addStudyWords, createLesson, readState, saveLesson, takeAssigned } from "../lessonstore.js";
 import { openModal } from "./modal.js";
@@ -32,22 +32,36 @@ async function dliRoles() {
   } catch { return { teacher: [], student: false, cls: null }; }
 }
 
-/** Keep a PDF's pages on this device to show them as they look (prototype file_pages, pagefiles.js). Never stops the
- *  lesson being made: without its pages it opens as text. */
-async function keepPages(rec, file, scans, step) {
+/** Keep the file's pages on this device to show them as they look (prototype file_pages, pagefiles.js): every PDF's
+ *  pages and every photo of a page, one file after another in the order they were listed (the owner's 10B and 5A); a
+ *  Word or text file among them is kept as its text, shown between them. `parts`: readLessonFiles's; `scans`: file →
+ *  {page → kept page} read while the lesson was made; `photos`: file → kept page. Never stops the lesson being made:
+ *  without its pages it opens as text. */
+async function keepPages(rec, parts, scans, photos, step) {
+  if (!parts.some((p) => p.kind === "pdf" || p.kind === "photo")) return;
   try {
     const { readPdfPages } = await import("../pagefiles.js");
-    const pages = await readPdfPages(new Uint8Array(await file.arrayBuffer()), { scans,
-      onStep: (s) => step(t("Keeping page {0} of {1}…", s.page, s.pages), 0.9 + 0.1 * (s.page / s.pages)) });
-    await (await import("../pagestore.js")).savePages(rec.id, pages);
+    const { renumber } = await import("../pagelayout.js");
+    const out = [];
+    for (const part of parts) {
+      if (part.kind === "photo") { if (photos.get(part.file)) out.push(renumber(photos.get(part.file), out.filter((p) => p.img).length + 1)); continue; }
+      if (part.kind === "text") { out.push({ kind: "text", name: part.file.name, text: part.lines.map((l) => ({ t: l.text, ...(l.para ? { para: 1 } : {}), ...(l.heading ? { heading: 1 } : {}) })) }); continue; }
+      try {
+        const pages = await readPdfPages(new Uint8Array(await part.file.arrayBuffer()), { scans: scans.get(part.file) || new Map(),
+          onStep: (s) => step(t("Keeping page {0} of {1}…", s.page, s.pages), 0.9 + 0.1 * (s.page / s.pages)) });
+        for (const pg of pages) out.push(renumber(pg, out.filter((p) => p.img).length + 1));
+      } catch { /* this file's pages stay out */ }
+    }
+    if (out.some((p) => p.img)) await (await import("../pagestore.js")).savePages(rec.id, out);
   } catch { /* the text view only */ }
 }
 
 /** Read the chosen files into a new lesson (a box shows how it is going), then open it. (Also My files with folders:
  *  components/myfiles.js, pages/library.js.) */
 export async function importFiles(files, { onDone }) {
-  const docs = [...files].filter(isLessonDoc);
-  const sounds = [...files].filter((f) => !isLessonDoc(f) && isLessonAudio(f));
+  const pagesOn = feature("file_pages");
+  const docs = [...files].filter(isLessonInput);
+  const sounds = [...files].filter((f) => !isLessonInput(f) && isLessonAudio(f));
   if (!docs.length && !sounds.length) { toast(t("Choose a PDF, a Word file (.docx) or a text file, and any MP3s that go with it."), { error: true }); return; }
   const box = openModal({ title: t("Making the lesson"), canClose: false });
   const say = h(`<p class="lsn-step"></p>`);
@@ -57,18 +71,33 @@ export async function importFiles(files, { onDone }) {
   try {
     step(t("Reading the file…"), 0.05);
     const lang = studyLanguage();
-    // (prototype file_pages: one PDF's pages are kept to show as they look; its scanned pages are kept as they're read)
-    const pdfDoc = feature("file_pages") && docs.length === 1 && /\.pdf$/i.test(docs[0].name) ? docs[0] : null;
-    const scans = new Map();
-    const ocr = async (canvas, page) => {
+    // (prototype file_pages: every PDF's pages are kept to show as they look, their scanned pages as they're read, and
+    // photos of pages are read like scans and kept as pages)
+    const scans = new Map(); // file → {page number → kept page}
+    const photos = new Map(); // file → kept page
+    const ocr = async (canvas, page, file) => {
       step(t("Reading scanned page {0}…", page));
       const { ocrPage, ocrPageLines } = await import("../lessonocr.js");
-      if (!pdfDoc) return ocrPage(canvas, lang);
+      if (!pagesOn) return ocrPage(canvas, lang);
       const got = await ocrPageLines(canvas, lang);
-      try { scans.set(page, await (await import("../pagefiles.js")).scanPage(canvas, got.lines, { n: page })); } catch { /* drawn again later */ }
+      try {
+        if (!scans.has(file)) scans.set(file, new Map());
+        scans.get(file).set(page, await (await import("../pagefiles.js")).scanPage(canvas, got.lines, { n: page }));
+      } catch { /* drawn again later */ }
       return got.text;
     };
-    const read = await readLessonFiles([...docs, ...sounds], { ocr, links: feature("lesson_links"), onStep: (s) => s && s.pages && step(s.reading ? t("Reading scanned page {0}…", s.page) : t("Reading page {0} of {1}…", s.page, s.pages), 0.05 + 0.4 * (s.page / s.pages)) });
+    const photoList = docs.filter((f) => !isLessonDoc(f));
+    const ocrPhoto = async (file) => {
+      step(t("Reading photo {0} of {1}…", photoList.indexOf(file) + 1, photoList.length), 0.05 + 0.4 * ((photoList.indexOf(file) + 1) / photoList.length));
+      const { ocrPageLines } = await import("../lessonocr.js");
+      const pf = await import("../pagefiles.js");
+      const canvas = await pf.photoCanvas(file);
+      const got = await ocrPageLines(canvas, lang);
+      try { photos.set(file, await pf.scanPage(canvas, got.lines, { kind: "photo", n: 1 })); } catch { /* text only */ }
+      return got.text;
+    };
+    const read = await readLessonFiles([...docs, ...sounds], { ocr, ocrPhoto: pagesOn ? ocrPhoto : null, links: feature("lesson_links"),
+      onStep: (s) => s && s.pages && step(s.reading ? t("Reading scanned page {0}…", s.page) : t("Reading page {0} of {1}…", s.page, s.pages), 0.05 + 0.4 * (s.page / s.pages)) });
     for (const p of read.problems) toast(p.why === "big" ? t("{0} is too big (over 200 MB).", p.name) : p.why === "kind" ? t("{0} isn't a kind of file a lesson can use.", p.name)
       : p.message === "password" ? t("{0} is password-protected, so its text can't be read.", p.name) : t("{0} couldn't be read.", p.name), { error: true });
     const found = findQuestions(read.lines);
@@ -76,7 +105,7 @@ export async function importFiles(files, { onDone }) {
     const title = read.title || (sounds[0] ? sounds[0].name.replace(/\.[^.]+$/, "") : t("Lesson"));
     const rec = await createLesson({ title, lang, items: found.items, key: found.key, audio: read.audio,
       onStep: (s) => s.of && step(s.done < s.of ? t("Adding track {0} of {1}…", Math.floor(s.done) + 1, s.of) : t("Done."), 0.45 + 0.55 * (s.done / s.of)) });
-    if (pdfDoc) await keepPages(rec, pdfDoc, scans, step);
+    if (pagesOn) await keepPages(rec, read.parts, scans, photos, step);
     box.close();
     const n = rec.questions.length;
     const missing = (rec.spots || []).filter((sp) => !sp.track).length;
@@ -106,7 +135,7 @@ export function lessonPanel(el, language, { openId = "", onBack = null, onOpen =
     <div class="lsn-top"><div><h2>My files</h2>
       <p class="small muted">A reading passage with its audio and its questions. Add a PDF (its sounds come with it) or a Word file with its MP3s.</p></div>
       <label class="btn primary lsn-add">${icon("upload", 18)} <span>Add a lesson</span>
-        <input type="file" multiple hidden accept="${esc(`${LESSON_DOC_ACCEPT},audio/*,${LESSON_AUDIO_EXT.map((e) => `.${e}`).join(",")}`)}"></label></div>
+        <input type="file" multiple hidden accept="${esc(`${lessonDocAccept()},audio/*,${LESSON_AUDIO_EXT.map((e) => `.${e}`).join(",")}`)}"></label></div>
     <div class="lsn-assigned" hidden></div>
     <div class="lsn-list"></div>
   </div>`);

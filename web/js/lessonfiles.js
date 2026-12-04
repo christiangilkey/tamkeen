@@ -8,11 +8,14 @@
 //   Word   .docx: each paragraph with Word's own numbering ("1.", "a)", which isn't in the text), tick boxes, and
 //          headings; MP3s put inside the document are taken out too.
 //   text   .txt / .md
+//   photo  (prototype file_pages, the owner's 5A) a photo or screenshot of a page, read with Tesseract like a scan,
+//          when `ocrPhoto` is given: several picked together are pages of one file, in the order picked.
 // lessonparse.js findQuestions turns the lines into the passage and the questions.
 
 import { linesOfText } from "./lessonparse.js";
 import { dirOf, lineText, runsOf } from "./pagelayout.js";
 import { unzipFile, unzipIndex } from "./bookfiles.js";
+import { feature } from "./prototype.js";
 
 export const LESSON_DOC_ACCEPT = ".pdf,.docx,.txt,.md";
 export const LESSON_AUDIO_EXT = ["mp3", "m4a", "m4b", "aac", "ogg", "oga", "opus", "wav", "flac", "webm", "wma", "amr"];
@@ -21,23 +24,46 @@ const MAX_BYTES = 200 * 1024 * 1024;
 const extOf = (name) => ((String(name || "").toLowerCase().match(/\.([a-z0-9]+)$/) || [])[1] || "");
 export const isLessonAudio = (file) => LESSON_AUDIO_EXT.includes(extOf(file && file.name)) || /^audio\//.test(String(file && file.type || ""));
 export const isLessonDoc = (file) => ["pdf", "docx", "txt", "md"].includes(extOf(file && file.name));
+/** A photo or screenshot of a page (prototype file_pages): read as a page of the file. */
+export const LESSON_PHOTO_ACCEPT = "image/*,.jpg,.jpeg,.png,.webp";
+export const isLessonPhoto = (file) => ["jpg", "jpeg", "png", "webp", "heic", "heif"].includes(extOf(file && file.name))
+  || /^image\//.test(String(file && file.type || ""));
+/** What a lesson's file picker takes: with the prototype file_pages, photos of pages too. */
+export const lessonDocAccept = () => (feature("file_pages") ? `${LESSON_DOC_ACCEPT},${LESSON_PHOTO_ACCEPT}` : LESSON_DOC_ACCEPT);
+/** A file that makes a lesson: a document, or (prototype file_pages) a photo of a page. */
+export const isLessonInput = (file) => isLessonDoc(file) || (feature("file_pages") && isLessonPhoto(file));
 
 /** Several files chosen together: the documents read one after another into one lesson, the audio files kept as
- *  its tracks in file-name order. Resolves to {title, lines, audio: [{name, blob, from}], scanned, problems}. */
-export async function readLessonFiles(files, { onStep = () => {}, ocr = null, links = false } = {}) {
-  const docs = [...files].filter(isLessonDoc);
-  const audio = [...files].filter((f) => !isLessonDoc(f) && isLessonAudio(f))
+ *  its tracks in file-name order. Resolves to {title, lines, audio: [{name, blob, from}], scanned, problems, parts}:
+ *  `parts` is each file that was read, in order, with its kind ("pdf", "photo" or "text") and lines. `ocr(canvas,
+ *  page, file)` reads a scanned PDF page; `ocrPhoto(file)`, when given, reads a photo of a page to its text. */
+export async function readLessonFiles(files, { onStep = () => {}, ocr = null, ocrPhoto = null, links = false } = {}) {
+  const isDoc = (f) => isLessonDoc(f) || (!!ocrPhoto && isLessonPhoto(f));
+  const docs = [...files].filter(isDoc);
+  const audio = [...files].filter((f) => !isDoc(f) && isLessonAudio(f))
     .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }))
     .map((f) => ({ name: f.name, blob: f, from: "file" }));
-  const out = { title: "", lines: [], audio, scanned: 0, problems: [] };
-  for (const f of [...files]) if (!isLessonDoc(f) && !isLessonAudio(f)) out.problems.push({ name: f.name, why: "kind" });
+  const out = { title: "", lines: [], audio, scanned: 0, problems: [], parts: [] };
+  for (const f of [...files]) if (!isDoc(f) && !isLessonAudio(f)) out.problems.push({ name: f.name, why: "kind" });
   for (const f of docs) {
     if (f.size > MAX_BYTES) { out.problems.push({ name: f.name, why: "big" }); continue; }
-    const bytes = new Uint8Array(await f.arrayBuffer());
     const ext = extOf(f.name);
     let got;
+    let kind = "text";
     try {
-      if (ext === "pdf" || isPdf(bytes)) got = await readPdfLesson(bytes, { onStep, ocr, links });
+      if (!isLessonDoc(f)) { // (a photo of a page)
+        got = { title: "", lines: linesOfText(await ocrPhoto(f)), audio: [], scanned: 1 };
+        kind = "photo";
+        if (!got.lines.length) throw new Error("no text");
+        if (!out.title) out.title = f.name.replace(/\.[^.]+$/, "").replace(/[_]+/g, " ").trim();
+        out.parts.push({ file: f, kind, lines: got.lines });
+        if (out.lines.length) got.lines[0] = { ...got.lines[0], para: true };
+        out.lines.push(...got.lines);
+        out.scanned += 1;
+        continue;
+      }
+      const bytes = new Uint8Array(await f.arrayBuffer());
+      if (ext === "pdf" || isPdf(bytes)) { got = await readPdfLesson(bytes, { onStep, ocr: ocr && ((c, page) => ocr(c, page, f)), links }); kind = "pdf"; }
       else if (ext === "docx") got = await readDocxLesson(bytes, { links });
       else got = { title: "", lines: linesOfText(new TextDecoder().decode(bytes)), audio: [] };
     } catch (e) {
@@ -45,6 +71,7 @@ export async function readLessonFiles(files, { onStep = () => {}, ocr = null, li
       continue;
     }
     if (!out.title) out.title = got.title || f.name.replace(/\.[^.]+$/, "").replace(/[_]+/g, " ").trim();
+    out.parts.push({ file: f, kind, lines: got.lines });
     if (out.lines.length && got.lines.length) got.lines[0] = { ...got.lines[0], para: true };
     out.lines.push(...got.lines);
     out.audio.push(...(got.audio || []).map((a) => ({ ...a, from: ext === "pdf" ? "pdf" : "docx" })));

@@ -17,6 +17,10 @@
 // The places to answer can be changed by hand (the owner's 7A, 23B, 24A, 25B): in editing (edit(true)) each shows an
 // × to take it off (at once, with Undo) and a corner to size it, and is dragged to move it; add() puts a new one,
 // one line high, in the middle of the part of the page on screen.
+//
+// A lesson made of several files (the owner's 10B, 5A) keeps them in the order they were added: each PDF's pages,
+// each photo as a page, and a Word or text file (no page to show) as its paragraphs of text between them
+// ({kind: "text", name, text: [{t, para, heading}]}), with the same tappable words, no places to answer.
 
 import { toast } from "../app.js";
 import { t } from "../i18n.js";
@@ -42,13 +46,14 @@ function scrollerOf(el) {
 }
 
 /**
- * Draw `pages` (pagestore.js) into `host`. Returns {slots, fit, edit, add, close}: slots = [{el, text}] in reading
+ * Draw `pages` (pagestore.js) into `host`. Returns {slots, fit, set, edit, add, close}: slots = [{el, text}] in reading
  * order (page by page, top to bottom), for lessonWords.paint. Each page's places for answers (pagelayout.js
  * findFields, or `fields[page]` where the student changed them: fieldsOf) get a typing box (a tick box: a button)
  * holding `answers[id]`; `onAnswer(id, text)` hears each change ("" = emptied), `onFields(page, list)` each change to
  * a page's places.
  */
-export function pageView(host, pages, { lang = "", answers = {}, onAnswer = () => {}, fields = {}, onFields = () => {} } = {}) {
+export function pageView(host, all, { lang = "", answers = {}, onAnswer = () => {}, fields = {}, onFields = () => {} } = {}) {
+  const pages = all.filter((pg) => pg.kind !== "text"); // (the pages with a picture: `boxes` in the same order)
   const urls = [];
   const slots = [];
   const wrap = document.createElement("div");
@@ -57,7 +62,9 @@ export function pageView(host, pages, { lang = "", answers = {}, onAnswer = () =
   const boxes = [];
   const edits = { ...fields };
   let editing = false;
-  for (const [i, pg] of pages.entries()) {
+  for (const pg of all) {
+    if (pg.kind === "text") { wrap.append(textPart(pg)); continue; }
+    const i = boxes.length;
     const box = document.createElement("div");
     box.className = "pv-page";
     box.style.aspectRatio = `${pg.w} / ${pg.h}`;
@@ -92,7 +99,8 @@ export function pageView(host, pages, { lang = "", answers = {}, onAnswer = () =
       if (isWordy(l.t)) slots.push({ el: text, text: l.t });
       sized.push({ line, text });
     }
-    // answers are written in the page's own ink (the colour most of its lines were printed in)
+    // the page's own ink (the colour most of its lines were printed in): the lines drawn again under answers. The
+    // answers themselves are pen blue (--pen, the owner's 14B)
     const inks = new Map();
     for (const l of pg.lines || []) if (l.color) inks.set(l.color, (inks.get(l.color) || 0) + 1);
     const ink = [...inks].sort((p, q) => q[1] - p[1])[0];
@@ -101,6 +109,29 @@ export function pageView(host, pages, { lang = "", answers = {}, onAnswer = () =
     wrap.append(box);
   }
   host.append(wrap);
+  /** A Word or text file among the pages: its name, then its paragraphs, their words tappable as the pages' are. */
+  function textPart(part) {
+    const el = document.createElement("section");
+    el.className = "pv-text";
+    if (lang) el.lang = lang;
+    const name = document.createElement("div");
+    name.className = "pv-text-name";
+    name.textContent = part.name || "";
+    el.append(name);
+    let para = null;
+    for (const l of part.text || []) {
+      if (!para || l.para || l.heading) {
+        para = document.createElement(l.heading ? "h3" : "p");
+        el.append(para);
+      } else para.append(document.createElement("br"));
+      const span = document.createElement("span");
+      span.textContent = l.t;
+      span.dir = "auto";
+      para.append(span);
+      if (isWordy(l.t)) slots.push({ el: span, text: l.t });
+    }
+    return el;
+  }
   const out = document.createElement("button");
   out.type = "button";
   out.className = "btn pv-out";
@@ -348,6 +379,14 @@ export function pageView(host, pages, { lang = "", answers = {}, onAnswer = () =
     slots,
     /** Fit each line to its box: after the words are drawn (lessonWords.paint) and the page is on screen. */
     fit: () => { setK(); fitted = false; requestAnimationFrame(() => fit()); },
+    /** The answer in place `id` changed from outside (a choice's other box, 17B): kept and shown. */
+    set(id, value) {
+      answers[id] = value;
+      const el = [...wrap.querySelectorAll("[data-field]")].find((x) => x.dataset.field === id);
+      if (!el || editing) return;
+      if (el.classList.contains("pv-tick")) { el.setAttribute("aria-pressed", String(value === "x")); el.textContent = value === "x" ? "✓" : ""; }
+      else if (document.activeElement !== el) el.value = value || "";
+    },
     /** Editing the places to answer (true) or answering in them (false). */
     edit(on) {
       editing = !!on;

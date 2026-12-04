@@ -220,6 +220,7 @@ const SHARED = [
   "js/pagelayout.js",  // a file shown as its real pages (prototype file_pages)
   "js/pagefiles.js",
   "js/pagestore.js",
+  "js/pageprint.js",   // (its pages with their answers as a PDF, made on the device)
   "js/components/pageview.js",
   "js/components/transcripteditor.js",
   "js/saytext.js",

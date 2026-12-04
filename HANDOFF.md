@@ -12069,8 +12069,9 @@ The owner: "I want to rework how uploading custom files works, I want it to show
 replace all of the text with our clickable readble text". Five decisions went to him through the main chat (pictures in
 the side-session notes, `file-pages/file-pages-decision-1..5.png`); built meanwhile with my picks: **1A** lift the print
 off the page and draw Tamkeen's text in its place, **2B** on a scan, a line the text reader isn't sure of keeps its print
-(still tappable), **4A** pages kept on this device only. **3B** (double-tap zoom on phones) is built since; **5** photos
-of pages as files (5A) waits for decision 10 (see "Owner's answers" below).
+(still tappable), **4A** pages kept on this device only. **3B** (double-tap zoom on phones) is built since, and so are
+photos of pages (5A), every file's pages (10B), pen-blue answers (14B), page and Text answers as one (17B) and the PDF
+with the answers (8B): see "Owner's answers" below.
 
 Everything is behind `feature("file_pages")` (row in `web/js/prototype.js`, `released: false`); with prototype mode off
 nothing is drawn or kept (the line-order fix below is for everyone). No new download or library: PDF.js and Tesseract
@@ -12168,6 +12169,43 @@ were already in the app. No CHANGELOG / whatis-special line yet.
     back by Undo with its answer, Done saved `sheet.f`; at 390 px with touch: a tap on a word opened its popup after
     0.33 s (closed at 0.12 s), a double-tap zoomed question 1 to 3.2× with no popup, a tap when zoomed opened it at
     once, Whole page went back. Tests: `tests/js/pageview.test.mjs` (+3). Not tried on real phones.
+- **Owner's answers to 9-18 and 26** (2026-12-04): 9A 10B 11A 12A 13A 14B 15A 16A 17B 18A 26A, all my picks. Built
+  (prototype still; `tests/js/filepages-more.test.mjs`, 4 tests):
+  - **Every file's pages, photos as pages (10B, 5A)** (`components/lessonpanel.js importFiles` → `keepPages`): all the
+    files of one lesson keep their pages in the order added: each PDF's pages, each photo as a page, numbered across
+    them (`pagelayout.js renumber`, so answer space ids never clash), and a Word or text file (no page to show) as
+    `{kind: "text", name, text: [{t, para, heading}]}` drawn between the pages as plain text (`pageview.js textPart`,
+    `.pv-text`; tappable words, no answer spaces). Photos (`lessonfiles.js isLessonPhoto`: jpg/png/webp/heic or image/*)
+    are taken only with the prototype on (`isLessonInput`, `lessonDocAccept()` for the pickers and My files' drop and
+    + picker in `pages/library.js`); each is read with the text reader (`pagefiles.js photoCanvas`: turned as the camera
+    held it, at most 2400 px, then `ocrPageLines` and `scanPage(kind "photo")`), step "Reading photo {0} of {1}…". For
+    photos: a ruled line drawn a little aslant came as many short pieces, now joined (`findRules`: pieces end to end,
+    each a row or two on); a line the reader wasn't sure of lying along a drawn rule is the rule read as letters and is
+    dropped (`pagefiles.js fieldsOf` marks it `rule`; `scanPage` leaves it out).
+  - **Pen blue (14B)**: answers on the page and in the PDF are `--pen` (#1d4ed8; #1e3a8a in the dark themes, the page
+    stays paper); the ruled lines under them keep the page's ink.
+  - **One set of answers (17B), own lessons only** (`pagelayout.js linkFields`, `lessonview.js paintPages`): each
+    question is found where its wording is printed (first line after the previous question's holding its start; a
+    question's "1." / "١." / "a)" left off); the spaces from there to the next question are its own: a written
+    question takes the first space to write in, a choice its tick boxes (in order when as many as options, else the box
+    on the line of each option's words). A linked space shows and changes `rec.answers[q]` (the Text view's), ticking one
+    option unticks the others (`pageView().set`), and older page answers move to their question when it has none.
+    Unlinked spaces keep `sheet.a`. **A class lesson (`rec.from`) is not linked, so Hand in sends exactly what it did**
+    (decision 27 asks the owner whether Hand in should include page answers; a student's device has no pages for a
+    class lesson today anyway).
+  - **Print or save as PDF (8B)** (`web/js/pageprint.js`, a **Print or save as PDF** button by Answer spaces, new
+    `print` icon): each page drawn on a 1600-px canvas (picture, its sure lines' text as on screen, answers in pen blue,
+    ✓ in ticked boxes; Word/text parts left out), JPEG 0.85, then a PDF written by hand (`pdfOf`: one DCTDecode image per
+    A4-wide page, no library). Saved by `app.js saveFile(blob, name)`: the computer's save dialog through a new
+    pywebview `save_bytes(filename, base64)` (`app/desktop.py`: a name ending .pdf only, bytes starting %PDF-, at most
+    80 MB; `tests/test_security.py`), the phones' share sheet (`mobile/src/js/app.js`, Filesystem + Share), the web
+    app's download. Made on the device, sent nowhere.
+  - Checked live (headless Edge, desktop server, fresh data folder never signed in): the Arabic worksheet PDF + a .txt +
+    a photo (made with PIL, tilted 0.6°) in one go: page, text, page in order; typing in question 1's space saved
+    `answers.q1` (no `sheet.a` left), ticking saved the true/false answer; the PDF (2 pages, opens in pdf.js) shows the
+    answer and ✓ in pen blue. The photo alone: both drawn lines and a tick box found, question 1's space linked to q1.
+    **Known gaps**: on the photo the reader took one tick box for "[1" (the print is lifted and "[1" drawn), so that
+    option has no box; heavy perspective/curl isn't straightened; not tried on real phones or a real photo of a page.
 
 ## Live raid bosses: up to 8 players against the week's boss (prototype `raid_live`, 2026-12-03, "Raid bosses" chat; NOT released)
 

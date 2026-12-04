@@ -1,6 +1,7 @@
 // The pages of an added file (prototype file_pages), kept on this device only: the browser's IndexedDB, which every
 // version has (the computer's window, the phones, the web app). One record per file (by its lesson id):
-// {v, made, pages: [{w, h, img: Blob, kind: "pdf" | "scan" | "photo", lines: [...pagelayout.js lines]}]}.
+// {v, made, pages: [{n, w, h, img: Blob, kind: "pdf" | "scan" | "photo", lines: [...pagelayout.js lines]}]}, in the
+// order the files were added; a Word or text file among them as {kind: "text", name, text: [{t, para, heading}]}.
 // Nothing here is synced or sent anywhere: another device shows the file's text as before.
 
 const DB_NAME = "tamkeen-pages";

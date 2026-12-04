@@ -8970,6 +8970,11 @@
   "f": "web/js/components/lessonpanel.js"
  },
  {
+  "id": "9ffd95ce",
+  "k": "Reading photo {0} of {1}…",
+  "f": "web/js/components/lessonpanel.js"
+ },
+ {
   "id": "ae825af9",
   "k": "{0} is too big (over 200 MB).",
   "f": "web/js/components/lessonpanel.js"
@@ -42332,6 +42337,21 @@
  {
   "id": "e93d40a3",
   "k": "Answer spaces",
+  "f": "web/js/components/lessonview.js"
+ },
+ {
+  "id": "3ed9f194",
+  "k": "Print or save as PDF",
+  "f": "web/js/components/lessonview.js"
+ },
+ {
+  "id": "446ac039",
+  "k": "Making page {0} of {1}…",
+  "f": "web/js/components/lessonview.js"
+ },
+ {
+  "id": "3c6977d4",
+  "k": "The PDF couldn't be made.",
   "f": "web/js/components/lessonview.js"
  },
  {

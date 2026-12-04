@@ -2,12 +2,12 @@
 // what is typed or ticked. A lesson from a DLI teacher is handed in; a teacher's own lesson can be sent to a class,
 // corrected and sent again, and its answers read (lessonteach.js). Shared by every version.
 
-import { api, esc, h, toast } from "../app.js";
+import { api, esc, h, saveFile, toast } from "../app.js";
 import { t } from "../i18n.js";
 import { icon } from "../icons.js";
 import { LESSON_AUDIO_EXT, LESSON_DOC_ACCEPT, isLessonAudio, readLessonFiles } from "../lessonfiles.js";
 import { findQuestions } from "../lessonparse.js";
-import { fieldsOf } from "../pagelayout.js";
+import { fieldsOf, linkFields } from "../pagelayout.js";
 import { feature } from "../prototype.js";
 import { bodyOf, mark, optionLabel, respot, splitItems, tally } from "../lessons.js";
 import { addAudioFiles, addTrack, episodeByUid, passageBlocks, removeLesson, saveLesson, savePassage, trackBlob, trackOfEpisode } from "../lessonstore.js";
@@ -353,6 +353,7 @@ export function lessonView(el, recIn, { roles = { teacher: [] }, back, assigned 
   /** The file as its pages, with their lines as the page's words. "Answer spaces" (the owner's 7A, next to the switch:
    *  22A) changes the places to answer: + Add an answer space, and Done to go back to answering. */
   function paintPages(body) {
+    let onPage = {}; // (the answers as the pages show them: set below, and kept up to date by the page view)
     const row = h(`<div class="lsn-sec lsn-words-sec pv-row"><span></span></div>`);
     if (spaceEdit) {
       const add = h(`<button type="button" class="btn ghost small">${icon("plus", 16)} <span>Add an answer space</span></button>`);
@@ -366,6 +367,26 @@ export function lessonView(el, recIn, { roles = { teacher: [] }, back, assigned 
       const ed = h(`<button type="button" class="btn ghost small">${icon("edit", 16)} <span>Answer spaces</span></button>`);
       ed.onclick = () => { spaceEdit = true; paintBody(); };
       row.append(ed);
+      // The owner's 8B: the pages with the answers written in, as a PDF made on this device, to print or to send
+      // (the computer: a save dialog; the phones: the share sheet; the web app: a download). Nothing is sent anywhere.
+      const pr = h(`<button type="button" class="btn ghost small">${icon("print", 16)} <span>Print or save as PDF</span></button>`);
+      pr.onclick = async () => {
+        const label = pr.querySelector("span");
+        const was = label.textContent;
+        pr.disabled = true;
+        try {
+          const { printPages } = await import("../pageprint.js");
+          const blob = await printPages(pages, { answers: onPage, edits: (rec.sheet && rec.sheet.f) || {},
+            onStep: (i, n) => { label.textContent = t("Making page {0} of {1}…", i, n); } });
+          await saveFile(blob, `${String(rec.title || "Lesson").replace(/[/:*?"<>|]+/g, " ").trim() || "Lesson"}.pdf`);
+        } catch {
+          toast(t("The PDF couldn't be made."), { error: true });
+        } finally {
+          label.textContent = was;
+          pr.disabled = false;
+        }
+      };
+      row.append(pr);
       const sw = tapSwitch();
       if (sw) row.append(sw);
     }
@@ -378,8 +399,51 @@ export function lessonView(el, recIn, { roles = { teacher: [] }, back, assigned 
     }
     const host = h(`<div class="pv-host"></div>`);
     body.append(host);
-    sheet = pageView(host, pages, { lang: rec.lang || "", answers: { ...((rec.sheet && rec.sheet.a) || {}) },
+    // The owner's 17B: on the learner's own lesson a place on the page that belongs to one of its questions
+    // (pagelayout.js linkFields) shows and changes that question's answer, the same one the Text view has. A class
+    // lesson keeps its page answers apart, so Hand in sends just what it always has (that is the owner's to decide).
+    const links = own ? linkFields(pages, rec.questions, placed) : new Map();
+    const qOf = new Map(rec.questions.map((q) => [q.id, q]));
+    const shown = (l) => {
+      const a = rec.answers[l.qid];
+      if (l.opt === undefined) return typeof a === "string" ? a : "";
+      return (Array.isArray(a) ? a.includes(l.opt) : a === l.opt) ? "x" : "";
+    };
+    // (answers typed on the page before it was linked: moved to their question when it has none yet)
+    const pageA = { ...((rec.sheet && rec.sheet.a) || {}) };
+    let moved = false;
+    for (const [id, l] of links) {
+      if (!pageA[id]) continue;
+      const q = qOf.get(l.qid);
+      if (rec.answers[q.id] === undefined) {
+        const v = l.opt === undefined ? pageA[id] : q.kind === "multi" ? [l.opt] : l.opt;
+        rec = { ...rec, answers: { ...rec.answers, [q.id]: v } };
+      } else if (shown(l) !== pageA[id]) continue;
+      delete pageA[id];
+      moved = true;
+    }
+    if (moved) { rec = { ...rec, sheet: { ...(rec.sheet || {}), a: pageA } }; keep(); }
+    onPage = { ...pageA };
+    for (const [id, l] of links) onPage[id] = shown(l);
+    sheet = pageView(host, pages, { lang: rec.lang || "", answers: onPage,
       onAnswer: (id, text) => {
+        const l = links.get(id);
+        if (l) {
+          const q = qOf.get(l.qid);
+          const answers = { ...rec.answers };
+          if (l.opt === undefined) { if (text) answers[q.id] = text; else delete answers[q.id]; }
+          else if (q.kind === "multi") {
+            const on = new Set([].concat(answers[q.id] || []));
+            if (text) on.add(l.opt); else on.delete(l.opt);
+            const list = q.options.map((o) => o.id).filter((o) => on.has(o));
+            if (list.length) answers[q.id] = list; else delete answers[q.id];
+          } else if (text) answers[q.id] = l.opt;
+          else if (answers[q.id] === l.opt) delete answers[q.id];
+          rec = { ...rec, answers };
+          keep();
+          if (l.opt !== undefined && sheet) for (const [fid, m] of links) if (m.qid === q.id && fid !== id) sheet.set(fid, shown(m));
+          return;
+        }
         const a = { ...((rec.sheet && rec.sheet.a) || {}) };
         if (text) a[id] = text; else delete a[id];
         rec = { ...rec, sheet: { ...(rec.sheet || {}), a } };

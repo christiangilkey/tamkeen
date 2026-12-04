@@ -27,6 +27,29 @@ export function jpegOf(canvas) {
   return new Promise((ok, bad) => canvas.toBlob((b) => (b ? ok(b) : bad(new Error("picture"))), "image/jpeg", JPEG));
 }
 
+/** A photo or screenshot of a page (a File) on a canvas the text reader can read: turned the way the camera held it,
+ *  at most `most` pixels on its long side (a phone's 12-megapixel photo reads no better, only slower). */
+export async function photoCanvas(file, most = 2400) {
+  let src;
+  try { src = await createImageBitmap(file, { imageOrientation: "from-image" }); } catch { src = null; }
+  if (!src) { // (an older browser: through an <img>, which turns a photo the right way up itself)
+    const url = URL.createObjectURL(file);
+    try {
+      src = await new Promise((ok, bad) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => bad(new Error("picture")); i.src = url; });
+    } finally { setTimeout(() => URL.revokeObjectURL(url), 0); }
+  }
+  const w = src.width || src.naturalWidth, h = src.height || src.naturalHeight;
+  const k = Math.min(1, most / Math.max(w, h));
+  const c = canvasOf(w * k, h * k);
+  const ctx = ctxOf(c);
+  ctx.fillStyle = "#fff"; // (a screenshot with see-through parts reads as on paper)
+  ctx.fillRect(0, 0, c.width, c.height);
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(src, 0, 0, c.width, c.height);
+  if (src.close) src.close();
+  return c;
+}
+
 /** The box a pixel line covers (with a little room), clipped to the canvas. */
 function boxOf(c, l, pad = 0.15) {
   const top = l.top ?? l.base - l.size * 0.95, bottom = l.bottom ?? l.base + l.size * 0.3;
@@ -117,9 +140,16 @@ function fieldsOf(c, lines, blanks, n) {
   for (let i = 0, j = 0; j < ink.length; i += 4, j++) ink[j] = Math.abs(d[i] - pr) + Math.abs(d[i + 1] - pg) + Math.abs(d[i + 2] - pb) > 110 ? 1 : 0;
   const { h: hs, v: vs } = findRules(ink, W, H);
   const k = c.width / W;
+  const hr = hs.map((r) => ({ x0: r.x0 * k, x1: r.x1 * k, y: r.y * k }));
+  // A line the text reader wasn't sure of, lying along a drawn rule, is the rule read as letters (seen on a photo of
+  // a page, 5A): no text there. Marked `rule`, so scanPage leaves it out of the page's text too.
+  for (const l of lines) {
+    if (l.unsure && l.top !== undefined && hr.some((r) => r.y > l.top && r.y < l.bottom
+      && Math.min(l.x1, r.x1) - Math.max(l.x0, r.x0) > 0.6 * (l.x1 - l.x0))) l.rule = true;
+  }
   const fields = findFields({
-    lines: lines.filter((l) => isWordy(l.text)), blanks,
-    hr: hs.map((r) => ({ x0: r.x0 * k, x1: r.x1 * k, y: r.y * k })), vr: vs.map((r) => ({ y0: r.y0 * k, y1: r.y1 * k, x: r.x * k })),
+    lines: lines.filter((l) => isWordy(l.text) && !l.rule), blanks,
+    hr, vr: vs.map((r) => ({ y0: r.y0 * k, y1: r.y1 * k, x: r.x * k })),
     w: c.width, h: c.height,
   });
   return keepFields(fields, c.width, c.height, n);
@@ -184,7 +214,7 @@ export async function scanPage(canvas, ocr, { kind = "scan", n = 1 } = {}) {
     ctx.imageSmoothingQuality = "high";
     ctx.drawImage(canvas, 0, 0, out.width, out.height);
   }
-  return { w: out.width, h: out.height, img: await jpegOf(out), kind, lines: keepLines(lines, canvas.width, canvas.height, (l) => colors.get(l)), fields };
+  return { w: out.width, h: out.height, img: await jpegOf(out), kind, lines: keepLines(lines.filter((l) => !l.rule), canvas.width, canvas.height, (l) => colors.get(l)), fields };
 }
 
 /**

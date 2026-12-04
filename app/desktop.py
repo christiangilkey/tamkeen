@@ -454,6 +454,37 @@ class JsApi:
                     fh.write(chunk)
         return {"ok": True, "path": str(target)}
 
+    def save_bytes(self, filename: str, data: str) -> dict[str, Any]:
+        """Save a file the page made itself (base64 `data`), where the learner picks: a lesson's pages with their
+        answers as a PDF (prototype file_pages, the owner's 8B; web/js/pageprint.js). Only a PDF, only a name (the
+        folder is the dialog's), and no bigger than SAVE_BYTES_MOST."""
+        import base64
+        import binascii
+
+        name = re.sub(r'[\\/:*?"<>|\x00-\x1f]+', " ", str(filename or "")).strip(" .")
+        if not name.lower().endswith(".pdf") or len(name) > 200:
+            return {"ok": False, "error": "Only a PDF can be saved this way."}
+        text = str(data or "")
+        if len(text) > SAVE_BYTES_MOST * 4 // 3 + 8:
+            return {"ok": False, "error": "That file is too big to save."}
+        try:
+            raw = base64.b64decode(text, validate=True)
+        except (binascii.Error, ValueError):
+            return {"ok": False, "error": "That file couldn't be read."}
+        if not raw.startswith(b"%PDF-"):
+            return {"ok": False, "error": "Only a PDF can be saved this way."}
+        import webview
+
+        result = self._window.create_file_dialog(webview.SAVE_DIALOG, save_filename=name)
+        if not result:
+            return {"ok": False, "cancelled": True}
+        target = Path(result if isinstance(result, str) else result[0])
+        target.write_bytes(raw)
+        return {"ok": True, "path": str(target)}
+
+
+SAVE_BYTES_MOST = 80 * 1024 * 1024  # bytes: the biggest file save_bytes takes (a long scanned file's pages)
+
 
 def _browser_mode(server: Server) -> None:
     webbrowser.open(server.url)

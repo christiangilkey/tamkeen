@@ -274,6 +274,20 @@ def test_save_file_only_downloads_the_apps_own_files():
         assert api.save_file(url, "x.zip")["ok"] is False, url
 
 
+def test_save_bytes_only_saves_a_pdf_the_page_made():
+    import base64
+
+    from app import desktop
+    from app.desktop import JsApi
+
+    api = JsApi(server=None)  # type: ignore[arg-type]  # (no window: each is refused before a dialog would open)
+    pdf = base64.b64encode(b"%PDF-1.4 x").decode()
+    assert api.save_bytes("x.exe", pdf)["ok"] is False
+    assert api.save_bytes("notes.pdf", base64.b64encode(b"MZ not a pdf").decode())["ok"] is False
+    assert api.save_bytes("notes.pdf", "not base64!")["ok"] is False
+    assert api.save_bytes("notes.pdf", "A" * (desktop.SAVE_BYTES_MOST * 2))["ok"] is False
+
+
 # ---------------------------------------------------------------- 7. stored files and backups
 
 def _episode(**columns) -> int:

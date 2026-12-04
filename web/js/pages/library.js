@@ -30,7 +30,7 @@ import { conversePanel } from "../components/conversepanel.js";
 import { importFiles as importLessonFiles, lessonPanel } from "../components/lessonpanel.js";
 import { FOLDERS_EVENT, filesHead, moveTo, openAddChooser, openMoveSheet, readFolders } from "../components/myfiles.js";
 import { countByFolder, folderOf, itemKey, lessonKey, liveFolders } from "../filefolders.js";
-import { LESSON_DOC_ACCEPT, isLessonDoc } from "../lessonfiles.js";
+import { isLessonInput, lessonDocAccept } from "../lessonfiles.js";
 import { classroomPanel } from "../components/classroompanel.js";
 import { homeMap } from "../components/homemap.js";
 import { inProgress } from "../components/continuecard.js";
@@ -220,7 +220,8 @@ function keyNote(kind) {
 // of the learner's own videos, audio and lessons (loadMyFiles), with folders (components/myfiles.js, filefolders.js). A
 // lesson opened from it (?lesson=…) is still shown by lessonPanel. `filesList`: My files drawn as that list (set by render).
 const myFiles = () => feature("my_files_folders");
-const MY_FILES_ACCEPT = `video/*,.mkv,${AUDIO_FILE_ACCEPT},${LESSON_DOC_ACCEPT}`;
+// (with prototype file_pages, photos of pages too: they make a lesson, a page each)
+const myFilesAccept = () => `video/*,.mkv,.mp4,.mov,.webm,.m4v,${AUDIO_FILE_ACCEPT},${lessonDocAccept()}`;
 let filesList = false;
 /** Kinds with a panel of their own instead of a list of episodes. */
 const panelKind = (k) => k === "home" || k === "courses" || k === "grammar" || k === "conversation" || (k === "lessons" && !filesList) || k === "classroom" || k === "dli";
@@ -391,8 +392,8 @@ export async function render(view, { feedId: routeFeed, query }) {
       <button type="button" class="add-fab" id="add-fab" title="Add to your library" aria-label="Add to your library">${icon("plus", 28)}<span class="fab-hint">${FAB_NOTE}${FAB_ARROW}</span></button>
       <input type="file" id="video-file" accept="video/*,.mkv" hidden>
       <input type="file" id="audio-file" accept="${AUDIO_FILE_ACCEPT}" hidden>
-      <input type="file" id="lesson-files" accept="${LESSON_DOC_ACCEPT},${AUDIO_FILE_ACCEPT}" multiple hidden>
-      <input type="file" id="my-files-pick" accept="video/*,.mkv,.mp4,.mov,.webm,.m4v,${AUDIO_FILE_ACCEPT},${LESSON_DOC_ACCEPT}" multiple hidden>
+      <input type="file" id="lesson-files" accept="${lessonDocAccept()},${AUDIO_FILE_ACCEPT}" multiple hidden>
+      <input type="file" id="my-files-pick" accept="${myFilesAccept()}" multiple hidden>
     </div>`));
 
   // Looked up in the page itself, not in `view`: on the computer the page is built in a holder and
@@ -1668,7 +1669,7 @@ export async function render(view, { feedId: routeFeed, query }) {
   /** Files for My files (the + button's choices, or dropped): a lesson if there is a PDF, Word or text file among them
    *  (its MP3s with it), otherwise each video or audio file of its own, one after another. */
   async function addFilesHere(files) {
-    if (files.some(isLessonDoc)) {
+    if (files.some(isLessonInput)) {
       await importLessonFiles(files, { onDone: async (rec) => {
         if (fileFolder) await moveTo(lessonKey(rec.id), fileFolder).catch(() => {});
         location.hash = filesHref(fileFolder, rec.id);
@@ -2121,7 +2122,7 @@ export async function render(view, { feedId: routeFeed, query }) {
     books: { ...BOOK_DROP, onFiles: async ([file]) => (await import("./books.js")).addBook(file, studyLanguage()) },
   };
   // My files as a list (prototype my_files_folders): videos, audio and lesson files, into the folder open (addFilesHere).
-  if (filesList) DROPS.lessons = { label: "Drop to add to My files", accept: MY_FILES_ACCEPT, check: "some",
+  if (filesList) DROPS.lessons = { label: "Drop to add to My files", accept: myFilesAccept(), check: "some",
     hint: "Videos and audio of your own, or a lesson: a PDF or Word file with its MP3s.",
     wrongKind: "Drop videos, audio, or a lesson's PDF or Word file here.", onFiles: (files) => addFilesHere(files) };
   // (single files: one at a time, as the + button takes them)

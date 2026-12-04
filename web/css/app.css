@@ -153,6 +153,7 @@
   --alert: #e5484d;        /* needs you: requests, unread, a due thing */
   --danger: #b42318;       /* errors and destructive actions */
   --danger-tint: #fde7e5;  /* behind an error message */
+  --pen: #1d4ed8;          /* answers typed on a file's own pages: pen blue, apart from the print */
   /* The brand gradient: the logo and the splash screen only, never a button or a card. */
   --brand-grad: linear-gradient(45deg, #360032 0%, #1b526d 52%, #0b8693 100%);
 
@@ -249,6 +250,7 @@
     --paper: #131116; --surface: #1c1a20; --surface-2: #27242c; --line: #37323f; --ink: #efebf3; --ink-2: #a39cae;
     --teal: #2bb8c6; --teal-ink: #03262b; --teal-tint: #123b42; --plum-600: #dc84d4; --hl: #f1cf7b;
     --danger: #f87171; --danger-tint: #3b1715;
+    --pen: #1e3a8a; /* (a darker blue: the page stays paper) */
     --shadow-float: 0 1px 3px rgba(0, 0, 0, .4), 0 12px 32px rgba(0, 0, 0, .45);
     --coin: #f5c542; --gem: #5cc8ff; --streak: #ff8a3d; --goal: #5cf2b0; --glow: #7fe0ea; --pearl: #cdbcff;
     --important-word: #ffd43b;
@@ -259,6 +261,7 @@
   --paper: #131116; --surface: #1c1a20; --surface-2: #27242c; --line: #37323f; --ink: #efebf3; --ink-2: #a39cae;
   --teal: #2bb8c6; --teal-ink: #03262b; --teal-tint: #123b42; --plum-600: #dc84d4; --hl: #f1cf7b;
   --danger: #f87171; --danger-tint: #3b1715;
+  --pen: #1e3a8a; /* (a darker blue: the page stays paper) */
   --shadow-float: 0 1px 3px rgba(0, 0, 0, .4), 0 12px 32px rgba(0, 0, 0, .45);
   --coin: #f5c542; --gem: #5cc8ff; --streak: #ff8a3d; --goal: #5cf2b0; --glow: #7fe0ea; --pearl: #cdbcff;
   --important-word: #ffd43b;
@@ -5398,7 +5401,7 @@ p.version-banner-list { padding-inline-start: var(--s-12); }
 .pv-row { flex-wrap: wrap; gap: var(--s-8); }
 .pv-editing .pv-page > .pv-line { pointer-events: none; }
 .pv-edit { position: absolute; box-sizing: border-box; outline: 2px solid var(--teal); outline-offset: -1px; touch-action: none; cursor: move;
-  color: var(--pv-ink, var(--ink)); font-family: var(--ar-font); font-size: calc(var(--pv-k) * var(--pv-pitch, 20) * .6);
+  color: var(--pen); font-family: var(--ar-font); font-size: calc(var(--pv-k) * var(--pv-pitch, 20) * .6);
   line-height: calc(var(--pv-k, 1px) * var(--pv-pitch, 20)); overflow: visible; -webkit-user-select: none; user-select: none; }
 .pv-edit.pv-own { outline-style: dashed; background: color-mix(in srgb, var(--teal) 14%, transparent); } /* (the page is paper in both themes) */
 .pv-edit.pv-moving { background: color-mix(in srgb, var(--teal) 22%, transparent); }
@@ -5410,6 +5413,11 @@ p.version-banner-list { padding-inline-start: var(--s-12); }
 .pv-edit.pv-ruled { --pv-row: calc(var(--pv-k, 1px) * var(--pv-pitch, 20));
   background-image: repeating-linear-gradient(to bottom, transparent 0 calc(var(--pv-row) - 1.5px), var(--line) calc(var(--pv-row) - 1.5px) var(--pv-row)); }
 .pv-page { position: relative; width: 100%; overflow: hidden; border: 1px solid var(--line); border-radius: var(--r-s); background: var(--surface); }
+/* a Word or text file among the pages (the owner's 10B): its name, then its text as on the Text view, no page around it */
+.pv-text { padding: var(--s-8) 0; font-size: var(--fs-16); line-height: 1.6; }
+.pv-text-name { color: var(--ink-2); font-size: var(--fs-14); margin-bottom: var(--s-8); }
+.pv-text p, .pv-text h3 { margin: 0 0 var(--s-12); }
+.pv-text h3 { font-size: var(--fs-20); }
 .pv-page > img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; user-select: none; -webkit-user-select: none; pointer-events: none; }
 .pv-line { position: absolute; display: flex; align-items: center; white-space: nowrap; line-height: 1;
   font-family: var(--ar-font); font-size: calc(var(--pv-k) * var(--pv-s, 10) * .9 * var(--pv-shrink, 1)); }
@@ -5421,7 +5429,7 @@ p.version-banner-list { padding-inline-start: var(--s-12); }
 .lsn-words .lsn-body .pv .w:hover { background: color-mix(in srgb, var(--hl) 45%, transparent); }
 .segmented.pv-switch { margin: 0; }
 .pv-note { margin: 0; }
-.pv-field, .pv-tick { position: absolute; margin: 0; border: 0; border-radius: 0; color: var(--pv-ink, var(--ink));
+.pv-field, .pv-tick { position: absolute; margin: 0; border: 0; border-radius: 0; color: var(--pen); /* (14B: pen blue) */
   background: transparent; font-family: var(--ar-font); outline: 1px dashed color-mix(in srgb, var(--teal) 55%, transparent); outline-offset: -1px; }
 .pv-field { box-sizing: border-box; padding: 0 var(--s-4); resize: none; overflow: hidden; min-height: 0;
   font-size: calc(var(--pv-k) * var(--pv-pitch, 20) * .6); line-height: calc(var(--pv-k, 1px) * var(--pv-pitch, 20)); }

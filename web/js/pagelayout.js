@@ -264,13 +264,23 @@ export function findRules(ink, w, h, { min = 0.012, thick = 5, gap = 2 } = {}) {
       const g = rules.find((q) => q.a1 === r.a - 1 && Math.min(q.e, r.e) - Math.max(q.s, r.s) > 0.8 * Math.min(q.e - q.s, r.e - r.s));
       if (g) { g.a1 = r.a; g.s = Math.min(g.s, r.s); g.e = Math.max(g.e, r.e); } else rules.push({ a0: r.a, a1: r.a, s: r.s, e: r.e });
     }
-    return rules.filter((q) => {
+    const kept = rules.filter((q) => {
       if (q.a1 - q.a0 + 1 > thick) return false;
       // paper beside it: little ink just outside, along its length
       let near = 0, seen = 0;
       for (let i = q.s; i <= q.e; i += 2) { near += get(i, q.a0 - 3) + get(i, q.a1 + 3); seen += 2; }
       return near / seen < 0.35;
     });
+    // A rule a little aslant (a photo of a page, 5A) comes as pieces, end to end, each a row or two on from the one
+    // before: one rule, from the first piece's start to the last one's end.
+    kept.sort((p, q) => p.s - q.s);
+    const joined = [];
+    for (const r of kept) {
+      const mid = (r.a0 + r.a1) / 2;
+      const g = joined.find((q) => r.s >= q.s && r.s <= q.e + gap + 2 && r.e > q.e && Math.abs(mid - q.last) <= Math.max(2, thick / 2));
+      if (g) { g.e = r.e; g.a0 = Math.min(g.a0, r.a0); g.a1 = Math.max(g.a1, r.a1); g.last = mid; } else joined.push({ ...r, last: mid });
+    }
+    return joined.map(({ last, ...q }) => q);
   };
   const hs = scan(w, h, (x, y) => at(x, y), Math.max(4, Math.round(w * min)));
   const vs = scan(h, w, (y, x) => at(x, y), Math.max(4, Math.round(w * min)));
@@ -386,6 +396,7 @@ export function keepFields(fields, w, h, page = 1) {
 
 /** The places to answer on page `pg` ({n, fields}): the student's own list for it when there is one. */
 export function fieldsOf(pg, edits) {
+  if (pg && pg.kind === "text") return []; // (a Word or text file among the pages: nowhere to answer on it)
   const own = edits && pg && edits[String(pg.n)];
   return Array.isArray(own) ? own : (pg && pg.fields) || [];
 }
@@ -471,4 +482,87 @@ export function blockAt(lines, x, y) {
 export function zoomFor(block) {
   if (!block) return 2;
   return Math.max(1.5, Math.min(4, 1000 / (block.x1 - block.x0 + 40)));
+}
+
+/** Page `pg` as page `n` of a file made of several (the owner's 10B: every PDF's pages, one file after another, and
+ *  photos of pages, 5A): its number, and its places to answer numbered on it ("<n>.<i>"). */
+export function renumber(pg, n) {
+  return { ...pg, n, ...(pg.fields ? { fields: pg.fields.map((f) => ({ ...f, id: `${n}.${String(f.id).split(".")[1] || "1"}` })) } : {}) };
+}
+
+// ---------------------------------------------------------------- the pages' places and the file's questions
+// The owner's 17B: on a learner's own lesson an answer typed on the page and the same question's answer in the Text
+// view are one answer. Each question is found where its wording is printed (the first line, in reading order after
+// the question before, that holds its start); the places to answer from there to the next question's line are its
+// own: a written question takes the first place to write in, a choice its tick boxes, one an option (in order when
+// there are as many as options, else the box beside each option's own words).
+const normQ = (s) => String(s || "").normalize("NFKC").toLowerCase()
+  .replace(/^[\s(]*(?:[0-9٠-٩۰-۹]{1,3}|[a-z])\s*[.)\-:]\s+/u, "")
+  .replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+
+/** Which question (and option) each place to answer on `pages` belongs to: Map(field id → {qid, opt?}). */
+export function linkFields(pages, questions, edits = {}) {
+  const out = new Map();
+  const lines = [];
+  const places = [];
+  let p = 0;
+  for (const pg of pages || []) {
+    if (!pg || pg.kind === "text") continue;
+    for (const l of pg.lines || []) lines.push({ p, x0: l.x0, x1: l.x1, y0: l.y0, y1: l.y1, t: normQ(l.t) });
+    for (const f of fieldsOf(pg, edits)) places.push({ p, f });
+    p++;
+  }
+  const key = (p0, y) => p0 * 2000 + y; // (the pages one after another)
+  lines.sort((a, b) => key(a.p, a.y0) - key(b.p, b.y0) || a.x0 - b.x0);
+  places.sort((a, b) => key(a.p, a.f.y0) - key(b.p, b.f.y0) || a.f.x0 - b.f.x0);
+  const anchors = [];
+  let from = 0;
+  for (const q of questions || []) {
+    const want = normQ(q.prompt);
+    if (want.length < 3) continue;
+    const head = want.slice(0, 40);
+    for (let k = from; k < lines.length; k++) {
+      const t = lines[k].t;
+      if (t.length < 3) continue;
+      if (t.includes(head) || (want.startsWith(t) && t.length >= Math.min(12, want.length))) {
+        anchors.push({ q, line: lines[k], k });
+        from = k + 1;
+        break;
+      }
+    }
+  }
+  const used = new Set();
+  for (const [i, a] of anchors.entries()) {
+    const half = (l) => Math.max(1, (l.y1 - l.y0) / 2);
+    const start = key(a.line.p, a.line.y0 - half(a.line));
+    const next = anchors[i + 1];
+    const end = next ? key(next.line.p, next.line.y0 - half(next.line)) : Infinity;
+    const mine = places.filter((pl) => !used.has(pl.f.id) && key(pl.p, pl.f.y0) >= start && key(pl.p, pl.f.y0) < end);
+    const { q } = a;
+    if (q.kind === "text") {
+      const pl = mine.find((x) => x.f.kind !== "tick");
+      if (pl) { out.set(pl.f.id, { qid: q.id }); used.add(pl.f.id); }
+      continue;
+    }
+    const ticks = mine.filter((x) => x.f.kind === "tick");
+    const opts = q.options || [];
+    if (!ticks.length || !opts.length) continue;
+    if (ticks.length === opts.length) {
+      for (const [j, pl] of ticks.entries()) { out.set(pl.f.id, { qid: q.id, opt: opts[j].id }); used.add(pl.f.id); }
+      continue;
+    }
+    // (more or fewer boxes than options: each option's words, and the box on the same line nearest them)
+    const region = lines.slice(a.k, next ? next.k : lines.length);
+    for (const o of opts) {
+      const want = normQ(o.text);
+      if (!want) continue;
+      const l = region.find((x) => x.t.includes(want));
+      if (!l) continue;
+      const mid = (l.y0 + l.y1) / 2;
+      const near = ticks.filter((x) => !used.has(x.f.id) && x.p === l.p && x.f.y0 <= mid + (l.y1 - l.y0) && x.f.y1 >= mid - (l.y1 - l.y0))
+        .sort((m, n) => Math.min(Math.abs(m.f.x1 - l.x0), Math.abs(m.f.x0 - l.x1)) - Math.min(Math.abs(n.f.x1 - l.x0), Math.abs(n.f.x0 - l.x1)))[0];
+      if (near) { out.set(near.f.id, { qid: q.id, opt: o.id }); used.add(near.f.id); }
+    }
+  }
+  return out;
 }

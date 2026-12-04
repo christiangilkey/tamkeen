@@ -1241,6 +1241,27 @@ export async function download(url, filename) {
   }
 }
 
+/** Save a file the page made itself (a Blob: a lesson's pages as a PDF, web/js/pageprint.js): on the phones the
+ *  share sheet (print, Files, an email to a teacher), in the web app the browser's own download. */
+export async function saveFile(blob, filename) {
+  try {
+    if (isNative) {
+      const uri = await writeBytes(filename, new Uint8Array(await blob.arrayBuffer()));
+      await Share.share({ title: filename, files: [uri] });
+    } else {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      document.body.append(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+    }
+  } catch (e) {
+    if (!/cancel/i.test(e.message || "")) toast(e.message, { error: true });
+  }
+}
+
 // ---------- settings & theme ----------
 export const state = { status: { settings } };
 

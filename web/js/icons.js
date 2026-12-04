@@ -205,6 +205,10 @@ const PATHS = {
   lock: `<rect class="fill" x="5" y="10.5" width="14" height="10" rx="2.4"/><rect x="5" y="10.5" width="14" height="10" rx="2.4"/>
     <path d="M8.5 10.5V7.8a3.5 3.5 0 0 1 7 0v2.7"/><path d="M12 14.4v2.2"/>`,
   // (Copy to the clipboard: Conversation's Copy prompt)
+  // a printer (prototype file_pages: a lesson's pages with their answers, printed or saved as a PDF)
+  print: `<rect class="fill" x="3.5" y="9" width="17" height="8.5" rx="2.2"/><path d="M7 9V4.5h10V9"/>
+    <path d="M7 17.5H5.7a2.2 2.2 0 0 1-2.2-2.2v-4.1A2.2 2.2 0 0 1 5.7 9h12.6a2.2 2.2 0 0 1 2.2 2.2v4.1a2.2 2.2 0 0 1-2.2 2.2H17"/>
+    <path d="M7 14h10v6H7z"/>`,
   copy: `<rect class="fill" x="8.5" y="8.5" width="12" height="12" rx="2.4"/><rect x="8.5" y="8.5" width="12" height="12" rx="2.4"/>
     <path d="M15.5 8.5V6a2.4 2.4 0 0 0-2.4-2.4H6A2.4 2.4 0 0 0 3.6 6v7.1A2.4 2.4 0 0 0 6 15.5h2.5"/>`,
   // two arrows, down and up: either one leads to the other (Add words: the word and its meaning)
