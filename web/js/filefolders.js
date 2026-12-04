@@ -6,11 +6,13 @@
 // The setting: { folders: {id: folder}, places: {item key: place}, order: {folder id: spot} }
 //   folder = {id, name, lang, made, updated}, or {id, gone, updated} once deleted (kept GONE_DAYS so another device
 //            doesn't bring it back)
-//   place  = {folder, updated}: the folder an item is in ("" = taken out of a folder, at the top level again)
+//   place  = {folder, updated}: the folder an item is in ("" = taken out of a folder, at the top level again). A folder
+//            inside another folder has a place too, under the key "folder:<its id>" (the owner's pick 6, 2026-12-04:
+//            folders in folders), so moving a folder and renaming it on two devices both stay.
 //   spot   = {pos, updated}: where the learner dragged a folder to (lowest first). Folders with no spot (none dragged
 //            yet in that language, or made on a device from before folders could be dragged) come after, by the date
 //            they were made, oldest first (the owner's pick, 2026-12-03: "By date added until dragged").
-// An item's key: its episode uid for a video or audio file, "lesson:<lesson id>" for a lesson. Each folder, each
+// An item's key: its episode uid for a video or audio file, "lesson:<lesson id>" for a lesson, "folder:<id>" for a folder. Each folder, each
 // place and each spot is merged on its own (so a rename on one device and a drag on another both stay): the one changed last wins (mine on a tie). An item with no place, or whose folder is
 // gone or unknown, shows at the top level: deleting a folder never deletes what was in it.
 
@@ -35,6 +37,8 @@ export function newFolderId() {
 
 /** The key a lesson is kept under. */
 export const lessonKey = (id) => `lesson:${id}`;
+/** The key a folder's own place (the folder it is in) is kept under. */
+export const folderKey = (id) => `folder:${id}`;
 /** The key an item is kept under: a key as it is, an episode by its uid (on the phones its id is its uid). */
 export const itemKey = (x) => (typeof x === "string" ? x : String((x && (x.key || x.uid || x.id)) || ""));
 
@@ -80,6 +84,10 @@ export function cleanState(raw) {
     if (!c) continue;
     const f = c.folder ? out.folders[c.folder] : null;
     if (f && f.gone && f.gone >= c.updated) continue;
+    if (key.startsWith("folder:")) { // (a folder's own place: dropped once that folder is gone or unknown)
+      const me = out.folders[key.slice(7)];
+      if (!me || me.gone) continue;
+    }
     places.push([key, c]);
   }
   places.sort((a, b) => b[1].updated - a[1].updated || (a[0] < b[0] ? -1 : 1));
@@ -110,12 +118,47 @@ export function mergeStates(mine, theirs, now = Date.now() / 1000) {
 const byDate = (a, b) => a.made - b.made
   || a.name.localeCompare(b.name, undefined, { sensitivity: "base", numeric: true }) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
 
+/** Each live folder's parent as shown ({folder id: parent id}, "" = My files itself). A parent that is gone or unknown
+ *  counts as "". If two devices made a loop (A put in B on one, B in A on the other), the folder with the lowest id in
+ *  it comes out to the top, the same on every device. */
+export function folderParents(state) {
+  const s = cleanState(state);
+  const out = {};
+  for (const f of Object.values(s.folders)) {
+    if (f.gone) continue;
+    const p = s.places[folderKey(f.id)];
+    const to = p ? p.folder : "";
+    out[f.id] = to && to !== f.id && s.folders[to] && !s.folders[to].gone ? to : "";
+  }
+  for (const id of Object.keys(out).sort()) {
+    const seen = [];
+    let at = id;
+    while (at && !seen.includes(at)) { seen.push(at); at = out[at]; }
+    if (at) out[seen.slice(seen.indexOf(at)).sort()[0]] = ""; // (a loop: its lowest id is taken out of it)
+  }
+  return out;
+}
+
+/** The folders that `id` holds, at any depth (not `id` itself). */
+export function foldersInside(state, id) {
+  const parents = folderParents(state);
+  const out = new Set();
+  let grew = true;
+  while (grew) {
+    grew = false;
+    for (const [f, p] of Object.entries(parents)) if ((p === id || out.has(p)) && !out.has(f)) { out.add(f); grew = true; }
+  }
+  return out;
+}
+
 /** The folders for a language (and those with none): the ones dragged into place first, in the learner's order, then
- *  the rest by the date they were made, oldest first (so all by date added until the first drag). */
-export function liveFolders(state, lang = "") {
+ *  the rest by the date they were made, oldest first (so all by date added until the first drag). `under`: only the
+ *  folders directly in that folder ("" = at the top of My files); left out, every folder. */
+export function liveFolders(state, lang = "", under) {
   const s = cleanState(state);
   const spot = (f) => (s.order[f.id] ? s.order[f.id].pos : null);
-  return Object.values(s.folders).filter((f) => !f.gone && (!lang || !f.lang || f.lang === lang))
+  const parents = under === undefined ? null : folderParents(s);
+  return Object.values(s.folders).filter((f) => !f.gone && (!lang || !f.lang || f.lang === lang) && (!parents || parents[f.id] === under))
     .sort((a, b) => {
       const pa = spot(a), pb = spot(b);
       if (pa !== null && pb !== null) return pa - pb || byDate(a, b);
@@ -150,17 +193,38 @@ export function countByFolder(state, items, keyOf = itemKey) {
 
 const bump = (prev, now) => Math.max(now, num(prev) + 0.001);
 
-/** A new folder. Throws on an empty name. Once the learner has dragged folders into an order of their own (in this
- *  language), a new one goes at the end of it. */
-export function makeFolder(state, { id = newFolderId(), name, lang = "" }, now = Date.now() / 1000) {
+/** A new folder, in `parent` ("" = at the top of My files; a folder that is gone or unknown counts as ""). Throws on an
+ *  empty name. Once the learner has dragged the folders there into an order of their own, a new one goes at the end. */
+export function makeFolder(state, { id = newFolderId(), name, lang = "", parent = "" }, now = Date.now() / 1000) {
   const n = cleanName(name);
   if (!n) throw new Error("no name");
   const s = cleanState(state);
   const f = cleanFolder({ id, name: n, lang, made: now, updated: bump(s.folders[id] && s.folders[id].updated, now) });
   if (!f) throw new Error("bad folder");
-  const placed = liveFolders(s, lang).filter((x) => s.order[x.id]).map((x) => s.order[x.id].pos);
+  const host = parent && s.folders[parent] && !s.folders[parent].gone && parent !== f.id ? parent : "";
+  const placed = liveFolders(s, lang, host).filter((x) => s.order[x.id]).map((x) => s.order[x.id].pos);
   const order = placed.length ? { ...s.order, [f.id]: { pos: Math.max(...placed) + 1, updated: f.updated } } : s.order;
-  return cleanState({ ...s, folders: { ...s.folders, [f.id]: f }, order });
+  const places = host ? { ...s.places, [folderKey(f.id)]: { folder: host, updated: f.updated } } : s.places;
+  return cleanState({ ...s, folders: { ...s.folders, [f.id]: f }, places, order });
+}
+
+/** Put a folder inside another folder ("" = back at the top of My files). Never into itself or a folder it holds. */
+export function nestFolder(state, id, into, now = Date.now() / 1000) {
+  const s = cleanState(state);
+  const f = s.folders[id];
+  if (!f || f.gone) return s;
+  const to = into && s.folders[into] && !s.folders[into].gone ? into : "";
+  if (to && (to === id || foldersInside(s, id).has(to))) return s;
+  if ((folderParents(s)[id] || "") === to) return s;
+  const prev = s.places[folderKey(id)];
+  // It goes at the end of the folders there. (Its spot from where it was must not stay: a spot is never taken away,
+  // or another device's copy would bring it back. So where none has a spot yet, they all get one, in the order shown.)
+  const there = liveFolders(s, f.lang, to);
+  const order = { ...s.order };
+  const spot = (x, pos) => { order[x] = { pos, updated: bump(order[x] && order[x].updated, now) }; };
+  if (there.some((x) => s.order[x.id])) spot(id, Math.max(...there.filter((x) => s.order[x.id]).map((x) => s.order[x.id].pos)) + 1);
+  else { there.forEach((x, i) => spot(x.id, i + 1)); spot(id, there.length + 1); }
+  return cleanState({ ...s, order, places: { ...s.places, [folderKey(id)]: { folder: to, updated: bump(prev && prev.updated, now) } } });
 }
 
 /** Drag a folder into the learner's own order: put `id` just before `before` (a folder id; "" = at the end) among the
@@ -169,7 +233,7 @@ export function makeFolder(state, { id = newFolderId(), name, lang = "" }, now =
  *  are numbered again. */
 export function moveFolder(state, id, before = "", lang = "", now = Date.now() / 1000) {
   const s = cleanState(state);
-  const shown = liveFolders(s, lang);
+  const shown = liveFolders(s, lang, folderParents(s)[id] || ""); // (the folders beside it, in the same folder)
   const me = shown.find((f) => f.id === id);
   if (!me || before === id) return s;
   const rest = shown.filter((f) => f.id !== id);

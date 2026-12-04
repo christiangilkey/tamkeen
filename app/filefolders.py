@@ -104,6 +104,10 @@ def clean_state(raw: Any) -> dict[str, dict[str, Any]]:
         f = out["folders"].get(c["folder"]) if c["folder"] else None
         if f and f.get("gone") and f["gone"] >= c["updated"]:
             continue
+        if key.startswith("folder:"):  # (a folder's own place: dropped once that folder is gone or unknown)
+            me = out["folders"].get(key[7:])
+            if not me or me.get("gone"):
+                continue
         places.append((key, c))
     places.sort(key=lambda kc: (-kc[1]["updated"], kc[0]))
     for key, c in places[:MAX_PLACES]:

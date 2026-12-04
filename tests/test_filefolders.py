@@ -29,11 +29,14 @@ def folder(fid: str, name: str, updated: float, **more):
     return {"id": fid, "name": name, "lang": "ar", "made": updated, "updated": updated, **more}
 
 
-MINE = {"folders": {"folderaa": folder("folderaa", "Unit 3", 10), "folderbb": folder("folderbb", "News", 12)},
-        "places": {"e1111": {"folder": "folderaa", "updated": 20}, "lesson:abc123": {"folder": "folderbb", "updated": 21}}}
+MINE = {"folders": {"folderaa": folder("folderaa", "Unit 3", 10), "folderbb": folder("folderbb", "News", 12),
+                    "foldercc": folder("foldercc", "Week 1", 13)},
+        "places": {"e1111": {"folder": "folderaa", "updated": 20}, "lesson:abc123": {"folder": "folderbb", "updated": 21},
+                   "folder:foldercc": {"folder": "folderaa", "updated": 22}, "folder:folderaa": {"folder": "folderbb", "updated": 23}}}
 THEIRS = {"folders": {"folderaa": folder("folderaa", "Unit three", 30), "folderbb": {"id": "folderbb", "gone": 40, "updated": 40},
                       "bad": {"id": "x", "name": "?"}},
-          "places": {"e1111": {"folder": "", "updated": 25}, "e2222": {"folder": "folderaa", "updated": 26}, "bad key!": {}},
+          "places": {"e1111": {"folder": "", "updated": 25}, "e2222": {"folder": "folderaa", "updated": 26}, "bad key!": {},
+                     "folder:nothere1": {"folder": "folderaa", "updated": 27}, "folder:folderbb": {"folder": "folderaa", "updated": 28}},
           "order": {"folderaa": {"pos": 2.5, "updated": 31}, "folderbb": {"pos": 1, "updated": 39}, "nothere1": {"pos": 1},
                     "folderzz": {"pos": "x"}}}
 
@@ -46,6 +49,9 @@ def test_each_folder_and_place_merges_on_its_own():
     assert out["places"]["e2222"]["folder"] == "folderaa"
     assert "lesson:abc123" not in out["places"], "what was in a deleted folder goes back to the top level"
     assert "bad" not in out["folders"] and "bad key!" not in out["places"]
+    assert out["places"]["folder:foldercc"]["folder"] == "folderaa", "a folder inside a folder keeps its place"
+    assert "folder:folderaa" not in out["places"], "a folder whose folder was deleted goes back to the top"
+    assert "folder:nothere1" not in out["places"] and "folder:folderbb" not in out["places"], "the place of a folder gone or unknown is dropped"
     assert out["order"] == {"folderaa": {"pos": 2.5, "updated": 31.0}}, "a deleted or unknown folder's spot is dropped"
     mine_moved = {**MINE, "order": {"folderaa": {"pos": 7, "updated": 35}}}
     assert filefolders.merge_state(mine_moved, THEIRS, now=100)["order"]["folderaa"]["pos"] == 7, "dragged last wins"
@@ -75,7 +81,7 @@ def test_the_setting_is_merged_when_the_page_saves_it(client):
     kept["folders"]["folderzz"] = folder("folderzz", "From the phone", 50)
     db.set_settings({"file_folders": kept})
     out = client.patch("/api/settings", json={"file_folders": {**MINE, "places": {**MINE["places"], "e3333": {"folder": "folderaa", "updated": 60}}}}).json()
-    assert set(out["file_folders"]["folders"]) == {"folderaa", "folderbb", "folderzz"}
+    assert set(out["file_folders"]["folders"]) == {"folderaa", "folderbb", "foldercc", "folderzz"}
     assert out["file_folders"]["places"]["e3333"]["folder"] == "folderaa"
 
 

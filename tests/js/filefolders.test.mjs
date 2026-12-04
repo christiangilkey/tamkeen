@@ -4,8 +4,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
-  GONE_DAYS, MAX_FOLDERS, cleanState, countByFolder, dropFolder, folderOf, inFolder, itemKey, lessonKey, liveFolders,
-  makeFolder, mergeStates, moveFolder, placeItem, renameFolder,
+  GONE_DAYS, MAX_FOLDERS, cleanState, countByFolder, dropFolder, folderKey, folderOf, folderParents, foldersInside, inFolder, itemKey,
+  lessonKey, liveFolders, makeFolder, mergeStates, moveFolder, nestFolder, placeItem, renameFolder,
 } from "../../web/js/filefolders.js";
 
 const DAY = 86400;
@@ -147,6 +147,49 @@ test("many drags to the same place keep working", () => {
   const shown = names(s, "ar");
   assert.equal(new Set(shown).size, 4);
   assert.ok(Object.values(s.order).every((o) => Number.isFinite(o.pos)));
+});
+
+test("folders in folders: made inside, moved in and out, never into themselves", () => {
+  let s = makeFolder({}, { id: "level002", name: "Level 2", lang: "ar" }, 1);
+  s = makeFolder(s, { id: "unit0003", name: "Unit 3", lang: "ar", parent: "level002" }, 2);
+  s = makeFolder(s, { id: "week0001", name: "Week 1", lang: "ar", parent: "unit0003" }, 3);
+  s = makeFolder(s, { id: "homework", name: "Homework", lang: "ar" }, 4);
+  const at = (under) => liveFolders(s, "ar", under).map((f) => f.name);
+  assert.deepEqual(at(""), ["Level 2", "Homework"], "only the top ones at the top");
+  assert.deepEqual(at("level002"), ["Unit 3"]);
+  assert.deepEqual(at("unit0003"), ["Week 1"]);
+  assert.equal(liveFolders(s, "ar").length, 4, "left out: every folder (the Move list)");
+  assert.deepEqual([...foldersInside(s, "level002")].sort(), ["unit0003", "week0001"]);
+  assert.deepEqual(nestFolder(s, "level002", "week0001", 5), s, "never into a folder it holds");
+  assert.deepEqual(nestFolder(s, "level002", "level002", 5), s, "never into itself");
+  s = nestFolder(s, "homework", "unit0003", 6);
+  assert.deepEqual(at("unit0003"), ["Week 1", "Homework"], "moved in: at the end there");
+  assert.deepEqual(at(""), ["Level 2"]);
+  // the order is kept per folder: a drag only changes the folders beside it
+  s = moveFolder(s, "homework", "week0001", "ar", 7);
+  assert.deepEqual(at("unit0003"), ["Homework", "Week 1"]);
+  assert.deepEqual(at(""), ["Level 2"]);
+  s = nestFolder(s, "homework", "", 8);
+  assert.deepEqual(at(""), ["Level 2", "Homework"], "back at the top, at the end");
+  assert.equal(s.places[folderKey("homework")].folder, "");
+  // a folder whose folder is deleted shows at the top; its own place goes once it is deleted itself
+  s = dropFolder(s, "unit0003", 9);
+  assert.equal(folderParents(s).week0001, "");
+  assert.equal(s.places[folderKey("unit0003")], undefined);
+  assert.throws(() => makeFolder(s, { name: " " }), /no name/);
+  assert.equal(folderParents(makeFolder(s, { id: "orphan01", name: "X", parent: "unit0003" }, 10)).orphan01, "", "made in a deleted folder: at the top");
+});
+
+test("two devices: a loop of folders (A into B here, B into A there) is undone the same way everywhere", () => {
+  let base = makeFolder({}, { id: "folderaa", name: "A" }, 1);
+  base = makeFolder(base, { id: "folderbb", name: "B" }, 2);
+  const here = nestFolder(base, "folderaa", "folderbb", 10);
+  const there = nestFolder(base, "folderbb", "folderaa", 11);
+  const m1 = mergeStates(here, there, 20), m2 = mergeStates(there, here, 20);
+  assert.deepEqual(m1, m2);
+  assert.deepEqual(folderParents(m1), { folderaa: "", folderbb: "folderaa" }, "the lowest id comes out to the top");
+  assert.equal(liveFolders(m1, "", "").length, 1);
+  assert.equal(liveFolders(m1, "", "folderaa").length, 1, "nothing is lost");
 });
 
 test("every version syncs it and keeps it", () => {

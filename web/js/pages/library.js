@@ -392,6 +392,7 @@ export async function render(view, { feedId: routeFeed, query }) {
       <input type="file" id="video-file" accept="video/*,.mkv" hidden>
       <input type="file" id="audio-file" accept="${AUDIO_FILE_ACCEPT}" hidden>
       <input type="file" id="lesson-files" accept="${LESSON_DOC_ACCEPT},${AUDIO_FILE_ACCEPT}" multiple hidden>
+      <input type="file" id="my-files-pick" accept="video/*,.mkv,.mp4,.mov,.webm,.m4v,${AUDIO_FILE_ACCEPT},${LESSON_DOC_ACCEPT}" multiple hidden>
     </div>`));
 
   // Looked up in the page itself, not in `view`: on the computer the page is built in a holder and
@@ -2010,7 +2011,8 @@ export async function render(view, { feedId: routeFeed, query }) {
       addAudiobookFiles: addBookFiles,
       start,
     });
-    if (kind === "lessons" && filesList) { addToMyFiles(() => sheet("")); return; }
+    // (My files: straight to the device's file picker, any of the learner's own files; the owner's pick 4, 2026-12-04)
+    if (kind === "lessons" && filesList) { $("#my-files-pick").click(); return; }
     sheet(WAY_FOR_KIND[kind] || "");
   };
   /** Show the upload bar's progress: `frac` of the file being sent, `name` (and "2/10" for a book's files). */
@@ -2060,6 +2062,13 @@ export async function render(view, { feedId: routeFeed, query }) {
   }
   // My files' lesson choice (prototype my_files_folders): a teacher's PDF or Word file with its MP3s (addFilesHere).
   $("#lesson-files").onchange = (e) => {
+    const files = [...e.target.files];
+    e.target.value = "";
+    if (files.length) addFilesHere(files);
+  };
+  // My files' + button (prototype my_files_folders): videos, audio and lesson files picked together, sorted out the
+  // same way as files dropped on My files (addFilesHere).
+  $("#my-files-pick").onchange = (e) => {
     const files = [...e.target.files];
     e.target.value = "";
     if (files.length) addFilesHere(files);
