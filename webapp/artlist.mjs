@@ -10,8 +10,12 @@ export const ART_DIRS = ["game-art", "icons", "fonts"];
 /** SHA-1 of `bytes`, its first 12 hex digits (the service worker works out the same: sw.js fingerprint()). */
 export const fingerprint = (bytes) => createHash("sha1").update(bytes).digest("hex").slice(0, 12);
 
-/** {"game-art/egg/spark.png": "<fingerprint>", ...} for every file under `root`'s game-art/, icons/ and fonts/. */
-export function artList(root) {
+/** The page's own code, styles and words (sw.js "__CODE__": served from a copy that is this build's, no round trip). */
+export const CODE_DIRS = ["js", "css", "i18n"];
+
+/** {"game-art/egg/spark.png": "<fingerprint>", ...} for every file under `root`'s game-art/, icons/ and fonts/
+ * (or under `dirs`). */
+export function artList(root, dirs = ART_DIRS) {
   const out = {};
   const walk = (dir) => {
     let names;
@@ -22,6 +26,9 @@ export function artList(root) {
       else out[relative(root, p).split(sep).join("/")] = fingerprint(readFileSync(p));
     }
   };
-  for (const d of ART_DIRS) walk(join(root, d));
+  for (const d of dirs) walk(join(root, d));
   return out;
 }
+
+/** The same for the code, styles and words: {"js/app.js": "<fingerprint>", ...}. */
+export const codeList = (root) => artList(root, CODE_DIRS);

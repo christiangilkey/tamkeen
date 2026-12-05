@@ -20,7 +20,7 @@ test("the build script uses this file, and gives each build its own name", () =>
 
 /** A service worker of build `name` on a stand-in browser: `net(url)` answers each request (a Response, or throws).
  * `art`: this build's list of pictures and their fingerprints (build-web.mjs writes it in for "__ART__"). */
-function worker(name, { net, caches = new Map(), waitMs = 60, art = null } = {}) {
+function worker(name, { net, caches = new Map(), waitMs = 60, art = null, code: codeList = null } = {}) {
   const handlers = {};
   const storage = {
     async open(key) { if (!caches.has(key)) caches.set(key, new Map()); const c = caches.get(key);
@@ -43,7 +43,7 @@ function worker(name, { net, caches = new Map(), waitMs = 60, art = null } = {})
     fetch: async (req) => { asked.push(req.url); modes.push(req.cache); return net(req.url); },
     URL, Response, Request, Headers, crypto: globalThis.crypto, setTimeout, clearTimeout, console, Promise,
   };
-  const code = SOURCE.replaceAll("__BUILD__", name).replace('"__ART__"', () => (art ? JSON.stringify(art) : '"__ART__"')).replace(/const ART_WAIT_MS = \d+;/, `const ART_WAIT_MS = ${waitMs};`)
+  const code = SOURCE.replaceAll("__BUILD__", name).replace('"__ART__"', () => (art ? JSON.stringify(art) : '"__ART__"')).replace('"__CODE__"', () => (codeList ? JSON.stringify(codeList) : '"__CODE__"')).replace(/const ART_WAIT_MS = \d+;/, `const ART_WAIT_MS = ${waitMs};`)
     .replace(/const RETRY_GAP_MS = \d+;/, "const RETRY_GAP_MS = 5;");
   vm.runInNewContext(code, context);
   const get = async (path, init) => {
@@ -197,4 +197,73 @@ test("the page's own files are checked with the server, not taken from the brows
   const art = worker("2", { net: png });
   await art.get("/game-art/egg/spark.png");
   assert.equal(art.modes.at(-1), "default", "pictures as before");
+});
+
+// ---------- the performance pass, 2026-12-04: the page's own code from a copy that is this build's ----------
+// (a return visit on a slow phone network waited about 4 s on checking some 240 files with the server)
+const JS = "export const x = 1;";
+const JS_PRINT = createHash("sha1").update(JS).digest("hex").slice(0, 12);
+const js = () => new Response(JS, { status: 200, headers: { "Content-Type": "text/javascript" } });
+
+test("the build lists the code, styles and words with fingerprints too", async () => {
+  const { codeList } = await import("../../webapp/artlist.mjs");
+  const list = codeList(fileURLToPath(new URL("../../web/", import.meta.url)));
+  assert.match(list["js/app.js"], /^[0-9a-f]{12}$/);
+  assert.ok(Object.keys(list).every((k) => /^(js|css|i18n)\//.test(k)));
+  assert.equal(SOURCE.split('"__CODE__"').length, 2);
+  assert.ok(readFileSync(new URL("../../webapp/build-web.mjs", import.meta.url), "utf8").includes(`.replace('"__CODE__"', () => JSON.stringify(codeList(out)))`));
+});
+
+test("this build's code, kept: served with no round trip; the first time it is checked with the server", async () => {
+  const caches = new Map();
+  const code = { "js/game/habitat.js": JS_PRINT };
+  const first = worker("1", { net: js, caches, code });
+  await first.get("/js/game/habitat.js");
+  assert.equal(first.modes.at(-1), "no-cache", "not kept yet: checked with the server");
+  await settle();
+  assert.equal(caches.get("tamkeen-keep-code").get(`${ORIGIN}/js/game/habitat.js`).headers.get("x-tamkeen-art"), JS_PRINT);
+  const next = worker("2", { net: () => new Promise(() => {}), caches, code }); // (a later build, the file unchanged)
+  const res = await Promise.race([next.get("/js/game/habitat.js"), new Promise((r) => setTimeout(r, 1000, "waited"))]);
+  assert.notEqual(res, "waited");
+  assert.equal(await res.text(), JS);
+  assert.equal(res.headers.get("Content-Type"), "text/javascript");
+  assert.equal(next.asked.length, 0, "the network wasn't asked");
+});
+
+test("code changed in a build, or bytes that aren't this build's: checked with the server, never the old copy", async () => {
+  const caches = new Map();
+  await worker("1", { net: js, caches, code: { "js/app.js": JS_PRINT } }).get("/js/app.js");
+  await settle();
+  const changed = worker("2", { net: () => new Response("export const x = 2;", { status: 200 }), caches, code: { "js/app.js": "aaaaaaaaaaaa" } });
+  assert.equal(await (await changed.get("/js/app.js")).text(), "export const x = 2;");
+  assert.equal(changed.modes.at(-1), "no-cache");
+  await settle();
+  assert.equal(caches.get("tamkeen-keep-code").get(`${ORIGIN}/js/app.js`).headers.get("x-tamkeen-art"), JS_PRINT, "a stale answer isn't kept as this build's");
+  await changed.activate();
+  assert.ok(!caches.get("tamkeen-keep-code").has(`${ORIGIN}/js/app.js`), "a copy that is no build's of now is let go when the build takes over");
+});
+
+test("the update check's no-store still goes to the network past a kept copy", async () => {
+  const caches = new Map();
+  const code = { "js/version.js": JS_PRINT };
+  await worker("1", { net: js, caches, code }).get("/js/version.js");
+  await settle();
+  const sw = worker("1", { net: js, caches, code });
+  await sw.get("/js/version.js", { cache: "no-store" });
+  assert.equal(sw.asked.length, 1);
+  assert.equal(sw.modes.at(-1), "no-store");
+});
+
+test("keep-art: once every picture of the build is kept, a later ask doesn't look through them again", async () => {
+  const caches = new Map();
+  const art = { "game-art/a.png": PRINT, "game-art/b.png": PRINT };
+  await worker("1", { net: png, caches, art }).message({ tamkeen: "keep-art" });
+  let looked = 0;
+  const keep = caches.get("tamkeen-keep-art");
+  const get = keep.get.bind(keep);
+  keep.get = (k) => { looked++; return get(k); };
+  await worker("1", { net: png, caches, art }).message({ tamkeen: "keep-art" });
+  assert.equal(looked, 0);
+  await worker("2", { net: png, caches, art }).message({ tamkeen: "keep-art" }); // (a new build looks again)
+  assert.ok(looked >= 2);
 });

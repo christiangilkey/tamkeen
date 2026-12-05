@@ -19,25 +19,38 @@ const ART = "__ART__";
 const ART_MARK = "x-tamkeen-art"; // (the header the fingerprint is kept in, on the kept copy)
 const KEEP_AT_ONCE = 4; // pictures fetched at a time when the page asks for all of them to be kept ("keep-art")
 const listed = (url) => (ART && typeof ART === "object" ? ART[url.pathname.slice(SCOPE.length)] || "" : "");
+// The page's own code, styles and words (js/, css/, i18n/), each with its fingerprint too (the list below, artlist.mjs
+// codeList). Checking each with the server on every visit (below, "no-cache") was right for freshness but slow: about
+// 240 files, one round trip each, every time the app opens (the performance pass, 2026-12-04: a return visit on a slow
+// phone network took 6.5 s to show the game, 2.7 s of it work and the rest waiting on those checks; the owner: "almost
+// all of my users only use the web app"). A kept copy whose bytes are this build's is this build's very file: it is
+// served at once; any other file (changed, not kept yet, or asked past the copies, as the update check does) is still
+// checked with the server. Copies are kept across builds, so a release only fetches what it changed.
+const CODE = "__CODE__";
+const KEEP_CODE = "tamkeen-keep-code";
+const isCode = (url) => /^(js|css|i18n)[/]/.test(url.pathname.slice(SCOPE.length));
+const coded = (url) => (CODE && typeof CODE === "object" ? CODE[url.pathname.slice(SCOPE.length)] || "" : "");
 /** The first 12 hex digits of the SHA-1 of a response's bytes (artlist.mjs fingerprint). */
 async function fingerprint(res) {
   const hash = await crypto.subtle.digest("SHA-1", await res.clone().arrayBuffer());
   return [...new Uint8Array(hash)].map((b) => b.toString(16).padStart(2, "0")).join("").slice(0, 12);
 }
 /** Keep picture `res` (from the network) by its address `key`, with its fingerprint when it is this build's. */
-async function keepArt(key, res, want) {
+async function keepArt(key, res, want, store = KEEP_ART) {
   let kept = res.clone();
-  if (want && (await fingerprint(res)) === want) {
+  const same = want && (await fingerprint(res)) === want;
+  if (store !== KEEP_ART && !same) return; // (code is kept only as this build's: a copy of anything else is no use)
+  if (same) {
     const headers = new Headers(res.headers);
     headers.set(ART_MARK, want);
     kept = new Response(await res.clone().arrayBuffer(), { status: res.status, statusText: res.statusText, headers });
   }
-  await (await caches.open(KEEP_ART)).put(key, kept);
+  await (await caches.open(store)).put(key, kept);
 }
 /** The kept copy of picture `key` when it is this build's (fingerprint `want`), else null. */
-async function keptArt(key, want) {
+async function keptArt(key, want, store = KEEP_ART) {
   if (!want) return null;
-  const kept = await (await caches.open(KEEP_ART)).match(key);
+  const kept = await (await caches.open(store)).match(key);
   return kept && kept.headers.get(ART_MARK) === want ? kept : null;
 }
 /** Every picture of this build kept (the page asks once the game is showing: web/js/game/habitat.js): those not kept
@@ -46,6 +59,11 @@ async function keepAllArt() {
   if (!ART || typeof ART !== "object") return;
   const cache = await caches.open(KEEP_ART);
   const base = location.origin + SCOPE;
+  // (asked each time the game shows: once this build's pictures are all kept, it is noted in this build's own cache, so
+  // the ~1,500 look-ups aren't made again on the worker's one thread while the page's files wait on it)
+  const done = base + "__all-art-kept__";
+  try { if (await (await caches.open(CACHE)).match(done)) return; } catch { /* look */ }
+  let missed = 0;
   for (const req of await cache.keys()) {
     const rel = new URL(req.url).pathname.slice(SCOPE.length);
     if (/^(game-art|icons|fonts)\//.test(rel) && !ART[rel]) await cache.delete(req);
@@ -57,10 +75,11 @@ async function keepAllArt() {
   }
   const one = async () => {
     for (let job = todo.shift(); job; job = todo.shift()) {
-      try { const res = await network(new Request(base + job[0])); if (res.ok) await keepArt(base + job[0], res, job[1]); } catch { /* next time */ }
+      try { const res = await network(new Request(base + job[0])); if (res.ok) await keepArt(base + job[0], res, job[1]); else missed++; } catch { missed++; /* next time */ }
     }
   };
   await Promise.all(Array.from({ length: KEEP_AT_ONCE }, one));
+  if (!missed) await (await caches.open(CACHE)).put(done, new Response("1"));
 }
 let keeping = null;
 self.addEventListener("message", (e) => {
@@ -74,6 +93,15 @@ self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (e) => e.waitUntil((async () => {
   for (const key of await caches.keys()) if (key !== CACHE && !key.startsWith("tamkeen-keep-")) await caches.delete(key);
   await self.clients.claim();
+  // (kept code this build no longer has, or has changed, let go)
+  if (CODE && typeof CODE === "object") {
+    const kept = await caches.open(KEEP_CODE);
+    for (const req of await kept.keys()) {
+      const rel = new URL(req.url).pathname.slice(SCOPE.length);
+      const res = await kept.match(req);
+      if (!res || res.headers.get(ART_MARK) !== CODE[rel]) await kept.delete(req);
+    }
+  }
 })()));
 // A chat notification tapped (web/js/chatnotify.js via mobile/src/js/app.js): open that chat in the
 // app's window, or a new one.
@@ -139,16 +167,21 @@ self.addEventListener("fetch", (e) => {
   const art = isArt(url);
   const shared = url.searchParams.has("share_url") || url.searchParams.has("share_text"); // not each shared page's address
   e.respondWith((async () => {
-    const want = art ? listed(url) : "";
-    if (want) { // this build's picture, kept: no network
-      try { const kept = await keptArt(url.origin + url.pathname, want); if (kept) return kept; } catch { /* no cache: the network */ }
+    // (code: only a request that takes the copies as they come; the update check's "no-store" goes to the network)
+    const code = !art && isCode(url) && e.request.cache === "default" ? coded(url) : "";
+    const want = art ? listed(url) : code;
+    if (want) { // this build's picture or code, kept: no network
+      try { const kept = await keptArt(url.origin + url.pathname, want, art ? KEEP_ART : KEEP_CODE); if (kept) return kept; } catch { /* no cache: the network */ }
     }
     const fresh = network(art ? e.request : revalidate(e.request)).then(async (res) => {
       if (res.ok && !shared) {
         // (a picture is kept by its address without the page's "?retry=…", so one copy whatever was asked)
         try {
           if (art) await keepArt(url.origin + url.pathname, res, want);
-          else await (await caches.open(CACHE)).put(e.request, res.clone());
+          else {
+            await (await caches.open(CACHE)).put(e.request, res.clone());
+            if (code) await keepArt(url.origin + url.pathname, res, code, KEEP_CODE);
+          }
         } catch { /* full: still shown */ }
       }
       return res;
