@@ -87,6 +87,14 @@
 .library.desk #feed-list .feed-item.active .ph.all { color: var(--ink); }
 /* Messages pop up just above the + button instead of over it. */
 body:has(.add-fab) .toasts { bottom: 100px; }
+/* While a reel or a video plays, messages sit at the top over the video, just under the player's own top bar
+   (back, heart, share, the arrows), so they never cover the words, the word popup or the play controls (the
+   owner's pick B, 2026-12-04). The bar's height changes (it wraps in a narrow window), so the messages are
+   placed from the bar itself; a browser without anchor positioning uses the fixed place before it. On a
+   computer they sit at the start side, over the video rather than the transcript beside it. */
+.reel-top, .player-head { anchor-name: --tk-player-top; }
+body:has(.reelplay, .player.video) .toasts { bottom: auto; top: 120px; top: calc(anchor(--tk-player-top bottom, 112px) + var(--s-8)); }
+@media (min-width: 640px) { body:has(.reelplay, .player.video) .toasts { align-items: flex-start; } }
 
 /* A kind with nothing in it (library.js emptyState): "Nothing here yet", what to add with the + button,
    and a line-drawn arrow to the button. The button carries the arrow (.fab-hint), so the arrow is beside
