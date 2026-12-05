@@ -294,6 +294,8 @@ const SHARED = [
   "js/components/classroomview.js",
   "js/components/classeditor.js",
   "js/components/classbattle.js",
+  // a teacher's own recording played from their Drive (47 A): Tamkeen's Drive API key, which the owner fills in
+  "js/drivekey.js",
   "js/creatorstats.js",
   // gifts from the creator to a chosen user (game/gifts.js is with the game)
   "js/giftsync.js",

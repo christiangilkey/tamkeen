@@ -4005,6 +4005,16 @@
   "f": "web/js/components/classeditor.js"
  },
  {
+  "id": "9b98e1a0",
+  "k": "Recording",
+  "f": "web/js/components/classroomview.js"
+ },
+ {
+  "id": "2d33a030",
+  "k": "This recording can't play here yet.",
+  "f": "web/js/components/classroomview.js"
+ },
+ {
   "id": "9d4af690",
   "k": "Saved.",
   "f": "web/js/components/classeditor.js"

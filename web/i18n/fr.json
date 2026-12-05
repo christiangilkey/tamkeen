@@ -799,6 +799,8 @@
 "Allow Tamkeen to share files in the browser window that opened, then press Add again.":"Autorisez Tamkeen à partager des fichiers dans la fenêtre du navigateur qui s'est ouverte, puis appuyez de nouveau sur Ajouter.",
 "Allow Tamkeen to share files in the browser window that opened, then remove it again.":"Autorisez Tamkeen à partager des fichiers dans la fenêtre du navigateur qui s'est ouverte, puis retirez-le de nouveau.",
 "Removed. Its recording is still shared by link in your Google Drive: {0}":"Retiré. Son enregistrement est toujours partagé par lien dans votre Google Drive : {0}",
+"Recording":"Enregistrement",
+"This recording can't play here yet.":"Cet enregistrement ne peut pas encore être lu ici.",
 "Saved.":"Enregistré.",
 "One word a row with its meaning. Students see them with the dictionary's meanings too, and add them to their cards.":"Un mot par ligne, avec son sens. Les étudiants les voient aussi avec les sens du dictionnaire, et les ajoutent à leurs cartes.",
 "Add a word":"Ajouter un mot",

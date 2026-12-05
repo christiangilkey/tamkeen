@@ -3,3 +3,5 @@ b7a56e57 Aggiunto senza la sua registrazione: {0}
 24680dc3 Consenti a Tamkeen di condividere file nella finestra del browser che si è aperta, poi premi di nuovo Aggiungi.
 1a879f00 Consenti a Tamkeen di condividere file nella finestra del browser che si è aperta, poi rimuovilo di nuovo.
 49e44823 Rimosso. La sua registrazione è ancora condivisa tramite link nel tuo Google Drive: {0}
+9b98e1a0 Registrazione
+2d33a030 Questa registrazione non si può ancora riprodurre qui.

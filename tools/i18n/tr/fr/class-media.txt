@@ -3,3 +3,5 @@ b7a56e57 Ajouté sans son enregistrement : {0}
 24680dc3 Autorisez Tamkeen à partager des fichiers dans la fenêtre du navigateur qui s'est ouverte, puis appuyez de nouveau sur Ajouter.
 1a879f00 Autorisez Tamkeen à partager des fichiers dans la fenêtre du navigateur qui s'est ouverte, puis retirez-le de nouveau.
 49e44823 Retiré. Son enregistrement est toujours partagé par lien dans votre Google Drive : {0}
+9b98e1a0 Enregistrement
+2d33a030 Cet enregistrement ne peut pas encore être lu ici.

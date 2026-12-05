@@ -799,6 +799,8 @@
 "Allow Tamkeen to share files in the browser window that opened, then press Add again.":"请在打开的浏览器窗口中允许 Tamkeen 共享文件，然后再按一次“添加”。",
 "Allow Tamkeen to share files in the browser window that opened, then remove it again.":"请在打开的浏览器窗口中允许 Tamkeen 共享文件，然后再删除一次。",
 "Removed. Its recording is still shared by link in your Google Drive: {0}":"已删除。它的录音仍在你的 Google 云端硬盘中通过链接共享：{0}",
+"Recording":"录音",
+"This recording can't play here yet.":"这段录音暂时还不能在这里播放。",
 "Saved.":"已保存。",
 "One word a row with its meaning. Students see them with the dictionary's meanings too, and add them to their cards.":"每行一个单词及其释义。学员还会看到词典里的释义，并可以把它们添加到自己的卡片中。",
 "Add a word":"添加单词",

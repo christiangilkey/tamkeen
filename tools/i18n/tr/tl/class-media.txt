@@ -3,3 +3,5 @@ b7a56e57 Naidagdag nang wala ang recording nito: {0}
 24680dc3 Payagan ang Tamkeen na magbahagi ng mga file sa window ng browser na bumukas, saka pindutin ulit ang Idagdag.
 1a879f00 Payagan ang Tamkeen na magbahagi ng mga file sa window ng browser na bumukas, saka alisin ulit ito.
 49e44823 Naalis na. Nakabahagi pa rin sa link ang recording nito sa iyong Google Drive: {0}
+9b98e1a0 Recording
+2d33a030 Hindi pa mapapatugtog dito ang recording na ito.

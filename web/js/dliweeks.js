@@ -272,7 +272,7 @@ export function cleanPeople(raw) {
     students: (Array.isArray(r.students) ? r.students : []).map((s) => ({ username: handle(s && s.username),
       level: LEVELS.includes(s && s.level) ? s.level : "none", me: !!s && s.me === true })).filter((s) => s.username).slice(0, 60) };
 }
-const POST_KINDS = ["youtube", "reel", "podcast", "page", "book", "text", "words"]; // ("words": a word folder, v24 class_start)
+const POST_KINDS = ["youtube", "reel", "podcast", "page", "book", "text", "words", "recording"]; // ("words": a word folder, v24 class_start; "recording": a teacher's own file in their Drive, 47 A)
 const link = (v) => { const s = String(v || "").trim(); return /^https?:\/\/[^\s<>"']+$/i.test(s) && s.length <= 600 ? s : ""; };
 /** One thing sent to a class, made safe: the fields "Send to a friend" sends (sendmedia.js), cut to size, links
  *  that are links, a kind the app knows (never Netflix: it is not a kind). Null when it isn't one. */
@@ -292,6 +292,7 @@ export function cleanPostItem(raw) {
     out.drive = String(raw.drive);
     out.mime = String(raw.mime);
   }
+  if (out.kind === "recording" && !out.drive) return null; // (a recording with nothing to play)
   return out;
 }
 /** A class's posts, newest first: [{ id, item, path, sender, mine, created_at }]. */

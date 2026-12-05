@@ -12497,11 +12497,19 @@ for later button". His answers to 43 decision pictures are in the side-session n
   in with its words only, and says why. **Permission**: Google's `drive.file` (`oauth.FILES_SCOPE`, drive.js
   `FILES_SCOPE`, Android `files`, iPhone `filesScope`), asked the first time, like Google Calendar: the computer opens
   the browser and says to press Add again; the web app hops to Google and says so on return (`then.files`).
-  **Needs from the owner first** (main chat sends the steps): add drive.file to the OAuth consent screen. Until then
-  Google may refuse it. **Not built: 47** (how students play it), waiting for his answer; until then students see
-  such an item exactly as before (its words), and the id lies unused. When 47 is built, note that these items are
-  kind `text`, which v24 opens at "viewable" (`dli_stage_file_open`): playable recordings should then follow the
-  audio rules (shape only before review). Tests: `tests/test_classmedia.py`, `tests/js/classwords.test.mjs`.
+  **47 A, how students play it**: a shared item is kind **`recording`** (dliweeks.js `POST_KINDS`; one without a
+  `drive` id is dropped). Not being page/book/text, v24's `dli_stage_file_open` keeps its transcript closed until
+  review, like other audio: no SQL change. The student's and guest's view (`classroomview.js` `recordingPlayer`)
+  plays it in a plain `<audio>`/`<video>` from `https://www.googleapis.com/drive/v3/files/<id>?alt=media&key=<key>`
+  (`web/js/drivekey.js` `driveMediaUrl`), with the blank word boxes following the line (19 B); at review it still
+  plays above "Open with its transcript". Taken into a library it goes as its words, kind `text`
+  (`classwords.asWords`, used by `classroompanel.take`). **The key**: `DRIVE_API_KEY` in `web/js/drivekey.js` (shared
+  to every version through build-www's SHARED), empty until the owner pastes his in himself. Until then a recording
+  says "This recording can't play here yet." (and the boxes show every line). A public key like the Supabase one,
+  limited in Google Cloud to the Drive API only, with no app restriction (the desktop and phone apps send no website
+  name). **The owner's Google Cloud steps** (drive.file on the consent screen, the key and its limits, where the key
+  goes) are in the main chat's notes folder: `class-battles/GOOGLE-CLOUD-STEPS-class-recordings.md`. Not tried live.
+  Tests: `tests/test_classmedia.py`, `tests/js/classwords.test.mjs`.
 - **v24 is applied**: the owner ran it and its self-test (run folder 29 and 30) on the live database on 2026-12-04
   (the self-test's ok/bad line wasn't reported).
 - **Not checked live**: the Class part needs a signed-in account, so it was checked by the tests

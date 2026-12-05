@@ -15,7 +15,7 @@ import { icon } from "../icons.js";
 import * as cls from "../dliclass.js";
 import { gunzipText, gzipText, unpackTranscript, MAX_FILE_BYTES } from "../sharetext.js";
 import { cleanNotes, noteKey } from "../classnotes.js";
-import { BATTLE_MIN_WORDS, battleWords, driveFileIdOk, folderNotes, folderWords, lineWords, ownRecording, shapeOf } from "../classwords.js";
+import { BATTLE_MIN_WORDS, battleWords, driveFileIdOk, folderNotes, folderWords, lineWords, ownRecording, recordingIcon, shapeOf } from "../classwords.js";
 import { MEDIA_KINDS, acceptMediaInfo, classPayload, mediaFromEpisode, mineOf, normalizeMedia, rememberMine } from "./sendmedia.js";
 import { askName, confirmBox, openModal } from "./modal.js";
 
@@ -75,7 +75,7 @@ export function classEditor(el, c, { changed = null } = {}) {
     listEl.innerHTML = "";
     if (!data.items.length) { listEl.append(h(`<p class="small muted">Nothing here yet. Drop a link above, or add from your library.</p>`)); return; }
     for (const p of data.items) {
-      const row = h(`<button type="button" class="ced-row"><span class="ced-ico">${icon(KIND_ICON[p.item.kind] || "book", 20)}</span>
+      const row = h(`<button type="button" class="ced-row"><span class="ced-ico">${icon(recordingIcon(p.item) || KIND_ICON[p.item.kind] || "book", 20)}</span>
         <span class="ced-row-text"><strong translate="no"></strong><span class="ced-chip"></span></span></button>`);
       row.querySelector("strong").textContent = p.item.title;
       const chip = row.querySelector(".ced-chip");
@@ -163,7 +163,8 @@ export function classEditor(el, c, { changed = null } = {}) {
                 b.disabled = false;
                 return;
               }
-              if (shared && driveFileIdOk(shared.drive)) pay.item = { ...pay.item, drive: shared.drive, mime: String(shared.mime || "") };
+              // (kind "recording": students play it from there, 47 A, and like other audio its transcript waits for review)
+              if (shared && driveFileIdOk(shared.drive)) pay.item = { ...pay.item, kind: "recording", drive: shared.drive, mime: String(shared.mime || "") };
             }
             const made = await cls.roomAdd(c.id, pay.item, { file: pay.file, notes: pay.notes, stage: "draft" });
             if (made.id && pay.episodeId) rememberMine(made.id, pay.episodeId);
@@ -196,7 +197,7 @@ export function classEditor(el, c, { changed = null } = {}) {
     right.innerHTML = "";
     const head = h(`<div class="ced-head"><div class="ced-title"><h3 translate="no"></h3><span class="small muted"></span></div><div class="ced-stage"></div></div>`);
     head.querySelector("h3").textContent = p.item.title;
-    head.querySelector(".muted").textContent = p.item.kind === "words" ? t("Word list") : t(MEDIA_KINDS[p.item.kind] || "");
+    head.querySelector(".muted").textContent = p.item.kind === "words" ? t("Word list") : p.item.kind === "recording" ? t("Recording") : t(MEDIA_KINDS[p.item.kind] || "");
     right.append(head);
     stageButtons(head.querySelector(".ced-stage"), p);
     if (p.item.kind === "words") { wordListEditor(p); return; }

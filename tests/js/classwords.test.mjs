@@ -10,6 +10,8 @@ import {
   lineWords, markSeen, meaningsOf, ownRecording, recordingMime, roomPlayers, savedWords, seedOf, shapeOf, teamGrowth, unseen,
 } from "../../web/js/classwords.js";
 import { cleanPostItem } from "../../web/js/dliweeks.js";
+import { DRIVE_API_KEY, driveMediaUrl } from "../../web/js/drivekey.js";
+import { asWords, recordingIcon } from "../../web/js/classwords.js";
 
 const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), "utf8");
 const ID = "0f8fad5b-d9cb-469f-a165-70867728950e";
@@ -223,4 +225,40 @@ test("wiring: sharing a recording asks Google only for drive.file, on every vers
   // anyone with the link, but not listed or searchable
   assert.ok(drive.includes('role: "reader", type: "anyone", allowFileDiscovery: false'));
   assert.ok(read("app/sync/drive.py").includes('{"role": "reader", "type": "anyone", "allowFileDiscovery": False}'));
+});
+
+test("students play a shared recording in Tamkeen's own player, fetched with Tamkeen's Drive key (47 A)", () => {
+  // the key: empty until the owner pastes his in; a recording then says it can't play yet
+  assert.equal(typeof DRIVE_API_KEY, "string");
+  assert.equal(driveMediaUrl("1AbC_def-ghij", ""), "");
+  assert.equal(driveMediaUrl("../etc/passwd", "AIzaSyA1234567890abcdefghijklmnopqrstu"), "");
+  assert.equal(driveMediaUrl("1AbC_def-ghij", "AIzaSyA1234567890abcdefghijklmnopqrstu"),
+    "https://www.googleapis.com/drive/v3/files/1AbC_def-ghij?alt=media&key=AIzaSyA1234567890abcdefghijklmnopqrstu");
+  // a recording is its own kind, with something to play, or nothing
+  const rec = cleanPostItem({ kind: "recording", title: "Lesson 1", drive: "1AbC_def-ghij", mime: "video/mp4" });
+  assert.deepEqual([rec.kind, rec.drive, rec.mime], ["recording", "1AbC_def-ghij", "video/mp4"]);
+  assert.equal(cleanPostItem({ kind: "recording", title: "Lesson 1" }), null);
+  assert.equal(recordingIcon(rec), "video");
+  assert.equal(recordingIcon({ ...rec, mime: "audio/mpeg" }), "podcast");
+  assert.equal(recordingIcon({ kind: "text" }), "");
+  // into my library it goes as its words, as before (the Drive id stays behind)
+  assert.deepEqual(asWords(rec), { kind: "text", title: "Lesson 1", url: "", subtitle: "", image: "" });
+  const page = { kind: "page", title: "x" };
+  assert.equal(asWords(page), page);
+  // like other audio and video, its transcript waits for review: the database opens early only reading items
+  const sql = read("supabase/v24-dli-class-content.sql");
+  assert.ok(sql.includes("coalesce(item->>'kind', '') in ('page', 'book', 'text')"));
+});
+
+test("wiring: the student's view plays it, the editor makes it a recording, every version has the key file", () => {
+  const view = read("web/js/components/classroomview.js");
+  assert.ok(view.includes('import { driveMediaUrl } from "../drivekey.js";') && view.includes("const src = driveMediaUrl(item.drive);"));
+  assert.ok(view.includes('} else if (p.item.kind === "recording") {') && view.includes("media = recordingPlayer(p.item);"));
+  assert.ok(view.includes("This recording can't play here yet."));
+  assert.ok(view.includes("openMedia(asWords(p.item), r.hash)"));
+  assert.ok(read("web/js/components/classeditor.js").includes('kind: "recording", drive: shared.drive'));
+  assert.ok(read("web/js/components/classroompanel.js").includes("acceptMediaInfo(asWords(p.item), asWords(raw))"));
+  assert.ok(read("mobile/scripts/build-www.mjs").includes('"js/drivekey.js"'));
+  const key = read("web/js/drivekey.js");
+  assert.ok(/export const DRIVE_API_KEY = "[A-Za-z0-9_-]*";/.test(key), "one plain line the owner fills in");
 });

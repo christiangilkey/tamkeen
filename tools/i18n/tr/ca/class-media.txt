@@ -3,3 +3,5 @@ b7a56e57 Afegit sense la seva gravació: {0}
 24680dc3 Permet que Tamkeen comparteixi fitxers a la finestra del navegador que s'ha obert i després torna a prémer Afegeix.
 1a879f00 Permet que Tamkeen comparteixi fitxers a la finestra del navegador que s'ha obert i després torna-ho a treure.
 49e44823 Tret. La seva gravació encara es comparteix per enllaç al teu Google Drive: {0}
+9b98e1a0 Gravació
+2d33a030 Aquesta gravació encara no es pot reproduir aquí.

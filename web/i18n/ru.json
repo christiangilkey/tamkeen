@@ -799,6 +799,8 @@
 "Allow Tamkeen to share files in the browser window that opened, then press Add again.":"Разрешите Tamkeen делиться файлами в открывшемся окне браузера, затем снова нажмите «Добавить».",
 "Allow Tamkeen to share files in the browser window that opened, then remove it again.":"Разрешите Tamkeen делиться файлами в открывшемся окне браузера, затем удалите ещё раз.",
 "Removed. Its recording is still shared by link in your Google Drive: {0}":"Удалено. Запись по-прежнему доступна по ссылке в вашем Google Диске: {0}",
+"Recording":"Запись",
+"This recording can't play here yet.":"Эту запись пока нельзя воспроизвести здесь.",
 "Saved.":"Сохранено.",
 "One word a row with its meaning. Students see them with the dictionary's meanings too, and add them to their cards.":"Одно слово в строке, с его значением. Студенты увидят их и со значениями из словаря и добавят в свои карточки.",
 "Add a word":"Добавить слово",

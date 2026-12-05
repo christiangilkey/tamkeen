@@ -799,6 +799,8 @@
 "Allow Tamkeen to share files in the browser window that opened, then press Add again.":"열린 브라우저 창에서 Tamkeen이 파일을 공유하도록 허용한 다음 추가를 다시 눌러 주세요.",
 "Allow Tamkeen to share files in the browser window that opened, then remove it again.":"열린 브라우저 창에서 Tamkeen이 파일을 공유하도록 허용한 다음 다시 삭제해 주세요.",
 "Removed. Its recording is still shared by link in your Google Drive: {0}":"삭제했어요. 녹음은 아직 Google 드라이브에서 링크로 공유되고 있어요: {0}",
+"Recording":"녹음",
+"This recording can't play here yet.":"이 녹음은 아직 여기서 재생할 수 없어요.",
 "Saved.":"저장됨.",
 "One word a row with its meaning. Students see them with the dictionary's meanings too, and add them to their cards.":"한 줄에 단어 하나와 그 뜻을 쓰세요. 학생들은 사전의 뜻과 함께 보고, 자기 카드에 추가해요.",
 "Add a word":"단어 추가",

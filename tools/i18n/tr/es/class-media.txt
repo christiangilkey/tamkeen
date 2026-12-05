@@ -3,3 +3,5 @@ b7a56e57 Añadido sin su grabación: {0}
 24680dc3 Permite que Tamkeen comparta archivos en la ventana del navegador que se abrió y luego pulsa Añadir otra vez.
 1a879f00 Permite que Tamkeen comparta archivos en la ventana del navegador que se abrió y luego quítalo otra vez.
 49e44823 Quitado. Su grabación sigue compartida por enlace en tu Google Drive: {0}
+9b98e1a0 Grabación
+2d33a030 Esta grabación todavía no se puede reproducir aquí.

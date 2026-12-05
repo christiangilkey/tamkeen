@@ -16,6 +16,7 @@ import { icon } from "../icons.js";
 import * as cls from "../dliclass.js";
 import { MEDIA_KINDS, acceptMediaInfo, classPayload, mediaFromEpisode, mineOf, openMedia, rememberMine, sendToClass } from "./sendmedia.js";
 import { gunzipText } from "../sharetext.js";
+import { asWords } from "../classwords.js";
 import { importantKeys, keepNotes, noteKey } from "../classnotes.js";
 import { askName, confirmBox, openModal } from "./modal.js";
 
@@ -26,7 +27,7 @@ const write = (key, value) => { try { localStorage.setItem(key, value); } catch 
 const taken = () => { try { const v = JSON.parse(read(TAKEN_KEY) || "{}"); return v && typeof v === "object" ? v : {}; } catch { return {}; } };
 const keepTaken = (id, rec) => { const m = taken(); m[id] = rec; write(TAKEN_KEY, JSON.stringify(Object.fromEntries(Object.entries(m).slice(-600)))); };
 const day = (iso) => (iso ? new Date(iso).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }) : "");
-const KIND_ICON = { youtube: "video", podcast: "podcast", reel: "reel", words: "list" };
+const KIND_ICON = { youtube: "video", podcast: "podcast", reel: "reel", words: "list", recording: "podcast" };
 
 /** Put a classroom item into my own Library (or bring my copy up to date). Resolves to { episode, hash }.
  *  (`fetchFile`: how its words are fetched; a class guest's browser has its own, classguest.js guestFile.) */
@@ -35,7 +36,7 @@ export async function take(p, fetchFile = cls.postFile) {
   const file = await fetchFile(p.path);
   if (file) { try { raw = { ...p.item, transcript: await gunzipText(file) }; } catch { /* without its words then */ } }
   const had = taken()[p.id];
-  const r = await acceptMediaInfo(p.item, raw);
+  const r = await acceptMediaInfo(asWords(p.item), asWords(raw));
   if (r.episode && r.episode.id) {
     // My copy had a transcript already (my own, or the teacher's older one): the teacher's newest one replaces it.
     const lines = r.text && r.text.segments;

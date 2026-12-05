@@ -257,3 +257,12 @@ export function classMediaName(title, ext) {
 export const ownRecording = (ep) => !!ep && ["local:videos", "local:audio"].includes(ep.feed_url) && /^(audio|video)\//.test(String(ep.audio_type || ""));
 /** The type of a shared recording, as kept on its class item ("" when it isn't one). */
 export const recordingMime = (v) => (/^(audio|video)\/[A-Za-z0-9.+-]{1,60}$/.test(String(v ?? "")) ? String(v) : "");
+/** A shared recording (47 A) is kind "recording" on its class item: played from the teacher's Drive in Tamkeen's
+ *  own player. Taken into my library it goes as its words (kind "text"), as before. */
+export function asWords(item) {
+  if (!item || item.kind !== "recording") return item;
+  const { drive: _drive, mime: _mime, ...rest } = item;
+  return { ...rest, kind: "text" };
+}
+/** The icon of a classroom item: a recording's by its type. */
+export const recordingIcon = (item) => (item && item.kind === "recording" ? (/^video\//.test(String(item.mime || "")) ? "video" : "podcast") : "");

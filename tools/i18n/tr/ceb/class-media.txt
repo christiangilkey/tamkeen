@@ -3,3 +3,5 @@ b7a56e57 Nadugang nga wala ang recording niini: {0}
 24680dc3 Tugoti ang Tamkeen nga mopaambit og mga file sa browser window nga naabli, unya pindota pag-usab ang Idugang.
 1a879f00 Tugoti ang Tamkeen nga mopaambit og mga file sa browser window nga naabli, unya kuhaa kini pag-usab.
 49e44823 Nakuha na. Gipaambit pa gihapon pinaagi sa link ang recording niini sa imong Google Drive: {0}
+9b98e1a0 Recording
+2d33a030 Dili pa mapatokar dinhi kining recording.

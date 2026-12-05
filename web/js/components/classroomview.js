@@ -23,8 +23,9 @@ import { createYouTubeMedia } from "../ytmedia.js";
 import { noteKey } from "../classnotes.js";
 import { take } from "./classroompanel.js";
 import { MEDIA_KINDS, openMedia } from "./sendmedia.js";
-import { SAVED_KEY, SEEN_KEY, addSaved, cleanSavedMap, dropSaved, folderWords, glossaryOf, isSaved, lineAt, lineWords,
-  markSeen, meaningsOf, savedWords, unseen } from "../classwords.js";
+import { SAVED_KEY, SEEN_KEY, addSaved, asWords, cleanSavedMap, dropSaved, folderWords, glossaryOf, isSaved, lineAt, lineWords,
+  markSeen, meaningsOf, recordingIcon, savedWords, unseen } from "../classwords.js";
+import { driveMediaUrl } from "../drivekey.js";
 
 const READING = ["page", "book", "text"];
 const KIND_ICON = { youtube: "video", podcast: "podcast", reel: "reel", words: "list" };
@@ -32,6 +33,16 @@ const STAGE_WORDS = { viewable: "To study", review: "Open for review" };
 const readJson = (key) => { try { const v = JSON.parse(localStorage.getItem(key) || "{}"); return v && typeof v === "object" ? v : {}; } catch { return {}; } };
 const writeJson = (key, v) => { try { localStorage.setItem(key, JSON.stringify(v)); } catch { /* storage off */ } };
 export const savedMap = () => cleanSavedMap(readJson(SAVED_KEY));
+/** A teacher's own recording (47 A): Tamkeen's own player, fetched from the teacher's Drive with Tamkeen's key
+ *  (drivekey.js). Null while there is no key: the screen then says it can't play yet. */
+function recordingPlayer(item) {
+  const src = driveMediaUrl(item.drive);
+  if (!src) return null;
+  const el = h(/^video\//.test(item.mime || "") ? `<video controls playsinline preload="metadata" class="crv-video"></video>` : `<audio controls preload="metadata"></audio>`);
+  el.src = src;
+  return el;
+}
+const kindName = (item) => (item.kind === "recording" ? t("Recording") : t(MEDIA_KINDS[item.kind] || ""));
 const youTubeId = (url) => { const m = /(?:v=|youtu\.be\/|embed\/|shorts\/)([A-Za-z0-9_-]{11})/.exec(String(url || "")); return m ? m[1] : ""; };
 
 /** How many items of this classroom are new to me (the dot, 18 A). */
@@ -183,10 +194,10 @@ export function classroomView(el, source, { canAdd = true, onLoaded = null } = {
       const part = h(`<section class="crv-folder"><h3></h3><div class="crv-list"></div></section>`);
       part.querySelector("h3").textContent = folder ? folder.name : (data.folders.length ? t("Not in a folder") : t("What your teachers shared"));
       for (const p of items) {
-        const row = h(`<button type="button" class="crv-row"><span class="crv-ico">${icon(KIND_ICON[p.item.kind] || "book", 22)}</span>
+        const row = h(`<button type="button" class="crv-row"><span class="crv-ico">${icon(recordingIcon(p.item) || KIND_ICON[p.item.kind] || "book", 22)}</span>
           <span class="crv-row-text"><strong translate="no"></strong><span class="small muted"></span></span><span class="crv-dot" hidden></span>${icon("chevron", 18)}</button>`);
         row.querySelector("strong").textContent = p.item.title;
-        row.querySelector(".muted").textContent = [p.item.kind === "words" ? t("Word list") : t(MEDIA_KINDS[p.item.kind] || ""),
+        row.querySelector(".muted").textContent = [p.item.kind === "words" ? t("Word list") : kindName(p.item),
           p.item.kind === "words" ? "" : t(STAGE_WORDS[p.stage] || "")].filter(Boolean).join(" · ");
         const dot = row.querySelector(".crv-dot");
         dot.hidden = !fresh.has(p.id);
@@ -281,6 +292,10 @@ export function classroomView(el, source, { canAdd = true, onLoaded = null } = {
       media = h(`<audio controls preload="metadata"></audio>`);
       media.src = p.item.audio_url;
       stage.append(media);
+    } else if (p.item.kind === "recording") {
+      media = recordingPlayer(p.item);
+      if (media) stage.append(media);
+      else stage.append(Object.assign(h(`<p class="small muted"></p>`), { textContent: t("This recording can't play here yet.") }));
     } else {
       const a = h(`<a class="btn" target="_blank" rel="noopener"></a>`);
       a.href = p.item.url;
@@ -328,8 +343,18 @@ export function classroomView(el, source, { canAdd = true, onLoaded = null } = {
     b.hidden = !canAdd;
     b.onclick = async () => {
       b.disabled = true;
-      try { const r = await take(p, source.file); await openMedia(p.item, r.hash); } catch (e) { toast(e.message, { error: true }); b.disabled = false; }
+      try { const r = await take(p, source.file); await openMedia(asWords(p.item), r.hash); } catch (e) { toast(e.message, { error: true }); b.disabled = false; }
     };
+    if (p.item.kind === "recording") {
+      // (at review the recording still plays here; in my library it goes as its words)
+      const rec = recordingPlayer(p.item);
+      if (rec) {
+        const box = h(`<div class="crv-media"></div>`);
+        box.append(rec);
+        main.append(box);
+        player = { stop: () => { try { rec.pause(); } catch { /* gone */ } } };
+      }
+    }
     main.append(open);
     const mine = savedMap()[p.id] || [];
     if (!mine.length) return;
@@ -352,6 +377,7 @@ if (typeof document !== "undefined" && !document.getElementById("crv-css")) {
   style.textContent = `
     .crv { display: flex; flex-direction: column; gap: var(--s-16); }
     .crv-body { display: flex; flex-direction: column; gap: var(--s-16); }
+    .crv-video { width: 100%; max-height: 60vh; border-radius: var(--r-s); }
     .crv-say { text-align: center; margin: var(--s-16) 0; }
     .crv-folder h3 { margin: 0 0 var(--s-8); font-size: var(--fs-16); }
     .crv-list { display: flex; flex-direction: column; border-radius: var(--r-s); background: var(--surface); overflow: hidden; }

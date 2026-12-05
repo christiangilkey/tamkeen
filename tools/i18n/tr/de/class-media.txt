@@ -3,3 +3,5 @@ b7a56e57 Ohne seine Aufnahme hinzugefügt: {0}
 24680dc3 Erlaube Tamkeen im geöffneten Browserfenster, Dateien zu teilen, und tippe dann noch einmal auf Hinzufügen.
 1a879f00 Erlaube Tamkeen im geöffneten Browserfenster, Dateien zu teilen, und entferne es dann noch einmal.
 49e44823 Entfernt. Die Aufnahme ist in deinem Google Drive weiterhin per Link geteilt: {0}
+9b98e1a0 Aufnahme
+2d33a030 Diese Aufnahme kann hier noch nicht abgespielt werden.

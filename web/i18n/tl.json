@@ -799,6 +799,8 @@
 "Allow Tamkeen to share files in the browser window that opened, then press Add again.":"Payagan ang Tamkeen na magbahagi ng mga file sa window ng browser na bumukas, saka pindutin ulit ang Idagdag.",
 "Allow Tamkeen to share files in the browser window that opened, then remove it again.":"Payagan ang Tamkeen na magbahagi ng mga file sa window ng browser na bumukas, saka alisin ulit ito.",
 "Removed. Its recording is still shared by link in your Google Drive: {0}":"Naalis na. Nakabahagi pa rin sa link ang recording nito sa iyong Google Drive: {0}",
+"Recording":"Recording",
+"This recording can't play here yet.":"Hindi pa mapapatugtog dito ang recording na ito.",
 "Saved.":"Na-save.",
 "One word a row with its meaning. Students see them with the dictionary's meanings too, and add them to their cards.":"Isang salita bawat hilera kasama ang kahulugan nito. Makikita rin ng mga estudyante ang mga ito kasama ang mga kahulugan mula sa diksiyonaryo, at idadagdag nila ang mga ito sa mga card nila.",
 "Add a word":"Magdagdag ng salita",

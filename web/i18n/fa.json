@@ -799,6 +799,8 @@
 "Allow Tamkeen to share files in the browser window that opened, then press Add again.":"در پنجره‌ی مرورگری که باز شد به تمکین اجازه‌ی اشتراک‌گذاری فایل بدهید، سپس دوباره «افزودن» را بزنید.",
 "Allow Tamkeen to share files in the browser window that opened, then remove it again.":"در پنجره‌ی مرورگری که باز شد به تمکین اجازه‌ی اشتراک‌گذاری فایل بدهید، سپس دوباره حذفش کنید.",
 "Removed. Its recording is still shared by link in your Google Drive: {0}":"حذف شد. ضبطش هنوز با پیوند در Google Drive شما به اشتراک گذاشته شده است: {0}",
+"Recording":"ضبط",
+"This recording can't play here yet.":"این ضبط هنوز اینجا پخش نمی‌شود.",
 "Saved.":"ذخیره شد.",
 "One word a row with its meaning. Students see them with the dictionary's meanings too, and add them to their cards.":"در هر ردیف یک کلمه با معنی‌اش. دانشجویان آن‌ها را با معنی‌های واژه‌نامه هم می‌بینند و به کارت‌هایشان اضافه می‌کنند.",
 "Add a word":"افزودن کلمه",
