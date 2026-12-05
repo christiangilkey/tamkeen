@@ -35,16 +35,22 @@ export const BOSS_GAP_S = [2.2, 3.4]; // seconds between the boss's attacks (sho
 // 'The forgetting' to fit with our lore"): the Mumbler's idea and look, remade as the Word Collector's purple fog,
 // always dusk (his pick), with the best of both old bosses' moves. More lore bosses come only as he picks them.
 // `art`: frame size in game pixels (twice a creature's 48-60) and the animations in game-art/boss/<id>/.
-// Then three more from the lore (his picks 23, 30-33): each with new moves of its own, taking turns one a week. A boss
-// joins the turns only once its drawing is approved and its art is in (`ready`); until then The Forgetting takes its week.
+// Then six creatures from Arabic mythology (the owner, 2026-12-04, picture 47: "all 6 with new sprites"; they replace
+// the Word Jar, the Hush and the Snuffer of pictures 30-33), each with moves of its own, taking turns one a week with
+// The Forgetting. The Marid, the Ifrit and the Rukh take over the old three's elements and moves (picture 47); the
+// Si'lat, the Ghul and the Nasnas have new ones. A boss joins the turns only once its drawing is approved and its art
+// is in (`ready`); until then The Forgetting takes its week.
 export const RAID_BOSSES = {
   forgetting: { name: "The Forgetting", element: "dusk", atk: 25, def: 21, spd: 15, moves: ["babble_wave", "garble_rain", "fog_bank"], rage: "oblivion", ready: true },
-  word_jar: { name: "The Word Jar", element: "spark", atk: 24, def: 22, spd: 12, moves: ["crackle", "spilled_words", "lid_slam"], rage: "bottled_storm", ready: false },
-  hush: { name: "The Hush", element: "grove", atk: 24, def: 19, spd: 16, moves: ["wing_gust", "moth_dust", "silent_swoop"], rage: "last_lullaby", ready: false },
-  snuffer: { name: "The Snuffer", element: "ember", atk: 26, def: 20, spd: 14, moves: ["smoke_breath", "ember_spit", "ash_fall"], rage: "flare", ready: false },
+  marid: { name: "The Marid", element: "spark", atk: 24, def: 22, spd: 12, moves: ["crackle", "spilled_words", "stopper_slam"], rage: "bottled_storm", ready: false },
+  ifrit: { name: "The Ifrit", element: "ember", atk: 26, def: 20, spd: 14, moves: ["smoke_breath", "ember_spit", "ash_fall"], rage: "flare", ready: false },
+  rukh: { name: "The Rukh", element: "grove", atk: 24, def: 19, spd: 16, moves: ["wing_gust", "feather_fall", "silent_swoop"], rage: "last_lullaby", ready: false },
+  silat: { name: "The Si'lat", element: "grove", atk: 23, def: 20, spd: 16, moves: ["thorn_lash", "bramble_snare", "borrowed_voice"], rage: "thicket_ring", ready: false },
+  ghul: { name: "The Ghul", element: "stone", atk: 24, def: 21, spd: 13, moves: ["long_reach", "mirage", "hyena_leap"], rage: "desert_howl", ready: false },
+  nasnas: { name: "The Nasnas", element: "dusk", atk: 25, def: 20, spd: 15, moves: ["hop_crash", "half_shadow", "wisp_chase"], rage: "split_fog", ready: false },
 };
-/** The order they take turns in, one a week (picture 33 A). */
-export const RAID_TURNS = ["forgetting", "word_jar", "hush", "snuffer"];
+/** The order they take turns in, one a week (picture 33 A; the six of picture 47 after The Forgetting). */
+export const RAID_TURNS = ["forgetting", "marid", "ifrit", "rukh", "silat", "ghul", "nasnas"];
 /** The raid boss for the week of `date`: whose turn it is, or The Forgetting while that boss isn't ready. */
 export function raidBossFor(date = new Date()) {
   const id = RAID_TURNS[((weekNumber(date) % RAID_TURNS.length) + RAID_TURNS.length) % RAID_TURNS.length];
@@ -104,21 +110,39 @@ export const BOSS_MOVES = [
   bm("garble_rain", "Garble Rain", "dusk", 34, { kind: "circles", n: 5, r: 22 }, { text: "Garbled letters rain down in circles round everyone. Move off the circles." }),
   bm("fog_bank", "Fog Bank", "dusk", 30, { kind: "circles", n: 4, r: 34 }, { then: "slow", text: "Banks of purple fog that slow whoever is in them." }),
   bm("oblivion", "Oblivion", "dusk", 80, { kind: "safe", r: 44 }, { warn: 2.5, text: "The fog fills the whole arena except one clear spot. Get into the clear spot." }),
-  // The Word Jar: one of the Word Collector's jars, its stolen words crackling inside (picture 30 A)
-  bm("crackle", "Crackle", "spark", 45, { kind: "circles", n: 7, r: 18, spread: true }, { text: "Lightning from the cracks strikes all over the arena. Find a gap." }),
+  // The Marid (مارد): the mightiest of the jinn, sealed in a bottle by the Word Collector; the bottle cracked and it
+  // rose out with the stolen words crackling round it (picture 47; the Word Jar's moves, the lid slam as a stopper slam)
+  bm("crackle", "Crackle", "spark", 45, { kind: "circles", n: 7, r: 18, spread: true }, { text: "Lightning from the cracked bottle strikes all over the arena. Find a gap." }),
   bm("spilled_words", "Spilled Words", "spark", 50, { kind: "line", w: 26, len: 300 }, { text: "A stream of loose letters pours out in a line at one player. Leave the line." }),
-  bm("lid_slam", "Lid Slam", "spark", 60, { kind: "circle", r: 40, at: "target" }, { then: "stun", text: "It hops and slams down on one player's spot. Get out from under the circle." }),
-  bm("bottled_storm", "Bottled Storm", "spark", 75, { kind: "ring", r0: 60, r1: 200, gap: 0 }, { warn: 1.5, dark: true, text: "The lights go out and a ring of sparks rolls out. Stay close to the jar, inside the ring." }),
-  // The Hush: the moth that ate the village's songs (picture 31 A)
-  bm("wing_gust", "Wing Gust", "grove", 45, { kind: "cone", deg: 45, r: 150 }, { text: "A fan of dry leaves blows out in front of it. Step out of the fan." }),
-  bm("moth_dust", "Moth Dust", "grove", 30, { kind: "circles", n: 4, r: 30 }, { then: "slow", text: "Clouds of dust that slow whoever is in them." }),
-  bm("silent_swoop", "Silent Swoop", "grove", 55, { kind: "circle", r: 44, at: "target" }, { blink: true, text: "It vanishes and lands on one player's spot. Move off the circle." }),
-  bm("last_lullaby", "Last Lullaby", "grove", 60, { kind: "sweep", w: 24, len: 260, turn: 180 }, { text: "Its wings sweep half round it. Keep ahead of the beam or get behind it." }),
-  // The Snuffer: what put out the lantern tower's light (picture 32 A)
+  bm("stopper_slam", "Stopper Slam", "spark", 60, { kind: "circle", r: 40, at: "target" }, { then: "stun", text: "It hurls the bottle's stopper down on one player's spot. Get out from under the circle." }),
+  bm("bottled_storm", "Bottled Storm", "spark", 75, { kind: "ring", r0: 60, r1: 200, gap: 0 }, { warn: 1.5, dark: true, text: "The lights go out and a ring of sparks rolls out. Stay close to the Marid, inside the ring." }),
+  // The Ifrit (عفريت): a jinn of smoke and fire with ram's horns, holding the lantern tower's swallowed flame (picture 47;
+  // the Snuffer's moves)
   bm("smoke_breath", "Smoke Breath", "ember", 45, { kind: "cone", deg: 40, r: 160 }, { text: "A cone of thick smoke in front of it. Step out of the cone." }),
   bm("ember_spit", "Ember Spit", "ember", 35, { kind: "circle", r: 16, at: "each" }, { homing: true, text: "A glowing ember chases each player. Keep moving." }),
   bm("ash_fall", "Ash Fall", "ember", 40, { kind: "circles", n: 5, r: 22 }, { text: "Ash rains down in circles round everyone. Move off the circles." }),
   bm("flare", "Flare", "ember", 70, { kind: "ring", r0: 24, r1: 160, gap: 28 }, { warn: 1.3, text: "The stolen lantern flame bursts out as a ring of fire. Step through its gap." }),
+  // The Rukh (رخ): the giant bird of Sindbad's voyages, driven inland by the fog (picture 47; the Hush's wing moves, the
+  // moth dust as a feather fall)
+  bm("wing_gust", "Wing Gust", "grove", 45, { kind: "cone", deg: 45, r: 150 }, { text: "A fan of dry leaves blows out in front of it. Step out of the fan." }),
+  bm("feather_fall", "Feather Fall", "grove", 30, { kind: "circles", n: 4, r: 30 }, { then: "slow", text: "Clouds of loose feathers that slow whoever is in them." }),
+  bm("silent_swoop", "Silent Swoop", "grove", 55, { kind: "circle", r: 44, at: "target" }, { blink: true, text: "It takes off and lands on one player's spot. Move off the circle." }),
+  bm("last_lullaby", "Last Lullaby", "grove", 60, { kind: "sweep", w: 24, len: 260, turn: 180 }, { text: "Its wings sweep half round it. Keep ahead of the wing or get behind it." }),
+  // The Si'lat (سعلاة): a shape-changing jinn of the thickets that calls travellers by name in a borrowed voice
+  bm("thorn_lash", "Thorn Lash", "grove", 45, { kind: "cone", deg: 50, r: 140 }, { text: "Thorny vines lash out in front of it. Step out of the fan." }),
+  bm("bramble_snare", "Bramble Snare", "grove", 30, { kind: "circles", n: 4, r: 30 }, { then: "slow", text: "Brambles spring up round everyone and slow whoever is caught in them." }),
+  bm("borrowed_voice", "Borrowed Voice", "grove", 55, { kind: "circle", r: 42, at: "target" }, { blink: true, text: "It calls one player by name in a friend's voice, vanishes, and appears on their spot. Move off the circle." }),
+  bm("thicket_ring", "Thicket Ring", "grove", 70, { kind: "ring", r0: 24, r1: 170, gap: 28 }, { warn: 1.3, text: "The thicket closes in round it as a ring. Step through its gap." }),
+  // The Ghul (غول): the desert shape-changer that leads travellers astray, with a hyena's head and long arms
+  bm("long_reach", "Long Reach", "stone", 50, { kind: "line", w: 30, len: 260 }, { text: "Its long arms sweep out in a line at one player. Leave the line." }),
+  bm("mirage", "Mirage", "stone", 40, { kind: "circles", n: 6, r: 20, spread: true }, { text: "False shapes shimmer all over the sand and burst. Find a gap." }),
+  bm("hyena_leap", "Hyena Leap", "stone", 60, { kind: "circle", r: 40, at: "target" }, { then: "stun", text: "It leaps onto one player's spot and pins them. Get out from under the circle." }),
+  bm("desert_howl", "Desert Howl", "stone", 65, { kind: "sweep", w: 26, len: 260, turn: 180 }, { warn: 1.3, text: "It howls and swings half round with its arms out. Keep ahead of the arms or get behind them." }),
+  // The Nasnas (نسناس): half a person, hopping on one leg; its missing half is a wisp of the Word Collector's fog
+  bm("hop_crash", "Hop Crash", "dusk", 55, { kind: "circle", r: 38, at: "target" }, { text: "It hops high and crashes down on one player's spot. Move off the circle." }),
+  bm("half_shadow", "Half Shadow", "dusk", 45, { kind: "cone", deg: 35, r: 170 }, { text: "Its fog half lashes out in a narrow fan. Step out of the fan." }),
+  bm("wisp_chase", "Wisp Chase", "dusk", 35, { kind: "circle", r: 16, at: "each" }, { homing: true, text: "A wisp of fog chases each player. Keep moving." }),
+  bm("split_fog", "Split Fog", "dusk", 75, { kind: "ring", r0: 60, r1: 200, gap: 0 }, { warn: 1.5, text: "Its fog half bursts out in a wide ring. Stay close to the Nasnas, inside the ring." }),
 ];
 export const bossMove = (id) => BOSS_MOVES.find((m) => m.id === id) || null;
 export const isBossMove = (id) => BOSS_MOVES.some((m) => m.id === id);
@@ -135,11 +159,15 @@ export function raidBoss(id, players) {
 
 /** One player's share of the boss's health: SHARE_HP for everyone, however many cards they have (the owner, 11 B). */
 export const shareOf = (cards) => { void cards; return SHARE_HP; };
+/** Small raids are softened (the owner, picture 45 A): with 2 or 3 players each share is a little smaller (and the
+ * boss attacks a little less often, bossGap), tuned with tools/raid-sim.mjs until pairs win about 7 times in 10 too. */
+export const SMALL_SHARE = { 2: 0.85, 3: 0.92 };
+export const smallShare = (n) => SMALL_SHARE[Math.max(RAID_MIN, n)] || 1;
 /** The boss's health for these players ([{cards}]), at least RAID_MIN shares' worth. */
 export function raidHealth(players) {
   const list = Array.isArray(players) ? players : [];
   const sum = list.reduce((s, p) => s + shareOf(p && p.cards), 0);
-  return Math.max(sum, RAID_MIN * SHARE_HP);
+  return Math.round(Math.max(sum, RAID_MIN * SHARE_HP) * smallShare(list.length));
 }
 const avgScale = (players) => {
   const list = Array.isArray(players) && players.length ? players : [{ cards: 0 }];

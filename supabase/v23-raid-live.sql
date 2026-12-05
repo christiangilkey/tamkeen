@@ -45,7 +45,7 @@ end $$;
 create table if not exists public.raid_parties (
   id          uuid primary key default gen_random_uuid(),
   opener      uuid references public.profiles(id) on delete set null,
-  boss        text not null check (boss in ('forgetting', 'word_jar', 'hush', 'snuffer')),  -- raid.js RAID_BOSSES
+  boss        text not null check (boss in ('forgetting', 'marid', 'ifrit', 'rukh', 'silat', 'ghul', 'nasnas')),  -- raid.js RAID_BOSSES
   week        integer not null check (week > 0),
   seed        integer not null,
   state       text not null default 'open' check (state in ('open', 'started', 'settled', 'closed')),
@@ -55,6 +55,12 @@ create table if not exists public.raid_parties (
   outcome     text check (outcome in ('won', 'lost', 'void')),
   settled_at  timestamptz
 );
+-- (The bosses changed on 2026-12-04: the Word Jar, the Hush and the Snuffer gave way to the six of picture 47. If this
+-- file was run before, the table keeps its old list, so it is put right here; an old raid on a boss that is gone
+-- counts as The Forgetting's, the boss every week falls back to.)
+update public.raid_parties set boss = 'forgetting' where boss not in ('forgetting', 'marid', 'ifrit', 'rukh', 'silat', 'ghul', 'nasnas');
+alter table public.raid_parties drop constraint if exists raid_parties_boss_check;
+alter table public.raid_parties add constraint raid_parties_boss_check check (boss in ('forgetting', 'marid', 'ifrit', 'rukh', 'silat', 'ghul', 'nasnas'));
 create index if not exists raid_parties_open on public.raid_parties (created_at) where state = 'open';
 create index if not exists raid_parties_opener on public.raid_parties (opener, created_at desc);
 
@@ -179,7 +185,7 @@ declare
   v_id uuid;
 begin
   if me is null then raise exception 'Not signed in'; end if;
-  if boss is null or boss not in ('forgetting', 'word_jar', 'hush', 'snuffer') then raise exception 'raid_bad_boss'; end if;
+  if boss is null or boss not in ('forgetting', 'marid', 'ifrit', 'rukh', 'silat', 'ghul', 'nasnas') then raise exception 'raid_bad_boss'; end if;
   if week is null or abs(week - private.raid_week_now()) > 1 then raise exception 'raid_bad_week'; end if;
   perform private.raid_tidy(me);
   perform private.note_use(me, 'raid_open', 100);           -- (a guard against a runaway loop, not a real limit)

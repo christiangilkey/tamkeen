@@ -8,19 +8,22 @@ import { BOSSES, MOVES, SHOP_MOVES } from "../../web/js/game/data.js";
 import { GIFT_MOVES } from "../../web/js/game/gifts.js";
 import { cleanTeam, isMove } from "../../web/js/game/remote.js";
 
-test("the raid boss is The Forgetting (the owner's pick), every week, with four moves of its own", () => {
+test("The Forgetting and the six mythology bosses take turns, each with four moves of its own (pictures 33 A, 47)", () => {
   assert.deepEqual(Object.keys(R.RAID_BOSSES), R.RAID_TURNS, "they take turns in this order (picture 33 A)");
   for (const id of Object.keys(R.RAID_BOSSES)) assert.ok(R.raidBossName(id), `${id} has a name`);
-  assert.deepEqual(Object.entries(R.RAID_BOSSES).filter(([, b]) => b.ready).map(([id]) => id), ["forgetting"], "only The Forgetting is drawn so far");
+  assert.deepEqual(R.RAID_TURNS, ["forgetting", "marid", "ifrit", "rukh", "silat", "ghul", "nasnas"], "the owner's six (picture 47: \"all 6\") after The Forgetting");
+  assert.deepEqual(Object.entries(R.RAID_BOSSES).filter(([, b]) => b.ready).map(([id]) => id), ["forgetting"], "only The Forgetting's art is in the game so far");
+  assert.deepEqual([R.RAID_BOSSES.marid.element, R.RAID_BOSSES.ifrit.element, R.RAID_BOSSES.rukh.element], ["spark", "ember", "grove"], "the old three's elements (picture 47)");
   assert.equal(R.RAID_BOSSES.forgetting.element, "dusk", "always dusk (the owner's pick)");
   assert.deepEqual([...R.RAID_BOSSES.forgetting.moves, R.RAID_BOSSES.forgetting.rage], ["babble_wave", "garble_rain", "fog_bank", "oblivion"]);
   for (const d of ["2026-12-01", "2027-03-15", "2027-08-30"]) assert.equal(R.raidBossFor(new Date(d)), "forgetting");
   const saved = Object.fromEntries(Object.entries(R.RAID_BOSSES).map(([id, b]) => [id, b.ready]));
   try { // once all are drawn, one a week in turn
     for (const b of Object.values(R.RAID_BOSSES)) b.ready = true;
-    const seen = [0, 7, 14, 21, 28].map((d) => R.raidBossFor(new Date(Date.UTC(2027, 0, 4 + d))));
-    assert.deepEqual(new Set(seen.slice(0, 4)).size, 4, "four weeks, four bosses");
-    assert.equal(seen[4], seen[0], "then round again");
+    const n = R.RAID_TURNS.length;
+    const seen = Array.from({ length: n + 1 }, (_, k) => R.raidBossFor(new Date(Date.UTC(2027, 0, 4 + 7 * k))));
+    assert.deepEqual(new Set(seen.slice(0, n)).size, n, "seven weeks, seven bosses");
+    assert.equal(seen[n], seen[0], "then round again");
   } finally { for (const [id, r] of Object.entries(saved)) R.RAID_BOSSES[id].ready = r; }
   for (const [id, b] of Object.entries(R.RAID_BOSSES)) {
     assert.equal(b.moves.length, 3, id);
@@ -43,19 +46,23 @@ test("boss moves can never be learned, bought, given, merged or brought into a b
 });
 
 test("the boss's health is the same share per player, and a drop takes that share away", () => {
-  const two = R.raidHealth([{ cards: 0 }, { cards: 0 }]), four = R.raidHealth([{ cards: 0 }, { cards: 0 }, { cards: 0 }, { cards: 0 }]);
-  assert.equal(two, 2 * R.SHARE_HP);
-  assert.equal(four, 2 * two);
+  const many = (n) => Array.from({ length: n }, () => ({ cards: 0 }));
+  const two = R.raidHealth(many(2)), four = R.raidHealth(many(4)), eight = R.raidHealth(many(8));
+  assert.equal(four, 4 * R.SHARE_HP);
+  assert.equal(eight, 2 * four, "4 players and up: the same share each");
+  assert.equal(two, Math.round(2 * R.SHARE_HP * R.SMALL_SHARE[2]), "a pair's shares are a little smaller (picture 45 A)");
+  assert.ok(two < 2 * R.SHARE_HP && R.raidHealth(many(3)) < 3 * R.SHARE_HP, "small raids are softened (45 A)");
   assert.equal(R.raidHealth([{ cards: 5000 }, { cards: 0 }]), two, "every player adds the same, however many cards (the owner's pick, 11 B)");
-  assert.equal(R.raidHealth([{ cards: 0 }]), R.RAID_MIN * R.SHARE_HP, "never less than two players' worth");
-  const boss = R.raidBoss("forgetting", [{ cards: 0 }, { cards: 0 }, { cards: 0 }]);
+  assert.equal(R.raidHealth([{ cards: 0 }]), two, "never less than two players' worth");
+  const boss = R.raidBoss("forgetting", many(3));
+  const full = boss.max;
   boss.hp = 1500;
   const taken = R.dropped(boss, 0, [0, 0, 0]);
   assert.equal(boss.hp, 1000, "a third of what it has left goes with the third player");
-  assert.equal(boss.max, 2 * R.SHARE_HP);
+  assert.equal(boss.max, full - Math.round(full / 3));
   R.rejoined(boss, taken);
   assert.equal(boss.hp, 1500);
-  assert.equal(boss.max, 3 * R.SHARE_HP);
+  assert.equal(boss.max, full);
   const nearly = { hp: 2, max: 100 };
   R.dropped(nearly, 0, [0, 0]);
   assert.ok(nearly.hp >= 1, "a drop never knocks the boss out");

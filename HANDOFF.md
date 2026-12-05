@@ -12319,19 +12319,9 @@ were already in the app. No CHANGELOG / whatis-special line yet.
     question takes the first space to write in, a choice its tick boxes (in order when as many as options, else the box
     on the line of each option's words). A linked space shows and changes `rec.answers[q]` (the Text view's), ticking one
     option unticks the others (`pageView().set`), and older page answers move to their question when it has none.
-    Unlinked spaces keep `sheet.a` (on the device only, never sent).
-  - **Class lessons: page answers go with Hand in (27A, the owner 2026-12-04: "27. A.")** (`web/js/pagepack.js`): when a
-    teacher sends a lesson (or its corrected copy) with the prototype on, the pages kept on that device (pagestore) go
-    with it as `pages-<version>-<k>.json.gz` beside `lesson-<version>.json.gz` in the "dli-lessons" storage. Its rules take
-    gzip and audio only, so each page's JPEG goes inside as base64 (no SQL change); parts of at most 18 MB, re-sent with
-    every version, old ones removed by sendLesson's clean-up. The places to answer are sent as they stand (the teacher's
-    hand-made changes, `sheet.f`, already in); the teacher's own page answers never go. A student's device takes them in
-    with the lesson (`lessonstore.js takeAssigned` → `takePages`), checks them (`unpackPages`: only known fields, numbers
-    0-1000, a picture that starts as a JPEG, places through `lessons.js cleanField`, renumbered from 1) and keeps them
-    in pagestore as its own. `lessonview.js` now links pages on every lesson, so a page answer linked to a question is
-    `rec.answers` and Hand in sends it; the teacher's report marks it with the key as a Text answer. A version sent from
-    a teacher's device without the pages leaves the student's kept pages as they were. Class lessons taken in before
-    this get their pages with the teacher's next corrected copy. Tests: `tests/js/filepages-class.test.mjs`.
+    Unlinked spaces keep `sheet.a`. **A class lesson (`rec.from`) is not linked, so Hand in sends exactly what it did**
+    (decision 27 asks the owner whether Hand in should include page answers; a student's device has no pages for a
+    class lesson today anyway).
   - **Print or save as PDF (8B)** (`web/js/pageprint.js`, a **Print or save as PDF** button by Answer spaces, new
     `print` icon): each page drawn on a 1600-px canvas (picture, its sure lines' text as on screen, answers in pen blue,
     ✓ in ticked boxes; Word/text parts left out), JPEG 0.85, then a PDF written by hand (`pdfOf`: one DCTDecode image per
@@ -12366,6 +12356,25 @@ gives it every week) and the other three are out of raids; 19 "A but scarier" (a
 23: three more lore bosses to draw, The Word Jar (spark), The Hush (grove), The Snuffer (ember), never the Word Collector
 himself. Waiting for: 8-17, 29 (the drawing), 30-33 (the new bosses' moves, which weeks), 34-35 (where patches and
 stones go; built as my picks A).
+
+**2026-12-04 (pictures 45, 47):** the Word Jar, the Hush and the Snuffer are gone. In their place are **all six
+mythology bosses** ("47, all 6 with new sprites"), taking turns with The Forgetting in `RAID_TURNS`:
+
+| Boss | Element | Moves (the last one is the rage move under half health) |
+|---|---|---|
+| marid | spark | the Word Jar's moves; Lid Slam became Stopper Slam |
+| ifrit | ember | the Snuffer's moves |
+| rukh | grove | the Hush's moves; Moth Dust became Feather Fall |
+| silat | grove | new: Thorn Lash, Bramble Snare, Borrowed Voice, Thicket Ring |
+| ghul | stone | new: Long Reach, Mirage, Hyena Leap, Desert Howl |
+| nasnas | dusk | new: Hop Crash, Half Shadow, Wisp Chase, Split Fog |
+
+- All six are `ready: false` until their art is in `web/game-art/boss/`. Until then The Forgetting takes their weeks.
+- The art is in `game/art-src/boss/*_v4` and `forgetting_v5`. The owner is editing those files himself in Aseprite: don't touch them while he has them open. The Ghul, Nasnas and Ifrit still need remaking.
+- 45 A (small raids softened): `SMALL_SHARE` makes each share 0.85 of full health with 2 players and 0.92 with 3, on top of `bossGap`'s slower attacks.
+- `tools/raid-sim.mjs`, 30 runs: every boss is won 19-30 times in 30 at 2, 4 and 8 players. The Ghul's attack and the Si'lat's attack were lowered to get there.
+- `v23-raid-live.sql` now lists the seven bosses. If it was run before, it fixes the table's check itself.
+- **The new names aren't translated yet**: run the i18n extract (in a clean copy) at the next release.
 - **The puzzles** (`crowdbattle.js`, numbers in `raid.js`): "Find the meaning" about every 40 s (not while shielded):
   four patches in a square round each player carry their own word's four meanings (`patchLabels`; the host only knows
   which slot is right, each device lays its own word on its own patches from the picture); standing on the right one
