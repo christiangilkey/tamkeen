@@ -12,9 +12,16 @@ spec.json:
     ["map", x, y, w, h, {"5": "6"}]     recolour inside the rectangle (from-letter: to-letter)
     ["px", "y0-y1: x0-x1=c x=c; ..."]   stamps; '.' clears; lines separated by ';'
     ["use", "name"]                     the ops of spec["sets"][name] (shared flicker sets)
+    ["cp", x, y, w, h, dx, dy]          copy a whole part of the BASE drawing, its see-through pixels left out, dx,dy away
+    ["clr", x, y, w, h]                 clear the rectangle
+    ["rows", "y x pixels; ..."]         hand-drawn rows: from column x, one letter a pixel; '.' leaves it, '_' clears it
+    ["under", "y x pixels; ..."]        the same, but only where the frame is still see-through (a part behind)
+  "cp", "rows" and "under" are drawn in Aseprite with draw_pixels, never moved.
 
 usage: python bossanim.py spec.json            frame plans, strips, GIF, lint
-       python bossanim.py spec.json --mcp      also, per frame, the mv list + the draw_pixels diff (chunks of 700)
+       python bossanim.py spec.json --mcp      also, per frame, the Aseprite steps + the draw_pixels diff (chunks of 700):
+                                               "src" = the frame to duplicate (1 = the base), then the mv/clr steps
+                                               (mv = select, cut, paste; clr = select, cut), then the drawn pixels
 """
 import json, sys, subprocess, os
 from PIL import Image
@@ -51,11 +58,45 @@ def stamp(g, text):
                     g[y][x] = c
 
 
-def apply(g, ops, sets, log=None):
+def rows(g, text, under=False):
+    for line in text.split(";"):
+        line = line.strip()
+        if not line:
+            continue
+        y, x, px = line.split(None, 2)
+        y, x = int(y), int(x)
+        for i, c in enumerate(px):
+            if c == "." or not (0 <= x + i < len(g[0])):
+                continue
+            if under and g[y][x + i] != ".":
+                continue
+            g[y][x + i] = "." if c == "_" else c
+
+
+def apply(g, ops, sets, log=None, base=None):
     for op in ops:
         k = op[0]
         if k == "use":
-            apply(g, sets[op[1]], sets, log); continue
+            apply(g, sets[op[1]], sets, log, base); continue
+        if k == "cp":
+            x, y, w, h, dx, dy = op[1:]
+            for yy in range(y, y + h):
+                for xx in range(x, x + w):
+                    c = base[yy][xx]
+                    tx, ty = xx + dx, yy + dy
+                    if c != "." and 0 <= tx < len(g[0]) and 0 <= ty < len(g):
+                        g[ty][tx] = c
+            continue
+        if k == "clr":
+            x, y, w, h = op[1:]
+            for yy in range(y, y + h):
+                for xx in range(x, x + w):
+                    g[yy][xx] = "."
+            if log is not None:
+                log.append(op)
+            continue
+        if k in ("rows", "under"):
+            rows(g, op[1], k == "under"); continue
         if k == "mv":
             x, y, w, h, dx, dy = op[1:]
             cut = [[g[yy][xx] for xx in range(x, x + w)] for yy in range(y, y + h)]
@@ -116,15 +157,21 @@ def main():
         for i, ops in enumerate(frames):
             g = [r[:] for r in base]
             log = []
-            apply(g, ops, sets, log)
+            apply(g, ops, sets, log, base)
             p = os.path.join(out, f"{name}_{i}.txt")
             write_plan(p, pal, g)
-            im = to_img(pal, g); imgs.append(im); frames_all.append((name, i, im))
+            im = to_img(pal, g); imgs.append(im); frames_all.append((name, i, im, g))
             r = subprocess.run([sys.executable, os.path.join(HERE, "lint.py"), p], capture_output=True, text=True)
             print(r.stdout.strip().replace(p, f"{name}_{i}"))
             if "--mcp" in sys.argv:
+                fno = len(frames_all)
                 mid = [r_[:] for r_ in base]
                 apply(mid, log, {})
+                cands = [(sum(g[y][x] != mid[y][x] for y in range(len(g)) for x in range(len(g[0]))) + 60 * len(log), 1, log, mid)]
+                for k, (_n, _i, _im, prev) in enumerate(frames_all[:-1]):
+                    d = sum(g[y][x] != prev[y][x] for y in range(len(g)) for x in range(len(g[0])))
+                    cands.append((d, k + 1, [], prev))
+                _c, src, steps, mid = min(cands, key=lambda c: c[0])
                 draw = []
                 for y in range(len(g)):
                     for x in range(len(g[0])):
@@ -134,7 +181,7 @@ def main():
                 chunks = [draw[k:k + 700] for k in range(0, len(draw), 700)]
                 for ci, ch in enumerate(chunks):
                     json.dump(ch, open(os.path.join(out, f"{name}_{i}_d{ci}.json"), "w"), separators=(",", ":"))
-                mcp.append({"frame": f"{name}_{i}", "mv": log, "draw": len(draw), "chunks": len(chunks)})
+                mcp.append({"frame": f"{name}_{i}", "aseprite_frame": fno, "src": src, "steps": steps, "draw": len(draw), "chunks": len(chunks)})
         s = 4
         strip = Image.new("RGBA", (96 * len(imgs) * s + (len(imgs) - 1) * 8, 96 * s), (243, 241, 238, 255))
         for i, im in enumerate(imgs):
@@ -150,7 +197,7 @@ def main():
     if mcp:
         json.dump(mcp, open(os.path.join(out, "mcp.json"), "w"), indent=1)
         for m in mcp:
-            print(m["frame"], "mv", len(m["mv"]), "draw", m["draw"], "chunks", m["chunks"])
+            print(m["frame"], "frame", m["aseprite_frame"], "from", m["src"], "steps", len(m["steps"]), "draw", m["draw"], "chunks", m["chunks"])
 
 
 if __name__ == "__main__":

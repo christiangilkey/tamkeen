@@ -146,106 +146,559 @@
   "attack": [
    [
     [
-     "use",
-     "lean_back2"
+     "mv",
+     0,
+     0,
+     93,
+     52,
+     3,
+     0
+    ],
+    [
+     "cp",
+     29,
+     51,
+     36,
+     24,
+     0,
+     0
+    ],
+    [
+     "clr",
+     79,
+     0,
+     17,
+     29
+    ],
+    [
+     "cp",
+     75,
+     0,
+     18,
+     18,
+     -9,
+     0
+    ],
+    [
+     "cp",
+     55,
+     0,
+     13,
+     10,
+     3,
+     0
+    ],
+    [
+     "rows",
+     "18 70 OGGgggggkkO;19 70 .OGGgggggkkO;20 70 ..OGLgggggkkO;21 70 ...OGLgggggkkO;22 70 ....OGLggggkkkO;23 70 .....OGLggggkkkO;24 70 ......OGLggggkkO;25 70 .......OGLgggkkkO;26 70 ........OGGgggkkkO;27 70 .........OGGgggkkO;28 70 ...........OGGgggkkO"
+    ],
+    [
+     "clr",
+     0,
+     28,
+     19,
+     48
+    ],
+    [
+     "clr",
+     19,
+     35,
+     14,
+     17
+    ],
+    [
+     "clr",
+     19,
+     52,
+     9,
+     24
+    ],
+    [
+     "rows",
+     "29 4 ..OOOOOOOOOOOOOO;30 4 .OGLLLLLLLGGGGGG;31 4 OGLLGGGGGGGGGGGG;32 4 OGGGGGGGGgggggggg;33 4 OGgggggggggggggkk;34 4 Oggggggkkkkkkkkkk;35 4 OgkkkkkkkkkkkkkkO;36 4 .OOOOOOOOOOOOOOOO"
+    ],
+    [
+     "cp",
+     13,
+     62,
+     16,
+     13,
+     -13,
+     -27
+    ],
+    [
+     "cp",
+     5,
+     29,
+     11,
+     29,
+     -3,
+     -29
     ],
     [
      "map",
-     79,
      0,
-     16,
-     14,
+     0,
+     20,
+     30,
      {
       "5": "6",
       "6": "7"
      }
+    ],
+    [
+     "map",
+     64,
+     0,
+     20,
+     12,
+     {
+      "5": "6",
+      "6": "7"
+     }
+    ],
+    [
+     "px",
+     "67: 28=.; 70: 28=.; 72: 28=.; 45: 15=.; 46: 2=.; 47: 11=.; 7: 9=."
+    ],
+    [
+     "rows",
+     "20 13 O; 21 13 O; 22 13 O; 23 13 O; 24 13 O; 25 13 O; 27 88 O; 28 80 O; 28 90 O; 29 82 O; 35 22 O; 35 23 O; 35 24 O; 35 25 O; 35 26 O; 35 27 O; 35 28 O; 35 29 O; 35 30 O; 35 31 O; 50 37 O; 50 38 O; 50 39 O; 52 59 O"
+    ],
+    [
+     "rows",
+     "36 20 _"
     ]
    ],
    [
     [
-     "use",
-     "exhale"
+     "clr",
+     28,
+     74,
+     40,
+     22
     ],
     [
      "mv",
+     26,
+     51,
+     42,
+     23,
+     -2,
+     2
+    ],
+    [
+     "mv",
+     0,
+     0,
+     96,
+     51,
+     -5,
+     3
+    ],
+    [
+     "clr",
+     71,
+     0,
+     25,
+     48
+    ],
+    [
+     "clr",
+     62,
+     32,
+     9,
+     14
+    ],
+    [
+     "clr",
+     0,
+     38,
+     25,
+     43
+    ],
+    [
+     "clr",
+     25,
+     68,
+     2,
+     10
+    ],
+    [
+     "rows",
+     "29 24 OOOOOOOOOOOOOOOOO;30 23 OLLLLLLLLLLGGGGGGGOOOOOOOOOOOOOOOOOOOOOO;31 23 OGLLLLGGGGGGGGGGGGGLLLLLLLLLLLLGGGGGGGGG;32 23 OGGGGGGGGGGGGgggggGGGLLLLLGGGGGGGGGggggg;33 23 OgGGGGggggggggggkkgGGGGGGGGggggggggkkkkk;34 23 OggggggggggggkkkkkggggggggggggkkkkkkkkkO;35 23 OgggggkkkkkkkkkkkkgggggkkkkkkkkkkkkkkkkO;36 23 OkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkO;37 24 OOOOOOOOOOOOOOOOOkkkkkkkkkkkkkkkkkkkkkO;38 41 OkkkkkkkkkkkkkkkkkkkkO;39 42 OOOOOOOOOOOOOOOOOOOO"
+    ],
+    [
+     "rows",
+     "19 4 OOOOO;20 2 OO44444OO;21 1 O445555544O;22 0 O44556665544O;23 0 O45567776554O;24 0 O45677777654OO;25 0 O456777776554OO;26 0 O45677777654433O;27 0 O45567776554O;28 0 O44556665544O;29 0 O445555544O;30 1 OO44444OO;31 3 OOOOO"
+    ],
+    [
+     "rows",
+     "25 17 OOO;26 16 OwLO;27 16 OvGGO;28 11 OOOO.OGGLOOOOO;29 10 OwLLLOGgLLLLLO;30 10 OOOOOOgGGLLGGG;31 10 OvGGGGOgGGGGGG;32 10 OOOOOOggGGGggg;33 10 OvGggggOgggggk;34 11 OOOOOOggggkkk;35 16 OkkkkkkO;36 17 OOOOOOO"
+    ],
+    [
+     "clr",
+     0,
+     32,
+     10,
+     7
+    ],
+    [
+     "clr",
+     10,
+     35,
+     7,
+     2
+    ],
+    [
+     "rows",
+     "30 57 OLLLLLGGO;31 56 OLLLLGGGGGO____;32 56 LLLGGGGGgggkO;33 56 GGGGGGgggggkO;34 56 GGGGgggggkkkO;35 56 gggggggkkkkkO;36 56 gggggkkkkkkO;37 56 kkkkkkkkkkO;38 56 kkkkkkkkkO;39 56 kkkkkkkkO;40 58 OOOOOO"
+    ],
+    [
+     "under",
+     "37 13 OkkkkkkkkkO;38 13 OgkkkkkkkkO;39 14 OgkkkkkkkO;40 15 OgkkkkkkO;41 16 OgkkkkkO;42 17 OgkkkkO;43 18 OkkkkO;44 19 OOOO"
+    ],
+    [
+     "rows",
+     "76 34 OGGLgggkkO;77 33 OGGLgggkkO;78 32 OGGLgggkkO;79 31 OGGLgggkkO;80 30 OGGLgggkkO;81 29 OGLLgggkkO;82 28 OGLLgggkkO;83 27 OGLGgggkkO;84 27 OGGggggkkO;85 26 OGGgggkkO;86 26 OGGgggkkO"
+    ],
+    [
+     "cp",
+     32,
+     87,
+     13,
+     7,
+     -9,
+     0
+    ],
+    [
+     "rows",
+     "76 50 OGgggkkkO;77 51 OGgggkkkO;78 51 OGgggkkkO;79 52 OGgggkkkO;80 53 OGgggkkkO;81 53 OGgggkkkO;82 54 OGgggkkkO;83 55 OGgggkkkO;84 55 OGgggkkkO;85 56 OGgggkkO;86 57 OGgggkkO"
+    ],
+    [
+     "cp",
+     49,
+     87,
+     13,
+     7,
+     7,
+     0
+    ],
+    [
+     "clr",
+     69,
+     16,
      3,
-     0,
-     93,
-     50,
-     -3,
-     0
+     4
     ],
     [
-     "mv",
-     2,
-     50,
-     94,
-     25,
-     -2,
-     0
+     "rows",
+     "31 67 O; 31 69 O; 35 16 O; 36 14 O; 36 15 O; 36 16 O; 53 52 O; 53 53 O; 53 54 O; 53 55 O; 75 57 O; 85 35 O; 87 58 O"
     ],
     [
-     "use",
-     "flare_all"
-    ],
-    [
-     "px",
-     "19: 41-43=4 40=3 44=3; 20: 41-43=3; 21: 40-44=1"
-    ],
-    [
-     "px",
-     "74: 43=O 57=O"
+     "rows",
+     "32 10 _; 24 12 4; 29 23 L; 31 66 g; 31 67 k; 31 68 O"
     ]
    ],
    [
     [
-     "use",
-     "exhale"
+     "clr",
+     28,
+     74,
+     40,
+     22
     ],
     [
      "mv",
-     2,
-     0,
-     94,
-     50,
+     26,
+     51,
+     42,
+     23,
      -2,
-     0
+     2
     ],
     [
      "mv",
-     1,
-     50,
-     95,
+     0,
+     0,
+     96,
+     51,
+     -5,
+     3
+    ],
+    [
+     "clr",
+     71,
+     0,
      25,
-     -1,
+     48
+    ],
+    [
+     "clr",
+     62,
+     32,
+     9,
+     14
+    ],
+    [
+     "clr",
+     0,
+     38,
+     25,
+     43
+    ],
+    [
+     "clr",
+     25,
+     68,
+     2,
+     10
+    ],
+    [
+     "rows",
+     "29 24 OOOOOOOOOOOOOOOOO;30 23 OLLLLLLLLLLGGGGGGGOOOOOOOOOOOOOOOOOOOOOO;31 23 OGLLLLGGGGGGGGGGGGGLLLLLLLLLLLLGGGGGGGGG;32 23 OGGGGGGGGGGGGgggggGGGLLLLLGGGGGGGGGggggg;33 23 OgGGGGggggggggggkkgGGGGGGGGggggggggkkkkk;34 23 OggggggggggggkkkkkggggggggggggkkkkkkkkkO;35 23 OgggggkkkkkkkkkkkkgggggkkkkkkkkkkkkkkkkO;36 23 OkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkO;37 24 OOOOOOOOOOOOOOOOOkkkkkkkkkkkkkkkkkkkkkO;38 41 OkkkkkkkkkkkkkkkkkkkkO;39 42 OOOOOOOOOOOOOOOOOOOO"
+    ],
+    [
+     "rows",
+     "19 4 OOOOO;20 2 OO44444OO;21 1 O445555544O;22 0 O44556665544O;23 0 O45567776554O;24 0 O45677777654OO;25 0 O456777776554OO;26 0 O45677777654433O;27 0 O45567776554O;28 0 O44556665544O;29 0 O445555544O;30 1 OO44444OO;31 3 OOOOO"
+    ],
+    [
+     "rows",
+     "25 17 OOO;26 16 OwLO;27 16 OvGGO;28 11 OOOO.OGGLOOOOO;29 10 OwLLLOGgLLLLLO;30 10 OOOOOOgGGLLGGG;31 10 OvGGGGOgGGGGGG;32 10 OOOOOOggGGGggg;33 10 OvGggggOgggggk;34 11 OOOOOOggggkkk;35 16 OkkkkkkO;36 17 OOOOOOO"
+    ],
+    [
+     "clr",
+     0,
+     32,
+     10,
+     7
+    ],
+    [
+     "clr",
+     10,
+     35,
+     7,
+     2
+    ],
+    [
+     "rows",
+     "30 57 OLLLLLGGO;31 56 OLLLLGGGGGO____;32 56 LLLGGGGGgggkO;33 56 GGGGGGgggggkO;34 56 GGGGgggggkkkO;35 56 gggggggkkkkkO;36 56 gggggkkkkkkO;37 56 kkkkkkkkkkO;38 56 kkkkkkkkkO;39 56 kkkkkkkkO;40 58 OOOOOO"
+    ],
+    [
+     "under",
+     "37 13 OkkkkkkkkkO;38 13 OgkkkkkkkkO;39 14 OgkkkkkkkO;40 15 OgkkkkkkO;41 16 OgkkkkkO;42 17 OgkkkkO;43 18 OkkkkO;44 19 OOOO"
+    ],
+    [
+     "rows",
+     "76 34 OGGLgggkkO;77 33 OGGLgggkkO;78 32 OGGLgggkkO;79 31 OGGLgggkkO;80 30 OGGLgggkkO;81 29 OGLLgggkkO;82 28 OGLLgggkkO;83 27 OGLGgggkkO;84 27 OGGggggkkO;85 26 OGGgggkkO;86 26 OGGgggkkO"
+    ],
+    [
+     "cp",
+     32,
+     87,
+     13,
+     7,
+     -9,
      0
     ],
     [
-     "use",
-     "flare_all"
+     "rows",
+     "76 50 OGgggkkkO;77 51 OGgggkkkO;78 51 OGgggkkkO;79 52 OGgggkkkO;80 53 OGgggkkkO;81 53 OGgggkkkO;82 54 OGgggkkkO;83 55 OGgggkkkO;84 55 OGgggkkkO;85 56 OGgggkkO;86 57 OGgggkkO"
     ],
     [
-     "px",
-     "19: 42-44=4 41=3 45=3; 20: 42-44=3; 21: 41-45=1"
+     "cp",
+     49,
+     87,
+     13,
+     7,
+     7,
+     0
+    ],
+    [
+     "clr",
+     69,
+     16,
+     3,
+     4
+    ],
+    [
+     "clr",
+     0,
+     18,
+     13,
+     15
+    ],
+    [
+     "rows",
+     "24 0 O3O..O4O;26 0 3445O.5;27 0 O44455O;28 0 .O3O.O4O"
+    ],
+    [
+     "map",
+     0,
+     0,
+     96,
+     40,
+     {
+      "3": "4",
+      "4": "5",
+      "5": "6"
+     }
+    ],
+    [
+     "rows",
+     "23 1 O; 23 6 O; 25 1 O; 25 2 O; 25 3 O; 25 6 O; 26 0 O; 26 5 O; 26 7 O; 26 12 O; 27 12 O; 28 4 O; 29 2 O; 29 6 O; 29 12 O; 31 12 O; 31 67 O; 31 69 O; 32 11 O; 32 12 O; 35 16 O; 36 14 O; 36 15 O; 36 16 O; 53 52 O; 53 53 O; 53 54 O; 53 55 O; 75 57 O; 85 35 O; 87 58 O"
+    ],
+    [
+     "rows",
+     "29 23 L; 31 66 g; 31 67 k; 31 68 O"
     ]
    ],
    [
     [
      "mv",
-     1,
+     5,
+     52,
+     24,
+     24,
+     -2,
+     1
+    ],
+    [
+     "mv",
      0,
-     95,
-     50,
-     -1,
+     0,
+     96,
+     52,
+     -2,
+     1
+    ],
+    [
+     "cp",
+     29,
+     51,
+     36,
+     24,
+     0,
      0
+    ],
+    [
+     "map",
+     70,
+     0,
+     26,
+     14,
+     {
+      "7": "5",
+      "6": "4",
+      "5": "4"
+     }
+    ],
+    [
+     "px",
+     "64: 26=."
+    ],
+    [
+     "rows",
+     "50 55 O; 50 56 O; 63 28 O"
+    ],
+    [
+     "rows",
+     "51 35 _; 52 34 _"
     ]
    ]
   ],
   "hit": [
    [
     [
-     "use",
-     "lean_back2"
+     "mv",
+     0,
+     0,
+     93,
+     52,
+     3,
+     0
+    ],
+    [
+     "cp",
+     29,
+     51,
+     36,
+     24,
+     0,
+     0
+    ],
+    [
+     "px",
+     "12-13: 43-44=k 50-51=k; 13: 43-44=O 50-51=O"
+    ],
+    [
+     "clr",
+     66,
+     14,
+     30,
+     28
+    ],
+    [
+     "cp",
+     75,
+     0,
+     18,
+     15,
+     3,
+     0
+    ],
+    [
+     "rows",
+     "15 64 ................OOOOOOOOOOOOO;16 64 ...............OGGLLGGGGGggkO;17 64 ..............OGGLLGGGgggkkO.;18 64 .............OGGLLGGggggkkO..;19 64 ............OGGLLGGgggkkkO...;20 64 ...........OGGLLGGgggkkkO....;21 64 ..........OGGLLGGgggkkkO.....;22 64 .........OGGLLGGgggkkkO......;23 64 ........OGGLLGGgggkkkO.......;24 64 .......OGGLLGGgggkkkO........;25 64 ......OGGLGGGgggkkkO.........;26 64 .....OGGGGGgggkkkkO..........;27 64 ....OGGGGgggkkkkkO...........;28 64 ..OOGGGgggkkkkkkO............;29 64 OOGGGggggkkkkkkO.............;30 64 GGGgggggkkkkkkO..............;31 64 ggggggkkkkkkOO...............;32 64 gggkkkkkkkOO.................;33 64 kkkkkkkOOO...................;34 64 kkkOOOO......................;35 64 OOO.........................."
+    ],
+    [
+     "clr",
+     0,
+     28,
+     19,
+     48
+    ],
+    [
+     "clr",
+     19,
+     35,
+     14,
+     17
+    ],
+    [
+     "clr",
+     19,
+     52,
+     9,
+     24
+    ],
+    [
+     "rows",
+     "2 2 .O...O...O.........;3 2 OwO.OwO.OwO........;4 2 OvO.OvO.OvO..O.....;5 2 OgO.OgO.OgO.OwO....;6 2 OGgOOGgOOgGOOvO....;7 2 OGLGGGggggggkgO....;8 2 .OGLLGGgggggkkO....;9 2 ..OGLLGGggggkkkO...;10 2 ...OGLLGGggggkkkO..;11 2 ....OGLLGGggggkkkO.;12 2 .....OGLLGGggggkkkO;13 2 ......OGLLGGggggkkkO;14 2 .......OGLLGGggggkkkO;15 2 ........OGLLGGggggkkkO;16 2 .........OGLLGGggggkkkO;17 2 ..........OGLLGGggggkkkO;18 2 ...........OGLLGGggggkkkO;19 2 ............OGGLGGggggkkkO;20 2 .............OGGGGgggggkkO;21 2 ..............OGGGgggggkkO;22 2 ...............OGGgggggkkO;23 2 ................OGgggggkkO;24 2 .................OOgggkkO;25 2 ...................OOOO"
+    ],
+    [
+     "cp",
+     5,
+     29,
+     11,
+     29,
+     -5,
+     22
+    ],
+    [
+     "map",
+     0,
+     46,
+     12,
+     34,
+     {
+      "7": "5",
+      "6": "5"
+     }
+    ],
+    [
+     "px",
+     "67: 28=.; 70: 28=.; 72: 28=."
     ],
     [
      "map",
@@ -263,6 +716,14 @@
       "5": "6",
       "6": "7"
      }
+    ],
+    [
+     "rows",
+     "15 79 O; 18 66 O; 19 66 O; 20 66 O; 21 66 O; 22 66 O; 23 66 O; 25 66 O; 26 66 O; 27 66 O; 35 22 O; 35 23 O; 35 24 O; 35 25 O; 35 26 O; 35 27 O; 35 28 O; 35 29 O; 35 30 O; 35 31 O; 36 66 O; 37 66 O; 50 37 O; 50 38 O; 50 39 O; 52 59 O; 71 11 O; 72 11 O; 73 11 O; 74 11 O; 75 11 O; 76 11 O"
+    ],
+    [
+     "rows",
+     "24 18 _"
     ]
    ],
    [
@@ -270,54 +731,94 @@
      "mv",
      0,
      0,
-     95,
-     50,
+     93,
+     52,
+     2,
+     0
+    ],
+    [
+     "mv",
+     5,
+     52,
+     23,
+     24,
      1,
      0
+    ],
+    [
+     "cp",
+     29,
+     51,
+     36,
+     24,
+     0,
+     0
+    ],
+    [
+     "rows",
+     "50 37 O; 50 38 O; 52 27 O; 63 28 O; 67 29 O; 68 29 O; 69 29 O; 70 29 O"
     ]
    ]
   ],
   "faint": [
    [
     [
-     "mv",
-     0,
-     0,
-     96,
-     82,
-     0,
-     2
-    ],
-    [
-     "map",
-     0,
-     0,
-     96,
-     64,
-     {
-      "7": "6",
-      "6": "5",
-      "5": "4"
-     }
-    ]
-   ],
-   [
-    [
-     "mv",
-     0,
-     0,
-     96,
-     81,
-     0,
-     5
+     "clr",
+     28,
+     74,
+     40,
+     22
     ],
     [
      "mv",
-     1,
      0,
-     95,
-     60,
-     -1,
+     0,
+     96,
+     74,
+     0,
+     4
+    ],
+    [
+     "px",
+     "18-19: 75=."
+    ],
+    [
+     "clr",
+     76,
+     0,
+     20,
+     50
+    ],
+    [
+     "clr",
+     66,
+     32,
+     10,
+     14
+    ],
+    [
+     "rows",
+     "31 62 ..OOOOOOO.....;32 62 .OGGLLGGgO....;33 62 OGLLLGGgggO...;34 62 OGLGGGgggkkO..;35 62 OGGGGgggkkkO..;36 62 OGGgggggkkkO..;37 62 .OGgggggkkkO..;38 62 .OGGggggkkkO..;39 62 .OGGgggkkkO...;40 62 ..OGGggkkkO...;41 62 ..OGLggkkkO...;42 62 ..OGLgggkkO...;43 62 ..OGLgggkkkO..;44 62 ..OGGgggkkkO..;45 62 ..OkGGggkkkO..;46 62 ...OGGgggkkO..;47 62 ...OGLgggkkO..;48 62 ...OGLgggkkO..;49 62 ...OGLgggkkO..;50 62 ...OGGgggkkO..;51 62 ...OGGgggkO...;52 62 ...OGGgggkO..."
+    ],
+    [
+     "rows",
+     "53 62 ..OOgGGggkOO..;54 62 .OGGLLGGgkkkO.;55 62 .OGO44OGO44OgO;56 62 .OGO55OGO55OgO;57 62 .Ov5566v6655vO;58 62 .O4w567w765w4O;59 62 .O45567776554O;60 62 .O44556665544O;61 62 ..O445565544O.;62 62 ...O4455544O..;63 62 ....OO444OO...;64 62 ......O4O.....;65 62 .......O......"
+    ],
+    [
+     "rows",
+     "78 33 ...OGGLgggkkO;79 33 ..OGGLgggkkO;80 33 .OGGLgggkkO;81 33 OGLLgggkkO;82 33 OGLGgggkkO;83 33 .OGGgggkkO;84 33 .OGGgggkkO;85 33 ..OGGgggkO;86 33 ..OGgggkO"
+    ],
+    [
+     "rows",
+     "78 50 OGgggkkkO;79 50 .OGgggkkkO;80 50 ..OGgggkkkO;81 50 ...OGgggkkkO;82 50 ...OGgggkkkO;83 50 ..OGgggkkO;84 50 ..OGggkkkO;85 50 .OGggkkO;86 50 .OGgkkO"
+    ],
+    [
+     "cp",
+     32,
+     87,
+     30,
+     7,
+     0,
      0
     ],
     [
@@ -325,7 +826,185 @@
      0,
      0,
      96,
+     96,
+     {
+      "7": "6",
+      "6": "5"
+     }
+    ],
+    [
+     "rows",
+     "32 74 O; 78 18 O; 78 19 O; 83 60 O; 85 58 O; 86 57 O"
+    ],
+    [
+     "rows",
+     "31 64 GGLLGGg; 40 64 G"
+    ]
+   ],
+   [
+    [
+     "clr",
+     28,
+     74,
+     40,
+     22
+    ],
+    [
+     "mv",
+     0,
+     0,
+     96,
+     74,
+     0,
+     14
+    ],
+    [
+     "px",
+     "28-29: 75=."
+    ],
+    [
+     "clr",
+     76,
+     0,
+     20,
+     62
+    ],
+    [
+     "clr",
      66,
+     42,
+     10,
+     14
+    ],
+    [
+     "rows",
+     "41 62 ..OOOOOOO.....;42 62 .OGGLLGGgO....;43 62 OGLLLGGgggO...;44 62 OGLGGGgggkkO..;45 62 OGGGGgggkkkO..;46 62 OGGgggggkkkO..;47 62 .OGgggggkkkO..;48 62 .OGGggggkkkO..;49 62 .OGGgggkkkO...;50 62 ..OGGggkkkO...;51 62 ..OGLggkkkO...;52 62 ..OGLgggkkO...;53 62 ..OGLgggkkkO..;54 62 ..OGGgggkkkO..;55 62 ..OkGGggkkkO..;56 62 ...OGGgggkkO..;57 62 ...OGLgggkkO..;58 62 ...OGLgggkkO..;59 62 ...OGLgggkkO..;60 62 ...OGGgggkkO..;61 62 ...OGGgggkO...;62 62 ...OGGgggkO..."
+    ],
+    [
+     "rows",
+     "63 62 ..OOgGGggkOO..;64 62 .OwGGgGGggkkO.;65 62 .OvGgggggkkkO.;66 62 .OOGOggOgkOkO.;67 62 ..OgO.OgO.OkO.;68 62 ..OgO.OgO.OvO.;69 62 ..OvO.OwO..O..;70 62 ..OwO..O......;71 62 ...O.........."
+    ],
+    [
+     "under",
+     "88 31 .OGGLgggkkkO;89 31 OGLLggggkkkO;90 31 OGLgggggkkkO;91 31 OGGgggggkkkO;92 31 .OgggggkkkO.;93 31 ..OOOOOOOO.."
+    ],
+    [
+     "under",
+     "80 57 ...OOOO;81 57 ..OGGLgO;82 57 .OGLLggkO;83 57 .OGLgggkO;84 57 .OGGggkkO;85 57 OGGgggkkO;86 57 OGGgggkkO;87 57 OGgggkkO"
+    ],
+    [
+     "cp",
+     49,
+     88,
+     13,
+     6,
+     5,
+     0
+    ],
+    [
+     "rows",
+     "88 78 ..OOOO..;89 78 .O3443O.;90 78 O344443O;91 78 .OOOOOO."
+    ],
+    [
+     "map",
+     0,
+     0,
+     96,
+     96,
+     {
+      "7": "5",
+      "6": "5",
+      "5": "4"
+     }
+    ],
+    [
+     "rows",
+     "42 74 O; 67 67 O; 67 71 O; 87 34 O; 87 35 O; 88 18 O; 88 19 O; 88 43 O; 88 52 O; 88 53 O; 88 54 O; 88 55 O"
+    ],
+    [
+     "rows",
+     "41 64 GGLLGGg; 50 64 G; 66 63 _; 83 65 _"
+    ]
+   ],
+   [
+    [
+     "clr",
+     28,
+     74,
+     40,
+     22
+    ],
+    [
+     "mv",
+     0,
+     0,
+     96,
+     74,
+     -3,
+     17
+    ],
+    [
+     "mv",
+     0,
+     17,
+     96,
+     25,
+     0,
+     2
+    ],
+    [
+     "clr",
+     73,
+     0,
+     23,
+     70
+    ],
+    [
+     "clr",
+     63,
+     45,
+     10,
+     14
+    ],
+    [
+     "px",
+     "33-34: 72=."
+    ],
+    [
+     "rows",
+     "44 59 ..OOOOOOO.....;45 59 .OGGLLGGgO....;46 59 OGLLLGGgggO...;47 59 OGLGGGgggkkO..;48 59 OGGGGgggkkkO..;49 59 OGGgggggkkkO..;50 59 .OGgggggkkkO..;51 59 .OGGggggkkkO..;52 59 .OGGgggkkkO...;53 59 ..OGGggkkkO...;54 59 ..OGLggkkkO...;55 59 ..OGLgggkkO...;56 59 ..OGLgggkkkO..;57 59 ..OGGgggkkkO..;58 59 ..OkGGggkkkO..;59 59 ...OGGgggkkO..;60 59 ...OGLgggkkO..;61 59 ...OGLgggkkO..;62 59 ...OGLgggkkO..;63 59 ...OGGgggkkO..;64 59 ...OGGgggkO...;65 59 ...OGGgggkO..."
+    ],
+    [
+     "rows",
+     "66 59 ..OOgGGggkOO..;67 59 .OwGGgGGggkkO.;68 59 .OvGgggggkkkO.;69 59 .OOGOggOgkOkO.;70 59 ..OgO.OgO.OkO.;71 59 ..OgO.OgO.OvO.;72 59 ..OvO.OwO..O..;73 59 ..OwO..O......;74 59 ...O.........."
+    ],
+    [
+     "under",
+     "91 29 .OGGLgggkkkO;92 29 OGLLggggkkkO;93 29 .OOOOOOOOOO."
+    ],
+    [
+     "under",
+     "84 56 ...OOOO;85 56 ..OGGLgO;86 56 .OGLLggkO;87 56 .OGLgggkO;88 56 OGGgggkkO;89 56 OGgggkkO"
+    ],
+    [
+     "cp",
+     49,
+     88,
+     13,
+     6,
+     4,
+     0
+    ],
+    [
+     "rows",
+     "86 78 ..v.v..;87 78 .v...v.;88 78 ...v...;89 78 ..OOO..;90 78 .O333O."
+    ],
+    [
+     "map",
+     0,
+     0,
+     96,
+     96,
      {
       "7": "5",
       "6": "4",
@@ -334,84 +1013,104 @@
      }
     ],
     [
-     "px",
-     "60: 9=O 16=O; 86: 41=k 42=O 51=O 52=G 57=k 58=O"
+     "rows",
+     "45 71 O; 70 64 O; 70 68 O; 86 80 O; 86 82 O; 87 79 O; 87 83 O; 88 81 O; 90 31 O; 90 32 O; 91 15 O; 91 16 O; 91 49 O; 91 50 O; 91 51 O; 91 52 O; 91 80 O; 91 81 O; 91 82 O"
+    ],
+    [
+     "rows",
+     "53 61 G; 69 60 _; 84 62 _"
     ]
    ],
    [
+    [
+     "clr",
+     28,
+     74,
+     40,
+     22
+    ],
     [
      "mv",
      0,
      0,
      96,
-     80,
-     0,
-     8
+     74,
+     -4,
+     20
     ],
     [
      "mv",
-     2,
      0,
-     94,
+     20,
+     96,
+     25,
+     0,
+     3
+    ],
+    [
+     "clr",
+     72,
+     0,
+     24,
+     74
+    ],
+    [
+     "clr",
      62,
-     -2,
+     48,
+     10,
+     14
+    ],
+    [
+     "px",
+     "37-38: 71=."
+    ],
+    [
+     "rows",
+     "47 58 ..OOOOOOO.....;48 58 .OGGLLGGgO....;49 58 OGLLLGGgggO...;50 58 OGLGGGgggkkO..;51 58 OGGGGgggkkkO..;52 58 OGGgggggkkkO..;53 58 .OGgggggkkkO..;54 58 .OGGggggkkkO..;55 58 .OGGgggkkkO...;56 58 ..OGGggkkkO...;57 58 ..OGLggkkkO...;58 58 ..OGLgggkkO...;59 58 ..OGLgggkkkO..;60 58 ..OGGgggkkkO..;61 58 ..OkGGggkkkO..;62 58 ...OGGgggkkO..;63 58 ...OGLgggkkO..;64 58 ...OGLgggkkO..;65 58 ...OGLgggkkO..;66 58 ...OGGgggkkO..;67 58 ...OGGgggkO...;68 58 ...OGGgggkO..."
+    ],
+    [
+     "rows",
+     "69 58 ..OOgGGggkOO..;70 58 .OwGGgGGggkkO.;71 58 .OvGgggggkkkO.;72 58 .OOGOggOgkOkO.;73 58 ..OgO.OgO.OkO.;74 58 ..OgO.OgO.OvO.;75 58 ..OvO.OwO..O..;76 58 ..OwO..O......;77 58 ...O.........."
+    ],
+    [
+     "under",
+     "94 28 .OOOOOOOOOO."
+    ],
+    [
+     "cp",
+     49,
+     88,
+     13,
+     6,
+     4,
      0
+    ],
+    [
+     "rows",
+     "88 79 ..v....;89 79 ...v...;90 79 ..v.v.."
     ],
     [
      "map",
      0,
      0,
      96,
-     70,
+     96,
      {
       "7": "4",
       "6": "3",
       "5": "3",
-      "4": "3",
-      "3": "1"
-     }
-    ],
-    [
-     "px",
-     "61: 5=. 6-7=O 24=O 58-59=O"
-    ]
-   ],
-   [
-    [
-     "mv",
-     0,
-     0,
-     96,
-     79,
-     0,
-     11
-    ],
-    [
-     "mv",
-     2,
-     0,
-     94,
-     65,
-     -2,
-     0
-    ],
-    [
-     "map",
-     0,
-     0,
-     96,
-     75,
-     {
-      "7": "3",
-      "6": "1",
-      "5": "1",
       "4": "1",
       "3": "1"
      }
     ],
     [
-     "px",
-     "64: 5=. 6-7=O 24=O 58-59=O; 89: 33-35=O 58-59=O"
+     "rows",
+     "48 12 O; 48 13 O; 48 68 O; 48 69 O; 48 70 O; 73 63 O; 73 67 O; 87 61 O; 88 81 O; 89 82 O; 90 81 O; 90 83 O; 94 14 O; 94 15 O; 94 39 O; 94 48 O; 94 49 O; 94 50 O; 94 51 O; 94 52 O; 94 53 O"
+    ],
+    [
+     "rows",
+     "56 60 G; 72 59 _; 94 29 ____"
     ]
    ]
   ]
