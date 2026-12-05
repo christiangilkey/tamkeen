@@ -1174,7 +1174,8 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
       if (!out.big) out.main = (place) => reveal(lootHost, lucky, { ...place, also: xp });
     } else if (lucky && lucky.shielded) out.main = note("icon/streak_shield", t("Streak shield used"), t("{0} in a row kept", lucky.streak), "#4fd17a");
     else if (lucky && lucky.why === "wrong" && lucky.lost >= STREAK_STEPS[0][0]) out.main = note("icon/combo", t("Run ended"), t("{0} in a row", lucky.lost), "#aab4c3");
-    else if (lucky && lucky.why === "fast") out.main = note("icon/clock", t("Too fast"), t("No roll for that one"), "#aab4c3");
+    // (said on the next card, so it names the card it is about: the owner's pick, "Review 2B")
+    else if (lucky && lucky.why === "fast") out.main = note("icon/clock", t("Last card"), t("Too fast: no roll"), "#aab4c3");
     else if (lucky && lucky.why === "spent") out.main = note("icon/clock", t("Extra rolls used up"), t("More tomorrow"), "#aab4c3");
     else if (xp) out.main = (place) => notice(lootHost, { art: "icon/xp", text: xp, colour: "#aab4c3", hold: 1200, ...place, small: true });
     if (remembered) {

@@ -58,7 +58,9 @@ export const BOSS_TIER = LEGENDARY;     // what a boss word pays at least
 export const BOSS_DAY = 5;              // boss words beaten in a day that pay their floor (after that, a full roll)
 export const EXTRA_DAY = 150;           // extra rolls a day; after that an extra answer rolls nothing
 export const FAST_MS = 1200;            // a right answer quicker than this doesn't roll
-export const FAST_MS_BY = { cards: 1500 }; // its own floor for a source (a card is read, turned and checked); a mini-game may set its own
+export const FAST_MS_BY = { cards: 1000 }; // its own floor for a source; a mini-game may set its own. Cards: 1 s, the owner's
+                                           // pick (2026-12-04, "Review 1B"): a word known at once still rolls, a tapper
+                                           // must slow to a card every 1.3 s (flat out the reviewer takes one every 0.75 s)
 export const BONUS_MAX = 3;             // the most a caller's own luck factor may multiply by
 const MISS_KEPT = 400;                  // words whose misses are remembered (bosses are kept first)
 const ROLLED_KEPT = 1500;               // words remembered as rolled today

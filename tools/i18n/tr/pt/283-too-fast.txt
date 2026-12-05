@@ -1,0 +1,4 @@
+# "Too fast" for flashcards: the 1-second floor's rules line and the badge that names the last card (pages/review.js, game/luck.js).
+5dd70799	Uma resposta dada em menos de um segundo não dá direito a sorteio, então passar os cartões correndo não rende nada.
+80b50f3d	Cartão anterior
+1933be09	Rápido demais: sem sorteio

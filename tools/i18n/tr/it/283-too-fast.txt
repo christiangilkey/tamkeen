@@ -1,0 +1,4 @@
+# "Too fast" for flashcards: the 1-second floor's rules line and the badge that names the last card (pages/review.js, game/luck.js).
+5dd70799	Una risposta data in meno di un secondo non dà diritto a un'estrazione, quindi scorrere le carte in fretta non fa guadagnare niente.
+80b50f3d	Carta precedente
+1933be09	Troppo veloce: niente estrazione

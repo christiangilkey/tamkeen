@@ -26890,6 +26890,16 @@
   "f": "web/js/game/luck.js"
  },
  {
+  "id": "5dd70799",
+  "k": "An answer given in under a second doesn't roll, so tapping through cards earns nothing.",
+  "f": "web/js/game/luck.js"
+ },
+ {
+  "id": "a29e3abb",
+  "k": "An answer given in under {0} seconds doesn't roll, so tapping through cards earns nothing.",
+  "f": "web/js/game/luck.js"
+ },
+ {
   "id": "b69f5a3a",
   "k": "Every card you remember rolls once for a reward. The rarer it is, the longer it takes to show.",
   "f": "web/js/game/luck.js"
@@ -26922,11 +26932,6 @@
  {
   "id": "c7c416bd",
   "k": "Luck is never overdue for long: {0} or better comes within {1} more rolls, and {2} or better within {3}.",
-  "f": "web/js/game/luck.js"
- },
- {
-  "id": "a29e3abb",
-  "k": "An answer given in under {0} seconds doesn't roll, so tapping through cards earns nothing.",
   "f": "web/js/game/luck.js"
  },
  {
@@ -33890,13 +33895,13 @@
   "f": "web/js/pages/review.js"
  },
  {
-  "id": "d7822c63",
-  "k": "Too fast",
+  "id": "80b50f3d",
+  "k": "Last card",
   "f": "web/js/pages/review.js"
  },
  {
-  "id": "7cc97348",
-  "k": "No roll for that one",
+  "id": "1933be09",
+  "k": "Too fast: no roll",
   "f": "web/js/pages/review.js"
  },
  {

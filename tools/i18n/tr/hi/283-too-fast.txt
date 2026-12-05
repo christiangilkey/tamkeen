@@ -1,0 +1,4 @@
+# "Too fast" for flashcards: the 1-second floor's rules line and the badge that names the last card (pages/review.js, game/luck.js).
+5dd70799	एक सेकंड से कम में दिए गए जवाब पर ड्रॉ नहीं निकलता, इसलिए कार्डों पर बस टैप करते जाने से कुछ नहीं मिलता।
+80b50f3d	पिछला कार्ड
+1933be09	बहुत तेज़: कोई ड्रॉ नहीं

@@ -1,0 +1,4 @@
+# "Too fast" for flashcards: the 1-second floor's rules line and the badge that names the last card (pages/review.js, game/luck.js).
+5dd70799	不到一秒就作答不会抽奖，所以飞快地点过卡片什么也得不到。
+80b50f3d	上一张卡
+1933be09	太快了：不抽奖

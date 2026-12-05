@@ -8639,7 +8639,7 @@ built on loot.js), (3) farming, (4) racing. His design, as built (every number i
   short hash of the uid, at most 400 words). Right, it rolls at least a Legendary (`BOSS_TIER`), for 5 bosses a day
   (`BOSS_DAY`; the rest stay bosses for tomorrow).
 - **No pay for tapping**: a right answer under `FAST_MS` 1.2 s doesn't roll and doesn't move the streak; flashcards use
-  1.5 s (`FAST_MS_BY.cards`; a mini-game sets its own). A word rolls in full once a day.
+  1 s (`FAST_MS_BY.cards`, the owner's pick 2026-12-04, was 1.5 s; a mini-game sets its own). A word rolls in full once a day.
 - **Rewards** (`REWARDS`, one list of weighted choices per tier): glow as minutes of the garden's output (1, 3, 10, 30,
   180, 720; never under a floor of 1, 3, 10, 30, 150, 600), so building the garden makes every roll worth more; food
   (often the creature's favourite); Streak shields; gems (1 at a Legendary one time in eight, 1 or 2 at a Mythic, 5 as an
@@ -8895,11 +8895,13 @@ the last answer's chip "TOO FAST / No roll for that one".
   owner asked on 2026-11-25. (4) a box that holds the countdown must be on screen (`getClientRects().length`), not
   merely somewhere in the page.
 - **Measured for the open decision:** blind tapping as fast as the reviewer takes it gives a card clock of 0.44 s
-  (the turn's animation is the only wait) and a card every 0.75 s. The floor is 1.5 s for cards (loot.js
-  `FAST_MS_BY.cards`); a quick honest answer is about 1.0 to 1.5 s. Whether to lower the floor is with the owner as a
-  decision picture (review-timer-fix/ in the main chat's notes folder); nothing about the floor is changed here.
+  (the turn's animation is the only wait) and a card every 0.75 s. The floor for cards (loot.js
+  `FAST_MS_BY.cards`) was 1.5 s; a quick honest answer is about 1.0 to 1.5 s. **The owner chose 1 s (2026-12-04,
+  "Review 1B", picture in review-timer-fix/ in the main chat's notes folder):** a tapper must slow to a card every
+  1.3 s; 3 of the owner's 137 October answers were under a second. The Luck sheet says "under a second" (luck.js `fastLine`).
 - **By design, and easy to misread:** the chip about an answer shows in the NEXT card's corner for 1.7 s, so "Too
-  fast" sits on a card that has not been answered yet. Also with the owner as a picture.
+  fast" sat on a card that has not been answered yet. **The owner chose 2B (2026-12-04):** same corner, words that
+  point back: "LAST CARD" over "Too fast: no roll" (pages/review.js `chipsFor`; 16 languages, tr/*/283-too-fast.txt).
 - **Not done:** the phone itself was not tested (needs the owner's phone and a build). Other screens that pause on
   the same two events (fishing, live battles, the farm's lighting watch) were not looked at.
 - Tests: tests/js/cardtimer.test.mjs (3 new: `presence`, `setClocks` over a lost "shown", and review.js's wiring);

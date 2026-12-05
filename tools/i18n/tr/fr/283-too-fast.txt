@@ -1,0 +1,4 @@
+# "Too fast" for flashcards: the 1-second floor's rules line and the badge that names the last card (pages/review.js, game/luck.js).
+5dd70799	Une réponse donnée en moins d'une seconde ne donne pas de tirage : enchaîner les cartes à toute vitesse ne rapporte donc rien.
+80b50f3d	Carte précédente
+1933be09	Trop rapide : pas de tirage

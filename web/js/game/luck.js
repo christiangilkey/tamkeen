@@ -50,6 +50,9 @@ export function openLuck(game, opts = {}) {
 
   body.append(h(`<p class="info-now">You have ${L.streak} right in a row today. Your next due card rolls at luck ${times(next.luck)}.</p>`));
   if (left) body.append(h(`<p class="luck-golden">${icon("luck")} Luck charm: luck ${times(GOLDEN_LUCK)} for another ${clock(left)}.</p>`));
+  // (1 s for cards since 2026-12-04: said as "a second", which reads better than "1 seconds")
+  const fastLine = FAST_MS_BY.cards === 1000 ? "An answer given in under a second doesn't roll, so tapping through cards earns nothing."
+    : `An answer given in under ${FAST_MS_BY.cards / 1000} seconds doesn't roll, so tapping through cards earns nothing.`;
   const steps = STREAK_STEPS.map(([n, x]) => `${n} ${times(x)}`).join(", ");
   body.append(h(`<div><strong>How it works</strong><ul class="info-list">
     <li>Every card you remember rolls once for a reward. The rarer it is, the longer it takes to show.</li>
@@ -59,7 +62,7 @@ export function openLuck(game, opts = {}) {
     <li>Boss words: a word you have missed on ${BOSS_MISSES} different days turns gold. Remember it and it pays at least ${TIERS[BOSS_TIER].name}. Waiting now: ${bosses}.</li>
     <li>Luck charm: now and then a roll starts ${Math.round(GOLDEN_MS / 60000)} minutes of luck ${times(GOLDEN_LUCK)}.</li>
     <li>Luck is never overdue for long: ${TIERS[PITY[1].tier].name} or better comes within ${pity.epic} more rolls, and ${TIERS[PITY[0].tier].name} or better within ${pity.legendary}.</li>
-    <li>An answer given in under ${FAST_MS_BY.cards / 1000} seconds doesn't roll, so tapping through cards earns nothing.</li>
+    <li>${fastLine}</li>
     <li>Rolls only come from studying. They are never sold.</li>
   </ul></div>`));
 

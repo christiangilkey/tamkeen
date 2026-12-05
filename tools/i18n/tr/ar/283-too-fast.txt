@@ -1,0 +1,4 @@
+# "Too fast" for flashcards: the 1-second floor's rules line and the badge that names the last card (pages/review.js, game/luck.js).
+5dd70799	الإجابة التي تأتي في أقل من ثانية لا تمنح رمية حظ، فتقليب البطاقات بضغطات سريعة لا يكسبك شيئًا.
+80b50f3d	البطاقة السابقة
+1933be09	أسرع من اللازم: لا رمية حظ

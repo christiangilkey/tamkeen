@@ -1,0 +1,4 @@
+# "Too fast" for flashcards: the 1-second floor's rules line and the badge that names the last card (pages/review.js, game/luck.js).
+5dd70799	Eine Antwort in unter einer Sekunde würfelt nicht. Sich schnell durch die Karten zu tippen bringt also nichts.
+80b50f3d	Vorige Karte
+1933be09	Zu schnell: kein Wurf

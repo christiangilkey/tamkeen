@@ -184,8 +184,8 @@ test("an answer given too fast doesn't roll and doesn't move the streak; a sourc
   assert.deepEqual([r.rolled, r.why, r.streak], [false, "fast", 1]);
   assert.equal(lootState(s).rolls, 1);
   assert.equal(rollAnswer(s, right({ uid: "b", ms: FAST_MS, source: "pond" }), always(0.5), NOW).rolled, true);
-  // A flashcard is read, turned and checked: its floor is higher.
-  assert.ok(FAST_MS_BY.cards > FAST_MS);
+  // A flashcard has its own floor: 1 second (the owner's pick, 2026-12-04).
+  assert.equal(FAST_MS_BY.cards, 1000);
   assert.equal(rollAnswer(s, right({ uid: "c", ms: FAST_MS_BY.cards - 1 }), always(0.5), NOW).why, "fast");
   assert.equal(rollAnswer(s, right({ uid: "c", ms: FAST_MS_BY.cards }), always(0.5), NOW).rolled, true);
   assert.equal(rollAnswer(s, right({ uid: "d", ms: undefined }), always(0.5), NOW).rolled, true, "no time given: it rolls");

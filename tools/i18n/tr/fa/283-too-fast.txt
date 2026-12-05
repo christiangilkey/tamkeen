@@ -1,0 +1,4 @@
+# "Too fast" for flashcards: the 1-second floor's rules line and the badge that names the last card (pages/review.js, game/luck.js).
+5dd70799	پاسخی که در کمتر از یک ثانیه داده شود قرعه ندارد، پس تندتند رد کردن کارت‌ها چیزی به دست نمی‌دهد.
+80b50f3d	کارت قبلی
+1933be09	خیلی سریع بود: بدون قرعه

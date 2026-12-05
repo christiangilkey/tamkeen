@@ -1,0 +1,4 @@
+# "Too fast" for flashcards: the 1-second floor's rules line and the badge that names the last card (pages/review.js, game/luck.js).
+5dd70799	Walang bunot ang sagot na ibinigay nang wala pang isang segundo, kaya walang mapapala sa mabilisang pag-tap sa mga card.
+80b50f3d	Nakaraang card
+1933be09	Masyadong mabilis: walang bunot

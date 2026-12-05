@@ -1,0 +1,4 @@
+# "Too fast" for flashcards: the 1-second floor's rules line and the badge that names the last card (pages/review.js, game/luck.js).
+5dd70799	Ответ быстрее чем за секунду не даёт броска, так что просто пролистывать карточки бесполезно.
+80b50f3d	Прошлая карточка
+1933be09	Слишком быстро: броска нет

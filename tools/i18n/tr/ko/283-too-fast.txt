@@ -1,0 +1,4 @@
+# "Too fast" for flashcards: the 1-second floor's rules line and the badge that names the last card (pages/review.js, game/luck.js).
+5dd70799	1초도 안 돼서 답하면 뽑기를 하지 않아요. 그래서 카드를 빠르게 넘기기만 하면 아무것도 얻지 못해요.
+80b50f3d	이전 카드
+1933be09	너무 빨라요: 뽑기 없음
