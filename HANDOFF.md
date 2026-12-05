@@ -12369,23 +12369,26 @@ gives it every week) and the other three are out of raids; 19 "A but scarier" (a
 himself. Waiting for: 8-17, 29 (the drawing), 30-33 (the new bosses' moves, which weeks), 34-35 (where patches and
 stones go; built as my picks A).
 
-**2026-12-04 (pictures 45, 47):** the Word Jar, the Hush and the Snuffer are gone. In their place are **all six
-mythology bosses** ("47, all 6 with new sprites"), taking turns with The Forgetting in `RAID_TURNS`:
+**2026-12-04 (pictures 45, 47):** the Word Jar, the Hush and the Snuffer are gone. The owner first took **all six
+mythology bosses** ("47, all 6 with new sprites"). Later that day he cut two ("ghoul and teh bird one rukha are cut").
+That leaves four, taking turns with The Forgetting in `RAID_TURNS`:
 
 | Boss | Element | Moves (the last one is the rage move under half health) |
 |---|---|---|
 | marid | spark | the Word Jar's moves; Lid Slam became Stopper Slam |
 | ifrit | ember | the Snuffer's moves |
-| rukh | grove | the Hush's moves; Moth Dust became Feather Fall |
 | silat | grove | new: Thorn Lash, Bramble Snare, Borrowed Voice, Thicket Ring |
-| ghul | stone | new: Long Reach, Mirage, Hyena Leap, Desert Howl |
 | nasnas | dusk | new: Hop Crash, Half Shadow, Wisp Chase, Split Fog |
 
-- All six are `ready: false` until their art is in `web/game-art/boss/`. Until then The Forgetting takes their weeks.
-- The art is in `game/art-src/boss/*_v4` and `forgetting_v5`. The owner is editing those files himself in Aseprite: don't touch them while he has them open. The Ghul, Nasnas and Ifrit still need remaking.
-- 45 A (small raids softened): `SMALL_SHARE` makes each share 0.85 of full health with 2 players and 0.92 with 3, on top of `bossGap`'s slower attacks.
-- `tools/raid-sim.mjs`, 30 runs: every boss is won 19-30 times in 30 at 2, 4 and 8 players. The Ghul's attack and the Si'lat's attack were lowered to get there.
-- `v23-raid-live.sql` now lists the seven bosses. If it was run before, it fixes the table's check itself.
+- The Ghul and Rukh art files stay in `game/art-src/boss/`, unused.
+- **Art status:**
+  - The owner approved the Marid, the Si'lat and The Forgetting, including his own edits.
+  - `marid_v4.aseprite` and `forgetting_v5.aseprite` hold his edits; their `plans/*.txt` are from before them.
+  - The Ifrit needs a total redesign, in a new file. Don't open `ifrit_v4`.
+  - The Nasnas is his to finish: don't touch `nasnas_v4`.
+- All four are `ready: false` until their art is in `web/game-art/boss/`. Until then The Forgetting takes their weeks.
+- 45 A (small raids softened): `SMALL_SHARE` makes each share 0.85 of full health with 2 players and 0.92 with 3, on top of `bossGap`'s slower attacks. `tools/raid-sim.mjs`, 30 runs: each of the five is won 19-30 times in 30 with 2, 4 and 8 players.
+- `v23-raid-live.sql` lists the five bosses. If it was run before, it fixes the table's check itself.
 - **The new names aren't translated yet**: run the i18n extract (in a clean copy) at the next release.
 - **The puzzles** (`crowdbattle.js`, numbers in `raid.js`): "Find the meaning" about every 40 s (not while shielded):
   four patches in a square round each player carry their own word's four meanings (`patchLabels`; the host only knows

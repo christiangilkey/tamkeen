@@ -8,12 +8,12 @@ import { BOSSES, MOVES, SHOP_MOVES } from "../../web/js/game/data.js";
 import { GIFT_MOVES } from "../../web/js/game/gifts.js";
 import { cleanTeam, isMove } from "../../web/js/game/remote.js";
 
-test("The Forgetting and the six mythology bosses take turns, each with four moves of its own (pictures 33 A, 47)", () => {
+test("The Forgetting and the four mythology bosses kept take turns, each with four moves of its own (pictures 33 A, 47)", () => {
   assert.deepEqual(Object.keys(R.RAID_BOSSES), R.RAID_TURNS, "they take turns in this order (picture 33 A)");
   for (const id of Object.keys(R.RAID_BOSSES)) assert.ok(R.raidBossName(id), `${id} has a name`);
-  assert.deepEqual(R.RAID_TURNS, ["forgetting", "marid", "ifrit", "rukh", "silat", "ghul", "nasnas"], "the owner's six (picture 47: \"all 6\") after The Forgetting");
+  assert.deepEqual(R.RAID_TURNS, ["forgetting", "marid", "ifrit", "silat", "nasnas"], "picture 47's six less the Ghul and the Rukh (cut 2026-12-04), after The Forgetting");
   assert.deepEqual(Object.entries(R.RAID_BOSSES).filter(([, b]) => b.ready).map(([id]) => id), ["forgetting"], "only The Forgetting's art is in the game so far");
-  assert.deepEqual([R.RAID_BOSSES.marid.element, R.RAID_BOSSES.ifrit.element, R.RAID_BOSSES.rukh.element], ["spark", "ember", "grove"], "the old three's elements (picture 47)");
+  assert.deepEqual([R.RAID_BOSSES.marid.element, R.RAID_BOSSES.ifrit.element], ["spark", "ember"], "the Word Jar's and the Snuffer's elements (picture 47)");
   assert.equal(R.RAID_BOSSES.forgetting.element, "dusk", "always dusk (the owner's pick)");
   assert.deepEqual([...R.RAID_BOSSES.forgetting.moves, R.RAID_BOSSES.forgetting.rage], ["babble_wave", "garble_rain", "fog_bank", "oblivion"]);
   for (const d of ["2026-12-01", "2027-03-15", "2027-08-30"]) assert.equal(R.raidBossFor(new Date(d)), "forgetting");
@@ -22,7 +22,7 @@ test("The Forgetting and the six mythology bosses take turns, each with four mov
     for (const b of Object.values(R.RAID_BOSSES)) b.ready = true;
     const n = R.RAID_TURNS.length;
     const seen = Array.from({ length: n + 1 }, (_, k) => R.raidBossFor(new Date(Date.UTC(2027, 0, 4 + 7 * k))));
-    assert.deepEqual(new Set(seen.slice(0, n)).size, n, "seven weeks, seven bosses");
+    assert.deepEqual(new Set(seen.slice(0, n)).size, n, "five weeks, five bosses");
     assert.equal(seen[n], seen[0], "then round again");
   } finally { for (const [id, r] of Object.entries(saved)) R.RAID_BOSSES[id].ready = r; }
   for (const [id, b] of Object.entries(R.RAID_BOSSES)) {
