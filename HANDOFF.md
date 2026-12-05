@@ -12484,8 +12484,24 @@ for later button". His answers to 43 decision pictures are in the side-session n
   `ranked-class-<match>`), questions from the battle words (`classwords.battleWords`), no rating (rules.js), usual XP
   (17 A); guests and students without a hatched creature pick three of the six first creatures, grown to the
   opponent's team (`STARTERS`, 27-33). Tests: `tests/js/classwords.test.mjs`.
-- **Open choice** (sent as a decision picture): a teacher's own audio/video file can't be dropped into the editor
-  (there is no media hosting); today it goes in through Content first, then "From my library", as words.
+- **A teacher's own audio or video, through their Google Drive** (owner 2026-12-04: 44 A "via Google Drive, not
+  Supabase", 45 A drive.file, 46 A anyone with the link, hidden in the app; behind `class_start`). It still goes in
+  through Content first, then "From my library" (a file dropped on the editor says so). Adding one of my own files
+  ("My videos" / "My audio", `classwords.ownRecording`) also calls `POST /class/media` {episode_id}: the computer's
+  `app/classmedia.py`, the phone's and web app's `mobile/src/js/classmedia.js` (backend.js route). It puts a copy in
+  **"Tamkeen class files"** in the teacher's *My Drive* (the app folder can't be shared: Google's rule), from this
+  computer or copied inside Drive (down and up again if Drive refuses that copy), and opens it to anyone with the
+  link (`allowFileDiscovery: false`). The item keeps only `drive` (the copy's id) and `mime` (dliweeks.js
+  `cleanPostItem`); no link is ever shown. Removing the item calls `POST /class/media/stop` {drive}: the link
+  sharing goes (`permissions/anyoneWithLink`); the copy stays in the teacher's Drive. Sharing failed: the item goes
+  in with its words only, and says why. **Permission**: Google's `drive.file` (`oauth.FILES_SCOPE`, drive.js
+  `FILES_SCOPE`, Android `files`, iPhone `filesScope`), asked the first time, like Google Calendar: the computer opens
+  the browser and says to press Add again; the web app hops to Google and says so on return (`then.files`).
+  **Needs from the owner first** (main chat sends the steps): add drive.file to the OAuth consent screen. Until then
+  Google may refuse it. **Not built: 47** (how students play it), waiting for his answer; until then students see
+  such an item exactly as before (its words), and the id lies unused. When 47 is built, note that these items are
+  kind `text`, which v24 opens at "viewable" (`dli_stage_file_open`): playable recordings should then follow the
+  audio rules (shape only before review). Tests: `tests/test_classmedia.py`, `tests/js/classwords.test.mjs`.
 - **v24 is applied**: the owner ran it and its self-test (run folder 29 and 30) on the live database on 2026-12-04
   (the self-test's ok/bad line wasn't reported).
 - **Not checked live**: the Class part needs a signed-in account, so it was checked by the tests

@@ -1,0 +1,5 @@
+# A teacher's own recording shared with a class through their Google Drive (web/js/components/classeditor.js, app/classmedia.py)
+b7a56e57 เพิ่มแล้วโดยไม่มีไฟล์เสียง: {0}
+24680dc3 อนุญาตให้ Tamkeen แชร์ไฟล์ในหน้าต่างเบราว์เซอร์ที่เปิดขึ้น แล้วกด เพิ่ม อีกครั้ง
+1a879f00 อนุญาตให้ Tamkeen แชร์ไฟล์ในหน้าต่างเบราว์เซอร์ที่เปิดขึ้น แล้วลบอีกครั้ง
+49e44823 ลบแล้ว ไฟล์เสียงยังแชร์ด้วยลิงก์อยู่ใน Google ไดรฟ์ของคุณ: {0}

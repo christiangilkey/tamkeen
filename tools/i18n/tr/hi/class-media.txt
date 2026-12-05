@@ -1,0 +1,5 @@
+# A teacher's own recording shared with a class through their Google Drive (web/js/components/classeditor.js, app/classmedia.py)
+b7a56e57 इसकी रिकॉर्डिंग के बिना जोड़ा गया: {0}
+24680dc3 खुली ब्राउज़र विंडो में Tamkeen को फ़ाइलें साझा करने की अनुमति दें, फिर से जोड़ें दबाएँ।
+1a879f00 खुली ब्राउज़र विंडो में Tamkeen को फ़ाइलें साझा करने की अनुमति दें, फिर इसे दोबारा हटाएँ।
+49e44823 हटा दिया गया। इसकी रिकॉर्डिंग अब भी आपकी Google Drive में लिंक से साझा है: {0}

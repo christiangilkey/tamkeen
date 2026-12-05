@@ -1,4 +1,5 @@
-"""Minimal Google Drive v3 client for the hidden appDataFolder."""
+"""Minimal Google Drive v3 client for the hidden appDataFolder (and, for a teacher's file shared with a
+class, one folder of My Drive that Tamkeen makes: app/classmedia.py)."""
 
 from __future__ import annotations
 
@@ -13,6 +14,7 @@ import httpx
 API = "https://www.googleapis.com/drive/v3"
 UPLOAD = "https://www.googleapis.com/upload/drive/v3"
 FIELDS = "id,name,size,modifiedTime,md5Checksum"
+FOLDER_MIME = "application/vnd.google-apps.folder"
 
 
 class DriveError(RuntimeError):
@@ -153,3 +155,37 @@ class GoogleDrive:
 
     def delete(self, file_id: str) -> None:
         self._request("DELETE", f"{API}/files/{file_id}")
+
+    # ---- outside the app folder: a teacher's file shared with a class (app/classmedia.py) ----
+    # These need Google's drive.file permission (only the files Tamkeen itself makes in My Drive).
+
+    def folder(self, name: str) -> str:
+        """The id of the folder `name` in My Drive that Tamkeen made, made now if there is none."""
+        q = f"name = '{name}' and mimeType = '{FOLDER_MIME}' and trashed = false and 'root' in parents"
+        found = self._request("GET", f"{API}/files", params={"q": q, "spaces": "drive", "fields": "files(id)", "pageSize": 1}).json()
+        if found.get("files"):
+            return str(found["files"][0]["id"])
+        made = self._request("POST", f"{API}/files", params={"fields": "id"}, json={"name": name, "mimeType": FOLDER_MIME})
+        return str(made.json()["id"])
+
+    def upload_into(self, parent: str, name: str, path: Path, mime: str) -> dict[str, Any]:
+        """Upload a file from this computer into a folder of My Drive."""
+        return self._upload_resumable({"name": name, "parents": [parent]}, path, mime, None)
+
+    def copy_into(self, file_id: str, parent: str, name: str) -> dict[str, Any]:
+        """Copy a file (one in the app folder too) into a folder of My Drive."""
+        return self._request("POST", f"{API}/files/{file_id}/copy", params={"fields": FIELDS},
+                             json={"name": name, "parents": [parent]}).json()
+
+    def share_with_link(self, file_id: str) -> None:
+        """Anyone with the link may open it (it isn't listed or searchable anywhere)."""
+        self._request("POST", f"{API}/files/{file_id}/permissions", params={"fields": "id"},
+                      json={"role": "reader", "type": "anyone", "allowFileDiscovery": False})
+
+    def stop_link(self, file_id: str) -> None:
+        """Take the link sharing back. Already gone (or the file deleted): nothing to do."""
+        try:
+            self._request("DELETE", f"{API}/files/{file_id}/permissions/anyoneWithLink")
+        except DriveError as exc:
+            if "error 404" not in str(exc):
+                raise

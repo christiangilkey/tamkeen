@@ -753,6 +753,17 @@ const routes = [
     const { sendReviewEvent } = await import("./googlecalendar.js");
     try { return await sendReviewEvent(body || {}); } catch (e) { throw new ApiError(e.message); }
   }],
+  // A teacher's own recording, shared with a class through their Google Drive (classmedia.js; the computer's is
+  // app/classmedia.py), and its link taken back when its class item is removed.
+  ["POST", /^\/class\/media$/, async (m, q, body) => {
+    const ep = episodeOf(String((body || {}).episode_id || ""));
+    const { shareEpisode } = await import("./classmedia.js");
+    try { return await shareEpisode(ep, ep ? (feedOf(ep.feed_uid) || {}).url || "" : ""); } catch (e) { throw new ApiError(e.message); }
+  }],
+  ["POST", /^\/class\/media\/stop$/, async (m, q, body) => {
+    const { stopSharing } = await import("./classmedia.js");
+    try { return await stopSharing(String((body || {}).drive || "")); } catch (e) { throw new ApiError(e.message); }
+  }],
   ["POST", /^\/open-onyx$/, async (m, q, body) => {
     const { openOnyx } = await import("./googletasks.js");
     try { return openOnyx((body || {}).url); } catch (e) { throw new ApiError(e.message); }

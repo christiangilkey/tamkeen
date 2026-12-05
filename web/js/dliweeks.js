@@ -286,6 +286,12 @@ export function cleanPostItem(raw) {
   for (const k of ["feed_url", "audio_url"]) if (link(raw[k])) out[k] = link(raw[k]);
   for (const k of ["guid", "source"]) if (raw[k]) out[k] = text(raw[k], 200);
   if (uuid(raw.glossary)) out.glossary = uuid(raw.glossary); // (a word folder of the class shown above it: 40 B)
+  // A teacher's own recording, shared through their Google Drive (class_start, 44 A via Drive): the copy's Drive id
+  // and its type. Never shown as a link (46 A).
+  if (/^[A-Za-z0-9_-]{10,200}$/.test(String(raw.drive ?? "")) && /^(audio|video)\/[A-Za-z0-9.+-]{1,60}$/.test(String(raw.mime ?? ""))) {
+    out.drive = String(raw.drive);
+    out.mime = String(raw.mime);
+  }
   return out;
 }
 /** A class's posts, newest first: [{ id, item, path, sender, mine, created_at }]. */

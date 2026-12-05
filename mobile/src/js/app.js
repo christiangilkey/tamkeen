@@ -34,7 +34,7 @@ import { addUploadedVideo, checkFeeds, fillLanguages, handle, wordLang } from ".
 import { keepDeviceChoice, onJob, resumeLocal } from "./transcribe-service.js";
 import { onReels } from "./reels-phone.js";
 import { anki, onAnki, requestAnkiSync } from "./anki-phone.js";
-import { CALENDAR_SCOPE, DRIVE_SCOPE, RECONNECT_EVENT, TASKS_SCOPE, accessToken, drive, signIn, useWebToken, webPassLeft } from "./drive.js";
+import { CALENDAR_SCOPE, DRIVE_SCOPE, FILES_SCOPE, RECONNECT_EVENT, TASKS_SCOPE, accessToken, drive, signIn, useWebToken, webPassLeft } from "./drive.js";
 import { mountLanguageSwitch, withLearningList } from "./components/langswitch.js";
 import { loadParked, maybeRestore, parked } from "./reset.js";
 import { App, AppBadge, AppUpdater, Filesystem, GoogleDriveAuth, NativeHttp, Share, TamkeenClipboard, TamkeenSpeech, GOOGLE_WEB_CLIENT_ID, finalUrl, isIOS, isNative, isWeb, webFetch } from "./native.js";
@@ -306,14 +306,15 @@ function randomHex(n) {
 /** Go to Google's sign-in page, which sends the learner straight back here (finishWebSignIn).
  *  `quiet`: a renewal that shows nothing (Google answers at once, or says it needs a tap); `renew`: the
  *  "Reconnect Google" button; `tasks`: Google Tasks too, then sending `then.tasks`; `calendar`: Google
- *  Calendar too, then adding `then.calendar` ({task, time}). Resolves false when a quiet one didn't go
+ *  Calendar too, then adding `then.calendar` ({task, time}); `files`: the files Tamkeen makes in My Drive too
+ *  (a teacher's recording shared with a class: classmedia.js). Resolves false when a quiet one didn't go
  *  (storage switched off: the way back couldn't be checked). */
-export async function goToGoogleSignIn({ quiet = false, renew = false, tasks = false, calendar = false, then = null } = {}) {
+export async function goToGoogleSignIn({ quiet = false, renew = false, tasks = false, calendar = false, files = false, then = null } = {}) {
   const nonce = randomHex(16);
   const state = randomHex(16);
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(nonce));
   const hashed = Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("");
-  const trip = JSON.stringify({ nonce, state, back: location.hash || "#/", quiet, renew: renew || tasks || calendar, then, at: Date.now() });
+  const trip = JSON.stringify({ nonce, state, back: location.hash || "#/", quiet, renew: renew || tasks || calendar || files, then, at: Date.now() });
   try {
     sessionStorage.setItem(WEB_SIGNIN_KEY, trip);
     if (quiet) localStorage.setItem(QUIET_TRY_KEY, String(Date.now()));
@@ -324,7 +325,7 @@ export async function goToGoogleSignIn({ quiet = false, renew = false, tasks = f
   try { localStorage.setItem(WEB_SIGNIN_KEY, trip); } catch { /* storage off */ }
   const q = new URLSearchParams({
     client_id: GOOGLE_WEB_CLIENT_ID, response_type: "id_token token",
-    scope: `openid email ${DRIVE_SCOPE}${tasks ? ` ${TASKS_SCOPE}` : ""}${calendar ? ` ${CALENDAR_SCOPE}` : ""}`,
+    scope: `openid email ${DRIVE_SCOPE}${tasks ? ` ${TASKS_SCOPE}` : ""}${calendar ? ` ${CALENDAR_SCOPE}` : ""}${files ? ` ${FILES_SCOPE}` : ""}`,
     include_granted_scopes: "true", redirect_uri: location.origin + location.pathname, nonce: hashed, state,
   });
   // Already signed in: the same account again, without choosing (a quick hop to Google and back once
@@ -516,7 +517,7 @@ async function finishWebSignIn() {
       history.replaceState(null, "", location.pathname + location.search + "#/");
       await saveSettings({ welcome_seen: true }); // (after Reset Tamkeen this brings the library back and reloads)
     }
-  } else if (kept.renew && driveOk && !(kept.then && (kept.then.tasks || kept.then.calendar))) toast("Reconnected to Google.");
+  } else if (kept.renew && driveOk && !(kept.then && (kept.then.tasks || kept.then.calendar || kept.then.files))) toast("Reconnected to Google.");
   if (!driveOk && !quiet) toast("Syncing needs Tamkeen's private Drive folder: sign in again and leave that box ticked.", { error: true });
   if (kept.then && kept.then.tasks) {
     // "Send to Google Tasks", sent now that Google has allowed it (googletasks.js).
@@ -538,6 +539,11 @@ async function finishWebSignIn() {
       import("./review/sendtask.js").then((m) => m.sendReviewEvent(task, time))
         .catch((e) => toast(e.message || "Couldn't add the review to Google Calendar.", { error: true }));
     }
+  }
+  if (kept.then && kept.then.files) {
+    // A teacher sharing their own recording with a class (classmedia.js): allowed now, so Add works.
+    if (driveOk && granted.includes(FILES_SCOPE)) toast("Sharing is allowed. Press Add again to share the recording with the class.", { timeout: 8000 });
+    else toast("Sharing in Google Drive wasn't allowed, so the recording can't go to the class.", { error: true });
   }
   if (!renewing) {
     emit("feeds", { refreshed: true });

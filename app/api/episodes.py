@@ -223,6 +223,48 @@ def review_event(body: ReviewEventIn, request: Request) -> dict[str, Any]:
         raise HTTPException(400, str(exc)) from exc
 
 
+class ClassMediaIn(BaseModel):
+    episode_id: int = Field(ge=1)
+
+
+class ClassMediaStopIn(BaseModel):
+    drive: str = Field(min_length=10, max_length=200, pattern=r"^[A-Za-z0-9_-]+$")
+
+
+def _class_media(run: Any, request: Request) -> dict[str, Any]:
+    """Run a classmedia step. The first time, Google is asked for permission in the browser
+    ({"needs_permission": true}); the teacher presses Add again then."""
+    from .. import classmedia
+    from ..sync import oauth
+
+    try:
+        return run(classmedia)
+    except classmedia.NeedsPermission:
+        import webbrowser
+
+        try:
+            url = oauth.begin(f"http://127.0.0.1:{request.url.port}/api/sync/callback", files=True)
+        except oauth.AuthError as exc:
+            raise HTTPException(400, str(exc)) from exc
+        webbrowser.open(url)
+        return {"needs_permission": True}
+    except (classmedia.ShareError, oauth.AuthError) as exc:
+        raise HTTPException(400, str(exc)) from exc
+
+
+@router.post("/class/media")
+def class_media_share(body: ClassMediaIn, request: Request) -> dict[str, Any]:
+    """A teacher's own recording, shared with a class through their Google Drive (app/classmedia.py):
+    {"drive": id, "mime": type}."""
+    return _class_media(lambda m: m.share(body.episode_id), request)
+
+
+@router.post("/class/media/stop")
+def class_media_stop(body: ClassMediaStopIn, request: Request) -> dict[str, Any]:
+    """Take back the link sharing of a teacher's recording (its class item was removed)."""
+    return _class_media(lambda m: m.stop(body.drive), request)
+
+
 class OnyxIn(BaseModel):
     url: limits.AnyUrlText  # (an onyx:// link: checked by googletasks.open_onyx)
 

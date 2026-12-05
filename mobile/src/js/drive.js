@@ -23,6 +23,8 @@ export class AuthError extends Error {}
 export const DRIVE_SCOPE = "https://www.googleapis.com/auth/drive.appdata";
 export const TASKS_SCOPE = "https://www.googleapis.com/auth/tasks"; // "Send to Google Tasks" (googletasks.js), asked for when first used
 export const CALENDAR_SCOPE = "https://www.googleapis.com/auth/calendar.events"; // "Send to Google Calendar" (googlecalendar.js), the same
+// A teacher's own recording shared with a class (classmedia.js), the same: only the files Tamkeen makes in My Drive.
+export const FILES_SCOPE = "https://www.googleapis.com/auth/drive.file";
 const WEB_TOKEN_KEY = "tk_web_drive_token";
 
 function savedWebToken() {
@@ -201,6 +203,58 @@ export const drive = {
       xhr.onerror = () => reject(new Error("Upload interrupted. Check your connection and try again."));
       xhr.send(file);
     });
+  },
+};
+
+// ---------- outside the app folder: a teacher's recording shared with a class (classmedia.js) ----------
+// These need FILES_SCOPE and are called with that pass (`pass`), not the sync's.
+const FOLDER_MIME = "application/vnd.google-apps.folder";
+async function withPass(pass, url, opts = {}) {
+  const res = await fetch(url, { ...opts, headers: { ...(opts.headers || {}), Authorization: `Bearer ${pass}` } });
+  if (!res.ok) {
+    const err = new Error(`Google Drive error ${res.status}: ${(await res.text()).slice(0, 200)}`);
+    err.status = res.status;
+    throw err;
+  }
+  return res;
+}
+export const myDrive = {
+  /** The id of the folder `name` in My Drive that Tamkeen made, made now if there is none. */
+  async folder(pass, name) {
+    const q = new URLSearchParams({ q: `name = '${name}' and mimeType = '${FOLDER_MIME}' and trashed = false and 'root' in parents`,
+                                    spaces: "drive", fields: "files(id)", pageSize: "1" });
+    const found = await (await withPass(pass, `${API}/files?${q}`)).json();
+    if (found.files && found.files.length) return String(found.files[0].id);
+    const made = await withPass(pass, `${API}/files?fields=id`, { method: "POST", body: JSON.stringify({ name, mimeType: FOLDER_MIME }),
+      headers: { "Content-Type": "application/json; charset=UTF-8" } });
+    return String((await made.json()).id);
+  },
+  /** Copy a file (one in the app folder too) into a folder of My Drive. */
+  async copyInto(pass, id, parent, name) {
+    return (await withPass(pass, `${API}/files/${encodeURIComponent(id)}/copy?fields=${FIELDS}`, { method: "POST",
+      body: JSON.stringify({ name, parents: [parent] }), headers: { "Content-Type": "application/json; charset=UTF-8" } })).json();
+  },
+  /** Upload a Blob into a folder of My Drive (resumable: a video can be big). */
+  async uploadInto(pass, parent, name, blob, mime) {
+    const start = await withPass(pass, `${UPLOAD}/files?uploadType=resumable&fields=${FIELDS}`, { method: "POST",
+      body: JSON.stringify({ name, parents: [parent] }),
+      headers: { "Content-Type": "application/json; charset=UTF-8", "X-Upload-Content-Type": mime, "X-Upload-Content-Length": String(blob.size) } });
+    const session = start.headers.get("Location");
+    if (!session) throw new Error("Google Drive didn't start the upload.");
+    const res = await fetch(session, { method: "PUT", body: blob, headers: { "Content-Type": mime } });
+    if (!res.ok) throw new Error(`Google Drive upload failed (${res.status}).`);
+    return res.json();
+  },
+  /** Anyone with the link may open it (it isn't listed or searchable anywhere). */
+  async shareWithLink(pass, id) {
+    await withPass(pass, `${API}/files/${encodeURIComponent(id)}/permissions?fields=id`, { method: "POST",
+      body: JSON.stringify({ role: "reader", type: "anyone", allowFileDiscovery: false }), headers: { "Content-Type": "application/json; charset=UTF-8" } });
+  },
+  /** Take the link sharing back. Already gone (or the file deleted): nothing to do. */
+  async stopLink(pass, id) {
+    try { await withPass(pass, `${API}/files/${encodeURIComponent(id)}/permissions/anyoneWithLink`, { method: "DELETE" }); } catch (e) {
+      if (e.status !== 404) throw e;
+    }
   },
 };
 

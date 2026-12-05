@@ -60,14 +60,16 @@ public class GoogleDriveAuthPlugin extends Plugin {
     }
 
     /** `tasks`: Google Tasks too (the Review tab's "Send to Google Tasks"); `calendar`: Google Calendar
-     *  events too ("Send to Google Calendar"). Each is asked for the first time it is used. */
-    private AuthorizationRequest request(boolean tasks, boolean calendar) {
+     *  events too ("Send to Google Calendar"); `files`: the files Tamkeen makes in My Drive (a teacher sharing
+     *  their own recording with a class, classmedia.js). Each is asked for the first time it is used. */
+    private AuthorizationRequest request(boolean tasks, boolean calendar, boolean files) {
         java.util.List<Scope> scopes = new java.util.ArrayList<>(Arrays.asList(
             new Scope("https://www.googleapis.com/auth/drive.appdata"),
             new Scope("email"),
             new Scope("openid")));
         if (tasks) scopes.add(new Scope("https://www.googleapis.com/auth/tasks"));
         if (calendar) scopes.add(new Scope("https://www.googleapis.com/auth/calendar.events"));
+        if (files) scopes.add(new Scope("https://www.googleapis.com/auth/drive.file"));
         return AuthorizationRequest.builder().setRequestedScopes(scopes).build();
     }
 
@@ -76,7 +78,8 @@ public class GoogleDriveAuthPlugin extends Plugin {
         boolean interactive = Boolean.TRUE.equals(call.getBoolean("interactive", true));
         boolean tasks = Boolean.TRUE.equals(call.getBoolean("tasks", false));
         boolean calendar = Boolean.TRUE.equals(call.getBoolean("calendar", false));
-        Identity.getAuthorizationClient(getActivity()).authorize(request(tasks, calendar))
+        boolean files = Boolean.TRUE.equals(call.getBoolean("files", false));
+        Identity.getAuthorizationClient(getActivity()).authorize(request(tasks, calendar, files))
             .addOnSuccessListener(result -> {
                 if (!result.hasResolution()) {
                     resolveWith(call, result);

@@ -5,10 +5,11 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import {
-  BATTLE_MIN_WORDS, GUEST_PICKS, MEANINGS_SHOWN, STARTERS, addSaved, battleWords, cleanCall, cleanPicks, cleanPlayer, cleanSaved,
-  cleanSavedMap, dropSaved, folderNotes, folderWords, glossaryOf, isSaved, lineAt, lineWords, markSeen, meaningsOf, roomPlayers,
-  savedWords, seedOf, shapeOf, teamGrowth, unseen,
+  BATTLE_MIN_WORDS, CLASS_MEDIA_FOLDER, GUEST_PICKS, MEANINGS_SHOWN, STARTERS, addSaved, battleWords, classMediaName, cleanCall,
+  cleanPicks, cleanPlayer, cleanSaved, cleanSavedMap, driveFileIdOk, dropSaved, folderNotes, folderWords, glossaryOf, isSaved, lineAt,
+  lineWords, markSeen, meaningsOf, ownRecording, recordingMime, roomPlayers, savedWords, seedOf, shapeOf, teamGrowth, unseen,
 } from "../../web/js/classwords.js";
+import { cleanPostItem } from "../../web/js/dliweeks.js";
 
 const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), "utf8");
 const ID = "0f8fad5b-d9cb-469f-a165-70867728950e";
@@ -171,4 +172,55 @@ test("wiring: the Class tab's new parts are behind the prototype and on every ve
   assert.ok(/persistSession:\s*false/.test(social) && /autoRefreshToken:\s*false/.test(social));
   // the dot on the Class button (18 A)
   assert.ok(read("web/js/pages/friends.js").includes('"tamkeen:class-seen"') && page.includes("tamkeen:class-seen"));
+});
+
+test("a teacher's own recording goes to the class through their Google Drive, as a hidden id (44 A via Drive, 45 A, 46 A)", () => {
+  // which library items: only my own audio and video files
+  assert.ok(ownRecording({ feed_url: "local:videos", audio_type: "video/mp4" }));
+  assert.ok(ownRecording({ feed_url: "local:audio", audio_type: "audio/mpeg" }));
+  assert.ok(!ownRecording({ feed_url: "https://example.com/feed", audio_type: "audio/mpeg" }));
+  assert.ok(!ownRecording({ feed_url: "local:videos", audio_type: "text/html" }) && !ownRecording(null));
+  // the copy's name in the teacher's Drive, and the folder it goes in
+  assert.equal(CLASS_MEDIA_FOLDER, "Tamkeen class files");
+  assert.equal(classMediaName("Lesson 1: the market?", ".MP4"), "Lesson 1 the market.mp4");
+  assert.equal(classMediaName("", ".exe; rm"), "Tamkeen recording");
+  assert.equal(classMediaName("x".repeat(500), ".mp4").length, 124);
+  // the class item keeps the copy's id and type, nothing else, and never a link
+  assert.ok(driveFileIdOk("1AbC_def-ghij") && !driveFileIdOk("short") && !driveFileIdOk("../../x/y/z/w") && !driveFileIdOk(null));
+  assert.equal(recordingMime("video/mp4"), "video/mp4");
+  assert.equal(recordingMime("text/html"), "");
+  const kept = cleanPostItem({ kind: "text", title: "Lesson 1", drive: "1AbC_def-ghij", mime: "audio/mpeg", link: "https://drive.google.com/x" });
+  assert.equal(kept.drive, "1AbC_def-ghij");
+  assert.equal(kept.mime, "audio/mpeg");
+  assert.ok(!("link" in kept));
+  const odd = cleanPostItem({ kind: "text", title: "Lesson 1", drive: "javascript:alert(1)", mime: "audio/mpeg" });
+  assert.ok(!("drive" in odd) && !("mime" in odd));
+  assert.ok(!("drive" in cleanPostItem({ kind: "text", title: "x", drive: "1AbC_def-ghij", mime: "text/html" })));
+});
+
+test("wiring: sharing a recording asks Google only for drive.file, on every version", () => {
+  const FILES = "https://www.googleapis.com/auth/drive.file";
+  const drive = read("mobile/src/js/drive.js");
+  assert.ok(drive.includes(`export const FILES_SCOPE = "${FILES}";`));
+  assert.ok(!/auth\/drive"/.test(drive) && !/auth\/drive"/.test(read("app/sync/oauth.py")), "never the whole of Drive");
+  assert.ok(read("app/sync/oauth.py").includes(`FILES_SCOPE = "${FILES}"`));
+  assert.ok(read("mobile/android/app/src/main/java/io/github/christiangilkey/arabicpodcaststudio/GoogleDriveAuthPlugin.java")
+    .includes(`if (files) scopes.add(new Scope("${FILES}"));`));
+  assert.ok(read("mobile/native-ios/ios/Sources/TamkeenNative/GoogleAuth.swift").includes(`filesScope = "${FILES}"`));
+  assert.ok(read("mobile/native-ios/ios/Sources/TamkeenNative/GoogleDriveAuthPlugin.swift").includes('call.getBool("files", false)'));
+  // the web app's trip to Google asks for it, and says to press Add again on coming back
+  const app = read("mobile/src/js/app.js");
+  assert.ok(app.includes("${files ? ` ${FILES_SCOPE}` : \"\"}") && app.includes("kept.then.files"));
+  // the editor shares on adding, takes the link back on removing; the phone and web app answer the same routes
+  const ed = read("web/js/components/classeditor.js");
+  assert.ok(ed.includes('api("/class/media", { method: "POST"') && ed.includes('api("/class/media/stop", { method: "POST"'));
+  const backend = read("mobile/src/js/backend.js");
+  const routes = backend.split(String.fromCharCode(92)).join(""); // (the routes are regular expressions: no backslashes here)
+  assert.ok(routes.includes("/^/class/media$/") && routes.includes("/^/class/media/stop$/"));
+  const phone = read("mobile/src/js/classmedia.js");
+  assert.ok(phone.includes("myDrive.shareWithLink(pass, id)") && phone.includes("myDrive.stopLink(pass, id)"));
+  assert.ok(read("app/api/episodes.py").includes('@router.post("/class/media")'));
+  // anyone with the link, but not listed or searchable
+  assert.ok(drive.includes('role: "reader", type: "anyone", allowFileDiscovery: false'));
+  assert.ok(read("app/sync/drive.py").includes('{"role": "reader", "type": "anyone", "allowFileDiscovery": False}'));
 });

@@ -3,7 +3,8 @@
 Only the `drive.appdata` scope is requested: the app sees its own hidden folder in the
 user's Drive and nothing else. Google Tasks (the Review tab's "Send to Google Tasks", see
 app/googletasks.py) and Google Calendar ("Send to Google Calendar", app/googlecalendar.py) are asked
-for separately, the first time each is used.
+for separately, the first time each is used, and so is a teacher's sharing of their own recording with a
+class (`FILES_SCOPE`, Google's drive.file: only the files Tamkeen itself makes in My Drive; app/classmedia.py).
 """
 
 from __future__ import annotations
@@ -29,6 +30,7 @@ REVOKE_URL = "https://oauth2.googleapis.com/revoke"
 SCOPES = "https://www.googleapis.com/auth/drive.appdata openid email"
 TASKS_SCOPE = "https://www.googleapis.com/auth/tasks"
 CALENDAR_SCOPE = "https://www.googleapis.com/auth/calendar.events"
+FILES_SCOPE = "https://www.googleapis.com/auth/drive.file"
 
 
 class AuthError(RuntimeError):
@@ -61,9 +63,10 @@ def _b64(data: bytes) -> str:
     return base64.urlsafe_b64encode(data).rstrip(b"=").decode("ascii")
 
 
-def begin(redirect_uri: str, tasks: bool = False, calendar: bool = False) -> str:
+def begin(redirect_uri: str, tasks: bool = False, calendar: bool = False, files: bool = False) -> str:
     """Start sign-in. Returns the Google URL to open in the system browser. `tasks`: also ask
-    for Google Tasks, `calendar`: for Google Calendar events (on top of what was granted before)."""
+    for Google Tasks, `calendar`: for Google Calendar events, `files`: for the files Tamkeen makes in
+    My Drive (a teacher's recording shared with a class), each on top of what was granted before."""
     cfg = client_config()
     if cfg is None:
         raise AuthError("Google sign-in isn't configured in this build.")
@@ -78,7 +81,8 @@ def begin(redirect_uri: str, tasks: bool = False, calendar: bool = False) -> str
         "client_id": cfg[0],
         "redirect_uri": redirect_uri,
         "response_type": "code",
-        "scope": " ".join([SCOPES] + ([TASKS_SCOPE] if tasks else []) + ([CALENDAR_SCOPE] if calendar else [])),
+        "scope": " ".join([SCOPES] + ([TASKS_SCOPE] if tasks else []) + ([CALENDAR_SCOPE] if calendar else [])
+                          + ([FILES_SCOPE] if files else [])),
         "include_granted_scopes": "true",
         "state": state,
         "code_challenge": _b64(hashlib.sha256(verifier.encode("ascii")).digest()),

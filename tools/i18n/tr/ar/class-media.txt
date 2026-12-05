@@ -1,0 +1,5 @@
+# A teacher's own recording shared with a class through their Google Drive (web/js/components/classeditor.js, app/classmedia.py)
+b7a56e57 أُضيف بدون تسجيله: {0}
+24680dc3 اسمح لتمكين بمشاركة الملفات في نافذة المتصفح التي فُتحت، ثم اضغط «إضافة» مرة أخرى.
+1a879f00 اسمح لتمكين بمشاركة الملفات في نافذة المتصفح التي فُتحت، ثم احذفه مرة أخرى.
+49e44823 حُذف. لا يزال تسجيله مشاركًا برابط في Google Drive الخاص بك: {0}

@@ -1,0 +1,5 @@
+# A teacher's own recording shared with a class through their Google Drive (web/js/components/classeditor.js, app/classmedia.py)
+b7a56e57 Aggiunto senza la sua registrazione: {0}
+24680dc3 Consenti a Tamkeen di condividere file nella finestra del browser che si è aperta, poi premi di nuovo Aggiungi.
+1a879f00 Consenti a Tamkeen di condividere file nella finestra del browser che si è aperta, poi rimuovilo di nuovo.
+49e44823 Rimosso. La sua registrazione è ancora condivisa tramite link nel tuo Google Drive: {0}

@@ -1,0 +1,5 @@
+# A teacher's own recording shared with a class through their Google Drive (web/js/components/classeditor.js, app/classmedia.py)
+b7a56e57 已添加，但没有附上录音：{0}
+24680dc3 请在打开的浏览器窗口中允许 Tamkeen 共享文件，然后再按一次“添加”。
+1a879f00 请在打开的浏览器窗口中允许 Tamkeen 共享文件，然后再删除一次。
+49e44823 已删除。它的录音仍在你的 Google 云端硬盘中通过链接共享：{0}

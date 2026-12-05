@@ -240,3 +240,20 @@ export function cleanCall(m) {
   if (![m.from, m.to, m.match].every((x) => KEY.test(String(x || "")))) return null;
   return { t: m.t, from: m.from, to: m.to, match: m.match, name: line(m.name, 40) };
 }
+
+// ---------- a teacher's own recording, shared through their Google Drive (44 A via Drive, 45 A, 46 A) ----------
+// app/classmedia.py and mobile/src/js/classmedia.js do the sharing; the class item keeps only the copy's Drive id
+// (`drive`) and its type (`mime`). Students are never shown a Drive link.
+export const CLASS_MEDIA_FOLDER = "Tamkeen class files";
+/** A Drive file id as Google makes them, or false. */
+export const driveFileIdOk = (v) => /^[A-Za-z0-9_-]{10,200}$/.test(String(v ?? ""));
+/** The copy's name in the teacher's Drive: the item's title (what the teacher sees there) and its kind. */
+export function classMediaName(title, ext) {
+  const base = String(title ?? "").replace(/[\x5c/:*?"<>|\u0000-\u001f]+/g, " ").split(/\s+/).join(" ").trim().slice(0, 120).trim() || "Tamkeen recording";
+  return base + (/^\.[A-Za-z0-9]{1,5}$/.test(String(ext || "")) ? String(ext).toLowerCase() : "");
+}
+/** One of my own audio or video files from my library (an episode of "My videos" or "My audio"): what is shared
+ *  through Drive when a teacher adds it to a class. */
+export const ownRecording = (ep) => !!ep && ["local:videos", "local:audio"].includes(ep.feed_url) && /^(audio|video)\//.test(String(ep.audio_type || ""));
+/** The type of a shared recording, as kept on its class item ("" when it isn't one). */
+export const recordingMime = (v) => (/^(audio|video)\/[A-Za-z0-9.+-]{1,60}$/.test(String(v ?? "")) ? String(v) : "");

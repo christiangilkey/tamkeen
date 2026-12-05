@@ -15,7 +15,7 @@ import { icon } from "../icons.js";
 import * as cls from "../dliclass.js";
 import { gunzipText, gzipText, unpackTranscript, MAX_FILE_BYTES } from "../sharetext.js";
 import { cleanNotes, noteKey } from "../classnotes.js";
-import { BATTLE_MIN_WORDS, battleWords, folderNotes, folderWords, lineWords, shapeOf } from "../classwords.js";
+import { BATTLE_MIN_WORDS, battleWords, driveFileIdOk, folderNotes, folderWords, lineWords, ownRecording, shapeOf } from "../classwords.js";
 import { MEDIA_KINDS, acceptMediaInfo, classPayload, mediaFromEpisode, mineOf, normalizeMedia, rememberMine } from "./sendmedia.js";
 import { askName, confirmBox, openModal } from "./modal.js";
 
@@ -151,6 +151,20 @@ export function classEditor(el, c, { changed = null } = {}) {
           b.disabled = true;
           try {
             const pay = await classPayload(x.media);
+            if (ownRecording(x.ep)) {
+              // My own audio or video file: a copy goes to the class through my Google Drive (44 A via Drive, 45 A,
+              // 46 A; app/classmedia.py, mobile/src/js/classmedia.js). The item keeps only the copy's Drive id.
+              let shared = null;
+              try { shared = await api("/class/media", { method: "POST", body: { episode_id: x.ep.id } }); } catch (e) {
+                toast(t("Added without its recording: {0}", e.message), { error: true, timeout: 8000 });
+              }
+              if (shared && shared.needs_permission) {
+                toast(t("Allow Tamkeen to share files in the browser window that opened, then press Add again."), { timeout: 8000 });
+                b.disabled = false;
+                return;
+              }
+              if (shared && driveFileIdOk(shared.drive)) pay.item = { ...pay.item, drive: shared.drive, mime: String(shared.mime || "") };
+            }
             const made = await cls.roomAdd(c.id, pay.item, { file: pay.file, notes: pay.notes, stage: "draft" });
             if (made.id && pay.episodeId) rememberMine(made.id, pay.episodeId);
             if (made.id && pay.file) await sendShape(made.id, pay.file);
@@ -406,7 +420,15 @@ export function classEditor(el, c, { changed = null } = {}) {
 
   async function removeItem(p) {
     if (!(await confirmBox(t("Remove “{0}” from the class?", p.item.title), t("Students who opened it keep their own copy."), { ok: t("Remove"), danger: true }))) return;
-    try { await cls.deletePost(p.id); open = null; load(null); } catch (e) { toast(e.message, { error: true }); }
+    try { await cls.deletePost(p.id); open = null; load(null); } catch (e) { toast(e.message, { error: true }); return; }
+    // A recording of mine shared through my Google Drive: its link sharing is taken back (46 A). The copy stays in
+    // my Drive ("Tamkeen class files").
+    if (p.item.drive && p.mine) {
+      try {
+        const r = await api("/class/media/stop", { method: "POST", body: { drive: p.item.drive } });
+        if (r && r.needs_permission) toast(t("Allow Tamkeen to share files in the browser window that opened, then remove it again."), { timeout: 8000 });
+      } catch (e) { toast(t("Removed. Its recording is still shared by link in your Google Drive: {0}", e.message), { error: true, timeout: 8000 }); }
+    }
   }
 
   load();

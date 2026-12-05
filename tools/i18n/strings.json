@@ -3985,6 +3985,26 @@
   "f": "web/js/components/classeditor.js"
  },
  {
+  "id": "b7a56e57",
+  "k": "Added without its recording: {0}",
+  "f": "web/js/components/classeditor.js"
+ },
+ {
+  "id": "24680dc3",
+  "k": "Allow Tamkeen to share files in the browser window that opened, then press Add again.",
+  "f": "web/js/components/classeditor.js"
+ },
+ {
+  "id": "1a879f00",
+  "k": "Allow Tamkeen to share files in the browser window that opened, then remove it again.",
+  "f": "web/js/components/classeditor.js"
+ },
+ {
+  "id": "49e44823",
+  "k": "Removed. Its recording is still shared by link in your Google Drive: {0}",
+  "f": "web/js/components/classeditor.js"
+ },
+ {
   "id": "9d4af690",
   "k": "Saved.",
   "f": "web/js/components/classeditor.js"

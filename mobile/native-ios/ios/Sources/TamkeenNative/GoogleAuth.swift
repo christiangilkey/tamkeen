@@ -40,6 +40,8 @@ final class GoogleAuth: NSObject, ASWebAuthenticationPresentationContextProvidin
     private static let tasksScope = "https://www.googleapis.com/auth/tasks"
     /// Google Calendar events (the Review tab's "Send to Google Calendar"): the same, asked for when first used.
     private static let calendarScope = "https://www.googleapis.com/auth/calendar.events"
+    /// The files Tamkeen makes in My Drive (a teacher sharing their own recording with a class): the same.
+    private static let filesScope = "https://www.googleapis.com/auth/drive.file"
     private static let tokenAddress = "https://oauth2.googleapis.com/token"
     private static let keychainService = "tamkeen-google"
     private static let keychainAccount = "refresh-token"
@@ -61,15 +63,15 @@ final class GoogleAuth: NSObject, ASWebAuthenticationPresentationContextProvidin
     /// when `interactive` is true and there is no other way.
     /// `force` asks Google for a new access token even if the one held looks fresh.
     /// `wantId` also makes sure the ID token is fresh (they last an hour).
-    /// `tasks` also needs Google Tasks allowed, `calendar` Google Calendar events; Google's page asks for
+    /// `tasks` also needs Google Tasks allowed, `calendar` Google Calendar events, `files` sharing in My Drive; Google's page asks for
     /// each once, keeping what was allowed before.
     func tokens(interactive: Bool, force: Bool, wantId: Bool = false, tasks: Bool = false, calendar: Bool = false,
-                completion: @escaping Completion) {
+                files: Bool = false, completion: @escaping Completion) {
         guard !clientId.isEmpty else {
             completion(.failure(.notSetUp))
             return
         }
-        let extra = (tasks ? [Self.tasksScope] : []) + (calendar ? [Self.calendarScope] : [])
+        let extra = (tasks ? [Self.tasksScope] : []) + (calendar ? [Self.calendarScope] : []) + (files ? [Self.filesScope] : [])
         let idFresh = idToken != nil && idTokenAt.timeIntervalSinceNow > -45 * 60
         let hasExtra = extra.allSatisfy { granted.contains($0) }
         if !force, hasExtra, let token = accessToken, accessExpires.timeIntervalSinceNow > 300, !wantId || idFresh {

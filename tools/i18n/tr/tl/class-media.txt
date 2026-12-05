@@ -1,0 +1,5 @@
+# A teacher's own recording shared with a class through their Google Drive (web/js/components/classeditor.js, app/classmedia.py)
+b7a56e57 Naidagdag nang wala ang recording nito: {0}
+24680dc3 Payagan ang Tamkeen na magbahagi ng mga file sa window ng browser na bumukas, saka pindutin ulit ang Idagdag.
+1a879f00 Payagan ang Tamkeen na magbahagi ng mga file sa window ng browser na bumukas, saka alisin ulit ito.
+49e44823 Naalis na. Nakabahagi pa rin sa link ang recording nito sa iyong Google Drive: {0}
