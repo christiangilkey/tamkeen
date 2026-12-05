@@ -273,284 +273,27 @@
    [
     [
      "clr",
-     28,
-     74,
-     40,
-     22
-    ],
-    [
-     "mv",
-     26,
-     51,
-     42,
-     23,
-     -2,
-     2
-    ],
-    [
-     "mv",
      0,
      0,
      96,
-     51,
-     -5,
-     3
-    ],
-    [
-     "clr",
-     71,
-     0,
-     25,
-     48
-    ],
-    [
-     "clr",
-     62,
-     32,
-     9,
-     14
-    ],
-    [
-     "clr",
-     0,
-     38,
-     25,
-     43
-    ],
-    [
-     "clr",
-     25,
-     68,
-     2,
-     10
+     96
     ],
     [
      "rows",
-     "29 24 OOOOOOOOOOOOOOOOO;30 23 OLLLLLLLLLLGGGGGGGOOOOOOOOOOOOOOOOOOOOOO;31 23 OGLLLLGGGGGGGGGGGGGLLLLLLLLLLLLGGGGGGGGG;32 23 OGGGGGGGGGGGGgggggGGGLLLLLGGGGGGGGGggggg;33 23 OgGGGGggggggggggkkgGGGGGGGGggggggggkkkkk;34 23 OggggggggggggkkkkkggggggggggggkkkkkkkkkO;35 23 OgggggkkkkkkkkkkkkgggggkkkkkkkkkkkkkkkkO;36 23 OkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkO;37 24 OOOOOOOOOOOOOOOOOkkkkkkkkkkkkkkkkkkkkkO;38 41 OkkkkkkkkkkkkkkkkkkkkO;39 42 OOOOOOOOOOOOOOOOOOOO"
-    ],
-    [
-     "rows",
-     "19 4 OOOOO;20 2 OO44444OO;21 1 O445555544O;22 0 O44556665544O;23 0 O45567776554O;24 0 O45677777654OO;25 0 O456777776554OO;26 0 O45677777654433O;27 0 O45567776554O;28 0 O44556665544O;29 0 O445555544O;30 1 OO44444OO;31 3 OOOOO"
-    ],
-    [
-     "rows",
-     "25 17 OOO;26 16 OwLO;27 16 OvGGO;28 11 OOOO.OGGLOOOOO;29 10 OwLLLOGgLLLLLO;30 10 OOOOOOgGGLLGGG;31 10 OvGGGGOgGGGGGG;32 10 OOOOOOggGGGggg;33 10 OvGggggOgggggk;34 11 OOOOOOggggkkk;35 16 OkkkkkkO;36 17 OOOOOOO"
-    ],
-    [
-     "clr",
-     0,
-     32,
-     10,
-     7
-    ],
-    [
-     "clr",
-     10,
-     35,
-     7,
-     2
-    ],
-    [
-     "rows",
-     "30 57 OLLLLLGGO;31 56 OLLLLGGGGGO____;32 56 LLLGGGGGgggkO;33 56 GGGGGGgggggkO;34 56 GGGGgggggkkkO;35 56 gggggggkkkkkO;36 56 gggggkkkkkkO;37 56 kkkkkkkkkkO;38 56 kkkkkkkkkO;39 56 kkkkkkkkO;40 58 OOOOOO"
-    ],
-    [
-     "under",
-     "37 13 OkkkkkkkkkO;38 13 OgkkkkkkkkO;39 14 OgkkkkkkkO;40 15 OgkkkkkkO;41 16 OgkkkkkO;42 17 OgkkkkO;43 18 OkkkkO;44 19 OOOO"
-    ],
-    [
-     "rows",
-     "76 34 OGGLgggkkO;77 33 OGGLgggkkO;78 32 OGGLgggkkO;79 31 OGGLgggkkO;80 30 OGGLgggkkO;81 29 OGLLgggkkO;82 28 OGLLgggkkO;83 27 OGLGgggkkO;84 27 OGGggggkkO;85 26 OGGgggkkO;86 26 OGGgggkkO"
-    ],
-    [
-     "cp",
-     32,
-     87,
-     13,
-     7,
-     -9,
-     0
-    ],
-    [
-     "rows",
-     "76 50 OGgggkkkO;77 51 OGgggkkkO;78 51 OGgggkkkO;79 52 OGgggkkkO;80 53 OGgggkkkO;81 53 OGgggkkkO;82 54 OGgggkkkO;83 55 OGgggkkkO;84 55 OGgggkkkO;85 56 OGgggkkO;86 57 OGgggkkO"
-    ],
-    [
-     "cp",
-     49,
-     87,
-     13,
-     7,
-     7,
-     0
-    ],
-    [
-     "clr",
-     69,
-     16,
-     3,
-     4
-    ],
-    [
-     "rows",
-     "31 67 O; 31 69 O; 35 16 O; 36 14 O; 36 15 O; 36 16 O; 53 52 O; 53 53 O; 53 54 O; 53 55 O; 75 57 O; 85 35 O; 87 58 O"
-    ],
-    [
-     "rows",
-     "32 10 _; 24 12 4; 29 23 L; 31 66 g; 31 67 k; 31 68 O"
+     "0 5 O...OO...O; 1 4 OwO.OwwO.OwO; 2 4 OvO.OvvO.OvO; 3 4 OLO.OLGO.OgO..O........................................O; 4 4 OLGOLLGGOggO...OO.....................................ObO; 5 4 OLLGGGGggghO..OBhOO.................................OOBhbO; 6 4 OLGGGGgghhO....OBhBOO..............................OBBbaaO; 7 4 OLGGGgghhO......ObBaBOOO.........................OOBBhbaO; 8 5 OLGGghhO.......OahbBeaBOOO....................OOBBBbhaaO; 9 5 OLGGghhO........OhbbhbBBaBOOO...............OOBBBBhbbhO; 10 5 OLGGghO..........OabhbbbhBeaBOOO.........OOOBBBhbbhaaO; 11 5 OLLGghO...........OOOabhbbbhBBBgOOOOOOOOOggbbaahaaOOO; 12 4 OLLGghO...............OOOOaahbbOGGLLGGGgghhgObaaOOO; 13 4 OLLGghO...................OOOaOGGLLGGGghhhhhgOOO; 14 4 OLLGghO......................OGLLGGhhhgggghhhO; 15 3 OLLGghO.......................OGh77hhgh77hhhhhO; 16 3 OLLGghO.....................OOOGG55hGGG55hhhhhOOO; 17 2 OLLGghO.................O...O333OGGGgGLGggghhhO333O..O; 18 2 OLGGghO................O3O.O3443OGGGghGhgghhhhO3443OO3O; 19 1 OLGGGgghO..........O...O334O444443OGGgggggghhhO344444443O..O; 20 1 OLLGGgghhO........O3O..O3444444443OOOOOOOOOOggO344444444O.O4O; 21 2 OLLGGgghO........O34OO34444444444Oww13331wwggO3444444444O33O; 22 3 OLLGGgghO..O...O34444444455555553OhwhhhwhhgO355555554444443O..O; 23 3 OLLGGgghO.O3O.O344444455555566666OGGGgggghhO3666655555544444OO3O; 24 4 OLLGGgghOO34O4444555555566666677OGhhhhhhhhO37766666555555544443O; 25 5 OLLGGggO34444555555566666677OOOGGGGggghhhhOOO377666665555555444O; 26 5 OLLGGgO34445555556666666OOOOGGGGGgggggggggGGGOOOO366666655555544O; 27 6 OLLGO34445555566666OOOOGLLLGGGggggggggggggggGGGGOOOO366666555544O; 28 7 OLLO3445555666OOOOGLLLLGGGgggggggggggggggggggggGGGGOOOO36665554O; 29 7 OLLO3445566OOOGLLLLGGGgggggggggggggggggggggggggggggGGGGOOOO3654O; 30 8 OLLOO33OOOGLLLLGGGGGGGGGGG4GGGGGgghgGGGGGGGgggggggggggGGGGOOO3O; 31 9 OLLGOOgGLLLLG4GGgGGLLLLLLG4GGGGgghgGGGGGGGgggggggggggggggGGGGO; 32 4 OOOOOOhhOgGLLLGGGGG4hgGGLLLGGGG6GGGggghgGGGGGgg4ghhhhhhhhhhhhhhhhhO; 33 2 OO44444OOOgGLLGGGGGGG4hgGGGGGGGGGG4Ggggghggggggg6gghhhhhhhhhhhhOOOOLO; 34 1 O445555544OgGLGGGGGGGgghgGGGGGGGGGGg4gggghggggggg4gghhhhhhhOOOOOLLLLgO; 35 0 O44556665544OGOGGGGGhhhhhgGGGGGGGGggg3gggghgggggg4ggghhhOOOOLLLLLGGGGgO; 36 0 O45567776554OO3OGGhhhhhhhgGGGGGGgggghhhhhhhgggggg3hhOOOOLLLLGGGGGGGGGgO; 37 0 O456777776544O34OGLGGgghhgggggghhhhhhhhhhhhhhhhhOOOOLLLLGGGGGGGGGgghhO; 38 0 O456777776554OO4OOGLGGggghhhhhhhhhhhhhhhhhhhOOOOLLLLGGGGGGGGGGggghhOO; 39 0 O45677777654433O.OGLGGggghhhhhhhhhhhhhhOOOOOLLLLGGGGGGGGGGgggghhhOO; 40 0 O45567776554OOO...OGLGGggghgGGGGGGGOOOOLLLLLGGGGGGGggggggghhhhOOO; 41 0 O4455666554O.......OGGGggghgGGGOOOOLLLLGGGGGGGgggggggghhhhOOOO; 42 0 O44555554OO........OGGggghOOOOOLLLLGGGGGGGGggghhhhhOOOOOOO; 43 1 OO44444O.........OGggOOOOLLLLLGGGGGggggggghhhOOOOOhhhgO; 44 3 OOOOOOOOOOOOOOOOOOOLLLLGGGGGggggghhhhhhhOOOGgggghhgO; 45 4 OwLLLLLLLLLLLLLLLLGGGGggggghhhhhOOOOOOOggggghhhhhgO; 46 5 OOOOOOLGGGGGGGGGGgggghhhhhOOOOOgggggg4ggggghhhhgO; 47 4 OwLLLLLGGGGggggggghhhhOOOOOGGghhhhhhhh6hhhhhhhhhgO; 48 5 OOOOOOGggggghhhhhOOOO.....OGgGLLGGGG4hGGGGgggggO; 49 4 OvGGGggggghhhhOOOO.........OGgggggggg3hggggghhhgO; 50 5 OOOOOhhhhhhhO..............OggggggggghgggghhhgO; 51 10 OOOOOOO...............OgghhhhhhhhhhhhhhhgO; 52 32 OggGGGGGGghGGGgggggO; 53 32 OghhhhhhhhhhhhhhhhgOOOOO; 54 33 O1q11f1qqq111f11qqq111fO; 55 32 O1111f1q111f1f11q111f1f11O; 56 31 O111qqq1111f11111111f111111O; 57 30 O111q111f1ff1111111ff1111fffO; 58 29 O11qq111f11111q1111qq11111ffffO; 59 29 O1q11fff11qq1q11f1q11f1qq1ffffO; 60 28 O1111f1111q11f11fff11f1q11ffffffO; 61 28 O111f1111111f11ffOO1f1111f1f1fffO; 62 28 O111111qqq1fff1fO..Of111f11ffffffO; 63 28 O11qq1q111fff1ffO..Of1qq111ffffffO; 64 27 Of1q11f111f111fffO..Ofq11f111ffffffO; 65 26 Off111f11ff1qfffffO..Of11f1q1ffffffffO; 66 27 Of11f1111111fffffO..Of1f1111fffffffO; 67 28 O11111qqq11ff1fO....O11111f11ffffO; 68 28 O1qq1q111f1ff1fO....O11qq11ffffffO; 69 29 O11f111f1q1fffO....O1q11f1fffffffO; 70 29 O1f11ff1q1ffffO....O111f11ffffffffO; 71 29 Of1111qq11ffffO....O11f111ffffffOO; 72 29 O11qqq11fff1fO......O111q1fffffO; 73 30 OqfOfffff1ffO......O11q11fffffO; 74 30 OfO.OfffffffO......O1111fffOffO; 75 31 O..OffggffgO......OffggffOOOO; 76 34 OGGLggghhO......OGggghhhO; 77 33 OGGLggghhO........OGggghhhO; 78 32 OGGLggghhO.........OGggghhhO; 79 31 OGGLggghhO...........OGggghhhO; 80 30 OGGLggghhO.............OGggghhhO; 81 29 OGLLggghhO..............OGggghhhO; 82 28 OGLLggghhO................OGggghhhO; 83 27 OGLGggghhO..................OGggghhhO; 84 27 OGGgggghhO..................OGggghhhO; 85 26 OGGggghhOO....................OGggghhO; 86 26 OGGggghhO......................OGggghhO; 87 26 OGhhhhhO........................OOGhhhhO; 88 25 OHHHHHhhO........................OHHhhhhO; 89 24 OHvHHHHHhhO......................OHHhhhhhhO; 90 23 OHvHHHOHHhhO......................OHHhhOhhhhO; 91 23 OHHHHHOHHhhhO....................OHhhhhOhhhhO; 92 23 OHHHHHHHhhhhO....................OHhhhhhhhhhO; 93 24 OOOOOOOOOOO......................OOOOOOOOOO"
     ]
    ],
    [
     [
      "clr",
-     28,
-     74,
-     40,
-     22
-    ],
-    [
-     "mv",
-     26,
-     51,
-     42,
-     23,
-     -2,
-     2
-    ],
-    [
-     "mv",
      0,
      0,
      96,
-     51,
-     -5,
-     3
-    ],
-    [
-     "clr",
-     71,
-     0,
-     25,
-     48
-    ],
-    [
-     "clr",
-     62,
-     32,
-     9,
-     14
-    ],
-    [
-     "clr",
-     0,
-     38,
-     25,
-     43
-    ],
-    [
-     "clr",
-     25,
-     68,
-     2,
-     10
+     96
     ],
     [
      "rows",
-     "29 24 OOOOOOOOOOOOOOOOO;30 23 OLLLLLLLLLLGGGGGGGOOOOOOOOOOOOOOOOOOOOOO;31 23 OGLLLLGGGGGGGGGGGGGLLLLLLLLLLLLGGGGGGGGG;32 23 OGGGGGGGGGGGGgggggGGGLLLLLGGGGGGGGGggggg;33 23 OgGGGGggggggggggkkgGGGGGGGGggggggggkkkkk;34 23 OggggggggggggkkkkkggggggggggggkkkkkkkkkO;35 23 OgggggkkkkkkkkkkkkgggggkkkkkkkkkkkkkkkkO;36 23 OkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkO;37 24 OOOOOOOOOOOOOOOOOkkkkkkkkkkkkkkkkkkkkkO;38 41 OkkkkkkkkkkkkkkkkkkkkO;39 42 OOOOOOOOOOOOOOOOOOOO"
-    ],
-    [
-     "rows",
-     "19 4 OOOOO;20 2 OO44444OO;21 1 O445555544O;22 0 O44556665544O;23 0 O45567776554O;24 0 O45677777654OO;25 0 O456777776554OO;26 0 O45677777654433O;27 0 O45567776554O;28 0 O44556665544O;29 0 O445555544O;30 1 OO44444OO;31 3 OOOOO"
-    ],
-    [
-     "rows",
-     "25 17 OOO;26 16 OwLO;27 16 OvGGO;28 11 OOOO.OGGLOOOOO;29 10 OwLLLOGgLLLLLO;30 10 OOOOOOgGGLLGGG;31 10 OvGGGGOgGGGGGG;32 10 OOOOOOggGGGggg;33 10 OvGggggOgggggk;34 11 OOOOOOggggkkk;35 16 OkkkkkkO;36 17 OOOOOOO"
-    ],
-    [
-     "clr",
-     0,
-     32,
-     10,
-     7
-    ],
-    [
-     "clr",
-     10,
-     35,
-     7,
-     2
-    ],
-    [
-     "rows",
-     "30 57 OLLLLLGGO;31 56 OLLLLGGGGGO____;32 56 LLLGGGGGgggkO;33 56 GGGGGGgggggkO;34 56 GGGGgggggkkkO;35 56 gggggggkkkkkO;36 56 gggggkkkkkkO;37 56 kkkkkkkkkkO;38 56 kkkkkkkkkO;39 56 kkkkkkkkO;40 58 OOOOOO"
-    ],
-    [
-     "under",
-     "37 13 OkkkkkkkkkO;38 13 OgkkkkkkkkO;39 14 OgkkkkkkkO;40 15 OgkkkkkkO;41 16 OgkkkkkO;42 17 OgkkkkO;43 18 OkkkkO;44 19 OOOO"
-    ],
-    [
-     "rows",
-     "76 34 OGGLgggkkO;77 33 OGGLgggkkO;78 32 OGGLgggkkO;79 31 OGGLgggkkO;80 30 OGGLgggkkO;81 29 OGLLgggkkO;82 28 OGLLgggkkO;83 27 OGLGgggkkO;84 27 OGGggggkkO;85 26 OGGgggkkO;86 26 OGGgggkkO"
-    ],
-    [
-     "cp",
-     32,
-     87,
-     13,
-     7,
-     -9,
-     0
-    ],
-    [
-     "rows",
-     "76 50 OGgggkkkO;77 51 OGgggkkkO;78 51 OGgggkkkO;79 52 OGgggkkkO;80 53 OGgggkkkO;81 53 OGgggkkkO;82 54 OGgggkkkO;83 55 OGgggkkkO;84 55 OGgggkkkO;85 56 OGgggkkO;86 57 OGgggkkO"
-    ],
-    [
-     "cp",
-     49,
-     87,
-     13,
-     7,
-     7,
-     0
-    ],
-    [
-     "clr",
-     69,
-     16,
-     3,
-     4
-    ],
-    [
-     "clr",
-     0,
-     18,
-     13,
-     15
-    ],
-    [
-     "rows",
-     "24 0 O3O..O4O;26 0 3445O.5;27 0 O44455O;28 0 .O3O.O4O"
-    ],
-    [
-     "map",
-     0,
-     0,
-     96,
-     40,
-     {
-      "3": "4",
-      "4": "5",
-      "5": "6"
-     }
-    ],
-    [
-     "rows",
-     "23 1 O; 23 6 O; 25 1 O; 25 2 O; 25 3 O; 25 6 O; 26 0 O; 26 5 O; 26 7 O; 26 12 O; 27 12 O; 28 4 O; 29 2 O; 29 6 O; 29 12 O; 31 12 O; 31 67 O; 31 69 O; 32 11 O; 32 12 O; 35 16 O; 36 14 O; 36 15 O; 36 16 O; 53 52 O; 53 53 O; 53 54 O; 53 55 O; 75 57 O; 85 35 O; 87 58 O"
-    ],
-    [
-     "rows",
-     "29 23 L; 31 66 g; 31 67 k; 31 68 O"
+     "0 5 O...OO...O; 1 4 OwO.OwwO.OwO; 2 4 OvO.OvvO.OvO; 3 4 OLO.OLGO.OgO..O........................................O; 4 4 OLGOLLGGOggO...OO.....................................ObO; 5 4 OLLGGGGggghO..OBhOO.................................OOBhbO; 6 4 OLGGGGgghhO....OBhBOO..............................OBBbaaO; 7 4 OLGGGgghhO......ObBaBOOO.........................OOBBhbaO; 8 5 OLGGghhO.......OahbBeaBOOO....................OOBBBbhaaO; 9 5 OLGGghhO........OhbbhbBBaBOOO...............OOBBBBhbbhO; 10 5 OLGGghO..........OabhbbbhBeaBOOO.........OOOBBBhbbhaaO; 11 5 OLLGghO...........OOOabhbbbhBBBgOOOOOOOOOggbbaahaaOOO; 12 4 OLLGghO...............OOOOaahbbOGGLLGGGgghhgObaaOOO; 13 4 OLLGghO...................OOOaOGGLLGGGghhhhhgOOO; 14 4 OLLGghO......................OGLLGGhhhgggghhhO; 15 3 OLLGghO.......................OGh77hhgh77hhhhhO; 16 3 OLLGghO.....................OOOGG55hGGG55hhhhhOOO; 17 2 OLLGghO.................O...O333OGGGgGLGggghhhO333O..O; 18 2 OLGGghO................O3O.O3443OGGGghGhgghhhhO3443OO3O; 19 1 OLGGGgghO..........O...O334O444443OGGgggggghhhO344444443O..O; 20 1 OLLGGgghhO........O3O..O3444444443OOOOOOOOOOggO344444444O.O4O; 21 2 OLLGGgghO........O34OO34444444444Oww13331wwggO3444444444O33O; 22 3 OLLGGgghO..O...O34444444455555553OhwhhhwhhgO355555554444443O..O; 23 3 OLLGGgghO.O3O.O344444455555566666OGGGgggghhO3666655555544444OO3O; 24 4 OLLGGgghOO34O4444555555566666677OGhhhhhhhhO37766666555555544443O; 25 5 OLLGGggO34444555555566666677OOOGGGGggghhhhOOO377666665555555444O; 26 5 OLLGGgO34445555556666666OOOOGGGGGgggggggggGGGOOOO366666655555544O; 27 6 OLLGO34445555566666OOOOGLLLGGGggggggggggggggGGGGOOOO366666555544O; 28 7 OLLO3445555666OOOOGLLLLGGGgggggggggggggggggggggGGGGOOOO36665554O; 29 7 OLLO3445566OOOGLLLLGGGgggggggggggggggggggggggggggggGGGGOOOO3654O; 30 8 OLLOO33OOOGLLLLGGGGGGGGGGG4GGGGGgghgGGGGGGGgggggggggggGGGGOOO3O; 31 9 OLLGOOgGLLLLG4GGgGGLLLLLLG4GGGGgghgGGGGGGGgggggggggggggggGGGGO; 32 10 OOOgGLLLGGGGG4hgGGLLLGGGG6GGGggghgGGGGGgg4ghhhhhhhhhhhhhhhhhO; 33 11 OgGLLGGGGGGG4hgGGGGGGGGGG4Ggggghggggggg6gghhhhhhhhhhhhhhOOLO; 34 1 OOO.......OgGLGGGGGGGgghgGGGGGGGGGGg4gggghggggggg4gghhhhhhhhhhhOOOLLgO; 35 0 O445O......OgGGGGGGGhhhhhgGGGGGGGGggg3gggghgggggg4ggghhhhhhhhhOOLLLGGgO; 36 0 O6654O.....OgGGGGGhhhhhhhgGGGGGGgggghhhhhhhgggggg3hhhhhhhhhOOOLLGGGGGgO; 37 0 O7765O......OOOOOGLGGgghOgggggghhhhhhhhhhhhhhhhhhhhhhhhhhOOLLLGGGGGhhO; 38 0 O6654O...........OGLGGgggOhhhhhhhhhhhhhhhhhhhhhhhhhhhhOOOLLGGGGGGggOO; 39 0 O445O............OGLGGggghOhhhhhhhhhhhhhhhhhhhhhhhhhOOLLLGGGGGggghO; 40 1 OOO..............OGLGGgggOgGGGGGGGLLLGGGGhGGGGGgOOOLLGGGGGggghhhO; 41 19 OGGGggghOGGGGGGGGgggggghggggOOLLLGGGGGgghhhOOO; 42 19 OGGggghggOGGGGGGggggggghgOOOLLGGGGGggghhOOO; 43 19 OGGggghgghOGGGhhhhhhhhhOOLLLGGGGggghhhOO; 44 20 OGgghhghhOGGGgGLLLGOOOLLGGGGggghhhOOO; 45 21 OGghhhhhOGGGgGGgOOLLLGGGGgghhhOOO; 46 22 OGhhhhhhOGGgOOOLLGGGGggghhOOOhgO; 47 23 OhhhhhhOGOOLLLGGGggghhhOOhhhhgO; 48 24 OhhhhOOOLLGGGggghhhOOOGgggggO; 49 25 OhOOLLLGGGgghhhOOOggggghhhgO; 50 14 OOOOOOOOOOOOOLLGGGggghhOOOgghgggghhhgO; 51 13 OwLLLLLLLLLLLLGGggghhhOOhhhhhhhhhhhhhgO; 52 14 OOOOOLGGGGGGggghhhOOOGGGGGGghGGGgggggO; 53 13 OwLLLLGGGggggghhOOOOghhhhhhhhhhhhhhhhgOOOOO; 54 14 OOOOOGgghhhhhOO....O1q11f1qqq111f11qqq111fO; 55 13 OvGGGggghhhOOO.....O1111f1q111f1f11q111f1f11O; 56 14 OOOOOOOOOO.......O111qqq1111f11111111f111111O; 57 30 O111q111f1ff1111111ff1111fffO; 58 29 O11qq111f11111q1111qq11111ffffO; 59 29 O1q11fff11qq1q11f1q11f1qq1ffffO; 60 28 O1111f1111q11f11fff11f1q11ffffffO; 61 28 O111f1111111f11ffOO1f1111f1f1fffO; 62 28 O111111qqq1fff1fO..Of111f11ffffffO; 63 28 O11qq1q111fff1ffO..Of1qq111ffffffO; 64 27 Of1q11f111f111fffO..Ofq11f111ffffffO; 65 26 Off111f11ff1qfffffO..Of11f1q1ffffffffO; 66 27 Of11f1111111fffffO..Of1f1111fffffffO; 67 28 O11111qqq11ff1fO....O11111f11ffffO; 68 28 O1qq1q111f1ff1fO....O11qq11ffffffO; 69 29 O11f111f1q1fffO....O1q11f1fffffffO; 70 29 O1f11ff1q1ffffO....O111f11ffffffffO; 71 29 Of1111qq11ffffO....O11f111ffffffOO; 72 29 O11qqq11fff1fO......O111q1fffffO; 73 30 OqfOfffff1ffO......O11q11fffffO; 74 30 OfO.OfffffffO......O1111fffOffO; 75 31 O..OffggffgO......OffggffOOOO; 76 34 OGGLggghhO......OGggghhhO; 77 33 OGGLggghhO........OGggghhhO; 78 32 OGGLggghhO.........OGggghhhO; 79 31 OGGLggghhO...........OGggghhhO; 80 30 OGGLggghhO.............OGggghhhO; 81 29 OGLLggghhO..............OGggghhhO; 82 28 OGLLggghhO................OGggghhhO; 83 27 OGLGggghhO..................OGggghhhO; 84 27 OGGgggghhO..................OGggghhhO; 85 26 OGGggghhOO....................OGggghhO; 86 26 OGGggghhO......................OGggghhO; 87 26 OGhhhhhO........................OOGhhhhO; 88 25 OHHHHHhhO........................OHHhhhhO; 89 24 OHvHHHHHhhO......................OHHhhhhhhO; 90 23 OHvHHHOHHhhO......................OHHhhOhhhhO; 91 23 OHHHHHOHHhhhO....................OHhhhhOhhhhO; 92 23 OHHHHHHHhhhhO....................OHhhhhhhhhhO; 93 24 OOOOOOOOOOO......................OOOOOOOOOO"
     ]
    ],
    [
@@ -764,353 +507,53 @@
    [
     [
      "clr",
-     28,
-     74,
-     40,
-     22
-    ],
-    [
-     "mv",
      0,
      0,
      96,
-     74,
-     0,
-     4
-    ],
-    [
-     "px",
-     "18-19: 75=."
-    ],
-    [
-     "clr",
-     76,
-     0,
-     20,
-     50
-    ],
-    [
-     "clr",
-     66,
-     32,
-     10,
-     14
+     96
     ],
     [
      "rows",
-     "31 62 ..OOOOOOO.....;32 62 .OGGLLGGgO....;33 62 OGLLLGGgggO...;34 62 OGLGGGgggkkO..;35 62 OGGGGgggkkkO..;36 62 OGGgggggkkkO..;37 62 .OGgggggkkkO..;38 62 .OGGggggkkkO..;39 62 .OGGgggkkkO...;40 62 ..OGGggkkkO...;41 62 ..OGLggkkkO...;42 62 ..OGLgggkkO...;43 62 ..OGLgggkkkO..;44 62 ..OGGgggkkkO..;45 62 ..OkGGggkkkO..;46 62 ...OGGgggkkO..;47 62 ...OGLgggkkO..;48 62 ...OGLgggkkO..;49 62 ...OGLgggkkO..;50 62 ...OGGgggkkO..;51 62 ...OGGgggkO...;52 62 ...OGGgggkO..."
-    ],
-    [
-     "rows",
-     "53 62 ..OOgGGggkOO..;54 62 .OGGLLGGgkkkO.;55 62 .OGO44OGO44OgO;56 62 .OGO55OGO55OgO;57 62 .Ov5566v6655vO;58 62 .O4w567w765w4O;59 62 .O45567776554O;60 62 .O44556665544O;61 62 ..O445565544O.;62 62 ...O4455544O..;63 62 ....OO444OO...;64 62 ......O4O.....;65 62 .......O......"
-    ],
-    [
-     "rows",
-     "78 33 ...OGGLgggkkO;79 33 ..OGGLgggkkO;80 33 .OGGLgggkkO;81 33 OGLLgggkkO;82 33 OGLGgggkkO;83 33 .OGGgggkkO;84 33 .OGGgggkkO;85 33 ..OGGgggkO;86 33 ..OGgggkO"
-    ],
-    [
-     "rows",
-     "78 50 OGgggkkkO;79 50 .OGgggkkkO;80 50 ..OGgggkkkO;81 50 ...OGgggkkkO;82 50 ...OGgggkkkO;83 50 ..OGgggkkO;84 50 ..OGggkkkO;85 50 .OGggkkO;86 50 .OGgkkO"
-    ],
-    [
-     "cp",
-     32,
-     87,
-     30,
-     7,
-     0,
-     0
-    ],
-    [
-     "map",
-     0,
-     0,
-     96,
-     96,
-     {
-      "7": "6",
-      "6": "5"
-     }
-    ],
-    [
-     "rows",
-     "32 74 O; 78 18 O; 78 19 O; 83 60 O; 85 58 O; 86 57 O"
-    ],
-    [
-     "rows",
-     "31 64 GGLLGGg; 40 64 G"
+     "8 23 O........................................O; 9 24 OO.....................................ObO; 10 23 OBhOO.................................OOBhbO; 11 24 OBhBOO..............................OBBbaaO; 12 25 ObBaBOOO.........................OOBBhbaO; 13 25 OahbBeaBOOO....................OOBBBbhaaO; 14 26 OhbbhbBBaBOOO...............OOBBBBhbbhO; 15 27 OabhbbbhBeaBOOO.........OOOBBBhbbhaaO; 16 28 OOOabhbbbhBBBgOOOOOOOOOggbbaahaaOOO; 17 31 OOOOaahbbOGGLLGGGgghhgObaaOOO; 18 35 OOOaOGGLLGGGghhhhhgOOO; 19 38 OGLLGGhhhgggghhhO; 20 38 OGh66hhgh66hhhhhO; 21 36 OOOGG55hGGG55hhhhhOOO; 22 31 O...O333OGGGgGLGggghhhO333O..O; 23 30 O3O.O3443OGGGghGhgghhhhO3443OO3O; 24 25 O...O334O444443OGGgggggghhhO344444443O..O; 25 24 O3O..O3444444443OOOOOOOOOOggO344444444O.O4O; 26 24 O34OO34444444444Oww13331wwggO3444444444O33O; 27 19 O...O34444444455555553OhwhhhwhhgO355555554444443O..O; 28 18 O3O.O344444455555555555OGGGgggghhO3555555555544444OO3O; 29 18 O34O4444555555555555566OGhhhhhhhhO36655555555555544443O; 30 17 O34444555555555555566OOOGGGGggghhhhOOO366555555555555444O; 31 16 O34445555555555555OOOOGGGGGgggggggggGGGOOOO355555555555544O; 32 15 O34445555555555OOOOGLLLGGGggggggggggggggGGGGOOOO355555555544O; 33 15 O3445555555OOOOGLLLLGGGgggggggggggggggggggggGGGGOOOO35555554O; 34 15 O3445555OOOGLLLLGGGgggggggggggggggggggggggggggggGGGGOOOO3554O; 35 16 OO33OOOGLLLLGGGGGGGGGGG4GGGGGgghgGGGGGGGggggggggGGLLGGgOOO3O; 36 18 OOgGLLLLG4GGgGGLLLLLLG4GGGGgghgGGGGGGGgggggggOGGLLGGgO..O; 37 17 OgGLLLGGGGG4hgGGLLLGGGG5GGGggghgGGGGGgg4ghhhhOGLLLGGgggO; 38 9 O......OgGLLGGGGGGG4hgGGGGGGGGGG4Ggggghggggggg5gghhhhOGLGGGggghhO; 39 8 O3O.....OgGLGGGGGGGgghgGGGGGGGGGGg4gggghggggggg4gghhhhOGGGGggghhhO; 40 8 O3O.....OgGGGGGGGhhhhhgGGGGGGGGggg3gggghgggggg4ggghhhhOGGggggghhhO; 41 8 O4O.....OgGGGGGhhhhhhhgGGGGGGgggghhhhhhhgggggg3hhhhhhhhOGggggghhhO; 42 7 O45O......OOhhhhhhhhhhOgggggghhhhhhhhhhhhhhhhhhhhhhhhhhhOGGgggghhhO; 43 7 O45O........OGGgghhhgO.OhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhOGGggghhhO; 44 7 O45O.O......OGGgghhhgO..OhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhOGGGgghhhO; 45 7 O45O..O.....OLGgghhgO...OgGGGGGGGLLLGGGGhGGGGGggghhhhhhgOOGLgghhhO; 46 7 O45O..O....OGLG4hhhgO....OGGGGGGGGgggggghggggghhhhhhhhgO.OGLggghhO; 47 6 O445O.O4O...OGLGg5hhgO.....OGGGGGGggggggghggggghhhhhhhgO..OGLggghhhO; 48 6 O4555O55O...OGLGg4hgO.......OGGGhhhhhhhhhhhhhhhhhhhhhgO...OGGggghhhO; 49 6 O4555555O...OGLG3hhgO.......OGGGgGLLLGGGGhGGGGgggghhgO....OhGGgghhhO; 50 5 O44555555O...OGLGghhgO.......OGGGgGGgggggghggggghhhhhgO.....OGGggghhO; 51 5 O44555555O...OGGGghhgO........OGGggggggggg4ggggghhhhgO......OGLggghhO; 52 5 O44555555O...OGGGhhgO.........OGGghhhhhhhh5hhhhhhhhhgO......OGLggghhO; 53 5 O44555555O...OGGhhgO...........OGgGLLGGGG4hGGGGgggggO.......OGLggghhO; 54 5 O44555555O...OGhhhhO...........OGgggggggg3hggggghhhgO.......OGGggghhO; 55 5 O44555666O..OGGggghgO...........OggggggggghgggghhhgO........OGGggghO; 56 6 O45556665OOGLGgghhhgO..........OgghhhhhhhhhhhhhhhgO........OGGggghO; 57 6 O455566654OGLGgghhhgO..........OggGGGGGGghGGGgggggO.......OOgGGgghOO; 58 6 O455566654OGLGgghhhgO..........OghhhhhhhhhhhhhhhhgO......OGGLLGGghhhO; 59 6 O455566654OGLGgghhhgO.........O1qq111111111111111qqO.....OGO44OGO44OgO; 60 7 O55566654OGGGgghhgO.........O1q11f1qqq111f11qqq111fO....OGO55OGO55OgO; 61 7 O44444444OGGGgghhgO........O1111f1q111f1f11q111f1f11O...Ov5555v5555vO; 62 8 OO444444OGGGgghhgO.......O111qqq1111f11111111f111111O..O4w556w655w4O; 63 10 OO444O.OGGghhgO.......O111q111f1ff1111111ff1111fffO..O45556665554O; 64 12 OOO..OGGghhgO......O11qq111f11111q1111qq11111ffffO.O44555555544O; 65 17 OGGghhgO......O1q11fff11qq1q11f1q11f1qq1ffffO..O445555544O; 66 18 OGGhgO......O1111f1111q11f11fff11f1q11ffffffO..O4455544O; 67 18 OGGhgO......O111f1111111f11ffOO1f1111f1f1fffO...OO444OO; 68 18 OGGhgO......O111111qqq1fff1fO..Of111f11ffffffO....O4O; 69 18 OGGhgO......O11qq1q111fff1ffO..Of1qq111ffffffO.....O; 70 17 OGggghhO....Of1q11f111f111fffO..Ofq11f111ffffffO; 71 16 OLGggghhhO..Off111f11ff1qfffffO..Of11f1q1ffffffffO; 72 15 OGLGggghhhO...Of11f1111111fffffO..Of1f1111fffffffO; 73 15 OGGGggghhhO....O11111qqq11ff1fO....O11111f11ffffO; 74 14 OgGGGggghhhhOO..O1qq1q111f1ff1fO....O11qq11ffffffO; 75 13 OGgOGGggOGggOGgO..O11f111f1q1fffOO.OOO1q11f1fffffffO; 76 13 OgO.OGgO.OgO.OhO...OO1f11ff1q1ffffO1111f11ffffffffO; 77 13 OgO.OGgO.OgO.OvO....Of1111qq11ffffOO11f111ffffffOO; 78 13 OvO.OGgO.OgO.OwO....O11qqq11fff1fO..O111q1fffffO; 79 13 OwO.OGgO.OvO..O......OqfOfffff1ffO..O11q11fffffO; 80 14 O..OvvO.OwO...O.....OfO.OfffffffO..O1111fffOffO; 81 15 O.OwwO..O...........O..OffggffgO..OffggffO.OO; 82 18 OO.................OGGLggghhO.OGggghhhO; 83 36 OGGLggghhO...OGggghhhO; 84 35 OGLLggghhO.....OGgghhhhO; 85 35 OGLgggghO.......OGgghhhO; 86 35 OGGggghO........OGghhhhO; 87 35 OGhhhhhO.........OGhhhhO; 88 34 OHHHHHhhO........OHHhhhhO; 89 33 OHvHHHHHhhO......OHHhhhhhhO; 90 32 OHvHHHOHHhhO......OHHhhOhhhhO; 91 32 OHHHHHOHHhhhO....OHhhhhOhhhhO; 92 32 OHHHHHHHhhhhO....OHhhhhhhhhhO; 93 33 OOOOOOOOOOO......OOOOOOOOOO"
     ]
    ],
    [
     [
      "clr",
-     28,
-     74,
-     40,
-     22
-    ],
-    [
-     "mv",
      0,
      0,
      96,
-     74,
-     0,
-     14
-    ],
-    [
-     "px",
-     "28-29: 75=."
-    ],
-    [
-     "clr",
-     76,
-     0,
-     20,
-     62
-    ],
-    [
-     "clr",
-     66,
-     42,
-     10,
-     14
+     96
     ],
     [
      "rows",
-     "41 62 ..OOOOOOO.....;42 62 .OGGLLGGgO....;43 62 OGLLLGGgggO...;44 62 OGLGGGgggkkO..;45 62 OGGGGgggkkkO..;46 62 OGGgggggkkkO..;47 62 .OGgggggkkkO..;48 62 .OGGggggkkkO..;49 62 .OGGgggkkkO...;50 62 ..OGGggkkkO...;51 62 ..OGLggkkkO...;52 62 ..OGLgggkkO...;53 62 ..OGLgggkkkO..;54 62 ..OGGgggkkkO..;55 62 ..OkGGggkkkO..;56 62 ...OGGgggkkO..;57 62 ...OGLgggkkO..;58 62 ...OGLgggkkO..;59 62 ...OGLgggkkO..;60 62 ...OGGgggkkO..;61 62 ...OGGgggkO...;62 62 ...OGGgggkO..."
-    ],
-    [
-     "rows",
-     "63 62 ..OOgGGggkOO..;64 62 .OwGGgGGggkkO.;65 62 .OvGgggggkkkO.;66 62 .OOGOggOgkOkO.;67 62 ..OgO.OgO.OkO.;68 62 ..OgO.OgO.OvO.;69 62 ..OvO.OwO..O..;70 62 ..OwO..O......;71 62 ...O.........."
-    ],
-    [
-     "under",
-     "88 31 .OGGLgggkkkO;89 31 OGLLggggkkkO;90 31 OGLgggggkkkO;91 31 OGGgggggkkkO;92 31 .OgggggkkkO.;93 31 ..OOOOOOOO.."
-    ],
-    [
-     "under",
-     "80 57 ...OOOO;81 57 ..OGGLgO;82 57 .OGLLggkO;83 57 .OGLgggkO;84 57 .OGGggkkO;85 57 OGGgggkkO;86 57 OGGgggkkO;87 57 OGgggkkO"
-    ],
-    [
-     "cp",
-     49,
-     88,
-     13,
-     6,
-     5,
-     0
-    ],
-    [
-     "rows",
-     "88 78 ..OOOO..;89 78 .O3443O.;90 78 O344443O;91 78 .OOOOOO."
-    ],
-    [
-     "map",
-     0,
-     0,
-     96,
-     96,
-     {
-      "7": "5",
-      "6": "5",
-      "5": "4"
-     }
-    ],
-    [
-     "rows",
-     "42 74 O; 67 67 O; 67 71 O; 87 34 O; 87 35 O; 88 18 O; 88 19 O; 88 43 O; 88 52 O; 88 53 O; 88 54 O; 88 55 O"
-    ],
-    [
-     "rows",
-     "41 64 GGLLGGg; 50 64 G; 66 63 _; 83 65 _"
+     "14 23 O........................................O; 15 24 OO.....................................ObO; 16 23 OBhOO.................................OOBhbO; 17 24 OBhBOO..............................OBBbaaO; 18 25 ObBaBOOO.........................OOBBhbaO; 19 25 OahbBeaBOOO....................OOBBBbhaaO; 20 26 OhbbhbBBaBOOO...............OOBBBBhbbhO; 21 27 OabhbbbhBeaBOOO.........OOOBBBhbbhaaO; 22 28 OOOabhbbbhBBBgOOOOOOOOOggbbaahaaOOO; 23 31 OOOOaahbbOGGLLGGGgghhgObaaOOO; 24 35 OOOaOGGLLGGGghhhhhgOOO; 25 38 OGLLGGhhhgggghhhO; 26 38 OGh55hhgh55hhhhhO; 27 36 OOOGG44hGGG44hhhhhOOO; 28 31 O...O333OGGGgGLGggghhhO333O..O; 29 30 O3O.O3443OGGGghGhgghhhhO3443OO3O; 30 25 O...O334O444443OGGgggggghhhO344444443O..O; 31 24 O3O..O3444444443OOOOOOOOOOggO344444444O.O4O; 32 24 O34OO34444444444Oww13331wwggO3444444444O33O; 33 19 O...O34444444444444443OhwhhhwhhgO344444444444443O..O; 34 18 O3O.O344444444444455555OGGGgggghhO3555544444444444OO3O; 35 18 O34O4444444444455555555OGhhhhhhhhO35555555444444444443O; 36 17 O34444444444455555555OOOGGGGggghhhhOOO355555554444444444O; 37 16 O34444444445555555OOOOGGGGGgggggggggGGGOOOO355555544444444O; 38 15 O34444444455555OOOOGLLLGGGggggggggggggggGGGGOOOO355555444444O; 39 15 O3444444555OOOOGLLLLGGGgggggggggggggggggggggGGGGOOOO35554444O; 40 15 O3444455OOOGLLLLGGGgggggggggggggggggggggggggggggGGGGOOOO3544O; 41 16 OO33OOOGLLLLGGGGGGGGGGG4GGGGGgghgGGGGGGGggggggggGGLLGGgOOO3O; 42 18 OOgGLLLLG4GGgGGLLLLLLG4GGGGgghgGGGGGGGgggggggOGGLLGGgO..O; 43 17 OgGLLLGGGGG4hgGGLLLGGGG5GGGggghgGGGGGgg4ghhhhOGLLLGGgggO; 44 9 O......OgGLLGGGGGGG4hgGGGGGGGGGG4Ggggghggggggg5gghhhhOGLGGGggghhO; 45 8 O3O.....OgGLGGGGGGGgghgGGGGGGGGGGg4gggghggggggg4gghhhhOGGGGggghhhO; 46 8 O3O.....OgGGGGGGGhhhhhgGGGGGGGGggg3gggghgggggg4ggghhhhOGGggggghhhO; 47 8 O4O.....OgGGGGGhhhhhhhgGGGGGGgggghhhhhhhgggggg3hhhhhhhhOGggggghhhO; 48 7 O44O......OOhhhhhhhhhhOgggggghhhhhhhhhhhhhhhhhhhhhhhhhhhOGGgggghhhO; 49 7 O44O........OGGgghhhgO.OhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhOGGggghhhO; 50 7 O44O.O......OGGgghhhgO..OhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhOGGGgghhhO; 51 7 O44O..O.....OLGgghhgO...OgGGGGGGGLLLGGGGhGGGGGggghhhhhhgOOGLgghhhO; 52 7 O44O..O....OGLG4hhhgO....OGGGGGGGGgggggghggggghhhhhhhhgO.OGLggghhO; 53 6 O444O.O4O...OGLGg5hhgO.....OGGGGGGggggggghggggghhhhhhhgO..OGLggghhhO; 54 6 O4444O44O...OGLGg4hgO.......OGGGhhhhhhhhhhhhhhhhhhhhhgO...OGGggghhhO; 55 6 O4444444O...OGLG3hhgO.......OGGGgGLLLGGGGhGGGGgggghhgO....OhGGgghhhO; 56 5 O44444444O...OGLGghhgO.......OGGGgGGgggggghggggghhhhhgO.....OGGggghhO; 57 5 O44444444O...OGGGghhgO........OGGggggggggg4ggggghhhhgO......OGLggghhO; 58 5 O44445555O...OGGGhhgO.........OGGghhhhhhhh5hhhhhhhhhgO......OGLggghhO; 59 5 O44445555O...OGGhhgO...........OGgGLLGGGG4hGGGGgggggO.......OGLggghhO; 60 5 O44445555O...OGhhhhO...........OGgggggggg3hggggghhhgO.......OGGggghhO; 61 5 O44445555O..OGGggghgO...........OggggggggghgggghhhgO........OGGggghO; 62 6 O44455554OOGLGgghhhgO..........OgghhhhhhhhhhhhhhhgO........OGGggghO; 63 6 O444555544OGLGgghhhgO..........OggGGGGGGghGGGgggggO.......OOgGGgghOO; 64 6 O444555544OGLGgghhhgO..........OghhhhhhhhhhhhhhhhgO......OwGGgGGgghhO; 65 6 O444555544OGLGgghhhgO.........O1qq111111111111111qqO.....OvGggggghhhO; 66 7 O44555544OGGGgghhgO.........O1q11f1qqq111f11qqq111qOOOOO.OGOggOghOhO; 67 7 O44444444OGGGgghhgO........O1111f1q111f1f11q111f111qqqqqOOgOOOgOOOhO; 68 8 OO444444OGGGgghhgO.......O111qqq1111f11111111f111q11O1qqOgqqOgO.OvO; 69 10 OO444O.OGGghhgO.......O111q111f1ff1111111ff11111f1O11qOvOqOwOO.O; 70 12 OOO..OGGghhgO......O11qq111f11111q1111qq11111f11fO11OwOqqOqqOO; 71 17 OGGghhgO......O1q11fff11qq1q11f1q11f1qqf11ffO111O1111qqqqOO; 72 18 OGGhgO......O1111f1111q11f11fff11f1q111f1fffOq11111q1qqqqqO; 73 18 OGGhgO......O111f1111111f11ff1f1f11f1ff1f11f11111111111qqqqO; 74 18 OGGhgO......O111111qqq1fff1fOOOOff1f11f1111111q1q11111qqqqqO; 75 18 OGGhgO......O11qq1q111fff1ffO...OOOff1f111f1111q1111111qqqqO; 76 17 OGggghhO....Of1q11f111f111fffO......OOOfff1f11111111111qqqqqO; 77 16 OLGggghhhO..Off111f11ff1qfffffO.........OOfff1f111111q1q1qqqqO; 78 15 OGLGggghhhO...Of11f1111111fffffO...........OOOff1f11q1111qqqqO; 79 15 OGGGggghhhO....O11111qqq11ff1fO...............OOOff1f111q1qqqO; 80 14 OgGGGggghhhhOO..O1qq1q111f1ff1fO..................OOOff1f1qqqO; 81 13 OGgOGGggOGggOGgO..O11f111f1q1fffO.....................OOOf1qqO; 82 13 OgO.OGgO.OgO.OhO..O1f11ff1q1ffffO....................OGggOOOO; 83 13 OgO.OGgO.OgO.OvO..Of1111qq11ffffO....................OGgghhhO; 84 13 OvO.OGgO.OgO.OwO..O11qqq11fff1fO.....................OGgghhhO; 85 13 OwO.OGgO.OvO..O....OqfOfffff1ffO.....................OGgghhhO; 86 14 O..OvvO.OwO...O...OfO.OfffffffO......................OGghhO; 87 15 O.OwwO..O.........OOOOffggffgO......................OGhhhhO; 88 18 OO.............OGGLLGGghhO......................OHHhhhhO......OOOO; 89 32 OGLLLGGgghhO.....................OHHhhhhhhO....O3443O; 90 32 OGLGGGggghhO.....................OHHhhOhhhhO..O344443O; 91 32 OGGGgggghhhO....................OHhhhhOhhhhO...OOOOOO; 92 32 OhGGggghhhhO....................OHhhhhhhhhhO; 93 33 OOOOOOOOOO......................OOOOOOOOOO"
     ]
    ],
    [
     [
      "clr",
-     28,
-     74,
-     40,
-     22
-    ],
-    [
-     "mv",
      0,
      0,
      96,
-     74,
-     -3,
-     17
-    ],
-    [
-     "mv",
-     0,
-     17,
-     96,
-     25,
-     0,
-     2
-    ],
-    [
-     "clr",
-     73,
-     0,
-     23,
-     70
-    ],
-    [
-     "clr",
-     63,
-     45,
-     10,
-     14
-    ],
-    [
-     "px",
-     "33-34: 72=."
+     96
     ],
     [
      "rows",
-     "44 59 ..OOOOOOO.....;45 59 .OGGLLGGgO....;46 59 OGLLLGGgggO...;47 59 OGLGGGgggkkO..;48 59 OGGGGgggkkkO..;49 59 OGGgggggkkkO..;50 59 .OGgggggkkkO..;51 59 .OGGggggkkkO..;52 59 .OGGgggkkkO...;53 59 ..OGGggkkkO...;54 59 ..OGLggkkkO...;55 59 ..OGLgggkkO...;56 59 ..OGLgggkkkO..;57 59 ..OGGgggkkkO..;58 59 ..OkGGggkkkO..;59 59 ...OGGgggkkO..;60 59 ...OGLgggkkO..;61 59 ...OGLgggkkO..;62 59 ...OGLgggkkO..;63 59 ...OGGgggkkO..;64 59 ...OGGgggkO...;65 59 ...OGGgggkO..."
-    ],
-    [
-     "rows",
-     "66 59 ..OOgGGggkOO..;67 59 .OwGGgGGggkkO.;68 59 .OvGgggggkkkO.;69 59 .OOGOggOgkOkO.;70 59 ..OgO.OgO.OkO.;71 59 ..OgO.OgO.OvO.;72 59 ..OvO.OwO..O..;73 59 ..OwO..O......;74 59 ...O.........."
-    ],
-    [
-     "under",
-     "91 29 .OGGLgggkkkO;92 29 OGLLggggkkkO;93 29 .OOOOOOOOOO."
-    ],
-    [
-     "under",
-     "84 56 ...OOOO;85 56 ..OGGLgO;86 56 .OGLLggkO;87 56 .OGLgggkO;88 56 OGGgggkkO;89 56 OGgggkkO"
-    ],
-    [
-     "cp",
-     49,
-     88,
-     13,
-     6,
-     4,
-     0
-    ],
-    [
-     "rows",
-     "86 78 ..v.v..;87 78 .v...v.;88 78 ...v...;89 78 ..OOO..;90 78 .O333O."
-    ],
-    [
-     "map",
-     0,
-     0,
-     96,
-     96,
-     {
-      "7": "5",
-      "6": "4",
-      "5": "4",
-      "4": "3"
-     }
-    ],
-    [
-     "rows",
-     "45 71 O; 70 64 O; 70 68 O; 86 80 O; 86 82 O; 87 79 O; 87 83 O; 88 81 O; 90 31 O; 90 32 O; 91 15 O; 91 16 O; 91 49 O; 91 50 O; 91 51 O; 91 52 O; 91 80 O; 91 81 O; 91 82 O"
-    ],
-    [
-     "rows",
-     "53 61 G; 69 60 _; 84 62 _"
+     "19 23 O........................................O; 20 24 OO.....................................ObO; 21 23 OBhOO.................................OOBhbO; 22 24 OBhBOO..............................OBBbaaO; 23 25 ObBaBOOO.........................OOBBhbaO; 24 25 OahbBeaBOOO....................OOBBBbhaaO; 25 26 OhbbhbBBaBOOO...............OOBBBBhbbhO; 26 27 OabhbbbhBeaBOOO.........OOOBBBhbbhaaO; 27 28 OOOabhbbbhBBBgOOOOOOOOOggbbaahaaOOO; 28 31 OOOOaahbbOGGLLGGGgghhgObaaOOO; 29 35 OOOaOGGLLGGGghhhhhgOOO; 30 38 OGLLGGhhhgggghhhO; 31 38 OGh44hhgh44hhhhhO; 32 36 OOOGG33hGGG33hhhhhOOO; 33 31 O...O333OGGGgGLGggghhhO333O..O; 34 30 O3O.O3333OGGGghGhgghhhhO3333OO3O; 35 25 O...O333O333333OGGgggggghhhO333333333O..O; 36 24 O3O..O3333333333OOOOOOOOOOggO333333333O.O3O; 37 24 O33OO33333333333Oww13331wwggO3333333333O33O; 38 19 O...O33333333333333333OhwhhhwhhgO333333333333333O..O; 39 18 O3O.O333333333333344444OGGGgggghhO3444433333333333OO3O; 40 18 O33O3333333333344444444OGhhhhhhhhO34444444333333333333O; 41 17 O33333333333344444444OOOGGGGggghhhhOOO344444443333333333O; 42 16 O33333333334444444OOOOGGGGGgggggggggGGGOOOO344444433333333O; 43 15 O33333333344444OOOOGLLLGGGggggggggggggggGGGGOOOO344444333333O; 44 15 O3333333444OOOOGLLLLGGGgggggggggggggggggggggGGGGOOOO34443333O; 45 15 O3333344OOOGLLLLGGGgggggggggggggggggggggggggggggGGGGOOOO3433O; 46 16 OO33OOOGLLLLGGGGGGGGGGG3GGGGGgghgGGGGGGGggggggggGGLLGGgOOO3O; 47 18 OOgGLLLLG3GGgGGLLLLLLG3GGGGgghgGGGGGGGgggggggOGGLLGGgO..O; 48 17 OgGLLLGGGGG3hgGGLLLGGGG4GGGggghgGGGGGgg3ghhhhOGLLLGGgggO; 49 9 O......OgGLLGGGGGGG3hgGGGGGGGGGG3Ggggghggggggg4gghhhhOGLGGGggghhO; 50 8 O3O.....OgGLGGGGGGGgghgGGGGGGGGGGg3gggghggggggg3gghhhhOGGGGggghhhO; 51 8 O3O.....OgGGGGGGGhhhhhgGGGGGGGGggg3gggghgggggg3ggghhhhOGGggggghhhO; 52 8 O3O.....OgGGGGGhhhhhhhgGGGGGGgggghhhhhhhgggggg3hhhhhhhhOGggggghhhO; 53 7 O33O......OOhhhhhhhhhhOgggggghhhhhhhhhhhhhhhhhhhhhhhhhhhOGGgggghhhO; 54 7 O33O........OGGgghhhgO.OhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhOGGggghhhO; 55 7 O33O.O......OGGgghhhgO..OhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhOGGGgghhhO; 56 7 O33O..O.....OLGgghhgO...OgGGGGGGGLLLGGGGhGGGGGggghhhhhhgOOGLgghhhO; 57 7 O33O..O....OGLG3hhhgO....OGGGGGGGGgggggghggggghhhhhhhhgO.OGLggghhO; 58 6 O333O.O3O...OGLGg4hhgO.....OGGGGGGggggggghggggghhhhhhhgO..OGLggghhhO; 59 6 O3333O33O...OGLGg3hgO.......OGGGhhhhhhhhhhhhhhhhhhhhhgO...OGGggghhhO; 60 6 O3333333O...OGLG3hhgO.......OGGGgGLLLGGGGhGGGGgggghhgO....OhGGgghhhO; 61 5 O33334444O..OGGggghgO.........OOOggggggggghgggghhhgOOO......OGGggghO; 62 6 O33344443OOGLGgghhhgO..........OgghhhhhhhhhhhhhhhgO........OGGggghO; 63 6 O333444433OGLGgghhhgO..........OggGGGGGGghGGGgggggO.......OOgGGgghOO; 64 6 O333444433OGLGgghhhgO..........OghhhhhhhhhhhhhhhhgO......OwGGgGGgghhO; 65 6 O333444433OGLGgghhhgO.........O1qq111111111111111qqO.....OvGggggghhhO; 66 7 O33444433OOGGggghgO.........O1q11f1qqq111f11qqq111qOOOOO.OGOggOghOhO; 67 7 O33333333OGLGgghhhgO.......O1111f1q111f1f11q111f111qqqqqOOgOOOgOOOhO; 68 8 OO333333OGLGgghhhgO......O111qqq1111f11111111f111q11O1qqOgqqOgO.OvO; 69 10 OO333OOGLGgghhhgO.....O111q111f1ff1111111ff11111f1O11qOvOqOwOO.O; 70 12 OOO.OGLGgghhhgO....O11qq111f11111q1111qq11111f11fO11OwOqqOqqOO; 71 16 OGGGgghhgO.....O1q11fff11qq1q11f1q11f1qqf11ffO111O1111qqqqOO; 72 16 OGGGgghhgO....O1111f1111q11f11fff11f1q111f1fffOq11111q1qqqqqO; 73 16 OGGGgghhgO....O111f1111111f11ff1f1f11f1ff1f11f11111111111qqqqO; 74 17 OGGghhgO.....O111111qqq1fff1fOOOOff1f11f1111111q1q11111qqqqqO; 75 17 OGGghhgO.....O11qq1q111fff1ffO...OOOff1f111f1111q1111111qqqqO; 76 17 OGGghhgO....Of1q11f111f111fffO......OOOfff1f11111111111qqqqqO; 77 18 OGGhgO....Off111f11ff1qfffffO.........OOfff1f111111q1q1qqqqO; 78 15 O..OGGhgO.....Of11f1111111fffffO...........OOOff1f11q1111qqqqO; 79 15 O..OGGhgO......O11111qqq11ff1fO...............OOOff1f111q1qqqO; 80 18 OGGhgO......O1qq1q111f1ff1fO..................OOOff1f1qqqO; 81 17 OGggghhO......O11f111f1q1fffO.....................OOOf1qqO; 82 16 OLGggghhhO..O..O1f11ff1q1ffffO....................OGggOOOO; 83 15 OGLGggghhhO.....Of1111qq11ffffO....................OGgghhhO; 84 15 OGGGggghhhO.....O11qqq11fff1fO.....................OGgghhhO; 85 14 OgGGGggghhhhOO....OqfOfffff1ffO.....................OGgghhhO; 86 13 OGgOGGggOGggOGgO...OfO.OfffffffO......................OGghhO.......O.O; 87 13 OgO.OGgO.OgO.OhO....OOOOffggffgO......................OGhhhhO.....O...O; 88 13 OgO.OGgO.OgO.OvO....OGGLLGGghhO......................OHHhhhhO.......O; 89 13 OvO.OGgO.OgO.OwO...OGLLLGGgghhO.....................OHHhhhhhhO.....OOO; 90 13 OwO.OGgO.OvO..O....OGLGGGggghhO.....................OHHhhOhhhhO...O333O; 91 14 O..OvvO.OwO...O...OGGGgggghhhO....................OHhhhhOhhhhO....OOO; 92 15 O.OwwO..O........OhGGggghhhhO....................OHhhhhhhhhhO; 93 18 OO.............OOOOOOOOOO......................OOOOOOOOOO"
     ]
    ],
    [
     [
      "clr",
-     28,
-     74,
-     40,
-     22
-    ],
-    [
-     "mv",
      0,
      0,
      96,
-     74,
-     -4,
-     20
-    ],
-    [
-     "mv",
-     0,
-     20,
-     96,
-     25,
-     0,
-     3
-    ],
-    [
-     "clr",
-     72,
-     0,
-     24,
-     74
-    ],
-    [
-     "clr",
-     62,
-     48,
-     10,
-     14
-    ],
-    [
-     "px",
-     "37-38: 71=."
+     96
     ],
     [
      "rows",
-     "47 58 ..OOOOOOO.....;48 58 .OGGLLGGgO....;49 58 OGLLLGGgggO...;50 58 OGLGGGgggkkO..;51 58 OGGGGgggkkkO..;52 58 OGGgggggkkkO..;53 58 .OGgggggkkkO..;54 58 .OGGggggkkkO..;55 58 .OGGgggkkkO...;56 58 ..OGGggkkkO...;57 58 ..OGLggkkkO...;58 58 ..OGLgggkkO...;59 58 ..OGLgggkkkO..;60 58 ..OGGgggkkkO..;61 58 ..OkGGggkkkO..;62 58 ...OGGgggkkO..;63 58 ...OGLgggkkO..;64 58 ...OGLgggkkO..;65 58 ...OGLgggkkO..;66 58 ...OGGgggkkO..;67 58 ...OGGgggkO...;68 58 ...OGGgggkO..."
-    ],
-    [
-     "rows",
-     "69 58 ..OOgGGggkOO..;70 58 .OwGGgGGggkkO.;71 58 .OvGgggggkkkO.;72 58 .OOGOggOgkOkO.;73 58 ..OgO.OgO.OkO.;74 58 ..OgO.OgO.OvO.;75 58 ..OvO.OwO..O..;76 58 ..OwO..O......;77 58 ...O.........."
-    ],
-    [
-     "under",
-     "94 28 .OOOOOOOOOO."
-    ],
-    [
-     "cp",
-     49,
-     88,
-     13,
-     6,
-     4,
-     0
-    ],
-    [
-     "rows",
-     "88 79 ..v....;89 79 ...v...;90 79 ..v.v.."
-    ],
-    [
-     "map",
-     0,
-     0,
-     96,
-     96,
-     {
-      "7": "4",
-      "6": "3",
-      "5": "3",
-      "4": "1",
-      "3": "1"
-     }
-    ],
-    [
-     "rows",
-     "48 12 O; 48 13 O; 48 68 O; 48 69 O; 48 70 O; 73 63 O; 73 67 O; 87 61 O; 88 81 O; 89 82 O; 90 81 O; 90 83 O; 94 14 O; 94 15 O; 94 39 O; 94 48 O; 94 49 O; 94 50 O; 94 51 O; 94 52 O; 94 53 O"
-    ],
-    [
-     "rows",
-     "56 60 G; 72 59 _; 94 29 ____"
+     "22 23 O........................................O; 23 24 OO.....................................ObO; 24 23 OBhOO.................................OOBhbO; 25 24 OBhBOO..............................OBBbaaO; 26 25 ObBaBOOO.........................OOBBhbaO; 27 25 OahbBeaBOOO....................OOBBBbhaaO; 28 26 OhbbhbBBaBOOO...............OOBBBBhbbhO; 29 27 OabhbbbhBeaBOOO.........OOOBBBhbbhaaO; 30 28 OOOabhbbbhBBBgOOOOOOOOOggbbaahaaOOO; 31 31 OOOOaahbbOGGLLGGGgghhgObaaOOO; 32 35 OOOaOGGLLGGGghhhhhgOOO; 33 38 OGLLGGhhhgggghhhO; 34 38 OGh33hhgh33hhhhhO; 35 36 OOOGG11hGGG11hhhhhOOO; 36 31 O...O111OGGGgGLGggghhhO111O..O; 37 30 O1O.O1111OGGGghGhgghhhhO1111OO1O; 38 25 O...O111O111111OGGgggggghhhO111111111O..O; 39 24 O1O..O1111111111OOOOOOOOOOggO111111111O.O1O; 40 24 O11OO11111111111Oww11111wwggO1111111111O11O; 41 19 O...O11111111111111111OhwhhhwhhgO111111111111111O..O; 42 18 O1O.O111111111111133333OGGGgggghhO1333311111111111OO1O; 43 18 O11O1111111111133333333OGhhhhhhhhO13333333111111111111O; 44 17 O11111111111133333333OOOGGGGggghhhhOOO133333331111111111O; 45 16 O11111111113333333OOOOGGGGGgggggggggGGGOOOO133333311111111O; 46 15 O11111111133333OOOOGLLLGGGggggggggggggggGGGGOOOO133333111111O; 47 15 O1111111333OOOOGLLLLGGGgggggggggggggggggggggGGGGOOOO13331111O; 48 15 O1111133OOOGLLLLGGGgggggggggggggggggggggggggggggGGGGOOOO1311O; 49 16 OO11OOOGLLLLGGGGGGGGGGG1GGGGGgghgGGGGGGGggggggggGGLLGGgOOO1O; 50 18 OOgGLLLLG1GGgGGLLLLLLG1GGGGgghgGGGGGGGgggggggOGGLLGGgO..O; 51 17 OgGLLLGGGGG1hgGGLLLGGGG3GGGggghgGGGGGgg1ghhhhOGLLLGGgggO; 52 9 O......OgGLLGGGGGGG1hgGGGGGGGGGG1Ggggghggggggg3gghhhhOGLGGGggghhO; 53 8 O1O.....OgGLGGGGGGGgghgGGGGGGGGGGg1gggghggggggg1gghhhhOGGGGggghhhO; 54 8 O1O.....OgGGGGGGGhhhhhgGGGGGGGGggg1gggghgggggg1ggghhhhOGGggggghhhO; 55 8 O1O.....OgGGGGGhhhhhhhgGGGGGGgggghhhhhhhgggggg1hhhhhhhhOGggggghhhO; 56 7 O11O......OOhhhhhhhhhhOgggggghhhhhhhhhhhhhhhhhhhhhhhhhhhOGGgggghhhO; 57 7 O11O........OGGgghhhgO.OhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhOGGggghhhO; 58 7 O11O.O......OGGgghhhgO..OhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhOGGGgghhhO; 59 7 O11O..O.....OLGgghhgO...OgGGGGGGGLLLGGGGhGGGGGggghhhhhhgOOGLgghhhO; 60 7 O11O..O....OGLG1hhhgO....OGGGGGGGGgggggghggggghhhhhhhhgO.OGLggghhO; 61 6 O111O.O1O...OGLGg3hhgO.....OGGGGGGggggggghggggghhhhhhhgO..OGLggghhhO; 62 6 O1111O11O...OGLGg1hgO.......OGGGhhhhhhhhhhhhhhhhhhhhhgO...OGGggghhhO; 63 6 O1111111OO.OOGLG1hhgO.......OGGGgGLLLGGGGhGGGGgggghhgO....OhGGgghhhO; 64 6 O111333311OGLGgghhhgO........OOOghhhhhhhhhhhhhhhhgOOO....OwGGgGGgghhO; 65 6 O111333311OGLGgghhhgO.........O1qq111111111111111qqO.....OvGggggghhhO; 66 7 O11333311OOGGggghgO.........O1q11f1qqq111f11qqq111qOOOOO.OGOggOghOhO; 67 7 O11111111OGLGgghhhgO.......O1111f1q111f1f11q111f111qqqqqOOgOOOgOOOhO; 68 8 OO111111OGLGgghhhgO......O111qqq1111f11111111f111q11O1qqOgqqOgO.OvO; 69 10 OO111OOGLGgghhhgO.....O111q111f1ff1111111ff11111f1O11qOvOqOwOO.O; 70 12 OOO.OGLGgghhhgO....O11qq111f11111q1111qq11111f11fO11OwOqqOqqOO; 71 16 OGGGgghhgO.....O1q11fff11qq1q11f1q11f1qqf11ffO111O1111qqqqOO; 72 16 OGGGgghhgO....O1111f1111q11f11fff11f1q111f1fffOq11111q1qqqqqO; 73 16 OGGGgghhgO....O111f1111111f11ff1f1f11f1ff1f11f11111111111qqqqO; 74 17 OGGghhgO.....O111111qqq1fff1fOOOOff1f11f1111111q1q11111qqqqqO; 75 17 OGGghhgO.....O11qq1q111fff1ffO...OOOff1f111f1111q1111111qqqqO; 76 17 OGGghhgO....Of1q11f111f111fffO......OOOfff1f11111111111qqqqqO; 77 18 OGGhgO....Off111f11ff1qfffffO.........OOfff1f111111q1q1qqqqO; 78 15 O..OGGhgO.....Of11f1111111fffffO...........OOOff1f11q1111qqqqO; 79 15 O..OGGhgO......O11111qqq11ff1fO...............OOOff1f111q1qqqO; 80 18 OGGhgO......O1qq1q111f1ff1fO..................OOOff1f1qqqO; 81 17 OGggghhO......O11f111f1q1fffO.....................OOOf1qqO; 82 16 OLGggghhhO..O..O1f11ff1q1ffffO....................OGggOOOO; 83 15 OGLGggghhhO.....Of1111qq11ffffO....................OGgghhhO; 84 15 OGGGggghhhO.....O11qqq11fff1fO.....................OGgghhhO; 85 14 OgGGGggghhhhOO....OqfOfffff1ffO.....................OGgghhhO; 86 13 OGgOGGggOGggOGgO...OfO.OfffffffO......................OGghhO; 87 13 OgO.OGgO.OgO.OhO....OOOOffggffgO......................OGhhhhO; 88 13 OgO.OGgO.OgO.OvO....OGGLLGGghhO......................OHHhhhhO.......O; 89 13 OvO.OGgO.OgO.OwO...OGLLLGGgghhO.....................OHHhhhhhhO.......O; 90 13 OwO.OGgO.OvO..O....OGLGGGggghhO.....................OHHhhOhhhhO.....O.O; 91 14 O..OvvO.OwO...O...OGGGgggghhhO....................OHhhhhOhhhhO; 92 15 O.OwwO..O........OhGGggghhhhO....................OHhhhhhhhhhO; 93 18 OO.............OOOOOOOOOO......................OOOOOOOOOO"
     ]
    ]
   ]
