@@ -9,6 +9,7 @@ spec.json:
    "anims": {"idle": [frame, ...], ...}}
   frame = list of ops, applied in order to a copy of the base:
     ["mv", x, y, w, h, dx, dy]          cut the rectangle, paste it dx,dy away (replaces)
+    ["mvc", x, y, w, h, dx, dy]         cut the rectangle, paste it dx,dy away over what is there (see-through left out)
     ["map", x, y, w, h, {"5": "6"}]     recolour inside the rectangle (from-letter: to-letter)
     ["px", "y0-y1: x0-x1=c x=c; ..."]   stamps; '.' clears; lines separated by ';'
     ["use", "name"]                     the ops of spec["sets"][name] (shared flicker sets)
@@ -21,7 +22,7 @@ spec.json:
 usage: python bossanim.py spec.json            frame plans, strips, GIF, lint
        python bossanim.py spec.json --mcp      also, per frame, the Aseprite steps + the draw_pixels diff (chunks of 700):
                                                "src" = the frame to duplicate (1 = the base), then the mv/clr steps
-                                               (mv = select, cut, paste; clr = select, cut), then the drawn pixels
+                                               (mv/mvc = select, cut, paste; clr = select, cut), then the drawn pixels
 """
 import json, sys, subprocess, os
 from PIL import Image
@@ -97,7 +98,7 @@ def apply(g, ops, sets, log=None, base=None):
             continue
         if k in ("rows", "under"):
             rows(g, op[1], k == "under"); continue
-        if k == "mv":
+        if k in ("mv", "mvc"):
             x, y, w, h, dx, dy = op[1:]
             cut = [[g[yy][xx] for xx in range(x, x + w)] for yy in range(y, y + h)]
             for yy in range(y, y + h):
@@ -106,7 +107,7 @@ def apply(g, ops, sets, log=None, base=None):
             for j in range(h):
                 for i in range(w):
                     tx, ty = x + i + dx, y + j + dy
-                    if 0 <= tx < len(g[0]) and 0 <= ty < len(g):
+                    if 0 <= tx < len(g[0]) and 0 <= ty < len(g) and (k == "mv" or cut[j][i] != "."):
                         g[ty][tx] = cut[j][i]
             if log is not None:
                 log.append(op)
