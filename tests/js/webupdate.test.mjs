@@ -111,7 +111,7 @@ test("started by the web app only, checked when it comes back to the front and e
   const js = read("web/js/webupdate.js");
   assert.match(js, /fetch\(new URL\("js\/version\.js", document\.baseURI\), \{ cache: "no-store" \}\)/);
   assert.match(js, /addEventListener\("visibilitychange", \(\) => \{ if \(document\.visibilityState === "visible"\) updater\.check\(\{ front: true \}\); \}\)/);
-  assert.match(js, /setInterval\(\(\) => \{ if \(document\.visibilityState === "visible"\) updater\.check\(\); \}, CHECK_GAP_MS\)/);
+  assert.match(js, /setInterval\(\(\) => \{ if \(document\.visibilityState === "visible" \|\| !appAway\(\)\) updater\.check\(\); \}, CHECK_GAP_MS\)/);
   assert.match(js, /await reg\.update\(\)/);
   // the notice is the "Updated to version …" notice's style, and translated
   assert.match(js, /el\.className = "version-banner web-update";/);

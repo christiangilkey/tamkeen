@@ -16,6 +16,7 @@
 // and the phones' apps update through their own installers (updatenotice.js). Started by mobile/src/js/app.js.
 
 import { t } from "./i18n.js";
+import { appAway } from "./game/away.js";
 
 /** At most one check this often (ms), and one this often while the app stays on screen. */
 export const CHECK_GAP_MS = 10 * 60 * 1000;
@@ -161,6 +162,14 @@ export function startWebUpdates(current) {
   });
   setTimeout(() => updater.check({ front: true, force: true }), START_MS);
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") updater.check({ front: true }); });
-  setInterval(() => { if (document.visibilityState === "visible") updater.check(); }, CHECK_GAP_MS);
+  // (every CHECK_GAP_MS while the app is in front, asked as game/away.js asks it, not only by the page's own word: the
+  // owner's phones, 2026-12-05, said "hidden" while showing the app and never "shown" again, so a page opened before
+  // v0.88.1 came out never looked, and ran v0.88.0 for hours, its frozen game clocks and all, while its new screens
+  // came from the new build: "error loading dynamically imported module: …/pageview.js")
+  setInterval(() => { if (document.visibilityState === "visible" || !appAway()) updater.check(); }, CHECK_GAP_MS);
+  // A new build's service worker took charge of this page: from now on any screen not loaded yet comes from the new
+  // build while the screens already open are the old one's. Put the new version in place now (quietly if nothing is
+  // under way, else the notice) rather than at the next check, up to 10 minutes away.
+  if (sw && sw.controller) sw.addEventListener("controllerchange", () => updater.check({ front: true, force: true }));
   return updater;
 }

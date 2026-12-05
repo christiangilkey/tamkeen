@@ -10,10 +10,13 @@ export const RELOAD_KEY = "tk_page_reload"; // when the app last loaded itself a
 export const RELOAD_GAP_MS = 30 * 1000;     // never again within this, so it can't go round and round
 const AGAIN_AFTER_MS = 700;
 
-/** A module file that didn't arrive or couldn't be read, in each browser's words (not an error in the page's own code). */
+/** A module file that didn't arrive or couldn't be read, in each browser's words (not an error in the page's own code);
+ * or one from a newer build that doesn't fit the older files already running (a page open across a release: the new
+ * file asks for something the old ones don't have), which loading the page again puts right. */
 export function isLoadFailure(e) {
   const m = String((e && e.message) || e || "");
-  return /dynamically imported module|importing a module script failed|failed to load module script|error loading module/i.test(m);
+  return /dynamically imported module|importing a module script failed|failed to load module script|error loading module/i.test(m)
+    || /does not provide an export named|doesn't provide an export named|import not found|importing binding name .* is not found/i.test(m);
 }
 
 /** `load()` (a page's import), asked once more after a moment when its files didn't arrive. */

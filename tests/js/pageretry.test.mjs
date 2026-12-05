@@ -72,3 +72,20 @@ test("both shells use it; the web app reloads, the computer only shows the card"
   assert.match(desk, /const mod = await importAgain\(PAGES\[key\]\);/);
   assert.match(desk, /if \(isLoadFailure\(e\)\) \{ showLoadFailure\(view, \{ forget: async \(\) => \{\} \}\); return; \}/);
 });
+
+test("a newer build's file that doesn't fit the older ones running counts too (a reload puts it right)", () => {
+  for (const m of ["The requested module './pagelayout.js' does not provide an export named 'fitLine'",
+    "import not found: fitLine", "Importing binding name 'fitLine' is not found."]) assert.ok(isLoadFailure(new SyntaxError(m)), m);
+  assert.equal(isLoadFailure(new SyntaxError("Unexpected token '}'")), false);
+});
+
+// The owner's phones, 2026-12-05 (Android and iPhone, the farm and the pond: answers moved nothing, the review clock
+// stood at 0:00, a spot check never closed): pages opened before v0.88.1 came out still ran v0.88.0, whose clocks wait
+// for a "shown" their phones never sent; v0.88.0 looked for a new version only while the page said "visible", so it
+// never did. tests: farmtest.py (notes) reproduced the stopped clock with v0.88.0 and not with v0.88.1.
+test("the web app looks for a new version while it is in front by any sign, and at once when a new build takes charge", () => {
+  const src = read("web/js/webupdate.js");
+  assert.match(src, /import \{ appAway \} from "\.\/game\/away\.js";/);
+  assert.match(src, /setInterval\(\(\) => \{ if \(document\.visibilityState === "visible" \|\| !appAway\(\)\) updater\.check\(\); \}, CHECK_GAP_MS\);/);
+  assert.match(src, /if \(sw && sw\.controller\) sw\.addEventListener\("controllerchange", \(\) => updater\.check\(\{ front: true, force: true \}\)\);/);
+});
