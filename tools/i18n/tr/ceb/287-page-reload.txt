@@ -1,0 +1,1 @@
+7e6a54cc	Wala ma-load kining panid. Susiha ang imong koneksyon, dayon i-reload.

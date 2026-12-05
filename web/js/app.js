@@ -27,6 +27,7 @@ import { offerFix } from "./components/fixit.js";
 import { placeToast, toastMs } from "./toaster.js";
 import { startGamepad } from "./gamepad.js";
 import { startSquircles } from "./squircle.js";
+import { importAgain, isLoadFailure, showLoadFailure } from "./pageretry.js";
 
 startSquircles(); // squircle corners where the browser can't draw them (DESIGN.md; app.css does it where it can)
 
@@ -680,7 +681,7 @@ async function route() {
   applyTabNames(); // (Home → Games, Library → Content with the prototype "games_content": tabnames.js)
   const turn = ++routeTurn;
   try {
-    const mod = await PAGES[key]();
+    const mod = await importAgain(PAGES[key]); // (files that didn't arrive asked for once more: pageretry.js)
     if (turn !== routeTurn) return; // left while its files were arriving
     const undo = (await mod.render(target, params)) || null;
     if (turn !== routeTurn) { if (undo) undo(); return; } // left while it was loading: tidy it away
@@ -695,6 +696,7 @@ async function route() {
   } catch (e) {
     console.error(e);
     if (turn !== routeTurn) return; // a page that was already left: its failure isn't this page's
+    if (isLoadFailure(e)) { showLoadFailure(view, { forget: async () => {} }); return; }
     view.innerHTML = `<div class="page"><div class="card"><h2>Something went wrong</h2><p class="muted"></p></div></div>`;
     view.querySelector("p").textContent = e.message;
   }

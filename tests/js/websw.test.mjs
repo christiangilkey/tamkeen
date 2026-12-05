@@ -291,3 +291,40 @@ test("keep-art also keeps the code the first visit loads; bytes that aren't this
   await done.message({ tamkeen: "keep-art" });
   assert.equal(done.asked.length, 0, "all kept: nothing fetched, and noted so the list isn't looked through again");
 });
+
+// v0.88.2 (the main chat, 2026-12-05): the owner's phone, v0.88.1, "error loading dynamically imported module:
+// …/js/components/pageview.js". GitHub Pages sends the code packed (Content-Encoding: gzip, Content-Length the packed
+// size); the copies made here hold the unpacked bytes, so those headers are left off them, and an older build's copy
+// that has them is kept again without them.
+const packed = () => new Response(JS, { status: 200, headers: { "Content-Type": "text/javascript", "Content-Encoding": "gzip", "Content-Length": "7" } });
+test("a copy made here never says how the server packed its bytes", async () => {
+  const caches = new Map();
+  const code = { "js/components/pageview.js": JS_PRINT };
+  await worker("1", { net: packed, caches, code }).get("/js/components/pageview.js");
+  await settle();
+  const kept = caches.get("tamkeen-keep-code").get(`${ORIGIN}/js/components/pageview.js`);
+  assert.equal(kept.headers.get("x-tamkeen-art"), JS_PRINT);
+  assert.equal(kept.headers.get("content-encoding"), null);
+  assert.equal(kept.headers.get("content-length"), null);
+  assert.equal(kept.headers.get("content-type"), "text/javascript", "the rest kept");
+  const art = worker("1", { net: () => new Response(new Uint8Array([1, 2]), { headers: { "Content-Type": "image/png", "Content-Encoding": "gzip" } }), caches,
+    art: { "game-art/a.png": createHash("sha1").update(Buffer.from([1, 2])).digest("hex").slice(0, 12) } });
+  await art.get("/game-art/a.png");
+  await settle();
+  assert.equal(caches.get("tamkeen-keep-art").get(`${ORIGIN}/game-art/a.png`).headers.get("content-encoding"), null, "pictures too");
+});
+
+test("a copy an older build kept with those headers is served and kept again without them, with no download", async () => {
+  const old = new Response(JS, { headers: { "Content-Type": "text/javascript", "Content-Encoding": "gzip", "Content-Length": "7", "x-tamkeen-art": JS_PRINT } });
+  const caches = new Map([["tamkeen-keep-code", new Map([[`${ORIGIN}/js/components/pageview.js`, old]])]]);
+  const sw = worker("2", { net: offline, caches, code: { "js/components/pageview.js": JS_PRINT } });
+  const res = await sw.get("/js/components/pageview.js");
+  assert.equal(await res.text(), JS);
+  assert.equal(res.headers.get("content-encoding"), null);
+  assert.equal(res.headers.get("content-length"), null);
+  assert.equal(sw.asked.length, 0);
+  const now = caches.get("tamkeen-keep-code").get(`${ORIGIN}/js/components/pageview.js`);
+  assert.equal(now.headers.get("content-encoding"), null, "kept again, clean");
+  assert.equal(now.headers.get("x-tamkeen-art"), JS_PRINT);
+  assert.equal(await now.clone().text(), JS);
+});

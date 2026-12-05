@@ -72,7 +72,7 @@ test("the web build writes the plan into the page, and the app asks for a page's
   assert.ok(build.includes(`.replace('"__WARM__"', () => JSON.stringify([...new Set(["js/app.js", ...plan.start, ...Object.values(plan.pages).flat()])])))`));
   assert.equal(read("webapp/sw.js").split('"__WARM__"').length, 2);
   const app = read("mobile/src/js/app.js");
-  assert.match(app, /preloadPage\(page\);\n\s+const mod = await PAGES\[page\]\(\);/);
-  assert.match(app, /for \(const \[page, load\] of Object\.entries\(PAGES\)\) \{ preloadPage\(page\);/);
+  assert.match(app, /preloadPage\(page\);\n\s+const mod = await importAgain\(PAGES\[page\]\);/);
+  assert.match(app, /for \(const \[page, load\] of Object\.entries\(PAGES\)\) \{\n(\s+\/\/.*\n)*\s+await onScreen\(\);\n\s+preloadPage\(page\);/);
   assert.match(app, /window\.__tkPages && window\.__tkPages\[page\]/, "the phones' apps have no list: nothing changes there");
 });

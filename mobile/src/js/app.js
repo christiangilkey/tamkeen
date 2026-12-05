@@ -33,6 +33,7 @@ import { audio as audioStore, kv, lib, loadLibrary, loadSettings, saveLibrary, s
 import { MAX_BYTES as PICTURE_MAX_BYTES, ankiImageField, ankiName, cleanMeta, pictureFile, pictureOf } from "./cardpicture.js";
 import { audioCopy, changeWaiting, driveFileId, flushSync, onSync, requestSync, syncFresh, syncNow } from "./sync.js";
 import { renewInFrame } from "./webpass.js";
+import { importAgain, isLoadFailure, reloadOnce, showLoadFailure } from "./pageretry.js";
 import { checkEvery, checkOnReturn, refreshMessage, shouldRedraw } from "./syncpace.js";
 import { sendNudge, setNudgeKey, startNudges } from "./syncnudge.js";
 import { refreshButton } from "./components/refreshbutton.js";
@@ -1399,13 +1400,25 @@ const routes = [
 const NAV = { home: "home", library: "library", discover: "library", reels: "library", youtube: "library", sites: "library", books: "library",
   vocab: "vocab", search: "search", settings: "settings", friends: "friends", chat: "friends" };
 
+/** Resolves when the app is on screen (at once if it is). */
+const onScreen = () => new Promise((resolve) => {
+  if (typeof document === "undefined" || !document.hidden) return resolve();
+  const seen = () => { if (document.hidden) return; document.removeEventListener("visibilitychange", seen); resolve(); };
+  document.addEventListener("visibilitychange", seen);
+});
 let warmed = false;
 function warmPages() {
   if (warmed) return;
   warmed = true;
   const idle = (fn) => (typeof requestIdleCallback === "function" ? requestIdleCallback(fn, { timeout: 5000 }) : setTimeout(fn, 0));
   setTimeout(() => idle(async () => {
-    for (const [page, load] of Object.entries(PAGES)) { preloadPage(page); try { await load(); } catch { /* fetched again when it is opened */ } }
+    for (const [page, load] of Object.entries(PAGES)) {
+      // (only while the app is on screen: a phone's browser may cut off a page's downloads while it is out of sight,
+      // and a module file that failed stays failed until the app loads again, pageretry.js)
+      await onScreen();
+      preloadPage(page);
+      try { await load(); } catch { /* fetched again when it is opened */ }
+    }
   }), 4000);
 }
 
@@ -1451,7 +1464,7 @@ async function route() {
   const turn = ++routeTurn;
   try {
     preloadPage(page);
-    const mod = await PAGES[page]();
+    const mod = await importAgain(PAGES[page]); // (files that didn't arrive asked for once more: pageretry.js)
     if (turn !== routeTurn) return; // left while its files were arriving
     if (opening) view.innerHTML = ""; // (the first screen takes the opening mark's place)
     const undo = (await mod.render(view, { ...params(path.match(re)), query: new URLSearchParams(qs || "") })) || null;
@@ -1461,6 +1474,12 @@ async function route() {
   } catch (e) {
     console.error(e);
     if (turn !== routeTurn) return; // a page that was already left: its failure isn't this page's
+    if (isLoadFailure(e)) {
+      // Still not there: the web app loads itself again once, its code fresh from the server; then plain words.
+      if (isWeb && await reloadOnce()) return;
+      showLoadFailure(view);
+      return;
+    }
     view.innerHTML = `<div class="page"><div class="card"><h2>Something went wrong</h2><p class="muted"></p></div></div>`;
     view.querySelector("p").textContent = e.message;
   }

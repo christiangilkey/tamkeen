@@ -16,7 +16,7 @@ for (const shell of SHELLS) {
     const routes = [...s.matchAll(/^ {2}\[\/.*?\/, "(\w+)", /gm)].map((m) => m[1]);
     assert.ok(routes.length >= 17, "the routes");
     for (const r of routes) assert.ok(pages.has(r), `route to "${r}" has a page to fetch`);
-    assert.match(s, /const mod = await PAGES\[\w+\]\(\);\n\s+if \(turn !== routeTurn\) return;/, "a page left while its files arrive is not drawn");
+    assert.match(s, /const mod = await importAgain\(PAGES\[\w+\]\);.*\n\s+if \(turn !== routeTurn\) return;/, "a page left while its files arrive is not drawn");
     assert.match(s, /warmPages\(\);/, "the other pages are fetched quietly after the first is up");
   });
 

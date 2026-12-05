@@ -38,23 +38,38 @@ async function fingerprint(res) {
   const hash = await crypto.subtle.digest("SHA-1", await res.clone().arrayBuffer());
   return [...new Uint8Array(hash)].map((b) => b.toString(16).padStart(2, "0")).join("").slice(0, 12);
 }
+// The server's headers about how its bytes were sent (GitHub Pages sends the code packed: "Content-Encoding: gzip",
+// and "Content-Length" the packed size). A copy made here holds the bytes already unpacked, so those headers would be
+// wrong on it: one browser may ignore them, another may cut the file at that length or try to unpack it again (the
+// main chat, 2026-12-05: the owner's phone, v0.88.1, "error loading dynamically imported module: …/pageview.js", a
+// file the server sends as 3,895 packed bytes for 9,644 bytes of code). They are left off every copy made here.
+const SENT_AS = ["content-encoding", "content-length", "transfer-encoding"];
+/** The headers of `res` for a copy made here: its fingerprint added, how it was sent left off. */
+function copyHeaders(res, want) {
+  const headers = new Headers(res.headers);
+  for (const h of SENT_AS) headers.delete(h);
+  headers.set(ART_MARK, want);
+  return headers;
+}
 /** Keep picture `res` (from the network) by its address `key`, with its fingerprint when it is this build's. */
 async function keepArt(key, res, want, store = KEEP_ART) {
   let kept = res.clone();
   const same = want && (await fingerprint(res)) === want;
   if (store !== KEEP_ART && !same) return; // (code is kept only as this build's: a copy of anything else is no use)
-  if (same) {
-    const headers = new Headers(res.headers);
-    headers.set(ART_MARK, want);
-    kept = new Response(await res.clone().arrayBuffer(), { status: res.status, statusText: res.statusText, headers });
-  }
+  if (same) kept = new Response(await res.clone().arrayBuffer(), { status: res.status, statusText: res.statusText, headers: copyHeaders(res, want) });
   await (await caches.open(store)).put(key, kept);
 }
-/** The kept copy of picture `key` when it is this build's (fingerprint `want`), else null. */
+/** The kept copy of picture `key` when it is this build's (fingerprint `want`), else null. A copy an older build kept
+ * with the server's SENT_AS headers on it is kept again without them, from its own bytes (no download). */
 async function keptArt(key, want, store = KEEP_ART) {
   if (!want) return null;
-  const kept = await (await caches.open(store)).match(key);
-  return kept && kept.headers.get(ART_MARK) === want ? kept : null;
+  const cache = await caches.open(store);
+  const kept = await cache.match(key);
+  if (!kept || kept.headers.get(ART_MARK) !== want) return null;
+  if (!SENT_AS.some((h) => kept.headers.has(h))) return kept;
+  const clean = new Response(await kept.arrayBuffer(), { status: kept.status, statusText: kept.statusText, headers: copyHeaders(kept, want) });
+  await cache.put(key, clean.clone());
+  return clean;
 }
 /** Fetch each [rel, fingerprint] of `todo` a few at a time and keep it in `store`; how many couldn't be kept. */
 async function fetchAndKeep(todo, store) {

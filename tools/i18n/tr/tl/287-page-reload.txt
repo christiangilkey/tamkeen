@@ -1,0 +1,1 @@
+7e6a54cc	Hindi nag-load ang pahinang ito. Tingnan ang iyong koneksyon, saka i-reload.

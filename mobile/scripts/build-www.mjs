@@ -169,6 +169,7 @@ const SHARED = [
   "js/components/fixit.js",
   "js/fixes.js",
   "js/toaster.js",
+  "js/pageretry.js",   // (a page whose files didn't arrive: asked again, the app loaded again once, then a Reload card)
   "js/padmap.js",
   "js/gamepad.js",
   "js/padcursor.js",
