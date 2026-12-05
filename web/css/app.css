@@ -952,6 +952,13 @@ button.wb-srcopt.on:hover:not(:disabled) { background: var(--teal-tint); }
   animation: spin .8s linear infinite; display: inline-block;
 }
 @keyframes spin { to { transform: rotate(360deg); } }
+/* The page's own opening mark (index.html: the logo, a spinner, "Opening Tamkeen…"), shown before the code has run and
+   until the first screen takes its place (app.js route): decision 67 A, the owner, 2026-12-05. */
+.boot-mark { min-height: 60vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--s-16); text-align: center; }
+.boot-mark img { border-radius: var(--r-s); }
+.boot-mark .spinner { width: var(--s-24); height: var(--s-24); }
+.boot-mark p { margin: 0; color: var(--ink-2); }
+@media (prefers-reduced-motion: reduce) { .boot-mark .spinner { animation: none; } }
 
 /* ---------- player on narrow screens (also the Android layout) ---------- */
 @media (max-width: 640px) {

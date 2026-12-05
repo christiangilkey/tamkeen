@@ -1435,7 +1435,9 @@ async function route() {
   if (cleanup) { try { cleanup(); } catch (e) { console.error(e); } cleanup = null; }
   hideMenu();
   const view = document.getElementById("view");
-  view.innerHTML = "";
+  // The page's opening mark (index.html, decision 67 A) stays until the first screen's files have arrived.
+  const opening = !!view.querySelector(":scope > .boot-mark");
+  if (!opening) view.innerHTML = "";
   view.scrollTop = 0;
   let hit = routes.find(([re]) => re.test(path));
   if (!hit) { location.hash = "#/"; return; }
@@ -1451,6 +1453,7 @@ async function route() {
     preloadPage(page);
     const mod = await PAGES[page]();
     if (turn !== routeTurn) return; // left while its files were arriving
+    if (opening) view.innerHTML = ""; // (the first screen takes the opening mark's place)
     const undo = (await mod.render(view, { ...params(path.match(re)), query: new URLSearchParams(qs || "") })) || null;
     if (turn !== routeTurn) { if (undo) undo(); return; } // left while it was loading: tidy it away
     cleanup = undo;
