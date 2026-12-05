@@ -31,6 +31,7 @@ The app was called **Arabic Podcast Studio** until v0.8.0.
 - **Improved:** **The game's screen comes up sooner the first time.** The web app used to find a screen's code one layer at a time, each layer waiting for the one before; now it asks for all of a screen's files at once. On a phone on 4G the game's first screen showed in about 5.5 seconds instead of 10.7 in our test. *(web app)*
 - **Fixed:** **The tab bar says Games and Content while the web app opens.** For a moment before the app was ready, the bar still showed the old names Home and Library. *(web app, desktop app)*
 - **Fixed:** **The web app moves to a new version the first time it opens after one comes out.** Opened just after a release, it could run the old version all the way through while thinking it was already the new one, so it never updated itself until it was closed and opened again. Now it notices within a few seconds and reloads (or, with something open, shows "Version … is ready"). *(web app)*
+- **Improved:** **The web app no longer stops at Google's page before opening.** When it had been more than an hour since Google last renewed its Drive connection, the app went to Google's page and back before showing anything, so it loaded twice. Now it opens straight away and renews the connection quietly in the background; if that can't be done quietly, it waits until there is something to sync, or for a tap on Reconnect Google. In our test the first screen came 2 to 5 seconds sooner. *(web app)*
 
 ## v0.88.0 — 2026-12-02
 

@@ -322,10 +322,16 @@ let memo = null;
 // The pending sync (syncpace.js): a later, longer request never pushes back a sooner one.
 const pending = new SyncTimer(() => { syncNow({ changed: true }).catch(() => {}); });
 let flushing = false; // the app is being put away: a small library upload uses fetch's keepalive
+// A change made here that no sync has sent yet. The web app makes its trip to Google's page for a new Drive pass only
+// when there is one (app.js renewQuietly): with nothing to send, it waits for the learner's tap.
+let unsent = false;
+/** A change made here waits to be sent to Drive. */
+export const changeWaiting = () => unsent || pending.pending;
 
 /** Schedule a sync shortly, e.g. after a local edit (a sooner one already asked for stays sooner). */
 export function requestSync(delayMs = 3000) {
   if (!settings.signed_in || parked()) return;
+  unsent = true;
   pending.request(delayMs);
 }
 
@@ -342,6 +348,7 @@ export function flushSync() {
 export function syncNow({ changed = false } = {}) {
   // After Reset Tamkeen the library is set aside: never compare an empty one with Drive.
   if (!settings.signed_in || parked()) return Promise.resolve(syncState);
+  if (changed) unsent = true;
   if (running) {
     if (changed) again = true;
     return running;
@@ -364,6 +371,8 @@ export async function syncFresh() {
 
 async function doSync() {
   const was = syncState.state;
+  const sending = unsent; // (a change made while this runs stays waiting: "again" runs once more for it)
+  unsent = false;
   // A check that finds nothing new tells nobody (no page redraws every minute): "syncing" is only
   // announced once there is something to do.
   Object.assign(syncState, { state: "syncing", error: null });
@@ -410,6 +419,7 @@ async function doSync() {
     publish({ state: "idle", last_sync: Date.now() / 1000, downloaded, received: received + downloaded, uploaded, nudge_key: key });
   } catch (e) {
     publish({ state: "error", error: e.message || String(e), uploaded: false, received: 0 });
+    unsent = unsent || sending; // not sent after all
   }
   return syncState;
 }

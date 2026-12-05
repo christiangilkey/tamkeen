@@ -4293,6 +4293,18 @@ Google Tasks' first "allow" (googletasks.js) used the same pop-up.
   went back to the page, no toasts, failure mark cleared, and when Drive refused the fake pass the 10-minute guard held
   (button, no hop); a faked Tasks answer sent the task (Google refused the fake pass with 401, as expected); the button
   goes to Google's page (login_hint, no prompt, no pop-up). Not checked: a real renewal on the owner's phone.
+- **Changed 2026-12-05 (the owner's slow first open):** start-up no longer goes to Google first (that trip reloaded the
+  app: 3.2 s to the first screen at fast 4G, 6.3 s at slow 4G, instead of 1.2 s; notes game-freeze/renewtest.py, with
+  Google played locally). Now: the first screen from the device, then `passInFrame()` (mobile/src/js/webpass.js) asks
+  for the pass in a hidden iframe (same address, `response_type=token`, `prompt=none`, login_hint, state). Google sends
+  the frame to the app's own address; index.html's first inline script sees it is framed with an answer, posts the hash
+  to the parent (same origin only) and calls `window.stop()`, so the app never boots in the frame. The parent checks
+  origin, source frame and state. No answer in 10 s or an error: no frame again for a day (`tk_web_frame_fail`).
+  **Whether Google answers inside a frame is not known for real browsers** (Safari is expected to refuse); then the old
+  trip is the fallback, but only when a change waits to be sent (sync.js `changeWaiting`), never in the first 30 s
+  after opening or coming back (`HOP_AFTER_MS`), at the same quiet moments as before; otherwise the "Reconnect Google"
+  button waits. The refresh button tries the frame before the trip. To check on a real phone: open the web app over an
+  hour after the last use; it should not visit Google's page, and Settings → sync should carry on.
 - Only the web app had this: the computer and the phone apps keep a refresh token and renew without anything showing.
 
 ## Library → + → Web page: one screen (paste an address, saved sites with "Add a site", news) (2026-10-21; merged into main, not pushed)

@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <script>/* Google's answer to the Drive pass asked for in a hidden frame (js/webpass.js): handed to the app, nothing more loaded here */
+  if (window.parent !== window && /[#&]state=/.test(location.hash) && /[#&](access_token|error)=/.test(location.hash)) { try { parent.postMessage({ tamkeenPass: location.hash.slice(1) }, location.origin); } catch (e) {} window.stop(); }</script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
   <title>Tamkeen</title>

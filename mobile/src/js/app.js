@@ -31,7 +31,8 @@ import { loadParked, maybeRestore, parked } from "./reset.js";
 import { App, AppBadge, AppUpdater, Filesystem, GoogleDriveAuth, NativeHttp, Share, TamkeenClipboard, TamkeenSpeech, GOOGLE_WEB_CLIENT_ID, finalUrl, isIOS, isNative, isWeb, webFetch } from "./native.js";
 import { audio as audioStore, kv, lib, loadLibrary, loadSettings, saveLibrary, saveSettingsPatch, settings } from "./store.js";
 import { MAX_BYTES as PICTURE_MAX_BYTES, ankiImageField, ankiName, cleanMeta, pictureFile, pictureOf } from "./cardpicture.js";
-import { audioCopy, driveFileId, flushSync, onSync, requestSync, syncFresh, syncNow } from "./sync.js";
+import { audioCopy, changeWaiting, driveFileId, flushSync, onSync, requestSync, syncFresh, syncNow } from "./sync.js";
+import { renewInFrame } from "./webpass.js";
 import { checkEvery, checkOnReturn, refreshMessage, shouldRedraw } from "./syncpace.js";
 import { sendNudge, setNudgeKey, startNudges } from "./syncnudge.js";
 import { refreshButton } from "./components/refreshbutton.js";
@@ -285,7 +286,8 @@ export async function googleIdToken({ host = null } = {}) {
 // to this address after the "#" with both: an ID token (Friends, through Supabase) and an hour-long
 // Drive pass (sync). So signing in from Settings or from Friends signs in to both: once. Needs this
 // page's address among the Web client's "Authorized redirect URIs" in Google Cloud. The Drive pass
-// lasts an hour; after it the app makes the same trip by itself, quietly (renewQuietly).
+// lasts an hour; after it the app asks for a new one in a hidden frame (webpass.js), or makes the same trip by itself
+// at a good moment (renewQuietly).
 const WEB_SIGNIN_KEY = "tk_web_signin";
 const QUIET_TRY_KEY = "tk_web_quiet_try";   // when the app last hopped to Google by itself
 const QUIET_FAIL_KEY = "tk_web_quiet_fail"; // when Google last said that hop needs a tap
@@ -374,7 +376,7 @@ async function refreshNow() {
     } });
     return null;
   }
-  if (isWeb && webPassLeft() < 60 * 1000) {
+  if (isWeb && webPassLeft() < 60 * 1000 && !(await passInFrame())) {
     await goToGoogleSignIn({ renew: true, then: { refresh: true } }); // a tap: Google's page and straight back
     return null;
   }
@@ -408,24 +410,47 @@ function quietFailed() {
   window.dispatchEvent(new Event(RECONNECT_EVENT)); // the "Reconnect Google" button
 }
 
+/** The web app: a new Drive pass from a hidden frame (webpass.js), kept as one from Google's page would be. True when
+ *  it came: syncing carries on and the "Reconnect Google" button goes. */
+async function passInFrame() {
+  if (!isWeb || !settings.signed_in || !settings.google_email || !navigator.onLine) return false;
+  const pass = await renewInFrame({ clientId: GOOGLE_WEB_CLIENT_ID, email: settings.google_email, scope: `openid email ${DRIVE_SCOPE}` });
+  if (!pass || !String(pass.scope).split(" ").includes(DRIVE_SCOPE)) return false;
+  useWebToken(pass.token, pass.expiresIn, pass.scope);
+  try { localStorage.removeItem(QUIET_FAIL_KEY); } catch { /* storage off */ }
+  window.dispatchEvent(new Event(PASS_EVENT));
+  return true;
+}
+const PASS_EVENT = "tamkeen:drive-pass"; // a new pass came without leaving the page
+// The trip to Google's page reloads the app, so never in the first half minute after it opened or came back to the
+// front (the main chat, 2026-12-05: the owner's slow first open was partly this trip, the app loading twice).
+const HOP_AFTER_MS = 30 * 1000;
+let frontSince = Date.now();
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") frontSince = Date.now(); });
+
 let hopping = null;
-/** The web app: once the Drive pass has run out (or nearly), hop to Google's page and straight back
- *  for a new one, with nothing to tap or see, if this is a quiet moment (busyNow) and Google hasn't
- *  lately said it needs a tap. Never twice in ten minutes (a pass lasts an hour, so a second trip that
- *  soon means something is wrong), so it can't go round in circles. Resolves
- *  true when it went (the page is leaving). */
+/** The web app, once the Drive pass has run out (or nearly): a new one from a hidden frame first (nothing leaves the
+ *  page). If that can't be had, the trip to Google's page and straight back, with nothing to tap or see, only when
+ *  a change made here waits to be sent (changeWaiting), the app has been open half a minute (HOP_AFTER_MS), it is a
+ *  quiet moment (busyNow) and Google hasn't lately said it needs a tap; else the "Reconnect Google" button waits.
+ *  The trip is never made twice in ten minutes (a pass lasts an hour, so a second one that soon means something is
+ *  wrong), so it can't go round in circles. Resolves "renewed" (the frame brought one), "went" (the page is leaving
+ *  for Google's) or "". */
 function renewQuietly() {
   if (!hopping) hopping = (async () => {
-    if (!isWeb || !settings.signed_in || !settings.google_email || webPassLeft() > 2 * 60 * 1000) return false;
-    if (!navigator.onLine || document.visibilityState !== "visible" || busyNow() || quietFailedLately()) return false;
-    try { if (Date.now() - (Number(localStorage.getItem(QUIET_TRY_KEY)) || 0) < 10 * 60 * 1000) return false; } catch { return false; }
+    if (!isWeb || !settings.signed_in || !settings.google_email || webPassLeft() > 2 * 60 * 1000) return "";
+    if (!navigator.onLine || document.visibilityState !== "visible") return "";
+    if (await passInFrame()) { syncNow({ changed: changeWaiting() }).catch(() => {}); return "renewed"; }
+    if (Date.now() - frontSince < HOP_AFTER_MS || !changeWaiting()) return "";
+    if (busyNow() || quietFailedLately()) return "";
+    try { if (Date.now() - (Number(localStorage.getItem(QUIET_TRY_KEY)) || 0) < 10 * 60 * 1000) return ""; } catch { return ""; }
     // Google reachable? (On a poor connection the trip would end on the browser's "no internet" page.)
     const stop = new AbortController();
     const timer = setTimeout(() => stop.abort(), 3000);
-    try { await fetch("https://www.google.com/generate_204", { mode: "no-cors", cache: "no-store", signal: stop.signal }); } catch { return false; } finally { clearTimeout(timer); }
-    if (busyNow()) return false; // (something started meanwhile)
-    return goToGoogleSignIn({ quiet: true });
-  })().then((went) => { if (!went) hopping = null; return went; }, () => { hopping = null; return false; });
+    try { await fetch("https://www.google.com/generate_204", { mode: "no-cors", cache: "no-store", signal: stop.signal }); } catch { return ""; } finally { clearTimeout(timer); }
+    if (busyNow()) return ""; // (something started meanwhile)
+    return (await goToGoogleSignIn({ quiet: true })) ? "went" : "";
+  })().then((how) => { if (how !== "went") hopping = null; return how; }, () => { hopping = null; return ""; });
   return hopping;
 }
 
@@ -1617,12 +1642,8 @@ async function boot() {
   // which is (prototype "class_start").
   if (isWeb && !cameBack && /^#\/join\//.test(location.hash)) { await (await import("./guestpage.js")).bootGuest(); return; }
   if (!settings.welcome_seen || !settings.study_language) location.hash = "#/welcome"; // first run: choose a language
-  // The web app's hour-long Drive pass ran out since last time: a quick hop to Google and straight
-  // back first, with nothing to tap (renewQuietly), instead of asking to reconnect.
-  if (isWeb && !cameBack && (await renewQuietly())) {
-    document.getElementById("view").innerHTML = `<div class="page"><p class="muted" style="text-align:center;margin-top:30vh">Reconnecting to Google…</p></div>`;
-    return;
-  }
+  // (The web app's hour-long Drive pass, if it ran out since last time, is renewed after the first screen is up, below:
+  // it used to send the app to Google's page and back first, so it loaded twice before showing anything.)
   // The app's own line icons in the tab bar and the search button (see icons.js).
   for (const el of document.querySelectorAll("[data-icon]")) el.innerHTML = icon(el.dataset.icon, Number(el.dataset.size) || 22);
   window.addEventListener("hashchange", route);
@@ -1657,9 +1678,10 @@ async function boot() {
     if (search) search.before(chip); else document.querySelector(".topbar").append(chip);
     chip.onclick = () => { chip.disabled = true; goToGoogleSignIn({ renew: true }); };
     let told = false;
+    window.addEventListener(PASS_EVENT, () => { chip.hidden = true; chip.disabled = false; });
     window.addEventListener(RECONNECT_EVENT, () => {
-      renewQuietly().then((went) => {
-        if (went) return;
+      renewQuietly().then((how) => {
+        if (how) return;
         chip.hidden = false;
         if (told || !quietFailedLately()) return; // the app will hop by itself soon: nothing to say
         told = true; // Google wants a tap: say so once per visit, in the fix popup
@@ -1672,6 +1694,8 @@ async function boot() {
       if (document.hidden) { hiddenAt = Date.now(); return; }
       if (hiddenAt && Date.now() - hiddenAt > 30 * 1000) renewQuietly();
     });
+    // Opened with the pass run out since last time: a new one once the first screen is up (and the sync that waited).
+    if (!cameBack && settings.signed_in && webPassLeft() < 2 * 60 * 1000) setTimeout(renewQuietly, 1500);
     // Closing the reviewer is a quiet moment: renew then, if the pass ran out during the session (the
     // answers wait here and go with the sync that follows the renewal).
     window.addEventListener("tamkeen:review-closed", () => { if (!chip.hidden || webPassLeft() < 2 * 60 * 1000) setTimeout(renewQuietly, 400); });
