@@ -1,25 +1,9 @@
-// Settings → Reset Tamkeen (desktop and phone): start again as on first use. Nothing is deleted:
-// the library is set aside and comes back once the user signs in to Google or finishes the
-// first-run screens (desktop: app/reset.py; phone: mobile/src/js/reset.js). Each shell passes
-// `run`, which sets its library aside and signs it out; this file is the card and the question.
-
-import { h } from "../app.js";
-import { openModal } from "./modal.js";
-
-/** Fill `box` (the last Settings card). `run()` resolves when done, or throws with a reason. */
-export function resetSection(box, run) {
-  box.append(h(`<div class="stack">
+import{h as a}from"../app.js";import{openModal as i}from"./modal.js";export function resetSection(s,e){s.append(a(`<div class="stack">
     <h2>Reset Tamkeen</h2>
     <div class="small muted">Start again as if Tamkeen were new: you're signed out and see the first screens again.
       Nothing is deleted. Your library, words and settings come back when you sign in.</div>
     <div><button type="button" class="danger-solid reset-app">Reset Tamkeen</button></div>
-  </div>`));
-  box.querySelector(".reset-app").onclick = () => ask(run);
-}
-
-function ask(run) {
-  const m = openModal({ title: "Reset Tamkeen?" });
-  m.body.append(h(`<div class="stack reset-ask">
+  </div>`)),s.querySelector(".reset-app").onclick=()=>r(e)}function r(s){const e=i({title:"Reset Tamkeen?"});e.body.append(a(`<div class="stack reset-ask">
     <p>Tamkeen will start again as on first use:</p>
     <ul>
       <li>signed out of Google, your Friends account, and Instagram and YouTube in the app's browser</li>
@@ -33,27 +17,5 @@ function ask(run) {
       <button type="button" class="cancel">Cancel</button>
       <button type="button" class="danger-solid go">Reset Tamkeen</button>
     </div>
-  </div>`));
-  const go = m.body.querySelector(".go");
-  const error = m.body.querySelector(".error-line");
-  m.body.querySelector(".cancel").onclick = () => m.close();
-  go.onclick = async () => {
-    go.disabled = true;
-    go.textContent = "Resetting…";
-    error.hidden = true;
-    try {
-      try {
-        const social = await import("../social.js");
-        await social.disconnect();
-      } catch { /* not signed in to Friends, or offline: the reset still goes ahead */ }
-      await run();
-      location.hash = "#/welcome";
-      location.reload();
-    } catch (e) {
-      error.textContent = e.message || "Tamkeen couldn't be reset. Nothing was changed.";
-      error.hidden = false;
-      go.disabled = false;
-      go.textContent = "Reset Tamkeen";
-    }
-  };
-}
+  </div>`));const t=e.body.querySelector(".go"),n=e.body.querySelector(".error-line");e.body.querySelector(".cancel").onclick=()=>e.close(),t.onclick=async()=>{t.disabled=!0,t.textContent="Resetting…",n.hidden=!0;try{try{await(await import("../social.js")).disconnect()}catch{}await s(),location.hash="#/welcome",location.reload()}catch(o){n.textContent=o.message||"Tamkeen couldn't be reset. Nothing was changed.",n.hidden=!1,t.disabled=!1,t.textContent="Reset Tamkeen"}}}
+//# sourceMappingURL=resetapp.js.map

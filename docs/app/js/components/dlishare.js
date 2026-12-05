@@ -1,181 +1,12 @@
-// "Join your class": a DLI student's optional sharing step and classes (the online side is dliclass.js; the rules
-// are in supabase/v10-dli-classes.sql). Shown in Settings → DLI students (components/dlicard.js) once the content
-// is unlocked. The content itself opens with the password alone (the owner's pick "A", 2026-12-01: most students
-// never noticed the old "Agree and continue" step and so never got their decks); Library → Courses → DLI only
-// carries a small reminder that can be put away (components/dlipanel.js). Joining, when the student chooses it:
-//   1. sign in with Google (the same sign-in as Friends);
-//   2. agree to what is shared, said in plain words (SHARE_TEXT), choosing a username first if they have none.
-//      Never a real name: students show to their teachers by username (the owner's rule, 2026-11-16);
-//   3. then: "Sharing as …", the classes joined, a box for a class code, and "What is shared" (the numbers
-//      exactly as the teachers and the developer see them, a way to change the name and to stop sharing).
-// Nothing is shared before step 2. While the online service has no DLI classes yet, the part hides itself.
-// Shared by the computer, the phones and the web app.
-
-import { esc, h, state, toast } from "../app.js";
-import { t } from "../i18n.js";
-import { icon } from "../icons.js";
-import * as social from "../social.js";
-import { onlineStatus, youngNote } from "../agegate.js";
-import { dliLanguageName, dliState } from "../dli.js";
-import { joined, leaveClass, myWeekNow, refresh, register, reportWeeks, shareInfo, thisWeek, unregister, useCode } from "../dliclass.js";
-import { confirmBox, openModal } from "./modal.js";
-
-const settings = () => (state.status && state.status.settings) || {};
-const PRIVACY = "https://christiangilkey.github.io/tamkeen/privacy.html#dli";
-
-/** "9 Nov" for "2026-11-09" (a week's Monday), on the reader's own calendar. */
-export function weekLabel(week) {
-  const [y, m, d] = String(week).split("-").map(Number);
-  return new Date(y, (m || 1) - 1, d || 1).toLocaleDateString(undefined, { month: "short", day: "numeric" });
-}
-export const dayLabel = (iso) => (iso ? new Date(iso).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }) : "");
-
-/** The headings of a table of weekly numbers, and one week's cells in the same order. "Days" are days with any
- *  study; the four kinds of minutes follow. */
-// ("% remembered", not the answer button's "Remembered": in other languages that button says "I remembered it")
-export const NUMBER_HEADS = ["Days", "Flashcards (min)", "Listening (min)", "Watching (min)", "Reading (min)", "Reviews", "% remembered", "New words", "Words known"];
-export const percent = (w) => (w.reviews ? `${Math.round((100 * w.remembered) / w.reviews)}%` : "–");
-const shown = (v) => (typeof v === "number" ? v.toLocaleString() : v);
-export const numberCells = (w) => [w.active_days ?? w.days, w.minutes, w.listening || 0, w.watching || 0, w.reading || 0, w.reviews,
-  percent(w), w.new_words, w.known].map(shown);
-
-/** A table of weeks, newest first: Week of | Days | Minutes | … */
-export function weeksTable(weeks) {
-  const table = h(`<div class="dls-scroll"><table class="dls-table"><thead><tr><th>Week of</th>${NUMBER_HEADS.map((x) => `<th>${x}</th>`).join("")}</tr></thead>
-    <tbody></tbody></table></div>`);
-  const body = table.querySelector("tbody");
-  for (const w of weeks) {
-    const tr = h(`<tr><td translate="no"></td>${numberCells(w).map((v) => `<td translate="no">${esc(v)}</td>`).join("")}</tr>`);
-    tr.firstChild.textContent = weekLabel(w.week);
-    body.append(tr);
-  }
-  return table;
-}
-
-/** A "Sign in with Google" button in `spot` (the web app shows Google's own); `done` runs once signed in. */
-export async function signInSpot(spot, done) {
-  spot.innerHTML = "";
-  const age = await onlineStatus();
-  if (age === "young") {
-    const p = h(`<p class="small muted"></p>`);
-    p.textContent = youngNote(settings().online_from);
-    spot.append(p);
-    return;
-  }
-  const web = window.TAMKEEN_WEB === true;
-  const fail = (err) => { if (!err.age) toast(err.message, { error: true }); };
-  if (web && age === "ok") {
-    social.connect({ host: spot }).then(done).catch(fail);
-    return;
-  }
-  const b = h(`<button type="button" class="primary">Sign in with Google</button>`);
-  b.onclick = async () => {
-    b.disabled = true;
-    b.textContent = "Signing in…";
-    try {
-      const p = social.connect(web ? { host: spot } : {});
-      if (web) setTimeout(() => { if (b.disabled) b.hidden = true; }, 600);
-      await p;
-      done();
-    } catch (err) {
-      fail(err);
-      b.hidden = false;
-      b.disabled = false;
-      b.textContent = "Sign in with Google";
-    }
-  };
-  spot.append(b);
-}
-
-/** A box for a code with its button: `go(code)` runs on Enter or the button, with the button busy meanwhile. */
-export function codeBox({ label, button, placeholder = "", go }) {
-  const form = h(`<form class="dls-code"><input type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" translate="no">
-    <button type="submit" class="primary"></button></form>`);
-  const input = form.querySelector("input");
-  const b = form.querySelector("button");
-  input.setAttribute("aria-label", label);
-  input.placeholder = placeholder;
-  b.textContent = button;
-  form.onsubmit = async (e) => {
-    e.preventDefault();
-    const code = input.value.trim();
-    if (!code || b.disabled) { input.focus(); return; }
-    b.disabled = true;
-    try { if (await go(code)) input.value = ""; } catch (err) { toast(err.message, { error: true }); } finally { b.disabled = false; }
-  };
-  return form;
-}
-
-/** What a typed code turned out to be, in words (for the codes that didn't do what the box is for). */
-export function codeProblem(status) {
-  return {
-    no: "That code isn't right. Check it and try again.",
-    wait: "Too many wrong codes today. Try again tomorrow.",
-    full: "That class is full.",
-    need_student: "That's a class code. Join your class in Settings → DLI students first, then enter it there.",
-    need_teacher: "That's a code for teachers. Enter your teacher code first.",
-  }[status] || "";
-}
-
-/** "Join your class" and, once joined, the classes, in `el`. Optional: the DLI content is open either way.
- *  `open`: start with the joining step showing (Settings opened from the DLI page's reminder). `onChange` runs
- *  whenever sharing was switched on or off. Returns a cleanup function. */
-export function sharePart(el, { onChange = () => {}, open = false } = {}) {
-  el.classList.add("dls");
-  let alive = true;
-  let opened = open; // (the student pressed "Join your class": the steps show)
-
-  async function paint() {
-    el.innerHTML = `<p class="small muted">Checking…</p>`;
-    const before = joined();
-    const r = await refresh();
-    if (!alive) return;
-    // (asking found something out: sharing was switched on or stopped on another device)
-    if (joined() !== before) setTimeout(onChange, 0);
-    el.innerHTML = "";
-    el.hidden = !!r.notReady; // (no DLI classes online yet: nothing to offer)
-    if (r.notReady) return;
-    if (r.me && r.me.student && shareInfo()) { shared(r.me); return; }
-    if (!opened) { invite(); return; }
-    if (!r.signedIn) { signIn(); return; }
-    if (!r.me) { unreachable(r.error); return; }
-    form();
-  }
-
-  /** Not joined: what joining is, said once, and a button. Nothing is asked or shared until it is pressed. */
-  function invite() {
-    const box = h(`<div class="dls-step"><h3>Join your class</h3>
+import{esc as Y,h as d,state as S,toast as y}from"../app.js";import{t as r}from"../i18n.js";import{icon as I}from"../icons.js";import*as v from"../social.js";import{onlineStatus as D,youngNote as W}from"../agegate.js";import{dliLanguageName as N,dliState as E}from"../dli.js";import{joined as C,leaveClass as _,myWeekNow as A,refresh as M,register as $,reportWeeks as z,shareInfo as R,thisWeek as H,unregister as J,useCode as P}from"../dliclass.js";import{confirmBox as q,openModal as B}from"./modal.js";const L=()=>S.status&&S.status.settings||{},U="https://christiangilkey.github.io/tamkeen/privacy.html#dli";export function weekLabel(e){const[l,u,s]=String(e).split("-").map(Number);return new Date(l,(u||1)-1,s||1).toLocaleDateString(void 0,{month:"short",day:"numeric"})}export const dayLabel=e=>e?new Date(e).toLocaleDateString(void 0,{year:"numeric",month:"short",day:"numeric"}):"",NUMBER_HEADS=["Days","Flashcards (min)","Listening (min)","Watching (min)","Reading (min)","Reviews","% remembered","New words","Words known"],percent=e=>e.reviews?`${Math.round(100*e.remembered/e.reviews)}%`:"–";const G=e=>typeof e=="number"?e.toLocaleString():e;export const numberCells=e=>[e.active_days??e.days,e.minutes,e.listening||0,e.watching||0,e.reading||0,e.reviews,percent(e),e.new_words,e.known].map(G);export function weeksTable(e){const l=d(`<div class="dls-scroll"><table class="dls-table"><thead><tr><th>Week of</th>${NUMBER_HEADS.map(s=>`<th>${s}</th>`).join("")}</tr></thead>
+    <tbody></tbody></table></div>`),u=l.querySelector("tbody");for(const s of e){const o=d(`<tr><td translate="no"></td>${numberCells(s).map(t=>`<td translate="no">${Y(t)}</td>`).join("")}</tr>`);o.firstChild.textContent=weekLabel(s.week),u.append(o)}return l}export async function signInSpot(e,l){e.innerHTML="";const u=await D();if(u==="young"){const n=d('<p class="small muted"></p>');n.textContent=W(L().online_from),e.append(n);return}const s=window.TAMKEEN_WEB===!0,o=n=>{n.age||y(n.message,{error:!0})};if(s&&u==="ok"){v.connect({host:e}).then(l).catch(o);return}const t=d('<button type="button" class="primary">Sign in with Google</button>');t.onclick=async()=>{t.disabled=!0,t.textContent="Signing in…";try{const n=v.connect(s?{host:e}:{});s&&setTimeout(()=>{t.disabled&&(t.hidden=!0)},600),await n,l()}catch(n){o(n),t.hidden=!1,t.disabled=!1,t.textContent="Sign in with Google"}},e.append(t)}export function codeBox({label:e,button:l,placeholder:u="",go:s}){const o=d(`<form class="dls-code"><input type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" translate="no">
+    <button type="submit" class="primary"></button></form>`),t=o.querySelector("input"),n=o.querySelector("button");return t.setAttribute("aria-label",e),t.placeholder=u,n.textContent=l,o.onsubmit=async m=>{m.preventDefault();const g=t.value.trim();if(!g||n.disabled){t.focus();return}n.disabled=!0;try{await s(g)&&(t.value="")}catch(x){y(x.message,{error:!0})}finally{n.disabled=!1}},o}export function codeProblem(e){return{no:"That code isn't right. Check it and try again.",wait:"Too many wrong codes today. Try again tomorrow.",full:"That class is full.",need_student:"That's a class code. Join your class in Settings → DLI students first, then enter it there.",need_teacher:"That's a code for teachers. Enter your teacher code first."}[e]||""}export function sharePart(e,{onChange:l=()=>{},open:u=!1}={}){e.classList.add("dls");let s=!0,o=u;async function t(){e.innerHTML='<p class="small muted">Checking…</p>';const i=C(),a=await M();if(s&&(C()!==i&&setTimeout(l,0),e.innerHTML="",e.hidden=!!a.notReady,!a.notReady)){if(a.me&&a.me.student&&R()){T(a.me);return}if(!o){n();return}if(!a.signedIn){m();return}if(!a.me){g(a.error);return}x()}}function n(){const i=d(`<div class="dls-step"><h3>Join your class</h3>
       <p class="set-hint">Optional. Your DLI teachers see your weekly study numbers under a username you choose. Your DLI content
         is open either way.</p>
-      <div class="set-actions"><button type="button" class="dls-join">Join your class</button></div></div>`);
-    box.querySelector(".dls-join").onclick = () => { opened = true; paint(); };
-    el.append(box);
-  }
-
-  function signIn() {
-    const box = h(`<div class="dls-step"><h3>Join your class</h3>
+      <div class="set-actions"><button type="button" class="dls-join">Join your class</button></div></div>`);i.querySelector(".dls-join").onclick=()=>{o=!0,t()},e.append(i)}function m(){const i=d(`<div class="dls-step"><h3>Join your class</h3>
       <p class="set-hint">Sign in with your Google account first. Nothing is shared until you agree on the next screen.</p>
       <div class="dls-signin"></div>
-      <div class="set-actions"><button type="button" class="link dls-later">Not now</button></div></div>`);
-    box.querySelector(".dls-later").onclick = () => { opened = false; paint(); };
-    el.append(box);
-    signInSpot(box.querySelector(".dls-signin"), () => { if (alive) paint(); });
-  }
-
-  function unreachable(error) {
-    const box = h(`<div class="dls-step"><p class="set-hint"></p><div class="set-actions"><button type="button">Try again</button></div></div>`);
-    box.querySelector("p").textContent = (error && error.message) || "Couldn't reach the online service. Check your internet connection.";
-    box.querySelector("button").onclick = () => paint();
-    el.append(box);
-  }
-
-  async function form() {
-    const language = dliState(settings()).language;
-    let profile = null;
-    try { profile = await social.myProfile(); } catch { /* offline: asked for below */ }
-    if (!alive) return;
-    const has = !!(profile && profile.username);
-    const box = h(`<form class="dls-step dls-form">
+      <div class="set-actions"><button type="button" class="link dls-later">Not now</button></div></div>`);i.querySelector(".dls-later").onclick=()=>{o=!1,t()},e.append(i),signInSpot(i.querySelector(".dls-signin"),()=>{s&&t()})}function g(i){const a=d('<div class="dls-step"><p class="set-hint"></p><div class="set-actions"><button type="button">Try again</button></div></div>');a.querySelector("p").textContent=i&&i.message||"Couldn't reach the online service. Check your internet connection.",a.querySelector("button").onclick=()=>t(),e.append(a)}async function x(){const i=E(L()).language;let a=null;try{a=await v.myProfile()}catch{}if(!s)return;const f=!!(a&&a.username),h=d(`<form class="dls-step dls-form">
       <h3>Join your class</h3>
       <div class="dls-uname">
         <p class="dls-uname-q"><label for="dls-uname">Choose a username</label></p>
@@ -187,97 +18,22 @@ export function sharePart(el, { onChange = () => {}, open = false } = {}) {
       <p class="small dls-wrong" role="alert" hidden></p>
       <div class="set-actions"><button type="submit" class="primary">Agree and join</button>
         <button type="button" class="link dls-later">Not now</button></div>
-      <p class="small muted dls-policy"><a href="${PRIVACY}" target="_blank" rel="noopener">Privacy policy</a></p>
-    </form>`);
-    box.querySelector(".dls-later").onclick = () => { opened = false; paint(); };
-    const input = box.querySelector("#dls-uname");
-    const wrong = box.querySelector(".dls-wrong");
-    const button = box.querySelector("button[type=submit]");
-    box.querySelector(".dls-uname").hidden = has;
-    box.querySelector(".dls-as-will").hidden = !has;
-    if (has) box.querySelector(".dls-as-will").textContent = t("Your teachers will see you as {0}. You can change your username in Settings → Account & sync.", profile.username);
-    input.oninput = () => { wrong.hidden = true; };
-    box.onsubmit = async (e) => {
-      e.preventDefault();
-      const name = input.value.trim();
-      if (!has) {
-        const problem = social.checkUsername(name);
-        if (problem) { wrong.textContent = name ? problem : t("Choose a username first."); wrong.hidden = false; input.focus(); return; }
-      }
-      button.disabled = true;
-      button.textContent = t("Saving…");
-      try {
-        if (!has) await social.setUsername(name);
-        await register(language);
-        if (!alive) return;
-        reportWeeks({ force: true });
-        await paint();
-        onChange();
-      } catch (err) {
-        wrong.textContent = err.message;
-        wrong.hidden = false;
-        button.disabled = false;
-        button.textContent = t("Agree and join");
-      }
-    };
-    el.append(box);
-  }
-
-  function shared(me) {
-    const box = h(`<div class="dls-step">
-      <div class="set-state"><span class="dls-ico">${icon("check", 18)}</span><strong class="dls-as"></strong></div>
+      <p class="small muted dls-policy"><a href="${U}" target="_blank" rel="noopener">Privacy policy</a></p>
+    </form>`);h.querySelector(".dls-later").onclick=()=>{o=!1,t()};const p=h.querySelector("#dls-uname"),c=h.querySelector(".dls-wrong"),b=h.querySelector("button[type=submit]");h.querySelector(".dls-uname").hidden=f,h.querySelector(".dls-as-will").hidden=!f,f&&(h.querySelector(".dls-as-will").textContent=r("Your teachers will see you as {0}. You can change your username in Settings → Account & sync.",a.username)),p.oninput=()=>{c.hidden=!0},h.onsubmit=async j=>{j.preventDefault();const k=p.value.trim();if(!f){const w=v.checkUsername(k);if(w){c.textContent=k?w:r("Choose a username first."),c.hidden=!1,p.focus();return}}b.disabled=!0,b.textContent=r("Saving…");try{if(f||await v.setUsername(k),await $(i),!s)return;z({force:!0}),await t(),l()}catch(w){c.textContent=w.message,c.hidden=!1,b.disabled=!1,b.textContent=r("Agree and join")}},e.append(h)}function T(i){const a=d(`<div class="dls-step">
+      <div class="set-state"><span class="dls-ico">${I("check",18)}</span><strong class="dls-as"></strong></div>
       <p class="set-hint">Your teachers and Tamkeen's developer see your username and your weekly study numbers. Nothing else.</p>
       <div class="set-actions"><button type="button" class="dls-what">What is shared</button></div>
       <h3>My classes</h3>
       <div class="dls-list"></div>
       <p class="set-hint">Your teacher gives you a class code. In a class, its teachers see your numbers from the week you joined.</p>
-    </div>`);
-    box.querySelector(".dls-as").textContent = t("Sharing as {0}", me.student.username || "–");
-    box.querySelector(".dls-what").onclick = () => whatIsShared(me, { onChange: () => { if (alive) { opened = false; paint().then(onChange); } } });
-    const list = box.querySelector(".dls-list");
-    const mine = me.classes.filter((c) => c.role === "student");
-    if (!mine.length) list.append(h(`<p class="small muted dls-none">You aren't in a class yet.</p>`));
-    for (const c of mine) {
-      const row = h(`<div class="dls-row"><span class="dls-row-text"><strong translate="no"></strong><span class="small muted"></span></span>
-        <button type="button" class="ghost">Leave</button></div>`);
-      row.querySelector("strong").textContent = c.name;
-      row.querySelector(".muted").textContent = c.teachers.length ? t("With {0}", c.teachers.join(", ")) : "";
-      row.querySelector("button").onclick = async () => {
-        if (!(await confirmBox(t("Leave the class {0}?", c.name), t("Its teachers stop seeing your numbers. You can join again with the class code."),
-          { ok: t("Leave"), danger: true }))) return;
-        try { await leaveClass(c.id); } catch (err) { toast(err.message, { error: true }); }
-        if (alive) paint();
-      };
-      list.append(row);
-    }
-    box.querySelector(".dls-list").after(codeBox({ label: t("Class code"), placeholder: t("Class code"), button: t("Join"), go: async (code) => {
-      const r = await useCode(code);
-      if (r.status === "joined") { toast(t("You're in {0}.", r.name)); if (alive) paint(); return true; }
-      // (a teacher's or the owner's code typed here still works: that side shows under "DLI teachers")
-      if (["teacher", "owner", "coteacher"].includes(r.status)) { toast("Code accepted. See “I'm a DLI teacher” below."); onChange(); return true; }
-      toast(codeProblem(r.status), { error: true });
-      return false;
-    } }));
-    el.append(box);
-  }
-
-  paint();
-  return () => { alive = false; };
-}
-
-/** What a student agrees to, in plain words. Changing what is shared here means raising dliclass.js WORDING. */
-export const SHARE_TEXT = `<p><strong>What you share by joining</strong></p>
+    </div>`);a.querySelector(".dls-as").textContent=r("Sharing as {0}",i.student.username||"–"),a.querySelector(".dls-what").onclick=()=>whatIsShared(i,{onChange:()=>{s&&(o=!1,t().then(l))}});const f=a.querySelector(".dls-list"),h=i.classes.filter(p=>p.role==="student");h.length||f.append(d(`<p class="small muted dls-none">You aren't in a class yet.</p>`));for(const p of h){const c=d(`<div class="dls-row"><span class="dls-row-text"><strong translate="no"></strong><span class="small muted"></span></span>
+        <button type="button" class="ghost">Leave</button></div>`);c.querySelector("strong").textContent=p.name,c.querySelector(".muted").textContent=p.teachers.length?r("With {0}",p.teachers.join(", ")):"",c.querySelector("button").onclick=async()=>{if(await q(r("Leave the class {0}?",p.name),r("Its teachers stop seeing your numbers. You can join again with the class code."),{ok:r("Leave"),danger:!0})){try{await _(p.id)}catch(b){y(b.message,{error:!0})}s&&t()}},f.append(c)}a.querySelector(".dls-list").after(codeBox({label:r("Class code"),placeholder:r("Class code"),button:r("Join"),go:async p=>{const c=await P(p);return c.status==="joined"?(y(r("You're in {0}.",c.name)),s&&t(),!0):["teacher","owner","coteacher"].includes(c.status)?(y("Code accepted. See “I'm a DLI teacher” below."),l(),!0):(y(codeProblem(c.status),{error:!0}),!1)}})),e.append(a)}return t(),()=>{s=!1}}export const SHARE_TEXT=`<p><strong>What you share by joining</strong></p>
   <ul><li>Your username and your DLI language (never your real name)</li>
     <li>Your weekly study numbers: days studied; minutes on flashcards and minutes listening, watching and reading in your DLI language; reviews, how many you remembered, new words and words known</li></ul>
   <p><strong>Who sees it</strong></p>
   <ul><li>Tamkeen's developer</li><li>The teachers of the classes you join</li></ul>
   <p>Never shared: your words, your library, your recordings or anything else you study.</p>
-  <p>You can stop at any time here in Settings. What was shared is then deleted. Your DLI content stays open either way.</p>`;
-
-/** The box "What is shared": my record as the others see it, and stopping. */
-export function whatIsShared(me, { onChange = () => {} } = {}) {
-  const box = openModal({ title: t("What is shared"), wide: true, cls: "dlt-back" });
-  const view = h(`<div class="dls dls-what-box">
+  <p>You can stop at any time here in Settings. What was shared is then deleted. Your DLI content stays open either way.</p>`;export function whatIsShared(e,{onChange:l=()=>{}}={}){const u=B({title:r("What is shared"),wide:!0,cls:"dlt-back"}),s=d(`<div class="dls dls-what-box">
     <div class="dls-facts">
       <div><span class="small muted">Username</span><strong class="dls-f-name" translate="no"></strong></div>
       <div><span class="small muted">DLI language</span><strong class="dls-f-lang"></strong></div>
@@ -290,46 +46,7 @@ export function whatIsShared(me, { onChange = () => {} } = {}) {
     <ul class="dls-who"><li>Tamkeen's developer</li></ul>
     <p class="small muted">You can change your username in Settings → Account & sync.</p>
     <div class="set-actions"><button type="button" class="ghost danger dls-stop">Stop sharing</button></div>
-  </div>`);
-  view.querySelector(".dls-f-name").textContent = me.student.username || "–";
-  view.querySelector(".dls-f-lang").textContent = t(dliLanguageName(me.student.language));
-  view.querySelector(".dls-f-since").textContent = dayLabel(me.student.agreed_at);
-  const who = view.querySelector(".dls-who");
-  for (const c of me.classes.filter((x) => x.role === "student")) {
-    const li = h(`<li></li>`);
-    li.textContent = c.teachers.length ? t("{0}: {1}", c.name, c.teachers.join(", ")) : c.name;
-    who.append(li);
-  }
-  // The weeks on record online, with this week replaced by what this device would send now.
-  myWeekNow().catch(() => null).then((now) => {
-    const weeks = me.weeks.filter((w) => !now || w.week !== now.week);
-    if (now) weeks.unshift(now);
-    const spot = view.querySelector(".dls-weeks");
-    spot.innerHTML = "";
-    if (!weeks.length) spot.append(h(`<p class="small muted">Nothing yet. Your first week shows here after you review some flashcards.</p>`));
-    else spot.append(weeksTable(weeks.slice(0, 12)));
-    if (now && now.week === thisWeek()) spot.append(h(`<p class="small muted">The top row is this week so far.</p>`));
-  });
-  view.querySelector(".dls-stop").onclick = async () => {
-    if (!(await confirmBox(t("Stop sharing?"),
-      t("Your classes and your weekly numbers are deleted online now. Your DLI content stays open, and you can join again at any time."),
-      { ok: t("Stop sharing"), danger: true }))) return;
-    try {
-      await unregister();
-      toast("Sharing stopped. What was shared has been deleted.");
-      box.close();
-      onChange();
-    } catch (err) { toast(err.message, { error: true }); }
-  };
-  box.body.append(view);
-  return box;
-}
-
-// ---------- looks (added once; plain solid surfaces) ----------
-if (typeof document !== "undefined" && !document.getElementById("dls-css")) {
-  const style = document.createElement("style");
-  style.id = "dls-css";
-  style.textContent = `
+  </div>`);s.querySelector(".dls-f-name").textContent=e.student.username||"–",s.querySelector(".dls-f-lang").textContent=r(N(e.student.language)),s.querySelector(".dls-f-since").textContent=dayLabel(e.student.agreed_at);const o=s.querySelector(".dls-who");for(const t of e.classes.filter(n=>n.role==="student")){const n=d("<li></li>");n.textContent=t.teachers.length?r("{0}: {1}",t.name,t.teachers.join(", ")):t.name,o.append(n)}return A().catch(()=>null).then(t=>{const n=e.weeks.filter(g=>!t||g.week!==t.week);t&&n.unshift(t);const m=s.querySelector(".dls-weeks");m.innerHTML="",n.length?m.append(weeksTable(n.slice(0,12))):m.append(d('<p class="small muted">Nothing yet. Your first week shows here after you review some flashcards.</p>')),t&&t.week===H()&&m.append(d('<p class="small muted">The top row is this week so far.</p>'))}),s.querySelector(".dls-stop").onclick=async()=>{if(await q(r("Stop sharing?"),r("Your classes and your weekly numbers are deleted online now. Your DLI content stays open, and you can join again at any time."),{ok:r("Stop sharing"),danger:!0}))try{await J(),y("Sharing stopped. What was shared has been deleted."),u.close(),l()}catch(t){y(t.message,{error:!0})}},u.body.append(s),u}if(typeof document<"u"&&!document.getElementById("dls-css")){const e=document.createElement("style");e.id="dls-css",e.textContent=`
     .dls[hidden], .dls [hidden] { display: none; }
     .dls-step { display: flex; flex-direction: column; gap: var(--s-12); }
     .dls-step h3, .dls-step .set-hint, .dls-what-box h3 { margin: 0; }
@@ -372,6 +89,5 @@ if (typeof document !== "undefined" && !document.getElementById("dls-css")) {
     .dls-table tbody tr + tr td { border-top: 1px solid var(--line); }
     .dls-what-box .set-actions { justify-content: center; flex-wrap: wrap; }
     .dlt-back .modal-box.wide { width: min(940px, 100%); box-shadow: none; }
-  `;
-  document.head.append(style);
-}
+  `,document.head.append(e)}
+//# sourceMappingURL=dlishare.js.map

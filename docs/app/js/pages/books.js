@@ -1,128 +1,23 @@
-// Books: Tamkeen's free shelf of famous public-domain books in the language being learned, and
-// a way to add your own (EPUB, PDF, TXT, AZW3, Word). Opened from the Library's "Books" section
-// and the + button. The books themselves live in "My books" (books.js).
-
-import { api, esc, h, toast } from "../app.js";
-import { icon } from "../icons.js";
-import { langInfo, studyLanguage } from "../languages.js";
-import { BOOK_DROP, BOOK_FILES, addFromFile, addFromShelf, shelfFor, shelfGuid } from "../books.js";
-import { pageGuide } from "../components/tour.js";
-import { dropZone } from "../filedrop.js";
-
-const yearText = (y) => (y < 0 ? `${-y} BC` : y < 1000 ? `${y} AD` : String(y));
-
-/** Pick a file and add it as a book. Must be called from a tap (browsers only open the file
- *  picker then). Resolves once the book is added (or the picker was closed). */
-export function uploadBook(lang = studyLanguage()) {
-  return new Promise((resolve) => {
-    const input = Object.assign(document.createElement("input"), { type: "file", accept: BOOK_FILES });
-    input.onchange = async () => {
-      const file = input.files && input.files[0];
-      resolve(file ? await addBook(file, lang) : null);
-    };
-    input.click();
-  });
-}
-
-/** Add one book file (chosen with the button, or dropped: filedrop.js) and open it. Resolves to the book, or null. */
-export async function addBook(file, lang = studyLanguage()) {
-  const note = h(`<div class="toast"><span>Adding “${esc(file.name)}”…</span></div>`);
-  document.getElementById("toasts").append(note);
-  try {
-    const ep = await addFromFile(file, lang, (step) => { note.firstChild.textContent = step; });
-    toast(`Added “${ep.title}” to My books.`);
-    location.hash = `#/episode/${ep.id}`;
-    return ep;
-  } catch (err) {
-    toast(err.message || "Couldn't read that file.", { error: true });
-    return null;
-  } finally {
-    note.remove();
-  }
-}
-
-
-export async function render(view) {
-  const lang = studyLanguage();
-  const name = langInfo(lang).name || lang;
-  view.append(h(`
+import{api as k,esc as m,h as i,toast as u}from"../app.js";import{icon as f}from"../icons.js";import{langInfo as v,studyLanguage as y}from"../languages.js";import{BOOK_DROP as $,BOOK_FILES as w,addFromFile as x,addFromShelf as M,shelfFor as S,shelfGuid as A}from"../books.js";import{pageGuide as B}from"../components/tour.js";import{dropZone as F}from"../filedrop.js";const C=e=>e<0?`${-e} BC`:e<1e3?`${e} AD`:String(e);export function uploadBook(e=y()){return new Promise(t=>{const s=Object.assign(document.createElement("input"),{type:"file",accept:w});s.onchange=async()=>{const a=s.files&&s.files[0];t(a?await addBook(a,e):null)},s.click()})}export async function addBook(e,t=y()){const s=i(`<div class="toast"><span>Adding “${m(e.name)}”…</span></div>`);document.getElementById("toasts").append(s);try{const a=await x(e,t,d=>{s.firstChild.textContent=d});return u(`Added “${a.title}” to My books.`),location.hash=`#/episode/${a.id}`,a}catch(a){return u(a.message||"Couldn't read that file.",{error:!0}),null}finally{s.remove()}}export async function render(e){const t=y(),s=v(t).name||t;e.append(i(`
     <div class="page books-page">
       <div class="disc-head">
         <a class="btn ghost" href="#/library?show=books" title="Back to the library">←</a>
-        <div class="meta"><h1>${icon("book", 26)} Books in ${esc(name)}</h1></div>
+        <div class="meta"><h1>${f("book",26)} Books in ${m(s)}</h1></div>
       </div>
       <div class="books-own">
-        <button type="button" class="aw-wide" id="upload">${icon("plus", 18)} Add a book of your own</button>
+        <button type="button" class="aw-wide" id="upload">${f("plus",18)} Add a book of your own</button>
         <p class="small muted aw-note">EPUB, PDF, TXT, Kindle AZW3 or Word, without DRM.</p>
       </div>
       <p class="small muted books-about">Famous books in the language you're learning, free because they are in the public domain.</p>
       <div class="books-grid" id="shelf"><p class="muted">Loading the shelf…</p></div>
-    </div>`));
-  view.querySelector("#upload").onclick = () => uploadBook(lang);
-  dropZone(view.querySelector(".books-page"), { ...BOOK_DROP, say: toast, onFiles: ([file]) => addBook(file, lang) });
-  pageGuide("books", view.querySelector(".books-page"), [
-    { target: "#upload", title: "Your own book", text: "Add a book file of your own: EPUB, PDF, TXT, Kindle AZW3 or Word, without DRM." },
-    { target: "#shelf", title: "Free books", text: "Famous books in the language you're learning, free to read. Add one and read it a page at a time, tapping any word." },
-  ]); // the "?" in the top bar
-  const grid = view.querySelector("#shelf");
-
-  let shelf;
-  let mine = new Map();
-  try {
-    const feeds = await api("/feeds");
-    const feed = feeds.find((f) => f.url === "local:books");
-    const [books, list] = await Promise.all([
-      shelfFor(lang),
-      feed ? api(`/episodes?${new URLSearchParams({ feed_id: feed.id, limit: 500 })}`) : Promise.resolve({ episodes: [] }),
-    ]);
-    shelf = books;
-    mine = new Map((list.episodes || list.items || []).map((ep) => [ep.guid, ep]));
-  } catch (err) {
-    grid.innerHTML = `<p class="muted"></p>`;
-    grid.querySelector("p").textContent = err.message;
-    return;
-  }
-  if (!shelf.length) { grid.innerHTML = `<p class="muted">No free books for ${esc(name)} yet.</p>`; return; }
-  grid.innerHTML = "";
-  for (const row of shelf) {
-    const have = mine.get(shelfGuid(lang, row));
-    // Reading time at a learner's pace: about 600 letters a minute (250 characters in Japanese and Chinese).
-    const mins = Math.max(1, Math.round(row.chars / (lang === "ja" || lang === "zh" ? 250 : 600)));
-    const size = row.bytes >= 1e6 ? `${(row.bytes / 1e6).toFixed(1)} MB` : `${Math.max(1, Math.round(row.bytes / 1e3))} KB`;
-    const card = h(`<div class="book-card">
-      <div class="book-cover" aria-hidden="true">${icon("book", 28)}</div>
+    </div>`)),e.querySelector("#upload").onclick=()=>uploadBook(t),F(e.querySelector(".books-page"),{...$,say:u,onFiles:([o])=>addBook(o,t)}),B("books",e.querySelector(".books-page"),[{target:"#upload",title:"Your own book",text:"Add a book file of your own: EPUB, PDF, TXT, Kindle AZW3 or Word, without DRM."},{target:"#shelf",title:"Free books",text:"Famous books in the language you're learning, free to read. Add one and read it a page at a time, tapping any word."}]);const a=e.querySelector("#shelf");let d,g=new Map;try{const l=(await k("/feeds")).find(n=>n.url==="local:books"),[c,p]=await Promise.all([S(t),l?k(`/episodes?${new URLSearchParams({feed_id:l.id,limit:500})}`):Promise.resolve({episodes:[]})]);d=c,g=new Map((p.episodes||p.items||[]).map(n=>[n.guid,n]))}catch(o){a.innerHTML='<p class="muted"></p>',a.querySelector("p").textContent=o.message;return}if(!d.length){a.innerHTML=`<p class="muted">No free books for ${m(s)} yet.</p>`;return}a.innerHTML="";for(const o of d){const l=g.get(A(t,o)),c=Math.max(1,Math.round(o.chars/(t==="ja"||t==="zh"?250:600))),p=o.bytes>=1e6?`${(o.bytes/1e6).toFixed(1)} MB`:`${Math.max(1,Math.round(o.bytes/1e3))} KB`,n=i(`<div class="book-card">
+      <div class="book-cover" aria-hidden="true">${f("book",28)}</div>
       <div class="book-info">
-        <div class="book-title" ${langInfo(lang).dir === "rtl" ? 'dir="rtl"' : 'dir="auto"'}></div>
+        <div class="book-title" ${v(t).dir==="rtl"?'dir="rtl"':'dir="auto"'}></div>
         <div class="small" dir="auto"></div>
         <div class="small muted book-blurb"></div>
-        <div class="small muted">${esc(yearText(row.year))} · about ${mins < 60 ? `${mins} min` : `${Math.round(mins / 60)} h`} of reading · ${size}</div>
+        <div class="small muted">${m(C(o.year))} · about ${c<60?`${c} min`:`${Math.round(c/60)} h`} of reading · ${p}</div>
       </div>
       <div class="book-act"></div>
-    </div>`);
-    card.querySelector(".book-title").textContent = row.title;
-    card.querySelectorAll(".small")[0].textContent = row.author;
-    card.querySelector(".book-blurb").textContent = row.blurb;
-    const act = card.querySelector(".book-act");
-    if (have) {
-      act.append(h(`<a class="btn primary" href="#/episode/${have.id}">Read</a>`));
-    } else {
-      const b = h(`<button type="button">${icon("plus", 16)} Add</button>`);
-      b.onclick = async () => {
-        b.disabled = true;
-        b.textContent = "Adding…";
-        try {
-          const ep = await addFromShelf(lang, row);
-          act.innerHTML = "";
-          act.append(h(`<a class="btn primary" href="#/episode/${ep.id}">Read</a>`));
-          toast(`Added “${row.title}” to My books.`);
-        } catch (err) {
-          b.disabled = false;
-          b.textContent = "Try again";
-          toast(err.message, { error: true });
-        }
-      };
-      act.append(b);
-    }
-    grid.append(card);
-  }
-}
+    </div>`);n.querySelector(".book-title").textContent=o.title,n.querySelectorAll(".small")[0].textContent=o.author,n.querySelector(".book-blurb").textContent=o.blurb;const b=n.querySelector(".book-act");if(l)b.append(i(`<a class="btn primary" href="#/episode/${l.id}">Read</a>`));else{const r=i(`<button type="button">${f("plus",16)} Add</button>`);r.onclick=async()=>{r.disabled=!0,r.textContent="Adding…";try{const h=await M(t,o);b.innerHTML="",b.append(i(`<a class="btn primary" href="#/episode/${h.id}">Read</a>`)),u(`Added “${o.title}” to My books.`)}catch(h){r.disabled=!1,r.textContent="Try again",u(h.message,{error:!0})}},b.append(r)}a.append(n)}}
+//# sourceMappingURL=books.js.map

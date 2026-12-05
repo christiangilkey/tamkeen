@@ -1,59 +1,11 @@
-// Settings → "DLI students" (a section of its own): "I'm a DLI student" (the Defense Language Institute). Ticked,
-// it asks which language is studied there (one of seven) and the password that unlocks that language's
-// material (dli.js: only a hash of the password is in the app). The answers follow the learner to their
-// other devices (aikeys.js). Unticking locks it again after an in-app yes/no box; what was added to the
-// library meanwhile, such as a podcast, stays. The right password opens the content at once. Below it, "Join your
-// class" (optional, the owner's pick "A", 2026-12-01): signing in and agreeing to share a username and weekly
-// study numbers with the teachers and Tamkeen's developer (components/dlishare.js, dliclass.js); the classes
-// joined are listed there too. On the computer and the phone.
-
-import { h, saveSettings, state, toast } from "../app.js";
-import { t } from "../i18n.js";
-import { icon } from "../icons.js";
-import { studyLanguage } from "../languages.js";
-import { DLI_LANGUAGES, checkPassword, contentKey, dliLanguageName, dliState } from "../dli.js";
-import { runDli } from "../dlicontent.js";
-import { SHARE_EVENT, dliOpen, register, shareInfo } from "../dliclass.js";
-import { sharePart } from "./dlishare.js";
-import { learningList, setLearning, switchTo } from "./langswitch.js";
-import { confirmBox } from "./modal.js";
-
-/** Where the material shows: Library → Courses → DLI (pages/library.js). */
-export const DLI_PLACE = "#/library?show=dli";
-
-const settings = () => (state.status && state.status.settings) || {};
-
-/** Offer to add the DLI language to the languages being learned (never without asking). */
-async function offerLanguage(code) {
-  const name = t(dliLanguageName(code));
-  if (!(await confirmBox(t("Add {0} to the languages you're learning?", name),
-    t("Your DLI material shows in Content → DLI while you study {0}. You switch languages at the top of the screen.", name),
-    { ok: t("Add {0}", name) }))) return false;
-  await setLearning(code, true);
-  return true;
-}
-
-/** What the DLI section is set to now, for its line on the Settings list (settingsui.js summaries):
- *  nothing for someone who isn't a DLI student (the section's own line shows). */
-export function dliSummary(s) {
-  const st = dliState(s);
-  if (!st.student) return null;
-  if (!st.language) return { text: "Choose your DLI language", warn: true };
-  const name = t("DLI {0}", t(dliLanguageName(st.language)));
-  return [{ text: name }, st.unlocked ? { text: "Unlocked" } : { text: "Needs the DLI password", warn: true }];
-}
-
-/** The card (the section's page already says "DLI students" at the top). Appends it to `body`; returns a cleanup function. */
-export function dliCard(body) {
-  const card = h(`<section class="card set-card stack dli-card" data-find="dli">
+import{h as q,saveSettings as w,state as L,toast as b}from"../app.js";import{t as a}from"../i18n.js";import{icon as $}from"../icons.js";import{studyLanguage as I}from"../languages.js";import{DLI_LANGUAGES as T,checkPassword as U,contentKey as j,dliLanguageName as v,dliState as m}from"../dli.js";import{runDli as D}from"../dlicontent.js";import{SHARE_EVENT as C,dliOpen as A,register as N,shareInfo as P}from"../dliclass.js";import{sharePart as Y}from"./dlishare.js";import{learningList as S,setLearning as E,switchTo as z}from"./langswitch.js";import{confirmBox as _}from"./modal.js";export const DLI_PLACE="#/library?show=dli";const r=()=>L.status&&L.status.settings||{};async function B(l){const i=a(v(l));return await _(a("Add {0} to the languages you're learning?",i),a("Your DLI material shows in Content → DLI while you study {0}. You switch languages at the top of the screen.",i),{ok:a("Add {0}",i)})?(await E(l,!0),!0):!1}export function dliSummary(l){const i=m(l);return i.student?i.language?[{text:a("DLI {0}",a(v(i.language)))},i.unlocked?{text:"Unlocked"}:{text:"Needs the DLI password",warn:!0}]:{text:"Choose your DLI language",warn:!0}:null}export function dliCard(l){const i=q(`<section class="card set-card stack dli-card" data-find="dli">
     <label class="check dli-student"><input type="checkbox">
       <span><span class="dli-student-title">I'm a DLI student</span><span class="small muted dli-sub">Defense Language Institute</span></span></label>
     <div class="dli-more stack" hidden>
       <div class="dli-part">
         <h3 id="dli-lang-q">Which language are you studying at DLI?</h3>
         <p class="set-hint">Changing it swaps which DLI content you see. Anything already added to your library, such as a podcast, stays.</p>
-        <div class="dli-chips" role="radiogroup" aria-labelledby="dli-lang-q">${DLI_LANGUAGES.map(([code, name]) =>
-          `<button type="button" class="dli-chip" role="radio" aria-checked="false" data-v="${code}">${name}</button>`).join("")}</div>
+        <div class="dli-chips" role="radiogroup" aria-labelledby="dli-lang-q">${T.map(([n,e])=>`<button type="button" class="dli-chip" role="radio" aria-checked="false" data-v="${n}">${e}</button>`).join("")}</div>
         <p class="small dli-notlearning" hidden><span></span> <button type="button" class="link dli-addlang"></button></p>
       </div>
       <form class="dli-part dli-pass" hidden>
@@ -65,152 +17,13 @@ export function dliCard(body) {
         <p class="small dli-wrong" role="alert" hidden>That password isn't right.</p>
       </form>
       <div class="dli-part dli-open" hidden>
-        <div class="set-state"><span class="dli-lock">${icon("lock", 18)}</span><strong>Unlocked.</strong><span class="dli-where"></span></div>
+        <div class="set-state"><span class="dli-lock">${$("lock",18)}</span><strong>Unlocked.</strong><span class="dli-where"></span></div>
         <p class="small dli-arabic" hidden>For DLI Arabic students: podcasts are added to Content with every episode already transcribed.</p>
         <div class="set-actions"><a class="btn primary dli-go" href="${DLI_PLACE}">Open DLI content</a></div>
       </div>
       <div class="dli-part dli-sharing" hidden></div>
     </div>
-  </section>`);
-  body.append(card);
-  const $ = (q) => card.querySelector(q);
-  const box = $(".dli-student input");
-  const pw = $("#dli-pw");
-  let busy = false;
-  let closeShare = null; // the sharing step and the classes (dlishare.js), there while the content is unlocked
-
-  function paint() {
-    const s = settings(), st = dliState(s);
-    const learning = learningList(s);
-    box.checked = st.student;
-    $(".dli-more").hidden = !st.student;
-    for (const b of card.querySelectorAll(".dli-chip")) {
-      const on = b.dataset.v === st.language;
-      b.classList.toggle("on", on);
-      b.setAttribute("aria-checked", String(on));
-    }
-    const name = st.language ? t(dliLanguageName(st.language)) : "";
-    const missing = !!st.language && !learning.includes(st.language);
-    $(".dli-notlearning").hidden = !missing;
-    if (missing) {
-      $(".dli-notlearning span").textContent = t("{0} isn't one of the languages you're learning yet.", name);
-      $(".dli-addlang").textContent = t("Add {0}", name);
-    }
-    $(".dli-pass").hidden = st.unlocked;
-    $(".dli-open").hidden = !st.unlocked;
-    for (const el of card.querySelectorAll(".dli-arabic")) el.hidden = st.language !== "ar";
-    if (st.unlocked) {
-      $(".dli-where").textContent = !st.language ? t("Choose your DLI language above to see its content.")
-        : studyLanguage() === st.language ? t("Your DLI material is in Content → DLI.")
-        : t("Your DLI material is in Content → DLI, while you're studying {0}.", name);
-      $(".dli-go").hidden = !st.language || missing;
-    }
-    const sharing = $(".dli-sharing");
-    if (st.ready && !closeShare) {
-      sharing.hidden = false;
-      // (opened from the DLI page's "Join your class" reminder: the joining step shows at once)
-      const open = /[?&]join=1\b/.test(location.hash);
-      closeShare = sharePart(sharing, { open, onChange: () => paint() });
-      if (open) setTimeout(() => sharing.scrollIntoView({ block: "start", behavior: "smooth" }), 300);
-    } else if (!st.ready && closeShare) {
-      closeShare();
-      closeShare = null;
-      sharing.innerHTML = "";
-      sharing.hidden = true;
-    }
-  }
-
-  box.onchange = async () => {
-    if (busy) return;
-    const st = dliState(settings());
-    if (!box.checked && st.unlocked) {
-      box.checked = true; // (until it is answered)
-      if (!(await confirmBox(t("Lock the DLI content?"),
-        t("It is hidden again on all your devices until the password is entered. Anything already added to your library, such as a podcast, stays."),
-        { ok: t("Lock"), danger: true }))) return;
-      box.checked = false;
-    }
-    busy = true;
-    try {
-      await saveSettings(box.checked ? { dli_student: "on" } : { dli_student: "", dli_key: "" });
-    } catch (e) { toast(e.message, { error: true }); } finally { busy = false; }
-    paint();
-    if (box.checked) (dliState(settings()).language ? pw : card.querySelector(".dli-chip")).focus();
-  };
-
-  for (const b of card.querySelectorAll(".dli-chip")) {
-    b.onclick = async () => {
-      const code = b.dataset.v;
-      if (busy || dliState(settings()).language === code) return;
-      busy = true;
-      try { await saveSettings({ dli_language: code }); } catch (e) { toast(e.message, { error: true }); busy = false; return; }
-      busy = false;
-      paint();
-      if (!learningList(settings()).includes(code)) { await offerLanguage(code); paint(); }
-      // (someone already sharing: their record follows the new language)
-      const share = shareInfo();
-      if (share && share.language !== code) register(code).catch(() => {});
-      if (dliOpen(settings())) runDli().then(paint);
-    };
-  }
-  $(".dli-addlang").onclick = async () => {
-    const code = dliState(settings()).language;
-    if (code) { await setLearning(code, true); paint(); }
-  };
-  // Opening the content while studying another of the learner's languages switches to the DLI one first.
-  $(".dli-go").onclick = async (e) => {
-    const code = dliState(settings()).language;
-    if (!code || studyLanguage() === code) return;
-    e.preventDefault();
-    await switchTo(code);
-    location.hash = DLI_PLACE;
-  };
-
-  $(".dli-pass").onsubmit = async (e) => {
-    e.preventDefault();
-    if (busy) return;
-    const typed = pw.value;
-    const button = $(".dli-unlock");
-    const wrong = $(".dli-wrong");
-    wrong.hidden = true;
-    if (!typed.trim()) { pw.focus(); return; }
-    busy = true;
-    button.disabled = true;
-    button.textContent = t("Checking…");
-    try {
-      if (!(await checkPassword(typed))) {
-        wrong.hidden = false;
-        pw.focus();
-        pw.select();
-        return;
-      }
-      const key = await contentKey(typed);
-      pw.value = "";
-      await saveSettings({ dli_student: "on", dli_key: key });
-      paint();
-      if (dliOpen(settings())) runDli().then(paint);
-    } catch (err) {
-      toast(err.message, { error: true });
-    } finally {
-      busy = false;
-      button.disabled = false;
-      button.textContent = t("Unlock");
-    }
-  };
-  pw.oninput = () => { $(".dli-wrong").hidden = true; };
-
-  // Sharing switched on or off somewhere else on this screen (the teacher's card, the "What is shared" box).
-  const onShare = () => paint();
-  window.addEventListener(SHARE_EVENT, onShare);
-  paint();
-  return () => { window.removeEventListener(SHARE_EVENT, onShare); if (closeShare) closeShare(); };
-}
-
-// ---------- looks (added once; plain solid surfaces, like the rest of Settings) ----------
-if (typeof document !== "undefined" && !document.getElementById("dli-css")) {
-  const style = document.createElement("style");
-  style.id = "dli-css";
-  style.textContent = `
+  </section>`);l.append(i);const t=n=>i.querySelector(n),p=t(".dli-student input"),h=t("#dli-pw");let o=!1,g=null;function s(){const n=r(),e=m(n),d=S(n);p.checked=e.student,t(".dli-more").hidden=!e.student;for(const u of i.querySelectorAll(".dli-chip")){const x=u.dataset.v===e.language;u.classList.toggle("on",x),u.setAttribute("aria-checked",String(x))}const c=e.language?a(v(e.language)):"",f=!!e.language&&!d.includes(e.language);t(".dli-notlearning").hidden=!f,f&&(t(".dli-notlearning span").textContent=a("{0} isn't one of the languages you're learning yet.",c),t(".dli-addlang").textContent=a("Add {0}",c)),t(".dli-pass").hidden=e.unlocked,t(".dli-open").hidden=!e.unlocked;for(const u of i.querySelectorAll(".dli-arabic"))u.hidden=e.language!=="ar";e.unlocked&&(t(".dli-where").textContent=e.language?I()===e.language?a("Your DLI material is in Content → DLI."):a("Your DLI material is in Content → DLI, while you're studying {0}.",c):a("Choose your DLI language above to see its content."),t(".dli-go").hidden=!e.language||f);const y=t(".dli-sharing");if(e.ready&&!g){y.hidden=!1;const u=/[?&]join=1\b/.test(location.hash);g=Y(y,{open:u,onChange:()=>s()}),u&&setTimeout(()=>y.scrollIntoView({block:"start",behavior:"smooth"}),300)}else!e.ready&&g&&(g(),g=null,y.innerHTML="",y.hidden=!0)}p.onchange=async()=>{if(o)return;const n=m(r());if(!p.checked&&n.unlocked){if(p.checked=!0,!await _(a("Lock the DLI content?"),a("It is hidden again on all your devices until the password is entered. Anything already added to your library, such as a podcast, stays."),{ok:a("Lock"),danger:!0}))return;p.checked=!1}o=!0;try{await w(p.checked?{dli_student:"on"}:{dli_student:"",dli_key:""})}catch(e){b(e.message,{error:!0})}finally{o=!1}s(),p.checked&&(m(r()).language?h:i.querySelector(".dli-chip")).focus()};for(const n of i.querySelectorAll(".dli-chip"))n.onclick=async()=>{const e=n.dataset.v;if(o||m(r()).language===e)return;o=!0;try{await w({dli_language:e})}catch(c){b(c.message,{error:!0}),o=!1;return}o=!1,s(),S(r()).includes(e)||(await B(e),s());const d=P();d&&d.language!==e&&N(e).catch(()=>{}),A(r())&&D().then(s)};t(".dli-addlang").onclick=async()=>{const n=m(r()).language;n&&(await E(n,!0),s())},t(".dli-go").onclick=async n=>{const e=m(r()).language;!e||I()===e||(n.preventDefault(),await z(e),location.hash=DLI_PLACE)},t(".dli-pass").onsubmit=async n=>{if(n.preventDefault(),o)return;const e=h.value,d=t(".dli-unlock"),c=t(".dli-wrong");if(c.hidden=!0,!e.trim()){h.focus();return}o=!0,d.disabled=!0,d.textContent=a("Checking…");try{if(!await U(e)){c.hidden=!1,h.focus(),h.select();return}const f=await j(e);h.value="",await w({dli_student:"on",dli_key:f}),s(),A(r())&&D().then(s)}catch(f){b(f.message,{error:!0})}finally{o=!1,d.disabled=!1,d.textContent=a("Unlock")}},h.oninput=()=>{t(".dli-wrong").hidden=!0};const k=()=>s();return window.addEventListener(C,k),s(),()=>{window.removeEventListener(C,k),g&&g()}}if(typeof document<"u"&&!document.getElementById("dli-css")){const l=document.createElement("style");l.id="dli-css",l.textContent=`
     .dli-sub { display: block; margin-top: var(--s-4); }
     .dli-student-title { font-weight: 600; }
     .dli-student input { accent-color: var(--teal); width: 18px; height: 18px; flex: none; }
@@ -230,6 +43,5 @@ if (typeof document !== "undefined" && !document.getElementById("dli-css")) {
     .dli-where { flex: 1 1 100%; color: var(--ink-2); font-size: var(--fs-14); }
     .dli-open .set-actions { margin-top: var(--s-4); justify-content: center; }
     .dli-open .dli-go { min-width: 220px; justify-content: center; }
-  `;
-  document.head.append(style);
-}
+  `,document.head.append(l)}
+//# sourceMappingURL=dlicard.js.map

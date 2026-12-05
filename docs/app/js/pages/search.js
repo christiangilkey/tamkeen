@@ -1,73 +1,15 @@
-// Full-text search across all transcripts.
-
-import { api, esc, h } from "../app.js";
-import { formatTime } from "../wordlookup.js";
-import { detectLanguage, langAttrs, langInfo, studyLanguage } from "../languages.js";
-import { pageGuide } from "../components/tour.js";
-
-function withSpans(text, spans) {
-  let out = "";
-  let pos = 0;
-  for (const [a, b] of spans) {
-    out += esc(text.slice(pos, a)) + `<mark>${esc(text.slice(a, b))}</mark>`;
-    pos = b;
-  }
-  return out + esc(text.slice(pos));
-}
-
-export async function render(view, { query }) {
-  const q = query.get("q") || "";
-  const input = document.querySelector("#global-search input");
-  if (input) input.value = q;
-  view.append(h(`<div class="page search-page">
+import{api as y,esc as r,h as p}from"../app.js";import{formatTime as v}from"../wordlookup.js";import{detectLanguage as $,langAttrs as b,langInfo as m,studyLanguage as f}from"../languages.js";import{pageGuide as q}from"../components/tour.js";function S(t,u){let e="",i=0;for(const[o,n]of u)e+=r(t.slice(i,o))+`<mark>${r(t.slice(o,n))}</mark>`,i=n;return e+r(t.slice(i))}export async function render(t,{query:u}){const e=u.get("q")||"",i=document.querySelector("#global-search input");i&&(i.value=e),t.append(p(`<div class="page search-page">
     <h1>Search</h1>
     <form class="search-form row" id="search-form" role="search">
-      <input type="search" name="q" placeholder="Search all transcripts… ${esc(langInfo(studyLanguage()).search)}" aria-label="Search all transcripts"
+      <input type="search" name="q" placeholder="Search all transcripts… ${r(m(f()).search)}" aria-label="Search all transcripts"
         autocomplete="off" dir="auto">
       <button type="submit" class="primary">Search</button>
     </form>
-    <p class="muted small">${esc(langInfo(studyLanguage()).searchNote || "Matches ignore capital letters.")} Transcripts are always shown exactly as transcribed.</p>
+    <p class="muted small">${r(m(f()).searchNote||"Matches ignore capital letters.")} Transcripts are always shown exactly as transcribed.</p>
     <div id="results" class="results"></div>
-  </div>`));
-  const box = view.querySelector("#results");
-  pageGuide("search", view.querySelector(".search-page"), [
-    { target: "#search-form", title: "Search everything", text: "Find a word or phrase in every transcript, page and book you have. Tap a result to hear or read it there." },
-  ]); // the "?" in the top bar
-  // The page has its own search box (the phone has no search bar in its header).
-  const form = view.querySelector("#search-form");
-  form.q.value = q;
-  form.onsubmit = (e) => {
-    e.preventDefault();
-    const next = form.q.value.trim();
-    if (next && next !== q) location.hash = `#/search?q=${encodeURIComponent(next)}`;
-  };
-  if (!q) {
-    form.q.focus();
-    box.append(h(`<div class="empty">Search every transcript, video and web page you've added.</div>`));
-    return;
-  }
-  const data = await api(`/search?q=${encodeURIComponent(q)}`);
-  if (!data.results.length) {
-    box.append(h(`<div class="empty">No matches for “${esc(q)}”.</div>`));
-    return;
-  }
-  box.append(h(`<p class="muted">${data.total} match${data.total === 1 ? "" : "es"}${data.total > data.results.length ? ` (showing ${data.results.length})` : ""}</p>`));
-  const groups = new Map();
-  for (const r of data.results) {
-    if (!groups.has(r.episode_id)) groups.set(r.episode_id, []);
-    groups.get(r.episode_id).push(r);
-  }
-  for (const [epId, hits] of groups) {
-    const g = h(`<div class="ep-group card">
-      <div style="margin-bottom:6px"><strong dir="auto">${esc(hits[0].episode_title)}</strong>
-      <span class="small muted"> · ${esc(hits[0].feed_title)}</span></div></div>`);
-    // In an imported web page a hit's "time" is a word position, not a moment in a recording.
-    const isPage = hits[0].feed_title === "My webpages";
-    for (const r of hits) {
-      g.append(h(`<a class="hit" href="#/episode/${epId}?t=${r.start}">
-        <span class="t">${isPage ? "🌐" : formatTime(r.start)}</span>
-        <span class="ar" ${langAttrs(detectLanguage(r.text))}>${withSpans(r.text, r.spans)}</span></a>`));
-    }
-    box.append(g);
-  }
-}
+  </div>`));const o=t.querySelector("#results");q("search",t.querySelector(".search-page"),[{target:"#search-form",title:"Search everything",text:"Find a word or phrase in every transcript, page and book you have. Tap a result to hear or read it there."}]);const n=t.querySelector("#search-form");if(n.q.value=e,n.onsubmit=a=>{a.preventDefault();const s=n.q.value.trim();s&&s!==e&&(location.hash=`#/search?q=${encodeURIComponent(s)}`)},!e){n.q.focus(),o.append(p(`<div class="empty">Search every transcript, video and web page you've added.</div>`));return}const c=await y(`/search?q=${encodeURIComponent(e)}`);if(!c.results.length){o.append(p(`<div class="empty">No matches for “${r(e)}”.</div>`));return}o.append(p(`<p class="muted">${c.total} match${c.total===1?"":"es"}${c.total>c.results.length?` (showing ${c.results.length})`:""}</p>`));const d=new Map;for(const a of c.results)d.has(a.episode_id)||d.set(a.episode_id,[]),d.get(a.episode_id).push(a);for(const[a,s]of d){const h=p(`<div class="ep-group card">
+      <div style="margin-bottom:6px"><strong dir="auto">${r(s[0].episode_title)}</strong>
+      <span class="small muted"> · ${r(s[0].feed_title)}</span></div></div>`),g=s[0].feed_title==="My webpages";for(const l of s)h.append(p(`<a class="hit" href="#/episode/${a}?t=${l.start}">
+        <span class="t">${g?"🌐":v(l.start)}</span>
+        <span class="ar" ${b($(l.text))}>${S(l.text,l.spans)}</span></a>`));o.append(h)}}
+//# sourceMappingURL=search.js.map

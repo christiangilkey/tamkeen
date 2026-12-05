@@ -1,57 +1,4 @@
-// "A new version is available" popup, shown when the app opens. Where the app can update itself
-// (a packaged desktop build, or the Android app) it has an "Update now" button that downloads and
-// installs the new version in place; otherwise, and always as "What's new", it links to the release
-// page on GitHub. Each app shell checks in its own way and calls showUpdateNotice() when there is one.
-
-import { h } from "./app.js";
-
-/** Version numbers as comparable lists: "0.10.1" -> [0, 10, 1]. */
-export function parseVersion(v) {
-  const nums = String(v || "").split("-")[0].match(/\d+/g) || [];
-  return nums.slice(0, 3).map(Number);
-}
-
-export function isNewer(latest, current) {
-  const a = parseVersion(latest);
-  const b = parseVersion(current);
-  for (let i = 0; i < 3; i++) {
-    if ((a[i] || 0) !== (b[i] || 0)) return (a[i] || 0) > (b[i] || 0);
-  }
-  return false;
-}
-
-/** Only ever a link to the app's own releases on GitHub. */
-function releaseUrl(url) {
-  try {
-    const u = new URL(url);
-    return u.protocol === "https:" && u.hostname === "github.com" ? u.href : "";
-  } catch {
-    return "";
-  }
-}
-
-/** What the popup says for an update's progress: {stage, done, total, message, error}. */
-export function progressText(s) {
-  if (!s) return "";
-  if (s.stage === "downloading") {
-    const mb = (n) => (n / 1048576).toFixed(n > 100 * 1048576 ? 0 : 1);
-    return s.total ? `Downloading… ${Math.floor((100 * s.done) / s.total)}% (${mb(s.done)} of ${mb(s.total)} MB)`
-      : s.done ? `Downloading… ${mb(s.done)} MB` : "Downloading…";
-  }
-  if (s.stage === "installing") return s.message || "Installing. Tamkeen will close and open again by itself.";
-  if (s.stage === "error") return s.error || "The update failed.";
-  return s.message || "";
-}
-
-/**
- * Show the popup for version `latest`. It stays until closed (once per app start).
- * `install(report)`: present when this app can update itself. It downloads and installs, calling
- * `report({stage, done, total, message})` as it goes, and rejects with an Error if it fails.
- */
-export function showUpdateNotice({ latest, current, url, install, note = "" }) {
-  const link = releaseUrl(url);
-  if (!latest || (!link && !install) || document.getElementById("update-notice")) return null;
-  const el = h(`<div class="update-notice" id="update-notice" role="status">
+import{h as f}from"./app.js";export function parseVersion(e){return(String(e||"").split("-")[0].match(/\d+/g)||[]).slice(0,3).map(Number)}export function isNewer(e,t){const r=parseVersion(e),s=parseVersion(t);for(let a=0;a<3;a++)if((r[a]||0)!==(s[a]||0))return(r[a]||0)>(s[a]||0);return!1}function b(e){try{const t=new URL(e);return t.protocol==="https:"&&t.hostname==="github.com"?t.href:""}catch{return""}}export function progressText(e){if(!e)return"";if(e.stage==="downloading"){const t=r=>(r/1048576).toFixed(r>104857600?0:1);return e.total?`Downloading… ${Math.floor(100*e.done/e.total)}% (${t(e.done)} of ${t(e.total)} MB)`:e.done?`Downloading… ${t(e.done)} MB`:"Downloading…"}return e.stage==="installing"?e.message||"Installing. Tamkeen will close and open again by itself.":e.stage==="error"?e.error||"The update failed.":e.message||""}export function showUpdateNotice({latest:e,current:t,url:r,install:s,note:a=""}){const i=b(r);if(!e||!i&&!s||document.getElementById("update-notice"))return null;const o=f(`<div class="update-notice" id="update-notice" role="status">
     <div class="update-main">
       <span class="update-ico">⬆</span>
       <span class="update-text"><strong></strong><span class="small update-sub"></span></span>
@@ -62,44 +9,5 @@ export function showUpdateNotice({ latest, current, url, install, note = "" }) {
       <a class="update-notes" target="_blank" rel="noopener">What's new ↗</a>
       <button type="button" class="update-now">Update now</button>
     </div>
-  </div>`);
-  el.querySelector("strong").textContent = `Tamkeen ${latest} is available${current ? ` (you have ${current})` : ""}`;
-  const sub = el.querySelector(".update-sub");
-  const notes = el.querySelector(".update-notes");
-  const now = el.querySelector(".update-now");
-  const bar = el.querySelector(".update-bar");
-  if (link) notes.href = link; else notes.remove();
-  if (install) {
-    sub.textContent = "It installs here, and your library stays as it is.";
-  } else {
-    sub.textContent = note || "Download it from the release page.";
-    now.textContent = "Download";
-    now.onclick = () => { window.open(link, "_blank", "noopener"); el.remove(); };
-  }
-  el.querySelector(".update-close").onclick = () => el.remove();
-
-  const report = (s) => {
-    sub.textContent = progressText(s);
-    const pct = s && s.stage === "downloading" && s.total ? Math.min(100, (100 * s.done) / s.total) : null;
-    bar.hidden = !(s && (s.stage === "downloading" || s.stage === "installing"));
-    bar.classList.toggle("busy", pct === null);
-    bar.firstElementChild.style.width = pct === null ? "" : `${pct}%`;
-  };
-  if (install) {
-    now.onclick = async () => {
-      now.disabled = true;
-      now.textContent = "Updating…";
-      report({ stage: "downloading", done: 0, total: 0 });
-      try {
-        await install(report);
-      } catch (e) {
-        report({ stage: "error", error: e.message || "The update failed." });
-        bar.hidden = true;
-        now.disabled = false;
-        now.textContent = "Try again";
-      }
-    };
-  }
-  document.body.append(el);
-  return el;
-}
+  </div>`);o.querySelector("strong").textContent=`Tamkeen ${e} is available${t?` (you have ${t})`:""}`;const u=o.querySelector(".update-sub"),g=o.querySelector(".update-notes"),l=o.querySelector(".update-now"),d=o.querySelector(".update-bar");i?g.href=i:g.remove(),s?u.textContent="It installs here, and your library stays as it is.":(u.textContent=a||"Download it from the release page.",l.textContent="Download",l.onclick=()=>{window.open(i,"_blank","noopener"),o.remove()}),o.querySelector(".update-close").onclick=()=>o.remove();const c=n=>{u.textContent=progressText(n);const p=n&&n.stage==="downloading"&&n.total?Math.min(100,100*n.done/n.total):null;d.hidden=!(n&&(n.stage==="downloading"||n.stage==="installing")),d.classList.toggle("busy",p===null),d.firstElementChild.style.width=p===null?"":`${p}%`};return s&&(l.onclick=async()=>{l.disabled=!0,l.textContent="Updating…",c({stage:"downloading",done:0,total:0});try{await s(c)}catch(n){c({stage:"error",error:n.message||"The update failed."}),d.hidden=!0,l.disabled=!1,l.textContent="Try again"}}),document.body.append(o),o}
+//# sourceMappingURL=updatenotice.js.map

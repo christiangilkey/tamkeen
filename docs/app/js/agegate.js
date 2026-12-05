@@ -1,104 +1,11 @@
-// The age check for Tamkeen's online features (Friends, chat, guilds, usernames, sending things): the only
-// features where Tamkeen's own online service (Supabase) keeps personal data. The owner's rule (2026-11-06):
-// 16 or older everywhere. Younger learners use everything else as usual, with nothing collected.
-//
-// Asked once, neutrally (month and year of birth, nothing filled in, no hint of the "right" answer), and kept
-// in the synced setting `online_from` so another device doesn't ask again: "" not asked yet, "ok" 16 or older,
-// "YYYY-MM" the month the learner turns 16. The birth date itself is not kept, and none of it goes online.
-
-export const ONLINE_MIN_AGE = 16;
-
-const ym = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
-
-/** The `online_from` value for a birth month and year (month 1–12) on date `now`. During the birth month
- *  itself the birthday may not have come yet, so that month still counts as younger (the safe side). */
-export function onlineFrom(year, month, now = new Date()) {
-  const y = Number(year), m = Number(month);
-  if (!Number.isInteger(y) || !Number.isInteger(m) || m < 1 || m > 12 || y < 1900 || y > now.getFullYear()) return "";
-  const turns = `${y + ONLINE_MIN_AGE}-${String(m).padStart(2, "0")}`; // the month of the 16th birthday
-  return turns < ym(now) ? "ok" : turns;
-}
-
-/** "ok" (may use the online features), "young" (not yet) or "ask" (not asked yet), from the setting. */
-export function onlineAge(value, now = new Date()) {
-  const v = String(value || "");
-  if (v === "ok") return "ok";
-  if (!/^\d{4}-\d{2}$/.test(v)) return "ask";
-  return v < ym(now) ? "ok" : "young";
-}
-
-/** When a younger learner can use the online features, in words ("June 2028"). */
-export function opensOn(value) {
-  const [y, m] = String(value || "").split("-").map(Number);
-  if (!y || !m) return "";
-  const after = new Date(y, m, 1); // the month after the birthday month (see onlineFrom)
-  return after.toLocaleDateString(undefined, { month: "long", year: "numeric" });
-}
-
-const settingsNow = async () => {
-  const { state } = await import("./app.js");
-  return (state.status && state.status.settings) || {};
-};
-
-/** The learner's status for the online features, from the synced settings. */
-export async function onlineStatus() {
-  return onlineAge((await settingsNow()).online_from);
-}
-
-/** The words shown to a learner under 16 (where Friends would be). */
-export function youngNote(value) {
-  const when = opensOn(value);
-  return `Friends, chat and guilds open when you turn ${ONLINE_MIN_AGE}${when ? ` (${when})` : ""}. Everything else in Tamkeen works as usual.`;
-}
-
-/**
- * Before connecting to the online features: true when the learner may. Asks the month and year of birth the
- * first time (and saves the answer, so it isn't asked again); says when Friends opens for a younger learner.
- */
-export async function requireOnlineAge() {
-  const status = await onlineStatus();
-  if (status === "ok") return true;
-  const { openModal } = await import("./components/modal.js");
-  const { h, saveSettings } = await import("./app.js");
-  if (status === "young") {
-    const box = openModal({ title: "Friends & chat" });
-    box.body.append(h(`<p></p>`));
-    box.body.firstChild.textContent = youngNote((await settingsNow()).online_from);
-    const ok = h(`<div class="row" style="justify-content:flex-end"><button type="button" class="primary">OK</button></div>`);
-    ok.querySelector("button").onclick = box.close;
-    box.body.append(ok);
-    return false;
-  }
-  const year = new Date().getFullYear();
-  const months = Array.from({ length: 12 }, (_, i) => new Date(2000, i, 1).toLocaleDateString(undefined, { month: "long" }));
-  return new Promise((resolve) => {
-    let answered = false;
-    const box = openModal({ title: "Your date of birth", onClose: () => { if (!answered) resolve(false); } });
-    box.body.append(h(`<form class="stack" id="age-form">
+export const ONLINE_MIN_AGE=16;const g=e=>`${e.getFullYear()}-${String(e.getMonth()+1).padStart(2,"0")}`;export function onlineFrom(e,n,t=new Date){const i=Number(e),l=Number(n);if(!Number.isInteger(i)||!Number.isInteger(l)||l<1||l>12||i<1900||i>t.getFullYear())return"";const c=`${i+16}-${String(l).padStart(2,"0")}`;return c<g(t)?"ok":c}export function onlineAge(e,n=new Date){const t=String(e||"");return t==="ok"?"ok":/^\d{4}-\d{2}$/.test(t)?t<g(n)?"ok":"young":"ask"}export function opensOn(e){const[n,t]=String(e||"").split("-").map(Number);return!n||!t?"":new Date(n,t,1).toLocaleDateString(void 0,{month:"long",year:"numeric"})}const y=async()=>{const{state:e}=await import("./app.js");return e.status&&e.status.settings||{}};export async function onlineStatus(){return onlineAge((await y()).online_from)}export function youngNote(e){const n=opensOn(e);return`Friends, chat and guilds open when you turn 16${n?` (${n})`:""}. Everything else in Tamkeen works as usual.`}export async function requireOnlineAge(){const e=await onlineStatus();if(e==="ok")return!0;const{openModal:n}=await import("./components/modal.js"),{h:t,saveSettings:i}=await import("./app.js");if(e==="young"){const a=n({title:"Friends & chat"});a.body.append(t("<p></p>")),a.body.firstChild.textContent=youngNote((await y()).online_from);const s=t('<div class="row" style="justify-content:flex-end"><button type="button" class="primary">OK</button></div>');return s.querySelector("button").onclick=a.close,a.body.append(s),!1}const l=new Date().getFullYear(),c=Array.from({length:12},(a,s)=>new Date(2e3,s,1).toLocaleDateString(void 0,{month:"long"}));return new Promise(a=>{let s=!1;const d=n({title:"Your date of birth",onClose:()=>{s||a(!1)}});d.body.append(t(`<form class="stack" id="age-form">
       <p>Before you go online with Friends, chat and guilds, please enter your month and year of birth.</p>
       <div class="row">
-        <select id="age-month" aria-label="Month"><option value="">Month</option>${months.map((m, i) => `<option value="${i + 1}"></option>`).join("")}</select>
-        <select id="age-year" aria-label="Year"><option value="">Year</option>${Array.from({ length: 110 }, (_, i) => `<option>${year - i}</option>`).join("")}</select>
+        <select id="age-month" aria-label="Month"><option value="">Month</option>${c.map((u,r)=>`<option value="${r+1}"></option>`).join("")}</select>
+        <select id="age-year" aria-label="Year"><option value="">Year</option>${Array.from({length:110},(u,r)=>`<option>${l-r}</option>`).join("")}</select>
       </div>
       <p class="small muted">Tamkeen keeps only whether you can use the online features, on your own devices and Drive, not your date of birth.</p>
       <div class="row" style="justify-content:flex-end"><button type="button" class="ghost" id="age-cancel">Cancel</button>
         <button type="submit" class="primary" id="age-ok" disabled>Continue</button></div>
-    </form>`));
-    const $ = (q) => box.body.querySelector(q);
-    $("#age-month").querySelectorAll("option[value]:not([value=''])").forEach((o, i) => { o.textContent = months[i]; });
-    const ready = () => { $("#age-ok").disabled = !onlineFrom($("#age-year").value, $("#age-month").value); };
-    $("#age-month").onchange = ready;
-    $("#age-year").onchange = ready;
-    $("#age-cancel").onclick = box.close;
-    $("#age-form").onsubmit = async (e) => {
-      e.preventDefault();
-      const value = onlineFrom($("#age-year").value, $("#age-month").value);
-      if (!value) return;
-      answered = true;
-      try { await saveSettings({ online_from: value }); } catch { /* not saved: asked again next time */ }
-      box.close();
-      if (value === "ok") { resolve(true); return; }
-      resolve(await requireOnlineAge()); // shows when Friends opens
-    };
-  });
-}
+    </form>`));const o=u=>d.body.querySelector(u);o("#age-month").querySelectorAll("option[value]:not([value=''])").forEach((u,r)=>{u.textContent=c[r]});const p=()=>{o("#age-ok").disabled=!onlineFrom(o("#age-year").value,o("#age-month").value)};o("#age-month").onchange=p,o("#age-year").onchange=p,o("#age-cancel").onclick=d.close,o("#age-form").onsubmit=async u=>{u.preventDefault();const r=onlineFrom(o("#age-year").value,o("#age-month").value);if(r){s=!0;try{await i({online_from:r})}catch{}if(d.close(),r==="ok"){a(!0);return}a(await requireOnlineAge())}}})}
+//# sourceMappingURL=agegate.js.map

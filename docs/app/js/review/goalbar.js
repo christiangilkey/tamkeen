@@ -1,36 +1,4 @@
-// The day's goal bar under the Review banner on the Vocab page (desktop and phone): one bar, its
-// teal part the new words done today out of the day's goal, its purple part the reviews done out of
-// those due today, the counts under it and about how long the rest will take. Tapping it opens a
-// small popup to change "new words a day", the same setting as the reviewer's own (one setting,
-// localStorage `reviewNewPerDay`). The numbers are worked out in review/goal.js. Under it, "Send to
-// Google Calendar" (or "Send to Google Tasks" / "Send to Onyx", as Settings says) puts the rest of
-// today's review in the learner's calendar or to-do list with its estimated time (review/sendtask.js;
-// Google Calendar first asks for a time, review/calpopup.js).
-
-import { toast } from "../app.js";
-import { icon } from "../icons.js";
-import { dayNumber } from "./fsrs.js";
-import { NEW_CHOICES, NEW_MAX, states } from "./deck.js";
-import { customChip } from "./customchip.js";
-import { deviceTimes, estimate, expectedReviews, model, secondsText, timeText, today, wordCost } from "./goal.js";
-import { newPerDay, setNewPerDay } from "../pages/review.js";
-import { TARGET_NAMES, reviewTask, sendReviewTask, taskTarget } from "./sendtask.js";
-import { openCalendarPopup } from "./calpopup.js";
-
-const MIN_SHARE = 0.15;  // the smaller part of the bar is never thinner than this, so it can be seen
-
-const FROM = {
-  device: "measured on this device",
-  log: "from your past answers",
-  guess: "a first guess until you have reviewed a few more",
-};
-
-/** Draw the bar into `root` (an empty element). `sendSlot` (optional): where the "Send to …" button goes
- * instead of under the bar (the Vocab page puts it, as an icon, in the review calendar's head). Returns
- * {update(words, log), close()}. */
-export function goalBar(root, { sendSlot = null } = {}) {
-  root.classList.add("goal-wrap");
-  root.innerHTML = `
+import{toast as P}from"../app.js";import{icon as S}from"../icons.js";import{dayNumber as W}from"./fsrs.js";import{NEW_CHOICES as E,NEW_MAX as j,states as B}from"./deck.js";import{customChip as F}from"./customchip.js";import{deviceTimes as K,estimate as X,expectedReviews as z,model as J,secondsText as N,timeText as Q,today as U,wordCost as L}from"./goal.js";import{newPerDay as D,setNewPerDay as V}from"../pages/review.js";import{TARGET_NAMES as M,reviewTask as Y,sendReviewTask as Z,taskTarget as u}from"./sendtask.js";import{openCalendarPopup as ee}from"./calpopup.js";const q=.15,te={device:"measured on this device",log:"from your past answers",guess:"a first guess until you have reviewed a few more"};export function goalBar(l,{sendSlot:b=null}={}){l.classList.add("goal-wrap"),l.innerHTML=`
     <button type="button" class="goal" aria-haspopup="dialog" aria-expanded="false">
       <span class="goal-bar" aria-hidden="true"><span class="goal-part new"><i></i></span><span class="goal-part rev"><i></i></span></span>
       <span class="goal-counts"><span class="goal-key new">New <b></b></span><span class="goal-key rev">Reviews <b></b></span></span>
@@ -38,97 +6,9 @@ export function goalBar(root, { sendSlot = null } = {}) {
     </button>
     <button type="button" class="ghost icon goal-send" hidden></button>
     <div class="goal-pop" role="dialog" aria-label="Today's goal" hidden>
-      <h3>${icon("target", 18)} New words a day</h3>
-      <div class="goal-chips">${NEW_CHOICES.map((n) => `<button type="button" data-n="${n}">${n}</button>`).join("")}</div>
+      <h3>${S("target",18)} New words a day</h3>
+      <div class="goal-chips">${E.map(t=>`<button type="button" data-n="${t}">${t}</button>`).join("")}</div>
       <p class="goal-help"></p>
       <p class="goal-pace"></p>
-    </div>`;
-  const $ = (s) => root.querySelector(s);
-  const button = $(".goal"), pop = $(".goal-pop"), send = $(".goal-send");
-  if (sendSlot) sendSlot.append(send);
-  let words = [], log = {};
-  let plan = null; // today's review as a task, while there is some left (review/sendtask.js)
-
-  function draw() {
-    const goal = newPerDay();
-    const t = today(words, states(log), dayNumber(), goal);
-    const m = model(log, deviceTimes());
-
-    // The two parts share the bar by how many each has today.
-    const total = t.newTarget + t.revTarget;
-    let share = total ? t.newTarget / total : 0.5;
-    if (t.newTarget && t.revTarget) share = Math.min(1 - MIN_SHARE, Math.max(MIN_SHARE, share));
-    const parts = { new: [t.newDone, t.newTarget, total ? share : 0.5], rev: [t.revDone, t.revTarget, total ? 1 - share : 0.5] };
-    for (const [kind, [done, target, grow]] of Object.entries(parts)) {
-      const part = $(`.goal-part.${kind}`);
-      part.style.flexGrow = String(grow);
-      part.classList.toggle("none", !target && total > 0);
-      part.querySelector("i").style.width = `${target ? Math.min(100, (done / target) * 100) : 0}%`;
-      const count = $(`.goal-key.${kind} b`);
-      count.textContent = `${done}/${target}`;
-      count.style.minWidth = `${String(target).length * 2 + 1}ch`;  // the line doesn't shift as the done count grows
-    }
-
-    const left = estimate(t, m);
-    const time = $(".goal-time");
-    time.textContent = left.ms ? `${timeText(left, true)} left today${left.guess ? " (a first guess)" : ""}`
-      : t.newDone + t.revDone ? "All done for today" : "Nothing due today";
-    plan = left.ms ? reviewTask(t, left) : null;
-    send.hidden = !plan;
-    // An icon only (a calendar for Google Calendar, the send arrow for a to-do list), named in full for a screen
-    // reader and on hover.
-    send.innerHTML = icon(taskTarget() === "calendar" ? "calendar" : "send", 20);
-    send.setAttribute("aria-label", `Send to ${TARGET_NAMES[taskTarget()]}`);
-    send.title = !plan ? "" : taskTarget() === "calendar"
-      ? `Add “${plan.title}” to Google Calendar today, at a time you choose (choose where in Settings)`
-      : `Add “${plan.title}” to ${TARGET_NAMES[taskTarget()]} for today (choose where in Settings)`;
-    button.setAttribute("aria-label", `Today: new words ${t.newDone} of ${t.newTarget}, reviews ${t.revDone} of ${t.revTarget}. ${time.textContent}. Change the new words a day`);
-
-    for (const b of pop.querySelectorAll(".goal-chips [data-n]")) b.classList.toggle("on", Number(b.dataset.n) === goal);
-    custom.paint();
-    const short = !(t.newDone + t.newLeft < goal) ? ""
-      : t.waiting ? `Only ${t.waiting} new word${t.waiting === 1 ? " is" : "s are"} waiting. `
-      : "No new words are waiting to be learned: add some with Add words, or from Content → Basics → Frequency words. ";
-    $(".goal-help").textContent = `${short}Reviews are simply the words due today. In the long run expect about 10 a day per new word (Anki's manual): ${goal} new a day ≈ ${expectedReviews(goal)} reviews a day.`;
-    // Per word, counting the looks a missed word takes coming back. Where the times come from: the
-    // least measured of the kinds involved.
-    const from = ["guess", "log", "device"].find((f) => [m.new, m.review, m.again].some((k) => k.from === f));
-    $(".goal-pace").textContent = `Time per word, counting the times a missed word comes back: about ${secondsText(wordCost(m, "new").ms)} for a new one, ${secondsText(wordCost(m, "review").ms)} for a review (${FROM[from]}).`;
-  }
-
-  // ----- the popup -----
-  const outside = (e) => { if (!root.contains(e.target)) close(); };
-  const onKey = (e) => { if (e.key === "Escape") { close(); button.focus(); } };
-  function open() {
-    pop.hidden = false;
-    button.setAttribute("aria-expanded", "true");
-    document.addEventListener("pointerdown", outside, true);
-    document.addEventListener("keydown", onKey);
-    pop.querySelector(".goal-chips .on")?.focus({ preventScroll: true });
-  }
-  function close() {
-    pop.hidden = true;
-    button.setAttribute("aria-expanded", "false");
-    document.removeEventListener("pointerdown", outside, true);
-    document.removeEventListener("keydown", onKey);
-  }
-  button.onclick = () => (pop.hidden ? open() : close());
-  send.onclick = async (e) => {
-    if (!plan) return;
-    if (taskTarget() === "calendar") { openCalendarPopup(plan); return; }
-    const b = e.currentTarget;
-    b.disabled = true;
-    try { await sendReviewTask(plan); } catch (err) { toast(err.message || "Couldn't send the task.", { error: true }); }
-    finally { b.disabled = false; }
-  };
-  const pick = (n) => { setNewPerDay(n); draw(); root.dispatchEvent(new Event("goalchange", { bubbles: true })); };
-  for (const b of pop.querySelectorAll(".goal-chips [data-n]")) b.onclick = () => pick(Number(b.dataset.n));
-  // (any other number, typed in: review/customchip.js)
-  const custom = customChip(pop.querySelector(".goal-chips"), { choices: NEW_CHOICES, min: 0, max: NEW_MAX, get: newPerDay, set: pick });
-
-  return {
-    update(w, l) { words = w || []; log = l || {}; draw(); },
-    close,
-  };
-}
-
+    </div>`;const a=t=>l.querySelector(t),d=a(".goal"),s=a(".goal-pop"),i=a(".goal-send");b&&b.append(i);let v=[],h={},o=null;function $(){const t=D(),e=U(v,B(h),W(),t),n=J(h,K()),c=e.newTarget+e.revTarget;let m=c?e.newTarget/c:.5;e.newTarget&&e.revTarget&&(m=Math.min(1-q,Math.max(q,m)));const O={new:[e.newDone,e.newTarget,c?m:.5],rev:[e.revDone,e.revTarget,c?1-m:.5]};for(const[r,[f,g,I]]of Object.entries(O)){const y=a(`.goal-part.${r}`);y.style.flexGrow=String(I),y.classList.toggle("none",!g&&c>0),y.querySelector("i").style.width=`${g?Math.min(100,f/g*100):0}%`;const C=a(`.goal-key.${r} b`);C.textContent=`${f}/${g}`,C.style.minWidth=`${String(g).length*2+1}ch`}const p=X(e,n),A=a(".goal-time");A.textContent=p.ms?`${Q(p,!0)} left today${p.guess?" (a first guess)":""}`:e.newDone+e.revDone?"All done for today":"Nothing due today",o=p.ms?Y(e,p):null,i.hidden=!o,i.innerHTML=S(u()==="calendar"?"calendar":"send",20),i.setAttribute("aria-label",`Send to ${M[u()]}`),i.title=o?u()==="calendar"?`Add “${o.title}” to Google Calendar today, at a time you choose (choose where in Settings)`:`Add “${o.title}” to ${M[u()]} for today (choose where in Settings)`:"",d.setAttribute("aria-label",`Today: new words ${e.newDone} of ${e.newTarget}, reviews ${e.revDone} of ${e.revTarget}. ${A.textContent}. Change the new words a day`);for(const r of s.querySelectorAll(".goal-chips [data-n]"))r.classList.toggle("on",Number(r.dataset.n)===t);H.paint();const _=e.newDone+e.newLeft<t?e.waiting?`Only ${e.waiting} new word${e.waiting===1?" is":"s are"} waiting. `:"No new words are waiting to be learned: add some with Add words, or from Content → Basics → Frequency words. ":"";a(".goal-help").textContent=`${_}Reviews are simply the words due today. In the long run expect about 10 a day per new word (Anki's manual): ${t} new a day ≈ ${z(t)} reviews a day.`;const G=["guess","log","device"].find(r=>[n.new,n.review,n.again].some(f=>f.from===r));a(".goal-pace").textContent=`Time per word, counting the times a missed word comes back: about ${N(L(n,"new").ms)} for a new one, ${N(L(n,"review").ms)} for a review (${te[G]}).`}const T=t=>{l.contains(t.target)||w()},k=t=>{t.key==="Escape"&&(w(),d.focus())};function R(){s.hidden=!1,d.setAttribute("aria-expanded","true"),document.addEventListener("pointerdown",T,!0),document.addEventListener("keydown",k),s.querySelector(".goal-chips .on")?.focus({preventScroll:!0})}function w(){s.hidden=!0,d.setAttribute("aria-expanded","false"),document.removeEventListener("pointerdown",T,!0),document.removeEventListener("keydown",k)}d.onclick=()=>s.hidden?R():w(),i.onclick=async t=>{if(!o)return;if(u()==="calendar"){ee(o);return}const e=t.currentTarget;e.disabled=!0;try{await Z(o)}catch(n){P(n.message||"Couldn't send the task.",{error:!0})}finally{e.disabled=!1}};const x=t=>{V(t),$(),l.dispatchEvent(new Event("goalchange",{bubbles:!0}))};for(const t of s.querySelectorAll(".goal-chips [data-n]"))t.onclick=()=>x(Number(t.dataset.n));const H=F(s.querySelector(".goal-chips"),{choices:E,min:0,max:j,get:D,set:x});return{update(t,e){v=t||[],h=e||{},$()},close:w}}
+//# sourceMappingURL=goalbar.js.map
