@@ -1,0 +1,91 @@
+# Strings for v0.88.1: reel progress and player messages, raid bosses, class recordings, listening choice.
+1331e742	Fichiers de classe Tamkeen
+562583a3	Enregistrement Tamkeen
+fcb05ad5	Aucun sens n'est revenu en {0} secondes. Vérifie ta connexion et touche Réessayer.
+3dfb9ccd	Choisis comment la parole est transcrite
+b475851a	Il faut pour cela le modèle d'écoute de Tamkeen sur cet appareil (gratuit, sans clé) ou un fournisseur cloud avec ta clé : choisis-en un dans Réglages → Écoute et transcriptions.
+78b7c9f6	Choisir
+bc5374a9	Le Marid
+e0f3416f	L'Ifrit
+9a1e6362	La Si'lat
+8a220242	Le Nasnas
+0e6f70f0	Les éclairs de la bouteille fêlée frappent toute l'arène. Trouve une ouverture.
+4a52a64a	Coup de bouchon
+3c34c92c	Le boss projette le bouchon de la bouteille sur l'emplacement d'un joueur. Sors du cercle.
+4af4d3c3	Les lumières s'éteignent et un anneau d'étincelles se propage. Reste près du Marid, à l'intérieur de l'anneau.
+2956c519	Fouet d'épines
+d3186d41	Des lianes épineuses fouettent devant le boss. Sors de l'éventail.
+0b9611d4	Piège de ronces
+9fd914dd	Des ronces surgissent autour de tout le monde et ralentissent quiconque s'y fait prendre.
+8fd525b1	Voix d'emprunt
+89ba7595	Le boss appelle un joueur par son nom avec la voix d'un ami, disparaît et réapparaît à sa place. Sors du cercle.
+0fb722a0	Cercle de fourrés
+1aec242f	Les fourrés se referment en anneau autour du boss. Passe par l'ouverture.
+0d6e5110	Saut fracassant
+66665950	Le boss bondit très haut et s'écrase sur l'emplacement d'un joueur. Sors du cercle.
+d6e4233f	Demi-ombre
+fb94b59e	Sa moitié de brume frappe en un éventail étroit. Sors de l'éventail.
+ee06ed5b	Traque de brume
+1eade6e2	Un filet de brume poursuit chaque joueur. Continue de bouger.
+789f2373	Brume fendue
+cf5e346e	Sa moitié de brume jaillit en un large anneau. Reste près du Nasnas, à l'intérieur de l'anneau.
+75a226d7	Impossible de charger ce reel pour l'instant.
+943dddd7	Vérifie ta connexion.
+dad6f898	{0}Le reel lui-même n'a aucun problème.
+7bf0d19e	Ajout du reel
+d2bccef4	Pour choisir des reels parmi tes enregistrements Instagram sur ce téléphone, sans ordinateur, choisis comment leurs paroles sont transcrites dans <0>Réglages → Écoute et transcriptions</0> : <1>Cet appareil</1> (le modèle d'écoute de Tamkeen : gratuit, sans clé, un seul téléchargement) ou <2>Un fournisseur cloud</2> (ta propre clé Groq ou OpenAI). Les reels trouvés par Tamkeen sur ton ordinateur arrivent aussi ici quand les deux se synchronisent.
+5decfe07	Choisis d'abord comment les paroles d'un reel sont transcrites, dans <0>Réglages → Écoute et transcriptions</0> : <1>Cet appareil</1> (le modèle d'écoute de Tamkeen : gratuit, sans clé, un seul téléchargement, puis il fonctionne sur ce téléphone tout seul) ou <2>Un fournisseur cloud</2> (ta propre clé Groq ou OpenAI ; plus rapide sur les anciens téléphones).
+4266cecb	Ou, si Tamkeen est installé depuis le menu de ton navigateur, choisis Tamkeen dans cette liste Partager et le reel s'ajoute tout seul.
+8697f345	Dans Instagram, touche Partager sur un reel, puis Copier le lien, et colle-le ici.{0} Un site web ne peut pas ouvrir tes enregistrements Instagram (seules les pages d'Instagram le peuvent, quand tu y es connecté), donc pour choisir des reels parmi tes enregistrements, et pour les reels avec une chanson de la bibliothèque musicale d'Instagram, il faut l'appli Tamkeen sur ton téléphone ou ton ordinateur. Les reels ajoutés là-bas apparaissent ici après une synchronisation.
+78fe6708	openid email {0}{1}{2}{3}
+2d159cc9	openid email {0}
+e8018831	Le partage est autorisé. Touche de nouveau Ajouter pour partager l'enregistrement avec la classe.
+5d818039	Le partage dans Google Drive n'a pas été autorisé, donc l'enregistrement ne peut pas aller à la classe.
+43cddf39	Partager un enregistrement avec une classe fonctionne dans l'appli installée, sur l'ordinateur et dans l'appli web.
+5c410b6d	L'API Google Drive n'est pas encore activée pour le projet Google de Tamkeen.
+7261cd49	Google Drive n'a pas pu partager le fichier. {0}
+aa2e8fb1	Seuls tes propres fichiers audio et vidéo sont partagés de cette façon.
+195916ec	Seuls les fichiers audio et vidéo peuvent être partagés avec une classe.
+c1f648a3	Cet enregistrement n'a pas encore fini d'être envoyé sur ton Google Drive.
+1a7a81da	L'enregistrement n'est pas encore dans ton Google Drive. Réessaie une fois la synchronisation faite.
+b9cbd693	Google Drive n'a pas dit où la copie est allée.
+a16191bb	Ce n'est pas un fichier partagé.
+297dfd3e	name = '{0}' and mimeType = '{1}' and trashed = false and 'root' in parents
+0e69955d	(essai {0} sur {1})
+817b6ed3	téléchargement de la vidéo{0}…
+0fd9a605	({0} jusqu'ici)
+0faf7be6	Choisis d'abord comment les reels sont transcrits, dans Réglages → Écoute et transcriptions : « Cet appareil » (le modèle d'écoute de Tamkeen : gratuit, sans clé, un seul téléchargement) ou « Un fournisseur cloud » (ta propre clé Groq ou OpenAI).
+e5f58095	Démarrage…
+25d8528a	la lecture de l'audio a pris trop de temps sur cet appareil
+abea8ba9	lecture du reel sur Instagram…
+e38ee23d	Instagram n'a pas répondu à temps
+70e6703f	Instagram ne montre pas ce reel publiquement (il est peut-être privé ou supprimé)
+3404a648	il ne se lit que pour les personnes connectées à Instagram (la plupart des reels avec une chanson de la bibliothèque musicale d'Instagram), donc il ne peut être ajouté que dans l'appli Tamkeen
+1ebc932f	lecture de l'audio…
+bf280038	préparation du modèle d'écoute…
+b573366f	préparation du modèle d'écoute… {0} %
+2fcb17ca	le modèle d'écoute a mis trop de temps à démarrer sur cet appareil. Réessaie, ou choisis une taille plus petite dans Réglages → Écoute et transcriptions
+8c1dfe0c	transcription sur cet appareil…
+6a20e0a9	la transcription a pris trop de temps sur cet appareil. Une taille plus petite du modèle d'écoute (Réglages → Écoute et transcriptions) est plus rapide
+a33b0299	ton fournisseur cloud
+f2b8b0f5	envoi à {0} pour la transcription…
+730091c3	{0} n'a pas répondu en {1} minutes. Réessaie plus tard
+ca0e7730	Reel {0} sur les {1} cochés
+7ba7da2d	Ça n'a pas marché ({0}). Nouvel essai
+7fbade24	Nouvel essai des {0} qui n'ont pas marché
+746e86df	{0} dans {1} secondes… ({2} jusqu'ici)
+3c57b51b	Nouvel essai
+f328fba8	Nouvel essai : {0} sur {1}
+12228cf8	{0} Le reel n'a pas été ajouté.
+bbfdbede	Ajouté{0} : il est dans tes reels ci-dessous.
+631bf7e5	ça n'a pas marché
+815b3f12	Impossible d'ajouter le reel : {0}.
+827c9721	Arrêt…
+a1a080aa	Impossible d'ajouter ce reel.
+f38905d0	Impossible de joindre Instagram
+de2e1097	la vidéo n'a pas pu être téléchargée
+3420c545	, , str(title or )).split())[:120].strip() or
+7f7e23c2	Cet enregistrement n'est plus dans ta bibliothèque.
+8a1a10e6	Google Drive n'a pas pu partager le fichier : {0}
+f58d0db6	Cet enregistrement n'a pas encore fini d'être envoyé depuis l'autre appareil.
+6dcce129	erreur 404

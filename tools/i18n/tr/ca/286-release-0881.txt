@@ -1,0 +1,91 @@
+# Strings for v0.88.1: reel progress and player messages, raid bosses, class recordings, listening choice.
+1331e742	Fitxers de classe de Tamkeen
+562583a3	Gravació de Tamkeen
+fcb05ad5	No ha arribat cap significat en {0} segons. Comprova la connexió i toca Torna-ho a provar.
+3dfb9ccd	Tria com s'escriu el que es diu
+b475851a	Això necessita el model d'escolta propi de Tamkeen en aquest dispositiu (gratuït, sense clau) o un proveïdor al núvol amb la teva clau: tria'n un a Configuració → Escolta i transcripcions.
+78b7c9f6	Tria
+bc5374a9	El Marid
+e0f3416f	L'Ifrit
+9a1e6362	La Si'lat
+8a220242	El Nasnas
+0e6f70f0	Els llamps de l'ampolla esquerdada cauen per tota l'arena. Busca un forat.
+4a52a64a	Cop de Tap
+3c34c92c	Llança el tap de l'ampolla sobre el lloc d'un jugador. Surt de sota el cercle.
+4af4d3c3	Els llums s'apaguen i surt rodant un anell d'espurnes. Queda't a prop del Marid, dins l'anell.
+2956c519	Fuetada d'Espines
+d3186d41	Unes branques espinoses fuetegen davant seu. Surt del ventall.
+0b9611d4	Parany d'Esbarzers
+9fd914dd	Brollen esbarzers al voltant de tothom i alenteixen qui hi quedi atrapat.
+8fd525b1	Veu Manllevada
+89ba7595	Crida un jugador pel nom amb la veu d'un amic, desapareix i apareix al seu lloc. Surt del cercle.
+0fb722a0	Anell de Bardissa
+1aec242f	La bardissa es tanca al seu voltant com un anell. Passa pel forat.
+0d6e5110	Salt Demolidor
+66665950	Fa un salt ben alt i cau de cop sobre el lloc d'un jugador. Surt del cercle.
+d6e4233f	Mitja Ombra
+fb94b59e	La seva meitat de boira fueteja en un ventall estret. Surt del ventall.
+ee06ed5b	Persecució de Boira
+1eade6e2	Un fil de boira persegueix cada jugador. No paris de moure't.
+789f2373	Boira Partida
+cf5e346e	La seva meitat de boira esclata en un anell ample. Queda't a prop del Nasnas, dins l'anell.
+75a226d7	Ara mateix no s'ha pogut carregar aquest reel.
+943dddd7	Comprova la connexió.
+dad6f898	{0}El reel en si està bé.
+7bf0d19e	S'està afegint el reel
+d2bccef4	Per triar reels dels teus desats d'Instagram en aquest telèfon, sense ordinador, tria com s'escriuen les seves paraules a <0>Configuració → Escolta i transcripcions</0>: <1>Aquest dispositiu</1> (el model d'escolta propi de Tamkeen: gratuït, sense clau, una descàrrega) o <2>Un proveïdor al núvol</2> (la teva pròpia clau de Groq o d'OpenAI). Els reels que Tamkeen trobi al teu ordinador també arriben aquí quan tots dos se sincronitzen.
+5decfe07	Primer tria com s'escriuen les paraules d'un reel, a <0>Configuració → Escolta i transcripcions</0>: <1>Aquest dispositiu</1> (el model d'escolta propi de Tamkeen: gratuït, sense clau, una descàrrega, i després funciona només amb aquest telèfon) o <2>Un proveïdor al núvol</2> (la teva pròpia clau de Groq o d'OpenAI; més ràpid en telèfons antics).
+4266cecb	O bé, amb Tamkeen instal·lat des del menú del navegador, tria Tamkeen en aquesta llista de Comparteix i el reel s'afegeix tot sol.
+8697f345	A Instagram, toca Comparteix en un reel, després Copia l'enllaç, i enganxa'l aquí.{0} Un lloc web no pot obrir els teus desats d'Instagram (només ho poden fer les pàgines del mateix Instagram, mentre hi tens la sessió iniciada), així que per triar reels dels teus desats, i per als reels amb una cançó de la biblioteca musical d'Instagram, cal l'app Tamkeen al telèfon o a l'ordinador. Els reels afegits allà apareixen aquí després de sincronitzar.
+78fe6708	openid email {0}{1}{2}{3}
+2d159cc9	openid email {0}
+e8018831	S'ha permès compartir. Prem Afegeix un altre cop per compartir la gravació amb la classe.
+5d818039	No s'ha permès compartir a Google Drive, així que la gravació no pot anar a la classe.
+43cddf39	Compartir una gravació amb una classe funciona a l'app instal·lada, a l'ordinador i a l'app web.
+5c410b6d	L'API de Google Drive encara no està activada al projecte de Google de Tamkeen.
+7261cd49	Google Drive no ha pogut compartir el fitxer. {0}
+aa2e8fb1	Així només es comparteixen els teus propis fitxers d'àudio i vídeo.
+195916ec	Només es poden compartir fitxers d'àudio i vídeo amb una classe.
+c1f648a3	Aquesta gravació encara no s'ha acabat de pujar al teu Google Drive.
+1a7a81da	La gravació encara no és al teu Google Drive. Torna-ho a provar quan s'hagi sincronitzat.
+b9cbd693	Google Drive no ha dit on ha anat a parar la còpia.
+a16191bb	Això no és un fitxer compartit.
+297dfd3e	name = '{0}' and mimeType = '{1}' and trashed = false and 'root' in parents
+0e69955d	(intent {0} de {1})
+817b6ed3	baixant el vídeo{0}…
+0fd9a605	({0} fins ara)
+0faf7be6	Primer tria com s'escriuen les paraules dels reels, a Configuració → Escolta i transcripcions: «Aquest dispositiu» (el model d'escolta propi de Tamkeen: gratuït, sense clau, una descàrrega) o «Un proveïdor al núvol» (la teva pròpia clau de Groq o d'OpenAI).
+e5f58095	Començant…
+25d8528a	llegir-ne el so ha trigat massa en aquest dispositiu
+abea8ba9	llegint el reel a Instagram…
+e38ee23d	Instagram no ha respost a temps
+70e6703f	Instagram no mostra aquest reel públicament (pot ser privat o eliminat)
+3404a648	només es reprodueix per a qui ha iniciat la sessió a Instagram (la majoria de reels amb una cançó de la biblioteca musical d'Instagram), així que només es pot afegir a l'app Tamkeen
+1ebc932f	llegint-ne el so…
+bf280038	preparant el model d'escolta…
+b573366f	preparant el model d'escolta… {0}%
+2fcb17ca	el model d'escolta ha trigat massa a arrencar en aquest dispositiu. Torna-ho a provar, o tria una mida més petita a Configuració → Escolta i transcripcions
+8c1dfe0c	escrivint-lo en aquest dispositiu…
+6a20e0a9	escriure'l ha trigat massa en aquest dispositiu. Una mida més petita del model d'escolta (Configuració → Escolta i transcripcions) és més ràpida
+a33b0299	el teu proveïdor al núvol
+f2b8b0f5	enviant-lo a {0} perquè l'escrigui…
+730091c3	{0} no ha respost en {1} minuts. Torna-ho a provar més tard
+ca0e7730	Reel {0} dels {1} que has marcat
+7ba7da2d	No ha funcionat ({0}). Provant-ho un cop més
+7fbade24	Tornant a provar els {0} que no han funcionat
+746e86df	{0} d'aquí a {1} segons… ({2} fins ara)
+3c57b51b	Provant-ho un cop més
+f328fba8	Tornant-ho a provar: {0} de {1}
+12228cf8	{0} No s'ha afegit el reel.
+bbfdbede	Afegit{0}: és als teus reels, a sota.
+631bf7e5	no ha funcionat
+815b3f12	No s'ha pogut afegir el reel: {0}.
+827c9721	Aturant…
+a1a080aa	No s'ha pogut afegir aquest reel.
+f38905d0	No s'ha pogut connectar amb Instagram
+de2e1097	no s'ha pogut baixar el vídeo
+3420c545	, , str(title or )).split())[:120].strip() or
+7f7e23c2	Aquesta gravació ja no és a la teva biblioteca.
+8a1a10e6	Google Drive no ha pogut compartir el fitxer: {0}
+f58d0db6	Aquesta gravació encara no s'ha acabat de pujar des de l'altre dispositiu.
+6dcce129	error 404

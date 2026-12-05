@@ -2260,6 +2260,16 @@
   "f": "web/js/classguest.js"
  },
  {
+  "id": "1331e742",
+  "k": "Tamkeen class files",
+  "f": "web/js/classwords.js"
+ },
+ {
+  "id": "562583a3",
+  "k": "Tamkeen recording",
+  "f": "web/js/classwords.js"
+ },
+ {
   "id": "96bb84ec",
   "k": "I already know the basics: count the {0} most common {1} words as seen",
   "f": "web/js/commonwords.js"
@@ -3840,6 +3850,16 @@
   "f": "web/js/components/classeditor.js"
  },
  {
+  "id": "b7a56e57",
+  "k": "Added without its recording: {0}",
+  "f": "web/js/components/classeditor.js"
+ },
+ {
+  "id": "24680dc3",
+  "k": "Allow Tamkeen to share files in the browser window that opened, then press Add again.",
+  "f": "web/js/components/classeditor.js"
+ },
+ {
   "id": "b68734c2",
   "k": "Added",
   "f": "web/js/components/classeditor.js"
@@ -3847,6 +3867,11 @@
  {
   "id": "e5aaa5b5",
   "k": "Word list",
+  "f": "web/js/components/classeditor.js"
+ },
+ {
+  "id": "9b98e1a0",
+  "k": "Recording",
   "f": "web/js/components/classeditor.js"
  },
  {
@@ -3985,36 +4010,6 @@
   "f": "web/js/components/classeditor.js"
  },
  {
-  "id": "b7a56e57",
-  "k": "Added without its recording: {0}",
-  "f": "web/js/components/classeditor.js"
- },
- {
-  "id": "24680dc3",
-  "k": "Allow Tamkeen to share files in the browser window that opened, then press Add again.",
-  "f": "web/js/components/classeditor.js"
- },
- {
-  "id": "1a879f00",
-  "k": "Allow Tamkeen to share files in the browser window that opened, then remove it again.",
-  "f": "web/js/components/classeditor.js"
- },
- {
-  "id": "49e44823",
-  "k": "Removed. Its recording is still shared by link in your Google Drive: {0}",
-  "f": "web/js/components/classeditor.js"
- },
- {
-  "id": "9b98e1a0",
-  "k": "Recording",
-  "f": "web/js/components/classroomview.js"
- },
- {
-  "id": "2d33a030",
-  "k": "This recording can't play here yet.",
-  "f": "web/js/components/classroomview.js"
- },
- {
   "id": "9d4af690",
   "k": "Saved.",
   "f": "web/js/components/classeditor.js"
@@ -4062,6 +4057,16 @@
  {
   "id": "dde69eef",
   "k": "Students who opened it keep their own copy.",
+  "f": "web/js/components/classeditor.js"
+ },
+ {
+  "id": "1a879f00",
+  "k": "Allow Tamkeen to share files in the browser window that opened, then remove it again.",
+  "f": "web/js/components/classeditor.js"
+ },
+ {
+  "id": "49e44823",
+  "k": "Removed. Its recording is still shared by link in your Google Drive: {0}",
   "f": "web/js/components/classeditor.js"
  },
  {
@@ -4392,6 +4397,11 @@
  {
   "id": "c561c93a",
   "k": "Its text hasn't come through. Try again in a moment.",
+  "f": "web/js/components/classroomview.js"
+ },
+ {
+  "id": "2d33a030",
+  "k": "This recording can't play here yet.",
   "f": "web/js/components/classroomview.js"
  },
  {
@@ -13240,6 +13250,11 @@
   "f": "web/js/components/whatis.js"
  },
  {
+  "id": "fcb05ad5",
+  "k": "No meaning came back within {0} seconds. Check your connection and tap Try again.",
+  "f": "web/js/components/wordbubble.js"
+ },
+ {
   "id": "40ee915a",
   "k": "Keep playing after a tapped word",
   "f": "web/js/components/wordbubble.js"
@@ -17020,18 +17035,18 @@
   "f": "web/js/fixes.js"
  },
  {
-  "id": "555339ef",
-  "k": "Cloud transcription is off",
+  "id": "3dfb9ccd",
+  "k": "Choose how speech is written down",
   "f": "web/js/fixes.js"
  },
  {
-  "id": "828223e8",
-  "k": "This needs cloud transcription: switch it on in Settings → Listening & transcripts.",
+  "id": "b475851a",
+  "k": "This needs Tamkeen's own listening model on this device (free, no key) or a cloud provider with your key: choose one in Settings → Listening & transcripts.",
   "f": "web/js/fixes.js"
  },
  {
-  "id": "cc4d3c36",
-  "k": "Turn it on",
+  "id": "78b7c9f6",
+  "k": "Choose",
   "f": "web/js/fixes.js"
  },
  {
@@ -27905,18 +27920,23 @@
   "f": "web/js/game/raid-ui.js"
  },
  {
-  "id": "5333c365",
-  "k": "The Word Jar",
+  "id": "bc5374a9",
+  "k": "The Marid",
   "f": "web/js/game/raid.js"
  },
  {
-  "id": "4db3c9bd",
-  "k": "The Hush",
+  "id": "e0f3416f",
+  "k": "The Ifrit",
   "f": "web/js/game/raid.js"
  },
  {
-  "id": "e02840c1",
-  "k": "The Snuffer",
+  "id": "9a1e6362",
+  "k": "The Si'lat",
+  "f": "web/js/game/raid.js"
+ },
+ {
+  "id": "8a220242",
+  "k": "The Nasnas",
   "f": "web/js/game/raid.js"
  },
  {
@@ -27970,8 +27990,8 @@
   "f": "web/js/game/raid.js"
  },
  {
-  "id": "20e533e5",
-  "k": "Lightning from the cracks strikes all over the arena. Find a gap.",
+  "id": "0e6f70f0",
+  "k": "Lightning from the cracked bottle strikes all over the arena. Find a gap.",
   "f": "web/js/game/raid.js"
  },
  {
@@ -27985,13 +28005,13 @@
   "f": "web/js/game/raid.js"
  },
  {
-  "id": "269713a7",
-  "k": "Lid Slam",
+  "id": "4a52a64a",
+  "k": "Stopper Slam",
   "f": "web/js/game/raid.js"
  },
  {
-  "id": "35da374d",
-  "k": "It hops and slams down on one player's spot. Get out from under the circle.",
+  "id": "3c34c92c",
+  "k": "It hurls the bottle's stopper down on one player's spot. Get out from under the circle.",
   "f": "web/js/game/raid.js"
  },
  {
@@ -28000,48 +28020,8 @@
   "f": "web/js/game/raid.js"
  },
  {
-  "id": "60e4a02c",
-  "k": "The lights go out and a ring of sparks rolls out. Stay close to the jar, inside the ring.",
-  "f": "web/js/game/raid.js"
- },
- {
-  "id": "b07c8b51",
-  "k": "Wing Gust",
-  "f": "web/js/game/raid.js"
- },
- {
-  "id": "8d327da3",
-  "k": "A fan of dry leaves blows out in front of it. Step out of the fan.",
-  "f": "web/js/game/raid.js"
- },
- {
-  "id": "06903560",
-  "k": "Moth Dust",
-  "f": "web/js/game/raid.js"
- },
- {
-  "id": "9f73eb95",
-  "k": "Clouds of dust that slow whoever is in them.",
-  "f": "web/js/game/raid.js"
- },
- {
-  "id": "999c157c",
-  "k": "Silent Swoop",
-  "f": "web/js/game/raid.js"
- },
- {
-  "id": "aecf9276",
-  "k": "It vanishes and lands on one player's spot. Move off the circle.",
-  "f": "web/js/game/raid.js"
- },
- {
-  "id": "5771980c",
-  "k": "Last Lullaby",
-  "f": "web/js/game/raid.js"
- },
- {
-  "id": "60f7c3bc",
-  "k": "Its wings sweep half round it. Keep ahead of the beam or get behind it.",
+  "id": "4af4d3c3",
+  "k": "The lights go out and a ring of sparks rolls out. Stay close to the Marid, inside the ring.",
   "f": "web/js/game/raid.js"
  },
  {
@@ -28082,6 +28062,86 @@
  {
   "id": "5ecf9b0d",
   "k": "The stolen lantern flame bursts out as a ring of fire. Step through its gap.",
+  "f": "web/js/game/raid.js"
+ },
+ {
+  "id": "2956c519",
+  "k": "Thorn Lash",
+  "f": "web/js/game/raid.js"
+ },
+ {
+  "id": "d3186d41",
+  "k": "Thorny vines lash out in front of it. Step out of the fan.",
+  "f": "web/js/game/raid.js"
+ },
+ {
+  "id": "0b9611d4",
+  "k": "Bramble Snare",
+  "f": "web/js/game/raid.js"
+ },
+ {
+  "id": "9fd914dd",
+  "k": "Brambles spring up round everyone and slow whoever is caught in them.",
+  "f": "web/js/game/raid.js"
+ },
+ {
+  "id": "8fd525b1",
+  "k": "Borrowed Voice",
+  "f": "web/js/game/raid.js"
+ },
+ {
+  "id": "89ba7595",
+  "k": "It calls one player by name in a friend's voice, vanishes, and appears on their spot. Move off the circle.",
+  "f": "web/js/game/raid.js"
+ },
+ {
+  "id": "0fb722a0",
+  "k": "Thicket Ring",
+  "f": "web/js/game/raid.js"
+ },
+ {
+  "id": "1aec242f",
+  "k": "The thicket closes in round it as a ring. Step through its gap.",
+  "f": "web/js/game/raid.js"
+ },
+ {
+  "id": "0d6e5110",
+  "k": "Hop Crash",
+  "f": "web/js/game/raid.js"
+ },
+ {
+  "id": "66665950",
+  "k": "It hops high and crashes down on one player's spot. Move off the circle.",
+  "f": "web/js/game/raid.js"
+ },
+ {
+  "id": "d6e4233f",
+  "k": "Half Shadow",
+  "f": "web/js/game/raid.js"
+ },
+ {
+  "id": "fb94b59e",
+  "k": "Its fog half lashes out in a narrow fan. Step out of the fan.",
+  "f": "web/js/game/raid.js"
+ },
+ {
+  "id": "ee06ed5b",
+  "k": "Wisp Chase",
+  "f": "web/js/game/raid.js"
+ },
+ {
+  "id": "1eade6e2",
+  "k": "A wisp of fog chases each player. Keep moving.",
+  "f": "web/js/game/raid.js"
+ },
+ {
+  "id": "789f2373",
+  "k": "Split Fog",
+  "f": "web/js/game/raid.js"
+ },
+ {
+  "id": "cf5e346e",
+  "k": "Its fog half bursts out in a wide ring. Stay close to the Nasnas, inside the ring.",
   "f": "web/js/game/raid.js"
  },
  {
@@ -29532,6 +29592,11 @@
  {
   "id": "9f93e7ab",
   "k": "Listening on this device stopped. Try again, or choose a smaller size in Settings.",
+  "f": "web/js/localstt.js"
+ },
+ {
+  "id": "8fcc7be3",
+  "k": "Stopped.",
   "f": "web/js/localstt.js"
  },
  {
@@ -33225,6 +33290,21 @@
   "f": "web/js/pages/reels.js"
  },
  {
+  "id": "75a226d7",
+  "k": "Couldn't load this reel just now.",
+  "f": "web/js/pages/reels.js"
+ },
+ {
+  "id": "943dddd7",
+  "k": "Check your connection.",
+  "f": "web/js/pages/reels.js"
+ },
+ {
+  "id": "dad6f898",
+  "k": "{0}The reel itself is fine.",
+  "f": "web/js/pages/reels.js"
+ },
+ {
   "id": "3a1f994d",
   "k": "Popular in {0} right now",
   "f": "web/js/pages/reels.js"
@@ -33262,6 +33342,11 @@
  {
   "id": "315194ad",
   "k": "Reels you saved on Instagram yourself: one of your collections, or everything you've saved.",
+  "f": "web/js/pages/reels.js"
+ },
+ {
+  "id": "7bf0d19e",
+  "k": "Adding the reel",
   "f": "web/js/pages/reels.js"
  },
  {
@@ -33365,8 +33450,8 @@
   "f": "web/js/pages/reels.js"
  },
  {
-  "id": "9ddd647f",
-  "k": "New reels are found and transcribed by Tamkeen on your computer, then sync to this phone. To pick reels from your Instagram saves right here instead, turn on <0>Cloud transcription in Settings</0>.",
+  "id": "d2bccef4",
+  "k": "To pick reels from your Instagram saves on this phone, with no computer, choose how their words are written down in <0>Settings → Listening & transcripts</0>: <1>This device</1> (Tamkeen's own listening model: free, no key, one download) or <2>A cloud provider</2> (your own Groq or OpenAI key). Reels found by Tamkeen on your computer also arrive here when both sync.",
   "f": "web/js/pages/reels.js"
  },
  {
@@ -33465,8 +33550,13 @@
   "f": "web/js/pages/reels.js"
  },
  {
-  "id": "4b5b4888",
-  "k": "Turn on <0>Cloud transcription in Settings</0> first: it is what listens to the reel and writes its words.",
+  "id": "5decfe07",
+  "k": "First choose how a reel's words are written down, in <0>Settings → Listening & transcripts</0>: <1>This device</1> (Tamkeen's own listening model: free, no key, one download, then it works on this phone alone) or <2>A cloud provider</2> (your own Groq or OpenAI key; quicker on older phones).",
+  "f": "web/js/pages/reels.js"
+ },
+ {
+  "id": "4266cecb",
+  "k": "Or, with Tamkeen installed from your browser's menu, choose Tamkeen in that Share list and the reel is added by itself.",
   "f": "web/js/pages/reels.js"
  },
  {
@@ -33485,8 +33575,8 @@
   "f": "web/js/pages/reels.js"
  },
  {
-  "id": "be6eea67",
-  "k": "On the web you can watch your reels and add public ones from their link. Picking reels from your Instagram saves and reels with a song from Instagram's music library need the Tamkeen app on your phone or computer. Reels added there show up here after a sync.",
+  "id": "8697f345",
+  "k": "In Instagram, tap Share on a reel, then Copy link, and paste it here.{0} A website can't open your Instagram saves (only Instagram's own pages can, while you're signed in there), so picking reels from your saves, and reels with a song from Instagram's music library, need the Tamkeen app on your phone or computer. Reels added there show up here after a sync.",
   "f": "web/js/pages/reels.js"
  },
  {
@@ -38880,6 +38970,21 @@
   "f": "web/js/webupdate.js"
  },
  {
+  "id": "13d488d6",
+  "k": "The web app opens much faster",
+  "f": "web/js/whatsnew.js"
+ },
+ {
+  "id": "8f60ef70",
+  "k": "Close any message with its X, or swipe it away",
+  "f": "web/js/whatsnew.js"
+ },
+ {
+  "id": "6d199217",
+  "k": "Adding a reel from its link shows its progress, with Cancel",
+  "f": "web/js/whatsnew.js"
+ },
+ {
   "id": "27c88173",
   "k": "Speaking practice with the AI you already use, and your words come back",
   "f": "web/js/whatsnew.js"
@@ -40830,6 +40935,11 @@
   "f": "mobile/src/js/app.js"
  },
  {
+  "id": "78fe6708",
+  "k": "openid email {0}{1}{2}{3}",
+  "f": "mobile/src/js/app.js"
+ },
+ {
   "id": "ad35c732",
   "k": "Opening Google…",
   "f": "mobile/src/js/app.js"
@@ -40837,6 +40947,11 @@
  {
   "id": "ecc1d2f5",
   "k": "Signed in as {0}",
+  "f": "mobile/src/js/app.js"
+ },
+ {
+  "id": "2d159cc9",
+  "k": "openid email {0}",
   "f": "mobile/src/js/app.js"
  },
  {
@@ -40882,6 +40997,16 @@
  {
   "id": "5c2a23a4",
   "k": "Google Tasks wasn't allowed, so the task couldn't be added.",
+  "f": "mobile/src/js/app.js"
+ },
+ {
+  "id": "e8018831",
+  "k": "Sharing is allowed. Press Add again to share the recording with the class.",
+  "f": "mobile/src/js/app.js"
+ },
+ {
+  "id": "5d818039",
+  "k": "Sharing in Google Drive wasn't allowed, so the recording can't go to the class.",
   "f": "mobile/src/js/app.js"
  },
  {
@@ -41052,11 +41177,6 @@
  {
   "id": "8daa5363",
   "k": "Tap Update in Android's installer. Your library stays as it is.",
-  "f": "mobile/src/js/app.js"
- },
- {
-  "id": "f3a9fee0",
-  "k": "Reconnecting to Google…",
   "f": "mobile/src/js/app.js"
  },
  {
@@ -41275,6 +41395,56 @@
   "f": "mobile/src/js/backend.js"
  },
  {
+  "id": "2bb0f2f1",
+  "k": "Sign in with Google first (Settings → Account & sync).",
+  "f": "mobile/src/js/classmedia.js"
+ },
+ {
+  "id": "43cddf39",
+  "k": "Sharing a recording with a class works in the installed app, on the computer and in the web app.",
+  "f": "mobile/src/js/classmedia.js"
+ },
+ {
+  "id": "5c410b6d",
+  "k": "The Google Drive API isn't switched on for Tamkeen's Google project yet.",
+  "f": "mobile/src/js/classmedia.js"
+ },
+ {
+  "id": "7261cd49",
+  "k": "Google Drive couldn't share the file. {0}",
+  "f": "mobile/src/js/classmedia.js"
+ },
+ {
+  "id": "aa2e8fb1",
+  "k": "Only your own audio and video files are shared this way.",
+  "f": "mobile/src/js/classmedia.js"
+ },
+ {
+  "id": "195916ec",
+  "k": "Only audio and video files can be shared with a class.",
+  "f": "mobile/src/js/classmedia.js"
+ },
+ {
+  "id": "c1f648a3",
+  "k": "This recording hasn't finished uploading to your Google Drive yet.",
+  "f": "mobile/src/js/classmedia.js"
+ },
+ {
+  "id": "1a7a81da",
+  "k": "The recording isn't in your Google Drive yet. Try again after it has synced.",
+  "f": "mobile/src/js/classmedia.js"
+ },
+ {
+  "id": "b9cbd693",
+  "k": "Google Drive didn't say where the copy went.",
+  "f": "mobile/src/js/classmedia.js"
+ },
+ {
+  "id": "a16191bb",
+  "k": "That isn't a shared file.",
+  "f": "mobile/src/js/classmedia.js"
+ },
+ {
   "id": "76c6ab28",
   "k": "Your Google connection needs renewing: tap Reconnect.",
   "f": "mobile/src/js/drive.js"
@@ -41315,9 +41485,9 @@
   "f": "mobile/src/js/drive.js"
  },
  {
-  "id": "2bb0f2f1",
-  "k": "Sign in with Google first (Settings → Account & sync).",
-  "f": "mobile/src/js/googlecalendar.js"
+  "id": "297dfd3e",
+  "k": "name = '{0}' and mimeType = '{1}' and trashed = false and 'root' in parents",
+  "f": "mobile/src/js/drive.js"
  },
  {
   "id": "93c20883",
@@ -41655,18 +41825,38 @@
   "f": "mobile/src/js/reels-phone.js"
  },
  {
-  "id": "8fcc7be3",
-  "k": "Stopped.",
-  "f": "mobile/src/js/reels-phone.js"
- },
- {
   "id": "48a80f34",
   "k": "took over {0} minutes",
   "f": "mobile/src/js/reels-phone.js"
  },
  {
+  "id": "0e69955d",
+  "k": "(try {0} of {1})",
+  "f": "mobile/src/js/reels-phone.js"
+ },
+ {
+  "id": "817b6ed3",
+  "k": "downloading the video{0}…",
+  "f": "mobile/src/js/reels-phone.js"
+ },
+ {
   "id": "d6993df4",
   "k": "{0} added, {1} skipped",
+  "f": "mobile/src/js/reels-phone.js"
+ },
+ {
+  "id": "0fd9a605",
+  "k": "({0} so far)",
+  "f": "mobile/src/js/reels-phone.js"
+ },
+ {
+  "id": "64c13da9",
+  "k": "less than a minute left",
+  "f": "mobile/src/js/reels-phone.js"
+ },
+ {
+  "id": "01cbdc1b",
+  "k": "about {0} min left",
   "f": "mobile/src/js/reels-phone.js"
  },
  {
@@ -41690,6 +41880,11 @@
   "f": "mobile/src/js/reels-phone.js"
  },
  {
+  "id": "0faf7be6",
+  "k": "Choose how reels are written down first, in Settings → Listening & transcripts: “This device” (Tamkeen's own listening model: free, no key, one download) or “A cloud provider” (your own Groq or OpenAI key).",
+  "f": "mobile/src/js/reels-phone.js"
+ },
+ {
   "id": "013893c0",
   "k": "Bisaya reels can't be transcribed on a phone. Get them in Tamkeen on your computer (Content → Reels), with the Bisaya transcription model downloaded there (Settings → Listening & transcripts). They show up here the next time both sync.",
   "f": "mobile/src/js/reels-phone.js"
@@ -41700,8 +41895,8 @@
   "f": "mobile/src/js/reels-phone.js"
  },
  {
-  "id": "ff8747f0",
-  "k": "Turn on cloud transcription in Settings first: it is what lets this phone listen to reels.",
+  "id": "e5f58095",
+  "k": "Starting…",
   "f": "mobile/src/js/reels-phone.js"
  },
  {
@@ -41765,13 +41960,38 @@
   "f": "mobile/src/js/reels-phone.js"
  },
  {
+  "id": "25d8528a",
+  "k": "its sound took too long to read on this device",
+  "f": "mobile/src/js/reels-phone.js"
+ },
+ {
+  "id": "abea8ba9",
+  "k": "reading the reel on Instagram…",
+  "f": "mobile/src/js/reels-phone.js"
+ },
+ {
+  "id": "e38ee23d",
+  "k": "Instagram didn't answer in time",
+  "f": "mobile/src/js/reels-phone.js"
+ },
+ {
   "id": "c4dbbbdc",
   "k": "couldn't be read",
   "f": "mobile/src/js/reels-phone.js"
  },
  {
+  "id": "70e6703f",
+  "k": "Instagram doesn't show this reel publicly (it may be private or removed)",
+  "f": "mobile/src/js/reels-phone.js"
+ },
+ {
   "id": "4c93a121",
   "k": "not a video",
+  "f": "mobile/src/js/reels-phone.js"
+ },
+ {
+  "id": "3404a648",
+  "k": "it only plays for people signed in to Instagram (most reels with a song from Instagram's music library), so it can only be added in the Tamkeen app",
   "f": "mobile/src/js/reels-phone.js"
  },
  {
@@ -41795,13 +42015,38 @@
   "f": "mobile/src/js/reels-phone.js"
  },
  {
+  "id": "1ebc932f",
+  "k": "reading its sound…",
+  "f": "mobile/src/js/reels-phone.js"
+ },
+ {
   "id": "b24a2b8f",
   "k": "its sound couldn't be read on this device",
   "f": "mobile/src/js/reels-phone.js"
  },
  {
-  "id": "1b1af217",
-  "k": "Writing it down on this device…",
+  "id": "bf280038",
+  "k": "getting the listening model ready…",
+  "f": "mobile/src/js/reels-phone.js"
+ },
+ {
+  "id": "b573366f",
+  "k": "getting the listening model ready… {0}%",
+  "f": "mobile/src/js/reels-phone.js"
+ },
+ {
+  "id": "2fcb17ca",
+  "k": "the listening model took too long to start on this device. Try again, or choose a smaller size in Settings → Listening & transcripts",
+  "f": "mobile/src/js/reels-phone.js"
+ },
+ {
+  "id": "8c1dfe0c",
+  "k": "writing it down on this device…",
+  "f": "mobile/src/js/reels-phone.js"
+ },
+ {
+  "id": "6a20e0a9",
+  "k": "writing it down took too long on this device. A smaller size of the listening model (Settings → Listening & transcripts) is quicker",
   "f": "mobile/src/js/reels-phone.js"
  },
  {
@@ -41820,6 +42065,21 @@
   "f": "mobile/src/js/reels-phone.js"
  },
  {
+  "id": "a33b0299",
+  "k": "your cloud provider",
+  "f": "mobile/src/js/reels-phone.js"
+ },
+ {
+  "id": "f2b8b0f5",
+  "k": "sending it to {0} to write down…",
+  "f": "mobile/src/js/reels-phone.js"
+ },
+ {
+  "id": "730091c3",
+  "k": "{0} didn't answer within {1} minutes. Try again later",
+  "f": "mobile/src/js/reels-phone.js"
+ },
+ {
   "id": "ed162d4b",
   "k": ", in {0}",
   "f": "mobile/src/js/reels-phone.js"
@@ -41835,18 +42095,53 @@
   "f": "mobile/src/js/reels-phone.js"
  },
  {
-  "id": "3727f60b",
-  "k": "Reel {0} of the {1} you ticked: listening… ({2} so far)",
+  "id": "ca0e7730",
+  "k": "Reel {0} of the {1} you ticked",
   "f": "mobile/src/js/reels-phone.js"
  },
  {
-  "id": "66c4e522",
-  "k": "Trying the {0} that didn't work again in {1} seconds… ({2} so far)",
+  "id": "7ba7da2d",
+  "k": "It didn't work ({0}). Trying once more",
   "f": "mobile/src/js/reels-phone.js"
  },
  {
-  "id": "77bd6f9b",
-  "k": "Trying again: {0} of {1} ({2} so far)",
+  "id": "7fbade24",
+  "k": "Trying the {0} that didn't work again",
+  "f": "mobile/src/js/reels-phone.js"
+ },
+ {
+  "id": "746e86df",
+  "k": "{0} in {1} seconds… ({2} so far)",
+  "f": "mobile/src/js/reels-phone.js"
+ },
+ {
+  "id": "3c57b51b",
+  "k": "Trying once more",
+  "f": "mobile/src/js/reels-phone.js"
+ },
+ {
+  "id": "f328fba8",
+  "k": "Trying again: {0} of {1}",
+  "f": "mobile/src/js/reels-phone.js"
+ },
+ {
+  "id": "12228cf8",
+  "k": "{0} The reel wasn't added.",
+  "f": "mobile/src/js/reels-phone.js"
+ },
+ {
+  "id": "bbfdbede",
+  "k": "Added{0}: it's in your reels below.",
+  "f": "mobile/src/js/reels-phone.js"
+ },
+ {
+  "id": "631bf7e5",
+  "k": "it didn't work",
+  "f": "mobile/src/js/reels-phone.js"
+ },
+ {
+  "id": "815b3f12",
+  "k": "Couldn't add the reel: {0}.",
   "f": "mobile/src/js/reels-phone.js"
  },
  {
@@ -41857,6 +42152,11 @@
  {
   "id": "f239c335",
   "k": "The list below says why each was skipped.",
+  "f": "mobile/src/js/reels-phone.js"
+ },
+ {
+  "id": "827c9721",
+  "k": "Stopping…",
   "f": "mobile/src/js/reels-phone.js"
  },
  {
@@ -41975,16 +42275,6 @@
   "f": "mobile/src/js/transcribe-service.js"
  },
  {
-  "id": "64c13da9",
-  "k": "less than a minute left",
-  "f": "mobile/src/js/transcribe-service.js"
- },
- {
-  "id": "01cbdc1b",
-  "k": "about {0} min left",
-  "f": "mobile/src/js/transcribe-service.js"
- },
- {
   "id": "ed648784",
   "k": "Writing {0}–{1} on this device{2}",
   "f": "mobile/src/js/transcribe-service.js"
@@ -42057,6 +42347,11 @@
  {
   "id": "5cfa7a01",
   "k": "Choose the language you're learning first, then share the page to Tamkeen again.",
+  "f": "mobile/src/js/web-import.js"
+ },
+ {
+  "id": "a1a080aa",
+  "k": "Couldn't add that reel.",
   "f": "mobile/src/js/web-import.js"
  },
  {
@@ -42227,6 +42522,16 @@
  {
   "id": "fcb5223a",
   "k": "Instagram answered with an error ({0}). Try again in a minute.",
+  "f": "mobile/src/js/web-reels.js"
+ },
+ {
+  "id": "f38905d0",
+  "k": "Couldn't reach Instagram",
+  "f": "mobile/src/js/web-reels.js"
+ },
+ {
+  "id": "de2e1097",
+  "k": "the video couldn't be downloaded",
   "f": "mobile/src/js/web-reels.js"
  },
  {
@@ -42695,6 +43000,31 @@
   "f": "app/charts.py"
  },
  {
+  "id": "3420c545",
+  "k": ", , str(title or )).split())[:120].strip() or",
+  "f": "app/classmedia.py"
+ },
+ {
+  "id": "7f7e23c2",
+  "k": "That recording isn't in your library any more.",
+  "f": "app/classmedia.py"
+ },
+ {
+  "id": "8a1a10e6",
+  "k": "Google Drive couldn't share the file: {0}",
+  "f": "app/classmedia.py"
+ },
+ {
+  "id": "7141db00",
+  "k": "Sign in with Google first (Settings → Sync with Google Drive).",
+  "f": "app/classmedia.py"
+ },
+ {
+  "id": "f58d0db6",
+  "k": "This recording hasn't finished uploading from the other device yet.",
+  "f": "app/classmedia.py"
+ },
+ {
   "id": "b8d1317b",
   "k": "Your daily totals are kept here between Anki sessions.",
   "f": "app/companion.py"
@@ -42853,11 +43183,6 @@
   "id": "f5b576f8",
   "k": "Couldn't reach the feed: {0}: {1}",
   "f": "app/feeds.py"
- },
- {
-  "id": "7141db00",
-  "k": "Sign in with Google first (Settings → Sync with Google Drive).",
-  "f": "app/googlecalendar.py"
  },
  {
   "id": "c03af73d",
@@ -43292,6 +43617,11 @@
  {
   "id": "537a418e",
   "k": "Google Drive upload failed ({0}): {1}",
+  "f": "app/sync/drive.py"
+ },
+ {
+  "id": "6dcce129",
+  "k": "error 404",
   "f": "app/sync/drive.py"
  },
  {

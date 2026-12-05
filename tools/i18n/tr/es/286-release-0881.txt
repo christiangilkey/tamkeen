@@ -1,0 +1,91 @@
+# Strings for v0.88.1: reel progress and player messages, raid bosses, class recordings, listening choice.
+1331e742	Archivos de clase de Tamkeen
+562583a3	Grabación de Tamkeen
+fcb05ad5	No llegó ningún significado en {0} segundos. Revisa tu conexión y toca Intentar de nuevo.
+3dfb9ccd	Elige cómo se escribe lo que se dice
+b475851a	Para esto hace falta el modelo de escucha de Tamkeen en este dispositivo (gratis, sin clave) o un proveedor en la nube con tu clave: elige uno en Ajustes → Escucha y transcripciones.
+78b7c9f6	Elegir
+bc5374a9	El Marid
+e0f3416f	El Ifrit
+9a1e6362	La Si'lat
+8a220242	El Nasnas
+0e6f70f0	Los rayos de la botella rota caen por toda la arena. Busca un hueco.
+4a52a64a	Golpe de tapón
+3c34c92c	El jefe lanza el tapón de la botella sobre el sitio de un jugador. Sal del círculo.
+4af4d3c3	Las luces se apagan y un anillo de chispas se expande. Quédate cerca del Marid, dentro del anillo.
+2956c519	Látigo de espinas
+d3186d41	Unas lianas espinosas azotan delante del jefe. Sal del abanico.
+0b9611d4	Trampa de zarzas
+9fd914dd	Brotan zarzas alrededor de todos y frenan a quien quede atrapado en ellas.
+8fd525b1	Voz prestada
+89ba7595	El jefe llama a un jugador por su nombre con la voz de un amigo, desaparece y aparece en su sitio. Sal del círculo.
+0fb722a0	Anillo de maleza
+1aec242f	La maleza se cierra en un anillo alrededor del jefe. Pasa por el hueco.
+0d6e5110	Salto aplastante
+66665950	El jefe salta muy alto y cae sobre el sitio de un jugador. Sal del círculo.
+d6e4233f	Media sombra
+fb94b59e	Su mitad de niebla azota en un abanico estrecho. Sal del abanico.
+ee06ed5b	Caza de bruma
+1eade6e2	Un jirón de niebla persigue a cada jugador. No dejes de moverte.
+789f2373	Niebla partida
+cf5e346e	Su mitad de niebla estalla en un anillo amplio. Quédate cerca del Nasnas, dentro del anillo.
+75a226d7	No se ha podido cargar este reel ahora mismo.
+943dddd7	Revisa tu conexión.
+dad6f898	{0}El reel en sí está bien.
+7bf0d19e	Añadiendo el reel
+d2bccef4	Para elegir reels de tus guardados de Instagram en este teléfono, sin ordenador, elige cómo se escriben sus palabras en <0>Ajustes → Escucha y transcripciones</0>: <1>Este dispositivo</1> (el modelo de escucha de Tamkeen: gratis, sin clave, una sola descarga) o <2>Un proveedor en la nube</2> (tu propia clave de Groq u OpenAI). Los reels que Tamkeen encuentre en tu ordenador también llegan aquí cuando ambos se sincronizan.
+5decfe07	Primero elige cómo se escriben las palabras de un reel, en <0>Ajustes → Escucha y transcripciones</0>: <1>Este dispositivo</1> (el modelo de escucha de Tamkeen: gratis, sin clave, una sola descarga y después funciona en este teléfono por sí solo) o <2>Un proveedor en la nube</2> (tu propia clave de Groq u OpenAI; más rápido en teléfonos antiguos).
+4266cecb	O, si instalaste Tamkeen desde el menú de tu navegador, elige Tamkeen en esa lista de Compartir y el reel se añade solo.
+8697f345	En Instagram, toca Compartir en un reel, luego Copiar enlace, y pégalo aquí.{0} Una web no puede abrir tus guardados de Instagram (solo pueden las páginas de Instagram, mientras tienes la sesión iniciada allí), así que para elegir reels de tus guardados, y para los reels con una canción de la biblioteca musical de Instagram, necesitas la app de Tamkeen en tu teléfono u ordenador. Los reels que añadas allí aparecen aquí después de sincronizar.
+78fe6708	openid email {0}{1}{2}{3}
+2d159cc9	openid email {0}
+e8018831	Se permite compartir. Toca Añadir otra vez para compartir la grabación con la clase.
+5d818039	No se permitió compartir en Google Drive, así que la grabación no puede llegar a la clase.
+43cddf39	Compartir una grabación con una clase funciona en la app instalada, en el ordenador y en la aplicación web.
+5c410b6d	La API de Google Drive aún no está activada en el proyecto de Google de Tamkeen.
+7261cd49	Google Drive no pudo compartir el archivo. {0}
+aa2e8fb1	Así solo se comparten tus propios archivos de audio y vídeo.
+195916ec	Con una clase solo se pueden compartir archivos de audio y vídeo.
+c1f648a3	Esta grabación aún no ha terminado de subirse a tu Google Drive.
+1a7a81da	La grabación aún no está en tu Google Drive. Inténtalo de nuevo cuando se haya sincronizado.
+b9cbd693	Google Drive no dijo adónde fue la copia.
+a16191bb	Ese no es un archivo compartido.
+297dfd3e	name = '{0}' and mimeType = '{1}' and trashed = false and 'root' in parents
+0e69955d	(intento {0} de {1})
+817b6ed3	descargando el vídeo{0}…
+0fd9a605	({0} hasta ahora)
+0faf7be6	Primero elige cómo se escriben los reels, en Ajustes → Escucha y transcripciones: «Este dispositivo» (el modelo de escucha de Tamkeen: gratis, sin clave, una sola descarga) o «Un proveedor en la nube» (tu propia clave de Groq u OpenAI).
+e5f58095	Iniciando…
+25d8528a	leer su audio tardó demasiado en este dispositivo
+abea8ba9	leyendo el reel en Instagram…
+e38ee23d	Instagram no respondió a tiempo
+70e6703f	Instagram no muestra este reel públicamente (puede que sea privado o se haya eliminado)
+3404a648	solo se reproduce para quien tiene la sesión iniciada en Instagram (la mayoría de los reels con una canción de la biblioteca musical de Instagram), así que solo se puede añadir en la app de Tamkeen
+1ebc932f	leyendo su audio…
+bf280038	preparando el modelo de escucha…
+b573366f	preparando el modelo de escucha… {0} %
+2fcb17ca	el modelo de escucha tardó demasiado en arrancar en este dispositivo. Inténtalo de nuevo o elige un tamaño más pequeño en Ajustes → Escucha y transcripciones
+8c1dfe0c	escribiéndolo en este dispositivo…
+6a20e0a9	escribirlo tardó demasiado en este dispositivo. Un tamaño más pequeño del modelo de escucha (Ajustes → Escucha y transcripciones) es más rápido
+a33b0299	tu proveedor en la nube
+f2b8b0f5	enviándolo a {0} para escribirlo…
+730091c3	{0} no respondió en {1} minutos. Inténtalo más tarde
+ca0e7730	Reel {0} de los {1} que marcaste
+7ba7da2d	No funcionó ({0}). Un intento más
+7fbade24	Reintentando los {0} que no funcionaron
+746e86df	{0} en {1} segundos… ({2} hasta ahora)
+3c57b51b	Un intento más
+f328fba8	Nuevo intento: {0} de {1}
+12228cf8	{0} El reel no se añadió.
+bbfdbede	Añadido{0}: está en tus reels, aquí abajo.
+631bf7e5	no funcionó
+815b3f12	No se pudo añadir el reel: {0}.
+827c9721	Deteniendo…
+a1a080aa	No se pudo añadir ese reel.
+f38905d0	No se pudo conectar con Instagram
+de2e1097	no se pudo descargar el vídeo
+3420c545	, , str(title or )).split())[:120].strip() or
+7f7e23c2	Esa grabación ya no está en tu biblioteca.
+8a1a10e6	Google Drive no pudo compartir el archivo: {0}
+f58d0db6	Esta grabación aún no ha terminado de subirse desde el otro dispositivo.
+6dcce129	error 404

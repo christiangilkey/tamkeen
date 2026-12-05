@@ -1,0 +1,4 @@
+# What is new in v0.88.1 (web/js/whatsnew.js).
+13d488d6	Die Web-App öffnet viel schneller
+8f60ef70	Schließe jede Meldung mit ihrem X oder wische sie weg
+6d199217	Ein Reel per Link hinzufügen zeigt den Fortschritt, mit Abbrechen

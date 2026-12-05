@@ -1,0 +1,4 @@
+# What is new in v0.88.1 (web/js/whatsnew.js).
+13d488d6	La aplicación web se abre mucho más rápido
+8f60ef70	Cierra cualquier mensaje con su X o deslízalo
+6d199217	Añadir un reel desde su enlace muestra el progreso, con Cancelar

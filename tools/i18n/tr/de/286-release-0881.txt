@@ -1,0 +1,91 @@
+# Strings for v0.88.1: reel progress and player messages, raid bosses, class recordings, listening choice.
+1331e742	Tamkeen-Klassendateien
+562583a3	Tamkeen-Aufnahme
+fcb05ad5	Innerhalb von {0} Sekunden kam keine Bedeutung zurück. Prüfe deine Verbindung und tippe auf „Noch einmal versuchen“.
+3dfb9ccd	Wähle, wie Gesprochenes aufgeschrieben wird
+b475851a	Dafür brauchst du Tamkeens eigenes Hörmodell auf diesem Gerät (kostenlos, ohne Schlüssel) oder einen Cloud-Anbieter mit deinem Schlüssel: Wähle eins unter Einstellungen → Hören & Transkripte.
+78b7c9f6	Wählen
+bc5374a9	Der Marid
+e0f3416f	Der Ifrit
+9a1e6362	Die Si'lat
+8a220242	Der Nasnas
+0e6f70f0	Blitze aus der gesprungenen Flasche schlagen überall in der Arena ein. Such dir eine Lücke.
+4a52a64a	Stöpselschlag
+3c34c92c	Der Boss schleudert den Stöpsel der Flasche auf den Platz eines Spielers. Raus aus dem Kreis!
+4af4d3c3	Die Lichter gehen aus und ein Funkenring rollt nach außen. Bleib nah beim Marid, innerhalb des Rings.
+2956c519	Dornenpeitsche
+d3186d41	Dornige Ranken peitschen vor dem Boss hervor. Tritt aus dem Fächer.
+0b9611d4	Rankenfalle
+9fd914dd	Um alle herum schießt Dornengestrüpp hoch und bremst jeden, der darin hängen bleibt.
+8fd525b1	Geliehene Stimme
+89ba7595	Der Boss ruft einen Spieler mit der Stimme eines Freundes beim Namen, verschwindet und taucht auf seinem Platz wieder auf. Geh aus dem Kreis.
+0fb722a0	Dickichtring
+1aec242f	Das Dickicht schließt sich als Ring um den Boss. Geh durch die Lücke.
+0d6e5110	Sprungstampfer
+66665950	Der Boss springt hoch und kracht auf den Platz eines Spielers. Geh aus dem Kreis.
+d6e4233f	Halbschatten
+fb94b59e	Seine Nebelhälfte peitscht in einem schmalen Fächer hervor. Tritt aus dem Fächer.
+ee06ed5b	Schwadenjagd
+1eade6e2	Ein Nebelfetzen jagt jeden Spieler. Bleib in Bewegung.
+789f2373	Spaltnebel
+cf5e346e	Seine Nebelhälfte bricht in einem weiten Ring hervor. Bleib nah beim Nasnas, innerhalb des Rings.
+75a226d7	Dieses Reel konnte gerade nicht geladen werden.
+943dddd7	Prüfe deine Verbindung.
+dad6f898	{0}Das Reel selbst ist in Ordnung.
+7bf0d19e	Reel wird hinzugefügt
+d2bccef4	Um auf diesem Handy ganz ohne Computer Reels aus deinen auf Instagram gespeicherten Beiträgen auszuwählen, lege unter <0>Einstellungen → Hören & Transkripte</0> fest, wie ihre Worte aufgeschrieben werden: <1>Dieses Gerät</1> (Tamkeens eigenes Hörmodell: kostenlos, ohne Schlüssel, ein Download) oder <2>Ein Cloud-Anbieter</2> (dein eigener Groq- oder OpenAI-Schlüssel). Reels, die Tamkeen auf deinem Computer findet, kommen auch hier an, sobald beide synchronisiert sind.
+5decfe07	Lege zuerst unter <0>Einstellungen → Hören & Transkripte</0> fest, wie die Worte eines Reels aufgeschrieben werden: <1>Dieses Gerät</1> (Tamkeens eigenes Hörmodell: kostenlos, ohne Schlüssel, ein Download, danach läuft es allein auf diesem Handy) oder <2>Ein Cloud-Anbieter</2> (dein eigener Groq- oder OpenAI-Schlüssel; schneller auf älteren Handys).
+4266cecb	Oder, wenn Tamkeen über das Menü deines Browsers installiert ist, wähle Tamkeen in dieser Teilen-Liste, und das Reel wird von selbst hinzugefügt.
+8697f345	Tippe in Instagram bei einem Reel auf „Teilen“, dann auf „Link kopieren“, und füge ihn hier ein.{0} Eine Website kann deine gespeicherten Instagram-Beiträge nicht öffnen (das können nur Instagrams eigene Seiten, solange du dort angemeldet bist). Für Reels aus deinen gespeicherten Beiträgen und für Reels mit einem Song aus der Musikbibliothek von Instagram brauchst du deshalb die Tamkeen-App auf deinem Handy oder Computer. Dort hinzugefügte Reels erscheinen nach einer Synchronisierung auch hier.
+78fe6708	openid email {0}{1}{2}{3}
+2d159cc9	openid email {0}
+e8018831	Teilen ist erlaubt. Tippe noch einmal auf „Hinzufügen“, um die Aufnahme mit der Klasse zu teilen.
+5d818039	Das Teilen in Google Drive wurde nicht erlaubt, deshalb kann die Aufnahme nicht an die Klasse gehen.
+43cddf39	Eine Aufnahme mit einer Klasse teilen geht in der installierten App, am Computer und in der Web-App.
+5c410b6d	Die Google-Drive-API ist für Tamkeens Google-Projekt noch nicht eingeschaltet.
+7261cd49	Google Drive konnte die Datei nicht teilen. {0}
+aa2e8fb1	Auf diesem Weg werden nur deine eigenen Audio- und Videodateien geteilt.
+195916ec	Mit einer Klasse lassen sich nur Audio- und Videodateien teilen.
+c1f648a3	Diese Aufnahme ist noch nicht fertig in dein Google Drive hochgeladen.
+1a7a81da	Die Aufnahme ist noch nicht in deinem Google Drive. Versuche es nach der Synchronisierung noch einmal.
+b9cbd693	Google Drive hat nicht gesagt, wo die Kopie gelandet ist.
+a16191bb	Das ist keine geteilte Datei.
+297dfd3e	name = '{0}' and mimeType = '{1}' and trashed = false and 'root' in parents
+0e69955d	(Versuch {0} von {1})
+817b6ed3	Video wird heruntergeladen{0}…
+0fd9a605	({0} bisher)
+0faf7be6	Lege zuerst unter Einstellungen → Hören & Transkripte fest, wie Reels aufgeschrieben werden: „Dieses Gerät“ (Tamkeens eigenes Hörmodell: kostenlos, ohne Schlüssel, ein Download) oder „Ein Cloud-Anbieter“ (dein eigener Groq- oder OpenAI-Schlüssel).
+e5f58095	Wird gestartet…
+25d8528a	das Lesen des Tons hat auf diesem Gerät zu lange gedauert
+abea8ba9	Reel wird auf Instagram gelesen…
+e38ee23d	Instagram hat nicht rechtzeitig geantwortet
+70e6703f	Instagram zeigt dieses Reel nicht öffentlich (vielleicht ist es privat oder wurde entfernt)
+3404a648	es läuft nur für Leute, die bei Instagram angemeldet sind (die meisten Reels mit einem Song aus der Musikbibliothek von Instagram), deshalb kann es nur in der Tamkeen-App hinzugefügt werden
+1ebc932f	Ton wird gelesen…
+bf280038	Hörmodell wird vorbereitet…
+b573366f	Hörmodell wird vorbereitet… {0} %
+2fcb17ca	das Hörmodell hat auf diesem Gerät zu lange zum Starten gebraucht. Versuche es noch einmal oder wähle eine kleinere Größe unter Einstellungen → Hören & Transkripte
+8c1dfe0c	wird auf diesem Gerät aufgeschrieben…
+6a20e0a9	das Aufschreiben hat auf diesem Gerät zu lange gedauert. Eine kleinere Größe des Hörmodells (Einstellungen → Hören & Transkripte) ist schneller
+a33b0299	dein Cloud-Anbieter
+f2b8b0f5	{0} bekommt es zum Aufschreiben…
+730091c3	{0} hat nicht innerhalb von {1} Minuten geantwortet. Versuche es später noch einmal
+ca0e7730	Reel {0} von {1} angehakten
+7ba7da2d	Hat nicht geklappt ({0}). Noch ein Versuch
+7fbade24	Neuer Versuch für die {0}, die nicht geklappt haben
+746e86df	{0}, in {1} Sekunden… ({2} bisher)
+3c57b51b	Noch ein Versuch
+f328fba8	Neuer Versuch: {0} von {1}
+12228cf8	{0} Das Reel wurde nicht hinzugefügt.
+bbfdbede	Hinzugefügt{0}: Es ist unten bei deinen Reels.
+631bf7e5	es hat nicht geklappt
+815b3f12	Das Reel konnte nicht hinzugefügt werden: {0}.
+827c9721	Wird angehalten…
+a1a080aa	Dieses Reel konnte nicht hinzugefügt werden.
+f38905d0	Instagram ist nicht erreichbar
+de2e1097	das Video konnte nicht heruntergeladen werden
+3420c545	, , str(title or )).split())[:120].strip() or
+7f7e23c2	Diese Aufnahme ist nicht mehr in deiner Bibliothek.
+8a1a10e6	Google Drive konnte die Datei nicht teilen: {0}
+f58d0db6	Diese Aufnahme ist vom anderen Gerät noch nicht fertig hochgeladen.
+6dcce129	Fehler 404

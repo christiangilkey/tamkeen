@@ -1,0 +1,4 @@
+# What is new in v0.88.1 (web/js/whatsnew.js).
+13d488d6	L'aplicació web s'obre molt més de pressa
+8f60ef70	Tanca qualsevol missatge amb la X, o fes-lo lliscar
+6d199217	Afegir un reel des del seu enllaç mostra el progrés, amb Cancel·la

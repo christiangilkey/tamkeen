@@ -9,6 +9,12 @@ const WHATS_NEW = new Map();
 // (A version named twice gets both lists, in order: a feature can add its line before the release notes are written.)
 const notes = (version, ...lines) => WHATS_NEW.set(version, [...(WHATS_NEW.get(version) || []), ...lines]);
 
+notes("0.88.1",
+  "The web app opens much faster");
+notes("0.88.1",
+  "Close any message with its X, or swipe it away");
+notes("0.88.1",
+  "Adding a reel from its link shows its progress, with Cancel");
 notes("0.88.0",
   "Speaking practice with the AI you already use, and your words come back");
 notes("0.88.0",

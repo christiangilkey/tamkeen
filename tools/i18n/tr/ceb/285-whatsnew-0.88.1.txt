@@ -1,0 +1,4 @@
+# What is new in v0.88.1 (web/js/whatsnew.js).
+13d488d6	Mas paspas na moabli ang web app
+8f60ef70	Isira ang bisan unsang mensahe gamit ang X, o i-swipe kini
+6d199217	Ang pagdugang og reel gikan sa link nagpakita sa progreso, uban ang Cancel

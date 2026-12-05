@@ -1,0 +1,4 @@
+# What is new in v0.88.1 (web/js/whatsnew.js).
+13d488d6	Mas mabilis nang bumukas ang web app
+8f60ef70	Isara ang anumang mensahe gamit ang X nito, o i-swipe ito
+6d199217	Ang pagdagdag ng reel mula sa link nito ay nagpapakita ng progreso, may Cancel

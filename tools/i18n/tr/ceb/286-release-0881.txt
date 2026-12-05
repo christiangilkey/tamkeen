@@ -1,0 +1,91 @@
+# Strings for v0.88.1: reel progress and player messages, raid bosses, class recordings, listening choice.
+1331e742	Mga file sa klase sa Tamkeen
+562583a3	Recording sa Tamkeen
+fcb05ad5	Walay kahulogan nga miabot sulod sa {0} ka segundo. Susiha ang imong koneksyon ug i-tap ang Sulayi pag-usab.
+3dfb9ccd	Pilia kung giunsa pagsulat ang gisulti
+b475851a	Kinahanglan niini ang kaugalingong modelo sa pagpaminaw sa Tamkeen niini nga device (libre, walay key) o usa ka cloud provider nga naay imong key: pilia ang usa sa Settings → Pagpaminaw ug mga transcript.
+78b7c9f6	Pilia
+bc5374a9	Ang Marid
+e0f3416f	Ang Ifrit
+9a1e6362	Ang Si'lat
+8a220242	Ang Nasnas
+0e6f70f0	Ang kilat gikan sa nabuak nga botelya moigo bisan asa sa arena. Pangitaa ang gintang.
+4a52a64a	Bunal sa Takob
+3c34c92c	Ilabay niini ang takob sa botelya sa dapit sa usa ka magdudula. Pahawa sa ilalom sa lingin.
+4af4d3c3	Mapalong ang mga suga ug moligid ang usa ka lingin sa mga aligato. Pabilin duol sa Marid, sulod sa lingin.
+2956c519	Latos sa Tunok
+d3186d41	Molatos ang tunokon nga mga balagon sa atubangan niini. Gawas sa abaniko.
+0b9611d4	Lit-ag sa Sagbot
+9fd914dd	Motungha ang tunokon nga mga sagbot libot sa tanan ug mopahinay sa bisan kinsa nga masangit niini.
+8fd525b1	Hulam nga Tingog
+89ba7595	Tawgon niini ang usa ka magdudula sa ngalan gamit ang tingog sa usa ka higala, mawala, ug motungha sa iyang dapit. Pahawa sa lingin.
+0fb722a0	Lingin sa Kasagbotan
+1aec242f	Mosira ang kasagbotan libot niini ingon nga lingin. Agi sa gintang niini.
+0d6e5110	Lukso nga Dugmok
+66665950	Molukso kini og taas ug mohagbong sa dapit sa usa ka magdudula. Pahawa sa lingin.
+d6e4233f	Tunga nga Anino
+fb94b59e	Molatos ang tunga niini nga gabon sa pig-ot nga abaniko. Gawas sa abaniko.
+ee06ed5b	Gukod sa Gabon
+1eade6e2	Usa ka hibla sa gabon ang mogukod sa matag magdudula. Padayon sa paglihok.
+789f2373	Gabon nga Nabahin
+cf5e346e	Mobuto ang tunga niini nga gabon ingon nga lapad nga lingin. Pabilin duol sa Nasnas, sulod sa lingin.
+75a226d7	Dili ma-load kini nga reel karon.
+943dddd7	Susiha ang imong koneksyon.
+dad6f898	{0}Maayo ra ang reel mismo.
+7bf0d19e	Ginadugang ang reel
+d2bccef4	Aron makapili og mga reel gikan sa imong mga gi-save sa Instagram niini nga phone, bisan walay computer, pilia kung giunsa pagsulat ang ilang mga pulong sa <0>Settings → Pagpaminaw ug mga transcript</0>: <1>Kini nga device</1> (kaugalingong modelo sa pagpaminaw sa Tamkeen: libre, walay key, usa ka download) o <2>Usa ka cloud provider</2> (imong kaugalingong Groq o OpenAI key). Ang mga reel nga makit-an sa Tamkeen sa imong computer moabot usab dinhi kung mag-sync ang duha.
+5decfe07	Pilia una kung giunsa pagsulat ang mga pulong sa reel, sa <0>Settings → Pagpaminaw ug mga transcript</0>: <1>Kini nga device</1> (kaugalingong modelo sa pagpaminaw sa Tamkeen: libre, walay key, usa ka download, unya mogana na kini niini nga phone ra) o <2>Usa ka cloud provider</2> (imong kaugalingong Groq o OpenAI key; mas paspas sa mas karaan nga mga phone).
+4266cecb	O, kung na-install ang Tamkeen gikan sa menu sa imong browser, pilia ang Tamkeen niana nga listahan sa Share ug kusa nga madugang ang reel.
+8697f345	Sa Instagram, i-tap ang Share sa usa ka reel, unya ang Copy link, ug i-paste kini dinhi.{0} Dili maablihan sa usa ka website ang imong mga gi-save sa Instagram (ang kaugalingong mga page ra sa Instagram ang makahimo, samtang naka-sign in ka didto), busa aron makapili og mga reel gikan sa imong mga gi-save, ug para sa mga reel nga naay kanta gikan sa music library sa Instagram, kinahanglan ang Tamkeen app sa imong phone o computer. Ang mga reel nga gidugang didto mogawas dinhi human sa sync.
+78fe6708	openid email {0}{1}{2}{3}
+2d159cc9	openid email {0}
+e8018831	Gitugotan na ang pagpaambit. Pindota pag-usab ang Idugang aron ipaambit ang recording sa klase.
+5d818039	Wala gitugoti ang pagpaambit sa Google Drive, busa dili maadto sa klase ang recording.
+43cddf39	Ang pagpaambit og recording sa klase mogana sa na-install nga app, sa computer ug sa web app.
+5c410b6d	Wala pa ma-on ang Google Drive API para sa Google project sa Tamkeen.
+7261cd49	Dili mapaambit sa Google Drive ang file. {0}
+aa2e8fb1	Ang imong kaugalingong audio ug video file ra ang mapaambit niini nga paagi.
+195916ec	Audio ug video file ra ang mapaambit sa klase.
+c1f648a3	Wala pa mahuman og upload kini nga recording sa imong Google Drive.
+1a7a81da	Wala pa sa imong Google Drive ang recording. Sulayi pag-usab human kini ma-sync.
+b9cbd693	Wala moingon ang Google Drive kung asa miadto ang kopya.
+a16191bb	Dili kana gipaambit nga file.
+297dfd3e	name = '{0}' and mimeType = '{1}' and trashed = false and 'root' in parents
+0e69955d	(sulay {0} sa {1})
+817b6ed3	nag-download sa video{0}…
+0fd9a605	({0} hangtod karon)
+0faf7be6	Pilia una kung giunsa pagsulat ang mga pulong sa mga reel, sa Settings → Pagpaminaw ug mga transcript: “Kini nga device” (kaugalingong modelo sa pagpaminaw sa Tamkeen: libre, walay key, usa ka download) o “Usa ka cloud provider” (imong kaugalingong Groq o OpenAI key).
+e5f58095	Nagsugod…
+25d8528a	dugay kaayo nabasa ang tingog niini niini nga device
+abea8ba9	gibasa ang reel sa Instagram…
+e38ee23d	wala dayon motubag ang Instagram
+70e6703f	wala ipakita sa Instagram kini nga reel sa publiko (basin pribado o natangtang na)
+3404a648	mo-play ra kini para sa mga naka-sign in sa Instagram (kadaghanan sa mga reel nga naay kanta gikan sa music library sa Instagram), busa sa Tamkeen app ra kini madugang
+1ebc932f	gibasa ang tingog niini…
+bf280038	giandam ang modelo sa pagpaminaw…
+b573366f	giandam ang modelo sa pagpaminaw… {0}%
+2fcb17ca	dugay kaayo nagsugod ang modelo sa pagpaminaw niini nga device. Sulayi pag-usab, o pagpili og mas gamay nga size sa Settings → Pagpaminaw ug mga transcript
+8c1dfe0c	gisulat kini niini nga device…
+6a20e0a9	dugay kaayo ang pagsulat niini nga device. Mas paspas ang mas gamay nga size sa modelo sa pagpaminaw (Settings → Pagpaminaw ug mga transcript)
+a33b0299	imong cloud provider
+f2b8b0f5	gipadala kini sa {0} aron isulat…
+730091c3	Wala motubag ang {0} sulod sa {1} ka minuto. Sulayi pag-usab unya
+ca0e7730	Reel {0} sa {1} nga imong gi-tsek
+7ba7da2d	Wala kini mogana ({0}). Mosulay pag-usab kausa
+7fbade24	Sulayan pag-usab ang {0} nga wala mogana
+746e86df	{0} human sa {1} ka segundo… ({2} hangtod karon)
+3c57b51b	Mosulay pag-usab kausa
+f328fba8	Gisulayan pag-usab: {0} sa {1}
+12228cf8	{0} Wala madugang ang reel.
+bbfdbede	Nadugang{0}: naa na kini sa imong mga reel sa ubos.
+631bf7e5	wala kini mogana
+815b3f12	Dili madugang ang reel: {0}.
+827c9721	Gihunong…
+a1a080aa	Dili madugang kana nga reel.
+f38905d0	Dili maabot ang Instagram
+de2e1097	dili ma-download ang video
+3420c545	, , str(title or )).split())[:120].strip() or
+7f7e23c2	Wala na sa imong library kana nga recording.
+8a1a10e6	Dili mapaambit sa Google Drive ang file: {0}
+f58d0db6	Wala pa mahuman og upload kini nga recording gikan sa pikas nga device.
+6dcce129	error 404

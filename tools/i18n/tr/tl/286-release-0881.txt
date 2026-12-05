@@ -1,0 +1,91 @@
+# Strings for v0.88.1: reel progress and player messages, raid bosses, class recordings, listening choice.
+1331e742	Mga file ng klase sa Tamkeen
+562583a3	Recording sa Tamkeen
+fcb05ad5	Walang dumating na kahulugan sa loob ng {0} segundo. Tingnan ang koneksyon mo at pindutin ang Subukan ulit.
+3dfb9ccd	Piliin kung paano isusulat ang pananalita
+b475851a	Kailangan nito ang sariling modelo ng pakikinig ng Tamkeen sa device na ito (libre, walang key) o isang cloud provider na may sarili mong key: pumili ng isa sa Settings → Pakikinig at mga transcript.
+78b7c9f6	Pumili
+bc5374a9	Ang Marid
+e0f3416f	Ang Ifrit
+9a1e6362	Ang Si'lat
+8a220242	Ang Nasnas
+0e6f70f0	Tumatama sa buong arena ang kidlat mula sa basag na bote. Humanap ng puwang.
+4a52a64a	Hampas ng Tapon
+3c34c92c	Ibinabagsak nito ang tapon ng bote sa puwesto ng isang manlalaro. Umalis sa ilalim ng bilog.
+4af4d3c3	Namamatay ang mga ilaw at gumugulong palabas ang isang singsing ng kislap. Manatiling malapit sa Marid, sa loob ng singsing.
+2956c519	Latigo ng Tinik
+d3186d41	Humahampas ang matitinik na baging sa harap nito. Umalis sa pamaypay.
+0b9611d4	Bitag ng Dawag
+9fd914dd	Sumusulpot ang mga dawag sa paligid ng lahat at pinababagal ang sinumang maipit dito.
+8fd525b1	Hiram na Boses
+89ba7595	Tinatawag nito ang isang manlalaro sa pangalan gamit ang boses ng isang kaibigan, naglalaho, at lumilitaw sa puwesto niya. Umalis sa bilog.
+0fb722a0	Singsing ng Kasukalan
+1aec242f	Sumasara ang kasukalan sa paligid nito na parang singsing. Dumaan sa puwang nito.
+0d6e5110	Lundag-Bagsak
+66665950	Tumatalon ito nang mataas at bumabagsak sa puwesto ng isang manlalaro. Umalis sa bilog.
+d6e4233f	Kalahating Anino
+fb94b59e	Humahampas ang kalahati nitong ulap sa makitid na pamaypay. Umalis sa pamaypay.
+ee06ed5b	Habol ng Ulap
+1eade6e2	Hinahabol ng isang hibla ng ulap ang bawat manlalaro. Huwag tumigil sa paggalaw.
+789f2373	Hating Ulap
+cf5e346e	Sumasabog ang kalahati nitong ulap sa isang malapad na singsing. Manatiling malapit sa Nasnas, sa loob ng singsing.
+75a226d7	Hindi ma-load ang reel na ito ngayon.
+943dddd7	Tingnan ang koneksyon mo.
+dad6f898	{0}Ayos lang ang reel mismo.
+7bf0d19e	Idinadagdag ang reel
+d2bccef4	Para pumili ng reels mula sa mga naka-save mo sa Instagram sa phone na ito, nang walang computer, piliin kung paano isusulat ang mga salita nila sa <0>Settings → Pakikinig at mga transcript</0>: <1>Ang device na ito</1> (sariling modelo ng pakikinig ng Tamkeen: libre, walang key, isang download) o <2>Isang cloud provider</2> (sarili mong Groq o OpenAI key). Dumarating din dito ang mga reel na nahanap ng Tamkeen sa computer mo kapag nag-sync ang dalawa.
+5decfe07	Piliin muna kung paano isusulat ang mga salita ng reel, sa <0>Settings → Pakikinig at mga transcript</0>: <1>Ang device na ito</1> (sariling modelo ng pakikinig ng Tamkeen: libre, walang key, isang download, tapos gumagana na ito sa phone na ito lang) o <2>Isang cloud provider</2> (sarili mong Groq o OpenAI key; mas mabilis sa mas lumang phone).
+4266cecb	O, kung naka-install ang Tamkeen mula sa menu ng browser mo, piliin ang Tamkeen sa listahang iyon ng Share at kusang maidadagdag ang reel.
+8697f345	Sa Instagram, pindutin ang Share sa isang reel, tapos ang Copy link, at i-paste ito rito.{0} Hindi kayang buksan ng isang website ang mga naka-save mo sa Instagram (mga sariling page lang ng Instagram ang kaya, habang naka-sign in ka roon), kaya para pumili ng reels mula sa mga naka-save mo, at para sa mga reel na may kanta mula sa music library ng Instagram, kailangan ang Tamkeen app sa phone o computer mo. Lumalabas dito ang mga reel na idinagdag doon pagkatapos ng sync.
+78fe6708	openid email {0}{1}{2}{3}
+2d159cc9	openid email {0}
+e8018831	Pinayagan na ang pagbabahagi. Pindutin ulit ang Idagdag para ibahagi ang recording sa klase.
+5d818039	Hindi pinayagan ang pagbabahagi sa Google Drive, kaya hindi maipapadala sa klase ang recording.
+43cddf39	Gumagana ang pagbabahagi ng recording sa klase sa naka-install na app, sa computer at sa web app.
+5c410b6d	Hindi pa naka-on ang Google Drive API para sa Google project ng Tamkeen.
+7261cd49	Hindi maibahagi ng Google Drive ang file. {0}
+aa2e8fb1	Sarili mong audio at video file lang ang naibabahagi sa ganitong paraan.
+195916ec	Audio at video file lang ang puwedeng ibahagi sa klase.
+c1f648a3	Hindi pa tapos ma-upload ang recording na ito sa Google Drive mo.
+1a7a81da	Wala pa sa Google Drive mo ang recording. Subukan ulit pagkatapos itong mag-sync.
+b9cbd693	Hindi sinabi ng Google Drive kung saan napunta ang kopya.
+a16191bb	Hindi iyan nakabahaging file.
+297dfd3e	name = '{0}' and mimeType = '{1}' and trashed = false and 'root' in parents
+0e69955d	(subok {0} sa {1})
+817b6ed3	dina-download ang video{0}…
+0fd9a605	({0} sa ngayon)
+0faf7be6	Piliin muna kung paano isusulat ang mga salita ng reels, sa Settings → Pakikinig at mga transcript: “Ang device na ito” (sariling modelo ng pakikinig ng Tamkeen: libre, walang key, isang download) o “Isang cloud provider” (sarili mong Groq o OpenAI key).
+e5f58095	Nagsisimula…
+25d8528a	masyadong natagalan ang pagbasa sa tunog nito sa device na ito
+abea8ba9	binabasa ang reel sa Instagram…
+e38ee23d	hindi sumagot agad ang Instagram
+70e6703f	hindi ipinapakita ng Instagram ang reel na ito sa publiko (baka pribado ito o inalis na)
+3404a648	napapatugtog lang ito para sa mga naka-sign in sa Instagram (karamihan ng reels na may kanta mula sa music library ng Instagram), kaya sa Tamkeen app lang ito maidadagdag
+1ebc932f	binabasa ang tunog nito…
+bf280038	inihahanda ang modelo ng pakikinig…
+b573366f	inihahanda ang modelo ng pakikinig… {0}%
+2fcb17ca	masyadong natagalan bago nagsimula ang modelo ng pakikinig sa device na ito. Subukan ulit, o pumili ng mas maliit na size sa Settings → Pakikinig at mga transcript
+8c1dfe0c	isinusulat ito sa device na ito…
+6a20e0a9	masyadong natagalan ang pagsulat nito sa device na ito. Mas mabilis ang mas maliit na size ng modelo ng pakikinig (Settings → Pakikinig at mga transcript)
+a33b0299	ang cloud provider mo
+f2b8b0f5	ipinapadala ito sa {0} para isulat…
+730091c3	Hindi sumagot ang {0} sa loob ng {1} minuto. Subukan ulit mamaya
+ca0e7730	Reel {0} sa {1} na nilagyan mo ng tsek
+7ba7da2d	Hindi gumana ({0}). Susubukan ulit nang isang beses
+7fbade24	Susubukan ulit ang {0} na hindi gumana
+746e86df	{0} pagkalipas ng {1} segundo… ({2} sa ngayon)
+3c57b51b	Sinusubukan ulit nang isang beses
+f328fba8	Sinusubukan ulit: {0} sa {1}
+12228cf8	{0} Hindi naidagdag ang reel.
+bbfdbede	Naidagdag{0}: nasa mga reel mo ito sa ibaba.
+631bf7e5	hindi ito gumana
+815b3f12	Hindi maidagdag ang reel: {0}.
+827c9721	Itinitigil…
+a1a080aa	Hindi maidagdag ang reel na iyan.
+f38905d0	Hindi maabot ang Instagram
+de2e1097	hindi ma-download ang video
+3420c545	, , str(title or )).split())[:120].strip() or
+7f7e23c2	Wala na sa library mo ang recording na iyan.
+8a1a10e6	Hindi maibahagi ng Google Drive ang file: {0}
+f58d0db6	Hindi pa tapos ma-upload ang recording na ito mula sa kabilang device.
+6dcce129	error 404

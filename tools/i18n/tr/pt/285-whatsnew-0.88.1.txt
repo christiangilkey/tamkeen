@@ -1,0 +1,4 @@
+# What is new in v0.88.1 (web/js/whatsnew.js).
+13d488d6	O app web abre muito mais rápido
+8f60ef70	Feche qualquer mensagem no X ou deslize para tirá-la
+6d199217	Adicionar um reel pelo link mostra o progresso, com Cancelar
