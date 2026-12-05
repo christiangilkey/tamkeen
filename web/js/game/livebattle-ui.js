@@ -1046,7 +1046,7 @@ export function runLiveBattle(setup, vocab) {
     const own = want(`boss/${id}/${anim}.png`);
     if (own) {
       const n = Math.max(1, Math.round(own.width / own.height));
-      const i = anim === "idle" ? Math.floor(now / 180) % n : Math.min(n - 1, Math.floor((bv.act ? bv.act.t : 0.5) * n));
+      const i = anim === "idle" ? Math.floor(now / 180) % n : Math.min(n - 1, Math.floor((bv.act ? bv.act.t : anim === "faint" ? 1 : 0.5) * n)); // (down: its last faint frame)
       return { img: own, sx: i * own.height, size: own.height };
     }
     const old = anim === "faint" ? want(`boss/${id}_down.png`) : anim === "hit" ? want(`boss/${id}_hurt.png`) : want(`boss/${id}_idle.png`);

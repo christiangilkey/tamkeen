@@ -202,3 +202,16 @@ test("a practice raid pays battle XP only: no coins, no rating (picture 13 A)", 
   assert.equal(out.rating, 0);
   assert.ok(out.xp > 0);
 });
+
+test("a boss's drawn strips have the frames raid.js expects (BOSS_ART: attack and faint in 6)", () => {
+  // bosses redrawn at 6 frames so far; each joins this list when its animations are redone
+  const redone = ["ifrit"];
+  const png = (p) => { const b = readFileSync(p); return { w: b.readUInt32BE(16), h: b.readUInt32BE(20) }; };
+  for (const id of redone) {
+    for (const [anim, n] of Object.entries(R.BOSS_ART.anims)) {
+      const { w, h } = png(new URL(`../../web/game-art/boss/${id}/${anim}.png`, import.meta.url));
+      assert.equal(h, R.BOSS_ART.frame, `${id} ${anim}: frame height`);
+      assert.equal(w, R.BOSS_ART.frame * n, `${id} ${anim}: ${n} frames side by side`);
+    }
+  }
+});
