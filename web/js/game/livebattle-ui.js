@@ -1658,14 +1658,25 @@ export function runLiveBattle(setup, vocab) {
     paintKeys();
     paintQuizTimer();
   }
+  // The question's time bar, its colour and its seconds are written only when they change: writing all three every
+  // frame made the browser restyle the question box 60 times a second (the performance pass, 2026-12-04). The bar's
+  // own width still changes each frame, laying out only the bar (app.css .lbq-bar: contain).
+  const quizBar = { el: null, width: "", cls: null, left: "" };
+  function setQuizBar(bar, share) {
+    if (quizBar.el !== bar) Object.assign(quizBar, { el: bar, width: "", cls: null, left: "" });
+    const width = `${Math.min(1, Math.max(0, share)) * 100}%`;
+    if (width !== quizBar.width) { quizBar.width = width; bar.style.width = width; }
+  }
   function paintQuizTimer() {
     const quiz = b.quiz;
     if (!quiz || !quizShown) return;
     const share = Math.max(0, quiz.timeLeft / quiz.total);
     const bar = $(".lbq-bar i");
-    bar.style.width = `${share * 100}%`;
-    bar.className = share < 0.2 ? "late" : share < 0.4 ? "soon" : "";
-    $(".lbq-left").textContent = `${Math.ceil(quiz.timeLeft)}`;
+    setQuizBar(bar, share);
+    const cls = share < 0.2 ? "late" : share < 0.4 ? "soon" : "";
+    if (quizBar.cls !== cls) { quizBar.cls = cls; bar.className = cls; }
+    const left = `${Math.ceil(quiz.timeLeft)}`;
+    if (quizBar.left !== left) { quizBar.left = left; $(".lbq-left").textContent = left; }
   }
   function useHint() {
     if (!spendHint(b)) return;
@@ -1709,7 +1720,7 @@ export function runLiveBattle(setup, vocab) {
       : rival ? (dodging ? t("{0} answered quicker: full damage", rivalName()) : t("{0} answered quicker: half damage", rivalName()))
       : dodging ? (correct ? t("Dodged: half damage") : choice === null ? t("Too slow: full damage") : t("Wrong answer: full damage"))
         : correct ? t("Right!") : choice === null ? t("Too slow: failed") : t("Wrong answer: failed");
-    $(".lbq-bar i").style.width = correct ? $(".lbq-bar i").style.width : "0%";
+    if (!correct) setQuizBar($(".lbq-bar i"), 0);
     sfx(correct ? "common" : "surprise");
     if (rival) { holdUntil = performance.now() + 900; pending = events; setTimeout(() => { if (!closed && !b.quiz) $(".lb-quiz").hidden = true; }, 900); return; }
     const r = answerQuestion(game, q.uid, correct);

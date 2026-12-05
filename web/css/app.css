@@ -1801,7 +1801,8 @@ canvas { -webkit-tap-highlight-color: transparent; }
 .lb-float.strong { color: var(--gold); }
 .lb-float.weak { color: var(--game-grey); }
 .lb-float.missed { color: var(--game-on); }
-@keyframes lb-float { from { opacity: 0; margin-top: var(--s-8); } 15% { opacity: 1; margin-top: 0; } 70% { opacity: 1; } to { opacity: 0; margin-top: calc(-1 * var(--s-16)); } }
+/* (rises with translate, which adds to the transform above: margin-top moved it the same but restyled and laid the page out every frame) */
+@keyframes lb-float { from { opacity: 0; translate: 0 var(--s-8); } 15% { opacity: 1; translate: 0 0; } 70% { opacity: 1; } to { opacity: 0; translate: 0 calc(-1 * var(--s-16)); } }
 .lb-banner { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%); line-height: var(--lh-head); font-size: clamp(22px, 5vw, 38px);
   font-weight: 700; white-space: nowrap; pointer-events: none; text-shadow: 0 2px 0 var(--game-black), 2px 0 0 var(--game-black), -2px 0 0 var(--game-black), 0 -2px 0 var(--game-black); }
 .lb-banner.go { animation: lb-banner 1.4s ease-out forwards; }
@@ -1908,7 +1909,8 @@ canvas { -webkit-tap-highlight-color: transparent; }
 .lbq-who { font-size: var(--fs-20); line-height: var(--lh-head); }
 .lbq-why { font-size: var(--fs-14); opacity: .85; }
 .lbq-left { min-width: 1.5em; font-size: var(--fs-20); font-weight: 700; font-variant-numeric: tabular-nums; text-align: end; }
-.lbq-bar { height: 10px; border-radius: var(--r-pill); corner-shape: round; background: color-mix(in srgb, var(--game-on) 14%, transparent); overflow: hidden; }
+.lbq-bar { height: 10px; border-radius: var(--r-pill); corner-shape: round; background: color-mix(in srgb, var(--game-on) 14%, transparent); overflow: hidden;
+  contain: size layout; } /* (its time running down, a width change every frame, lays out only the bar: not the box) */
 .lbq-bar i { display: block; height: 100%; width: 100%; border-radius: inherit; background: var(--teal); }
 .lbq-bar i.soon { background: var(--gold); }
 .lbq-bar i.late { background: var(--alert); }

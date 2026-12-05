@@ -29,3 +29,19 @@ test("a battle writes its combo label only when it changes (a write every frame 
   assert.match(s, /if \(combo\.hidden !== !v\.combo\) combo\.hidden = !v\.combo;/);
   assert.doesNotMatch(s, /^\s*combo\.hidden = !v\.combo;/m);
 });
+
+test("a battle's question timer writes its colour and seconds only when they change, and its bar lays out only itself", () => {
+  const s = src("livebattle-ui.js");
+  assert.match(s, /if \(quizBar\.cls !== cls\) \{ quizBar\.cls = cls; bar\.className = cls; \}/);
+  assert.match(s, /if \(quizBar\.left !== left\) \{ quizBar\.left = left; \$\("\.lbq-left"\)\.textContent = left; \}/);
+  assert.doesNotMatch(s, /bar\.className = share/, "the colour written every frame again");
+  const css = readFileSync(new URL("../../web/css/app.css", import.meta.url), "utf8");
+  assert.match(css, /\.lbq-bar \{[^}]*contain: size layout;/, "the bar's width change lays out only the bar");
+});
+
+test("the battle's floating numbers rise with translate, not margin-top (which laid the page out every frame)", () => {
+  const css = readFileSync(new URL("../../web/css/app.css", import.meta.url), "utf8");
+  const frames = css.match(/@keyframes lb-float \{[^\n]*\}/)[0];
+  assert.doesNotMatch(frames, /margin/);
+  assert.match(frames, /translate: 0 var\(--s-8\)/);
+});
