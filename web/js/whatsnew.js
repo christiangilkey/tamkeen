@@ -9,6 +9,10 @@ const WHATS_NEW = new Map();
 // (A version named twice gets both lists, in order: a feature can add its line before the release notes are written.)
 const notes = (version, ...lines) => WHATS_NEW.set(version, [...(WHATS_NEW.get(version) || []), ...lines]);
 
+notes("0.88.2",
+  "Screens that did not load now try again by themselves");
+notes("0.88.2",
+  "Change your date of birth any time in Settings");
 notes("0.88.1",
   "The web app opens much faster");
 notes("0.88.1",

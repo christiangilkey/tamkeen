@@ -485,6 +485,11 @@
   "f": "web/js/agegate.js"
  },
  {
+  "id": "7896135b",
+  "k": "Before you go online with Friends, chat and guilds, please enter your month and year of birth.",
+  "f": "web/js/agegate.js"
+ },
+ {
   "id": "bfefdc1b",
   "k": "Friends & chat",
   "f": "web/js/agegate.js"
@@ -495,13 +500,33 @@
   "f": "web/js/agegate.js"
  },
  {
-  "id": "e279ce05",
-  "k": "Your date of birth",
+  "id": "d00c708c",
+  "k": "Wrong date of birth?",
   "f": "web/js/agegate.js"
  },
  {
-  "id": "7896135b",
-  "k": "Before you go online with Friends, chat and guilds, please enter your month and year of birth.",
+  "id": "0b2cad8a",
+  "k": "Change it",
+  "f": "web/js/agegate.js"
+ },
+ {
+  "id": "c58ba8f4",
+  "k": "Enter your month and year of birth. It decides whether Friends, chat and guilds are open to you.",
+  "f": "web/js/agegate.js"
+ },
+ {
+  "id": "532542ed",
+  "k": "Couldn't save your date of birth. Try again.",
+  "f": "web/js/agegate.js"
+ },
+ {
+  "id": "1cda7ff8",
+  "k": "Saved. Friends, chat and guilds are open.",
+  "f": "web/js/agegate.js"
+ },
+ {
+  "id": "e279ce05",
+  "k": "Your date of birth",
   "f": "web/js/agegate.js"
  },
  {
@@ -2320,6 +2345,21 @@
   "f": "web/js/components/account.js"
  },
  {
+  "id": "9518425f",
+  "k": "Date of birth",
+  "f": "web/js/components/account.js"
+ },
+ {
+  "id": "541960d8",
+  "k": "Used only for Friends, chat and guilds. Tamkeen keeps whether they are open to you, not the date.",
+  "f": "web/js/components/account.js"
+ },
+ {
+  "id": "64fbd995",
+  "k": "Change",
+  "f": "web/js/components/account.js"
+ },
+ {
   "id": "34622eeb",
   "k": "What is stored online?",
   "f": "web/js/components/account.js"
@@ -2352,11 +2392,6 @@
  {
   "id": "f7aba881",
   "k": "Connected. Now choose a username.",
-  "f": "web/js/components/account.js"
- },
- {
-  "id": "64fbd995",
-  "k": "Change",
   "f": "web/js/components/account.js"
  },
  {
@@ -30755,6 +30790,11 @@
   "f": "web/js/pageimport.js"
  },
  {
+  "id": "7e6a54cc",
+  "k": "This page didn't load. Check your connection, then reload.",
+  "f": "web/js/pageretry.js"
+ },
+ {
   "id": "2cf6a510",
   "k": "An app for learning a language from real material: subscribe to podcasts, add your own videos and web pages, transcribe locally with Whisper, read along with word-level highlighting, and build a vocabulary list.",
   "f": "web/js/pages/about.js"
@@ -38970,6 +39010,16 @@
   "f": "web/js/webupdate.js"
  },
  {
+  "id": "db1f7ad7",
+  "k": "Screens that did not load now try again by themselves",
+  "f": "web/js/whatsnew.js"
+ },
+ {
+  "id": "a35fe311",
+  "k": "Change your date of birth any time in Settings",
+  "f": "web/js/whatsnew.js"
+ },
+ {
   "id": "13d488d6",
   "k": "The web app opens much faster",
   "f": "web/js/whatsnew.js"
@@ -43903,11 +43953,6 @@
   "id": "82cb8da3",
   "k": "Opening Tamkeen…",
   "f": "web/index.html"
- },
- {
-  "id": "7e6a54cc",
-  "k": "This page didn't load. Check your connection, then reload.",
-  "f": "web/js/pageretry.js"
  },
  {
   "id": "7ff5a6da",

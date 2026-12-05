@@ -1,0 +1,3 @@
+# What is new in v0.88.2 (web/js/whatsnew.js).
+db1f7ad7	불러오지 못한 화면이 이제 스스로 다시 시도합니다
+a35fe311	설정에서 언제든 생년월일을 바꿀 수 있습니다

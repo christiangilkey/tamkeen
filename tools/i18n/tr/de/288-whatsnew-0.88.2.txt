@@ -1,0 +1,3 @@
+# What is new in v0.88.2 (web/js/whatsnew.js).
+db1f7ad7	Bildschirme, die nicht geladen wurden, versuchen es jetzt selbst erneut
+a35fe311	Ändere dein Geburtsdatum jederzeit in den Einstellungen

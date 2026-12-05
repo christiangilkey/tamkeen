@@ -1,0 +1,3 @@
+# What is new in v0.88.2 (web/js/whatsnew.js).
+db1f7ad7	Les pantalles que no es carregaven ara ho tornen a provar soles
+a35fe311	Canvia la data de naixement quan vulguis a Configuració
