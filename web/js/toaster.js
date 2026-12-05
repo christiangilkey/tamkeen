@@ -1,4 +1,4 @@
-// The short messages at the bottom of the screen ("toasts"), for every shell's toast(). The same words
+// The short messages at the bottom of the screen, or the top in a player ("toasts"), for every shell's toast(). The same words
 // are never on screen twice: a message that is already there is taken away and shown afresh, its time
 // starting again (a button pressed four times gives one message, not four on top of each other), and
 // only the newest MAX_TOASTS stay. Where they sit is the styles' business (app.css: bottom right on a
@@ -29,14 +29,21 @@ export function toastMs({ error = false, action = null, timeout = 5000 } = {}) {
   return action ? timeout : PLAIN_MS;
 }
 
-/** How far (px) a message is pushed sideways or down before letting go takes it away. */
+/** How far (px) a message is pushed sideways, or towards the nearest edge, before letting go takes it away. */
 export const SWIPE_PX = 56;
 
 /** Whether a drag of `dx`, `dy` px over `ms` milliseconds takes the message away: far enough sideways or
- * down (never up), or a quick flick of at least 16px. */
-export function swipeGone(dx, dy, ms) {
-  const far = Math.max(Math.abs(dx), Math.max(0, dy));
+ * towards the edge it sits at, or a quick flick of at least 16px. At the bottom that edge is down (never up);
+ * at the top (`top`: in the reel and video players, media.css) it is up, and down, which would push it
+ * over the words, only springs back (the owner, 2026-12-04). */
+export function swipeGone(dx, dy, ms, { top = false } = {}) {
+  const far = Math.max(Math.abs(dx), toEdge(dy, top));
   return far >= SWIPE_PX || (far >= 16 && far / Math.max(ms, 1) > 0.5);
+}
+
+/** How far a vertical drag goes towards the edge a message sits at (0 the other way). */
+function toEdge(dy, top) {
+  return Math.max(0, top ? -dy : dy);
 }
 
 /** Take a message off the screen, with its timer (after `later` ms: a swiped one slides out first). */
@@ -63,10 +70,12 @@ function makeClosable(el, ms, timers) {
   el.append(x);
 
   let start = null;
-  const along = (dx, dy) => (Math.abs(dx) >= Math.max(0, dy) ? "x" : "y"); // sideways, or down
+  // Sideways, or towards the edge it sits at: the top half of the window is the top (the players), else the bottom.
+  const along = (dx, dy) => (Math.abs(dx) >= toEdge(dy, start.top) ? "x" : "y");
   el.addEventListener("pointerdown", (e) => {
     if (e.button > 0 || (e.target.closest && e.target.closest("button, a"))) return;
-    start = { x: e.clientX, y: e.clientY, t: e.timeStamp, id: e.pointerId };
+    const r = el.getBoundingClientRect();
+    start = { x: e.clientX, y: e.clientY, t: e.timeStamp, id: e.pointerId, top: r.top + r.height / 2 < window.innerHeight / 2 };
     try { el.setPointerCapture(e.pointerId); } catch { /* already gone */ }
     if (el.tkTimer) { timers.clearTimeout(el.tkTimer); el.tkTimer = null; }
     el.classList.add("dragging");
@@ -74,17 +83,18 @@ function makeClosable(el, ms, timers) {
   el.addEventListener("pointermove", (e) => {
     if (!start || e.pointerId !== start.id) return;
     const dx = e.clientX - start.x, dy = e.clientY - start.y;
-    const far = along(dx, dy) === "x" ? dx : Math.max(0, dy);
+    const far = along(dx, dy) === "x" ? dx : toEdge(dy, start.top) * (start.top ? -1 : 1);
     el.style.transform = along(dx, dy) === "x" ? `translateX(${dx}px)` : `translateY(${far}px)`;
     el.style.opacity = String(Math.max(0.25, 1 - Math.abs(far) / (SWIPE_PX * 3)));
   });
   const end = (e, cancelled) => {
     if (!start || e.pointerId !== start.id) return;
-    const dx = e.clientX - start.x, dy = e.clientY - start.y, held = e.timeStamp - start.t;
+    const dx = e.clientX - start.x, dy = e.clientY - start.y, held = e.timeStamp - start.t, top = start.top;
+    const way = along(dx, dy);
     start = null;
     el.classList.remove("dragging");
-    if (!cancelled && swipeGone(dx, dy, held)) {
-      el.style.transform = along(dx, dy) === "x" ? `translateX(${dx < 0 ? -120 : 120}%)` : "translateY(120%)";
+    if (!cancelled && swipeGone(dx, dy, held, { top })) {
+      el.style.transform = way === "x" ? `translateX(${dx < 0 ? -120 : 120}%)` : `translateY(${top ? -120 : 120}%)`;
       el.style.opacity = "0";
       drop(el, timers, 160);
       return;

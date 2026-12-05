@@ -313,7 +313,7 @@ test("a plain message stays 1 second; one with a button keeps its time; an error
   assert.match(read("extension/src/css/ext.css"), /\.toast \{[^}]*background: var\(--plum-400\); color: var\(--plum-ink\)/);
 });
 
-test("every message has an X and can be swiped away sideways or down, never up, and a button on it is never a swipe", () => {
+test("every message has an X and can be swiped away sideways or towards its edge (down; up in a player), and a button on it is never a swipe", () => {
   // (the owner, 2026-12-04: "all pop-ups should be able to be swiped away, or they should have an X on them as well")
   assert.equal(SWIPE_PX, 56);
   assert.ok(swipeGone(SWIPE_PX, 0, 400) && swipeGone(-SWIPE_PX, 0, 400), "far enough left or right");
@@ -322,6 +322,12 @@ test("every message has an X and can be swiped away sideways or down, never up, 
   assert.ok(!swipeGone(30, 10, 400), "a short slow push springs back");
   assert.ok(swipeGone(30, 0, 40), "a quick flick");
   assert.ok(!swipeGone(8, 0, 10), "a tap that wobbles is not a flick");
+  // At the top (the reel and video players): up or sideways; down only springs back (it would cover the words).
+  assert.ok(swipeGone(0, -SWIPE_PX, 400, { top: true }), "at the top, far enough up");
+  assert.ok(swipeGone(0, -20, 30, { top: true }), "at the top, a quick flick up");
+  assert.ok(swipeGone(SWIPE_PX, 0, 400, { top: true }) && swipeGone(-SWIPE_PX, 0, 400, { top: true }), "at the top, sideways");
+  assert.ok(!swipeGone(0, 200, 400, { top: true }), "at the top, never down");
+  assert.ok(!swipeGone(0, -SWIPE_PX, 400), "at the bottom, still never up");
   const src = read("web/js/toaster.js");
   assert.match(src, /x\.className = "toast-x";[\s\S]*x\.setAttribute\("aria-label", "Close"\);[\s\S]*x\.innerHTML = icon\("close", 20\);/, "a line-icon X");
   assert.match(src, /closest\("button, a"\)\)\) return;/, "pressing Undo, Open or the X is not a swipe");
