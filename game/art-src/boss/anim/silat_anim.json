@@ -12,15 +12,148 @@
   "faint": 220
  },
  "sets": {
-  "sink1": [
+  "P_IA": [
    [
-    "mv",
-    0,
-    0,
-    96,
-    67,
-    0,
+    "mvc",
+    8,
+    35,
+    21,
+    14,
+    -1,
+    -2
+   ],
+   [
+    "mvc",
+    8,
+    49,
+    18,
+    7,
+    -1,
+    -2
+   ],
+   [
+    "rows",
+    "43 28 OO; 44 28 tta; 45 28 st; 46 28 s; 47 25 sskk; 48 25 Oska; 49 26 Oaa; 50 27 aa; 53 24 _; 55 25 O"
+   ]
+  ],
+  "P_IB": [
+   [
+    "mvc",
+    8,
+    35,
+    21,
+    14,
+    -2,
+    -4
+   ],
+   [
+    "mvc",
+    8,
+    49,
+    18,
+    7,
+    -2,
+    -4
+   ],
+   [
+    "rows",
+    "42 27 O; 43 27 tO; 44 27 ttO; 45 24 kstst; 46 24 Oksst; 47 25 Okss; 48 26 Okk; 49 26 Oka; 50 27 aa; 51 23 _; 55 25 O"
+   ]
+  ],
+  "P_W": [
+   [
+    "mvc",
+    8,
+    35,
+    21,
+    14,
+    3,
+    -3
+   ],
+   [
+    "mvc",
+    8,
+    49,
+    18,
+    7,
+    3,
+    -3
+   ],
+   [
+    "rows",
+    "45 32 a; 47 28 O; 48 28 O; 49 26 __O; 50 26 _Oa; 52 28 a; 55 25 O"
+   ]
+  ],
+  "P_T": [
+   [
+    "mvc",
+    8,
+    49,
+    18,
+    7,
+    -4,
     1
+   ],
+   [
+    "mvc",
+    8,
+    35,
+    21,
+    14,
+    -4,
+    1
+   ],
+   [
+    "rows",
+    "46 25 OOOO; 47 25 ttut; 48 25 stst; 49 25 s; 50 22 kkkskk; 51 22 OOOOO; 55 25 O; 56 21 _"
+   ]
+  ],
+  "P_H": [
+   [
+    "mvc",
+    8,
+    35,
+    21,
+    14,
+    2,
+    -9
+   ],
+   [
+    "mvc",
+    8,
+    49,
+    18,
+    7,
+    2,
+    -9
+   ],
+   [
+    "rows",
+    "37 31 O; 38 31 O; 39 31 O; 40 28 stsO; 41 27 Oktss; 42 27 Okst; 43 27 Okss; 44 27 Okka; 45 28 Oa; 46 27 _O; 47 28 O; 48 28 O; 49 26 __O; 50 26 _Oa; 55 25 O"
+   ]
+  ],
+  "P_F": [
+   [
+    "mvc",
+    8,
+    49,
+    18,
+    7,
+    1,
+    6
+   ],
+   [
+    "mvc",
+    8,
+    35,
+    21,
+    14,
+    1,
+    6
+   ],
+   [
+    "rows",
+    "46 28 O; 47 28 O; 48 28 O; 49 28 O; 61 26 q"
    ]
   ],
   "gem1": [
@@ -74,19 +207,6 @@
      "f": "e",
      "e": "E",
      "E": "W"
-    }
-   ]
-  ],
-  "eyes_shut": [
-   [
-    "map",
-    37,
-    25,
-    4,
-    7,
-    {
-     "E": "k",
-     "e": "k"
     }
    ]
   ],
@@ -160,20 +280,16 @@
     }
    ]
   ],
-  "flash": [
+  "eyes_shut": [
    [
     "map",
-    0,
-    0,
-    96,
-    96,
+    37,
+    25,
+    4,
+    7,
     {
-     "q": "Q",
-     "J": "G",
-     "u": "c",
-     "t": "u",
-     "E": "W",
-     "e": "E"
+     "E": "k",
+     "e": "k"
     }
    ]
   ]
@@ -184,129 +300,607 @@
    [
     [
      "use",
-     "sink1"
+     "P_IA"
+    ],
+    [
+     "mvc",
+     74,
+     44,
+     13,
+     12,
+     0,
+     -1
+    ],
+    [
+     "mvc",
+     74,
+     56,
+     2,
+     11,
+     0,
+     -1
+    ],
+    [
+     "mvc",
+     0,
+     0,
+     73,
+     25,
+     0,
+     -1
+    ],
+    [
+     "mvc",
+     0,
+     25,
+     74,
+     42,
+     0,
+     -1
+    ],
+    [
+     "rows",
+     "55 78 OxwO"
     ],
     [
      "use",
      "gem1"
+    ],
+    [
+     "rows",
+     "66 37 OqqmpapqqpppapppppaapaaaaaO"
     ]
    ],
    [
     [
      "use",
-     "sink1"
+     "P_IB"
+    ],
+    [
+     "mvc",
+     74,
+     44,
+     13,
+     12,
+     0,
+     -2
+    ],
+    [
+     "mvc",
+     74,
+     56,
+     2,
+     11,
+     0,
+     -2
+    ],
+    [
+     "mvc",
+     0,
+     0,
+     73,
+     25,
+     0,
+     -2
+    ],
+    [
+     "mvc",
+     0,
+     25,
+     74,
+     42,
+     0,
+     -2
+    ],
+    [
+     "rows",
+     "54 78 OxwO; 55 78 OxwO"
     ],
     [
      "use",
      "gem3"
+    ],
+    [
+     "rows",
+     "65 37 OqqmmpapqqppapppppaapaaaaaO; 66 37 OqqmpapqqpppapppppaapaaaaaO"
     ]
    ],
    [
     [
      "use",
+     "P_IA"
+    ],
+    [
+     "mvc",
+     74,
+     44,
+     13,
+     12,
+     0,
+     -1
+    ],
+    [
+     "mvc",
+     74,
+     56,
+     2,
+     11,
+     0,
+     -1
+    ],
+    [
+     "mvc",
+     0,
+     0,
+     73,
+     25,
+     0,
+     -1
+    ],
+    [
+     "mvc",
+     0,
+     25,
+     74,
+     42,
+     0,
+     -1
+    ],
+    [
+     "rows",
+     "55 78 OxwO"
+    ],
+    [
+     "use",
      "gem1"
+    ],
+    [
+     "rows",
+     "66 37 OqqmpapqqpppapppppaapaaaaaO"
     ]
    ]
   ],
   "attack": [
    [
     [
-     "mv",
-     0,
-     0,
-     95,
-     96,
-     1,
-     0
+     "use",
+     "P_W"
     ],
     [
-     "use",
-     "gem2"
-    ]
-   ],
-   [
+     "mv",
+     73,
+     0,
+     16,
+     25,
+     0,
+     -3
+    ],
     [
      "mv",
+     74,
+     44,
      2,
+     12,
      0,
-     94,
-     96,
-     -2,
-     0
+     -3
+    ],
+    [
+     "mv",
+     76,
+     25,
+     13,
+     71,
+     0,
+     -3
+    ],
+    [
+     "mvc",
+     74,
+     56,
+     2,
+     11,
+     2,
+     -1
+    ],
+    [
+     "mvc",
+     0,
+     0,
+     73,
+     25,
+     2,
+     -1
+    ],
+    [
+     "mvc",
+     0,
+     25,
+     74,
+     42,
+     2,
+     -1
     ],
     [
      "use",
      "gem4"
     ],
     [
-     "px",
-     "85: 7=O; 86: 6=O 7=u 8=O; 87: 3=O 5=O 6=u 7=t 8=O; 86: 2=O; 88-91: 4=O 5=u 6=t 7=s 8=O; 90: 11=O; 91: 10=O; 92-94: 5=O 6=u 7=t 8=s 9=O; 95: 6-8=O"
+     "rows",
+     "66 38 OqqmpapqqpppapppppaapaaaaaO"
+    ],
+    [
+     "rows",
+     "45 75 u; 51 75 O; 52 76 O; 53 76 aO; 54 76 O"
+    ],
+    [
+     "map",
+     10,
+     28,
+     24,
+     25,
+     {
+      "u": "E",
+      "c": "W",
+      "d": "E"
+     }
+    ],
+    [
+     "rows",
+     "34 6 ..O..; 35 6 .OeO.; 36 6 OeWeO; 37 6 .OeO.; 38 6 ..O.."
+    ],
+    [
+     "rows",
+     "46 8 .O.; 47 8 OEO; 48 8 .O."
+    ],
+    [
+     "rows",
+     "26 19 .O.; 27 19 OEO; 28 19 .O."
+    ],
+    [
+     "rows",
+     "5 70 .O.; 6 70 OEO; 7 70 .O."
+    ],
+    [
+     "rows",
+     "10 90 .O.; 11 90 OEO; 12 90 .O."
     ]
    ],
    [
     [
-     "mv",
-     2,
+     "use",
+     "P_T"
+    ],
+    [
+     "mvc",
      0,
-     94,
-     96,
-     -2,
-     0
+     25,
+     74,
+     42,
+     -3,
+     1
+    ],
+    [
+     "mvc",
+     0,
+     0,
+     73,
+     25,
+     -3,
+     1
+    ],
+    [
+     "mvc",
+     74,
+     56,
+     2,
+     11,
+     -3,
+     1
+    ],
+    [
+     "mvc",
+     74,
+     44,
+     13,
+     12,
+     0,
+     1
+    ],
+    [
+     "rows",
+     "44 78 OxwO"
     ],
     [
      "use",
      "gem3"
     ],
     [
-     "px",
-     "75: 2=O; 76: 1=O 2=u 3=O; 77: 1=O 2=u 3=t 4=O 8=O; 78: 1=O 2=u 3=t 4=s 5=O 7=O; 79-80: 2=O 3=u 4=t 5=s 6=O; 81-82: 3=O 4=u 5=t 6=s 7=O; 81: 10=O; 82: 9=O; 83-84: 4=O 5=u 6=t 7=s 8=O; 84: 11=O; 85: 10=O; 85-87: 5=O 6=u 7=t 8=s 9=O; 86: 2=O; 87: 3=O; 88-91: 4=O 5=u 6=t 7=s 8=O; 90: 11=O; 91: 10=O; 92-94: 5=O 6=u 7=t 8=s 9=O; 95: 6-8=O"
+     "rows",
+     "64 59 a; 65 59 aa; 66 59 aaa; 67 34 _O........................a"
+    ],
+    [
+     "rows",
+     "47 71 OOO; 48 71 sss; 49 71 ttt; 50 71 sss; 51 71 ttt; 52 71 sss; 53 71 kss; 54 71 aaa; 55 71 ppa; 56 71 aaa; 57 73 O"
+    ],
+    [
+     "rows",
+     "44 7 ..OOOOO..; 45 7 .OeEEEeO.; 46 7 OeEWWEefO; 47 7 OEWWEeefO; 48 7 OEWEeeffO; 49 7 OeEeeffFO; 50 7 OfeeffFFO; 51 7 .OffFFFO.; 52 7 ..OOOOO.."
+    ],
+    [
+     "rows",
+     "8 70 .O.; 9 70 OEO; 10 70 .O."
+    ],
+    [
+     "rows",
+     "9 89 .O.; 10 89 OEO; 11 89 .O."
     ]
    ],
    [
     [
-     "mv",
-     1,
+     "use",
+     "P_T"
+    ],
+    [
+     "mvc",
      0,
-     95,
-     96,
+     25,
+     74,
+     42,
+     -3,
+     1
+    ],
+    [
+     "mvc",
+     0,
+     0,
+     73,
+     25,
+     -3,
+     1
+    ],
+    [
+     "mvc",
+     74,
+     56,
+     2,
+     11,
+     -3,
+     1
+    ],
+    [
+     "mvc",
+     74,
+     44,
+     13,
+     12,
+     0,
+     1
+    ],
+    [
+     "rows",
+     "44 78 OxwO"
+    ],
+    [
+     "use",
+     "gem4"
+    ],
+    [
+     "rows",
+     "64 59 a; 65 59 aa; 66 59 aaa; 67 34 _O........................a"
+    ],
+    [
+     "rows",
+     "47 71 OOO; 48 71 sss; 49 71 ttt; 50 71 sss; 51 71 ttt; 52 71 sss; 53 71 kss; 54 71 aaa; 55 71 ppa; 56 71 aaa; 57 73 O"
+    ],
+    [
+     "rows",
+     "27 0 ....OOOOO.......; 28 0 ..OOeEEEeOOO....; 29 0 .OeEWWWEEeefOOO.; 30 0 OeEWWWWEEeeffFFO; 31 0 OeEWWWWEEeeffFFO; 32 0 .OeEWWEEeeffOOO.; 33 0 ..OOeEEeefOO....; 34 0 ....OOOOOO......"
+    ],
+    [
+     "rows",
+     "29 19 ..O..; 30 19 .OeO.; 31 19 OeWeO; 32 19 .OeO.; 33 19 ..O.."
+    ],
+    [
+     "rows",
+     "35 17 .O.; 36 17 OEO; 37 17 .O."
+    ],
+    [
+     "rows",
+     "10 68 ..O..; 11 68 .OeO.; 12 68 OeWeO; 13 68 .OeO.; 14 68 ..O.."
+    ],
+    [
+     "rows",
+     "8 89 .O.; 9 89 OEO; 10 89 .O."
+    ]
+   ],
+   [
+    [
+     "use",
+     "P_IA"
+    ],
+    [
+     "mvc",
+     0,
+     0,
+     73,
+     25,
+     -1,
+     0
+    ],
+    [
+     "mvc",
+     0,
+     25,
+     74,
+     42,
+     -1,
+     0
+    ],
+    [
+     "mvc",
+     74,
+     56,
+     2,
+     11,
      -1,
      0
     ],
     [
      "use",
-     "gem1"
+     "gem2"
     ],
     [
-     "px",
-     "89: 7=O; 90: 6=O 7=u 8=O 11=O; 91: 10=O; 91-94: 5=O 6=u 7=t 8=s 9=O; 95: 6-8=O"
+     "rows",
+     "46 73 O; 47 73 s; 48 73 t; 49 73 s; 50 73 t; 51 73 s; 52 73 k; 53 73 a; 54 73 a; 55 73 a"
+    ],
+    [
+     "rows",
+     "28 4 .O.; 29 4 OEO; 30 4 .O."
+    ],
+    [
+     "rows",
+     "24 12 .O.; 25 12 OEO; 26 12 .O."
     ]
    ]
   ],
   "hit": [
    [
     [
-     "mv",
-     0,
-     0,
-     94,
-     96,
-     2,
-     0
+     "use",
+     "P_H"
     ],
     [
-     "use",
-     "flash"
+     "mvc",
+     74,
+     44,
+     13,
+     12,
+     0,
+     -2
+    ],
+    [
+     "mvc",
+     74,
+     56,
+     2,
+     11,
+     3,
+     -2
+    ],
+    [
+     "mvc",
+     0,
+     0,
+     73,
+     25,
+     3,
+     -2
+    ],
+    [
+     "mvc",
+     0,
+     25,
+     74,
+     42,
+     3,
+     -2
+    ],
+    [
+     "rows",
+     "54 78 OxwO; 55 78 OxwO"
+    ],
+    [
+     "rows",
+     "65 39 OqqmmpapqqppapppppaapaaaaaO; 66 38 OqqmpapqqpppapppppaapaaaaaO"
+    ],
+    [
+     "rows",
+     "52 77 a; 53 77 a"
+    ],
+    [
+     "rows",
+     "23 73 h"
+    ],
+    [
+     "map",
+     0,
+     0,
+     96,
+     96,
+     {
+      "t": "u",
+      "s": "t",
+      "k": "s",
+      "u": "c",
+      "q": "Q",
+      "p": "q",
+      "a": "p",
+      "h": "j",
+      "j": "J",
+      "J": "G",
+      "m": "M",
+      "M": "N",
+      "x": "X",
+      "w": "x",
+      "F": "f",
+      "f": "e",
+      "e": "E",
+      "E": "W"
+     }
     ]
    ],
    [
     [
-     "mv",
+     "use",
+     "P_IA"
+    ],
+    [
+     "mvc",
+     74,
+     44,
+     13,
+     12,
      0,
-     0,
-     95,
-     96,
+     -1
+    ],
+    [
+     "mvc",
+     74,
+     56,
+     2,
+     11,
      1,
-     0
+     -1
+    ],
+    [
+     "mvc",
+     0,
+     0,
+     73,
+     25,
+     1,
+     -1
+    ],
+    [
+     "mvc",
+     0,
+     25,
+     74,
+     42,
+     1,
+     -1
+    ],
+    [
+     "rows",
+     "55 78 OxwO"
+    ],
+    [
+     "rows",
+     "66 37 OqqmpapqqpppapppppaapaaaaaO"
+    ],
+    [
+     "rows",
+     "54 75 O"
     ]
    ]
   ],
@@ -314,67 +908,192 @@
    [
     [
      "use",
-     "sink1"
-    ],
-    [
-     "use",
-     "dim1"
-    ]
-   ],
-   [
-    [
-     "use",
-     "sink1"
-    ],
-    [
-     "use",
-     "dim1"
+     "P_F"
     ],
     [
      "use",
      "eyes_shut"
-    ]
-   ],
-   [
+    ],
     [
-     "mv",
-     0,
-     0,
-     96,
-     67,
+     "mvc",
+     74,
+     56,
+     2,
+     11,
      0,
      2
     ],
     [
-     "use",
-     "dim2"
+     "mvc",
+     0,
+     25,
+     74,
+     42,
+     0,
+     2
+    ],
+    [
+     "mvc",
+     0,
+     0,
+     73,
+     25,
+     0,
+     2
+    ],
+    [
+     "mvc",
+     74,
+     44,
+     13,
+     12,
+     0,
+     2
+    ],
+    [
+     "rows",
+     "44 78 OxwO; 45 78 OxwO"
     ],
     [
      "use",
-     "eyes_shut"
+     "dim1"
+    ],
+    [
+     "rows",
+     "67 63 _; 68 36 _"
     ]
    ],
    [
     [
-     "mv",
-     0,
-     0,
-     96,
-     67,
-     0,
-     3
-    ],
-    [
-     "px",
-     "69: 36=O"
-    ],
-    [
      "use",
-     "dim3"
+     "P_F"
     ],
     [
      "use",
      "eyes_shut"
+    ],
+    [
+     "mvc",
+     74,
+     56,
+     2,
+     11,
+     0,
+     5
+    ],
+    [
+     "mvc",
+     0,
+     25,
+     74,
+     42,
+     0,
+     5
+    ],
+    [
+     "mvc",
+     0,
+     0,
+     73,
+     25,
+     0,
+     5
+    ],
+    [
+     "mvc",
+     74,
+     44,
+     13,
+     12,
+     0,
+     5
+    ],
+    [
+     "rows",
+     "44 78 OxwO; 45 78 OxwO; 46 78 OxwO; 47 78 OxwO; 48 78 OxwO"
+    ],
+    [
+     "use",
+     "dim2"
+    ]
+   ],
+   [
+    [
+     "use",
+     "P_F"
+    ],
+    [
+     "use",
+     "eyes_shut"
+    ],
+    [
+     "mvc",
+     74,
+     56,
+     2,
+     11,
+     0,
+     12
+    ],
+    [
+     "mvc",
+     0,
+     25,
+     74,
+     42,
+     0,
+     12
+    ],
+    [
+     "mvc",
+     0,
+     0,
+     73,
+     25,
+     0,
+     12
+    ],
+    [
+     "mvc",
+     74,
+     44,
+     13,
+     12,
+     0,
+     12
+    ],
+    [
+     "rows",
+     "44 78 OxwO; 45 78 OxwO; 46 78 OxwO; 47 78 OxwO; 48 78 OxwO; 49 78 OxwO; 50 78 OxwO; 51 78 OxwO; 52 78 OxwO; 53 78 OxwO; 54 78 OxwO; 55 78 OxwO"
+    ],
+    [
+     "use",
+     "dim3"
+    ]
+   ],
+   [
+    [
+     "clr",
+     0,
+     0,
+     96,
+     96
+    ],
+    [
+     "rows",
+     "74 52 OO; 74 62 OO; 75 51 OJJO; 75 61 OjjO; 76 49 OOJJjjO; 76 60 OjjjhO; 76 67 OO; 77 47 OOjJJJjjjOOOOjjjhhhOjhO; 78 45 OOjJJjjjjhjjjjjjhjjjjhhhhO; 79 36 OOOOOOOOOjJjjjjhjjjjjjhjjjjjhjjhhhhO; 80 35 OqqqqqqqqOjJjjjhjjjjjhjjjjjjhjjjhhhhO; 81 34 OqqqqpppqqqOjJjjhjjjjjhjjjjjjhjjjhhhhhO; 82 33 OqqqqppppaqqqOjJjjjhjjjjhjjjjjhjjjjhhhhhO; 83 32 OqqqqpppppaqqqqOjjjhjjjjjhjjjjjhjjjjhhhhhO; 84 31 OqMMNMMMMMMMMMMmmOjjhjjjjjhjjjjjhjjjhhhhhhO; 85 30 OqqmmmmmMmmmmmmmmmpqOjjhjjjjhjjjjjhjjhhhhhhO; 86 29 OqqqppppMmpppppppaapqqOjjhjjjjhjjjjhjjhhhhhhO; 87 28 OqqqppppMmppppppppaapqqOOOOOOOOOOOOOOOOOOOOOOOO; 88 27 OqqqpppppMmpppppppaapppppaappppppaaappppaaaaaaaaO; 89 26 OqqqqppppppMmpppppppaappppppaapppppppaaappppaaaaaaO; 90 25 OqqpOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO; 91 24 OqqpOxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxYYxxxxxxxxxxxxxxxxxxxxxxxx; 92 24 OqppOwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwyywwwwwwwwwwwwwwwwwwwwwwww; 93 25 OOO.OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO; 87 88 OOO; 88 87 OFfFO; 89 86 OFfefFO; 90 85 OFfeEefFO; 91 85 OFffeffFO; 92 85 OFFfffFFO; 93 86 OFFfFFO; 94 87 OFFFO; 95 88 OOO"
+    ],
+    [
+     "rows",
+     "62 41 ..O..; 63 41 .OEO.; 64 41 OeEeO; 65 41 OeWeO; 66 41 OfeeO; 67 41 .OfO.; 68 41 ..O.."
+    ],
+    [
+     "rows",
+     "57 50 .O.; 58 50 OEO; 59 50 .O."
+    ],
+    [
+     "rows",
+     "67 35 .O.; 68 35 OEO; 69 35 .O."
     ]
    ]
   ]
