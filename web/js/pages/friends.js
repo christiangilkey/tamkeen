@@ -7,7 +7,7 @@
 // (online / last seen), and the actions as line icons in the same place on the right.
 
 import { esc, h, state, toast, showMenu } from "../app.js";
-import { onlineStatus, youngNote } from "../agegate.js";
+import { changeLink, onlineStatus, youngNote } from "../agegate.js";
 import * as social from "../social.js";
 import { studyCard, studyEditor } from "../components/studycard.js";
 import { avatar, tagChips } from "../components/avatar.js";
@@ -243,6 +243,7 @@ export async function render(view, { tab = "" } = {}) {
       if (age === "young") {
         // Under 16 (agegate.js): nothing goes online; say when Friends opens.
         card.querySelector("p").textContent = youngNote((state.status && state.status.settings || {}).online_from);
+        card.append(changeLink()); // a wrong date: the same form as Settings ("tamkeen:online-age" redraws this)
         return;
       }
       const web = window.TAMKEEN_WEB === true;
@@ -706,7 +707,11 @@ export async function render(view, { tab = "" } = {}) {
   // Live: requests, invitations, messages, cards and guild changes appear without reloading;
   // online dots refresh every minute.
   let timer;
+  // The date of birth changed (Settings, or "Change it" here): Friends opens or closes at once. (Listening before the
+  // online service answers below, which can take a while, so a change made meanwhile isn't missed.)
+  const onAge = () => { if (!disposed) load(); };
+  window.addEventListener("tamkeen:online-age", onAge);
   const off = await social.onActivity(() => { clearTimeout(timer); timer = setTimeout(load, 300); });
   const tick = setInterval(load, 60000);
-  return () => { disposed = true; offPhotoDrop(); off(); clearTimeout(timer); clearInterval(tick); if (closeClass) closeClass(); };
+  return () => { disposed = true; window.removeEventListener("tamkeen:online-age", onAge); offPhotoDrop(); off(); clearTimeout(timer); clearInterval(tick); if (closeClass) closeClass(); };
 }

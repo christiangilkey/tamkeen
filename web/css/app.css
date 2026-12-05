@@ -3458,6 +3458,14 @@ html.sel-sheets select { pointer-events: none; }
 .blocked-row .avatar { width: 32px; height: 32px; }
 .delete-account-row { margin-top: var(--s-16); padding-top: var(--s-12); border-top: 1px solid var(--line); }
 .delete-account-row p { margin: var(--s-8) 0 0; }
+/* Settings -> Friends & sharing -> Date of birth: a full-width row, its action at the end (agegate.js changeBirthDate). */
+.birth-row { display: flex; align-items: center; gap: var(--s-12); padding-top: var(--s-12); border-top: 1px solid var(--line); }
+.birth-row .birth-text { flex: 1; min-width: 0; }
+.birth-row .birth-text p { margin: var(--s-4) 0 0; }
+/* "Wrong date of birth? Change it" under the under-16 note: plain teal text, no button box. */
+.age-wrong { margin: var(--s-8) 0 0; }
+.age-wrong button.age-link { display: inline; min-height: 0; padding: 0; border: 0; background: none; color: var(--teal); font: inherit; font-weight: 600; }
+.age-wrong button.age-link:hover:not(:disabled) { background: none; text-decoration: underline; }
 .delete-list { margin: var(--s-8) 0 var(--s-12); padding-left: var(--s-24); line-height: var(--lh-text); }
 .delete-account p { margin: 0 0 var(--s-12); }
 

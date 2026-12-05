@@ -58,24 +58,79 @@ export function youngNote(value) {
 export async function requireOnlineAge() {
   const status = await onlineStatus();
   if (status === "ok") return true;
+  if (status === "young") { await showYoungNote(); return false; }
+  const value = await askBirthMonth("Before you go online with Friends, chat and guilds, please enter your month and year of birth.");
+  if (!value) return false;
+  const { saveSettings } = await import("./app.js");
+  try { await saveSettings({ online_from: value }); } catch { /* not saved: asked again next time */ }
+  if (value === "ok") return true;
+  return requireOnlineAge(); // shows when Friends opens
+}
+
+/** The "Friends & chat" popup for a learner under 16: when Friends opens, and a way to correct a wrong date. */
+async function showYoungNote() {
   const { openModal } = await import("./components/modal.js");
-  const { h, saveSettings } = await import("./app.js");
-  if (status === "young") {
-    const box = openModal({ title: "Friends & chat" });
-    box.body.append(h(`<p></p>`));
-    box.body.firstChild.textContent = youngNote((await settingsNow()).online_from);
-    const ok = h(`<div class="row" style="justify-content:flex-end"><button type="button" class="primary">OK</button></div>`);
-    ok.querySelector("button").onclick = box.close;
-    box.body.append(ok);
-    return false;
+  const { h } = await import("./app.js");
+  const box = openModal({ title: "Friends & chat" });
+  box.body.append(h(`<p></p>`));
+  box.body.firstChild.textContent = youngNote((await settingsNow()).online_from);
+  const wrong = changeLink(() => box.close());
+  const ok = h(`<div class="row" style="justify-content:flex-end"><button type="button" class="primary">OK</button></div>`);
+  ok.querySelector("button").onclick = box.close;
+  box.body.append(wrong, ok);
+}
+
+/** The small "Wrong date of birth? Change it" line (under-16 notes), opening the same form as Settings.
+ *  `before` runs first (to close a popup). One template, so the sentence is translated whole. */
+export function changeLink(before) {
+  const t = document.createElement("template");
+  t.innerHTML = `<p class="small muted age-wrong">Wrong date of birth? <button type="button" class="age-link">Change it</button></p>`;
+  const p = t.content.firstElementChild;
+  p.querySelector("button").onclick = () => { if (before) before(); changeBirthDate(); };
+  return p;
+}
+
+/**
+ * Settings → "Date of birth" → Change, open to everyone at any time (the owner, 2026-12-05, option A). The same
+ * neutral form as the first time; the answer replaces `online_from` (the birth date is still not kept). 16 or older:
+ * Friends, chat and guilds open at once. Under 16: exactly as a first answer under 16: signed out of the online
+ * service on this device and Friends closed, with the note on when it opens. Resolves the new status, or "" if closed.
+ * Pages showing Friends listen for "tamkeen:online-age" to draw themselves again.
+ */
+let changing = false; // (a second tap while the form opens doesn't open a second form)
+export async function changeBirthDate() {
+  if (changing) return "";
+  changing = true;
+  let value = "";
+  try { value = await askBirthMonth("Enter your month and year of birth. It decides whether Friends, chat and guilds are open to you."); }
+  finally { changing = false; }
+  if (!value) return "";
+  const { saveSettings, toast } = await import("./app.js");
+  try { await saveSettings({ online_from: value }); }
+  catch { toast("Couldn't save your date of birth. Try again.", { error: true }); return ""; }
+  const status = onlineAge(value);
+  if (status === "ok") toast("Saved. Friends, chat and guilds are open.");
+  else {
+    // currentUser() signs this device out of the online service when the age says "young" (social.js).
+    try { await (await import("./social.js")).currentUser(); } catch { /* offline: signed out on the next check */ }
+    await showYoungNote();
   }
+  if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent("tamkeen:online-age", { detail: status }));
+  return status;
+}
+
+/** The month-and-year form: neutral, nothing filled in, no hint of the "right" answer. Resolves the `online_from`
+ *  value for the answer (onlineFrom), or "" when closed without one. Saves nothing itself. */
+async function askBirthMonth(intro) {
+  const { openModal } = await import("./components/modal.js");
+  const { h } = await import("./app.js");
   const year = new Date().getFullYear();
   const months = Array.from({ length: 12 }, (_, i) => new Date(2000, i, 1).toLocaleDateString(undefined, { month: "long" }));
   return new Promise((resolve) => {
     let answered = false;
-    const box = openModal({ title: "Your date of birth", onClose: () => { if (!answered) resolve(false); } });
+    const box = openModal({ title: "Your date of birth", onClose: () => { if (!answered) resolve(""); } });
     box.body.append(h(`<form class="stack" id="age-form">
-      <p>Before you go online with Friends, chat and guilds, please enter your month and year of birth.</p>
+      <p></p>
       <div class="row">
         <select id="age-month" aria-label="Month"><option value="">Month</option>${months.map((m, i) => `<option value="${i + 1}"></option>`).join("")}</select>
         <select id="age-year" aria-label="Year"><option value="">Year</option>${Array.from({ length: 110 }, (_, i) => `<option>${year - i}</option>`).join("")}</select>
@@ -85,6 +140,7 @@ export async function requireOnlineAge() {
         <button type="submit" class="primary" id="age-ok" disabled>Continue</button></div>
     </form>`));
     const $ = (q) => box.body.querySelector(q);
+    $("#age-form > p").textContent = intro;
     $("#age-month").querySelectorAll("option[value]:not([value=''])").forEach((o, i) => { o.textContent = months[i]; });
     const ready = () => { $("#age-ok").disabled = !onlineFrom($("#age-year").value, $("#age-month").value); };
     $("#age-month").onchange = ready;
@@ -95,10 +151,8 @@ export async function requireOnlineAge() {
       const value = onlineFrom($("#age-year").value, $("#age-month").value);
       if (!value) return;
       answered = true;
-      try { await saveSettings({ online_from: value }); } catch { /* not saved: asked again next time */ }
       box.close();
-      if (value === "ok") { resolve(true); return; }
-      resolve(await requireOnlineAge()); // shows when Friends opens
+      resolve(value);
     };
   });
 }

@@ -1,0 +1,7 @@
+d00c708c	Mali ang petsa ng kapanganakan?
+0b2cad8a	Palitan
+c58ba8f4	Ilagay ang buwan at taon ng iyong kapanganakan. Ito ang magpapasya kung bukas sa iyo ang Friends, chat at guilds.
+532542ed	Hindi nai-save ang iyong petsa ng kapanganakan. Subukan ulit.
+1cda7ff8	Na-save. Bukas na ang Friends, chat at guilds.
+9518425f	Petsa ng kapanganakan
+541960d8	Para lang sa Friends, chat at guilds. Itinatago lang ng Tamkeen kung bukas ito sa iyo, hindi ang petsa.

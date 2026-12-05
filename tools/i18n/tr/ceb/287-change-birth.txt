@@ -1,0 +1,7 @@
+d00c708c	Sayop ang petsa sa pagkatawo?
+0b2cad8a	Usba
+c58ba8f4	Isulod ang bulan ug tuig sa imong pagkatawo. Kini ang magbuot kung abli ba kanimo ang Friends, chat ug guilds.
+532542ed	Wala ma-save ang imong petsa sa pagkatawo. Sulayi pag-usab.
+1cda7ff8	Na-save. Abli na ang Friends, chat ug guilds.
+9518425f	Petsa sa pagkatawo
+541960d8	Gamiton lang para sa Friends, chat ug guilds. Ang Tamkeen nagtipig lang kung abli ba kini kanimo, dili ang petsa.

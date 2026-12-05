@@ -3,7 +3,7 @@
 
 import { esc, h, state, toast } from "../app.js";
 import * as social from "../social.js";
-import { onlineStatus, youngNote } from "../agegate.js";
+import { changeBirthDate, onlineStatus, youngNote } from "../agegate.js";
 import { confirmBox } from "./settingsui.js";
 import { blockedSection, deleteAccountBox } from "./safetyui.js";
 
@@ -13,6 +13,11 @@ export function accountSection() {
     <p class="set-hint">Optional. Add friends by username, share words and folders, keep folders in sync with friends,
       and play live vocab quizzes together.</p>
     <div id="social-panel"><p class="small muted">Checking…</p></div>
+    <div class="birth-row">
+      <div class="birth-text"><strong>Date of birth</strong>
+        <p class="small muted">Used only for Friends, chat and guilds. Tamkeen keeps whether they are open to you, not the date.</p></div>
+      <button type="button" id="acc-birth">Change</button>
+    </div>
     <details class="set-info"><summary>What is stored online?</summary>This uses the same Google account as Drive sync.
       Your username, friend list and anything you share are stored on the app's online service (Supabase);
       everything else stays in your own Google Drive.</details>
@@ -116,6 +121,12 @@ export function accountSection() {
       paint();
     };
   }
+
+  // Date of birth, changeable any time by everyone (agegate.js changeBirthDate; the owner, 2026-12-05).
+  el.querySelector("#acc-birth").onclick = () => changeBirthDate();
+  // A new answer (from here, or the popup's "Change it"): open or close Friends here at once.
+  const onAge = () => { if (!el.isConnected) { window.removeEventListener("tamkeen:online-age", onAge); return; } paint(); };
+  window.addEventListener("tamkeen:online-age", onAge);
 
   paint();
   return el;

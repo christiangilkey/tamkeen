@@ -1,0 +1,7 @@
+d00c708c	La data de naixement és incorrecta?
+0b2cad8a	Canvia-la
+c58ba8f4	Introdueix el mes i l'any de naixement. D'això depèn que tinguis oberts Amics, xat i gremis.
+532542ed	No s'ha pogut desar la data de naixement. Torna-ho a provar.
+1cda7ff8	Desat. Amics, xat i gremis són oberts.
+9518425f	Data de naixement
+541960d8	Només serveix per a Amics, xat i gremis. Tamkeen guarda si els tens oberts, no la data.

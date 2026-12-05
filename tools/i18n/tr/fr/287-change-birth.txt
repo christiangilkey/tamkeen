@@ -1,0 +1,7 @@
+d00c708c	Date de naissance erronée ?
+0b2cad8a	La modifier
+c58ba8f4	Indique ton mois et ton année de naissance. C'est ce qui décide si Amis, discussion et guildes te sont ouverts.
+532542ed	Impossible d'enregistrer ta date de naissance. Réessaie.
+1cda7ff8	Enregistré. Amis, discussion et guildes sont ouverts.
+9518425f	Date de naissance
+541960d8	Sert uniquement pour Amis, discussion et guildes. Tamkeen garde seulement s'ils te sont ouverts, pas la date.

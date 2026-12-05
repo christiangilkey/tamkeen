@@ -1,0 +1,7 @@
+d00c708c	Falsches Geburtsdatum?
+0b2cad8a	Ändern
+c58ba8f4	Gib Monat und Jahr deiner Geburt ein. Davon hängt ab, ob Freunde, Chat und Gilden für dich offen sind.
+532542ed	Dein Geburtsdatum konnte nicht gespeichert werden. Versuch es noch einmal.
+1cda7ff8	Gespeichert. Freunde, Chat und Gilden sind offen.
+9518425f	Geburtsdatum
+541960d8	Nur für Freunde, Chat und Gilden. Tamkeen speichert, ob sie für dich offen sind, nicht das Datum.

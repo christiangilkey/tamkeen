@@ -1,0 +1,7 @@
+d00c708c	Data di nascita sbagliata?
+0b2cad8a	Cambiala
+c58ba8f4	Inserisci mese e anno di nascita. Da questo dipende se Amici, chat e gilde sono aperti per te.
+532542ed	Impossibile salvare la data di nascita. Riprova.
+1cda7ff8	Salvato. Amici, chat e gilde sono aperti.
+9518425f	Data di nascita
+541960d8	Serve solo per Amici, chat e gilde. Tamkeen tiene solo se sono aperti per te, non la data.

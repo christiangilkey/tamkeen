@@ -1,0 +1,7 @@
+d00c708c	¿Fecha de nacimiento incorrecta?
+0b2cad8a	Cámbiala
+c58ba8f4	Introduce tu mes y año de nacimiento. De ello depende que tengas abiertos Amigos, chat y gremios.
+532542ed	No se pudo guardar tu fecha de nacimiento. Inténtalo de nuevo.
+1cda7ff8	Guardado. Amigos, chat y gremios están abiertos.
+9518425f	Fecha de nacimiento
+541960d8	Solo se usa para Amigos, chat y gremios. Tamkeen guarda si los tienes abiertos, no la fecha.

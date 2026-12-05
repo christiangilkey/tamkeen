@@ -1,0 +1,7 @@
+d00c708c	Data de nascimento errada?
+0b2cad8a	Mudar
+c58ba8f4	Indique o mês e o ano em que nasceu. Isso decide se Amigos, chat e guildas ficam abertos para você.
+532542ed	Não foi possível salvar sua data de nascimento. Tente de novo.
+1cda7ff8	Salvo. Amigos, chat e guildas estão abertos.
+9518425f	Data de nascimento
+541960d8	Usada só para Amigos, chat e guildas. O Tamkeen guarda apenas se estão abertos para você, não a data.
