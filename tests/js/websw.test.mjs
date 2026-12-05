@@ -20,7 +20,7 @@ test("the build script uses this file, and gives each build its own name", () =>
 
 /** A service worker of build `name` on a stand-in browser: `net(url)` answers each request (a Response, or throws).
  * `art`: this build's list of pictures and their fingerprints (build-web.mjs writes it in for "__ART__"). */
-function worker(name, { net, caches = new Map(), waitMs = 60, art = null, code: codeList = null } = {}) {
+function worker(name, { net, caches = new Map(), waitMs = 60, art = null, code: codeList = null, warm = null } = {}) {
   const handlers = {};
   const storage = {
     async open(key) { if (!caches.has(key)) caches.set(key, new Map()); const c = caches.get(key);
@@ -43,7 +43,7 @@ function worker(name, { net, caches = new Map(), waitMs = 60, art = null, code: 
     fetch: async (req) => { asked.push(req.url); modes.push(req.cache); return net(req.url); },
     URL, Response, Request, Headers, crypto: globalThis.crypto, setTimeout, clearTimeout, console, Promise,
   };
-  const code = SOURCE.replaceAll("__BUILD__", name).replace('"__ART__"', () => (art ? JSON.stringify(art) : '"__ART__"')).replace('"__CODE__"', () => (codeList ? JSON.stringify(codeList) : '"__CODE__"')).replace(/const ART_WAIT_MS = \d+;/, `const ART_WAIT_MS = ${waitMs};`)
+  const code = SOURCE.replaceAll("__BUILD__", name).replace('"__ART__"', () => (art ? JSON.stringify(art) : '"__ART__"')).replace('"__CODE__"', () => (codeList ? JSON.stringify(codeList) : '"__CODE__"')).replace('"__WARM__"', () => JSON.stringify(warm || Object.keys(codeList || {}))).replace(/const ART_WAIT_MS = \d+;/, `const ART_WAIT_MS = ${waitMs};`)
     .replace(/const RETRY_GAP_MS = \d+;/, "const RETRY_GAP_MS = 5;");
   vm.runInNewContext(code, context);
   const get = async (path, init) => {
@@ -266,4 +266,28 @@ test("keep-art: once every picture of the build is kept, a later ask doesn't loo
   assert.equal(looked, 0);
   await worker("2", { net: png, caches, art }).message({ tamkeen: "keep-art" }); // (a new build looks again)
   assert.ok(looked >= 2);
+});
+
+// The performance pass, 2026-12-05: the page's start files, asked for by "modulepreload" links in its head, can be
+// served by the browser from its own memory without the worker seeing them, so they were never kept and the next visit
+// checked each with the server (6 s instead of 1.2 on a phone). When the game shows, every code file is kept too.
+test("keep-art also keeps the code the first visit loads; bytes that aren't this build's are tried again next time", async () => {
+  const caches = new Map();
+  const code = { "js/app.js": JS_PRINT, "js/core.js": JS_PRINT, "css/app.css": "bbbbbbbbbbbb", "i18n/es.json": JS_PRINT, "js/lexicon/big.js": JS_PRINT };
+  const sw = worker("1", { net: js, caches, code, art: {}, warm: ["js/app.js", "js/core.js", "css/app.css", "js/not-in-build.js"] });
+  await sw.message({ tamkeen: "keep-art" });
+  const kept = caches.get("tamkeen-keep-code");
+  assert.deepEqual([...kept.keys()].sort(), [`${ORIGIN}/js/app.js`, `${ORIGIN}/js/core.js`]);
+  assert.ok(!kept.has(`${ORIGIN}/css/app.css`), "an answer that isn't this build's file isn't kept");
+  assert.ok(!sw.asked.some((u) => /i18n|lexicon|not-in-build/.test(u)), "nothing the first visit doesn't load, and nothing the build lacks");
+  const off = worker("1", { net: offline, caches, code });
+  assert.equal(await (await off.get("/js/core.js")).text(), JS);
+  assert.equal(off.asked.length, 0, "served from the copy");
+  const again = worker("1", { net: js, caches, code, art: {}, warm: ["js/app.js", "js/core.js", "css/app.css"] });
+  await again.message({ tamkeen: "keep-art" });
+  assert.deepEqual(again.asked, [`${ORIGIN}/css/app.css`], "only the one not kept is asked for again");
+  const done = worker("1", { net: js, caches, code: { "js/app.js": JS_PRINT }, art: {} });
+  await done.message({ tamkeen: "keep-art" });
+  await done.message({ tamkeen: "keep-art" });
+  assert.equal(done.asked.length, 0, "all kept: nothing fetched, and noted so the list isn't looked through again");
 });

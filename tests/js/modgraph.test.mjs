@@ -1,0 +1,64 @@
+// The web app asks for a screen's files all at once (webapp/modgraph.mjs, the performance pass 2026-12-04).
+import test from "node:test";
+import assert from "node:assert/strict";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { closure, lazyPages, preloadPlan, staticImports } from "../../webapp/modgraph.mjs";
+
+const read = (f) => readFileSync(new URL(`../../${f}`, import.meta.url), "utf8");
+
+function site(files) {
+  const root = mkdtempSync(join(tmpdir(), "tk-modgraph-"));
+  for (const [rel, text] of Object.entries(files)) { mkdirSync(dirname(join(root, rel)), { recursive: true }); writeFileSync(join(root, rel), text); }
+  return root;
+}
+
+test("the start and each page's files, nearest first, each once", () => {
+  const root = site({
+    "js/app.js": `// import nothing from "./not-this.js"\nimport "./side.js";\nimport { a } from "./core.js";\nexport { b } from "./core2.js";
+const lazy = (f) => f;
+const PAGES = {
+  home: lazy(() => import("./pages/home.js")),
+  vocab: lazy(() => import("./pages/vocab.js")),
+};`,
+    "js/side.js": "export const s = 1;",
+    "js/core.js": `import {\n  x,\n  y,\n} from "./deep/x.js";\nexport const a = 1;`,
+    "js/core2.js": "export const b = 2;",
+    "js/deep/x.js": `import "../core.js"; export const x = 1, y = 2;`,
+    "js/pages/home.js": `import { a } from "../core.js"; import { g } from "../game/g.js"; const later = () => import("../game/later.js");`,
+    "js/game/g.js": `import "./h.js"; import "./missing.js"; export const g = 1;`,
+    "js/game/h.js": "export {};",
+    "js/game/later.js": "export {};",
+    "js/pages/vocab.js": `import { g } from "../game/g.js";`,
+  });
+  try {
+    assert.deepEqual(staticImports(root, "js/app.js"), ["js/side.js", "js/core.js", "js/core2.js"], "comments and the lazy pages left out");
+    assert.deepEqual(staticImports(root, "js/core.js"), ["js/deep/x.js"], "an import over several lines");
+    assert.deepEqual(staticImports(root, "js/game/g.js"), ["js/game/h.js"], "a file that isn't there is not asked for");
+    assert.deepEqual(closure(root, "js/app.js"), ["js/app.js", "js/side.js", "js/core.js", "js/core2.js", "js/deep/x.js"]);
+    assert.deepEqual(lazyPages(root), { home: "js/pages/home.js", vocab: "js/pages/vocab.js" });
+    const plan = preloadPlan(root);
+    assert.deepEqual(plan.start, ["js/side.js", "js/core.js", "js/core2.js", "js/deep/x.js"], "app.js itself is the page's own script");
+    assert.deepEqual(plan.pages.home, ["js/pages/home.js", "js/game/g.js", "js/game/h.js"], "only what the start hasn't loaded; import() left to its time");
+    assert.deepEqual(plan.pages.vocab, ["js/pages/vocab.js", "js/game/g.js", "js/game/h.js"]);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("the web build writes the plan into the page, and the app asks for a page's files before importing it", () => {
+  const build = read("webapp/build-web.mjs");
+  assert.match(build, /const plan = preloadPlan\(out\);/);
+  assert.match(build, /<script>window\.__tkPages = \$\{JSON\.stringify\(plan\.pages\)\};<\/script>/);
+  assert.match(build, /<link rel="modulepreload" href="\$\{f\}">/);
+  assert.ok(build.indexOf("preloadPlan(out)") < build.indexOf('"__CODE__"'), "planned on the files the service worker lists");
+  // (the service worker keeps these once the game shows: Chrome may serve preloaded files from its memory without
+  // asking the worker, and a file never kept made the next visit check it with the server, webapp/sw.js keepAllCode)
+  assert.ok(build.includes(`.replace('"__WARM__"', () => JSON.stringify([...new Set(["js/app.js", ...plan.start, ...Object.values(plan.pages).flat()])])))`));
+  assert.equal(read("webapp/sw.js").split('"__WARM__"').length, 2);
+  const app = read("mobile/src/js/app.js");
+  assert.match(app, /preloadPage\(page\);\n\s+const mod = await PAGES\[page\]\(\);/);
+  assert.match(app, /for \(const \[page, load\] of Object\.entries\(PAGES\)\) \{ preloadPage\(page\);/);
+  assert.match(app, /window\.__tkPages && window\.__tkPages\[page\]/, "the phones' apps have no list: nothing changes there");
+});

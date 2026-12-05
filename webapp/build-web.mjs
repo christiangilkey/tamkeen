@@ -10,6 +10,8 @@ import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } fr
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { artList, codeList } from "./artlist.mjs";
+import { minifyBuild } from "./minify.mjs";
+import { preloadPlan } from "./modgraph.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "..");
@@ -38,8 +40,13 @@ cpSync(www, out, { recursive: true, filter: (src) => !/dev-reel-\d+\.mp4$|dev-se
 //    and make it installable (a home-screen icon that opens like an app, also offline).
 const index = join(out, "index.html");
 let html = readFileSync(index, "utf8");
+// A screen's files asked for all at once (modgraph.mjs), not one import level at a time: app.js's own files as
+// links here, and each page's list for app.js to add when the page is first opened (window.__tkPages).
+const plan = preloadPlan(out);
 const head = `
   <script>window.TAMKEEN_WEB = true; window.TAMKEEN_PROXY = ${JSON.stringify(proxy)}; document.documentElement.dataset.theme = "dark";</script>
+  <script>window.__tkPages = ${JSON.stringify(plan.pages)};</script>
+  ${plan.start.map((f) => `<link rel="modulepreload" href="${f}">`).join(" ")}
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#111318">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -52,6 +59,12 @@ html = html.replace("</head>", `${head}</head>`);
 // The web app is always dark (the owner's choice; app.js applySettings): the browser's own parts too.
 html = html.replace('<meta name="color-scheme" content="light dark">', '<meta name="color-scheme" content="dark">');
 writeFileSync(index, html);
+
+// The code and styles made smaller, here only (the source, the desktop and the phones' apps stay as written), each with
+// its source map (minify.mjs): after the plan above (read from the files as written) and before the service worker's
+// fingerprints below (which must be of the files as served).
+const shrunk = minifyBuild(out, root);
+console.log(`Shrank ${shrunk.files} code and style files: ${Math.round(shrunk.before / 1024)} KB -> ${Math.round(shrunk.after / 1024)} KB`);
 
 // The home-screen icons (made by packaging/make_icons.py): "any" ones, shown as they are (rounded corners, for
 // computers), and "maskable" ones, where the gradient fills the whole square and the wordmark sits inside the middle
@@ -83,9 +96,11 @@ writeFileSync(join(out, "manifest.webmanifest"), JSON.stringify({
 const build = `${version}-${Date.now().toString(36)}`;
 // (its code is webapp/sw.js; __BUILD__ there becomes this build's name, so each build is a new service worker, and
 // "__ART__" the list of this build's pictures and fonts with their fingerprints, artlist.mjs: a kept copy that is this
-// build's picture is shown straight away, with no wait for the network; "__CODE__" the same for its code, styles and words)
+// build's picture is shown straight away, with no wait for the network; "__CODE__" the same for its code, styles and words;
+// "__WARM__" the code files the first visit loads anyway, from the preload plan, which the worker keeps once the game shows)
 writeFileSync(join(out, "sw.js"), readFileSync(join(here, "sw.js"), "utf8").replaceAll("__BUILD__", build)
-  .replace('"__ART__"', () => JSON.stringify(artList(out))).replace('"__CODE__"', () => JSON.stringify(codeList(out))));
+  .replace('"__ART__"', () => JSON.stringify(artList(out))).replace('"__CODE__"', () => JSON.stringify(codeList(out)))
+  .replace('"__WARM__"', () => JSON.stringify([...new Set(["js/app.js", ...plan.start, ...Object.values(plan.pages).flat()])])));
 console.log(`Built the web app in ${out} (version ${version}, go-between server ${proxy || "NOT SET YET"})`);
 
 // 5. The browser extension "Tamkeen for Netflix" (extension/), which the web app's Netflix section links

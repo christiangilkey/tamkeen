@@ -30,6 +30,9 @@ const CODE = "__CODE__";
 const KEEP_CODE = "tamkeen-keep-code";
 const isCode = (url) => /^(js|css|i18n)[/]/.test(url.pathname.slice(SCOPE.length));
 const coded = (url) => (CODE && typeof CODE === "object" ? CODE[url.pathname.slice(SCOPE.length)] || "" : "");
+// The code files the page loads on its first visit anyway (app.js, its start files and each page's: the preload plan,
+// build-web.mjs / modgraph.mjs), which keepAllCode below keeps, from the browser's own copy.
+const WARM = "__WARM__";
 /** The first 12 hex digits of the SHA-1 of a response's bytes (artlist.mjs fingerprint). */
 async function fingerprint(res) {
   const hash = await crypto.subtle.digest("SHA-1", await res.clone().arrayBuffer());
@@ -53,6 +56,45 @@ async function keptArt(key, want, store = KEEP_ART) {
   const kept = await (await caches.open(store)).match(key);
   return kept && kept.headers.get(ART_MARK) === want ? kept : null;
 }
+/** Fetch each [rel, fingerprint] of `todo` a few at a time and keep it in `store`; how many couldn't be kept. */
+async function fetchAndKeep(todo, store) {
+  const base = location.origin + SCOPE;
+  let missed = 0;
+  const one = async () => {
+    for (let job = todo.shift(); job; job = todo.shift()) {
+      try {
+        const res = await network(new Request(base + job[0]));
+        if (!res.ok) { missed++; continue; }
+        await keepArt(base + job[0], res, job[1], store);
+        if (store !== KEEP_ART && !(await keptArt(base + job[0], job[1], store))) missed++; // (not this build's bytes yet)
+      } catch { missed++; /* next time */ }
+    }
+  };
+  await Promise.all(Array.from({ length: KEEP_AT_ONCE }, one));
+  return missed;
+}
+/** The page's code files (WARM) kept, as the pictures below. A file the page loaded before this worker took charge (the
+ * first visit), or that the browser served from its own memory without asking the worker (Chrome does so for files
+ * named in "modulepreload" links when the tab opens the app again: the page's start files, build-web.mjs), would
+ * otherwise wait for the next visit to be kept, and that visit would check each one with the server (the performance
+ * pass, 2026-12-05: a return visit on a phone took 6 s instead of 1.2). They come from the browser's own copy, fetched
+ * minutes before; the rest of the code (dictionaries, the other languages' words, reading pictures' text) is kept only
+ * when the page asks for it, so nothing is downloaded that the learner doesn't use. */
+async function keepAllCode() {
+  if (!CODE || typeof CODE !== "object" || !Array.isArray(WARM)) return;
+  const base = location.origin + SCOPE;
+  const done = base + "__all-code-kept__";
+  try { if (await (await caches.open(CACHE)).match(done)) return; } catch { /* look */ }
+  const cache = await caches.open(KEEP_CODE);
+  const todo = [];
+  for (const rel of WARM) {
+    const want = CODE[rel];
+    if (!want) continue;
+    const kept = await cache.match(base + rel);
+    if (!kept || kept.headers.get(ART_MARK) !== want) todo.push([rel, want]);
+  }
+  if (!(await fetchAndKeep(todo, KEEP_CODE))) await (await caches.open(CACHE)).put(done, new Response("1"));
+}
 /** Every picture of this build kept (the page asks once the game is showing: web/js/game/habitat.js): those not kept
  * yet, or changed, fetched a few at a time; copies of pictures this build no longer has let go. */
 async function keepAllArt() {
@@ -63,7 +105,6 @@ async function keepAllArt() {
   // the ~1,500 look-ups aren't made again on the worker's one thread while the page's files wait on it)
   const done = base + "__all-art-kept__";
   try { if (await (await caches.open(CACHE)).match(done)) return; } catch { /* look */ }
-  let missed = 0;
   for (const req of await cache.keys()) {
     const rel = new URL(req.url).pathname.slice(SCOPE.length);
     if (/^(game-art|icons|fonts)\//.test(rel) && !ART[rel]) await cache.delete(req);
@@ -73,18 +114,13 @@ async function keepAllArt() {
     const kept = await cache.match(base + rel);
     if (!kept || kept.headers.get(ART_MARK) !== want) todo.push([rel, want]);
   }
-  const one = async () => {
-    for (let job = todo.shift(); job; job = todo.shift()) {
-      try { const res = await network(new Request(base + job[0])); if (res.ok) await keepArt(base + job[0], res, job[1]); else missed++; } catch { missed++; /* next time */ }
-    }
-  };
-  await Promise.all(Array.from({ length: KEEP_AT_ONCE }, one));
-  if (!missed) await (await caches.open(CACHE)).put(done, new Response("1"));
+  if (!(await fetchAndKeep(todo, KEEP_ART))) await (await caches.open(CACHE)).put(done, new Response("1"));
 }
 let keeping = null;
 self.addEventListener("message", (e) => {
   if (!e.data || e.data.tamkeen !== "keep-art") return;
-  if (!keeping) keeping = keepAllArt().catch(() => {}).finally(() => { keeping = null; });
+  // (the code first: it is what the next opening waits on)
+  if (!keeping) keeping = keepAllCode().catch(() => {}).then(keepAllArt).catch(() => {}).finally(() => { keeping = null; });
   if (e.waitUntil) e.waitUntil(keeping);
 });
 self.addEventListener("install", () => self.skipWaiting());

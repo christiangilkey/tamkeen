@@ -1,0 +1,58 @@
+// The web app's modules, read from the built files as plain text (no running of the code): what js/app.js loads at the
+// start, and what each page adds when it is first opened (app.js PAGES). The build writes these into index.html, so
+// the browser asks for a screen's files all at once (modulepreload) instead of one import level at a time: a page's
+// files are found only as the files that import them arrive, and the game's first screen was 14 levels deep, each a
+// round trip to the server (170 ms on a phone's 4G, 560 ms on a slow one).
+import { existsSync, readFileSync } from "node:fs";
+import { dirname, join, normalize, sep } from "node:path";
+
+const slash = (p) => p.split(sep).join("/");
+
+/** The files a module imports statically (import ... from, export ... from, import "..."), as paths under root. */
+export function staticImports(root, rel) {
+  let src;
+  try { src = readFileSync(join(root, rel), "utf8"); } catch { return []; }
+  src = src.replace(/^\s*(?:\/\/|\/?\*)[^\n]*/gm, ""); // (comment lines, which may say "import ... from")
+  const out = [];
+  const re = /(?:^|[\s;}])(?:import|export)\s*(?:[\w$*{}\s,]+?\s*from\s*)?["'](\.{1,2}\/[^"']+)["']/g;
+  for (const m of src.matchAll(re)) {
+    const file = slash(normalize(join(dirname(rel), m[1])));
+    if (!file.startsWith("..") && existsSync(join(root, file)) && !out.includes(file)) out.push(file);
+  }
+  return out;
+}
+
+/** Everything `start` loads, nearest first (breadth first), leaving out what `known` already has. */
+export function closure(root, start, known = new Set()) {
+  const seen = new Set(known);
+  const order = [];
+  let level = [start].filter((f) => !seen.has(f));
+  for (const f of level) seen.add(f);
+  while (level.length) {
+    order.push(...level);
+    const next = [];
+    for (const f of level) for (const d of staticImports(root, f)) if (!seen.has(d)) { seen.add(d); next.push(d); }
+    level = next;
+  }
+  return order;
+}
+
+/** The pages app.js fetches when first opened: { key: "js/pages/home.js", ... } from its PAGES list. */
+export function lazyPages(root, app = "js/app.js") {
+  const src = readFileSync(join(root, app), "utf8");
+  const pages = {};
+  for (const m of src.matchAll(/^\s*(\w+): lazy\(\(\) => import\("(\.{1,2}\/[^"]+)"\)\)/gm)) {
+    pages[m[1]] = slash(normalize(join(dirname(app), m[2])));
+  }
+  return pages;
+}
+
+/** What to ask for at once: `start` (app.js's own files, without app.js) and each page's files beyond those. */
+export function preloadPlan(root, app = "js/app.js") {
+  const startAll = closure(root, app);
+  const known = new Set(startAll);
+  const pages = {};
+  for (const [key, file] of Object.entries(lazyPages(root, app))) pages[key] = closure(root, file, known);
+  return { start: startAll.filter((f) => f !== app), pages };
+}
+

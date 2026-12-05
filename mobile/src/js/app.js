@@ -1380,8 +1380,25 @@ function warmPages() {
   warmed = true;
   const idle = (fn) => (typeof requestIdleCallback === "function" ? requestIdleCallback(fn, { timeout: 5000 }) : setTimeout(fn, 0));
   setTimeout(() => idle(async () => {
-    for (const load of Object.values(PAGES)) { try { await load(); } catch { /* fetched again when it is opened */ } }
+    for (const [page, load] of Object.entries(PAGES)) { preloadPage(page); try { await load(); } catch { /* fetched again when it is opened */ } }
   }), 4000);
+}
+
+// The web app's build lists each page's files (webapp/build-web.mjs, window.__tkPages): they are asked for all at
+// once, not one import level at a time as each file arrives (a round trip to the server per level; the game's
+// first screen is eight levels below this file). The phones' apps have no list and load as before.
+const preloaded = new Set();
+function preloadPage(page) {
+  const list = typeof window !== "undefined" && window.__tkPages && window.__tkPages[page];
+  if (!Array.isArray(list)) return;
+  for (const href of list) {
+    if (typeof href !== "string" || preloaded.has(href)) continue;
+    preloaded.add(href);
+    const link = document.createElement("link");
+    link.rel = "modulepreload";
+    link.href = href;
+    document.head.append(link);
+  }
 }
 
 let cleanup = null;
@@ -1406,6 +1423,7 @@ async function route() {
   window.dispatchEvent(new Event("routed"));
   const turn = ++routeTurn;
   try {
+    preloadPage(page);
     const mod = await PAGES[page]();
     if (turn !== routeTurn) return; // left while its files were arriving
     const undo = (await mod.render(view, { ...params(path.match(re)), query: new URLSearchParams(qs || "") })) || null;

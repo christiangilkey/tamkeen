@@ -30,5 +30,7 @@ export function artList(root, dirs = ART_DIRS) {
   return out;
 }
 
-/** The same for the code, styles and words: {"js/app.js": "<fingerprint>", ...}. */
-export const codeList = (root) => artList(root, CODE_DIRS);
+/** The same for the code, styles and words: {"js/app.js": "<fingerprint>", ...}. Not the source maps beside the
+ * shrunk files (minify.mjs): the browser asks for one only when its developer tools are open, so the service worker
+ * doesn't keep them. */
+export const codeList = (root) => Object.fromEntries(Object.entries(artList(root, CODE_DIRS)).filter(([rel]) => !rel.endsWith(".map")));

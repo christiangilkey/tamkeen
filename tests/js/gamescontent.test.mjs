@@ -21,8 +21,12 @@ test("released for everybody in v0.78.0: Home is Games and Library is Content", 
 
 test("the tabs are renamed in every version, their addresses unchanged", () => {
   for (const f of ["web/js/app.js", "mobile/src/js/app.js"]) assert.match(read(f), /applyTabNames\(\); \/\/ \(Home → Games, Library → Content/, f);
-  assert.match(read("web/index.html"), /<a href="#\/" data-nav="home">Home<\/a>/, "the address stays #/");
-  assert.match(read("mobile/src/index.html"), /<a href="#\/library" data-nav="library">/);
+  // (the pages' own HTML says so too, so the bar shows the right names, and the game's icon, before the code has run:
+  // the owner's phone, 2026-12-05, showed "Home · Library" on the empty page while the web app loaded)
+  assert.match(read("web/index.html"), /<a href="#\/" data-nav="home">Games<\/a>/, "the address stays #/");
+  assert.match(read("web/index.html"), /<a href="#\/library" data-nav="library">Content<\/a>/);
+  assert.match(read("mobile/src/index.html"), /<a href="#\/" data-nav="home"><span class="ico" data-icon="game"><\/span>Games<\/a>/);
+  assert.match(read("mobile/src/index.html"), /<a href="#\/library" data-nav="library"><span class="ico" data-icon="library"><\/span>Content<\/a>/);
   const build = read("mobile/scripts/build-www.mjs");
   for (const f of ["js/tabnames.js", "js/components/continuecard.js"]) assert.ok(build.includes(`"${f}"`), f);
   assert.match(read("web/js/padmap.js"), /get title\(\) \{ return tabName\("home", "Home"\); \}/, "Settings → Controller too");
