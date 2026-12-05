@@ -12452,6 +12452,8 @@ for later button". His answers to 43 decision pictures are in the side-session n
   opponent's team (`STARTERS`, 27-33). Tests: `tests/js/classwords.test.mjs`.
 - **Open choice** (sent as a decision picture): a teacher's own audio/video file can't be dropped into the editor
   (there is no media hosting); today it goes in through Content first, then "From my library", as words.
-- **Not checked live**: v24 isn't run yet, and the Class part needs a signed-in account, so it was checked by the tests
+- **v24 is applied**: the owner ran it and its self-test (run folder 29 and 30) on the live database on 2026-12-04
+  (the self-test's ok/bad line wasn't reported).
+- **Not checked live**: the Class part needs a signed-in account, so it was checked by the tests
   only (`tests/js/dliweeks.test.mjs`, `tests/js/classwords.test.mjs`) and by the self-test's design, not on a real
   screen. Class battles need two devices and Realtime for anonymous guests (public channels); never tried live.
