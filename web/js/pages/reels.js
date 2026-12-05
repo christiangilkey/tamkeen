@@ -12,6 +12,7 @@ import { voiceNewCard } from "../voiceplay.js";
 import { icon } from "../icons.js";
 import { lineBack, lineNext } from "../sentencestart.js";
 import { t } from "../i18n.js";
+import { feature } from "../prototype.js";
 import { activeWordIndex, isPunctuated, spokenSentence, formatTime, EDGE_PUNCT } from "../wordlookup.js";
 import { episodeLanguage, gap, joinWords, langInfo, regroupWords, vocabFromDefinition } from "../languages.js";
 import { createWordBubble } from "../components/wordbubble.js";
@@ -97,6 +98,12 @@ const MODES = [
   ["mix", () => "A mix of both", "Your creators first, topped up with popular ones."],
   ["saved", () => "From my Instagram saves", "Reels you saved on Instagram yourself: one of your collections, or everything you've saved."],
 ];
+
+/** How far the reel being added has got: a bar with its percentage (status.bar), as episodes show theirs. */
+function reelBar(st) {
+  return `<div class="reel-bar-progress" title="${st.left ? esc(st.left) : ""}"><div class="progress" role="progressbar" aria-label="Adding the reel"
+    aria-valuemin="0" aria-valuemax="100" aria-valuenow="${st.bar}"><i style="width:${st.bar}%"></i></div></div>`;
+}
 
 async function renderList(view) {
   const phone = platform === "android";
@@ -200,8 +207,10 @@ async function renderList(view) {
     }
     if (!info.available) {
       box.append(h(`<p class="card small muted">${phone
-        ? `New reels are found and transcribed by Tamkeen on your computer, then sync to this phone. To pick reels from your Instagram
-           saves right here instead, turn on <a href="#/settings?s=listening&show=who">Cloud transcription in Settings</a>.`
+        ? `To pick reels from your Instagram saves on this phone, with no computer, choose how their words are written down in
+           <a href="#/settings?s=listening&show=who">Settings → Listening &amp; transcripts</a>: <strong>This device</strong>
+           (Tamkeen's own listening model: free, no key, one download) or <strong>A cloud provider</strong> (your own Groq or OpenAI key).
+           Reels found by Tamkeen on your computer also arrive here when both sync.`
         : "Getting reels works in the installed Tamkeen app on your computer (it needs its own Instagram window)."}</p>`));
       return;
     }
@@ -246,6 +255,7 @@ async function renderList(view) {
         <button type="button" class="primary" id="reel-signin" ${st.needs_signin && !busy ? "" : "hidden"}>Sign in to Instagram</button>
         <span class="small muted" id="reel-status"></span>
       </div>
+      ${busy && st.bar != null ? reelBar(st) : ""}
       <div class="reel-log" id="reel-log"></div>
       ${info.model_ready ? "" : `<p class="small" style="color:var(--danger)">Choose a transcription model first (Settings → Model): reels are listened to with it.</p>`}
     </div>`);
@@ -321,25 +331,27 @@ async function renderList(view) {
       <strong>Add a reel</strong>
       <form class="row" id="reel-link" style="gap:8px">
         <input type="url" inputmode="url" placeholder="Paste an Instagram reel link" aria-label="Instagram reel link" style="flex:1" ${busy || !info.available ? "disabled" : ""}>
-        <button class="primary" type="submit" ${busy || !info.available ? "disabled" : ""}>${busy ? "Adding…" : "Add"}</button>
+        <button class="primary" type="submit" ${!info.available ? "disabled" : ""} ${busy ? "hidden" : ""}>Add</button>
+        <button type="button" id="reel-cancel" ${busy ? "" : "hidden"}>Cancel</button>
       </form>
       ${info.computer_only ? `<p class="small">${esc(info.computer_only)}</p>`
-        : info.available ? "" : `<p class="small">Turn on <a href="#/settings?s=listening&show=who">Cloud transcription in Settings</a> first: it is what listens to the reel and writes its words.</p>`}
-      <div class="small muted" id="reel-status"></div>
-      <div id="reel-log"></div>
-      <p class="small muted">On the web you can watch your reels and add public ones from their link. Picking reels from your
-        Instagram saves and reels with a song from Instagram's music library need the Tamkeen app on your phone
-        or computer. Reels added there show up here after a sync.</p>
+        : info.available ? "" : `<p class="small">First choose how a reel's words are written down, in
+          <a href="#/settings?s=listening&show=who">Settings → Listening &amp; transcripts</a>: <strong>This device</strong>
+          (Tamkeen's own listening model: free, no key, one download, then it works on this phone alone) or
+          <strong>A cloud provider</strong> (your own Groq or OpenAI key; quicker on older phones).</p>`}
+      <div class="small muted" id="reel-status" role="status" aria-live="polite"></div>
+      ${busy && st.bar != null ? reelBar(st) : ""}
+      <p class="small muted">In Instagram, tap Share on a reel, then Copy link, and paste it here.${feature("reel_share")
+        ? " Or, with Tamkeen installed from your browser's menu, choose Tamkeen in that Share list and the reel is added by itself." : ""}
+        A website can't open your Instagram saves (only Instagram's own pages can, while you're signed in there), so picking reels from
+        your saves, and reels with a song from Instagram's music library, need the Tamkeen app on your phone or computer.
+        Reels added there show up here after a sync.</p>
     </div>`);
     box.append(card);
     card.querySelector("#reel-status").textContent = st.state && st.state !== "idle" ? st.message || "" : "";
-    for (const item of (st.log || []).slice().reverse()) {
-      const line = h(`<div class="reel-logline${item.kept ? " kept" : ""}"><span class="mark">${item.kept ? "✓" : "–"}</span>
-        <span class="who">@${esc(item.creator)}</span> <span class="what" dir="auto"></span> <span class="why muted"></span></div>`);
-      line.querySelector(".what").textContent = item.title;
-      line.querySelector(".why").textContent = item.kept ? item.outcome : `skipped: ${item.outcome}`;
-      card.querySelector("#reel-log").append(line);
-    }
+    card.querySelector("#reel-status").classList.toggle("reel-failed", !busy && st.state === "error");
+    card.querySelector("#reel-cancel").onclick = (e) => { e.target.disabled = true; api("/reels/cancel", { method: "POST" }).then(onStatus).catch(() => {}); };
+    // (one reel at a time here: the line above says what happened to it, so there is no list of reels under it)
     card.querySelector("#reel-link").onsubmit = (e) => {
       e.preventDefault();
       const link = e.target.querySelector("input").value.trim();

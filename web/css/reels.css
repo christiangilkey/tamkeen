@@ -62,6 +62,11 @@
 .reel-signin p { margin: 0 0 var(--s-8); }
 .reel-signin .row { gap: var(--s-8); flex-wrap: wrap; }
 .reel-signin button { min-height: 30px; padding: var(--s-4) var(--s-12); font-size: var(--fs-14); }
+/* Adding a reel: how far it has got (reels.js reelBar), under the line that says what it is doing; a reel that
+   couldn't be added says why in the danger colour. */
+.reel-bar-progress { margin: var(--s-4) 0 var(--s-8); }
+.reel-bar-progress .progress { height: 8px; }
+#reel-status.reel-failed { color: var(--danger); }
 .reel-log { display: flex; flex-direction: column; gap: var(--s-4); max-height: 220px; overflow: auto; font-size: var(--fs-14); }
 .reel-log:empty { display: none; }
 .reel-logline { display: flex; gap: var(--s-8); align-items: baseline; min-width: 0; }

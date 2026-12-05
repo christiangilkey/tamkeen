@@ -6,10 +6,12 @@
 //  2. A round teal import button on the "Read the web" page (web-sites.js), where a learner comes
 //     back after opening a site: it imports the article address they copied in the other tab.
 
-import { h, toast } from "./app.js";
+import { api, h, toast } from "./app.js";
 import { icon } from "./icons.js";
 import { importUrl } from "./pageimport.js";
+import { feature } from "./prototype.js";
 import { firstAddress, sharedPage, withoutShare } from "./share-target.js";
+import { reelCode } from "./web-reels.js";
 
 let importing = false;
 
@@ -39,7 +41,18 @@ export async function importShared(ready) {
   history.replaceState(history.state, "", withoutShare(location.href));
   if (!url) { toast("What was shared has no web address in it, so there is nothing to import.", { error: true }); return; }
   if (!ready) { toast("Choose the language you're learning first, then share the page to Tamkeen again.", { error: true }); return; }
+  if (feature("reel_share") && /(^|\.)instagram\.com$/i.test(hostOf(url)) && reelCode(url)) { await addSharedReel(reelCode(url)); return; }
   await importAddress(url);
+}
+
+const hostOf = (url) => { try { return new URL(url).hostname; } catch { return ""; } };
+
+/** A reel shared from the Instagram app (prototype reel_share): the Reels page opens and adds it at once, with its progress
+ *  bar there. If nothing on this device can write a reel's words down yet, the Reels page says how to set that up. */
+async function addSharedReel(code) {
+  try { await api("/reels/saved/send", { method: "POST", body: { codes: [code] } }); }
+  catch (e) { toast(e.message || "Couldn't add that reel.", { error: true, timeout: 9000 }); }
+  location.hash = "#/reels";
 }
 
 /** The round teal import button for the "Read the web" page. `input` is the page's address box:

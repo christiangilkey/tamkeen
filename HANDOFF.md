@@ -1327,6 +1327,38 @@ With it on, the phone transcribes by itself at once instead of asking the comput
   address, used when the library has no reel yet) is also unseen.
 - Tests: 193 pytest (`tests/test_cloud.py` 19), 218 JS (`stt.test.mjs` 19, `instagram-phone.test.mjs` 8).
 
+### Adding a reel can't get stuck: steps, a bar, time limits, Cancel (2026-12-04, "reels-phone" side chat)
+The owner, on the web app on his Android phone: a pasted reel link sat on "Reel 1 of the 1 you ticked: listening… (0 added,
+0 skipped so far)" with no progress bar. **Found:** the network side works (reproduced in the web build at localhost:8791,
+the go-between's test address, against the real Instagram: embed page 0.2-0.9 s, the 3-5 MB video 0.4 s, base model writing
+a 19 s reel in 8 s). What made it look stuck: from "listening…" to the end nothing said anything, and the only limit was 7
+minutes for the whole reel, then 20 s, then a second round of up to 7 more minutes (and timers stop while the phone sleeps).
+His screenshot shows "listening…", not "Writing it down on this device…", so his run was before the writing (reading the
+reel, the download, reading its sound on Android Chrome) or on the cloud route. **Not reproduced on a real phone**; which of
+those it was needs his phone (it doesn't depend on Instagram itself: the same reels load fine here).
+- `mobile/src/js/reels-phone.js`: each step says what it is doing (`step()`: "Adding the reel: downloading the video…",
+  "getting the listening model ready… 40%", "writing it down on this device… · about 1 min left", "sending it to Groq to write
+  down…") and sets `status.bar` (0-100) and `status.left`. Limits: Instagram 45 s, each download 75 s (3 tries), reading the
+  sound 60 s, starting the model 3 min, writing it down `writingLimit` (4 × the estimate + 1 min, 2-15 min; the estimate is
+  this device's measured `localSpeed()`, else `GUESSED_SPEED` per size), the provider 3 min; `REEL_SECONDS` (15 min) is only
+  the last net. On a time limit or Stop, `stopLocal()` (new in `web/js/localstt.js`) ends the busy worker. A time limit on the
+  device, a provider that didn't answer, and reels the web can't have are not tried again in the second round (`canRetry`).
+  One reel (a pasted link, or one ticked) ends with "Added (N words): it's in your reels below." or "Couldn't add the reel:
+  <why>." (state `error`, red). The log's "@?" for a pasted link is gone (the reel as Instagram described it is used).
+- `web/js/pages/reels.js`: `reelBar(st)` under the line (web card and the phone's saves card); in the web card Cancel takes
+  Add's place while busy and there is no per-reel log. Every "not available" message names **This device** and **A cloud
+  provider** and links to Settings → Listening & transcripts (`NOT_SET_UP` in reels-phone.js; fixes.js `cloudoff` matches it).
+- **Web app and Instagram saves:** a website can't read another site's signed-in pages, so the web app can't list someone's
+  saves (only Instagram's own pages can, as the phone app's reel window does); the go-between server must not hold anyone's
+  Instagram sign-in. Workaround in the web app: Share → Copy link in Instagram, paste. **Prototype `reel_share`**
+  (`mobile/src/js/web-import.js`): with the web app installed on Android (Chrome → Install app; the manifest's share_target
+  already existed), Share → Tamkeen on a reel in the Instagram app opens the Reels page and adds it at once. iPhones don't offer
+  web apps in Share. The Android app has no share target (no SEND intent filter): that would need Java and a new APK.
+- Checked in the web build in headless Edge at 390 px with the real Instagram and go-between: on-device (base) at 6× and 20×
+  slower CPU, a reel Instagram doesn't show publicly, the cloud route with a stand-in provider (answering; never answering +
+  Cancel; never answering with the limit cut to 10 s), nothing set up (web and phone builds: the link opens the three choices),
+  and the share prototype. Tests: `tests/js/reels-progress.test.mjs`.
+
 ### Vocab reviewer: FSRS flashcards on the Vocab page (2026-10-12, "Spaced Repetition System (fork)" chat; in the worktree `../tamkeen-anki-export` on branch `anki-export`, NOT committed, NOT in main)
 The owner's request: a reviewer inside the Vocab section, using FSRS, with only two answers ("Remembered" /
 "Not remembered"); front = the English word with the English sentence under it; back = the word as the Vocab

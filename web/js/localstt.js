@@ -124,6 +124,12 @@ function workerLost(message) {
   worker = null; ready = ""; readying = null;
 }
 
+/** Is tier `tier` loaded and ready in the worker now (so using it needs no waiting)? */
+export const localLoaded = (tier = localTier()) => !!tier && ready === tier;
+/** Stop what the model is doing now (Stop pressed, or a time limit passed): the work waiting on it fails with `message`
+ * and the busy worker is ended, so a slow phone isn't kept busy in the background. The next use starts it afresh. */
+export function stopLocal(message = "Stopped.") { if (worker) workerLost(message); }
+
 function talk() {
   if (worker) return worker;
   worker = new Worker(new URL("./localstt-worker.js", import.meta.url), { type: "module" });
