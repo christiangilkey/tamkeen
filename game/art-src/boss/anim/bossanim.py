@@ -17,6 +17,9 @@ spec.json:
     ["clr", x, y, w, h]                 clear the rectangle
     ["rows", "y x pixels; ..."]         hand-drawn rows: from column x, one letter a pixel; '.' leaves it, '_' clears it
     ["under", "y x pixels; ..."]        the same, but only where the frame is still see-through (a part behind)
+    ["lift", "name", x, y, w, h]        cut a part out and hold it (several rectangles may share a name)
+    ["drop", "name", dx, dy]            paste the held part dx,dy away, over what is there (see-through left out);
+                                        lift every part first, then drop them back to front
   "cp", "rows" and "under" are drawn in Aseprite with draw_pixels, never moved.
 
 usage: python bossanim.py spec.json            frame plans, strips, GIF, lint
@@ -67,16 +70,33 @@ def rows(g, text, under=False):
         y, x, px = line.split(None, 2)
         y, x = int(y), int(x)
         for i, c in enumerate(px):
-            if c == "." or not (0 <= x + i < len(g[0])):
+            if c == "." or not (0 <= x + i < len(g[0])) or not (0 <= y < len(g)):
                 continue
             if under and g[y][x + i] != ".":
                 continue
             g[y][x + i] = "." if c == "_" else c
 
 
+PARTS = {}
+
+
 def apply(g, ops, sets, log=None, base=None):
     for op in ops:
         k = op[0]
+        if k == "lift":
+            _n, x, y, w, h = op[1:]
+            held = PARTS.setdefault(_n, [])
+            for yy in range(y, y + h):
+                for xx in range(x, x + w):
+                    if g[yy][xx] != ".":
+                        held.append((xx, yy, g[yy][xx])); g[yy][xx] = "."
+            continue
+        if k == "drop":
+            _n, dx, dy = op[1:]
+            for xx, yy, c in PARTS.pop(_n):
+                if 0 <= xx + dx < len(g[0]) and 0 <= yy + dy < len(g):
+                    g[yy + dy][xx + dx] = c
+            continue
         if k == "use":
             apply(g, sets[op[1]], sets, log, base); continue
         if k == "cp":
@@ -158,6 +178,7 @@ def main():
         for i, ops in enumerate(frames):
             g = [r[:] for r in base]
             log = []
+            PARTS.clear()
             apply(g, ops, sets, log, base)
             p = os.path.join(out, f"{name}_{i}.txt")
             write_plan(p, pal, g)
