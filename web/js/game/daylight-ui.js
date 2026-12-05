@@ -5,8 +5,15 @@
 import { NIGHT_DARK, NIGHT_RGB, RAIN_SHADE, SKY, relightPixels } from "./daylight.js";
 import { halos } from "./lighting-ui.js";
 
-/** The browser's "reduce motion": then the rain hangs still instead of falling. */
-export const calm = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+/** The browser's "reduce motion": then the rain hangs still instead of falling. Asked by every scene on every frame
+ * (60 times a frame in a battle): the browser's answer object is kept and read, as it changes with the setting, rather
+ * than asked for anew each time (a new object and a fresh look at the page's media each call). */
+let calmAsk = null, calmList = null;
+export const calm = () => {
+  if (typeof matchMedia !== "function") return false;
+  if (calmAsk !== matchMedia) { calmAsk = matchMedia; calmList = matchMedia("(prefers-reduced-motion: reduce)"); }
+  return !!(calmList && calmList.matches);
+};
 
 /** The night's shade over a rectangle, at strength `dark` (daylight.js darkAt). */
 export function nightShade(ctx, x, y, w, h, dark) {

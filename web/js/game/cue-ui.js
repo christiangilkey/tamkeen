@@ -12,7 +12,13 @@ import { highlightOn, padChoices, padInUse } from "../gamepad.js";
 const PULSE_MS = 600;  // one pulse
 const PULSES = 3;
 const seen = new Map(); // offer key -> when its ring first showed (performance.now())
-const still = () => { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch { return false; } };
+let stillAsk = null, stillList = null; // (asked every frame: the browser's answer object kept, as daylight-ui.js calm)
+const still = () => {
+  try {
+    if (stillAsk !== matchMedia) { stillAsk = matchMedia; stillList = matchMedia("(prefers-reduced-motion: reduce)"); }
+    return !!stillList.matches;
+  } catch { return false; }
+};
 
 /** How strong a ring is now, 0.55..1: three pulses from when it first showed, then steady. */
 function strength(key, now) {

@@ -1450,9 +1450,12 @@ export function runLiveBattle(setup, vocab) {
         box.append(line);
       }
     }
+    // (written only when it changes: set every frame, even to the same, it made the browser lay the page out anew
+    // each frame, 30-55 times a second in a battle)
     const combo = $(".lb-combo");
-    combo.hidden = !v.combo;
-    if (v.combo) combo.textContent = `×${COMBO[Math.min(COMBO.length - 1, v.combo)]}`;
+    if (combo.hidden !== !v.combo) combo.hidden = !v.combo;
+    const comboText = v.combo ? `×${COMBO[Math.min(COMBO.length - 1, v.combo)]}` : "";
+    if (v.combo && combo.textContent !== comboText) combo.textContent = comboText;
     const cards = $(".lb-hints"); // the hint cards picked up this battle
     if (cards.dataset.n !== String(v.hints)) {
       cards.dataset.n = String(v.hints);
