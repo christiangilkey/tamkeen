@@ -124,8 +124,10 @@ test("the Library's Web page button opens the one screen on every version", () =
   assert.match(sheet, /page: "#\/sites"/, "straight to the screen, no small sheet in between");
   assert.match(sheet, /podcast: "#\/discover"/, "Podcast opens Trending, loading at once");
   assert.doesNotMatch(sheet, /Open Web Browser|Popular websites|pageStep/);
-  assert.match(read("web/js/app.js"), /\[\/\^sites\$\/, websites,/, "the computer has the screen");
-  assert.match(read("mobile/src/js/app.js"), /\[\/\^sites\$\/, webSites,/, "the phones and the web app have it");
+  assert.match(read("web/js/app.js"), /\[\/\^sites\$\/, "websites",/, "the computer has the screen");
+  assert.match(read("web/js/app.js"), /websites: lazy\(\(\) => import\("\.\/pages\/websites\.js"\)\)/, "(fetched when first opened)");
+  assert.match(read("mobile/src/js/app.js"), /\[\/\^sites\$\/, "sites",/, "the phones and the web app have it");
+  assert.match(read("mobile/src/js/app.js"), /sites: lazy\(\(\) => import\("\.\/web-sites\.js"\)\)/, "(fetched when first opened)");
   assert.match(read("mobile/src/js/web-sites.js"), /renderSites\(view\)/, "the phones show the shared screen as it is");
   const screen = read("web/js/pages/websites.js");
   const at = (s) => { const i = screen.indexOf(s); assert.ok(i > 0, s); return i; };

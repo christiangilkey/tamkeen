@@ -1,21 +1,12 @@
 // Phone app shell. Same exports as the desktop's web/js/app.js, so the shared screens
 // (library, player, vocab, search) import from "../app.js" and work unchanged.
 
-import * as home from "./pages/home.js";
 import { AUDIBLE_MESSAGE, AUDIO_TYPES, isAudibleFile } from "./audiobooks.js";
-import * as library from "./pages/library.js";
-import * as player from "./pages/player.js";
-import * as vocab from "./pages/vocab.js";
-import * as search from "./pages/search.js";
-import * as settingsPage from "./pages/settings.js";
-import * as welcome from "./pages/welcome.js";
-import * as friends from "./pages/friends.js";
-import * as chat from "./pages/chat.js";
-import * as discover from "./pages/discover.js";
-import * as reels from "./pages/reels.js";
-import * as books from "./pages/books.js";
-import * as webYouTube from "./web-youtube.js";
-import * as webSites from "./web-sites.js";
+// (The pages are fetched when first opened: PAGES, under "router". These three change things the moment they load,
+// so they still load at the start: the Class tab shown or hidden, and the fishing spots' and fish's new names.)
+import "./dliclass.js";
+import "./game/boat.js";
+import "./game/pondscenes.js";
 import { webReelSurface } from "./web-reels.js";
 import { mountInstallButton } from "./web-install.js";
 import { startBadge } from "./social.js";
@@ -1338,25 +1329,61 @@ export function hideMenu() { document.getElementById("ctxmenu").hidden = true; }
 document.addEventListener("pointerdown", (e) => { if (!e.target.closest("#ctxmenu")) hideMenu(); }, true);
 
 // ---------- router ----------
+// Each page, with everything it uses, is fetched the first time it is opened. Importing them all up front made
+// the web app's first screen wait for 460 files (the whole game too) even to show the welcome page; now it waits
+// for well under half of them. A few seconds after the first page is up the others are fetched quietly
+// (warmPages), so opening another tab later is as quick as before. A fetch that fails is tried again the next
+// time the page is opened.
+const lazy = (load) => { let p = null; return () => (p ||= load().catch((e) => { p = null; throw e; })); };
+const PAGES = {
+  home: lazy(() => import("./pages/home.js")),
+  library: lazy(() => import("./pages/library.js")),
+  player: lazy(() => import("./pages/player.js")),
+  vocab: lazy(() => import("./pages/vocab.js")),
+  search: lazy(() => import("./pages/search.js")),
+  settings: lazy(() => import("./pages/settings.js")),
+  welcome: lazy(() => import("./pages/welcome.js")),
+  friends: lazy(() => import("./pages/friends.js")),
+  chat: lazy(() => import("./pages/chat.js")),
+  discover: lazy(() => import("./pages/discover.js")),
+  reels: lazy(() => import("./pages/reels.js")),
+  books: lazy(() => import("./pages/books.js")),
+  youtube: lazy(() => import("./web-youtube.js")),
+  sites: lazy(() => import("./web-sites.js")),
+};
 const routes = [
-  [/^$/, home, () => ({})],
-  [/^library$/, library, () => ({})],
-  [/^feed\/(\w+)$/, library, (m) => ({ feedId: m[1] })],
-  [/^discover$/, discover, () => ({})],
-  [/^reels$/, reels, () => ({})],
-  [/^reels\/play$/, reels, () => ({ play: true })],
-  [/^books$/, books, () => ({})],
-  [/^youtube$/, webYouTube, () => ({})], // the web app's YouTube page (the apps use their own browser)
-  [/^sites$/, webSites, () => ({})], // the Library's Web page screen (paste an address, saved sites, news), every version
-  [/^episode\/(\w+)$/, player, (m) => ({ id: m[1] })],
-  [/^vocab$/, vocab, () => ({})],
-  [/^search$/, search, () => ({})],
-  [/^settings$/, settingsPage, () => ({})],
-  [/^welcome$/, welcome, () => ({})],
-  [/^friends$/, friends, () => ({})],
-  [/^class$/, friends, () => ({ tab: "class" })], // DLI students and teachers: the Class part of Friends (pages/friends.js; the old address still works)
-  [/^chat\/([\w-]+)$/, chat, (m) => ({ friendId: m[1] })],
+  [/^$/, "home", () => ({})],
+  [/^library$/, "library", () => ({})],
+  [/^feed\/(\w+)$/, "library", (m) => ({ feedId: m[1] })],
+  [/^discover$/, "discover", () => ({})],
+  [/^reels$/, "reels", () => ({})],
+  [/^reels\/play$/, "reels", () => ({ play: true })],
+  [/^books$/, "books", () => ({})],
+  [/^youtube$/, "youtube", () => ({})], // the web app's YouTube page (the apps use their own browser)
+  [/^sites$/, "sites", () => ({})], // the Library's Web page screen (paste an address, saved sites, news), every version
+  [/^episode\/(\w+)$/, "player", (m) => ({ id: m[1] })],
+  [/^vocab$/, "vocab", () => ({})],
+  [/^search$/, "search", () => ({})],
+  [/^settings$/, "settings", () => ({})],
+  [/^welcome$/, "welcome", () => ({})],
+  [/^friends$/, "friends", () => ({})],
+  [/^class$/, "friends", () => ({ tab: "class" })], // DLI students and teachers: the Class part of Friends (pages/friends.js; the old address still works)
+  [/^chat\/([\w-]+)$/, "chat", (m) => ({ friendId: m[1] })],
 ];
+// The tab lit for each page.
+const NAV = { home: "home", library: "library", discover: "library", reels: "library", youtube: "library", sites: "library", books: "library",
+  vocab: "vocab", search: "search", settings: "settings", friends: "friends", chat: "friends" };
+
+let warmed = false;
+function warmPages() {
+  if (warmed) return;
+  warmed = true;
+  const idle = (fn) => (typeof requestIdleCallback === "function" ? requestIdleCallback(fn, { timeout: 5000 }) : setTimeout(fn, 0));
+  setTimeout(() => idle(async () => {
+    for (const load of Object.values(PAGES)) { try { await load(); } catch { /* fetched again when it is opened */ } }
+  }), 4000);
+}
+
 let cleanup = null;
 let routeTurn = 0; // counts page changes, so a page that finishes loading late knows it was left
 
@@ -1370,19 +1397,21 @@ async function route() {
   view.scrollTop = 0;
   let hit = routes.find(([re]) => re.test(path));
   if (!hit) { location.hash = "#/"; return; }
-  const [re, mod, params] = hit;
-  const key = mod === home ? "home" : mod === library || mod === discover || mod === reels || mod === webYouTube || mod === webSites || mod === books ? "library" : mod === vocab ? "vocab" : mod === search ? "search"
-    : mod === settingsPage ? "settings" : mod === friends || mod === chat ? "friends" : "";
+  const [re, page, params] = hit;
+  const key = NAV[page] || "";
   document.querySelectorAll("[data-nav]").forEach((a) => a.classList.toggle("active", a.dataset.nav === key));
   applyTabNames(); // (Home → Games, Library → Content with the prototype "games_content": tabnames.js)
-  document.body.classList.toggle("in-player", mod === player || mod === chat || (mod === reels && path.startsWith("reels/play")));
+  document.body.classList.toggle("in-player", page === "player" || page === "chat" || (page === "reels" && path.startsWith("reels/play")));
   // The tab highlight and swipe animation move as soon as the section changes, not after its data loads.
   window.dispatchEvent(new Event("routed"));
   const turn = ++routeTurn;
   try {
+    const mod = await PAGES[page]();
+    if (turn !== routeTurn) return; // left while its files were arriving
     const undo = (await mod.render(view, { ...params(path.match(re)), query: new URLSearchParams(qs || "") })) || null;
     if (turn !== routeTurn) { if (undo) undo(); return; } // left while it was loading: tidy it away
     cleanup = undo;
+    warmPages();
   } catch (e) {
     console.error(e);
     if (turn !== routeTurn) return; // a page that was already left: its failure isn't this page's

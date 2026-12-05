@@ -364,7 +364,7 @@ test("the Class tab (v15): what arrives is checked, and the file keeps the rules
   assert.ok(build.includes('"js/pages/class.js"'));
   for (const shell of ["../../web/js/app.js", "../../mobile/src/js/app.js"]) {
     // Class is a part of the Friends page (the owner, 2026-11-25), and its old address opens Friends on it.
-    assert.ok(readFileSync(new URL(shell, import.meta.url), "utf8").includes('[/^class$/, friends, () => ({ tab: "class" })]'), `${shell}: #/class opens Friends on Class`);
+    assert.ok(readFileSync(new URL(shell, import.meta.url), "utf8").includes('[/^class$/, "friends", () => ({ tab: "class" })]'), `${shell}: #/class opens Friends on Class`);
   }
   for (const page of ["../../web/index.html", "../../mobile/src/index.html"]) {
     assert.ok(!/data-nav="class"/.test(readFileSync(new URL(page, import.meta.url), "utf8")), `${page}: Class is no tab of its own in the app's bar`);

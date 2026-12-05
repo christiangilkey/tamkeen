@@ -1,19 +1,10 @@
 // App shell: API client, live events (SSE), router, toasts, theme, downloads.
 
-import * as home from "./pages/home.js";
-import * as library from "./pages/library.js";
-import * as player from "./pages/player.js";
-import * as vocab from "./pages/vocab.js";
-import * as search from "./pages/search.js";
-import * as settings from "./pages/settings.js";
-import * as about from "./pages/about.js";
-import * as welcome from "./pages/welcome.js";
-import * as friends from "./pages/friends.js";
-import * as chat from "./pages/chat.js";
-import * as discover from "./pages/discover.js";
-import * as websites from "./pages/websites.js";
-import * as reels from "./pages/reels.js";
-import * as books from "./pages/books.js";
+// (The pages are fetched when first opened: PAGES, under "router". These three change things the moment they load,
+// so they still load at the start: the Class tab shown or hidden, and the fishing spots' and fish's new names.)
+import "./dliclass.js";
+import "./game/boat.js";
+import "./game/pondscenes.js";
 import { startBadge } from "./social.js";
 import { mountLanguageSwitch, withLearningList } from "./components/langswitch.js";
 import { showUpdateNotice } from "./updatenotice.js";
@@ -597,26 +588,61 @@ export async function saveSettings(values) {
 }
 
 // ---------- router ----------
+// Each page, with everything it uses, is fetched the first time it is opened. Importing all fourteen up front
+// made the web app's first screen wait for 426 files (the whole game too, 3.6 MB) even to show the welcome page;
+// now it waits for about a quarter of them. A few seconds after the first page is up the others are fetched
+// quietly (warmPages), so opening another tab later is as quick as before. A fetch that fails is tried again
+// the next time the page is opened.
+const lazy = (load) => { let p = null; return () => (p ||= load().catch((e) => { p = null; throw e; })); };
+const PAGES = {
+  home: lazy(() => import("./pages/home.js")),
+  library: lazy(() => import("./pages/library.js")),
+  player: lazy(() => import("./pages/player.js")),
+  vocab: lazy(() => import("./pages/vocab.js")),
+  search: lazy(() => import("./pages/search.js")),
+  settings: lazy(() => import("./pages/settings.js")),
+  about: lazy(() => import("./pages/about.js")),
+  welcome: lazy(() => import("./pages/welcome.js")),
+  friends: lazy(() => import("./pages/friends.js")),
+  chat: lazy(() => import("./pages/chat.js")),
+  discover: lazy(() => import("./pages/discover.js")),
+  websites: lazy(() => import("./pages/websites.js")),
+  reels: lazy(() => import("./pages/reels.js")),
+  books: lazy(() => import("./pages/books.js")),
+};
 const routes = [
-  [/^$/, home, () => ({})],
-  [/^library$/, library, () => ({})],
-  [/^feed\/(\d+)$/, library, (m) => ({ feedId: Number(m[1]) })],
-  [/^discover$/, discover, () => ({})],
-  [/^sites$/, websites, () => ({})], // the Library's Web page screen (paste an address, saved sites, news)
-  [/^reels$/, reels, () => ({})],
-  [/^reels\/play$/, reels, () => ({ play: true })],
-  [/^books$/, books, () => ({})],
-  [/^episode\/(\d+)$/, player, (m) => ({ id: Number(m[1]) })],
-  [/^vocab$/, vocab, () => ({})],
-  [/^search$/, search, () => ({})],
-  [/^settings$/, settings, () => ({})],
-  [/^about$/, about, () => ({})],
-  [/^friends$/, friends, () => ({})],
-  [/^class$/, friends, () => ({ tab: "class" })], // DLI students and teachers: the Class part of Friends (pages/friends.js; the old address still works)
-  [/^chat\/([\w-]+)$/, chat, (m) => ({ friendId: m[1] })],
-  [/^welcome$/, welcome, () => ({ step: "welcome" })],
-  [/^setup$/, welcome, () => ({ step: "setup" })],
+  [/^$/, "home", () => ({})],
+  [/^library$/, "library", () => ({})],
+  [/^feed\/(\d+)$/, "library", (m) => ({ feedId: Number(m[1]) })],
+  [/^discover$/, "discover", () => ({})],
+  [/^sites$/, "websites", () => ({})], // the Library's Web page screen (paste an address, saved sites, news)
+  [/^reels$/, "reels", () => ({})],
+  [/^reels\/play$/, "reels", () => ({ play: true })],
+  [/^books$/, "books", () => ({})],
+  [/^episode\/(\d+)$/, "player", (m) => ({ id: Number(m[1]) })],
+  [/^vocab$/, "vocab", () => ({})],
+  [/^search$/, "search", () => ({})],
+  [/^settings$/, "settings", () => ({})],
+  [/^about$/, "about", () => ({})],
+  [/^friends$/, "friends", () => ({})],
+  [/^class$/, "friends", () => ({ tab: "class" })], // DLI students and teachers: the Class part of Friends (pages/friends.js; the old address still works)
+  [/^chat\/([\w-]+)$/, "chat", (m) => ({ friendId: m[1] })],
+  [/^welcome$/, "welcome", () => ({ step: "welcome" })],
+  [/^setup$/, "welcome", () => ({ step: "setup" })],
 ];
+// The tab lit for each page.
+const NAV = { home: "home", library: "library", discover: "library", websites: "library", reels: "library", books: "library",
+  vocab: "vocab", settings: "settings", about: "about", friends: "friends", chat: "friends" };
+
+let warmed = false;
+function warmPages() {
+  if (warmed || EMBED) return;
+  warmed = true;
+  const idle = (fn) => (typeof requestIdleCallback === "function" ? requestIdleCallback(fn, { timeout: 5000 }) : setTimeout(fn, 0));
+  setTimeout(() => idle(async () => {
+    for (const load of Object.values(PAGES)) { try { await load(); } catch { /* fetched again when it is opened */ } }
+  }), 4000);
+}
 
 let cleanup = null;
 let routeTurn = 0; // counts page changes, so a page that finishes loading late knows it was left
@@ -634,29 +660,31 @@ async function route() {
   hideMenu();
   const view = document.getElementById("view");
   let match = null;
-  for (const [re, mod, params] of routes) {
+  for (const [re, key, params] of routes) {
     const m = path.match(re);
-    if (m) { match = [mod, { ...params(m), query }]; break; }
+    if (m) { match = [key, { ...params(m), query }]; break; }
   }
   if (!match) { view.innerHTML = ""; location.hash = "#/"; return; }
-  const [mod, params] = match;
+  const [key, params] = match;
   // Moving around inside the Library (another kind, podcast or filter): the page on screen stays
   // until the new one has loaded, then the two swap in one go, with the side list where it was
   // scrolled to. Emptying the page first showed it half built for a moment, then jumping.
-  const inPlace = mod === library && !!view.querySelector(":scope > .library");
+  const inPlace = key === "library" && !!view.querySelector(":scope > .library");
   const target = inPlace ? document.createElement("div") : view;
   if (!inPlace) {
     view.innerHTML = "";
     view.scrollTop = 0;
   }
-  const navKey = mod === home ? "home" : mod === library || mod === discover || mod === websites || mod === reels || mod === books ? "library" : mod === vocab ? "vocab" : mod === settings ? "settings"
-    : mod === about ? "about" : mod === friends || mod === chat ? "friends" : "";
+  const navKey = NAV[key] || "";
   document.querySelectorAll("[data-nav]").forEach((a) => a.classList.toggle("active", a.dataset.nav === navKey));
   applyTabNames(); // (Home → Games, Library → Content with the prototype "games_content": tabnames.js)
   const turn = ++routeTurn;
   try {
+    const mod = await PAGES[key]();
+    if (turn !== routeTurn) return; // left while its files were arriving
     const undo = (await mod.render(target, params)) || null;
     if (turn !== routeTurn) { if (undo) undo(); return; } // left while it was loading: tidy it away
+    warmPages();
     if (inPlace) {
       const sideTop = view.querySelector(".sidebar")?.scrollTop || 0;
       view.replaceChildren(...target.childNodes);
