@@ -77,6 +77,22 @@ function askSignIn(host, counter, { retry, skip }) {
   gone.observe(counter, { childList: true, characterData: true, subtree: true });
 }
 
+/** Shown in the same place when the web app couldn't reach Instagram (or the go-between server) for this reel just then:
+ * the reel itself is fine, so it is neither skipped nor called broken (web-reels.js "unreachable"). Goes away as above. */
+function askAgain(host, counter, { why, retry, skip }) {
+  host.querySelector("#reel-signin")?.remove();
+  const box = h(`<div class="reel-signin" id="reel-signin" role="status">
+    <p><strong>Couldn't load this reel just now.</strong></p>
+    <p class="small muted"></p>
+    <div class="row"><button type="button" class="primary" data-a="retry">Try again</button>${skip ? `<button type="button" class="ghost" data-a="skip">Next reel</button>` : ""}</div>
+  </div>`);
+  box.querySelector(".muted").textContent = `${why ? `${why[0].toUpperCase()}${why.slice(1)}. ` : "Check your connection. "}The reel itself is fine.`;
+  box.querySelector('[data-a="retry"]').onclick = retry;
+  if (skip) box.querySelector('[data-a="skip"]').onclick = skip;
+  host.prepend(box);
+  const gone = new MutationObserver(() => { box.remove(); gone.disconnect(); });
+  gone.observe(counter, { childList: true, characterData: true, subtree: true });
+}
 
 /** The reels in the library, oldest first (the order they were found in). */
 async function loadReels() {
@@ -996,6 +1012,11 @@ async function renderPlayer(view, { query }) {
       askSignIn($("#reel-pop"), $("#reel-n"), { retry: () => show(index), skip: reels.length > 1 ? () => show(index + 1) : null });
       return;
     }
+    if (s.error === "unreachable" && !skipping) { // Instagram couldn't be reached just then: not the reel's fault
+      skipping = true;
+      askAgain($("#reel-pop"), $("#reel-n"), { why: s.why, retry: () => show(index), skip: reels.length > 1 ? () => show(index + 1) : null });
+      return;
+    }
     if (s.error === "novideo" && !skipping) {
       skipping = true;
       if (reelAddress(ep) === embedUrl(ep)) { // no video on its embed page: its ordinary page may still play it
@@ -1008,7 +1029,8 @@ async function renderPlayer(view, { query }) {
       // that hasn't failed too.
       failsInRow++;
       if (reels.length > 1 && failsInRow < reels.length) {
-        toast("Instagram won't play that reel any more (removed, private or age-restricted). Skipping it.");
+        // (Said once for a run of them: the same message again for each reel skipped kept it on screen.)
+        if (failsInRow === 1) toast("Instagram won't play that reel any more (removed, private or age-restricted). Skipping it.");
         show(index + 1);
       } else {
         toast(reels.length > 1 ? "Instagram won't play any of these reels right now." : "Instagram won't play this reel any more: it may have been removed, made private or be age-restricted.",

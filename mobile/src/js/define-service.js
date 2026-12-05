@@ -36,8 +36,16 @@ export async function transport(req) {
   // In the web app the provider is called straight from the page with the learner's own key;
   // Anthropic asks pages to say so explicitly.
   const headers = isWeb && /anthropic\.com/.test(req.url) ? { ...req.headers, "anthropic-dangerous-direct-browser-access": "true" } : req.headers;
-  const r = await fetch(req.url, { method: "POST", headers, body: JSON.stringify(req.body) });
-  return { status: r.status, text: await r.text() };
+  // (A browser's request has no time limit of its own: one the provider never answers is ended after 5 minutes, as "no
+  // answer". Long jobs, such as a whole transcript, send through here too; a word's popup gives up sooner: wordbubble.js.)
+  const stop = new AbortController();
+  const limit = setTimeout(() => stop.abort(), (req.timeout || 300) * 1000);
+  try {
+    const r = await fetch(req.url, { method: "POST", headers, body: JSON.stringify(req.body), signal: stop.signal });
+    return { status: r.status, text: await r.text() };
+  } finally {
+    clearTimeout(limit);
+  }
 }
 
 /** The learner's key for `provider` ("gemini"…), whichever provider explains words. */

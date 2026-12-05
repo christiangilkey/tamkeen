@@ -1327,6 +1327,27 @@ With it on, the phone transcribes by itself at once instead of asking the comput
   address, used when the library has no reel yet) is also unseen.
 - Tests: 193 pytest (`tests/test_cloud.py` 19), 218 JS (`stt.test.mjs` 19, `instagram-phone.test.mjs` 8).
 
+### Web reel player: a connection blip isn't a broken reel; word popups can't hang (2026-12-04, "reels-phone" side chat)
+The owner, web app, Spanish, reel 28 of 34 playing: "Instagram won't play that reel any more (removed, private or
+age-restricted). Skipping it." on screen at 10:30 and 10:31 (toasts lasted 4 s then, so it was put up again), and a tapped
+word ("oración", "comida") sat on "Looking up…". **Found (reproduced in the web build, scratchpad `scen-player.mjs` /
+`scen-vid.mjs`):** `webReelSurface.start` turned *any* failure to read the reel's page (no connection, the go-between or
+Instagram answering an error) into `error: "novideo"`, and so did any `<video>` error, and the browser reports a video file
+that never connects as `MEDIA_ERR_SRC_NOT_SUPPORTED` ("Format error"), the same as one refused. So a bad minute made the
+player skip reel after reel, each skip putting the same toast up again (`placeToast` restarts a repeated one).
+- `mobile/src/js/web-reels.js`: reading the page has a limit (`PLAYER_INFO_SECONDS`, 20 s); a throw or no answer is
+  `error: "unreachable"` with `why`. On a video error, `fileAnswers()` asks the file's server with a `no-cors` HEAD
+  (10 s): no answer (or a broken download, codes 2/3) loads the reel again once from where it was (`mended`), then
+  "unreachable"; an answer is "novideo" as before. The previous reel's poster is cleared.
+- `web/js/pages/reels.js`: "unreachable" shows `askAgain()` (the sign-in box's look: "Couldn't load this reel just now",
+  Try again, Next reel); not skipped, not counted. The skip toast is said once for a run of broken reels.
+- `web/js/components/wordbubble.js`: `LOOKUP_SECONDS` (45) races `actions.fetch`; then the error view says "No meaning came
+  back within 45 seconds…" with Try again. `mobile/src/js/define-service.js`: the web app's provider request is aborted
+  after 5 minutes (long jobs use it too). **The owner's lookup hang was not reproduced**: Spanish, Dictionary first, with and
+  without the dictionary, at 4× slower CPU, answers came in 0.2-4 s; an AI that never answers now ends at 45 s. If it
+  happens again, the message tells which: a time-out means the dictionary or AI never answered on his phone.
+- Tests: `tests/js/reel-player-errors.test.mjs` (5).
+
 ### Adding a reel can't get stuck: steps, a bar, time limits, Cancel (2026-12-04, "reels-phone" side chat)
 The owner, on the web app on his Android phone: a pasted reel link sat on "Reel 1 of the 1 you ticked: listening… (0 added,
 0 skipped so far)" with no progress bar. **Found:** the network side works (reproduced in the web build at localhost:8791,

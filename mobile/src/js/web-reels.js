@@ -59,15 +59,34 @@ export async function reelInfo(code) {
   return reelFromEmbed(await res.text(), code);
 }
 
+/** Whether the server holding a video file answers at all (whatever it says): a request that can't connect fails. */
+async function fileAnswers(src) {
+  if (navigator.onLine === false) return false;
+  const stop = new AbortController();
+  const limit = setTimeout(() => stop.abort(), 10000);
+  try { await fetch(src, { method: "HEAD", mode: "no-cors", cache: "no-store", signal: stop.signal }); return true; }
+  catch { return false; }
+  finally { clearTimeout(limit); }
+}
+
+/** How long reading a reel's page may take before the player says Instagram couldn't be reached. */
+export const PLAYER_INFO_SECONDS = 20;
+
 /** The reel player for the shared Reels screen (the same calls as the phone's reel window), with
- *  states {ready, t, d, paused, ends, nav, error, page}. */
+ *  states {ready, t, d, paused, ends, nav, error, page, why}. `error` is "novideo" only when Instagram's page
+ *  for the reel has no video (or its video file is refused); "unreachable" when Instagram, or the go-between
+ *  server, couldn't be reached just then (`why` says what happened): that reel is fine, and is tried again, not
+ *  skipped (the owner, 2026-12-04, saw "Instagram won't play that reel any more" while his reels played). */
 export function webReelSurface() {
   const hearers = new Set();
   let video = null;
   let page = "";
   let error = "";
+  let why = "";
   let ends = 0;
   let turn = 0;
+  let address = "";
+  let mended = false; // the video's download broke once on this reel and it was loaded again (see open)
   // "stopAt": pause by itself at the end of a tapped word, watched closely here (the screen hears the time only on
   // the video's own time updates, a few a second). `armed`: the video has been seen before that time since.
   let stopAt = 0;
@@ -87,24 +106,42 @@ export function webReelSurface() {
   }
   const tell = () => {
     const s = { ready: !!video && video.readyState >= 1 && !error, t: video ? video.currentTime : 0, d: video && Number.isFinite(video.duration) ? video.duration : 0,
-                paused: !video || video.paused, ends, nav: "", error, page };
+                paused: !video || video.paused, ends, nav: "", error, page, why };
     for (const fn of hearers) fn(s);
   };
-  async function start(url) {
+  /** Load the reel at `url`; `at` (seconds) carries on from there (a reel whose download broke: see open). */
+  async function start(url, at = 0) {
     const mine = ++turn;
+    if (url !== address) mended = false;
+    address = url;
     page = new URL(url).pathname;
     error = "";
-    ends = 0;
+    why = "";
+    ends = at ? ends : 0;
+    if (!at) video.removeAttribute("poster"); // (the last reel's picture would stay behind a reel that can't load)
     stopWatching();
     video.removeAttribute("src");
     video.load();
     tell();
     let info = null;
-    try { info = await reelInfo(reelCode(url)); } catch { info = null; }
+    let limit = 0;
+    try {
+      const late = new Promise((_, no) => { limit = setTimeout(() => no(new Error("Instagram didn't answer in time")), PLAYER_INFO_SECONDS * 1000); });
+      info = await Promise.race([reelInfo(reelCode(url)), late]);
+    } catch (e) {
+      if (mine !== turn) return;
+      error = "unreachable";
+      why = String((e && e.message) || "Couldn't reach Instagram").replace(/[.]$/, "");
+      tell();
+      return;
+    } finally {
+      clearTimeout(limit);
+    }
     if (mine !== turn) return; // another reel was asked for meanwhile
     if (!info || !info.src) { error = "novideo"; tell(); return; }
     video.poster = info.thumb || "";
     video.src = info.src;
+    if (at) video.addEventListener("loadedmetadata", () => { if (mine === turn) video.currentTime = Math.min(at, video.duration || at); }, { once: true });
     video.play().catch(() => tell()); // a browser may want a tap first: the play button is there
   }
   return {
@@ -116,7 +153,22 @@ export function webReelSurface() {
       video.style.cssText = "position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;display:block";
       video.addEventListener("ended", () => { ends++; tell(); });
       for (const ev of ["timeupdate", "play", "pause", "loadedmetadata", "seeked"]) video.addEventListener(ev, tell);
-      video.addEventListener("error", () => { if (video.getAttribute("src")) { error = "novideo"; tell(); } });
+      // A video that stops: its file refused (Instagram's file server answers, but not with the video) is a reel that can't
+      // play here. A download that breaks, or never connects (which a browser also calls a "format error"), is the
+      // connection: the reel is loaded again once, from where it was, and a second break says Instagram couldn't be reached.
+      let checking = -1;
+      video.addEventListener("error", async () => {
+        if (!video.getAttribute("src") || checking === turn) return; // (a browser may send two for one failure)
+        const mine = checking = turn;
+        const code = video.error ? video.error.code : 0;
+        const at = video.currentTime || 0;
+        const answered = code !== 2 && code !== 3 && await fileAnswers(video.currentSrc || video.getAttribute("src"));
+        if (mine !== turn) return;
+        if (answered) error = "novideo";
+        else if (!mended) { mended = true; start(address, at); return; }
+        else { error = "unreachable"; why = "the video couldn't be downloaded"; }
+        tell();
+      });
       video.onclick = () => (video.paused ? video.play().catch(() => {}) : video.pause());
       el.append(video);
       await start(url);

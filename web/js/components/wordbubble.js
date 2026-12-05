@@ -21,6 +21,9 @@ import { teacherNote } from "../classnotes.js";
 // ----- what happens after a tapped word has played: pause there, or keep playing -----
 // One choice for the whole app, remembered on this device. Pausing is how it has always worked.
 const PAUSE_KEY = "wordPause";
+// A word lookup that hasn't answered by then is given up on, with Try again (load).
+export const LOOKUP_SECONDS = 45;
+const LOOKUP_LATE = `No meaning came back within ${LOOKUP_SECONDS} seconds. Check your connection and tap Try again.`;
 // Wiktionary's short names for parts of speech, in full on the popup's chips (adj: adjective).
 const POS_NAMES = { adj: "adjective", adv: "adverb", name: "proper noun", pron: "pronoun", prep: "preposition", postp: "postposition",
   conj: "conjunction", intj: "interjection", num: "number", det: "determiner", abbrev: "abbreviation", prep_phrase: "prepositional phrase",
@@ -438,8 +441,12 @@ export function createWordBubble(host, actions) {
   async function load(refresh = false) {
     const my = ++token;
     render("loading");
+    let limit = 0;
     try {
-      const d = await actions.fetch(ctx, refresh, { quick });
+      // Never "Looking up…" for ever (the owner, 2026-12-04, in the web app's reel player): a lookup that hasn't answered
+      // within LOOKUP_SECONDS says so, with Try again.
+      const late = new Promise((_, no) => { limit = setTimeout(() => no(new Error(LOOKUP_LATE)), LOOKUP_SECONDS * 1000); });
+      const d = await Promise.race([actions.fetch(ctx, refresh, { quick }), late]);
       if (my !== token) return;
       def = d;
       if (d && d.correction && !ctx.noCorrect && !ctx.phrase) {
@@ -463,6 +470,8 @@ export function createWordBubble(host, actions) {
       if (e && e.message === "NO_KEY") { askDict(); render("nokey"); }
       else if (e && e.message === NO_MEANINGS) render("nomeanings"); // No AI, and this language's dictionary isn't here
       else { lastError = e; askDict(); render("error", e && e.message ? e.message : String(e)); }
+    } finally {
+      clearTimeout(limit);
     }
   }
 
