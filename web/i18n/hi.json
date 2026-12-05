@@ -3368,6 +3368,8 @@
 "A track's sound file couldn't be found on this device.":"किसी ट्रैक की ऑडियो फ़ाइल इस डिवाइस पर नहीं मिली।",
 "“{0}” is over 25 MB, too big to send. Make it smaller (a lower bit rate) and try again.":"“{0}” 25 MB से बड़ी है, भेजने के लिए बहुत बड़ी। इसे छोटा करें (कम बिट रेट) और फिर कोशिश करें।",
 "Couldn't upload “{0}”. {1}":"“{0}” अपलोड नहीं हो सकी। {1}",
+"The lesson's pages are too big to send.":"पाठ के पन्ने भेजने के लिए बहुत बड़े हैं।",
+"Couldn't upload the lesson's pages. {0}":"पाठ के पन्ने अपलोड नहीं हो सके। {0}",
 "Couldn't upload the lesson. {0}":"पाठ अपलोड नहीं हो सका। {0}",
 "Days studied":"पढ़ाई के दिन",
 "Remembered":"याद था",

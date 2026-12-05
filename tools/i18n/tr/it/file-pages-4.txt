@@ -1,0 +1,3 @@
+# A class lesson's pages sent with it (file pages, decision 27A), 2026-12-04
+ee21a925	Le pagine della lezione sono troppo grandi per essere inviate.
+5ee8e811	Non è stato possibile caricare le pagine della lezione. {0}

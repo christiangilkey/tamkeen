@@ -3368,6 +3368,8 @@
 "A track's sound file couldn't be found on this device.":"Le fichier son d'une piste est introuvable sur cet appareil.",
 "“{0}” is over 25 MB, too big to send. Make it smaller (a lower bit rate) and try again.":"« {0} » dépasse 25 MB : trop gros pour être envoyé. Réduisez sa taille (un débit plus bas) et réessayez.",
 "Couldn't upload “{0}”. {1}":"Impossible d'envoyer « {0} ». {1}",
+"The lesson's pages are too big to send.":"Les pages de la leçon sont trop volumineuses pour être envoyées.",
+"Couldn't upload the lesson's pages. {0}":"Impossible d'envoyer les pages de la leçon. {0}",
 "Couldn't upload the lesson. {0}":"Impossible d'envoyer la leçon. {0}",
 "Days studied":"Jours étudiés",
 "Remembered":"Je m'en souviens",

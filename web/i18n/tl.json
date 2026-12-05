@@ -3368,6 +3368,8 @@
 "A track's sound file couldn't be found on this device.":"Hindi makita sa device na ito ang sound file ng isang track.",
 "“{0}” is over 25 MB, too big to send. Make it smaller (a lower bit rate) and try again.":"Higit sa 25 MB ang “{0}”, masyadong malaki para ipadala. Paliitin ito (mas mababang bit rate) at subukan ulit.",
 "Couldn't upload “{0}”. {1}":"Hindi ma-upload ang “{0}”. {1}",
+"The lesson's pages are too big to send.":"Masyadong malaki ang mga pahina ng aralin para ipadala.",
+"Couldn't upload the lesson's pages. {0}":"Hindi na-upload ang mga pahina ng aralin. {0}",
 "Couldn't upload the lesson. {0}":"Hindi ma-upload ang aralin. {0}",
 "Days studied":"Mga araw na nag-aral",
 "Remembered":"Naalala",

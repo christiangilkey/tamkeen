@@ -16850,6 +16850,16 @@
   "f": "web/js/dlilessons.js"
  },
  {
+  "id": "ee21a925",
+  "k": "The lesson's pages are too big to send.",
+  "f": "web/js/dlilessons.js"
+ },
+ {
+  "id": "5ee8e811",
+  "k": "Couldn't upload the lesson's pages. {0}",
+  "f": "web/js/dlilessons.js"
+ },
+ {
   "id": "07e7e94f",
   "k": "Couldn't upload the lesson. {0}",
   "f": "web/js/dlilessons.js"

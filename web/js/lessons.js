@@ -251,7 +251,7 @@ export function respot(rec, blocks, found) {
  *  places on 200 pages, 150 a page. */
 const FIELD_ID = /^\d{1,4}\.\d{1,4}$/;
 const FIELD_KINDS = new Set(["line", "gap", "box", "cell", "tick"]);
-function cleanField(f, page) {
+export function cleanField(f, page) {
   if (!f || typeof f !== "object" || !FIELD_ID.test(String(f.id || "")) || String(f.id).split(".")[0] !== page) return null;
   const c = (v) => Math.round(Math.max(0, Math.min(1000, Number(v) || 0)));
   const x0 = c(f.x0), x1 = c(f.x1), y0 = c(f.y0), y1 = c(f.y1);

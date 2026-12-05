@@ -1,0 +1,3 @@
+# A class lesson's pages sent with it (file pages, decision 27A), 2026-12-04
+ee21a925	수업 페이지가 너무 커서 보낼 수 없습니다.
+5ee8e811	수업 페이지를 업로드하지 못했습니다. {0}

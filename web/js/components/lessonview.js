@@ -399,10 +399,10 @@ export function lessonView(el, recIn, { roles = { teacher: [] }, back, assigned 
     }
     const host = h(`<div class="pv-host"></div>`);
     body.append(host);
-    // The owner's 17B: on the learner's own lesson a place on the page that belongs to one of its questions
-    // (pagelayout.js linkFields) shows and changes that question's answer, the same one the Text view has. A class
-    // lesson keeps its page answers apart, so Hand in sends just what it always has (that is the owner's to decide).
-    const links = own ? linkFields(pages, rec.questions, placed) : new Map();
+    // The owner's 17B: a place on the page that belongs to one of the lesson's questions (pagelayout.js linkFields)
+    // shows and changes that question's answer, the same one the Text view has. On a class lesson too (27A): its pages
+    // came with it from the teacher (pagepack.js), and Hand in sends the answers written on them.
+    const links = linkFields(pages, rec.questions, placed);
     const qOf = new Map(rec.questions.map((q) => [q.id, q]));
     const shown = (l) => {
       const a = rec.answers[l.qid];
@@ -615,7 +615,13 @@ export function lessonView(el, recIn, { roles = { teacher: [] }, back, assigned 
       const dl = await import("../dlilessons.js");
       const { trackFileName } = await import("../lessons.js");
       const keepNames = parts.map((p, n) => (p.kind === "file" && !p.blob ? trackFileName(n + 1, "", p.mime) : "")).filter(Boolean);
-      const out = await dl.sendLesson({ classId: klass.id, rec, blocks, tracks: parts, existing: before ? before.lesson : null, keepFiles: keepNames,
+      // (the lesson's pages go with it, with the places to answer as they stand here: the owner's 27A)
+      let sheets = [];
+      if (feature("file_pages")) {
+        const kept = await import("../pagestore.js").then((m) => m.readPages(rec.id)).catch(() => null);
+        if (kept) sheets = await (await import("../pagepack.js")).packPages(kept, (rec.sheet && rec.sheet.f) || {});
+      }
+      const out = await dl.sendLesson({ classId: klass.id, rec, blocks, tracks: parts, existing: before ? before.lesson : null, keepFiles: keepNames, pages: sheets,
         onStep: (s) => { say.textContent = s.done < s.of ? t("Uploading {0}…", s.name || "") : t("Done."); bar.firstElementChild.style.width = `${Math.round(100 * s.done / Math.max(1, s.of))}%`; } });
       const entry = { lesson: out.lesson, cls: klass.id, class_name: klass.name, version: out.version, at: Date.now() / 1000, tracks: rec.tracks.map((x) => x.uid) };
       rec = await saveLesson({ ...rec, sent: [...rec.sent.filter((x) => x.lesson !== out.lesson), entry] });

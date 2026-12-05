@@ -3368,6 +3368,8 @@
 "A track's sound file couldn't be found on this device.":"No s'ha trobat en aquest dispositiu el fitxer de so d'una pista.",
 "“{0}” is over 25 MB, too big to send. Make it smaller (a lower bit rate) and try again.":"«{0}» fa més de 25 MB, massa gran per enviar. Fes-lo més petit (amb una taxa de bits més baixa) i torna-ho a provar.",
 "Couldn't upload “{0}”. {1}":"No s'ha pogut pujar «{0}». {1}",
+"The lesson's pages are too big to send.":"Les pàgines de la lliçó són massa grans per enviar-les.",
+"Couldn't upload the lesson's pages. {0}":"No s'han pogut pujar les pàgines de la lliçó. {0}",
 "Couldn't upload the lesson. {0}":"No s'ha pogut pujar la lliçó. {0}",
 "Days studied":"Dies estudiats",
 "Remembered":"Recordada",

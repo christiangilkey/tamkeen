@@ -3368,6 +3368,8 @@
 "A track's sound file couldn't be found on this device.":"تعذّر العثور على الملف الصوتي لأحد المقاطع على هذا الجهاز.",
 "“{0}” is over 25 MB, too big to send. Make it smaller (a lower bit rate) and try again.":"«{0}» أكبر من 25 MB، وهذا أكبر من أن يُرسَل. صغّره (بمعدّل بت أقل) وحاول مجددًا.",
 "Couldn't upload “{0}”. {1}":"تعذّر رفع «{0}». {1}",
+"The lesson's pages are too big to send.":"صفحات الدرس أكبر من أن تُرسل.",
+"Couldn't upload the lesson's pages. {0}":"تعذّر رفع صفحات الدرس. {0}",
 "Couldn't upload the lesson. {0}":"تعذّر رفع الدرس. {0}",
 "Days studied":"أيام الدراسة",
 "Remembered":"تذكّرتها",

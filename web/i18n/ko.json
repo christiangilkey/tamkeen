@@ -3368,6 +3368,8 @@
 "A track's sound file couldn't be found on this device.":"이 기기에서 트랙의 소리 파일을 찾지 못했어요.",
 "“{0}” is over 25 MB, too big to send. Make it smaller (a lower bit rate) and try again.":"“{0}”은(는) 25 MB가 넘어서 보내기에 너무 커요. 더 작게(낮은 비트레이트로) 만든 다음 다시 해 보세요.",
 "Couldn't upload “{0}”. {1}":"“{0}”을(를) 올리지 못했어요. {1}",
+"The lesson's pages are too big to send.":"수업 페이지가 너무 커서 보낼 수 없습니다.",
+"Couldn't upload the lesson's pages. {0}":"수업 페이지를 업로드하지 못했습니다. {0}",
 "Couldn't upload the lesson. {0}":"레슨을 올리지 못했어요. {0}",
 "Days studied":"공부한 날",
 "Remembered":"기억함",

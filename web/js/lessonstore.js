@@ -6,7 +6,7 @@ import { api, audioUrl, saveSettings, state, uploadVideo } from "./app.js";
 import { cardFor } from "./addwords.js";
 import { feature } from "./prototype.js";
 import { STATE_KEY, cleanLesson, cleanState, cleanWords, dropLesson, fromClass, liveLessons, matchFiles, newLessonId, putLesson, splitItems, unpackLesson } from "./lessons.js";
-import { acceptInto, unpackTranscript } from "./sharetext.js";
+import { acceptInto, gunzipText, unpackTranscript } from "./sharetext.js";
 
 const settings = () => (state.status && state.status.settings) || {};
 export const EVENT = "tamkeen:lessons";
@@ -200,7 +200,21 @@ export async function takeAssigned(item, packRaw, download, { onStep = () => {} 
   const spots = (pack.spots || []).map((sp) => ({ id: sp.id, name: sp.name, at: sp.at, qid: sp.qid,
     track: sp.trackIndex >= 0 ? uidAt[sp.trackIndex] || "" : "" }));
   rec = await saveLesson({ ...rec, tracks, spots, from: { ...rec.from, version: item.version } });
+  if (feature("file_pages")) await takePages(rec, item, download).catch(() => null); // (without them it opens as text)
   return rec;
+}
+
+/** The lesson's pages, when the teacher sent them with it (prototype file_pages, the owner's 27A; pagepack.js):
+ *  checked and kept on this device as its own, so answers written on them are the questions' answers and go with
+ *  Hand in. A version sent without pages (from a device of the teacher's that hasn't them) leaves those kept here. */
+async function takePages(rec, item, download) {
+  const { pageParts, unpackPages } = await import("./pagepack.js");
+  const names = pageParts(item.files);
+  if (!names.length) return;
+  const parts = [];
+  for (const name of names) parts.push(await gunzipText(await download(name)));
+  const pages = unpackPages(parts);
+  if (pages) await (await import("./pagestore.js")).savePages(rec.id, pages);
 }
 
 /** Study words a teacher gave from a lesson, put in the Vocab once, in a folder named after the lesson. Resolves

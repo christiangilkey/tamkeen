@@ -55,9 +55,9 @@ test("17B: a page's places belong to the question printed above them", () => {
   assert.equal(g2.get("1.9"), undefined);
   // the places changed by hand count, not the ones found
   assert.equal(linkFields(pages, qs, { 1: [] }).get("1.1"), undefined);
-  // only on the learner's own lessons: a class lesson's Hand in sends just what it always has
+  // on every lesson, a class lesson's too (the owner's 27A): Hand in sends the answers, written on the page or in Text
   const lv = read("web/js/components/lessonview.js");
-  assert.ok(lv.includes("const links = own ? linkFields(pages, rec.questions, placed) : new Map();"));
+  assert.ok(lv.includes("const links = linkFields(pages, rec.questions, placed);"));
   assert.ok(lv.includes("saveWork(rec.from.lesson, rec.answers, true)"));
 });
 

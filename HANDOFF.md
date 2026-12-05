@@ -12319,9 +12319,19 @@ were already in the app. No CHANGELOG / whatis-special line yet.
     question takes the first space to write in, a choice its tick boxes (in order when as many as options, else the box
     on the line of each option's words). A linked space shows and changes `rec.answers[q]` (the Text view's), ticking one
     option unticks the others (`pageView().set`), and older page answers move to their question when it has none.
-    Unlinked spaces keep `sheet.a`. **A class lesson (`rec.from`) is not linked, so Hand in sends exactly what it did**
-    (decision 27 asks the owner whether Hand in should include page answers; a student's device has no pages for a
-    class lesson today anyway).
+    Unlinked spaces keep `sheet.a` (on the device only, never sent).
+  - **Class lessons: page answers go with Hand in (27A, the owner 2026-12-04: "27. A.")** (`web/js/pagepack.js`): when a
+    teacher sends a lesson (or its corrected copy) with the prototype on, the pages kept on that device (pagestore) go
+    with it as `pages-<version>-<k>.json.gz` beside `lesson-<version>.json.gz` in the "dli-lessons" storage. Its rules take
+    gzip and audio only, so each page's JPEG goes inside as base64 (no SQL change); parts of at most 18 MB, re-sent with
+    every version, old ones removed by sendLesson's clean-up. The places to answer are sent as they stand (the teacher's
+    hand-made changes, `sheet.f`, already in); the teacher's own page answers never go. A student's device takes them in
+    with the lesson (`lessonstore.js takeAssigned` → `takePages`), checks them (`unpackPages`: only known fields, numbers
+    0-1000, a picture that starts as a JPEG, places through `lessons.js cleanField`, renumbered from 1) and keeps them
+    in pagestore as its own. `lessonview.js` now links pages on every lesson, so a page answer linked to a question is
+    `rec.answers` and Hand in sends it; the teacher's report marks it with the key as a Text answer. A version sent from
+    a teacher's device without the pages leaves the student's kept pages as they were. Class lessons taken in before
+    this get their pages with the teacher's next corrected copy. Tests: `tests/js/filepages-class.test.mjs`.
   - **Print or save as PDF (8B)** (`web/js/pageprint.js`, a **Print or save as PDF** button by Answer spaces, new
     `print` icon): each page drawn on a 1600-px canvas (picture, its sure lines' text as on screen, answers in pen blue,
     ✓ in ticked boxes; Word/text parts left out), JPEG 0.85, then a PDF written by hand (`pdfOf`: one DCTDecode image per

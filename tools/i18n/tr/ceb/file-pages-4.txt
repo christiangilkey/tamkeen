@@ -1,0 +1,3 @@
+# A class lesson's pages sent with it (file pages, decision 27A), 2026-12-04
+ee21a925	Dako kaayo ang mga panid sa leksiyon aron ipadala.
+5ee8e811	Wala ma-upload ang mga panid sa leksiyon. {0}

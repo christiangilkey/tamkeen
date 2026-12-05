@@ -86,8 +86,9 @@ export const setDue = (lessonId, due) => dliRpc("dli_set_lesson_due", { lesson: 
 /** Send a lesson to a class, or (with `existing`, the online lesson sent before) send its corrected copy.
  *  `tracks`: [{title, kind, blob?, mime?, name?, youtube?, podcast?, segments?}] in order; a file track's sound is
  *  uploaded once and kept under the same name afterwards (`keepFiles`: names already there, not sent again).
- *  Resolves to {lesson, version}. `onStep({done, of})` hears the uploads. */
-export async function sendLesson({ classId, rec, blocks, tracks, existing = null, keepFiles = [], onStep = () => {} }) {
+ *  `pages`: the lesson's pages packed to send (pagepack.js packPages; prototype file_pages, the owner's 27A), uploaded
+ *  again with each version. Resolves to {lesson, version}. `onStep({done, of})` hears the uploads. */
+export async function sendLesson({ classId, rec, blocks, tracks, existing = null, keepFiles = [], pages = [], onStep = () => {} }) {
   const store = await bucket();
   const lessonId = existing || await dliRpc("dli_add_lesson", { class: classId, title: rec.title.slice(0, 120), language: rec.lang || "",
                                                                   questions: rec.questions, answer_key: rec.key || {} });
@@ -95,7 +96,7 @@ export async function sendLesson({ classId, rec, blocks, tracks, existing = null
   const where = folder(classId, lessonId);
   const files = [];
   const packed = [];
-  const steps = tracks.filter((t) => t.kind === "file" && t.blob).length + 1;
+  const steps = tracks.filter((t) => t.kind === "file" && t.blob).length + pages.length + 1;
   let done = 0;
   for (const [n, t] of tracks.entries()) {
     if (t.kind === "file") {
@@ -113,6 +114,16 @@ export async function sendLesson({ classId, rec, blocks, tracks, existing = null
     } else packed.push({ title: t.title, kind: t.kind, youtube: t.youtube || null, podcast: t.podcast || null, segments: t.segments || null });
   }
   const version = Number(existing ? (rec.sent.find((s) => s.lesson === existing) || {}).version || 0 : 0) + 1;
+  for (const [k, part] of pages.entries()) {
+    const pname = `pages-${version}-${k + 1}.json.gz`;
+    onStep({ done, of: steps, name: rec.title });
+    const pblob = await gzipText(part);
+    if (pblob.size > MAX_FILE_BYTES) throw new Error("The lesson's pages are too big to send.");
+    const pup = await store.upload(`${where}/${pname}`, pblob, { contentType: "application/gzip", upsert: true });
+    if (pup.error) throw new Error(`Couldn't upload the lesson's pages. ${pup.error.message || ""}`.trim());
+    files.push(pname);
+    done++;
+  }
   const name = `lesson-${version}.json.gz`;
   onStep({ done, of: steps, name: rec.title });
   const blob = await gzipText(packLesson(rec, blocks, packed));

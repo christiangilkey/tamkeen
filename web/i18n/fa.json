@@ -3368,6 +3368,8 @@
 "A track's sound file couldn't be found on this device.":"فایل صوتی یکی از قطعه‌ها روی این دستگاه پیدا نشد.",
 "“{0}” is over 25 MB, too big to send. Make it smaller (a lower bit rate) and try again.":"«{0}» بیش از 25 MB است و برای فرستادن خیلی بزرگ است. آن را کوچک‌تر کنید (با بیت‌ریت کمتر) و دوباره امتحان کنید.",
 "Couldn't upload “{0}”. {1}":"«{0}» بارگذاری نشد. {1}",
+"The lesson's pages are too big to send.":"صفحه‌های درس برای فرستادن بیش از حد بزرگ‌اند.",
+"Couldn't upload the lesson's pages. {0}":"صفحه‌های درس بارگذاری نشد. {0}",
 "Couldn't upload the lesson. {0}":"درس بارگذاری نشد. {0}",
 "Days studied":"روزهای مطالعه",
 "Remembered":"یادم بود",

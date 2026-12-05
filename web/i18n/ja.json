@@ -3368,6 +3368,8 @@
 "A track's sound file couldn't be found on this device.":"トラックの音声ファイルがこの端末に見つかりませんでした。",
 "“{0}” is over 25 MB, too big to send. Make it smaller (a lower bit rate) and try again.":"「{0}」は 25 MB を超えているため、大きすぎて送れません。小さくして（ビットレートを下げて）もう一度お試しください。",
 "Couldn't upload “{0}”. {1}":"「{0}」をアップロードできませんでした。{1}",
+"The lesson's pages are too big to send.":"レッスンのページが大きすぎて送れません。",
+"Couldn't upload the lesson's pages. {0}":"レッスンのページをアップロードできませんでした。{0}",
 "Couldn't upload the lesson. {0}":"レッスンをアップロードできませんでした。{0}",
 "Days studied":"学習した日",
 "Remembered":"覚えていた",

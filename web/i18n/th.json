@@ -3368,6 +3368,8 @@
 "A track's sound file couldn't be found on this device.":"ไม่พบไฟล์เสียงของแทร็กในอุปกรณ์นี้",
 "“{0}” is over 25 MB, too big to send. Make it smaller (a lower bit rate) and try again.":"“{0}” เกิน 25 MB ใหญ่เกินกว่าจะส่งได้ ทำให้เล็กลง (บิตเรตต่ำลง) แล้วลองอีกครั้ง",
 "Couldn't upload “{0}”. {1}":"อัปโหลด “{0}” ไม่ได้ {1}",
+"The lesson's pages are too big to send.":"หน้าของบทเรียนใหญ่เกินกว่าจะส่งได้",
+"Couldn't upload the lesson's pages. {0}":"อัปโหลดหน้าของบทเรียนไม่ได้ {0}",
 "Couldn't upload the lesson. {0}":"อัปโหลดบทเรียนไม่ได้ {0}",
 "Days studied":"วันที่เรียน",
 "Remembered":"จำได้",

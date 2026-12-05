@@ -3368,6 +3368,8 @@
 "A track's sound file couldn't be found on this device.":"在这台设备上找不到某条音轨的声音文件。",
 "“{0}” is over 25 MB, too big to send. Make it smaller (a lower bit rate) and try again.":"“{0}”超过 25 MB，太大，无法发送。请把它变小（降低比特率）后重试。",
 "Couldn't upload “{0}”. {1}":"无法上传“{0}”。{1}",
+"The lesson's pages are too big to send.":"课程的页面太大，无法发送。",
+"Couldn't upload the lesson's pages. {0}":"无法上传课程的页面。{0}",
 "Couldn't upload the lesson. {0}":"无法上传课文。{0}",
 "Days studied":"学习天数",
 "Remembered":"记住了",
