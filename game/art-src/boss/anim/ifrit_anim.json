@@ -145,10 +145,37 @@
     ],
     [
      "mv",
+     70,
+     0,
+     14,
+     13,
+     2,
+     0
+    ],
+    [
+     "mv",
+     66,
+     13,
+     18,
+     5,
+     2,
+     0
+    ],
+    [
+     "mv",
      0,
      0,
+     93,
+     34,
+     3,
+     0
+    ],
+    [
+     "mv",
+     0,
+     34,
      94,
-     50,
+     16,
      2,
      0
     ],
@@ -157,8 +184,17 @@
      0,
      50,
      95,
-     25,
+     13,
      1,
+     0
+    ],
+    [
+     "mv",
+     0,
+     76,
+     96,
+     20,
+     -1,
      0
     ],
     [
@@ -167,7 +203,7 @@
     ],
     [
      "px",
-     "74: 35=. 36=O 51=O"
+     "12: 71=. 73=O; 17: 70-71=O; 18: 72=4 83=k 84=O; 62: 29=O"
     ]
    ],
    [
@@ -185,6 +221,20 @@
     [
      "rows",
      "10 10 ghO; 11 4 OL; 11 7 G; 11 10 ghO; 12 8 GgghO; 13 3 OL; 13 6 G; 13 8 GgghO; 14 3 OL; 14 6 G; 14 8 GgghO; 15 2 OL; 15 5 G; 15 7 GGgghO; 16 2 OL; 16 5 G; 16 7 GgghO; 17 1 OL; 17 4 G; 17 6 GGghhO; 18 1 OL; 18 6 GgghhO; 19 0 OL; 19 9 hO; 20 0 OL; 20 3 G; 20 5 g; 20 7 h; 20 9 O_; 21 0 OLLGGgghh; 22 1 OLLGG; 23 2 OL; 23 5 G; 23 11 hO; 24 3 OL; 24 6 G; 24 8 g; 24 10 h; 24 12 h; 25 3 OLLGGgghh; 26 3 OLLGGghh; 27 4 OLLGgh; 28 5 OLGgh; 29 6 OLGg; 30 6 OLGGg; 31 7 OLGGgh; 32 9 h; 32 12 g; 33 65 h; 34 12 OOO; 34 60 hhh; 34 65 O; 34 69 G; 35 11 OwLLOO; 35 56 hhhhhhh; 35 65 LLLLG; 36 13 vLLLOOOOO; 36 52 hhhhhhhhOOOLLL; 37 14 OOLL; 37 21 GOOOOOO; 37 48 hhhhhhhhhhhhLLL; 37 65 GGGGgO; 38 14 _OLL; 38 19 G; 38 21 gLLLLLLOOO; 38 44 hhhhhhhhhhhhhOOOLLLGGGggghO; 39 12 OOO; 39 16 LG; 39 19 GggLLLLLLLLLOOO; 39 40 hhhhhhhhhhhhhhhhhLLLGGGGGGggghO; 40 11 OwLLLGGG; 40 20 gg; 40 23 GGGGGLLLLLLO; 40 37 hhhhhhhhhhhhhhhhhOOOLLLGGGggghhhO; 41 12 vGGgGGGggh; 41 23 GGGGG; 41 31 LLLL; 41 37 OOOhhhhhhhhhhhOOOLLLGGGGGGgggOOO; 42 12 OOOOGggghh; 42 25 GGGGGGGGG; 42 35 LLLLLOOOhhh; 42 49 OOLLLLLLGGGggghhhO; 43 15 OggghhhggggggGGG; 43 36 GLLLLLLOOOhhhLLLLLGGGGGGgggOOO; 44 8 _______; 44 16 gghhhhhhhggggggGGGGGGGGGLLLLLLOOOLLGGGGGGggghhhO; 45 4 __________OggOOOOOOOOhhh; 45 31 gggGGGGGGGGGLLLLLLGGGGGGGGgggOOO; 46 5 ________OvgO________OOO; 46 31 ggggg; 46 37 GGGGGGGGGLLLGGGGGggghhhO; 47 4 ________OwgO____________; 47 31 hhhggggggGGGGGGGGGGGg; 47 53 ggggOOO; 48 5 ________OO___________; 48 32 OOhhhgggggg; 48 47 GG; 48 52 gghhhO; 49 4 __________________; 49 34 OOOhhh; 49 41 gg; 49 46 GGGgghhhOOO; 50 5 _____________; 50 37 OOOhh; 50 47 gg; 50 50 hhhhO; 51 10 _______; 51 40 OOO; 51 46 ggg; 51 50 h; 51 52 OO; 52 43 OOOhhhOO_; 53 46 OOO"
+    ],
+    [
+     "map",
+     28,
+     37,
+     32,
+     8,
+     {
+      "h": "g"
+     }
+    ],
+    [
+     "px",
+     "37-44: 42=k; 40: 36-40=k 44-48=k"
     ]
    ],
    [
@@ -210,6 +260,30 @@
     [
      "rows",
      "34 0 ..OOOOO..; 35 0 .O44554O.; 36 0 O4566654OO; 37 0 O567776543O; 38 0 O567776543O; 39 0 O4566654OO; 40 0 .O45554O.; 41 0 ..OOOOO.."
+    ],
+    [
+     "map",
+     27,
+     37,
+     33,
+     3,
+     {
+      "h": "g"
+     }
+    ],
+    [
+     "map",
+     49,
+     40,
+     5,
+     2,
+     {
+      "h": "g"
+     }
+    ],
+    [
+     "px",
+     "37-39: 42=k"
     ]
    ],
    [
@@ -227,6 +301,30 @@
     [
      "rows",
      "10 10 ghO; 11 4 OL; 11 7 G; 11 10 ghO; 12 8 GgghO; 13 3 OL; 13 6 G; 13 8 GgghO; 14 3 OL; 14 6 G; 14 8 GgghO; 15 2 OL; 15 5 G; 15 7 GGgghO; 16 2 OL; 16 5 G; 16 7 GgghO; 17 1 OL; 17 4 G; 17 6 GGghhO; 18 1 OL; 18 6 GgghhO; 19 0 OL; 19 9 hO; 20 0 OL; 20 3 G; 20 5 g; 20 7 h; 20 9 O_; 21 0 OLLGGgghh; 22 1 OLLGG; 23 2 OL; 23 5 G; 23 11 hO; 24 3 OL; 24 6 G; 24 8 g; 24 10 h; 24 12 h; 25 3 OLLGGgghh; 26 3 OLLGGghh; 27 4 OLLGgh; 28 5 OLGgh; 29 6 OLGg; 30 6 OLGGg; 31 7 OLGGgh; 32 8 OO; 32 12 h; 33 66 O; 34 63 O; 34 66 L; 34 69 G; 35 62 hL; 35 67 LLG; 36 59 h; 36 62 O; 36 64 LL; 37 57 hhh; 37 62 L; 37 67 GGgO; 38 54 hhhOOOLLL; 38 65 G; 38 67 gghO; 39 52 hhhhhLLL; 39 62 GGGGggghO; 40 12 OOO; 40 49 hhhhhOOOLLLGGGggghhhO; 41 11 OwLLOO; 41 25 OO; 41 46 hhhhhOOOLLLGGGGGGgggOOO; 42 12 OvLLLOO; 42 20 OOOOOLLO; 42 29 OOOOOO; 42 43 hhhhhhOOLLLLLLGGGggghhhO; 43 13 OOOLLLG; 43 22 LLLLLLLLLLLLLOOOOOOO; 43 43 hhhhhhLLLLLGGGGGGgggOOO; 44 15 OLLGGGgGGGGGLLLLLLLL; 44 38 LLLL; 44 43 OOOOOOLLGGGGGGggghhhO; 45 12 OOOOGGGGgg; 45 23 GGGGGGG; 45 33 G; 45 35 LLLL; 45 42 LLLLLLLGGGGGGGGgggOOO; 46 11 OwLLLGGGgghgggGGGGGG; 46 33 GGGGGG; 46 43 LLLLLLGGGGGggghhhO; 47 11 OvGGgGggghhggggggggg; 47 32 GGGGG; 47 40 GGGGGGGGGGGg; 47 53 ggggOOO; 48 12 OOOOggghhhhhhgggggggggggg; 48 39 GGGGGGG; 48 47 GG; 48 52 gghhhO; 49 15 OgghhhhOOOh; 49 27 hhhhgggg; 49 37 gggggg; 49 46 GGGgghhhOOO; 50 14 _; 50 16 ghhhhh; 50 23 __; 50 27 OOOOhhhh; 50 37 hhg; 50 42 g; 50 47 gg; 50 50 hhhhO; 51 13 _OggOOOOO_________OOOO; 51 37 OO; 51 46 ggg; 51 50 h; 51 52 OO; 52 13 Ovg; 52 17 _________________; 52 39 OOOOOOOhhhOO_; 53 12 OwgO_________________O; 53 46 OOO; 54 13 O; 54 15 ______________; 55 13 ______________; 56 14 __________"
+    ],
+    [
+     "map",
+     27,
+     37,
+     33,
+     3,
+     {
+      "h": "g"
+     }
+    ],
+    [
+     "map",
+     49,
+     40,
+     5,
+     2,
+     {
+      "h": "g"
+     }
+    ],
+    [
+     "px",
+     "37-39: 42=k"
     ]
    ],
    [
