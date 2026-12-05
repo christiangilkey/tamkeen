@@ -75,6 +75,7 @@ its sprites). Each has one job.
 | `--plum-900` | `#360032` | `#360032` | **The brand** (logo, the brand gradient) |
 | `--plum-ink` | `#ffffff` | `#ffffff` | Text on the brand purple (the owner's purple counts: "8 due" in the games' folder picker) |
 | `--plum-600` | `#8f1d84` | `#dc84d4` | **New words** (and only new words) |
+| `--plum-400` | `#bd3fba` | `#bd3fba` | **The bright brand purple** (the owner's "our brand purple"): the pop-up messages, "Not remembered", "Get more words". White (`--plum-ink`) on it, 4.6:1 |
 | `--gold` | `#f1cf7b` | `#f1cf7b` | **Earned** things: streak, rewards, badges |
 | `--gold-ink` | `#2a1d00` | `#2a1d00` | Text on gold |
 | `--hl` | `#f6dc94` | `#f1cf7b` | The word highlighter (gold family, a word state) |
@@ -82,7 +83,7 @@ its sprites). Each has one job.
 | `--danger` | `#b42318` | `#f87171` | Errors and destructive actions |
 | `--danger-tint` | `#fde7e5` | `#3b1715` | Behind an error message |
 
-- **One plum, not plum + purple.** The brand plum and the new-word colour are one hue at two shades.
+- **One plum, not plum + purple.** The brand plum, the bright brand purple and the new-word colour are one hue at three shades.
 - The brand gradient (plum → teal) is for the logo and the splash screen only, never a button or a card.
 - Teal is never used just to make something pretty: teal means you can act on it.
 

@@ -129,10 +129,10 @@ test("its look: the button to press, in the brand's purple with a gold rim, a pi
   const get = css.slice(css.indexOf(".rv-panel .rv-get {"), css.indexOf(".rv-panel-body .rv-get"));
   // (and "Also brightly colored. This is not the purple that I like. I want our brand purple for this button": the
   // reviewer's own bright plum, its "Not remembered" button's, not the dark logo plum)
-  assert.match(get, /^\.rv-panel \.rv-get \{[^}]*min-height: 56px;[^}]*--get: #bd3fba; background: var\(--get\); color: var\(--plum-ink\);[^}]*inset 0 0 0 4px var\(--gold\)/, "bigger, the bright purple, a gold rim");
-  assert.match(css, /\.rv-no \{ background: #bd3fba;/, "the same purple as Not remembered");
+  assert.match(get, /^\.rv-panel \.rv-get \{[^}]*min-height: 56px;[^}]*--get: var\(--plum-400\); background: var\(--get\); color: var\(--plum-ink\);[^}]*inset 0 0 0 4px var\(--gold\)/, "bigger, the bright purple, a gold rim");
+  assert.match(css, /\.rv-no \{ background: var\(--plum-400\);/, "the same purple as Not remembered");
   assert.doesNotMatch(get, /var\(--plum-900\)/, "not the dark plum");
-  assert.equal((get.match(/#[0-9a-f]{3,6}\b|rgba/gi) || []).length, 1, "that one purple, the rest mixed from it");
+  assert.equal((get.match(/#[0-9a-f]{3,6}\b|rgba/gi) || []).length, 0, "no colour typed in: the purple is the --plum-400 token, the rest mixed from it");
   assert.match(get, /\.rv-panel \.rv-get::after \{[^}]*animation: rv-get-shine 3\.4s steps\(14, end\) infinite;/, "the shine jumps across in pixel steps");
   assert.match(get, /\.rv-panel \.rv-get::before \{[^}]*clip-path: polygon\([^}]*animation: rv-get-spark/, "the sparkle");
   assert.match(get, /animation: rv-get-hop 2\.6s steps\(1, end\) infinite;/, "a two-step hop");

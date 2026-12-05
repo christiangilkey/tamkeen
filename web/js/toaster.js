@@ -11,13 +11,17 @@ export const MAX_TOASTS = 3;
  * show up for 1 second"). */
 export const PLAIN_MS = 1000;
 
+/** How long an error (red) stays: 3 seconds (the owner, 2026-12-04: "Error messages still stay too long. Make
+ * them like 3 seconds"). */
+export const ERROR_MS = 3000;
+
 /**
- * How long a message stays, for every shell's toast(). A plain message: PLAIN_MS, whatever its caller
- * asked for. One with a button (Undo, Open, Paste back) keeps its caller's time, so there is time to press
- * it; an error stays twice that, so there is time to read what went wrong.
+ * How long a message stays, for every shell's toast() (the owner's pick B, 2026-12-04). A plain message:
+ * PLAIN_MS, whatever its caller asked for. An error: ERROR_MS, likewise. One with a button (Undo, Open,
+ * Paste back) keeps its caller's time, so there is time to press it.
  */
 export function toastMs({ error = false, action = null, timeout = 5000 } = {}) {
-  if (error) return timeout * 2;
+  if (error) return ERROR_MS;
   return action ? timeout : PLAIN_MS;
 }
 

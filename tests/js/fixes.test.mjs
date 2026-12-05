@@ -8,7 +8,7 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { AFTER_FIX_MS, CAUSES, MAX_WAITING, QUIET_MS, causeOf, fixFor, fixGate, goesToSettings, placeOf, settingsHref } from "../../web/js/fixes.js";
-import { MAX_TOASTS, PLAIN_MS, placeToast, toastMs } from "../../web/js/toaster.js";
+import { ERROR_MS, MAX_TOASTS, PLAIN_MS, placeToast, toastMs } from "../../web/js/toaster.js";
 import { define } from "../../web/js/definer.js";
 import { sttFailure } from "../../web/js/stt.js";
 import { addVoiceHelp, azureError } from "../../web/js/cardvoice.js";
@@ -290,25 +290,27 @@ test("different messages stack only up to a few; the same words of another kind 
   assert.equal(timers.live.size, MAX_TOASTS);
 });
 
-test("a plain message stays 1 second; one with a button keeps its time; an error stays twice as long", () => {
+test("a plain message stays 1 second; one with a button keeps its time; an error stays 3 seconds", () => {
   const undo = { label: "Undo", run() {} };
   assert.equal(PLAIN_MS, 1000);
+  assert.equal(ERROR_MS, 3000);
   assert.equal(toastMs({}), PLAIN_MS);
   assert.equal(toastMs({ timeout: 9000 }), PLAIN_MS);                  // a caller's own time doesn't hold a plain message
   assert.equal(toastMs({ timeout: 3500, action: undo }), 3500);        // time to press Undo
   assert.equal(toastMs({ action: undo }), 5000);
-  assert.equal(toastMs({ error: true }), 10000);                       // time to read what went wrong
-  assert.equal(toastMs({ error: true, timeout: 4000 }), 8000);
+  assert.equal(toastMs({ error: true }), ERROR_MS);                    // the owner: "like 3 seconds"
+  assert.equal(toastMs({ error: true, timeout: 9000 }), ERROR_MS);
   // Every shell (computer, phone and web app, the streaming extension) times its messages this way.
   for (const shell of ["web/js/app.js", "mobile/src/js/app.js", "extension/src/js/app.js"]) {
     assert.match(read(shell), /ms: toastMs\(\{ error,/, shell);
   }
-  // And shows them in the brand purple, in both themes.
+  // And shows them in the bright brand purple (--plum-400), in both themes.
   const css = read("web/css/app.css");
   const rule = css.slice(css.indexOf("\n.toast {"), css.indexOf("}", css.indexOf("\n.toast {")));
-  assert.match(rule, /background: var\(--plum-900\)/);
+  assert.match(rule, /background: var\(--plum-400\)/);
   assert.match(rule, /color: var\(--plum-ink\)/);
-  assert.match(read("extension/src/css/ext.css"), /\.toast \{[^}]*background: var\(--plum-900\); color: var\(--plum-ink\)/);
+  assert.match(css, /--plum-400: #bd3fba;/);
+  assert.match(read("extension/src/css/ext.css"), /\.toast \{[^}]*background: var\(--plum-400\); color: var\(--plum-ink\)/);
 });
 
 test("every shell's toast() hands a fixable problem to the popup and never stacks", () => {

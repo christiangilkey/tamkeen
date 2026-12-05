@@ -442,8 +442,8 @@ body.rv-open { overflow: hidden; }
    white reads clearly on it: the light #22c7d6 was too pale for white. */
 .rv-yes { background: #0b8693; color: #fff; }
 .rv-yes:hover:not(:disabled) { background: #0b8693; filter: brightness(1.08); }
-.rv-no { background: #bd3fba; color: #fff; }
-.rv-no:hover:not(:disabled) { background: #bd3fba; filter: brightness(1.08); }
+.rv-no { background: var(--plum-400); color: var(--plum-ink); }
+.rv-no:hover:not(:disabled) { background: var(--plum-400); filter: brightness(1.08); }
 .rv[data-lean="yes"] .rv-yes, .rv[data-lean="no"] .rv-no { transform: scale(1.06); filter: brightness(1.15); }
 .rv-actions[hidden] { display: none; }
 
@@ -484,7 +484,7 @@ body.rv-open { overflow: hidden; }
    beside a game first in the buttons that stay in view, on a row of its own (.rv-break). While it shows (.rv-cta) the
    other buttons go quiet. Reduce motion: nothing moves, the shine rests on it. */
 .rv-panel .rv-get { position: relative; isolation: isolate; overflow: hidden; width: min(100%, 340px); min-height: 56px; padding: 0 30px;
-  border: 0; border-radius: 99px; corner-shape: round; --get: #bd3fba; background: var(--get); color: var(--plum-ink); font-weight: 800; font-size: 17px;
+  border: 0; border-radius: 99px; corner-shape: round; --get: var(--plum-400); background: var(--get); color: var(--plum-ink); font-weight: 800; font-size: 17px;
   box-shadow: inset 0 0 0 4px var(--gold), inset 0 8px 0 4px color-mix(in srgb, var(--get), white 28%),
     inset 0 -8px 0 4px color-mix(in srgb, var(--get), black 32%);
   text-shadow: 0 2px 0 color-mix(in srgb, var(--get), black 55%);
