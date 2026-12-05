@@ -504,6 +504,13 @@ label.check input { margin-top: var(--s-4); }
 .toast > span { min-width: 0; overflow-wrap: anywhere; }
 .toast.error { background: var(--danger); color: var(--teal-ink); }
 .toast a, .toast button { color: inherit; font-weight: 600; background: transparent; border: none; padding: 0; min-height: 0; text-decoration: underline; }
+/* Every message has an X and can be swiped away, sideways or down (web/js/toaster.js; the owner, 2026-12-04). The X is
+   a line icon in the message's own colour, its fingertip-sized press area reaching into the message's padding. */
+.toast { touch-action: none; user-select: none; -webkit-user-select: none; transition: transform .16s ease, opacity .16s ease; }
+.toast.dragging { transition: none; cursor: grabbing; }
+.toast > span { flex: 1; }
+.toast .toast-x { flex: none; display: grid; place-items: center; min-width: 44px; min-height: 44px;
+  margin-block: calc(-1 * var(--s-12)); margin-inline: calc(-1 * var(--s-8)) calc(-1 * var(--s-12)); text-decoration: none; }
 @keyframes toast-in { from { transform: translateY(8px); opacity: 0; } }
 
 .ctxmenu {

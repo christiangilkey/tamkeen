@@ -8,7 +8,7 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { AFTER_FIX_MS, CAUSES, MAX_WAITING, QUIET_MS, causeOf, fixFor, fixGate, goesToSettings, placeOf, settingsHref } from "../../web/js/fixes.js";
-import { ERROR_MS, MAX_TOASTS, PLAIN_MS, placeToast, toastMs } from "../../web/js/toaster.js";
+import { ERROR_MS, MAX_TOASTS, PLAIN_MS, SWIPE_PX, placeToast, swipeGone, toastMs } from "../../web/js/toaster.js";
 import { define } from "../../web/js/definer.js";
 import { sttFailure } from "../../web/js/stt.js";
 import { addVoiceHelp, azureError } from "../../web/js/cardvoice.js";
@@ -311,6 +311,25 @@ test("a plain message stays 1 second; one with a button keeps its time; an error
   assert.match(rule, /color: var\(--plum-ink\)/);
   assert.match(css, /--plum-400: #bd3fba;/);
   assert.match(read("extension/src/css/ext.css"), /\.toast \{[^}]*background: var\(--plum-400\); color: var\(--plum-ink\)/);
+});
+
+test("every message has an X and can be swiped away sideways or down, never up, and a button on it is never a swipe", () => {
+  // (the owner, 2026-12-04: "all pop-ups should be able to be swiped away, or they should have an X on them as well")
+  assert.equal(SWIPE_PX, 56);
+  assert.ok(swipeGone(SWIPE_PX, 0, 400) && swipeGone(-SWIPE_PX, 0, 400), "far enough left or right");
+  assert.ok(swipeGone(0, SWIPE_PX, 400), "far enough down");
+  assert.ok(!swipeGone(0, -200, 400), "never up");
+  assert.ok(!swipeGone(30, 10, 400), "a short slow push springs back");
+  assert.ok(swipeGone(30, 0, 40), "a quick flick");
+  assert.ok(!swipeGone(8, 0, 10), "a tap that wobbles is not a flick");
+  const src = read("web/js/toaster.js");
+  assert.match(src, /x\.className = "toast-x";[\s\S]*x\.setAttribute\("aria-label", "Close"\);[\s\S]*x\.innerHTML = icon\("close", 20\);/, "a line-icon X");
+  assert.match(src, /closest\("button, a"\)\)\) return;/, "pressing Undo, Open or the X is not a swipe");
+  assert.match(src, /addEventListener\("pointerdown"[\s\S]*addEventListener\("pointermove"[\s\S]*addEventListener\("pointerup"[\s\S]*addEventListener\("pointercancel"/, "pointer events: a finger, a pen or a mouse");
+  // Every shell's messages come through placeToast, so all get it (the game's too: they are toast() with an icon).
+  const css = read("web/css/app.css");
+  assert.match(css, /\.toast \{ touch-action: none;/, "the page doesn't scroll away under a swipe");
+  assert.match(css, /\.toast \.toast-x \{[^}]*min-width: 44px; min-height: 44px;/, "a fingertip-sized X");
 });
 
 test("every shell's toast() hands a fixable problem to the popup and never stacks", () => {
