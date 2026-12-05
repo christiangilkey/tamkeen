@@ -47,6 +47,20 @@ const PAGES = {
   }
 });
 
+test("the version the code was built as comes with the start, so it is the same build's as the code", () => {
+  // (after a release the new service worker takes over a page already open: a version.js fetched later came from the
+  // new build while the code was the old one's, so the old code thought itself new and never reloaded; notes
+  // game-freeze/updatetest.py, 2026-12-05)
+  const root = site({ "js/app.js": `import "./a.js";\nconst v = () => import("./version.js");\n`, "js/a.js": "", "js/version.js": `export const APP_VERSION = "1.0.0";\n` });
+  try {
+    assert.deepEqual(preloadPlan(root).start, ["js/version.js", "js/a.js"], "first, so it is asked for before any takeover");
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+  assert.match(read("mobile/src/js/app.js"), /import\("\.\/version\.js"\)\]\)\.then\(\(\[m, v\]\) => m\.startWebUpdates\(v\.APP_VERSION\)\)/,
+    "the update check still reads it by import(), which takes the preloaded copy");
+});
+
 test("the web build writes the plan into the page, and the app asks for a page's files before importing it", () => {
   const build = read("webapp/build-web.mjs");
   assert.match(build, /const plan = preloadPlan\(out\);/);

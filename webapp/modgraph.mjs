@@ -47,12 +47,19 @@ export function lazyPages(root, app = "js/app.js") {
   return pages;
 }
 
+/** Asked for with the start though app.js imports it later: the version the running code was built as. The update check
+ * (web/js/webupdate.js) compares it with the server's. Fetched late, after a release, it could come from the new build
+ * while the code came from the old one (the new service worker takes over a page already open), and the old code,
+ * told it was the new version, would never reload into the new one (2026-12-05, notes game-freeze/updatetest.py). */
+export const START_TOO = ["js/version.js"];
+
 /** What to ask for at once: `start` (app.js's own files, without app.js) and each page's files beyond those. */
 export function preloadPlan(root, app = "js/app.js") {
   const startAll = closure(root, app);
   const known = new Set(startAll);
   const pages = {};
   for (const [key, file] of Object.entries(lazyPages(root, app))) pages[key] = closure(root, file, known);
-  return { start: startAll.filter((f) => f !== app), pages };
+  const too = START_TOO.filter((f) => !known.has(f) && existsSync(join(root, f)));
+  return { start: [...too, ...startAll.filter((f) => f !== app)], pages };
 }
 

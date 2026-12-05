@@ -30,6 +30,7 @@ The app was called **Arabic Podcast Studio** until v0.8.0.
 - **Improved:** **The web app downloads a third less.** Its code and styles are now sent in a compact form (spaces, comments and long names taken out; the app itself is unchanged), so the first visit downloads about 2.4 MB instead of 3.5 MB, which matters most on a phone's mobile data. *(web app)*
 - **Improved:** **The game's screen comes up sooner the first time.** The web app used to find a screen's code one layer at a time, each layer waiting for the one before; now it asks for all of a screen's files at once. On a phone on 4G the game's first screen showed in about 5.5 seconds instead of 10.7 in our test. *(web app)*
 - **Fixed:** **The tab bar says Games and Content while the web app opens.** For a moment before the app was ready, the bar still showed the old names Home and Library. *(web app, desktop app)*
+- **Fixed:** **The web app moves to a new version the first time it opens after one comes out.** Opened just after a release, it could run the old version all the way through while thinking it was already the new one, so it never updated itself until it was closed and opened again. Now it notices within a few seconds and reloads (or, with something open, shows "Version … is ready"). *(web app)*
 
 ## v0.88.0 — 2026-12-02
 
